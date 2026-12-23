@@ -74,6 +74,8 @@ jobs:
             mkdir -p "$to" && cp "$sign/app.mobileprovision" "$to/$id.mobileprovision"
           done
           cat "$sign/names" >> "$GITHUB_ENV"
+      - name: Build the iCloud part
+        run: game/ios/plugins/cloud/build.sh
       - name: Make the Xcode project
         run: |
           sed -i '' -e "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" -e "s/^application\/version=.*/application\/version=\"$GITHUB_RUN_NUMBER\"/" game/export_presets.cfg

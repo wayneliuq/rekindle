@@ -73,6 +73,7 @@ func _ready() -> void:
 	hand.dropped.connect(_on_drop)
 	sheet.closed.connect(_on_closed)
 	resized.connect(_fit)
+	Cloud.boot()
 	_load()
 	start_siege(true)
 	_fit()
@@ -100,6 +101,7 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT] and d:
 		d.lastSeen = J.now()
 		save()
+		_to_cloud()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and d: _income()
 
 
@@ -107,6 +109,45 @@ func _notification(what: int) -> void:
 func save() -> void:
 	Dynasty.save_dynasty(d)
 	if s and not ended and not s.over: J.save_text(SIEGE_KEY, Siege.save_siege(s))
+
+
+func _to_cloud(always := false) -> void:
+	Cloud.give(d, Siege.save_siege(s) if s and not ended and not s.over else null, always)
+
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and not Cloud.waiting: Cloud.touched = true
+
+
+## A castle that was played on another device.
+func _from_cloud() -> void:
+	match Cloud.look(d, s.wave):
+		"take": _take_cloud()
+		"ask":
+			var c := Cloud.waiting
+			sheet.page(false)
+			sheet.head("Which castle do you keep?")
+			sheet.say("You also played on another device. The other castle is deleted.", 38, Look.DIM)
+			var h := sheet.row([])
+			for it in [["This device", d.level, d.sieges], ["iCloud", c.level, c.sieges]]:
+				var v := VBoxContainer.new()
+				v.size_flags_horizontal = SIZE_EXPAND_FILL
+				for l in [Look.label(it[0], 42, Look.GOLD, Look.bold), Look.label("Level %s" % J.s(it[1]), 60, Look.PAPER, Look.bold), Look.label("Castle %s" % J.s(it[2] + 1.0), 36, Look.DIM)]:
+					l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					v.add_child(l)
+				h.add_child(v)
+			sheet.row([Look.button("Keep this", func(): Cloud.keep(); sheet.close(); save(); _to_cloud()), Look.button("Use iCloud", _take_cloud)])
+
+
+func _take_cloud() -> void:
+	sheet.close()
+	Cloud.take(SIEGE_KEY)
+	_news.clear()
+	_load()
+	start_siege(true)
+	flash("Castle updated", "From your iCloud", Look.GOLD)
+	_income()
+	save()
 
 
 func start_siege(resume := false) -> void:
@@ -163,6 +204,7 @@ func erase() -> void:
 	J.erase_text(SIEGE_KEY)
 	_load()
 	next_castle()
+	_to_cloud(true)
 
 
 ## The hero of this siege.
@@ -189,6 +231,8 @@ func finish_siege() -> void:
 	if d.sieges >= 1.0: Dynasty.learn(d, "shop")
 	Dynasty.save_dynasty(d)
 	J.erase_text(SIEGE_KEY)
+	Cloud.touched = true
+	_to_cloud()
 	paused = false
 	lesson.visible = false
 	Sound.play("fallen")
@@ -250,7 +294,9 @@ func _process(real: float) -> void:
 	if _pass_t > 1.0:
 		_pass_t = 0.0
 		check_research()
-		if not sheet.visible and not castle.visible: _income()
+		if not sheet.visible and not castle.visible:
+			if not ended: _from_cloud()
+			_income()
 	_save_t += real
 	if _save_t > 8.0:
 		_save_t = 0.0
@@ -276,6 +322,7 @@ func _eat(ev: Dictionary) -> void:
 			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge"][s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 			Prefs.buzz(60)
 		"cleared":
+			Cloud.touched = true
 			var gain := []
 			if ev.xp >= 1.0: gain.append("+%s XP" % Look.short(ev.xp))
 			if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))

@@ -1,0 +1,17 @@
+[config]
+
+name="RekindleCloud"
+binary="libcloud.a"
+initialization="rekindle_cloud_start"
+deinitialization="rekindle_cloud_stop"
+
+[dependencies]
+
+linked=[]
+embedded=[]
+system=["Foundation.framework", "UIKit.framework"]
+capabilities=[]
+files=[]
+linker_flags=[]
+
+[plist]
