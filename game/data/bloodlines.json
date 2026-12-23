@@ -1,0 +1,73 @@
+[
+ {
+  "name": "Slow Burn",
+  "boon": "Keep earning 4 hours longer while away.",
+  "cost": "−10% XP while you play."
+ },
+ {
+  "name": "Hard Bargainer",
+  "boon": "Today's offer has 1 more card and every card costs 20% less.",
+  "cost": "A Rare is guaranteed within 13 packs instead of 10."
+ },
+ {
+  "name": "Iron Will",
+  "boon": "Your fortress has 1.5× health.",
+  "cost": "A knocked-out hero sits out 1 more wave."
+ },
+ {
+  "name": "Old Stories",
+  "boon": "Hero deeds count ×2.",
+  "cost": "Hero starts each siege at 60% health.",
+  "later": true
+ },
+ {
+  "name": "Pleomane's Notes",
+  "boon": "Research takes 30% less time.",
+  "cost": "Rushing costs twice as much."
+ },
+ {
+  "name": "Wild Spark",
+  "boon": "Each siege, one random card in your deck is 2× stronger.",
+  "cost": "Another random card is half as strong."
+ },
+ {
+  "name": "Stormborn",
+  "boon": "Bosses and mini-bosses drop double Sparks.",
+  "cost": "Bosses and mini-bosses have +20% health."
+ },
+ {
+  "name": "Last Stand",
+  "boon": "Below 25% fortress health, turrets fire 50% faster.",
+  "cost": "Your fortress has 10% less health."
+ },
+ {
+  "name": "Shard Hoarder",
+  "boon": "+50% Shards from extra copies that melt.",
+  "cost": "Packs cost 15% more."
+ },
+ {
+  "name": "Spark-Hungry",
+  "boon": "+25% Sparks.",
+  "cost": "Resetting your skill points costs double."
+ },
+ {
+  "name": "Second Sight",
+  "boon": "See the next 3 cards in your deck.",
+  "cost": "When your discard pile is shuffled back into your deck, you lose 2 ◆."
+ },
+ {
+  "name": "Split Spark",
+  "boon": "Two heroes in each siege.",
+  "cost": "Each has 60% health and 60% damage.",
+  "later": true
+ },
+ {
+  "name": "Old Habits",
+  "boon": "Each siege starts with a random turret or Trap from your deck already built."
+ },
+ {
+  "name": "Long Memory",
+  "boon": "Enemies in waves 1 to 10 have half health.",
+  "cost": "From wave 11, enemies have +10% health."
+ }
+]

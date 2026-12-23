@@ -1,0 +1,74 @@
+[
+ {
+  "id": "chronicle",
+  "name": "The Chronicle",
+  "blurb": "The book of your deeds, enemies and lore.",
+  "when": {
+   "derived": "heirs",
+   "n": 1
+  },
+  "kind": "tab",
+  "hint": "Finish your first siege"
+ },
+ {
+  "id": "decrees",
+  "name": "Decrees",
+  "blurb": "Three deeds shown on the battle screen that pay extra Shards.",
+  "when": {
+   "claims": 5
+  },
+  "kind": "feature",
+  "hint": "Claim 5 deeds"
+ },
+ {
+  "id": "spoils",
+  "name": "Spoils",
+  "blurb": "Every boss lets you choose a spoil: a new card, a stronger card or a card to remove. This siege only.",
+  "when": {
+   "keys": [
+    "b"
+   ],
+   "n": 0
+  },
+  "kind": "feature",
+  "hint": "Defeat your first mini-boss"
+ },
+ {
+  "id": "heirlooms",
+  "name": "Relics",
+  "blurb": "Every third boss lets you choose one of three relics that change the rules in this siege.",
+  "when": {
+   "keys": [
+    "b:Hullgrim",
+    "b:Vitrex"
+   ],
+   "n": 1
+  },
+  "kind": "feature",
+  "hint": "Defeat the wave-30 boss"
+ },
+ {
+  "id": "dare",
+  "name": "The Dare and flasks",
+  "blurb": "Dare to fight an elite wave to choose a spoil, and carry flasks that work once.",
+  "when": {
+   "keys": [
+    "sp:heir"
+   ],
+   "n": 3
+  },
+  "kind": "feature",
+  "hint": "Take 3 relics"
+ },
+ {
+  "id": "birds",
+  "name": "Omen birds",
+  "blurb": "A raven sometimes crosses the map while you play. Tap the raven to choose a small bonus.",
+  "when": {
+   "derived": "realms",
+   "n": 2
+  },
+  "kind": "feature",
+  "hint": "Open your second realm"
+ }
+]

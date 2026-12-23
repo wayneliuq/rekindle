@@ -1,0 +1,205 @@
+{
+ "heirlooms": [
+  {
+   "id": "lantern",
+   "name": "Lantern of Brinewatch",
+   "icon": "🏮",
+   "text": "The first turret you build each wave costs 1 less."
+  },
+  {
+   "id": "coin",
+   "name": "Salt-Crusted Coin",
+   "icon": "🪙",
+   "text": "Discarding a card gives +1 more ◆."
+  },
+  {
+   "id": "bellrope",
+   "name": "Old Bell Rope",
+   "icon": "🔔",
+   "text": "Every 3rd wave you call, draw 1 more card."
+  },
+  {
+   "id": "spyglass",
+   "name": "Captain's Spyglass",
+   "icon": "🔭",
+   "text": "Your turrets get +1 range."
+  },
+  {
+   "id": "plumb",
+   "name": "Mason's Plumb",
+   "icon": "📐",
+   "text": "Traps and Monuments last 30% more waves."
+  },
+  {
+   "id": "feather",
+   "name": "Gull Feather",
+   "icon": "🪶",
+   "text": "Swift enemies take +30% damage."
+  },
+  {
+   "id": "barnacle",
+   "name": "Barnacle Plate",
+   "icon": "🛡",
+   "text": "Your turrets get +30% health."
+  },
+  {
+   "id": "lamp",
+   "name": "Keeper's Lamp",
+   "icon": "🕯",
+   "text": "Your hero's attacks give 1 more Soak."
+  },
+  {
+   "id": "quivers",
+   "name": "Twin Quivers",
+   "icon": "🏹",
+   "text": "Turrets that hit one enemy fire an extra shot every 4th volley."
+  },
+  {
+   "id": "conch",
+   "name": "Echoing Conch",
+   "icon": "🐚",
+   "text": "Your first spell each wave is cast again at half power."
+  },
+  {
+   "id": "signet",
+   "name": "Apprentice's Signet",
+   "icon": "💍",
+   "text": "Levelling up a turret gives back 1 ◆."
+  },
+  {
+   "id": "stormglass",
+   "name": "Stormglass",
+   "icon": "⚗",
+   "text": "Every 10 Affinity, you also draw 1 card."
+  },
+  {
+   "id": "chain",
+   "name": "Undertow Chain",
+   "icon": "⛓",
+   "text": "Drag also deals damage/second, more with each stack."
+  },
+  {
+   "id": "drum",
+   "name": "War Drum",
+   "icon": "🥁",
+   "text": "When you call a wave while enemies are still on the field, gain +1 ◆."
+  },
+  {
+   "id": "pin",
+   "name": "Cartographer's Pin",
+   "icon": "📍",
+   "text": "Open one more pad this siege."
+  },
+  {
+   "id": "dice",
+   "name": "Bone Dice",
+   "icon": "🎲",
+   "text": "Each wave you call, a random card in your hand costs 0."
+  },
+  {
+   "id": "locket",
+   "name": "Ember Locket",
+   "icon": "🔥",
+   "text": "When an enemy with Burn dies, the nearest enemy gets Burn 1."
+  },
+  {
+   "id": "cup",
+   "name": "Wellspring Cup",
+   "icon": "🏆",
+   "text": "+1 flask slot."
+  },
+  {
+   "id": "thorns",
+   "name": "Crown of Thorns",
+   "icon": "👑",
+   "text": "You deal 1.5× damage.",
+   "down": "Your fortress takes 1.5× damage."
+  },
+  {
+   "id": "glassheart",
+   "name": "Glass Heart",
+   "icon": "💎",
+   "text": "Spells deal double damage.",
+   "down": "Turrets deal 25% less damage."
+  },
+  {
+   "id": "tooth",
+   "name": "Leviathan Tooth",
+   "icon": "🦷",
+   "text": "Your most expensive turret fires twice as fast.",
+   "down": "Your other turrets deal 20% less damage."
+  },
+  {
+   "id": "hungry",
+   "name": "The Hungry Tide",
+   "icon": "🌊",
+   "text": "+1 max ◆.",
+   "down": "You draw 1 fewer card each wave (normally you draw 1)."
+  },
+  {
+   "id": "oathstone",
+   "name": "Oathstone",
+   "icon": "🗿",
+   "text": "Traps and Monuments last until the siege ends.",
+   "down": "Traps and Monuments cost 1 more."
+  },
+  {
+   "id": "sunken",
+   "name": "Sunken Crown",
+   "icon": "♛",
+   "text": "Every 10th wave, every card in your hand costs 0.",
+   "down": "You can't skip waves in this siege."
+  }
+ ],
+ "flasks": [
+  {
+   "id": "tide",
+   "name": "Tide Draught",
+   "icon": "💧",
+   "text": "Fill your mana to the max."
+  },
+  {
+   "id": "ink",
+   "name": "Seer's Ink",
+   "icon": "✒",
+   "text": "Draw 3 cards."
+  },
+  {
+   "id": "mortar",
+   "name": "Mortar Jar",
+   "icon": "🏺",
+   "text": "Heal your fortress by 30%."
+  },
+  {
+   "id": "storm",
+   "name": "Bottled Storm",
+   "icon": "⚡",
+   "text": "Stun every enemy for 2s."
+  },
+  {
+   "id": "lime",
+   "name": "Quicklime",
+   "icon": "🧂",
+   "text": "Your next card costs 0."
+  },
+  {
+   "id": "wine",
+   "name": "Rally Wine",
+   "icon": "🍷",
+   "text": "Your turrets deal +50% damage for 15s."
+  },
+  {
+   "id": "oil",
+   "name": "Lamp Oil",
+   "icon": "🪔",
+   "text": "Your hero is back at full health, even if knocked out."
+  },
+  {
+   "id": "spirit",
+   "name": "Forge Spirit",
+   "icon": "🔥",
+   "text": "Your next card costs 0 and is 3× stronger.",
+   "realm": 1
+  }
+ ]
+}

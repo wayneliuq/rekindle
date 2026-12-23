@@ -1,0 +1,153 @@
+class_name CardFace
+extends Control
+## One card. Small in the hand (picture, cost, name, numbers), or whole with its rules text.
+
+const SMALL := Vector2(250, 345)
+const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything on a whole card is placed on it
+
+var data := {}  ## name, cost, look (cheap, dear or ""), chips, poor, wait, mark
+var _sig := ""
+
+
+static func small(name: String, cost: String, chips: Array, width := 250.0) -> CardFace:
+	var c := CardFace.new()
+	c.set_width(width)
+	c.show_card({ "name": name, "cost": cost, "chips": chips })
+	return c
+
+
+func set_width(w: float) -> void:
+	size = SMALL * w / SMALL.x
+	custom_minimum_size = size
+	pivot_offset = size * Vector2(0.5, 0.9)
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+
+
+## Redraws only when something on the card changed.
+func show_card(next: Dictionary) -> void:
+	var sig := str(next)
+	if sig == _sig: return
+	_sig = sig
+	data = next
+	queue_redraw()
+
+
+func _draw() -> void:
+	var u := size.x / SMALL.x
+	var card: Dictionary = Cards.CARD.get(data.name, {})
+	var kind: String = card.get("type", "Spell")
+	var edge: Color = Look.TYPE_COLOR.get(kind, Look.BRONZE)
+	var shade := Color(0.5, 0.52, 0.58) if data.get("poor") else Color.WHITE
+	if data.get("mark"): draw_style_box(Look.box(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
+	draw_style_box(Look.box(Look.INK, edge * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
+	var pic := Art.card(data.name)
+	if pic: draw_texture_rect(pic, Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
+	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
+	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
+	_chips(Vector2(12, 314) * u, u, shade)
+	# the cost gem and the element, cut from the card frame
+	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade)
+	if card.get("element") == "Water": Art.element_sign(self, Vector2(221, 25) * u, 58 * u, shade)
+	var color := Color("2a1706")
+	if data.get("look") == "cheap": color = Color("07564a")
+	elif data.get("look") == "dear": color = Color("9c1d0c")
+	_center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), color)
+	if data.get("wait"):
+		draw_style_box(Look.box(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(226, 40) * u))
+		_center(Look.text, data.wait, Vector2(125, 192) * u, int(26 * u), Look.PAPER)
+
+
+func _name(r: Rect2, u: float, shade: Color) -> void:
+	var fs := int(30 * u)
+	var words: String = data.name
+	var lines := PackedStringArray([words])
+	if Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x:
+		var best := INF
+		for i in words.length():  # split where the two lines come out most even
+			if words[i] == " " and absf(i - words.length() * 0.5) < best:
+				best = absf(i - words.length() * 0.5)
+				lines = PackedStringArray([words.left(i), words.substr(i + 1)])
+	for i in lines.size(): _left(lines[i], Vector2(r.position.x + 4 * u, r.position.y + r.size.y * (i + 0.5 if lines.size() > 1 else 0.5) / lines.size()), fs, Look.PAPER * shade, r.size.x)
+
+
+func _chips(at: Vector2, u: float, shade: Color) -> void:
+	var fs := int(27 * u)
+	var list: Array = data.chips
+	var w := -5.0 * u
+	for c in list: w += 34 * u + Look.bold.get_string_size(c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 14 * u
+	var fit := minf(1.0, 234 * u / maxf(1.0, w))
+	var x := at.x
+	for c in list:
+		var tw := Look.bold.get_string_size(c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * fit)).x
+		var r := Rect2(x, at.y - 19 * u, 34 * u * fit + tw + 8 * u * fit, 38 * u)
+		draw_style_box(Look.box(c.c * shade, Color.TRANSPARENT, 0, int(8 * u)), r)
+		draw_texture_rect(Art.icon(c.icon), Rect2(x + 3 * u * fit, at.y - 14 * u * fit, 28 * u * fit, 28 * u * fit), false, shade)
+		draw_string(Look.bold, Vector2(x + 33 * u * fit, at.y + 10 * u * fit), c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * fit), Color.WHITE * shade)
+		x += r.size.x + 5 * u * fit
+
+
+## Names and numbers start at the left edge, the part of a card that stays in sight when others lie on top of it.
+func _left(words: String, at: Vector2, fs: int, color: Color, most: float) -> void:
+	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if w > most: fs = int(fs * most / w)
+	draw_string(Look.bold, at + Vector2(0, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+
+
+func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, most := 9999.0) -> void:
+	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if w > most:
+		fs = int(fs * most / w)
+		w = most
+	draw_string(font, at + Vector2(-w * 0.5, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+
+
+## The whole card in its frame. `tapped` gets a tapped keyword.
+static func whole(s: Dictionary, name: String, cost: String, width: float, tapped: Callable) -> Control:
+	var u := width / WHOLE.x
+	var card: Dictionary = Cards.CARD.get(name, {})
+	var root := Control.new()
+	root.custom_minimum_size = WHOLE * u
+	root.mouse_filter = MOUSE_FILTER_IGNORE
+	var pic := TextureRect.new()
+	pic.texture = Art.card(name)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.position = Vector2(110, 110) * u
+	pic.size = Vector2(752, 676) * u
+	pic.mouse_filter = MOUSE_FILTER_IGNORE
+	root.add_child(pic)
+	var frame := TextureRect.new()
+	frame.texture = Art.tex("ui/card-front.webp")
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.size = WHOLE * u
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
+	root.add_child(frame)
+	if card.get("element") != "Water":  # the frame has the water sign on it; other cards get a plain bronze plate
+		var plate := Panel.new()
+		plate.add_theme_stylebox_override("panel", Look.box(Color("7a5524"), Look.BRONZE, int(14 * u), 200))
+		plate.position = Vector2(744, 30) * u
+		plate.size = Vector2(198, 198) * u
+		plate.mouse_filter = MOUSE_FILTER_IGNORE
+		root.add_child(plate)
+	var put := func(l: Label, r: Rect2) -> void:
+		l.position = r.position * u
+		l.size = r.size * u
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		root.add_child(l)
+	put.call(Look.label(cost, int(118 * u), Color("2a1706"), Look.bold), Rect2(30, 60, 200, 140))
+	put.call(Look.label(name, int((68 if name.length() < 20 else 54) * u), Look.PAPER, Look.title), Rect2(105, 797, 762, 94))
+	put.call(Look.label(Words.type_line(s, name), int(36 * u), Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE), Look.bold), Rect2(140, 928, 692, 48))
+	var text := Words.now_text(s, name)
+	var fs := 46
+	if text.length() > 230: fs = 30
+	elif text.length() > 170: fs = 34
+	elif text.length() > 120: fs = 39
+	var rules := Look.rich("[center]" + Words.rules(text, int(fs * u)) + "[/center]", int(fs * u), Look.PAPER, tapped)
+	rules.position = Vector2(166, 980) * u
+	rules.size = Vector2(640, 200) * u
+	root.add_child(rules)
+	return root

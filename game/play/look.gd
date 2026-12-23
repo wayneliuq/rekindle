@@ -1,0 +1,141 @@
+class_name Look
+## The game's look outside the map: colours, fonts and the ready-made pieces every screen is built from.
+
+const INK := Color("0b131c")
+const PANEL := Color("121d29")
+const SLATE := Color("2a394b")
+const BRONZE := Color("c4934a")
+const GOLD := Color("f1c56c")
+const PAPER := Color("efe3c8")
+const DIM := Color("9fb0b8")
+const SEA := Color("6fe0d0")
+const CORAL := Color("f0785a")
+const GREEN := Color("7fe0a0")
+const EDGE := 40.0  ## space kept free at the sides of the screen
+const TYPE_ORDER := { "Turret": 0, "Equip": 1, "Trap": 2, "Monument": 3, "Spell": 4 }
+const TYPE_COLOR := { "Turret": Color("e8b65a"), "Equip": Color("d99a66"), "Trap": Color("c77a5c"), "Monument": Color("b9b6c9"), "Spell": Color("6fd3cf") }
+
+static var title: Font
+static var text: Font
+static var bold: Font
+
+
+static func boot() -> void:
+	if text: return
+	title = load("res://ui/fonts/grenze-gotisch-latin-700-normal.woff2")
+	text = load("res://ui/fonts/rubik-latin-400-normal.woff2")
+	bold = load("res://ui/fonts/rubik-latin-600-normal.woff2")
+
+
+## A theme for the plain controls (labels, buttons, scroll bars), so each screen only sets what is special to it.
+static func theme() -> Theme:
+	boot()
+	var t := Theme.new()
+	t.default_font = text
+	t.default_font_size = 38
+	t.set_color("font_color", "Label", PAPER)
+	t.set_color("default_color", "RichTextLabel", PAPER)
+	t.set_font("normal_font", "RichTextLabel", text)
+	t.set_font("bold_font", "RichTextLabel", bold)
+	for kind in ["Button"]:
+		t.set_font("font", kind, bold)
+		t.set_font_size("font_size", kind, 40)
+		t.set_color("font_color", kind, PAPER)
+		t.set_color("font_disabled_color", kind, Color(PAPER, 0.4))
+		t.set_color("font_pressed_color", kind, GOLD)
+		t.set_color("font_hover_color", kind, PAPER)
+		t.set_stylebox("normal", kind, box(Color(SLATE, 0.92), BRONZE, 3, 22, 26))
+		t.set_stylebox("hover", kind, box(Color(SLATE, 0.92), BRONZE, 3, 22, 26))
+		t.set_stylebox("pressed", kind, box(Color(INK, 0.95), GOLD, 3, 22, 26))
+		t.set_stylebox("disabled", kind, box(Color(PANEL, 0.8), Color(BRONZE, 0.35), 3, 22, 26))
+		t.set_stylebox("focus", kind, StyleBoxEmpty.new())
+	return t
+
+
+static func box(fill: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20, pad := 0) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = fill
+	b.border_color = edge
+	b.set_border_width_all(width)
+	b.set_corner_radius_all(round_)
+	b.set_content_margin_all(pad)
+	b.anti_aliasing_size = 1.5
+	return b
+
+
+static func label(words: String, size := 38, color := PAPER, font: Font = null) -> Label:
+	var l := Label.new()
+	l.text = words
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	if font: l.add_theme_font_override("font", font)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## Text that wraps, with icons and tappable keywords. `tapped` gets the keyword.
+static func rich(bb: String, size := 36, color := PAPER, tapped := Callable()) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.add_theme_font_size_override("normal_font_size", size)
+	r.add_theme_font_size_override("bold_font_size", size)
+	r.add_theme_color_override("default_color", color)
+	r.meta_underlined = true
+	r.mouse_filter = Control.MOUSE_FILTER_PASS if tapped.is_valid() else Control.MOUSE_FILTER_IGNORE
+	if tapped.is_valid(): r.meta_clicked.connect(tapped)
+	r.text = bb
+	return r
+
+
+static func button(words: String, press: Callable, big := false) -> Button:
+	var b := Button.new()
+	b.text = words
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.y = 150 if big else 116
+	if big:
+		b.add_theme_font_override("font", title)
+		b.add_theme_font_size_override("font_size", 72)
+		b.add_theme_color_override("font_color", Color("2a1a08"))
+		b.add_theme_color_override("font_hover_color", Color("2a1a08"))
+		b.add_theme_stylebox_override("normal", gold_box())
+		b.add_theme_stylebox_override("hover", gold_box())
+		b.add_theme_stylebox_override("pressed", gold_box(0.82))
+	b.pressed.connect(press)
+	return b
+
+
+static func gold_box(light := 1.0) -> StyleBoxFlat:
+	var b := box(Color("e0a94c") * Color(light, light, light), Color("6b4517"), 5, 26, 20)
+	b.shadow_color = Color(1.0, 0.72, 0.3, 0.22)
+	b.shadow_size = 18
+	return b
+
+
+static func icon(name: String, size := 48.0) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = Art.icon(name)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(size, size)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+## 950, 12.3k, 4.1M: numbers that fit on a card or a counter.
+static func short(n: float) -> String:
+	var a := absf(n)
+	if a < 1000.0: return str(int(roundf(n)))
+	for unit in [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]]:
+		if a >= unit[0]:
+			var v: float = n / unit[0]
+			return (("%.1f" if absf(v) < 10.0 else "%.0f") % v) + unit[1]
+	return ""
+
+
+static func clear(node: Node) -> void:
+	for c in node.get_children():
+		node.remove_child(c)
+		c.queue_free()

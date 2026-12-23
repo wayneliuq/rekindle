@@ -1,0 +1,107 @@
+[
+ {
+  "name": "Patient Steward",
+  "collection": "vaelbrine",
+  "stat": "Autoplay speed",
+  "step": 15,
+  "unit": "%",
+  "lever": "autoRate",
+  "perLevel": "Autoplay plays cards 15% faster per level. It starts at 1 card every 2 minutes."
+ },
+ {
+  "name": "Quick Study",
+  "collection": "vaelbrine",
+  "stat": "XP",
+  "step": 5,
+  "unit": "%",
+  "lever": "xp",
+  "perLevel": "+5% XP per level."
+ },
+ {
+  "name": "Long Watch",
+  "collection": "vaelbrine",
+  "stat": "Earns while away",
+  "step": 0.5,
+  "unit": "h",
+  "perLevel": "Keep earning 30 minutes longer while away, per level. It starts at 12 hours."
+ },
+ {
+  "name": "Spark Coffers",
+  "collection": "vaelbrine",
+  "stat": "Sparks",
+  "step": 4,
+  "unit": "%",
+  "lever": "embers",
+  "perLevel": "+4% Sparks per level."
+ },
+ {
+  "name": "Masonry",
+  "collection": "vaelbrine",
+  "stat": "Fortress health",
+  "step": 10,
+  "unit": "%",
+  "lever": "fortHp",
+  "perLevel": "Fortress health +10% per level."
+ },
+ {
+  "name": "Lantern Oil",
+  "collection": "vaelbrine",
+  "stat": "Hero health",
+  "step": 10,
+  "unit": "%",
+  "lever": "heroHp",
+  "perLevel": "Hero health +10% per level."
+ },
+ {
+  "name": "Siege Engines",
+  "collection": "vaelbrine",
+  "stat": "Turret damage",
+  "step": 5,
+  "unit": "%",
+  "lever": "towerDmg",
+  "perLevel": "Turret damage +5% per level."
+ },
+ {
+  "name": "Shard Press",
+  "collection": "vaelbrine",
+  "stat": "Shards from extra copies",
+  "step": 5,
+  "unit": "%",
+  "perLevel": "+5% Shards per level from extra copies that melt."
+ },
+ {
+  "name": "Alchemy",
+  "collection": "vulkrave",
+  "stat": "Status strength",
+  "step": 5,
+  "unit": "%",
+  "lever": "statusPow",
+  "perLevel": "Every status is 5% stronger per level."
+ },
+ {
+  "name": "Tempered Glass",
+  "collection": "vulkrave",
+  "stat": "Hero damage",
+  "step": 5,
+  "unit": "%",
+  "lever": "heroDmg",
+  "perLevel": "Hero damage +5% per level."
+ },
+ {
+  "name": "Forge Bellows",
+  "collection": "vulkrave",
+  "stat": "Heat speed",
+  "step": 5,
+  "unit": "%",
+  "perLevel": "Heat builds 5% faster per level."
+ },
+ {
+  "name": "Spellwright",
+  "collection": "vulkrave",
+  "stat": "Spell damage",
+  "step": 5,
+  "unit": "%",
+  "lever": "spellDmg",
+  "perLevel": "Spell damage +5% per level."
+ }
+]

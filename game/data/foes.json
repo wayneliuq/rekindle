@@ -1,0 +1,452 @@
+[
+ {
+  "id": "vae:mob",
+  "realm": 0,
+  "name": "Drowned",
+  "tag": "Sailors of the Sunken Coast",
+  "trait": "No tricks. Just many.",
+  "boss": false,
+  "lore": [
+   "They walk out of the surf in their old coats.",
+   "Some still clutch the oars they drowned with.",
+   "They don't hate you. They just want to come home.",
+   "Salt has eaten their names off their tags.",
+   "When the fog lifts, they lie down in the sand again."
+  ]
+ },
+ {
+  "id": "vae:swift",
+  "realm": 0,
+  "name": "Mist Eel",
+  "tag": "Fast and slippery",
+  "trait": "Swift: runs past turrets to your fortress.",
+  "boss": false,
+  "lore": [
+   "Long as a rowboat, quick as a gull.",
+   "They ride the fog like a current.",
+   "Slows catch them; nothing else does.",
+   "Fishermen called them the lantern thieves.",
+   "They glow faintly just before they strike."
+  ]
+ },
+ {
+  "id": "vae:arm",
+  "realm": 0,
+  "name": "Reef Crab",
+  "tag": "Shelled and stubborn",
+  "trait": "Armoured: stops Pierce shots.",
+  "boss": false,
+  "lore": [
+   "Their shells are older than the castle.",
+   "Arrows bounce; splash does not.",
+   "They scuttle sideways, then all at once forwards.",
+   "Barnacles grow on barnacles on them.",
+   "Boiled, they'd feed a garrison. Nobody has tried."
+  ]
+ },
+ {
+  "id": "vae:ranged",
+  "realm": 0,
+  "name": "Harpooner",
+  "tag": "Throws from a distance",
+  "trait": "Ranged: shoots turrets in range as it walks, then your fortress.",
+  "boss": false,
+  "lore": [
+   "They kept their harpoons when they drowned.",
+   "They aim for the tallest thing they see.",
+   "Off-path turrets are no safer from them.",
+   "Rope still trails from every throw.",
+   "Kill them first, the old wardens said."
+  ]
+ },
+ {
+  "id": "Skerrow",
+  "realm": 0,
+  "name": "Skerrow",
+  "tag": "the Fog Runner",
+  "trait": "Swift, but stops to fight your turrets.",
+  "boss": true,
+  "lore": [
+   "First of the fog-born to reach the walls.",
+   "Never stops, never turns.",
+   "Its footprints fill with mist.",
+   "Slow it, and it is just a big eel.",
+   "The bell ringers fear the sound of it."
+  ]
+ },
+ {
+  "id": "Barnacus",
+  "realm": 0,
+  "name": "Barnacus",
+  "tag": "the Bloated Tide",
+  "trait": "Huge health.",
+  "boss": true,
+  "lore": [
+   "A whale-sized heap of wet shell.",
+   "It takes a siege to sink it.",
+   "Every hit sloshes.",
+   "It smells like low tide in summer.",
+   "When it falls, the beach rises."
+  ]
+ },
+ {
+  "id": "Hullgrim",
+  "realm": 0,
+  "name": "Hullgrim",
+  "tag": "the Barnacled Knight",
+  "trait": "Armoured.",
+  "boss": true,
+  "lore": [
+   "Once a captain. Now a hull with legs.",
+   "Its armour is the ship it sank with.",
+   "Piercing shots ring off it.",
+   "It still salutes the walls before charging.",
+   "Its sword is an anchor."
+  ]
+ },
+ {
+  "id": "Skerrow's Brood",
+  "realm": 0,
+  "name": "Skerrow's Brood",
+  "tag": "Fog Runners",
+  "trait": "Three Swift runners.",
+  "boss": true,
+  "lore": [
+   "Three of them, never one.",
+   "They split around towers like water.",
+   "Kill the first and the others run faster.",
+   "They hatch in the fog banks offshore.",
+   "Their mother was Skerrow. Or so the songs say."
+  ]
+ },
+ {
+  "id": "Drownmother",
+  "realm": 0,
+  "name": "Drownmother",
+  "tag": "Queen of the Undertow",
+  "trait": "Swift, then Armoured, then huge health.",
+  "boss": true,
+  "lore": [
+   "She called every drowned sailor home.",
+   "Three shapes, one hunger.",
+   "The sea rises when she walks.",
+   "Her crown is a ring of shipwrecks.",
+   "Beating her opens the road to the glass."
+  ]
+ },
+ {
+  "id": "vul:mob",
+  "realm": 1,
+  "name": "Glassborn",
+  "tag": "Walkers of the dunes",
+  "trait": "No tricks. Just many.",
+  "boss": false,
+  "lore": [
+   "Sand fused by an old sun into people-shapes.",
+   "They chime when they walk.",
+   "Heat makes them glow; water makes them crack.",
+   "They don't bleed. They chip.",
+   "At night they sing in thin glass voices."
+  ]
+ },
+ {
+  "id": "vul:swift",
+  "realm": 1,
+  "name": "Dune Skitter",
+  "tag": "Quick across hot sand",
+  "trait": "Swift: runs past turrets to your fortress.",
+  "boss": false,
+  "lore": [
+   "Six legs, no shadow.",
+   "They run so the sand can't burn them.",
+   "Drag and Moats bog them down.",
+   "Their shells catch the light like mirrors.",
+   "They smell water from a mile off."
+  ]
+ },
+ {
+  "id": "vul:arm",
+  "realm": 1,
+  "name": "Kiln Guard",
+  "tag": "Fired twice",
+  "trait": "Armoured: stops Pierce shots.",
+  "boss": false,
+  "lore": [
+   "Baked in the temple kilns until hard as iron.",
+   "Scorch strips their glaze away.",
+   "They march in perfect lines.",
+   "Their faces are temple masks.",
+   "Steam cracks them open."
+  ]
+ },
+ {
+  "id": "vul:ranged",
+  "realm": 1,
+  "name": "Sun Slinger",
+  "tag": "Hurls molten glass",
+  "trait": "Ranged: shoots turrets in range as it walks, then your fortress.",
+  "boss": false,
+  "lore": [
+   "They lob droplets of liquid glass.",
+   "Every shot hardens where it lands.",
+   "They pick off off-path turrets too.",
+   "Their slings are made of sunlight, the priests claim.",
+   "Kill them first: the old rule holds."
+  ]
+ },
+ {
+  "id": "vul:shatter",
+  "realm": 1,
+  "name": "Shatterling",
+  "tag": "Breaks into pieces",
+  "trait": "Shattering: splits into 2 Shardlings when it dies.",
+  "boss": false,
+  "lore": [
+   "Too brittle to die all at once.",
+   "Each hit spiders it with cracks.",
+   "It bursts into smaller, angrier glass.",
+   "Splash damage is its worst enemy.",
+   "The dunes are full of its pieces."
+  ]
+ },
+ {
+  "id": "vul:shard",
+  "realm": 1,
+  "name": "Shardling",
+  "tag": "What's left",
+  "trait": "Small, weak, and many.",
+  "boss": false,
+  "lore": [
+   "A shard with legs.",
+   "Born when a Shatterling falls.",
+   "Weak alone, nasty in a crowd.",
+   "They glitter as they come.",
+   "Sweep them up before they reach the walls."
+  ]
+ },
+ {
+  "id": "Sirocco",
+  "realm": 1,
+  "name": "Sirocco",
+  "tag": "the Sand Runner",
+  "trait": "Swift, and dashes ahead every 12s.",
+  "boss": true,
+  "lore": [
+   "Fastest thing in the Glass Desert.",
+   "It dashes in bursts, a sandstorm in a body.",
+   "Slows don't stop the dash, only shorten it.",
+   "Its trail stays hot for hours.",
+   "Caravans paint its eyes on their wheels."
+  ]
+ },
+ {
+  "id": "Shardmaw",
+  "realm": 1,
+  "name": "Shardmaw",
+  "tag": "the Glass Colossus",
+  "trait": "Huge health, and splits into 4 Shardlings when it dies.",
+  "boss": true,
+  "lore": [
+   "A hill of glass that walks.",
+   "When it breaks, it breaks into more of itself.",
+   "Big splash, bigger patience.",
+   "It hums at a pitch only dogs hear.",
+   "Its fall leaves a field of knives."
+  ]
+ },
+ {
+  "id": "Vitrex",
+  "realm": 1,
+  "name": "Vitrex",
+  "tag": "the Mirror Knight",
+  "trait": "Armoured. Every 20s, its Mirror Shield blocks one spell.",
+  "boss": true,
+  "lore": [
+   "Polished until the sun can't look at it.",
+   "Its shield drinks the first spell it sees.",
+   "Bait it with a cheap spell first.",
+   "It admires its reflection in every blade.",
+   "Its armour has no seams."
+  ]
+ },
+ {
+  "id": "Sirocco's Pack",
+  "realm": 1,
+  "name": "Sirocco's Pack",
+  "tag": "Sand Runners",
+  "trait": "Three Swift runners.",
+  "boss": true,
+  "lore": [
+   "Sirocco never runs alone for long.",
+   "Three dust trails on the horizon.",
+   "They dash together.",
+   "Moats catch them; walls don't.",
+   "Their howl is wind through glass."
+  ]
+ },
+ {
+  "id": "Solmara",
+  "realm": 1,
+  "name": "Solmara",
+  "tag": "the Sun Tyrant",
+  "trait": "Swift, then Armoured, then huge health. Every 20s, her Heat Wave sends your strongest turret back to your hand.",
+  "boss": true,
+  "lore": [
+   "She ruled the sun temples before the glass.",
+   "Her heat sends towers back to your hand.",
+   "Three shapes, three suns.",
+   "The dunes kneel as she passes.",
+   "Beyond her, the next realm waits."
+  ]
+ },
+ {
+  "id": "thm:mob",
+  "realm": 2,
+  "name": "Ploughhand",
+  "tag": "Labourers of the Hedge Country",
+  "trait": "No tricks. Just many.",
+  "boss": false,
+  "lore": [
+   "They still walk the furrows at dawn.",
+   "Their boots are full of the same field.",
+   "They kept working after the farmers stopped paying.",
+   "Some still carry their dinner, wrapped in cloth.",
+   "They nod to you as they come."
+  ]
+ },
+ {
+  "id": "thm:swift",
+  "realm": 2,
+  "name": "Hare",
+  "tag": "Fast, low, many",
+  "trait": "Swift: runs past turrets to your fortress.",
+  "boss": false,
+  "lore": [
+   "The hares were kindled for the coursing.",
+   "Nothing catches them now.",
+   "They run in the old field patterns.",
+   "Drag them and they bunch.",
+   "The dogs gave up first."
+  ]
+ },
+ {
+  "id": "thm:arm",
+  "realm": 2,
+  "name": "Ox",
+  "tag": "Draught beasts in yoke-iron",
+  "trait": "Armoured: stops Pierce shots.",
+  "boss": false,
+  "lore": [
+   "Shod in iron for the heavy clay.",
+   "Patient as they ever were.",
+   "The yoke-iron rusted on.",
+   "They lean into arrows like into wind.",
+   "Thorns get under the iron."
+  ]
+ },
+ {
+  "id": "thm:ranged",
+  "realm": 2,
+  "name": "Stone-Picker",
+  "tag": "They clear the fields",
+  "trait": "Ranged: shoots turrets in range as it walks, then your fortress.",
+  "boss": false,
+  "lore": [
+   "Every child picked stones from the fields once.",
+   "These never stopped.",
+   "They aim better now.",
+   "The pile by the gate is ammunition.",
+   "They pick up what you throw back."
+  ]
+ },
+ {
+  "id": "thm:burrow",
+  "realm": 2,
+  "name": "Furrower",
+  "tag": "Ploughmen who never stopped ploughing",
+  "trait": "Burrowing: digs under the path, where nothing can hit it, and comes up further down.",
+  "boss": false,
+  "lore": [
+   "They plough under the road now.",
+   "You can hear the coulter in the ground.",
+   "They come up where the soil is soft.",
+   "Traps where they surface catch them.",
+   "The holloways sink a little more every year."
+  ]
+ },
+ {
+  "id": "The Yoke",
+  "realm": 2,
+  "name": "The Yoke",
+  "tag": "two plough oxen chained together",
+  "trait": "Two oxen at once. When one ox dies, the other turns Swift.",
+  "boss": true,
+  "lore": [
+   "Yoked in 940 and never unyoked.",
+   "When one falls the other bolts.",
+   "They still pull the old plough line.",
+   "The chain is older than the oxen.",
+   "Kill them close together."
+  ]
+ },
+ {
+  "id": "The Tattered Man",
+  "realm": 2,
+  "name": "The Tattered Man",
+  "tag": "the scarecrow of Long Acre",
+  "trait": "Huge health. Every 20s, its crows take 3 waves of growth from your most-grown turret.",
+  "boss": true,
+  "lore": [
+   "It was set to guard the barley.",
+   "The crows were always his.",
+   "Root Anchors keep the crows off.",
+   "It wears a dead farmer’s coat.",
+   "It never stopped guarding."
+  ]
+ },
+ {
+  "id": "Coulter",
+  "realm": 2,
+  "name": "Coulter",
+  "tag": "the Ploughman",
+  "trait": "Armoured. Burrows every 15s and makes enemies around him walk faster.",
+  "boss": true,
+  "lore": [
+   "Named for the blade on his plough.",
+   "He ploughs under your towers.",
+   "The others walk his furrow.",
+   "Flares bring him up.",
+   "He cut the first holloway."
+  ]
+ },
+ {
+  "id": "The Gleaners",
+  "realm": 2,
+  "name": "The Gleaners",
+  "tag": "what follows the harvest",
+  "trait": "Three Swift gleaners. They eat Seeds and thorn patches they walk over.",
+  "boss": true,
+  "lore": [
+   "They pick the field clean.",
+   "Seeds are their favourite.",
+   "They come in threes.",
+   "They leave nothing behind.",
+   "Kill them before they reach the patches."
+  ]
+ },
+ {
+  "id": "The Hayward",
+  "realm": 2,
+  "name": "The Hayward",
+  "tag": "keeper of the hedges",
+  "trait": "Burrowing, then Thorns, then huge health. Every 20s, his hedge blocks the path and takes your turrets' shots.",
+  "boss": true,
+  "lore": [
+   "He still walks his bounds.",
+   "Every hedge in Thornmarch is his.",
+   "His hedges stop shots; cut them down.",
+   "He was kindled to keep the bounds forever.",
+   "Beyond him, the next realm waits."
+  ]
+ }
+]

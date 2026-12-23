@@ -1,0 +1,276 @@
+class_name Hud
+extends Control
+## Everything around the map. What you only read sits at the top; what you use each turn (health, coming waves, mana, Affinity, the
+## call button) sits together above the hand. Every counter can be tapped and says what it is.
+
+signal tapped(what: String)
+signal missed(at: Vector2)  ## a tap on the map
+
+const DOCK := 790.0  ## height of the part below the map
+
+var s: Dictionary
+var d: Dictionary
+var view := {}  ## what play.gd adds: speed, paused, call (big, small, kind), slow
+var _zones: Array = []
+var _held := ""
+var _lit := {}  ## counters that just changed, for a short glow
+var _was := {}
+var _time := 0.0
+
+
+func dock_y() -> float:
+	return size.y - DOCK
+
+
+func glow(what: String) -> void:
+	_lit[what] = 1.0
+
+
+func refresh() -> void:
+	for key in ["mana", "aff"]:
+		if _was.get(key, s[key]) < s[key]: glow(key)
+		_was[key] = s[key]
+	queue_redraw()
+
+
+func _process(dt: float) -> void:
+	_time += dt
+	if s.is_empty(): return
+	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
+	queue_redraw()
+
+
+func zone(what: String) -> Rect2:
+	for z in _zones:
+		if z[1] == what: return z[0]
+	return Rect2()
+
+
+func _gui_input(ev: InputEvent) -> void:
+	if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT): return
+	var hit := ""
+	for z in _zones:
+		if z[0].has_point(ev.position): hit = z[1]
+	if ev.pressed: _held = hit if hit else "-"
+	else:
+		if hit and hit == _held: tapped.emit(hit)
+		elif not hit and _held == "-" and ev.position.y < dock_y(): missed.emit(ev.position)
+		_held = ""
+	accept_event()
+
+
+func _put(r: Rect2, what: String) -> void:
+	_zones.append([r, what])
+
+
+func _t(at: Vector2, words: String, fs: int, color := Look.PAPER, font: Font = null, align := 0) -> float:
+	if font == null: font = Look.bold
+	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(font, at - Vector2(w * align * 0.5, 0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+	return w
+
+
+func _i(name: String, at: Vector2, n: float, tint := Color.WHITE) -> void:
+	var t := Art.icon(name)
+	if t: draw_texture_rect(t, Rect2(at, Vector2(n, n)), false, tint)
+
+
+func _fade(r: Rect2, a: Color, b: Color) -> void:
+	draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]), PackedColorArray([a, a, b, b]))
+
+
+func _draw() -> void:
+	if s.is_empty(): return
+	_zones.clear()
+	_top()
+	_side()
+	_dock()
+
+
+# ---------------- the top: read only ----------------
+func _top() -> void:
+	_fade(Rect2(0, 0, size.x, 176), Look.INK, Look.INK)
+	_fade(Rect2(0, 176, size.x, 230), Look.INK, Color(Look.INK, 0.0))
+	var y := 200.0
+	_t(Vector2(Look.EDGE, y - 4), view.place[0], 58, Look.PAPER, Look.title)
+	_t(Vector2(Look.EDGE, y + 38), "Year " + J.s(view.place[1]), 30, Look.DIM, Look.text)
+	var x := size.x - 130.0
+	draw_style_box(Look.box(Color(Look.SLATE, 0.8), Color(Look.BRONZE, 0.7), 2, 20), Rect2(x, y - 56, 90, 90))
+	for i in 3: draw_line(Vector2(x + 24, y - 34 + i * 22), Vector2(x + 66, y - 34 + i * 22), Look.PAPER, 5)
+	_put(Rect2(x - 10, y - 70, 130, 120), "menu")
+	x -= 24.0
+	var live := 0.0 if view.over else 1.0  # once the castle falls, its gains are already in the dynasty
+	var xp: Dictionary = Dynasty.level_preview(d, d.xp + s.xp * live)
+	var level := J.s(d.level) + (" +" + J.s(xp.gain) if xp.gain else "")
+	for c in [["sparks", "embers", Look.short(d.embers + s.embers * live)], ["level", "xp", level], ["wave", "call-wave", J.s(s.wave)]]:
+		var w := 60.0 + Look.bold.get_string_size(c[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
+		x -= w
+		_i(c[1], Vector2(x, y - 34), 46)
+		_t(Vector2(x + 52, y + 4), c[2], 42)
+		if c[0] == "level":
+			draw_rect(Rect2(x, y + 20, w - 10, 7), Color(Look.SLATE, 0.9))
+			draw_rect(Rect2(x, y + 20, (w - 10) * (1.0 if xp.capped else clampf(xp.into / xp.need, 0, 1)), 7), Look.GREEN)
+		_put(Rect2(x - 12, y - 66, w + 20, 116), c[0])
+		x -= 26.0
+	# a living boss has its health across the top
+	for e in s.enemies:
+		if e.get("boss") and not e.dead:
+			var r := Rect2(170, 300, size.x - 340, 26)
+			_t(Vector2(size.x * 0.5, 288), e.boss, 50, Look.CORAL, Look.title, 1)
+			draw_style_box(Look.box(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
+			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * e.hp / e.max), r.size.y)))
+			break
+
+
+## Speed, autoplay and pause, over the sea where nothing happens. Spells that last sit on the other side.
+func _side() -> void:
+	var x := size.x - 118.0
+	var y := 640.0
+	for b in [["speed", "×" + str(view.speed), view.speed > 1], ["auto", "Auto", d.autoplay], ["pause", "", view.paused]]:
+		var r := Rect2(x, y, 94, 94)
+		draw_style_box(Look.box(Color(Look.INK, 0.72), Look.GOLD if b[2] else Color(Look.BRONZE, 0.55), 4 if b[2] else 2, 47), r)
+		var c := Look.GOLD if b[2] else Look.PAPER
+		if b[0] != "pause": _t(r.get_center() + Vector2(0, 12), b[1], 38 if b[0] == "speed" else 30, c, null, 1)
+		elif view.paused: draw_colored_polygon(PackedVector2Array([r.get_center() + Vector2(-12, -20), r.get_center() + Vector2(22, 0), r.get_center() + Vector2(-12, 20)]), c)
+		else:
+			for i in 2: draw_rect(Rect2(r.get_center() + Vector2(-16 + i * 20, -18), Vector2(11, 36)), c)
+		_put(r.grow(8), b[0])
+		y += 116.0
+	y = 640.0
+	for l in s.lasting:
+		var r := Rect2(24, y, 104, 94)
+		var pic := Art.card(l.name)
+		draw_style_box(Look.box(Look.INK, Look.SEA, 3, 14), r.grow(3))
+		if pic: draw_texture_rect(pic, r, false)
+		draw_style_box(Look.box(Color(Look.INK, 0.85), Color.TRANSPARENT, 0, 10), Rect2(r.position + Vector2(26, 56), Vector2(78, 38)))
+		_i("timer", r.position + Vector2(30, 60), 30)
+		_t(r.position + Vector2(66, 87), J.s(Siege.waves_left(s, l)), 32)
+		_put(r.grow(8), "lasting:" + l.name)
+		y += 116.0
+
+
+# ---------------- the dock: what you use each turn ----------------
+func _dock() -> void:
+	var y := dock_y()
+	_fade(Rect2(0, y - 30, size.x, 30), Color(Look.INK, 0.0), Color(Look.INK, 0.9))
+	_fade(Rect2(0, y, size.x, size.y - y), Color("16222f"), Color("0a1119"))
+	draw_rect(Rect2(0, y, size.x, 4), Look.BRONZE)
+	_put(Rect2(0, y, size.x, size.y - y), "")
+	# health
+	var r := Rect2(Look.EDGE + 58, y + 26, size.x - Look.EDGE * 2 - 58, 46)
+	_i("health", Vector2(Look.EDGE, y + 24), 50)
+	draw_style_box(Look.box(Color("0a1016"), Color(Look.BRONZE, 0.8), 3, 14), r.grow(4))
+	var part := clampf(s.fort.hp / s.fort.max, 0.0, 1.0)
+	if part > 0.0: draw_style_box(Look.box(Color("4fae78") if part > 0.35 else Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
+	if s.fort.shield > 0.0: draw_style_box(Look.box(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
+	_t(r.get_center() + Vector2(0, 13), "%s / %s" % [Look.short(s.fort.hp), Look.short(s.fort.max)], 36, Color.WHITE, null, 1)
+	_put(Rect2(0, y + 10, size.x, 76), "health")
+	_waves(y + 92)
+	_mana(Vector2(Look.EDGE, y + 186))
+	_call(Rect2(size.x - Look.EDGE - 470, y + 170, 470, 158))
+
+
+## The next waves: what is special about each. Orange means one of your Traps is strong against it.
+func _waves(y: float) -> void:
+	var have := {}
+	for f in s.back:
+		if f != null: have[Siege.sign_of(s, f.card.name)] = true
+	for c in s.hand: have[Siege.sign_of(s, c.name)] = true
+	var x := Look.EDGE
+	for n in int(Num.N.previewWaves):
+		var p: Dictionary = Siege.preview_wave(s, n)
+		var bits := []
+		if p.boss: bits.append([p.boss if n == 0 else "Boss", have.has("elite"), true])
+		for sign_ in ["elite", "swift", "armour", "ranged", "crowd"]:
+			var v = p[sign_]
+			if J.t(v): bits.append([Words.SIGNS[sign_] + (" " + J.s(p.mobs if v is bool else v) if n == 0 and sign_ != "elite" else ""), have.has(sign_), false])
+		if bits.is_empty(): bits.append(["Normal", false, false])
+		var words: String = ", ".join(bits.map(func(b): return b[0]))
+		var color := Look.PAPER if n == 0 else Look.DIM
+		if bits.any(func(b): return b[1]): color = Color("ffa24a")
+		elif p.boss: color = Look.CORAL
+		var lead := ("Next " if n == 0 else "") + J.s(p.w)
+		var w := Look.bold.get_string_size(lead, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + Look.text.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 44
+		if x + w > size.x - 20.0: break
+		draw_style_box(Look.box(Color(Look.SLATE, 0.75 if n == 0 else 0.4), Color.TRANSPARENT, 0, 14), Rect2(x, y, w, 54))
+		var lw := _t(Vector2(x + 14, y + 38), lead, 30, Look.GOLD if n == 0 else Look.DIM)
+		_t(Vector2(x + 28 + lw, y + 38), words, 30, color, Look.text)
+		x += w + 12
+	_put(Rect2(0, y - 4, size.x, 66), "next")
+
+
+## Mana as gems, then the Affinity ring, the deck and what else can be tapped.
+func _mana(at: Vector2) -> void:
+	var many := int(maxf(s.mana, s.manaMax))
+	var step := minf(62.0, 340.0 / many)
+	var lit: float = _lit.get("mana", 0.0)
+	for i in many:
+		var full: bool = i < s.mana
+		Art.gem(self, at + Vector2(i * step + 28, 26), 74.0, (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8))
+	_t(at + Vector2(many * step + 12, 42), "%s/%s" % [J.s(s.mana), J.s(s.manaMax)], 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
+	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
+	var x := at.x
+	var y := at.y + 76
+	if s.affEl or s.aff > 0.0:
+		var every := Siege.perk_every(s)
+		var part := fmod(s.aff, every) / every
+		var c := Vector2(x + 34, y + 32)
+		var blue := Look.SEA.lerp(Color.WHITE, _lit.get("aff", 0.0))
+		draw_arc(c, 29, 0, TAU, 40, Color(Look.SLATE, 1.0), 8, true)
+		if part > 0.0: draw_arc(c, 29, -PI / 2, -PI / 2 + TAU * part, 40, blue, 8, true)
+		if part >= 0.8: draw_arc(c, 37, 0, TAU, 40, Color(blue, 0.35 + 0.3 * sin(_time * 5.0)), 4, true)
+		_i("soak", c - Vector2(17, 17), 34)
+		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, blue)
+		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
+		x += 160
+	for c in [["deck", "cards", str(s.deck.size())], ["pile", "rewind", str(s.discard.size())]]:
+		_i(c[1], Vector2(x, y + 10), 44, Color.WHITE if c[0] == "deck" else Color(0.7, 0.75, 0.8))
+		var w := _t(Vector2(x + 50, y + 46), c[2], 38, Look.PAPER if c[0] == "deck" else Look.DIM)
+		_put(Rect2(x - 8, y - 8, w + 72, 84), c[0])
+		x += w + 82
+	for i in s.sp.flasks.size():
+		_i("flask", Vector2(x, y + 4), 56)
+		_put(Rect2(x - 8, y - 8, 72, 84), "flask:%d" % i)
+		x += 74
+	if s.sp.cfg and s.sp.cfg.get("dare"):
+		var can: bool = s.sp.dareOn or Spoils.can_dare(s)
+		if s.sp.dareOn: draw_style_box(Look.box(Color(Look.CORAL, 0.35), Look.CORAL, 3, 16), Rect2(x - 6, y - 2, 68, 68))
+		_i("dare", Vector2(x, y + 4), 56, Color.WHITE if can else Color(1, 1, 1, 0.35))
+		_put(Rect2(x - 8, y - 8, 72, 84), "dare")
+		x += 74
+	if s.sp.heirs:
+		_i("spoils", Vector2(x, y + 6), 52, Color(1.2, 1.0, 0.7))
+		_t(Vector2(x + 54, y + 46), str(s.sp.heirs.size()), 36)
+		_put(Rect2(x - 8, y - 8, 96, 84), "relics")
+		x += 96
+	if s.sp.picks:
+		draw_style_box(Look.box(Color(Look.GOLD, 0.25 + 0.15 * sin(_time * 4.0)), Look.GOLD, 3, 16), Rect2(x - 6, y - 2, 68, 68))
+		_i("spoils", Vector2(x, y + 4), 56)
+		_put(Rect2(x - 8, y - 8, 76, 84), "bonus")
+
+
+
+func _call(r: Rect2) -> void:
+	var c: Dictionary = view.call
+	var off: bool = c.kind == "off"
+	var pressed := _held == "call"
+	var box := Look.gold_box(0.82 if pressed else 1.0)
+	if c.kind == "boss" or c.kind == "discard": box.bg_color = Color("c8553c") * (Color(0.82, 0.82, 0.82) if pressed else Color.WHITE)
+	if off:
+		box = Look.box(Look.PANEL, Color(Look.BRONZE, 0.4), 4, 26)
+	elif c.pulse: box.shadow_size = int(20 + 14 * sin(_time * 4.0))
+	draw_style_box(box, r)
+	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" else Color("2a1a08"))
+	var fs := 68
+	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 30: fs -= 2
+	_t(Vector2(r.get_center().x, r.position.y + 82), c.big, fs, ink, Look.title, 1)
+	# the small line can carry icons: words and icon names in turn
+	var w := 0.0
+	for b in c.small: w += 38.0 if b.begins_with("@") else Look.bold.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 8
+	var x := r.get_center().x - w * 0.5
+	for b in c.small:
+		if b.begins_with("@"):
+			_i(b.substr(1), Vector2(x, r.position.y + 100), 34)
+			x += 38
+		else: x += _t(Vector2(x, r.position.y + 129), b, 32, ink) + 8
+	if not off: _put(r, "call")

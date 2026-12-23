@@ -1,0 +1,6 @@
+.godot/
+*.uid
+__pycache__/
+/build/
+/export/
+.DS_Store
