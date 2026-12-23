@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0bakftu8ghw7"
-path.bptc="res://.godot/imported/archer-loft.webp-e64832dc972c0d8338b9874583de1f76.bptc.ctex"
-path.astc="res://.godot/imported/archer-loft.webp-e64832dc972c0d8338b9874583de1f76.astc.ctex"
+path="res://.godot/imported/archer-loft.webp-e64832dc972c0d8338b9874583de1f76.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm1/turrets/archer-loft.webp"
-dest_files=["res://.godot/imported/archer-loft.webp-e64832dc972c0d8338b9874583de1f76.bptc.ctex", "res://.godot/imported/archer-loft.webp-e64832dc972c0d8338b9874583de1f76.astc.ctex"]
+dest_files=["res://.godot/imported/archer-loft.webp-e64832dc972c0d8338b9874583de1f76.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

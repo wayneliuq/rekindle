@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cx2d3m38sn55y"
-path.bptc="res://.godot/imported/harpoon-pit.webp-8188a7e1062a8cd6bc33b3102d5c1655.bptc.ctex"
-path.astc="res://.godot/imported/harpoon-pit.webp-8188a7e1062a8cd6bc33b3102d5c1655.astc.ctex"
+path="res://.godot/imported/harpoon-pit.webp-8188a7e1062a8cd6bc33b3102d5c1655.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm1/cards/harpoon-pit.webp"
-dest_files=["res://.godot/imported/harpoon-pit.webp-8188a7e1062a8cd6bc33b3102d5c1655.bptc.ctex", "res://.godot/imported/harpoon-pit.webp-8188a7e1062a8cd6bc33b3102d5c1655.astc.ctex"]
+dest_files=["res://.godot/imported/harpoon-pit.webp-8188a7e1062a8cd6bc33b3102d5c1655.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

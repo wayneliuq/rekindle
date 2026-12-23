@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mxrt2n4kdijt"
-path.bptc="res://.godot/imported/stoke-the-forge.webp-574cdabd01a1e7410b0fc42db747edd0.bptc.ctex"
-path.astc="res://.godot/imported/stoke-the-forge.webp-574cdabd01a1e7410b0fc42db747edd0.astc.ctex"
+path="res://.godot/imported/stoke-the-forge.webp-574cdabd01a1e7410b0fc42db747edd0.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/cards/stoke-the-forge.webp"
-dest_files=["res://.godot/imported/stoke-the-forge.webp-574cdabd01a1e7410b0fc42db747edd0.bptc.ctex", "res://.godot/imported/stoke-the-forge.webp-574cdabd01a1e7410b0fc42db747edd0.astc.ctex"]
+dest_files=["res://.godot/imported/stoke-the-forge.webp-574cdabd01a1e7410b0fc42db747edd0.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

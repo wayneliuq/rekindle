@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfa4ns0t5dtcv"
-path.bptc="res://.godot/imported/long-rain.webp-b30d0bd3fa5e4b3eb754446b3d0e9d53.bptc.ctex"
-path.astc="res://.godot/imported/long-rain.webp-b30d0bd3fa5e4b3eb754446b3d0e9d53.astc.ctex"
+path="res://.godot/imported/long-rain.webp-b30d0bd3fa5e4b3eb754446b3d0e9d53.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm3/cards/long-rain.webp"
-dest_files=["res://.godot/imported/long-rain.webp-b30d0bd3fa5e4b3eb754446b3d0e9d53.bptc.ctex", "res://.godot/imported/long-rain.webp-b30d0bd3fa5e4b3eb754446b3d0e9d53.astc.ctex"]
+dest_files=["res://.godot/imported/long-rain.webp-b30d0bd3fa5e4b3eb754446b3d0e9d53.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

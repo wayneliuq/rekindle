@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2pr83ydrcpt1"
-path.bptc="res://.godot/imported/reinforced-mount.webp-67bf3be0e2a4110259f05895a244ee69.bptc.ctex"
-path.astc="res://.godot/imported/reinforced-mount.webp-67bf3be0e2a4110259f05895a244ee69.astc.ctex"
+path="res://.godot/imported/reinforced-mount.webp-67bf3be0e2a4110259f05895a244ee69.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm1/cards/reinforced-mount.webp"
-dest_files=["res://.godot/imported/reinforced-mount.webp-67bf3be0e2a4110259f05895a244ee69.bptc.ctex", "res://.godot/imported/reinforced-mount.webp-67bf3be0e2a4110259f05895a244ee69.astc.ctex"]
+dest_files=["res://.godot/imported/reinforced-mount.webp-67bf3be0e2a4110259f05895a244ee69.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

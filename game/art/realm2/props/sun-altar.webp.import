@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwtexlq6a5gv3"
-path.bptc="res://.godot/imported/sun-altar.webp-70c5b98dda9e0836b875f2298ca88dda.bptc.ctex"
-path.astc="res://.godot/imported/sun-altar.webp-70c5b98dda9e0836b875f2298ca88dda.astc.ctex"
+path="res://.godot/imported/sun-altar.webp-70c5b98dda9e0836b875f2298ca88dda.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/props/sun-altar.webp"
-dest_files=["res://.godot/imported/sun-altar.webp-70c5b98dda9e0836b875f2298ca88dda.bptc.ctex", "res://.godot/imported/sun-altar.webp-70c5b98dda9e0836b875f2298ca88dda.astc.ctex"]
+dest_files=["res://.godot/imported/sun-altar.webp-70c5b98dda9e0836b875f2298ca88dda.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

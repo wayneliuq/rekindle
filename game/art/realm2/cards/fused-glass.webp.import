@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy0wpajwrma8s"
-path.bptc="res://.godot/imported/fused-glass.webp-9a87cf964ebb429b14312e949baf65bc.bptc.ctex"
-path.astc="res://.godot/imported/fused-glass.webp-9a87cf964ebb429b14312e949baf65bc.astc.ctex"
+path="res://.godot/imported/fused-glass.webp-9a87cf964ebb429b14312e949baf65bc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/cards/fused-glass.webp"
-dest_files=["res://.godot/imported/fused-glass.webp-9a87cf964ebb429b14312e949baf65bc.bptc.ctex", "res://.godot/imported/fused-glass.webp-9a87cf964ebb429b14312e949baf65bc.astc.ctex"]
+dest_files=["res://.godot/imported/fused-glass.webp-9a87cf964ebb429b14312e949baf65bc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

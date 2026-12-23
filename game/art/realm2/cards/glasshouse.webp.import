@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi0e8w7k2ride"
-path.bptc="res://.godot/imported/glasshouse.webp-61c86b2de47519a2cc5e327782e1f6fc.bptc.ctex"
-path.astc="res://.godot/imported/glasshouse.webp-61c86b2de47519a2cc5e327782e1f6fc.astc.ctex"
+path="res://.godot/imported/glasshouse.webp-61c86b2de47519a2cc5e327782e1f6fc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/cards/glasshouse.webp"
-dest_files=["res://.godot/imported/glasshouse.webp-61c86b2de47519a2cc5e327782e1f6fc.bptc.ctex", "res://.godot/imported/glasshouse.webp-61c86b2de47519a2cc5e327782e1f6fc.astc.ctex"]
+dest_files=["res://.godot/imported/glasshouse.webp-61c86b2de47519a2cc5e327782e1f6fc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3cxrrc8jitlm"
-path.bptc="res://.godot/imported/the-tattered-man.webp-aef417294d70d5df944fe4f93ee1e376.bptc.ctex"
-path.astc="res://.godot/imported/the-tattered-man.webp-aef417294d70d5df944fe4f93ee1e376.astc.ctex"
+path="res://.godot/imported/the-tattered-man.webp-aef417294d70d5df944fe4f93ee1e376.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm3/foes/the-tattered-man.webp"
-dest_files=["res://.godot/imported/the-tattered-man.webp-aef417294d70d5df944fe4f93ee1e376.bptc.ctex", "res://.godot/imported/the-tattered-man.webp-aef417294d70d5df944fe4f93ee1e376.astc.ctex"]
+dest_files=["res://.godot/imported/the-tattered-man.webp-aef417294d70d5df944fe4f93ee1e376.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

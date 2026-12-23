@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bo0m3b8nsfkch"
-path.bptc="res://.godot/imported/ebb.webp-3b2e4801d07e86f4a87f6ff36e5e96eb.bptc.ctex"
-path.astc="res://.godot/imported/ebb.webp-3b2e4801d07e86f4a87f6ff36e5e96eb.astc.ctex"
+path="res://.godot/imported/ebb.webp-3b2e4801d07e86f4a87f6ff36e5e96eb.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm1/cards/ebb.webp"
-dest_files=["res://.godot/imported/ebb.webp-3b2e4801d07e86f4a87f6ff36e5e96eb.bptc.ctex", "res://.godot/imported/ebb.webp-3b2e4801d07e86f4a87f6ff36e5e96eb.astc.ctex"]
+dest_files=["res://.godot/imported/ebb.webp-3b2e4801d07e86f4a87f6ff36e5e96eb.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

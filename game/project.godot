@@ -38,6 +38,8 @@ textures/vram_compression/import_etc2_astc=true
 
 texture={
 "compress/high_quality": true,
-"compress/mode": 2,
+"compress/mode": 4,
+"compress/rdo_quality_loss": 2.0,
+"compress/uastc_level": 1,
 "mipmaps/generate": true
 }

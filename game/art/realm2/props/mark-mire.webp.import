@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cny6x7ywj4l4g"
-path.bptc="res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.bptc.ctex"
-path.astc="res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.astc.ctex"
+path="res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/props/mark-mire.webp"
-dest_files=["res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.bptc.ctex", "res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.astc.ctex"]
+dest_files=["res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

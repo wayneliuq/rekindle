@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0pesa4nk4e2t"
-path.bptc="res://.godot/imported/windmill-battery.webp-8007e68f2b39b5dd70aef52641fd7b2d.bptc.ctex"
-path.astc="res://.godot/imported/windmill-battery.webp-8007e68f2b39b5dd70aef52641fd7b2d.astc.ctex"
+path="res://.godot/imported/windmill-battery.webp-8007e68f2b39b5dd70aef52641fd7b2d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm3/cards/windmill-battery.webp"
-dest_files=["res://.godot/imported/windmill-battery.webp-8007e68f2b39b5dd70aef52641fd7b2d.bptc.ctex", "res://.godot/imported/windmill-battery.webp-8007e68f2b39b5dd70aef52641fd7b2d.astc.ctex"]
+dest_files=["res://.godot/imported/windmill-battery.webp-8007e68f2b39b5dd70aef52641fd7b2d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btu5uci3kns8v"
-path.bptc="res://.godot/imported/siphon-valve.webp-29ccfe82b01bc0ee1bd4d5140ee24504.bptc.ctex"
-path.astc="res://.godot/imported/siphon-valve.webp-29ccfe82b01bc0ee1bd4d5140ee24504.astc.ctex"
+path="res://.godot/imported/siphon-valve.webp-29ccfe82b01bc0ee1bd4d5140ee24504.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm1/cards/siphon-valve.webp"
-dest_files=["res://.godot/imported/siphon-valve.webp-29ccfe82b01bc0ee1bd4d5140ee24504.bptc.ctex", "res://.godot/imported/siphon-valve.webp-29ccfe82b01bc0ee1bd4d5140ee24504.astc.ctex"]
+dest_files=["res://.godot/imported/siphon-valve.webp-29ccfe82b01bc0ee1bd4d5140ee24504.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
