@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://262e7up3wd5n"
-path="res://.godot/imported/mark-cinder.webp-c4ac3b1c83daee6d48f31e89eec6b267.ctex"
+uid="uid://caglamsrbqg5f"
+path="res://.godot/imported/mark-mire.webp-aa20feea433945ed41343ec600fa98ff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/props/mark-cinder.webp"
-dest_files=["res://.godot/imported/mark-cinder.webp-c4ac3b1c83daee6d48f31e89eec6b267.ctex"]
+source_file="res://art/realm1/props/mark-mire.webp"
+dest_files=["res://.godot/imported/mark-mire.webp-aa20feea433945ed41343ec600fa98ff.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

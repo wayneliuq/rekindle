@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhpkn85hk2gam"
-path="res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.ctex"
+uid="uid://b4cwxmlhkqejr"
+path="res://.godot/imported/mark-scorch.webp-735ac103ada966b94a3a2ab8f90411eb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/props/mark-mire.webp"
-dest_files=["res://.godot/imported/mark-mire.webp-27f0634ba621879ef7561f0ab3e28d7f.ctex"]
+source_file="res://art/realm1/props/mark-scorch.webp"
+dest_files=["res://.godot/imported/mark-scorch.webp-735ac103ada966b94a3a2ab8f90411eb.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

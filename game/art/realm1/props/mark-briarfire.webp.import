@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7e4qsraap271"
-path="res://.godot/imported/mark-patch.webp-34e23f951671d3b28a08bf643ae58c34.ctex"
+uid="uid://ckakk7ugbm24h"
+path="res://.godot/imported/mark-briarfire.webp-dc6aa8feb21755ca8168e6bd5bfcef8e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/props/mark-patch.webp"
-dest_files=["res://.godot/imported/mark-patch.webp-34e23f951671d3b28a08bf643ae58c34.ctex"]
+source_file="res://art/realm1/props/mark-briarfire.webp"
+dest_files=["res://.godot/imported/mark-briarfire.webp-dc6aa8feb21755ca8168e6bd5bfcef8e.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
