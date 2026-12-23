@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfermgiaw1img"
-path.bptc="res://.godot/imported/tallow-walk.webp-1c47bf576c0b21ae058d46e84df961cd.bptc.ctex"
-path.astc="res://.godot/imported/tallow-walk.webp-1c47bf576c0b21ae058d46e84df961cd.astc.ctex"
+uid="uid://ckq2pmkm13ihc"
+path.bptc="res://.godot/imported/tallow-w1.webp-1caab648e5941ccb25e59e469e4950d3.bptc.ctex"
+path.astc="res://.godot/imported/tallow-w1.webp-1caab648e5941ccb25e59e469e4950d3.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://art/realm1/foes/tallow-walk.webp"
-dest_files=["res://.godot/imported/tallow-walk.webp-1c47bf576c0b21ae058d46e84df961cd.bptc.ctex", "res://.godot/imported/tallow-walk.webp-1c47bf576c0b21ae058d46e84df961cd.astc.ctex"]
+source_file="res://art/realm1/foes/tallow-w1.webp"
+dest_files=["res://.godot/imported/tallow-w1.webp-1caab648e5941ccb25e59e469e4950d3.bptc.ctex", "res://.godot/imported/tallow-w1.webp-1caab648e5941ccb25e59e469e4950d3.astc.ctex"]
 
 [params]
 

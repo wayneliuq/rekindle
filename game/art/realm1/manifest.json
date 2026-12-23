@@ -620,35 +620,58 @@
   }
  },
  "props": {
-  "tallow:walk": {
-   "file": "foes/tallow-walk.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 72.0,
-   "ay": 186.0,
-   "unit": 6.0,
-   "tall": 31.0
-  },
-  "tallow:idle": {
-   "file": "foes/tallow-idle.webp",
-   "cols": 2,
-   "rows": 1,
-   "frames": 2,
-   "ax": 72.0,
-   "ay": 186.0,
-   "unit": 6.0,
-   "tall": 31.0
-  },
-  "tallow:attack": {
-   "file": "foes/tallow-attack.webp",
-   "cols": 3,
-   "rows": 1,
-   "frames": 3,
-   "ax": 72.0,
-   "ay": 186.0,
-   "unit": 6.0,
-   "tall": 31.0
+  "hero:tallow": {
+   "file": "foes/tallow-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 154.0,
+   "ay": 137.6,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 28.7,
+   "pace": 12.4,
+   "clips": {
+    "w0": {
+     "file": "foes/tallow-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 155.0,
+     "ay": 140.6,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/tallow-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 155.0,
+     "ay": 144.6,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/tallow-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 152.0,
+     "ay": 191.6,
+     "unit": 4.8
+    },
+    "i": {
+     "file": "foes/tallow-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 154.0,
+     "ay": 137.6,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/tallow-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 187.0,
+     "ay": 137.6,
+     "unit": 4.8
+    }
+   }
   },
   "Cistern": {
    "file": "props/cistern.webp",
@@ -742,9 +765,6 @@
   }
  },
  "standins": [
-  "foes/tallow-walk.webp",
-  "foes/tallow-idle.webp",
-  "foes/tallow-attack.webp",
   "cards/tidal-volley.webp",
   "cards/undertow.webp",
   "cards/ebb.webp",

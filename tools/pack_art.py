@@ -120,7 +120,12 @@ def main():
         man["standins"].append(path)
         return {"file": path, "cols": len(fr), "rows": 1, "frames": len(fr), "ax": w * k / 2, "ay": foot * k, "unit": k, "tall": float(foot)}
 
-    for what in ("walk", "idle", "attack"): man["props"][f"tallow:{what}"] = strip(f"H:{what}", f"foes/tallow-{what}.webp")
+    clips = {}  # the hero also has a standing motion (i)
+    for c in ("w0", "w1", "w2", "i", "h"):
+        m, to = look["tallow"][c], f"foes/tallow-{c}.webp"
+        shutil.copy(foes / f"img/tallow_{c}.webp", OUT / to)
+        clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
+    man["props"]["hero:tallow"] = {**clips["i"], "frames": 24, "tall": round(look["tallow"]["i"]["ay"] / 4.8, 1), "pace": round(look["tallow"]["v"] * 10, 2), "clips": clips}
     cards = [c for c in json.loads((WEB / "data/cards.json").read_text()) if c["collection"] == "vaelbrine"]
     for c in cards:
         name = c["name"]

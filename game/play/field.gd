@@ -34,7 +34,7 @@ var _marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
 var _now := 0.0
-var _hero := { "at": Vector2.ZERO, "hit": -9.0, "walk": 0.0 }
+var _hero := { "at": Vector2.ZERO, "hit": -9.0, "walk": 0.0, "step": 0.0, "clip": "w0" }
 var _shake := 0.0
 var _spell := ""  ## the last spell cast, for how its hit looks
 
@@ -119,6 +119,12 @@ func _foe_at(p: Dictionary, id := 0) -> Vector2:
 	at.x = way + (at.x - way) * 0.3
 	at.y -= past
 	return at + Vector2(((id * 7) % 5 - 2) * 4.0, -((id * 3) % 5) * 5.0) * minf(1.0, past / 20.0)
+
+
+## The hero fights from the top of the wall when the enemies have reached it.
+func _hero_at() -> Vector2:
+	var past: float = art(s.hero).y - WALL[int(s.realm)]
+	return _foe_at(s.hero) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
 
 
 ## A point on the road, lifted where the road crosses a bridge.
@@ -535,7 +541,7 @@ func _draw_units() -> void:
 	for key in hedges:
 		if key: all.append([Art.fields[int(s.realm)].walls[key][6], Art.wall.bind(_units, s.realm, key)])
 	if s.hero.on and s.hero.homeUntil < s.t:
-		var at := _road(s.hero)
+		var at := _hero_at()
 		all.append([at.y, _draw_hero.bind(at)])
 	all.sort_custom(func(a, b): return a[0] < b[0])
 	for a in all: a[1].call()
@@ -617,11 +623,20 @@ func _mark(name: String, at: Vector2) -> void:
 
 func _draw_hero(at: Vector2) -> void:
 	var move: float = at.distance_to(_hero.at)
+	var by: Vector2 = at - _hero.at
 	_hero.at = at
 	_hero.walk = maxf(0.0, _hero.walk - 0.1) if move < 0.02 else 1.0
 	_oval(_units, at, Vector2(22, 13), Color(1.0, 0.8, 0.42, 0.13))
-	_oval(_units, at, Vector2(9, 5), Color(0, 0, 0, 0.4))
 	var since: float = _now - _hero.hit
+	var piece := Art.prop("hero:" + s.heroId)
+	if piece:
+		if move >= 0.02 and move < 20.0:
+			_hero.step += move / piece.pace * FPS
+			_hero.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
+		var clip: String = "h" if since < 1.0 else _hero.clip if _hero.walk > 0.0 else "i"
+		Art.draw_on(_units, piece.clips[clip], int(since * FPS if clip == "h" else _hero.step if clip != "i" else _now * FPS) % 24, at)
+		return
+	_oval(_units, at, Vector2(9, 5), Color(0, 0, 0, 0.4))
 	if since < 0.45: Art.draw_on(_units, Art.prop(s.heroId + ":attack"), mini(2, int(since / 0.15)), at)
 	elif _hero.walk > 0.0: Art.draw_on(_units, Art.prop(s.heroId + ":walk"), int(_now * 6.0) % 4, at)
 	else: Art.draw_on(_units, Art.prop(s.heroId + ":idle"), int(_now * 2.0) % 2, at)
@@ -700,7 +715,7 @@ func _draw_over() -> void:
 			if e.st.has(st) and Siege.stacks(s, e, st) > 0.0: pips.append(st)
 		for i in pips.size(): _over.draw_texture_rect(Art.icon(pips[i]), Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28)), false)
 	for i in s.slots.size(): _draw_pad(i)
-	if s.hero.on and s.hero.homeUntil < s.t and s.hero.hp < s.hero.max: _bar(px(_road(s.hero) - Vector2(0, 36)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
+	if s.hero.on and s.hero.homeUntil < s.t and s.hero.hp < s.hero.max: _bar(px(_hero_at() - Vector2(0, 36)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	for m in _marks:
 		if m.kind != "num" and m.kind != "word": continue
 		var t: float = m.t / m.life
