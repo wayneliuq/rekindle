@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmlf1pp2m0ymj"
-path.bptc="res://.godot/imported/cinder-trap.webp-d38bb40412c397528e1d81f583179e2e.bptc.ctex"
-path.astc="res://.godot/imported/cinder-trap.webp-d38bb40412c397528e1d81f583179e2e.astc.ctex"
+path="res://.godot/imported/cinder-trap.webp-d38bb40412c397528e1d81f583179e2e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/cards/cinder-trap.webp"
-dest_files=["res://.godot/imported/cinder-trap.webp-d38bb40412c397528e1d81f583179e2e.bptc.ctex", "res://.godot/imported/cinder-trap.webp-d38bb40412c397528e1d81f583179e2e.astc.ctex"]
+dest_files=["res://.godot/imported/cinder-trap.webp-d38bb40412c397528e1d81f583179e2e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

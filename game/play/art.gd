@@ -65,6 +65,9 @@ static func forget_bosses(keep: Array) -> void:
 static func forget_turrets(keep: Array) -> void:
 	for name in man.turrets:
 		if not keep.has(name): _kept.erase(man.turrets[name].file)
+	for name in keep:  # the others are ready by the time their card is played
+		for piece in [man.turrets.get(name), man.props.get("spell:" + name)]:
+			if piece: tex_soon(piece.file)
 
 
 static func slug(name: String) -> String:

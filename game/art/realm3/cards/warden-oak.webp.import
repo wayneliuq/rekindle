@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jdwfophst0r5"
-path.bptc="res://.godot/imported/warden-oak.webp-e662a971b8d9a43b15421de6f9704f9b.bptc.ctex"
-path.astc="res://.godot/imported/warden-oak.webp-e662a971b8d9a43b15421de6f9704f9b.astc.ctex"
+path="res://.godot/imported/warden-oak.webp-e662a971b8d9a43b15421de6f9704f9b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm3/cards/warden-oak.webp"
-dest_files=["res://.godot/imported/warden-oak.webp-e662a971b8d9a43b15421de6f9704f9b.bptc.ctex", "res://.godot/imported/warden-oak.webp-e662a971b8d9a43b15421de6f9704f9b.astc.ctex"]
+dest_files=["res://.godot/imported/warden-oak.webp-e662a971b8d9a43b15421de6f9704f9b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

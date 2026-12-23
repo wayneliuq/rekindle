@@ -279,6 +279,10 @@ func _burst(name: String, at: Vector2, r: Vector2) -> void:
 	var element := _element(name)
 	Sound.play({ "Water": "water-spell", "Fire": "fire-spell", "Earth": "earth-spell" }.get(element, "spell"))
 	var piece := Art.prop("spell:" + name)
+	if piece.has("fps"):
+		if not s.rains.any(func(x): return x.name == name):
+			_marks.append({ "kind": "spell", "piece": piece, "at": at, "t": 0.0, "life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
+		return
 	if piece: _marks.append({ "kind": "spell", "piece": piece, "at": at, "t": 0.0, "life": piece.frames * 0.11 })
 	_drops.paint = Drops.PAINTS.get(element, 0)
 	for i in (90 if not piece else 34):
@@ -288,6 +292,11 @@ func _burst(name: String, at: Vector2, r: Vector2) -> void:
 		var p := at + Vector2(randf_range(-1, 1), randf_range(-1, 1)).limit_length(1.0) * r
 		_drops.add(p, Vector2(0, -12), randf_range(0.5, 0.9), randf_range(6, 12), 1, 14.0)
 	_drops.paint = 0
+
+
+## A spell's picture grows a little with the area it covers.
+func _fit(piece: Dictionary, r: Vector2) -> float:
+	return clampf(r.x * 2.0 / piece.wide, 0.8, 1.5)
 
 
 ## A spell on the whole map shows at the front of each group of enemies, four at most.
@@ -343,6 +352,7 @@ func tick(dt: float, real: float) -> void:
 		var at = r.get("at")
 		var c := art(at) if at is Dictionary else Vector2(130, 170)
 		var reach := _reach(J.nn(r.get("r"), 40.0))
+		if Art.prop("spell:" + r.name).has("fps"): continue  # drawn in _draw_air
 		for i in (6 if dt > 0.0 else 0):
 			var p := c + Vector2(randf_range(-1, 1), randf_range(-1, 1)).limit_length(1.0) * reach
 			_drops.add(p + Vector2(14, -70), Vector2(-52, 260), 0.27, randf_range(0.9, 1.4), 0, 0.0, 0.0, 5.0)
@@ -403,6 +413,8 @@ func _fly(x: Dictionary, dt: float) -> void:
 		for i in 2: _drops.add(x.p + Vector2(randf_range(-1, 1), randf_range(-1, 1)), Vector2(randf_range(-10, 10), randf_range(-18, 4)), randf_range(0.15, 0.35), randf_range(0.8, 1.7))
 		_drops.paint = 0
 	if x.t < x.life: return
+	var hit := Art.prop({ "water": "hit:water", "stone": "hit:stone" }.get(x.kind, ""))
+	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to + Vector2(0, 6), "t": 0.0, "life": hit.frames / 24.0, "k": 1.4 if x.get("big") else 1.0 })
 	if x.get("lob"): Sound.play("crash")
 	match x.kind:
 		"ember", "thorn":
@@ -482,6 +494,8 @@ func _draw_floor() -> void:
 		elif Art.prop(name).get("flat"): _trap(_floor, name, i, at)
 		elif FLAT.has(name) and not Art.prop(name): _wall(_floor, name, i)
 	for p in s.patches: _patch(p)
+	for m in _marks:
+		if m.kind == "spell" and m.piece.get("flat"): _cast(_floor, m)
 	if picked >= 0:
 		var on = J.nn(J.at(s.slots, picked), J.at(s.back, picked))
 		if on: _range(pad_art(picked), Siege.trap_reach_of(s, on) if s.slots[picked] == null and not Siege.is_monument(s, on.card.name) else Siege.circle_of(s, on.card.name))
@@ -680,11 +694,27 @@ func _draw_hero(at: Vector2) -> void:
 	else: Art.draw_on(_units, Art.prop(s.heroId + ":idle"), int(_now * 2.0) % 2, at)
 
 
+func _cast(c: CanvasItem, m: Dictionary) -> void:
+	Art.draw_on(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0))
+
+
+## A shot's picture for the way it flies. False when there is none.
+func _draw_shot(x: Dictionary, dir: Vector2) -> bool:
+	var piece := Art.prop({ "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water" }.get(x.kind, ""))
+	if piece.is_empty(): return false
+	Art.draw_on(_air, piece, posmod(roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, 1.3 if x.get("big") else 1.0)
+	return true
+
+
 func _draw_air() -> void:
 	if s.is_empty(): return
+	for r in s.rains:
+		var piece := Art.prop("spell:" + r.name)
+		if piece.has("fps"): Art.draw_on(_air, piece, int(_now * FPS) % int(piece.frames), art(r.at) if r.get("at") is Dictionary else Vector2(130, 170), _fit(piece, _reach(J.nn(r.get("r"), 40.0))))
 	for x in _shots:
 		if not x.has("p"): continue
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.04)) - _path(x, x.t / x.life)).normalized()
+		if _draw_shot(x, dir): continue
 		match x.kind:
 			"bolt":
 				var n := 11.0 if x.big else 7.0
@@ -710,7 +740,7 @@ func _draw_air() -> void:
 	for m in _marks:
 		var t: float = m.t / m.life
 		if m.kind == "ring": _oval(_air, m.at, m.r * (0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.9 * (1.0 - t)), 1.6)
-		elif m.kind == "spell": Art.draw_on(_air, m.piece, mini(int(m.piece.frames) - 1, int(t * m.piece.frames)), m.at)
+		elif m.kind == "spell" and not m.piece.get("flat"): _cast(_air, m)
 		elif m.kind == "swell":
 			var y := 353.0 * (1.0 - t)
 			_air.draw_rect(Rect2(0, y, 260, 40), Color(0.44, 0.88, 0.77, 0.30 * (1.0 - t)))

@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvrmim7k77y4w"
-path.bptc="res://.godot/imported/mark-burn.webp-84fba1718e30837d1d8609cd96bee9dd.bptc.ctex"
-path.astc="res://.godot/imported/mark-burn.webp-84fba1718e30837d1d8609cd96bee9dd.astc.ctex"
+path="res://.godot/imported/mark-burn.webp-84fba1718e30837d1d8609cd96bee9dd.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/props/mark-burn.webp"
-dest_files=["res://.godot/imported/mark-burn.webp-84fba1718e30837d1d8609cd96bee9dd.bptc.ctex", "res://.godot/imported/mark-burn.webp-84fba1718e30837d1d8609cd96bee9dd.astc.ctex"]
+dest_files=["res://.godot/imported/mark-burn.webp-84fba1718e30837d1d8609cd96bee9dd.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

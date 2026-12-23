@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bg5svb44e2ux5"
-path.bptc="res://.godot/imported/furnace-mortar.webp-1bb1d02b446f7022e823677af56ee793.bptc.ctex"
-path.astc="res://.godot/imported/furnace-mortar.webp-1bb1d02b446f7022e823677af56ee793.astc.ctex"
+path="res://.godot/imported/furnace-mortar.webp-1bb1d02b446f7022e823677af56ee793.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/turrets/furnace-mortar.webp"
-dest_files=["res://.godot/imported/furnace-mortar.webp-1bb1d02b446f7022e823677af56ee793.bptc.ctex", "res://.godot/imported/furnace-mortar.webp-1bb1d02b446f7022e823677af56ee793.astc.ctex"]
+dest_files=["res://.godot/imported/furnace-mortar.webp-1bb1d02b446f7022e823677af56ee793.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

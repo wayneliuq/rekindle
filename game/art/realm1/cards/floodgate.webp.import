@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b42l1jg8bb8yd"
-path.bptc="res://.godot/imported/floodgate.webp-67a7693fe51e5e28c32d9249cfe99cda.bptc.ctex"
-path.astc="res://.godot/imported/floodgate.webp-67a7693fe51e5e28c32d9249cfe99cda.astc.ctex"
+path="res://.godot/imported/floodgate.webp-67a7693fe51e5e28c32d9249cfe99cda.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm1/cards/floodgate.webp"
-dest_files=["res://.godot/imported/floodgate.webp-67a7693fe51e5e28c32d9249cfe99cda.bptc.ctex", "res://.godot/imported/floodgate.webp-67a7693fe51e5e28c32d9249cfe99cda.astc.ctex"]
+dest_files=["res://.godot/imported/floodgate.webp-67a7693fe51e5e28c32d9249cfe99cda.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

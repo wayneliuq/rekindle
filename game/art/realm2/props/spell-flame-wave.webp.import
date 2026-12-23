@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bf146m0qx5al6"
-path.bptc="res://.godot/imported/spell-flame-wave.webp-ee53c8ea3b3d25b0fe84761ed52c2a13.bptc.ctex"
-path.astc="res://.godot/imported/spell-flame-wave.webp-ee53c8ea3b3d25b0fe84761ed52c2a13.astc.ctex"
+path="res://.godot/imported/spell-flame-wave.webp-ee53c8ea3b3d25b0fe84761ed52c2a13.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm2/props/spell-flame-wave.webp"
-dest_files=["res://.godot/imported/spell-flame-wave.webp-ee53c8ea3b3d25b0fe84761ed52c2a13.bptc.ctex", "res://.godot/imported/spell-flame-wave.webp-ee53c8ea3b3d25b0fe84761ed52c2a13.astc.ctex"]
+dest_files=["res://.godot/imported/spell-flame-wave.webp-ee53c8ea3b3d25b0fe84761ed52c2a13.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

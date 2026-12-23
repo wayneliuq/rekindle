@@ -8,6 +8,7 @@ static var v := { "music": 2.0, "sound": 2.0, "buzz": true, "calm": false, "numb
 
 
 static func boot() -> void:
+	v.calm = DisplayServer.accessibility_should_reduce_animation() == 1  # the phone's own setting, until the player chooses here
 	var text = J.load_text(KEY)
 	var old = JSON.parse_string(text) if text else null
 	if old is Dictionary:

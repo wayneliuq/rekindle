@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnqb4l0gyfhmq"
-path.bptc="res://.godot/imported/tide-bell.webp-f1251d2cc722f4adad2407e7f6bc782e.bptc.ctex"
-path.astc="res://.godot/imported/tide-bell.webp-f1251d2cc722f4adad2407e7f6bc782e.astc.ctex"
+path="res://.godot/imported/tide-bell.webp-f1251d2cc722f4adad2407e7f6bc782e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/realm1/cards/tide-bell.webp"
-dest_files=["res://.godot/imported/tide-bell.webp-f1251d2cc722f4adad2407e7f6bc782e.bptc.ctex", "res://.godot/imported/tide-bell.webp-f1251d2cc722f4adad2407e7f6bc782e.astc.ctex"]
+dest_files=["res://.godot/imported/tide-bell.webp-f1251d2cc722f4adad2407e7f6bc782e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
