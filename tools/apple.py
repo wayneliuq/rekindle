@@ -96,6 +96,8 @@ def prepare(to: Path):
     subprocess.run(["openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", to / "key.pem", "-out", to / "ask.csr", "-subj", f"/CN={NAME}"], check=True, capture_output=True)
     cert = call("POST", "certificates", {"type": "certificates", "attributes": {"certificateType": "DISTRIBUTION", "csrContent": (to / "ask.csr").read_text()}})["data"]
     (to / "certificate-id").write_text(cert["id"])
+    for x in ("displayName", "name"):  # a person's name, and the logs of a public repository are public
+        if cert["attributes"].get(x): print("::add-mask::" + cert["attributes"][x].removeprefix("Apple Distribution: ").split(" (")[0])
     (to / "cert.cer").write_bytes(base64.b64decode(cert["attributes"]["certificateContent"]))
     for old in call("GET", "profiles?limit=200")["data"]:  # those of earlier builds, whose certificates are gone
         if old["attributes"]["name"].startswith(f"{NAME} build "): call("DELETE", f"profiles/{old['id']}")
