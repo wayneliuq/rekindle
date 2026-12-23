@@ -1,0 +1,602 @@
+{
+ "map": "map.webp",
+ "turrets": {
+  "Brazier Tower": {
+   "file": "turrets/brazier-tower.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Furnace Mortar": {
+   "file": "turrets/furnace-mortar.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Sunspire": {
+   "file": "turrets/sunspire.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Bellows": {
+   "file": "turrets/bellows.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Scorchbolt": {
+   "file": "turrets/scorchbolt.webp",
+   "cols": 9,
+   "rows": 1,
+   "frames": 9,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 5,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Pyre Engine": {
+   "file": "turrets/pyre-engine.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Sun Colossus": {
+   "file": "turrets/sun-colossus.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 4,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Glass Obelisk": {
+   "file": "turrets/glass-obelisk.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Arbalest Nest": {
+   "file": "turrets/arbalest-nest.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 4,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Siege Mortar": {
+   "file": "turrets/siege-mortar.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 4,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  }
+ },
+ "foes": {
+  "Glassborn": {
+   "file": "foes/glassborn.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 40.0,
+   "ay": 105.0,
+   "unit": 5.0,
+   "tall": 21.0
+  },
+  "Dune Skitter": {
+   "file": "foes/dune-skitter.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 50.0,
+   "ay": 65.0,
+   "unit": 5.0,
+   "tall": 13.0
+  },
+  "Kiln Guard": {
+   "file": "foes/kiln-guard.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 45.0,
+   "ay": 110.0,
+   "unit": 5.0,
+   "tall": 22.0
+  },
+  "Sun Slinger": {
+   "file": "foes/sun-slinger.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 45.0,
+   "ay": 115.0,
+   "unit": 5.0,
+   "tall": 23.0
+  },
+  "Shatterling": {
+   "file": "foes/shatterling.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 45.0,
+   "ay": 85.0,
+   "unit": 5.0,
+   "tall": 17.0
+  },
+  "Shardling": {
+   "file": "foes/shardling.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 25.0,
+   "ay": 50.0,
+   "unit": 5.0,
+   "tall": 10.0
+  },
+  "Sirocco": {
+   "file": "foes/sirocco.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 160.0,
+   "ay": 225.0,
+   "unit": 5.0,
+   "tall": 45.0
+  },
+  "Sirocco's Pack": {
+   "file": "foes/sirocco-s-pack.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 117.5,
+   "ay": 170.0,
+   "unit": 5.0,
+   "tall": 34.0
+  },
+  "Shardmaw": {
+   "file": "foes/shardmaw.webp",
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "ax": 155.0,
+   "ay": 260.0,
+   "unit": 5.0,
+   "tall": 52.0
+  },
+  "Vitrex": {
+   "file": "foes/vitrex.webp",
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "ax": 117.5,
+   "ay": 290.0,
+   "unit": 5.0,
+   "tall": 58.0
+  },
+  "Solmara": {
+   "file": "foes/solmara.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 215.0,
+   "ay": 475.0,
+   "unit": 5.0,
+   "tall": 95.0
+  }
+ },
+ "props": {
+  "brask:walk": {
+   "file": "foes/brask-walk.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 72.0,
+   "ay": 186.0,
+   "unit": 6.0,
+   "tall": 31.0
+  },
+  "brask:idle": {
+   "file": "foes/brask-idle.webp",
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "ax": 72.0,
+   "ay": 186.0,
+   "unit": 6.0,
+   "tall": 31.0
+  },
+  "brask:attack": {
+   "file": "foes/brask-attack.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 72.0,
+   "ay": 186.0,
+   "unit": 6.0,
+   "tall": 31.0
+  },
+  "mark:burn": {
+   "file": "props/mark-burn.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 30.0,
+   "ay": 35.0,
+   "unit": 5.0,
+   "tall": 7.0
+  },
+  "mark:scorch": {
+   "file": "props/mark-scorch.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 30.0,
+   "ay": 30.0,
+   "unit": 5.0,
+   "tall": 6.0
+  },
+  "mark:cinder": {
+   "file": "props/mark-cinder.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 30.0,
+   "ay": 40.0,
+   "unit": 5.0,
+   "tall": 8.0
+  },
+  "mark:thorns": {
+   "file": "props/mark-thorns.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 40.0,
+   "ay": 25.0,
+   "unit": 5.0,
+   "tall": 5.0
+  },
+  "mark:seeded": {
+   "file": "props/mark-seeded.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 30.0,
+   "ay": 35.0,
+   "unit": 5.0,
+   "tall": 7.0
+  },
+  "mark:mire": {
+   "file": "props/mark-mire.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 45.0,
+   "ay": 30.0,
+   "unit": 5.0,
+   "tall": 6.0
+  },
+  "mark:briarfire": {
+   "file": "props/mark-briarfire.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 35.0,
+   "ay": 40.0,
+   "unit": 5.0,
+   "tall": 8.0
+  },
+  "mark:patch": {
+   "file": "props/mark-patch.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 60.0,
+   "ay": 30.0,
+   "unit": 5.0,
+   "tall": 6.0
+  },
+  "spell:Firebolt": {
+   "file": "props/spell-firebolt.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 60.0,
+   "ay": 224.0,
+   "unit": 4.0,
+   "tall": 56.0
+  },
+  "spell:Flame Wave": {
+   "file": "props/spell-flame-wave.webp",
+   "cols": 9,
+   "rows": 1,
+   "frames": 9,
+   "ax": 140.0,
+   "ay": 104.0,
+   "unit": 4.0,
+   "tall": 26.0
+  },
+  "spell:Steam Vent": {
+   "file": "props/spell-steam-vent.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 92.0,
+   "ay": 232.0,
+   "unit": 4.0,
+   "tall": 58.0
+  },
+  "spell:Inferno": {
+   "file": "props/spell-inferno.webp",
+   "cols": 9,
+   "rows": 1,
+   "frames": 9,
+   "ax": 128.0,
+   "ay": 208.0,
+   "unit": 4.0,
+   "tall": 52.0
+  },
+  "spell:Phoenix Rite": {
+   "file": "props/spell-phoenix-rite.webp",
+   "cols": 9,
+   "rows": 1,
+   "frames": 9,
+   "ax": 144.0,
+   "ay": 200.0,
+   "unit": 4.0,
+   "tall": 50.0
+  },
+  "Cinder Trap": {
+   "file": "props/cinder-trap.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 110.0,
+   "ay": 100.0,
+   "unit": 5.0,
+   "tall": 20.0
+  },
+  "Signal Pyre": {
+   "file": "props/signal-pyre.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Ember Vault": {
+   "file": "props/ember-vault.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Sun Altar": {
+   "file": "props/sun-altar.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Ember Hearth": {
+   "file": "props/ember-hearth.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Slag Pit": {
+   "file": "props/slag-pit.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 115.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Kiln Pit": {
+   "file": "props/kiln-pit.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 110.0,
+   "ay": 170.0,
+   "unit": 5.0,
+   "tall": 34.0
+  }
+ },
+ "standins": [
+  "foes/glassborn.webp",
+  "foes/dune-skitter.webp",
+  "foes/kiln-guard.webp",
+  "foes/sun-slinger.webp",
+  "foes/shatterling.webp",
+  "foes/shardling.webp",
+  "foes/sirocco.webp",
+  "foes/sirocco-s-pack.webp",
+  "foes/shardmaw.webp",
+  "foes/vitrex.webp",
+  "foes/solmara.webp",
+  "foes/brask-walk.webp",
+  "foes/brask-idle.webp",
+  "foes/brask-attack.webp",
+  "props/mark-burn.webp",
+  "props/mark-scorch.webp",
+  "props/mark-cinder.webp",
+  "props/mark-thorns.webp",
+  "props/mark-seeded.webp",
+  "props/mark-mire.webp",
+  "props/mark-briarfire.webp",
+  "props/mark-patch.webp",
+  "turrets/brazier-tower.webp",
+  "cards/brazier-tower.webp",
+  "turrets/furnace-mortar.webp",
+  "cards/furnace-mortar.webp",
+  "turrets/sunspire.webp",
+  "cards/sunspire.webp",
+  "turrets/bellows.webp",
+  "cards/bellows.webp",
+  "turrets/scorchbolt.webp",
+  "cards/scorchbolt.webp",
+  "turrets/pyre-engine.webp",
+  "cards/pyre-engine.webp",
+  "turrets/sun-colossus.webp",
+  "cards/sun-colossus.webp",
+  "turrets/glass-obelisk.webp",
+  "cards/glass-obelisk.webp",
+  "turrets/arbalest-nest.webp",
+  "cards/arbalest-nest.webp",
+  "turrets/siege-mortar.webp",
+  "cards/siege-mortar.webp",
+  "cards/ember-coil.webp",
+  "cards/heat-sink.webp",
+  "cards/fused-glass.webp",
+  "cards/bellows-pipe.webp",
+  "cards/sun-crystal.webp",
+  "props/spell-firebolt.webp",
+  "cards/firebolt.webp",
+  "cards/fan-the-flames.webp",
+  "props/spell-flame-wave.webp",
+  "cards/flame-wave.webp",
+  "cards/kindling.webp",
+  "cards/heatwave.webp",
+  "props/spell-steam-vent.webp",
+  "cards/steam-vent.webp",
+  "cards/scorching-sun.webp",
+  "cards/fuel-the-pyre.webp",
+  "cards/wildfire.webp",
+  "cards/stoke-the-forge.webp",
+  "props/spell-inferno.webp",
+  "cards/inferno.webp",
+  "props/spell-phoenix-rite.webp",
+  "cards/phoenix-rite.webp",
+  "cards/glass-volley.webp",
+  "cards/tinker-s-bench.webp",
+  "cards/fire-trench.webp",
+  "props/cinder-trap.webp",
+  "cards/cinder-trap.webp",
+  "props/signal-pyre.webp",
+  "cards/signal-pyre.webp",
+  "props/ember-vault.webp",
+  "cards/ember-vault.webp",
+  "props/sun-altar.webp",
+  "cards/sun-altar.webp",
+  "props/ember-hearth.webp",
+  "cards/ember-hearth.webp",
+  "cards/quarry-wall.webp",
+  "props/slag-pit.webp",
+  "cards/slag-pit.webp",
+  "props/kiln-pit.webp",
+  "cards/kiln-pit.webp",
+  "cards/slow-match.webp",
+  "cards/ember-count.webp",
+  "cards/stoker-s-choice.webp",
+  "cards/drought.webp",
+  "cards/backdraft.webp",
+  "cards/rekindle.webp",
+  "cards/smelt.webp",
+  "cards/glasshouse.webp",
+  "cards/burn-line.webp"
+ ]
+}

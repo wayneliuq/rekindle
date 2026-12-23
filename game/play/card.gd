@@ -50,7 +50,7 @@ func _draw() -> void:
 	_chips(Vector2(12, 314) * u, u, shade)
 	# the cost gem and the element, cut from the card frame
 	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade)
-	if card.get("element") == "Water": Art.element_sign(self, Vector2(221, 25) * u, 58 * u, shade)
+	if card.get("element", "Neutral") != "Neutral": Art.element_sign(self, card.element, Vector2(221, 25) * u, 58 * u, shade)
 	var color := Color("2a1706")
 	if data.get("look") == "cheap": color = Color("07564a")
 	elif data.get("look") == "dear": color = Color("9c1d0c")
@@ -132,6 +132,12 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		plate.size = Vector2(198, 198) * u
 		plate.mouse_filter = MOUSE_FILTER_IGNORE
 		root.add_child(plate)
+		if Art.sign_of(card.get("element", "")):
+			var sign_ := TextureRect.new()
+			sign_.texture = Art.sign_of(card.element)
+			sign_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			sign_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			plate.add_child(sign_)
 	var put := func(l: Label, r: Rect2) -> void:
 		l.position = r.position * u
 		l.size = r.size * u

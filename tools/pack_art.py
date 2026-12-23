@@ -4,11 +4,12 @@
 
 Look B pieces (map, turrets, the Drowned, card frame) are copied as they are. Everything not drawn in look B yet is made from the
 web game's pixel art, smoothed and enlarged, as a stand-in. manifest.json lists each picture with its frame size and foot point,
-so a finished piece replaces a stand-in by changing its file and its line there: no code changes."""
-import json, re, shutil, sys
+so a finished piece replaces a stand-in by changing its file and its line there: no code changes. pack_standins.py makes the rest."""
+import json, shutil, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from pixel import slug, smooth
 
 ROOT = Path(__file__).resolve().parents[1]
 PREMIUM, WEB = Path(sys.argv[1]), Path(sys.argv[2])
@@ -20,38 +21,10 @@ TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon"
 FOES = ["Harpooner", "Mist Eel", "Reef Crab", "Skerrow", "Skerrow's Brood", "Barnacus", "Hullgrim", "Drownmother"]
 
 
-def slug(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower())
-
-
-def scale2x(a):
-    """Doubles pixel art and rounds its corners (the EPX rule)."""
-    p = np.pad(a, ((1, 1), (1, 1), (0, 0)), "edge")
-    u, d, l, r = p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
-    same = lambda x, y: np.abs(x.astype(int) - y.astype(int)).sum(-1) <= 24
-    out = np.repeat(np.repeat(a, 2, 0), 2, 1)
-    for j, i, x, y, n1, n2 in ((0, 0, l, u, d, r), (0, 1, u, r, l, d), (1, 0, d, l, r, u), (1, 1, r, d, u, l)):
-        m = same(x, y) & ~same(x, n1) & ~same(y, n2)
-        out[j::2, i::2][m] = x[m]
-    return out
-
-
-def smooth(im, k):
-    a = np.array(im.convert("RGBA"))
-    a[a[..., 3] == 0] = 0
-    for _ in range(3): a = scale2x(a)
-    size = (round(im.width * k), round(im.height * k))
-    f = a.astype("f4")
-    f[..., :3] *= f[..., 3:] / 255
-    f = np.stack([np.array(Image.fromarray(f[..., c]).resize(size, Image.LANCZOS)) for c in range(4)], -1)
-    f[..., :3] /= np.maximum(f[..., 3:] / 255, 0.01)
-    return Image.fromarray(np.clip(f, 0, 255).astype("u1"))
-
-
 def main():
     for d in ("turrets", "foes", "props", "cards", "icons", "ui"): (OUT / d).mkdir(parents=True, exist_ok=True)
     for old in OUT.rglob("*"):  # Godot's .import files stay, so only pictures that changed are compressed again
-        if old.is_file() and old.suffix != ".import": old.unlink()
+        if old.is_file() and old.suffix != ".import" and old.stem not in ("walls", "field"): old.unlink()  # those two are pack_standins.py's
     page, tur = PREMIUM / "page/img", PREMIUM / "turrets/page"
     man = {"turrets": {}, "foes": {}, "props": {}, "standins": []}
     shutil.copy(page / "B_map.webp", OUT / "map.webp")
@@ -105,9 +78,6 @@ def main():
     for c in cards:
         name = c["name"]
         if f"F:{name}" in scene["sprites"]: man["props"][name] = strip(f"F:{name}", f"props/{slug(name)}.webp", 5.0)
-        elif f"W:{name}:0" in scene["sprites"]:
-            for i in range(9):
-                if f"W:{name}:{i}" in scene["sprites"]: man["props"][f"{name}:{i}"] = strip(f"W:{name}:{i}", f"props/{slug(name)}-{i}.webp", 5.0)
         if name in TURRETS.values(): continue
         src = WEB / f"art/cards/{slug(name)}.png"
         if src.exists():
@@ -115,7 +85,6 @@ def main():
             man["standins"].append(f"cards/{slug(name)}.webp")
         else: print("no picture:", name)
     man["props"]["Face-down"] = strip("F:Face-down", "props/face-down.webp", 5.0)
-    man["spans"] = scene["spans"]
     for src in sorted((WEB / "art/icons").glob("*.png")): smooth(Image.open(src), 64 / Image.open(src).width).save(OUT / f"icons/{src.stem}.png")
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1))
     print(len(man["standins"]), "stand-ins,", sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 1024, "KB")

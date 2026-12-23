@@ -205,9 +205,8 @@ func _story(c: Castle, box: VBoxContainer) -> void:
 		for l in h.chron: v.add_child(Parts.note(l, 34, Look.PAPER))
 		if not h.chron: v.add_child(Parts.note("No castle has fallen yet."))
 		box.add_child(Parts.plate(v))
-	var realms: Array = J.data("collections.json")
 	for r in int(d.meta.realms):
-		var info: Dictionary = J.find(realms, func(x): return x.id == Cards.REALMS[r])
+		var info: Dictionary = Words.realm(r)
 		box.add_child(Parts.title(info.name, info.tag))
 		for h in J.data("heroes.json").filter(func(x): return x.collection == info.id):
 			if Dynasty.heroes_open(d).has(h.id) and (h.id != "tallow" or Dynasty.hero_arrived(d)): box.add_child(Parts.note("[b]%s, %s.[/b]  “%s”" % [h.name, h.tag, h.lines.arrive], 36, Look.PAPER))

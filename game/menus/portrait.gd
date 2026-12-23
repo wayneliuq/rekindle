@@ -2,15 +2,13 @@ class_name Portrait
 extends Control
 ## An enemy on a dark disc. One not met yet is only a shape.
 
-const MOB := { "vae:mob": "Drowned", "vae:swift": "Mist Eel", "vae:arm": "Reef Crab", "vae:ranged": "Harpooner" }
-
 var _piece := {}
 var _met := false
 
 
 static func of(foe: Dictionary, met: bool) -> Portrait:
 	var p := Portrait.new()
-	p._piece = Art.man.foes.get(MOB.get(foe.id, foe.id), {})
+	p._piece = Art.foe_by_id(foe.id)
 	p._met = met
 	p.custom_minimum_size = Vector2(190, 190)
 	p.size_flags_vertical = SIZE_SHRINK_CENTER

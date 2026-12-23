@@ -25,21 +25,22 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(who)
 	var gap := Control.new()
-	gap.custom_minimum_size.y = maxf(20.0, c.size.y * 0.16 - 160.0)
+	gap.custom_minimum_size.y = 20.0 if over and d.meta.realms > 1.0 else maxf(20.0, c.size.y * 0.16 - 160.0)
 	box.add_child(gap)
 
 	_level(c, box)
 	_waiting(c, box)
+	if over and d.meta.realms > 1.0: _next(c, box)
 
 	box.add_child(Look.button("Rekindle" if over else "Back to the battle", func(): c.close(); if over: play.next_castle(), true))
 	if not over:
-		var move := _row("Move on", "End this siege and take its XP and Sparks to your next castle.", func(): _ask(c, "Move on?", "The siege of %s ends now. You keep the XP and Sparks it earned." % Dynasty.castle_name(d), "Move on", func(): c.close(); play.finish_siege()))
+		var move := _row("Move on", "End this siege, keep its XP and Sparks, and choose the next realm." if d.meta.realms > 1.0 else "End this siege and take its XP and Sparks to your next castle.", func(): _ask(c, "Move on?", "The siege of %s ends now. You keep the XP and Sparks it earned." % Dynasty.castle_name(d), "Move on", func(): c.close(); play.finish_siege()))
 		box.add_child(move)
 	if not Dynasty.LESSONS.all(func(l): return Dynasty.learned(d, l)):
 		box.add_child(_row("Skip tutorial", "Unlock every feature now.", func(): play.skip_lessons(); c.renew(); c.refresh()))
 	if d.titles: box.add_child(_row("Title", "Shown under your castle's name (current: %s)." % (d.title if d.title else "none"), func(): _titles(c)))
 	box.add_child(_row("Erase everything", "Delete your save and start from nothing.", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good.", "Erase", func(): c.close(); play.erase(), Look.CORAL)))
-	box.add_child(Parts.plate(Parts.note("Early version of realm 1. Most enemies, the bosses, Traps and some card pictures are stand-ins.", 30)))
+	box.add_child(Parts.plate(Parts.note("Early version. Realms 2 and 3, most enemies, the bosses, Traps and some card pictures are stand-ins.", 30)))
 
 
 func _level(c: Castle, box: VBoxContainer) -> void:
@@ -56,6 +57,25 @@ func _level(c: Castle, box: VBoxContainer) -> void:
 	for f in [["call-wave", "Best wave " + J.s(d.best)], ["house", Parts.plural(d.sieges, "castle") + " fallen"]]: facts.add_child(Parts.line([Look.icon(f[0], 42), Look.label(f[1], 36)], 10))
 	v.add_child(facts)
 	if rate.embers > 0.0: v.add_child(Parts.note("While you're away: +%s Sparks and +%s XP a minute, for up to %s hours." % [_per(rate.embers), _per(rate.xp), J.s(Meta.away_cap_h(d.meta))]))
+	box.add_child(Parts.plate(v))
+
+
+## The realm and the hero for the next castle.
+func _next(c: Castle, box: VBoxContainer) -> void:
+	var d := c.d
+	var v := Parts.column(16)
+	v.add_child(Look.label("Your next castle", 44, Look.PAPER, Look.bold))
+	var realms := range(int(d.meta.realms)).map(func(r): return [str(r), Words.realm(r).name, "", ""])
+	v.add_child(Parts.choices(realms, J.s(d.realm), func(r: String):
+		if d.realm != r.to_float(): d.castleIx = 0.0
+		d.realm = r.to_float()
+		c.changed()))
+	var info := Words.realm(d.realm)
+	v.add_child(Parts.note(info.tag + ". " + ("Enemies here resist %s, bosses most of all." % info.resist.get_slice(" ", 0) if info.resist else "Enemies here resist nothing."), 34))
+	v.add_child(Parts.choices(Dynasty.heroes_open(d).map(func(h): return [h, Words.hero(h).name, "", ""]), d.hero, func(h: String):
+		d.hero = h
+		c.changed()))
+	v.add_child(Parts.note(Words.hero(d.hero).role + ". " + Words.hero(d.hero).kit.Attack, 34))
 	box.add_child(Parts.plate(v))
 
 

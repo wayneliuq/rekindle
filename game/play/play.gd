@@ -1,9 +1,8 @@
 extends Control
-## The game: one siege after another in realm 1. This file owns the dynasty and the running siege, passes time, turns touches into
+## The game: one siege after another. This file owns the dynasty and the running siege, passes time, turns touches into
 ## plays and opens the panels. All rules are in rules/, all drawing is in field.gd, hand.gd, hud.gd and card.gd.
 
 const SIEGE_KEY := "rekindle-siege-v1"
-const REALMS_READY := 1.0  ## realms that can be played in this version
 ## Lessons that have something to teach in this version, and what they say. Card lessons also bring that kind of card.
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }
 
@@ -78,7 +77,7 @@ func _ready() -> void:
 
 func _load() -> void:
 	d = Dynasty.load_dynasty()
-	_clamp_realm()
+	if not Dynasty.heroes_open(d).has(d.hero): d.hero = "tallow"
 	castle.d = d
 	hud.d = d
 
@@ -89,8 +88,8 @@ func _fit() -> void:
 	hand.size = Vector2(size.x, 440)
 	lesson.position = Vector2(Look.EDGE, 350)
 	lesson.size = Vector2(size.x - Look.EDGE * 2, 0)
-	banner.position = Vector2(0, field.top + 560.0)
-	banner.size = Vector2(size.x, 260)
+	banner.position = Vector2(130, field.top + 560.0)
+	banner.size = Vector2(size.x - 260.0, 260)
 
 
 func _notification(what: int) -> void:
@@ -104,12 +103,6 @@ func _notification(what: int) -> void:
 func save() -> void:
 	Dynasty.save_dynasty(d)
 	if s and not ended and not s.over: J.save_text(SIEGE_KEY, Siege.save_siege(s))
-
-
-func _clamp_realm() -> void:
-	d.meta.realms = minf(d.meta.realms, REALMS_READY)
-	d.realm = minf(d.realm, REALMS_READY - 1.0)
-	d.hero = "tallow"
 
 
 func start_siege(resume := false) -> void:
@@ -128,7 +121,7 @@ func start_siege(resume := false) -> void:
 		J.erase_text(SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
 		s = new_siege()
-		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak("Tallow", _hero_line("arrive"))
+		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(_hero().name, _hero().lines.arrive)
 	_bonus_seen = 0
 	field.start(s)
 	hud.s = s
@@ -167,8 +160,9 @@ func erase() -> void:
 	next_castle()
 
 
-func _hero_line(which: String) -> String:
-	return J.data("heroes.json")[0].lines[which]
+## The hero of this siege.
+func _hero() -> Dictionary:
+	return Words.hero(s.heroId)
 
 
 ## The deck this castle starts with: card types the player has not been taught yet stay out.
@@ -188,7 +182,6 @@ func finish_siege() -> void:
 	ended = Dynasty.end_siege(d, s, s.r.seed)
 	var beaten: bool = ended.realmOpened != ""
 	if d.sieges >= 1.0: Dynasty.learn(d, "shop")
-	_clamp_realm()
 	Dynasty.save_dynasty(d)
 	J.erase_text(SIEGE_KEY)
 	paused = false
@@ -200,7 +193,7 @@ func finish_siege() -> void:
 func _show_fall(beaten: bool) -> void:
 	if ended.is_empty(): return
 	sheet.page(false)
-	sheet.head("Drownmother is beaten" if beaten else "The castle has fallen", 96)
+	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if beaten else "The castle has fallen", 96)
 	sheet.say(ended.line, 38, Look.DIM)
 	if ended.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
@@ -209,7 +202,10 @@ func _show_fall(beaten: bool) -> void:
 	sheet.totals([[J.s(ended.wave), "Wave · new best" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.gems), "Gems", "gems"]] if ended.gems else []))
 	if ended.gems: sheet.say("First kill: " + ", ".join(ended.gemFor), 36, Look.DIM)
 	if d.sieges == 1.0: sheet.say("An old lighthouse keeper has seen the fires. He joins you at your next castle.", 40, Look.SEA)
-	if beaten: sheet.say("Realm 1 is cleared. The next realms are not in this version yet, so the Sunken Coast rises again.", 40, Look.SEA)
+	if beaten:
+		var info := Words.realm(d.realm)
+		sheet.say("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" Brask the glassblower can now join you." if d.realm == 1.0 else ""), 40, Look.SEA)
+	if d.meta.realms > 1.0: sheet._box.add_child(Look.deal(["Next: %s with %s" % [Words.realm(d.realm).name, Words.hero(d.hero).name], "›"], castle.open))
 	for w in HomePage.waiting(d): sheet._box.add_child(Look.deal(["@" + w[0], w[1], "›"], func(): castle.open("home" if w[2] == "rebirth" else w[2])))
 	sheet._box.add_child(Look.button("Visit the castle", castle.open))
 	sheet._box.add_child(Look.button("Rekindle", next_castle, true))
@@ -263,9 +259,14 @@ func _eat(ev: Dictionary) -> void:
 		"swell":
 			hud.glow("aff")
 			flash("Swell!", "Every card in your hand costs 1 less")
+		"blaze", "harvest":
+			var perk: Dictionary = Words.PERKS.Fire if ev.e == "blaze" else Words.PERKS.Earth
+			hud.glow("aff")
+			flash(perk.name + "!", perk.what[0].to_upper() + perk.what.substr(1), perk.color)
+		"stoke": flash("Stoked", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
 		"boss":
 			var b: Dictionary = Siege.boss_at(s.realm, s.wave)
-			flash(ev.name, "A boss rises from the shallows" + (" · Swift" if b.get("swift") else "") + (" · Armoured" if b.get("armoured") else ""), Look.CORAL)
+			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge"][s.realm] + (" · Swift" if b.get("swift") else "") + (" · Armoured" if b.get("armoured") else ""), Look.CORAL)
 			Input.vibrate_handheld(60)
 		"cleared":
 			var gain := []
@@ -273,7 +274,7 @@ func _eat(ev: Dictionary) -> void:
 			if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))
 			flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), " · ".join(gain), Look.GOLD)
 		"todeck": flash(ev.name, "Added to your deck")
-		"hero": if ev.what == "home": speak("Tallow", _hero_line("home"))
+		"hero": if ev.what == "home": speak(_hero().name, _hero().lines.home)
 
 
 func _income() -> void:
@@ -448,7 +449,7 @@ func _teach(l: String, words: String) -> void:
 	if not Dynasty.learn(d, l): return
 	var kinds := TYPE_LESSON.keys().filter(func(k): return TYPE_LESSON[k] == l)
 	if kinds: Siege.shuffle_in(s, Cards.STARTER_DECK.filter(func(n): return kinds.has(Cards.CARD[n].type)))
-	speak("Tallow" if s.hero.on else "Castellan", words, true)
+	speak(_hero().name if s.hero.on else "Castellan", words, true)
 	save()
 
 
@@ -475,8 +476,9 @@ func _lessons() -> void:
 		if full: _teach("equips", "All your pads are full. Attach equips to a turret or a Trap to make it stronger. Each one can hold many equips.")
 	if Dynasty.learned(d, "draw") and Siege.over_hand(s) > 0.0: _teach("salvage", "Your hand is full (%s cards). Tap Discard, then tap cards. Each card you discard gives +%s ◆." % [J.s(s.handMax), J.s(Siege.salvage_mana(s))])
 	if s.padPicks > 0.0: _teach("sites", "You can open a new pad. Tap a faint circle with a plus to choose where it goes.")
-	if s.enemies.any(func(e): return e.get("ranged") and not e.dead): _teach("ranged", "Harpooners shoot your turrets from a distance, even turrets beside the path. Then they shoot your fortress.")
+	if s.enemies.any(func(e): return e.get("ranged") and not e.dead): _teach("ranged", "Ranged enemies shoot your turrets from a distance, even turrets beside the path. Then they shoot your fortress.")
 	if d.sieges >= 1.0 and s.wave >= 20.0 and s.swells > 0.0: _teach("affinity", "Every Water card you play adds Affinity, which boosts spell damage. Every %s Affinity, a Swell makes every card in your hand cost 1 less." % J.s(Siege.perk_every(s)))
+	if d.meta.realms >= 2.0: _teach("realms", "You can now choose which realm to protect and which hero comes with you. When a castle falls, open the menu and choose for the next one.")
 	if d.level >= Num.N.levelsPerPoint: _teach("skills", "You have skill points. Spend them in the menu, under Laboratory. Skills apply from your next castle.")
 	if d.meta.emberEarned >= Meta.RESEARCH_UNLOCK: _teach("research", "Research is now open in the menu, under Laboratory. Your first project is free.")
 	if d.sieges >= 3.0 and d.meta.owned.keys().filter(func(n): return not Cards.STARTER_DECK.has(n)).size() >= 6: _teach("deck", "You have new cards. Build your own %s-card deck in the menu, under Deck, to play the cards you want." % J.s(Meta.DECK_SIZE))
@@ -534,7 +536,8 @@ func _explain_counter(what: String) -> void:
 		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have it.", "Orange means a Trap on the map or in your hand is strong against it."])
 		"aff":
 			var every := Siege.perk_every(s)
-			explain("%s Affinity %s" % [s.affEl if s.affEl else "Water", J.s(s.aff)], ["Spells deal +%d%% damage. Playing a card of another element resets it to 0." % roundi(s.aff * Num.N.affDmg * 100.0), "[b]Swell[/b] in %s more: every card in your hand costs 1 less." % J.s(every - fmod(s.aff, every))])
+			var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
+			explain("%s Affinity %s" % [s.affEl if s.affEl else "Water", J.s(s.aff)], ["Spells deal +%d%% damage. Playing a card of another element resets it to 0." % roundi(s.aff * Num.N.affDmg * 100.0), "[b]%s[/b] in %s more: %s." % [perk.name, J.s(every - fmod(s.aff, every)), perk.what]])
 
 
 func explain_wallet(what: String) -> void:
