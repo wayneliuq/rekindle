@@ -5,6 +5,7 @@
     apple.py prepare <folder>   registers the app's identifier, makes a certificate and a profile for one build, and writes them to the folder
     apple.py clean <folder>     revokes that certificate; builds that were sent keep working
     apple.py testers            makes sure the team's own test group gets every build
+    apple.py status             the latest builds: is Apple done with them, and can they be tested
 
 ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 come from the environment."""
 import base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
@@ -126,8 +127,21 @@ def testers():
                                      "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": groups[0]["id"]}]}}})
 
 
+def status():
+    app = call("GET", f"apps?filter[bundleId]={BUNDLE}")["data"][0]["id"]
+    builds = call("GET", f"builds?filter[app]={app}&sort=-uploadedDate&limit=5&include=buildBetaDetail")
+    test = {x["id"]: x["attributes"] for x in builds.get("included", [])}
+    for b in builds["data"]:
+        a, t = b["attributes"], test.get((b["relationships"]["buildBetaDetail"].get("data") or {}).get("id"), {})
+        print(f"::notice title=Build {a['version']}::{a['processingState']}, testers: {t.get('internalBuildState')}, sent {a['uploadedDate']}")
+    if not builds["data"]: print("::notice::Apple lists no builds yet.")
+    for g in call("GET", f"apps/{app}/betaGroups")["data"]:
+        print(f"Group {g['attributes']['name']}: {len(call('GET', 'betaGroups/' + g['id'] + '/betaTesters')['data'])} testers")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "testers": testers()
     elif sys.argv[1] == "check": check()
+    elif sys.argv[1] == "status": status()
     elif sys.argv[1] == "key": Path(sys.argv[2]).write_text(key())
     else: {"prepare": prepare, "clean": clean}[sys.argv[1]](Path(sys.argv[2]))
