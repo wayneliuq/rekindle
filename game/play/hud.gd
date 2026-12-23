@@ -10,7 +10,7 @@ const DOCK := 790.0  ## height of the part below the map
 
 var s: Dictionary
 var d: Dictionary
-var view := {}  ## what play.gd adds: speed, paused, call (big, small, kind), slow
+var view := {}  ## what play.gd adds: speed, paused, call (big, kind), slow
 var _zones: Array = []
 var _held := ""
 var _lit := {}  ## counters that just changed, for a short glow
@@ -92,14 +92,12 @@ func _top() -> void:
 	_fade(Rect2(0, 0, size.x, 176), Look.INK, Look.INK)
 	_fade(Rect2(0, 176, size.x, 230), Look.INK, Color(Look.INK, 0.0))
 	var y := 200.0
-	_t(Vector2(Look.EDGE, y - 4), view.place[0], 58, Look.PAPER, Look.title)
-	_t(Vector2(Look.EDGE, y + 38), "Year " + J.s(view.place[1]), 30, Look.DIM, Look.text)
+	_t(Vector2(Look.EDGE, y + 6), view.place[0], 58, Look.PAPER, Look.title)
 	var x := size.x - 130.0
-	draw_style_box(Look.box(Color(Look.SLATE, 0.8), Color(Look.BRONZE, 0.7), 2, 20), Rect2(x, y - 56, 90, 90))
 	for i in 3: draw_line(Vector2(x + 24, y - 34 + i * 22), Vector2(x + 66, y - 34 + i * 22), Look.PAPER, 5)
 	_put(Rect2(x - 10, y - 70, 130, 120), "menu")
 	if view.waits: draw_circle(Vector2(x + 86, y - 52), 17, Color("e0573c"), true, -1, true)
-	_decrees(Vector2(Look.EDGE, y + 58))
+	_decrees(Vector2(Look.EDGE, y + 38))
 	x -= 24.0
 	var live := 0.0 if view.over else 1.0  # once the castle falls, its gains are already in the dynasty
 	var xp: Dictionary = Dynasty.level_preview(d, d.xp + s.xp * live)
@@ -145,7 +143,7 @@ func _side() -> void:
 	var y := 640.0
 	for b in [["speed", "×" + str(view.speed), view.speed > 1], ["auto", "Auto", d.autoplay], ["pause", "", view.paused]]:
 		var r := Rect2(x, y, 94, 94)
-		draw_style_box(Look.box(Color(Look.INK, 0.72), Look.GOLD if b[2] else Color(Look.BRONZE, 0.55), 4 if b[2] else 2, 47), r)
+		draw_style_box(Look.box(Color(Look.INK, 0.72), Look.GOLD if b[2] else Color.TRANSPARENT, 4 if b[2] else 0, 47), r)
 		var c := Look.GOLD if b[2] else Look.PAPER
 		if b[0] != "pause": _t(r.get_center() + Vector2(0, 12), b[1], 38 if b[0] == "speed" else 30, c, null, 1)
 		elif view.paused: draw_colored_polygon(PackedVector2Array([r.get_center() + Vector2(-12, -20), r.get_center() + Vector2(22, 0), r.get_center() + Vector2(-12, 20)]), c)
@@ -201,12 +199,12 @@ func _waves(y: float) -> void:
 		for sign_ in ["elite", "swift", "armour", "ranged", "crowd"]:
 			var v = p[sign_]
 			if J.t(v): bits.append([Words.SIGNS[sign_] + (" " + J.s(p.mobs if v is bool else v) if n == 0 and sign_ != "elite" else ""), have.has(sign_), false])
-		if bits.is_empty(): bits.append(["Normal", false, false])
+		if bits.is_empty(): continue
 		var words: String = ", ".join(bits.map(func(b): return b[0]))
 		var color := Look.PAPER if n == 0 else Look.DIM
 		if bits.any(func(b): return b[1]): color = Color("ffa24a")
 		elif p.boss: color = Look.CORAL
-		var lead := ("Next " if n == 0 else "") + J.s(p.w)
+		var lead := J.s(p.w)
 		var w := Look.bold.get_string_size(lead, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + Look.text.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 44
 		if x + w > size.x - 20.0: break
 		draw_style_box(Look.box(Color(Look.SLATE, 0.75 if n == 0 else 0.4), Color.TRANSPARENT, 0, 14), Rect2(x, y, w, 54))
@@ -280,15 +278,6 @@ func _call(r: Rect2) -> void:
 	draw_style_box(box, r)
 	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" else Color("2a1a08"))
 	var fs := 68
-	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 30: fs -= 2
-	_t(Vector2(r.get_center().x, r.position.y + 82), c.big, fs, ink, Look.title, 1)
-	# the small line can carry icons: words and icon names in turn
-	var w := 0.0
-	for b in c.small: w += 38.0 if b.begins_with("@") else Look.bold.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 8
-	var x := r.get_center().x - w * 0.5
-	for b in c.small:
-		if b.begins_with("@"):
-			_i(b.substr(1), Vector2(x, r.position.y + 100), 34)
-			x += 38
-		else: x += _t(Vector2(x, r.position.y + 129), b, 32, ink) + 8
+	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2
+	_t(r.get_center() + Vector2(0, fs * 0.34), c.big, fs, ink, Look.title, 1)
 	if not off: _put(r, "call")
