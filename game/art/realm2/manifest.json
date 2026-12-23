@@ -4,7 +4,7 @@
    "file": "turrets/brazier-tower-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 175.7,
+   "ax": 143.7,
    "ay": 184.0,
    "unit": 4.8,
    "frames": 24,
@@ -14,7 +14,7 @@
      "file": "turrets/brazier-tower-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 175.7,
+     "ax": 143.7,
      "ay": 184.0,
      "unit": 4.8
     },
@@ -22,7 +22,7 @@
      "file": "turrets/brazier-tower-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 178.7,
+     "ax": 150.7,
      "ay": 249.0,
      "unit": 4.8
     }
@@ -34,7 +34,7 @@
    "file": "turrets/furnace-mortar-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 172.7,
+   "ax": 138.7,
    "ay": 217.0,
    "unit": 4.8,
    "frames": 24,
@@ -44,7 +44,7 @@
      "file": "turrets/furnace-mortar-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 172.7,
+     "ax": 138.7,
      "ay": 217.0,
      "unit": 4.8
     },
@@ -52,7 +52,7 @@
      "file": "turrets/furnace-mortar-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 172.7,
+     "ax": 138.7,
      "ay": 237.0,
      "unit": 4.8
     }
@@ -64,7 +64,7 @@
    "file": "turrets/sunspire-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 172.7,
+   "ax": 137.7,
    "ay": 200.0,
    "unit": 4.8,
    "frames": 24,
@@ -74,7 +74,7 @@
      "file": "turrets/sunspire-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 172.7,
+     "ax": 137.7,
      "ay": 200.0,
      "unit": 4.8
     },
@@ -82,7 +82,7 @@
      "file": "turrets/sunspire-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 172.7,
+     "ax": 137.7,
      "ay": 214.0,
      "unit": 4.8
     }
@@ -94,7 +94,7 @@
    "file": "turrets/bellows-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 160.7,
+   "ax": 138.7,
    "ay": 156.0,
    "unit": 4.8,
    "frames": 24,
@@ -104,7 +104,7 @@
      "file": "turrets/bellows-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 160.7,
+     "ax": 138.7,
      "ay": 156.0,
      "unit": 4.8
     },
@@ -112,7 +112,7 @@
      "file": "turrets/bellows-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 159.7,
+     "ax": 143.7,
      "ay": 156.0,
      "unit": 4.8
     }
@@ -124,7 +124,7 @@
    "file": "turrets/scorchbolt-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 174.7,
+   "ax": 143.7,
    "ay": 130.0,
    "unit": 4.8,
    "frames": 24,
@@ -134,7 +134,7 @@
      "file": "turrets/scorchbolt-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 174.7,
+     "ax": 143.7,
      "ay": 130.0,
      "unit": 4.8
     },
@@ -142,7 +142,7 @@
      "file": "turrets/scorchbolt-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 175.7,
+     "ax": 145.7,
      "ay": 130.0,
      "unit": 4.8
     }
@@ -154,7 +154,7 @@
    "file": "turrets/pyre-engine-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 214.2,
+   "ax": 183.2,
    "ay": 196.0,
    "unit": 4.8,
    "frames": 24,
@@ -164,7 +164,7 @@
      "file": "turrets/pyre-engine-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 214.2,
+     "ax": 183.2,
      "ay": 196.0,
      "unit": 4.8
     },
@@ -184,7 +184,7 @@
    "file": "turrets/sun-colossus-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 239.2,
+   "ax": 200.2,
    "ay": 345.5,
    "unit": 4.8,
    "frames": 24,
@@ -194,7 +194,7 @@
      "file": "turrets/sun-colossus-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 239.2,
+     "ax": 200.2,
      "ay": 345.5,
      "unit": 4.8
     },
@@ -202,7 +202,7 @@
      "file": "turrets/sun-colossus-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 240.2,
+     "ax": 200.2,
      "ay": 338.5,
      "unit": 4.8
     }
@@ -214,7 +214,7 @@
    "file": "turrets/glass-obelisk-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 172.7,
+   "ax": 138.7,
    "ay": 154.0,
    "unit": 4.8,
    "frames": 24,
@@ -224,7 +224,7 @@
      "file": "turrets/glass-obelisk-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 172.7,
+     "ax": 138.7,
      "ay": 154.0,
      "unit": 4.8
     },
@@ -232,7 +232,7 @@
      "file": "turrets/glass-obelisk-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 175.7,
+     "ax": 148.7,
      "ay": 156.0,
      "unit": 4.8
     }
@@ -244,7 +244,7 @@
    "file": "turrets/arbalest-nest-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 172.7,
+   "ax": 140.7,
    "ay": 164.0,
    "unit": 4.8,
    "frames": 24,
@@ -254,7 +254,7 @@
      "file": "turrets/arbalest-nest-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 172.7,
+     "ax": 140.7,
      "ay": 164.0,
      "unit": 4.8
     },
@@ -262,7 +262,7 @@
      "file": "turrets/arbalest-nest-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 172.7,
+     "ax": 139.7,
      "ay": 167.0,
      "unit": 4.8
     }
@@ -274,7 +274,7 @@
    "file": "turrets/siege-mortar-i.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 171.7,
+   "ax": 135.7,
    "ay": 102.0,
    "unit": 4.8,
    "frames": 24,
@@ -284,7 +284,7 @@
      "file": "turrets/siege-mortar-i.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 171.7,
+     "ax": 135.7,
      "ay": 102.0,
      "unit": 4.8
     },
@@ -292,7 +292,7 @@
      "file": "turrets/siege-mortar-a.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 171.7,
+     "ax": 136.7,
      "ay": 104.0,
      "unit": 4.8
     }
