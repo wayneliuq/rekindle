@@ -89,6 +89,11 @@ jobs:
           (xcrun simctl launch --console-pty "$id" io.github.wayneliuq.rekindle > build/shots/log.txt 2>&1 &)
           for i in 1 2 3; do sleep 25; xcrun simctl io "$id" screenshot "build/shots/$i.png"; done
           head -60 build/shots/log.txt
+          # Small copies in the log too, for tools that can read logs but not download artifacts.
+          for i in 1 3; do
+            sips -s format jpeg -s formatOptions 60 -Z 1100 "build/shots/$i.png" --out "build/$i.jpg" > /dev/null
+            echo "PICTURE $i"; base64 -b 2000 -i "build/$i.jpg"; echo "END"
+          done
           xcrun simctl listapps "$id" | grep -q rekindle
           xcrun simctl spawn "$id" launchctl list | grep -q rekindle  # still running
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
