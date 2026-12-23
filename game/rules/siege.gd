@@ -200,7 +200,8 @@ static func save_siege(s: Dictionary) -> String:
 
 
 static func load_siege(json: String):
-	var o: Dictionary = J.parse(json.replace("Confluence", "Water Fusion"))
+	var o = J.parse(json.replace("Confluence", "Water Fusion"))
+	if not (o is Dictionary and o.has_all(["over", "wave", "r", "slots", "back"])): return null
 	if (((not (o != null)) or o.over) or (not J.is_type(o.wave, "number"))) or (not (o.r != null)):
 		return null
 	if ((not (o.slots is Array)) or (o.slots.size() != J.size(o.back))) or J.cat([o.slots, o.back]).any(func(p): return (p != null) and (not J.is_type(p.hp, "number"))):

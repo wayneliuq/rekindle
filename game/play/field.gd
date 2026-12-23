@@ -237,8 +237,8 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	if t == null: return
 	var name := Art.art_name(t.card.name)
 	var element := _element(name)
-	if _now - _towers.get(t.uid, -9.0) > 0.42: _towers[t.uid] = _now
 	var piece := Art.turret(name)
+	if _now - _towers.get(t.uid, -9.0) > piece.get("fire", 24.0) / 57.0: _towers[t.uid] = _now  # a long motion is not cut short as often
 	var from: Vector2 = pad_art(ev.slot) + MUZZLE.get(name, Vector2(-5, -(piece.get("ay", 150.0) / 4.8) * 0.62))
 	var kind: String = LAUNCH.get(name, "ember" if element == "Fire" else "stone" if flight > 0.0 else "thorn" if element == "Earth" else "bolt")
 	var life := flight if flight > 0.0 else clampf(from.distance_to(to) / 420.0, 0.09, 0.3)
