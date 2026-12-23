@@ -1,0 +1,66 @@
+# Runs on every pull request: the rules against the recordings, and a play-through of all three realms.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GODOT: 4.7.2-stable
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - &cache
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            ~/godot
+            game/.godot
+          key: linux-${{ env.GODOT }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/**/*.gd', 'game/project.godot') }}
+          restore-keys: linux-${{ env.GODOT }}-
+      - name: Get Godot
+        run: |
+          [ -x ~/godot/godot ] && exit 0
+          mkdir -p ~/godot && cd ~/godot
+          base=https://github.com/godotengine/godot/releases/download/$GODOT
+          file=Godot_v${GODOT}_linux.x86_64.zip
+          curl -fsSLO $base/$file && curl -fsSLO $base/SHA512-SUMS.txt
+          grep " $file$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q $file && mv Godot_v${GODOT}_linux.x86_64 godot && rm $file
+      - name: Import the pictures and sounds
+        run: ~/godot/godot --headless --path game --import
+  check:
+    needs: import
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - play.gd
+          - parity.gd -- maths
+          - parity.gd -- shop
+          - parity.gd -- cards
+          - parity.gd -- screens
+          - parity.gd -- sieges 0 40
+          - parity.gd -- sieges 40 40
+          - parity.gd -- sieges 80 40
+          - parity.gd -- dynasties 0 1
+          - parity.gd -- dynasties 1 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - *cache
+      - name: tests/${{ matrix.run }}
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path game -s tests/${{ matrix.run }} 2>&1 | tee out.txt
+          ! grep -E "SCRIPT ERROR|Parse Error" out.txt
+          grep -q "WRONG" out.txt  # the last line, with the count, was reached
