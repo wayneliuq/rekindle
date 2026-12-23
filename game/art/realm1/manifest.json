@@ -673,95 +673,507 @@
     }
    }
   },
-  "Cistern": {
-   "file": "props/cistern.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
-  },
   "Spike Pit": {
-   "file": "props/spike-pit.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 110.0,
-   "ay": 100.0,
-   "unit": 5.0,
-   "tall": 20.0
-  },
-  "Watch Fire": {
-   "file": "props/watch-fire.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
-  },
-  "Mana Well": {
-   "file": "props/mana-well.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
-  },
-  "Royal Banner": {
-   "file": "props/royal-banner.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
+   "file": "props/spike-pit-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 101.8,
+   "ay": 72.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 15.2,
+   "flat": true,
+   "clips": {
+    "i": {
+     "file": "props/spike-pit-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 101.8,
+     "ay": 72.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/spike-pit-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 112.8,
+     "ay": 96.9,
+     "unit": 4.8
+    }
+   }
   },
   "Reef Spikes": {
-   "file": "props/reef-spikes.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 115.0,
-   "ay": 140.0,
-   "unit": 5.0,
-   "tall": 28.0
-  },
-  "Mantlet": {
-   "file": "props/mantlet.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
+   "file": "props/reef-spikes-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 104.8,
+   "ay": 72.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 15.2,
+   "flat": true,
+   "clips": {
+    "i": {
+     "file": "props/reef-spikes-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.8,
+     "ay": 72.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/reef-spikes-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.8,
+     "ay": 85.9,
+     "unit": 4.8
+    }
+   }
   },
   "Harpoon Pit": {
-   "file": "props/harpoon-pit.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 120.0,
-   "ay": 170.0,
-   "unit": 5.0,
-   "tall": 34.0
+   "file": "props/harpoon-pit-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 99.8,
+   "ay": 71.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 15.0,
+   "flat": true,
+   "clips": {
+    "i": {
+     "file": "props/harpoon-pit-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 99.8,
+     "ay": 71.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/harpoon-pit-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 168.8,
+     "ay": 164.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Sinking Sand": {
+   "file": "props/sinking-sand-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 84.8,
+   "ay": 64.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 13.5,
+   "flat": true,
+   "clips": {
+    "i": {
+     "file": "props/sinking-sand-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 84.8,
+     "ay": 64.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/sinking-sand-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 83.8,
+     "ay": 63.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Moat": {
+   "file": "props/moat-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 108.8,
+   "ay": 78.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 16.4,
+   "flat": true,
+   "clips": {
+    "i": {
+     "file": "props/moat-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 108.8,
+     "ay": 78.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/moat-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 108.8,
+     "ay": 83.9,
+     "unit": 4.8
+    }
+   }
   },
   "Face-down": {
-   "file": "props/face-down.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 100.0,
-   "ay": 90.0,
-   "unit": 5.0,
-   "tall": 18.0
+   "file": "props/face-down-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 104.8,
+   "ay": 75.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 15.8,
+   "flat": true,
+   "clips": {
+    "i": {
+     "file": "props/face-down-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.8,
+     "ay": 75.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/face-down-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 110.8,
+     "ay": 84.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Cistern": {
+   "file": "props/cistern-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 192.8,
+   "ay": 122.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 25.6,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/cistern-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 192.8,
+     "ay": 122.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/cistern-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 192.8,
+     "ay": 122.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Watch Fire": {
+   "file": "props/watch-fire-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 194.8,
+   "ay": 196.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 41.0,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/watch-fire-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 194.8,
+     "ay": 196.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/watch-fire-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 197.8,
+     "ay": 247.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Mana Well": {
+   "file": "props/mana-well-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 147.8,
+   "ay": 129.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 27.1,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/mana-well-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 147.8,
+     "ay": 129.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/mana-well-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 167.8,
+     "ay": 129.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Royal Banner": {
+   "file": "props/royal-banner-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 185.8,
+   "ay": 138.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 28.9,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/royal-banner-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 185.8,
+     "ay": 138.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/royal-banner-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 185.8,
+     "ay": 138.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Mantlet": {
+   "file": "props/mantlet-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 84.8,
+   "ay": 112.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 23.5,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/mantlet-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 84.8,
+     "ay": 112.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/mantlet-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 106.8,
+     "ay": 112.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Floodgate": {
+   "file": "props/floodgate-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 193.8,
+   "ay": 110.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 23.1,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/floodgate-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 193.8,
+     "ay": 110.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/floodgate-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 193.8,
+     "ay": 110.9,
+     "unit": 4.8
+    },
+    "i1": {
+     "file": "props/floodgate-i1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 187.8,
+     "ay": 149.9,
+     "unit": 4.8
+    },
+    "a1": {
+     "file": "props/floodgate-a1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 189.8,
+     "ay": 149.9,
+     "unit": 4.8
+    },
+    "i2": {
+     "file": "props/floodgate-i2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 192.8,
+     "ay": 149.9,
+     "unit": 4.8
+    },
+    "a2": {
+     "file": "props/floodgate-a2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 193.8,
+     "ay": 149.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Stone Wall": {
+   "file": "props/stone-wall-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 192.8,
+   "ay": 80.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 16.9,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/stone-wall-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 192.8,
+     "ay": 80.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/stone-wall-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 192.8,
+     "ay": 126.9,
+     "unit": 4.8
+    },
+    "i1": {
+     "file": "props/stone-wall-i1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 147.8,
+     "ay": 123.9,
+     "unit": 4.8
+    },
+    "a1": {
+     "file": "props/stone-wall-a1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 193.8,
+     "ay": 140.9,
+     "unit": 4.8
+    },
+    "i2": {
+     "file": "props/stone-wall-i2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 168.8,
+     "ay": 122.9,
+     "unit": 4.8
+    },
+    "a2": {
+     "file": "props/stone-wall-a2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 194.8,
+     "ay": 141.9,
+     "unit": 4.8
+    }
+   }
+  },
+  "Drowned Bastion": {
+   "file": "props/drowned-bastion-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 193.8,
+   "ay": 94.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 19.8,
+   "flat": false,
+   "clips": {
+    "i": {
+     "file": "props/drowned-bastion-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 193.8,
+     "ay": 94.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/drowned-bastion-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 193.8,
+     "ay": 175.9,
+     "unit": 4.8
+    },
+    "i1": {
+     "file": "props/drowned-bastion-i1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 191.8,
+     "ay": 139.9,
+     "unit": 4.8
+    },
+    "a1": {
+     "file": "props/drowned-bastion-a1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 195.8,
+     "ay": 177.9,
+     "unit": 4.8
+    },
+    "i2": {
+     "file": "props/drowned-bastion-i2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 189.8,
+     "ay": 141.9,
+     "unit": 4.8
+    },
+    "a2": {
+     "file": "props/drowned-bastion-a2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 194.8,
+     "ay": 182.9,
+     "unit": 4.8
+    }
+   }
   }
  },
  "standins": [
@@ -782,7 +1194,6 @@
   "cards/undercurrent.webp",
   "cards/moat.webp",
   "cards/floodgate.webp",
-  "props/cistern.webp",
   "cards/cistern.webp",
   "cards/drowned-bastion.webp",
   "cards/rain-of-arrows.webp",
@@ -793,19 +1204,12 @@
   "cards/iron-sights.webp",
   "cards/reinforced-mount.webp",
   "cards/stone-wall.webp",
-  "props/spike-pit.webp",
   "cards/spike-pit.webp",
-  "props/watch-fire.webp",
   "cards/watch-fire.webp",
-  "props/mana-well.webp",
   "cards/mana-well.webp",
-  "props/royal-banner.webp",
   "cards/royal-banner.webp",
-  "props/reef-spikes.webp",
   "cards/reef-spikes.webp",
-  "props/mantlet.webp",
   "cards/mantlet.webp",
-  "props/harpoon-pit.webp",
   "cards/harpoon-pit.webp",
   "cards/sinking-sand.webp",
   "cards/squall.webp",
@@ -822,7 +1226,6 @@
   "cards/counterweight.webp",
   "cards/pressure-gauge.webp",
   "cards/welding-rig.webp",
-  "cards/clockwork-relay.webp",
-  "props/face-down.webp"
+  "cards/clockwork-relay.webp"
  ]
 }

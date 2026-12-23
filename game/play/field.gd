@@ -29,6 +29,7 @@ var running := true
 var _seen := {}  ## enemy id -> where it is drawn, its heading, its flash and the damage number collecting on it
 var _towers := {}  ## turret uid -> when it last fired
 var _shots: Array[Dictionary] = []
+var _traps := {}  ## Trap id -> whether it was active, its timer, when it last worked
 var _boss_art = null  ## the bosses whose pictures are loaded
 var _marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _nums := {}  ## pad -> the turret's damage number
@@ -81,6 +82,7 @@ func start(siege: Dictionary) -> void:
 	_ground.material = _sea if s.realm == 0.0 else null
 	_spell = ""
 	_seen.clear()
+	_traps.clear()
 	_towers.clear()
 	_shots.clear()
 	_marks.clear()
@@ -476,8 +478,9 @@ func _draw_floor() -> void:
 		if f == null or s.slots[i] != null: continue
 		var name := Art.art_name(f.card.name)
 		var at := pad_art(i)
-		if not Siege.trap_on(f): Art.draw_on(_floor, Art.prop("Face-down"), 0, at + Vector2(0, 5))
-		elif FLAT.has(name): _wall(_floor, name, i)
+		if not Siege.trap_on(f): _trap(_floor, "Face-down", i, at)
+		elif Art.prop(name).get("flat"): _trap(_floor, name, i, at)
+		elif FLAT.has(name) and not Art.prop(name): _wall(_floor, name, i)
 	for p in s.patches: _patch(p)
 	if picked >= 0:
 		var on = J.nn(J.at(s.slots, picked), J.at(s.back, picked))
@@ -565,9 +568,44 @@ func _dim(pad: int) -> Color:
 
 func _draw_fort(i: int, at: Vector2) -> void:
 	var name := Art.art_name(s.back[i].card.name)
-	if FLAT.has(name): return
-	if Art.man.props.has(name): Art.draw_on(_units, Art.prop(name), 0, at + Vector2(0, 5), MONUMENT if Siege.is_monument(s, name) else 1.0, _dim(i))
+	if Art.prop(name).has("clips"):
+		if not Art.prop(name).get("flat"): _trap(_units, name, i, at)
+	elif FLAT.has(name): return
+	elif Art.man.props.has(name): Art.draw_on(_units, Art.prop(name), 0, at + Vector2(0, 5), MONUMENT if Siege.is_monument(s, name) else 1.0, _dim(i))
 	elif not _wall(_units, name, i): _token(name, at)
+
+
+## A Trap or Monument: it works when its timer runs out, and stands still in between. Walls turn with the road.
+func _trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
+	var f: Dictionary = s.back[i]
+	var clips: Dictionary = Art.prop(name).clips
+	var on := Siege.trap_on(f)
+	var m: Dictionary = _traps.get_or_add(f.uid, { "on": on, "t": f.get("t", 0.0), "at": -9.0 })
+	if on and (not m.on or f.get("t", 0.0) < m.t): m.at = _now
+	m.on = on
+	m.t = f.get("t", 0.0)
+	var way := _way(int(s.padIds[i])) if clips.has("i1") else ""
+	var since: float = (_now - m.at) * FPS
+	var works := on and since < 24.0
+	for clip in ["i" + way, "a" + way]: Art.tex_soon(clips[clip].file)
+	Art.draw_on(c, clips[("a" if works else "i") + way], int(since if works else _now * FPS + f.uid * 5.0) % 24, at, 1.0, _dim(i))
+
+
+## Which way the road runs at a building place: "" towards you, "1" to the left, "2" to the right.
+func _way(site: int) -> String:
+	var at := art(RealmMap.map_of(s.realm).sites[site].pt)
+	var best := INF
+	var way := ""
+	for path in RealmMap.map_of(s.realm).paths:
+		for i in path.size() - 1:
+			var a := art(path[i])
+			var b := art(path[i + 1])
+			var off := at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
+			if off >= best - 0.01: continue
+			best = off
+			var run := (b - a).normalized()
+			way = "2" if run.x > 0.45 else "1" if run.x < -0.45 else ""
+	return way
 
 
 ## Something with no picture of its own on the map: its card's picture on a bronze disc.
