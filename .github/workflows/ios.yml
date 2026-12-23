@@ -49,11 +49,11 @@ jobs:
           fi
           to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$to" && cp ios.zip version.txt "$to/"
+      - name: Build the iCloud part
+        run: game/ios/plugins/cloud/build.sh
       - &import
         name: Import the pictures and sounds
         run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
-      - name: Build the iCloud part
-        run: game/ios/plugins/cloud/build.sh
       - name: Make the Xcode project
         run: |
           mkdir -p build/device
