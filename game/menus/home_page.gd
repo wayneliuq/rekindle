@@ -113,10 +113,11 @@ func _row(name: String, what: String, press: Callable) -> Button:
 	v.offset_left = 30
 	v.offset_right = -20
 	v.add_child(Look.label(name, 42, Look.PAPER, Look.bold))
+	b.add_child(v)
+	if not what: return b
 	var l := Look.label(what, 32, Look.DIM)
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(l)
-	b.add_child(v)
 	return b
 
 
@@ -139,8 +140,32 @@ func settings(c: Castle) -> void:
 		box.add_child(Parts.choices(range(4).map(func(i): return [str(i), Prefs.LEVELS[i], "", ""]), J.s(Prefs.v[key]), func(i: String): turn.call(key, i.to_float())))
 	for it in [["buzz", "Vibration", "When you play a card, call a wave or meet a boss."], ["numbers", "Damage numbers", "Show the damage of each hit on the map."], ["calm", "Reduce motion", "No screen shake and no card flips."], ["saver", "Battery saver", "Draws 30 frames a second."]]:
 		box.add_child(Parts.switch_(it[1], it[2], Prefs.v[it[0]], func(): turn.call(it[0], not Prefs.v[it[0]])))
+	box.add_child(_row("Credits and licenses", "What Rekindle is made with.", func(): _credits(c)))
 	box.add_child(_row("Erase everything", "Delete your save and start from nothing.", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good.", "Erase", func(): c.close(); c.play.erase(), Look.CORAL)))
 	c.pop.row([Look.button("Close", c.pop.close)])
+
+
+## The licenses of the engine, of what is inside it, and of the fonts ask to be shown with the game.
+func _credits(c: Castle) -> void:
+	c.pop.page()
+	c.pop.head("Credits")
+	c.pop.say("Rekindle's code is open source under the MIT license. Its art, music, story and name are reserved.", 36)
+	var texts := [["Godot Engine", Engine.get_license_text()]]
+	for f in [["Grenze Gotisch, a font", "grenze-gotisch"], ["Rubik, a font", "rubik"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
+	var parts := ""
+	for it in Engine.get_copyright_info():
+		parts += it.name + "\n"
+		for p in it.parts: parts += "  © " + "\n  © ".join(p.copyright) + "\n  License: " + p.license + "\n"
+	texts.append(["Inside Godot", parts])
+	var all := Engine.get_license_info()
+	texts.append(["Licenses inside Godot", "\n\n\n".join(all.keys().map(func(name): return name + "\n\n" + all[name].strip_edges()))])
+	for t in texts:
+		c.pop._box.add_child(_row(t[0], "", func():
+			c.pop.page()
+			c.pop.head(t[0], 60)
+			c.pop.say(t[1].strip_edges().replace("[", "[lb]"), 28, Look.DIM, Callable(), false)
+			c.pop.row([Look.button("Back", func(): _credits(c))])))
+	c.pop.row([Look.button("Back", func(): settings(c))])
 
 
 func _titles(c: Castle) -> void:
