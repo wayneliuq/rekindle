@@ -126,19 +126,6 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	frame.size = WHOLE * u
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(frame)
-	if not Art.FRAMES.has(element):  # no frame of its own yet: its sign on a bronze plate
-		var plate := Panel.new()
-		plate.add_theme_stylebox_override("panel", Look.box(Color("7a5524"), Look.BRONZE, int(14 * u), 200))
-		plate.position = Vector2(744, 30) * u
-		plate.size = Vector2(198, 198) * u
-		plate.mouse_filter = MOUSE_FILTER_IGNORE
-		root.add_child(plate)
-		if Art.sign_of(element):
-			var sign_ := TextureRect.new()
-			sign_.texture = Art.sign_of(element)
-			sign_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			sign_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			plate.add_child(sign_)
 	var put := func(l: Label, r: Rect2) -> void:
 		l.position = r.position * u
 		l.size = r.size * u

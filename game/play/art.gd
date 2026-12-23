@@ -1,7 +1,6 @@
 class_name Art
 ## Finds the picture for everything the rules can name. Each realm's manifest.json says which file each piece uses, its frames and its
 ## foot point, so new art goes in by changing files and that list. Pieces without a picture get a plain one, never an error.
-## field.json holds what belongs to a realm's map: walls cut to its road, and how high its ground stands.
 
 const ROOT := "res://art/"
 const DIR := ROOT + "realm1/"  ## also holds what every realm shares: icons and the card frame
@@ -10,16 +9,15 @@ const FOES := [
 	{ "mob": "Drowned", "ranged": "Harpooner", "swift": "Mist Eel", "arm": "Reef Crab" },
 	{ "mob": "Glassborn", "ranged": "Sun Slinger", "swift": "Dune Skitter", "arm": "Kiln Guard", "shatter": "Shatterling", "shard": "Shardling" },
 	{ "mob": "Ploughman", "ranged": "Scarecrow", "swift": "Field Hare", "arm": "Plough Ox", "burrow": "Burrow" }]
-const FRAMES := { "Water": "card-front", "Fire": "card-front-fire", "Neutral": "card-front-neutral" }
+const FRAMES := { "Water": "card-front", "Fire": "card-front-fire", "Earth": "card-front-earth", "Neutral": "card-front-neutral" }
 const BOSSES := { "Coulter": "Coulter the Ploughman" }  ## drawn under a longer name
 
 static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of all realms
-static var fields: Array = []
 static var _kept := {}
 
 
 static func boot() -> void:
-	if fields: return
+	if man.turrets: return
 	for r in REALMS:
 		var home := "realm%d/" % (r + 1)
 		var its: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT + home + "manifest.json"))
@@ -29,7 +27,6 @@ static func boot() -> void:
 				piece.file = home + piece.file
 				for c in piece.get("clips", {}).values(): c.file = home + c.file
 				man[kind][name] = its[kind][name]
-		fields.append(JSON.parse_string(FileAccess.get_file_as_string(ROOT + home + "field.json")))
 
 
 static func tex(file: String) -> Texture2D:
@@ -124,23 +121,6 @@ static func foe(e: Dictionary, realm: float) -> Dictionary:
 	return man.foes[FOES[int(realm)].mob]
 
 
-## How high the ground stands under a point of a realm's map, in art units.
-static func ground(realm: float, at: Vector2) -> float:
-	var rows = fields[int(realm)].get("ground")
-	if rows == null or at.x < 0.0 or at.y < 0.0 or at.x >= 260.0 or int(at.y / 2.0) >= rows.size(): return 0.0
-	return rows[int(at.y / 2.0)].substr(int(at.x / 2.0) * 2, 2).to_float()
-
-
-## A wall or channel across the road at one site, drawn where its realm's road runs. False when there is none.
-static func wall(c: CanvasItem, realm: float, key: String) -> bool:
-	var f: Dictionary = fields[int(realm)]
-	var w = f.walls.get(key)
-	if w == null: return false
-	var cut := Rect2(w[0], w[1], w[2], w[3])
-	c.draw_texture_rect_region(tex("realm%d/walls.webp" % (int(realm) + 1)), Rect2(Vector2(w[4], w[5]), cut.size / f.wall_unit), cut)
-	return true
-
-
 ## Draws frame `i` of a sheet with its foot on `at` (art units), `k` times its own size.
 static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 1.0, tint := Color.WHITE) -> void:
 	if piece.is_empty(): return
@@ -157,18 +137,9 @@ static func gem(c: CanvasItem, at: Vector2, h: float, tint := Color.WHITE) -> vo
 
 
 static func element_sign(c: CanvasItem, element: String, at: Vector2, h: float, tint := Color.WHITE) -> void:
-	if not FRAMES.has(element):
-		var sign_ := sign_of(element)
-		if sign_: c.draw_texture_rect(sign_, Rect2(at - Vector2(h, h) * 0.5, Vector2(h, h)), false, tint)
-		return
 	var ring := PackedVector2Array()
 	for i in 28: ring.append(Vector2(842, 129) + Vector2.from_angle(TAU * i / 28.0) * 95.0)
 	_cut(c, at, h / 190.0, ring, Vector2(842, 129), tint, element)
-
-
-## The sign of an element that has no card frame of its own yet. The others have it on their frame.
-static func sign_of(element: String) -> Texture2D:
-	return tex("realm3/sign.png") if element == "Earth" else null
 
 
 ## The card frame of an element.

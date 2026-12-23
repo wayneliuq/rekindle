@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpxbmaq26y1n6"
-path.bptc="res://.godot/imported/sign.png-36c7a5022f2fcd95c41373e9e5e865ad.bptc.ctex"
-path.astc="res://.godot/imported/sign.png-36c7a5022f2fcd95c41373e9e5e865ad.astc.ctex"
+uid="uid://c8xdkdc53vvfw"
+path.bptc="res://.godot/imported/card-front-earth.webp-bc4ba4d9d0bc51cb9c1ef2a1400abcd4.bptc.ctex"
+path.astc="res://.godot/imported/card-front-earth.webp-bc4ba4d9d0bc51cb9c1ef2a1400abcd4.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://art/realm3/sign.png"
-dest_files=["res://.godot/imported/sign.png-36c7a5022f2fcd95c41373e9e5e865ad.bptc.ctex", "res://.godot/imported/sign.png-36c7a5022f2fcd95c41373e9e5e865ad.astc.ctex"]
+source_file="res://art/realm1/ui/card-front-earth.webp"
+dest_files=["res://.godot/imported/card-front-earth.webp-bc4ba4d9d0bc51cb9c1ef2a1400abcd4.bptc.ctex", "res://.godot/imported/card-front-earth.webp-bc4ba4d9d0bc51cb9c1ef2a1400abcd4.astc.ctex"]
 
 [params]
 

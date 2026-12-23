@@ -7,8 +7,10 @@ const MAP := Vector2(260, 353)
 const SHOWN := 353.7  ## how much of its height must be above the dock
 const TILT := deg_to_rad(50.0)  ## the camera looks down at this angle
 const FPS := 24.0
-const WALL := [306.0, 306.0, 326.0]  ## how far down each map its wall begins
-const MOVED := { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) }  ## building places of realm 2 that would be inside its wall: they stand on the road before it, or on top
+const WALL := 306.0  ## how far down the maps their walls begin
+const MOVED := [{}, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
+	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside a realm's wall: they stand before it, or on top
+const BRIDGE := [[162, 0, 0], [173, 4, -5], [189, 0, -13], [203, 3, -13], [217, 7, -9], [228, 6, 0], [246, 0, 0]]  ## how far the road of realm 3 is from the rules' path, from its way onto the bridge to the end
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
@@ -16,10 +18,8 @@ const MUZZLE := { "Spray Tower": Vector2(-19, -33), "Water Cannon": Vector2(-12,
 	"Brazier Tower": Vector2(0, -27), "Furnace Mortar": Vector2(-5, -18), "Sunspire": Vector2(0, -34), "Bellows": Vector2(0, -17), "Scorchbolt": Vector2(-20, -9), "Pyre Engine": Vector2(-20, -5),
 	"Sun Colossus": Vector2(-18, -35), "Glass Obelisk": Vector2(0, -27), "Arbalest Nest": Vector2(-21, -27), "Siege Mortar": Vector2(-8, -14) }
 const LAUNCH := { "Spray Tower": "water", "Water Cannon": "water", "The Great Fountain": "water", "Reef Turret": "water", "Lock Keeper": "water", "Tide Bell": "ring", "Furnace Mortar": "slag", "Sun Colossus": "slag", "Glass Obelisk": "glass", "Siege Mortar": "bomb" }
-const FLAT := ["Moat", "Fire Trench", "Sinking Sand"]  ## Traps that lie on the road
 const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c") }
 const KEG := 23.0  ## the picture of Slow Match in which its keg goes off
-const MONUMENT := 0.72  ## stand-in monuments are drawn smaller than their pixel art
 
 var s: Dictionary
 var left := 0.0
@@ -104,25 +104,19 @@ func px(at: Vector2) -> Vector2:
 	return at * k + Vector2(left, top)
 
 
-## A point on the ground beside the road, which stands higher than the road in some realms.
-func _up(p: Dictionary) -> Vector2:
-	var at := art(p)
-	return at - Vector2(0, Art.ground(s.realm, at))
-
-
 func pad_art(i: int) -> Vector2:
 	return site_art(s.padIds[i])
 
 
 func site_art(site: Variant) -> Vector2:
-	if s.realm == 1.0 and MOVED.has(float(site)): return MOVED[float(site)]
-	return _up(RealmMap.map_of(s.realm).sites[site].pt)
+	var place: Dictionary = RealmMap.map_of(s.realm).sites[site]
+	return MOVED[int(s.realm)].get(float(site), _road(place.pt) if place.on else art(place.pt))
 
 
 ## Where an enemy at a point of the rules stands: they stop at the back of the wall and spread out a little along it.
 func _foe_at(p: Dictionary, id := 0) -> Vector2:
 	var at := _road(p)
-	var past: float = at.y - WALL[int(s.realm)]
+	var past: float = at.y - WALL
 	if past <= 0.0: return at
 	var way: float = RealmMap.map_of(s.realm).paths[0][-2].x * 236.6 + 11.7 if s.realm == 0.0 else at.x
 	at.x = way + (at.x - way) * 0.3
@@ -132,15 +126,23 @@ func _foe_at(p: Dictionary, id := 0) -> Vector2:
 
 ## The hero fights from the top of the wall when the enemies have reached it.
 func _hero_at() -> Vector2:
-	var past: float = art(s.hero).y - WALL[int(s.realm)]
+	var past: float = art(s.hero).y - WALL
 	return _foe_at(s.hero) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
 
 
-## A point on the road, lifted where the road crosses a bridge.
+## A point on the road as the map shows it.
 func _road(p: Dictionary) -> Vector2:
-	var at := art(p)
-	var h := Art.ground(s.realm, at)
-	return at - Vector2(0, h if h <= Art.fields[int(s.realm)].deck else 0.0)
+	return _cross(art(p))
+
+
+## The bridge of realm 3 stands higher than the road before it and after it.
+func _cross(at: Vector2) -> Vector2:
+	if s.realm == 2.0:
+		for i in BRIDGE.size() - 1:
+			var a: Array = BRIDGE[i]
+			var b: Array = BRIDGE[i + 1]
+			if at.y >= a[0] and at.y < b[0]: return at + Vector2(a[1], a[2]).lerp(Vector2(b[1], b[2]), (at.y - a[0]) / (b[0] - a[0]))
+	return at
 
 
 func pad_px(i: int) -> Vector2:
@@ -506,7 +508,6 @@ func _draw_floor() -> void:
 		var at := pad_art(i)
 		if not Siege.trap_on(f): _trap(_floor, "Face-down", i, at)
 		elif Art.prop(name).get("flat"): _trap(_floor, name, i, at)
-		elif FLAT.has(name) and not Art.prop(name): _wall(_floor, name, i)
 	for p in s.patches: _patch(p)
 	for m in _marks:
 		if m.kind == "spell" and m.piece.get("flat"): _cast(_floor, m)
@@ -524,24 +525,6 @@ func _range(at: Vector2, r: float) -> void:
 	_oval(_floor, at, _reach(r), Color(GOLD, 0.85), 0.8, true)
 
 
-## Walls and channels cross the road; their place comes with their picture.
-func _wall(c: CanvasItem, name: String, pad: int) -> bool:
-	return Art.wall(c, s.realm, "%s:%d" % [name, int(s.padIds[pad])])
-
-
-## The hedge nearest to a place on the road: yours ("own") or the Hayward's ("boss").
-func _hedge(who: String, path: int, y: float) -> String:
-	var best := ""
-	var off := INF
-	for key in Art.fields[int(s.realm)].walls:
-		if not key.begins_with("%s:%d:" % [who, path]): continue
-		var d := absf(key.get_slice(":", 2).to_float() - y)
-		if d < off:
-			off = d
-			best = key
-	return best
-
-
 ## Thorns that grew where a Seeded enemy died: tufts over a circle of road, more of them each wave.
 func _patch(p: Dictionary) -> void:
 	var piece := Art.prop("mark:patch")
@@ -549,8 +532,8 @@ func _patch(p: Dictionary) -> void:
 	var n := mini(16, 7 + int(p.grow) * 2)
 	var tufts := []
 	for i in n:
-		var at := _road(p) + Vector2.from_angle(i * 2.399963 + fmod(absf(p.uid), 7.0)) * r * 0.88 * sqrt((i + 0.5) / n)
-		if Art.ground(s.realm, at) <= Art.fields[int(s.realm)].deck and _off_road(at) < 17.0: tufts.append([at, i])
+		var at := art(p) + Vector2.from_angle(i * 2.399963 + fmod(absf(p.uid), 7.0)) * r * 0.88 * sqrt((i + 0.5) / n)
+		if _off_road(at) < 17.0: tufts.append([_cross(at), i])
 	tufts.sort_custom(func(a, b): return a[0].y < b[0].y)
 	for t in tufts: Art.draw_on(_floor, piece, (int(_now * FPS) + t[1] * 5) % int(piece.frames), t[0], 0.8)
 
@@ -565,23 +548,19 @@ func _draw_units() -> void:
 	for e in Siege.alive(s):
 		var m = _seen.get(e.id)
 		if m: all.append([m.at.y, _draw_foe.bind(e, m)])
-	var hedges := []
-	if s.ownHedge:
-		for path in RealmMap.map_of(s.realm).paths.size(): hedges.append(_hedge("own", path, s.ownHedge.y))
-	if s.hedge: hedges.append(_hedge("boss", 0, s.hedge.y))
-	for key in hedges:
-		if key: all.append([Art.fields[int(s.realm)].walls[key][6], Art.wall.bind(_units, s.realm, key)])
+	var hedge := Art.prop("Thorn Hedge")
+	for h in [s.ownHedge, s.hedge]:  # yours and the Hayward's
+		if h == null: continue
+		for way in _across(h.y):
+			var clip: Dictionary = hedge.clips.get("i" + way[1], hedge.clips.i)
+			all.append([way[0].y, Art.draw_on.bind(_units, clip, int(_now * FPS) % 24, way[0])])
 	var fuse := Art.prop("spell:Slow Match")
 	for x in s.matches:
 		var at := _road(x)
 		all.append([at.y, Art.draw_on.bind(_units, fuse, int(_now * 6.0) % 3, at)])
 	var fire := Art.prop("spell:Burn Line")
 	for f in s.fires:
-		for path in RealmMap.map_of(s.realm).paths:
-			for i in path.size() - 1:
-				if path[i].y < f.y or path[i + 1].y >= f.y: continue
-				var at := _road({ "x": lerpf(path[i].x, path[i + 1].x, (path[i].y - f.y) / (path[i].y - path[i + 1].y)), "y": f.y })
-				all.append([at.y, Art.draw_on.bind(_units, fire, int(_now * FPS) % int(fire.frames), at)])
+		for way in _across(f.y): all.append([way[0].y, Art.draw_on.bind(_units, fire, int(_now * FPS) % int(fire.frames), way[0])])
 	if s.hero.on and s.hero.homeUntil < s.t:
 		var at := _hero_at()
 		all.append([at.y, _draw_hero.bind(at)])
@@ -600,9 +579,8 @@ func _draw_turret(i: int, at: Vector2) -> void:
 		var fired: float = (_now - _towers.get(t.uid, -9.0)) * FPS
 		Art.draw_on(_units, piece.clips["a" if fired < 24.0 else "i"], int(fired if fired < 24.0 else _now * FPS + t.uid * 5.0) % 24, at, 1.0, _dim(i))
 		return
-	var pace: Array = piece.get("fps", [FPS, FPS])
-	var since: float = (_now - _towers.get(t.uid, -9.0)) * pace[1]
-	var frame: int = int(piece.idle) + int(since) if since < piece.fire else (int(_now * pace[0]) + int(t.uid) * 5) % int(piece.idle)
+	var since: float = (_now - _towers.get(t.uid, -9.0)) * FPS
+	var frame: int = int(piece.idle) + int(since) if since < piece.fire else (int(_now * FPS) + int(t.uid) * 5) % int(piece.idle)
 	Art.draw_on(_units, piece, frame, at, 1.0, _dim(i))
 
 
@@ -612,11 +590,9 @@ func _dim(pad: int) -> Color:
 
 func _draw_fort(i: int, at: Vector2) -> void:
 	var name := Art.art_name(s.back[i].card.name)
-	if Art.prop(name).has("clips"):
-		if not Art.prop(name).get("flat"): _trap(_units, name, i, at)
-	elif FLAT.has(name): return
-	elif Art.man.props.has(name): Art.draw_on(_units, Art.prop(name), 0, at + Vector2(0, 5), MONUMENT if Siege.is_monument(s, name) else 1.0, _dim(i))
-	elif not _wall(_units, name, i): _token(name, at)
+	var piece := Art.prop(name)
+	if piece.is_empty(): _token(name, at)
+	elif not piece.get("flat"): _trap(_units, name, i, at)
 
 
 ## A Trap or Monument: it works when its timer runs out, and stands still in between. Walls turn with the road.
@@ -655,9 +631,24 @@ func _way(site: int) -> String:
 			var off := at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
 			if off >= best - 0.01: continue
 			best = off
-			var run := (b - a).normalized()
-			way = "2" if run.x > 0.45 else "1" if run.x < -0.45 else ""
+			way = _turn(b - a)
 	return way
+
+
+static func _turn(run: Vector2) -> String:
+	run = run.normalized()
+	return "2" if run.x > 0.45 else "1" if run.x < -0.45 else ""
+
+
+## Where a line across the map at height `y` of the rules meets each road, and which way the road runs there.
+func _across(y: float) -> Array:
+	var out := []
+	for path in RealmMap.map_of(s.realm).paths:
+		for i in path.size() - 1:
+			if path[i].y < y or path[i + 1].y >= y: continue
+			var x: float = lerpf(path[i].x, path[i + 1].x, (path[i].y - y) / (path[i].y - path[i + 1].y))
+			out.append([_road({ "x": x, "y": y }), _turn(art(path[i + 1]) - art(path[i]))])
+	return out
 
 
 ## Something with no picture of its own on the map: its card's picture on a bronze disc.
@@ -692,12 +683,12 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	if e.get("elite"): _oval(_units, m.at, Vector2(15, 9), Color(GOLD, 0.22))
 	if Siege.stacks(s, e, "drag") > 0.0: _oval(_units, m.at, Vector2(9, 5.4), Color(0.5, 0.95, 0.92, 0.55), 0.9)
 	var big := 1.4 if e.get("elite") else 1.0
-	Art.draw_on(_units, piece, frame, m.at, big, tint)
-	if deep: return
 	var on := {}
 	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
 	var size: float = clampf(tall / 22.0, 1.2, 3.0) if e.get("boss") else 0.6 if e.get("shard") else big
-	if on.thorns and on.soak and on.stun: _mark("mire", m.at, size)
+	if not deep and on.thorns and on.soak and on.stun: _mark("mire", m.at, size)  # it stands in the mud
+	Art.draw_on(_units, piece, frame, m.at, big, tint)
+	if deep: return
 	if on.scorch: _mark("scorch", m.at, size)
 	if on.thorns and on.burn: _mark("briarfire", m.at, size)
 	elif on.burn: _mark("burn", m.at, size)
