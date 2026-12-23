@@ -27,6 +27,10 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_RESIZED, NOTIFICATION_ENTER_TREE] and _foil: _foil.fit(size)  # no word of a new size reaches a card outside the tree
+
+
 ## Redraws only when something on the card changed.
 func show_card(next: Dictionary) -> void:
 	var sig := str(next)

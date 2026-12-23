@@ -48,19 +48,26 @@ static func of(name: String, size_: Vector2, window: Rect2, whole := false) -> F
 	var i := _names.find(Art.slug(Art.art_name(name)))
 	if i < 0: return null
 	var f := Foil.new()
-	f.size = size_
 	var sheet: Texture2D = Art.tex("realm1/ui/foil.webp")
 	var cell := Vector2(1.0 / COLUMNS, 1.0 / ceilf(_names.size() / float(COLUMNS)))
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://play/foil.gdshader")
-	var its := { "tier": t, "whole": whole, "width": size_.x, "art": Art.card(name), "clear": sheet, "window": _four(window),
+	var its := { "tier": t, "whole": whole, "art": Art.card(name), "clear": sheet, "window": _four(window),
 		"cell": _four(Rect2(Vector2(i % COLUMNS, i / COLUMNS) * cell, cell)) }
 	var element: String = Cards.CARD[name].get("element", "Neutral")
 	its.signed_ = whole or element != "Neutral"
 	if whole: its.plate = Art.frame(element)
 	for k in its: m.set_shader_parameter(k, its[k])
 	f.material = m
+	f.fit(size_)
 	return f
+
+
+## Follows a card that changes its size.
+func fit(to: Vector2) -> void:
+	size = to
+	material.set_shader_parameter("width", to.x)
+	queue_redraw()
 
 
 ## Dims with a card that cannot be paid for, and ends above a note written on the picture.
