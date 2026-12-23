@@ -25,7 +25,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!name}" ] || { echo "::error::The secret $name is missing"; exit 1; }; done
-          grep -q "BEGIN PRIVATE KEY" <<< "$ASC_KEY_P8" || { echo "::error::ASC_KEY_P8 is not the text of the key file"; exit 1; }
+          python3 tools/apple.py check
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: game/.godot
@@ -94,7 +94,7 @@ jobs:
           set -o pipefail
           umask 077
           key="$RUNNER_TEMP/AuthKey.p8"
-          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          python3 tools/apple.py key "$key"
           plist=build/export.plist
           plutil -create xml1 $plist
           plutil -insert method -string app-store-connect $plist
