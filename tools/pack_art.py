@@ -2,7 +2,7 @@
 
     python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall>
 
-Look B pieces (map, turrets, enemies, card frame) are copied as they are. Everything not drawn in look B yet is made from the
+Look B pieces (map, turrets, enemies, Traps, Monuments, card frame) are copied as they are. Everything not drawn in look B yet is made from the
 web game's pixel art, smoothed and enlarged, as a stand-in. manifest.json lists each picture with its frame size and foot point,
 so a finished piece replaces a stand-in by changing its file and its line there: no code changes. pack_standins.py makes the rest."""
 import json, shutil, sys
@@ -20,8 +20,11 @@ TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon"
            "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}
 FOES = {"drowned": "Drowned", "harpooner": "Harpooner", "eel": "Mist Eel", "crab": "Reef Crab", "skerrow": "Skerrow", "brood": "Skerrow's Brood", "barnacus": "Barnacus",
         "hullgrim": "Hullgrim", "drown1": "Drownmother", "drown2": "Drownmother II", "drown3": "Drownmother III"}  # she changes shape twice
+TRAPS = {"spikepit": "Spike Pit", "reefspikes": "Reef Spikes", "harpoonpit": "Harpoon Pit", "sinksand": "Sinking Sand", "moat": "Moat", "lid": "Face-down", "cistern": "Cistern",
+         "watchfire": "Watch Fire", "manawell": "Mana Well", "royalbanner": "Royal Banner", "mantlet": "Mantlet", "floodgate": "Floodgate", "stonewall": "Stone Wall", "bastion": "Drowned Bastion"}
+FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid")  # these lie on the road, so enemies walk over them
 COMMON = ("drowned", "harpooner", "eel", "crab")
-# Bosses are so large that they are stored in the smaller Basis form, a little under phone sharpness, and loaded shortly before they arrive.
+# Bosses and Traps are stored in the smaller Basis form. Bosses are also a little under phone sharpness, and loaded shortly before they arrive.
 BOSS_SIZE = 0.85
 BASIS = """[remap]
 
@@ -120,18 +123,33 @@ def main():
         man["standins"].append(path)
         return {"file": path, "cols": len(fr), "rows": 1, "frames": len(fr), "ax": w * k / 2, "ay": foot * k, "unit": k, "tall": float(foot)}
 
-    for what in ("walk", "idle", "attack"): man["props"][f"tallow:{what}"] = strip(f"H:{what}", f"foes/tallow-{what}.webp")
+    clips = {}  # the hero also has a standing motion (i)
+    for c in ("w0", "w1", "w2", "i", "h"):
+        m, to = look["tallow"][c], f"foes/tallow-{c}.webp"
+        shutil.copy(foes / f"img/tallow_{c}.webp", OUT / to)
+        clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
+    man["props"]["hero:tallow"] = {**clips["i"], "frames": 24, "tall": round(look["tallow"]["i"]["ay"] / 4.8, 1), "pace": round(look["tallow"]["v"] * 10, 2), "clips": clips}
+    man["props"]["tallow:idle"] = {**clips["i"], "frames": 24, "tall": man["props"]["hero:tallow"]["tall"]}  # for the menus
     cards = [c for c in json.loads((WEB / "data/cards.json").read_text()) if c["collection"] == "vaelbrine"]
     for c in cards:
         name = c["name"]
-        if f"F:{name}" in scene["sprites"]: man["props"][name] = strip(f"F:{name}", f"props/{slug(name)}.webp", 5.0)
         if name in TURRETS.values(): continue
         src = WEB / f"art/cards/{slug(name)}.png"
         if src.exists():
             smooth(Image.open(src), 10).convert("RGB").resize((480, 560)).crop((0, 64, 480, 496)).resize((600, 540)).save(OUT / f"cards/{slug(name)}.webp", quality=85)
             man["standins"].append(f"cards/{slug(name)}.webp")
         else: print("no picture:", name)
-    man["props"]["Face-down"] = strip("F:Face-down", "props/face-down.webp", 5.0)
+    # Traps and Monuments have a standing motion (i) and a working one (a); walls also have both for a road that runs left (1) and right (2)
+    traps = PREMIUM / "traps/page"
+    look = json.loads((traps / "meta.json").read_text())
+    for key, name in TRAPS.items():
+        clips = {}
+        for c, m in look[key].items():
+            to = f"props/{slug(name)}-{c}.webp"
+            shutil.copy(traps / f"img/{key}_{c}.webp", OUT / to)
+            if not (OUT / (to + ".import")).exists(): (OUT / (to + ".import")).write_text(BASIS % to)
+            clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
+        man["props"][name] = {**clips["i"], "frames": 24, "tall": round(look[key]["i"]["ay"] / 4.8, 1), "flat": key in FLAT, "clips": clips}
     for src in sorted((WEB / "art/icons").glob("*.png")): smooth(Image.open(src), 64 / Image.open(src).width).save(OUT / f"icons/{src.stem}.png")
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1))
     print(len(man["standins"]), "stand-ins,", sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 1024, "KB")
