@@ -1,0 +1,148 @@
+class_name Words
+## Card texts with live numbers, the number chips a card shows, and keywords that explain themselves.
+
+const DAMAGE := ["dmg", "dps", "per", "perAff", "perBurn", "allIn", "vsBurning", "perRip", "perCast", "perGrow"]
+const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "health", "⏳": "timer", "◆": "mana", "✦": "spell", "⛨": "fort" }
+const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e") }
+const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
+
+static var _words := {}
+static var _finder: RegEx
+static var _number: RegEx
+
+
+static func boot() -> void:
+	if _finder: return
+	for k in J.data("keywords.json"):
+		for form in [k.word] + J.arr(k.get("forms")): _words[form] = k
+	var forms := _words.keys()
+	forms.sort_custom(func(a, b): return a.length() > b.length())
+	_finder = RegEx.create_from_string("\\b(%s)\\b" % "|".join(forms))
+	_number = RegEx.create_from_string("\\{([\\d.,]+)\\}")
+
+
+## What the card does now, at the rank it has in this siege.
+static func now_text(s: Dictionary, name: String, pad := -1.0) -> String:
+	return _fill(s, name, RankText.ranked_text(name, J.nn(J.g(Cards.CARD.get(name), "text"), ""), rank_of(s, name)), 1.0, pad)
+
+
+## The line for rank 2 or 3.
+static func rank_line(s: Dictionary, name: String, rank: float) -> String:
+	return _fill(s, name, J.nn(J.at(J.g(Cards.CARD.get(name), "ranks"), rank - 2.0), ""), rank, -1.0)
+
+
+static func rank_of(s: Dictionary, name: String) -> float:
+	return J.nn(s.ranks.get(name), 1.0)
+
+
+## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
+static func _fill(s: Dictionary, name: String, text: String, line: float, pad: float) -> String:
+	if not text.contains("{"): return text
+	var fx = Cards.FX.get(name)
+	var trap: bool = J.g(fx, "k") == "fort"
+	var k: float = 1.0 if trap else Siege.text_scale(s, name, pad)
+	var out := ""
+	var at := 0
+	for m in _number.search_all(text):
+		var n := float(m.get_string(1).replace(",", ""))
+		var v: float
+		if trap: v = Siege.trap_damage(s, name, pad)
+		elif n == Num.N.fountainDmg and J.g(fx, "fountain"): v = n * Siege.turret_mult(s)
+		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
+		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))
+		at = m.get_end()
+	return out + text.substr(at)
+
+
+static func _card_number(name: String, line: float, n: float, rank: float) -> float:
+	var path = _path(Cards.ranked_fx(name, line), n)
+	if path == null: return n
+	var now = Cards.ranked_fx(name, maxf(line, rank))
+	for key in path: now = J.g(now, key)
+	return now if now is float or now is int else n
+
+
+static func _path(fx: Variant, n: float) -> Variant:
+	if not fx is Dictionary: return null
+	for key in fx:
+		var v = fx[key]
+		if (v is float or v is int) and float(v) == n and DAMAGE.has(key): return [key]
+		var deep = _path(v, n)
+		if deep != null: return [key] + deep
+	return null
+
+
+## Rules text as rich text: glyphs become icons, and each keyword can be tapped the first time it appears.
+static func rules(text: String, size := 36, skip := "") -> String:
+	var seen := { skip: true }
+	var out := ""
+	var at := 0
+	for m in _finder.search_all(text):
+		var k: Dictionary = _words[m.get_string()]
+		if seen.has(k.word): continue
+		seen[k.word] = true
+		out += text.substr(at, m.get_start() - at) + "[color=#9fe6dc][url=%s]%s[/url][/color]" % [k.word, m.get_string()]
+		at = m.get_end()
+	return icons(out + text.substr(at), size)
+
+
+static func icons(text: String, size := 36) -> String:
+	for g in GLYPHS: text = text.replace(g, "[img=%d]%sicons/%s.png[/img]" % [size, Art.DIR, GLYPHS[g]])
+	return text
+
+
+static func meaning(word: String) -> String:
+	return J.nn(J.g(_words.get(word), "meaning"), "")
+
+
+# ---------------- number chips ----------------
+static func _chip(icon: String, t: String, color := Color("33291f")) -> Dictionary:
+	return { "icon": icon, "t": t, "c": color }
+
+
+static func _statuses(on: Variant) -> Array:
+	var out := []
+	for k in (on if on is Dictionary else {}):
+		if on[k] > 0.0: out.append(_chip(k, J.s(on[k]), STATUS.get(k, Look.SLATE)))
+	return out
+
+
+## The numbers a card shows, as they land now. Every one comes from the same model the battle uses.
+static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
+	var fx = Siege.fx_of(s, name)
+	if fx == null: return []
+	if fx.k == "turret" or fx.k == "fort":
+		var built = J.g(J.g(J.nn(J.at(s.slots, pad), J.at(s.back, pad)), "card"), "name") if pad >= 0.0 else null
+		var n = Siege.pad_numbers(s, pad) if built == name else Siege.card_numbers(s, name)
+		if n == null: return []
+		if n.k == "turret": return [_chip("damage", Look.short(n.dps)), _chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
+		var out := []
+		if not Siege.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Siege.arm_of(s, name))))
+		out.append(_chip("timer", J.s(n.dur)))
+		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * s.mult)))
+		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
+		return out + _statuses(n.on)
+	var pow_: float = Siege.card_pow(s, name)
+	if fx.k == "equip":
+		var a: Dictionary = Siege.equip_adds(fx, pow_)
+		var out := []
+		if J.t(a.get("dmg")): out.append(_chip("damage", "×%s" % snappedf(1.0 + a.dmg, 0.01)))
+		if J.t(a.get("rate")): out.append(_chip("call-wave", "+%d%%" % roundi(a.rate * 100.0)))
+		if J.t(fx.get("pierce")): out.append(_chip("pierce", J.s(fx.pierce)))
+		return out.slice(0, 2) + _statuses(a.get("on"))
+	var out := []
+	var hit := func(base: float) -> String: return Look.short(Siege.spell_hit(s, name, base))
+	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
+	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
+	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn) + "×"))
+	elif J.t(fx.get("perAff")): out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
+	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
+	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
+	if fx.get("field"): out.append(_chip("timer", J.s(J.nn(fx.get("fieldW"), Num.N.fieldWaves))))
+	if Siege.spell_aim(name) == "area": out.append(_chip("range", "%.1f" % (Siege.aim_radius(s, name) / Num.N.rangeUnit)))
+	return out.slice(0, 2) + _statuses(Siege.spell_on(s, name))
+
+
+static func type_line(s: Dictionary, name: String) -> String:
+	var c: Dictionary = Cards.CARD.get(name, {})
+	return c.get("type", "") + ("" if c.get("fused") else " · Rank " + J.s(rank_of(s, name))) + (" · " + c.element if c.get("element", "Neutral") != "Neutral" else "")

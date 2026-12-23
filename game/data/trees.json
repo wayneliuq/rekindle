@@ -1,0 +1,266 @@
+[
+ {
+  "collection": "vaelbrine",
+  "name": "Tiers from Vaelbrine",
+  "tiers": [
+   {
+    "name": "Tier 1",
+    "gate": "Open from the start",
+    "skills": [
+     {
+      "name": "Steady Hand",
+      "points": 1,
+      "max": 1,
+      "text": "Your first hand each siege has 2 more cards."
+     },
+     {
+      "name": "Salvager",
+      "points": 1,
+      "max": 1,
+      "text": "The first card you discard each wave gives +2 ◆ instead of +1 ◆."
+     },
+     {
+      "name": "Deep Coffers",
+      "points": 3,
+      "max": 1,
+      "text": "+1 max ◆."
+     },
+     {
+      "name": "Firm Foundations",
+      "points": 1,
+      "max": 2,
+      "text": "Each siege starts with your cheapest turret already built. Rank 2: your 2 cheapest turrets."
+     },
+     {
+      "name": "Fresh Orders",
+      "points": 1,
+      "max": 1,
+      "text": "Once a wave, shuffle your hand into your deck, then draw the same number of cards."
+     }
+    ]
+   },
+   {
+    "name": "Tier 2",
+    "gate": "Opens after 4 points spent",
+    "skills": [
+     {
+      "name": "Wellspring",
+      "points": 3,
+      "max": 1,
+      "text": "Each wave you call gives +1 ◆ more."
+     },
+     {
+      "name": "Hoarder",
+      "points": 1,
+      "max": 1,
+      "text": "Each wave you call draws 1 more card, but gives 1 ◆ less."
+     },
+     {
+      "name": "Two Banners",
+      "points": 1,
+      "max": 1,
+      "text": "After you play a turret and a spell in a row, in either order, your next card costs 1 less."
+     },
+     {
+      "name": "Overflow",
+      "points": 2,
+      "max": 1,
+      "text": "When you gain mana past your max, a volley also hits the front enemies."
+     },
+     {
+      "name": "Standing Orders",
+      "points": 2,
+      "max": 1,
+      "text": "Autoplay saves damage spells until you have 10 Affinity or a boss arrives."
+     }
+    ]
+   },
+   {
+    "name": "Tier 3",
+    "gate": "Opens after 10 points spent",
+    "skills": [
+     {
+      "name": "Tidecaller's Oath",
+      "points": 2,
+      "max": 1,
+      "text": "Spells last 50% longer, but turrets deal 50% less damage."
+     },
+     {
+      "name": "Iron Discipline",
+      "points": 2,
+      "max": 1,
+      "text": "Turrets fire 50% faster, but spells cost 1 more."
+     },
+     {
+      "name": "Deep Current",
+      "points": 2,
+      "max": 1,
+      "text": "While you have 20 or more Affinity, turrets fire 50% faster."
+     },
+     {
+      "name": "Common Cause",
+      "points": 1,
+      "max": 1,
+      "text": "Neutral cards cost 1 less while you have no Affinity."
+     },
+     {
+      "name": "Spell Echo",
+      "points": 2,
+      "max": 1,
+      "text": "Your first spell each wave is cast twice."
+     },
+     {
+      "name": "Bulwark Doctrine",
+      "points": 2,
+      "max": 1,
+      "text": "Open 1 more pad each siege, but Traps and Monuments cost 1 more."
+     },
+     {
+      "name": "Wide Walls",
+      "points": 3,
+      "max": 1,
+      "text": "Open 1 more pad each siege."
+     },
+     {
+      "name": "Twin Crowns",
+      "points": 3,
+      "max": 1,
+      "text": "Keep Affinity for two elements at once. Playing a card of another element no longer resets Affinity to 0."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "collection": "vulkrave",
+  "name": "Tiers from Vulkrave",
+  "tiers": [
+   {
+    "name": "Tier 4",
+    "gate": "Opens after 16 points spent",
+    "skills": [
+     {
+      "name": "Kindled Start",
+      "points": 1,
+      "max": 1,
+      "text": "Start each siege with full mana and 3 ◆ more."
+     },
+     {
+      "name": "Quick Hands",
+      "points": 1,
+      "max": 1,
+      "text": "The first 3 cards you play each siege cost 1 less."
+     },
+     {
+      "name": "Banked Coals",
+      "points": 2,
+      "max": 1,
+      "text": "+2 max ◆, but discarding a card gives no mana."
+     },
+     {
+      "name": "Ash Salvage",
+      "points": 1,
+      "max": 2,
+      "text": "Each card you discard for mana gives Burn 2 to the 3 front enemies. Rank 2: Burn 3."
+     }
+    ]
+   },
+   {
+    "name": "Tier 5",
+    "gate": "Opens after 20 points spent",
+    "skills": [
+     {
+      "name": "Deep Wounds",
+      "points": 2,
+      "max": 2,
+      "text": "Statuses can stack 1 higher than the number on the card. Rank 2: 2 higher."
+     },
+     {
+      "name": "Long Burn",
+      "points": 2,
+      "max": 1,
+      "text": "Statuses last 50% longer: 6s from turrets and 18s from spells."
+     },
+     {
+      "name": "Quick Fuse",
+      "points": 1,
+      "max": 1,
+      "text": "Overheat lasts 1s instead of 3s."
+     },
+     {
+      "name": "Stoker's Rhythm",
+      "points": 1,
+      "max": 1,
+      "text": "Each Stoked card you play draws 1 card."
+     },
+     {
+      "name": "Glass Hands",
+      "points": 1,
+      "max": 1,
+      "text": "Equips cost 1 less, but turrets with no equips deal 20% less damage."
+     }
+    ]
+   },
+   {
+    "name": "Tier 6",
+    "gate": "Opens after 26 points spent",
+    "skills": [
+     {
+      "name": "Twin Flames",
+      "points": 2,
+      "max": 1,
+      "text": "Blaze happens every 8 Affinity instead of 10."
+     },
+     {
+      "name": "Pyromancer's Pact",
+      "points": 2,
+      "max": 1,
+      "text": "Burn deals double damage, but turrets fire 25% slower."
+     },
+     {
+      "name": "Bellows Doctrine",
+      "points": 2,
+      "max": 1,
+      "text": "Heat builds twice as fast, but Overheat lasts twice as long."
+     },
+     {
+      "name": "Steamworks",
+      "points": 2,
+      "max": 1,
+      "text": "Steam no longer uses up Soak."
+     },
+     {
+      "name": "Last Coin",
+      "points": 1,
+      "max": 1,
+      "text": "All-in cards leave you 1 ◆."
+     }
+    ]
+   },
+   {
+    "name": "Tier 7",
+    "gate": "Opens after 32 points spent",
+    "skills": [
+     {
+      "name": "Sunforged",
+      "points": 3,
+      "max": 1,
+      "text": "Stoked cards are 4× stronger instead of 3×."
+     },
+     {
+      "name": "Conflagration",
+      "points": 3,
+      "max": 1,
+      "text": "When an enemy with Burn dies, its Burn stacks move to the nearest enemy."
+     },
+     {
+      "name": "Glass Bastion",
+      "points": 3,
+      "max": 1,
+      "text": "Open 1 more pad each siege, but turrets cost 1 more."
+     }
+    ]
+   }
+  ]
+ }
+]

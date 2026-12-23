@@ -1,0 +1,112 @@
+class_name Hand
+extends Control
+## The fan of cards. Slide sideways to look through it, pull a card up to play it, tap one to read it.
+
+signal tapped(uid: float)
+signal pulled(uid: float, at: Vector2)
+signal dragged(at: Vector2)
+signal dropped(at: Vector2)
+
+const SLIDE := 24.0
+const PULL := 36.0
+
+var cards: Array = []  ## uid + what CardFace shows, in order
+var front := -1.0  ## the card held up
+var out := -1.0  ## the card pulled out of the hand
+var _faces := {}
+var _from := Vector2.ZERO
+var _mode := ""  ## "", down, slide, drag
+
+
+func set_cards(list: Array) -> void:
+	cards = list
+	var here := {}
+	for i in list.size():
+		var c: Dictionary = list[i]
+		var f: CardFace = _faces.get(c.uid)
+		if f == null:
+			f = CardFace.new()
+			f.set_width(250)
+			f.position = Vector2(size.x + 60, 60)  # new cards are dealt in from the deck's side
+			f.scale = Vector2.ONE * 0.4
+			f.set_meta("new", true)
+			add_child(f)
+		f.show_card(c)
+		here[c.uid] = f
+	for uid in _faces:
+		if not here.has(uid): _faces[uid].queue_free()
+	_faces = here
+	if not here.has(front): front = -1.0
+	if not here.has(out): out = -1.0
+
+
+func _spot(i: int) -> Dictionary:
+	var n := cards.size()
+	var w := CardFace.SMALL.x
+	var gap := minf(w * 0.94, (size.x - 60.0 - w) / maxf(1.0, n - 1.0))
+	var off := i - (n - 1) * 0.5
+	var bend := 1.0 / maxf(3.0, n * 0.5)
+	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 44.0 + off * off * 9.0 * bend, "turn": deg_to_rad(off * 5.4 * bend) }
+
+
+func _process(dt: float) -> void:
+	var ease_ := 1.0 - exp(-dt * 14.0)
+	for i in cards.size():
+		var f: CardFace = _faces[cards[i].uid]
+		var to := _spot(i)
+		var up: bool = cards[i].uid == front
+		var at := Vector2(to.x, to.y - (90.0 if up else 0.0))
+		f.position = f.position.lerp(at, ease_)
+		f.rotation = lerp_angle(f.rotation, 0.0 if up else to.turn, ease_)
+		f.scale = f.scale.lerp(Vector2.ONE * (1.22 if up else 1.0), ease_)
+		f.modulate.a = move_toward(f.modulate.a, 0.0 if cards[i].uid == out else 1.0, dt * 10.0)
+		f.z_index = 20 if up else i
+
+
+func _at(x: float) -> float:
+	if cards.is_empty(): return -1.0
+	var best := 0
+	for i in cards.size():
+		if _spot(i).x <= x: best = i  # cards overlap to the left, so the last one that starts before the finger is the one seen
+	return cards[best].uid
+
+
+func _gui_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed:
+			_from = ev.position
+			_mode = "down"
+			front = _at(ev.position.x)
+		else:
+			var was := _mode
+			_mode = ""
+			if was == "drag": dropped.emit(get_global_transform() * ev.position)
+			elif was == "down" and front >= 0.0: tapped.emit(front)
+			front = -1.0
+			out = -1.0
+		accept_event()
+	elif ev is InputEventMouseMotion and _mode:
+		var go: Vector2 = ev.position - _from
+		if _mode == "drag": dragged.emit(get_global_transform() * ev.position)
+		elif -go.y > PULL and (-go.y > absf(go.x) * 0.85 or ev.position.y < -10.0): _pull(ev.position)
+		elif _mode == "slide" or absf(go.x) > SLIDE:
+			_mode = "slide"
+			front = _at(ev.position.x)
+			_from.y = maxf(_from.y, ev.position.y)
+			if ev.position.y < -10.0: _pull(ev.position)
+		accept_event()
+
+
+func _pull(at: Vector2) -> void:
+	if front < 0.0: return
+	_mode = "drag"
+	out = front
+	front = -1.0
+	pulled.emit(out, get_global_transform() * at)
+
+
+## The drag was called off from outside (the card cannot be played now).
+func cancel() -> void:
+	_mode = ""
+	front = -1.0
+	out = -1.0

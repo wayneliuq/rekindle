@@ -1,0 +1,2386 @@
+[
+ {
+  "name": "Spray Tower",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "starter": true,
+  "stats": "8 dmg × 4/s = 32 DPS",
+  "role": "extender",
+  "text": "Shots inflict Soak 1.",
+  "lore": "Saltmarrow's old fire pump, from back when fire was the worst thing that came to the door.",
+  "ranks": [
+   "Range 3. +25% damage.",
+   "A Splash shot with Drag 2 is triggered every 5s."
+  ]
+ },
+ {
+  "name": "Tide Bell",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "14 dmg × 1/s = 14 DPS",
+  "role": "extender",
+  "text": "Every 4s, enemies in range get Drag 2. Its Neighbours deal +25% damage to Dragged enemies.",
+  "lore": "It rang the fishing fleet home for two hundred years. In 982 the fleet finally answered.",
+  "ranks": [
+   "Every 3s. Neighbours deal +35% damage.",
+   "The bell also inflicts Soak 1. Every turret deals +35% damage to Dragged enemies."
+  ]
+ },
+ {
+  "name": "Water Cannon",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "starter": true,
+  "stats": "16 dmg × 1.5/s = 24 DPS",
+  "role": "extender",
+  "text": "Shots Splash and inflict Soak 1.",
+  "lore": "Pulled off a harbour tug whose crew never came back for it. Nobody has asked where they went.",
+  "ranks": [
+   "+50% damage. 60% bigger Splash.",
+   "Double health."
+  ]
+ },
+ {
+  "name": "Lock Keeper",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "starter": true,
+  "stats": "19 dmg × 1/s = 19 DPS",
+  "role": "reducer",
+  "text": "When played: the most expensive card in your hand gets Discount 1.",
+  "lore": "Because of the complex mathematics needed, former professors run this tower from the inside.",
+  "ranks": [
+   "2.5× health. +53% damage.",
+   "When played: the 2 most expensive cards in your hand get Discount 1."
+  ]
+ },
+ {
+  "name": "Reef Turret",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "stats": "15 DPS + 2 per water affinity",
+  "role": "scaler",
+  "text": "+{2} damage/second for each Affinity.",
+  "lore": "Built on the hull of an Alliance supply ship that never reached Mirac. The coral got there first.",
+  "ranks": [
+   "3× health. +{3} damage/second for each Affinity.",
+   "When you lose or spend Affinity, this turret keeps half of its highest bonus."
+  ]
+ },
+ {
+  "name": "Leviathan Ballista",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Rare",
+  "stats": "24 dmg × 0.5/s = 12 DPS",
+  "role": "finisher",
+  "text": "Shots Pierce all and inflict Soak 1. When played: a copy that costs 1 more is added to your deck. This siege only.",
+  "lore": "Pleomane's first apprentice built it to hunt kindled whales for their oil. The whales are gone; the apprentice's work is not.",
+  "ranks": [
+   "Range 8. Shots also inflict Drag 2.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "The Great Fountain",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 5,
+  "rarity": "Rare",
+  "stats": "4 DPS per water affinity",
+  "role": "finisher",
+  "text": "+{4} damage/second for each Affinity. When Swell triggers: every enemy takes {20} damage for each Affinity.",
+  "lore": "A wedding gift from the Kings of Mirac to Vaelbrine in 931. The water still tastes faintly of copper.",
+  "ranks": [
+   "+{6} damage/second for each Affinity.",
+   "When Swell triggers: every enemy also gets Undertow 1."
+  ]
+ },
+ {
+  "name": "Tidal Volley",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Aim. Every enemy in range takes {200} damage and gets Soak 1. Focus.",
+  "lore": "The sea was never on anyone's side. For one wave, it is on yours.",
+  "ranks": [
+   "+29% range.",
+   "If the spell hits 5 or more enemies: Draw 1."
+  ]
+ },
+ {
+  "name": "Undertow",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Aim. Every enemy in range takes {80} damage and gets Undertow 1.",
+  "lore": "Mothers on the Sunken Coast once warned their children off the rip. Now they point at it.",
+  "ranks": [
+   "+35% range.",
+   "Also inflicts Soak 1."
+  ]
+ },
+ {
+  "name": "Ebb",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "starter": true,
+  "role": "reducer",
+  "text": "Aim. Every enemy in range takes {90} damage and gets Drag 2. A random card in your hand that costs 2 or more gets Discount 1.",
+  "lore": "The tide goes out, and for once something else goes out with it.",
+  "ranks": [
+   "+24% range.",
+   "Discount 1 on a random card, twice."
+  ]
+ },
+ {
+  "name": "Rising Tide",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "starter": true,
+  "role": "reducer",
+  "text": "Every enemy takes {60} damage and gets Soak 1. Your next card gets Discount 1.",
+  "lore": "Saltmarrow paints over its old flood marks every spring. This year the painter needed a longer ladder.",
+  "ranks": [
+   "Soak 2.",
+   "Your next 2 cards get Discount 1."
+  ]
+ },
+ {
+  "name": "Riptide",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "starter": true,
+  "role": "payoff",
+  "text": "Aim. Every enemy in range takes {60} damage. Soaked enemies take triple. Focus.",
+  "lore": "The drowned remember swimming. They don't remember how.",
+  "ranks": [
+   "+50% damage.",
+   "Soaked enemies take 4× damage."
+  ]
+ },
+ {
+  "name": "Drowning Pull",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Common",
+  "starter": true,
+  "role": "payoff",
+  "text": "Aim. Every enemy in range takes {50} damage, plus {70} for each Drag stack on it. Focus.",
+  "lore": "Most of them have drowned before. It still seems to surprise them.",
+  "ranks": [
+   "+36% damage for each Drag stack.",
+   "Also inflicts Undertow 1."
+  ]
+ },
+ {
+  "name": "Tidewash",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Repair 8%, plus 2% for each Dragged enemy.",
+  "lore": "The masons mix seawater into the mortar now. Fresh water is for drinking, and there isn't much.",
+  "ranks": [
+   "Repair 12%, plus 3% for each Dragged enemy.",
+   "Your hero heals to full health, and returns if knocked out."
+  ]
+ },
+ {
+  "name": "Tide Pool",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "reducer",
+  "text": "Draw 2. Each Water card you draw gets Discount 1.",
+  "lore": "Children sent to comb the pools after a wave bring back coins, buttons, and once a wedding ring with a name inside.",
+  "ranks": [
+   "Draw 3.",
+   "Costs 1."
+  ]
+ },
+ {
+  "name": "Wellspring",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "consistency",
+  "text": "Copy the most expensive Water card in your hand. Spent.",
+  "lore": "The holds share their springs by beacon code. Nobody shares the good ones.",
+  "ranks": [
+   "Adds 2 copies.",
+   "No longer Spent."
+  ]
+ },
+ {
+  "name": "Breaker",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 4,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Aim. Every enemy in range takes {25} damage for each Affinity. Spends all your Affinity. Focus.",
+  "lore": "Admiral Coyle's last beacon from Mirac, in 981, said only: 'Give them to the sea.' The sea took his fleet first.",
+  "ranks": [
+   "+40% damage.",
+   "You keep 5 Affinity."
+  ]
+ },
+ {
+  "name": "Monsoon",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": "X",
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Spends all your ◆. Aim. Every enemy in range takes {35} damage/second and gets Soak 1. Lasts 5s for each ◆ spent. Focus.",
+  "lore": "Pleomane learned to call storm clouds for their lightning. His last apprentice learned to keep the rain.",
+  "ranks": [
+   "Lasts 6s for each ◆ spent.",
+   "When played: Swell triggers."
+  ]
+ },
+ {
+  "name": "Tide Lens",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Hits inflict Soak 1.",
+  "lore": "Ground from bottle glass by a lens-maker who went blind doing it. He says he sees fine now.",
+  "ranks": [
+   "Soak 2.",
+   "+10% damage to Soaked enemies."
+  ]
+ },
+ {
+  "name": "Harpoon Rig",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Pierce 3. The first enemy hit gets Undertow 1.",
+  "lore": "Whalers' gear from before the Long Siege, when the worst thing in the water was a whale.",
+  "ranks": [
+   "Pierce 5.",
+   "The first 2 enemies hit get Undertow 1."
+  ]
+ },
+ {
+  "name": "Siphon Valve",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "reducer",
+  "text": "Attacks 10% faster. When played: a random card in your hand that costs 2 or more gets Discount 1. Fits turrets and Burst Traps.",
+  "lore": "Salvaged from a mill that ran on kindled hands until the First Demand. The new crew has to be paid.",
+  "ranks": [
+   "Attacks 20% faster.",
+   "Discount 1 on a random card, twice."
+  ]
+ },
+ {
+  "name": "Undercurrent",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "+30% damage to Dragged enemies, for this turret or Trap and its Neighbours.",
+  "lore": "The drainage guild laid pipes under every road in Vaelbrine. Its ledgers call them sewers, for tax reasons.",
+  "ranks": [
+   "+45% damage.",
+   "Your hero also deals +45% damage to Dragged enemies."
+  ]
+ },
+ {
+  "name": "Moat",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Trap",
+  "cost": 3,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 9 waves. Zone: enemies in range get Drag 3 and Soak 3, and take {42} damage/second. Swift enemies get double Drag.",
+  "lore": "Saltmarrow's children used to swim in it. Nobody swims in it now.",
+  "ranks": [
+   "+30% range. Lasts 14 waves.",
+   "Each wave, the first enemy in range gets Undertow 1. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Floodgate",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Trap",
+  "cost": 1,
+  "rarity": "Common",
+  "starter": true,
+  "role": "reducer",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,250} damage and gets Undertow 1. With 6 or more enemies in range, deals double damage. When the Trap activates: your next turret gets Discount 1.",
+  "lore": "Built to save the low town from storms. In 983 the low town was given up to save the gate.",
+  "ranks": [
+   "+50% damage.",
+   "Your next turret gets Discount 2. Lasts 7 waves."
+  ]
+ },
+ {
+  "name": "Cistern",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "reducer",
+  "text": "Lasts 12 waves. When your element's bonus triggers (Swell, Blaze or Early Harvest): +2 ◆ (+1 ◆ for each extra level).",
+  "lore": "Every hold kept rain for a dry year. After 981 they kept it for a long one.",
+  "ranks": [
+   "+3 ◆.",
+   "Also Draw 1."
+  ]
+ },
+ {
+  "name": "Drowned Bastion",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Trap",
+  "cost": 5,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Activates in 3 waves. Lasts 14 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health for each Affinity. When enemies break the Shield, the 6 closest enemies get Undertow 1.",
+  "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
+  "ranks": [
+   "Shield is 30% for each Affinity.",
+   "Costs 4. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Archer Loft",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "starter": true,
+  "stats": "11 dmg × 4/s = 44 DPS",
+  "role": "extender",
+  "text": "Fires 4 arrows/second.",
+  "lore": "The militia drills on the cliffs every dawn. Attendance has never been better.",
+  "ranks": [
+   "Range 5. +18% damage.",
+   "A 3× Multi-shot is triggered every 3s."
+  ]
+ },
+ {
+  "name": "Ballista",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "24 dmg × 1/s = 24 DPS",
+  "role": "extender",
+  "text": "Shots Pierce 3.",
+  "lore": "The masons swear they built it for whales. The whales stopped coming in 982, and so did the questions.",
+  "ranks": [
+   "+79% damage.",
+   "Pierce ignores Armoured enemies."
+  ]
+ },
+ {
+  "name": "Catapult",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "stats": "36 dmg × 0.75/s = 27 DPS",
+  "role": "extender",
+  "text": "Shots Splash.",
+  "lore": "Throws whatever the masons leave lying around, which since 983 includes most of the old town.",
+  "ranks": [
+   "Double health. +25% damage.",
+   "Shots inflict Stun 1."
+  ]
+ },
+ {
+  "name": "Trebuchet",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 4,
+  "rarity": "Uncommon",
+  "stats": "80 dmg × 0.5/s = 40 DPS",
+  "role": "extender",
+  "text": "Shots have a 60% bigger Splash.",
+  "lore": "Built for the Alliance's march on Mirac and left behind as too slow. It has had three years to catch up.",
+  "ranks": [
+   "Range 8. +25% damage.",
+   "Costs 3."
+  ]
+ },
+ {
+  "name": "Rain of Arrows",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Aim. For 10s, every enemy in range takes {30} damage/second. Focus.",
+  "lore": "Every household owes the walls twelve arrows a week. Saltmarrow's fletchers have not slept since 983.",
+  "ranks": [
+   "+27% damage.",
+   "Lasts 14s."
+  ]
+ },
+ {
+  "name": "Mason's Repair",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Repair 15%.",
+  "lore": "Mortar, stone and a lot of shouting. The shouting is the only part not rationed.",
+  "ranks": [
+   "Repair 25%.",
+   "Repair past full health becomes Shield."
+  ]
+ },
+ {
+  "name": "Scout's Report",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "consistency",
+  "text": "Draw 2, then discard the cheapest card in your hand.",
+  "lore": "Most of it is useful. The rest is about gulls, and lately the gulls are worth hearing about.",
+  "ranks": [
+   "Draw 3, then discard the cheapest card in your hand.",
+   "Draw 3. No discard."
+  ]
+ },
+ {
+  "name": "Quartermaster",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "consistency",
+  "text": "Copy the most expensive card in your hand. Spent.",
+  "lore": "He kept the Alliance's books in the war, and a second set for himself. Both have come in useful.",
+  "ranks": [
+   "Adds 2 copies.",
+   "The copies cost 1 less in this siege."
+  ]
+ },
+ {
+  "name": "War Horn",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "All turrets fire 50% faster for 30s.",
+  "lore": "Blown at Hollin Ford, they say. The man who sold it swore it never sounded right afterwards.",
+  "ranks": [
+   "Lasts 45s.",
+   "All turrets fire 75% faster."
+  ]
+ },
+ {
+  "name": "Iron Sights",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Every 4th hit is a Critical. A turret also aims at Swift enemies first. Fits turrets and Burst Traps.",
+  "lore": "A notch, a bead and a steady hand. The steady hand is the hardest part to find.",
+  "ranks": [
+   "Every 3rd hit is a Critical.",
+   "Criticals deal triple damage."
+  ]
+ },
+ {
+  "name": "Reinforced Mount",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Attacks 20% faster. Quakes can't knock out this turret. Fits turrets and Burst Traps.",
+  "lore": "Bolted down by a gunner who lost his first tower to a shrug from something very large.",
+  "ranks": [
+   "Attacks 30% faster.",
+   "When you replace this turret, its equips move to the new turret."
+  ]
+ },
+ {
+  "name": "Stone Wall",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "starter": true,
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 9 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. Your fortress has +250% max health while the Trap is active.",
+  "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
+  "ranks": [
+   "+350% max health. Lasts 14 waves.",
+   "Repair 1%/second. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Spike Pit",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {2,750} damage. Armoured enemies take double.",
+  "lore": "Covered with sailcloth from the fleet that came home. Nobody wanted those sails back up.",
+  "ranks": [
+   "+50% damage.",
+   "Bosses take double damage."
+  ]
+ },
+ {
+  "name": "Watch Fire",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Lasts 7 waves. Neighbours deal +200% damage. Enemies in range lose Swift.",
+  "lore": "One link in the beacon chain, the only road left between holds. If it goes dark, the next hold assumes the worst.",
+  "ranks": [
+   "Neighbours deal +300% damage.",
+   "Range 5. Lasts 12 waves."
+  ]
+ },
+ {
+  "name": "Mana Well",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "reducer",
+  "text": "Lasts 14 waves. Every 5s, your next card gets Discount 1. This Discount doesn't stack.",
+  "lore": "Dug by Pleomane's apprentices in the trade years to drive kindled pumps. It still hums when you stand on the lid.",
+  "ranks": [
+   "Every 4s.",
+   "Every 3s."
+  ]
+ },
+ {
+  "name": "Royal Banner",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Monument",
+  "cost": 4,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Lasts 14 waves. All turrets deal +30% damage for each different turret you have.",
+  "lore": "The King of Mirac's own colours, carried out of the beacon line in 977 by a refugee who would never say how she got them.",
+  "ranks": [
+   "+45% damage for each different turret.",
+   "Each different equip counts too."
+  ]
+ },
+ {
+  "name": "Reef Spikes",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,750} damage and gets Soak 2. Armoured enemies take double damage.",
+  "lore": "Coral grown sharp around old hulls. The hulls still have their names painted on.",
+  "ranks": [
+   "+50% damage and Soak 3.",
+   "Soak 5 and Drag 3."
+  ]
+ },
+ {
+  "name": "Mantlet",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Lasts 9 waves. Turrets in range take 50% less damage, or 75% less from ranged enemies.",
+  "lore": "Wet hides on a wheeled frame. Saltmarrow's tanners are the only guild that has never been busier.",
+  "ranks": [
+   "65% less damage, or 80% less from ranged enemies.",
+   "Lasts 14 waves."
+  ]
+ },
+ {
+  "name": "Harpoon Pit",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Trap",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 7 waves. Burst: every 4s, the enemy in range with the most health takes {6,500} damage. Elites and bosses take double.",
+  "lore": "Dug for the larger things that came ashore after 982. The first one cost the whole whaling crew.",
+  "ranks": [
+   "+50% damage.",
+   "Bosses take 4× damage. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Sinking Sand",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 1 wave. Lasts 7 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. With 6 or more enemies in range, they get double Drag.",
+  "lore": "Saltmarrow's children were warned about the soft patch for generations. The Kindled were not.",
+  "ranks": [
+   "Lasts 10 waves.",
+   "+50% damage and Drag 5."
+  ]
+ },
+ {
+  "name": "Brazier Tower",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "5 dmg × 3/s = 15 DPS",
+  "role": "extender",
+  "text": "Shots inflict Burn 1.",
+  "lore": "Every gate in Vulkrave keeps a brazier lit in case the forest grows back. It won't. Something else might.",
+  "ranks": [
+   "+56% damage.",
+   "Shots inflict Burn 2."
+  ]
+ },
+ {
+  "name": "Furnace Mortar",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "40 dmg × 0.8/s = 32 DPS",
+  "role": "extender",
+  "text": "Shots Splash and inflict Burn 1.",
+  "lore": "Lobs the forge's slag over the walls. The smiths say it is the first time slag has paid its way.",
+  "ranks": [
+   "+50% damage. 60% bigger Splash.",
+   "Shots inflict Burn 2."
+  ]
+ },
+ {
+  "name": "Sunspire",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 4,
+  "rarity": "Common",
+  "stats": "12 dmg × 4/s = 48 DPS",
+  "role": "extender",
+  "text": "Heat: fires faster the longer it keeps firing, then Overheats.",
+  "lore": "Glassblowers built it to light the sun temples. Now it lights whatever walks up the road.",
+  "ranks": [
+   "Range 5.",
+   "+50% damage."
+  ]
+ },
+ {
+  "name": "Bellows",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "10 dmg × 1/s = 10 DPS",
+  "role": "ramp",
+  "text": "When played: +3 ◆.",
+  "lore": "The smith who works these was a court harpist before 981. He still keeps perfect time.",
+  "ranks": [
+   "When played: +4 ◆.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "Scorchbolt",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "stats": "45 dmg × 0.7/s = 32 DPS",
+  "role": "extender",
+  "text": "Shots Pierce 3 and inflict Scorch 1.",
+  "lore": "Heated in the same forges that made Vulkrave's pikes for the Alliance. Fewer pikes came back than went.",
+  "ranks": [
+   "+50% damage. Pierce 5.",
+   "Shots also inflict Burn 1."
+  ]
+ },
+ {
+  "name": "Pyre Engine",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 4,
+  "rarity": "Uncommon",
+  "stats": "20 DPS",
+  "role": "scaler",
+  "text": "+{12} damage/second for each Burn stack on the target.",
+  "lore": "Built in 981 to burn Vulkrave's dead before anything else could get them up. The waiting list was long.",
+  "ranks": [
+   "3× health. +{14} damage/second for each Burn stack.",
+   "+{18} damage/second for each Burn stack."
+  ]
+ },
+ {
+  "name": "Sun Colossus",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 6,
+  "rarity": "Rare",
+  "stats": "50 dmg × 1/s = 50 DPS",
+  "role": "finisher",
+  "text": "Shots Splash and inflict Burn 2. Heat: fires faster the longer it keeps firing, then Overheats.",
+  "lore": "Kindled by Pleomane's first apprentice to quarry temple glass, and bound to whoever holds its Spark. Now that is you.",
+  "ranks": [
+   "3× health.",
+   "+50% damage."
+  ]
+ },
+ {
+  "name": "Glass Obelisk",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": "X",
+  "rarity": "Rare",
+  "stats": "22 DPS per mana",
+  "role": "finisher",
+  "text": "All-in: +{28} damage/second for each ◆ spent. Shots inflict Scorch 1.",
+  "lore": "Made in Pleomane's workshop as a jar for lightning. It held one bolt for fifty years before anyone tried to empty it.",
+  "ranks": [
+   "+43% damage.",
+   "Range 6."
+  ]
+ },
+ {
+  "name": "Arbalest Nest",
+  "collection": "vulkrave",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "stats": "12 dmg × 2/s × 3 targets = 72 max",
+  "role": "extender",
+  "text": "Fires 3× Multi-shots.",
+  "lore": "Three crossbows on one swivel, designed by an Alliance engineer with three sons in the pike line. One came home to crew it.",
+  "ranks": [
+   "Fires 4× Multi-shots.",
+   "Range 5."
+  ]
+ },
+ {
+  "name": "Siege Mortar",
+  "collection": "vulkrave",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 5,
+  "rarity": "Common",
+  "stats": "100 dmg × 0.5/s = 50 DPS",
+  "role": "extender",
+  "text": "Shots have a 60% bigger Splash.",
+  "lore": "Built to crack the walls of Mirac. Now it is aimed the other way.",
+  "ranks": [
+   "+50% damage.",
+   "Range 8."
+  ]
+ },
+ {
+  "name": "Ember Coil",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Hits inflict Burn 1.",
+  "lore": "Copper is rationed now, so every coil used to be somebody's kettle.",
+  "ranks": [
+   "Burn 2.",
+   "+10% damage for each Burn stack on the enemy, up to +50%."
+  ]
+ },
+ {
+  "name": "Heat Sink",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "+15% damage. Gains Heat, but never Overheats.",
+  "lore": "Black glass from the burned forests. It never cools completely, and the glassblowers prefer not to discuss why.",
+  "ranks": [
+   "+25% damage.",
+   "Starts at full Heat. A turret does so every wave."
+  ]
+ },
+ {
+  "name": "Fused Glass",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Pierce 2. Hits inflict Scorch 1.",
+  "lore": "Melted sand from the firebreak of 981, where the forests burned hot enough to glaze the ground.",
+  "ranks": [
+   "Pierce 4.",
+   "Scorch 2."
+  ]
+ },
+ {
+  "name": "Bellows Pipe",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Gains Heat, which builds twice as fast but doesn't Overheat any sooner. Fits turrets and Burst Traps.",
+  "lore": "The smiths' guild voted it in by a show of hands in 982. It was the last vote they ever held.",
+  "ranks": [
+   "Heat builds three times as fast.",
+   "At full Heat, attacks 3× as fast."
+  ]
+ },
+ {
+  "name": "Sun Crystal",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Equip",
+  "cost": 3,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "+50% damage, or +150% if this card is Stoked.",
+  "lore": "Cut from the altar of Solmara's temple by its last priest, who carried it out of the firebreak and told no one what it cost.",
+  "ranks": [
+   "+75% damage, or +225% if Stoked.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "Firebolt",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Aim at an enemy: it takes {150} damage and gets Burn 2.",
+  "lore": "Aimed at whoever looks the most trouble. In Vulkrave, that has never been hard to judge.",
+  "ranks": [
+   "+67% damage.",
+   "Also hits the enemy with the most health."
+  ]
+ },
+ {
+  "name": "Fan the Flames",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "stoker",
+  "text": "Stoke your next card.",
+  "lore": "A little more air and the fire does something drastic. Vulkrave learned this the hard way in 981.",
+  "ranks": [
+   "Also Draw 1.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Flame Wave",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Aim. Every enemy in range takes {130} damage and gets Burn 1. Focus.",
+  "lore": "A rolling wall of fire down the road. The road was cleared of trees first, and then of everything else.",
+  "ranks": [
+   "+54% damage.",
+   "Hits every enemy."
+  ]
+ },
+ {
+  "name": "Kindling",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Common",
+  "role": "ramp",
+  "text": "+2 ◆, up to 10 past your maximum. Spent.",
+  "lore": "Dry sticks and a spark. The holds no longer say the word aloud, but nobody has found another.",
+  "ranks": [
+   "+3 ◆.",
+   "No longer Spent."
+  ]
+ },
+ {
+  "name": "Heatwave",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Every enemy gets Burn 2.",
+  "lore": "The road shimmers and smells of hot iron. The Kindled don't sweat. Perhaps they should.",
+  "ranks": [
+   "Burn 3.",
+   "Also inflicts Cinder."
+  ]
+ },
+ {
+  "name": "Steam Vent",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "synergy",
+  "text": "Aim. Every enemy in range gets Soak 1 and Burn 1, which makes Steam.",
+  "lore": "Water and fire scald worse together. Vulkrave's bathhouse keepers found this out by accident.",
+  "ranks": [
+   "+26% range.",
+   "Soak 2 and Burn 2."
+  ]
+ },
+ {
+  "name": "Scorching Sun",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Every enemy gets Scorch 2. Burning enemies take {90} damage.",
+  "lore": "The sun temples once held a festival on the hottest day of the year. Now every day is the festival.",
+  "ranks": [
+   "Scorch 3. +56% damage.",
+   "Enemies that arrive in the next 15s also get Scorch 3."
+  ]
+ },
+ {
+  "name": "Fuel the Pyre",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "role": "ramp",
+  "text": "The next Fire card you discard for ◆ gives 1 extra ◆.",
+  "lore": "Nothing in the forge is wasted. Since 981 that has included old doors, old chairs and old grudges.",
+  "ranks": [
+   "Gives 2 extra ◆.",
+   "Works on your next 2 Fire cards."
+  ]
+ },
+ {
+  "name": "Wildfire",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Every Burning enemy gets Cinder and Burn 1.",
+  "lore": "The firebreak of 981 was meant to burn for a week. It burned until spring, and the Kindled walked out of the ash.",
+  "ranks": [
+   "Burn 2.",
+   "Hits every enemy."
+  ]
+ },
+ {
+  "name": "Stoke the Forge",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "stoker",
+  "text": "Stoke your next card. Draw 1, and the card you draw gets Blaze.",
+  "lore": "Vulkrave's forges made pikes for the Alliance day and night for three years. Nobody has let them go cold since.",
+  "ranks": [
+   "Draw 2, and both cards get Blaze.",
+   "Costs 1."
+  ]
+ },
+ {
+  "name": "Inferno",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": "X",
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "All-in. Aim. Every enemy in range takes {80} damage for each ◆ spent and gets Burn 1. Focus.",
+  "lore": "Vulkrave's king lit the firebreak with his own torch, then rode north into it. The fire took the forests. Something took him.",
+  "ranks": [
+   "+50% damage.",
+   "You keep 2 ◆."
+  ]
+ },
+ {
+  "name": "Phoenix Rite",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 4,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Repair 30%. Enemies on the last quarter of the path take {200} damage and get Burn 2.",
+  "lore": "The sun priests' rite for a king's return, sung for the last time over the old king's empty tomb.",
+  "ranks": [
+   "Repair 45%. +50% damage.",
+   "Once per siege, when your fortress would fall, this card casts itself from your deck or discard pile."
+  ]
+ },
+ {
+  "name": "Glass Volley",
+  "collection": "vulkrave",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Aim. Every enemy in range takes {30} damage. Shardlings hit die at once. Focus.",
+  "lore": "Shards of the ridge itself, hurled down the road. Three years ago the ridge was a forest.",
+  "ranks": [
+   "+50% damage.",
+   "Hits every enemy."
+  ]
+ },
+ {
+  "name": "Tinker's Bench",
+  "collection": "vulkrave",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "consistency",
+  "text": "Move an equip from your weakest turret to your strongest turret. Draw 1.",
+  "lore": "Left at Vulkrave's gate in 982 with no tinker beside it. The tools were still warm.",
+  "ranks": [
+   "Draw 2.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Fire Trench",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 9 waves. Zone: enemies in range get Burn 3. Swift enemies get double Burn.",
+  "lore": "A ditch of lamp oil set alight. The holds have chosen the dark.",
+  "ranks": [
+   "Burn 4. Lasts 14 waves.",
+   "Enemies in range also get Scorch 1. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Cinder Trap",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Trap",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range gets Burn 5 and Scorch 3. With 6 or more enemies in range, they get double.",
+  "lore": "The potters sign the bottom of every pot, so you know whom to thank.",
+  "ranks": [
+   "Burn 8 and Scorch 4. Lasts 7 waves.",
+   "Also inflicts Cinder."
+  ]
+ },
+ {
+  "name": "Signal Pyre",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "stoker",
+  "text": "Lasts 12 waves. Every 20s, your next card gets Blaze.",
+  "lore": "One fire in the chain from Vulkrave to the coast. It sends only one message: still here.",
+  "ranks": [
+   "Every 15s.",
+   "Every 10s."
+  ]
+ },
+ {
+  "name": "Ember Vault",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Monument",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "ramp",
+  "text": "Lasts 14 waves. +1 to your maximum ◆.",
+  "lore": "Coals banked by the forge guild before the firebreak. Every hold has a secret like it, and a guard on it.",
+  "ranks": [
+   "Costs 2.",
+   "+2 to your maximum ◆."
+  ]
+ },
+ {
+  "name": "Sun Altar",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Monument",
+  "cost": 5,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Lasts 14 waves. Every 20s, your next card is Stoked. Stoked cards cost 50% more, not double.",
+  "lore": "Solmara's high altar, dragged out of the burning temple by twelve priests. Three made it out. They say it was worth it.",
+  "ranks": [
+   "Costs 4.",
+   "Stoked cards are 3.5× stronger."
+  ]
+ },
+ {
+  "name": "Ember Hearth",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "ramp",
+  "text": "Lasts 12 waves. Every 20s, +1 ◆, even past your maximum.",
+  "lore": "It has not gone out since the trade years, when it warmed a kindled household that never needed warming.",
+  "ranks": [
+   "Every 15s.",
+   "+2 ◆."
+  ]
+ },
+ {
+  "name": "Quarry Wall",
+  "collection": "vulkrave",
+  "element": "Neutral",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 9 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health.",
+  "lore": "Cut from the temple quarries. The masons left the carvings on, facing in.",
+  "ranks": [
+   "Shield is 30%. Lasts 14 waves.",
+   "What is left of the Shield is added to the next one, up to 30% of your fortress's health. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Slag Pit",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,750} damage and gets Burn 3. Armoured enemies take double damage.",
+  "lore": "Molten waste, crusted over just enough to stand on. Once.",
+  "ranks": [
+   "+50% damage and Burn 5.",
+   "Double damage and Burn 6."
+  ]
+ },
+ {
+  "name": "Kiln Pit",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Trap",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 7 waves. Burst: every 4s, the enemy in range with the most health takes {6,500} damage and gets Burn 4. Elites and bosses take double damage.",
+  "lore": "The potters melted down their own kilns to build this one, and kept the recipe.",
+  "ranks": [
+   "+50% damage and Burn 6.",
+   "Double damage and Burn 8. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Bramble Post",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "7 dmg × 4/s = 28 DPS",
+  "role": "starter",
+  "text": "Grows. Shots inflict Thorns 1.",
+  "lore": "Every hedge in Thornmarch has a post in it now. The posts were the farmers’ idea; the thorns grew on their own.",
+  "ranks": [
+   "+17% damage.",
+   "Shots inflict Thorns 2."
+  ]
+ },
+ {
+  "name": "Thornback",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "16 dmg × 1/s = 16 DPS",
+  "role": "extender",
+  "text": "Grows. 3× health. Enemies attack this turret first. Enemies that attack this turret get Thorns 2.",
+  "lore": "A hedge you can wheel into place, if you have six oxen and no fear.",
+  "ranks": [
+   "4× health.",
+   "When this turret is destroyed, a thorn patch covers its pad for 3 waves."
+  ]
+ },
+ {
+  "name": "Stone Sling",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "30 dmg × 1/s, Splash",
+  "role": "extender",
+  "text": "Grows. Ripen. Shots Splash.",
+  "lore": "The field stones were always in the way. Now they go back where they came from, at speed.",
+  "ranks": [
+   "Range 6.",
+   "Shots also inflict Seeded."
+  ]
+ },
+ {
+  "name": "Bramble Seed",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 2,
+  "rarity": "Common",
+  "stats": "Sow 2",
+  "role": "starter",
+  "text": "Sow 2: becomes a Bramble Post.",
+  "lore": "Thornmarch children are paid a penny a seed. It is the only paid work left.",
+  "ranks": [
+   "Sow 1.",
+   "The Bramble Post starts with 2 waves of growth."
+  ]
+ },
+ {
+  "name": "Thistle Seed",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 2,
+  "rarity": "Common",
+  "stats": "Sow 1",
+  "role": "starter",
+  "text": "Sow 1: becomes a Thistle Spitter. Range 4, Grows, shots inflict Seeded.",
+  "lore": "Thistles were a weed once. Weeds were a problem once.",
+  "ranks": [
+   "The Thistle Spitter deals +20% damage.",
+   "Sow 0: becomes the turret at once."
+  ]
+ },
+ {
+  "name": "Oak Seed",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "stats": "Sow 4",
+  "role": "finisher",
+  "text": "Sow 5: becomes a Warden Oak. Range 4, 3× health, Grows, shots Splash. Enemies that attack the oak get Thorns 2.",
+  "lore": "Planting an oak used to be for your grandchildren. Now it has to be up by Thursday.",
+  "ranks": [
+   "Sow 4.",
+   "The Warden Oak starts at level 2."
+  ]
+ },
+ {
+  "name": "Harrow Engine",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 4,
+  "rarity": "Uncommon",
+  "stats": "40 DPS, Pierce 4",
+  "role": "extender",
+  "text": "Grows. Ripen. Shots Pierce 3 and inflict Drag 1 and Thorns 1.",
+  "lore": "A steam plough turned on its side. It still drags a furrow through whatever it hits.",
+  "ranks": [
+   "Pierce 5.",
+   "Burrowing enemies in range come up."
+  ]
+ },
+ {
+  "name": "Scythe Wheel",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "stats": "15 dmg × 2/s, every enemy in range",
+  "role": "extender",
+  "text": "Grows. Each shot hits every enemy in range. Grows twice as fast while 3 or more enemies are in range.",
+  "lore": "Harvest week used to mean a dance. The wheel still turns at the same speed.",
+  "ranks": [
+   "Range 3.",
+   "Thorned enemies take double damage."
+  ]
+ },
+ {
+  "name": "Elder Hedge",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 4,
+  "rarity": "Rare",
+  "stats": "20 dmg × 1/s = 20 DPS",
+  "role": "finisher",
+  "text": "4× health. Enemies attack this turret first. Enemies that attack this turret get Thorns 3. Only Grows while attacked: once every 10s.",
+  "lore": "The Hayward laid this hedge in his first year. He kindled it in his last, so it would outlive him. It did.",
+  "ranks": [
+   "Once every 7s.",
+   "Each wave, this turret heals 2% of its health for each time it has grown."
+  ]
+ },
+ {
+  "name": "Rootwork Mortar",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 5,
+  "rarity": "Rare",
+  "stats": "80 dmg every 2 s, large Splash",
+  "role": "finisher",
+  "text": "Grows. Shots have a 60% bigger Splash and leave a thorn patch where they land, for 1 wave.",
+  "lore": "Pleomane’s first apprentice built it to clear fields. It clears them of everything but thorns.",
+  "ranks": [
+   "The patches last 2 waves.",
+   "Costs 4."
+  ]
+ },
+ {
+  "name": "Bark Plating",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Grows. A turret gets +50% health. A Trap lasts 3 more waves. Above half its health or waves, it Grows twice as fast.",
+  "lore": "Oak bark, three fingers thick, nailed on wet so it shrinks tight.",
+  "ranks": [
+   "+80% health, or 5 more waves.",
+   "Enemies that attack this turret get Thorns 1."
+  ]
+ },
+ {
+  "name": "Thorn Shot",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Hits inflict Thorns 1.",
+  "lore": "Blackthorn tips, soaked in something the herbwife won’t name.",
+  "ranks": [
+   "Thorns 2.",
+   "+15% damage to Thorned enemies."
+  ]
+ },
+ {
+  "name": "Root Anchor",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Grows, and gets 1 wave of growth at once. Boss skills can't move this turret or remove its growth.",
+  "lore": "The roots go down further than the turret is tall. Nobody has dug far enough to find the end.",
+  "ranks": [
+   "Gets 2 waves of growth at once.",
+   "Costs 1."
+  ]
+ },
+ {
+  "name": "Graft",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Grows. When its turret is destroyed or its Trap runs out, the growth and the Graft move to the closest turret or Trap.",
+  "lore": "The orchard men grafted everything in the trade years: apples to pears, kindled to living. Only the trees took.",
+  "ranks": [
+   "The other equips move too.",
+   "Costs 1."
+  ]
+ },
+ {
+  "name": "Thornburst",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Ripen. Aim. Every enemy in range takes {60} damage and gets Thorns 2.",
+  "lore": "A sack of thorns and a lit fuse: the old way to clear a hedge, the new way to clear a lane.",
+  "ranks": [
+   "+50% damage.",
+   "+29% range."
+  ]
+ },
+ {
+  "name": "Scatter Seed",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Aim. Every enemy in range takes {40} damage and is Seeded.",
+  "lore": "Thornmarch sows its fields with the dead now. The harvest is very good.",
+  "ranks": [
+   "+50% damage.",
+   "Also inflicts Thorns 1."
+  ]
+ },
+ {
+  "name": "Cut and Lay",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Ripen. Aim. Every enemy in range takes {50} damage, plus {60} for each Thorns stack on it. Focus.",
+  "lore": "Hedge-laying is cutting a stem almost through and bending it down. It works on more than hazel.",
+  "ranks": [
+   "+42% damage for each Thorns stack.",
+   "Also inflicts Drag 2."
+  ]
+ },
+ {
+  "name": "Landslide",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Ripen. Every enemy takes {120} damage and gets Drag 2.",
+  "lore": "The holloways were cut by a thousand years of carts. One good rain fills them back in.",
+  "ranks": [
+   "+33% damage.",
+   "Burrowing enemies come up."
+  ]
+ },
+ {
+  "name": "Mend the Hedge",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "All your turrets heal 20%, gain Grows and get 1 wave of growth.",
+  "lore": "Every hold keeps a hedger. It is the one job nobody argues with.",
+  "ranks": [
+   "Heal 30%.",
+   "Also Repair 5%."
+  ]
+ },
+ {
+  "name": "Mire Pit",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Aim. Every enemy in range gets Soak 1 and Thorns 1, which makes Mire.",
+  "lore": "Flood a thorn field and you get a mire. Thornmarch learned that by accident and kept doing it on purpose.",
+  "ranks": [
+   "+26% range.",
+   "Soak 2 and Thorns 2."
+  ]
+ },
+ {
+  "name": "Briar Torch",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Aim. Every enemy in range gets Burn 1 and Thorns 1, which makes Briarfire.",
+  "lore": "Vulkrave’s refugees brought the torches. Thornmarch had the briars.",
+  "ranks": [
+   "Burn 2.",
+   "Hits every enemy."
+  ]
+ },
+ {
+  "name": "Overgrowth",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "finisher",
+  "text": "Ripen. All your turrets and Traps gain Grows and get 2 waves of growth.",
+  "lore": "A tonic the herbwives brewed for slow crops. One spoonful too many and the barn grows a hedge.",
+  "ranks": [
+   "3 waves of growth.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "Patience",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "role": "starter",
+  "text": "Every card in your hand gains Ripen and Ripens once. Spent.",
+  "lore": "The oldest farming advice there is. Still the hardest.",
+  "ranks": [
+   "Every card Ripens twice.",
+   "Also Draw 1."
+  ]
+ },
+ {
+  "name": "Ripe Reckoning",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 4,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Aim. Every enemy in range takes {30} damage for each time the cards in your hand have Ripened. Those cards lose their Ripen. Focus.",
+  "lore": "The Hayward’s tithe was always late and always whole. He brought it all at once.",
+  "ranks": [
+   "+50% damage.",
+   "The cards keep half their Ripen."
+  ]
+ },
+ {
+  "name": "Fallow Field",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Discard your hand. When you call the next wave, draw that many cards plus 2. Each one has Ripened twice.",
+  "lore": "One year in seven the field rests. The year after, it feeds the whole march.",
+  "ranks": [
+   "Plus 3 cards.",
+   "Costs 1."
+  ]
+ },
+ {
+  "name": "Thorn Hedge",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Activates in 2 waves. Lasts 9 waves. Grows. Rubble: enemies climbing over it get Drag 2 and Thorns 2, and take {300} damage/second.",
+  "lore": "Laid across the holloway at dusk, chest-high by dawn.",
+  "ranks": [
+   "Lasts 11 waves.",
+   "Enemies climbing over it are also Seeded. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Snare Pit",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Trap",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Activates in 1 wave. Lasts 5 waves. Grows. Burst: every 4s, every enemy in range takes {1,500} damage and gets Thorns 2. Burrowing enemies come up and take double damage.",
+  "lore": "Dug where the ploughmen surface. They always surface in the same places.",
+  "ranks": [
+   "+50% damage and Thorns 3.",
+   "Double damage and Thorns 4."
+  ]
+ },
+ {
+  "name": "Bramble Bank",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Trap",
+  "cost": 3,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 9 waves. Grows. Zone: enemies in range get Drag 2 and Thorns 1, and take {70} damage/second. Enemies that die in range leave a thorn patch.",
+  "lore": "Banks of bramble were boundaries once. Now they are the only thing anybody respects.",
+  "ranks": [
+   "+30% range. +30% damage and Drag 3.",
+   "+60% damage and Thorns 2. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Tithe Barn",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Lasts 12 waves. Each wave, +1 Affinity for each of your turrets and Traps that Grows.",
+  "lore": "The church took a tenth of every harvest. The barn still takes it, from whoever is left.",
+  "ranks": [
+   "+2 Affinity for each.",
+   "Lasts 16 waves."
+  ]
+ },
+ {
+  "name": "Furrow Mine",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Activates in 1 wave. Lasts 5 waves. Grows. Burst: every 4s, every enemy in range takes {2,250} damage. Armoured enemies take double damage. Burrowing enemies come up and take 3× damage.",
+  "lore": "A steam boiler buried under the furrow, valve rusted open. The ploughmen dig right into it.",
+  "ranks": [
+   "+50% damage.",
+   "Also inflicts Thorns 3."
+  ]
+ },
+ {
+  "name": "Seed Vault",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Monument",
+  "cost": 3,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Lasts 12 waves. When built, and each time one of your turrets is destroyed: plants a Seed of the last turret you lost on an empty pad (Sow 2).",
+  "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
+  "ranks": [
+   "Sow 1.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "Windmill Battery",
+  "collection": "thornmarch",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "stats": "12 dmg × 2/s = 24 DPS",
+  "role": "extender",
+  "text": "Every 3 waves: Draw 1.",
+  "lore": "Built to grind grain, refitted to grind everything else. The sails still turn when there is no wind.",
+  "ranks": [
+   "Every 2 waves.",
+   "+50% damage."
+  ]
+ },
+ {
+  "name": "Gearwork Loader",
+  "collection": "thornmarch",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Attacks 10% faster. Grows, and every 3 waves gets 1 extra wave of growth. Fits turrets and Burst Traps.",
+  "lore": "Clockwork from the trade years, wound by a kindled hand that never tires.",
+  "ranks": [
+   "Attacks 20% faster.",
+   "Costs 1."
+  ]
+ },
+ {
+  "name": "Flare Rocket",
+  "collection": "thornmarch",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Aim. Every enemy in range takes {70} damage. Burrowing enemies in range come up first.",
+  "lore": "Alliance signal rockets, still crated. Nobody is left to signal.",
+  "ranks": [
+   "+43% damage.",
+   "+29% range."
+  ]
+ },
+ {
+  "name": "Farmer's Almanac",
+  "collection": "thornmarch",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Draw 2. Spent.",
+  "lore": "The almanac for 981 predicted a mild spring. It was right.",
+  "ranks": [
+   "The first card you draw gains Ripen and Ripens once.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Lookout Post",
+  "collection": "thornmarch",
+  "element": "Neutral",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Lasts 9 waves. Burrowing enemies in range come up. Turrets in range deal +15% damage.",
+  "lore": "Somebody has to watch the ground. The ground has started watching back.",
+  "ranks": [
+   "+25% damage.",
+   "Range 6."
+  ]
+ },
+ {
+  "name": "Thistle Spitter",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 2,
+  "rarity": "Common",
+  "token": true,
+  "stats": "10 dmg × 3/s = 30 DPS",
+  "role": "token",
+  "text": "Comes from a Thistle Seed. Grows. Shots inflict Seeded.",
+  "lore": "It spits its own seeds. Every kill plants the next hedge.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Warden Oak",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 5,
+  "rarity": "Common",
+  "token": true,
+  "stats": "50 dmg × 1/s = 50 DPS, Splash",
+  "role": "token",
+  "text": "Comes from an Oak Seed. Grows. 3× health. Shots Splash. Enemies that attack this turret get Thorns 2.",
+  "lore": "Planted at the first wave, standing by the fifth.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Squall",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Lasts 3 waves. Enemies walk in with Soak 1.",
+  "lore": "The lookouts used to curse this weather. Now they write down when it comes.",
+  "ranks": [
+   "Soak 2.",
+   "Enemies also walk in with Drag 1."
+  ]
+ },
+ {
+  "name": "Backwash",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Aim. Every enemy in range takes {120} damage and gets Undertow 1. Recall the last other Water spell you cast.",
+  "lore": "What the sea takes out, it brings back, though not always to the same people.",
+  "ranks": [
+   "+33% damage.",
+   "The card you Recall gets Discount 1."
+  ]
+ },
+ {
+  "name": "Pearl Diver",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "reducer",
+  "text": "Look at the top 3 cards of your deck. The most expensive one goes to your hand with Discount 1. The rest go to the bottom of your deck.",
+  "lore": "She still dives. There are no buyers left, but the pearls are easier to find than bread.",
+  "ranks": [
+   "Look at the top 5 cards.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Spring Tide",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Countdown 1: every enemy of the next wave walks in with Soak 2 and Drag 2.",
+  "lore": "Twice a month the road floods to the knee. The holds plan funerals around it.",
+  "ranks": [
+   "Drag 3.",
+   "Works for the next 2 waves."
+  ]
+ },
+ {
+  "name": "Breakwater",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Reflex, when an enemy reaches your fortress: your fortress gets a Shield of 15% of its health. Enemies on the last quarter of the path get Drag 3 and Undertow 1.",
+  "lore": "Built from the harbour the town no longer needed.",
+  "ranks": [
+   "Shield is 25%.",
+   "Those enemies also get Soak 2."
+  ]
+ },
+ {
+  "name": "Tidecaller's Choice",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "consistency",
+  "text": "Choose one: Seek a Water turret, or Seek a Water spell, or every Soaked enemy takes {80} damage.",
+  "lore": "Three bells hang in the tower. The old hands never say what the third is for.",
+  "ranks": [
+   "+50% damage.",
+   "The card you Seek gets Discount 1."
+  ]
+ },
+ {
+  "name": "Sluice Order",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Your face-down Traps activate 1 wave sooner. Your active Burst Traps burst again at once.",
+  "lore": "A slip of wet paper, one word, no signature. The gate crews never ask.",
+  "ranks": [
+   "2 waves sooner.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Water Fusion",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "role": "synergy",
+  "text": "Fuse two Water cards. The fused card gets Discount 1 and is Spent. Once a wave.",
+  "lore": "Where the two rivers meet, the mill had to be built twice.",
+  "ranks": [
+   "Discount 2.",
+   "Also Draw 1."
+  ]
+ },
+ {
+  "name": "High Water",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "role": "synergy",
+  "text": "Lasts 3 waves. Your Water turrets get +1 range and inflict Soak 1. The first Soaked enemy to die each wave gives +1 ◆.",
+  "lore": "The line on the chapel wall was cut as a warning. This year it was used as a target.",
+  "ranks": [
+   "The first 2 Soaked enemies give +1 ◆ each.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "Slow Match",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "finisher",
+  "text": "Aim. Countdown: goes off when 3 enemies or a boss are in range. They take {150} damage, plus {100} for each wave the spell waited.",
+  "lore": "The fuse crews were paid by the hour, which explains the fuses.",
+  "ranks": [
+   "{200} damage, plus {100} for each wave.",
+   "{200} damage, plus {150} for each wave."
+  ]
+ },
+ {
+  "name": "Ember Count",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "scaler",
+  "text": "Aim. Every enemy in range takes {60} damage and gets Burn 1. +{8} damage for each spell you have already cast in this siege. Focus.",
+  "lore": "A child counts the sparks each night. The number has stopped going down.",
+  "ranks": [
+   "+{11} damage for each spell.",
+   "Burn 2."
+  ]
+ },
+ {
+  "name": "Stoker's Choice",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "consistency",
+  "text": "Choose one: Stoke your next card, or Seek a Fire turret, or every Burning enemy takes {60} damage.",
+  "lore": "More coal, fresh hands, or open the doors and stand back.",
+  "ranks": [
+   "+50% damage.",
+   "The card you Seek gets Discount 1."
+  ]
+ },
+ {
+  "name": "Drought",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "synergy",
+  "text": "Lasts 3 waves. Burn never runs out. Turrets deal +25% damage to Burning enemies.",
+  "lore": "The wells went first. After that the fires had no one to argue with.",
+  "ranks": [
+   "+40% damage.",
+   "Lasts 4 waves."
+  ]
+ },
+ {
+  "name": "Backdraft",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "A turret goes to full Heat and can't Overheat this wave. Enemies in its range get Burn 2. Reflex, when a turret would Overheat.",
+  "lore": "Every stoker knows not to open that door. Every siege, one of them does.",
+  "ranks": [
+   "Burn 3.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Rekindle",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Recall your most expensive Fire spell. Its next cast is 1.5× stronger. Once a wave.",
+  "lore": "The holds use this word for one thing only, and lower their voices.",
+  "ranks": [
+   "Its next cast is 2× stronger.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Smelt",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "role": "synergy",
+  "text": "Fuse two Fire cards. Both cards are Spent. The fused card is 1.5× stronger and stays in your deck. Once a wave.",
+  "lore": "Two broken swords went in. Nobody remembers asking for what came out.",
+  "ranks": [
+   "1.75× stronger.",
+   "2× stronger."
+  ]
+ },
+ {
+  "name": "Glasshouse",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Rare",
+  "role": "synergy",
+  "text": "Lasts 3 waves. Every turret gains Heat. Turrets at half Heat or more inflict Burn 1.",
+  "lore": "It grew lemons once. The panes still hold, and so does the heat.",
+  "ranks": [
+   "Burn 2.",
+   "Lasts 4 waves."
+  ]
+ },
+ {
+  "name": "Burn Line",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Aim a line across the path. For this wave, enemies that cross the line get Burn 3, Scorch 1 and Cinder.",
+  "lore": "The foresters taught it as a way to stop a fire. It works on most things that walk.",
+  "ranks": [
+   "Burn 4.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "Seed Drill",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Common",
+  "role": "consistency",
+  "text": "Seek a Seed. The Seed Ripens once. Once a wave.",
+  "lore": "It plants in straight lines whether or not there is a field.",
+  "ranks": [
+   "The Seed Ripens twice.",
+   "Also Draw 1."
+  ]
+ },
+ {
+  "name": "Hedge Laying",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "consistency",
+  "text": "Choose one: raise a hedge across the path that blocks enemies and gives them Thorns 2 until they break it or the wave ends, or Seek a Trap.",
+  "lore": "You cut the stem most of the way through and lay it down. It lives. That is the trick.",
+  "ranks": [
+   "+50% hedge health.",
+   "The hedge gives Thorns 3."
+  ]
+ },
+ {
+  "name": "Rot Down",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "ramp",
+  "text": "Discard one of your active Traps. Gain 1 ◆ for each wave it had left, up to 3 ◆. Once a wave.",
+  "lore": "Nothing is wasted on a farm. The men who say so are usually thin.",
+  "ranks": [
+   "Up to 4 ◆.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Long Rain",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "scaler",
+  "text": "Lasts 3 waves. All your turrets gain Grows and get 1 extra wave of growth each wave. Seeds become turrets 1 wave sooner.",
+  "lore": "Eleven weeks of it. The wheat drowned, and the hedges reached the eaves.",
+  "ranks": [
+   "2 extra waves of growth.",
+   "Lasts 4 waves."
+  ]
+ },
+ {
+  "name": "Scarecrow",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "synergy",
+  "text": "Lasts 3 waves. Enemies can't Burrow, and they walk in with Thorns 1.",
+  "lore": "They stuffed it with the coat of a man the ploughmen used to know.",
+  "ranks": [
+   "Thorns 2.",
+   "Enemies also walk in with Drag 1."
+  ]
+ },
+ {
+  "name": "Root and Branch",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Reflex, when a turret would be destroyed: it stays at half health and keeps its growth. You can't cast this card yourself. Spent.",
+  "lore": "They felled it twice. The third time they sent someone to apologise.",
+  "ranks": [
+   "It stays at 75% health.",
+   "It also gets 2 waves of growth."
+  ]
+ },
+ {
+  "name": "Graftwork",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "role": "synergy",
+  "text": "Fuse two Earth cards. The fused card has Grows and Ripen, and keeps the growth and Ripen of both cards. It stays in your deck. Once a wave. Spent.",
+  "lore": "Two trees, one cut, a strip of cloth. By spring neither can say which it was.",
+  "ranks": [
+   "It starts with 2 more waves of growth.",
+   "It starts with 4 more waves of growth."
+  ]
+ },
+ {
+  "name": "Compost",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Recall your most expensive turret or Trap that was destroyed or ran out. It Grows and starts with 1 wave of growth. Once a wave.",
+  "lore": "Everything goes on the heap in the end. The heap has never been so high.",
+  "ranks": [
+   "2 waves of growth.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Harvest Moon",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Aim. Every enemy in range takes {15} damage for each wave of growth on all your turrets together. Focus.",
+  "lore": "Light enough to work all night. Nobody has asked what they are bringing in.",
+  "ranks": [
+   "+33% damage.",
+   "Costs 2."
+  ]
+ },
+ {
+  "name": "Spare Parts",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Common",
+  "shared": true,
+  "role": "consistency",
+  "text": "Discard the cheapest turret or equip in your hand: Draw 2. Once a wave.",
+  "lore": "The crate is labelled MISCELLANEOUS, in the handwriting of four different engineers.",
+  "ranks": [
+   "Draw 3.",
+   "Also gain 1 ◆."
+  ]
+ },
+ {
+  "name": "Requisition",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "shared": true,
+  "role": "consistency",
+  "text": "Choose one: Seek a turret, a Trap or a spell.",
+  "lore": "Signed in triplicate. Two of the signatures belong to the dead, which speeds things up.",
+  "ranks": [
+   "The card you Seek gets Discount 1.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Counterweight",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "shared": true,
+  "role": "starter",
+  "text": "Reflex, when a boss or an elite appears, or 6 enemies are on the map: every enemy gets Drag 3 and 1 stack of your element's status (Soak, Burn or Thorns).",
+  "lore": "A tonne of iron on a rope. It has only two settings.",
+  "ranks": [
+   "Drag 4.",
+   "2 stacks of your element's status."
+  ]
+ },
+ {
+  "name": "Pressure Gauge",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "shared": true,
+  "role": "ramp",
+  "text": "This wave, each spell that continues a Chain gives +1 ◆, up to 3 ◆. Once a wave.",
+  "lore": "The red part of the dial was painted over to improve morale.",
+  "ranks": [
+   "Up to 4 ◆.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Welding Rig",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "shared": true,
+  "role": "synergy",
+  "text": "Fuse two cards of different elements. The fused card counts as both elements, keeps your Affinity and is Spent. Once a wave.",
+  "lore": "It will join anything to anything. The guild asked them to stop proving it.",
+  "ranks": [
+   "The fused card is 1.25× stronger.",
+   "The fused card is 1.5× stronger."
+  ]
+ },
+ {
+  "name": "Clockwork Relay",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Rare",
+  "shared": true,
+  "role": "extender",
+  "text": "Lasts 3 waves. The first spell you cast each wave is cast again at half strength.",
+  "lore": "It repeats whatever it hears. During the long sieges the men stopped talking near it.",
+  "ranks": [
+   "At 75% strength.",
+   "Lasts 4 waves."
+  ]
+ }
+]

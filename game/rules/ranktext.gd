@@ -1,0 +1,190 @@
+class_name RankText
+
+# What a ranked card does now, in one text (a card in battle shows its current effect, never its rank lines).
+# Each card has the edits rank 2 and rank 3 make to its text in cards.json, in order: "old => new" swaps words, "+ text" adds a
+# sentence, "" changes no words (the change shows in a number: cost, damage, range, health, or a {live} number in the text).
+# ranktext.test.ts checks that every card is here and every "old" is still in its text.
+static var RANK_EDITS: Dictionary
+
+static var _ready := false
+## Fills the tables above. J.boot() calls each file once, in order.
+static func boot() -> void:
+	if _ready: return
+	_ready = true
+	RANK_EDITS = {
+		"Spray Tower": ["", "+ A Splash shot with Drag 2 is triggered every 5s."],
+		"Tide Bell": ["Every 4s => Every 3s | +25% => +35%", "get Drag 2 => get Drag 2 and Soak 1 | Its Neighbours deal => Every turret deals"],
+		"Water Cannon": ["Shots Splash and inflict => Shots have a 60% bigger Splash and inflict", ""],
+		"Lock Keeper": ["", "the most expensive card in your hand gets => the 2 most expensive cards in your hand get"],
+		"Reef Turret": ["", "+ When you lose or spend Affinity, this turret keeps half of its highest bonus."],
+		"Leviathan Ballista": ["inflict Soak 1 => inflict Soak 1 and Drag 2", ""],
+		"The Great Fountain": ["", "{20} damage for each Affinity => {20} damage for each Affinity and gets Undertow 1"],
+		"Tidal Volley": ["", "+ If the spell hits 5 or more enemies: Draw 1."],
+		"Undertow": ["", "gets Undertow 1 => gets Undertow 1 and Soak 1"],
+		"Ebb": ["", "A random card => Twice, a random card"],
+		"Rising Tide": ["Soak 1 => Soak 2", "Your next card gets => Your next 2 cards get"],
+		"Riptide": ["", "take triple => take 4× damage"],
+		"Drowning Pull": ["", "stack on it. => stack on it, and gets Undertow 1."],
+		"Tidewash": ["8%, plus 2% => 12%, plus 3%", "+ Your hero heals to full health, and returns if knocked out."],
+		"Tide Pool": ["Draw 2 => Draw 3", ""],
+		"Wellspring": ["in your hand. => in your hand, twice.", " Spent. => "],
+		"Breaker": ["", "Spends all your Affinity. => Spends your Affinity, but you keep 5."],
+		"Monsoon": ["5s => 6s", "+ When played: Swell triggers."],
+		"Tide Lens": ["Soak 1 => Soak 2", "+ +10% damage to Soaked enemies."],
+		"Harpoon Rig": ["Pierce 3 => Pierce 5", "The first enemy hit gets => The first 2 enemies hit get"],
+		"Siphon Valve": ["10% => 20%", "a random card in your hand that costs 2 or more gets Discount 1 => twice, a random card in your hand that costs 2 or more gets Discount 1"],
+		"Undercurrent": ["+30% => +45%", "+ Your hero also deals +45% damage to Dragged enemies."],
+		"Moat": ["Lasts 9 waves => Lasts 14 waves", "Activates in 2 waves => Activates in 1 wave | + Each wave, the first enemy in range gets Undertow 1."],
+		"Floodgate": ["", "Lasts 5 waves => Lasts 7 waves | Discount 1 => Discount 2"],
+		"Cistern": ["+2 ◆ => +3 ◆", "extra level). => extra level) and Draw 1."],
+		"Drowned Bastion": ["20% => 30%", "Activates in 3 waves => Activates in 2 waves"],
+		"Archer Loft": ["", "+ A 3× Multi-shot is triggered every 3s."],
+		"Ballista": ["", "Pierce 3. => Pierce 3. Pierce ignores Armoured enemies."],
+		"Catapult": ["", "Shots Splash. => Shots Splash and inflict Stun 1."],
+		"Trebuchet": ["", ""],
+		"Rain of Arrows": ["", "10s => 14s"],
+		"Mason's Repair": ["15% => 25%", "+ Repair past full health becomes Shield."],
+		"Scout's Report": ["Draw 2 => Draw 3", ", then discard the cheapest card in your hand. => ."],
+		"Quartermaster": ["in your hand. => in your hand, twice.", "+ The copies cost 1 less in this siege."],
+		"War Horn": ["30s => 45s", "50% => 75%"],
+		"Iron Sights": ["Every 4th => Every 3rd", "is a Critical. => is a Critical. Criticals deal triple damage."],
+		"Reinforced Mount": ["20% => 30%", "+ When you replace this turret, its equips move to the new turret."],
+		"Stone Wall": ["+250% => +350% | Lasts 9 waves => Lasts 14 waves", "Activates in 2 waves => Activates in 1 wave | + Repair 1%/second."],
+		"Spike Pit": ["", "Armoured enemies take double. => Armoured enemies and bosses take double."],
+		"Watch Fire": ["+200% => +300%", "Lasts 7 waves => Lasts 12 waves"],
+		"Mana Well": ["Every 5s => Every 4s", "Every 4s => Every 3s"],
+		"Royal Banner": ["+30% => +45%", "different turret you have => different turret and equip you have"],
+		"Reef Spikes": ["Soak 2 => Soak 3", "Soak 3 => Soak 5 and Drag 3"],
+		"Mantlet": ["50% less damage, or 75% => 65% less damage, or 80%", "Lasts 9 waves => Lasts 14 waves"],
+		"Harpoon Pit": ["", "Activates in 2 waves => Activates in 1 wave | Elites and bosses take double. => Elites take double and bosses take 4× damage."],
+		"Sinking Sand": ["Lasts 7 waves => Lasts 10 waves", "Drag 3 => Drag 5"],
+		"Brazier Tower": ["", "Burn 1 => Burn 2"],
+		"Furnace Mortar": ["Shots Splash and inflict => Shots have a 60% bigger Splash and inflict", "Burn 1 => Burn 2"],
+		"Sunspire": ["", ""],
+		"Bellows": ["+3 ◆ => +4 ◆", ""],
+		"Scorchbolt": ["Pierce 3 => Pierce 5", "Scorch 1 => Scorch 1 and Burn 1"],
+		"Pyre Engine": ["", ""],
+		"Sun Colossus": ["", ""],
+		"Glass Obelisk": ["", ""],
+		"Arbalest Nest": ["3× => 4×", ""],
+		"Siege Mortar": ["", ""],
+		"Ember Coil": ["Burn 1 => Burn 2", "+ +10% damage for each Burn stack on the enemy, up to +50%."],
+		"Heat Sink": ["+15% => +25%", "+ Starts at full Heat. A turret does so every wave."],
+		"Fused Glass": ["Pierce 2 => Pierce 4", "Scorch 1 => Scorch 2"],
+		"Bellows Pipe": ["twice as fast => three times as fast", "any sooner. => any sooner. At full Heat, attacks 3× as fast."],
+		"Sun Crystal": ["+50% damage, or +150% => +75% damage, or +225%", ""],
+		"Firebolt": ["", "+ Also hits the enemy with the most health."],
+		"Fan the Flames": ["+ Draw 1.", ""],
+		"Flame Wave": ["", "Every enemy in range takes => Every enemy on the map takes"],
+		"Kindling": ["+2 ◆ => +3 ◆", " Spent. => "],
+		"Heatwave": ["Burn 2 => Burn 3", "Burn 3 => Burn 3 and Cinder"],
+		"Steam Vent": ["", "Soak 1 and Burn 1 => Soak 2 and Burn 2"],
+		"Scorching Sun": ["Scorch 2 => Scorch 3", "+ Enemies that arrive in the next 15s also get Scorch 3."],
+		"Fuel the Pyre": ["1 extra => 2 extra", "The next Fire card you discard for ◆ gives => The next 2 Fire cards you discard for ◆ each give"],
+		"Wildfire": ["Burn 1 => Burn 2", "Every Burning enemy => Every enemy"],
+		"Stoke the Forge": ["Draw 1, and the card you draw gets Blaze => Draw 2, and both cards get Blaze", ""],
+		"Inferno": ["", "All-in. => All-in, but you keep 2 ◆."],
+		"Phoenix Rite": ["30% => 45%", "+ Once per siege, when your fortress would fall, this card casts itself from your deck or discard pile."],
+		"Glass Volley": ["", "Every enemy in range takes => Every enemy on the map takes"],
+		"Tinker's Bench": ["Draw 1 => Draw 2", ""],
+		"Fire Trench": ["Burn 3 => Burn 4 | Lasts 9 waves => Lasts 14 waves", "Activates in 2 waves => Activates in 1 wave | Burn 4 => Burn 4 and Scorch 1"],
+		"Cinder Trap": ["Burn 5 and Scorch 3 => Burn 8 and Scorch 4 | Lasts 5 waves => Lasts 7 waves", "Burn 8 and Scorch 4 => Burn 8, Scorch 4 and Cinder"],
+		"Signal Pyre": ["Every 20s => Every 15s", "Every 15s => Every 10s"],
+		"Ember Vault": ["", "+1 to => +2 to"],
+		"Sun Altar": ["", "+ They are 3.5× stronger."],
+		"Ember Hearth": ["Every 20s => Every 15s", "+1 ◆ => +2 ◆"],
+		"Quarry Wall": ["20% => 30% | Lasts 9 waves => Lasts 14 waves", "Activates in 2 waves => Activates in 1 wave | + What is left of the Shield is added to the next one, up to 30% of your fortress's health."],
+		"Slag Pit": ["Burn 3 => Burn 5", "Burn 5 => Burn 6"],
+		"Kiln Pit": ["Burn 4 => Burn 6", "Activates in 2 waves => Activates in 1 wave | Burn 6 => Burn 8"],
+		"Bramble Post": ["", "Thorns 1 => Thorns 2"],
+		"Thornback": ["3× => 4×", "+ When this turret is destroyed, a thorn patch covers its pad for 3 waves."],
+		"Stone Sling": ["", "Shots Splash. => Shots Splash and inflict Seeded."],
+		"Bramble Seed": ["Sow 2 => Sow 1", "+ It starts with 2 waves of growth."],
+		"Thistle Seed": ["+ The Thistle Spitter deals +20% damage.", "Sow 1: becomes a Thistle Spitter. => Sow 0: becomes a Thistle Spitter at once."],
+		"Oak Seed": ["Sow 5 => Sow 4", "+ It starts at level 2."],
+		"Harrow Engine": ["Pierce 3 => Pierce 5", "+ Burrowing enemies in range come up."],
+		"Scythe Wheel": ["", "+ Thorned enemies take double damage."],
+		"Elder Hedge": ["10s => 7s", "+ Each wave, this turret heals 2% of its health for each time it has grown."],
+		"Rootwork Mortar": ["for 1 wave => for 2 waves", ""],
+		"Bark Plating": ["+50% => +80% | 3 more waves => 5 more waves", "+ Enemies that attack this turret get Thorns 1."],
+		"Thorn Shot": ["Thorns 1 => Thorns 2", "+ +15% damage to Thorned enemies."],
+		"Root Anchor": ["1 wave of growth => 2 waves of growth", ""],
+		"Graft": ["the growth and the Graft move => the growth, the Graft and its other equips move", ""],
+		"Thornburst": ["", ""],
+		"Scatter Seed": ["", "and is Seeded. => , is Seeded and gets Thorns 1."],
+		"Cut and Lay": ["", "stack on it. => stack on it, and gets Drag 2."],
+		"Landslide": ["", "+ Burrowing enemies come up."],
+		"Mend the Hedge": ["20% => 30%", "+ Repair 5%."],
+		"Mire Pit": ["", "Soak 1 and Thorns 1 => Soak 2 and Thorns 2"],
+		"Briar Torch": ["Burn 1 => Burn 2", "Every enemy in range gets => Every enemy on the map gets"],
+		"Overgrowth": ["2 waves => 3 waves", ""],
+		"Patience": ["Ripens once => Ripens twice", "+ Draw 1."],
+		"Ripe Reckoning": ["", "Those cards lose their Ripen. => Those cards keep half their Ripen."],
+		"Fallow Field": ["plus 2 => plus 3", ""],
+		"Thorn Hedge": ["Lasts 9 waves => Lasts 11 waves", "Activates in 2 waves => Activates in 1 wave | Drag 2 and Thorns 2, and take => Drag 2 and Thorns 2, are Seeded, and take"],
+		"Snare Pit": ["Thorns 2 => Thorns 3", "Thorns 3 => Thorns 4"],
+		"Bramble Bank": ["Drag 2 => Drag 3", "Activates in 2 waves => Activates in 1 wave | Thorns 1 => Thorns 2"],
+		"Tithe Barn": ["+1 => +2", "Lasts 12 waves => Lasts 16 waves"],
+		"Furrow Mine": ["", "{2,250} damage. => {2,250} damage and gets Thorns 3."],
+		"Seed Vault": ["Sow 2 => Sow 1", ""],
+		"Windmill Battery": ["Every 3 waves => Every 2 waves", ""],
+		"Gearwork Loader": ["10% => 20%", ""],
+		"Flare Rocket": ["", ""],
+		"Farmer's Almanac": ["Draw 2. => Draw 2. The first card you draw gains Ripen and Ripens once.", ""],
+		"Lookout Post": ["+15% => +25%", ""],
+		"Squall": ["Soak 1 => Soak 2", "Soak 2 => Soak 2 and Drag 1"],
+		"Backwash": ["", "+ It gets Discount 1."],
+		"Pearl Diver": ["top 3 => top 5", ""],
+		"Spring Tide": ["Drag 2 => Drag 3", "every enemy of the next wave walks in => every enemy of the next 2 waves walks in"],
+		"Breakwater": ["15% => 25%", "Drag 3 and Undertow 1 => Drag 3, Undertow 1 and Soak 2"],
+		"Tidecaller's Choice": ["", "+ The card you Seek gets Discount 1."],
+		"Sluice Order": ["1 wave sooner => 2 waves sooner", ""],
+		"Water Fusion": ["Discount 1 => Discount 2", "+ Draw 1."],
+		"High Water": ["The first Soaked enemy to die each wave gives +1 ◆ => The first 2 Soaked enemies to die each wave give +1 ◆ each", ""],
+		"Slow Match": ["", ""],
+		"Ember Count": ["", "Burn 1 => Burn 2"],
+		"Stoker's Choice": ["", "+ The card you Seek gets Discount 1."],
+		"Drought": ["+25% => +40%", "Lasts 3 waves => Lasts 4 waves"],
+		"Backdraft": ["Burn 2 => Burn 3", ""],
+		"Rekindle": ["1.5× => 2×", ""],
+		"Smelt": ["1.5× => 1.75×", "1.75× => 2×"],
+		"Glasshouse": ["Burn 1 => Burn 2", "Lasts 3 waves => Lasts 4 waves"],
+		"Burn Line": ["Burn 3 => Burn 4", ""],
+		"Seed Drill": ["Ripens once => Ripens twice", "+ Draw 1."],
+		"Hedge Laying": ["raise a hedge => raise a hedge with +50% health", "Thorns 2 => Thorns 3"],
+		"Rot Down": ["up to 3 ◆ => up to 4 ◆", ""],
+		"Long Rain": ["1 extra wave of growth => 2 extra waves of growth", "Lasts 3 waves => Lasts 4 waves"],
+		"Scarecrow": ["Thorns 1 => Thorns 2", "Thorns 2 => Thorns 2 and Drag 1"],
+		"Root and Branch": ["at half health => at 75% health", "keeps its growth. => keeps its growth, and gets 2 more waves of it."],
+		"Graftwork": ["both cards. => both cards, plus 2 waves of growth.", "plus 2 waves => plus 4 waves"],
+		"Compost": ["1 wave of growth => 2 waves of growth", ""],
+		"Harvest Moon": ["", ""],
+		"Spare Parts": ["Draw 2 => Draw 3", "Draw 3. => Draw 3 and gain 1 ◆."],
+		"Requisition": ["+ It gets Discount 1.", ""],
+		"Counterweight": ["Drag 3 => Drag 4", "1 stack of => 2 stacks of"],
+		"Pressure Gauge": ["up to 3 ◆ => up to 4 ◆", ""],
+		"Welding Rig": ["is Spent. => is Spent. It is 1.25× stronger.", "1.25× => 1.5×"],
+		"Clockwork Relay": ["half strength => 75% strength", "Lasts 3 waves => Lasts 4 waves"],
+	}
+
+
+## One rank's edits as [old, new] pairs; '' as old adds a sentence at the end.
+static func edits_of(line: String) -> Array:
+	return (J.split(line, " | ").map(func(e: String):
+		if e.begins_with("+ "):
+			return ["", J.sslice(e, 2.0)]
+		var k: float = e.find(" => ")
+		return [J.sslice(e, 0.0, k), J.sslice(e, (k + 4.0))]
+	) if line else [])
+
+
+## A card's text with the edits up to `rank` made.
+static func ranked_text(name: String, text: String, rank: float) -> String:
+	for r in range(int(2.0), int(floorf(rank)) + 1):
+		for it1_ in edits_of(J.nn(J.at(RANK_EDITS.get(name), (r - 2.0)), "")):
+			var a = J.at(it1_, 0)
+			var b = J.at(it1_, 1)
+			text = J.replace1(text, a, func(): return b) if a else (text + " " + b)
+	return J.rx_replace(J.replace1(text, " , ", ", "), r" \.|\s+$", func(m: String): return ("." if (m == " .") else ""), true)
+
+

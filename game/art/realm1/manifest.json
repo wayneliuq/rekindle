@@ -1,0 +1,1235 @@
+{
+ "turrets": {
+  "Spray Tower": {
+   "file": "turrets/spray-tower.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 134.9,
+   "ay": 229.5,
+   "unit": 4.8
+  },
+  "Tide Bell": {
+   "file": "turrets/tide-bell.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 173.7,
+   "ay": 209.0,
+   "unit": 4.8
+  },
+  "Water Cannon": {
+   "file": "turrets/water-cannon.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 171.7,
+   "ay": 158.0,
+   "unit": 4.8
+  },
+  "Lock Keeper": {
+   "file": "turrets/lock-keeper.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 170.7,
+   "ay": 204.0,
+   "unit": 4.8
+  },
+  "Reef Turret": {
+   "file": "turrets/reef-turret.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 181.7,
+   "ay": 214.0,
+   "unit": 4.8
+  },
+  "Leviathan Ballista": {
+   "file": "turrets/leviathan-ballista.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 174.7,
+   "ay": 201.0,
+   "unit": 4.8
+  },
+  "The Great Fountain": {
+   "file": "turrets/the-great-fountain.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 177.7,
+   "ay": 218.0,
+   "unit": 4.8
+  },
+  "Archer Loft": {
+   "file": "turrets/archer-loft.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 175.7,
+   "ay": 253.0,
+   "unit": 4.8
+  },
+  "Ballista": {
+   "file": "turrets/ballista.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 172.7,
+   "ay": 174.0,
+   "unit": 4.8
+  },
+  "Catapult": {
+   "file": "turrets/catapult.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 171.7,
+   "ay": 189.0,
+   "unit": 4.8
+  },
+  "Trebuchet": {
+   "file": "turrets/trebuchet.webp",
+   "cols": 8,
+   "rows": 6,
+   "idle": 24,
+   "fire": 24,
+   "ax": 191.7,
+   "ay": 301.0,
+   "unit": 4.8
+  }
+ },
+ "foes": {
+  "Drowned": {
+   "file": "foes/drowned.webp",
+   "cols": 12,
+   "rows": 10,
+   "frames": 24,
+   "headings": [
+    0.0,
+    0.58,
+    1.16,
+    -0.58,
+    -1.16
+   ],
+   "ax": 82.9,
+   "ay": 132.7,
+   "unit": 4.8,
+   "tall": 25.0
+  },
+  "Harpooner": {
+   "file": "foes/harpooner.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 42.0,
+   "ay": 114.0,
+   "unit": 6.0,
+   "tall": 19.0
+  },
+  "Mist Eel": {
+   "file": "foes/mist-eel.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 42.0,
+   "ay": 132.0,
+   "unit": 6.0,
+   "tall": 22.0
+  },
+  "Reef Crab": {
+   "file": "foes/reef-crab.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 54.0,
+   "ay": 72.0,
+   "unit": 6.0,
+   "tall": 12.0
+  },
+  "Skerrow": {
+   "file": "foes/skerrow.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 189.0,
+   "ay": 252.0,
+   "unit": 6.0,
+   "tall": 42.0
+  },
+  "Skerrow's Brood": {
+   "file": "foes/skerrow-s-brood.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 135.0,
+   "ay": 204.0,
+   "unit": 6.0,
+   "tall": 34.0
+  },
+  "Barnacus": {
+   "file": "foes/barnacus.webp",
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "ax": 147.5,
+   "ay": 225.0,
+   "unit": 5.0,
+   "tall": 45.0
+  },
+  "Hullgrim": {
+   "file": "foes/hullgrim.webp",
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "ax": 144.0,
+   "ay": 330.0,
+   "unit": 6.0,
+   "tall": 55.0
+  },
+  "Drownmother": {
+   "file": "foes/drownmother.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 205.0,
+   "ay": 440.0,
+   "unit": 5.0,
+   "tall": 88.0
+  }
+ },
+ "props": {
+  "tallow:walk": {
+   "file": "foes/tallow-walk.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 72.0,
+   "ay": 186.0,
+   "unit": 6.0,
+   "tall": 31.0
+  },
+  "tallow:idle": {
+   "file": "foes/tallow-idle.webp",
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "ax": 72.0,
+   "ay": 186.0,
+   "unit": 6.0,
+   "tall": 31.0
+  },
+  "tallow:attack": {
+   "file": "foes/tallow-attack.webp",
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "ax": 72.0,
+   "ay": 186.0,
+   "unit": 6.0,
+   "tall": 31.0
+  },
+  "Moat:0": {
+   "file": "props/moat-0.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 227.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:1": {
+   "file": "props/moat-1.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 247.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:2": {
+   "file": "props/moat-2.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 242.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:3": {
+   "file": "props/moat-3.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 222.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:4": {
+   "file": "props/moat-4.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 242.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:5": {
+   "file": "props/moat-5.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 182.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:6": {
+   "file": "props/moat-6.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 237.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:7": {
+   "file": "props/moat-7.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 242.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Moat:8": {
+   "file": "props/moat-8.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 182.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Floodgate:0": {
+   "file": "props/floodgate-0.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 157.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Floodgate:1": {
+   "file": "props/floodgate-1.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Floodgate:2": {
+   "file": "props/floodgate-2.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Floodgate:3": {
+   "file": "props/floodgate-3.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Floodgate:4": {
+   "file": "props/floodgate-4.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 170.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Floodgate:5": {
+   "file": "props/floodgate-5.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 112.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Floodgate:6": {
+   "file": "props/floodgate-6.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 92.5,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Floodgate:7": {
+   "file": "props/floodgate-7.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Floodgate:8": {
+   "file": "props/floodgate-8.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 112.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Cistern": {
+   "file": "props/cistern.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Drowned Bastion:0": {
+   "file": "props/drowned-bastion-0.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 157.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Drowned Bastion:1": {
+   "file": "props/drowned-bastion-1.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Drowned Bastion:2": {
+   "file": "props/drowned-bastion-2.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Drowned Bastion:3": {
+   "file": "props/drowned-bastion-3.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Drowned Bastion:4": {
+   "file": "props/drowned-bastion-4.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 170.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Drowned Bastion:5": {
+   "file": "props/drowned-bastion-5.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 112.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Drowned Bastion:6": {
+   "file": "props/drowned-bastion-6.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 92.5,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Drowned Bastion:7": {
+   "file": "props/drowned-bastion-7.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Drowned Bastion:8": {
+   "file": "props/drowned-bastion-8.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 112.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Stone Wall:0": {
+   "file": "props/stone-wall-0.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 157.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Stone Wall:1": {
+   "file": "props/stone-wall-1.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Stone Wall:2": {
+   "file": "props/stone-wall-2.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Stone Wall:3": {
+   "file": "props/stone-wall-3.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Stone Wall:4": {
+   "file": "props/stone-wall-4.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 170.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Stone Wall:5": {
+   "file": "props/stone-wall-5.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 112.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Stone Wall:6": {
+   "file": "props/stone-wall-6.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 92.5,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Stone Wall:7": {
+   "file": "props/stone-wall-7.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 95.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Stone Wall:8": {
+   "file": "props/stone-wall-8.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 112.5,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Spike Pit": {
+   "file": "props/spike-pit.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 110.0,
+   "ay": 100.0,
+   "unit": 5.0,
+   "tall": 20.0
+  },
+  "Watch Fire": {
+   "file": "props/watch-fire.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Mana Well": {
+   "file": "props/mana-well.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Royal Banner": {
+   "file": "props/royal-banner.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Reef Spikes": {
+   "file": "props/reef-spikes.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 115.0,
+   "ay": 140.0,
+   "unit": 5.0,
+   "tall": 28.0
+  },
+  "Mantlet": {
+   "file": "props/mantlet.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Harpoon Pit": {
+   "file": "props/harpoon-pit.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 120.0,
+   "ay": 170.0,
+   "unit": 5.0,
+   "tall": 34.0
+  },
+  "Sinking Sand:0": {
+   "file": "props/sinking-sand-0.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 227.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:1": {
+   "file": "props/sinking-sand-1.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 247.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:2": {
+   "file": "props/sinking-sand-2.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 242.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:3": {
+   "file": "props/sinking-sand-3.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 222.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:4": {
+   "file": "props/sinking-sand-4.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 242.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:5": {
+   "file": "props/sinking-sand-5.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 182.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:6": {
+   "file": "props/sinking-sand-6.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 237.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:7": {
+   "file": "props/sinking-sand-7.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 242.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Sinking Sand:8": {
+   "file": "props/sinking-sand-8.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 182.5,
+   "ay": 0.0,
+   "unit": 5.0,
+   "tall": 0.0
+  },
+  "Face-down": {
+   "file": "props/face-down.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 100.0,
+   "ay": 90.0,
+   "unit": 5.0,
+   "tall": 18.0
+  }
+ },
+ "standins": [
+  "foes/harpooner.webp",
+  "foes/mist-eel.webp",
+  "foes/reef-crab.webp",
+  "foes/skerrow.webp",
+  "foes/skerrow-s-brood.webp",
+  "foes/barnacus.webp",
+  "foes/hullgrim.webp",
+  "foes/drownmother.webp",
+  "foes/tallow-walk.webp",
+  "foes/tallow-idle.webp",
+  "foes/tallow-attack.webp",
+  "cards/tidal-volley.webp",
+  "cards/undertow.webp",
+  "cards/ebb.webp",
+  "cards/rising-tide.webp",
+  "cards/riptide.webp",
+  "cards/drowning-pull.webp",
+  "cards/tidewash.webp",
+  "cards/tide-pool.webp",
+  "cards/wellspring.webp",
+  "cards/breaker.webp",
+  "cards/monsoon.webp",
+  "cards/tide-lens.webp",
+  "cards/harpoon-rig.webp",
+  "cards/siphon-valve.webp",
+  "cards/undercurrent.webp",
+  "props/moat-0.webp",
+  "props/moat-1.webp",
+  "props/moat-2.webp",
+  "props/moat-3.webp",
+  "props/moat-4.webp",
+  "props/moat-5.webp",
+  "props/moat-6.webp",
+  "props/moat-7.webp",
+  "props/moat-8.webp",
+  "cards/moat.webp",
+  "props/floodgate-0.webp",
+  "props/floodgate-1.webp",
+  "props/floodgate-2.webp",
+  "props/floodgate-3.webp",
+  "props/floodgate-4.webp",
+  "props/floodgate-5.webp",
+  "props/floodgate-6.webp",
+  "props/floodgate-7.webp",
+  "props/floodgate-8.webp",
+  "cards/floodgate.webp",
+  "props/cistern.webp",
+  "cards/cistern.webp",
+  "props/drowned-bastion-0.webp",
+  "props/drowned-bastion-1.webp",
+  "props/drowned-bastion-2.webp",
+  "props/drowned-bastion-3.webp",
+  "props/drowned-bastion-4.webp",
+  "props/drowned-bastion-5.webp",
+  "props/drowned-bastion-6.webp",
+  "props/drowned-bastion-7.webp",
+  "props/drowned-bastion-8.webp",
+  "cards/drowned-bastion.webp",
+  "cards/rain-of-arrows.webp",
+  "cards/mason-s-repair.webp",
+  "cards/scout-s-report.webp",
+  "cards/quartermaster.webp",
+  "cards/war-horn.webp",
+  "cards/iron-sights.webp",
+  "cards/reinforced-mount.webp",
+  "props/stone-wall-0.webp",
+  "props/stone-wall-1.webp",
+  "props/stone-wall-2.webp",
+  "props/stone-wall-3.webp",
+  "props/stone-wall-4.webp",
+  "props/stone-wall-5.webp",
+  "props/stone-wall-6.webp",
+  "props/stone-wall-7.webp",
+  "props/stone-wall-8.webp",
+  "cards/stone-wall.webp",
+  "props/spike-pit.webp",
+  "cards/spike-pit.webp",
+  "props/watch-fire.webp",
+  "cards/watch-fire.webp",
+  "props/mana-well.webp",
+  "cards/mana-well.webp",
+  "props/royal-banner.webp",
+  "cards/royal-banner.webp",
+  "props/reef-spikes.webp",
+  "cards/reef-spikes.webp",
+  "props/mantlet.webp",
+  "cards/mantlet.webp",
+  "props/harpoon-pit.webp",
+  "cards/harpoon-pit.webp",
+  "props/sinking-sand-0.webp",
+  "props/sinking-sand-1.webp",
+  "props/sinking-sand-2.webp",
+  "props/sinking-sand-3.webp",
+  "props/sinking-sand-4.webp",
+  "props/sinking-sand-5.webp",
+  "props/sinking-sand-6.webp",
+  "props/sinking-sand-7.webp",
+  "props/sinking-sand-8.webp",
+  "cards/sinking-sand.webp",
+  "cards/squall.webp",
+  "cards/backwash.webp",
+  "cards/pearl-diver.webp",
+  "cards/spring-tide.webp",
+  "cards/breakwater.webp",
+  "cards/tidecaller-s-choice.webp",
+  "cards/sluice-order.webp",
+  "cards/water-fusion.webp",
+  "cards/high-water.webp",
+  "cards/spare-parts.webp",
+  "cards/requisition.webp",
+  "cards/counterweight.webp",
+  "cards/pressure-gauge.webp",
+  "cards/welding-rig.webp",
+  "cards/clockwork-relay.webp",
+  "props/face-down.webp"
+ ],
+ "spans": [
+  {
+   "walls": {
+    "Stone Wall": [
+     156,
+     152
+    ],
+    "Drowned Bastion": [
+     156,
+     152
+    ],
+    "Quarry Wall": [
+     156,
+     152
+    ],
+    "Floodgate": [
+     156,
+     152
+    ],
+    "Thorn Hedge": [
+     156,
+     152
+    ],
+    "Moat": [
+     151,
+     107
+    ],
+    "Fire Trench": [
+     151,
+     107
+    ],
+    "Sinking Sand": [
+     151,
+     107
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     127,
+     251
+    ],
+    "Drowned Bastion": [
+     127,
+     251
+    ],
+    "Quarry Wall": [
+     127,
+     251
+    ],
+    "Floodgate": [
+     127,
+     251
+    ],
+    "Thorn Hedge": [
+     127,
+     251
+    ],
+    "Moat": [
+     97,
+     184
+    ],
+    "Fire Trench": [
+     97,
+     184
+    ],
+    "Sinking Sand": [
+     97,
+     184
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     72,
+     126
+    ],
+    "Drowned Bastion": [
+     72,
+     126
+    ],
+    "Quarry Wall": [
+     72,
+     126
+    ],
+    "Floodgate": [
+     72,
+     126
+    ],
+    "Thorn Hedge": [
+     72,
+     126
+    ],
+    "Moat": [
+     41,
+     59
+    ],
+    "Fire Trench": [
+     41,
+     59
+    ],
+    "Sinking Sand": [
+     41,
+     59
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     40,
+     271
+    ],
+    "Drowned Bastion": [
+     40,
+     271
+    ],
+    "Quarry Wall": [
+     40,
+     271
+    ],
+    "Floodgate": [
+     40,
+     271
+    ],
+    "Thorn Hedge": [
+     40,
+     271
+    ],
+    "Moat": [
+     19,
+     226
+    ],
+    "Fire Trench": [
+     19,
+     226
+    ],
+    "Sinking Sand": [
+     19,
+     226
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     151,
+     210
+    ],
+    "Drowned Bastion": [
+     151,
+     210
+    ],
+    "Quarry Wall": [
+     151,
+     210
+    ],
+    "Floodgate": [
+     151,
+     210
+    ],
+    "Thorn Hedge": [
+     151,
+     210
+    ],
+    "Moat": [
+     148,
+     161
+    ],
+    "Fire Trench": [
+     148,
+     161
+    ],
+    "Sinking Sand": [
+     148,
+     161
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     41,
+     317
+    ],
+    "Drowned Bastion": [
+     41,
+     317
+    ],
+    "Quarry Wall": [
+     41,
+     317
+    ],
+    "Floodgate": [
+     41,
+     317
+    ],
+    "Thorn Hedge": [
+     41,
+     317
+    ],
+    "Moat": [
+     27,
+     280
+    ],
+    "Fire Trench": [
+     27,
+     280
+    ],
+    "Sinking Sand": [
+     27,
+     280
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     130,
+     145
+    ],
+    "Drowned Bastion": [
+     130,
+     145
+    ],
+    "Quarry Wall": [
+     130,
+     145
+    ],
+    "Floodgate": [
+     130,
+     145
+    ],
+    "Thorn Hedge": [
+     130,
+     145
+    ],
+    "Moat": [
+     100,
+     80
+    ],
+    "Fire Trench": [
+     100,
+     80
+    ],
+    "Sinking Sand": [
+     100,
+     80
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     81,
+     267
+    ],
+    "Drowned Bastion": [
+     81,
+     267
+    ],
+    "Quarry Wall": [
+     81,
+     267
+    ],
+    "Floodgate": [
+     81,
+     267
+    ],
+    "Thorn Hedge": [
+     81,
+     267
+    ],
+    "Moat": [
+     52,
+     201
+    ],
+    "Fire Trench": [
+     52,
+     201
+    ],
+    "Sinking Sand": [
+     52,
+     201
+    ]
+   }
+  },
+  {
+   "walls": {
+    "Stone Wall": [
+     42,
+     68
+    ],
+    "Drowned Bastion": [
+     42,
+     68
+    ],
+    "Quarry Wall": [
+     42,
+     68
+    ],
+    "Floodgate": [
+     42,
+     68
+    ],
+    "Thorn Hedge": [
+     42,
+     68
+    ],
+    "Moat": [
+     27,
+     31
+    ],
+    "Fire Trench": [
+     27,
+     31
+    ],
+    "Sinking Sand": [
+     27,
+     31
+    ]
+   }
+  },
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ]
+}

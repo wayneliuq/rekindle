@@ -1,0 +1,776 @@
+extends Control
+## The game: one siege after another in realm 1. This file owns the dynasty and the running siege, passes time, turns touches into
+## plays and opens the panels. All rules are in rules/, all drawing is in field.gd, hand.gd, hud.gd and card.gd.
+
+const SIEGE_KEY := "rekindle-siege-v1"
+const REALMS_READY := 1.0  ## realms that can be played in this version
+## Lessons that have something to teach in this version, and what they say. Card lessons also bring that kind of card.
+const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }
+
+var d: Dictionary
+var s: Dictionary
+var ended := {}
+var speed := 1
+var paused := false
+var discarding := false
+var _rate := 1.0
+var _acc := 0.0
+var _hud_t := 0.0
+var _save_t := 0.0
+var _pass_t := 0.0
+var _drag := -1.0  ## uid of the card being dragged
+var _ask := {}  ## a card that asks: uid, at, parts
+var _told: Array = []
+var place := []  ## the name and year of the castle that just fell
+var _bonus_seen := 0  ## bonus picks that have already opened by themselves
+var _banner_until := 0.0
+
+var field := Field.new()
+var hud := Hud.new()
+var hand := Hand.new()
+var ghost := CardFace.new()
+var sheet := Sheet.new()
+var tip := Sheet.new()
+var banner := VBoxContainer.new()
+var lesson := PanelContainer.new()
+
+
+func _ready() -> void:
+	J.boot()
+	Look.boot()
+	Art.boot()
+	Words.boot()
+	theme = Look.theme()
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	RenderingServer.set_default_clear_color(Look.INK)
+	for n in [field, hud, hand, banner, lesson, ghost, sheet, tip]: add_child(n)
+	for n in [field, hud]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	ghost.z_index = 50
+	sheet.z_index = 60
+	tip.z_index = 70
+	ghost.visible = false
+	banner.mouse_filter = MOUSE_FILTER_IGNORE
+	banner.alignment = BoxContainer.ALIGNMENT_CENTER
+	lesson.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.95), Look.BRONZE, 3, 22, 28))
+	lesson.visible = false
+	hud.tapped.connect(_on_hud)
+	hud.missed.connect(_on_map)
+	hand.tapped.connect(_on_card)
+	hand.pulled.connect(_on_pull)
+	hand.dragged.connect(_on_drag)
+	hand.dropped.connect(_on_drop)
+	sheet.closed.connect(_on_closed)
+	resized.connect(_fit)
+	d = Dynasty.load_dynasty()
+	_clamp_realm()
+	start_siege(true)
+	_fit()
+	_income()
+
+
+func _fit() -> void:
+	field.place(112.0, hud.dock_y(), 168.0)
+	hand.position = Vector2(0, size.y - 440.0)
+	hand.size = Vector2(size.x, 440)
+	lesson.position = Vector2(Look.EDGE, 350)
+	lesson.size = Vector2(size.x - Look.EDGE * 2, 0)
+	banner.position = Vector2(0, field.top + 560.0)
+	banner.size = Vector2(size.x, 260)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT] and d:
+		d.lastSeen = J.now()
+		save()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and d: _income()
+
+
+# ---------------- a siege's life ----------------
+func save() -> void:
+	Dynasty.save_dynasty(d)
+	if s and not ended and not s.over: J.save_text(SIEGE_KEY, Siege.save_siege(s))
+
+
+func _clamp_realm() -> void:
+	d.meta.realms = minf(d.meta.realms, REALMS_READY)
+	d.realm = minf(d.realm, REALMS_READY - 1.0)
+	d.hero = "tallow"
+
+
+func start_siege(resume := false) -> void:
+	ended = {}
+	_drag = -1.0
+	_ask = {}
+	_told.clear()
+	discarding = false
+	lesson.visible = false
+	var saved = J.load_text(SIEGE_KEY) if resume else null
+	var old = Siege.load_siege(saved) if saved else null
+	if old:
+		s = old
+		s.autoplay = d.autoplay
+	else:
+		J.erase_text(SIEGE_KEY)
+		var m: Dictionary = d.meta
+		s = Siege.new_siege({ "seed": J.u32(J.xor(J.now(), d.sieges * 7919.0)), "level": d.level, "startWave": Dynasty.muster_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
+			"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
+		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak("Tallow", _hero_line("arrive"))
+	_bonus_seen = 0
+	field.start(s)
+	hud.s = s
+	hud.d = d
+	Art.forget_turrets(s.deck.map(func(c): return c.name))
+	refresh()
+
+
+func _hero_line(which: String) -> String:
+	return J.data("heroes.json")[0].lines[which]
+
+
+## The deck this castle starts with: card types the player has not been taught yet stay out.
+func _deck() -> Array:
+	return Cards.STARTER_DECK.filter(func(n):
+		var l = TYPE_LESSON.get(Cards.CARD[n].type)
+		return l == null or Dynasty.learned(d, l))
+
+
+func finish_siege() -> void:
+	if ended: return
+	for m in [sheet, tip]: m.close()
+	_drop_drag()
+	place = [Dynasty.castle_name(d), d.year]
+	ended = Dynasty.end_siege(d, s, s.r.seed)
+	var beaten: bool = ended.realmOpened != ""
+	_clamp_realm()
+	Dynasty.save_dynasty(d)
+	J.erase_text(SIEGE_KEY)
+	paused = false
+	lesson.visible = false
+	await get_tree().create_timer(1.1).timeout
+	_show_fall(beaten)
+
+
+func _show_fall(beaten: bool) -> void:
+	sheet.page(false)
+	sheet.head("Drownmother is beaten" if beaten else "The castle has fallen", 96)
+	sheet.say(ended.line, 38, Look.DIM)
+	if ended.levelsGained:
+		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
+		sheet.say("%.2f× damage and more fortress health" % pow(Num.N.dmgPerLevel, ended.levelsGained), 40, Look.GREEN)
+	else: sheet.say("Level %s · %s / %s XP to the next level" % [J.s(d.level), Look.short(d.xp), Look.short(Num.level_cost(d.level))], 40)
+	sheet.totals([[J.s(ended.wave), "Wave · new best" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.gems), "Gems", "gems"]] if ended.gems else []))
+	if ended.gems: sheet.say("First kill: " + ", ".join(ended.gemFor), 36, Look.DIM)
+	if d.sieges == 1.0: sheet.say("An old lighthouse keeper has seen the fires. He joins you at your next castle.", 40, Look.SEA)
+	if beaten: sheet.say("Realm 1 is cleared. The next realms are not in this version yet, so the Sunken Coast rises again.", 40, Look.SEA)
+	sheet._box.add_child(Look.button("Rekindle", func(): sheet.close(); start_siege(), true))
+
+
+# ---------------- time ----------------
+func held() -> bool:
+	return paused or discarding or sheet.visible or tip.visible or not ended.is_empty()
+
+
+func _process(real: float) -> void:
+	real = minf(real, 0.25)
+	var slow := _drag >= 0.0
+	if slow: _rate = minf(_rate, 1.0)
+	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
+	var run := not held()
+	field.running = run
+	if run:
+		_acc = minf(_acc + real * _rate, 0.8)
+		while _acc >= Num.N.tick:
+			Siege.step(s, Num.N.tick)
+			_acc -= Num.N.tick
+			if s.over: break
+	var events: Array = s.fx.duplicate()
+	s.fx.clear()
+	for ev in events: _eat(ev)
+	if s.over and not ended: finish_siege()
+	field.tick(real * _rate if run else 0.0, real)
+	_hud_t += real
+	if _hud_t > 0.1:
+		_hud_t = 0.0
+		if not ended: Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
+		refresh()
+	_pass_t += real
+	if _pass_t > 1.0:
+		_pass_t = 0.0
+		if not sheet.visible: _income()
+	_save_t += real
+	if _save_t > 8.0:
+		_save_t = 0.0
+		save()
+
+
+func _eat(ev: Dictionary) -> void:
+	field.eat(ev)
+	match ev.e:
+		"say": flash(ev.title, ev.text)
+		"trap": flash(ev.name, "Active for %s waves" % J.s(J.nn(J.g(J.at(s.back, ev.pad), "left"), 1.0)))
+		"swell":
+			hud.glow("aff")
+			flash("Swell!", "Every card in your hand costs 1 less")
+		"boss":
+			var b: Dictionary = Siege.boss_at(s.realm, s.wave)
+			flash(ev.name, "A boss rises from the shallows" + (" · Swift" if b.get("swift") else "") + (" · Armoured" if b.get("armoured") else ""), Look.CORAL)
+			Input.vibrate_handheld(60)
+		"cleared":
+			var gain := []
+			if ev.xp >= 1.0: gain.append("+%s XP" % Look.short(ev.xp))
+			if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))
+			flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), " · ".join(gain), Look.GOLD)
+		"todeck": flash(ev.name, "Added to your deck")
+		"hero": if ev.what == "home": speak("Tallow", _hero_line("home"))
+
+
+func _income() -> void:
+	var a: Dictionary = Dynasty.accrue(d, J.now())
+	if d.away and not sheet.visible and not ended:
+		var away: Dictionary = d.away
+		sheet.page(false)
+		sheet.head("While you were away")
+		sheet.say("%s passed. The keepers of %s kept the fire lit." % [Dynasty.away_label(away.mins), Dynasty.castle_name(d)], 40)
+		sheet.totals([["+" + Look.short(away.embers), "Sparks", "embers"], ["+" + Look.short(away.xp), "XP", "xp"]])
+		sheet._box.add_child(Look.button("Collect", func(): Dynasty.collect_away(d); save(); sheet.close(), true))
+	elif a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks · +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
+
+
+# ---------------- what is on screen ----------------
+func refresh() -> void:
+	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view() }
+	hud.refresh()
+	hand.set_cards(_hand_view())
+	if not ended:
+		_lessons()
+		_bonus_check()
+
+
+func _call_view() -> Dictionary:
+	var boss := Siege.boss_alive(s)
+	var out := { "kind": "go", "pulse": Siege.field_clear(s) and not s.over, "big": "", "small": [] }
+	if ended or s.over: return { "kind": "off", "pulse": false, "big": "Fallen", "small": [] }
+	if boss: return { "kind": "off", "pulse": false, "big": "Boss!", "small": ["kill it to go on"] }
+	var over := Siege.over_hand(s)
+	if over > 0.0:
+		var small := ["tap cards · tap here to stop"] if discarding else ["hand is full · +" + J.s(Siege.salvage_mana(s)), "@mana", "each"]
+		return { "kind": "discard", "pulse": false, "big": "Discard " + J.s(over), "small": small }
+	var many := Siege.next_call_size(s)
+	var w: float = s.wave + many
+	var gain := ["+" + J.s(Num.N.manaPerWave + s.eff.manaPerWave), "@mana", "+" + J.s(Siege.call_draws(s)), "@cards"]
+	if fmod(w, 10.0) == 0.0:
+		out.kind = "boss"
+		out.big = Siege.boss_at(s.realm, w).name
+		out.small = ["wave " + J.s(w)] + gain
+	elif many > 1.0:
+		out.big = "Waves %s–%s" % [J.s(s.wave + 1.0), J.s(w)]
+		out.small = ["skip ahead"] + gain
+	else:
+		out.big = "Wave " + J.s(w)
+		out.small = gain
+	return out
+
+
+func _hand_view() -> Array:
+	var at := {}  # when the same printed cost and type meet, the name decides, so the order never jumps
+	for c in s.hand:
+		var p = Siege.printed_cost(s, c)
+		at[c.uid] = [Look.TYPE_ORDER.get(Cards.CARD[c.name].type, 9), float(p) if p is float or p is int else 99.0, c.name, c.uid]
+	var list: Array = s.hand.duplicate()
+	list.sort_custom(func(a, b): return at[a.uid] < at[b.uid])
+	return list.map(_face)
+
+
+func _face(c: Dictionary) -> Dictionary:
+	var arm := Siege.arm_of(s, c.name)
+	var out := { "uid": c.uid, "name": c.name, "cost": _cost(c), "look": _cost_look(c), "chips": Words.chips(s, c.name), "poor": not Siege.can_afford(s, c) and not discarding, "wait": "" }
+	if arm: out.chips = out.chips.slice(0, 3)
+	if discarding: out.mark = Color(Look.CORAL, 0.8)
+	return out
+
+
+func _cost(c: Dictionary) -> String:
+	return "X" if Siege.is_x(c) else J.s(Siege.cost_of(s, c))
+
+
+func _cost_look(c: Dictionary) -> String:
+	if Siege.is_x(c): return ""
+	var now := Siege.cost_of(s, c)
+	var was: float = Siege.printed_cost(s, c)
+	return "cheap" if now < was else ("dear" if now > was else "")
+
+
+## A line across the map that fades by itself.
+func flash(big: String, small: String, color := Look.PAPER) -> void:
+	Look.clear(banner)
+	for l in [[big, 92, color, Look.title], [small, 40, Look.PAPER, Look.bold]]:
+		if not l[0]: continue
+		var x := Look.label(l[0], l[1], l[2], l[3])
+		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		x.add_theme_constant_override("outline_size", 18)
+		x.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.08, 0.9))
+		banner.add_child(x)
+	banner.modulate.a = 0.0
+	if banner.has_meta("tween"): banner.get_meta("tween").kill()
+	var t := create_tween()
+	banner.set_meta("tween", t)
+	t.tween_property(banner, "modulate:a", 1.0, 0.15)
+	t.tween_interval(1.5)
+	t.tween_property(banner, "modulate:a", 0.0, 0.4)
+	_banner_until = Time.get_ticks_msec() + 1700.0
+
+
+# ---------------- lessons ----------------
+func speak(who: String, words: String, teach := false) -> void:
+	if lesson.visible:
+		_told.append([who, words, teach])
+		return
+	Look.clear(lesson)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	v.add_child(Look.label(who, 36, Look.GOLD, Look.bold))
+	v.add_child(Look.rich(Words.icons(words, 38), 38))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_END
+	h.add_theme_constant_override("separation", 20)
+	if teach: h.add_child(Look.button("Skip tutorial", _skip_lessons))
+	h.add_child(Look.button("Got it", _next_line))
+	v.add_child(h)
+	lesson.add_child(v)
+	lesson.visible = true
+	_fit_lesson.call_deferred()
+
+
+## Text that wraps knows its height only once it has its width, so the box is closed up a moment later.
+func _fit_lesson() -> void:
+	for i in 2:
+		lesson.size = Vector2(size.x - Look.EDGE * 2, 0)
+		await get_tree().process_frame
+
+
+func _next_line() -> void:
+	lesson.visible = false
+	if _told:
+		var t: Array = _told.pop_front()
+		speak(t[0], t[1], t[2])
+
+
+func _teach(l: String, words: String) -> void:
+	if not Dynasty.learn(d, l): return
+	var kinds := TYPE_LESSON.keys().filter(func(k): return TYPE_LESSON[k] == l)
+	if kinds: Siege.shuffle_in(s, Cards.STARTER_DECK.filter(func(n): return kinds.has(Cards.CARD[n].type)))
+	speak("Tallow" if s.hero.on else "Castellan", words, true)
+	save()
+
+
+func _skip_lessons() -> void:
+	var missing := TYPE_LESSON.keys().filter(func(k): return not Dynasty.learned(d, TYPE_LESSON[k]))
+	Dynasty.skip_lessons(d)
+	if missing: Siege.shuffle_in(s, Cards.STARTER_DECK.filter(func(n): return missing.has(Cards.CARD[n].type)))
+	_told.clear()
+	lesson.visible = false
+	flash("Tutorial skipped", "Every kind of card is in your deck")
+	save()
+
+
+func _lessons() -> void:
+	if d.sieges == 0.0 and s.plays == 0.0 and not d.tut.get("first") and not Dynasty.learned(d, "spells"):
+		d.tut.first = true
+		speak("Castellan", "Enemies come down the path. Drag a turret card onto a glowing circle, then tap Wave 1 to call the first wave.", true)
+	if s.slots.filter(func(t): return t != null).size() >= 2: _teach("spells", "Spells are in your deck now. Drag one onto the map to cast it.")
+	if s.spellsCast >= 3.0: _teach("draw", "Every wave you call gives +%s ◆ and %s card. When your deck is empty, your discard pile is shuffled back into it." % [J.s(Num.N.manaPerWave), J.s(Num.N.drawPerWave)])
+	if s.wave >= 7.0: _teach("forts", "Traps and Monuments are in your deck now. A Monument goes on a pad beside the path and works at once. A Trap goes face-down on the path, and activates after the number of waves on its card. Check the next waves under your health, and set a Trap that is strong against what is coming.")
+	if d.sieges >= 1.0 and s.wave >= 8.0:
+		var full := true
+		for i in s.slots.size(): full = full and (s.slots[i] != null or s.back[i] != null)
+		if full: _teach("equips", "All your pads are full. Attach equips to a turret or a Trap to make it stronger. Each one can hold many equips.")
+	if Dynasty.learned(d, "draw") and Siege.over_hand(s) > 0.0: _teach("salvage", "Your hand is full (%s cards). Tap Discard, then tap cards. Each card you discard gives +%s ◆." % [J.s(s.handMax), J.s(Siege.salvage_mana(s))])
+	if s.padPicks > 0.0: _teach("sites", "You can open a new pad. Tap a faint circle with a plus to choose where it goes.")
+	if s.enemies.any(func(e): return e.get("ranged") and not e.dead): _teach("ranged", "Harpooners shoot your turrets from a distance, even turrets beside the path. Then they shoot your fortress.")
+	if d.sieges >= 1.0 and s.wave >= 20.0 and s.swells > 0.0: _teach("affinity", "Every Water card you play adds Affinity, which boosts spell damage. Every %s Affinity, a Swell makes every card in your hand cost 1 less." % J.s(Siege.perk_every(s)))
+	if s.sp.picks: _teach("spoils", "Choose a bonus: a new card, or a boost for cards you already have. You can skip it if none of them help you.")
+
+
+# ---------------- touches ----------------
+func _on_hud(what: String) -> void:
+	var arg := what.get_slice(":", 1)
+	match what.get_slice(":", 0):
+		"call": _call()
+		"speed": speed = { 1: 2, 2: 4, 4: 1 }[speed]
+		"auto":
+			d.autoplay = not d.autoplay
+			s.autoplay = d.autoplay
+			flash("Autoplay on" if d.autoplay else "Autoplay off", "Plays a card every %d seconds" % roundi(Num.N.autoplayEvery / s.eff.autoRate) if d.autoplay else "")
+		"pause": paused = not paused
+		"menu": _show_menu()
+		"bonus": _show_bonus()
+		"dare":
+			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off", "Next wave, enemies have double health and one trait. Clear it to choose a spoil." if s.sp.dareOn else "")
+			else: explain("Dare", ["Makes the next wave elite. Clear it to choose a spoil.", "You can Dare again at wave %s." % J.s(maxf(s.sp.dareNext, s.wave + 1.0))])
+		"flask":
+			var f: Dictionary = Spoils.FLASK[s.sp.flasks[int(arg)]]
+			tip.page()
+			tip.head(f.name, 72)
+			tip.say(Words.rules(f.text, 40), 40)
+			tip.row([Look.button("Keep", tip.close), Look.button("Use it", func(): Spoils.use_flask(s, float(arg)); tip.close(); save())])
+		"relics":
+			tip.page()
+			tip.head("Relics", 72)
+			for id in s.sp.heirs:
+				var h: Dictionary = Spoils.HEIR[id]
+				tip.say("[b]%s[/b]  %s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38, Look.PAPER, Callable(), false)
+		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "The order is hidden. When the deck is empty, your discard pile is shuffled back into it.")
+		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
+		"lasting": _show_card(arg)
+		_: _explain_counter(what)
+	refresh()
+
+
+func _explain_counter(what: String) -> void:
+	match what:
+		"wave": explain("Wave " + J.s(s.wave), ["The last wave you called in this siege. Every 10th wave has a boss.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
+		"level":
+			var p: Dictionary = Dynasty.level_preview(d, d.xp + s.xp)
+			explain("Level " + J.s(d.level), ["Each level makes your turrets, Traps and spells stronger."] + (["[b]+%s[/b] earned so far. You get it when you start your next castle." % J.s(p.gain)] if p.gain else []) + ["%s / %s XP to the next level." % [Look.short(p.into), Look.short(p.need)]])
+		"sparks":
+			var r: Dictionary = Dynasty.passive_rate(d)
+			explain("%s Sparks" % Look.short(d.embers + s.embers), ["You get Sparks from enemies you kill. They will buy card packs, ranks and research, which are not in this version yet.", "You also earn %.1f Sparks a minute, even with the game closed." % r.embers])
+		"mana": explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.", "Each wave you call gives +%s mana. Discarding a card gives +%s." % [J.s(Num.N.manaPerWave + s.eff.manaPerWave), J.s(Siege.salvage_mana(s))], "When your mana is full, you gain Affinity instead."])
+		"health": explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."] + (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
+		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have it.", "Orange means a Trap on the map or in your hand is strong against it."])
+		"aff":
+			var every := Siege.perk_every(s)
+			explain("%s Affinity %s" % [s.affEl if s.affEl else "Water", J.s(s.aff)], ["Spells deal +%d%% damage. Playing a card of another element resets it to 0." % roundi(s.aff * Num.N.affDmg * 100.0), "[b]Swell[/b] in %s more: every card in your hand costs 1 less." % J.s(every - fmod(s.aff, every))])
+
+
+func explain(title: String, lines: Array) -> void:
+	tip.page()
+	tip.head(title, 72)
+	for l in lines: tip.say(Words.icons(l, 40), 40)
+	tip.say("Tap anywhere to close", 32, Look.DIM)
+
+
+func _keyword(word: Variant) -> void:
+	explain(str(word), [])
+	Look.clear(tip._box)
+	tip.head(str(word), 72)
+	tip.say(Words.rules(Words.meaning(str(word)), 40, str(word)), 40, Look.PAPER, _keyword)
+	tip._box.add_child(Look.button("Close", tip.close))
+
+
+func _on_map(at: Vector2) -> void:
+	if ended: return
+	var site := field.site_near(at)
+	if site >= 0:
+		var i := Siege.open_pad(s, site)
+		if i >= 0.0:
+			flash("Pad opened", "On the path: it takes turrets and Traps" if Siege.on_path(s, i) else "Beside the path: it takes turrets and Monuments")
+			save()
+		return
+	var pad := field.pad_near(at)
+	field.picked = -1
+	if pad >= 0 and (s.slots[pad] != null or s.back[pad] != null): _show_pad(pad)
+
+
+func _call() -> void:
+	if ended: return
+	if Siege.over_hand(s) > 0.0:
+		discarding = not discarding
+		return
+	if Siege.call_wave(s):
+		Input.vibrate_handheld(20)
+		save()
+
+
+func _on_card(uid: float) -> void:
+	var i := _index(uid)
+	if i < 0 or ended: return
+	if discarding:
+		if Siege.salvage(s, i) and Siege.over_hand(s) == 0.0:
+			discarding = false
+			_call()
+		refresh()
+		return
+	_show_card(s.hand[i].name, uid)
+
+
+func _index(uid: float) -> int:
+	for i in s.hand.size():
+		if s.hand[i].uid == uid: return i
+	return -1
+
+
+func _on_pull(uid: float, at: Vector2) -> void:
+	var i := _index(uid)
+	if i < 0 or ended or discarding or sheet.visible:
+		hand.cancel()
+		return
+	_drag = uid
+	field.picked = -1
+	ghost.set_width(230)
+	ghost.show_card(_face(s.hand[i]))
+	ghost.visible = true
+	_on_drag(at)
+
+
+func _on_drag(at: Vector2) -> void:
+	var i := _index(_drag)
+	if i < 0: return _drop_drag()
+	var name: String = s.hand[i].name
+	var near := { "pad": -1, "site": -1 }
+	var free := Siege.target_kind(name) == "none"
+	if not free: near = field.target(at, name)
+	field.aim = { "name": name, "pad": near.pad, "site": near.site, "at": at }
+	var over_map: bool = at.y < hud.dock_y()
+	# over the map the card gets out of the way: small, above and beside the finger
+	var small := 0.62 if over_map else 1.0
+	ghost.scale = Vector2.ONE * small
+	ghost.modulate.a = 0.85 if over_map else 1.0
+	ghost.position = at - Vector2(ghost.size.x * 0.5, ghost.size.y * (1.12 if over_map else 0.7)) + (Vector2(0, -90) if over_map and free else Vector2.ZERO)
+
+
+func _drop_drag() -> void:
+	_drag = -1.0
+	ghost.visible = false
+	field.aim = {}
+	hand.cancel()
+
+
+func _on_drop(at: Vector2) -> void:
+	var i := _index(_drag)
+	_drop_drag()
+	if i < 0 or ended or at.y >= hud.dock_y(): return
+	var c: Dictionary = s.hand[i]
+	if not Siege.can_afford(s, c):
+		flash("Not enough mana", "Discard a card or call the next wave", Look.CORAL)
+		return
+	var ok := false
+	if Siege.target_kind(c.name) == "none":
+		var spot = field.spot(at)
+		if spot == null: return
+		var fx = Siege.fx_of(s, c.name)
+		if fx.k == "spell" and (fx.get("choose") or fx.get("fuse")):
+			_ask = { "uid": c.uid, "at": spot, "parts": [] }
+			_show_ask()
+			return
+		ok = Siege.play(s, i, -1.0, spot)
+		if not ok: flash("You can't cast it now", _why_not(c), Look.CORAL)
+	else:
+		var near := field.target(at, c.name)
+		var pad: float = near.pad
+		if pad < 0.0 and near.site >= 0: pad = Siege.open_pad(s, near.site)
+		if pad < 0.0: return
+		ok = Siege.play(s, i, pad)
+		if ok: field.landed(int(pad))
+		else: flash("It can't go there", "This turret is at its highest level" if J.g(J.g(J.nn(s.slots[pad], s.back[pad]), "card"), "name") == c.name else "", Look.CORAL)
+	if ok:
+		Input.vibrate_handheld(15)
+		save()
+	refresh()
+
+
+func _why_not(c: Dictionary) -> String:
+	return "You can play it once a wave" if Siege.once_used(s, c.name) else "It has nothing to do right now"
+
+
+func _on_closed() -> void:
+	field.focus = []
+	field.picked = -1
+	_ask = {}
+
+
+# ---------------- panels ----------------
+func _show_card(name: String, uid := -1.0) -> void:
+	var i := _index(uid)
+	var box := sheet.page(true, true, 0.8)
+	var cost: String = _cost(s.hand[i]) if i >= 0 else J.s(Cards.CARD[name].cost)
+	var whole := CardFace.whole(s, name, cost, 900, _keyword)
+	whole.size_flags_horizontal = SIZE_SHRINK_CENTER
+	box.add_child(whole)
+	var more := PanelContainer.new()
+	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color(Look.BRONZE, 0.6), 2, 22, 28))
+	more.mouse_filter = MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	more.add_child(v)
+	var chips := HBoxContainer.new()
+	chips.alignment = BoxContainer.ALIGNMENT_CENTER
+	chips.add_theme_constant_override("separation", 34)
+	for c in Words.chips(s, name):
+		var one := HBoxContainer.new()
+		one.add_child(Look.icon(c.icon, 46))
+		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
+		chips.add_child(one)
+	v.add_child(chips)
+	for r in [2.0, 3.0]:
+		var line := Words.rank_line(s, name, r)
+		if line: v.add_child(Look.rich("[b]Rank %d[/b]  %s" % [r, Words.icons(line, 34)], 34, Look.PAPER if Words.rank_of(s, name) >= r else Look.DIM))
+	box.add_child(more)
+	if i >= 0:
+		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % cost, 38, Look.CORAL)
+		var gain := J.s(Siege.salvage_mana(s))
+		sheet.row([Look.button("Discard for +%s mana" % gain, func():
+			var at := _index(uid)
+			sheet.close()
+			if at >= 0 and Siege.salvage(s, at): save()
+			refresh()), Look.button("Close", sheet.close)])
+	else: sheet.row([Look.button("Close", sheet.close)])
+
+
+func _show_pad(i: int) -> void:
+	field.picked = i
+	var on: Dictionary = J.nn(s.slots[i], s.back[i])
+	var name: String = on.card.name
+	sheet.page(true, false, 0.35)
+	sheet.head(name + (" · Level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
+	var facts := []
+	if s.slots[i] != null:
+		var n = Siege.pad_numbers(s, i)
+		facts = [[Look.short(n.dps), "damage a second", "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"], ["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
+	elif Siege.trap_on(on): facts = [[J.s(on.left), "waves left", "timer"]]
+	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [J.s(on.left), "waves it lasts", "timer"]]
+	sheet.totals(facts)
+	sheet.say(Words.rules(Words.now_text(s, name, i), 40), 40, Look.PAPER, _keyword)
+	var gear: Array = J.nn(on.get("equips"), J.arr(on.get("gear")))
+	for q in gear: sheet.say("[b]%s[/b]  %s" % [q.name, Words.rules(Words.now_text(s, q.name), 36)], 36, Look.DIM, _keyword, false)
+	if on.lvl < Num.N.mergeMaxLvl: sheet.say("Play another %s here to level it up." % name, 34, Look.DIM)
+	sheet._box.add_child(Look.button("Close", sheet.close))
+
+
+func _bonus_check() -> void:
+	var n: int = s.sp.picks.size()
+	if n > _bonus_seen and Time.get_ticks_msec() > _banner_until and not sheet.visible and _drag < 0.0:
+		_bonus_seen = n
+		_show_bonus()
+	elif n < _bonus_seen: _bonus_seen = n
+
+
+func _show_bonus() -> void:
+	if s.sp.picks.is_empty(): return
+	var p: Dictionary = s.sp.picks[0]
+	sheet.page(false)
+	sheet.head(p.label)
+	for oi in p.offers.size():
+		var o: Dictionary = p.offers[oi]
+		var take := func() -> void: _take(oi)
+		match o.t:
+			"card": sheet.offer(Art.card(o.name), o.name, "%s · costs %s%s" % [Words.type_line(s, o.name), J.s(Cards.CARD[o.name].cost), " · this siege only" if o.borrowed else ""], Words.rules(Words.now_text(s, o.name), 35), Words.chips(s, o.name), take, _keyword)
+			"temper": sheet.offer(Art.card(o.name), "Temper " + o.name, "Every copy is %s× stronger, this siege only" % str(Spoils.TEMPER), Words.rules(Words.now_text(s, o.name), 35), Words.chips(s, o.name), take, _keyword)
+			"burn": sheet.offer(Art.icon("cards"), "Remove " + (o.name if o.name else "a card"), "This siege only", "Take one %s out of your deck, so you draw your best cards more often." % (o.name if o.name else "card of your choice"), [], take)
+			"heir":
+				var h: Dictionary = Spoils.HEIR[o.id]
+				sheet.offer(Art.icon("spoils"), h.name, "Relic", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, _keyword)
+			"flask":
+				var f: Dictionary = Spoils.FLASK[o.id]
+				sheet.offer(Art.icon("flask"), f.name, "Flask · works once", Words.rules(f.text, 35), [], take, _keyword)
+	var shards := 10 if p.from == "hoard" else 3
+	sheet.row([Look.button("Later", sheet.close), Look.button("Skip for %d Shards" % shards, func(): _take(-1))])
+
+
+func _take(oi: int, burn := "") -> void:
+	var o = J.at(s.sp.picks[0].offers, oi)
+	if o and o.t == "burn" and not o.name and not burn:
+		_show_list("Remove a card", (s.deck + s.discard + s.hand).map(func(c): return c.name), "Tap the card to take out of this siege.", func(n): _take(oi, n))
+		return
+	Spoils.take_pick(s, 0.0, oi, burn)
+	sheet.close()
+	_bonus_seen = 0
+	save()
+	refresh()
+
+
+## Cards as a list to read and compare. `pick` gets the name of a tapped card; without it a tap opens the card.
+func _show_list(title: String, names: Array, note: String, pick := Callable()) -> void:
+	sheet.page()
+	sheet.head("%s · %d" % [title, names.size()], 76)
+	if note: sheet.say(note, 36, Look.DIM)
+	var many := {}
+	for n in names: many[n] = many.get(n, 0) + 1
+	var list := many.keys()
+	list.sort_custom(func(a, b): return [Look.TYPE_ORDER.get(Cards.CARD[a].type, 9), str(Cards.CARD[a].cost), a] < [Look.TYPE_ORDER.get(Cards.CARD[b].type, 9), str(Cards.CARD[b].cost), b])
+	for n in list:
+		var press := func() -> void:
+			if pick.is_valid(): pick.call(n)
+			else: _show_card(n)
+		sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 else ""), "%s · costs %s" % [Words.type_line(s, n), J.s(Cards.CARD[n].cost)], Words.icons(Words.now_text(s, n), 35), Words.chips(s, n), press)
+	sheet._box.add_child(Look.button("Close" if not pick.is_valid() else "Back", sheet.close if not pick.is_valid() else _show_bonus))
+
+
+## A card that asks: choose one of its effects, or two cards to fuse. It is played, and paid for, only once that is settled.
+func _show_ask() -> void:
+	var i := _index(_ask.uid)
+	if i < 0: return sheet.close()
+	var c: Dictionary = s.hand[i]
+	var fx: Dictionary = Siege.fx_of(s, c.name)
+	var ask := _ask
+	sheet.page(true, false, 0.5)
+	_ask = ask
+	sheet.head(c.name)
+	if fx.get("choose"):
+		for m in fx.choose.size():
+			var mode: Dictionary = fx.choose[m]
+			var r = Siege.try_pick(s, c.uid, { "mode": float(m) })
+			var got = J.at(J.g(r, "got"), 0.0) if mode.get("seek") else null
+			var text := "Take [b]%s[/b] from your deck." % got.name if got else "Your deck has none left."
+			if mode.get("dmg"): text = "%s damage to each. %d %s Soaked now." % [Look.short(r.dmg), int(r.hits), "is" if r.hits == 1.0 else "are"] if r and r.hits else "No enemy is Soaked right now."
+			sheet.offer(Art.card(got.name) if got else Art.icon("soak"), "Hit every Soaked enemy" if mode.get("dmg") else mode.label, "", text, [], func(): _play_ask({ "mode": float(m) }), Callable(), r == null)
+	else:
+		if not Siege.castable(s, c):
+			sheet.say(_why_not(c) if Siege.once_used(s, c.name) else "You don't have two cards to fuse.", 40)
+			sheet._box.add_child(Look.button("Close", sheet.close))
+			return
+		var parts: Array = ask.parts
+		var open: Array = Siege.fuse_options(s, c, J.at(parts, 0.0))
+		field.focus = open.filter(func(p): return p.has("pad")).map(func(p): return int(p.pad))
+		sheet.say("Tap two cards to fuse. Cards on the map can be fused too.", 38, Look.DIM)
+		var grid := HFlowContainer.new()
+		grid.alignment = FlowContainer.ALIGNMENT_CENTER
+		grid.add_theme_constant_override("h_separation", 26)
+		grid.add_theme_constant_override("v_separation", 30)
+		for p in parts + open:
+			if p in parts and grid.get_child_count() >= parts.size(): continue
+			var card: Dictionary = s.hand[p.hand] if p.has("hand") else J.nn(s.slots[p.pad], s.back[p.pad]).card
+			var face := CardFace.small(card.name, _cost(card), Words.chips(s, card.name), 230)
+			if p in parts: face.show_card(J.mix([face.data, { "mark": Look.SEA }]))
+			if p.has("pad"): face.show_card(J.mix([face.data, { "wait": "On the map" }]))
+			face.mouse_filter = MOUSE_FILTER_PASS
+			face.gui_input.connect(func(ev):
+				if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed): return
+				if p in parts: parts.erase(p)
+				else: ask.parts = parts.slice(0, 1) + [p]
+				_show_ask.call_deferred())
+			grid.add_child(face)
+		sheet._box.add_child(grid)
+		if parts.size() == 2:
+			var r = Siege.try_pick(s, c.uid, { "parts": parts })
+			var made = J.find(J.nn(J.g(r, "got"), []), func(x): return Cards.CARD.has(x.name) and Cards.CARD[x.name].get("fused"))
+			if made: sheet.offer(Art.card(made.name), made.name, "%s · costs %s" % [Cards.CARD[made.name].type, J.s(made.cost)], Words.rules(Words.now_text(s, made.name), 35), [], func(): _play_ask({ "parts": parts }), _keyword)
+			sheet._box.add_child(Look.button("Fuse", func(): _play_ask({ "parts": parts }), true))
+		else: sheet._box.add_child(Look.button("Pick the best pair", func():
+			var best = Siege.auto_parts(s, c, fx)
+			if best: ask.parts = best.map(func(x): return x.at)
+			_show_ask()))
+	sheet._box.add_child(Look.button("Cancel", sheet.close))
+
+
+func _play_ask(pick: Dictionary) -> void:
+	var i := _index(_ask.uid)
+	var at = _ask.at
+	sheet.close()
+	if i >= 0 and Siege.play(s, i, -1.0, at, pick): save()
+	refresh()
+
+
+func _show_menu() -> void:
+	sheet.page()
+	sheet.head("Rekindle", 110)
+	sheet.say("Castle %s · best wave %s" % [J.s(d.sieges + 1.0), J.s(d.best)], 40, Look.DIM)
+	sheet._box.add_child(Look.button("Back to the battle", sheet.close, true))
+	if not Dynasty.LESSONS.all(func(l): return Dynasty.learned(d, l)): sheet._box.add_child(Look.button("Skip tutorial", func(): sheet.close(); _skip_lessons()))
+	sheet._box.add_child(Look.button("Abandon this castle", func():
+		sheet.page()
+		sheet.head("Abandon this castle?", 80)
+		sheet.say("The siege ends now. You keep the XP and Sparks it earned.", 40)
+		sheet.row([Look.button("No", sheet.close), Look.button("Abandon", finish_siege)])))
+	sheet.say("First playable version. Turret art is waiting for approval, and most enemies, Traps and card pictures are stand-ins.", 32, Look.DIM)

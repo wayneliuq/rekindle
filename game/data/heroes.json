@@ -1,0 +1,97 @@
+[
+ {
+  "id": "tallow",
+  "name": "Tallow",
+  "tag": "Ancient Lighthouse Keeper",
+  "collection": "vaelbrine",
+  "role": "Slow melee blocker",
+  "unlock": "Arrives at the start of siege 2",
+  "deed": "Soak enemies",
+  "kit": {
+   "Health": "Sturdy. At 0% he goes home and sits out the rest of that wave, then is back at full health when you call the next one.",
+   "Speed": "Slow wader.",
+   "Attack": "Lantern Sweep: melee arc that hits everything in front and inflicts Soak 1.",
+   "Trait": "Anchored: blocks up to 3 enemies and can't be pushed back."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Lantern Wake",
+    "text": "The sweep inflicts Soak 2. Every 20 enemies it Soaks give +1 Affinity to your active element."
+   },
+   {
+    "rank": 2,
+    "name": "Moorings",
+    "text": "Tap a turret to station Tallow beside it: it counts as that turret's Neighbour, and the turret fires 25% faster. Move it once per wave."
+   },
+   {
+    "rank": 3,
+    "name": "Riptide Hook",
+    "text": "Every third sweep inflicts Undertow 2 on everything in the arc."
+   },
+   {
+    "rank": 4,
+    "name": "Breakwater",
+    "text": "Anchored holds 6 enemies instead of 3, and held enemies get Drag 2."
+   },
+   {
+    "rank": 5,
+    "name": "Last Tide",
+    "text": "Once per siege, when the fortress would fall, Tallow drags every enemy back to the top and heals the fortress by 30%, then is knocked out until next wave."
+   }
+  ],
+  "lines": {
+   "arrive": "Easy there, stranger. Forty years I've kept this light, and you're the first thing up the road I'm glad of. Lovely walls. Dreadful aim.",
+   "quip": "Ha! Stuck like a barnacle on a boot!",
+   "home": "Wick's burned low. Back to the lamp for a bit. Don't you dare fall while I'm gone!",
+   "fall": "The tide always comes back. So, it seems, do you."
+  }
+ },
+ {
+  "id": "brask",
+  "name": "Brask",
+  "tag": "Mad Glassblower",
+  "collection": "vulkrave",
+  "role": "Ranged burst, boss hunter",
+  "unlock": "Beat Drownmother",
+  "deed": "Damage dealt to mini-bosses and bosses",
+  "kit": {
+   "Health": "Fragile, about 60% of Tallow's. At 0% goes home, sits out the rest of that wave and the next one, then returns at full health.",
+   "Speed": "Medium. Stays near the walls and steps back from enemies that reach him.",
+   "Attack": "Molten Lob: ranged, single target, always the enemy with the most health. Inflicts Burn 1.",
+   "Trait": "Searing Focus: each hit in a row on one target deals +10% more, up to +100%."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Tempered Shot",
+    "text": "Every 5th lob deals triple damage."
+   },
+   {
+    "rank": 2,
+    "name": "Glass Rain",
+    "text": "Every 15 s, a lob shatters into 6 shards that hit enemies around the target."
+   },
+   {
+    "rank": 3,
+    "name": "Spotter",
+    "text": "Brask's current target takes +20% from turrets."
+   },
+   {
+    "rank": 4,
+    "name": "Annealing",
+    "text": "After you play a card that costs 4 or more, the next lob deals +50% per mana it cost."
+   },
+   {
+    "rank": 5,
+    "name": "Molten Core",
+    "text": "Once per siege, when a boss drops to half health, it gets Burn 10."
+   }
+  ],
+  "lines": {
+   "arrive": "Hold still. Glass sets better when the target doesn't wriggle.",
+   "quip": "Big one! Finally, something worth the heat.",
+   "home": "Furnace is out. Back in a bit, don't touch my pipes."
+  }
+ }
+]

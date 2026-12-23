@@ -1,0 +1,142 @@
+[
+ {
+  "collection": "vaelbrine",
+  "wave": 10,
+  "name": "Skerrow",
+  "tag": "the Fog Runner",
+  "trait": "Swift",
+  "hp": "×8",
+  "realmBoss": false
+ },
+ {
+  "collection": "vaelbrine",
+  "wave": 20,
+  "name": "Barnacus",
+  "tag": "the Bloated Tide",
+  "trait": "Huge health",
+  "hp": "×12",
+  "realmBoss": false
+ },
+ {
+  "collection": "vaelbrine",
+  "wave": 30,
+  "name": "Hullgrim",
+  "tag": "the Barnacled Knight",
+  "trait": "Armoured",
+  "hp": "×10",
+  "realmBoss": false
+ },
+ {
+  "collection": "vaelbrine",
+  "wave": 40,
+  "name": "Skerrow's Brood",
+  "tag": "Fog Runners",
+  "trait": "Three Swift runners",
+  "hp": "3 × ×5",
+  "realmBoss": false
+ },
+ {
+  "collection": "vaelbrine",
+  "wave": 50,
+  "name": "Drownmother",
+  "tag": "Queen of the Undertow",
+  "trait": "Swift, then Armoured, then huge health",
+  "hp": "×20",
+  "realmBoss": true
+ },
+ {
+  "collection": "vulkrave",
+  "wave": 10,
+  "name": "Sirocco",
+  "tag": "the Sand Runner",
+  "trait": "Swift",
+  "skill": "Dune Dash: every 12 s leaps forward a fifth of the field.",
+  "realmBoss": false
+ },
+ {
+  "collection": "vulkrave",
+  "wave": 20,
+  "name": "Shardmaw",
+  "tag": "the Glass Colossus",
+  "trait": "Huge health, Shattering",
+  "skill": "Shatters into 4 Shardlings.",
+  "realmBoss": false
+ },
+ {
+  "collection": "vulkrave",
+  "wave": 30,
+  "name": "Vitrex",
+  "tag": "the Mirror Knight",
+  "trait": "Armoured",
+  "skill": "Mirror Shield: every 20 s, absorbs the first spell that hits it.",
+  "realmBoss": false
+ },
+ {
+  "collection": "vulkrave",
+  "wave": 40,
+  "name": "Sirocco's Pack",
+  "tag": "Sand Runners",
+  "trait": "Three Swift runners",
+  "skill": "Dune Dash.",
+  "realmBoss": false
+ },
+ {
+  "collection": "vulkrave",
+  "wave": 50,
+  "name": "Solmara",
+  "tag": "the Sun Tyrant",
+  "trait": "Swift, then Armoured, then huge health",
+  "skill": "Heat Wave: every 20 s knocks your strongest turret back to your hand.",
+  "realmBoss": true
+ },
+ {
+  "collection": "thornmarch",
+  "wave": 10,
+  "name": "The Yoke",
+  "tag": "two plough oxen chained together",
+  "trait": "Two at once",
+  "skill": "When one falls, the other turns Swift.",
+  "hp": "2 × ×6",
+  "realmBoss": false
+ },
+ {
+  "collection": "thornmarch",
+  "wave": 20,
+  "name": "The Tattered Man",
+  "tag": "the scarecrow of Long Acre",
+  "trait": "Huge health",
+  "skill": "Every 20 s, its crows strip 3 waves of growth from your most-grown turret.",
+  "hp": "×12",
+  "realmBoss": false
+ },
+ {
+  "collection": "thornmarch",
+  "wave": 30,
+  "name": "Coulter",
+  "tag": "the Ploughman",
+  "trait": "Armoured, Burrowing",
+  "skill": "Every 15 s he Burrows for 4 s; enemies near him walk faster.",
+  "hp": "×10",
+  "realmBoss": false
+ },
+ {
+  "collection": "thornmarch",
+  "wave": 40,
+  "name": "The Gleaners",
+  "tag": "what follows the harvest",
+  "trait": "Three Swift gleaners",
+  "skill": "They eat Seeds and thorn patches they walk over.",
+  "hp": "3 × ×5",
+  "realmBoss": false
+ },
+ {
+  "collection": "thornmarch",
+  "wave": 100,
+  "name": "The Hayward",
+  "tag": "keeper of the hedges",
+  "trait": "Burrowing, then Thorns, then huge health",
+  "skill": "Every 20 s he lays a hedge across the road that takes your turrets’ shots until it is cut down.",
+  "hp": "×20",
+  "realmBoss": true
+ }
+]
