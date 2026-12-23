@@ -1,10 +1,12 @@
 class_name Drops
 extends MultiMeshInstance2D
-## Water drops, spray and impact rings, drawn together in one call.
+## Drops, clouds and impact rings of water, fire or earth, drawn together in one call.
 
 const MAX := 1400
-var _p: Array[PackedFloat32Array] = []  ## each: x, y, vx, vy, left, life, size, grow, gravity, stretch, shape
-var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96)]
+var _p: Array[PackedFloat32Array] = []  ## each: x, y, vx, vy, left, life, size, grow, gravity, stretch, shape, paint
+const PAINTS := { "Water": 0, "Fire": 1, "Earth": 2 }
+var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26), Color(0.62, 0.52, 0.38)]  ## drop and cloud of each paint
+var paint := 0  ## what is added next is made of this
 
 
 func _ready() -> void:
@@ -24,7 +26,7 @@ func count() -> int:
 
 
 func add(at: Vector2, v: Vector2, life: float, size: float, shape := 0, grow := 0.0, gravity := 0.0, stretch := 1.0) -> void:
-	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, grow, gravity, stretch, shape]))
+	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, grow, gravity, stretch, shape, paint]))
 
 
 func splash(at: Vector2) -> void:
@@ -60,7 +62,7 @@ func _process(dt: float) -> void:
 		var turn := atan2(p[3], p[2]) if shape == 0 else 0.0
 		var tall := size * (0.62 if shape == 0 else 1.0 if shape == 1 else 0.6)
 		multimesh.set_instance_transform_2d(n, Transform2D(turn, Vector2(size * p[9], tall), 0.0, Vector2(p[0], p[1])))
-		var c: Color = colors[0 if shape == 0 else 1]
+		var c: Color = colors[int(p[11]) * 2 + (0 if shape == 0 else 1)]
 		c.a = minf(1.0, k * 3.0) if shape == 0 else k * 0.5
 		multimesh.set_instance_color(n, c)
 		multimesh.set_instance_custom_data(n, Color(shape, 0, 0, 0))

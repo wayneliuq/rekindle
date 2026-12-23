@@ -1,0 +1,532 @@
+{
+ "map": "map.webp",
+ "turrets": {
+  "Bramble Post": {
+   "file": "turrets/bramble-post.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Thornback": {
+   "file": "turrets/thornback.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Stone Sling": {
+   "file": "turrets/stone-sling.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 4,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Bramble Seed": {
+   "file": "turrets/bramble-seed.webp",
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 1,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Thistle Seed": {
+   "file": "turrets/thistle-seed.webp",
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 1,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Oak Seed": {
+   "file": "turrets/oak-seed.webp",
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 1,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Harrow Engine": {
+   "file": "turrets/harrow-engine.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Scythe Wheel": {
+   "file": "turrets/scythe-wheel.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 4,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Elder Hedge": {
+   "file": "turrets/elder-hedge.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 4,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Rootwork Mortar": {
+   "file": "turrets/rootwork-mortar.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 4,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Windmill Battery": {
+   "file": "turrets/windmill-battery.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Thistle Spitter": {
+   "file": "turrets/thistle-spitter.webp",
+   "cols": 6,
+   "rows": 1,
+   "frames": 6,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 2,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  },
+  "Warden Oak": {
+   "file": "turrets/warden-oak.webp",
+   "cols": 7,
+   "rows": 1,
+   "frames": 7,
+   "ax": 120.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0,
+   "idle": 4,
+   "fire": 3,
+   "fps": [
+    5.0,
+    11.0
+   ]
+  }
+ },
+ "foes": {
+  "Ploughman": {
+   "file": "foes/ploughman.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 45.0,
+   "ay": 115.0,
+   "unit": 5.0,
+   "tall": 23.0
+  },
+  "Scarecrow": {
+   "file": "foes/scarecrow.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 50.0,
+   "ay": 125.0,
+   "unit": 5.0,
+   "tall": 25.0
+  },
+  "Field Hare": {
+   "file": "foes/field-hare.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 55.0,
+   "ay": 65.0,
+   "unit": 5.0,
+   "tall": 13.0
+  },
+  "Plough Ox": {
+   "file": "foes/plough-ox.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 65.0,
+   "ay": 105.0,
+   "unit": 5.0,
+   "tall": 21.0
+  },
+  "Burrow": {
+   "file": "foes/burrow.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 50.0,
+   "ay": 45.0,
+   "unit": 5.0,
+   "tall": 9.0
+  },
+  "The Yoke": {
+   "file": "foes/the-yoke.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 145.0,
+   "ay": 195.0,
+   "unit": 5.0,
+   "tall": 39.0
+  },
+  "The Tattered Man": {
+   "file": "foes/the-tattered-man.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 145.0,
+   "ay": 305.0,
+   "unit": 5.0,
+   "tall": 61.0
+  },
+  "Coulter the Ploughman": {
+   "file": "foes/coulter-the-ploughman.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 155.0,
+   "ay": 275.0,
+   "unit": 5.0,
+   "tall": 55.0
+  },
+  "The Gleaners": {
+   "file": "foes/the-gleaners.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 95.0,
+   "ay": 165.0,
+   "unit": 5.0,
+   "tall": 33.0
+  },
+  "The Hayward": {
+   "file": "foes/the-hayward.webp",
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "ax": 215.0,
+   "ay": 460.0,
+   "unit": 5.0,
+   "tall": 92.0
+  }
+ },
+ "props": {
+  "spell:Thornburst": {
+   "file": "props/spell-thornburst.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 124.0,
+   "ay": 136.0,
+   "unit": 4.0,
+   "tall": 34.0
+  },
+  "spell:Scatter Seed": {
+   "file": "props/spell-scatter-seed.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 128.0,
+   "ay": 136.0,
+   "unit": 4.0,
+   "tall": 34.0
+  },
+  "spell:Cut and Lay": {
+   "file": "props/spell-cut-and-lay.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 132.0,
+   "ay": 128.0,
+   "unit": 4.0,
+   "tall": 32.0
+  },
+  "spell:Landslide": {
+   "file": "props/spell-landslide.webp",
+   "cols": 9,
+   "rows": 1,
+   "frames": 9,
+   "ax": 192.0,
+   "ay": 128.0,
+   "unit": 4.0,
+   "tall": 32.0
+  },
+  "spell:Mire Pit": {
+   "file": "props/spell-mire-pit.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 120.0,
+   "ay": 136.0,
+   "unit": 4.0,
+   "tall": 34.0
+  },
+  "spell:Briar Torch": {
+   "file": "props/spell-briar-torch.webp",
+   "cols": 8,
+   "rows": 1,
+   "frames": 8,
+   "ax": 116.0,
+   "ay": 160.0,
+   "unit": 4.0,
+   "tall": 40.0
+  },
+  "spell:Ripe Reckoning": {
+   "file": "props/spell-ripe-reckoning.webp",
+   "cols": 9,
+   "rows": 1,
+   "frames": 9,
+   "ax": 140.0,
+   "ay": 224.0,
+   "unit": 4.0,
+   "tall": 56.0
+  },
+  "Snare Pit": {
+   "file": "props/snare-pit.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 120.0,
+   "ay": 190.0,
+   "unit": 5.0,
+   "tall": 38.0
+  },
+  "Bramble Bank": {
+   "file": "props/bramble-bank.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 130.0,
+   "ay": 120.0,
+   "unit": 5.0,
+   "tall": 24.0
+  },
+  "Tithe Barn": {
+   "file": "props/tithe-barn.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Furrow Mine": {
+   "file": "props/furrow-mine.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 120.0,
+   "ay": 140.0,
+   "unit": 5.0,
+   "tall": 28.0
+  },
+  "Seed Vault": {
+   "file": "props/seed-vault.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  },
+  "Lookout Post": {
+   "file": "props/lookout-post.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1,
+   "ax": 150.0,
+   "ay": 310.0,
+   "unit": 5.0,
+   "tall": 62.0
+  }
+ },
+ "standins": [
+  "foes/ploughman.webp",
+  "foes/scarecrow.webp",
+  "foes/field-hare.webp",
+  "foes/plough-ox.webp",
+  "foes/burrow.webp",
+  "foes/the-yoke.webp",
+  "foes/the-tattered-man.webp",
+  "foes/coulter-the-ploughman.webp",
+  "foes/the-gleaners.webp",
+  "foes/the-hayward.webp",
+  "turrets/bramble-post.webp",
+  "cards/bramble-post.webp",
+  "turrets/thornback.webp",
+  "cards/thornback.webp",
+  "turrets/stone-sling.webp",
+  "cards/stone-sling.webp",
+  "turrets/bramble-seed.webp",
+  "cards/bramble-seed.webp",
+  "turrets/thistle-seed.webp",
+  "cards/thistle-seed.webp",
+  "turrets/oak-seed.webp",
+  "cards/oak-seed.webp",
+  "turrets/harrow-engine.webp",
+  "cards/harrow-engine.webp",
+  "turrets/scythe-wheel.webp",
+  "cards/scythe-wheel.webp",
+  "turrets/elder-hedge.webp",
+  "cards/elder-hedge.webp",
+  "turrets/rootwork-mortar.webp",
+  "cards/rootwork-mortar.webp",
+  "cards/bark-plating.webp",
+  "cards/thorn-shot.webp",
+  "cards/root-anchor.webp",
+  "cards/graft.webp",
+  "props/spell-thornburst.webp",
+  "cards/thornburst.webp",
+  "props/spell-scatter-seed.webp",
+  "cards/scatter-seed.webp",
+  "props/spell-cut-and-lay.webp",
+  "cards/cut-and-lay.webp",
+  "props/spell-landslide.webp",
+  "cards/landslide.webp",
+  "cards/mend-the-hedge.webp",
+  "props/spell-mire-pit.webp",
+  "cards/mire-pit.webp",
+  "props/spell-briar-torch.webp",
+  "cards/briar-torch.webp",
+  "cards/overgrowth.webp",
+  "cards/patience.webp",
+  "props/spell-ripe-reckoning.webp",
+  "cards/ripe-reckoning.webp",
+  "cards/fallow-field.webp",
+  "cards/thorn-hedge.webp",
+  "props/snare-pit.webp",
+  "cards/snare-pit.webp",
+  "props/bramble-bank.webp",
+  "cards/bramble-bank.webp",
+  "props/tithe-barn.webp",
+  "cards/tithe-barn.webp",
+  "props/furrow-mine.webp",
+  "cards/furrow-mine.webp",
+  "props/seed-vault.webp",
+  "cards/seed-vault.webp",
+  "turrets/windmill-battery.webp",
+  "cards/windmill-battery.webp",
+  "cards/gearwork-loader.webp",
+  "cards/flare-rocket.webp",
+  "cards/farmer-s-almanac.webp",
+  "props/lookout-post.webp",
+  "cards/lookout-post.webp",
+  "turrets/thistle-spitter.webp",
+  "cards/thistle-spitter.webp",
+  "turrets/warden-oak.webp",
+  "cards/warden-oak.webp",
+  "cards/seed-drill.webp",
+  "cards/hedge-laying.webp",
+  "cards/rot-down.webp",
+  "cards/long-rain.webp",
+  "cards/scarecrow.webp",
+  "cards/root-and-branch.webp",
+  "cards/graftwork.webp",
+  "cards/compost.webp",
+  "cards/harvest-moon.webp"
+ ]
+}

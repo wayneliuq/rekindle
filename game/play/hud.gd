@@ -98,6 +98,8 @@ func _top() -> void:
 	draw_style_box(Look.box(Color(Look.SLATE, 0.8), Color(Look.BRONZE, 0.7), 2, 20), Rect2(x, y - 56, 90, 90))
 	for i in 3: draw_line(Vector2(x + 24, y - 34 + i * 22), Vector2(x + 66, y - 34 + i * 22), Look.PAPER, 5)
 	_put(Rect2(x - 10, y - 70, 130, 120), "menu")
+	if view.waits: draw_circle(Vector2(x + 86, y - 52), 17, Color("e0573c"), true, -1, true)
+	_decrees(Vector2(Look.EDGE, y + 58))
 	x -= 24.0
 	var live := 0.0 if view.over else 1.0  # once the castle falls, its gains are already in the dynasty
 	var xp: Dictionary = Dynasty.level_preview(d, d.xp + s.xp * live)
@@ -120,6 +122,21 @@ func _top() -> void:
 			draw_style_box(Look.box(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
 			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * e.hp / e.max), r.size.y)))
 			break
+
+
+## How far the three Royal Decrees are.
+func _decrees(at: Vector2) -> void:
+	if not Unlocks.is_open(d, "decrees"): return
+	for i in 3:
+		var k = d.decrees.slots[i]
+		var r := Rect2(at + Vector2(i * 62, 0), Vector2(52, 14))
+		draw_style_box(Look.box(Color(Look.INK, 0.8), Color(Look.BRONZE, 0.8 if k else 0.3), 2, 7), r)
+		if not k: continue
+		var key: Dictionary = Deeds.parse_key(k)
+		var x: Dictionary = Deeds.DEED[key.id]
+		var part := clampf(Deeds.progress(d, x, s).v / x.tiers[int(key.tier) - 1], 0.0, 1.0)
+		if part > 0.0: draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, 5), Rect2(r.position + Vector2(3, 3), Vector2(maxf(10.0, 46.0 * part), 8)))
+	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "decrees")
 
 
 ## Speed, autoplay and pause, over the sea where nothing happens. Spells that last sit on the other side.
@@ -215,11 +232,12 @@ func _mana(at: Vector2) -> void:
 		var every := Siege.perk_every(s)
 		var part := fmod(s.aff, every) / every
 		var c := Vector2(x + 34, y + 32)
-		var blue := Look.SEA.lerp(Color.WHITE, _lit.get("aff", 0.0))
+		var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
+		var blue: Color = perk.color.lerp(Color.WHITE, _lit.get("aff", 0.0))
 		draw_arc(c, 29, 0, TAU, 40, Color(Look.SLATE, 1.0), 8, true)
 		if part > 0.0: draw_arc(c, 29, -PI / 2, -PI / 2 + TAU * part, 40, blue, 8, true)
 		if part >= 0.8: draw_arc(c, 37, 0, TAU, 40, Color(blue, 0.35 + 0.3 * sin(_time * 5.0)), 4, true)
-		_i("soak", c - Vector2(17, 17), 34)
+		_i(perk.icon, c - Vector2(17, 17), 34)
 		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, blue)
 		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
 		x += 160

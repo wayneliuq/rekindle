@@ -50,7 +50,7 @@ func _draw() -> void:
 	_chips(Vector2(12, 314) * u, u, shade)
 	# the cost gem and the element, cut from the card frame
 	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade)
-	if card.get("element") == "Water": Art.element_sign(self, Vector2(221, 25) * u, 58 * u, shade)
+	if card.get("element", "Neutral") != "Neutral": Art.element_sign(self, card.element, Vector2(221, 25) * u, 58 * u, shade)
 	var color := Color("2a1706")
 	if data.get("look") == "cheap": color = Color("07564a")
 	elif data.get("look") == "dear": color = Color("9c1d0c")
@@ -132,6 +132,12 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		plate.size = Vector2(198, 198) * u
 		plate.mouse_filter = MOUSE_FILTER_IGNORE
 		root.add_child(plate)
+		if Art.sign_of(card.get("element", "")):
+			var sign_ := TextureRect.new()
+			sign_.texture = Art.sign_of(card.element)
+			sign_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			sign_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			plate.add_child(sign_)
 	var put := func(l: Label, r: Rect2) -> void:
 		l.position = r.position * u
 		l.size = r.size * u
@@ -151,3 +157,29 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	rules.size = Vector2(640, 200) * u
 	root.add_child(rules)
 	return root
+
+
+## The whole card with its numbers and ranks under it, added to `box`.
+static func page(box: VBoxContainer, s: Dictionary, name: String, cost: String, tapped: Callable) -> void:
+	var card := whole(s, name, cost, 900, tapped)
+	card.size_flags_horizontal = SIZE_SHRINK_CENTER
+	box.add_child(card)
+	var more := PanelContainer.new()
+	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color(Look.BRONZE, 0.6), 2, 22, 28))
+	more.mouse_filter = MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	more.add_child(v)
+	var chips := HBoxContainer.new()
+	chips.alignment = BoxContainer.ALIGNMENT_CENTER
+	chips.add_theme_constant_override("separation", 34)
+	for c in Words.chips(s, name):
+		var one := HBoxContainer.new()
+		one.add_child(Look.icon(c.icon, 46))
+		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
+		chips.add_child(one)
+	v.add_child(chips)
+	for r in [2.0, 3.0]:
+		var line := Words.rank_line(s, name, r)
+		if line: v.add_child(Look.rich("[b]Rank %d[/b]  %s" % [r, Words.icons(line, 34)], 34, Look.PAPER if Words.rank_of(s, name) >= r else Look.DIM))
+	box.add_child(more)

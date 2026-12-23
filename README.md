@@ -2,7 +2,7 @@
 
 **Deck Building Tower Defense.** A grim castle-defense card game for phones, built from scratch in [Godot](https://godotengine.org) 4.7. The rules, cards and balance come from the web game Heirfall; the graphics, screens and phone features are new.
 
-**Status:** first playable of realm 1. One castle after another: drag cards onto the map, call waves, pick bonuses, fight the bosses, fall, rekindle. It saves as you go. Not in yet: buying packs, deck building, ranks and skills, research, sound, cloud saves, realms 2 and 3, and the iPhone build. Most enemies, the bosses, Traps, Monuments and spell cards still use smoothed drawings from the web game as stand-ins.
+**Status:** an early playable of all three realms. One castle after another: drag cards onto the map, call waves, pick bonuses, fight the bosses, fall, rekindle. It saves as you go. Between waves or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, claim deeds. Not in yet: cloud saves and the iPhone build. Realms 2 and 3, most enemies, the bosses, Traps, Monuments and spell cards still use smoothed drawings from the web game as stand-ins.
 
 ## What is here
 
@@ -12,8 +12,10 @@
 | `game/rules/` | The rules: sieges, cards, packs, research, deeds, spoils. No drawing, no phone features. |
 | `game/data/` | Cards, enemies, castles, research and story text as JSON. |
 | `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `sheet.gd` the panels. |
+| `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `parts.gd` holds the pieces they share. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |
-| `tools/` | `pack_art.py` makes `game/art/` from the source pictures, which are not in this repo. |
+| `game/sound/` | Sound effects and music, all made by `tools/make_sound.py`: no recordings, no samples. |
+| `tools/` | `pack_art.py` makes `game/art/realm1` from the source pictures, which are not in this repo. `pack_standins.py` makes the rest from the web game. |
 | `game/battle/` | The battle test: 8 turrets, up to 120 enemies, and a speed and memory counter. |
 | `game/tests/` | Checks the rules against `parity/golden/`. |
 | `parity/golden/` | What the web game did in 120 sieges, 50 dynasty sieges and one play of every card. |
@@ -23,7 +25,7 @@
 1. Open `game/project.godot` in Godot 4.7.2. The first time, it compresses the pictures, which takes a few minutes.
 2. Press play. The mouse works as a finger.
 
-To replace a picture, change its entry in `game/art/realm1/manifest.json`: file, columns and rows, frames, the point where it touches the ground, and its size. No code changes.
+To replace a picture, change its entry in its realm's `game/art/realm1/manifest.json` (or `realm2`, `realm3`): file, columns and rows, frames, the point where it touches the ground, and its size. No code changes.
 
 ## Checking the rules
 
