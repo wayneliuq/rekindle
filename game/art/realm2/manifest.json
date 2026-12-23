@@ -1303,11 +1303,11 @@
    "cols": 8,
    "rows": 3,
    "frames": 24,
-   "ax": 150.5,
+   "ax": 151.5,
    "ay": 79.0,
    "unit": 4.8,
    "fps": 24,
-   "wide": 63.1,
+   "wide": 63.3,
    "flat": false
   },
   "hit:fire": {
