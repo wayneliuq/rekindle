@@ -202,12 +202,10 @@ func _show_fall(beaten: bool) -> void:
 	var first_win: bool = beaten or ended.gemFor.has(Siege.REALM_BOSS[s.realm] + " (realm cleared)")  # the last realm opens no other
 	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if first_win else "The castle has fallen", 96)
 	sheet._box.add_child(HomePage.prepare_button(d, castle.open))
-	sheet.say(ended.line, 38, Look.DIM)
 	if ended.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
-		sheet.say("%.2f× damage and more fortress health" % pow(Num.N.dmgPerLevel, ended.levelsGained), 40, Look.GREEN)
-	else: sheet.say("Level %s · %s / %s XP to the next level" % [J.s(d.level), Look.short(d.xp), Look.short(Num.level_cost(d.level))], 40)
-	sheet.totals([[J.s(ended.wave), "Wave · new best" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.gems), "Gems", "gems"]] if ended.gems else []))
+		sheet.say("%.2f× damage" % pow(Num.N.dmgPerLevel, ended.levelsGained), 40, Look.GREEN)
+	sheet.totals([[J.s(ended.wave), "Best wave yet" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.gems), "Gems", "gems"]] if ended.gems else []))
 	if ended.gems: sheet.say("First kill: " + ", ".join(ended.gemFor), 36, Look.DIM)
 	if d.sieges == 1.0: sheet.say(Words.titled("tallow") + ", has seen the fires. He joins you at your next castle.", 40, Look.SEA)
 	if beaten:
@@ -276,14 +274,14 @@ func _eat(ev: Dictionary) -> void:
 		"stoke": flash("Stoked", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
 		"boss":
 			var b: Dictionary = Siege.boss_at(s.realm, s.wave)
-			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge"][s.realm] + (" · Swift" if b.get("swift") else "") + (" · Armoured" if b.get("armoured") else ""), Look.CORAL)
+			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge"][s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 			Prefs.buzz(60)
 		"cleared":
 			var gain := []
 			if ev.xp >= 1.0: gain.append("+%s XP" % Look.short(ev.xp))
 			if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))
 			Sound.play("boss-dead" if ev.boss else "cleared")
-			flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), " · ".join(gain), Look.GOLD)
+			flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), ", ".join(gain), Look.GOLD)
 		"todeck": flash(ev.name, "Added to your deck")
 		"hero": if ev.what == "home": speak(Words.titled(s.heroId), _hero().lines.home)
 
@@ -294,11 +292,11 @@ func _income() -> void:
 		var away: Dictionary = d.away
 		sheet.page(false)
 		sheet.head("While you were away")
-		sheet.say("%s passed. The keepers of %s kept the fire lit." % [Dynasty.away_label(away.mins), Dynasty.castle_name(d)], 40)
+		sheet.say(Parts.plural(snappedf(away.mins / 60.0, 0.1), "hour") if away.mins >= 60.0 else Parts.plural(roundf(away.mins), "minute"), 40, Look.DIM)
 		sheet.totals([["+" + Look.short(away.embers), "Sparks", "embers"], ["+" + Look.short(away.xp), "XP", "xp"]])
 		if away.research: sheet.say("Research finished: %s." % ", ".join(away.research), 38, Look.SEA)
 		sheet._box.add_child(Look.button("Collect", func(): Dynasty.collect_away(d); save(); sheet.close(), true))
-	elif a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks · +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
+	elif a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
 
 
 ## Finishes research whose time is up. It counts from the next castle.
@@ -316,7 +314,7 @@ func _check_deeds() -> void:
 	for k in Deeds.check_deeds(d, s):
 		var key: Dictionary = Deeds.parse_key(k)
 		var x: Dictionary = Deeds.DEED[key.id]
-		_news.append(["chronicle", "Secret deed · " + x.name if x.get("secret") else "Deed · " + Deeds.tier_name(x, key.tier)])
+		_news.append(["chronicle", "Secret deed: " + x.name if x.get("secret") else Deeds.tier_name(x, key.tier)])
 	Deeds.refresh_decrees(d, J.now(), s)
 
 
@@ -348,26 +346,18 @@ func refresh() -> void:
 
 func _call_view() -> Dictionary:
 	var boss := Siege.boss_alive(s)
-	var out := { "kind": "go", "pulse": Siege.field_clear(s) and not s.over, "big": "", "small": [] }
-	if ended or s.over: return { "kind": "off", "pulse": false, "big": "Fallen", "small": [] }
-	if boss: return { "kind": "off", "pulse": false, "big": "Boss!", "small": ["kill it to go on"] }
+	var out := { "kind": "go", "pulse": Siege.field_clear(s) and not s.over, "big": "" }
+	if ended or s.over: return { "kind": "off", "pulse": false, "big": "Fallen" }
+	if boss: return { "kind": "off", "pulse": false, "big": "Boss!" }
 	var over := Siege.over_hand(s)
-	if over > 0.0:
-		var small := ["tap cards · tap here to stop"] if discarding else ["hand is full · +" + J.s(Siege.salvage_mana(s)), "@mana", "each"]
-		return { "kind": "discard", "pulse": false, "big": "Discard " + J.s(over), "small": small }
+	if over > 0.0: return { "kind": "discard", "pulse": false, "big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
 	var many := Siege.next_call_size(s)
 	var w: float = s.wave + many
-	var gain := ["+" + J.s(Num.N.manaPerWave + s.eff.manaPerWave), "@mana", "+" + J.s(Siege.call_draws(s)), "@cards"]
 	if fmod(w, 10.0) == 0.0:
 		out.kind = "boss"
 		out.big = Siege.boss_at(s.realm, w).name
-		out.small = ["wave " + J.s(w)] + gain
-	elif many > 1.0:
-		out.big = "Waves %s–%s" % [J.s(s.wave + 1.0), J.s(w)]
-		out.small = ["skip ahead"] + gain
-	else:
-		out.big = "Wave " + J.s(w)
-		out.small = gain
+	elif many > 1.0: out.big = "Waves %s–%s" % [J.s(s.wave + 1.0), J.s(w)]
+	else: out.big = "Wave " + J.s(w)
 	return out
 
 
@@ -520,14 +510,14 @@ func _on_hud(what: String) -> void:
 			tip.page()
 			tip.head(f.name, 72)
 			tip.say(Words.rules(f.text, 40), 40)
-			tip.row([Look.button("Keep", tip.close), Look.button("Use it", func(): Spoils.use_flask(s, float(arg)); tip.close(); save())])
+			tip.act(Look.button("Use it", func(): Spoils.use_flask(s, float(arg)); tip.close(); save()))
 		"relics":
 			tip.page()
 			tip.head("Relics", 72)
 			for id in s.sp.heirs:
 				var h: Dictionary = Spoils.HEIR[id]
 				tip.say("[b]%s[/b]  %s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38, Look.PAPER, Callable(), false)
-		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "The order is hidden. When the deck is empty, your discard pile is shuffled back into it.")
+		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
 		"lasting": _show_card(arg)
 		_: _explain_counter(what)
@@ -538,8 +528,10 @@ func _explain_counter(what: String) -> void:
 	match what:
 		"wave": explain("Wave " + J.s(s.wave), ["The last wave you called in this siege. Every 10th wave has a boss.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"level":
-			var p: Dictionary = Dynasty.level_preview(d, d.xp + s.xp)
-			explain("Level " + J.s(d.level), ["Each level makes your turrets, Traps and spells stronger."] + (["[b]+%s[/b] earned so far. You get it when you start your next castle." % J.s(p.gain)] if p.gain else []) + ["%s / %s XP to the next level." % [Look.short(p.into), Look.short(p.need)]])
+			var p: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if ended else s.xp))
+			var away: Dictionary = Dynasty.passive_rate(d)
+			explain("Level " + J.s(d.level), ["Each level makes your turrets, Traps and spells stronger."] + (["[b]+%s[/b] earned so far. You get it when you start your next castle." % J.s(p.gain)] if p.gain else []) + ["This is the highest level until you reincarnate." if p.capped else "%s / %s XP to the next level." % [Look.short(p.into), Look.short(p.need)]]
+				+ (["While you're away you earn %.1f XP and %.1f Sparks a minute, for up to %s hours." % [away.xp, away.embers, J.s(Meta.away_cap_h(d.meta))]] if away.embers > 0.0 else []))
 		"sparks":
 			var r: Dictionary = Dynasty.passive_rate(d)
 			explain("%s Sparks" % Look.short(d.embers + s.embers), ["You get Sparks from enemies you kill. They buy card packs, ranks and research.", "You also earn %.1f Sparks a minute, even with the game closed." % r.embers])
@@ -563,7 +555,15 @@ func explain(title: String, lines: Array) -> void:
 	tip.page()
 	tip.head(title, 72)
 	for l in lines: tip.say(Words.icons(l, 40), 40)
-	tip.say("Tap anywhere to close", 32, Look.DIM)
+
+
+## What a hero does, from the "?" beside their name.
+func explain_hero(id: String) -> void:
+	var h := Words.hero(id)
+	tip.page()
+	tip.head(Words.titled(id), 64)
+	tip.say(h.role, 40, Look.DIM)
+	for k in ["Attack", "Trait", "Health", "Speed"]: tip.say("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 38)], 38, Look.PAPER, keyword, false)
 
 
 func keyword(word: Variant) -> void:
@@ -571,7 +571,6 @@ func keyword(word: Variant) -> void:
 	Look.clear(tip._box)
 	tip.head(str(word), 72)
 	tip.say(Words.rules(Words.meaning(str(word)), 40, str(word)), 40, Look.PAPER, keyword)
-	tip._box.add_child(Look.button("Close", tip.close))
 
 
 func _on_map(at: Vector2) -> void:
@@ -712,14 +711,13 @@ func _show_card(name: String, uid := -1.0) -> void:
 	if i >= 0:
 		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % cost, 38, Look.CORAL)
 		var gain := J.s(Siege.salvage_mana(s))
-		sheet.row([Look.button("Discard for +%s mana" % gain, func():
+		sheet.act(Look.deal(["Discard for +" + gain, "@mana"], func():
 			var at := _index(uid)
 			sheet.close()
 			if at >= 0 and Siege.salvage(s, at):
 				Sound.play("discard")
 				save()
-			refresh()), Look.button("Close", sheet.close)])
-	else: sheet.row([Look.button("Close", sheet.close)])
+			refresh()))
 
 
 func _show_pad(i: int) -> void:
@@ -727,7 +725,7 @@ func _show_pad(i: int) -> void:
 	var on: Dictionary = J.nn(s.slots[i], s.back[i])
 	var name: String = on.card.name
 	sheet.page(true, false, 0.35)
-	sheet.head(name + (" · Level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
+	sheet.head(name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
 	var facts := []
 	if s.slots[i] != null:
 		var n = Siege.pad_numbers(s, i)
@@ -739,7 +737,6 @@ func _show_pad(i: int) -> void:
 	var gear: Array = J.nn(on.get("equips"), J.arr(on.get("gear")))
 	for q in gear: sheet.say("[b]%s[/b]  %s" % [q.name, Words.rules(Words.now_text(s, q.name), 36)], 36, Look.DIM, keyword, false)
 	if on.lvl < Num.N.mergeMaxLvl: sheet.say("Play another %s here to level it up." % name, 34, Look.DIM)
-	sheet._box.add_child(Look.button("Close", sheet.close))
 
 
 func _bonus_check() -> void:
@@ -759,7 +756,7 @@ func _show_bonus() -> void:
 		var o: Dictionary = p.offers[oi]
 		var take := func() -> void: _take(oi)
 		match o.t:
-			"card": sheet.offer(Art.card(o.name), o.name, "%s · costs %s%s" % [Words.type_line(s, o.name), J.s(Cards.CARD[o.name].cost), " · this siege only" if o.borrowed else ""], Words.rules(Words.now_text(s, o.name), 35), Words.chips(s, o.name), take, keyword)
+			"card": sheet.offer(Art.card(o.name), o.name, Words.type_line(s, o.name) + (", this siege only" if o.borrowed else ""), Words.rules(Words.now_text(s, o.name), 35), _with_cost(o.name), take, keyword)
 			"temper": sheet.offer(Art.card(o.name), "Temper " + o.name, "Every copy is %s× stronger, this siege only" % str(Spoils.TEMPER), Words.rules(Words.now_text(s, o.name), 35), Words.chips(s, o.name), take, keyword)
 			"burn": sheet.offer(Art.icon("cards"), "Remove " + (o.name if o.name else "a card"), "This siege only", "Take one %s out of your deck, so you draw your best cards more often." % (o.name if o.name else "card of your choice"), [], take)
 			"heir":
@@ -767,9 +764,9 @@ func _show_bonus() -> void:
 				sheet.offer(Art.icon("spoils"), h.name, "Relic", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword)
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
-				sheet.offer(Art.icon("flask"), f.name, "Flask · works once", Words.rules(f.text, 35), [], take, keyword)
+				sheet.offer(Art.icon("flask"), f.name, "Flask, works once", Words.rules(f.text, 35), [], take, keyword)
 	var shards := 10 if p.from == "hoard" else 3
-	sheet.row([Look.button("Later", sheet.close), Look.button("Skip for %d Shards" % shards, func(): _take(-1))])
+	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"], func(): _take(-1))])
 
 
 func _take(oi: int, burn := "") -> void:
@@ -786,8 +783,8 @@ func _take(oi: int, burn := "") -> void:
 
 ## Cards as a list to read and compare. `pick` gets the name of a tapped card; without it a tap opens the card.
 func _show_list(title: String, names: Array, note: String, pick := Callable()) -> void:
-	sheet.page()
-	sheet.head("%s · %d" % [title, names.size()], 76)
+	sheet.page(true, false, 0.72, not pick.is_valid())
+	sheet.head("%s (%d)" % [title, names.size()], 76)
 	if note: sheet.say(note, 36, Look.DIM)
 	var many := {}
 	for n in names: many[n] = many.get(n, 0) + 1
@@ -797,8 +794,13 @@ func _show_list(title: String, names: Array, note: String, pick := Callable()) -
 		var press := func() -> void:
 			if pick.is_valid(): pick.call(n)
 			else: _show_card(n)
-		sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 else ""), "%s · costs %s" % [Words.type_line(s, n), J.s(Cards.CARD[n].cost)], Words.icons(Words.now_text(s, n), 35), Words.chips(s, n), press)
-	sheet._box.add_child(Look.button("Close" if not pick.is_valid() else "Back", sheet.close if not pick.is_valid() else _show_bonus))
+		sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 else ""), Words.type_line(s, n), Words.icons(Words.now_text(s, n), 35), _with_cost(n), press)
+	if pick.is_valid(): sheet.act(Look.button("Back", _show_bonus))
+
+
+## A card's number chips with its cost in front.
+func _with_cost(name: String) -> Array:
+	return [{ "icon": "mana", "t": J.s(Cards.CARD[name].cost) }] + Words.chips(s, name)
 
 
 ## A card that asks: choose one of its effects, or two cards to fuse. It is played, and paid for, only once that is settled.
@@ -822,7 +824,6 @@ func _show_ask() -> void:
 	else:
 		if not Siege.castable(s, c):
 			sheet.say(_why_not(c) if Siege.once_used(s, c.name) else "You don't have two cards to fuse.", 40)
-			sheet._box.add_child(Look.button("Close", sheet.close))
 			return
 		var parts: Array = ask.parts
 		var open: Array = Siege.fuse_options(s, c, J.at(parts, 0.0))
@@ -849,13 +850,12 @@ func _show_ask() -> void:
 		if parts.size() == 2:
 			var r = Siege.try_pick(s, c.uid, { "parts": parts })
 			var made = J.find(J.nn(J.g(r, "got"), []), func(x): return Cards.CARD.has(x.name) and Cards.CARD[x.name].get("fused"))
-			if made: sheet.offer(Art.card(made.name), made.name, "%s · costs %s" % [Cards.CARD[made.name].type, J.s(made.cost)], Words.rules(Words.now_text(s, made.name), 35), [], func(): _play_ask({ "parts": parts }), keyword)
+			if made: sheet.offer(Art.card(made.name), made.name, Cards.CARD[made.name].type, Words.rules(Words.now_text(s, made.name), 35), [{ "icon": "mana", "t": J.s(made.cost) }], func(): _play_ask({ "parts": parts }), keyword)
 			sheet._box.add_child(Look.button("Fuse", func(): _play_ask({ "parts": parts }), true))
-		else: sheet._box.add_child(Look.button("Pick the best pair", func():
+		else: sheet.act(Look.button("Pick the best pair", func():
 			var best = Siege.auto_parts(s, c, fx)
 			if best: ask.parts = best.map(func(x): return x.at)
 			_show_ask()))
-	sheet._box.add_child(Look.button("Cancel", sheet.close))
 
 
 func _play_ask(pick: Dictionary) -> void:

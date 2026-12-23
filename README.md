@@ -38,6 +38,8 @@ godot --headless -s tests/parity.gd -- screens     # the numbers and previews th
 godot --headless -s tests/parity.gd -- sieges 0 5  # the first five sieges
 ```
 
+`godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/screens.gd` photographs every screen; both say at the top how to run them without touching your save.
+
 `godot --headless -s tests/play.gd` plays all three realms past their last boss and saves and loads on the way, in about a minute. Both run on GitHub for every pull request, and `.github/workflows/ios.yml` builds the iPhone app and starts it in the simulator.
 
 Each siege replays the same inputs as the web game and compares the state at every wave, including the position of the random number generator, so one extra or missing dice roll anywhere fails the check. A rule change on purpose will fail it too: that is the point where these recordings stop being the reference and need replacing.
@@ -45,6 +47,7 @@ Each siege replays the same inputs as the web game and compares the state at eve
 ## Rules of the house
 
 - **No gambling and no predatory purchases.** Only cosmetics, one fixed price for the full game, or conveniences for keen players.
+- **Simple screens.** A button is a label with nothing under it. What waits behind it is a red dot, or a small pill when the word matters. Explanations open on a tap. Nothing takes a whole row unless it fills it.
 - `game/rules/` never draws, plays sound or reads the clock on its own.
 - Numbers are decimals everywhere in the rules, and tables are plain dictionaries, so a siege saves as JSON as it stands.
 - `game/rules/j.gd` holds the small helpers that keep the web game's behaviour where GDScript's differs: stable sorting, rounding, missing values.

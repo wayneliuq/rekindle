@@ -44,10 +44,10 @@ static func theme() -> Theme:
 		t.set_color("font_disabled_color", kind, Color(PAPER, 0.4))
 		t.set_color("font_pressed_color", kind, GOLD)
 		t.set_color("font_hover_color", kind, PAPER)
-		t.set_stylebox("normal", kind, box(Color(SLATE, 0.92), BRONZE, 3, 22, 26))
-		t.set_stylebox("hover", kind, box(Color(SLATE, 0.92), BRONZE, 3, 22, 26))
-		t.set_stylebox("pressed", kind, box(Color(INK, 0.95), GOLD, 3, 22, 26))
-		t.set_stylebox("disabled", kind, box(Color(PANEL, 0.8), Color(BRONZE, 0.35), 3, 22, 26))
+		t.set_stylebox("normal", kind, box(SLATE, Color.TRANSPARENT, 0, 22, 26))
+		t.set_stylebox("hover", kind, box(SLATE, Color.TRANSPARENT, 0, 22, 26))
+		t.set_stylebox("pressed", kind, box(Color("1c2938"), Color.TRANSPARENT, 0, 22, 26))
+		t.set_stylebox("disabled", kind, box(Color(SLATE, 0.35), Color.TRANSPARENT, 0, 22, 26))
 		t.set_stylebox("focus", kind, StyleBoxEmpty.new())
 	return t
 
@@ -114,8 +114,8 @@ static func deal(words: Array, press: Callable, gold := false, size := 40) -> Bu
 	var b := button("", press)
 	var ink := Color("2a1a08") if gold else PAPER
 	if gold:
-		for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, box(GOLD, Color("6b4517"), 3, 22, 26))
-		b.add_theme_stylebox_override("pressed", box(BRONZE, Color("6b4517"), 3, 22, 26))
+		for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, box(GOLD, Color.TRANSPARENT, 0, 22, 26))
+		b.add_theme_stylebox_override("pressed", box(BRONZE, Color.TRANSPARENT, 0, 22, 26))
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 8)
@@ -138,6 +138,24 @@ static func off(b: Button, yes := true) -> Button:
 		row.modulate.a = 0.45
 		for c in row.get_children():
 			if c is Label: c.add_theme_color_override("font_color", PAPER)  # gold buttons have dark words
+	return b
+
+
+## Gives a button this fill in every state, or none.
+static func fill(b: Button, color := Color.TRANSPARENT, round_ := 22) -> Button:
+	for state in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(state, box(color, Color.TRANSPARENT, 0, round_, 0))
+	return b
+
+
+## The settings wheel.
+static func gear(press: Callable) -> Button:
+	var b := fill(button("", press))
+	b.custom_minimum_size = Vector2(100, 92)
+	b.draw.connect(func():
+		var m := b.size * 0.5
+		for i in 8: b.draw_line(m, m + Vector2.from_angle(TAU * i / 8.0) * 31.0, PAPER, 12.0, true)
+		b.draw_circle(m, 24.0, PAPER, true, -1, true)
+		b.draw_circle(m, 10.0, INK, true, -1, true))
 	return b
 
 

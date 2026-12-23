@@ -150,7 +150,8 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 
 static func type_line(s: Dictionary, name: String) -> String:
 	var c: Dictionary = Cards.CARD.get(name, {})
-	return c.get("type", "") + ("" if c.get("fused") else " · Rank " + J.s(rank_of(s, name))) + (" · " + c.element if c.get("element", "Neutral") != "Neutral" else "")
+	var rank := rank_of(s, name)
+	return (c.element + " " if c.get("element", "Neutral") != "Neutral" else "") + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not c.get("fused") else "")
 
 
 static func realm(i: float) -> Dictionary:

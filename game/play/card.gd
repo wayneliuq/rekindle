@@ -165,7 +165,7 @@ static func page(box: VBoxContainer, s: Dictionary, name: String, cost: String, 
 	card.size_flags_horizontal = SIZE_SHRINK_CENTER
 	box.add_child(card)
 	var more := PanelContainer.new()
-	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color(Look.BRONZE, 0.6), 2, 22, 28))
+	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color.TRANSPARENT, 0, 24, 28))
 	more.mouse_filter = MOUSE_FILTER_IGNORE
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
