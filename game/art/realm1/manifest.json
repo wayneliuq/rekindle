@@ -484,9 +484,9 @@
    "file": "foes/drownmother-w0.webp",
    "cols": 8,
    "rows": 3,
-   "ax": 226.79,
-   "ay": 183.22,
-   "unit": 4.0772,
+   "ax": 226.33,
+   "ay": 183.53,
+   "unit": 4.0841,
    "frames": 24,
    "tall": 40.4,
    "pace": 32.0,
@@ -496,9 +496,9 @@
      "file": "foes/drownmother-w0.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 226.79,
-     "ay": 183.22,
-     "unit": 4.0772
+     "ax": 226.33,
+     "ay": 183.53,
+     "unit": 4.0841
     },
     "w1": {
      "file": "foes/drownmother-w1.webp",
@@ -558,9 +558,9 @@
      "file": "foes/drownmother-ii-w2.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 227.71,
-     "ay": 253.96,
-     "unit": 4.0784
+     "ax": 226.79,
+     "ay": 253.89,
+     "unit": 4.0772
     },
     "h": {
      "file": "foes/drownmother-ii-h.webp",

@@ -69,6 +69,7 @@ def main():
     shutil.copy(page / "B_map.webp", OUT / "map.webp")
     shutil.copy(page / "B_mask.webp", OUT / "mask.webp")
     shutil.copy(page / "B_front_c.webp", OUT / "ui/card-front.webp")
+    shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", OUT / "ui/card-front-neutral.webp")
     shutil.copy(page / "B_back_c.webp", OUT / "ui/card-back.webp")
 
     meta = json.loads((tur / "meta.json").read_text())

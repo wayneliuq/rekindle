@@ -51,6 +51,8 @@ jobs:
         run:
           - play.gd
           - taps.gd
+          - soak.gd -- 60000 1
+          - soak.gd -- 60000 2
           - parity.gd -- maths
           - parity.gd -- shop
           - parity.gd -- cards
@@ -69,6 +71,6 @@ jobs:
       - name: tests/${{ matrix.run }}
         run: |
           set -o pipefail
-          ~/godot/godot --headless --path game -s tests/${{ matrix.run }} 2>&1 | tee out.txt
+          ~/godot/godot --headless --path game --resolution 1179x2556 --fixed-fps 20 -s tests/${{ matrix.run }} 2>&1 | tee out.txt
           ! grep -E "SCRIPT ERROR|Parse Error" out.txt
           grep -q "WRONG" out.txt  # the last line, with the count, was reached

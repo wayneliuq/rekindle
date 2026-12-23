@@ -120,12 +120,13 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	pic.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(pic)
 	var frame := TextureRect.new()
-	frame.texture = Art.tex("ui/card-front.webp")
+	var neutral: bool = card.get("element", "Neutral") == "Neutral"
+	frame.texture = Art.tex("ui/card-front-neutral.webp" if neutral else "ui/card-front.webp")
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	frame.size = WHOLE * u
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(frame)
-	if card.get("element") != "Water":  # the frame has the water sign on it; other cards get a plain bronze plate
+	if not neutral and card.element != "Water":  # the frames have the water sign or the neutral tower on them; Fire and Earth get a bronze plate
 		var plate := Panel.new()
 		plate.add_theme_stylebox_override("panel", Look.box(Color("7a5524"), Look.BRONZE, int(14 * u), 200))
 		plate.position = Vector2(744, 30) * u
