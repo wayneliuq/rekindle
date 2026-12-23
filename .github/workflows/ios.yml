@@ -21,14 +21,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Versions
         run: sw_vers && xcodebuild -version && xcrun simctl list devices available | grep iPhone
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      - &imported
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
-          path: |
-            ~/godot
-            game/.godot
-          key: ios-${{ env.GODOT }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
-          restore-keys: ios-${{ env.GODOT }}-
-      - name: Get Godot
+          path: game/.godot
+          key: imported-${{ env.GODOT }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+          restore-keys: imported-${{ env.GODOT }}-
+      - &tool
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/godot
+          key: mac-tool-${{ env.GODOT }}
+      - &get
+        name: Get Godot
         run: |
           mkdir -p ~/godot && cd ~/godot
           if [ ! -f ios.zip ]; then
@@ -44,7 +49,8 @@ jobs:
           fi
           to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$to" && cp ios.zip version.txt "$to/"
-      - name: Import the pictures and sounds
+      - &import
+        name: Import the pictures and sounds
         run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
       - name: Make the Xcode project
         run: |
@@ -56,8 +62,18 @@ jobs:
           set -o pipefail
           xcodebuild -project build/device/Rekindle.xcodeproj -scheme Rekindle -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build | tail -40
           app=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app')
-          du -sh "$app"
+          du -ah "$app" | sort -rh | head -12
           echo "::notice title=iPhone app::$(du -sh "$app" | cut -f1) unsigned, built with $(xcodebuild -version | head -1)"
+  simulator:
+    needs: build
+    runs-on: macos-26-intel  # Godot's simulator library is for Intel only
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - *imported
+      - *tool
+      - *get
+      - *import
       - name: Start it in the simulator
         run: |
           set -o pipefail
@@ -65,7 +81,7 @@ jobs:
           sed -i '' 's/renderer\/rendering_method="mobile"/renderer\/rendering_method="gl_compatibility"/' game/project.godot
           mkdir -p build/sim build/shots
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-debug iOS "$PWD/build/sim/Rekindle.xcodeproj"
-          xcodebuild -project build/sim/Rekindle.xcodeproj -scheme Rekindle -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dds CODE_SIGNING_ALLOWED=NO build | tail -40
+          xcodebuild -project build/sim/Rekindle.xcodeproj -scheme Rekindle -configuration Debug -sdk iphonesimulator ARCHS=x86_64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dds CODE_SIGNING_ALLOWED=NO build | tail -40
           app=$(find build/dds/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app')
           id=$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+ Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
