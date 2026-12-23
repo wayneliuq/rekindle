@@ -30,3 +30,12 @@ def smooth(im, k):
     f = np.stack([np.array(Image.fromarray(f[..., c]).resize(size, Image.LANCZOS)) for c in range(4)], -1)
     f[..., :3] /= np.maximum(f[..., 3:] / 255, 0.01)
     return Image.fromarray(np.clip(f, 0, 255).astype("u1"))
+
+
+def strip(atlas, frames, out, path, k, middle=False):
+    """Frames of the web game's atlas side by side in one picture, with their line for the manifest."""
+    w, h, foot = max(f[2] for f in frames), max(f[3] for f in frames), frames[0][4]
+    pic = Image.new("RGBA", (round(w * k) * len(frames), round(h * k)))
+    for i, f in enumerate(frames): pic.paste(smooth(atlas.crop((f[0], f[1], f[0] + f[2], f[1] + f[3])), k), (i * round(w * k), 0))
+    pic.save(out / path, quality=88)
+    return {"file": path, "cols": len(frames), "rows": 1, "frames": len(frames), "ax": w * k / 2, "ay": (h / 2 if middle else foot) * k, "unit": k, "tall": float(foot)}
