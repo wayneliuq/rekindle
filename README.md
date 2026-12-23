@@ -11,7 +11,7 @@
 | `game/` | The Godot project. Open `game/project.godot`. |
 | `game/rules/` | The rules: sieges, cards, packs, research, deeds, spoils. No drawing, no phone features. |
 | `game/data/` | Cards, enemies, castles, research and story text as JSON. |
-| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `foil.gd` the shine on rarer cards, `sheet.gd` the panels, `cloud.gd` the copy of the save in iCloud. |
+| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `road.gd` where the roads run on each map, `foil.gd` the shine on rarer cards, `sheet.gd` the panels, `cloud.gd` the copy of the save in iCloud. |
 | `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `parts.gd` holds the pieces they share. |
 | `game/ios/` | The one part that is not GDScript: 80 lines that put the save in the player's iCloud and get it back. `build.sh` compiles it on a Mac before the export. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |
@@ -39,7 +39,7 @@ godot --headless -s tests/parity.gd -- screens     # the numbers and previews th
 godot --headless -s tests/parity.gd -- sieges 0 5  # the first five sieges
 ```
 
-`godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/screens.gd` photographs every screen; both say at the top how to run them without touching your save.
+`godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/saves.gd` loads damaged, cut and old saves and plays on. `tests/screens.gd` photographs every screen; all three say at the top how to run them without touching your save.
 
 `godot --headless -s tests/play.gd` plays all three realms past their last boss and saves and loads on the way, in about a minute. `tests/soak.gd` taps and drags at random through many castles, looking for errors, freezes and growing memory. All of them run on GitHub for every pull request, and `.github/workflows/ios.yml` builds the iPhone app and starts it in the simulator.
 

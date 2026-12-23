@@ -3,6 +3,11 @@
 name: TestFlight
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: Send a new build, or only ask Apple about the last ones
+        type: choice
+        options: [send, status]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +15,21 @@ concurrency:
 env:
   GODOT: 4.7.2-stable
 jobs:
+  status:
+    if: inputs.what == 'status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/apple.py status
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
   send:
+    if: inputs.what != 'status'
     runs-on: macos-latest
     timeout-minutes: 90
     env:

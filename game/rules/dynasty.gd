@@ -379,10 +379,10 @@ static func load_dynasty(from_slot = null) -> Dictionary:
 	var raw = from_slot if from_slot != null else J.load_text(KEY)
 	if raw:
 		var d = J.parse(raw.replace("\"Confluence\"", "\"Water Fusion\""))
-		if (d != null) and (d.v == 1.0):
+		if d is Dictionary and d.get("v") == 1.0:
 			var fresh: Dictionary = new_dynasty()
-			var old: bool = not (d.tut != null)
-			var out: Dictionary = J.mix([fresh, d, { "meta": J.mix([fresh.meta, (d.meta if d.meta != null else {})]) }])
+			var old: bool = d.get("tut") == null
+			var out: Dictionary = J.mix([fresh, d, { "meta": J.mix([fresh.meta, J.nn(d.get("meta"), {})]) }])
 			if old and (out.sieges > 0.0):
 				skip_lessons(out)  # saves from before the first-hour lessons already know everything
 			if out.bosses.has("Drownmother") and (out.meta.realms < 2.0):
@@ -393,9 +393,9 @@ static func load_dynasty(from_slot = null) -> Dictionary:
 			if not d.get("lv3"):
 				out.level *= 3.0
 				out.lv3 = true
-			if not (d.led != null):
+			if d.get("led") == null:
 				backfill_chronicle(out)  # saves from before the Chronicle: credit what the save already knows
-			out.decrees = J.mix([Deeds.new_decrees(), (d.decrees if d.decrees != null else {})])
+			out.decrees = J.mix([Deeds.new_decrees(), J.nn(d.get("decrees"), {})])
 			rename_old(out)
 			return out
 	return new_dynasty()

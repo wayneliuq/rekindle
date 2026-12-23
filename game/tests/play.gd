@@ -1,5 +1,5 @@
 # Plays all three realms from wave 1 past the last boss, without drawing, and checks:
-#   every card, foe and boss has a picture; no siege gets stuck; every ten waves, a save loads back to the same values.
+#   every card, foe and boss has a picture; enemies walk every road without a jump or a sharp turn; no siege gets stuck; every ten waves, a save loads back to the same values.
 # The fortress is kept at full health, so this says nothing about difficulty.
 #   godot --headless -s tests/play.gd
 extends SceneTree
@@ -13,6 +13,7 @@ func _initialize() -> void:
 	J.boot()
 	Art.boot()
 	pictures()
+	roads()
 	saves()
 	for realm in 3: play(realm)
 	print("play: %d WRONG" % bad)
@@ -37,6 +38,24 @@ func pictures() -> void:
 		if c.get("fused"): continue
 		if Art.card(c.name) == null: wrong("no card picture of " + c.name)
 		if c.type == "Turret" and Art.turret(c.name).is_empty(): wrong("no turret picture of " + c.name)
+
+
+## In the middle of a road and at both edges of it.
+func roads() -> void:
+	for realm in 3:
+		var road := Road.of(float(realm))
+		for path in RealmMap.map_of(float(realm)).paths.size():
+			for lane in [-1.0, 0.0, 1.0]:
+				var was := road.at(path, 100.0, lane)
+				var way := Vector2.ZERO
+				for i in range(1, 161):
+					var at := road.at(path, 100.0 - i * 0.5, lane)
+					var step := at - was
+					was = at
+					if step.length() < 0.01: continue  # waiting at the wall
+					if step.length() > 6.0: wrong("realm %d: a jump of %.1f with %.1f to go" % [realm + 1, step.length(), 100.0 - i * 0.5])
+					if way and absf(way.angle_to(step)) > 0.5: wrong("realm %d: a sharp turn with %.1f to go" % [realm + 1, 100.0 - i * 0.5])
+					way = step
 
 
 ## A damaged save gives the one before it; one that makes no sense gives nothing.

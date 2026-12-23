@@ -588,7 +588,9 @@ func _explain_counter(what: String) -> void:
 		"aff":
 			var every := Siege.perk_every(s)
 			var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
-			explain("%s Affinity %s" % [s.affEl if s.affEl else "Water", J.s(s.aff)], ["Spells deal +%d%% damage. Playing a card of another element resets it to 0." % roundi(s.aff * Num.N.affDmg * 100.0), "[b]%s[/b] in %s more: %s." % [perk.name, J.s(every - fmod(s.aff, every)), perk.what]])
+			var el: String = s.affEl if s.affEl else "Water"
+			explain("%s Affinity %s" % [el, J.s(s.aff)], ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what], "The next %s comes in %s more." % [perk.name, J.s(every - fmod(s.aff, every))],
+				"Spells deal +%d%% damage. Playing a card of another element resets it to 0." % roundi(s.aff * Num.N.affDmg * 100.0)])
 
 
 func explain_wallet(what: String) -> void:

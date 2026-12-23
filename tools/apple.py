@@ -5,6 +5,7 @@
     apple.py prepare <folder>   registers the app's identifier, makes a certificate and a profile for one build, and writes them to the folder
     apple.py clean <folder>     revokes that certificate; builds that were sent keep working
     apple.py testers            makes sure the team's own test group gets every build
+    apple.py status             the latest builds: is Apple done with them, and can they be tested
 
 ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 come from the environment."""
 import base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
@@ -71,14 +72,17 @@ def token() -> str:
     return f"{text}.{b64(raw(der))}"
 
 
-def call(way: str, path: str, body=None) -> dict:
+def call(way: str, path: str, body=None, may_fail=False) -> dict:
     ask = urllib.request.Request(API + path, method=way, data=json.dumps({"data": body}).encode() if body else None,
                                  headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(ask, timeout=60) as got: return json.loads(got.read() or b"{}")
     except urllib.error.HTTPError as e:
         why = [f"{x.get('code')}: {x.get('title')}" for x in json.loads(e.read() or b"{}").get("errors", [])]  # not the details, which can name people
-        sys.exit(f"Apple refused {way} {path.split('?')[0]} ({e.code}): {'; '.join(why)}")
+        said = f"Apple refused {way} {path.split('?')[0]} ({e.code}): {'; '.join(why)}"
+        if not may_fail: sys.exit(said)
+        print(said)
+        return {"data": []}
 
 
 def link(kind: str, id: str) -> dict:
@@ -126,8 +130,25 @@ def testers():
                                      "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": groups[0]["id"]}]}}})
 
 
+def status():
+    app = call("GET", f"apps?filter[bundleId]={BUNDLE}")["data"][0]["id"]
+    builds = call("GET", f"builds?filter[app]={app}&sort=-uploadedDate&limit=5&include=buildBetaDetail")
+    test = {x["id"]: x["attributes"] for x in builds.get("included", [])}
+    for b in builds["data"]:
+        a, t = b["attributes"], test.get((b["relationships"]["buildBetaDetail"].get("data") or {}).get("id"), {})
+        print(f"::notice title=Build {a['version']}::{a['processingState']}, testers: {t.get('internalBuildState')}, sent {a['uploadedDate']}")
+    if not builds["data"]: print("::notice::Apple lists no builds yet.")
+    for g in call("GET", f"apps/{app}/betaGroups")["data"]:
+        who = call("GET", f"betaGroups/{g['id']}/betaTesters")["data"]
+        print(f"Group {g['attributes']['name']}, inside the team: {g['attributes']['isInternalGroup']}, all builds: {g['attributes'].get('hasAccessToAllBuilds')}, testers: {[x['attributes'].get('state') or x['attributes'].get('inviteType') for x in who]}")
+    for u in call("GET", f"apps/{app}/buildUploads?limit=5", may_fail=True)["data"]:  # also those that Apple turned down
+        a = u["attributes"]
+        print(f"Upload {a.get('cfBundleVersion')}: {json.dumps(a.get('state'))}")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "testers": testers()
     elif sys.argv[1] == "check": check()
+    elif sys.argv[1] == "status": status()
     elif sys.argv[1] == "key": Path(sys.argv[2]).write_text(key())
     else: {"prepare": prepare, "clean": clean}[sys.argv[1]](Path(sys.argv[2]))
