@@ -201,6 +201,7 @@ func _show_fall(beaten: bool) -> void:
 	sheet.page(false)
 	var first_win: bool = beaten or ended.gemFor.has(Siege.REALM_BOSS[s.realm] + " (realm cleared)")  # the last realm opens no other
 	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if first_win else "The castle has fallen", 96)
+	sheet._box.add_child(HomePage.prepare_button(d, castle.open))
 	sheet.say(ended.line, 38, Look.DIM)
 	if ended.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
@@ -213,13 +214,6 @@ func _show_fall(beaten: bool) -> void:
 		var info := Words.realm(d.realm)
 		sheet.say("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""), 40, Look.SEA)
 	elif first_win: sheet.say("Every realm is cleared.", 40, Look.SEA)
-	if d.meta.realms > 1.0:
-		var next := Look.deal(["Next: %s with\n%s" % [Words.realm(d.realm).name, Words.titled(d.hero)], "›"], castle.open)
-		next.custom_minimum_size.y = 150
-		for w in next.get_child(0).get_children(): w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sheet._box.add_child(next)
-	for w in HomePage.waiting(d): sheet._box.add_child(Look.deal(["@" + w[0], w[1], "›"], func(): castle.open("home" if w[2] == "rebirth" else w[2])))
-	sheet._box.add_child(Look.button("Visit the castle", castle.open))
 	sheet._box.add_child(Look.button("Rekindle", next_castle, true))
 
 

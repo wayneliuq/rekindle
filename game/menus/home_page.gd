@@ -25,15 +25,18 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(who)
 	var gap := Control.new()
-	gap.custom_minimum_size.y = 20.0 if over and d.meta.realms > 1.0 else maxf(20.0, c.size.y * 0.16 - 160.0)
+	gap.custom_minimum_size.y = 0.0 if over else maxf(20.0, c.size.y * 0.16 - 160.0)
 	box.add_child(gap)
 
-	_level(c, box)
-	_waiting(c, box)
-	if over and d.meta.realms > 1.0: _next(c, box)
-
-	box.add_child(Look.button("Rekindle" if over else "Back to the battle", func(): c.close(); if over: play.next_castle(), true))
-	if not over:
+	if over:
+		_next(c, box)
+		_spend(c, box)
+		_level(c, box)
+		c.foot.add_child(Look.button("Rekindle", func(): c.close(); play.next_castle(), true))
+	else:
+		_level(c, box)
+		_waiting(c, box)
+		box.add_child(Look.button("Back to the battle", c.close, true))
 		var move := _row("Move on", "End this siege, keep its XP and Sparks, and choose the next realm." if d.meta.realms > 1.0 else "End this siege and take its XP and Sparks to your next castle.", func(): _ask(c, "Move on?", "The siege of %s ends now. You keep the XP and Sparks it earned." % Dynasty.castle_name(d), "Move on", func(): c.close(); play.finish_siege()))
 		box.add_child(move)
 	if not Dynasty.LESSONS.all(func(l): return Dynasty.learned(d, l)):
@@ -60,11 +63,69 @@ func _level(c: Castle, box: VBoxContainer) -> void:
 	box.add_child(Parts.plate(v))
 
 
+## At the top of the screen when a castle falls: the way to everything that can be changed before the next one.
+static func prepare_button(d: Dictionary, press: Callable) -> Button:
+	var b := Look.button("", press)
+	b.custom_minimum_size.y = 170
+	for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.BRONZE, 0.4), Look.GOLD, 4, 22, 26))
+	var v := Parts.column(4)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var can := ["realm", "hero"] if d.meta.realms > 1.0 else []
+	for t in [["deck", "deck"], ["packs", "packs"], ["lab", "upgrades"]]:
+		if Castle.tab_open(d, t[0]): can.append(t[1])
+	var words := ", ".join(can)
+	for l in [Look.label("Prepare your next castle", 50, Look.PAPER, Look.bold), Look.label(words.left(1).to_upper() + words.substr(1), 34, Look.PAPER)]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	b.add_child(v)
+	var n := waiting(d).size()
+	if n: Parts.badge(b, str(n))
+	return b
+
+
+## What was earned and where to spend it, with what waits there.
+func _spend(c: Castle, box: VBoxContainer) -> void:
+	var d := c.d
+	var m: Dictionary = d.meta
+	var rows := []
+	var ready: int = m.owned.keys().filter(func(name): return _can_rank(d, name)).size()
+	if Castle.tab_open(d, "deck"): rows.append(["Deck", "Choose your 30 cards. " + ("%s can rank up." % Parts.plural(float(ready), "card") if ready else "Rank up cards with Shards."), "deck", ""])
+	if Castle.tab_open(d, "packs"): rows.append(["Packs", "Your next pack is free." if m.freePack else "%s Sparks each (you have %s)." % [J.loc(Meta.pack_price(m)), J.loc(floorf(d.embers))], "packs", Castle.waits(d, "packs")])
+	if Castle.part_open(d, "skills"): rows.append(["Skills", "%s to spend." % Parts.plural(Meta.points_free(m, d.level), "skill point"), "lab:skills", Castle.part_waits(d, "skills")])
+	if Castle.part_open(d, "research"): rows.append(["Research", "Your first project is free." if Meta.first_project_free(m) else "Lasting upgrades for Sparks.", "lab:research", Castle.part_waits(d, "research")])
+	if Castle.tab_open(d, "book") and d.claim: rows.append(["Deeds", "%s to claim." % Parts.plural(d.claim.size(), "deed"), "book:deeds", str(d.claim.size())])
+	if Dynasty.can_reincarnate(d): rows.append(["Reincarnate", "You've reached the level cap (%s)." % J.s(Meta.level_cap(m)), "rebirth", "!"])
+	for r in rows:
+		var b := _row(r[0], r[1], func(): _rebirth(c) if r[2] == "rebirth" else c.go(r[2]))
+		if r[3]: Parts.badge(b, r[3])
+		box.add_child(b)
+
+
+static func _can_rank(d: Dictionary, name: String) -> bool:
+	var cost = Meta.rank_cost(name, Meta.rank_of(d.meta, name) + 1.0)
+	return cost != null and d.meta.shards >= cost.shards and d.embers >= cost.embers
+
+
 ## The realm and the hero for the next castle.
 func _next(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var v := Parts.column(16)
 	v.add_child(Look.label("Your next castle", 44, Look.PAPER, Look.bold))
+	if d.meta.realms > 1.0: _realms(c, v)
+	if Dynasty.heroes_open(d).size() > 1:
+		for id in Dynasty.heroes_open(d):  # one to a row: name and title need the width
+			v.add_child(Parts.choices([[id, Words.titled(id), "", ""]], d.hero, func(h: String):
+				d.hero = h
+				c.changed()))
+	else: v.add_child(Look.label(Words.titled(d.hero), 38, Look.GOLD, Look.bold))
+	v.add_child(Parts.note(Words.hero(d.hero).role + ". " + Words.hero(d.hero).kit.Attack, 34))
+	if Dynasty.heroes_open(d).size() == 1: v.add_child(Parts.note("%s joins when you beat Drownmother." % Words.titled("brask"), 32))
+	box.add_child(Parts.plate(v))
+
+
+func _realms(c: Castle, v: VBoxContainer) -> void:
+	var d := c.d
 	var realms := range(int(d.meta.realms)).map(func(r): return [str(r), Words.realm(r).name, "", ""])
 	v.add_child(Parts.choices(realms, J.s(d.realm), func(r: String):
 		if d.realm != r.to_float(): d.castleIx = 0.0
@@ -72,12 +133,6 @@ func _next(c: Castle, box: VBoxContainer) -> void:
 		c.changed()))
 	var info := Words.realm(d.realm)
 	v.add_child(Parts.note(info.tag + ". " + ("Enemies here resist %s, bosses most of all." % info.resist.get_slice(" ", 0) if info.resist else "Enemies here resist nothing."), 34))
-	for id in Dynasty.heroes_open(d):  # one to a row: name and title need the width
-		v.add_child(Parts.choices([[id, Words.titled(id), "", ""]], d.hero, func(h: String):
-			d.hero = h
-			c.changed()))
-	v.add_child(Parts.note(Words.hero(d.hero).role + ". " + Words.hero(d.hero).kit.Attack, 34))
-	box.add_child(Parts.plate(v))
 
 
 static func _per(n: float) -> String:
