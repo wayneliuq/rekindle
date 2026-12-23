@@ -3841,9 +3841,9 @@ static func step(s: Dictionary, dt = null) -> void:
 		brask_tick(s, dt)
 	elif s.hero.on:
 		var h: Dictionary = s.hero
-		# Tallow wades toward the enemy nearest the walls (inside his patrol zone), else back to his post
+		# Tallis wades toward the enemy nearest the walls (inside his patrol zone), else back to his post
 		if (h.homeUntil < s.t) and (h.hp > 0.0):
-			# Tallow wades to the enemy nearest the walls in his zone, or to one attacking a tower
+			# Tallis wades to the enemy nearest the walls in his zone, or to one attacking a tower
 			var foes: Array = J.sort(live(s).filter(func(e): return ((e.y <= Num.N.heroZone) or (e.get("tgt") != null))), func(a, b): return (a.y - b.y))
 			var goal: Dictionary = ep(s, J.at(foes, 0.0)) if J.at(foes, 0.0) != null else { "x": 0.5, "y": Num.N.heroAt }
 			var dx: float = (goal.x - h.x) * Num.N.laneWidth

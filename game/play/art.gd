@@ -24,7 +24,9 @@ static func boot() -> void:
 		var its: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT + home + "manifest.json"))
 		for kind in man:
 			for name in its[kind]:
-				its[kind][name].file = home + its[kind][name].file
+				var piece: Dictionary = its[kind][name]
+				piece.file = home + piece.file
+				for c in piece.get("clips", {}).values(): c.file = home + c.file
 				man[kind][name] = its[kind][name]
 		fields.append(JSON.parse_string(FileAccess.get_file_as_string(ROOT + home + "field.json")))
 
@@ -34,6 +36,29 @@ static func tex(file: String) -> Texture2D:
 		var path := (ROOT if file.begins_with("realm") else DIR) + file
 		_kept[file] = load(path) if ResourceLoader.exists(path) else null
 	return _kept[file]
+
+
+## The picture if it is loaded; if not, it starts to load in the background and this gives null.
+static func tex_soon(file: String) -> Texture2D:
+	if _kept.has(file): return _kept[file]
+	var path := ROOT + file
+	match ResourceLoader.load_threaded_get_status(path):
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE: ResourceLoader.load_threaded_request(path)
+		ResourceLoader.THREAD_LOAD_LOADED: _kept[file] = ResourceLoader.load_threaded_get(path)
+		ResourceLoader.THREAD_LOAD_FAILED: _kept[file] = null
+	return _kept.get(file)
+
+
+## Has an enemy's motions loaded by the time it arrives.
+static func warm(piece: Dictionary) -> void:
+	for c in piece.get("clips", {}).values(): tex_soon(c.file)
+
+
+## Lets go of the bosses' pictures, except the ones named.
+static func forget_bosses(keep: Array) -> void:
+	for name in man.foes:
+		if man.foes[name].get("big") and not keep.has(name):
+			for c in man.foes[name].clips.values(): _kept.erase(c.file)
 
 
 ## Turret pictures are large; the ones a castle does not use are let go when the next one starts.
@@ -81,7 +106,9 @@ static func foe_by_id(id: String) -> Dictionary:
 
 
 static func foe(e: Dictionary, realm: float) -> Dictionary:
-	if e.get("boss"): return foe_by_id(e.boss)
+	if e.get("boss"):
+		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
+		return man.foes[e.boss + shape] if shape and man.foes.has(e.boss + shape) else foe_by_id(e.boss)
 	for look in [["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
 		if e.get(look[0]) and FOES[int(realm)].has(look[1]): return man.foes[FOES[int(realm)][look[1]]]
 	return man.foes[FOES[int(realm)].mob]

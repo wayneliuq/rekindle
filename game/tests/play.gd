@@ -29,6 +29,9 @@ func pictures() -> void:
 		for w in range(10, 101, 10):
 			var b: String = Siege.boss_at(float(realm), float(w)).name
 			if not Art.man.foes.has(Art.BOSSES.get(b, b)): wrong("no picture of " + b)
+	for name in Art.man.foes:
+		for clip in Art.man.foes[name].get("clips", {}).values():
+			if not ResourceLoader.exists(Art.ROOT + clip.file): wrong("no picture " + clip.file)
 	for c in Cards.CARDS:
 		if c.get("fused"): continue
 		if Art.card(c.name) == null: wrong("no card picture of " + c.name)
@@ -47,6 +50,13 @@ func saves() -> void:
 	if J.load_text(KEY) != "{\"n\":1}": wrong("a damaged save does not fall back to the one before")
 	J.erase_text(KEY)
 	if J.load_text(KEY) != null: wrong("an erased save is still there")
+	# The hero saved as "tallow" is shown as Tallis: the id stays, so older saves keep their hero.
+	var d := Dynasty.new_dynasty()
+	d.level = 9.0
+	if Dynasty.load_dynasty(J.json(d)).hero != "tallow": wrong("an older castle save lost its hero")
+	var old = Siege.load_siege(Siege.save_siege(begin(0)))
+	if old == null or old.heroId != "tallow": wrong("an older siege save lost its hero")
+	if J.data("heroes.json").filter(func(h): return h.id == "tallow" and h.name == "Tallis").size() != 1: wrong("no hero called Tallis")
 	for junk in ["{", "null", "[]", "{}", "{\"wave\":3}"]:
 		if Siege.load_siege(junk) != null: wrong("a siege was loaded from " + junk)
 

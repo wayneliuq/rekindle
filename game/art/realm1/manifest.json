@@ -113,101 +113,510 @@
  },
  "foes": {
   "Drowned": {
-   "file": "foes/drowned.webp",
-   "cols": 12,
-   "rows": 10,
-   "frames": 24,
-   "headings": [
-    0.0,
-    0.58,
-    1.16,
-    -0.58,
-    -1.16
-   ],
-   "ax": 82.9,
-   "ay": 132.7,
+   "file": "foes/drowned-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 104.5,
+   "ay": 140.1,
    "unit": 4.8,
-   "tall": 25.0
+   "frames": 24,
+   "tall": 26.3,
+   "pace": 13.5,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/drowned-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.5,
+     "ay": 140.1,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/drowned-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 102.5,
+     "ay": 124.1,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/drowned-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.5,
+     "ay": 167.1,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/drowned-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.5,
+     "ay": 166.1,
+     "unit": 4.8
+    }
+   }
   },
   "Harpooner": {
-   "file": "foes/harpooner.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 42.0,
-   "ay": 114.0,
-   "unit": 6.0,
-   "tall": 19.0
+   "file": "foes/harpooner-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 125.0,
+   "ay": 159.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 30.0,
+   "pace": 13.64,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/harpooner-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 125.0,
+     "ay": 159.9,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/harpooner-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 127.0,
+     "ay": 163.9,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/harpooner-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 125.0,
+     "ay": 142.9,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/harpooner-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 125.0,
+     "ay": 160.9,
+     "unit": 4.8
+    }
+   }
   },
   "Mist Eel": {
-   "file": "foes/mist-eel.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 42.0,
-   "ay": 132.0,
-   "unit": 6.0,
-   "tall": 22.0
+   "file": "foes/mist-eel-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 127.0,
+   "ay": 205.7,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 38.6,
+   "pace": 24.0,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/mist-eel-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 127.0,
+     "ay": 205.7,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/mist-eel-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 149.0,
+     "ay": 152.7,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/mist-eel-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 202.0,
+     "ay": 132.7,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/mist-eel-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 145.0,
+     "ay": 183.7,
+     "unit": 4.8
+    }
+   }
   },
   "Reef Crab": {
-   "file": "foes/reef-crab.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 54.0,
-   "ay": 72.0,
-   "unit": 6.0,
-   "tall": 12.0
+   "file": "foes/reef-crab-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 123.0,
+   "ay": 88.7,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 16.6,
+   "pace": 9.33,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/reef-crab-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 123.0,
+     "ay": 88.7,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/reef-crab-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 148.0,
+     "ay": 102.7,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/reef-crab-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 113.0,
+     "ay": 102.7,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/reef-crab-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 123.0,
+     "ay": 99.7,
+     "unit": 4.8
+    }
+   }
   },
   "Skerrow": {
-   "file": "foes/skerrow.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 189.0,
-   "ay": 252.0,
-   "unit": 6.0,
-   "tall": 42.0
+   "file": "foes/skerrow-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 177.86,
+   "ay": 298.37,
+   "unit": 4.0849,
+   "frames": 24,
+   "tall": 65.7,
+   "pace": 41.33,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/skerrow-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 177.86,
+     "ay": 298.37,
+     "unit": 4.0849
+    },
+    "w1": {
+     "file": "foes/skerrow-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 198.81,
+     "ay": 208.66,
+     "unit": 4.0781
+    },
+    "w2": {
+     "file": "foes/skerrow-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 236.1,
+     "ay": 222.17,
+     "unit": 4.0765
+    },
+    "h": {
+     "file": "foes/skerrow-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 178.48,
+     "ay": 290.32,
+     "unit": 4.0794
+    }
+   }
   },
   "Skerrow's Brood": {
-   "file": "foes/skerrow-s-brood.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 135.0,
-   "ay": 204.0,
-   "unit": 6.0,
-   "tall": 34.0
+   "file": "foes/skerrow-s-brood-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 91.91,
+   "ay": 158.13,
+   "unit": 4.0851,
+   "frames": 24,
+   "tall": 34.8,
+   "pace": 24.36,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/skerrow-s-brood-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 91.91,
+     "ay": 158.13,
+     "unit": 4.0851
+    },
+    "w1": {
+     "file": "foes/skerrow-s-brood-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 109.01,
+     "ay": 101.17,
+     "unit": 4.0877
+    },
+    "w2": {
+     "file": "foes/skerrow-s-brood-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 153.67,
+     "ay": 114.45,
+     "unit": 4.0752
+    },
+    "h": {
+     "file": "foes/skerrow-s-brood-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 93.43,
+     "ay": 151.87,
+     "unit": 4.077
+    }
+   }
   },
   "Barnacus": {
-   "file": "foes/barnacus.webp",
-   "cols": 2,
-   "rows": 1,
-   "frames": 2,
-   "ax": 147.5,
-   "ay": 225.0,
-   "unit": 5.0,
-   "tall": 45.0
+   "file": "foes/barnacus-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 176.89,
+   "ay": 155.21,
+   "unit": 4.0821,
+   "frames": 24,
+   "tall": 34.2,
+   "pace": 16.67,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/barnacus-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 176.89,
+     "ay": 155.21,
+     "unit": 4.0821
+    },
+    "w1": {
+     "file": "foes/barnacus-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 174.13,
+     "ay": 158.42,
+     "unit": 4.0773
+    },
+    "w2": {
+     "file": "foes/barnacus-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 170.92,
+     "ay": 160.29,
+     "unit": 4.0816
+    },
+    "h": {
+     "file": "foes/barnacus-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 179.19,
+     "ay": 166.87,
+     "unit": 4.0763
+    }
+   }
   },
   "Hullgrim": {
-   "file": "foes/hullgrim.webp",
-   "cols": 2,
-   "rows": 1,
-   "frames": 2,
-   "ax": 144.0,
-   "ay": 330.0,
-   "unit": 6.0,
-   "tall": 55.0
+   "file": "foes/hullgrim-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 191.41,
+   "ay": 204.34,
+   "unit": 4.0834,
+   "frames": 24,
+   "tall": 45.0,
+   "pace": 18.55,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/hullgrim-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 191.41,
+     "ay": 204.34,
+     "unit": 4.0834
+    },
+    "w1": {
+     "file": "foes/hullgrim-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 186.35,
+     "ay": 253.75,
+     "unit": 4.0845
+    },
+    "w2": {
+     "file": "foes/hullgrim-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 190.49,
+     "ay": 228.08,
+     "unit": 4.082
+    },
+    "h": {
+     "file": "foes/hullgrim-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 209.34,
+     "ay": 275.04,
+     "unit": 4.0847
+    }
+   }
   },
   "Drownmother": {
-   "file": "foes/drownmother.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 205.0,
-   "ay": 440.0,
-   "unit": 5.0,
-   "tall": 88.0
+   "file": "foes/drownmother-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 226.79,
+   "ay": 183.22,
+   "unit": 4.0772,
+   "frames": 24,
+   "tall": 40.4,
+   "pace": 32.0,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/drownmother-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 226.79,
+     "ay": 183.22,
+     "unit": 4.0772
+    },
+    "w1": {
+     "file": "foes/drownmother-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 189.57,
+     "ay": 195.27,
+     "unit": 4.0804
+    },
+    "w2": {
+     "file": "foes/drownmother-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 200.6,
+     "ay": 205.44,
+     "unit": 4.08
+    },
+    "h": {
+     "file": "foes/drownmother-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 185.42,
+     "ay": 225.99,
+     "unit": 4.0827
+    }
+   }
+  },
+  "Drownmother II": {
+   "file": "foes/drownmother-ii-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 227.71,
+   "ay": 253.11,
+   "unit": 4.0784,
+   "frames": 24,
+   "tall": 55.9,
+   "pace": 16.0,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/drownmother-ii-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 227.71,
+     "ay": 253.11,
+     "unit": 4.0784
+    },
+    "w1": {
+     "file": "foes/drownmother-ii-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 197.37,
+     "ay": 244.07,
+     "unit": 4.0835
+    },
+    "w2": {
+     "file": "foes/drownmother-ii-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 227.71,
+     "ay": 253.96,
+     "unit": 4.0784
+    },
+    "h": {
+     "file": "foes/drownmother-ii-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 227.71,
+     "ay": 283.7,
+     "unit": 4.0784
+    }
+   }
+  },
+  "Drownmother III": {
+   "file": "foes/drownmother-iii-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 295.16,
+   "ay": 326.29,
+   "unit": 4.0829,
+   "frames": 24,
+   "tall": 71.9,
+   "pace": 19.0,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/drownmother-iii-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 295.16,
+     "ay": 326.29,
+     "unit": 4.0829
+    },
+    "w1": {
+     "file": "foes/drownmother-iii-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 294.24,
+     "ay": 315.16,
+     "unit": 4.0819
+    },
+    "w2": {
+     "file": "foes/drownmother-iii-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 298.37,
+     "ay": 326.94,
+     "unit": 4.0803
+    },
+    "h": {
+     "file": "foes/drownmother-iii-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 295.16,
+     "ay": 364.57,
+     "unit": 4.0829
+    }
+   }
   }
  },
  "props": {
@@ -333,14 +742,6 @@
   }
  },
  "standins": [
-  "foes/harpooner.webp",
-  "foes/mist-eel.webp",
-  "foes/reef-crab.webp",
-  "foes/skerrow.webp",
-  "foes/skerrow-s-brood.webp",
-  "foes/barnacus.webp",
-  "foes/hullgrim.webp",
-  "foes/drownmother.webp",
   "foes/tallow-walk.webp",
   "foes/tallow-idle.webp",
   "foes/tallow-attack.webp",

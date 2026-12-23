@@ -7,6 +7,7 @@ const MAP := Vector2(260, 353)
 const SHOWN := 353.7  ## how much of its height must be above the dock
 const TILT := deg_to_rad(50.0)  ## the camera looks down at this angle
 const FPS := 24.0
+const WALL := [306.0, 326.0, 326.0]  ## how far down each map its wall begins
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
@@ -28,6 +29,7 @@ var running := true
 var _seen := {}  ## enemy id -> where it is drawn, its heading, its flash and the damage number collecting on it
 var _towers := {}  ## turret uid -> when it last fired
 var _shots: Array[Dictionary] = []
+var _boss_art = null  ## the bosses whose pictures are loaded
 var _marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
@@ -108,6 +110,17 @@ func site_art(site: Variant) -> Vector2:
 	return _up(RealmMap.map_of(s.realm).sites[site].pt)
 
 
+## Where an enemy at a point of the rules stands: they stop at the back of the wall and spread out a little along it.
+func _foe_at(p: Dictionary, id := 0) -> Vector2:
+	var at := _road(p)
+	var past: float = at.y - WALL[int(s.realm)]
+	if past <= 0.0: return at
+	var way: float = RealmMap.map_of(s.realm).paths[0][-2].x * 236.6 + 11.7 if s.realm == 0.0 else at.x
+	at.x = way + (at.x - way) * 0.3
+	at.y -= past
+	return at + Vector2(((id * 7) % 5 - 2) * 4.0, -((id * 3) % 5) * 5.0) * minf(1.0, past / 20.0)
+
+
 ## A point on the road, lifted where the road crosses a bridge.
 func _road(p: Dictionary) -> Vector2:
 	var at := art(p)
@@ -173,7 +186,7 @@ func eat(ev: Dictionary) -> void:
 		"lob": _shoot(ev, ev.flight)
 		"eshot":
 			var to := art({ "x": ev.x2, "y": maxf(ev.y2, 1.0) })
-			_shots.append({ "kind": "harpoon", "from": art(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28 })
+			_shots.append({ "kind": "harpoon", "from": _foe_at(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28 })
 		"hit":
 			var m = _seen.get(ev.get("id"))
 			if m:
@@ -183,7 +196,7 @@ func eat(ev: Dictionary) -> void:
 				if m.sum_t <= 0.0: m.sum_t = 0.45
 		"kill":
 			if not ev.boss: Sound.play("kill")
-			var at := art(ev)
+			var at := _foe_at(ev)
 			for i in (26 if ev.boss else 7):
 				var a := randf() * TAU
 				_drops.add(at + Vector2(cos(a) * 3, -randf_range(2, 14)), Vector2(cos(a) * 22, sin(a) * 9 - 14), randf_range(0.4, 0.9), randf_range(3, 7) * (2.0 if ev.boss else 1.0), 1, 10.0)
@@ -205,7 +218,7 @@ func eat(ev: Dictionary) -> void:
 			shake(0.7)
 		"hero": if ev.what == "sweep": _hero.hit = _now
 		"steam":
-			for i in 8: _drops.add(art(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
+			for i in 8: _drops.add(_foe_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
 		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], GOLD)
 
 
@@ -229,7 +242,7 @@ func shake(n: float) -> void:
 
 
 func _shoot(ev: Dictionary, flight: float) -> void:
-	var to := art(ev) - Vector2(0, 8)
+	var to := _foe_at(ev) - Vector2(0, 8)
 	if ev.slot < 0.0:
 		_hero.hit = _now
 		return
@@ -276,7 +289,7 @@ func _everywhere(name: String) -> void:
 	var all := Siege.live(s)
 	all.sort_custom(func(a, b): return a.y < b.y)
 	for e in all:
-		var at := _road(Siege.ep(s, e))
+		var at := _foe_at(Siege.ep(s, e))
 		if spots.size() < 4 and spots.all(func(q): return q.distance_to(at) > 48.0): spots.append(at)
 	for at in spots: _burst(name, at, Vector2(22, 14))
 
@@ -294,15 +307,17 @@ func tick(dt: float, real: float) -> void:
 	_shake = maxf(0.0, _shake - real * 2.2)
 	_world.scale = Vector2.ONE * k
 	_world.position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * _shake * 14.0 + Vector2(left, top)
+	_bosses()
 	var here := {}
 	for e in Siege.alive(s):
-		var at := _road(Siege.ep(s, e))
+		var at := _foe_at(Siege.ep(s, e), 0 if e.get("boss") else int(e.id))
 		var m = _seen.get(e.id)
-		if m == null: m = { "at": at, "heading": 0.0, "row": 0, "flash": 0.0, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
+		if m == null: m = { "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
 		var move: Vector2 = at - m.was
 		m.was = m.was.lerp(at, minf(1.0, dt * 6.0))
 		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
 		if move.length() > 0.15: m.heading = lerp_angle(m.heading, atan2(move.x, move.y / sin(TILT)), minf(1.0, dt * 6.0))
+		_stride(e, m, at, dt)
 		m.flash = maxf(0.0, m.flash - dt * 5.0)
 		if m.sum_t > 0.0:
 			m.sum_t -= dt
@@ -337,6 +352,36 @@ func tick(dt: float, real: float) -> void:
 			else: _drops.add(p, Vector2(-22, 150), 0.3, randf_range(0.6, 1.0), 0, 0.0, 0.0, 4.0)
 		_drops.paint = 0
 	for n in [_floor, _units, _air, _over]: n.queue_redraw()
+
+
+## Its legs move as far as the ground it covers; standing still, it attacks.
+func _stride(e: Dictionary, m: Dictionary, at: Vector2, dt: float) -> void:
+	var piece := Art.foe(e, s.realm)
+	if dt <= 0.0 or not piece.has("clips"): return
+	var by: Vector2 = at - m.get("last", at)
+	m.last = at
+	var went := Vector2(by.x, by.y / sin(TILT)).length()
+	m.still = 0.0 if went > 0.0 else m.still + dt
+	var stunned := Siege.stacks(s, e, "stun") > 0.0
+	var hits: bool = not stunned and (m.still > 0.2 or e.get("shotT", 0.0) > s.t)
+	if hits != m.get("hits", false): m.step = 0.0
+	m.hits = hits
+	if hits: m.step += dt * FPS
+	elif not stunned: m.step += minf(went / piece.pace, dt * 2.0) * FPS
+
+
+## Boss pictures load two waves ahead and go when the boss is gone.
+func _bosses() -> void:
+	var keep := []
+	var w: float = ceilf(s.wave / 10.0) * 10.0
+	if w > 0.0 and w - s.wave <= 2.0: keep.append(Siege.boss_at(s.realm, w).name)
+	for e in s.enemies:
+		if e.get("boss") and not e.dead: keep.append(e.boss)
+	for name in keep.duplicate(): keep.append_array([name + " II", name + " III"])
+	if keep == _boss_art: return
+	_boss_art = keep
+	Art.forget_bosses(keep)
+	for name in keep: Art.warm(Art.man.foes.get(name, {}))
 
 
 func _fly(x: Dictionary, dt: float) -> void:
@@ -531,11 +576,17 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	var deep := Siege.under(s, e)
 	var piece: Dictionary = Art.man.foes["Burrow"] if deep else Art.foe(e, s.realm)
 	var frame := int(_now * 6.0 + e.id) % int(piece.frames)
-	if piece.has("headings"):
-		var row := 0
-		for i in piece.headings.size():
-			if absf(piece.headings[i] - m.heading) < absf(piece.headings[row] - m.heading): row = i
-		frame = row * int(piece.frames) + int((_now * 0.85 + e.id * 0.37) * FPS) % int(piece.frames)
+	var tall: float = piece.tall
+	if piece.has("clips"):
+		var want: String = "h" if m.get("hits", false) else "w1" if m.heading < -0.52 else "w2" if m.heading > 0.52 else "w0"
+		frame = int(m.step) % 24
+		var clip := {}
+		for c in [want, "w0", "w1", "w2", "h"]:  # until the right one is loaded, any that is
+			if Art.tex_soon(piece.clips[c].file):
+				clip = piece.clips[c]
+				break
+		if clip.is_empty(): return
+		piece = clip
 	else: _oval(_units, m.at, Vector2(piece.tall * 0.42, piece.tall * 0.2), Color(0, 0, 0, 0.35))
 	var tint := Color.WHITE
 	if Siege.stacks(s, e, "soak") > 0.0: tint = Color(0.72, 0.92, 1.12)
@@ -550,12 +601,12 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	var on := {}
 	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
 	if on.scorch: _mark("scorch", m.at - Vector2(0, 1))
-	if on.cinder: _mark("cinder", m.at - Vector2(0, piece.tall * big * 0.7))
+	if on.cinder: _mark("cinder", m.at - Vector2(0, tall * big * 0.7))
 	if on.thorns and on.soak and on.stun: _mark("mire", m.at - Vector2(0, 2))
-	if on.thorns and on.burn: _mark("briarfire", m.at - Vector2(0, piece.tall * big * 0.55))
-	elif on.burn: _mark("burn", m.at - Vector2(0, piece.tall * big * 0.45))
-	elif on.thorns: _mark("thorns", m.at - Vector2(0, piece.tall * big * 0.3))
-	if on.seeded: _mark("seeded", m.at - Vector2(0, piece.tall * big * 0.75))
+	if on.thorns and on.burn: _mark("briarfire", m.at - Vector2(0, tall * big * 0.55))
+	elif on.burn: _mark("burn", m.at - Vector2(0, tall * big * 0.45))
+	elif on.thorns: _mark("thorns", m.at - Vector2(0, tall * big * 0.3))
+	if on.seeded: _mark("seeded", m.at - Vector2(0, tall * big * 0.75))
 
 
 ## What a status looks like on an enemy.

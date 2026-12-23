@@ -125,7 +125,7 @@ func start_siege(resume := false) -> void:
 		J.erase_text(SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
 		s = new_siege()
-		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(_hero().name, _hero().lines.arrive)
+		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(Words.titled(s.heroId), _hero().lines.arrive)
 	_bonus_seen = 0
 	_fort = s.fort.hp
 	field.start(s)
@@ -201,6 +201,7 @@ func _show_fall(beaten: bool) -> void:
 	sheet.page(false)
 	var first_win: bool = beaten or ended.gemFor.has(Siege.REALM_BOSS[s.realm] + " (realm cleared)")  # the last realm opens no other
 	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if first_win else "The castle has fallen", 96)
+	sheet._box.add_child(HomePage.prepare_button(d, castle.open))
 	sheet.say(ended.line, 38, Look.DIM)
 	if ended.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
@@ -208,14 +209,11 @@ func _show_fall(beaten: bool) -> void:
 	else: sheet.say("Level %s · %s / %s XP to the next level" % [J.s(d.level), Look.short(d.xp), Look.short(Num.level_cost(d.level))], 40)
 	sheet.totals([[J.s(ended.wave), "Wave · new best" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.gems), "Gems", "gems"]] if ended.gems else []))
 	if ended.gems: sheet.say("First kill: " + ", ".join(ended.gemFor), 36, Look.DIM)
-	if d.sieges == 1.0: sheet.say("An old lighthouse keeper has seen the fires. He joins you at your next castle.", 40, Look.SEA)
+	if d.sieges == 1.0: sheet.say(Words.titled("tallow") + ", has seen the fires. He joins you at your next castle.", 40, Look.SEA)
 	if beaten:
 		var info := Words.realm(d.realm)
-		sheet.say("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" Brask the glassblower can now join you." if d.realm == 1.0 else ""), 40, Look.SEA)
+		sheet.say("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""), 40, Look.SEA)
 	elif first_win: sheet.say("Every realm is cleared.", 40, Look.SEA)
-	if d.meta.realms > 1.0: sheet._box.add_child(Look.deal(["Next: %s with %s" % [Words.realm(d.realm).name, Words.hero(d.hero).name], "›"], castle.open))
-	for w in HomePage.waiting(d): sheet._box.add_child(Look.deal(["@" + w[0], w[1], "›"], func(): castle.open("home" if w[2] == "rebirth" else w[2])))
-	sheet._box.add_child(Look.button("Visit the castle", castle.open))
 	sheet._box.add_child(Look.button("Rekindle", next_castle, true))
 
 
@@ -287,7 +285,7 @@ func _eat(ev: Dictionary) -> void:
 			Sound.play("boss-dead" if ev.boss else "cleared")
 			flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), " · ".join(gain), Look.GOLD)
 		"todeck": flash(ev.name, "Added to your deck")
-		"hero": if ev.what == "home": speak(_hero().name, _hero().lines.home)
+		"hero": if ev.what == "home": speak(Words.titled(s.heroId), _hero().lines.home)
 
 
 func _income() -> void:
@@ -462,7 +460,7 @@ func _teach(l: String, words: String) -> void:
 	if not Dynasty.learn(d, l): return
 	var kinds := TYPE_LESSON.keys().filter(func(k): return TYPE_LESSON[k] == l)
 	if kinds: Siege.shuffle_in(s, Cards.STARTER_DECK.filter(func(n): return kinds.has(Cards.CARD[n].type)))
-	speak(_hero().name if s.hero.on else "Castellan", words, true)
+	speak(Words.titled(s.heroId) if s.hero.on else "Castellan", words, true)
 	save()
 
 

@@ -1,7 +1,7 @@
 [
  {
   "id": "tallow",
-  "name": "Tallow",
+  "name": "Tallis",
   "tag": "Ancient Lighthouse Keeper",
   "collection": "vaelbrine",
   "role": "Slow melee blocker",
@@ -22,7 +22,7 @@
    {
     "rank": 2,
     "name": "Moorings",
-    "text": "Tap a turret to station Tallow beside it: it counts as that turret's Neighbour, and the turret fires 25% faster. Move it once per wave."
+    "text": "Tap a turret to station Tallis beside it: it counts as that turret's Neighbour, and the turret fires 25% faster. Move it once per wave."
    },
    {
     "rank": 3,
@@ -37,7 +37,7 @@
    {
     "rank": 5,
     "name": "Last Tide",
-    "text": "Once per siege, when the fortress would fall, Tallow drags every enemy back to the top and heals the fortress by 30%, then is knocked out until next wave."
+    "text": "Once per siege, when the fortress would fall, Tallis drags every enemy back to the top and heals the fortress by 30%, then is knocked out until next wave."
    }
   ],
   "lines": {
@@ -56,7 +56,7 @@
   "unlock": "Beat Drownmother",
   "deed": "Damage dealt to mini-bosses and bosses",
   "kit": {
-   "Health": "Fragile, about 60% of Tallow's. At 0% goes home, sits out the rest of that wave and the next one, then returns at full health.",
+   "Health": "Fragile, about 60% of Tallis's. At 0% goes home, sits out the rest of that wave and the next one, then returns at full health.",
    "Speed": "Medium. Stays near the walls and steps back from enemies that reach him.",
    "Attack": "Molten Lob: ranged, single target, always the enemy with the most health. Inflicts Burn 1.",
    "Trait": "Searing Focus: each hit in a row on one target deals +10% more, up to +100%."
