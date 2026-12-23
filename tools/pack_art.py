@@ -138,6 +138,7 @@ class Realm:
     def effects(self, page: Path, names: dict):
         """Spells on the map, hits (hit:) and shots (shot:, one picture for each of 16 directions, counter-clockwise from the right)."""
         for key, m in json.loads((page / "meta.json").read_text()).items():
+            if self.home != "realm1" and key in ("p_stone", "p_arrow", "hitstone"): continue  # copies of realm 1's
             name = f"spell:{names[key]}" if key in names else f"shot:{key[2:]}" if key.startswith("p_") else f"hit:{key[3:].strip('_')}"
             to = f"props/fx-{key.replace('_', '-')}.webp"
             shutil.copy(page / f"img/{key}.webp", self.out / to)

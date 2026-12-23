@@ -1,532 +1,1273 @@
 {
- "map": "map.webp",
  "turrets": {
   "Bramble Post": {
-   "file": "turrets/bramble-post.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/bramble-post-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 132.7,
+   "ay": 181.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 37.7,
+   "clips": {
+    "i": {
+     "file": "turrets/bramble-post-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 132.7,
+     "ay": 181.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/bramble-post-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 132.7,
+     "ay": 184.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Thornback": {
-   "file": "turrets/thornback.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/thornback-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 134.7,
+   "ay": 145.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 30.2,
+   "clips": {
+    "i": {
+     "file": "turrets/thornback-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 134.7,
+     "ay": 145.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/thornback-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.7,
+     "ay": 183.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Stone Sling": {
-   "file": "turrets/stone-sling.webp",
+   "file": "turrets/stone-sling-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 4,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "rows": 3,
+   "ax": 134.7,
+   "ay": 129.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 26.9,
+   "clips": {
+    "i": {
+     "file": "turrets/stone-sling-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 134.7,
+     "ay": 129.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/stone-sling-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 134.7,
+     "ay": 148.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Bramble Seed": {
-   "file": "turrets/bramble-seed.webp",
-   "cols": 5,
-   "rows": 1,
-   "frames": 5,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 1,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/bramble-seed-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 131.7,
+   "ay": 95.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 19.8,
+   "clips": {
+    "i": {
+     "file": "turrets/bramble-seed-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 131.7,
+     "ay": 95.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/bramble-seed-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 131.7,
+     "ay": 95.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Thistle Seed": {
-   "file": "turrets/thistle-seed.webp",
-   "cols": 5,
-   "rows": 1,
-   "frames": 5,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 1,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/thistle-seed-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 131.7,
+   "ay": 93.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 19.4,
+   "clips": {
+    "i": {
+     "file": "turrets/thistle-seed-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 131.7,
+     "ay": 93.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/thistle-seed-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 131.7,
+     "ay": 93.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Oak Seed": {
-   "file": "turrets/oak-seed.webp",
-   "cols": 5,
-   "rows": 1,
-   "frames": 5,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 1,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/oak-seed-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 133.7,
+   "ay": 98.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 20.4,
+   "clips": {
+    "i": {
+     "file": "turrets/oak-seed-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 133.7,
+     "ay": 98.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/oak-seed-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 133.7,
+     "ay": 102.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Harrow Engine": {
-   "file": "turrets/harrow-engine.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/harrow-engine-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 138.7,
+   "ay": 190.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 39.6,
+   "clips": {
+    "i": {
+     "file": "turrets/harrow-engine-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 138.7,
+     "ay": 190.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/harrow-engine-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 154.7,
+     "ay": 227.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Scythe Wheel": {
-   "file": "turrets/scythe-wheel.webp",
+   "file": "turrets/scythe-wheel-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 4,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "rows": 3,
+   "ax": 134.7,
+   "ay": 207.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 43.1,
+   "clips": {
+    "i": {
+     "file": "turrets/scythe-wheel-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 134.7,
+     "ay": 207.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/scythe-wheel-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 134.7,
+     "ay": 207.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Elder Hedge": {
-   "file": "turrets/elder-hedge.webp",
+   "file": "turrets/elder-hedge-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 4,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "rows": 3,
+   "ax": 136.7,
+   "ay": 176.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 36.7,
+   "clips": {
+    "i": {
+     "file": "turrets/elder-hedge-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.7,
+     "ay": 176.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/elder-hedge-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 139.7,
+     "ay": 209.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Rootwork Mortar": {
-   "file": "turrets/rootwork-mortar.webp",
+   "file": "turrets/rootwork-mortar-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 4,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "rows": 3,
+   "ax": 142.7,
+   "ay": 115.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 24.0,
+   "clips": {
+    "i": {
+     "file": "turrets/rootwork-mortar-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 142.7,
+     "ay": 115.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/rootwork-mortar-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 148.7,
+     "ay": 116.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Windmill Battery": {
-   "file": "turrets/windmill-battery.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/windmill-battery-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 136.7,
+   "ay": 168.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 35.0,
+   "clips": {
+    "i": {
+     "file": "turrets/windmill-battery-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.7,
+     "ay": 168.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/windmill-battery-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.7,
+     "ay": 169.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Thistle Spitter": {
-   "file": "turrets/thistle-spitter.webp",
-   "cols": 6,
-   "rows": 1,
-   "frames": 6,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 2,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/thistle-spitter-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 132.7,
+   "ay": 143.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 29.8,
+   "clips": {
+    "i": {
+     "file": "turrets/thistle-spitter-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 132.7,
+     "ay": 143.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/thistle-spitter-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 132.7,
+     "ay": 151.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Warden Oak": {
-   "file": "turrets/warden-oak.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/warden-oak-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 136.7,
+   "ay": 208.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 43.3,
+   "clips": {
+    "i": {
+     "file": "turrets/warden-oak-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.7,
+     "ay": 208.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/warden-oak-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 137.7,
+     "ay": 212.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   }
  },
  "foes": {
   "Ploughman": {
-   "file": "foes/ploughman.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 45.0,
-   "ay": 115.0,
-   "unit": 5.0,
-   "tall": 23.0
+   "file": "foes/ploughman-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 98.0,
+   "ay": 98.6,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 18.5,
+   "pace": 10.06,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/ploughman-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 98.0,
+     "ay": 98.6,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/ploughman-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 95.0,
+     "ay": 125.6,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/ploughman-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 93.0,
+     "ay": 101.6,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/ploughman-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 93.0,
+     "ay": 167.6,
+     "unit": 4.8
+    }
+   }
   },
   "Scarecrow": {
-   "file": "foes/scarecrow.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 50.0,
-   "ay": 125.0,
-   "unit": 5.0,
-   "tall": 25.0
+   "file": "foes/scarecrow-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 98.0,
+   "ay": 128.7,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 24.1,
+   "pace": 10.28,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/scarecrow-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 98.0,
+     "ay": 128.7,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/scarecrow-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 96.0,
+     "ay": 134.7,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/scarecrow-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 100.0,
+     "ay": 136.7,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/scarecrow-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 98.0,
+     "ay": 148.7,
+     "unit": 4.8
+    }
+   }
   },
   "Field Hare": {
-   "file": "foes/field-hare.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 55.0,
-   "ay": 65.0,
-   "unit": 5.0,
-   "tall": 13.0
+   "file": "foes/field-hare-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 68.5,
+   "ay": 140.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 26.2,
+   "pace": 19.86,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/field-hare-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 68.5,
+     "ay": 140.0,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/field-hare-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 71.5,
+     "ay": 84.0,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/field-hare-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 121.5,
+     "ay": 83.0,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/field-hare-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 68.5,
+     "ay": 138.0,
+     "unit": 4.8
+    }
+   }
   },
   "Plough Ox": {
-   "file": "foes/plough-ox.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 65.0,
-   "ay": 105.0,
-   "unit": 5.0,
-   "tall": 21.0
+   "file": "foes/plough-ox-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 102.0,
+   "ay": 104.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 19.7,
+   "pace": 12.36,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/plough-ox-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 102.0,
+     "ay": 104.9,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/plough-ox-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 101.0,
+     "ay": 94.9,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/plough-ox-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 101.0,
+     "ay": 95.9,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/plough-ox-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 102.0,
+     "ay": 109.9,
+     "unit": 4.8
+    }
+   }
   },
   "Burrow": {
-   "file": "foes/burrow.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 50.0,
-   "ay": 45.0,
-   "unit": 5.0,
-   "tall": 9.0
+   "file": "foes/burrow-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 66.0,
+   "ay": 88.3,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 16.6,
+   "pace": 9.5,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/burrow-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 66.0,
+     "ay": 88.3,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/burrow-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 67.0,
+     "ay": 89.3,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/burrow-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 106.0,
+     "ay": 88.3,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/burrow-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 76.0,
+     "ay": 106.3,
+     "unit": 4.8
+    }
+   }
   },
   "The Yoke": {
-   "file": "foes/the-yoke.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 145.0,
-   "ay": 195.0,
-   "unit": 5.0,
-   "tall": 39.0
+   "file": "foes/the-yoke-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 221.71,
+   "ay": 174.74,
+   "unit": 4.0775,
+   "frames": 24,
+   "tall": 38.6,
+   "pace": 22.84,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/the-yoke-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 221.71,
+     "ay": 174.74,
+     "unit": 4.0775
+    },
+    "w1": {
+     "file": "foes/the-yoke-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 272.98,
+     "ay": 174.08,
+     "unit": 4.082
+    },
+    "w2": {
+     "file": "foes/the-yoke-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 228.03,
+     "ay": 166.51,
+     "unit": 4.0841
+    },
+    "h": {
+     "file": "foes/the-yoke-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 221.71,
+     "ay": 187.48,
+     "unit": 4.0775
+    }
+   }
   },
   "The Tattered Man": {
-   "file": "foes/the-tattered-man.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 145.0,
-   "ay": 305.0,
-   "unit": 5.0,
-   "tall": 61.0
+   "file": "foes/the-tattered-man-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 185.16,
+   "ay": 270.35,
+   "unit": 4.0769,
+   "frames": 24,
+   "tall": 59.7,
+   "pace": 12.5,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/the-tattered-man-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 185.16,
+     "ay": 270.35,
+     "unit": 4.0769
+    },
+    "w1": {
+     "file": "foes/the-tattered-man-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.76,
+     "ay": 271.73,
+     "unit": 4.0849
+    },
+    "w2": {
+     "file": "foes/the-tattered-man-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 164.03,
+     "ay": 280.72,
+     "unit": 4.0794
+    },
+    "h": {
+     "file": "foes/the-tattered-man-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 214.0,
+     "ay": 270.3,
+     "unit": 4.0762
+    }
+   }
   },
   "Coulter the Ploughman": {
-   "file": "foes/coulter-the-ploughman.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 155.0,
-   "ay": 275.0,
-   "unit": 5.0,
-   "tall": 55.0
+   "file": "foes/coulter-the-ploughman-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 195.68,
+   "ay": 142.16,
+   "unit": 4.0837,
+   "frames": 24,
+   "tall": 31.3,
+   "pace": 20.4,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/coulter-the-ploughman-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 195.68,
+     "ay": 142.16,
+     "unit": 4.0837
+    },
+    "w1": {
+     "file": "foes/coulter-the-ploughman-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 201.65,
+     "ay": 219.61,
+     "unit": 4.0841
+    },
+    "w2": {
+     "file": "foes/coulter-the-ploughman-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 195.68,
+     "ay": 191.51,
+     "unit": 4.0837
+    },
+    "h": {
+     "file": "foes/coulter-the-ploughman-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 201.65,
+     "ay": 253.64,
+     "unit": 4.0841
+    }
+   }
   },
   "The Gleaners": {
-   "file": "foes/the-gleaners.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 95.0,
-   "ay": 165.0,
-   "unit": 5.0,
-   "tall": 33.0
+   "file": "foes/the-gleaners-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 80.69,
+   "ay": 120.61,
+   "unit": 4.077,
+   "frames": 24,
+   "tall": 26.6,
+   "pace": 12.83,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/the-gleaners-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 80.69,
+     "ay": 120.61,
+     "unit": 4.077
+    },
+    "w1": {
+     "file": "foes/the-gleaners-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 82.51,
+     "ay": 116.54,
+     "unit": 4.083
+    },
+    "w2": {
+     "file": "foes/the-gleaners-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 79.78,
+     "ay": 112.03,
+     "unit": 4.0739
+    },
+    "h": {
+     "file": "foes/the-gleaners-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 78.87,
+     "ay": 123.82,
+     "unit": 4.0709
+    }
+   }
   },
   "The Hayward": {
-   "file": "foes/the-hayward.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 215.0,
-   "ay": 460.0,
-   "unit": 5.0,
-   "tall": 92.0
+   "file": "foes/the-hayward-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 287.21,
+   "ay": 287.55,
+   "unit": 4.0787,
+   "frames": 24,
+   "tall": 63.5,
+   "pace": 13.5,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/the-hayward-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 287.21,
+     "ay": 287.55,
+     "unit": 4.0787
+    },
+    "w1": {
+     "file": "foes/the-hayward-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 291.34,
+     "ay": 347.74,
+     "unit": 4.0771
+    },
+    "w2": {
+     "file": "foes/the-hayward-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 293.18,
+     "ay": 344.51,
+     "unit": 4.079
+    },
+    "h": {
+     "file": "foes/the-hayward-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 295.94,
+     "ay": 357.51,
+     "unit": 4.0819
+    }
+   }
   }
  },
  "props": {
-  "spell:Thornburst": {
-   "file": "props/spell-thornburst.webp",
+  "Thorn Hedge": {
+   "file": "props/thorn-hedge-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 124.0,
-   "ay": 136.0,
-   "unit": 4.0,
-   "tall": 34.0
-  },
-  "spell:Scatter Seed": {
-   "file": "props/spell-scatter-seed.webp",
-   "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 128.0,
-   "ay": 136.0,
-   "unit": 4.0,
-   "tall": 34.0
-  },
-  "spell:Cut and Lay": {
-   "file": "props/spell-cut-and-lay.webp",
-   "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 132.0,
-   "ay": 128.0,
-   "unit": 4.0,
-   "tall": 32.0
-  },
-  "spell:Landslide": {
-   "file": "props/spell-landslide.webp",
-   "cols": 9,
-   "rows": 1,
-   "frames": 9,
-   "ax": 192.0,
-   "ay": 128.0,
-   "unit": 4.0,
-   "tall": 32.0
-  },
-  "spell:Mire Pit": {
-   "file": "props/spell-mire-pit.webp",
-   "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 136.0,
-   "unit": 4.0,
-   "tall": 34.0
-  },
-  "spell:Briar Torch": {
-   "file": "props/spell-briar-torch.webp",
-   "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 116.0,
-   "ay": 160.0,
-   "unit": 4.0,
-   "tall": 40.0
-  },
-  "spell:Ripe Reckoning": {
-   "file": "props/spell-ripe-reckoning.webp",
-   "cols": 9,
-   "rows": 1,
-   "frames": 9,
-   "ax": 140.0,
-   "ay": 224.0,
-   "unit": 4.0,
-   "tall": 56.0
+   "rows": 3,
+   "ax": 150.8,
+   "ay": 82.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 17.3,
+   "clips": {
+    "i": {
+     "file": "props/thorn-hedge-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 150.8,
+     "ay": 82.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/thorn-hedge-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 151.8,
+     "ay": 93.9,
+     "unit": 4.8
+    },
+    "i1": {
+     "file": "props/thorn-hedge-i1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 140.8,
+     "ay": 127.9,
+     "unit": 4.8
+    },
+    "a1": {
+     "file": "props/thorn-hedge-a1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 144.8,
+     "ay": 137.9,
+     "unit": 4.8
+    },
+    "i2": {
+     "file": "props/thorn-hedge-i2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 135.8,
+     "ay": 129.9,
+     "unit": 4.8
+    },
+    "a2": {
+     "file": "props/thorn-hedge-a2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 140.8,
+     "ay": 138.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   },
   "Snare Pit": {
-   "file": "props/snare-pit.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 120.0,
-   "ay": 190.0,
-   "unit": 5.0,
-   "tall": 38.0
+   "file": "props/snare-pit-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 95.8,
+   "ay": 85.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 17.9,
+   "clips": {
+    "i": {
+     "file": "props/snare-pit-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 95.8,
+     "ay": 85.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/snare-pit-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 96.8,
+     "ay": 150.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
   },
   "Bramble Bank": {
-   "file": "props/bramble-bank.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 130.0,
-   "ay": 120.0,
-   "unit": 5.0,
-   "tall": 24.0
-  },
-  "Tithe Barn": {
-   "file": "props/tithe-barn.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
+   "file": "props/bramble-bank-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 119.8,
+   "ay": 98.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 20.6,
+   "clips": {
+    "i": {
+     "file": "props/bramble-bank-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 119.8,
+     "ay": 98.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/bramble-bank-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 134.8,
+     "ay": 115.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   },
   "Furrow Mine": {
-   "file": "props/furrow-mine.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 120.0,
-   "ay": 140.0,
-   "unit": 5.0,
-   "tall": 28.0
+   "file": "props/furrow-mine-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 84.8,
+   "ay": 61.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 12.9,
+   "clips": {
+    "i": {
+     "file": "props/furrow-mine-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 84.8,
+     "ay": 61.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/furrow-mine-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 123.8,
+     "ay": 164.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
+  },
+  "Tithe Barn": {
+   "file": "props/tithe-barn-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 85.8,
+   "ay": 100.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 21.0,
+   "clips": {
+    "i": {
+     "file": "props/tithe-barn-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 85.8,
+     "ay": 100.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/tithe-barn-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 154.8,
+     "ay": 100.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   },
   "Seed Vault": {
-   "file": "props/seed-vault.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
+   "file": "props/seed-vault-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 138.8,
+   "ay": 129.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 27.1,
+   "clips": {
+    "i": {
+     "file": "props/seed-vault-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 138.8,
+     "ay": 129.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/seed-vault-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 157.8,
+     "ay": 153.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   },
   "Lookout Post": {
-   "file": "props/lookout-post.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
+   "file": "props/lookout-post-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 80.8,
+   "ay": 154.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 32.3,
+   "clips": {
+    "i": {
+     "file": "props/lookout-post-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 80.8,
+     "ay": 154.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/lookout-post-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 147.8,
+     "ay": 173.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "spell:Ripe Reckoning": {
+   "file": "props/fx-ripereckoning.webp",
+   "cols": 8,
+   "rows": 4,
+   "frames": 32,
+   "ax": 177.0,
+   "ay": 165.6,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 82.1,
+   "flat": false
+  },
+  "spell:Thornburst": {
+   "file": "props/fx-thornburst.webp",
+   "cols": 8,
+   "rows": 5,
+   "frames": 40,
+   "ax": 170.0,
+   "ay": 151.5,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 75.0,
+   "flat": false
+  },
+  "spell:Landslide": {
+   "file": "props/fx-landslide.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 41,
+   "ax": 194.5,
+   "ay": 218.3,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 93.5,
+   "flat": false
+  },
+  "spell:Briar Torch": {
+   "file": "props/fx-briartorch.webp",
+   "cols": 8,
+   "rows": 7,
+   "frames": 49,
+   "ax": 169.0,
+   "ay": 170.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 75.6,
+   "flat": false
+  },
+  "spell:Hedge Laying": {
+   "file": "props/fx-hedgelaying.webp",
+   "cols": 8,
+   "rows": 8,
+   "frames": 58,
+   "ax": 180.5,
+   "ay": 90.2,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 88.3,
+   "flat": false
+  },
+  "spell:Harvest Moon": {
+   "file": "props/fx-harvestmoon.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 47,
+   "ax": 151.0,
+   "ay": 141.8,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 77.1,
+   "flat": false
+  },
+  "spell:Mire Pit": {
+   "file": "props/fx-mirepit.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 46,
+   "ax": 134.0,
+   "ay": 127.4,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 64.2,
+   "flat": true
+  },
+  "spell:Scatter Seed": {
+   "file": "props/fx-scatterseed.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 44,
+   "ax": 223.0,
+   "ay": 163.4,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 87.3,
+   "flat": false
+  },
+  "spell:Cut and Lay": {
+   "file": "props/fx-cutandlay.webp",
+   "cols": 8,
+   "rows": 4,
+   "frames": 32,
+   "ax": 157.0,
+   "ay": 145.6,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 72.3,
+   "flat": false
+  },
+  "spell:Flare Rocket": {
+   "file": "props/fx-flarerocket.webp",
+   "cols": 8,
+   "rows": 5,
+   "frames": 38,
+   "ax": 259.0,
+   "ay": 194.6,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 95.4,
+   "flat": false
+  },
+  "hit:thorn": {
+   "file": "props/fx-hitthorn.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 65.0,
+   "ay": 36.4,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 32.5,
+   "flat": false
+  },
+  "hit:seed": {
+   "file": "props/fx-hitseed.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 51.0,
+   "ay": 35.4,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 22.7,
+   "flat": false
+  },
+  "shot:thorn": {
+   "file": "props/fx-p-thorn.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 51.0,
+   "ay": 39.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 21.5,
+   "flat": false
+  },
+  "shot:acorn": {
+   "file": "props/fx-p-acorn.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 26.0,
+   "ay": 16.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 10.8,
+   "flat": false
+  },
+  "shot:seed": {
+   "file": "props/fx-p-seed.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 28.0,
+   "ay": 25.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 13.1,
+   "flat": false
   }
- },
- "standins": [
-  "foes/ploughman.webp",
-  "foes/scarecrow.webp",
-  "foes/field-hare.webp",
-  "foes/plough-ox.webp",
-  "foes/burrow.webp",
-  "foes/the-yoke.webp",
-  "foes/the-tattered-man.webp",
-  "foes/coulter-the-ploughman.webp",
-  "foes/the-gleaners.webp",
-  "foes/the-hayward.webp",
-  "turrets/bramble-post.webp",
-  "cards/bramble-post.webp",
-  "turrets/thornback.webp",
-  "cards/thornback.webp",
-  "turrets/stone-sling.webp",
-  "cards/stone-sling.webp",
-  "turrets/bramble-seed.webp",
-  "cards/bramble-seed.webp",
-  "turrets/thistle-seed.webp",
-  "cards/thistle-seed.webp",
-  "turrets/oak-seed.webp",
-  "cards/oak-seed.webp",
-  "turrets/harrow-engine.webp",
-  "cards/harrow-engine.webp",
-  "turrets/scythe-wheel.webp",
-  "cards/scythe-wheel.webp",
-  "turrets/elder-hedge.webp",
-  "cards/elder-hedge.webp",
-  "turrets/rootwork-mortar.webp",
-  "cards/rootwork-mortar.webp",
-  "cards/bark-plating.webp",
-  "cards/thorn-shot.webp",
-  "cards/root-anchor.webp",
-  "cards/graft.webp",
-  "props/spell-thornburst.webp",
-  "cards/thornburst.webp",
-  "props/spell-scatter-seed.webp",
-  "cards/scatter-seed.webp",
-  "props/spell-cut-and-lay.webp",
-  "cards/cut-and-lay.webp",
-  "props/spell-landslide.webp",
-  "cards/landslide.webp",
-  "cards/mend-the-hedge.webp",
-  "props/spell-mire-pit.webp",
-  "cards/mire-pit.webp",
-  "props/spell-briar-torch.webp",
-  "cards/briar-torch.webp",
-  "cards/overgrowth.webp",
-  "cards/patience.webp",
-  "props/spell-ripe-reckoning.webp",
-  "cards/ripe-reckoning.webp",
-  "cards/fallow-field.webp",
-  "cards/thorn-hedge.webp",
-  "props/snare-pit.webp",
-  "cards/snare-pit.webp",
-  "props/bramble-bank.webp",
-  "cards/bramble-bank.webp",
-  "props/tithe-barn.webp",
-  "cards/tithe-barn.webp",
-  "props/furrow-mine.webp",
-  "cards/furrow-mine.webp",
-  "props/seed-vault.webp",
-  "cards/seed-vault.webp",
-  "turrets/windmill-battery.webp",
-  "cards/windmill-battery.webp",
-  "cards/gearwork-loader.webp",
-  "cards/flare-rocket.webp",
-  "cards/farmer-s-almanac.webp",
-  "props/lookout-post.webp",
-  "cards/lookout-post.webp",
-  "turrets/thistle-spitter.webp",
-  "cards/thistle-spitter.webp",
-  "turrets/warden-oak.webp",
-  "cards/warden-oak.webp",
-  "cards/seed-drill.webp",
-  "cards/hedge-laying.webp",
-  "cards/rot-down.webp",
-  "cards/long-rain.webp",
-  "cards/scarecrow.webp",
-  "cards/root-and-branch.webp",
-  "cards/graftwork.webp",
-  "cards/compost.webp",
-  "cards/harvest-moon.webp"
- ]
+ }
 }

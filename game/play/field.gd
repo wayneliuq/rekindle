@@ -16,9 +16,15 @@ const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
 const MUZZLE := { "Spray Tower": Vector2(-19, -33), "Water Cannon": Vector2(-12, -26), "Archer Loft": Vector2(-8, -30), "Trebuchet": Vector2(0, -52), "The Great Fountain": Vector2(0, -36), "Reef Turret": Vector2(0, -34),
 	"Brazier Tower": Vector2(0, -27), "Furnace Mortar": Vector2(-5, -18), "Sunspire": Vector2(0, -34), "Bellows": Vector2(0, -17), "Scorchbolt": Vector2(-20, -9), "Pyre Engine": Vector2(-20, -5),
-	"Sun Colossus": Vector2(-18, -35), "Glass Obelisk": Vector2(0, -27), "Arbalest Nest": Vector2(-21, -27), "Siege Mortar": Vector2(-8, -14) }
-const LAUNCH := { "Spray Tower": "water", "Water Cannon": "water", "The Great Fountain": "water", "Reef Turret": "water", "Lock Keeper": "water", "Tide Bell": "ring", "Furnace Mortar": "slag", "Sun Colossus": "slag", "Glass Obelisk": "glass", "Siege Mortar": "bomb" }
+	"Sun Colossus": Vector2(-18, -35), "Glass Obelisk": Vector2(0, -27), "Arbalest Nest": Vector2(-21, -27), "Siege Mortar": Vector2(-8, -14),
+	"Bramble Post": Vector2(0, -28), "Thornback": Vector2(0, -14), "Stone Sling": Vector2(-11, -24), "Harrow Engine": Vector2(-19, -6), "Elder Hedge": Vector2(0, -20), "Rootwork Mortar": Vector2(-6, -16),
+	"Windmill Battery": Vector2(-10, -18), "Thistle Spitter": Vector2(-8, -22), "Warden Oak": Vector2(-5, -28) }
+const LAUNCH := { "Spray Tower": "water", "Water Cannon": "water", "The Great Fountain": "water", "Reef Turret": "water", "Lock Keeper": "water", "Tide Bell": "ring", "Furnace Mortar": "slag", "Sun Colossus": "slag", "Glass Obelisk": "glass", "Siege Mortar": "bomb",
+	"Scythe Wheel": "blade", "Rootwork Mortar": "acorn", "Warden Oak": "acorn", "Thistle Spitter": "seed" }  ## a ring and a blade have no shot to see
 const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c") }
+const SHOT := { "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass", "thorn": "shot:thorn", "acorn": "shot:acorn", "seed": "shot:seed" }
+const HIT := { "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass", "thorn": "hit:thorn", "acorn": "hit:thorn", "seed": "hit:seed" }
+const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 const KEG := 23.0  ## the picture of Slow Match in which its keg goes off
 
 var s: Dictionary
@@ -41,6 +47,7 @@ var _nums_at := -9.0
 var _now := 0.0
 var _hero := { "at": Vector2.ZERO, "hit": -9.0, "walk": 0.0, "step": 0.0, "clip": "w0" }
 var _shake := 0.0
+var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
 var _spell := ""  ## the last spell cast, for how its hit looks
 
@@ -137,7 +144,7 @@ func _road(p: Dictionary) -> Vector2:
 
 ## The bridge of realm 3 stands higher than the road before it and after it.
 func _cross(at: Vector2) -> Vector2:
-	if s.realm == 2.0:
+	if s.realm == 2.0 and _off_road(at) < 17.0:
 		for i in BRIDGE.size() - 1:
 			var a: Array = BRIDGE[i]
 			var b: Array = BRIDGE[i + 1]
@@ -202,8 +209,8 @@ func eat(ev: Dictionary) -> void:
 		"shot": _shoot(ev, 0.0)
 		"lob": _shoot(ev, ev.flight)
 		"eshot":
-			var to := art({ "x": ev.x2, "y": maxf(ev.y2, 1.0) })
-			_shots.append({ "kind": "slag" if s.realm == 1.0 else "harpoon", "from": _foe_at(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28 })
+			var to := _road({ "x": ev.x2, "y": maxf(ev.y2, 1.0) })
+			_shots.append({ "kind": ["harpoon", "slag", "stone"][int(s.realm)], "from": _foe_at(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28 })
 		"hit":
 			var m = _seen.get(ev.get("id"))
 			if m:
@@ -222,7 +229,7 @@ func eat(ev: Dictionary) -> void:
 			_spell = ev.name
 			if Siege.target_kind(ev.name) == "none" and Siege.spell_aim(ev.name) == "map": _everywhere(ev.name)
 		"aim":
-			var at := art(ev)
+			var at := _road(ev)
 			var r := _reach(ev.r)
 			var here := func(x): return x.x == ev.x and x.y == ev.y
 			var name := _spell
@@ -278,7 +285,7 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	var from: Vector2 = pad_art(ev.slot) + MUZZLE.get(name, Vector2(-5, -(piece.get("ay", 150.0) / 4.8) * 0.62))
 	var kind: String = LAUNCH.get(name, "ember" if element == "Fire" else "stone" if flight > 0.0 else "thorn" if element == "Earth" else "bolt")
 	var life := flight if flight > 0.0 else clampf(from.distance_to(to) / 420.0, 0.09, 0.3)
-	Sound.play({ "bolt": "arrow", "ring": "water", "slag": "ember", "bomb": "stone", "glass": "arrow" }.get(kind, kind))
+	Sound.play({ "bolt": "arrow", "ring": "water", "slag": "ember", "bomb": "stone", "glass": "arrow", "blade": "arrow", "acorn": "stone", "seed": "thorn" }.get(kind, kind))
 	_shots.append({ "kind": kind, "from": from, "to": to, "t": 0.0, "life": life, "big": J.t(ev.get("big")), "lob": flight > 0.0 })
 	if kind == "water":
 		var turn := (to - from).angle()
@@ -316,7 +323,7 @@ func _fit(piece: Dictionary, r: Vector2) -> float:
 
 ## A spell on the whole map shows at the front of each group of enemies, four at most.
 func _everywhere(name: String) -> void:
-	if not Art.prop("spell:" + name): return
+	if name == "Hedge Laying" or not Art.prop("spell:" + name): return  # the hedge itself grows in _draw_units
 	var spots: Array[Vector2] = []
 	var all := Siege.live(s)
 	all.sort_custom(func(a, b): return a.y < b.y)
@@ -365,7 +372,7 @@ func tick(dt: float, real: float) -> void:
 	_marks = _marks.filter(func(m): return m.t < m.life)
 	for r in s.rains:
 		var at = r.get("at")
-		var c := art(at) if at is Dictionary else Vector2(130, 170)
+		var c := _road(at) if at is Dictionary else Vector2(130, 170)
 		var reach := _reach(J.nn(r.get("r"), 40.0))
 		if Art.prop("spell:" + r.name).has("fps"): continue  # drawn in _draw_air
 		for i in (6 if dt > 0.0 else 0):
@@ -428,12 +435,12 @@ func _fly(x: Dictionary, dt: float) -> void:
 		for i in 2: _drops.add(x.p + Vector2(randf_range(-1, 1), randf_range(-1, 1)), Vector2(randf_range(-10, 10), randf_range(-18, 4)), randf_range(0.15, 0.35), randf_range(0.8, 1.7))
 		_drops.paint = 0
 	if x.t < x.life: return
-	var hit := Art.prop({ "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass" }.get(x.kind, ""))
+	var hit := Art.prop(HIT.get(x.kind, ""))
 	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to + Vector2(0, 6), "t": 0.0, "life": hit.frames / 24.0, "k": 1.4 if x.get("big") else 1.0 })
 	if x.get("lob"): Sound.play("crash")
 	match x.kind:
-		"ember", "thorn":
-			if hit and not x.get("big") and not x.get("lob"): return
+		"ember", "thorn", "acorn":
+			if not x.get("big") and not x.get("lob"): return
 			_drops.paint = 1 if x.kind == "ember" else 2
 			for i in (18 if x.get("big") or x.get("lob") else 7):
 				var a := randf() * TAU
@@ -548,12 +555,15 @@ func _draw_units() -> void:
 	for e in Siege.alive(s):
 		var m = _seen.get(e.id)
 		if m: all.append([m.at.y, _draw_foe.bind(e, m)])
-	var hedge := Art.prop("Thorn Hedge")
-	for h in [s.ownHedge, s.hedge]:  # yours and the Hayward's
-		if h == null: continue
-		for way in _across(h.y):
-			var clip: Dictionary = hedge.clips.get("i" + way[1], hedge.clips.i)
-			all.append([way[0].y, Art.draw_on.bind(_units, clip, int(_now * FPS) % 24, way[0])])
+	if s.ownHedge:
+		if _hedge.x != s.ownHedge.uid: _hedge = Vector2(s.ownHedge.uid, _now)
+		var piece := Art.prop("spell:Hedge Laying")
+		for way in _across(maxf(s.ownHedge.y, 21.0)):  # in front of the wall
+			all.append([way[0].y, Art.draw_on.bind(_units, piece, mini(HEDGE, int((_now - _hedge.y) * FPS)), way[0], 0.6)])
+	else: _hedge.x = -1.0
+	if s.hedge:  # the Hayward's
+		var clips: Dictionary = Art.prop("Thorn Hedge").clips
+		for way in _across(s.hedge.y): all.append([way[0].y, Art.draw_on.bind(_units, clips["i" + way[1]], int(_now * FPS) % 24, way[0])])
 	var fuse := Art.prop("spell:Slow Match")
 	for x in s.matches:
 		var at := _road(x)
@@ -722,45 +732,15 @@ func _cast(c: CanvasItem, m: Dictionary) -> void:
 	Art.draw_on(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0))
 
 
-## A shot's picture for the way it flies. False when there is none.
-func _draw_shot(x: Dictionary, dir: Vector2) -> bool:
-	var piece := Art.prop({ "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass" }.get(x.kind, ""))
-	if piece.is_empty(): return false
-	Art.draw_on(_air, piece, posmod(roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, 1.3 if x.get("big") else 1.0)
-	return true
-
-
 func _draw_air() -> void:
 	if s.is_empty(): return
 	for r in s.rains:
 		var piece := Art.prop("spell:" + r.name)
-		if piece.has("fps"): Art.draw_on(_air, piece, int(_now * FPS) % int(piece.frames), art(r.at) if r.get("at") is Dictionary else Vector2(130, 170), _fit(piece, _reach(J.nn(r.get("r"), 40.0))))
+		if piece.has("fps"): Art.draw_on(_air, piece, int(_now * FPS) % int(piece.frames), _road(r.at) if r.get("at") is Dictionary else Vector2(130, 170), _fit(piece, _reach(J.nn(r.get("r"), 40.0))))
 	for x in _shots:
 		if not x.has("p"): continue
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.04)) - _path(x, x.t / x.life)).normalized()
-		if _draw_shot(x, dir): continue
-		match x.kind:
-			"bolt":
-				var n := 11.0 if x.get("big") else 7.0
-				_air.draw_line(x.p - dir * n, x.p, Color("6b4a2c"), 1.5 if x.get("big") else 0.9, true)
-				_air.draw_line(x.p, x.p + dir * 2.6, Color("cfd8dc"), 1.9 if x.get("big") else 1.2, true)
-				_air.draw_line(x.p - dir * n * 2.2, x.p - dir * n, Color(1, 1, 1, 0.22), 0.8, true)
-			"harpoon":
-				_air.draw_line(x.p - dir * 9.0, x.p, Color("c9b48a"), 1.1, true)
-				_air.draw_line(x.p, x.p + dir * 3.0, Color("f0785a"), 1.7, true)
-			"ember":
-				var r := 3.2 if x.get("big") or x.get("lob") else 2.1
-				_air.draw_circle(x.p, r * 2.4, Color(1.0, 0.42, 0.1, 0.22), true, -1.0, true)
-				_air.draw_circle(x.p, r, Color("ff8a32"), true, -1.0, true)
-				_air.draw_circle(x.p, r * 0.5, Color("fff0b8"), true, -1.0, true)
-			"thorn":
-				var n := 8.0 if x.get("big") else 5.5
-				_air.draw_line(x.p - dir * n, x.p, Color("4d6a24"), 1.7, true)
-				_air.draw_line(x.p, x.p + dir * 3.0, Color("c9d68a"), 1.2, true)
-			"stone":
-				var r := 3.4 if x.get("big") else 2.6
-				_air.draw_circle(x.p, r, Color("4d4a4b"), true, -1.0, true)
-				_air.draw_circle(x.p + Vector2(-0.8, -0.9), r * 0.6, Color("86807c"), true, -1.0, true)
+		Art.draw_on(_air, Art.prop(SHOT.get(x.kind, "")), posmod(roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, 1.3 if x.get("big") else 1.0)
 	for m in _marks:
 		var t: float = m.t / m.life
 		if m.kind == "ring": _oval(_air, m.at, m.r * (0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.9 * (1.0 - t)), 1.6)
@@ -779,8 +759,8 @@ func _draw_aim() -> void:
 	match Siege.spell_aim(aim.name):
 		"area":
 			var r := Siege.aim_radius(s, aim.name)
-			_oval(_air, art(at), _reach(r), Color(AIM, 0.14))
-			_oval(_air, art(at), _reach(r), AIM, 0.9, true)
+			_oval(_air, _road(at), _reach(r), Color(AIM, 0.14))
+			_oval(_air, _road(at), _reach(r), AIM, 0.9, true)
 			hit = Siege.in_area(s, at, r)
 		"enemy":
 			var e = Siege.enemy_at(s, at)
