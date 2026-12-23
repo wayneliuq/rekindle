@@ -91,10 +91,12 @@ class Realm:
         """One motion of 24 frames, with its foot point."""
         if size == 1.0: shutil.copy(src, self.out / to)
         else: size = shrink(src, self.out / to, size)
+        self.basis(to)
         return {"file": to, "cols": 8, "rows": 3, "ax": round(m["ax"] * size, 2), "ay": round(m["ay"] * size, 2), "unit": round(UNIT * size, 4)}
 
     def map(self, src: str):
         Image.open(PREMIUM / src).convert("RGB").crop((0, 0, 1560, 2118)).save(self.out / "map.webp", quality=92, method=6)
+        self.basis("map.webp")
 
     def cards(self, img: Path, listed: Path):
         """A painted background with the subject in front of it."""
@@ -114,7 +116,6 @@ class Realm:
             for c in ("w0", "w1", "w2", "h"):
                 to = f"foes/{slug(name)}-{c}.webp"
                 clips[c] = self.motion(page / f"img/{key}_{c}.webp", to, look[key][c], 1.0 if key in COMMON else BOSS_SIZE)
-                if key not in COMMON: self.basis(to)
             self.man["foes"][name] = {**clips["w0"], "frames": 24, "tall": round(look[key]["w0"]["ay"] / UNIT * 0.9, 1), "pace": round(look[key]["v"] * 10, 2), "big": key not in COMMON, "clips": clips}
 
     def hero(self, page: Path, key: str):
@@ -132,7 +133,6 @@ class Realm:
             for c, m in look[key].items():
                 to = f"{kind}/{slug(name)}-{c}.webp"
                 clips[c] = self.motion(page / f"img/{key}_{c}.webp", to, m)
-                self.basis(to)
             self.man[kind][name] = {**clips["i"], "frames": 24, "tall": round(look[key]["i"]["ay"] / UNIT, 1), "clips": clips} | ({"idle": 24, "fire": 24} if kind == "turrets" else {"flat": key in FLAT})
 
     def effects(self, page: Path, names: dict):
@@ -163,6 +163,7 @@ def realm1():
     for d in ("icons", "ui"): (r.out / d).mkdir(exist_ok=True)
     page, tur = PREMIUM / "page/img", PREMIUM / "turrets/page"
     shutil.copy(page / "B_map.webp", r.out / "map.webp")
+    r.basis("map.webp")
     shutil.copy(page / "B_mask.webp", r.out / "mask.webp")
     shutil.copy(page / "B_front_c.webp", r.out / "ui/card-front.webp")
     shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", r.out / "ui/card-front-neutral.webp")
@@ -173,6 +174,7 @@ def realm1():
     for key, name in TURRETS.items():  # here both motions are in one sheet
         m = meta[key]
         shutil.copy(tur / f"img/{key}.webp", r.out / f"turrets/{slug(name)}.webp")
+        r.basis(f"turrets/{slug(name)}.webp")
         r.man["turrets"][name] = {"file": f"turrets/{slug(name)}.webp", "cols": 8, "rows": m["n"] // 8, "idle": 24, "fire": m["n"] - 24, "ax": m["ax"], "ay": m["ay"], "unit": UNIT}
     r.cards(PREMIUM / "cards/page/img", PREMIUM / "cards/page/cards.json")
     r.foes(PREMIUM / "enemies/page", FOES)
