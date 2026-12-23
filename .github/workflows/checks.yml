@@ -50,6 +50,7 @@ jobs:
       matrix:
         run:
           - play.gd
+          - taps.gd
           - parity.gd -- maths
           - parity.gd -- shop
           - parity.gd -- cards

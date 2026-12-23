@@ -9,7 +9,8 @@ var _dim := ColorRect.new()
 var _scroll := ScrollContainer.new()
 var _panel := PanelContainer.new()
 var _box := VBoxContainer.new()
-var _center := false
+var _x := Look.fill(Look.button("", close))  ## closes the panel, in its corner
+var _cross := false
 
 
 func _ready() -> void:
@@ -27,14 +28,22 @@ func _ready() -> void:
 	_box.add_theme_constant_override("separation", 26)
 	_box.mouse_filter = MOUSE_FILTER_PASS
 	_panel.add_child(_box)
+	var x := Look.icon("close", 44)
+	x.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_x.add_child(x)
+	_x.size = Vector2(110, 110)
+	_x.custom_minimum_size = _x.size
+	add_child(_x)
 
 
-## Starts an empty page and returns its column. `bare` leaves the panel's box out (for a card that floats).
-func page(can_shut := true, bare := false, dark := 0.72) -> VBoxContainer:
+## Starts an empty page and returns its column. `bare` leaves the panel's box out (for a card that floats). `cross` is the X in the
+## corner; a page that asks something has buttons for each answer instead.
+func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxContainer:
 	Look.clear(_box)
 	shut = can_shut
+	_cross = can_shut and cross
 	_dim.color = Color(0.02, 0.04, 0.07, dark)
-	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if bare else Look.box(Color(Look.PANEL, 0.98), Look.BRONZE, 4, 30, 44))
+	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if bare else Look.box(Color(Look.PANEL, 0.98), Color.TRANSPARENT, 0, 36, 44))
 	if not visible:
 		visible = true
 		modulate.a = 0.0
@@ -54,6 +63,8 @@ func _fit() -> void:
 	var h := minf(_panel.get_combined_minimum_size().y, most)
 	_scroll.size = Vector2(w, h)
 	_scroll.position = Vector2(Look.EDGE, 200.0 + (most - h) * 0.5)
+	_x.visible = _cross
+	_x.position = _scroll.position + Vector2(w - _x.size.x - 6.0, 6.0)
 
 
 func close() -> void:
@@ -68,8 +79,20 @@ func head(words: String, size_ := 84, color := Look.GOLD) -> Label:
 	var l := Look.label(words, size_, color, Look.title)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var side := StyleBoxEmpty.new()  # room for the X
+	side.content_margin_left = 70
+	side.content_margin_right = 70
+	l.add_theme_stylebox_override("normal", side)
 	_box.add_child(l)
 	return l
+
+
+## The one thing to do on this page, as wide as its words need.
+func act(b: Button) -> Button:
+	b.size_flags_horizontal = SIZE_SHRINK_CENTER
+	b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, 480.0)
+	_box.add_child(b)
+	return b
 
 
 func say(bb: String, size_ := 38, color := Look.PAPER, tapped := Callable(), centre := true) -> RichTextLabel:
@@ -155,6 +178,6 @@ func offer(pic: Texture2D, name_: String, kind: String, bb: String, chips: Array
 	# a button does not grow with what is inside it, so it is told how tall that is
 	var fit := func() -> void: b.custom_minimum_size.y = maxf(150.0, h.get_combined_minimum_size().y + 48.0)
 	h.minimum_size_changed.connect(fit)
-	fit.call_deferred()
+	b.ready.connect(fit)
 	_box.add_child(b)
 	return b

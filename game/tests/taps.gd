@@ -1,0 +1,131 @@
+extends SceneTree
+## Taps through the menus as a finger would and checks what each tap changed. It replaces the save, so give it an empty data folder:
+##   XDG_DATA_HOME=/tmp/rekindle godot --headless --path game --resolution 1179x2556 -s tests/taps.gd
+## Also checks the house rule that no words are joined with a dot on any page.
+
+var play: Control
+var bad := 0
+
+
+func _initialize() -> void:
+	change_scene_to_file("res://play/play.tscn")
+	_run()
+
+
+func ok(what: String, yes: bool) -> void:
+	print("ok   " if yes else "WRONG ", what)
+	if not yes: bad += 1
+
+
+func at(p: Vector2, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	e.position = p
+	e.global_position = p
+	root.push_input(e, true)
+
+
+func tap(n: Control) -> void:
+	await wait()
+	var p := n.get_global_transform() * (n.size * 0.5)
+	at(p, true)
+	await process_frame
+	at(p, false)
+	await wait()
+
+
+func wait() -> void:
+	for i in 4: await process_frame
+
+
+func find(words: String, n: Node = play) -> Control:
+	if n is CanvasItem and not n.is_visible_in_tree(): return null
+	if (n is Button or n is Label) and n.text == words:
+		while not n is Button and n.get_parent() is Control and not n is Sheet: n = n.get_parent()
+		return n if n is Button else null
+	var kids := n.get_children(); kids.reverse()
+	for k in kids:
+		var f := find(words, k)
+		if f: return f
+	return null
+
+
+func _run() -> void:
+	await wait()
+	play = current_scene
+	Prefs.v.calm = true
+	var c: Castle = play.castle
+	play.skip_lessons()
+	var d: Dictionary = play.d
+	d.level = 24.0; d.sieges = 6.0; d.embers = 5000.0; d.meta.emberEarned = 5000.0; d.meta.realms = 3.0; d.meta.shards = 90.0
+	d.titles = ["Keeper of the Coast"]
+	c.open("home")
+	await wait()
+	await tap(c._top.get_child(0))
+	ok("gear opens settings", c.pop.visible)
+	var was: bool = Prefs.v.numbers
+	await tap(find("Damage numbers", c.pop))
+	ok("switch flips", Prefs.v.numbers != was)
+	var sl: Slide = c.pop._box.find_children("*", "Slide", true, false)[0]
+	var o := sl.get_global_transform().origin
+	at(o + Vector2(sl.size.x - 30, 48), true); await process_frame; at(o + Vector2(sl.size.x - 30, 48), false)
+	await wait()
+	ok("music to highest", Prefs.v.music == 3.0)
+	await tap(find("Credits", c.pop))
+	await tap(find("Godot Engine", c.pop))
+	await tap(find("Back", c.pop))
+	ok("credits come back", find("Godot Engine", c.pop) != null)
+	await tap(c.pop._x)
+	ok("the X closes", not c.pop.visible)
+	await tap(find("Choose a title"))
+	await tap(find("Keeper of the Coast", c.pop))
+	ok("title chosen", d.title == "Keeper of the Coast")
+	c.go("lab:skills")
+	await wait()
+	await tap(find("Salvager", c._page))
+	ok("skill opens", c.pop.visible)
+	await tap(find("Learn for", c.pop))
+	ok("skill learned", d.meta.skills.get("Salvager") == 1.0 and not c.pop.visible)
+	c.go("lab:research")
+	await wait()
+	await tap(find("Masonry", c._page))
+	await tap(find("Start free", c.pop))
+	ok("research runs", d.meta.job != null and d.meta.job.name == "Masonry")
+	await tap(find("Masonry", c._page))
+	await tap(find("Finish now", c.pop))
+	ok("research finished", d.meta.research.get("Masonry") == 1.0)
+	c.go("deck")
+	await wait()
+	await tap(c._page.find_children("*", "Button", true, false).filter(func(b): return b.text == "−" and not b.disabled)[0])
+	ok("Save shows once the deck changed", find("Save deck", c.foot) != null)
+	c.go("packs:rising-tide")
+	await wait()
+	d.meta.freePack = true; c.refresh()
+	await wait()
+	await tap(find("Open free pack", c.foot))
+	await tap(find("Done", c.foot))
+	ok("back to the pack", find("Done", c.foot) == null)
+	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:deeds", "book:foes", "book:story"]:
+		c.go(where)
+		await wait()
+		ok("no joined words on " + where, not c.find_children("*", "Label", true, false).any(func(l): return l.text.contains(" · ")) and not c.find_children("*", "RichTextLabel", true, false).any(func(l): return l.text.contains(" · ")))
+	c.go("home")
+	await wait()
+	await tap(find("Move on", c.foot))
+	await tap(find("Move on", c.pop))
+	await create_timer(1.6).timeout
+	ok("the castle fell", play.sheet.visible)
+	await tap(find("Prepare your next castle", play.sheet))
+	ok("prepare opens", c.visible)
+	await tap(find("Brask, Mad Glassblower", c._page))
+	ok("hero chosen", d.hero == "brask")
+	await tap(find("?", c._page))
+	ok("the ? explains and does not choose", play.tip.visible and d.hero == "brask")
+	await tap(play.tip._x)
+	await tap(find("Vulkrave", c._page))
+	ok("realm chosen", d.realm == 1.0)
+	await tap(find("Rekindle", c.foot))
+	ok("next castle", play.ended.is_empty() and play.s.heroId == "brask" and play.s.realm == 1.0)
+	print("taps: %d WRONG" % bad)
+	quit(1 if bad else 0)

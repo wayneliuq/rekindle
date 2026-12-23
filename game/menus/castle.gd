@@ -19,6 +19,7 @@ var _page := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _top := HBoxContainer.new()
 var _tabs := HBoxContainer.new()
+var _tabbar: PanelContainer
 var _all := VBoxContainer.new()
 var _view := TextureRect.new()
 var _tick := 0.0
@@ -47,7 +48,9 @@ func _ready() -> void:
 	_all.offset_top = 120
 	_all.offset_bottom = -56
 	_all.add_theme_constant_override("separation", 22)
-	for n in [_top, bar, _scroll, foot, _tabs]: _all.add_child(n)
+	_tabbar = Parts.plate(_tabs)
+	_tabbar.get_theme_stylebox("panel").set_content_margin_all(8)
+	for n in [_top, bar, _scroll, foot, _tabbar]: _all.add_child(n)
 	for n in [bar, foot]: n.add_theme_constant_override("separation", 16)
 	_top.add_theme_constant_override("separation", 20)
 	_tabs.add_theme_constant_override("separation", 12)
@@ -57,6 +60,7 @@ func _ready() -> void:
 	_scroll.scroll_deadzone = 16
 	_scroll.add_child(_page)
 	_page.size_flags_horizontal = SIZE_EXPAND_FILL
+	_page.size_flags_vertical = SIZE_EXPAND_FILL
 	_page.mouse_filter = MOUSE_FILTER_PASS
 	_page.add_theme_constant_override("separation", 26)
 	add_child(pop)
@@ -137,26 +141,23 @@ static func part_open(dy: Dictionary, id: String) -> bool:
 	return Dynasty.learned(dy, id)
 
 
-## What waits behind a tab, short enough for a badge.
+## What waits behind a tab, as Parts.badge() takes it.
 static func waits(dy: Dictionary, id: String) -> String:
 	if not tab_open(dy, id): return ""
 	var m: Dictionary = dy.meta
 	match id:
-		"packs": return "free" if m.freePack else ""
+		"packs": return "Free" if m.freePack else ""
 		"lab":
-			var skill := part_waits(dy, "skills")
-			var study := part_waits(dy, "research")
-			return "!" if skill and study else skill + study
-		"book": return str(dy.claim.size()) if dy.claim else ""
+			return Parts.DOT if part_waits(dy, "skills") or part_waits(dy, "research") else ""
+		"book": return Parts.DOT if dy.claim else ""
+		"home": return Parts.DOT if Dynasty.can_reincarnate(dy) else ""
 	return ""
 
 
 static func part_waits(dy: Dictionary, id: String) -> String:
 	if not part_open(dy, id): return ""
-	if id == "skills":
-		var free := Meta.points_free(dy.meta, dy.level)
-		return J.s(free) if free > 0.0 else ""
-	return "free" if Meta.first_project_free(dy.meta) else ""
+	if id == "skills": return Parts.DOT if Meta.points_free(dy.meta, dy.level) > 0.0 else ""
+	return "Free" if Meta.first_project_free(dy.meta) else ""
 
 
 static func anything_waits(dy: Dictionary) -> bool:
@@ -166,6 +167,7 @@ static func anything_waits(dy: Dictionary) -> bool:
 # ---------------- the frame around every page ----------------
 func _head() -> void:
 	Look.clear(_top)
+	if tab == "home": _top.add_child(Parts.middle(Look.gear(pages.home.settings.bind(self))))
 	var name_: String = "" if tab == "home" else TABS.filter(func(t): return t[0] == tab)[0][1]
 	var l := Look.label(name_, 84, Look.GOLD, Look.title)
 	l.clip_text = true
@@ -173,9 +175,11 @@ func _head() -> void:
 	for w in [["embers", d.embers, "sparks"], ["shards", d.meta.shards, "shards"]]:
 		if w[2] == "shards" and not d.meta.shards and not Dynasty.learned(d, "shop"): continue
 		var b := Look.deal(["@" + w[0], Look.short(floorf(w[1]))], play.explain_wallet.bind(w[2]))
+		Look.fill(b)
 		b.custom_minimum_size.y = 92
 		_top.add_child(Parts.middle(b))
-	var x := Look.deal(["@close"], close)
+	if tab == "home": return  # its own button leads back
+	var x := Look.fill(Look.deal(["@close"], close))
 	x.custom_minimum_size = Vector2(100, 92)
 	_top.add_child(Parts.middle(x))
 
@@ -183,10 +187,10 @@ func _head() -> void:
 func _draw_tabs() -> void:
 	Look.clear(_tabs)
 	var open := TABS.filter(func(t): return tab_open(d, t[0]))
-	_tabs.visible = open.size() > 1
+	_tabbar.visible = open.size() > 1
 	for t in open:
 		var b := Look.button("", go.bind(t[0]))
-		b.custom_minimum_size.y = 150
+		b.custom_minimum_size.y = 140
 		var v := Parts.column(4)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -197,7 +201,7 @@ func _draw_tabs() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 		b.add_child(v)
-		for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.BRONZE, 0.32) if t[0] == tab else Color(Look.PANEL, 0.95), Look.GOLD if t[0] == tab else Color(Look.BRONZE, 0.5), 3, 22, 10))
+		Look.fill(b, Color(Parts.ON, 0.6) if t[0] == tab else Color.TRANSPARENT, 18)
 		var w := waits(d, t[0])
 		if w: Parts.badge(b, w)
 		_tabs.add_child(Parts.grow(b))
@@ -231,12 +235,11 @@ func show_card(name: String) -> void:
 		if cost:
 			var up := Look.deal(["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"], func(): _rank_up(name), true)
 			if m.shards < cost.shards or d.embers < cost.embers:
-				Look.off(up)
-				box.add_child(up)
-				pop.say("You have %s Shards and %s Sparks. Shards come from deeds and from copies past the third." % [J.loc(floorf(m.shards)), J.loc(floorf(d.embers))], 34, Look.DIM)
-			else: box.add_child(up)
-		else: pop.say("This card has its highest rank.", 36, Look.DIM)
-	pop.row([Look.button("Close", pop.close)])
+				pop.act(Look.off(up))
+				var have := Parts.line([Look.label("You have " + J.loc(floorf(m.shards)), 34, Look.DIM), Look.icon("shards", 36), Look.label(J.loc(floorf(d.embers)), 34, Look.DIM), Look.icon("embers", 36)], 10)
+				have.alignment = BoxContainer.ALIGNMENT_CENTER
+				box.add_child(have)
+			else: pop.act(up)
 
 
 func _rank_up(name: String) -> void:

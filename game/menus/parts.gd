@@ -1,5 +1,10 @@
 class_name Parts
 ## Pieces the menu pages share.
+## House rules: a button has a label and nothing under it. What waits behind it is a red dot, or a small pill when the word matters.
+## Explanations open on a tap. Nothing takes a whole row unless it fills it.
+
+const DOT := "dot"
+const ON := Color("6a5230")  ## the fill of the choice that is on
 
 
 static func column(gap := 18) -> VBoxContainer:
@@ -29,9 +34,9 @@ static func middle(c: Control) -> Control:
 
 
 ## A framed box around `inside`.
-static func plate(inside: Control, edge := Color(Look.BRONZE, 0.45), fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
+static func plate(inside: Control, edge := Color.TRANSPARENT, fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Look.box(fill, edge, 2, 20, 26))
+	p.add_theme_stylebox_override("panel", Look.box(fill, edge, 3 if edge.a else 0, 24, 28))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(inside)
 	return p
@@ -74,27 +79,84 @@ static func choices(list: Array, on: String, press: Callable) -> HBoxContainer:
 		if it[1]: words.append(it[1])
 		var b := Look.deal(words, press.bind(it[0]), false, 36)
 		b.custom_minimum_size.y = 100
-		if it[0] == on:
-			for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.BRONZE, 0.4), Look.GOLD, 4, 20, 20))
+		if it[0] == on: Look.fill(b, ON)
 		if it[3]: badge(b, it[3])
 		h.add_child(grow(b))
 	return h
 
 
-## A setting that is on or off, with what it does under its name.
-static func switch_(name: String, what: String, on: bool, press: Callable) -> Control:
-	var words := column(2)
-	words.add_child(Look.label(name, 42, Look.PAPER, Look.bold))
-	if what: words.add_child(note(what, 32))
-	var b := Look.button("On" if on else "Off", press)
-	b.custom_minimum_size = Vector2(170, 100)
-	if on:
-		for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.BRONZE, 0.4), Look.GOLD, 4, 20, 20))
-	return line([grow(words), middle(b)], 24)
+## A setting that is on or off. The whole row can be tapped.
+static func switch_(name: String, on: bool, press: Callable) -> Button:
+	var b := Look.fill(Look.button("", press))
+	b.custom_minimum_size.y = 96
+	b.draw.connect(func():
+		var r := Rect2(b.size.x - 124.0, b.size.y * 0.5 - 34.0, 124, 68)
+		b.draw_style_box(Look.box(Look.GOLD if on else Look.SLATE, Color.TRANSPARENT, 0, 34), r)
+		b.draw_circle(r.position + Vector2(90.0 if on else 34.0, 34), 26.0, Look.INK if on else Look.DIM, true, -1, true))
+	var l := Look.label(name, 42, Look.PAPER, Look.bold)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_child(l)
+	return b
 
 
-## A small red mark in the corner of `c`: something waits there.
+## A small rounded label: a price, or what is free. "@embers" stands for that icon.
+static func pill(words: Array, on := true) -> PanelContainer:
+	var p := PanelContainer.new()
+	var s := Look.box(Look.GOLD if on else Look.SLATE, Color.TRANSPARENT, 0, 27)
+	s.content_margin_left = 20
+	s.content_margin_right = 20
+	s.content_margin_top = 4
+	s.content_margin_bottom = 4
+	p.add_theme_stylebox_override("panel", s)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(line(words.map(func(w): return Look.icon(w.substr(1), 38) if w.begins_with("@") else Look.label(w, 34, Color("2a1a08") if on else Look.DIM, Look.bold)), 6))
+	return p
+
+
+## A button of half the page's width: a name, what it gives, and a last line (a pill, a time). It grows with its text.
+static func entry(name: String, bb: String, last: Array, press: Callable, dim := false) -> Button:
+	var b := Look.button("", press)
+	Look.fill(b, Color(Look.PANEL, 0.94), 24)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var v := column(8)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 28)
+	var head := Look.label(name, 40, Look.DIM if dim else Look.PAPER, Look.bold)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(head)
+	var text := Look.rich(bb, 34, Look.DIM if dim else Color(Look.PAPER, 0.85))
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(text)
+	if last: v.add_child(line(last, 16))
+	b.add_child(v)
+	var fit := func() -> void: b.custom_minimum_size.y = v.get_combined_minimum_size().y + 56.0
+	v.minimum_size_changed.connect(fit)
+	b.ready.connect(fit)
+	return b
+
+
+## Entries two to a row.
+static func pairs() -> GridContainer:
+	var g := grid(2)
+	for side in ["h_separation", "v_separation"]: g.add_theme_constant_override(side, 20)
+	return g
+
+
+## A small red mark in the corner of `c`: something waits there. A plain dot, unless the words say something the player needs.
 static func badge(c: Control, words: String) -> void:
+	if words == DOT:
+		var dot := Panel.new()
+		dot.add_theme_stylebox_override("panel", Look.box(Color("d8492f"), Look.INK, 4, 17))
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(dot)
+		dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		dot.offset_left = -34
+		dot.offset_right = 0
+		dot.offset_top = 0
+		dot.offset_bottom = 34
+		return
 	var p := PanelContainer.new()
 	var b := Look.box(Color("c8452f"), Look.INK, 3, 20)
 	b.content_margin_left = 12
