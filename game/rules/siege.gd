@@ -206,6 +206,10 @@ static func load_siege(json: String):
 		return null
 	if ((not (o.slots is Array)) or (o.slots.size() != J.size(o.back))) or J.cat([o.slots, o.back]).any(func(p): return (p != null) and (not J.is_type(p.hp, "number"))):
 		return null  # saves from before build pads start a fresh siege
+	# a part that was added to sieges after this save was made starts as in a new siege, except the marks and lists that the changes below look for
+	var fresh := new_siege({ "seed": 1.0, "level": J.nn(o.get("level"), 1.0), "hero": false, "deck": [] })
+	for k in fresh:
+		if not o.has(k) and not k in ["effV", "fortSecs", "trapWaves"]: o[k] = null if k in ["padIds", "manaBase"] else fresh[k]
 	var defaults: Dictionary = J.mix([{ "ranks": {}, "sk": {}, "rs": {}, "manaMax": Num.N.manaMax, "handMax": Num.N.handMax, "fortMult": 1.0, "nextDiscLeft": 0.0, "lastKind": "", "salvWave": -1.0, "freshWave": -1.0, "echoWave": -1.0, "affMax": 0.0, "skipTo": 0.0, "start": 1.0 }, fresh_v2()])
 	var sv: Dictionary = J.mix([defaults, o, { "r": Rng.new(o.r["seed"], o.r.state), "fx": [] }])
 	# fused cards are known by their names: register the ones this siege holds

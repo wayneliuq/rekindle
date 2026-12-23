@@ -52,6 +52,7 @@ jobs:
           - play.gd
           - taps.gd
           - cloud.gd
+          - saves.gd
           - soak.gd -- 60000 1
           - soak.gd -- 60000 2
           - parity.gd -- maths
