@@ -1,11 +1,11 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter, ImageOps
 from pixel import slug, smooth
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,5 +211,21 @@ def realm3():
     r.done()
 
 
+def foil(out: Path):
+    """Where a card's picture shows its background, small, for every card with a shine, on one sheet: game/play/foil.gd reads it."""
+    names, cells = [], []
+    for home in ("cards/page", "vulkrave/cards", "thornmarch/cards"):
+        for c in json.loads((PREMIUM / home / "cards.json").read_text()):
+            if c["rar"] not in ("Uncommon", "Rare"): continue
+            a = Image.open(PREMIUM / home / f"img/{c['id']}_fg.webp").getchannel("A").resize((840, 1176), Image.LANCZOS).crop((0, 120, 840, 876))
+            names.append(slug(c["name"]))
+            cells.append(ImageOps.invert(a.resize((600, 540)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))).resize((120, 108), Image.LANCZOS))
+    sheet = Image.new("L", (9 * 120, -(-len(cells) // 9) * 108))
+    for i, cell in enumerate(cells): sheet.paste(cell, (i % 9 * 120, i // 9 * 108))
+    sheet.convert("RGB").save(out / "realm1/ui/foil.webp", quality=92)
+    (out / "foil.json").write_text(json.dumps(names))
+
+
 for n, make in enumerate((realm1, realm2, realm3)):
     if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
+if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")

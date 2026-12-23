@@ -27,12 +27,20 @@ window/handheld/orientation=1
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
+sensors/enable_gravity=true
 
 [rendering]
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.web="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+foil_light={
+"type": "vec3",
+"value": Vector3(0, 0, 0.1)
+}
 
 [importer_defaults]
 

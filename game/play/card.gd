@@ -7,6 +7,7 @@ const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything o
 
 var data := {}  ## name, cost, look (cheap, dear or ""), chips, poor, wait, mark
 var _sig := ""
+var _foil: Foil
 
 
 static func small(name: String, cost: String, chips: Array, width := 250.0) -> CardFace:
@@ -31,7 +32,12 @@ func show_card(next: Dictionary) -> void:
 	var sig := str(next)
 	if sig == _sig: return
 	_sig = sig
+	if data.get("name") != next.name:
+		if _foil: _foil.queue_free()
+		_foil = Foil.of(next.name, size, Rect2(0.032, 0.032, 0.936, 0.84))
+		if _foil: add_child(_foil)
 	data = next
+	if _foil: _foil.under(next.get("poor", false), 0.68 if next.get("wait") else 9.0)
 	queue_redraw()
 
 
@@ -42,7 +48,8 @@ func _draw() -> void:
 	var edge: Color = Look.TYPE_COLOR.get(kind, Look.BRONZE)
 	var shade := Color(0.5, 0.52, 0.58) if data.get("poor") else Color.WHITE
 	if data.get("mark"): draw_style_box(Look.box(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
-	draw_style_box(Look.box(Look.INK, edge * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
+	var rim := edge.darkened(0.6) if Foil.tier(data.name) > Foil.METAL else edge  # a foil has its own colours there; the bar under the picture keeps the type's
+	draw_style_box(Look.box(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	var pic := Art.card(data.name)
 	if pic: draw_texture_rect(pic, Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
@@ -126,6 +133,8 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	frame.size = WHOLE * u
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(frame)
+	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
+	if foil: root.add_child(foil)
 	var put := func(l: Label, r: Rect2) -> void:
 		l.position = r.position * u
 		l.size = r.size * u
