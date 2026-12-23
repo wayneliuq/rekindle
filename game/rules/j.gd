@@ -529,19 +529,32 @@ static func parse(text: String) -> Variant:
 	return p.data if p.parse(text) == OK else null
 
 
+static func _path(key: String) -> String:
+	return SAVE_DIR + key.validate_filename() + ".json"
+
+
+## The saved text; the save before it when the newest is missing or damaged; null when there is neither.
 static func load_text(key: String) -> Variant:
-	var path := SAVE_DIR + key.validate_filename() + ".json"
-	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else null
+	for path in [_path(key), _path(key) + ".bak"]:
+		if not FileAccess.file_exists(path): continue
+		var text := FileAccess.get_file_as_string(path)
+		if parse(text) is Dictionary: return text
+	return null
 
 
 static func save_text(key: String, text: String) -> void:
-	var path := SAVE_DIR + key.validate_filename() + ".json"
+	var path := _path(key)
 	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null: return
 	f.store_string(text)
+	f.flush()
+	var ok := f.get_error() == OK
 	f.close()
+	if not ok: return  # a full disk keeps the last good save
+	if FileAccess.file_exists(path): DirAccess.rename_absolute(path, path + ".bak")
 	DirAccess.rename_absolute(path + ".tmp", path)  # a crash while writing never leaves half a save
 
 
 static func erase_text(key: String) -> void:
-	DirAccess.remove_absolute(SAVE_DIR + key.validate_filename() + ".json")
+	for end in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(_path(key) + end): DirAccess.remove_absolute(_path(key) + end)

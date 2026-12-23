@@ -37,7 +37,7 @@ def main():
     for key, name in TURRETS.items():
         m = meta[key]
         shutil.copy(tur / f"img/{key}.webp", OUT / f"turrets/{slug(name)}.webp")
-        man["turrets"][name] = {"file": f"turrets/{slug(name)}.webp", "cols": 8, "rows": 6, "idle": 24, "fire": 24, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
+        man["turrets"][name] = {"file": f"turrets/{slug(name)}.webp", "cols": 8, "rows": m["n"] // 8, "idle": 24, "fire": m["n"] - 24, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
         # card picture: the turret itself in front of the painted sea and sky
         frame = Image.open(tur / f"img/{key}.webp").convert("RGBA").crop((0, 0, m["w"], m["h"]))
         box = frame.crop((max(0, int(m["ax"]) - 105), 0, min(m["w"], int(m["ax"]) + 105), min(m["h"], int(m["ay"]) + 70)))
