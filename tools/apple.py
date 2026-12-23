@@ -72,14 +72,17 @@ def token() -> str:
     return f"{text}.{b64(raw(der))}"
 
 
-def call(way: str, path: str, body=None) -> dict:
+def call(way: str, path: str, body=None, may_fail=False) -> dict:
     ask = urllib.request.Request(API + path, method=way, data=json.dumps({"data": body}).encode() if body else None,
                                  headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(ask, timeout=60) as got: return json.loads(got.read() or b"{}")
     except urllib.error.HTTPError as e:
         why = [f"{x.get('code')}: {x.get('title')}" for x in json.loads(e.read() or b"{}").get("errors", [])]  # not the details, which can name people
-        sys.exit(f"Apple refused {way} {path.split('?')[0]} ({e.code}): {'; '.join(why)}")
+        said = f"Apple refused {way} {path.split('?')[0]} ({e.code}): {'; '.join(why)}"
+        if not may_fail: sys.exit(said)
+        print(said)
+        return {"data": []}
 
 
 def link(kind: str, id: str) -> dict:
@@ -136,7 +139,11 @@ def status():
         print(f"::notice title=Build {a['version']}::{a['processingState']}, testers: {t.get('internalBuildState')}, sent {a['uploadedDate']}")
     if not builds["data"]: print("::notice::Apple lists no builds yet.")
     for g in call("GET", f"apps/{app}/betaGroups")["data"]:
-        print(f"Group {g['attributes']['name']}: {len(call('GET', 'betaGroups/' + g['id'] + '/betaTesters')['data'])} testers")
+        who = call("GET", f"betaGroups/{g['id']}/betaTesters")["data"]
+        print(f"Group {g['attributes']['name']}, inside the team: {g['attributes']['isInternalGroup']}, all builds: {g['attributes'].get('hasAccessToAllBuilds')}, testers: {[x['attributes'].get('state') or x['attributes'].get('inviteType') for x in who]}")
+    for u in call("GET", f"apps/{app}/buildUploads?limit=5", may_fail=True)["data"]:  # also those that Apple turned down
+        a = u["attributes"]
+        print(f"Upload {a.get('cfBundleVersion')}: {json.dumps(a.get('state'))}")
 
 
 if __name__ == "__main__":
