@@ -10,7 +10,6 @@ const FPS := 24.0
 const WALL := 306.0  ## how far down the maps their walls begin
 const MOVED := [{}, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
 	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside a realm's wall: they stand before it, or on top
-const BRIDGE := [[162, 0, 0], [173, 4, -5], [189, 0, -13], [203, 3, -13], [217, 7, -9], [228, 6, 0], [246, 0, 0]]  ## how far the road of realm 3 is from the rules' path, from its way onto the bridge to the end
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
@@ -103,10 +102,6 @@ func start(siege: Dictionary) -> void:
 
 
 # ---------------- places ----------------
-static func art(p: Dictionary) -> Vector2:
-	return Vector2(260.0 * (0.045 + p.x * 0.91), 10.6667 + 368.6667 * (1.0 - p.y / 100.0))
-
-
 func px(at: Vector2) -> Vector2:
 	return at * k + Vector2(left, top)
 
@@ -117,39 +112,35 @@ func pad_art(i: int) -> Vector2:
 
 func site_art(site: Variant) -> Vector2:
 	var place: Dictionary = RealmMap.map_of(s.realm).sites[site]
-	return MOVED[int(s.realm)].get(float(site), _road(place.pt) if place.on else art(place.pt))
+	return MOVED[int(s.realm)].get(float(site), _road(place.pt) if place.on and s.realm > 0.0 else Road.art(place.pt))
 
 
-## Where an enemy at a point of the rules stands: they stop at the back of the wall and spread out a little along it.
-func _foe_at(p: Dictionary, id := 0) -> Vector2:
-	var at := _road(p)
-	var past: float = at.y - WALL
+## Where an enemy stands: in its lane of the road. At the back of the wall they stop and spread out a little along it.
+func _foe_at(e: Dictionary) -> Vector2:
+	var id := 0 if e.get("boss") else int(e.id)
+	return _by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), e.y, 0.0 if e.get("boss") else (e.x - 0.5) * 2.0), Road.art(Siege.ep(s, e)).y - WALL, id)
+
+
+## The same for a place in the rules, such as where something happened.
+func _spot_at(p: Dictionary) -> Vector2:
+	var at := Road.art(p)
+	return _by_wall(_road(p), at.y - WALL)
+
+
+func _by_wall(at: Vector2, past: float, id := 0) -> Vector2:
 	if past <= 0.0: return at
-	var way: float = RealmMap.map_of(s.realm).paths[0][-2].x * 236.6 + 11.7 if s.realm == 0.0 else at.x
-	at.x = way + (at.x - way) * 0.3
-	at.y -= past
-	return at + Vector2(((id * 7) % 5 - 2) * 4.0, -((id * 3) % 5) * 5.0) * minf(1.0, past / 20.0)
+	return Vector2(at.x, minf(at.y, WALL)) + Vector2(((id * 7) % 5 - 2) * 4.0, -((id * 3) % 5) * 5.0) * minf(1.0, past / 20.0)
 
 
 ## The hero fights from the top of the wall when the enemies have reached it.
 func _hero_at() -> Vector2:
-	var past: float = art(s.hero).y - WALL
-	return _foe_at(s.hero) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
+	var past: float = Road.art(s.hero).y - WALL
+	return _spot_at(s.hero) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
 
 
-## A point on the road as the map shows it.
+## A place in the rules as the map shows it.
 func _road(p: Dictionary) -> Vector2:
-	return _cross(art(p))
-
-
-## The bridge of realm 3 stands higher than the road before it and after it.
-func _cross(at: Vector2) -> Vector2:
-	if s.realm == 2.0 and _off_road(at) < 17.0:
-		for i in BRIDGE.size() - 1:
-			var a: Array = BRIDGE[i]
-			var b: Array = BRIDGE[i + 1]
-			if at.y >= a[0] and at.y < b[0]: return at + Vector2(a[1], a[2]).lerp(Vector2(b[1], b[2]), (at.y - a[0]) / (b[0] - a[0]))
-	return at
+	return Road.of(s.realm).put(Road.art(p))
 
 
 func pad_px(i: int) -> Vector2:
@@ -210,7 +201,7 @@ func eat(ev: Dictionary) -> void:
 		"lob": _shoot(ev, ev.flight)
 		"eshot":
 			var to := _road({ "x": ev.x2, "y": maxf(ev.y2, 1.0) })
-			_shots.append({ "kind": ["harpoon", "slag", "stone"][int(s.realm)], "from": _foe_at(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28 })
+			_shots.append({ "kind": ["harpoon", "slag", "stone"][int(s.realm)], "from": _spot_at(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28 })
 		"hit":
 			var m = _seen.get(ev.get("id"))
 			if m:
@@ -220,7 +211,7 @@ func eat(ev: Dictionary) -> void:
 				if m.sum_t <= 0.0: m.sum_t = 0.45
 		"kill":
 			if not ev.boss: Sound.play("kill")
-			var at := _foe_at(ev)
+			var at := _spot_at(ev)
 			for i in (26 if ev.boss else 7):
 				var a := randf() * TAU
 				_drops.add(at + Vector2(cos(a) * 3, -randf_range(2, 14)), Vector2(cos(a) * 22, sin(a) * 9 - 14), randf_range(0.4, 0.9), randf_range(3, 7) * (2.0 if ev.boss else 1.0), 1, 10.0)
@@ -248,7 +239,7 @@ func eat(ev: Dictionary) -> void:
 			shake(0.7)
 		"hero": if ev.what == "sweep": _hero.hit = _now
 		"steam":
-			for i in 8: _drops.add(_foe_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
+			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
 		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], GOLD)
 
 
@@ -272,7 +263,7 @@ func shake(n: float) -> void:
 
 
 func _shoot(ev: Dictionary, flight: float) -> void:
-	var to := _foe_at(ev) - Vector2(0, 8)
+	var to := _spot_at(ev) - Vector2(0, 8)
 	if ev.slot < 0.0:
 		_hero.hit = _now
 		return
@@ -328,7 +319,7 @@ func _everywhere(name: String) -> void:
 	var all := Siege.live(s)
 	all.sort_custom(func(a, b): return a.y < b.y)
 	for e in all:
-		var at := _foe_at(Siege.ep(s, e))
+		var at := _foe_at(e)
 		if spots.size() < 4 and spots.all(func(q): return q.distance_to(at) > 48.0): spots.append(at)
 	for at in spots: _burst(name, at, Vector2(22, 14))
 
@@ -349,7 +340,7 @@ func tick(dt: float, real: float) -> void:
 	_bosses()
 	var here := {}
 	for e in Siege.alive(s):
-		var at := _foe_at(Siege.ep(s, e), 0 if e.get("boss") else int(e.id))
+		var at := _foe_at(e)
 		var m = _seen.get(e.id)
 		if m == null: m = { "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
 		var move: Vector2 = at - m.was
@@ -539,8 +530,8 @@ func _patch(p: Dictionary) -> void:
 	var n := mini(16, 7 + int(p.grow) * 2)
 	var tufts := []
 	for i in n:
-		var at := art(p) + Vector2.from_angle(i * 2.399963 + fmod(absf(p.uid), 7.0)) * r * 0.88 * sqrt((i + 0.5) / n)
-		if _off_road(at) < 17.0: tufts.append([_cross(at), i])
+		var at := Road.art(p) + Vector2.from_angle(i * 2.399963 + fmod(absf(p.uid), 7.0)) * r * 0.88 * sqrt((i + 0.5) / n)
+		if _off_road(at) < 17.0: tufts.append([Road.of(s.realm).put(at), i])
 	tufts.sort_custom(func(a, b): return a[0].y < b[0].y)
 	for t in tufts: Art.draw_on(_floor, piece, (int(_now * FPS) + t[1] * 5) % int(piece.frames), t[0], 0.8)
 
@@ -625,19 +616,19 @@ func _trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
 func _off_road(at: Vector2) -> float:
 	var best := INF
 	for path in RealmMap.map_of(s.realm).paths:
-		for i in path.size() - 1: best = minf(best, at.distance_to(Geometry2D.get_closest_point_to_segment(at, art(path[i]), art(path[i + 1]))))
+		for i in path.size() - 1: best = minf(best, at.distance_to(Geometry2D.get_closest_point_to_segment(at, Road.art(path[i]), Road.art(path[i + 1]))))
 	return best
 
 
 ## Which way the road runs at a building place: "" towards you, "1" to the left, "2" to the right.
 func _way(site: int) -> String:
-	var at := art(RealmMap.map_of(s.realm).sites[site].pt)
+	var at := Road.art(RealmMap.map_of(s.realm).sites[site].pt)
 	var best := INF
 	var way := ""
 	for path in RealmMap.map_of(s.realm).paths:
 		for i in path.size() - 1:
-			var a := art(path[i])
-			var b := art(path[i + 1])
+			var a := Road.art(path[i])
+			var b := Road.art(path[i + 1])
 			var off := at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
 			if off >= best - 0.01: continue
 			best = off
@@ -657,7 +648,7 @@ func _across(y: float) -> Array:
 		for i in path.size() - 1:
 			if path[i].y < y or path[i + 1].y >= y: continue
 			var x: float = lerpf(path[i].x, path[i + 1].x, (path[i].y - y) / (path[i].y - path[i + 1].y))
-			out.append([_road({ "x": x, "y": y }), _turn(art(path[i + 1]) - art(path[i]))])
+			out.append([_road({ "x": x, "y": y }), _turn(Road.art(path[i + 1]) - Road.art(path[i]))])
 	return out
 
 
