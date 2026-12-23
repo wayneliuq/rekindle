@@ -2,13 +2,12 @@
 
     python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2]
 
-The icons, and the marks that show an enemy's condition, come from the web game, smoothed. manifest.json lists each picture with its
-frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes.
+The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes.
 pack_standins.py makes realm 3 and the walls of every realm."""
 import json, shutil, sys
 from pathlib import Path
 from PIL import Image
-from pixel import slug, smooth, strip
+from pixel import slug, smooth
 
 ROOT = Path(__file__).resolve().parents[1]
 PREMIUM, WEB = Path(sys.argv[1]), Path(sys.argv[2])
@@ -33,8 +32,7 @@ SPELLS2 = {"phoenix": "Phoenix Rite", "inferno": "Inferno", "firebolt": "Firebol
 FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit",  # these Traps lie on the road, so enemies walk over them
         "undertow", "riptide", "breaker", "rising", "ebb")  # and enemies wade through these spells
 COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling")
-MARKS = {"burn": "Burn (flames)", "scorch": "Scorch (cracks)", "cinder": "Cinder (ash)", "thorns": "Thorns (spikes)", "seeded": "Seeded (seeds)",
-         "mire": "Mire (mud)", "briarfire": "Briarfire (burning thorns)", "patch": "Thorn patch"}
+MARKS = {"thorntuft": "patch"}  # the others keep their name
 # Bosses are a little under phone sharpness, and loaded shortly before they arrive. They and all sheets of motions are stored in the smaller Basis form, at one size.
 BOSS_SIZE = 0.85
 BASIS = """[remap]
@@ -137,6 +135,14 @@ class Realm:
             self.basis(to)
             self.man["props"][name] = {"file": to, "cols": 8, "rows": (m["n"] + 7) // 8, "frames": m["n"], "ax": m["ax"], "ay": m["ay"], "unit": UNIT, "fps": 24, "wide": round(m["w"] / UNIT, 1), "flat": key in FLAT}
 
+    def marks(self, page: Path):
+        """What an enemy's conditions look like on it. They have twice the pixels of the other sheets."""
+        for key, m in json.loads((page / "meta.json").read_text()).items():
+            to = f"props/mark-{MARKS.get(key, key)}.webp"
+            shutil.copy(page / f"img/{key}.webp", self.out / to)
+            self.basis(to)
+            self.man["props"][f"mark:{MARKS.get(key, key)}"] = {"file": to, "cols": 8, "rows": (m["n"] + 7) // 8, "frames": m["n"], "ax": m["ax"], "ay": m["ay"], "unit": UNIT * 2}
+
     def done(self):
         (self.out / "manifest.json").write_text(json.dumps(self.man, indent=1))
         print(self.home, sum(f.stat().st_size for f in self.out.rglob("*") if f.is_file()) // 1024, "KB")
@@ -162,6 +168,7 @@ def realm1():
     r.hero(PREMIUM / "enemies/page", "tallow")
     r.forts(PREMIUM / "traps/page", TRAPS)
     r.effects(PREMIUM / "effects/page", SPELLS)
+    r.marks(PREMIUM / "marks")
     for src in sorted((WEB / "art/icons").glob("*.png")): smooth(Image.open(src), 64 / Image.open(src).width).save(r.out / f"icons/{src.stem}.png")
     r.done()
 
@@ -177,11 +184,6 @@ def realm2():
     r.hero(art / "pieces", "brask")
     r.forts(art / "pieces", TRAPS2)
     r.effects(art / "effects", SPELLS2)
-    sprites = json.loads((WEB / "art/vulk/scene.json").read_text())["sprites"]
-    atlas = Image.open(WEB / "art/vulk/atlas.png").convert("RGBA")
-    for mark, key in MARKS.items():
-        r.man["props"][f"mark:{mark}"] = strip(atlas, sprites["X:" + key], r.out, f"props/mark-{mark}.webp", 5.0, mark != "patch")
-        r.man["standins"].append(f"props/mark-{mark}.webp")
     r.done()
 
 

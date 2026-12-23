@@ -550,9 +550,9 @@ func _patch(p: Dictionary) -> void:
 	var tufts := []
 	for i in n:
 		var at := _road(p) + Vector2.from_angle(i * 2.399963 + fmod(absf(p.uid), 7.0)) * r * 0.88 * sqrt((i + 0.5) / n)
-		if Art.ground(s.realm, at) <= Art.fields[int(s.realm)].deck: tufts.append([at, i])
+		if Art.ground(s.realm, at) <= Art.fields[int(s.realm)].deck and _off_road(at) < 17.0: tufts.append([at, i])
 	tufts.sort_custom(func(a, b): return a[0].y < b[0].y)
-	for t in tufts: Art.draw_on(_floor, piece, t[1] % int(piece.frames), t[0])
+	for t in tufts: Art.draw_on(_floor, piece, (int(_now * FPS) + t[1] * 5) % int(piece.frames), t[0], 0.8)
 
 
 func _draw_units() -> void:
@@ -635,6 +635,14 @@ func _trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
 	Art.draw_on(c, clips[("a" if works else "i") + way], int(since if works else _now * FPS + f.uid * 5.0) % 24, at, 1.0, _dim(i))
 
 
+## How far a point is from the middle of the nearest road.
+func _off_road(at: Vector2) -> float:
+	var best := INF
+	for path in RealmMap.map_of(s.realm).paths:
+		for i in path.size() - 1: best = minf(best, at.distance_to(Geometry2D.get_closest_point_to_segment(at, art(path[i]), art(path[i + 1]))))
+	return best
+
+
 ## Which way the road runs at a building place: "" towards you, "1" to the left, "2" to the right.
 func _way(site: int) -> String:
 	var at := art(RealmMap.map_of(s.realm).sites[site].pt)
@@ -688,19 +696,20 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	if deep: return
 	var on := {}
 	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
-	if on.scorch: _mark("scorch", m.at - Vector2(0, 1))
-	if on.cinder: _mark("cinder", m.at - Vector2(0, tall * big * 0.7))
-	if on.thorns and on.soak and on.stun: _mark("mire", m.at - Vector2(0, 2))
-	if on.thorns and on.burn: _mark("briarfire", m.at - Vector2(0, tall * big * 0.55))
-	elif on.burn: _mark("burn", m.at - Vector2(0, tall * big * 0.45))
-	elif on.thorns: _mark("thorns", m.at - Vector2(0, tall * big * 0.3))
-	if on.seeded: _mark("seeded", m.at - Vector2(0, tall * big * 0.75))
+	var size: float = clampf(tall / 22.0, 1.2, 3.0) if e.get("boss") else 0.6 if e.get("shard") else big
+	if on.thorns and on.soak and on.stun: _mark("mire", m.at, size)
+	if on.scorch: _mark("scorch", m.at, size)
+	if on.thorns and on.burn: _mark("briarfire", m.at, size)
+	elif on.burn: _mark("burn", m.at, size)
+	elif on.thorns: _mark("thorns", m.at, size)
+	if on.cinder: _mark("cinder", m.at, size)
+	if on.seeded: _mark("seeded", m.at, size)
 
 
 ## What a status looks like on an enemy.
-func _mark(name: String, at: Vector2) -> void:
+func _mark(name: String, at: Vector2, size: float) -> void:
 	var piece := Art.prop("mark:" + name)
-	Art.draw_on(_units, piece, int(_now * 7.0) % int(piece.frames), at)
+	Art.draw_on(_units, piece, int(_now * FPS + at.x) % int(piece.frames), at, size)
 
 
 func _draw_hero(at: Vector2) -> void:

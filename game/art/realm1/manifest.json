@@ -1364,6 +1364,78 @@
    "fps": 24,
    "wide": 29.6,
    "flat": false
+  },
+  "mark:burn": {
+   "file": "props/mark-burn.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 68.0,
+   "ay": 118.3,
+   "unit": 9.6
+  },
+  "mark:scorch": {
+   "file": "props/mark-scorch.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 82.0,
+   "ay": 122.3,
+   "unit": 9.6
+  },
+  "mark:cinder": {
+   "file": "props/mark-cinder.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 79.0,
+   "ay": 92.3,
+   "unit": 9.6
+  },
+  "mark:thorns": {
+   "file": "props/mark-thorns.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 84.0,
+   "ay": 94.3,
+   "unit": 9.6
+  },
+  "mark:seeded": {
+   "file": "props/mark-seeded.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 101.0,
+   "ay": 118.3,
+   "unit": 9.6
+  },
+  "mark:mire": {
+   "file": "props/mark-mire.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 111.0,
+   "ay": 94.3,
+   "unit": 9.6
+  },
+  "mark:briarfire": {
+   "file": "props/mark-briarfire.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 84.0,
+   "ay": 99.3,
+   "unit": 9.6
+  },
+  "mark:patch": {
+   "file": "props/mark-patch.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 86.0,
+   "ay": 82.3,
+   "unit": 9.6
   }
  },
  "standins": []
