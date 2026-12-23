@@ -1,21 +1,19 @@
-"""Makes the stand-in art of realms 2 and 3, and the walls of every realm, from the web game's pixel art.
+"""Makes the stand-in art of realm 3, and the walls of every realm, from the web game's pixel art.
 
     python3 tools/pack_standins.py <the web game's folder, src/games/heirfall>
 
 Each realm gets field.json: its walls (cut to the road at every site, all in walls.webp) and how high the ground stands under each pad.
-Realms 2 and 3 also get a manifest.json like realm 1's, which pack_art.py makes. Look B pieces replace these one by one."""
+Realm 3 also gets a manifest.json like the ones pack_art.py makes from the finished art of realms 1 and 2."""
 import json, sys
 from pathlib import Path
 from PIL import Image
-from pixel import slug, smooth
+from pixel import slug, smooth, strip as frames
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = Path(sys.argv[1])
 REALMS = [("vael", "vaelbrine"), ("vulk", "vulkrave"), ("thorn", "thornmarch")]
 MAP_ROWS = 353  # the rows of the web game's 260 x 396 map that fit above the dock
 UNIT, SMALL = 6.0, 4.0  # picture pixels per art unit
-MARKS = {"burn": "Burn (flames)", "scorch": "Scorch (cracks)", "cinder": "Cinder (ash)", "thorns": "Thorns (spikes)", "seeded": "Seeded (seeds)",
-         "mire": "Mire (mud)", "briarfire": "Briarfire (burning thorns)", "patch": "Thorn patch"}
 
 
 def realm(n, folder, collection):
@@ -46,32 +44,23 @@ def realm(n, folder, collection):
         walls[":".join([name] + site)] = [x, y, im.width, im.height, left, foot - lift - f[4], foot]
         x, shelf = x + im.width + 4, max(shelf, im.height)
     sheet.crop((0, 0, 4096, y + shelf)).save(out / "walls.webp", quality=88)
-    field = {"walls": walls, "wall_unit": SMALL, "deck": scene["deck"] if n else 0}
-    if n:  # how high the ground stands, one digit pair per 2 x 2 art units (the look B map of realm 1 is drawn flat)
+    field = {"walls": walls, "wall_unit": SMALL, "deck": scene["deck"] if n == 2 else 0}
+    if n == 2:  # how high the ground stands, one digit pair per 2 x 2 art units (the finished maps are drawn flat)
         deep = Image.open(WEB / f"art/{folder}/depth.png").convert("RGB")
         field["ground"] = ["".join(f"{max(0, deep.getpixel((i, j))[2] - 16):02d}" for i in range(0, 260, 2)) for j in range(0, MAP_ROWS, 2)]
     (out / "field.json").write_text(json.dumps(field))
-    if n == 0: return
+    if n < 2: return
 
     man = {"map": "map.webp", "turrets": {}, "foes": {}, "props": {}, "standins": []}
 
-    def strip(key, path, k, middle=False, pick=None):
-        fr = [sprites[key][i] for i in pick] if pick else sprites[key]
-        w, h, foot = max(f[2] for f in fr), max(f[3] for f in fr), fr[0][4]
-        pic = Image.new("RGBA", (round(w * k) * len(fr), round(h * k)))
-        for i, f in enumerate(fr): pic.paste(smooth(cut(f), k), (i * round(w * k), 0))
-        pic.save(out / path, quality=88)
+    def strip(key, path, k, pick=None):
         man["standins"].append(path)
-        return {"file": path, "cols": len(fr), "rows": 1, "frames": len(fr), "ax": w * k / 2, "ay": (h / 2 if middle else foot) * k, "unit": k, "tall": float(foot)}
+        return frames(atlas, [sprites[key][i] for i in pick] if pick else sprites[key], out, path, k)
 
     smooth(Image.open(WEB / f"art/{folder}/bg.png").convert("RGBA").crop((0, 0, 260, MAP_ROWS)), UNIT).convert("RGB").save(out / "map.webp", quality=88)
     for key in sprites:
         if key.startswith("E:"): man["foes"][key[2:]] = strip(key, f"foes/{slug(key[2:])}.webp", 5.0)
-    if n == 1:
-        for what in ("walk", "idle", "attack"): man["props"][f"brask:{what}"] = strip(f"H:brask:{what}", f"foes/brask-{what}.webp", UNIT)
-        for mark, key in MARKS.items(): man["props"][f"mark:{mark}"] = strip("X:" + key, f"props/mark-{mark}.webp", 5.0, mark != "patch")
-    sign = {1: "fire", 2: "earth"}[n]
-    smooth(Image.open(WEB / f"art/cards/el-{sign}.png"), 8).save(out / "sign.png")
+    smooth(Image.open(WEB / f"art/cards/el-earth.png"), 8).save(out / "sign.png")
     for c in json.loads((WEB / "data/cards.json").read_text()):
         name = c["name"]
         if c["collection"] != collection: continue

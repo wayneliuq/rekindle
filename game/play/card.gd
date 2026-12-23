@@ -120,22 +120,22 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	pic.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(pic)
 	var frame := TextureRect.new()
-	var neutral: bool = card.get("element", "Neutral") == "Neutral"
-	frame.texture = Art.tex("ui/card-front-neutral.webp" if neutral else "ui/card-front.webp")
+	var element: String = card.get("element", "Neutral")
+	frame.texture = Art.frame(element)
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	frame.size = WHOLE * u
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(frame)
-	if not neutral and card.element != "Water":  # the frames have the water sign or the neutral tower on them; Fire and Earth get a bronze plate
+	if not Art.FRAMES.has(element):  # no frame of its own yet: its sign on a bronze plate
 		var plate := Panel.new()
 		plate.add_theme_stylebox_override("panel", Look.box(Color("7a5524"), Look.BRONZE, int(14 * u), 200))
 		plate.position = Vector2(744, 30) * u
 		plate.size = Vector2(198, 198) * u
 		plate.mouse_filter = MOUSE_FILTER_IGNORE
 		root.add_child(plate)
-		if Art.sign_of(card.get("element", "")):
+		if Art.sign_of(element):
 			var sign_ := TextureRect.new()
-			sign_.texture = Art.sign_of(card.element)
+			sign_.texture = Art.sign_of(element)
 			sign_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			sign_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			plate.add_child(sign_)

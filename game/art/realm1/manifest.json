@@ -692,7 +692,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 15.2,
-   "flat": true,
    "clips": {
     "i": {
      "file": "props/spike-pit-i.webp",
@@ -710,7 +709,8 @@
      "ay": 96.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": true
   },
   "Reef Spikes": {
    "file": "props/reef-spikes-i.webp",
@@ -721,7 +721,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 15.2,
-   "flat": true,
    "clips": {
     "i": {
      "file": "props/reef-spikes-i.webp",
@@ -739,7 +738,8 @@
      "ay": 85.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": true
   },
   "Harpoon Pit": {
    "file": "props/harpoon-pit-i.webp",
@@ -750,7 +750,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 15.0,
-   "flat": true,
    "clips": {
     "i": {
      "file": "props/harpoon-pit-i.webp",
@@ -768,7 +767,8 @@
      "ay": 164.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": true
   },
   "Sinking Sand": {
    "file": "props/sinking-sand-i.webp",
@@ -779,7 +779,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 13.5,
-   "flat": true,
    "clips": {
     "i": {
      "file": "props/sinking-sand-i.webp",
@@ -797,7 +796,8 @@
      "ay": 63.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": true
   },
   "Moat": {
    "file": "props/moat-i.webp",
@@ -808,7 +808,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 16.4,
-   "flat": true,
    "clips": {
     "i": {
      "file": "props/moat-i.webp",
@@ -826,7 +825,8 @@
      "ay": 83.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": true
   },
   "Face-down": {
    "file": "props/face-down-i.webp",
@@ -837,7 +837,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 15.8,
-   "flat": true,
    "clips": {
     "i": {
      "file": "props/face-down-i.webp",
@@ -855,7 +854,8 @@
      "ay": 84.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": true
   },
   "Cistern": {
    "file": "props/cistern-i.webp",
@@ -866,7 +866,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 25.6,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/cistern-i.webp",
@@ -884,7 +883,8 @@
      "ay": 122.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "Watch Fire": {
    "file": "props/watch-fire-i.webp",
@@ -895,7 +895,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 41.0,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/watch-fire-i.webp",
@@ -913,7 +912,8 @@
      "ay": 247.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "Mana Well": {
    "file": "props/mana-well-i.webp",
@@ -924,7 +924,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 27.1,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/mana-well-i.webp",
@@ -942,7 +941,8 @@
      "ay": 129.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "Royal Banner": {
    "file": "props/royal-banner-i.webp",
@@ -953,7 +953,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 28.9,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/royal-banner-i.webp",
@@ -971,7 +970,8 @@
      "ay": 138.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "Mantlet": {
    "file": "props/mantlet-i.webp",
@@ -982,7 +982,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 23.5,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/mantlet-i.webp",
@@ -1000,7 +999,8 @@
      "ay": 112.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "Floodgate": {
    "file": "props/floodgate-i.webp",
@@ -1011,7 +1011,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 23.1,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/floodgate-i.webp",
@@ -1061,7 +1060,8 @@
      "ay": 149.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "Stone Wall": {
    "file": "props/stone-wall-i.webp",
@@ -1072,7 +1072,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 16.9,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/stone-wall-i.webp",
@@ -1122,7 +1121,8 @@
      "ay": 141.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "Drowned Bastion": {
    "file": "props/drowned-bastion-i.webp",
@@ -1133,7 +1133,6 @@
    "unit": 4.8,
    "frames": 24,
    "tall": 19.8,
-   "flat": false,
    "clips": {
     "i": {
      "file": "props/drowned-bastion-i.webp",
@@ -1183,7 +1182,8 @@
      "ay": 182.9,
      "unit": 4.8
     }
-   }
+   },
+   "flat": false
   },
   "spell:Undertow": {
    "file": "props/fx-undertow.webp",

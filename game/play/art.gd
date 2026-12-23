@@ -10,6 +10,7 @@ const FOES := [
 	{ "mob": "Drowned", "ranged": "Harpooner", "swift": "Mist Eel", "arm": "Reef Crab" },
 	{ "mob": "Glassborn", "ranged": "Sun Slinger", "swift": "Dune Skitter", "arm": "Kiln Guard", "shatter": "Shatterling", "shard": "Shardling" },
 	{ "mob": "Ploughman", "ranged": "Scarecrow", "swift": "Field Hare", "arm": "Plough Ox", "burrow": "Burrow" }]
+const FRAMES := { "Water": "card-front", "Fire": "card-front-fire", "Neutral": "card-front-neutral" }
 const BOSSES := { "Coulter": "Coulter the Ploughman" }  ## drawn under a longer name
 
 static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of all realms
@@ -64,10 +65,16 @@ static func forget_bosses(keep: Array) -> void:
 ## Turret pictures are large; the ones a castle does not use are let go when the next one starts.
 static func forget_turrets(keep: Array) -> void:
 	for name in man.turrets:
-		if not keep.has(name): _kept.erase(man.turrets[name].file)
+		if not keep.has(name):
+			for file in _files(man.turrets[name]): _kept.erase(file)
 	for name in keep:  # the others are ready by the time their card is played
 		for piece in [man.turrets.get(name), man.props.get("spell:" + name)]:
-			if piece: tex_soon(piece.file)
+			if piece:
+				for file in _files(piece): tex_soon(file)
+
+
+static func _files(piece: Dictionary) -> Array:
+	return piece.clips.values().map(func(c): return c.file) if piece.has("clips") else [piece.file]
 
 
 static func slug(name: String) -> String:
@@ -150,22 +157,27 @@ static func gem(c: CanvasItem, at: Vector2, h: float, tint := Color.WHITE) -> vo
 
 
 static func element_sign(c: CanvasItem, element: String, at: Vector2, h: float, tint := Color.WHITE) -> void:
-	if element != "Water":
+	if not FRAMES.has(element):
 		var sign_ := sign_of(element)
 		if sign_: c.draw_texture_rect(sign_, Rect2(at - Vector2(h, h) * 0.5, Vector2(h, h)), false, tint)
 		return
 	var ring := PackedVector2Array()
 	for i in 28: ring.append(Vector2(842, 129) + Vector2.from_angle(TAU * i / 28.0) * 95.0)
-	_cut(c, at, h / 190.0, ring, Vector2(842, 129), tint)
+	_cut(c, at, h / 190.0, ring, Vector2(842, 129), tint, element)
 
 
-## Fire's and Earth's signs. Water's is on the card frame.
+## The sign of an element that has no card frame of its own yet. The others have it on their frame.
 static func sign_of(element: String) -> Texture2D:
-	return tex({ "Fire": "realm2/sign.png", "Earth": "realm3/sign.png" }.get(element, ""))
+	return tex("realm3/sign.png") if element == "Earth" else null
 
 
-static func _cut(c: CanvasItem, at: Vector2, k: float, outline: PackedVector2Array, middle: Vector2, tint: Color) -> void:
-	var t := tex("ui/card-front.webp")
+## The card frame of an element.
+static func frame(element: String) -> Texture2D:
+	return tex("ui/%s.webp" % FRAMES.get(element, "card-front"))
+
+
+static func _cut(c: CanvasItem, at: Vector2, k: float, outline: PackedVector2Array, middle: Vector2, tint: Color, element := "Water") -> void:
+	var t := frame(element)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	for p in outline:

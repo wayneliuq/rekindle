@@ -1,309 +1,1386 @@
 {
- "map": "map.webp",
  "turrets": {
   "Brazier Tower": {
-   "file": "turrets/brazier-tower.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/brazier-tower-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 175.7,
+   "ay": 184.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 38.3,
+   "clips": {
+    "i": {
+     "file": "turrets/brazier-tower-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 175.7,
+     "ay": 184.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/brazier-tower-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 178.7,
+     "ay": 249.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Furnace Mortar": {
-   "file": "turrets/furnace-mortar.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/furnace-mortar-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 172.7,
+   "ay": 217.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 45.2,
+   "clips": {
+    "i": {
+     "file": "turrets/furnace-mortar-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.7,
+     "ay": 217.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/furnace-mortar-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.7,
+     "ay": 237.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Sunspire": {
-   "file": "turrets/sunspire.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/sunspire-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 172.7,
+   "ay": 200.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 41.7,
+   "clips": {
+    "i": {
+     "file": "turrets/sunspire-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.7,
+     "ay": 200.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/sunspire-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.7,
+     "ay": 214.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Bellows": {
-   "file": "turrets/bellows.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/bellows-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 160.7,
+   "ay": 156.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 32.5,
+   "clips": {
+    "i": {
+     "file": "turrets/bellows-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 160.7,
+     "ay": 156.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/bellows-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 159.7,
+     "ay": 156.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Scorchbolt": {
-   "file": "turrets/scorchbolt.webp",
-   "cols": 9,
-   "rows": 1,
-   "frames": 9,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 5,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/scorchbolt-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 174.7,
+   "ay": 130.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 27.1,
+   "clips": {
+    "i": {
+     "file": "turrets/scorchbolt-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 174.7,
+     "ay": 130.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/scorchbolt-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 175.7,
+     "ay": 130.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Pyre Engine": {
-   "file": "turrets/pyre-engine.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/pyre-engine-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 214.2,
+   "ay": 196.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 40.8,
+   "clips": {
+    "i": {
+     "file": "turrets/pyre-engine-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 214.2,
+     "ay": 196.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/pyre-engine-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 276.2,
+     "ay": 217.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Sun Colossus": {
-   "file": "turrets/sun-colossus.webp",
+   "file": "turrets/sun-colossus-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 4,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "rows": 3,
+   "ax": 239.2,
+   "ay": 345.5,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 72.0,
+   "clips": {
+    "i": {
+     "file": "turrets/sun-colossus-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 239.2,
+     "ay": 345.5,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/sun-colossus-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 240.2,
+     "ay": 338.5,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Glass Obelisk": {
-   "file": "turrets/glass-obelisk.webp",
-   "cols": 7,
-   "rows": 1,
-   "frames": 7,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 3,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "file": "turrets/glass-obelisk-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 172.7,
+   "ay": 154.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 32.1,
+   "clips": {
+    "i": {
+     "file": "turrets/glass-obelisk-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.7,
+     "ay": 154.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/glass-obelisk-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 175.7,
+     "ay": 156.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Arbalest Nest": {
-   "file": "turrets/arbalest-nest.webp",
+   "file": "turrets/arbalest-nest-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 4,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "rows": 3,
+   "ax": 172.7,
+   "ay": 164.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 34.2,
+   "clips": {
+    "i": {
+     "file": "turrets/arbalest-nest-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.7,
+     "ay": 164.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/arbalest-nest-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.7,
+     "ay": 167.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   },
   "Siege Mortar": {
-   "file": "turrets/siege-mortar.webp",
+   "file": "turrets/siege-mortar-i.webp",
    "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 120.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0,
-   "idle": 4,
-   "fire": 4,
-   "fps": [
-    5.0,
-    11.0
-   ]
+   "rows": 3,
+   "ax": 171.7,
+   "ay": 102.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 21.2,
+   "clips": {
+    "i": {
+     "file": "turrets/siege-mortar-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 171.7,
+     "ay": 102.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/siege-mortar-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 171.7,
+     "ay": 104.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   }
  },
  "foes": {
   "Glassborn": {
-   "file": "foes/glassborn.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 40.0,
-   "ay": 105.0,
-   "unit": 5.0,
-   "tall": 21.0
+   "file": "foes/glassborn-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 90.5,
+   "ay": 97.1,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 18.2,
+   "pace": 10.84,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/glassborn-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 90.5,
+     "ay": 97.1,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/glassborn-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 78.5,
+     "ay": 103.1,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/glassborn-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 94.5,
+     "ay": 97.1,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/glassborn-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 94.5,
+     "ay": 103.1,
+     "unit": 4.8
+    }
+   }
   },
   "Dune Skitter": {
-   "file": "foes/dune-skitter.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 50.0,
-   "ay": 65.0,
-   "unit": 5.0,
-   "tall": 13.0
+   "file": "foes/dune-skitter-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 86.0,
+   "ay": 97.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 18.2,
+   "pace": 14.75,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/dune-skitter-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 86.0,
+     "ay": 97.0,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/dune-skitter-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 100.0,
+     "ay": 76.0,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/dune-skitter-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 103.0,
+     "ay": 76.0,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/dune-skitter-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 92.0,
+     "ay": 89.0,
+     "unit": 4.8
+    }
+   }
   },
   "Kiln Guard": {
-   "file": "foes/kiln-guard.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 45.0,
-   "ay": 110.0,
-   "unit": 5.0,
-   "tall": 22.0
+   "file": "foes/kiln-guard-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 114.5,
+   "ay": 108.7,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 20.4,
+   "pace": 10.66,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/kiln-guard-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 114.5,
+     "ay": 108.7,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/kiln-guard-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 107.5,
+     "ay": 146.7,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/kiln-guard-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 107.5,
+     "ay": 114.7,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/kiln-guard-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 107.5,
+     "ay": 117.7,
+     "unit": 4.8
+    }
+   }
   },
   "Sun Slinger": {
-   "file": "foes/sun-slinger.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 45.0,
-   "ay": 115.0,
-   "unit": 5.0,
-   "tall": 23.0
+   "file": "foes/sun-slinger-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 118.5,
+   "ay": 107.2,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 20.1,
+   "pace": 11.04,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/sun-slinger-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 118.5,
+     "ay": 107.2,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/sun-slinger-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 114.5,
+     "ay": 111.2,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/sun-slinger-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 114.5,
+     "ay": 111.2,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/sun-slinger-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 121.5,
+     "ay": 126.2,
+     "unit": 4.8
+    }
+   }
   },
   "Shatterling": {
-   "file": "foes/shatterling.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 45.0,
-   "ay": 85.0,
-   "unit": 5.0,
-   "tall": 17.0
+   "file": "foes/shatterling-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 74.0,
+   "ay": 78.8,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 14.8,
+   "pace": 7.33,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/shatterling-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 74.0,
+     "ay": 78.8,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/shatterling-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 70.0,
+     "ay": 76.8,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/shatterling-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 82.0,
+     "ay": 83.8,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/shatterling-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 81.0,
+     "ay": 94.8,
+     "unit": 4.8
+    }
+   }
   },
   "Shardling": {
-   "file": "foes/shardling.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 25.0,
-   "ay": 50.0,
-   "unit": 5.0,
-   "tall": 10.0
-  },
-  "Sirocco": {
-   "file": "foes/sirocco.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 160.0,
-   "ay": 225.0,
-   "unit": 5.0,
-   "tall": 45.0
+   "file": "foes/shardling-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 37.0,
+   "ay": 40.4,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 7.6,
+   "pace": 4.25,
+   "big": false,
+   "clips": {
+    "w0": {
+     "file": "foes/shardling-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 37.0,
+     "ay": 40.4,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/shardling-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 30.0,
+     "ay": 44.4,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/shardling-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 37.0,
+     "ay": 43.4,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/shardling-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 35.0,
+     "ay": 53.4,
+     "unit": 4.8
+    }
+   }
   },
   "Sirocco's Pack": {
-   "file": "foes/sirocco-s-pack.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 117.5,
-   "ay": 170.0,
-   "unit": 5.0,
-   "tall": 34.0
+   "file": "foes/sirocco-s-pack-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 90.19,
+   "ay": 152.14,
+   "unit": 4.0842,
+   "frames": 24,
+   "tall": 33.5,
+   "pace": 23.62,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/sirocco-s-pack-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 90.19,
+     "ay": 152.14,
+     "unit": 4.0842
+    },
+    "w1": {
+     "file": "foes/sirocco-s-pack-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 108.66,
+     "ay": 93.21,
+     "unit": 4.0746
+    },
+    "w2": {
+     "file": "foes/sirocco-s-pack-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 153.18,
+     "ay": 106.21,
+     "unit": 4.0848
+    },
+    "h": {
+     "file": "foes/sirocco-s-pack-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 89.41,
+     "ay": 144.59,
+     "unit": 4.0873
+    }
+   }
+  },
+  "Sirocco": {
+   "file": "foes/sirocco-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 159.11,
+   "ay": 283.85,
+   "unit": 4.0841,
+   "frames": 24,
+   "tall": 62.6,
+   "pace": 39.86,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/sirocco-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 159.11,
+     "ay": 283.85,
+     "unit": 4.0841
+    },
+    "w1": {
+     "file": "foes/sirocco-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 186.26,
+     "ay": 193.57,
+     "unit": 4.0824
+    },
+    "w2": {
+     "file": "foes/sirocco-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 234.6,
+     "ay": 208.76,
+     "unit": 4.08
+    },
+    "h": {
+     "file": "foes/sirocco-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 156.19,
+     "ay": 280.64,
+     "unit": 4.0746
+    }
+   }
   },
   "Shardmaw": {
-   "file": "foes/shardmaw.webp",
-   "cols": 2,
-   "rows": 1,
-   "frames": 2,
-   "ax": 155.0,
-   "ay": 260.0,
-   "unit": 5.0,
-   "tall": 52.0
+   "file": "foes/shardmaw-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 184.38,
+   "ay": 186.76,
+   "unit": 4.0785,
+   "frames": 24,
+   "tall": 41.2,
+   "pace": 14.84,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/shardmaw-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 184.38,
+     "ay": 186.76,
+     "unit": 4.0785
+    },
+    "w1": {
+     "file": "foes/shardmaw-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 181.16,
+     "ay": 183.54,
+     "unit": 4.0825
+    },
+    "w2": {
+     "file": "foes/shardmaw-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 187.14,
+     "ay": 188.67,
+     "unit": 4.083
+    },
+    "h": {
+     "file": "foes/shardmaw-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 184.38,
+     "ay": 237.74,
+     "unit": 4.0785
+    }
+   }
   },
   "Vitrex": {
-   "file": "foes/vitrex.webp",
-   "cols": 2,
-   "rows": 1,
-   "frames": 2,
-   "ax": 117.5,
-   "ay": 290.0,
-   "unit": 5.0,
-   "tall": 58.0
+   "file": "foes/vitrex-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 201.65,
+   "ay": 185.06,
+   "unit": 4.0841,
+   "frames": 24,
+   "tall": 40.8,
+   "pace": 22.04,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/vitrex-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 201.65,
+     "ay": 185.06,
+     "unit": 4.0841
+    },
+    "w1": {
+     "file": "foes/vitrex-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 201.65,
+     "ay": 249.73,
+     "unit": 4.0841
+    },
+    "w2": {
+     "file": "foes/vitrex-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 201.65,
+     "ay": 218.25,
+     "unit": 4.0841
+    },
+    "h": {
+     "file": "foes/vitrex-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 201.65,
+     "ay": 329.71,
+     "unit": 4.0841
+    }
+   }
   },
   "Solmara": {
-   "file": "foes/solmara.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 215.0,
-   "ay": 475.0,
-   "unit": 5.0,
-   "tall": 95.0
+   "file": "foes/solmara-w0.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 238.95,
+   "ay": 342.44,
+   "unit": 4.0818,
+   "frames": 24,
+   "tall": 75.5,
+   "pace": 15.0,
+   "big": true,
+   "clips": {
+    "w0": {
+     "file": "foes/solmara-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 238.95,
+     "ay": 342.44,
+     "unit": 4.0818
+    },
+    "w1": {
+     "file": "foes/solmara-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 248.16,
+     "ay": 356.68,
+     "unit": 4.0793
+    },
+    "w2": {
+     "file": "foes/solmara-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 238.95,
+     "ay": 364.55,
+     "unit": 4.0818
+    },
+    "h": {
+     "file": "foes/solmara-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 293.18,
+     "ay": 381.3,
+     "unit": 4.079
+    }
+   }
   }
  },
  "props": {
-  "brask:walk": {
-   "file": "foes/brask-walk.webp",
-   "cols": 4,
-   "rows": 1,
-   "frames": 4,
-   "ax": 72.0,
-   "ay": 186.0,
-   "unit": 6.0,
-   "tall": 31.0
+  "hero:brask": {
+   "file": "foes/brask-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 140.5,
+   "ay": 156.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 32.7,
+   "pace": 12.58,
+   "clips": {
+    "w0": {
+     "file": "foes/brask-w0.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 138.5,
+     "ay": 161.9,
+     "unit": 4.8
+    },
+    "w1": {
+     "file": "foes/brask-w1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 145.5,
+     "ay": 161.9,
+     "unit": 4.8
+    },
+    "w2": {
+     "file": "foes/brask-w2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 138.5,
+     "ay": 247.9,
+     "unit": 4.8
+    },
+    "i": {
+     "file": "foes/brask-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 140.5,
+     "ay": 156.9,
+     "unit": 4.8
+    },
+    "h": {
+     "file": "foes/brask-h.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 158.5,
+     "ay": 219.9,
+     "unit": 4.8
+    }
+   }
   },
   "brask:idle": {
-   "file": "foes/brask-idle.webp",
-   "cols": 2,
-   "rows": 1,
-   "frames": 2,
-   "ax": 72.0,
-   "ay": 186.0,
-   "unit": 6.0,
-   "tall": 31.0
+   "file": "foes/brask-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 140.5,
+   "ay": 156.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 32.7
   },
-  "brask:attack": {
-   "file": "foes/brask-attack.webp",
-   "cols": 3,
-   "rows": 1,
-   "frames": 3,
-   "ax": 72.0,
-   "ay": 186.0,
-   "unit": 6.0,
-   "tall": 31.0
+  "Fire Trench": {
+   "file": "props/fire-trench-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 106.8,
+   "ay": 80.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 16.9,
+   "clips": {
+    "i": {
+     "file": "props/fire-trench-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 106.8,
+     "ay": 80.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/fire-trench-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 110.8,
+     "ay": 103.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
+  },
+  "Cinder Trap": {
+   "file": "props/cinder-trap-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 100.8,
+   "ay": 70.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 14.8,
+   "clips": {
+    "i": {
+     "file": "props/cinder-trap-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 100.8,
+     "ay": 70.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/cinder-trap-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 111.8,
+     "ay": 110.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
+  },
+  "Slag Pit": {
+   "file": "props/slag-pit-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 97.8,
+   "ay": 72.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 15.2,
+   "clips": {
+    "i": {
+     "file": "props/slag-pit-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 97.8,
+     "ay": 72.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/slag-pit-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 108.8,
+     "ay": 82.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
+  },
+  "Kiln Pit": {
+   "file": "props/kiln-pit-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 99.8,
+   "ay": 70.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 14.8,
+   "clips": {
+    "i": {
+     "file": "props/kiln-pit-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 99.8,
+     "ay": 70.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/kiln-pit-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.8,
+     "ay": 171.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
+  },
+  "Quarry Wall": {
+   "file": "props/quarry-wall-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 167.8,
+   "ay": 80.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 16.9,
+   "clips": {
+    "i": {
+     "file": "props/quarry-wall-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 167.8,
+     "ay": 80.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/quarry-wall-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 176.8,
+     "ay": 117.9,
+     "unit": 4.8
+    },
+    "i1": {
+     "file": "props/quarry-wall-i1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 118.8,
+     "ay": 107.9,
+     "unit": 4.8
+    },
+    "a1": {
+     "file": "props/quarry-wall-a1.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 181.8,
+     "ay": 121.9,
+     "unit": 4.8
+    },
+    "i2": {
+     "file": "props/quarry-wall-i2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 124.8,
+     "ay": 102.9,
+     "unit": 4.8
+    },
+    "a2": {
+     "file": "props/quarry-wall-a2.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 139.8,
+     "ay": 121.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "Signal Pyre": {
+   "file": "props/signal-pyre-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 162.8,
+   "ay": 159.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 33.3,
+   "clips": {
+    "i": {
+     "file": "props/signal-pyre-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 162.8,
+     "ay": 159.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/signal-pyre-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 162.8,
+     "ay": 210.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "Ember Vault": {
+   "file": "props/ember-vault-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 82.8,
+   "ay": 122.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 25.6,
+   "clips": {
+    "i": {
+     "file": "props/ember-vault-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 82.8,
+     "ay": 122.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/ember-vault-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 164.8,
+     "ay": 122.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "Sun Altar": {
+   "file": "props/sun-altar-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 85.8,
+   "ay": 126.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 26.4,
+   "clips": {
+    "i": {
+     "file": "props/sun-altar-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 85.8,
+     "ay": 126.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/sun-altar-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 124.8,
+     "ay": 151.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "Ember Hearth": {
+   "file": "props/ember-hearth-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 124.8,
+   "ay": 164.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 34.4,
+   "clips": {
+    "i": {
+     "file": "props/ember-hearth-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 124.8,
+     "ay": 164.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/ember-hearth-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 131.8,
+     "ay": 179.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "spell:Phoenix Rite": {
+   "file": "props/fx-phoenix.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 48,
+   "ax": 181.5,
+   "ay": 239.7,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 75.2,
+   "flat": false
+  },
+  "spell:Inferno": {
+   "file": "props/fx-inferno.webp",
+   "cols": 8,
+   "rows": 7,
+   "frames": 51,
+   "ax": 178.0,
+   "ay": 211.1,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 74.2,
+   "flat": false
+  },
+  "spell:Firebolt": {
+   "file": "props/fx-firebolt.webp",
+   "cols": 8,
+   "rows": 5,
+   "frames": 38,
+   "ax": 252.0,
+   "ay": 269.7,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 81.2,
+   "flat": false
+  },
+  "spell:Flame Wave": {
+   "file": "props/fx-flamewave.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 41,
+   "ax": 189.0,
+   "ay": 197.8,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 79.2,
+   "flat": false
+  },
+  "spell:Wildfire": {
+   "file": "props/fx-wildfire.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 43,
+   "ax": 194.0,
+   "ay": 178.8,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 80.8,
+   "flat": false
+  },
+  "spell:Scorching Sun": {
+   "file": "props/fx-scorchsun.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 42,
+   "ax": 162.0,
+   "ay": 241.5,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 67.7,
+   "flat": false
+  },
+  "spell:Steam Vent": {
+   "file": "props/fx-steamvent.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 42,
+   "ax": 143.0,
+   "ay": 189.5,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 57.5,
+   "flat": false
+  },
+  "spell:Heatwave": {
+   "file": "props/fx-heatwave.webp",
+   "cols": 8,
+   "rows": 5,
+   "frames": 35,
+   "ax": 209.0,
+   "ay": 178.4,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 86.5,
+   "flat": false
+  },
+  "spell:Slow Match": {
+   "file": "props/fx-slowmatch.webp",
+   "cols": 8,
+   "rows": 8,
+   "frames": 58,
+   "ax": 247.5,
+   "ay": 264.8,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 103.1,
+   "flat": false
+  },
+  "spell:Ember Count": {
+   "file": "props/fx-embercount.webp",
+   "cols": 8,
+   "rows": 7,
+   "frames": 50,
+   "ax": 208.0,
+   "ay": 295.2,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 83.3,
+   "flat": false
+  },
+  "spell:Glass Volley": {
+   "file": "props/fx-glassvolley.webp",
+   "cols": 8,
+   "rows": 6,
+   "frames": 42,
+   "ax": 247.5,
+   "ay": 300.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 102.7,
+   "flat": false
+  },
+  "spell:Burn Line": {
+   "file": "props/fx-burnline.webp",
+   "cols": 8,
+   "rows": 3,
+   "frames": 24,
+   "ax": 150.5,
+   "ay": 79.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 63.1,
+   "flat": false
+  },
+  "hit:fire": {
+   "file": "props/fx-hitfire.webp",
+   "cols": 8,
+   "rows": 3,
+   "frames": 20,
+   "ax": 77.0,
+   "ay": 64.6,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 32.1,
+   "flat": false
+  },
+  "hit:glass": {
+   "file": "props/fx-hitglass.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 61.0,
+   "ay": 54.4,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 26.2,
+   "flat": false
+  },
+  "shot:fire": {
+   "file": "props/fx-p-fire.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 70.0,
+   "ay": 54.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 29.2,
+   "flat": false
+  },
+  "shot:slag": {
+   "file": "props/fx-p-slag.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 45.0,
+   "ay": 35.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 18.5,
+   "flat": false
+  },
+  "shot:glass": {
+   "file": "props/fx-p-glass.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 45.0,
+   "ay": 35.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 19.2,
+   "flat": false
+  },
+  "shot:bomb": {
+   "file": "props/fx-p-bomb.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 29.0,
+   "ay": 17.0,
+   "unit": 4.8,
+   "fps": 24,
+   "wide": 11.9,
+   "flat": false
   },
   "mark:burn": {
    "file": "props/mark-burn.webp",
@@ -384,143 +1461,9 @@
    "ay": 30.0,
    "unit": 5.0,
    "tall": 6.0
-  },
-  "spell:Firebolt": {
-   "file": "props/spell-firebolt.webp",
-   "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 60.0,
-   "ay": 224.0,
-   "unit": 4.0,
-   "tall": 56.0
-  },
-  "spell:Flame Wave": {
-   "file": "props/spell-flame-wave.webp",
-   "cols": 9,
-   "rows": 1,
-   "frames": 9,
-   "ax": 140.0,
-   "ay": 104.0,
-   "unit": 4.0,
-   "tall": 26.0
-  },
-  "spell:Steam Vent": {
-   "file": "props/spell-steam-vent.webp",
-   "cols": 8,
-   "rows": 1,
-   "frames": 8,
-   "ax": 92.0,
-   "ay": 232.0,
-   "unit": 4.0,
-   "tall": 58.0
-  },
-  "spell:Inferno": {
-   "file": "props/spell-inferno.webp",
-   "cols": 9,
-   "rows": 1,
-   "frames": 9,
-   "ax": 128.0,
-   "ay": 208.0,
-   "unit": 4.0,
-   "tall": 52.0
-  },
-  "spell:Phoenix Rite": {
-   "file": "props/spell-phoenix-rite.webp",
-   "cols": 9,
-   "rows": 1,
-   "frames": 9,
-   "ax": 144.0,
-   "ay": 200.0,
-   "unit": 4.0,
-   "tall": 50.0
-  },
-  "Cinder Trap": {
-   "file": "props/cinder-trap.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 110.0,
-   "ay": 100.0,
-   "unit": 5.0,
-   "tall": 20.0
-  },
-  "Signal Pyre": {
-   "file": "props/signal-pyre.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
-  },
-  "Ember Vault": {
-   "file": "props/ember-vault.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
-  },
-  "Sun Altar": {
-   "file": "props/sun-altar.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
-  },
-  "Ember Hearth": {
-   "file": "props/ember-hearth.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 150.0,
-   "ay": 310.0,
-   "unit": 5.0,
-   "tall": 62.0
-  },
-  "Slag Pit": {
-   "file": "props/slag-pit.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 115.0,
-   "ay": 120.0,
-   "unit": 5.0,
-   "tall": 24.0
-  },
-  "Kiln Pit": {
-   "file": "props/kiln-pit.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 110.0,
-   "ay": 170.0,
-   "unit": 5.0,
-   "tall": 34.0
   }
  },
  "standins": [
-  "foes/glassborn.webp",
-  "foes/dune-skitter.webp",
-  "foes/kiln-guard.webp",
-  "foes/sun-slinger.webp",
-  "foes/shatterling.webp",
-  "foes/shardling.webp",
-  "foes/sirocco.webp",
-  "foes/sirocco-s-pack.webp",
-  "foes/shardmaw.webp",
-  "foes/vitrex.webp",
-  "foes/solmara.webp",
-  "foes/brask-walk.webp",
-  "foes/brask-idle.webp",
-  "foes/brask-attack.webp",
   "props/mark-burn.webp",
   "props/mark-scorch.webp",
   "props/mark-cinder.webp",
@@ -528,75 +1471,7 @@
   "props/mark-seeded.webp",
   "props/mark-mire.webp",
   "props/mark-briarfire.webp",
-  "props/mark-patch.webp",
-  "turrets/brazier-tower.webp",
-  "cards/brazier-tower.webp",
-  "turrets/furnace-mortar.webp",
-  "cards/furnace-mortar.webp",
-  "turrets/sunspire.webp",
-  "cards/sunspire.webp",
-  "turrets/bellows.webp",
-  "cards/bellows.webp",
-  "turrets/scorchbolt.webp",
-  "cards/scorchbolt.webp",
-  "turrets/pyre-engine.webp",
-  "cards/pyre-engine.webp",
-  "turrets/sun-colossus.webp",
-  "cards/sun-colossus.webp",
-  "turrets/glass-obelisk.webp",
-  "cards/glass-obelisk.webp",
-  "turrets/arbalest-nest.webp",
-  "cards/arbalest-nest.webp",
-  "turrets/siege-mortar.webp",
-  "cards/siege-mortar.webp",
-  "cards/ember-coil.webp",
-  "cards/heat-sink.webp",
-  "cards/fused-glass.webp",
-  "cards/bellows-pipe.webp",
-  "cards/sun-crystal.webp",
-  "props/spell-firebolt.webp",
-  "cards/firebolt.webp",
-  "cards/fan-the-flames.webp",
-  "props/spell-flame-wave.webp",
-  "cards/flame-wave.webp",
-  "cards/kindling.webp",
-  "cards/heatwave.webp",
-  "props/spell-steam-vent.webp",
-  "cards/steam-vent.webp",
-  "cards/scorching-sun.webp",
-  "cards/fuel-the-pyre.webp",
-  "cards/wildfire.webp",
-  "cards/stoke-the-forge.webp",
-  "props/spell-inferno.webp",
-  "cards/inferno.webp",
-  "props/spell-phoenix-rite.webp",
-  "cards/phoenix-rite.webp",
-  "cards/glass-volley.webp",
-  "cards/tinker-s-bench.webp",
-  "cards/fire-trench.webp",
-  "props/cinder-trap.webp",
-  "cards/cinder-trap.webp",
-  "props/signal-pyre.webp",
-  "cards/signal-pyre.webp",
-  "props/ember-vault.webp",
-  "cards/ember-vault.webp",
-  "props/sun-altar.webp",
-  "cards/sun-altar.webp",
-  "props/ember-hearth.webp",
-  "cards/ember-hearth.webp",
-  "cards/quarry-wall.webp",
-  "props/slag-pit.webp",
-  "cards/slag-pit.webp",
-  "props/kiln-pit.webp",
-  "cards/kiln-pit.webp",
-  "cards/slow-match.webp",
-  "cards/ember-count.webp",
-  "cards/stoker-s-choice.webp",
-  "cards/drought.webp",
-  "cards/backdraft.webp",
-  "cards/rekindle.webp",
-  "cards/smelt.webp",
-  "cards/glasshouse.webp",
-  "cards/burn-line.webp"
- ]
+  "props/mark-patch.webp"
+ ],
+ "map": "map.webp"
 }

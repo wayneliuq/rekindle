@@ -1,17 +1,18 @@
-"""Gathers realm 1's art into game/art/realm1.
+"""Gathers the finished art of realms 1 and 2 into game/art/realm1 and game/art/realm2.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall>
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2]
 
-The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new
-picture replaces an old one by changing its file and its line there: no code changes. pack_standins.py makes the other realms."""
+The icons, and the marks that show an enemy's condition, come from the web game, smoothed. manifest.json lists each picture with its
+frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes.
+pack_standins.py makes realm 3 and the walls of every realm."""
 import json, shutil, sys
 from pathlib import Path
 from PIL import Image
-from pixel import slug, smooth
+from pixel import slug, smooth, strip
 
 ROOT = Path(__file__).resolve().parents[1]
 PREMIUM, WEB = Path(sys.argv[1]), Path(sys.argv[2])
-OUT = ROOT / "game/art/realm1"
+UNIT = 4.8  # picture pixels per art unit
 
 TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
            "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}
@@ -19,12 +20,22 @@ FOES = {"drowned": "Drowned", "harpooner": "Harpooner", "eel": "Mist Eel", "crab
         "hullgrim": "Hullgrim", "drown1": "Drownmother", "drown2": "Drownmother II", "drown3": "Drownmother III"}  # she changes shape twice
 TRAPS = {"spikepit": "Spike Pit", "reefspikes": "Reef Spikes", "harpoonpit": "Harpoon Pit", "sinksand": "Sinking Sand", "moat": "Moat", "lid": "Face-down", "cistern": "Cistern",
          "watchfire": "Watch Fire", "manawell": "Mana Well", "royalbanner": "Royal Banner", "mantlet": "Mantlet", "floodgate": "Floodgate", "stonewall": "Stone Wall", "bastion": "Drowned Bastion"}
-FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid")  # these lie on the road, so enemies walk over them
 SPELLS = {"undertow": "Undertow", "volley": "Tidal Volley", "riptide": "Riptide", "breaker": "Breaker", "rising": "Rising Tide", "ebb": "Ebb", "pulldown": "Drowning Pull",
           "monsoon": "Monsoon", "arrows": "Rain of Arrows"}
-STANDING = ("volley", "pulldown", "monsoon", "arrows")  # these stand up from the ground; enemies wade through the others
-COMMON = ("drowned", "harpooner", "eel", "crab")
-# Bosses and Traps are stored in the smaller Basis form. Bosses are also a little under phone sharpness, and loaded shortly before they arrive.
+TURRETS2 = {"brazier": "Brazier Tower", "furnace": "Furnace Mortar", "sunspire": "Sunspire", "bellows": "Bellows", "scorch": "Scorchbolt", "pyre": "Pyre Engine",
+            "colossus": "Sun Colossus", "obelisk": "Glass Obelisk", "arbalest": "Arbalest Nest", "smortar": "Siege Mortar"}
+FOES2 = {"glassborn": "Glassborn", "skitter": "Dune Skitter", "kiln": "Kiln Guard", "slinger": "Sun Slinger", "shatter": "Shatterling", "shardling": "Shardling",
+         "pack": "Sirocco's Pack", "sirocco": "Sirocco", "shardmaw": "Shardmaw", "vitrex": "Vitrex", "solmara": "Solmara"}
+TRAPS2 = {"firetrench": "Fire Trench", "cinder": "Cinder Trap", "slagpit": "Slag Pit", "kilnpit": "Kiln Pit", "quarry": "Quarry Wall", "signalpyre": "Signal Pyre",
+          "embervault": "Ember Vault", "sunaltar": "Sun Altar", "emberhearth": "Ember Hearth"}
+SPELLS2 = {"phoenix": "Phoenix Rite", "inferno": "Inferno", "firebolt": "Firebolt", "flamewave": "Flame Wave", "wildfire": "Wildfire", "scorchsun": "Scorching Sun",
+           "steamvent": "Steam Vent", "heatwave": "Heatwave", "slowmatch": "Slow Match", "embercount": "Ember Count", "glassvolley": "Glass Volley", "burnline": "Burn Line"}
+FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit",  # these Traps lie on the road, so enemies walk over them
+        "undertow", "riptide", "breaker", "rising", "ebb")  # and enemies wade through these spells
+COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling")
+MARKS = {"burn": "Burn (flames)", "scorch": "Scorch (cracks)", "cinder": "Cinder (ash)", "thorns": "Thorns (spikes)", "seeded": "Seeded (seeds)",
+         "mire": "Mire (mud)", "briarfire": "Briarfire (burning thorns)", "patch": "Thorn patch"}
+# Bosses are a little under phone sharpness, and loaded shortly before they arrive. They and all sheets of motions are stored in the smaller Basis form, at one size.
 BOSS_SIZE = 0.85
 BASIS = """[remap]
 
@@ -33,7 +44,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://art/realm1/%s"
+source_file="res://art/%s"
 
 [params]
 
@@ -60,77 +71,119 @@ def shrink(src: Path, to: Path, by: float) -> float:
     return k
 
 
-def main():
-    for d in ("turrets", "foes", "props", "cards", "icons", "ui"): (OUT / d).mkdir(parents=True, exist_ok=True)
-    for old in OUT.rglob("*"):  # Godot's .import files stay, so only pictures that changed are compressed again
-        if old.is_file() and old.suffix != ".import" and old.stem not in ("walls", "field"): old.unlink()  # those two are pack_standins.py's
+class Realm:
+    def __init__(self, n: int):
+        self.home, self.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        self.man = {"turrets": {}, "foes": {}, "props": {}, "standins": []}
+        for d in ("turrets", "foes", "props", "cards"): (self.out / d).mkdir(parents=True, exist_ok=True)
+        for old in self.out.rglob("*"):  # Godot's .import files stay, so only pictures that changed are compressed again
+            if old.is_file() and old.suffix != ".import" and old.stem not in ("walls", "field"): old.unlink()  # those two are pack_standins.py's
+
+    def basis(self, to: str):
+        f = self.out / (to + ".import")
+        if not f.exists(): f.write_text(BASIS % f"{self.home}/{to}")
+
+    def motion(self, src: Path, to: str, m: dict, size=1.0) -> dict:
+        """One motion of 24 frames, with its foot point."""
+        if size == 1.0: shutil.copy(src, self.out / to)
+        else: size = shrink(src, self.out / to, size)
+        return {"file": to, "cols": 8, "rows": 3, "ax": round(m["ax"] * size, 2), "ay": round(m["ay"] * size, 2), "unit": round(UNIT * size, 4)}
+
+    def cards(self, img: Path, listed: Path):
+        """A painted background with the subject in front of it."""
+        for c in json.loads(listed.read_text()):
+            bg, fg = (Image.open(img / f"{c['id']}_{x}.webp").convert("RGBA") for x in ("bg", "fg"))
+            w = 840
+            fg = fg.resize((w, int(fg.height * w / fg.width)), Image.LANCZOS)
+            bg = bg.resize((w, 1080))
+            bg.alpha_composite(fg, (0, 0), (0, 0, w, min(1080, fg.height)))
+            bg.crop((0, 120, 840, 876)).convert("RGB").resize((600, 540), Image.LANCZOS).save(self.out / f"cards/{slug(c['name'])}.webp", quality=90)
+
+    def foes(self, page: Path, names: dict):
+        """Each enemy walks towards you (w0), left (w1) and right (w2), and attacks (h); `pace` is how far a walking loop carries it, in art units."""
+        look = json.loads((page / "meta.json").read_text())
+        for key, name in names.items():
+            clips = {}
+            for c in ("w0", "w1", "w2", "h"):
+                to = f"foes/{slug(name)}-{c}.webp"
+                clips[c] = self.motion(page / f"img/{key}_{c}.webp", to, look[key][c], 1.0 if key in COMMON else BOSS_SIZE)
+                if key not in COMMON: self.basis(to)
+            self.man["foes"][name] = {**clips["w0"], "frames": 24, "tall": round(look[key]["w0"]["ay"] / UNIT * 0.9, 1), "pace": round(look[key]["v"] * 10, 2), "big": key not in COMMON, "clips": clips}
+
+    def hero(self, page: Path, key: str):
+        """A hero also has a standing motion (i), which the menus show."""
+        look = json.loads((page / "meta.json").read_text())[key]
+        clips = {c: self.motion(page / f"img/{key}_{c}.webp", f"foes/{key}-{c}.webp", look[c]) for c in ("w0", "w1", "w2", "i", "h")}
+        self.man["props"][f"hero:{key}"] = {**clips["i"], "frames": 24, "tall": round(look["i"]["ay"] / UNIT, 1), "pace": round(look["v"] * 10, 2), "clips": clips}
+        self.man["props"][f"{key}:idle"] = {**clips["i"], "frames": 24, "tall": self.man["props"][f"hero:{key}"]["tall"]}
+
+    def forts(self, page: Path, names: dict, kind="props"):
+        """Traps, Monuments and turrets have a standing motion (i) and a working one (a); walls also have both for a road that runs left (1) and right (2)."""
+        look = json.loads((page / "meta.json").read_text())
+        for key, name in names.items():
+            clips = {}
+            for c, m in look[key].items():
+                to = f"{kind}/{slug(name)}-{c}.webp"
+                clips[c] = self.motion(page / f"img/{key}_{c}.webp", to, m)
+                self.basis(to)
+            self.man[kind][name] = {**clips["i"], "frames": 24, "tall": round(look[key]["i"]["ay"] / UNIT, 1), "clips": clips} | ({"idle": 24, "fire": 24} if kind == "turrets" else {"flat": key in FLAT})
+
+    def effects(self, page: Path, names: dict):
+        """Spells on the map, hits (hit:) and shots (shot:, one picture for each of 16 directions, counter-clockwise from the right)."""
+        for key, m in json.loads((page / "meta.json").read_text()).items():
+            name = f"spell:{names[key]}" if key in names else f"shot:{key[2:]}" if key.startswith("p_") else f"hit:{key[3:].strip('_')}"
+            to = f"props/fx-{key.replace('_', '-')}.webp"
+            shutil.copy(page / f"img/{key}.webp", self.out / to)
+            self.basis(to)
+            self.man["props"][name] = {"file": to, "cols": 8, "rows": (m["n"] + 7) // 8, "frames": m["n"], "ax": m["ax"], "ay": m["ay"], "unit": UNIT, "fps": 24, "wide": round(m["w"] / UNIT, 1), "flat": key in FLAT}
+
+    def done(self):
+        (self.out / "manifest.json").write_text(json.dumps(self.man, indent=1))
+        print(self.home, sum(f.stat().st_size for f in self.out.rglob("*") if f.is_file()) // 1024, "KB")
+
+
+def realm1():
+    r = Realm(1)
+    for d in ("icons", "ui"): (r.out / d).mkdir(exist_ok=True)
     page, tur = PREMIUM / "page/img", PREMIUM / "turrets/page"
-    man = {"turrets": {}, "foes": {}, "props": {}, "standins": []}
-    shutil.copy(page / "B_map.webp", OUT / "map.webp")
-    shutil.copy(page / "B_mask.webp", OUT / "mask.webp")
-    shutil.copy(page / "B_front_c.webp", OUT / "ui/card-front.webp")
-    shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", OUT / "ui/card-front-neutral.webp")
-    shutil.copy(page / "B_back_c.webp", OUT / "ui/card-back.webp")
-
+    shutil.copy(page / "B_map.webp", r.out / "map.webp")
+    shutil.copy(page / "B_mask.webp", r.out / "mask.webp")
+    shutil.copy(page / "B_front_c.webp", r.out / "ui/card-front.webp")
+    shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", r.out / "ui/card-front-neutral.webp")
+    shutil.copy(PREMIUM / "vulkrave/cards/img/front_fire_c.webp", r.out / "ui/card-front-fire.webp")
+    shutil.copy(page / "B_back_c.webp", r.out / "ui/card-back.webp")
     meta = json.loads((tur / "meta.json").read_text())
-    for key, name in TURRETS.items():
+    for key, name in TURRETS.items():  # here both motions are in one sheet
         m = meta[key]
-        shutil.copy(tur / f"img/{key}.webp", OUT / f"turrets/{slug(name)}.webp")
-        man["turrets"][name] = {"file": f"turrets/{slug(name)}.webp", "cols": 8, "rows": m["n"] // 8, "idle": 24, "fire": m["n"] - 24, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
-
-    # card pictures: a painted background with the subject in front of it
-    for c in json.loads((PREMIUM / "cards/page/cards.json").read_text()):
-        bg, fg = (Image.open(PREMIUM / f"cards/page/img/{c['id']}_{x}.webp").convert("RGBA") for x in ("bg", "fg"))
-        w = 840
-        fg = fg.resize((w, int(fg.height * w / fg.width)), Image.LANCZOS)
-        bg = bg.resize((w, 1080))
-        bg.alpha_composite(fg, (0, 0), (0, 0, w, min(1080, fg.height)))
-        bg.crop((0, 120, 840, 876)).convert("RGB").resize((600, 540), Image.LANCZOS).save(OUT / f"cards/{slug(c['name'])}.webp", quality=90)
-
-    # each enemy walks towards you (w0), left (w1) and right (w2), and attacks (h); `pace` is how far a walking loop carries it, in art units
-    foes = PREMIUM / "enemies/page"
-    look = json.loads((foes / "meta.json").read_text())
-    for key, name in FOES.items():
-        clips = {}
-        for c in ("w0", "w1", "w2", "h"):
-            m, to = look[key][c], f"foes/{slug(name)}-{c}.webp"
-            size = 1.0
-            if key in COMMON: shutil.copy(foes / f"img/{key}_{c}.webp", OUT / to)
-            else:
-                size = shrink(foes / f"img/{key}_{c}.webp", OUT / to, BOSS_SIZE)
-                if not (OUT / (to + ".import")).exists(): (OUT / (to + ".import")).write_text(BASIS % to)
-            clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": round(m["ax"] * size, 2), "ay": round(m["ay"] * size, 2), "unit": round(4.8 * size, 4)}
-        man["foes"][name] = {**clips["w0"], "frames": 24, "tall": round(look[key]["w0"]["ay"] / 4.8 * 0.9, 1), "pace": round(look[key]["v"] * 10, 2), "big": key not in COMMON, "clips": clips}
-
-    clips = {}  # the hero also has a standing motion (i)
-    for c in ("w0", "w1", "w2", "i", "h"):
-        m, to = look["tallow"][c], f"foes/tallow-{c}.webp"
-        shutil.copy(foes / f"img/tallow_{c}.webp", OUT / to)
-        clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
-    man["props"]["hero:tallow"] = {**clips["i"], "frames": 24, "tall": round(look["tallow"]["i"]["ay"] / 4.8, 1), "pace": round(look["tallow"]["v"] * 10, 2), "clips": clips}
-    man["props"]["tallow:idle"] = {**clips["i"], "frames": 24, "tall": man["props"]["hero:tallow"]["tall"]}  # for the menus
-    # Traps and Monuments have a standing motion (i) and a working one (a); walls also have both for a road that runs left (1) and right (2)
-    traps = PREMIUM / "traps/page"
-    look = json.loads((traps / "meta.json").read_text())
-    for key, name in TRAPS.items():
-        clips = {}
-        for c, m in look[key].items():
-            to = f"props/{slug(name)}-{c}.webp"
-            shutil.copy(traps / f"img/{key}_{c}.webp", OUT / to)
-            if not (OUT / (to + ".import")).exists(): (OUT / (to + ".import")).write_text(BASIS % to)
-            clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
-        man["props"][name] = {**clips["i"], "frames": 24, "tall": round(look[key]["i"]["ay"] / 4.8, 1), "flat": key in FLAT, "clips": clips}
-    # spells on the map, hits (hit:) and shots (shot:, one picture for each of 16 directions, counter-clockwise from the right)
-    look = json.loads((PREMIUM / "effects/page/meta.json").read_text())
-    for key, m in look.items():
-        name = f"spell:{SPELLS[key]}" if key in SPELLS else f"shot:{key[2:]}" if key.startswith("p_") else f"hit:{key[3:]}"
-        to = f"props/fx-{key.replace('_', '-')}.webp"
-        shutil.copy(PREMIUM / f"effects/page/img/{key}.webp", OUT / to)
-        if not (OUT / (to + ".import")).exists(): (OUT / (to + ".import")).write_text(BASIS % to)
-        man["props"][name] = {"file": to, "cols": 8, "rows": (m["n"] + 7) // 8, "frames": m["n"], "ax": m["ax"], "ay": m["ay"], "unit": 4.8, "fps": 24, "wide": round(m["w"] / 4.8, 1), "flat": key in SPELLS and key not in STANDING}
-    for src in sorted((WEB / "art/icons").glob("*.png")): smooth(Image.open(src), 64 / Image.open(src).width).save(OUT / f"icons/{src.stem}.png")
-    (OUT / "manifest.json").write_text(json.dumps(man, indent=1))
-    print(len(man["standins"]), "stand-ins,", sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 1024, "KB")
+        shutil.copy(tur / f"img/{key}.webp", r.out / f"turrets/{slug(name)}.webp")
+        r.man["turrets"][name] = {"file": f"turrets/{slug(name)}.webp", "cols": 8, "rows": m["n"] // 8, "idle": 24, "fire": m["n"] - 24, "ax": m["ax"], "ay": m["ay"], "unit": UNIT}
+    r.cards(PREMIUM / "cards/page/img", PREMIUM / "cards/page/cards.json")
+    r.foes(PREMIUM / "enemies/page", FOES)
+    r.hero(PREMIUM / "enemies/page", "tallow")
+    r.forts(PREMIUM / "traps/page", TRAPS)
+    r.effects(PREMIUM / "effects/page", SPELLS)
+    for src in sorted((WEB / "art/icons").glob("*.png")): smooth(Image.open(src), 64 / Image.open(src).width).save(r.out / f"icons/{src.stem}.png")
+    r.done()
 
 
-main()
+def realm2():
+    r = Realm(2)
+    art = PREMIUM / "vulkrave"
+    Image.open(PREMIUM / "vulkrave_map.png").convert("RGB").crop((0, 0, 1560, 2118)).save(r.out / "map.webp", quality=92, method=6)
+    r.man["map"] = "map.webp"
+    r.cards(art / "cards/img", art / "cards/cards.json")
+    r.forts(art / "pieces", TURRETS2, "turrets")
+    r.foes(art / "pieces", FOES2)
+    r.hero(art / "pieces", "brask")
+    r.forts(art / "pieces", TRAPS2)
+    r.effects(art / "effects", SPELLS2)
+    sprites = json.loads((WEB / "art/vulk/scene.json").read_text())["sprites"]
+    atlas = Image.open(WEB / "art/vulk/atlas.png").convert("RGBA")
+    for mark, key in MARKS.items():
+        r.man["props"][f"mark:{mark}"] = strip(atlas, sprites["X:" + key], r.out, f"props/mark-{mark}.webp", 5.0, mark != "patch")
+        r.man["standins"].append(f"props/mark-{mark}.webp")
+    r.done()
+
+
+for n, make in enumerate((realm1, realm2)):
+    if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()

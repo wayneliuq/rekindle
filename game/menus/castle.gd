@@ -34,7 +34,6 @@ func _ready() -> void:
 	ground.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(ground)
 	# the castle itself, far back and dark
-	_view.texture = Art.tex("map.webp")
 	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -69,6 +68,7 @@ func _ready() -> void:
 # ---------------- opening and moving about ----------------
 func open(where := "home") -> void:
 	visible = true
+	_view.texture = Art.tex("realm%d/map.webp" % (int(play.s.realm) + 1))
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.14)
 	renew()

@@ -29,9 +29,10 @@ func pictures() -> void:
 		for w in range(10, 101, 10):
 			var b: String = Siege.boss_at(float(realm), float(w)).name
 			if not Art.man.foes.has(Art.BOSSES.get(b, b)): wrong("no picture of " + b)
-	for name in Art.man.foes:
-		for clip in Art.man.foes[name].get("clips", {}).values():
-			if not ResourceLoader.exists(Art.ROOT + clip.file): wrong("no picture " + clip.file)
+	for kind in Art.man:
+		for piece in Art.man[kind].values():
+			for clip in piece.get("clips", { "": piece }).values():
+				if not ResourceLoader.exists(Art.ROOT + clip.file): wrong("no picture " + clip.file)
 	for c in Cards.CARDS:
 		if c.get("fused"): continue
 		if Art.card(c.name) == null: wrong("no card picture of " + c.name)
