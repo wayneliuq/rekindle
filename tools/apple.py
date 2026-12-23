@@ -1,15 +1,48 @@
 """Talks to App Store Connect for the TestFlight build. Needs only Python and openssl.
 
+    apple.py check              says what is wrong with the three secrets, and asks Apple if it takes them
+    apple.py key <file>         writes the key to a file, for xcodebuild
     apple.py prepare <folder>   registers the app's identifier, makes a certificate and a profile for one build, and writes them to the folder
     apple.py clean <folder>     revokes that certificate; builds that were sent keep working
     apple.py testers            makes sure the team's own test group gets every build
 
 ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 come from the environment."""
-import base64, json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 BUNDLE, NAME = "io.github.wayneliuq.rekindle", "Rekindle"
 API = "https://api.appstoreconnect.apple.com/v1/"
+
+
+def key() -> str:
+    """The key as its file has it. The first and last line may be missing from the secret, or its line breaks."""
+    text = os.environ["ASC_KEY_P8"].strip().strip("\"'").replace("\\n", "\n")
+    for _ in range(2):
+        body = "".join(re.sub(r"-+(BEGIN|END)[A-Z ]*-+", "", text).split())
+        try: der = base64.b64decode(body, validate=True)
+        except ValueError: break
+        if b"PRIVATE KEY" in der: text = der.decode()  # the whole file, encoded once more
+        elif der[:1] == b"\x30" and 100 < len(der) < 250:
+            return "\n".join(["-----BEGIN PRIVATE KEY-----"] + re.findall(".{1,64}", body) + ["-----END PRIVATE KEY-----", ""])
+        else: break
+    sys.exit(f"::error::ASC_KEY_P8 is not the key: it holds {kind(text)}. It should be the text inside the .p8 file.")
+
+
+def kind(text: str) -> str:
+    """What a secret looks like, without showing it."""
+    if re.fullmatch(r"[0-9a-fA-F-]{36}", text): return "an issuer ID"
+    if re.fullmatch(r"[A-Z0-9]{10}", text): return "a key ID"
+    if text.endswith(".p8"): return "the name of a file"
+    return f"{len(text)} characters in {len(text.splitlines())} lines of something else"
+
+
+def check():
+    for name, want in (("ASC_KEY_ID", "a key ID"), ("ASC_ISSUER_ID", "an issuer ID")):
+        got = kind(os.environ[name].strip())
+        if got != want: print(f"::error::{name} should be {want}, but it holds {got}.")
+    key()
+    call("GET", "bundleIds?limit=1")
+    print("Apple takes the key.")
 
 
 def b64(data: bytes) -> str:
@@ -31,10 +64,10 @@ def token() -> str:
     parts = ({"alg": "ES256", "kid": os.environ["ASC_KEY_ID"].strip(), "typ": "JWT"},
              {"iss": os.environ["ASC_ISSUER_ID"].strip(), "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"})
     text = ".".join(b64(json.dumps(p).encode()) for p in parts)
-    with tempfile.NamedTemporaryFile("w", suffix=".p8") as key:  # readable only by this user
-        key.write(os.environ["ASC_KEY_P8"].strip() + "\n")
-        key.flush()
-        der = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key.name], input=text.encode(), capture_output=True, check=True).stdout
+    with tempfile.NamedTemporaryFile("w", suffix=".p8") as file:  # readable only by this user
+        file.write(key())
+        file.flush()
+        der = subprocess.run(["openssl", "dgst", "-sha256", "-sign", file.name], input=text.encode(), capture_output=True, check=True).stdout
     return f"{text}.{b64(raw(der))}"
 
 
@@ -63,6 +96,8 @@ def prepare(to: Path):
     subprocess.run(["openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", to / "key.pem", "-out", to / "ask.csr", "-subj", f"/CN={NAME}"], check=True, capture_output=True)
     cert = call("POST", "certificates", {"type": "certificates", "attributes": {"certificateType": "DISTRIBUTION", "csrContent": (to / "ask.csr").read_text()}})["data"]
     (to / "certificate-id").write_text(cert["id"])
+    for x in ("displayName", "name"):  # a person's name, and the logs of a public repository are public
+        if cert["attributes"].get(x): print("::add-mask::" + cert["attributes"][x].removeprefix("Apple Distribution: ").split(" (")[0])
     (to / "cert.cer").write_bytes(base64.b64decode(cert["attributes"]["certificateContent"]))
     for old in call("GET", "profiles?limit=200")["data"]:  # those of earlier builds, whose certificates are gone
         if old["attributes"]["name"].startswith(f"{NAME} build "): call("DELETE", f"profiles/{old['id']}")
@@ -93,4 +128,6 @@ def testers():
 
 if __name__ == "__main__":
     if sys.argv[1] == "testers": testers()
+    elif sys.argv[1] == "check": check()
+    elif sys.argv[1] == "key": Path(sys.argv[2]).write_text(key())
     else: {"prepare": prepare, "clean": clean}[sys.argv[1]](Path(sys.argv[2]))
