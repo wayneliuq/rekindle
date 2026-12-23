@@ -127,7 +127,7 @@ static func castle_name(d: Dictionary) -> String:
 	return J.nn(J.at(list, fmod(d.castleIx, list.size())), "Saltmarrow")
 
 
-## Tallow arrives at the start of siege 2.
+## Tallis arrives at the start of siege 2.
 static func hero_arrived(d: Dictionary) -> bool:
 	return d.sieges >= 1.0
 

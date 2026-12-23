@@ -159,3 +159,9 @@ static func realm(i: float) -> Dictionary:
 
 static func hero(id: String) -> Dictionary:
 	return J.find(J.data("heroes.json"), func(h): return h.id == id)
+
+
+## Heroes are always shown with their title: "Tallis, Ancient Lighthouse Keeper".
+static func titled(id: String) -> String:
+	var h := hero(id)
+	return "%s, %s" % [h.name, h.tag]

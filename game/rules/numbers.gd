@@ -99,7 +99,7 @@ static func boot() -> void:
 		"affSpellsOnly": 1.0,
 		"turretMult": 0.9,
 		"chain": 1.0,
-		# hero Tallow
+		# hero Tallis
 		"heroHp0": 260.0,
 		"heroDmg": 22.0,
 		"heroSwing": 1.5,

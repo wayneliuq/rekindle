@@ -72,9 +72,10 @@ func _next(c: Castle, box: VBoxContainer) -> void:
 		c.changed()))
 	var info := Words.realm(d.realm)
 	v.add_child(Parts.note(info.tag + ". " + ("Enemies here resist %s, bosses most of all." % info.resist.get_slice(" ", 0) if info.resist else "Enemies here resist nothing."), 34))
-	v.add_child(Parts.choices(Dynasty.heroes_open(d).map(func(h): return [h, Words.hero(h).name, "", ""]), d.hero, func(h: String):
-		d.hero = h
-		c.changed()))
+	for id in Dynasty.heroes_open(d):  # one to a row: name and title need the width
+		v.add_child(Parts.choices([[id, Words.titled(id), "", ""]], d.hero, func(h: String):
+			d.hero = h
+			c.changed()))
 	v.add_child(Parts.note(Words.hero(d.hero).role + ". " + Words.hero(d.hero).kit.Attack, 34))
 	box.add_child(Parts.plate(v))
 

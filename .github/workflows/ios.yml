@@ -64,6 +64,15 @@ jobs:
           app=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app')
           du -ah "$app" | sort -rh | head -12
           echo "::notice title=iPhone app::$(du -sh "$app" | cut -f1) unsigned, built with $(xcodebuild -version | head -1)"
+      - name: Draw the iPhone's files with the Mac's graphics chip
+        run: |
+          # The same renderer (Metal) and the same compressed pictures as on a phone.
+          mkdir -p build/metal
+          ~/godot/Godot.app/Contents/MacOS/Godot --main-pack build/device/Rekindle.pck --resolution 590x1278 --write-movie "$PWD/build/metal/f.png" --fixed-fps 10 --quit-after 40 2>&1 | tee build/metal/log.txt
+          ! grep -E "SCRIPT ERROR|^ERROR.*(texture|shader|pipeline)" build/metal/log.txt
+          last=$(ls build/metal/f*.png | tail -1)
+          sips -s format jpeg -s formatOptions 60 -Z 1100 "$last" --out build/metal.jpg > /dev/null
+          echo "PICTURE metal"; base64 -b 2000 -i build/metal.jpg; echo "END"
   simulator:
     needs: build
     runs-on: macos-26-intel  # Godot's simulator library is for Intel only
@@ -79,6 +88,9 @@ jobs:
           set -o pipefail
           # The simulator only has the simpler renderer.
           sed -i '' 's/renderer\/rendering_method="mobile"/renderer\/rendering_method="gl_compatibility"/' game/project.godot
+          # The simulator also can't draw compressed pictures (they come out black), so it gets plain ones.
+          find game -name '*.import' -not -path '*/.godot/*' -exec sed -i '' 's/^compress\/mode=2/compress\/mode=0/' {} +
+          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import > /dev/null
           mkdir -p build/sim build/shots
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-debug iOS "$PWD/build/sim/Rekindle.xcodeproj"
           xcodebuild -project build/sim/Rekindle.xcodeproj -scheme Rekindle -configuration Debug -sdk iphonesimulator ARCHS=x86_64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dds CODE_SIGNING_ALLOWED=NO build | tail -40
