@@ -246,6 +246,7 @@ func _rank_up(name: String) -> void:
 	if cost == null or m.shards < cost.shards or not pay(cost.embers): return
 	m.shards -= cost.shards
 	m.ranks[name] = to
-	Input.vibrate_handheld(25)
+	Prefs.buzz(25)
+	Sound.play("learn")
 	changed()
 	show_card(name)

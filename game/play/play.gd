@@ -4,6 +4,7 @@ extends Control
 
 const SIEGE_KEY := "rekindle-siege-v1"
 ## Lessons that have something to teach in this version, and what they say. Card lessons also bring that kind of card.
+const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }
 
 var d: Dictionary
@@ -25,6 +26,7 @@ var _bonus_seen := 0  ## bonus picks that have already opened by themselves
 var _banner_until := 0.0
 var _news: Array = []  ## deeds just done, waiting for their line on screen
 var _news_t := 0.0
+var _fort := 0.0  ## the fortress's health a moment ago
 
 var field := Field.new()
 var hud := Hud.new()
@@ -43,6 +45,8 @@ func _ready() -> void:
 	Look.boot()
 	Art.boot()
 	Words.boot()
+	add_child(Sound.new())
+	Prefs.boot()
 	theme = Look.theme()
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	RenderingServer.set_default_clear_color(Look.INK)
@@ -123,6 +127,7 @@ func start_siege(resume := false) -> void:
 		s = new_siege()
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(_hero().name, _hero().lines.arrive)
 	_bonus_seen = 0
+	_fort = s.fort.hp
 	field.start(s)
 	hud.s = s
 	hud.d = d
@@ -186,6 +191,7 @@ func finish_siege() -> void:
 	J.erase_text(SIEGE_KEY)
 	paused = false
 	lesson.visible = false
+	Sound.play("fallen")
 	await get_tree().create_timer(1.1).timeout
 	_show_fall(beaten)
 
@@ -239,6 +245,9 @@ func _process(real: float) -> void:
 		_hud_t = 0.0
 		if not ended: Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
 		refresh()
+	if s.fort.hp < _fort: Sound.play("hurt")
+	_fort = s.fort.hp
+	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else ["coast", "glass", "hedge"][s.realm])
 	_tell_news(real)
 	_pass_t += real
 	if _pass_t > 1.0:
@@ -253,6 +262,7 @@ func _process(real: float) -> void:
 
 func _eat(ev: Dictionary) -> void:
 	field.eat(ev)
+	if NOISE.has(ev.e): Sound.play(NOISE[ev.e])
 	match ev.e:
 		"say": flash(ev.title, ev.text)
 		"trap": flash(ev.name, "Active for %s waves" % J.s(J.nn(J.g(J.at(s.back, ev.pad), "left"), 1.0)))
@@ -267,11 +277,12 @@ func _eat(ev: Dictionary) -> void:
 		"boss":
 			var b: Dictionary = Siege.boss_at(s.realm, s.wave)
 			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge"][s.realm] + (" · Swift" if b.get("swift") else "") + (" · Armoured" if b.get("armoured") else ""), Look.CORAL)
-			Input.vibrate_handheld(60)
+			Prefs.buzz(60)
 		"cleared":
 			var gain := []
 			if ev.xp >= 1.0: gain.append("+%s XP" % Look.short(ev.xp))
 			if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))
+			Sound.play("boss-dead" if ev.boss else "cleared")
 			flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), " · ".join(gain), Look.GOLD)
 		"todeck": flash(ev.name, "Added to your deck")
 		"hero": if ev.what == "home": speak(_hero().name, _hero().lines.home)
@@ -489,6 +500,7 @@ func _lessons() -> void:
 # ---------------- touches ----------------
 func _on_hud(what: String) -> void:
 	var arg := what.get_slice(":", 1)
+	if what != "call": Sound.play("tap")
 	match what.get_slice(":", 0):
 		"call": _call()
 		"speed": speed = { 1: 2, 2: 4, 4: 1 }[speed]
@@ -580,10 +592,12 @@ func _call() -> void:
 	if ended: return
 	if Siege.over_hand(s) > 0.0:
 		discarding = not discarding
+		Sound.play("tap")
 		return
 	if Siege.call_wave(s):
 		_check_deeds()
-		Input.vibrate_handheld(20)
+		Prefs.buzz(20)
+		Sound.play("wave")
 		save()
 
 
@@ -591,6 +605,7 @@ func _on_card(uid: float) -> void:
 	var i := _index(uid)
 	if i < 0 or ended: return
 	if discarding:
+		Sound.play("discard")
 		if Siege.salvage(s, i) and Siege.over_hand(s) == 0.0:
 			discarding = false
 			_call()
@@ -611,6 +626,7 @@ func _on_pull(uid: float, at: Vector2) -> void:
 		hand.cancel()
 		return
 	_drag = uid
+	Sound.play("lift")
 	field.picked = -1
 	ghost.set_width(230)
 	ghost.show_card(_face(s.hand[i]))
@@ -647,6 +663,7 @@ func _on_drop(at: Vector2) -> void:
 	if i < 0 or ended or at.y >= hud.dock_y(): return
 	var c: Dictionary = s.hand[i]
 	if not Siege.can_afford(s, c):
+		Sound.play("no")
 		flash("Not enough mana", "Discard a card or call the next wave", Look.CORAL)
 		return
 	var ok := false
@@ -666,10 +683,12 @@ func _on_drop(at: Vector2) -> void:
 		if pad < 0.0 and near.site >= 0: pad = Siege.open_pad(s, near.site)
 		if pad < 0.0: return
 		ok = Siege.play(s, i, pad)
-		if ok: field.landed(int(pad))
+		if ok:
+			field.landed(int(pad))
+			Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
 		else: flash("It can't go there", "This turret is at its highest level" if J.g(J.g(J.nn(s.slots[pad], s.back[pad]), "card"), "name") == c.name else "", Look.CORAL)
 	if ok:
-		Input.vibrate_handheld(15)
+		Prefs.buzz(15)
 		save()
 	refresh()
 
@@ -696,7 +715,9 @@ func _show_card(name: String, uid := -1.0) -> void:
 		sheet.row([Look.button("Discard for +%s mana" % gain, func():
 			var at := _index(uid)
 			sheet.close()
-			if at >= 0 and Siege.salvage(s, at): save()
+			if at >= 0 and Siege.salvage(s, at):
+				Sound.play("discard")
+				save()
 			refresh()), Look.button("Close", sheet.close)])
 	else: sheet.row([Look.button("Close", sheet.close)])
 

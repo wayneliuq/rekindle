@@ -182,6 +182,7 @@ func eat(ev: Dictionary) -> void:
 				m.crit = m.crit or J.t(ev.get("crit"))
 				if m.sum_t <= 0.0: m.sum_t = 0.45
 		"kill":
+			if not ev.boss: Sound.play("kill")
 			var at := art(ev)
 			for i in (26 if ev.boss else 7):
 				var a := randf() * TAU
@@ -223,6 +224,7 @@ func word(at: Vector2, text: String, color: Color) -> void:
 
 
 func shake(n: float) -> void:
+	if Prefs.v.calm: return
 	_shake = maxf(_shake, n)
 
 
@@ -240,6 +242,7 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	var from: Vector2 = pad_art(ev.slot) + MUZZLE.get(name, Vector2(-5, -(piece.get("ay", 150.0) / 4.8) * 0.62))
 	var kind: String = LAUNCH.get(name, "ember" if element == "Fire" else "stone" if flight > 0.0 else "thorn" if element == "Earth" else "bolt")
 	var life := flight if flight > 0.0 else clampf(from.distance_to(to) / 420.0, 0.09, 0.3)
+	Sound.play({ "bolt": "arrow", "ring": "water" }.get(kind, kind))
 	_shots.append({ "kind": kind, "from": from, "to": to, "t": 0.0, "life": life, "big": J.t(ev.get("big")), "lob": flight > 0.0 })
 	if kind == "water":
 		var turn := (to - from).angle()
@@ -253,6 +256,7 @@ static func _element(name: String) -> String:
 ## A spell's hit on a circle of ground.
 func _burst(name: String, at: Vector2, r: Vector2) -> void:
 	var element := _element(name)
+	Sound.play({ "Water": "water-spell", "Fire": "fire-spell", "Earth": "earth-spell" }.get(element, "spell"))
 	var piece := Art.prop("spell:" + name)
 	if piece: _marks.append({ "kind": "spell", "piece": piece, "at": at, "t": 0.0, "life": piece.frames * 0.11 })
 	_drops.paint = Drops.PAINTS.get(element, 0)
@@ -303,7 +307,7 @@ func tick(dt: float, real: float) -> void:
 		if m.sum_t > 0.0:
 			m.sum_t -= dt
 			if m.sum_t <= 0.0:
-				if m.sum >= maxf(1.0, e.max * 0.02): _marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36), "text": Look.short(m.sum), "c": GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.8 })
+				if Prefs.v.numbers and m.sum >= maxf(1.0, e.max * 0.02): _marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36), "text": Look.short(m.sum), "c": GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.8 })
 				m.sum = 0.0
 				m.crit = false
 		here[e.id] = m
@@ -346,6 +350,7 @@ func _fly(x: Dictionary, dt: float) -> void:
 		for i in 2: _drops.add(x.p + Vector2(randf_range(-1, 1), randf_range(-1, 1)), Vector2(randf_range(-10, 10), randf_range(-18, 4)), randf_range(0.15, 0.35), randf_range(0.8, 1.7))
 		_drops.paint = 0
 	if x.t < x.life: return
+	if x.get("lob"): Sound.play("crash")
 	match x.kind:
 		"ember", "thorn":
 			_drops.paint = 1 if x.kind == "ember" else 2

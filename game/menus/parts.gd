@@ -81,6 +81,18 @@ static func choices(list: Array, on: String, press: Callable) -> HBoxContainer:
 	return h
 
 
+## A setting that is on or off, with what it does under its name.
+static func switch_(name: String, what: String, on: bool, press: Callable) -> Control:
+	var words := column(2)
+	words.add_child(Look.label(name, 42, Look.PAPER, Look.bold))
+	if what: words.add_child(note(what, 32))
+	var b := Look.button("On" if on else "Off", press)
+	b.custom_minimum_size = Vector2(170, 100)
+	if on:
+		for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.BRONZE, 0.4), Look.GOLD, 4, 20, 20))
+	return line([grow(words), middle(b)], 24)
+
+
 ## A small red mark in the corner of `c`: something waits there.
 static func badge(c: Control, words: String) -> void:
 	var p := PanelContainer.new()

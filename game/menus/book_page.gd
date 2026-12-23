@@ -129,7 +129,8 @@ func _claim(c: Castle, keys: Array) -> void:
 	var paid := keys.map(func(k): return Deeds.claim_deed(c.d, k)).filter(func(p): return p != null)
 	if not paid: return
 	Deeds.refresh_decrees(c.d, J.now(), _siege(c))
-	Input.vibrate_handheld(20)
+	Prefs.buzz(20)
+	Sound.play("claim")
 	c.changed()
 	var shards := 0.0
 	var more := []

@@ -108,7 +108,8 @@ func _buy(c: Castle, i: int) -> void:
 	if o.sold or not c.pay(o.price): return
 	o.sold = true
 	Meta.add_card(c.d.meta, o.name)
-	Input.vibrate_handheld(20)
+	Prefs.buzz(20)
+	Sound.play("coins")
 	c.changed()
 
 
@@ -211,6 +212,7 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 			if not got.has(x.name): got[x.name] = { "n": 0, "fresh": false }
 			got[x.name].n += 1
 			got[x.name].fresh = got[x.name].fresh or x.result == "new"
+	if Prefs.v.calm: _flip = false
 	var delay := 0.15
 	if _count == 1:
 		# one pack: its cards large, two by two
@@ -265,6 +267,7 @@ func _turn(c: Castle, face: CardFace, under: Control, delay: float) -> void:
 	var tw := c.create_tween()
 	tw.tween_interval(delay)
 	tw.tween_property(back, "scale:x", 0.0, 0.13).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(Input.vibrate_handheld.bind(8))
+	tw.tween_callback(Prefs.buzz.bind(8))
+	tw.tween_callback(Sound.play.bind("rare" if Cards.CARD[face.data.name].rarity == "Rare" else "flip"))
 	tw.tween_property(face, "scale:x", 1.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(under, "modulate:a", 1.0, 0.12)

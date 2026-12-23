@@ -104,6 +104,7 @@ static func button(words: String, press: Callable, big := false) -> Button:
 		b.add_theme_stylebox_override("normal", gold_box())
 		b.add_theme_stylebox_override("hover", gold_box())
 		b.add_theme_stylebox_override("pressed", gold_box(0.82))
+	b.pressed.connect(Sound.play.bind("tap"))
 	b.pressed.connect(press)
 	return b
 

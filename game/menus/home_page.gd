@@ -39,7 +39,7 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	if not Dynasty.LESSONS.all(func(l): return Dynasty.learned(d, l)):
 		box.add_child(_row("Skip tutorial", "Unlock every feature now.", func(): play.skip_lessons(); c.renew(); c.refresh()))
 	if d.titles: box.add_child(_row("Title", "Shown under your castle's name (current: %s)." % (d.title if d.title else "none"), func(): _titles(c)))
-	box.add_child(_row("Erase everything", "Delete your save and start from nothing.", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good.", "Erase", func(): c.close(); play.erase(), Look.CORAL)))
+	box.add_child(_row("Settings", "Sound, music, vibration, motion, battery.", func(): settings(c)))
 	box.add_child(Parts.plate(Parts.note("Early version. Realms 2 and 3, most enemies, the bosses, Traps and some card pictures are stand-ins.", 30)))
 
 
@@ -124,6 +124,22 @@ func _ask(c: Castle, title: String, words: String, yes: String, act: Callable, c
 	c.pop.head(title, 80, color)
 	c.pop.say(words, 40)
 	c.pop.row([Look.button("Not now", c.pop.close), Look.button(yes, func(): c.pop.close(); act.call())])
+
+
+func settings(c: Castle) -> void:
+	c.pop.page()
+	c.pop.head("Settings")
+	var box := c.pop._box
+	var turn := func(key: String, to: Variant) -> void:
+		Prefs.put(key, to)
+		settings(c)
+	for key in ["music", "sound"]:
+		box.add_child(Look.label(key.capitalize(), 42, Look.PAPER, Look.bold))
+		box.add_child(Parts.choices(range(4).map(func(i): return [str(i), Prefs.LEVELS[i], "", ""]), J.s(Prefs.v[key]), func(i: String): turn.call(key, i.to_float())))
+	for it in [["buzz", "Vibration", "When you play a card, call a wave or meet a boss."], ["numbers", "Damage numbers", "Show the damage of each hit on the map."], ["calm", "Reduce motion", "No screen shake and no card flips."], ["saver", "Battery saver", "Draws 30 frames a second."]]:
+		box.add_child(Parts.switch_(it[1], it[2], Prefs.v[it[0]], func(): turn.call(it[0], not Prefs.v[it[0]])))
+	box.add_child(_row("Erase everything", "Delete your save and start from nothing.", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good.", "Erase", func(): c.close(); c.play.erase(), Look.CORAL)))
+	c.pop.row([Look.button("Close", c.pop.close)])
 
 
 func _titles(c: Castle) -> void:

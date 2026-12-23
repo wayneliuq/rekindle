@@ -68,7 +68,8 @@ func _skills(c: Castle, box: VBoxContainer) -> void:
 
 func _learn(c: Castle, name: String) -> void:
 	if not Meta.learn(c.d.meta, c.d.level, name): return
-	Input.vibrate_handheld(15)
+	Prefs.buzz(15)
+	Sound.play("learn")
 	c.changed()
 
 
