@@ -15,7 +15,7 @@
 | `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `parts.gd` holds the pieces they share. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |
 | `game/sound/` | Sound effects and music, all made by `tools/make_sound.py`: no recordings, no samples. |
-| `tools/` | `pack_art.py` makes `game/art` from the source pictures, which are not in this repo, and the icons from the web game. |
+| `tools/` | `apple.py` talks to App Store Connect for `.github/workflows/testflight.yml`, which signs a build and sends it to TestFlight. `pack_art.py` makes `game/art` from the source pictures, which are not in this repo, and the icons from the web game. |
 | `game/battle/` | The battle test: 8 turrets, up to 120 enemies, and a speed and memory counter. |
 | `game/tests/` | Checks the rules against `parity/golden/`. |
 | `parity/golden/` | What the web game did in 120 sieges, 50 dynasty sieges and one play of every card. |
