@@ -1,0 +1,104 @@
+# Plays all three realms from wave 1 past the last boss, without drawing, and checks:
+#   every card, foe and boss has a picture; no siege gets stuck; every ten waves, a save loads back to the same values.
+# The fortress is kept at full health, so this says nothing about difficulty.
+#   godot --headless -s tests/play.gd
+extends SceneTree
+
+const LAST := 101.0
+const TOO_LONG := 60000  ## steps; a normal run takes about 30,000
+var bad := 0
+
+
+func _initialize() -> void:
+	J.boot()
+	Art.boot()
+	pictures()
+	saves()
+	for realm in 3: play(realm)
+	print("play: %d WRONG" % bad)
+	quit(1 if bad else 0)
+
+
+func wrong(what: String) -> void:
+	bad += 1
+	print("WRONG: ", what)
+
+
+func pictures() -> void:
+	for realm in 3:
+		for w in range(10, 101, 10):
+			var b: String = Siege.boss_at(float(realm), float(w)).name
+			if not Art.man.foes.has(Art.BOSSES.get(b, b)): wrong("no picture of " + b)
+	for c in Cards.CARDS:
+		if c.get("fused"): continue
+		if Art.card(c.name) == null: wrong("no card picture of " + c.name)
+		if c.type == "Turret" and Art.turret(c.name).is_empty(): wrong("no turret picture of " + c.name)
+
+
+## A damaged save gives the one before it; one that makes no sense gives nothing.
+func saves() -> void:
+	const KEY := "rekindle-test"
+	J.save_text(KEY, "{\"n\":1}")
+	J.save_text(KEY, "{\"n\":2}")
+	if J.load_text(KEY) != "{\"n\":2}": wrong("the newest save is not the one loaded")
+	var f := FileAccess.open(J._path(KEY), FileAccess.WRITE)
+	f.store_string("{\"n\":")
+	f.close()
+	if J.load_text(KEY) != "{\"n\":1}": wrong("a damaged save does not fall back to the one before")
+	J.erase_text(KEY)
+	if J.load_text(KEY) != null: wrong("an erased save is still there")
+	for junk in ["{", "null", "[]", "{}", "{\"wave\":3}"]:
+		if Siege.load_siege(junk) != null: wrong("a siege was loaded from " + junk)
+
+
+func begin(realm: int) -> Dictionary:
+	var d := Dynasty.new_dynasty()
+	var m: Dictionary = d.meta
+	var own := Cards.CARDS.filter(func(c): return c.collection == Cards.REALMS[realm] and not c.get("token") and Cards.FX.has(c.name))
+	var turrets := own.filter(func(c): return c.type == "Turret").slice(0, 9)
+	var rest := own.filter(func(c): return c.type != "Turret").slice(0, 21)
+	return Siege.new_siege({ "seed": 77.0, "level": 60.0, "startWave": 1.0, "deck": (turrets + rest).map(func(c): return c.name), "hero": true, "autoplay": true,
+		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": float(realm), "heroId": "tallow", "rebirths": 0.0, "bloodlines": m.bloodlines, "xpMult": 1.0, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
+
+
+## What a player adds to Auto: placing turrets, opening glyphs, picking spoils, discarding, calling waves.
+func hands(s: Dictionary) -> void:
+	for i in s.hand.size():
+		var c: Dictionary = s.hand[i]
+		var kind = Siege.target_kind(c.name)
+		if kind == "none" or not Siege.can_afford(s, c): continue
+		var done := false
+		for pad in s.slots.size():
+			if (kind != "slot" or s.slots[pad] == null and s.back[pad] == null) and Siege.play(s, i, float(pad)):
+				done = true
+				break
+		if done: break
+	if s.padPicks > 0.0 and Siege.candidates(s): Siege.open_pad(s, Siege.candidates(s)[0])
+	while Siege.over_hand(s) > 0.0: Siege.salvage(s, 0)
+
+
+func play(realm: int) -> void:
+	var s := begin(realm)
+	var steps := 0
+	var check := 10.0
+	while s.wave < LAST and steps < TOO_LONG and not s.over:
+		Siege.step(s, Num.N.tick)
+		steps += 1
+		s.fx.clear()
+		s.fort.hp = s.fort["max"]
+		if s.sp.picks: Spoils.take_pick(s, 0.0, 0.0)
+		if steps % 10 == 0: hands(s)
+		if Siege.live(s).size() < 3 and s.queue.is_empty(): Siege.call_wave(s)
+		if s.wave >= check:
+			check += 10.0
+			var text := Siege.save_siege(s)
+			var again = Siege.load_siege(text)
+			if again == null: wrong("realm %d, wave %d: the save does not load" % [realm + 1, s.wave])
+			elif sorted(Siege.save_siege(again)) != sorted(text): wrong("realm %d, wave %d: the save loads different values" % [realm + 1, s.wave])
+	if s.wave < LAST: wrong("realm %d: stuck or over at wave %d after %d steps" % [realm + 1, s.wave, steps])
+	if not s.bossKills.has(Siege.REALM_BOSS[realm]): wrong("realm %d: %s was not beaten" % [realm + 1, Siege.REALM_BOSS[realm]])
+	print("realm %d: wave %d in %d steps, beat %s" % [realm + 1, s.wave, steps, ", ".join(s.bossKills)])
+
+
+func sorted(text: String) -> String:
+	return JSON.stringify(JSON.parse_string(text), "", true)

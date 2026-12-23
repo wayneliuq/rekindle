@@ -38,6 +38,8 @@ godot --headless -s tests/parity.gd -- screens     # the numbers and previews th
 godot --headless -s tests/parity.gd -- sieges 0 5  # the first five sieges
 ```
 
+`godot --headless -s tests/play.gd` plays all three realms past their last boss and saves and loads on the way, in about a minute. Both run on GitHub for every pull request, and `.github/workflows/ios.yml` builds the iPhone app and starts it in the simulator.
+
 Each siege replays the same inputs as the web game and compares the state at every wave, including the position of the random number generator, so one extra or missing dice roll anywhere fails the check. A rule change on purpose will fail it too: that is the point where these recordings stop being the reference and need replacing.
 
 ## Rules of the house

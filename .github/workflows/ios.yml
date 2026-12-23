@@ -1,0 +1,99 @@
+# Builds the iPhone app on GitHub's Macs, without signing, and starts it in the iPhone simulator.
+name: iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [.github/workflows/ios.yml, game/export_presets.cfg, game/project.godot]
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GODOT: 4.7.2-stable
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Versions
+        run: sw_vers && xcodebuild -version && xcrun simctl list devices available | grep iPhone
+      - &imported
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: game/.godot
+          key: imported-${{ env.GODOT }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+          restore-keys: imported-${{ env.GODOT }}-
+      - &tool
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/godot
+          key: mac-tool-${{ env.GODOT }}
+      - &get
+        name: Get Godot
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          if [ ! -f ios.zip ]; then
+            base=https://github.com/godotengine/godot/releases/download/$GODOT
+            curl -fsSLO $base/SHA512-SUMS.txt
+            for file in Godot_v${GODOT}_macos.universal.zip Godot_v${GODOT}_export_templates.tpz; do
+              curl -fsSLO $base/$file
+              grep " $file$" SHA512-SUMS.txt | shasum -a 512 -c -
+            done
+            unzip -q Godot_v${GODOT}_macos.universal.zip
+            unzip -q -j Godot_v${GODOT}_export_templates.tpz templates/ios.zip templates/version.txt
+            rm *.tpz Godot_*.zip
+          fi
+          to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$to" && cp ios.zip version.txt "$to/"
+      - &import
+        name: Import the pictures and sounds
+        run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
+      - name: Make the Xcode project
+        run: |
+          mkdir -p build/device
+          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-release iOS "$PWD/build/device/Rekindle.xcodeproj"
+          ls -la build/device
+      - name: Build for iPhone, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild -project build/device/Rekindle.xcodeproj -scheme Rekindle -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build | tail -40
+          app=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app')
+          du -ah "$app" | sort -rh | head -12
+          echo "::notice title=iPhone app::$(du -sh "$app" | cut -f1) unsigned, built with $(xcodebuild -version | head -1)"
+  simulator:
+    needs: build
+    runs-on: macos-26-intel  # Godot's simulator library is for Intel only
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - *imported
+      - *tool
+      - *get
+      - *import
+      - name: Start it in the simulator
+        run: |
+          set -o pipefail
+          # The simulator only has the simpler renderer.
+          sed -i '' 's/renderer\/rendering_method="mobile"/renderer\/rendering_method="gl_compatibility"/' game/project.godot
+          mkdir -p build/sim build/shots
+          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-debug iOS "$PWD/build/sim/Rekindle.xcodeproj"
+          xcodebuild -project build/sim/Rekindle.xcodeproj -scheme Rekindle -configuration Debug -sdk iphonesimulator ARCHS=x86_64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dds CODE_SIGNING_ALLOWED=NO build | tail -40
+          app=$(find build/dds/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app')
+          id=$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+ Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" "$app"
+          (xcrun simctl launch --console-pty "$id" io.github.wayneliuq.rekindle > build/shots/log.txt 2>&1 &)
+          for i in 1 2 3; do sleep 25; xcrun simctl io "$id" screenshot "build/shots/$i.png"; done
+          head -60 build/shots/log.txt
+          xcrun simctl listapps "$id" | grep -q rekindle
+          xcrun simctl spawn "$id" launchctl list | grep -q rekindle  # still running
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        if: always()
+        with:
+          name: simulator
+          path: build/shots
+          if-no-files-found: ignore
