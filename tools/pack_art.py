@@ -129,6 +129,7 @@ def main():
         shutil.copy(foes / f"img/tallow_{c}.webp", OUT / to)
         clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": m["ax"], "ay": m["ay"], "unit": 4.8}
     man["props"]["hero:tallow"] = {**clips["i"], "frames": 24, "tall": round(look["tallow"]["i"]["ay"] / 4.8, 1), "pace": round(look["tallow"]["v"] * 10, 2), "clips": clips}
+    man["props"]["tallow:idle"] = {**clips["i"], "frames": 24, "tall": man["props"]["hero:tallow"]["tall"]}  # for the menus
     cards = [c for c in json.loads((WEB / "data/cards.json").read_text()) if c["collection"] == "vaelbrine"]
     for c in cards:
         name = c["name"]
