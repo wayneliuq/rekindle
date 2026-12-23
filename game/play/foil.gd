@@ -1,0 +1,73 @@
+class_name Foil
+extends Control
+## The shine on a card, by its rarity: Uncommons a soft metal sheen, Rares a rainbow foil, and Rares that cost 5 or more, or all your
+## mana, a gold sunburst. It follows the tilt of the phone and drifts slowly; reduced motion and the battery saver hold it still.
+
+enum { NONE, METAL, RAINBOW, SUNBURST }
+const DRIFT := 0.045  ## bands of light a second
+const COLUMNS := 9  ## on the sheet of cleared backgrounds
+
+static var _names := []
+static var _rest := Vector3.ZERO  ## how the phone is being held
+static var _light := Vector3(0.0, 0.0, 0.1)
+
+
+static func tier(name: String) -> int:
+	var card: Dictionary = Cards.CARD.get(Art.art_name(name), {})
+	match card.get("rarity"):
+		"Uncommon": return METAL
+		"Rare": return SUNBURST if card.cost is String or card.cost >= 5.0 else RAINBOW
+	return NONE
+
+
+## Moves the light. Called once a frame for all cards.
+static func tick(dt: float) -> void:
+	if Prefs.v.calm or Prefs.v.saver: return
+	var g := Input.get_gravity() / 9.8
+	if _rest == Vector3.ZERO: _rest = g
+	_rest = _rest.lerp(g, 1.0 - exp(-dt * 0.6))
+	var to := (g - _rest).limit_length(0.8)
+	var ease_ := 1.0 - exp(-dt * 10.0)
+	_light = Vector3(lerpf(_light.x, to.x, ease_), lerpf(_light.y, to.y - to.z, ease_), fposmod(_light.z + dt * DRIFT, 10.0))
+	RenderingServer.global_shader_parameter_set("foil_light", _light)
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
+
+
+## The shine for this card, `window` being where its picture is, in card widths; null for a Common.
+static func of(name: String, size_: Vector2, window: Rect2, whole := false) -> Foil:
+	var t := tier(name)
+	if t == NONE: return null
+	if not _names: _names = JSON.parse_string(FileAccess.get_file_as_string(Art.ROOT + "foil.json"))
+	var i := _names.find(Art.slug(Art.art_name(name)))
+	if i < 0: return null
+	var f := Foil.new()
+	f.size = size_
+	var sheet: Texture2D = Art.tex("realm1/ui/foil.webp")
+	var cell := Vector2(1.0 / COLUMNS, 1.0 / ceilf(_names.size() / float(COLUMNS)))
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://play/foil.gdshader")
+	var its := { "tier": t, "whole": whole, "width": size_.x, "art": Art.card(name), "clear": sheet, "window": _four(window),
+		"cell": _four(Rect2(Vector2(i % COLUMNS, i / COLUMNS) * cell, cell)) }
+	var element: String = Cards.CARD[name].get("element", "Neutral")
+	its.signed_ = whole or element != "Neutral"
+	if whole: its.plate = Art.frame(element)
+	for k in its: m.set_shader_parameter(k, its[k])
+	f.material = m
+	return f
+
+
+## Dims with a card that cannot be paid for, and ends above a note written on the picture.
+func under(poor: bool, note: float) -> void:
+	self_modulate = Color(0.5, 0.52, 0.58) if poor else Color.WHITE
+	material.set_shader_parameter("floor_y", note)
+
+
+static func _four(r: Rect2) -> Vector4:
+	return Vector4(r.position.x, r.position.y, r.size.x, r.size.y)

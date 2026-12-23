@@ -265,6 +265,7 @@ func held() -> bool:
 
 func _process(real: float) -> void:
 	real = minf(real, 0.25)
+	Foil.tick(real)
 	var slow := _drag >= 0.0
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
