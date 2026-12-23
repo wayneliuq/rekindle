@@ -2,7 +2,7 @@
 
     python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall>
 
-Look B pieces (map, turrets, the Drowned, card frame) are copied as they are. Everything not drawn in look B yet is made from the
+Look B pieces (map, turrets, enemies, card frame) are copied as they are. Everything not drawn in look B yet is made from the
 web game's pixel art, smoothed and enlarged, as a stand-in. manifest.json lists each picture with its frame size and foot point,
 so a finished piece replaces a stand-in by changing its file and its line there: no code changes. pack_standins.py makes the rest."""
 import json, shutil, sys
@@ -18,7 +18,43 @@ UNIT = 6.0  # look B maps are drawn at 6 pixels per art unit; stand-ins match th
 
 TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
            "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}
-FOES = ["Harpooner", "Mist Eel", "Reef Crab", "Skerrow", "Skerrow's Brood", "Barnacus", "Hullgrim", "Drownmother"]
+FOES = {"drowned": "Drowned", "harpooner": "Harpooner", "eel": "Mist Eel", "crab": "Reef Crab", "skerrow": "Skerrow", "brood": "Skerrow's Brood", "barnacus": "Barnacus",
+        "hullgrim": "Hullgrim", "drown1": "Drownmother", "drown2": "Drownmother II", "drown3": "Drownmother III"}  # she changes shape twice
+COMMON = ("drowned", "harpooner", "eel", "crab")
+# Bosses are so large that they are stored in the smaller Basis form, a little under phone sharpness, and loaded shortly before they arrive.
+BOSS_SIZE = 0.85
+BASIS = """[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://art/realm1/%s"
+
+[params]
+
+compress/mode=4
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
+mipmaps/generate=false
+"""
+
+
+def shrink(src: Path, to: Path, by: float) -> float:
+    """A sheet of 8 x 3 frames, each made smaller on its own so that neighbours don't bleed. Returns the exact factor."""
+    im = Image.open(src).convert("RGBA")
+    w, h = im.width // 8, im.height // 3
+    nw = round(w * by)
+    k = nw / w
+    nh = round(h * k)
+    out = Image.new("RGBA", (nw * 8, nh * 3))
+    for i in range(24):
+        x, y = i % 8, i // 8
+        one = im.crop((x * w, y * h, x * w + w, y * h + h)).convert("RGBa").resize((nw, nh), Image.LANCZOS).convert("RGBA")
+        out.paste(one, (x * nw, y * nh))
+    out.save(to, quality=92, method=4)
+    return k
 
 
 def main():
@@ -57,8 +93,20 @@ def main():
         bg.alpha_composite(fg, (0, 0), (0, 0, w, min(1080, fg.height)))
         bg.crop((0, 120, 840, 876)).convert("RGB").resize((600, 540), Image.LANCZOS).save(OUT / f"cards/{slug(TURRETS[name])}.webp", quality=90)
 
-    shutil.copy(page / "B_enemy.webp", OUT / "foes/drowned.webp")
-    man["foes"]["Drowned"] = {"file": "foes/drowned.webp", "cols": 12, "rows": 10, "frames": 24, "headings": [0.0, 0.58, 1.16, -0.58, -1.16], "ax": 82.9, "ay": 132.7, "unit": 4.8, "tall": 25.0}
+    # each enemy walks towards you (w0), left (w1) and right (w2), and attacks (h); `pace` is how far a walking loop carries it, in art units
+    foes = PREMIUM / "enemies/page"
+    look = json.loads((foes / "meta.json").read_text())
+    for key, name in FOES.items():
+        clips = {}
+        for c in ("w0", "w1", "w2", "h"):
+            m, to = look[key][c], f"foes/{slug(name)}-{c}.webp"
+            size = 1.0
+            if key in COMMON: shutil.copy(foes / f"img/{key}_{c}.webp", OUT / to)
+            else:
+                size = shrink(foes / f"img/{key}_{c}.webp", OUT / to, BOSS_SIZE)
+                if not (OUT / (to + ".import")).exists(): (OUT / (to + ".import")).write_text(BASIS % to)
+            clips[c] = {"file": to, "cols": 8, "rows": 3, "ax": round(m["ax"] * size, 2), "ay": round(m["ay"] * size, 2), "unit": round(4.8 * size, 4)}
+        man["foes"][name] = {**clips["w0"], "frames": 24, "tall": round(look[key]["w0"]["ay"] / 4.8 * 0.9, 1), "pace": round(look[key]["v"] * 10, 2), "big": key not in COMMON, "clips": clips}
 
     scene = json.loads((WEB / "art/vael/scene.json").read_text())
     atlas = Image.open(WEB / "art/vael/atlas.png").convert("RGBA")
@@ -72,7 +120,6 @@ def main():
         man["standins"].append(path)
         return {"file": path, "cols": len(fr), "rows": 1, "frames": len(fr), "ax": w * k / 2, "ay": foot * k, "unit": k, "tall": float(foot)}
 
-    for name in FOES: man["foes"][name] = strip(f"E:{name}", f"foes/{slug(name)}.webp", 5.0 if name in ("Drownmother", "Barnacus") else UNIT)
     for what in ("walk", "idle", "attack"): man["props"][f"tallow:{what}"] = strip(f"H:{what}", f"foes/tallow-{what}.webp")
     cards = [c for c in json.loads((WEB / "data/cards.json").read_text()) if c["collection"] == "vaelbrine"]
     for c in cards:

@@ -68,7 +68,7 @@ jobs:
         run: |
           # The same renderer (Metal) and the same compressed pictures as on a phone.
           mkdir -p build/metal
-          ~/godot/Godot.app/Contents/MacOS/Godot --main-pack build/device/Rekindle.pck --resolution 590x1278 --write-movie "$PWD/build/metal/f.png" --fixed-fps 10 --quit-after 40 2>&1 | tee build/metal/log.txt
+          ~/godot/Godot.app/Contents/MacOS/Godot --main-pack build/device/Rekindle.pck -s "$PWD/game/tests/stage.gd" --resolution 590x1278 --write-movie "$PWD/build/metal/f.png" --fixed-fps 10 --quit-after 40 2>&1 | tee build/metal/log.txt
           ! grep -E "SCRIPT ERROR|^ERROR.*(texture|shader|pipeline)" build/metal/log.txt
           last=$(ls build/metal/f*.png | tail -1)
           sips -s format jpeg -s formatOptions 60 -Z 1100 "$last" --out build/metal.jpg > /dev/null
@@ -89,7 +89,7 @@ jobs:
           # The simulator only has the simpler renderer.
           sed -i '' 's/renderer\/rendering_method="mobile"/renderer\/rendering_method="gl_compatibility"/' game/project.godot
           # The simulator also can't draw compressed pictures (they come out black), so it gets plain ones.
-          find game -name '*.import' -not -path '*/.godot/*' -exec sed -i '' 's/^compress\/mode=2/compress\/mode=0/' {} +
+          find game -name '*.import' -not -path '*/.godot/*' -exec sed -i '' 's/^compress\/mode=[24]/compress\/mode=0/' {} +
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import > /dev/null
           mkdir -p build/sim build/shots
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-debug iOS "$PWD/build/sim/Rekindle.xcodeproj"

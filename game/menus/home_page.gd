@@ -43,7 +43,7 @@ func build(c: Castle, box: VBoxContainer) -> void:
 		box.add_child(_row("Skip tutorial", "Unlock every feature now.", func(): play.skip_lessons(); c.renew(); c.refresh()))
 	if d.titles: box.add_child(_row("Title", "Shown under your castle's name (current: %s)." % (d.title if d.title else "none"), func(): _titles(c)))
 	box.add_child(_row("Settings", "Sound, music, vibration, motion, battery.", func(): settings(c)))
-	box.add_child(Parts.plate(Parts.note("Early version. Realms 2 and 3, most enemies, the bosses, Traps and some card pictures are stand-ins.", 30)))
+	box.add_child(Parts.plate(Parts.note("Early version. Realms 2 and 3, Tallis, Traps and some card pictures are stand-ins.", 30)))
 
 
 func _level(c: Castle, box: VBoxContainer) -> void:
