@@ -11,11 +11,12 @@
 | `game/` | The Godot project. Open `game/project.godot`. |
 | `game/rules/` | The rules: sieges, cards, packs, research, deeds, spoils. No drawing, no phone features. |
 | `game/data/` | Cards, enemies, castles, research and story text as JSON. |
-| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `sheet.gd` the panels. |
+| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `sheet.gd` the panels, `cloud.gd` the copy of the save in iCloud. |
 | `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `parts.gd` holds the pieces they share. |
+| `game/ios/` | The one part that is not GDScript: 80 lines that put the save in the player's iCloud and get it back. `build.sh` compiles it on a Mac before the export. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |
 | `game/sound/` | Sound effects and music, all made by `tools/make_sound.py`: no recordings, no samples. |
-| `tools/` | `pack_art.py` makes `game/art` from the source pictures, which are not in this repo, and the icons from the web game. |
+| `tools/` | `apple.py` talks to App Store Connect for `.github/workflows/testflight.yml`, which signs a build and sends it to TestFlight. `pack_art.py` makes `game/art` from the source pictures, which are not in this repo, and the icons from the web game. |
 | `game/battle/` | The battle test: 8 turrets, up to 120 enemies, and a speed and memory counter. |
 | `game/tests/` | Checks the rules against `parity/golden/`. |
 | `parity/golden/` | What the web game did in 120 sieges, 50 dynasty sieges and one play of every card. |

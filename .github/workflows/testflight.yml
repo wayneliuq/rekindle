@@ -1,0 +1,116 @@
+# Builds the iPhone app, signs it and sends it to TestFlight. Started by hand.
+# The Apple key is in the repository's secrets, which pull requests from forks can't read.
+name: TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+env:
+  GODOT: 4.7.2-stable
+jobs:
+  send:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the secrets
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!name}" ] || { echo "::error::The secret $name is missing"; exit 1; }; done
+          grep -q "BEGIN PRIVATE KEY" <<< "$ASC_KEY_P8" || { echo "::error::ASC_KEY_P8 is not the text of the key file"; exit 1; }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: game/.godot
+          key: imported-${{ env.GODOT }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+          restore-keys: imported-${{ env.GODOT }}-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/godot
+          key: mac-tool-${{ env.GODOT }}
+      - name: Get Godot
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          if [ ! -f ios.zip ]; then
+            base=https://github.com/godotengine/godot/releases/download/$GODOT
+            curl -fsSLO $base/SHA512-SUMS.txt
+            for file in Godot_v${GODOT}_macos.universal.zip Godot_v${GODOT}_export_templates.tpz; do
+              curl -fsSLO $base/$file
+              grep " $file$" SHA512-SUMS.txt | shasum -a 512 -c -
+            done
+            unzip -q Godot_v${GODOT}_macos.universal.zip
+            unzip -q -j Godot_v${GODOT}_export_templates.tpz templates/ios.zip templates/version.txt
+          fi
+          to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$to" && cp ios.zip version.txt "$to/"
+      - name: Build the iCloud part
+        run: game/ios/plugins/cloud/build.sh
+      - name: Import the pictures and sounds
+        run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
+      - name: Get a certificate and a profile
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          sign="${RUNNER_TEMP:?}/sign"
+          python3 tools/apple.py prepare "$sign"
+          pass=$(openssl rand -hex 16)
+          openssl x509 -inform DER -in "$sign/cert.cer" -out "$sign/cert.pem"
+          /usr/bin/openssl pkcs12 -export -inkey "$sign/key.pem" -in "$sign/cert.pem" -out "$sign/both.p12" -passout "pass:$pass"
+          chain="$RUNNER_TEMP/build.keychain-db"
+          security create-keychain -p "$pass" "$chain"
+          security set-keychain-settings -lut 7200 "$chain"
+          security unlock-keychain -p "$pass" "$chain"
+          security import "$sign/both.p12" -k "$chain" -P "$pass" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$chain" > /dev/null
+          security list-keychains -d user -s "$chain" login.keychain-db
+          id=$(sed -n 's/^PROFILE_ID=//p' "$sign/names")
+          for to in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$to" && cp "$sign/app.mobileprovision" "$to/$id.mobileprovision"
+          done
+          cat "$sign/names" >> "$GITHUB_ENV"
+      - name: Make the Xcode project
+        run: |
+          sed -i '' -e "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" -e "s/^application\/version=.*/application\/version=\"$GITHUB_RUN_NUMBER\"/" game/export_presets.cfg
+          mkdir -p build/device
+          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-release iOS "$PWD/build/device/Rekindle.xcodeproj"
+      - name: Build and sign
+        run: |
+          set -o pipefail
+          xcodebuild -project build/device/Rekindle.xcodeproj -scheme Rekindle -configuration Release -destination 'generic/platform=iOS' -archivePath build/Rekindle.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$PROFILE" archive | tail -40
+          codesign -d --entitlements - --xml build/Rekindle.xcarchive/Products/Applications/*.app | plutil -convert xml1 -o - - | grep -o "<key>.*</key>"
+      - name: Send it to TestFlight
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          umask 077
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          plist=build/export.plist
+          plutil -create xml1 $plist
+          plutil -insert method -string app-store-connect $plist
+          plutil -insert destination -string upload $plist
+          plutil -insert teamID -string "$TEAM" $plist
+          plutil -insert signingStyle -string manual $plist
+          plutil -insert signingCertificate -string "Apple Distribution" $plist
+          plutil -insert manageAppVersionAndBuildNumber -bool false $plist
+          plutil -insert provisioningProfiles -dictionary $plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:io.github.wayneliuq.rekindle string $PROFILE" $plist
+          xcodebuild -exportArchive -archivePath build/Rekindle.xcarchive -exportOptionsPlist $plist -exportPath build/out \
+            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
+          python3 tools/apple.py testers
+          echo "::notice title=TestFlight::Build $GITHUB_RUN_NUMBER was sent. Apple needs some minutes to process it."
+      - name: Revoke the certificate
+        if: always()
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/apple.py clean "${RUNNER_TEMP:?}/sign"  # the Mac itself is thrown away after the run

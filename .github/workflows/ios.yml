@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [.github/workflows/ios.yml, game/export_presets.cfg, game/project.godot]
+    paths: [.github/workflows/ios.yml, 'game/ios/**', game/export_presets.cfg, game/project.godot]
 permissions:
   contents: read
 concurrency:
@@ -49,6 +49,8 @@ jobs:
           fi
           to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$to" && cp ios.zip version.txt "$to/"
+      - name: Build the iCloud part
+        run: game/ios/plugins/cloud/build.sh
       - &import
         name: Import the pictures and sounds
         run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
@@ -91,6 +93,7 @@ jobs:
           # The simulator also can't draw compressed pictures (they come out black), so it gets plain ones.
           find game -name '*.import' -not -path '*/.godot/*' -exec sed -i '' 's/^compress\/mode=[24]/compress\/mode=0/' {} +
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import > /dev/null
+          game/ios/plugins/cloud/build.sh simulator
           mkdir -p build/sim build/shots
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-debug iOS "$PWD/build/sim/Rekindle.xcodeproj"
           xcodebuild -project build/sim/Rekindle.xcodeproj -scheme Rekindle -configuration Debug -sdk iphonesimulator ARCHS=x86_64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dds CODE_SIGNING_ALLOWED=NO build | tail -40
@@ -110,6 +113,7 @@ jobs:
           done
           xcrun simctl spawn "$id" launchctl list > build/running.txt
           grep rekindle build/running.txt  # still running
+          grep "iCloud saves started" build/shots/log.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         if: always()
         with:

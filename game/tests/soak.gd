@@ -79,15 +79,18 @@ func _run() -> void:
 	var last := []
 	var since := start
 	var still := 0
+	var down := false  # the castle has fallen; a random tap may rekindle it before the line below does
 	while Engine.get_process_frames() - start < frames:
 		await act()
 		for i in rng.randi() % 12: await process_frame
 		if rng.randf() < 0.01: play.notification(Node.NOTIFICATION_APPLICATION_PAUSED); play.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-		if not play.ended.is_empty() and rng.randf() < 0.05:
+		if not play.ended.is_empty() and not down:
 			castles += 1
-			since = Engine.get_process_frames()
 			play.d.realm = float(castles % 3)
 			play.d.hero = ["tallow", "brask"][castles % 2]
+		down = not play.ended.is_empty()
+		if down: since = Engine.get_process_frames()
+		if down and rng.randf() < 0.05:
 			play.castle.close()
 			play.next_castle()
 		elif rng.randf() < 0.02:  # a careless player still comes back to the battle
@@ -101,7 +104,7 @@ func _run() -> void:
 		if still == 3000: wrong("the battle stands still at wave %d" % play.s.wave)
 		if (Engine.get_process_frames() - start) * 10 / frames > marks.size():
 			marks.append([Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), int(OS.get_static_memory_usage() / 1e6)])
-			print("%d0 %%: castle %d, realm %d, wave %d; nodes %d, loose nodes %d, objects %d, %d MB" % ([marks.size(), castles + 1, play.s.realm + 1, play.s.wave] + marks[-1]))
+			print("%d0 %%: castle %d, realm %d, wave %d; nodes %d, loose nodes %d, objects %d, %d MB" % ([marks.size(), castles + (0 if down else 1), play.s.realm + 1, play.s.wave] + marks[-1]))
 	if castles < 1: wrong("no castle ever fell")
 	if marks[-1][0] > 3000 or marks[-1][1] > 100: wrong("nodes keep growing")
 	print("soak: %d WRONG" % bad)

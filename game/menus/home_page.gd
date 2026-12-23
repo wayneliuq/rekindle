@@ -136,6 +136,7 @@ func settings(c: Castle) -> void:
 		box.add_child(Parts.line([Parts.grow(Parts.middle(Look.label(it[1], 42, Look.PAPER, Look.bold))), s]))
 	for it in [["buzz", "Vibration"], ["numbers", "Damage numbers"], ["calm", "Reduce motion"], ["saver", "Battery saver"]]:
 		box.add_child(Parts.switch_(it[1], Prefs.v[it[0]], func(): Prefs.put(it[0], not Prefs.v[it[0]]); settings(c)))
+	if Cloud.on: c.pop.say("Your castle is saved to iCloud when this device is signed in.", 32, Look.DIM)
 	var erase := Look.button("Erase everything", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good.", "Erase", func(): c.close(); c.play.erase(), Look.CORAL))
 	erase.add_theme_color_override("font_color", Look.CORAL)
 	c.pop.row([Look.button("Credits", _credits.bind(c)), erase])

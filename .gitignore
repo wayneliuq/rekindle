@@ -4,3 +4,4 @@ __pycache__/
 /build/
 /export/
 .DS_Store
+libcloud.a
