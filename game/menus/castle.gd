@@ -1,0 +1,251 @@
+class_name Castle
+extends Control
+## The menus: a full screen over the battle with tabs at the bottom. Each tab is a page in its own file; this file owns which one is
+## open and what the pages share. A tab shows once the first hours reach it, so nothing locked is ever on screen.
+
+signal left  ## back to what is underneath
+
+const TABS := [["home", "Castle", "house"], ["deck", "Deck", "cards"], ["packs", "Packs", "spoils"], ["lab", "Laboratory", "research"], ["book", "Chronicle", "chronicle"]]
+
+var play: Control  ## play.gd: the running game, for what reaches past the menus (saving, the next castle, lines on screen)
+var d: Dictionary
+var next: Dictionary  ## a siege as the next castle would start it, so cards show the numbers they will have
+var tab := "home"
+var pages := {}
+var pop := Sheet.new()
+var bar := VBoxContainer.new()  ## stays at the top of a page
+var foot := VBoxContainer.new()  ## stays at the bottom of a page
+var _page := VBoxContainer.new()
+var _scroll := ScrollContainer.new()
+var _top := HBoxContainer.new()
+var _tabs := HBoxContainer.new()
+var _all := VBoxContainer.new()
+var _view := TextureRect.new()
+var _tick := 0.0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	visible = false
+	pages = { "home": HomePage.new(), "deck": DeckPage.new(), "packs": PacksPage.new(), "lab": LabPage.new(), "book": BookPage.new() }
+	var ground := ColorRect.new()
+	ground.color = Look.INK
+	ground.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(ground)
+	# the castle itself, far back and dark
+	_view.texture = Art.tex("map.webp")
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_view.modulate = Color(0.24, 0.28, 0.34)
+	_view.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_view)
+	add_child(_all)
+	_all.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_all.offset_left = Look.EDGE
+	_all.offset_right = -Look.EDGE
+	_all.offset_top = 120
+	_all.offset_bottom = -56
+	_all.add_theme_constant_override("separation", 22)
+	for n in [_top, bar, _scroll, foot, _tabs]: _all.add_child(n)
+	for n in [bar, foot]: n.add_theme_constant_override("separation", 16)
+	_top.add_theme_constant_override("separation", 20)
+	_tabs.add_theme_constant_override("separation", 12)
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.scroll_deadzone = 16
+	_scroll.add_child(_page)
+	_page.size_flags_horizontal = SIZE_EXPAND_FILL
+	_page.mouse_filter = MOUSE_FILTER_PASS
+	_page.add_theme_constant_override("separation", 26)
+	add_child(pop)
+
+
+# ---------------- opening and moving about ----------------
+func open(where := "home") -> void:
+	visible = true
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.14)
+	renew()
+	go(where)
+
+
+func close() -> void:
+	pop.close()
+	visible = false
+	left.emit()
+
+
+## Goes to a tab, or to a part of one ("lab:research").
+func go(where: String) -> void:
+	tab = where.get_slice(":", 0)
+	if where.contains(":"): pages[tab].part = where.get_slice(":", 1)
+	pages[tab].enter(self)
+	refresh()
+	_scroll.scroll_vertical = 0
+
+
+## Draws the open page again and stays where it was scrolled to.
+func refresh() -> void:
+	var at := _scroll.scroll_vertical
+	for n in [_page, bar, foot]: Look.clear(n)
+	_view.modulate = Color(0.62, 0.66, 0.72) if tab == "home" else Color(0.16, 0.19, 0.24)
+	_head()
+	pages[tab].build(self, _page)
+	_draw_tabs()
+	bar.visible = bar.get_child_count() > 0
+	foot.visible = foot.get_child_count() > 0
+	await get_tree().process_frame
+	_scroll.scroll_vertical = at
+
+
+## After anything that changes cards, skills or research: save, count deeds, and work out the next castle's numbers again.
+func changed() -> void:
+	Deeds.check_deeds(d)
+	play.save()
+	renew()
+	refresh()
+
+
+func renew() -> void:
+	next = play.new_siege()
+
+
+func scroll_to(n: Control) -> void:
+	await get_tree().process_frame
+	_scroll.ensure_control_visible(n)
+
+
+func pay(sparks: float) -> bool:
+	if d.embers + 1e-9 < sparks: return false
+	d.embers -= sparks
+	return true
+
+
+# ---------------- what is open, and what waits there ----------------
+static func tab_open(dy: Dictionary, id: String) -> bool:
+	match id:
+		"deck": return Dynasty.learned(dy, "deck") or Dynasty.learned(dy, "ranks")
+		"packs": return Dynasty.learned(dy, "shop")
+		"lab": return part_open(dy, "skills") or part_open(dy, "research")
+		"book": return Unlocks.is_open(dy, "chronicle")
+	return true
+
+
+static func part_open(dy: Dictionary, id: String) -> bool:
+	return Dynasty.learned(dy, id)
+
+
+## What waits behind a tab, short enough for a badge.
+static func waits(dy: Dictionary, id: String) -> String:
+	if not tab_open(dy, id): return ""
+	var m: Dictionary = dy.meta
+	match id:
+		"packs": return "free" if m.freePack else ""
+		"lab":
+			var skill := part_waits(dy, "skills")
+			var study := part_waits(dy, "research")
+			return "!" if skill and study else skill + study
+		"book": return str(dy.claim.size()) if dy.claim else ""
+	return ""
+
+
+static func part_waits(dy: Dictionary, id: String) -> String:
+	if not part_open(dy, id): return ""
+	if id == "skills":
+		var free := Meta.points_free(dy.meta, dy.level)
+		return J.s(free) if free > 0.0 else ""
+	return "free" if Meta.first_project_free(dy.meta) else ""
+
+
+static func anything_waits(dy: Dictionary) -> bool:
+	return TABS.any(func(t): return waits(dy, t[0]) != "")
+
+
+# ---------------- the frame around every page ----------------
+func _head() -> void:
+	Look.clear(_top)
+	var name_: String = "" if tab == "home" else TABS.filter(func(t): return t[0] == tab)[0][1]
+	var l := Look.label(name_, 84, Look.GOLD, Look.title)
+	l.clip_text = true
+	_top.add_child(Parts.grow(l))
+	for w in [["embers", d.embers, "sparks"], ["shards", d.meta.shards, "shards"]]:
+		if w[2] == "shards" and not d.meta.shards and not Dynasty.learned(d, "shop"): continue
+		var b := Look.deal(["@" + w[0], Look.short(floorf(w[1]))], play.explain_wallet.bind(w[2]))
+		b.custom_minimum_size.y = 92
+		_top.add_child(Parts.middle(b))
+	var x := Look.deal(["@close"], close)
+	x.custom_minimum_size = Vector2(100, 92)
+	_top.add_child(Parts.middle(x))
+
+
+func _draw_tabs() -> void:
+	Look.clear(_tabs)
+	var open := TABS.filter(func(t): return tab_open(d, t[0]))
+	_tabs.visible = open.size() > 1
+	for t in open:
+		var b := Look.button("", go.bind(t[0]))
+		b.custom_minimum_size.y = 150
+		var v := Parts.column(4)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		var i := Look.icon(t[2], 62)
+		i.size_flags_horizontal = SIZE_SHRINK_CENTER
+		v.add_child(i)
+		var l := Look.label(t[1], 30, Look.GOLD if t[0] == tab else Look.PAPER, Look.bold)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+		b.add_child(v)
+		for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.BRONZE, 0.32) if t[0] == tab else Color(Look.PANEL, 0.95), Look.GOLD if t[0] == tab else Color(Look.BRONZE, 0.5), 3, 22, 10))
+		var w := waits(d, t[0])
+		if w: Parts.badge(b, w)
+		_tabs.add_child(Parts.grow(b))
+
+
+func _process(dt: float) -> void:
+	if not visible: return
+	_tick += dt
+	if _tick < 0.25: return
+	_tick = 0.0
+	pages[tab].tick(self)
+
+
+# ---------------- one card, whole ----------------
+## A card with its ranks, how many are in the deck, and Rank up.
+func show_card(name: String) -> void:
+	var m: Dictionary = d.meta
+	var rank := Meta.rank_of(m, name)
+	var own: float = J.nn(m.owned.get(name), 0.0)
+	var box := pop.page(true, true, 0.86)
+	CardFace.page(box, next, name, J.s(Cards.ranked_cost(name, rank)), play.keyword)
+	if not own:
+		pop.say("You don't own this card yet.", 38, Look.DIM)
+	else:
+		if tab_open(d, "deck"):
+			var deck: Array = pages.deck.cards(self)
+			var count := pages.deck.counter(self, name, deck, func(): refresh(); show_card(name)) as Control
+			count.size_flags_horizontal = SIZE_SHRINK_CENTER
+			box.add_child(count)
+		var cost = Meta.rank_cost(name, rank + 1.0)
+		if cost:
+			var up := Look.deal(["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"], func(): _rank_up(name), true)
+			if m.shards < cost.shards or d.embers < cost.embers:
+				Look.off(up)
+				box.add_child(up)
+				pop.say("You have %s Shards and %s Sparks. Shards come from deeds and from copies past the third." % [J.loc(floorf(m.shards)), J.loc(floorf(d.embers))], 34, Look.DIM)
+			else: box.add_child(up)
+		else: pop.say("This card has its highest rank.", 36, Look.DIM)
+	pop.row([Look.button("Close", pop.close)])
+
+
+func _rank_up(name: String) -> void:
+	var m: Dictionary = d.meta
+	var to := Meta.rank_of(m, name) + 1.0
+	var cost = Meta.rank_cost(name, to)
+	if cost == null or m.shards < cost.shards or not pay(cost.embers): return
+	m.shards -= cost.shards
+	m.ranks[name] = to
+	Input.vibrate_handheld(25)
+	changed()
+	show_card(name)

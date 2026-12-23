@@ -115,7 +115,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 		var built = J.g(J.g(J.nn(J.at(s.slots, pad), J.at(s.back, pad)), "card"), "name") if pad >= 0.0 else null
 		var n = Siege.pad_numbers(s, pad) if built == name else Siege.card_numbers(s, name)
 		if n == null: return []
-		if n.k == "turret": return [_chip("damage", Look.short(n.dps)), _chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
+		if n.k == "turret": return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
 		if not Siege.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Siege.arm_of(s, name))))
 		out.append(_chip("timer", J.s(n.dur)))
@@ -135,7 +135,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
 	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn) + "×"))
-	elif J.t(fx.get("perAff")): out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
+	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
 	if fx.get("field"): out.append(_chip("timer", J.s(J.nn(fx.get("fieldW"), Num.N.fieldWaves))))

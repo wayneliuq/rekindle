@@ -94,6 +94,7 @@ static func button(words: String, press: Callable, big := false) -> Button:
 	var b := Button.new()
 	b.text = words
 	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # so a page can be scrolled by a drag that starts on a button
 	b.custom_minimum_size.y = 150 if big else 116
 	if big:
 		b.add_theme_font_override("font", title)
@@ -104,6 +105,38 @@ static func button(words: String, press: Callable, big := false) -> Button:
 		b.add_theme_stylebox_override("hover", gold_box())
 		b.add_theme_stylebox_override("pressed", gold_box(0.82))
 	b.pressed.connect(press)
+	return b
+
+
+## A button whose words mix with icons: "@shards" stands for that icon.
+static func deal(words: Array, press: Callable, gold := false, size := 40) -> Button:
+	var b := button("", press)
+	var ink := Color("2a1a08") if gold else PAPER
+	if gold:
+		for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, box(GOLD, Color("6b4517"), 3, 22, 26))
+		b.add_theme_stylebox_override("pressed", box(BRONZE, Color("6b4517"), 3, 22, 26))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for w in words: h.add_child(icon(w.substr(1), size + 4.0) if w.begins_with("@") else label(w, size, ink, bold))
+	b.add_child(h)
+	# a button does not grow with what is inside it, so it is told how wide that is
+	var fit := func() -> void: b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, h.get_combined_minimum_size().x + 44.0)
+	h.minimum_size_changed.connect(fit)
+	h.ready.connect(fit)
+	return b
+
+
+## Turns a button off and fades what is written on it.
+static func off(b: Button, yes := true) -> Button:
+	b.disabled = yes
+	if not yes: return b
+	for row in b.get_children():
+		row.modulate.a = 0.45
+		for c in row.get_children():
+			if c is Label: c.add_theme_color_override("font_color", PAPER)  # gold buttons have dark words
 	return b
 
 

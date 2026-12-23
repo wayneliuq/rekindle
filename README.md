@@ -2,7 +2,7 @@
 
 **Deck Building Tower Defense.** A grim castle-defense card game for phones, built from scratch in [Godot](https://godotengine.org) 4.7. The rules, cards and balance come from the web game Heirfall; the graphics, screens and phone features are new.
 
-**Status:** first playable of realm 1. One castle after another: drag cards onto the map, call waves, pick bonuses, fight the bosses, fall, rekindle. It saves as you go. Not in yet: buying packs, deck building, ranks and skills, research, sound, cloud saves, realms 2 and 3, and the iPhone build. Most enemies, the bosses, Traps, Monuments and spell cards still use smoothed drawings from the web game as stand-ins.
+**Status:** first playable of realm 1. One castle after another: drag cards onto the map, call waves, pick bonuses, fight the bosses, fall, rekindle. It saves as you go. Between waves or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, claim deeds. Not in yet: sound, cloud saves, realms 2 and 3, and the iPhone build. Most enemies, the bosses, Traps, Monuments and spell cards still use smoothed drawings from the web game as stand-ins.
 
 ## What is here
 
@@ -12,6 +12,7 @@
 | `game/rules/` | The rules: sieges, cards, packs, research, deeds, spoils. No drawing, no phone features. |
 | `game/data/` | Cards, enemies, castles, research and story text as JSON. |
 | `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `sheet.gd` the panels. |
+| `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `parts.gd` holds the pieces they share. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |
 | `tools/` | `pack_art.py` makes `game/art/` from the source pictures, which are not in this repo. |
 | `game/battle/` | The battle test: 8 turrets, up to 120 enemies, and a speed and memory counter. |
