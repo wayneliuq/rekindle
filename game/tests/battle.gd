@@ -11,7 +11,7 @@ const NO_AIM := {
 	"Bramble Post": "a living bush", "Thornback": "a living bush", "Bramble Seed": "a living plant", "Thistle Seed": "a living plant", "Oak Seed": "a living plant",
 	"Scythe Wheel": "a flat wheel", "Elder Hedge": "a hedge", "Warden Oak": "a tree" }
 ## Turrets that should turn and wait for their pictures. Take a name out when its sheet comes in; none may be added.
-const WAITING := ["Catapult", "Trebuchet", "Archer Loft", "Scorchbolt", "Arbalest Nest", "Furnace Mortar", "Siege Mortar", "Pyre Engine", "Sun Colossus",
+const WAITING := ["Arbalest Nest", "Furnace Mortar", "Siege Mortar", "Pyre Engine", "Sun Colossus",
 	"Stone Sling", "Thistle Spitter", "Rootwork Mortar", "Windmill Battery", "Harrow Engine"]
 
 var bad := 0
@@ -249,6 +249,9 @@ func grounds() -> void:
 			var at: Vector2 = play.field.site_art(i)
 			var on_road: bool = map.sites[i].on
 			var low: float = play.field.ground(at)
+			var tall := -99.0  # nothing on the map may stand where a turret does
+			for off in [Vector2.ZERO, Vector2(9, 0), Vector2(-9, 0), Vector2(0, -5), Vector2(0, 5)]: tall = maxf(tall, play.field.ground(at + off))
+			if at.y < Field.WALL - 10.0 and tall > 8.0: wrong.append([i, "tall", roundf(tall), at])
 			if on_road != (low < -3.0): wrong.append([i, roundf(low)])
 		ok("realm %d: the road is sunken and the grass is not, at every building place %s" % [realm + 1, wrong], wrong.is_empty())
 	ok("the map hides what stands behind it", play.field._units.material is ShaderMaterial and play.field._floor.material is ShaderMaterial)

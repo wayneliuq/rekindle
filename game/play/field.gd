@@ -10,8 +10,8 @@ const FPS := 24.0
 const SMALL := 0.74  ## how much of their drawn size the enemies are on the road, so that two or three fit side by side; bosses keep theirs
 const WIDE := 1.25  ## the lanes of small enemies reach further to the road's edges
 const WALL := 306.0  ## how far down the maps their walls begin
-const MOVED := [{ 5.0: Vector2(63.8, 297) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
-	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside a realm's wall: they stand before it, or on top
+const MOVED := [{ 5.0: Vector2(63.8, 297), 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
+	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside something on the map: they stand before it, or on top of the wall
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
@@ -414,7 +414,7 @@ func tick(dt: float, real: float) -> void:
 		for i in (6 if dt > 0.0 else 0):
 			var p := c + Vector2(randf_range(-1, 1), randf_range(-1, 1)).limit_length(1.0) * reach
 			_drops.add(p + Vector2(14, -70), Vector2(-52, 260), 0.27, randf_range(0.9, 1.4), 0, 0.0, 0.0, 5.0)
-	if _now - _nums_at > 0.6 or dt == 0.0 and _nums_at < 0.0:
+	if _now - _nums_at > 0.6 or _nums.size() != s.slots.size() - s.slots.count(null) or dt == 0.0 and _nums_at < 0.0:
 		_nums_at = _now
 		_nums.clear()
 		for i in s.slots.size():
@@ -506,7 +506,7 @@ func _fly(x: Dictionary, dt: float) -> void:
 	if x.t < x.life: return
 	var hit := Art.prop(HIT.get(x.kind, ""))
 	if x.lob: return _splash(x, hit)
-	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to + Vector2(0, 6), "t": 0.0, "life": hit.frames / 24.0, "k": 1.4 if x.get("big") else 1.0 })
+	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to + Vector2(0, 6), "t": 0.0, "life": hit.frames / 24.0, "low": true, "k": 1.4 if x.get("big") else 1.0 })
 	match x.kind:
 		"ember", "thorn", "acorn":
 			if not x.big: return
@@ -539,7 +539,7 @@ func _splash(x: Dictionary, hit: Dictionary) -> void:
 		color = ELEMENT.Earth
 	elif x.kind == "water": color = ELEMENT.Water
 	_marks.append({ "kind": "ring", "at": x.to, "r": r, "t": 0.0, "life": 0.4, "c": color })
-	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to, "t": 0.0, "life": hit.frames / 24.0, "k": r.x * 1.3 / hit.wide })
+	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to, "t": 0.0, "life": hit.frames / 24.0, "low": true, "k": r.x * 1.3 / hit.wide })
 	var solid: bool = x.kind in ["stone", "slag", "bomb"]
 	for i in int(r.x * (0.7 if solid else 1.1)):
 		var a := randf() * TAU
@@ -643,19 +643,13 @@ func ground(at: Vector2) -> float:
 	return lerpf(ends[0], ends[1], low)
 
 
-## Draws a picture with its foot on `at`, and over it every part of the map that stands in front of it: a road's near bank, a rock, a
+## Draws a picture with its foot on `at`, without the parts that something on the map stands in front of: a road's near bank, a rock, a
 ## tree, the wall. Everything on the map is drawn with this. What lies flat (on _floor) is hidden only by what rises above it.
 func _stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, tint := Color.WHITE) -> void:
+	if c != _air:  # ground.gdshader takes where the foot is and how high out of the tint again
+		tint.r += 8.0 * (1.0 + (0.0 if c == _floor else roundf(at.y)))
+		tint.g += 8.0 * roundf((ground(at) + 50.0) * 4.0)
 	Art.draw_on(c, piece, i, at, k_, tint)
-	if c == _air: return
-	var t := Art.tex_soon(piece.file)
-	if t == null: return
-	var part := Rect2(at - Vector2(piece.ax, piece.ay) / piece.unit * k_, t.get_size() / Vector2(piece.cols, piece.rows) / piece.unit * k_).intersection(Rect2(Vector2.ZERO, MAP))
-	if part.size.x <= 0.0 or part.size.y <= 0.0: return
-	var map := _ground.texture
-	var by := map.get_size() / MAP
-	# ground.gdshader reads these: alpha 2 says that this is a piece of the map; red and green, where the foot is and how high
-	c.draw_texture_rect_region(map, part, Rect2(part.position * by, part.size * by), Color(0.0 if c == _floor else at.y / 400.0, (ground(at) + 50.0) / 100.0, 0.0, 2.0))
 
 
 func _draw_units() -> void:
@@ -684,6 +678,7 @@ func _draw_units() -> void:
 	var fire := Art.prop("spell:Burn Line")
 	for f in s.fires:
 		for way in _across(f.y): all.append([way[0].y, _stand.bind(_units, fire, int(_now * FPS) % int(fire.frames), way[0])])
+	for m in _marks: if m.get("low"): all.append([m.at.y, _cast.bind(_units, m)])  # where a shot lands: behind what stands in front of it
 	if s.hero.on and s.hero.homeUntil < s.t:
 		var at := _hero_at()
 		all.append([at.y, _draw_hero.bind(at)])
@@ -847,7 +842,7 @@ func _draw_hero(at: Vector2) -> void:
 
 
 func _cast(c: CanvasItem, m: Dictionary) -> void:
-	_stand(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0))
+	_stand(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0), Color(1, 1, 1, 0.85 * minf(1.0, 3.0 * (1.0 - m.t / m.life)) if m.get("low") else 1.0))
 
 
 func _draw_air() -> void:
@@ -862,7 +857,7 @@ func _draw_air() -> void:
 	for m in _marks:
 		var t: float = m.t / m.life
 		if m.kind == "ring": _oval(_air, m.at, m.r * (0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.9 * (1.0 - t)), 1.6)
-		elif m.kind == "spell" and not m.piece.get("flat"): _cast(_air, m)
+		elif m.kind == "spell" and not m.piece.get("flat") and not m.get("low"): _cast(_air, m)
 		elif m.kind == "swell":
 			var y := 353.0 * (1.0 - t)
 			_air.draw_rect(Rect2(0, y, 260, 40), Color(0.44, 0.88, 0.77, 0.30 * (1.0 - t)))

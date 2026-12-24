@@ -121,34 +121,65 @@
    "fire": 24
   },
   "Scorchbolt": {
-   "file": "turrets/scorchbolt-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 143.7,
-   "ay": 130.0,
+   "file": "turrets/scorchbolt-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 166.6,
+   "ay": 230.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 27.1,
-   "clips": {
-    "i": {
-     "file": "turrets/scorchbolt-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 143.7,
-     "ay": 130.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/scorchbolt-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 145.7,
-     "ay": 130.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      6.0
+     ],
+     [
+      -10.8,
+      8.8
+     ],
+     [
+      -17.8,
+      19.6
+     ],
+     [
+      -10.8,
+      30.4
+     ],
+     [
+      0.0,
+      33.2
+     ],
+     [
+      10.8,
+      30.4
+     ],
+     [
+      17.8,
+      19.6
+     ],
+     [
+      10.8,
+      8.8
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Pyre Engine": {
    "file": "turrets/pyre-engine-i.webp",

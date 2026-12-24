@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yw6m6rv67lur"
-path="res://.godot/imported/scorchbolt-a.webp-5f10d44060a28877fed0377eb9dd9382.ctex"
+uid="uid://djdwjghqt2mkc"
+path="res://.godot/imported/trebuchet-turn.webp-4c619c39c81da9d5b15e19d0cb7b6e9c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/turrets/scorchbolt-a.webp"
-dest_files=["res://.godot/imported/scorchbolt-a.webp-5f10d44060a28877fed0377eb9dd9382.ctex"]
+source_file="res://art/realm1/turrets/trebuchet-turn.webp"
+dest_files=["res://.godot/imported/trebuchet-turn.webp-4c619c39c81da9d5b15e19d0cb7b6e9c.ctex"]
 
 [params]
 

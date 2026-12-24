@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfa65oe0qi8k1"
-path="res://.godot/imported/scorchbolt-i.webp-1ca55a2c9ded9a077c8a470b3d8336f1.ctex"
+uid="uid://dlfkwho67r4fe"
+path="res://.godot/imported/archer-loft-turn.webp-58817dc2eb0fd3f39347d2ace07267cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/turrets/scorchbolt-i.webp"
-dest_files=["res://.godot/imported/scorchbolt-i.webp-1ca55a2c9ded9a077c8a470b3d8336f1.ctex"]
+source_file="res://art/realm1/turrets/archer-loft-turn.webp"
+dest_files=["res://.godot/imported/archer-loft-turn.webp-58817dc2eb0fd3f39347d2ace07267cd.ctex"]
 
 [params]
 

@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://duucaimyn38j"
-path="res://.godot/imported/catapult.webp-b023e7e6762b1ebf176fd09f9b613d2e.ctex"
+uid="uid://doerbhvxtjpr0"
+path="res://.godot/imported/catapult-turn.webp-017c05448c0b43b04e46a76c61b1de39.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm1/turrets/catapult.webp"
-dest_files=["res://.godot/imported/catapult.webp-b023e7e6762b1ebf176fd09f9b613d2e.ctex"]
+source_file="res://art/realm1/turrets/catapult-turn.webp"
+dest_files=["res://.godot/imported/catapult-turn.webp-017c05448c0b43b04e46a76c61b1de39.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0
