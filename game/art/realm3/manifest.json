@@ -805,6 +805,60 @@
      "ax": 93.0,
      "ay": 167.6,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/ploughman-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 106.0,
+     "ay": 118.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/ploughman-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 106.0,
+     "ay": 109.6,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/ploughman-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 106.0,
+     "ay": 98.6,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/ploughman-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 106.0,
+     "ay": 99.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/ploughman-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 147.5,
+     "ay": 161.1,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/ploughman-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 146.5,
+     "ay": 146.1,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -851,6 +905,60 @@
      "ax": 98.0,
      "ay": 148.7,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/scarecrow-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 107.0,
+     "ay": 132.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/scarecrow-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 107.0,
+     "ay": 131.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/scarecrow-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 111.0,
+     "ay": 131.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/scarecrow-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 113.0,
+     "ay": 137.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/scarecrow-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 215.0,
+     "ay": 175.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/scarecrow-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 147.0,
+     "ay": 136.7,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -897,6 +1005,60 @@
      "ax": 68.5,
      "ay": 138.0,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/hare-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 76.5,
+     "ay": 137.0,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/hare-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 73.5,
+     "ay": 142.0,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/hare-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 95.5,
+     "ay": 142.0,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/hare-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 123.5,
+     "ay": 142.0,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/hare-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 115.5,
+     "ay": 102.0,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/hare-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 157.5,
+     "ay": 90.0,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -943,6 +1105,60 @@
      "ax": 102.0,
      "ay": 109.9,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/ox-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 107.0,
+     "ay": 100.9,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/ox-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 107.0,
+     "ay": 104.9,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/ox-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 107.0,
+     "ay": 106.9,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/ox-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 107.0,
+     "ay": 100.9,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/ox-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 144.5,
+     "ay": 101.4,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/ox-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 145.5,
+     "ay": 101.4,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -989,6 +1205,60 @@
      "ax": 76.0,
      "ay": 106.3,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/burrow-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 71.0,
+     "ay": 100.3,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/burrow-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 71.0,
+     "ay": 100.3,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/burrow-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 90.0,
+     "ay": 98.3,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/burrow-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.0,
+     "ay": 99.3,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/burrow-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 96.5,
+     "ay": 100.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/burrow-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 124.5,
+     "ay": 101.8,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },

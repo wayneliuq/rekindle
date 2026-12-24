@@ -62,6 +62,13 @@ static func hero_soon(id: String) -> void:
 			else: _kept.erase(c.file)
 
 
+## Lets go of the enemies of the other realms: with all their directions they are large.
+static func forget_foes(realm: float) -> void:
+	var home := "realm%d/" % (int(realm) + 1)
+	for piece in man.foes.values():
+		for c in piece.get("clips", {}).values(): if not c.file.begins_with(home): _kept.erase(c.file)
+
+
 ## Lets go of the bosses' pictures, except the ones named.
 static func forget_bosses(keep: Array) -> void:
 	for name in man.foes:
