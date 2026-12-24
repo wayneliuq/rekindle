@@ -72,6 +72,7 @@ func _run() -> void:
 	turning()
 	grounds()
 	ahead()
+	hall()
 	lifts()
 	await evolves()
 	thrown()
@@ -323,6 +324,39 @@ func thrown() -> void:
 		ok("an enemy moved by %d slides there (at most %.1f of %.0f a frame), along the road" % [by, most, whole], most < whole * 0.2 and far < 17.0 and at.distance_to(goal) < 0.5)
 	f.s = was
 	f._seen.clear()
+
+
+## The hall fills with what was earned, and with nothing else.
+func hall() -> void:
+	var d := Dynasty.new_dynasty()
+	ok("a new player's hall is bare", Hall.names(d, 0.0).is_empty())
+	var last := 0
+	var grows := true
+	for n in Hall.PILES:
+		d.meta.research = { "Shard Press": n }
+		var piles: int = Hall.names(d, 0.0).filter(func(x): return x.begins_with("manuscripts")).size()
+		grows = grows and piles >= maxi(1, last)
+		last = piles
+	ok("finished research piles up", grows and last == 2)
+	for x in Deeds.DEEDS: d.deeds[x.id] = float(x.tiers.size())
+	d.bosses = [Siege.REALM_BOSS[1]]
+	ok("a boss's crown hangs only in its own realm", Hall.names(d, 1.0).has("trophy-boss") and not Hall.names(d, 0.0).has("trophy-boss"))
+	ok("every kind of deed has a trophy", Deeds.GROUPS.all(func(g): return Hall.names(d, 0.0).has("trophy-" + g.to_lower())))
+	d.meta.realms = 3.0
+	d.bosses = Siege.REALM_BOSS.duplicate()
+	var h := Hall.new()
+	root.add_child(h)
+	h.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	for realm in 3:
+		var all := Hall.names(d, float(realm)) + ["papers"]
+		for high in Hall.places().manuscripts: all.append_array(high)
+		h.fill(d, float(realm))
+		h.size = Vector2(1179, 2556)
+		ok("realm %d has every picture, on the screen and above the menu" % (realm + 1), all.all(func(n):
+			var r := h.place(n)
+			return Art.tex("realm%d/hall/%s.webp" % [realm + 1, n]) != null and r.size.x > 20.0 and r.end.x > 40.0 and r.position.x < 1139.0 and r.position.y > 480.0 and r.end.y < 1640.0))
+	ok("a trophy leads to the Chronicle", h.leads(h.place("trophy-siege").get_center()) == "book")
+	h.queue_free()
 
 
 ## While a card is dragged, exactly what it would level up is lit.
