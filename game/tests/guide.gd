@@ -176,5 +176,17 @@ func _run() -> void:
 	ok("skipping ends it all", not guide.visible and Dynasty.LESSONS.all(func(l): return Dynasty.learned(play.d, l)))
 	await frames(200)
 	ok("and nothing comes back", not guide.visible)
+	# and shown again from the settings, in a castle where all of it was done before
+	s = play.s
+	s.wave = 3.0; s.spellsCast = 4.0
+	play.replay_lessons()
+	give("Turret")
+	if await comes("place"):
+		await drag(guide.view.from, guide.view.to)
+		if await comes("call"):
+			await tap(middle())
+			ok("the next wave is called", s.wave > 3.0)
+			give("Spell")
+			ok("spells are shown again", await comes("cast"))
 	print("guide: %d WRONG" % bad)
 	quit(1 if bad else 0)

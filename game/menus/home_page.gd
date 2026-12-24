@@ -3,6 +3,8 @@ extends RefCounted
 ## The castle: its name, your level, the realm and hero for the next castle after a fall, and the way back to the battle.
 ## Everything to spend is behind the tabs, which show what waits there.
 
+const PAGES := "https://github.com/wayneliuq/rekindle/blob/main/docs/"  ## what anyone can read about the game
+
 var part := ""
 
 
@@ -139,9 +141,11 @@ func settings(c: Castle) -> void:
 	if Cloud.on: c.pop.say("Your castle is saved to iCloud when this device is signed in.", 32, Look.DIM)
 	var erase := Look.button("Erase everything", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good.", "Erase", func(): c.close(); c.play.erase(), Look.CORAL))
 	erase.add_theme_color_override("font_color", Look.CORAL)
-	c.pop.row([Look.button("Credits", _credits.bind(c)), erase])
-	if not Dynasty.LESSONS.all(func(l): return Dynasty.learned(c.d, l)):
-		c.pop.act(Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()))
+	var first: bool = c.d.sieges == 0.0 and not Dynasty.LESSONS.all(func(l): return Dynasty.learned(c.d, l))
+	var tutorial := Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()) if first else Look.button("Replay tutorial", func(): c.close(); c.play.replay_lessons())
+	c.pop.row([tutorial, Look.button("Credits", _credits.bind(c))])
+	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md"))])
+	c.pop.act(erase)
 
 
 ## The licenses of the engine, of what is inside it, and of the fonts ask to be shown with the game.
