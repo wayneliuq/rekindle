@@ -6,7 +6,7 @@
   "step": 15,
   "unit": "%",
   "lever": "autoRate",
-  "perLevel": "Autoplay plays cards 15% faster per level. It starts at 1 card every 2 minutes."
+  "perLevel": "Autoplay plays cards 15% faster per level, from 1 card every 2 minutes."
  },
  {
   "name": "Quick Study",
@@ -23,7 +23,7 @@
   "stat": "Earns while away",
   "step": 0.5,
   "unit": "h",
-  "perLevel": "Keep earning 30 minutes longer while away, per level. It starts at 12 hours."
+  "perLevel": "Keep earning 30 minutes longer while away, per level, from 12 hours."
  },
  {
   "name": "Spark Coffers",

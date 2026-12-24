@@ -203,7 +203,7 @@
   "rarity": "Common",
   "starter": true,
   "role": "payoff",
-  "text": "Aim. Every enemy in range takes {50} damage, plus {70} for each Drag stack on it. Focus.",
+  "text": "Aim. Every enemy in range takes {50} damage, plus {70} for each Drag stack. Focus.",
   "lore": "Most of them have drowned before. It still seems to surprise them.",
   "ranks": [
    "+36% damage for each Drag stack.",
@@ -402,7 +402,7 @@
   "cost": 5,
   "rarity": "Rare",
   "role": "finisher",
-  "text": "Activates in 3 waves. Lasts 14 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health for each Affinity. When enemies break the Shield, the 6 closest enemies get Undertow 1.",
+  "text": "Activates in 3 waves. Lasts 14 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health for each Affinity. When enemies break the Shield, the 6 closest enemies get Undertow 1.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
    "Shield is 30% for each Affinity.",
@@ -590,7 +590,7 @@
   "rarity": "Common",
   "starter": true,
   "role": "extender",
-  "text": "Activates in 2 waves. Lasts 9 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. Your fortress has +250% max health while the Trap is active.",
+  "text": "Activates in 2 waves. Lasts 9 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Your fortress has +250% max health while the Trap is active.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
    "+350% max health. Lasts 14 waves.",
@@ -710,7 +710,7 @@
   "cost": 2,
   "rarity": "Common",
   "role": "extender",
-  "text": "Activates in 1 wave. Lasts 7 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. With 6 or more enemies in range, they get double Drag.",
+  "text": "Activates in 1 wave. Lasts 7 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. With 6 or more enemies in range, they get double Drag.",
   "lore": "Saltmarrow's children were warned about the soft patch for generations. The Kindled were not.",
   "ranks": [
    "Lasts 10 waves.",
@@ -758,7 +758,7 @@
   "rarity": "Common",
   "stats": "12 dmg × 4/s = 48 DPS",
   "role": "extender",
-  "text": "Heat: fires faster the longer it keeps firing, then Overheats.",
+  "text": "Heat: fires faster and faster, then Overheats.",
   "lore": "Glassblowers built it to light the sun temples. Now it lights whatever walks up the road.",
   "ranks": [
    "Range 5.",
@@ -822,7 +822,7 @@
   "rarity": "Rare",
   "stats": "50 dmg × 1/s = 50 DPS",
   "role": "finisher",
-  "text": "Shots Splash and inflict Burn 2. Heat: fires faster the longer it keeps firing, then Overheats.",
+  "text": "Shots Splash and inflict Burn 2. Heat: fires faster and faster, then Overheats.",
   "lore": "Kindled by Pleomane's first apprentice to quarry temple glass, and bound to whoever holds its Spark. Now that is you.",
   "ranks": [
    "3× health.",
@@ -960,7 +960,7 @@
   "cost": 1,
   "rarity": "Common",
   "role": "extender",
-  "text": "Aim at an enemy: it takes {150} damage and gets Burn 2.",
+  "text": "Aim at an enemy: {150} damage and Burn 2.",
   "lore": "Aimed at whoever looks the most trouble. In Vulkrave, that has never been hard to judge.",
   "ranks": [
    "+67% damage.",
@@ -1129,7 +1129,7 @@
   "lore": "The sun priests' rite for a king's return, sung for the last time over the old king's empty tomb.",
   "ranks": [
    "Repair 45%. +50% damage.",
-   "Once per siege, when your fortress would fall, this card casts itself from your deck or discard pile."
+   "Once per siege, when your fortress would fall, this card is cast from your deck or discard pile."
   ]
  },
  {
@@ -1260,7 +1260,7 @@
   "cost": 2,
   "rarity": "Common",
   "role": "extender",
-  "text": "Activates in 2 waves. Lasts 9 waves. Rubble: enemies climbing over it get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health.",
+  "text": "Activates in 2 waves. Lasts 9 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health.",
   "lore": "Cut from the temple quarries. The masons left the carvings on, facing in.",
   "ranks": [
    "Shield is 30%. Lasts 14 waves.",
@@ -1438,7 +1438,7 @@
   "lore": "The Hayward laid this hedge in his first year. He kindled it in his last, so it would outlive him. It did.",
   "ranks": [
    "Once every 7s.",
-   "Each wave, this turret heals 2% of its health for each time it has grown."
+   "Each wave, this turret heals 2% of its health for each wave of growth."
   ]
  },
  {
@@ -1465,7 +1465,7 @@
   "cost": 1,
   "rarity": "Common",
   "role": "extender",
-  "text": "Grows. A turret gets +50% health. A Trap lasts 3 more waves. Above half its health or waves, it Grows twice as fast.",
+  "text": "Grows. A turret gets +50% health. A Trap lasts 3 more waves. Grows twice as fast above half health or waves.",
   "lore": "Oak bark, three fingers thick, nailed on wet so it shrinks tight.",
   "ranks": [
    "+80% health, or 5 more waves.",
@@ -1555,7 +1555,7 @@
   "cost": 2,
   "rarity": "Common",
   "role": "extender",
-  "text": "Ripen. Aim. Every enemy in range takes {50} damage, plus {60} for each Thorns stack on it. Focus.",
+  "text": "Ripen. Aim. Every enemy in range takes {50} damage, plus {60} for each Thorns stack. Focus.",
   "lore": "Hedge-laying is cutting a stem almost through and bending it down. It works on more than hazel.",
   "ranks": [
    "+42% damage for each Thorns stack.",
@@ -1690,11 +1690,11 @@
   "cost": 2,
   "rarity": "Common",
   "role": "starter",
-  "text": "Activates in 2 waves. Lasts 9 waves. Grows. Rubble: enemies climbing over it get Drag 2 and Thorns 2, and take {300} damage/second.",
+  "text": "Activates in 2 waves. Lasts 9 waves. Grows. Rubble: climbing enemies get Drag 2 and Thorns 2, and take {300} damage/second.",
   "lore": "Laid across the holloway at dusk, chest-high by dawn.",
   "ranks": [
    "Lasts 11 waves.",
-   "Enemies climbing over it are also Seeded. Activates 1 wave sooner."
+   "Climbing enemies are also Seeded. Activates 1 wave sooner."
   ]
  },
  {
@@ -2175,7 +2175,7 @@
   "cost": 2,
   "rarity": "Common",
   "role": "consistency",
-  "text": "Choose one: raise a hedge across the path that blocks enemies and gives them Thorns 2 until they break it or the wave ends, or Seek a Trap.",
+  "text": "Choose one: Seek a Trap, or raise a hedge across the path. The hedge blocks enemies and gives them Thorns 2, until broken or the wave ends.",
   "lore": "You cut the stem most of the way through and lay it down. It lives. That is the trick.",
   "ranks": [
    "+50% hedge health.",
@@ -2190,7 +2190,7 @@
   "cost": 1,
   "rarity": "Common",
   "role": "ramp",
-  "text": "Discard one of your active Traps. Gain 1 ◆ for each wave it had left, up to 3 ◆. Once a wave.",
+  "text": "Discard one of your active Traps. Gain 1 ◆ for each wave left, up to 3 ◆. Once a wave.",
   "lore": "Nothing is wasted on a farm. The men who say so are usually thin.",
   "ranks": [
    "Up to 4 ◆.",
@@ -2235,11 +2235,11 @@
   "cost": 0,
   "rarity": "Uncommon",
   "role": "extender",
-  "text": "Reflex, when a turret would be destroyed: it stays at half health and keeps its growth. You can't cast this card yourself. Spent.",
+  "text": "Reflex, when a turret would be destroyed: the turret stays at half health and keeps its growth. You can't cast this card yourself. Spent.",
   "lore": "They felled it twice. The third time they sent someone to apologise.",
   "ranks": [
-   "It stays at 75% health.",
-   "It also gets 2 waves of growth."
+   "The turret stays at 75% health.",
+   "The turret also gets 2 waves of growth."
   ]
  },
  {
@@ -2250,11 +2250,11 @@
   "cost": 0,
   "rarity": "Uncommon",
   "role": "synergy",
-  "text": "Fuse two Earth cards. The fused card has Grows and Ripen, and keeps the growth and Ripen of both cards. It stays in your deck. Once a wave. Spent.",
+  "text": "Fuse two Earth cards. The fused card has Grows and Ripen, keeps the growth and Ripen of both cards, and stays in your deck. Once a wave. Spent.",
   "lore": "Two trees, one cut, a strip of cloth. By spring neither can say which it was.",
   "ranks": [
-   "It starts with 2 more waves of growth.",
-   "It starts with 4 more waves of growth."
+   "The fused card starts with 2 more waves of growth.",
+   "The fused card starts with 4 more waves of growth."
   ]
  },
  {
@@ -2265,7 +2265,7 @@
   "cost": 1,
   "rarity": "Common",
   "role": "extender",
-  "text": "Recall your most expensive turret or Trap that was destroyed or ran out. It Grows and starts with 1 wave of growth. Once a wave.",
+  "text": "Recall your most expensive turret or Trap that was destroyed or ran out. The card Grows and starts with 1 wave of growth. Once a wave.",
   "lore": "Everything goes on the heap in the end. The heap has never been so high.",
   "ranks": [
    "2 waves of growth.",

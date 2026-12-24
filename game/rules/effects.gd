@@ -18,7 +18,7 @@ static func boot() -> void:
 		"startMana": { "name": "Early Muster", "text": "Start each siege with +1 ◆.", "add": func(e): e.startMana += 1.0 },
 		"firstSpellFree": { "name": "First Words", "text": "Your first spell each siege costs 0.", "add": func(e): e.firstSpellFree = true },
 		"openTurrets3": { "name": "Ready Engines", "text": "Your first hand each siege has 3 cheap turrets instead of 2.", "add": func(e): e.openTurrets += 1.0 },
-		"fortMergeDur": { "name": "Mason's Mortar", "text": "Levelling up a Trap or Monument also makes it last 20% more waves.", "add": func(e): e.fortMergeDur += 0.2 },
+		"fortMergeDur": { "name": "Mason's Mortar", "text": "Levelling up a Trap or Monument also adds 20% more waves.", "add": func(e): e.fortMergeDur += 0.2 },
 		"soakLonger": { "name": "Deep Drench", "text": "Soak from turrets and Traps lasts 1s longer.", "add": func(e): e.soakSecs += 1.0 },
 		"bossDrag": { "name": "Heavy Tides", "text": "Bosses arrive with Drag 1.", "add": func(e): e.bossEnter.drag = ((e.bossEnter.get("drag") if e.bossEnter.get("drag") != null else 0.0) + 1.0) },
 		"heirHand": { "name": "Well Taught", "text": "Your first hand each siege has 1 more card.", "add": func(e): e.openHand += 1.0 },

@@ -517,7 +517,7 @@ func _hush() -> void:
 func replay_lessons() -> void:
 	paused = false
 	guide.replay()
-	flash("Tutorial on", "Each move is shown when you can make it")
+	flash("Tutorial on", "Each move is shown when the time comes")
 	save()
 
 
@@ -548,15 +548,15 @@ func _on_hud(what: String) -> void:
 		"decrees": castle.open("book:deeds")
 		"bonus": _show_bonus()
 		"dare":
-			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off", "Next wave, enemies have double health and one trait. Clear it to choose a spoil." if s.sp.dareOn else "")
-			else: explain("Dare", ["Makes the next wave elite. Clear it to choose a spoil.", "You can Dare again at wave %s." % J.s(maxf(s.sp.dareNext, s.wave + 1.0))])
+			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off", "Next wave, enemies have double health and one trait. Clear that wave to choose a spoil." if s.sp.dareOn else "")
+			else: explain("Dare", ["Makes the next wave elite. Clear that wave to choose a spoil.", "You can Dare again at wave %s." % J.s(maxf(s.sp.dareNext, s.wave + 1.0))])
 		"flask":
 			var f: Dictionary = Spoils.FLASK[s.sp.flasks[int(arg)]]
 			tip.page()
 			tip.pic(Art.spoil("flask", f.id), 260)
 			tip.head(f.name, 72)
 			tip.say(Words.rules(f.text, 40), 40)
-			tip.act(Look.button("Use it", func(): Spoils.use_flask(s, float(arg)); tip.close(); save()))
+			tip.act(Look.button("Use", func(): Spoils.use_flask(s, float(arg)); tip.close(); save()))
 		"relics":
 			tip.page()
 			tip.head("Relics", 72)
@@ -576,20 +576,20 @@ func _explain_counter(what: String) -> void:
 		"level":
 			var p: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if ended else s.xp))
 			var away: Dictionary = Dynasty.passive_rate(d)
-			explain("Level " + J.s(d.level), ["Each level makes your turrets, Traps and spells stronger."] + (["[b]+%s[/b] earned so far. You get it when you start your next castle." % J.s(p.gain)] if p.gain else []) + ["This is the highest level until you reincarnate." if p.capped else "%s / %s XP to the next level." % [Look.short(p.into), Look.short(p.need)]]
+			explain("Level " + J.s(d.level), ["Each level makes your turrets, Traps and spells stronger."] + (["[b]+%s[/b] earned so far, added when you start your next castle." % J.s(p.gain)] if p.gain else []) + ["This is the highest level until you reincarnate." if p.capped else "%s / %s XP to the next level." % [Look.short(p.into), Look.short(p.need)]]
 				+ (["While you're away you earn %.1f XP and %.1f Sparks a minute, for up to %s hours." % [away.xp, away.embers, J.s(Meta.away_cap_h(d.meta))]] if away.embers > 0.0 else []))
 		"sparks":
 			var r: Dictionary = Dynasty.passive_rate(d)
 			explain("%s Sparks" % Look.short(d.embers + s.embers), ["You get Sparks from enemies you kill. They buy card packs, ranks and research.", "You also earn %.1f Sparks a minute, even with the game closed." % r.embers])
 		"mana": explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.", "Each wave you call gives +%s mana. Discarding a card gives +%s." % [J.s(Num.N.manaPerWave + s.eff.manaPerWave), J.s(Siege.salvage_mana(s))], "When your mana is full, you gain Affinity instead."])
 		"health": explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."] + (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have it.", "Orange means a Trap on the map or in your hand is strong against it."])
+		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.", "Orange means a Trap on the map or in your hand is strong against that trait."])
 		"aff":
 			var every := Siege.perk_every(s)
 			var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
 			var el: String = s.affEl if s.affEl else "Water"
 			explain("%s Affinity %s" % [el, J.s(s.aff)], ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what], "The next %s comes in %s more." % [perk.name, J.s(every - fmod(s.aff, every))],
-				"Spells deal +%d%% damage. Playing a card of another element resets it to 0." % roundi(s.aff * Num.N.affDmg * 100.0)])
+				"Spells deal +%d%% damage. Playing a card of another element resets the bonus to 0." % roundi(s.aff * Num.N.affDmg * 100.0)])
 
 
 func explain_wallet(what: String) -> void:
@@ -632,7 +632,7 @@ func _on_map(at: Vector2) -> void:
 	if site >= 0:
 		var i := Siege.open_pad(s, site)
 		if i >= 0.0:
-			flash("Pad opened", "On the path: it takes turrets and Traps" if Siege.on_path(s, i) else "Beside the path: it takes turrets and Monuments")
+			flash("Pad opened", "On the path: for turrets and Traps" if Siege.on_path(s, i) else "Beside the path: for turrets and Monuments")
 			save()
 		return
 	var pad := field.pad_near(at)
@@ -763,7 +763,7 @@ func _on_drop(at: Vector2) -> void:
 			_show_ask()
 			return
 		ok = Siege.play(s, i, -1.0, spot)
-		if not ok: flash("You can't cast it now", _why_not(c), Look.CORAL)
+		if not ok: flash("You can't cast that now", _why_not(c), Look.CORAL)
 	else:
 		var near := field.target(at, c.name)
 		var pad: float = near.pad
@@ -774,7 +774,7 @@ func _on_drop(at: Vector2) -> void:
 			field.landed(int(pad))
 			Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
 			if Evo.ready(J.nn(s.slots[pad], s.back[pad])): _show_evolve.call_deferred(int(pad))
-		else: flash("It can't go there", "", Look.CORAL)
+		else: flash("That can't go there", "", Look.CORAL)
 	if ok:
 		Prefs.buzz(15)
 		save()
@@ -782,7 +782,7 @@ func _on_drop(at: Vector2) -> void:
 
 
 func _why_not(c: Dictionary) -> String:
-	return "You can play it once a wave" if Siege.once_used(s, c.name) else "It has nothing to do right now"
+	return "Only once a wave" if Siege.once_used(s, c.name) else "Nothing to do right now"
 
 
 func _on_closed() -> void:
@@ -825,7 +825,7 @@ func _show_pad(i: int) -> void:
 		var n = Siege.pad_numbers(s, i)
 		facts = [[Look.short(n.dps), "damage a second", "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"], ["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
 	elif Siege.trap_on(on): facts = [[J.s(on.left), "waves left", "timer"]]
-	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [J.s(on.left), "waves it lasts", "timer"]]
+	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [J.s(on.left), "waves active", "timer"]]
 	sheet.totals(facts)
 	sheet.say(Words.rules(Words.now_text(s, name, i), 40), 40, Look.PAPER, keyword)
 	var gear: Array = J.nn(on.get("equips"), J.arr(on.get("gear")))
@@ -842,7 +842,6 @@ func _show_evolve(i: int) -> void:
 	field.picked = i
 	sheet.page(false, false, 0.45)
 	sheet.head("%s evolves" % card.name)
-	sheet.say("Choose one. It lasts until this %s." % ("turret falls" if card.type == "Turret" else card.type + " crumbles"), 38)
 	var forms := Evo.forms(card.name)
 	for k in 2:
 		sheet.offer(Art.card(card.name), forms[k].name, "", Words.rules(forms[k].say, 35), Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i)), _evolve.bind(i, k), keyword)
@@ -891,7 +890,7 @@ func _show_bonus() -> void:
 	var p: Dictionary = s.sp.picks[0]
 	sheet.page(false)
 	sheet.head(p.label)
-	if Dynasty.learn(d, "spoils"): sheet.say("Take one. It helps you until this castle falls.", 40)
+	if Dynasty.learn(d, "spoils"): sheet.say("Take one to keep until this castle falls.", 40)
 	for oi in p.offers.size():
 		var o: Dictionary = p.offers[oi]
 		var take := func() -> void: _take(oi)

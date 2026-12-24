@@ -13,11 +13,11 @@ const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "el
 
 ## The kinds of spoils, each a pill that explains itself.
 const SPOIL := {
-	"Borrowed": "One copy joins your deck until this castle falls. It is not added to your collection.",
+	"Borrowed": "One copy joins your deck until this castle falls, but is not added to your collection.",
 	"Tempered": "Every copy of this card, also those on the map, is 1.5× stronger until this castle falls.",
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
-	"Relic": "Works by itself until this castle falls. Your Relics are above your hand.",
-	"Flask": "Works once. Tap it above your hand to use it." }
+	"Relic": "Works until this castle falls. Your Relics are above your hand.",
+	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
 static var _words := {}
 static var _finder: RegEx

@@ -136,7 +136,7 @@ func _claim(c: Castle, keys: Array) -> void:
 	for p in paid:
 		shards += p.shards
 		if p.perk: more.append("[b]%s[/b]  %s" % [Deeds.perk_name(p.perk), Words.icons(Effects.PERKS[p.perk].text, 38)])
-		if p.title: more.append("You can now carry the title “%s”. Choose it in the Castle tab." % p.title)
+		if p.title: more.append("You can now carry the title “%s”. Titles are in the Castle tab." % p.title)
 		if p.foeSense: more.append("[b]Foe-sense[/b]  +10%% damage to %s" % J.find(Deeds.FOES, func(x): return x.id == p.foeSense).name)
 	c.pop.page()
 	c.pop.head(paid[0].name if paid.size() == 1 else "%d deeds claimed" % paid.size(), 76)
