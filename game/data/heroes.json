@@ -4,40 +4,40 @@
   "name": "Tallis",
   "tag": "Ancient Lighthouse Keeper",
   "collection": "vaelbrine",
-  "role": "Slow melee blocker",
+  "role": "Holds enemies on the road",
   "unlock": "Arrives at the start of siege 2",
   "deed": "Soak enemies",
   "kit": {
-   "Health": "Sturdy. At 0% he goes home and sits out the rest of that wave, then is back at full health when you call the next one.",
-   "Speed": "Slow wader.",
-   "Attack": "Lantern Sweep: melee arc that hits everything in front and inflicts Soak 1.",
-   "Trait": "Anchored: blocks up to 3 enemies and can't be pushed back."
+   "Moves": "Walks up the road to meet the wave, as far as halfway.",
+   "Attack": "Hits every enemy nearby with a sweep of the lantern: Soak 2.",
+   "Trait": "Holds up to 3 enemies in place.",
+   "Health": "Badly hurt, Tallis walks home to rest. At 0% Tallis sits out until the next wave."
   },
   "skills": [
    {
     "rank": 1,
     "name": "Lantern Wake",
-    "text": "The sweep inflicts Soak 2. Every 20 enemies it Soaks give +1 Affinity to your active element."
+    "text": "Every 20 enemies you Soak give +1 Affinity."
    },
    {
     "rank": 2,
     "name": "Moorings",
-    "text": "Tap a turret to station Tallis beside it: it counts as that turret's Neighbour, and the turret fires 25% faster. Move it once per wave."
+    "text": "The turret nearest to Tallis fires 25% faster while Tallis stands close to it."
    },
    {
     "rank": 3,
     "name": "Riptide Hook",
-    "text": "Every third sweep inflicts Undertow 2 on everything in the arc."
+    "text": "Every third sweep gives Undertow 2."
    },
    {
     "rank": 4,
     "name": "Breakwater",
-    "text": "Anchored holds 6 enemies instead of 3, and held enemies get Drag 2."
+    "text": "Tallis holds 6 enemies instead of 3, and they get Drag 2."
    },
    {
     "rank": 5,
     "name": "Last Tide",
-    "text": "Once per siege, when the fortress would fall, Tallis drags every enemy back to the top and heals the fortress by 30%, then is knocked out until next wave."
+    "text": "Once per castle, when the fortress would fall, Tallis drags every enemy back and heals it by 30%. Tallis is then knocked out."
    }
   ],
   "lines": {
@@ -52,14 +52,14 @@
   "name": "Brask",
   "tag": "Mad Glassblower",
   "collection": "vulkrave",
-  "role": "Ranged burst, boss hunter",
+  "role": "Hunts the toughest enemy",
   "unlock": "Beat Drownmother",
-  "deed": "Damage dealt to mini-bosses and bosses",
+  "deed": "Defeat bosses",
   "kit": {
-   "Health": "Fragile, about 60% of Tallis's. At 0% goes home, sits out the rest of that wave and the next one, then returns at full health.",
-   "Speed": "Medium. Stays near the walls and steps back from enemies that reach him.",
-   "Attack": "Molten Lob: ranged, single target, always the enemy with the most health. Inflicts Burn 1.",
-   "Trait": "Searing Focus: each hit in a row on one target deals +10% more, up to +100%."
+   "Moves": "Follows the wave from behind your turrets, and steps back when enemies come close.",
+   "Attack": "Lobs molten glass at the enemy with the most health in reach: Burn 1.",
+   "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
+   "Health": "Badly hurt, Brask walks home to rest. At 0% Brask sits out this wave and the next."
   },
   "skills": [
    {
@@ -70,22 +70,22 @@
    {
     "rank": 2,
     "name": "Glass Rain",
-    "text": "Every 15 s, a lob shatters into 6 shards that hit enemies around the target."
+    "text": "Every 15 seconds a lob bursts and hits up to 6 enemies around its target for half damage."
    },
    {
     "rank": 3,
     "name": "Spotter",
-    "text": "Brask's current target takes +20% from turrets."
+    "text": "Your turrets deal +20% to the enemy Brask is hitting."
    },
    {
     "rank": 4,
     "name": "Annealing",
-    "text": "After you play a card that costs 4 or more, the next lob deals +50% per mana it cost."
+    "text": "A card that costs 4 or more makes the next lob stronger: +50% for each mana it cost."
    },
    {
     "rank": 5,
     "name": "Molten Core",
-    "text": "Once per siege, when a boss drops to half health, it gets Burn 10."
+    "text": "Once per castle, a boss that drops to half health gets Burn 10."
    }
   ],
   "lines": {

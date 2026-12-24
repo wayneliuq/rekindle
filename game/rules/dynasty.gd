@@ -171,6 +171,7 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 		for p in s.sp.picks: shards += Spoils.worth(p)
 		shards += 3.0 * s.sp.get("won", []).size()
 		if s.sp.calls == 0.0: shards = 0.0  # a castle that never fought
+		Heroes.bank(d, s)
 	d.meta.shards += shards  # Spoils left untaken turn into Shards
 	if d.sieges == 1.0:
 		d.meta.freePack = true  # the first fall gives one free pack

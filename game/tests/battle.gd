@@ -73,9 +73,11 @@ func _run() -> void:
 	grounds()
 	ahead()
 	hall()
+	heroes()
 	lifts()
 	await evolves()
 	thrown()
+	picks_hero()
 	await swipe()
 	print("battle: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -477,3 +479,145 @@ func _buttons(n: Node, out: Array) -> void:
 		if n.has_signal(sig):
 			for c in n.get_signal_connection_list(sig): if c.callable.get_method() == "show_card": out.append(c.callable)
 	for c in n.get_children(): _buttons(c, out)
+
+
+## A castle with a hero of this rank.
+func led(id: String, realm := 0.0, rank := 5) -> Dictionary:
+	var s := siege(realm)
+	s.hero.on = true
+	s.heroId = id
+	s.hero.before = Heroes.RANKS[id][rank - 1]
+	Heroes.home(s)
+	return s
+
+
+func steps(s: Dictionary, n: int) -> void:
+	for i in n:
+		s.hero.hp = maxf(s.hero.hp, s.hero.max * 0.5)
+		s.fort.hp = s.fort.max
+		Siege.step(s)
+
+
+## Heroes keep to the road and to their habits, go where they are sent, rest when badly hurt, and each power does what it says.
+func heroes() -> void:
+	for realm in 3:
+		for id in ["tallow", "brask"]:
+			var s := led(id, realm, 1)
+			for card in ["Archer Loft", "Archer Loft"]: put(s, card)
+			with_foes(s, [{ "y": 90.0, "path": 0.0 }, { "y": 95.0, "path": float(RealmMap.map_of(realm).paths.size() - 1) }])
+			var off := 0.0
+			var jump := 0.0
+			var top := 0.0
+			for i in 260:
+				var was := Vector2(s.hero.x * 60.0, s.hero.y)
+				steps(s, 1)
+				jump = maxf(jump, was.distance_to(Vector2(s.hero.x * 60.0, s.hero.y)))
+				off = maxf(off, RealmMap.gap(s.hero, Heroes.point(s, Heroes.way(s), Heroes.at(s)), 60.0))
+				top = maxf(top, Heroes.at(s))
+			ok("%s, realm %d: walks up the road (to %d), never off it or in jumps" % [id, realm + 1, top], off < 0.1 and jump < 3.0 and top > 15.0 and top <= Heroes.LIMIT)
+			var last: float = RealmMap.map_of(realm).paths.size() - 1.0
+			Heroes.send(s, last, 33.0)
+			var to: float = s.hero.order.at
+			steps(s, 200)
+			ok("%s, realm %d: goes where they are sent and stays" % [id, realm + 1], Heroes.way(s) == last and is_equal_approx(Heroes.at(s), to))
+			Heroes.roam(s)
+			s.enemies.clear()
+			steps(s, 200)
+			ok("%s, realm %d: back home between waves" % [id, realm + 1], is_equal_approx(Heroes.at(s), Heroes.POST[id]))
+	var s := led("tallow", 0.0, 1)
+	var foes := with_foes(s, [{ "y": 40.0, "x": 0.5 }, { "y": 40.5, "x": 0.5 }, { "y": 41.0, "x": 0.5 }, { "y": 41.5, "x": 0.5 }])
+	steps(s, 120)
+	ok("Tallis holds three", foes.filter(func(e): return e.blocked).size() == 3)
+	s.hero.hp = s.hero.max * 0.2
+	Siege.step(s)
+	Siege.step(s)
+	ok("badly hurt, Tallis lets go and walks home", Heroes.resting(s) and not foes.any(func(e): return e.blocked))
+	s.enemies.clear()
+	for i in 400: Siege.step(s)
+	ok("and comes back rested", not Heroes.resting(s) and s.hero.hp >= s.hero.max * Heroes.RESTED)
+	s = led("tallow", 0.0, 4)
+	foes = with_foes(s, range(7).map(func(i): return { "y": 40.0 + i * 0.2, "x": 0.5 }))
+	var most := 0
+	for i in 80:
+		steps(s, 1)
+		most = maxi(most, foes.filter(func(e): return e.blocked).size())
+	ok("Breakwater holds six, Dragged", most == 6 and foes.any(func(e): return Siege.stacks(s, e, "drag") >= 2.0))
+	var far: float = foes[0].y
+	for i in 60:
+		steps(s, 1)
+		far = maxf(far, foes[0].y)
+	ok("Riptide Hook throws them back", far > foes[0].wasY + 1.0)
+	s = led("tallow", 0.0, 2)
+	var pad := put(s, "Archer Loft")
+	var plain: float = Siege.tower_calc(s, pad).rate
+	Heroes.send(s, 0.0, RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at)
+	ok("sent to a turret, a hero stands beside it", absf(s.hero.order.at - RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at) >= 6.9)
+	steps(s, 200)
+	ok("Moorings: the turret beside Tallis fires faster", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * Heroes.MOORED))
+	s = led("tallow")
+	foes = with_foes(s, [{ "y": 1.0 }, { "y": 30.0 }])
+	s.fort.hp = 0.0
+	Siege.step(s)
+	ok("Last Tide saves the fortress", not s.over and s.fort.hp > 0.0 and foes.all(func(e): return e.y > 90.0))
+	Siege.step(s)
+	s.fort.hp = 0.0
+	Siege.step(s)
+	ok("but only once, and it costs Tallis the wave", s.over and not Heroes.here(s))
+	s = led("tallow", 0.0, 1)
+	s.hero.before = 499.0
+	Heroes.did(s, "tallow")
+	ok("rank 2 opens in the middle of a siege", Heroes.rank(s) == 2 and s.fx.any(func(e): return e.get("what") == "rank"))
+	var d := Dynasty.new_dynasty()
+	Heroes.bank(d, s)
+	ok("what a hero did is kept, once", Heroes.known(d, "tallow") == 1.0 and Heroes.rank(s) == 2)
+	Heroes.bank(d, s)
+	ok("and not twice", Heroes.known(d, "tallow") == 1.0)
+	s = led("brask", 0.0, 3)
+	put(s, "Archer Loft")
+	foes = with_foes(s, [{ "y": 30.0, "hp": 2e9, "max": 2e9 }, { "y": 31.0 }, { "y": 32.0 }])
+	s.hero.rain = 15.0
+	var burst := 0
+	for i in 40:
+		steps(s, 1)
+		burst += s.fx.filter(func(e): return e.e == "shard").size()
+		s.fx.clear()
+	ok("Glass Rain bursts on those around the target", burst == 2)
+	ok("Spotter marks Brask's target", Heroes.spotted(s, foes[0]) and not Heroes.spotted(s, foes[1]))
+	s = led("brask")
+	Heroes.played(s, 3.0)
+	ok("Annealing starts at 4 mana", s.hero.get("glass", 0.0) == 0.0)
+	Heroes.played(s, 4.0)
+	ok("Annealing heats the next lob", s.hero.glass == 2.0)
+	foes = with_foes(s, [{ "y": 30.0, "boss": "The Tideworn", "hp": 4e8 }])
+	steps(s, 2)
+	ok("Molten Core burns a boss at half health", Siege.stacks(s, foes[0], "burn") >= 10.0)
+	for id in ["tallow", "brask"]:
+		s = led(id)
+		Heroes.send(s, 0.0, 30.0)
+		steps(s, 20)
+		var again: Dictionary = Siege.load_siege(Siege.save_siege(s))
+		ok("%s: place, order and rank are in the save" % id, is_equal_approx(Heroes.at(again), Heroes.at(s)) and again.hero.order.at == 30.0 and Heroes.rank(again) == 5)
+
+
+## On the screen: a tap on the hero opens their panel, a tap on the road sends them, a tap beside it lets go.
+func picks_hero() -> void:
+	var play := current_scene
+	var s := led("tallow", 0.0, 3)
+	play.s = s
+	play.field.start(s)
+	play.hud.s = s
+	steps(s, 3)
+	play._on_map(play.field.px(play.field._hero_at()))
+	play.refresh()
+	ok("a tap on the hero opens the panel in place of the hand", play.hero.visible and not play.hand.visible)
+	play._on_map(play.field.px(Road.of(0.0).at(0, 40.0)))
+	ok("a tap on the road sends the hero there", s.hero.has("order") and absf(s.hero.order.at - 40.0) < 1.5)
+	play._on_map(play.field.px(Road.of(0.0).at(0, 90.0)))
+	ok("no further than halfway", s.hero.order.at == Heroes.LIMIT)
+	play.hero.freed.emit()
+	ok("Roam lets the hero go", not s.hero.has("order"))
+	for p in Words.hero("tallow").skills: play._explain_power(p.name)
+	ok("a power explains itself", play.tip.visible)
+	play.tip.close()
+	play._on_map(play.field.px(Vector2(130, 160)))
+	ok("a tap beside the road closes the panel", not play.hero.visible and play.hand.visible)
