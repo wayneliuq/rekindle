@@ -129,8 +129,16 @@ func totals(list: Array) -> void:
 		h.add_child(v)
 
 
-## A choice that shows its whole effect: picture, name, what kind it is, numbers and text.
-func offer(pic: Texture2D, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false) -> Button:
+## Words in pills that explain themselves at a tap, in the middle of a page.
+func tags(list: Array, tapped: Callable) -> void:
+	if list.is_empty(): return
+	var h := Parts.line(list.map(func(w): return Tag.of(w, tapped)))
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	_box.add_child(h)
+
+
+## A choice that shows its whole effect: picture, name, pills that say what it is, its kind, numbers and text.
+func offer(pic: Texture2D, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false, tags_ := []) -> Button:
 	var b := Look.button("", press)
 	b.disabled = off
 	b.mouse_filter = MOUSE_FILTER_PASS
@@ -162,7 +170,11 @@ func offer(pic: Texture2D, name_: String, kind: String, bb: String, chips: Array
 		if not l[0]: continue
 		var words := Look.label(l[0], l[1], l[2], Look.bold)
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(words)
+		if l[1] == 46 or tags_.is_empty(): v.add_child(words)
+		else:
+			words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			v.add_child(Parts.line(tags_.map(func(w): return Tag.of(w, tapped)) + [Parts.grow(words)]))
+	if tags_ and not kind: v.add_child(Parts.line(tags_.map(func(w): return Tag.of(w, tapped))))
 	if chips:
 		var c := HBoxContainer.new()
 		c.add_theme_constant_override("separation", 22)

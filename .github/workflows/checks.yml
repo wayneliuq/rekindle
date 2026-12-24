@@ -51,6 +51,7 @@ jobs:
         run:
           - play.gd
           - taps.gd
+          - guide.gd
           - cloud.gd
           - saves.gd
           - soak.gd -- 60000 1

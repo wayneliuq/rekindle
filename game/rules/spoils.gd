@@ -258,21 +258,21 @@ static func offer_spoils(s: Dictionary, from: String, wave = null, boss = null):
 	var label: String = ""
 	if (((from == "boss") and heir_wave) or (from == "hoard")) and cfg.heirs.size():
 		offers = roll_heirs(s)
-		label = "Choose a bonus" if (from == "hoard") else "Choose a spoil"
+		label = "Choose a spoil"
 		from = "hoard"
 	if (not offers.size()) and (((from == "boss") or (from == "hoard")) or (from == "wave")):
 		var a = roll_card(s, [])
 		var b = roll_card(s, ([a.name] if (a != null) and (a.t == "card") else []))
 		var c = roll_temper_burn(s)
 		offers = [a, b, c].filter(func(x): return (x != null))
-		label = "Choose a bonus" if (from == "hoard") else "Choose a spoil"
+		label = "Choose a spoil"
 		from = "boss"
 	if from == "dare":
 		offers = [roll_card(s, []), roll_temper_burn(s), (roll_flask(s) if cfg.flasks else null)].filter(func(x): return (x != null))
 		label = "Dare won: choose a spoil"
 	if from == "bird":
 		offers = [(roll_flask(s) if cfg.flasks else null), roll_card(s, [])].filter(func(x): return (x != null))
-		label = "Omen bird: choose a bonus"
+		label = "Omen bird: choose a spoil"
 	if not offers.size():
 		return null
 	if s.sp.picks.size() >= QUEUE_MAX:
