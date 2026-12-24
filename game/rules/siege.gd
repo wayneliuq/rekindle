@@ -366,7 +366,6 @@ static func new_siege(o: Dictionary) -> Dictionary:
 		"plays": 0.0,
 		"best": 0.0,
 		"skipTo": (o.get("skipTo") if o.get("skipTo") != null else 0.0),
-		"aheadTo": J.nn(o.get("ahead"), 1.0),
 		"start": maxf(1.0, floorf((o.get("startWave") if o.get("startWave") != null else 1.0))),
 		"fortSecs": true,
 		"trapWaves": true,
@@ -492,6 +491,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 		s.wave = w
 		s.best = w
 		s.start = w + 1.0
+	if o.get("ahead", 1.0) > 1.0: s.aheadTo = o.ahead  # the wave it may skip to
 	Spoils.opening_draft(s)
 	refill_plans(s)
 	return s
