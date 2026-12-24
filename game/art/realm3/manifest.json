@@ -946,8 +946,8 @@
      "file": "foes/scarecrow-hl60.webp",
      "cols": 8,
      "rows": 3,
-     "ax": 215.0,
-     "ay": 175.7,
+     "ax": 245.5,
+     "ay": 175.2,
      "unit": 4.8,
      "frames": 24
     },
@@ -1305,6 +1305,24 @@
      "ax": 221.71,
      "ay": 187.48,
      "unit": 4.0775
+    },
+    "w-30": {
+     "file": "foes/yoke-wl30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 270.0,
+     "ay": 201.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w30": {
+     "file": "foes/yoke-w30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 270.0,
+     "ay": 202.7,
+     "unit": 4.8,
+     "frames": 12
     }
    }
   },
@@ -1351,6 +1369,24 @@
      "ax": 214.0,
      "ay": 270.3,
      "unit": 4.0762
+    },
+    "w-30": {
+     "file": "foes/tattered-wl30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 216.0,
+     "ay": 320.3,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w30": {
+     "file": "foes/tattered-w30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 210.0,
+     "ay": 325.3,
+     "unit": 4.8,
+     "frames": 12
     }
    }
   },
@@ -1397,6 +1433,24 @@
      "ax": 201.65,
      "ay": 253.64,
      "unit": 4.0841
+    },
+    "w-30": {
+     "file": "foes/coulter-wl30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 239.0,
+     "ay": 205.1,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w30": {
+     "file": "foes/coulter-w30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 237.0,
+     "ay": 204.1,
+     "unit": 4.8,
+     "frames": 12
     }
    }
   },
@@ -1443,6 +1497,60 @@
      "ax": 78.87,
      "ay": 123.82,
      "unit": 4.0709
+    },
+    "w-40": {
+     "file": "foes/gleaner-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.0,
+     "ay": 144.0,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/gleaner-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 104.0,
+     "ay": 146.0,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/gleaner-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 101.0,
+     "ay": 144.0,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/gleaner-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 101.0,
+     "ay": 140.0,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/gleaner-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 144.5,
+     "ay": 149.5,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/gleaner-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 134.5,
+     "ay": 133.5,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -1489,6 +1597,24 @@
      "ax": 295.94,
      "ay": 357.51,
      "unit": 4.0819
+    },
+    "w-30": {
+     "file": "foes/hayward-wl30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 347.0,
+     "ay": 380.4,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w30": {
+     "file": "foes/hayward-w30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 347.0,
+     "ay": 371.4,
+     "unit": 4.8,
+     "frames": 12
     }
    }
   }
