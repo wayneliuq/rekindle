@@ -273,9 +273,12 @@ def heroes():
                 for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
             if m == "i":  # the menus show one still picture
                 face = f"foes/{key}-face.webp"
-                Image.fromarray(tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"])[0]).save(r.out / face, quality=95)
+                still = tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"])[0]
+                Image.fromarray(still).save(r.out / face, quality=95)
+                ys, xs = np.nonzero(still[..., 3] > 200)
+                tall = round(max(sheet["ay"] - ys.min(), 2 * abs(xs - sheet["ax"]).max()) / sheet["unit"], 1)  # all of the figure fits the disc
                 r.basis(face)
-                man["props"][f"{key}:idle"] = {"file": face, "cols": 1, "rows": 1, "frames": 1, "ax": sheet["ax"], "ay": sheet["ay"], "unit": sheet["unit"], "tall": hero["tall"]}
+                man["props"][f"{key}:idle"] = {"file": face, "cols": 1, "rows": 1, "frames": 1, "ax": sheet["ax"], "ay": sheet["ay"], "unit": sheet["unit"], "tall": tall}
                 hero["file"] = to  # the old one is gone
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
