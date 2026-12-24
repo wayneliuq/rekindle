@@ -170,7 +170,7 @@ func claims(c: Castle) -> void:
 	await wait()
 	var had: float = d.meta.shards
 	await tap(find("Claim", c._page))
-	ok("Claim on a deed pays its finished tiers", c.pop.visible and promised(c.pop._box) == 8.0 and d.meta.shards - had == 8.0 and d.claim.is_empty())
+	ok("Claim on a deed pays its finished tiers", c.pop.visible and promised(c.pop._box) == 8.0 and d.meta.shards - had == 8.0 and book._waiting(d, "line").is_empty())
 	c.pop.close()
 	d.claim = was[0]; d.decrees = was[1]; d.deeds = was[2]
 	c.go("home")
