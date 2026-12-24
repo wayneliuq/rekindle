@@ -1,6 +1,6 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes | turns]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes | herocards | turns]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -252,6 +252,16 @@ def turns():
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
+def hero_cards():
+    """The portrait of each hero, and the front and back of a hero card."""
+    src = PREMIUM.parents[1] / "mobile-game/hero-cards"
+    r = Realm.__new__(Realm)
+    r.home, r.out = "realm1", ROOT / "game/art/realm1"
+    for name, folder in (("tallow", "cards"), ("brask", "cards"), ("front", "ui"), ("back", "ui")):
+        shutil.copy(src / f"hero-{name}.webp", r.out / folder)
+        r.basis(f"{folder}/hero-{name}.webp")
+
+
 def heroes():
     """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
@@ -271,15 +281,6 @@ def heroes():
             for c in [c for c in hero["clips"] if c[0] == m]:
                 old = hero["clips"].pop(c)["file"]
                 for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
-            if m == "i":  # the menus show one still picture
-                face = f"foes/{key}-face.webp"
-                still = tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"])[0]
-                Image.fromarray(still).save(r.out / face, quality=95)
-                ys, xs = np.nonzero(still[..., 3] > 200)
-                tall = round(max((sheet["ay"] - ys.min()) / 0.9, 2 * abs(xs - sheet["ax"]).max()) / sheet["unit"], 1)  # all of the figure fits the disc
-                r.basis(face)
-                man["props"][f"{key}:idle"] = {"file": face, "cols": 1, "rows": 1, "frames": 1, "ax": sheet["ax"], "ay": sheet["ay"], "unit": sheet["unit"], "tall": tall}
-                hero["file"] = to  # the old one is gone
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
@@ -358,6 +359,7 @@ if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
 if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
 if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()
+if "herocards" in sys.argv[3:] or not sys.argv[3:]: hero_cards()
 if "turns" in sys.argv[3:] or not sys.argv[3:]: turns()
 if "height" in sys.argv[3:] or not sys.argv[3:]: height()
 if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()

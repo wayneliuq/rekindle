@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yp7ho7fkdjyc"
-path="res://.godot/imported/brask-face.webp-f1cab8575b93aa446f94a83c6fcbbdec.ctex"
+uid="uid://b2g7yvv87214h"
+path="res://.godot/imported/hero-back.webp-71abde3341803c3cdde4906f7c045f24.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/foes/brask-face.webp"
-dest_files=["res://.godot/imported/brask-face.webp-f1cab8575b93aa446f94a83c6fcbbdec.ctex"]
+source_file="res://art/realm1/ui/hero-back.webp"
+dest_files=["res://.godot/imported/hero-back.webp-71abde3341803c3cdde4906f7c045f24.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

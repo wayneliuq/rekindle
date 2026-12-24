@@ -5,6 +5,7 @@ extends PanelContainer
 signal closed
 signal asked(power: String)
 signal freed
+signal opened
 
 const TALL := 440.0
 
@@ -40,26 +41,26 @@ func _make() -> void:
 	Look.clear(self)
 	var s := _s
 	var h := Words.hero(s.heroId)
-	var v := Parts.column(16)
-	add_child(v)
-	var name_ := Look.label(Words.titled(s.heroId), 46, Look.GOLD, Look.title)
-	Look.fit(name_, 880)
+	var v := Parts.column(14)
+	add_child(Parts.line([Parts.tile(HeroCard.small(s.heroId, Heroes.rank(s), 246.0), func(): opened.emit()), Parts.grow(v)], 28))
+	var name_ := Look.label(h.name + ", " + h.tag, 42, Look.GOLD, Look.title)
+	Look.fit(name_, 640)
 	v.add_child(Parts.line([Parts.grow(name_), Look.fill(_close())]))
 	_life = Parts.bar(0.0, Look.GREEN, 18.0)
 	_life.max_value = 1.0
 	_words.life = Look.label("", 38, Look.PAPER, Look.bold)
 	_words.hit = Look.label("", 38, Look.PAPER, Look.bold)
 	v.add_child(Parts.line([Look.icon("health", 40), _words.life, Parts.grow(_life), Look.icon("damage", 40), _words.hit]))
-	_words.deeds = Look.label("", 34, Look.DIM)
-	var third := Parts.line([Parts.pill(["Rank %d" % Heroes.rank(s)]), Parts.grow(_words.deeds), _doing()])
-	third.custom_minimum_size.y = 74.0
+	_words.deeds = Look.label("", 32, Look.DIM)
+	var third := Parts.line([Parts.grow(_words.deeds), _doing()])
+	third.custom_minimum_size.y = 66.0
 	v.add_child(third)
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 14)
-	flow.add_theme_constant_override("v_separation", 14)
+	flow.add_theme_constant_override("v_separation", 12)
 	for p in h.skills:
 		var t := Tag.of(p.name, func(word): asked.emit(word))
-		t.add_theme_font_size_override("font_size", 29)  # the five of them fit in one line
+		t.add_theme_font_size_override("font_size", 28)
 		t.modulate.a = 1.0 if Heroes.rank(s) >= p.rank else 0.45
 		flow.add_child(t)
 	v.add_child(flow)
@@ -76,7 +77,7 @@ func _close() -> Button:
 ## What the hero is doing, or the way back to doing it alone.
 func _doing() -> Control:
 	if Heroes.resting(_s): return Look.label("Resting", 36, Look.SEA, Look.bold)
-	if not _s.hero.has("order"): return Look.label("Tap the road to move", 36, Look.SEA, Look.bold)
+	if not _s.hero.has("order"): return Look.label("Tap the road to move", 32, Look.SEA, Look.bold)
 	var b := Look.button("Roam", func(): freed.emit())
 	b.custom_minimum_size = Vector2(190, 66)
 	return b

@@ -140,15 +140,15 @@ static func prepare_button(d: Dictionary, press: Callable) -> Button:
 
 ## The realm and the hero for the next castle.
 func _next(c: Castle, box: VBoxContainer) -> void:
-	var d := c.d
-	var v := Parts.column(16)
-	var open: Array = Dynasty.heroes_open(d)
-	if open.size() == 1:  # nothing to choose yet
-		box.add_child(Look.fill(_hero(c, open[0], false), Color(Look.PANEL, 0.94), 24))
+	var open: Array = Dynasty.heroes_open(c.d)
+	var row := Parts.line([], 56)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for h in J.data("heroes.json"): row.add_child(_hero(c, h.id, open.has(h.id), open.size() > 1))
+	if open.size() == 1:  # no realm to choose yet
+		box.add_child(row)
 		return
+	var v := Parts.column(24)
 	_realms(c, v)
-	var row := Parts.line([], 16)
-	for id in open: row.add_child(_hero(c, id, true))
 	v.add_child(row)
 	box.add_child(Parts.plate(v))
 
@@ -165,27 +165,19 @@ func _realms(c: Castle, v: VBoxContainer) -> void:
 	v.add_child(words)
 
 
-## A hero, in half the row, with a "?" that tells what the hero does.
-func _hero(c: Castle, id: String, choose: bool) -> Button:
-	var b := Look.button("", func(): c.d.hero = id; c.changed())
-	Look.fill(b, Parts.ON if choose and c.d.hero == id else Look.SLATE)
-	b.custom_minimum_size.y = 230
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not choose: b.disabled = true
-	var name := Look.label(Words.titled(id), 36, Look.PAPER, Look.bold)
-	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var h := Parts.line([Portrait.hero(id, 156.0), Parts.grow(name)], 16)
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-	h.offset_right = -52  # room for the "?"
-	b.add_child(h)
-	var more := Look.fill(Look.button("?", func(): c.play.explain_hero(id)))
-	more.add_theme_color_override("font_color", Look.DIM)
-	more.custom_minimum_size = Vector2(76, 76)
-	b.add_child(more)
-	more.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	more.offset_left = -76
-	return b
+## A hero's card. The first tap chooses the hero, the next one opens the card; a hero who has not come yet lies face down.
+func _hero(c: Castle, id: String, here: bool, choose: bool) -> Control:
+	var face := HeroCard.small(id, Heroes.rank_at(id, c.play.hero_deeds(id)), 330.0, not here)
+	var on: bool = here and choose and c.d.hero == id
+	if on: face.mark = Look.GOLD
+	elif here and choose: face.modulate = Color(0.72, 0.72, 0.78)
+	if here and id != "tallow" and Dynasty.learn(c.d, "hero:" + id) and not Prefs.v.calm: face.turn_up()
+	return Parts.tile(face, func():
+		if not here: c.play.explain(Words.titled(id), [Words.hero(id).unlock])
+		elif choose and not on:
+			c.d.hero = id
+			c.changed()
+		else: c.play.explain_hero(id, func(to: String): c.d.hero = to; c.changed()))
 
 
 func _ask(c: Castle, title: String, words: String, yes: String, act: Callable, color := Look.GOLD) -> void:
