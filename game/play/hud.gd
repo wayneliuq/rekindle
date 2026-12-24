@@ -71,7 +71,10 @@ func _t(at: Vector2, words: String, fs: int, color := Look.PAPER, font: Font = n
 
 
 func _i(name: String, at: Vector2, n: float, tint := Color.WHITE) -> void:
-	var t := Art.icon(name)
+	_pic(Art.icon(name), at, n, tint)
+
+
+func _pic(t: Texture2D, at: Vector2, n: float, tint := Color.WHITE) -> void:
 	if t: draw_texture_rect(t, Rect2(at, Vector2(n, n)), false, tint)
 
 
@@ -248,7 +251,7 @@ func _mana(at: Vector2) -> void:
 		_put(Rect2(x - 8, y - 8, w + 72, 84), c[0])
 		x += w + 82
 	for i in s.sp.flasks.size():
-		_i("flask", Vector2(x, y + 4), 56)
+		_pic(Art.spoil("flask", s.sp.flasks[i]), Vector2(x, y + 2), 60)
 		_put(Rect2(x - 8, y - 8, 72, 84), "flask:%d" % i)
 		x += 74
 	if s.sp.cfg and s.sp.cfg.get("dare"):
@@ -258,8 +261,8 @@ func _mana(at: Vector2) -> void:
 		_put(Rect2(x - 8, y - 8, 72, 84), "dare")
 		x += 74
 	if s.sp.heirs:
-		_i("spoils", Vector2(x, y + 6), 52, Color(1.2, 1.0, 0.7))
-		_t(Vector2(x + 54, y + 46), str(s.sp.heirs.size()), 36)
+		_pic(Art.spoil("relic", s.sp.heirs[-1]), Vector2(x - 6, y + 2), 60)  # the newest one
+		_t(Vector2(x + 58, y + 46), str(s.sp.heirs.size()), 36)
 		_put(Rect2(x - 8, y - 8, 96, 84), "relics")
 		x += 96
 	if s.sp.picks:

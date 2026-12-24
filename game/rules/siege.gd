@@ -422,6 +422,10 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.hero["max"] = s.hero.hp
 	if brask:
 		s.hero.y = Num.N.braskAt
+	if not one_pace:
+		s.hero.before = o.get("heroDeeds", 0.0)
+		s.hero.done = 0.0
+		Heroes.home(s)
 	if s.sk.get("Kindled Start"):
 		s.mana = s.manaMax + 3.0
 	if s.sk.get("Quick Hands"):
@@ -865,6 +869,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 	else:
 		paid = cost_of(s, c)
 		s.mana -= paid
+	Heroes.played(s, paid)
 	# the effect multiplier: Stoke ×3 (stokeX), Blaze ×1.5; a Stoked All-in card counts half its mana
 	var stoked: bool = s.stoke > 0.0
 	var blazed: bool = (s.blaze > 0.0) or (not (not c.get("blaze")))
@@ -3165,6 +3170,7 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 	if (st == "soak") and (not e.soaked):
 		e.soaked = true
 		s.hero.soaks += 1.0
+		Heroes.did(s, "tallow")
 		Ledger.note(s.led, "soaked")
 
 
@@ -3194,6 +3200,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra_2 = null, cr
 	# realms resist an element (Vulkrave: water), mainly on bosses
 	if ((e.get("boss") and J.at(RESIST, s.realm)) and s.srcCard) and (Cards.element_of(s.srcCard) == J.at(RESIST, s.realm)):
 		extra_2 *= Num.N.realmResist
+	if s.src == "turret" and Heroes.spotted(s, e): extra_2 *= Heroes.SPOT
 	var d: float = ((((base * s.mult) * (1.0 + ((0.0 if Num.N.affSpellsOnly and (not s.src.begins_with("spell:")) else Num.N.affDmg) * s.aff))) * extra_2) * (1.0 + ((Num.N.soakPer * alchemy(s)) * stacks(s, e, "soak")))) * (2.0 if crit else 1.0)
 	if (not is_finite(d)) or (d <= 0.0):
 		return 0.0  # a bad number never reaches an enemy's health (a NaN would make it unkillable)
@@ -3278,6 +3285,7 @@ static func judge_skip(s: Dictionary) -> void:
 static func kill(s: Dictionary, e: Dictionary) -> void:
 	e.dead = true
 	s.kills += 1.0
+	if e.get("boss"): Heroes.did(s, "brask")
 	s.batch.killed += 1.0
 	var f: String = e.get("foe") if e.get("foe") != null else Ledger.foe_id(s.realm, e)
 	Ledger.note(s.led, "k")
@@ -3869,6 +3877,7 @@ static func step(s: Dictionary, dt = null) -> void:
 	var pads: Array = J.mapi(s.slots, func(_u, i: float): return pad_at(s, i))
 	var brask: bool = s.heroId == "brask"
 	var hero_up: bool = (s.hero.on and (s.hero.homeUntil < s.t)) and (not brask)
+	var hold: float = Num.N.heroBlock if one_pace else Heroes.holds(s)
 	boss_skills(s)
 	status_ticks(s, dt)
 	road_spells(s, dt)
@@ -3962,7 +3971,7 @@ static func step(s: Dictionary, dt = null) -> void:
 				zone_under(s, trench, e, g)
 		if e.dead:
 			continue  # the moat or the rubble killed it: it neither walks nor strikes
-		if ((hero_up and (held < Num.N.heroBlock)) and near(s, e, Num.N.heroHold)) and (e.y > 0.0):
+		if ((hero_up and (held < hold)) and near(s, e, Num.N.heroHold)) and (e.y > 0.0):
 			e.blocked = true
 			held += 1.0
 		else:
@@ -4097,7 +4106,8 @@ static func step(s: Dictionary, dt = null) -> void:
 			strike(s, e, dt)
 	# hero
 	s.src = "hero"
-	if s.hero.on and brask:
+	if s.hero.on and not one_pace: Heroes.tick(s, dt)
+	elif s.hero.on and brask:
 		brask_tick(s, dt)
 	elif s.hero.on:
 		var h: Dictionary = s.hero
@@ -4265,7 +4275,7 @@ static func step(s: Dictionary, dt = null) -> void:
 			fall_pad(s, i)
 	s.enemies = s.enemies.filter(func(e): return (not e.dead))
 	Spoils.spoils_tick(s)
-	if (s.fort.hp <= 0.0) and (not rise(s)):
+	if (s.fort.hp <= 0.0) and (not rise(s)) and (not Heroes.last_tide(s)):
 		fall(s)
 
 
@@ -4599,7 +4609,7 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 	var overheat = t48_.get("overheat")
 	var skill_dmg: float = s.eff.towerDmg
 	var bells: Array = s.slots.map(func(t): return (fx_of(s, t.card.name) if t != null else null))
-	return { "banner": banner, "watchAt": watch_at, "horn": horn, "skillRate": skill_rate, "skillDmg": skill_dmg, "heatGain": heat_gain, "overheat": overheat, "bells": bells }
+	return { "banner": banner, "watchAt": watch_at, "horn": horn, "skillRate": skill_rate, "skillDmg": skill_dmg, "heatGain": heat_gain, "overheat": overheat, "bells": bells, "moored": Heroes.moored(s) }
 
 
 # type EquipFx = Extract<Fx, { k: 'equip' }>;
@@ -4724,6 +4734,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 			extra_dmg *= s.eff.otherTowers
 	if s.sp.rallyUntil > s.t:
 		extra_dmg *= 1.5
+	if c.get("moored", -1) == i: rate *= Heroes.MOORED
 	# merged levels; Grows
 	var power: float = ((((((extra_dmg * Num.N.turretMult) * skill_dmg) * eq_mult) * (tu.card.get("pow") if tu.card.get("pow") != null else 1.0)) * (1.0 + (s.surge if (s.surgeWave == s.wave) else 0.0))) * (1.0 + ((s.rules.get("merge") if s.rules.get("merge") != null else 0.0) * (tu.lvl - 1.0)))) * gm(tu.get("grow"))
 	var shot_dmg: float = power * base

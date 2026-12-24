@@ -38,6 +38,7 @@ var aim: Dictionary = {}  ## the card being dragged: name, pad, site, at (screen
 var picked := -1  ## a tapped pad shows its reach
 var focus: Array = []  ## pads a Fuse card can take
 var running := true
+var chosen := false  ## the hero is selected
 
 var _turns := {}  ## per turret that aims: the way it faces (row of its sheet) and where it is turning to
 var _seen := {}  ## enemy id -> where it is drawn, its heading, its flash and the damage number collecting on it
@@ -164,6 +165,45 @@ func _hero_at() -> Vector2:
 	return _spot_at(s.hero) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
 
 
+func on_hero(at: Vector2) -> bool:
+	return Heroes.here(s) and Rect2(px(_hero_at()) - Vector2(75, 190), Vector2(150, 230)).has_point(at)
+
+
+## Where on a road a finger points: on the road itself, or at a turret or Trap beside it.
+func way_near(at: Vector2) -> Dictionary:
+	var pad := pad_near(at)
+	if pad >= 0: at = pad_px(pad)
+	var best := {}
+	var far := 130.0 if pad >= 0 else 75.0
+	for path in RealmMap.map_of(s.realm).paths.size():
+		for l in range(2, 101):
+			var d := px(Road.of(s.realm).at(path, l)).distance_to(at)
+			if d < far - (0.0 if path == int(Heroes.way(s)) else 1.0):
+				far = d
+				best = { "path": float(path), "at": float(l) }
+	return best
+
+
+## The place the hero was sent to lights up.
+func sent() -> void:
+	_marks.append({ "kind": "ring", "at": _order_at(), "r": Vector2(16, 10), "t": 0.0, "life": 0.6, "c": GOLD })
+
+
+func _order_at() -> Vector2:
+	return Road.of(s.realm).at(int(s.hero.order.path), s.hero.order.at)
+
+
+## The road a selected hero can walk, where they were sent, and the turret they moor.
+func _draw_ways() -> void:
+	var beat := 0.5 + 0.5 * sin(_now * 5.0)
+	for path in RealmMap.map_of(s.realm).paths.size():
+		for l in range(4, int(Heroes.LIMIT) + 1, 2): _oval(_floor, Road.of(s.realm).at(path, l), Vector2(2.4, 1.6), Color(GOLD, 0.55 + 0.35 * sin(_now * 4.0 - l * 0.5)))
+	_oval(_floor, _hero_at(), Vector2(15, 9.5), Color(GOLD, 0.95), 1.4)
+	if s.hero.get("order"): _oval(_floor, _order_at(), Vector2(8, 5), Color(GOLD, 0.6 + 0.4 * beat), 1.6)
+	var moor := Heroes.moored(s)
+	if moor >= 0: _oval(_floor, pad_art(moor), Vector2(22, 14.5), Color(AIM, 0.6 + 0.4 * beat), 1.4, true)
+
+
 ## A place in the rules as the map shows it.
 func _road(p: Dictionary) -> Vector2:
 	return Road.of(s.realm).put(Road.art(p))
@@ -270,6 +310,7 @@ func eat(ev: Dictionary) -> void:
 			for i in 24: _drops.add(pad_art(ev.pad) + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), randf_range(0.6, 1.1), randf_range(4, 8), 1, 12.0)
 			word(pad_art(ev.pad), ev.name, GOLD)
 		"hero": if ev.what == "sweep": _hero.hit = _now
+		"shard": _shots.append({ "kind": "glass", "from": _spot_at(ev) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2 }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
 		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], GOLD)
@@ -300,6 +341,8 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	var to := _landing(ev) if lob else _spot_at(ev) - Vector2(0, 8)
 	if ev.slot < 0.0:
 		_hero.hit = _now
+		var hand := _hero_at() - Vector2(0, 16)
+		_shots.append({ "kind": "slag", "from": hand, "to": to, "t": 0.0, "life": clampf(hand.distance_to(to) / 260.0, 0.15, 0.45), "big": J.t(ev.get("big")), "lob": false, "arc": 14.0, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
 		return
 	var t = J.at(s.slots, ev.slot)
 	if t == null: return
@@ -588,6 +631,7 @@ func _splash(x: Dictionary, hit: Dictionary) -> void:
 
 func _path(x: Dictionary, t: float) -> Vector2:
 	var p: Vector2 = x.from.lerp(x.to, t)
+	if x.get("arc"): p.y -= sin(t * PI) * x.arc
 	if x.get("lob"): p.y -= sin(t * PI) * (22.0 + x.from.distance_to(x.to) * 0.28)
 	return p
 
@@ -651,6 +695,7 @@ func _draw_floor() -> void:
 	for i in ups():
 		_oval(_floor, pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.25 + 0.2 * beat))
 		_oval(_floor, pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.95), 1.3, true)
+	if chosen: _draw_ways()
 	for i in focus: _oval(_floor, pad_art(i), Vector2(20, 13), Color(AIM, 0.3 + 0.3 * beat))
 
 

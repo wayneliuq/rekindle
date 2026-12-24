@@ -31,7 +31,7 @@ static func boot() -> void:
 
 static func tex(file: String) -> Texture2D:
 	if not _kept.has(file):
-		var path := (ROOT if file.begins_with("realm") else DIR) + file
+		var path := (ROOT if file.begins_with("realm") or file.begins_with("relics/") else DIR) + file
 		_kept[file] = load(path) if ResourceLoader.exists(path) else null
 	return _kept[file]
 
@@ -87,6 +87,12 @@ static func art_name(name: String) -> String:
 
 static func icon(name: String) -> Texture2D:
 	return tex("icons/%s.png" % name)
+
+
+## The picture of one relic or flask, by its id; the general sign if it has none.
+static func spoil(kind: String, id: String) -> Texture2D:
+	var own := tex("relics/%s-%s.webp" % [kind, id])
+	return own if own else icon("flask" if kind == "flask" else "spoils")
 
 
 ## The hall inside a realm's castle, behind the menus.

@@ -34,6 +34,7 @@ var ghost := CardFace.new()
 var sheet := Sheet.new()
 var castle := Castle.new()
 var tip := Sheet.new()
+var hero := HeroPanel.new()  ## the hero who is selected
 var banner := VBoxContainer.new()
 var line := PanelContainer.new()  ## what a hero says
 var guide := Guide.new()
@@ -52,7 +53,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Look.INK)
 	castle.play = self
 	guide.play = self
-	for n in [field, hud, hand, banner, line, news, guide, ghost, sheet, castle, tip]: add_child(n)
+	for n in [field, hud, hand, hero, banner, line, news, guide, ghost, sheet, castle, tip]: add_child(n)
 	for n in [field, hud]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	ghost.z_index = 50
 	sheet.z_index = 60
@@ -74,6 +75,10 @@ func _ready() -> void:
 	hand.dragged.connect(_on_drag)
 	hand.dropped.connect(_on_drop)
 	sheet.closed.connect(_on_closed)
+	hero.closed.connect(_pick_hero.bind(false))
+	hero.freed.connect(func(): Heroes.roam(s); refresh())
+	hero.asked.connect(_explain_power)
+	hero.visible = false
 	resized.connect(_fit)
 	Cloud.boot()
 	_load()
@@ -93,6 +98,8 @@ func _fit() -> void:
 	field.place(112.0, hud.dock_y(), 168.0)
 	hand.position = Vector2(0, size.y - 440.0)
 	hand.size = Vector2(size.x, 440)
+	hero.position = Vector2(24, size.y - 440.0)
+	hero.size = Vector2(size.x - 48, 400)
 	banner.position = Vector2(130, field.top + 560.0)
 	banner.size = Vector2(size.x - 260.0, 260)
 
@@ -170,6 +177,7 @@ func start_siege(resume := false) -> void:
 	_bonus_seen = 0
 	_fort = s.fort.hp
 	field.start(s)
+	_pick_hero(false)
 	hud.s = s
 	hud.d = d
 	guide.clear()
@@ -181,7 +189,7 @@ func start_siege(resume := false) -> void:
 func new_siege() -> Dictionary:
 	var m: Dictionary = d.meta
 	return Siege.new_siege({ "seed": J.u32(J.xor(J.now(), d.sieges * 7919.0)), "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
-		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
+		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
 func next_castle() -> void:
@@ -333,7 +341,12 @@ func _eat(ev: Dictionary) -> void:
 			Sound.play("boss-dead" if ev.boss else "cleared")
 			flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), ", ".join(gain), Look.GOLD)
 		"todeck": flash(ev.name, "Added to your deck")
-		"hero": if ev.what == "home": speak(Words.titled(s.heroId), _hero().lines.home)
+		"hero":
+			if ev.what == "home": speak(Words.titled(s.heroId), _hero().lines.home)
+			elif ev.what == "rank":
+				var p: Dictionary = _hero().skills[ev.n - 1]
+				flash("%s: rank %d" % [_hero().name, ev.n], "New power: " + p.name, Look.GOLD)
+				Sound.play("learn")
 
 
 func _income() -> void:
@@ -396,6 +409,8 @@ func refresh() -> void:
 	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
 	hand.set_cards(_hand_view())
+	if field.chosen and (ended or not Heroes.here(s) or discarding): _pick_hero(false)
+	elif field.chosen: hero.show_hero(s)
 	if not ended:
 		_bonus_check()
 	guide.refresh()
@@ -538,6 +553,7 @@ func _on_hud(what: String) -> void:
 		"flask":
 			var f: Dictionary = Spoils.FLASK[s.sp.flasks[int(arg)]]
 			tip.page()
+			tip.pic(Art.spoil("flask", f.id), 260)
 			tip.head(f.name, 72)
 			tip.say(Words.rules(f.text, 40), 40)
 			tip.act(Look.button("Use it", func(): Spoils.use_flask(s, float(arg)); tip.close(); save()))
@@ -546,7 +562,7 @@ func _on_hud(what: String) -> void:
 			tip.head("Relics", 72)
 			for id in s.sp.heirs:
 				var h: Dictionary = Spoils.HEIR[id]
-				tip.say("[b]%s[/b]  %s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38, Look.PAPER, Callable(), false)
+				tip.beside(Art.spoil("relic", id), "[b]%s[/b]\n%s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
 		"lasting": _show_card(arg, -1.0, s.lasting.map(func(l): return l.name))
@@ -595,7 +611,12 @@ func explain_hero(id: String) -> void:
 	tip.page()
 	tip.head(Words.titled(id), 64)
 	tip.say(h.role, 40, Look.DIM)
-	for k in ["Attack", "Trait", "Health", "Speed"]: tip.say("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 38)], 38, Look.PAPER, keyword, false)
+	for k in ["Moves", "Attack", "Trait", "Health"]: tip.say("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 38)], 38, Look.PAPER, keyword, false)
+	var done: float = Heroes.known(d, id) + (s.hero.get("done", 0.0) if s.heroId == id and not ended else 0.0)
+	tip.add(Parts.line([Parts.pill(["Rank %d" % Heroes.rank_at(id, done)]), Parts.grow(Look.label(Heroes.next_words(id, done), 36, Look.DIM))]))
+	for p in h.skills:
+		var open: bool = Heroes.rank_at(id, done) >= p.rank
+		tip.say("[b]%s[/b]  %s%s" % [p.name, Words.rules(p.text, 38), "" if open else "  [b]Rank %s[/b]" % J.s(p.rank)], 38, Look.PAPER if open else Look.DIM, keyword, false)
 
 
 func keyword(word: Variant) -> void:
@@ -606,7 +627,7 @@ func keyword(word: Variant) -> void:
 
 
 func _on_map(at: Vector2) -> void:
-	if ended: return
+	if ended or _on_hero(at): return
 	var site := field.site_near(at)
 	if site >= 0:
 		var i := Siege.open_pad(s, site)
@@ -619,6 +640,40 @@ func _on_map(at: Vector2) -> void:
 	if pad >= 0 and (s.slots[pad] != null or s.back[pad] != null): _show_pad(pad)
 
 
+## Selects the hero, or sends the selected one to a place on the road.
+func _on_hero(at: Vector2) -> bool:
+	if field.on_hero(at):
+		_pick_hero(not field.chosen)
+		return true
+	if not field.chosen: return false
+	var to := field.way_near(at)
+	if to:
+		Heroes.send(s, to.path, to.at)
+		field.sent()
+		Sound.play("lift")
+		refresh()
+	else: _pick_hero(false)
+	return true
+
+
+func _pick_hero(on: bool) -> void:
+	field.chosen = on
+	field.picked = -1
+	hand.visible = not on
+	if on: Dynasty.learn(d, "hero")
+	hero.show_hero(s if on else {})
+	if on: Sound.play("tap")
+
+
+func _explain_power(name_: String) -> void:
+	for p in _hero().skills:
+		if p.name != name_: continue
+		tip.page()
+		tip.head(p.name, 72)
+		tip.say(Words.rules(p.text, 40), 40, Look.PAPER, keyword)
+		if Heroes.rank(s) < p.rank: tip.say("Opens at rank %s" % J.s(p.rank), 36, Look.DIM)
+
+
 func _call() -> void:
 	if ended: return
 	if Siege.over_hand(s) > 0.0:
@@ -626,6 +681,7 @@ func _call() -> void:
 		Sound.play("tap")
 		return
 	if Siege.call_wave(s):
+		if s.hero.on and Dynasty.learn(d, "hero"): flash("Tap " + _hero().name, "Then tap the road to choose where to fight")
 		_check_deeds()
 		Prefs.buzz(20)
 		Sound.play("wave")
@@ -845,10 +901,10 @@ func _show_bonus() -> void:
 			"burn": sheet.offer(Art.card(o.name) if o.name else Art.icon("cards"), o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
 			"heir":
 				var h: Dictionary = Spoils.HEIR[o.id]
-				sheet.offer(Art.icon("spoils"), h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
+				sheet.offer(Art.spoil("relic", o.id), h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
-				sheet.offer(Art.icon("flask"), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
+				sheet.offer(Art.spoil("flask", o.id), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
 	var shards := int(Spoils.worth(p))
 	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], func(): _take(-1))])
 
