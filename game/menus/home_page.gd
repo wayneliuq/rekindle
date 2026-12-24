@@ -59,7 +59,7 @@ func move_on(c: Castle) -> void:
 		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, up.gain) - 1.0) * 100.0)), "Damage", "damage"],
 		[J.s(Dynasty.ahead_wave(after)), "First wave", "call-wave"]])
 	if not up.gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(up.need - up.into), 38, Look.CORAL)
-	c.pop.say("This siege ends. You keep your cards, Sparks, Shards and research. What stands on the map stays behind, and so do your spoils.", 38, Look.DIM)
+	c.pop.say("Everything on the map disappears, and so do your spoils. You keep your cards, Sparks, Shards and research.", 38, Look.DIM)
 	c.pop.row([Look.button("Keep fighting", c.pop.close), Look.deal(["Move on"], func(): c.pop.close(); c.close(); c.play.finish_siege(true), true)])
 
 

@@ -270,8 +270,10 @@ func ahead() -> void:
 	s.sp.picks.clear()
 	s.hand = s.hand.slice(0, 4)
 	var mana: float = s.mana
+	var said := Siege.ahead_spoils(s, 24.0).size()
 	ok("the skip works before the first wave", Siege.skip_ahead(s, 24.0) and s.wave == 23.0 and s.mana > mana)
 	ok("and only then", not Siege.skip_ahead(s, 30.0))
+	ok("it gives as many spoils as the page says (%d)" % said, said > 0 and s.sp.get("owed", []).size() == said)
 	ok("it pays no XP or Sparks by itself", s.xp == 0.0 and s.embers == 0.0)
 	var spoils := 0
 	for i in 40:
@@ -320,9 +322,22 @@ func swipe() -> void:
 	var seen := []
 	var among := ["Archer Loft", "Moat", "Ebb"]
 	play._show_card("Archer Loft", -1.0, among)
-	for step in [["left", -600, "Moat"], ["left", -600, "Ebb"], ["left, round to the first", -600, "Archer Loft"], ["right", 600, "Ebb"], ["too short", -60, "Ebb"]]:
+	var fan: CardFan = play.sheet._fan
+	for step in [["left", -330, 1], ["left", -330, 2], ["left at the last", -330, 2], ["right", 330, 1], ["too short", -60, 1], ["right", 330, 0]]:
 		await drag(Vector2(600, 900), Vector2(step[1], 20))
-		ok("swipe %s shows %s" % [step[0], step[2]], play.sheet.visible and _names(play.sheet).has(step[2]))
+		ok("slide %s: %s in front, with its page" % [step[0], among[step[2]]], play.sheet.visible and play.sheet._fan == fan and fan.front() == step[2] and fan.shown == step[2])
+	var beside := fan.global_position + Vector2(fan.size.x * 0.5 + 540.0, 500.0)
+	ok("the next card shows beside the front one", fan.card_at(beside) == 1)
+	await drag(beside, Vector2.ZERO)
+	ok("a tap on the card beside brings it to the front", play.sheet.visible and fan.shown == 1)
+	play.sheet.close()
+	play._show_card("Moat", -1.0, ["Archer Loft", "Moat", "Moat", "Ebb"])
+	await drag(Vector2(600, 900), Vector2(-330, 20))
+	ok("a list with a card twice slides on", play.sheet._fan.shown == 2 and play.sheet._fan.many == 3)
+	play.sheet.close()
+	for uid in play.hand.cards.map(func(c): return c.uid):
+		play._show_card(play.s.hand[play._index(uid)].name, uid, play.hand.cards.map(func(c): return c.uid))
+		ok("a card of the hand opens among the hand", play.sheet._fan.many == play.hand.cards.size())
 	play.sheet.close()
 	for page in ["deck", "packs"]:
 		play.castle.open()
@@ -333,15 +348,6 @@ func swipe() -> void:
 		ok("%s: every card opens with its neighbours" % page, all.size() > 0 and all.all(func(c): return c.get_bound_arguments_count() >= 2))
 
 
-func _names(n: Node) -> Array:
-	var out := []
-	for c in n.find_children("*", "CardFace", true, false) + n.find_children("*", "Control", true, false):
-		if c is CardFace: out.append(c.data.get("name"))
-		elif c is Label: out.append(c.text)
-	return out
-
-
-## What taps on cards call, wherever they are on a page.
 func _buttons(n: Node, out: Array) -> void:
 	for sig in ["pressed", "tapped", "gui_input"]:
 		if n.has_signal(sig):

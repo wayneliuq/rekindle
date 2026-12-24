@@ -232,7 +232,9 @@ func show_card(name: String, among := []) -> void:
 	var rank := Meta.rank_of(m, name)
 	var own: float = J.nn(m.owned.get(name), 0.0)
 	var box := pop.page(true, true, 0.86)
-	CardFace.page(box, next, name, J.s(Cards.ranked_cost(name, rank)), play.keyword)
+	var all := J.once(among) if among.has(name) else [name]
+	var cost_of := func(at: int) -> String: return J.s(Cards.ranked_cost(all[at], Meta.rank_of(m, all[at])))
+	CardFace.page(pop, next, all, all.find(name), func(at: int) -> String: return all[at], cost_of, play.keyword, func(to: int): show_card(all[to], all))
 	if not own:
 		pop.say("You don't own this card yet.", 38, Look.DIM)
 	else:
@@ -250,7 +252,6 @@ func show_card(name: String, among := []) -> void:
 				have.alignment = BoxContainer.ALIGNMENT_CENTER
 				box.add_child(have)
 			else: pop.act(up)
-	pop.swipes(among.find(name), among.size() if among.has(name) else 0, func(to: int): show_card(among[to], among))
 
 
 func _rank_up(name: String, among: Array) -> void:

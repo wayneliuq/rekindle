@@ -49,10 +49,7 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		var b := PanelContainer.new()
 		b.add_theme_stylebox_override("panel", Look.box(Color(COLOR[t.id].darkened(0.78), 0.96), Color.TRANSPARENT, 0, 28, 20))
 		var v := Parts.column(14)
-		var back := _back(230)
-		back.custom_minimum_size = back.size
-		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		v.add_child(back)
+		v.add_child(_best(c, pool))
 		var name := Look.label(t.name, 50, COLOR[t.id], Look.title)
 		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -85,6 +82,30 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		v.add_child(Look.off(buy, o.sold or c.d.embers < o.price))
 		grid.add_child(Parts.tile(_face(c, o.name), c.show_card.bind(o.name, offer.cards.map(func(y): return y.name)), v))
 	box.add_child(grid)
+
+
+## A pack's Rare cards, three in a fan, the ones still missing first. A tap opens them large.
+func _best(c: Castle, pool: Array) -> Control:
+	var rare := pool.filter(func(x): return x.rarity == "Rare")
+	rare.sort_custom(func(a, b): return [_have(c, a.name), not not a.get("shared"), a.name] < [_have(c, b.name), not not b.get("shared"), b.name])
+	var names := rare.map(func(x): return x.name)
+	var room := Look.fill(Button.new())
+	room.flat = true
+	room.focus_mode = Control.FOCUS_NONE
+	for look in ["normal", "hover", "pressed"]: room.add_theme_stylebox_override(look, StyleBoxEmpty.new())
+	room.custom_minimum_size.y = 316
+	room.pressed.connect(func(): c.show_card(names[0], names))
+	for i in [2, 1, 0]:
+		if i >= names.size(): continue
+		var f := _face(c, names[i])
+		f.set_width(180)
+		f.pivot_offset = f.size * Vector2(0.5, 1.0)
+		var aside: float = [0.0, -1.0, 1.0][i]
+		f.rotation = aside * 0.14
+		room.add_child(f)
+		room.resized.connect(func(): f.position = Vector2(room.size.x * 0.5 - f.size.x * 0.5 + aside * 36.0, 40.0 + absf(aside) * 8.0))
+		if i: f.modulate = Color.WHITE.darkened(0.22)
+	return room
 
 
 static func _next_offer() -> String:

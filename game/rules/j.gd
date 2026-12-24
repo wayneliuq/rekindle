@@ -15,6 +15,14 @@ static func boot() -> void:
 		m.boot()
 
 
+## The same list with every entry only once.
+static func once(list: Array) -> Array:
+	var out := []
+	for x in list:
+		if not out.has(x): out.append(x)
+	return out
+
+
 # ---------- missing values and truth ----------
 static func t(v: Variant) -> bool:
 	match typeof(v):

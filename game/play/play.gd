@@ -738,12 +738,15 @@ func _on_closed() -> void:
 ## One card whole. `among` is what a swipe goes through: uids of the hand, or names of a list.
 func _show_card(name: String, uid := -1.0, among := []) -> void:
 	var i := _index(uid)
-	var box := sheet.page(true, true, 0.8)
-	var cost: String = _cost(s.hand[i]) if i >= 0 else J.s(Cards.CARD[name].cost)
-	CardFace.page(box, s, name, cost, keyword)
+	var held := i >= 0
+	var all := J.once(among) if among.has(uid if held else name) else [uid if held else name]
+	var cost := func(at: int) -> String: return _cost(s.hand[_index(all[at])]) if held else J.s(Cards.CARD[all[at]].cost)
+	var named := func(at: int) -> String: return s.hand[_index(all[at])].name if held else all[at]
+	sheet.page(true, true, 0.8)
+	CardFace.page(sheet, s, all, all.find(uid if held else name), named, cost, keyword, func(to: int): _show_card(named.call(to), all[to] if held else -1.0, all))
 	sheet.tags(Words.spoiled(s, name), keyword)
 	if i >= 0:
-		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % cost, 38, Look.CORAL)
+		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % _cost(s.hand[i]), 38, Look.CORAL)
 		var gain := J.s(Siege.salvage_mana(s))
 		sheet.act(Look.deal(["Discard for +" + gain, "@mana"], func():
 			var at := _index(uid)
@@ -752,10 +755,6 @@ func _show_card(name: String, uid := -1.0, among := []) -> void:
 				Sound.play("discard")
 				save()
 			refresh()))
-	var at_ := among.find(uid if i >= 0 else name)
-	if at_ >= 0: sheet.swipes(at_, among.size(), func(to: int):
-		if i < 0: _show_card(among[to], -1.0, among)
-		elif _index(among[to]) >= 0: _show_card(s.hand[_index(among[to])].name, among[to], among))
 
 
 func _show_pad(i: int) -> void:
@@ -782,8 +781,10 @@ func _show_ahead() -> void:
 	var to: float = s.aheadTo
 	sheet.page(false)
 	sheet.head("Where do you start?")
-	sheet.say("Skip the easy waves and build at once: %s mana, and a new card each time you play one. These turrets start at level 2, and Traps are ready." % J.s(Siege.ahead_mana(to)), 40)
-	sheet.say("You choose the spoils of the skipped waves now. Their XP and Sparks come as you clear waves.", 40, Look.DIM)
+	sheet.say("Skip to wave %s and get" % J.s(to), 40)
+	var spoils := Siege.ahead_spoils(s, to).size()
+	sheet.totals([[str(spoils), "spoil" if spoils == 1 else "spoils", "spoils"], [J.s(Siege.ahead_mana(to)), "mana", "mana"], [J.s(Siege.ahead_draws(to)), "new cards", "cards"]])
+	sheet.say("Each card you play draws a new one. Use the mana before the wave starts.", 40)
 	sheet.row([Look.button("Wave 1", _start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), _start_at.bind(to), true)])
 
 

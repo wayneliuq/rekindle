@@ -3636,18 +3636,30 @@ static func call_wave(s: Dictionary) -> bool:
 ## castles over and over pays nothing.
 static func skip_ahead(s: Dictionary, to: float) -> bool:
 	if s.over or s.wave > 0.0 or to < 2.0: return false
+	var spoils := ahead_spoils(s, to)
 	if fmod(to, 10.0) == 0.0: to -= 1.0  # never straight into a boss
 	s.ahead = { "to": to, "paid": 0.0, "draws": ahead_draws(to) }
 	s.mana += ahead_mana(to)
 	s.wave = to - 1.0
 	s.best = s.wave
-	for w in range(1, int(to)):
-		var boss: bool = fmod(w, 10.0) == 0.0
-		if not boss and not elite_due(s, w): continue
+	for won in spoils:
 		s.sp.eliteDue += Num.N.spoilEvery
-		if s.sp.cfg != null: J.dflt(s.sp, "owed", []).append(["boss", w, boss_at(s.realm, w).name] if boss else ["wave", w, ""])
+		if s.sp.cfg != null: J.dflt(s.sp, "owed", []).append(won)
 	s.fx.append({ "e": "skip", "from": 1.0, "to": to })
 	return true
+
+
+## The spoils of the waves that a start at wave `to` skips: [what gave it, wave, boss].
+static func ahead_spoils(s: Dictionary, to: float) -> Array:
+	var out := []
+	var due: float = s.sp.eliteDue
+	if fmod(to, 10.0) == 0.0: to -= 1.0
+	for w in range(1, int(to)):
+		var boss: bool = fmod(w, 10.0) == 0.0
+		if not boss and (s.sp.cfg == null or Num.N.spoilEvery <= 0.0 or w - s.start + 1.0 < due): continue
+		due += Num.N.spoilEvery
+		out.append(["boss", w, boss_at(s.realm, w).name] if boss else ["wave", w, ""])
+	return out
 
 
 ## A castle that skipped waves is still building: its Traps are ready at once.

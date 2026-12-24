@@ -11,9 +11,13 @@ var _panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 var _x := Look.fill(Look.button("", close))  ## closes the panel, in its corner
 var _cross := false
-var _swipe := Callable()  ## what a swipe to the side does, given -1 or 1
+var _fan: CardFan  ## the cards of a page that a finger slides through
+var _among := []  ## what those cards are
+var _go := Callable()  ## opens the page of another one of them
 var _from := Vector2.INF
-var _off := 0.0  ## how far the page is pulled aside
+var _last := Vector2.ZERO
+var _sliding := false
+var _moved := false  ## the page changes because the cards were slid, not because the card did
 
 
 func _ready() -> void:
@@ -42,8 +46,9 @@ func _ready() -> void:
 ## Starts an empty page and returns its column. `bare` leaves the panel's box out (for a card that floats). `cross` is the X in the
 ## corner; a page that asks something has buttons for each answer instead.
 func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxContainer:
+	if _fan and _fan.get_parent(): _fan.get_parent().remove_child(_fan)  # the next page may be about another of the same cards
+	_drop_fan.call_deferred()
 	Look.clear(_box)
-	_swipe = Callable()
 	shut = can_shut
 	_cross = can_shut and cross
 	_dim.color = Color(0.02, 0.04, 0.07, dark)
@@ -62,61 +67,78 @@ func _process(_dt: float) -> void:
 
 
 func _fit() -> void:
-	var w := size.x - Look.EDGE * 2
+	var fan := _fan != null and _fan.is_inside_tree()
+	var side := 0.0 if fan else Look.EDGE  # cards beside the front one reach the edge of the screen
+	var w := size.x - side * 2
 	var most := size.y - 330.0
 	var h := minf(_panel.get_combined_minimum_size().y, most)
 	_scroll.size = Vector2(w, h)
-	_scroll.position = Vector2(Look.EDGE + _off, 200.0 + (most - h) * 0.5)
+	_scroll.position = Vector2(side, 200.0 + minf(230.0 if fan else INF, (most - h) * 0.5))
 	_x.visible = _cross
-	_x.position = _scroll.position + Vector2(w - _x.size.x - 6.0, 6.0)
+	_x.position = Vector2(size.x - Look.EDGE - _x.size.x - 6.0, _scroll.position.y + (-124.0 if fan else 6.0))
+	if fan:
+		for c in _box.get_children():
+			if c != _fan: c.modulate.a = 1.0 if _fan.front() == _fan.shown else 0.25
 
 
-## Lets a swipe go to the page before (-1) or after (1). `at` is this page's place among `many`, shown as arrows and numbers.
-func swipes(at: int, many: int, go: Callable) -> void:
-	if many < 2: return
-	var turn := func(by: int) -> void: go.call(posmod(at + by, many))
-	_swipe = turn
-	var row := Parts.line([Look.fill(Look.button("‹", turn.bind(-1))), Look.label("%d / %d" % [at + 1, many], 36, Look.DIM, Look.bold), Look.fill(Look.button("›", turn.bind(1)))], 30)
-	for i in [0, 2]:
-		row.get_child(i).custom_minimum_size = Vector2(140, 110)
-		row.get_child(i).add_theme_font_size_override("font_size", 80)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_box.add_child(row)
+## Whole cards to slide through, one in front: `among` is what they are, `make` gives the card at a place, `go` opens the page of another.
+func cards(among: Array, at: int, make: Callable, go: Callable) -> void:
+	_go = go
+	if _fan and (_among != among or _fan.shown != at): _drop_fan(true)
+	if _fan:
+		_box.add_child(_fan)
+		if not _moved: _fan.renew(make)
+		return
+	_among = among.duplicate()
+	_fan = CardFan.of(among.size(), at, make)
+	_fan.settled.connect(func(to: int):
+		_moved = true
+		_go.call(to)
+		_moved = false)
+	_box.add_child(_fan)
 
 
-## A finger that moves to the side takes the page with it; let go far enough, the next one comes in from the other side.
+func _drop_fan(always := false) -> void:
+	if _fan == null or (_fan.get_parent() and not always): return
+	_fan.queue_free()
+	_fan = null
+
+
+## A finger that moves to the side slides the cards; a tap on one beside the front card brings it to the front.
 func _input(ev: InputEvent) -> void:
-	if not is_visible_in_tree() or not _swipe.is_valid(): return
+	if _fan == null or not _fan.is_inside_tree() or not is_visible_in_tree(): return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
-		if ev.pressed: _from = ev.position
+		if ev.pressed:
+			_from = ev.position
+			return
+		var tap: bool = _from != Vector2.INF and not _sliding and ev.position.distance_to(_from) < 30.0 and not _x.get_global_rect().has_point(ev.position)
+		var on := _fan.card_at(ev.position) if tap else -1
+		if _sliding: _fan.drop()
+		elif on >= 0 and on != _fan.front(): _fan.bring(on)
 		else:
-			var went := _off
 			_from = Vector2.INF
-			if went == 0.0: return
-			get_viewport().set_input_as_handled()
-			var tw := create_tween()
-			if absf(went) < 130.0:
-				tw.tween_property(self, "_off", 0.0, 0.15)
-				return
-			var by := -1 if went > 0.0 else 1
-			var act := _swipe
-			tw.tween_property(self, "_off", -by * size.x, 0.1)
-			tw.tween_callback(func():
-				act.call(by)
-				_off = by * size.x * 0.7)
-			tw.tween_property(self, "_off", 0.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			return
+		_from = Vector2.INF
+		_sliding = false
+		get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseMotion and _from != Vector2.INF:
 		var go: Vector2 = ev.position - _from
-		if _off != 0.0 or (absf(go.x) > 30.0 and absf(go.x) > absf(go.y) * 1.5):
-			_off = go.x
+		if not _sliding and absf(go.x) > 24.0 and absf(go.x) > absf(go.y) * 1.3:
+			_sliding = true
+			_last = ev.position
+			_fan.grab()
+		if _sliding:
+			_fan.pull(ev.position.x - _last.x)
+			_last = ev.position
 			get_viewport().set_input_as_handled()
 
 
 func close() -> void:
-	_off = 0.0
 	_from = Vector2.INF
+	_sliding = false
 	if not visible: return
 	visible = false
+	_drop_fan(true)
 	Look.clear(_box)
 	closed.emit()
 
@@ -132,6 +154,11 @@ func head(words: String, size_ := 84, color := Look.GOLD) -> Label:
 	l.add_theme_stylebox_override("normal", side)
 	_box.add_child(l)
 	return l
+
+
+## Anything else, at the end of the page.
+func add(c: Control) -> void:
+	_box.add_child(c)
 
 
 ## The one thing to do on this page, as wide as its words need.

@@ -179,11 +179,11 @@ static func words_fit(text: String, u: float) -> Dictionary:
 	return { "size": int(24 * u), "box": WORDS_LOW, "over": true }
 
 
-## The whole card with its numbers and ranks under it, added to `box`.
-static func page(box: VBoxContainer, s: Dictionary, name: String, cost: String, tapped: Callable) -> void:
-	var card := whole(s, name, cost, 900, tapped)
-	card.size_flags_horizontal = SIZE_SHRINK_CENTER
-	box.add_child(card)
+## One card's page: the whole cards of `among` to slide through, then the numbers and ranks of the one in front. `cost` gives the cost
+## of the card at a place, `named` its name, `go` opens the page of another place.
+static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Callable, cost: Callable, tapped: Callable, go: Callable) -> void:
+	sheet.cards(among, at, func(i: int) -> Control: return whole(s, named.call(i), cost.call(i), CardFan.WIDE, tapped), go)
+	var name: String = named.call(at)
 	var more := PanelContainer.new()
 	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color.TRANSPARENT, 0, 24, 28))
 	more.mouse_filter = MOUSE_FILTER_IGNORE
@@ -202,4 +202,6 @@ static func page(box: VBoxContainer, s: Dictionary, name: String, cost: String, 
 	for r in [2.0, 3.0]:
 		var line := Words.rank_line(s, name, r)
 		if line: v.add_child(Look.rich("[b]Rank %d[/b]  %s" % [r, Words.icons(line, 34)], 34, Look.PAPER if Words.rank_of(s, name) >= r else Look.DIM))
-	box.add_child(more)
+	more.size_flags_horizontal = SIZE_SHRINK_CENTER
+	more.custom_minimum_size.x = 1000.0
+	sheet.add(more)
