@@ -66,7 +66,11 @@ func shot(name_: String) -> void:
 func comes(step: String, most := 4000) -> bool:
 	for i in most:
 		play.d.tut.erase("clock")  # how long it may take is for pace.gd
+		for x in play.s.slots: if x: x.hp = x["max"]  # a lost turret would only put its lessons off
 		await process_frame
+		if play.s.sp.picks and not guide.visible:  # a spoil won on the way
+			play.s.sp.picks.clear()
+			play.sheet.close()
 		if guide.visible and (play.sheet.visible or play.tip.visible): ok("nothing is taught under a panel (%s)" % guide.step, false); return false
 		if guide.visible and guide.step == step and guide._age > 0.9:
 			ok("%s: %s" % [step, guide.view.words], guide.view.words.split(" ").size() <= 14)

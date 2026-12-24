@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xqkmvrblnl1f"
-path="res://.godot/imported/furnace-mortar-i.webp-cd9246d0b151a87d8feea6a9d2c30535.ctex"
+uid="uid://cb45q5yda15qy"
+path="res://.godot/imported/furnace-mortar-turn.webp-f291a8ecc2901480bec88357192e9f59.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/turrets/furnace-mortar-i.webp"
-dest_files=["res://.godot/imported/furnace-mortar-i.webp-cd9246d0b151a87d8feea6a9d2c30535.ctex"]
+source_file="res://art/realm2/turrets/furnace-mortar-turn.webp"
+dest_files=["res://.godot/imported/furnace-mortar-turn.webp-f291a8ecc2901480bec88357192e9f59.ctex"]
 
 [params]
 

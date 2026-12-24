@@ -31,34 +31,65 @@
    "fire": 24
   },
   "Furnace Mortar": {
-   "file": "turrets/furnace-mortar-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 138.7,
-   "ay": 217.0,
+   "file": "turrets/furnace-mortar-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 149.6,
+   "ay": 258.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 45.2,
-   "clips": {
-    "i": {
-     "file": "turrets/furnace-mortar-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 138.7,
-     "ay": 217.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/furnace-mortar-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 138.7,
-     "ay": 237.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      3.2,
+      17.0
+     ],
+     [
+      -3.3,
+      17.0
+     ],
+     [
+      -9.6,
+      21.9
+     ],
+     [
+      -8.4,
+      28.6
+     ],
+     [
+      -3.2,
+      31.6
+     ],
+     [
+      3.3,
+      31.6
+     ],
+     [
+      9.6,
+      26.8
+     ],
+     [
+      8.4,
+      20.0
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Sunspire": {
    "file": "turrets/sunspire-i.webp",
@@ -272,34 +303,65 @@
    "fire": 24
   },
   "Arbalest Nest": {
-   "file": "turrets/arbalest-nest-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 140.7,
-   "ay": 164.0,
+   "file": "turrets/arbalest-nest-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 141.6,
+   "ay": 224.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 34.2,
-   "clips": {
-    "i": {
-     "file": "turrets/arbalest-nest-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 140.7,
-     "ay": 164.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/arbalest-nest-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 139.7,
-     "ay": 167.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      12.6
+     ],
+     [
+      -7.8,
+      14.7
+     ],
+     [
+      -12.8,
+      22.4
+     ],
+     [
+      -7.8,
+      30.2
+     ],
+     [
+      0.0,
+      32.3
+     ],
+     [
+      7.8,
+      30.2
+     ],
+     [
+      12.8,
+      22.4
+     ],
+     [
+      7.8,
+      14.7
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Siege Mortar": {
    "file": "turrets/siege-mortar-i.webp",

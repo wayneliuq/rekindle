@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://upavjt7o3y8s"
-path="res://.godot/imported/furnace-mortar-a.webp-c8c28b78bb76ad7315b79e05f57e746d.ctex"
+uid="uid://cj453ikomlbo5"
+path="res://.godot/imported/arbalest-nest-turn.webp-b4d09067c1d57e1d475168669560b44a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/turrets/furnace-mortar-a.webp"
-dest_files=["res://.godot/imported/furnace-mortar-a.webp-c8c28b78bb76ad7315b79e05f57e746d.ctex"]
+source_file="res://art/realm2/turrets/arbalest-nest-turn.webp"
+dest_files=["res://.godot/imported/arbalest-nest-turn.webp-b4d09067c1d57e1d475168669560b44a.ctex"]
 
 [params]
 
