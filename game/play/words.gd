@@ -11,6 +11,14 @@ const PERKS := {
 	"Earth": { "name": "Early Harvest", "icon": "grows", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
+## The kinds of spoils, each a pill that explains itself.
+const SPOIL := {
+	"Borrowed": "One copy joins your deck until this castle falls. It is not added to your collection.",
+	"Tempered": "Every copy of this card, also those on the map, is 1.5× stronger until this castle falls.",
+	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
+	"Relic": "Works by itself until this castle falls. Your Relics are above your hand.",
+	"Flask": "Works once. Tap it above your hand to use it." }
+
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
@@ -97,7 +105,7 @@ static func icons(text: String, size := 36) -> String:
 
 
 static func meaning(word: String) -> String:
-	return J.nn(J.g(_words.get(word), "meaning"), "")
+	return SPOIL[word] if SPOIL.has(word) else J.nn(J.g(_words.get(word), "meaning"), "")
 
 
 # ---------------- number chips ----------------
@@ -146,6 +154,11 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	if fx.get("field"): out.append(_chip("timer", J.s(J.nn(fx.get("fieldW"), Num.N.fieldWaves))))
 	if Siege.spell_aim(name) == "area": out.append(_chip("range", "%.1f" % (Siege.aim_radius(s, name) / Num.N.rangeUnit)))
 	return out.slice(0, 2) + _statuses(Siege.spell_on(s, name))
+
+
+## The pills a card carries in this siege: what spoils did to it.
+static func spoiled(s: Dictionary, name: String) -> Array:
+	return (["Borrowed"] if s.sp.borrowed.has(name) else []) + (["Tempered"] if s.sp.tempered.has(name) else [])
 
 
 static func type_line(s: Dictionary, name: String) -> String:

@@ -13,6 +13,7 @@ const PULL := 36.0
 var cards: Array = []  ## uid + what CardFace shows, in order
 var front := -1.0  ## the card held up
 var out := -1.0  ## the card pulled out of the hand
+var lifted := -1.0  ## a card held up for the player to take
 var _faces := {}
 var _from := Vector2.ZERO
 var _mode := ""  ## "", down, slide, drag
@@ -54,13 +55,29 @@ func _process(dt: float) -> void:
 	for i in cards.size():
 		var f: CardFace = _faces[cards[i].uid]
 		var to := _spot(i)
-		var up: bool = cards[i].uid == front
-		var at := Vector2(to.x, to.y - (90.0 if up else 0.0))
+		var up: bool = cards[i].uid == front or (cards[i].uid == lifted and front < 0.0)
+		var at := Vector2(_held_x(to.x) if cards[i].uid == lifted else to.x, to.y - (90.0 if up else 0.0))
 		f.position = f.position.lerp(at, ease_)
 		f.rotation = lerp_angle(f.rotation, 0.0 if up else to.turn, ease_)
 		f.scale = f.scale.lerp(Vector2.ONE * (1.22 if up else 1.0), ease_)
 		f.modulate.a = move_toward(f.modulate.a, 0.0 if cards[i].uid == out else 1.0, dt * 10.0)
 		f.z_index = 20 if up else i
+
+
+## A card held up is bigger, so at the hand's ends it moves in to stay whole.
+func _held_x(x: float) -> float:
+	var more := CardFace.SMALL.x * 0.11 + 24.0
+	return clampf(x, more, size.x - CardFace.SMALL.x - more)
+
+
+## Where a card held up is on screen.
+func rect(uid: float) -> Rect2:
+	for i in cards.size():
+		if cards[i].uid != uid: continue
+		var f: CardFace = _faces[uid]
+		var big := f.size * 1.22
+		return Rect2(global_position + Vector2(_held_x(_spot(i).x), _spot(i).y - 90.0) + f.pivot_offset * (1.0 - 1.22), big)
+	return Rect2()
 
 
 func _at(x: float) -> float:

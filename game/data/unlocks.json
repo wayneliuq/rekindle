@@ -23,7 +23,7 @@
  {
   "id": "spoils",
   "name": "Spoils",
-  "blurb": "Every boss lets you choose a spoil: a new card, a stronger card or a card to remove. This siege only.",
+  "blurb": "Every boss lets you choose a spoil: a new card, a stronger card or a card to remove. Spoils last until the castle falls.",
   "when": {
    "keys": [
     "b"
@@ -63,7 +63,7 @@
  {
   "id": "birds",
   "name": "Omen birds",
-  "blurb": "A raven sometimes crosses the map while you play. Tap the raven to choose a small bonus.",
+  "blurb": "A raven sometimes crosses the map while you play. Tap the raven to choose a small spoil.",
   "when": {
    "derived": "realms",
    "n": 2

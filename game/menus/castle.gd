@@ -184,6 +184,13 @@ func _head() -> void:
 	_top.add_child(Parts.middle(x))
 
 
+## The button of a tab, or null while that tab is not there.
+func tab_button(id: String) -> Control:
+	var open_ := TABS.filter(func(t): return tab_open(d, t[0]))
+	var i := open_.map(func(t): return t[0]).find(id)
+	return _tabs.get_child(i) if open_.size() > 1 and i >= 0 and i < _tabs.get_child_count() else null
+
+
 func _draw_tabs() -> void:
 	Look.clear(_tabs)
 	var open := TABS.filter(func(t): return tab_open(d, t[0]))

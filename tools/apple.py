@@ -6,6 +6,7 @@
     apple.py clean <folder>     revokes that certificate; builds that were sent keep working
     apple.py testers            makes sure the team's own test group gets every build
     apple.py status             the latest builds: is Apple done with them, and can they be tested
+    apple.py feedback           what testers wrote, sent and crashed on, locked with the public key in READER (one line of base64)
 
 ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 come from the environment."""
 import base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
@@ -146,9 +147,43 @@ def status():
         print(f"Upload {a.get('cfBundleVersion')}: {json.dumps(a.get('state'))}")
 
 
+def feedback():
+    """The logs of a public repository are public, and feedback is not: it is printed so that only the holder of the private key can read it."""
+    reader = base64.b64decode(os.environ["READER"])
+    if b"BEGIN PUBLIC KEY" not in reader: sys.exit("::error::READER is not a public key.")
+    app = call("GET", f"apps?filter[bundleId]={BUNDLE}")["data"][0]["id"]
+    with tempfile.TemporaryDirectory() as at:
+        at = Path(at)
+        out = at / "feedback"
+        out.mkdir()
+        notes = []
+        for what, more in (("Screenshot", ",screenshots"), ("Crash", "")):
+            name = f"betaFeedback{what}Submissions"
+            got = call("GET", f"apps/{app}/{name}?limit=50&sort=-createdDate&include=build&fields[builds]=version&fields[{name}]=createdDate,comment,deviceModel,osVersion,locale,appUptimeInMilliseconds,batteryPercentage,build{more}", may_fail=True)
+            builds = {x["id"]: x["attributes"]["version"] for x in got.get("included", []) if x["type"] == "builds"}
+            for x in got["data"]:
+                a = x["attributes"]
+                a["kind"], a["build"] = what, builds.get(((x.get("relationships") or {}).get("build", {}).get("data") or {}).get("id"))
+                a["files"] = []
+                for i, picture in enumerate(a.pop("screenshots", None) or []):
+                    file = f"{x['id']}-{i}"
+                    with urllib.request.urlopen(picture["url"], timeout=60) as got_: (out / file).write_bytes(got_.read())
+                    a["files"].append(file)
+                if what == "Crash": a["log"] = (call("GET", f"{name}/{x['id']}/crashLog", may_fail=True)["data"] or {}).get("attributes", {}).get("logText")
+                notes.append(a)
+        (out / "notes.json").write_text(json.dumps(notes))
+        subprocess.run(["tar", "-czf", at / "all.tgz", "-C", at, "feedback"], check=True)
+        (at / "pass").write_text(base64.b64encode(os.urandom(32)).decode())
+        (at / "reader.pem").write_bytes(reader)
+        subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-in", at / "all.tgz", "-out", at / "all.enc", "-pass", f"file:{at / 'pass'}"], check=True)
+        subprocess.run(["openssl", "pkeyutl", "-encrypt", "-pubin", "-inkey", at / "reader.pem", "-pkeyopt", "rsa_padding_mode:oaep", "-in", at / "pass", "-out", at / "pass.enc"], check=True)
+        for part in ("pass", "all"): print(f"{part.upper()} " + "\n".join(re.findall(".{1,4000}", base64.b64encode((at / f"{part}.enc").read_bytes()).decode())) + "\nEND")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "testers": testers()
     elif sys.argv[1] == "check": check()
     elif sys.argv[1] == "status": status()
+    elif sys.argv[1] == "feedback": feedback()
     elif sys.argv[1] == "key": Path(sys.argv[2]).write_text(key())
     else: {"prepare": prepare, "clean": clean}[sys.argv[1]](Path(sys.argv[2]))
