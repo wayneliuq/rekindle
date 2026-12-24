@@ -22,7 +22,7 @@
    {
     "rank": 2,
     "name": "Moorings",
-    "text": "The turret nearest to Tallis fires 25% faster while Tallis stands close to it."
+    "text": "The turret nearest to Tallis fires 25% faster while Tallis stands close."
    },
    {
     "rank": 3,
@@ -37,7 +37,7 @@
    {
     "rank": 5,
     "name": "Last Tide",
-    "text": "Once per castle, when the fortress would fall, Tallis drags every enemy back and heals it by 30%. Tallis is then knocked out."
+    "text": "Once per castle, when the fortress would fall, Tallis drags every enemy back and heals the fortress by 30%. Tallis is then knocked out."
    }
   ],
   "lines": {
@@ -57,7 +57,7 @@
   "deed": "Defeat bosses",
   "kit": {
    "Moves": "Follows the wave from behind your turrets, and steps back when enemies come close.",
-   "Attack": "Lobs molten glass at the toughest enemy, until it falls: Burn 1.",
+   "Attack": "Lobs molten glass at the toughest enemy, until that enemy falls: Burn 1.",
    "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
    "Health": "Badly hurt, Brask walks home to rest. At 0% Brask sits out this wave and the next."
   },
@@ -80,7 +80,7 @@
    {
     "rank": 4,
     "name": "Annealing",
-    "text": "A card that costs 4 or more makes the next lob stronger: +50% for each mana it cost."
+    "text": "A card that costs 4 or more makes the next lob stronger: +50% for each mana spent."
    },
    {
     "rank": 5,

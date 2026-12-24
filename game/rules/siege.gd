@@ -1835,7 +1835,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 static func activate_pad(s: Dictionary, i: float) -> void:
 	var f = J.at(s.back, i)
 	if f != null:
-		activate(s, f, i, "it was turned up")
+		activate(s, f, i, "turned up by hand")
 
 
 ## Does an enemy carry this sign?
@@ -2561,7 +2561,7 @@ static func board_line(name: String, s = null) -> String:
 		# Threat only when unusual
 		return "Range " + J.s(u.call(reach_of(s, name))) + " · Health " + fmt_n.call(tower_hp(s, name)) + (" · Enemies attack this turret last" if LOW.has(name) else "")
 	var reach: String = (" · Zone range " + J.s(u.call(reach_of(s, name)))) if fx.get("moat") or fx.get("trench") else ((" · Rubble range " + J.s(u.call(Num.N.rubbleReach))) if WALLS.has(name) else ((" · Trap range " + J.s(u.call(Num.N.trapReach))) if (fx.get("floodgate") or fx.get("spikes")) or fx.get("cinderTrap") else ((" · Range " + J.s(u.call((fx.get("watchReach") if fx.get("watchReach") != null else Num.N.monReach)))) if fx.get("watchFire") else ((" · Range " + J.s(u.call(Num.N.monReach))) if fx.get("mantlet") else ((" · Range " + J.s(u.call(look_reach(fx)))) if fx.get("lookout") else "")))))
-	return ("Goes beside the path and works at once" if fx.get("monument") else "Goes on the path. Enemies can't break it") + reach
+	return ("Goes beside the path and works at once" if fx.get("monument") else "Goes on the path. Enemies can't break Traps") + reach
 
 
 ## Where an enemy is on the map (its path, how far it still has to walk, a small sideways offset).

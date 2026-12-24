@@ -2,7 +2,7 @@
  {
   "word": "Aim",
   "collection": "vaelbrine",
-  "meaning": "Hold the spell and slide it onto the map. The circle shows the spell's range and rings every enemy it will hit. Let go to cast. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
+  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in reach. Let go to cast. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
   "forms": [
    "Aimed"
   ]
@@ -10,7 +10,7 @@
  {
   "word": "Status",
   "collection": "vaelbrine",
-  "meaning": "An effect on an enemy. \"Burn 2\" adds 2 stacks. One card can't stack it past its own number, but different cards add up. Lasts 4s from turrets and Traps, 12s from spells. New stacks restart the timer.",
+  "meaning": "An effect on an enemy. \"Burn 2\" adds 2 stacks. One card can't stack past its own number, but different cards add up. Lasts 4s from turrets and Traps, 12s from spells. New stacks restart the timer.",
   "forms": [
    "Statuses"
   ]
@@ -82,7 +82,7 @@
  {
   "word": "Discount",
   "collection": "vaelbrine",
-  "meaning": "The card costs that much less, down to 1, until you play or discard it."
+  "meaning": "The card costs that much less, down to 1, until played or discarded."
  },
  {
   "word": "Draw",
@@ -138,7 +138,7 @@
  {
   "word": "Lasts",
   "collection": "vaelbrine",
-  "meaning": "How many waves the card works. A Trap or Monument then goes to your discard pile, and the equips on a Trap return to your hand. Play the same card on it to level it up and start its waves over. Several different spells can be active at once. Cast an active spell again to start its waves over."
+  "meaning": "How many waves the card works. A Trap or Monument then goes to your discard pile, and the equips on a Trap return to your hand. Play the same card on the same pad to gain a level and start the waves over. Several different spells can be active at once. Cast an active spell again to start its waves over."
  },
  {
   "word": "Neighbour",
@@ -161,7 +161,7 @@
  {
   "word": "Burn",
   "collection": "vulkrave",
-  "meaning": "Status. Takes damage/second, more for each stack. Each Fire Affinity makes it 3% stronger.",
+  "meaning": "Status. Takes damage/second, more for each stack. Each Fire Affinity makes Burn 3% stronger.",
   "forms": [
    "Burning",
    "Burns"
@@ -170,17 +170,17 @@
  {
   "word": "Scorch",
   "collection": "vulkrave",
-  "meaning": "Status. Loses Armoured, and Burn on it deals +10% per stack."
+  "meaning": "Status. Loses Armoured, and takes 10% more Burn damage for each stack."
  },
  {
   "word": "Cinder",
   "collection": "vulkrave",
-  "meaning": "Status. When it dies, its Burn stacks spread to up to 4 enemies around it."
+  "meaning": "Status. On death, the Burn stacks spread to up to 4 enemies around."
  },
  {
   "word": "Steam",
   "collection": "vulkrave",
-  "meaning": "Burn and Soak on the same enemy burst and hit the enemies around it, harder with more stacks. The burst uses up both. Each enemy can burst once every 4s."
+  "meaning": "Burn and Soak on the same enemy burst and hit the enemies around, harder with more stacks. The burst uses up both. Each enemy can burst once every 4s."
  },
  {
   "word": "Stoke",
@@ -198,12 +198,12 @@
  {
   "word": "All-in",
   "collection": "vulkrave",
-  "meaning": "Spends all your mana. The more ◆ spent, the stronger the card. A turret keeps that strength while it stands. If the card is Stoked, only half the ◆ counts, but its effects are still 3× stronger."
+  "meaning": "Spends all your mana. The more ◆ spent, the stronger the card. A turret keeps that strength until destroyed. If the card is Stoked, only half the ◆ counts, but its effects are still 3× stronger."
  },
  {
   "word": "Heat",
   "collection": "vulkrave",
-  "meaning": "A turret with Heat fires faster the longer it keeps firing, up to twice as fast after 8s. It then Overheats and stops for 3s. On a Trap, Heat makes its Burst come faster in the same way.",
+  "meaning": "A turret with Heat fires faster and faster, up to twice as fast after 8s, then Overheats and stops for 3s. On a Trap, Heat makes its Burst come faster in the same way.",
   "forms": [
    "Overheats"
   ]
@@ -211,7 +211,7 @@
  {
   "word": "Shattering",
   "collection": "vulkrave",
-  "meaning": "Enemy trait. Splits into 2 Shardlings when it dies, each with 30% of its health.",
+  "meaning": "Enemy trait. Splits into 2 Shardlings on death, each with 30% of the health.",
   "forms": [
    "Shardlings"
   ]
@@ -219,7 +219,7 @@
  {
   "word": "Grows",
   "collection": "thornmarch",
-  "meaning": "Gains 1 wave of growth each time you call a wave: about +10% damage and health for a turret, or strength for a Trap. The more it has grown, the less each wave adds. Levelling up keeps the growth. Replacing the card loses it.",
+  "meaning": "Gains 1 wave of growth each time you call a wave: about +10% damage and health for a turret, or strength for a Trap. Each new wave adds a little less than the last. Levelling up keeps the growth. Replacing the card loses the growth.",
   "forms": [
    "Grow",
    "Growth",
@@ -277,7 +277,7 @@
  {
   "word": "Burrowing",
   "collection": "thornmarch",
-  "meaning": "Enemy trait. Digs under part of the path, where nothing can hit it, then comes up further down.",
+  "meaning": "Enemy trait. Digs under part of the path, out of reach, then comes up further down.",
   "forms": [
    "Burrow",
    "Burrows",
@@ -303,17 +303,17 @@
  {
   "word": "Reflex",
   "collection": "vaelbrine",
-  "meaning": "While this card is in your hand, it casts itself for free when its trigger happens. Only one Reflex a wave. You can also cast it yourself for its cost."
+  "meaning": "While in your hand, this card is cast for free when the trigger happens. Only one Reflex a wave. You can also cast the card yourself for its cost."
  },
  {
   "word": "Countdown",
   "collection": "vaelbrine",
-  "meaning": "The spell waits before it works. Countdown 1 works on the next wave. With no number, the spell waits until enemies walk into it."
+  "meaning": "The spell waits before working. Countdown 1 works on the next wave. With no number, the spell waits until enemies walk into the circle."
  },
  {
   "word": "Fuse",
   "collection": "vaelbrine",
-  "meaning": "Turn two cards from your hand or the map into one fused card in your hand. The fused card costs as much as the more expensive of the two. Each Fuse spell says what is Spent: the fused card, the two cards or the spell itself. The rest goes to your discard pile.",
+  "meaning": "Turn two cards from your hand or the map into one fused card in your hand. The fused card costs as much as the more expensive of the two. Each Fuse spell says what is Spent: the fused card, the two cards or the Fuse spell. The rest goes to your discard pile.",
   "forms": [
    "fused",
    "Fused"
