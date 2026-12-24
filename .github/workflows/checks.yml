@@ -52,6 +52,8 @@ jobs:
           - play.gd
           - taps.gd
           - guide.gd
+          - battle.gd
+          - pace.gd
           - cloud.gd
           - saves.gd
           - soak.gd -- 60000 1

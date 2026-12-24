@@ -43,9 +43,9 @@ void fragment() {
 	float on = float(a.x > 0.0 && a.y > 0.0 && a.x < 1.0 && a.y < 1.0 && p.y < floor_y);
 	// keep clear of the gem and the element sign
 	vec2 g = abs(p - (whole ? vec2(0.134, 0.144) : vec2(0.116, 0.120)));
-	vec2 e = p - (whole ? vec2(0.866, 0.133) : vec2(0.884, 0.100));
+	vec2 e = p - (whole ? vec2(0.866, 0.133) : vec2(0.116, 0.400));
 	float free = smoothstep(0.98, 1.06, whole ? g.x / 0.132 + g.y / 0.155 : g.x / 0.175 + g.y / 0.205);
-	if (signed_) free *= smoothstep(whole ? 0.099 : 0.122, whole ? 0.108 : 0.132, length(e));
+	if (signed_) free *= smoothstep(whole ? 0.099 : 0.112, whole ? 0.108 : 0.122, length(e));
 
 	float ph = dot(foil_light.xy, vec2(1.1, 0.8)) + foil_light.z + place + dot(p, vec2(0.75, 0.55)) + n2(p * 3.2) * 0.22;
 	float pass = 0.5 + 0.5 * sin(ph * TAU);  // the band of light that crosses the card

@@ -33,11 +33,12 @@ func build(c: Castle, box: VBoxContainer) -> void:
 		return float(v) if v is float or v is int else 99.0
 	list.sort_custom(func(a, b): return [Look.TYPE_ORDER.get(a.type, 9), cost.call(a), a.name] < [Look.TYPE_ORDER.get(b.type, 9), cost.call(b), b.name])
 	var grid := Parts.grid()
+	var names := list.map(func(x): return x.name)
 	for x in list:
 		var rank := Meta.rank_of(m, x.name)
 		var face := CardFace.small(x.name, J.s(Cards.ranked_cost(x.name, rank)), Words.chips(c.next, x.name))
 		face.show_card(J.mix([face.data, { "poor": not deck.has(x.name), "wait": "Rank " + J.s(rank) if rank > 1.0 else "" }]))
-		grid.add_child(Parts.tile(face, c.show_card.bind(x.name), counter(c, x.name, deck, c.refresh, true)))
+		grid.add_child(Parts.tile(face, c.show_card.bind(x.name, names), counter(c, x.name, deck, c.refresh, true)))
 	box.add_child(grid)
 	_foot(c, deck)
 

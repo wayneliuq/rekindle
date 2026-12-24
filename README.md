@@ -41,7 +41,7 @@ godot --headless -s tests/parity.gd -- screens     # the numbers and previews th
 godot --headless -s tests/parity.gd -- sieges 0 5  # the first five sieges
 ```
 
-`godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/saves.gd` loads damaged, cut and old saves and plays on. `tests/screens.gd` photographs every screen; all three say at the top how to run them without touching your save.
+`godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/battle.gd` checks how a battle feels: speeds, aim, splash, spoils and swiping. `tests/pace.gd` plays the tutorial as a beginner and measures that it stays under five minutes. `tests/saves.gd` loads damaged, cut and old saves and plays on. `tests/screens.gd` photographs every screen; all three say at the top how to run them without touching your save.
 
 `godot --headless -s tests/play.gd` plays all three realms past their last boss and saves and loads on the way, in about a minute. `tests/soak.gd` taps and drags at random through many castles, looking for errors, freezes and growing memory. All of them run on GitHub for every pull request, and `.github/workflows/ios.yml` builds the iPhone app and starts it in the simulator.
 
@@ -57,4 +57,4 @@ Each siege replays the same inputs as the web game and compares the state at eve
 
 ## License
 
-The code is open source under the [MIT license](LICENSE). The art, music, story and name are [not](LICENSE-ART.md): all rights reserved. The fonts, Rubik and Grenze Gotisch, are under the SIL Open Font License; their texts sit beside them in `game/ui/fonts/`.
+The code is open source under the [MIT license](LICENSE). The art, music, story and name are [not](LICENSE-ART.md): all rights reserved. The fonts, Grenze Gotisch and Grenze (changed by `tools/make_font.py` and named Rekindle Text), are under the SIL Open Font License; their texts sit beside them in `game/ui/fonts/`.

@@ -1,11 +1,12 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
+import make_signs
 from pixel import slug, smooth
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,6 +159,44 @@ class Realm:
         print(self.home, sum(f.stat().st_size for f in self.out.rglob("*") if f.is_file()) // 1024, "KB")
 
 
+def halls():
+    """The hall inside each realm's castle, behind the menus."""
+    for n in (1, 2, 3):
+        im = Image.open(PREMIUM.parents[1] / f"mobile-game/fort/realm{n}.webp").convert("RGB")
+        h = round(im.height * 1024 / im.width)
+        im.resize((1024, h), Image.LANCZOS).crop((0, 0, 1024, 2225)).save(ROOT / f"game/art/realm{n}/hall.webp", quality=90, method=6)
+        (ROOT / f"game/art/realm{n}/hall.webp.import").write_text(BASIS % f"realm{n}/hall.webp")
+
+
+def height():
+    """How high each map is at each point, so the game can hide what stands behind a bank, a rock or a wall. The heights of black and white are in Road.HEIGHT."""
+    for n in (1, 2, 3):
+        Image.open(PREMIUM.parents[1] / f"mobile-game/depth/realm{n}.png").resize((780, 1059), Image.BOX).save(ROOT / f"game/art/realm{n}/height.png")
+        (ROOT / f"game/art/realm{n}/height.png.import").write_text(BASIS.split("compress/mode")[0] % f"realm{n}/height.png" + "compress/mode=0\nmipmaps/generate=false\ndetect_3d/compress_to=0\n")  # exact, because the game reads it too
+
+
+def turn():
+    """Turrets that aim: one sheet each with a row per direction, in place of the sheet that always faces one way. See PREMIUM/turn/turn.json."""
+    src = PREMIUM / "turn"
+    if not src.exists(): src = PREMIUM.parents[1] / "mobile-game/turn"
+    sheets = json.loads((src / "turn.json").read_text())
+    for n in (1, 2, 3):
+        r = Realm.__new__(Realm)
+        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        man = json.loads((r.out / "manifest.json").read_text())
+        for name, m in sheets.items():
+            old = man["turrets"].get(name)
+            if not old: continue
+            to = f"turrets/{slug(name)}-turn.webp"
+            shutil.copy(src / m["file"], r.out / to)
+            r.basis(to)
+            for f in {old["file"], *(c["file"] for c in old.get("clips", {}).values())} - {to}:
+                for end in ("", ".import"): (r.out / (f + end)).unlink(missing_ok=True)
+            man["turrets"][name] = {"file": to, "cols": m["cols"], "rows": m["rows"], "idle": 1, "fire": m["frames"][-1] + 3, "ax": m["ax"], "ay": m["ay"], "unit": m["unit"],
+                                    "turn": {"muzzle": m["muzzle"], "frames": m["frames"], "shot": m["shot"]}}
+        (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
+
+
 def realm1():
     r = Realm(1)
     for d in ("icons", "ui"): (r.out / d).mkdir(exist_ok=True)
@@ -169,6 +208,7 @@ def realm1():
     shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", r.out / "ui/card-front-neutral.webp")
     shutil.copy(PREMIUM / "vulkrave/cards/img/front_fire_c.webp", r.out / "ui/card-front-fire.webp")
     shutil.copy(PREMIUM / "thornmarch/cards/img/front_earth_c.webp", r.out / "ui/card-front-earth.webp")
+    make_signs.paint(r.out / "ui")
     shutil.copy(page / "B_back_c.webp", r.out / "ui/card-back.webp")
     meta = json.loads((tur / "meta.json").read_text())
     for key, name in TURRETS.items():  # here both motions are in one sheet
@@ -228,4 +268,7 @@ def foil(out: Path):
 
 for n, make in enumerate((realm1, realm2, realm3)):
     if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
+if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
+if "height" in sys.argv[3:] or not sys.argv[3:]: height()
+if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
 if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")

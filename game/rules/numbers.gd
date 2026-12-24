@@ -23,6 +23,8 @@ static func boot() -> void:
 		"nearWalls": 25.0,
 		"moatAt": 30.0,
 		"splashRatio": 0.6,
+		"splash": 7.0,  # the circle a Splash shot hits, in map units; the picture is drawn this big
+		"bigSplash": 12.0,
 		# waves are turns: the player calls each wave; a call gives mana and cards
 		"spawnWindow": 16.0,
 		"manaPerWave": 2.0,
@@ -85,6 +87,9 @@ static func boot() -> void:
 		"rangedWallY": 10.0,
 		"rangedAtk": 0.6,
 		"rangedWalk": 0.5,
+		"rangedStand": 12.0,
+		"rangedUnhit": 5.0,
+		"rangedGoOn": 3.0,
 		# ranges are whole numbers of range units on cards (1 unit = 10 map units; the field is 100 tall, 60 wide, so 8 covers about all of it)
 		"rangeUnit": 10.0,
 		"range": { "single": 30.0, "splash": 30.0, "multi": 30.0, "pierce": 40.0, "bigsplash": 50.0 },
@@ -174,6 +179,13 @@ static func boot() -> void:
 		"crowdMobs": 1.5,
 		"crowdHp": 0.75,
 		"eliteHp": 6.0,
+		# the skip a new castle may start with
+		"aheadShare": 0.55,
+		"aheadFrom": 5.0,
+		"aheadMana": 45.0,
+		"aheadDraws": 18.0,
+		"aheadLevel": 1.0,
+		"aheadPays": 3.0,
 		"musterBuffer": 100.0,
 		"musterMargin": 5.0,
 		"spoilEvery": 5.0,

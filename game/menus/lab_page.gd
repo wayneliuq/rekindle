@@ -1,6 +1,7 @@
 class_name LabPage
 extends RefCounted
-## The Laboratory: the skill tree, and research that keeps running while the game is closed. Both apply from the next castle.
+## The Laboratory: the skill tree, and research that keeps running while the game is closed. Both work at once,
+## also in the siege being fought.
 
 var part := "skills"
 var _jobs := []  ## running projects on screen: [key, bar, time left, how long it takes]
@@ -39,7 +40,7 @@ func _skills(c: Castle, box: VBoxContainer) -> void:
 	var free := Meta.points_free(m, d.level)
 	var spent := Meta.points_spent(m)
 	var price := Meta.respec_price(m)
-	var points := Look.fill(Look.deal([Parts.plural(free, "point")], func(): c.play.explain(Parts.plural(free, "skill point"), ["You get 1 skill point every %s levels, up to level %s." % [J.s(Num.N.levelsPerPoint), J.s(Meta.level_cap(m))], "Skills apply from your next castle."]), false, 48))
+	var points := Look.fill(Look.deal([Parts.plural(free, "point")], func(): c.play.explain(Parts.plural(free, "skill point"), ["You get 1 skill point every %s levels, up to level %s." % [J.s(Num.N.levelsPerPoint), J.s(Meta.level_cap(m))], "Skills work at once, also in the battle you are fighting."]), false, 48))
 	var top := Parts.line([points, Parts.grow(Control.new())])
 	if spent: top.add_child(Look.off(Look.deal(["Reset", J.loc(price), "@embers"] if price else ["Reset"], _reset.bind(c, price), false, 36), d.embers < price))
 	c.bar.add_child(top)
@@ -53,7 +54,7 @@ func _skills(c: Castle, box: VBoxContainer) -> void:
 		var grid := Parts.pairs()
 		for sk in t.skills:
 			var have: float = J.nn(m.skills.get(sk.name), 0.0)
-			var last := [Parts.pill([J.s(sk.points), "@skills"], Meta.can_learn(m, d.level, sk.name) == null)]
+			var last := [_spend(c, ["Learn ", J.s(sk.points), "@skills"], _learn.bind(c, sk.name), Meta.can_learn(m, d.level, sk.name) == null)]
 			if have >= sk["max"]: last = [Look.label("Learned", 34, Look.GREEN, Look.bold)]
 			elif sk["max"] > 1.0: last.append(Look.label("%s/%s" % [J.s(have), J.s(sk["max"])], 34, Look.DIM))
 			grid.add_child(Parts.entry(sk.name, Words.icons(sk.text, 34), last, _skill.bind(c, sk), not open))
@@ -113,14 +114,21 @@ func _research(c: Castle, box: VBoxContainer) -> void:
 		if key:
 			var bar := Parts.bar(0.0, Look.SEA, 18)
 			var left := Look.label("", 34, Look.SEA, Look.bold)
-			grid.add_child(Parts.entry(p.name, _gain(m, p.name), [Parts.middle(bar), left], press))
+			grid.add_child(Parts.entry(p.name, _gain(m, p.name), [Parts.middle(bar), left, _spend(c, [J.loc(Meta.rush_price(m, key)), "@embers"], _rush.bind(c, key), d.embers >= Meta.rush_price(m, key))], press))
 			_jobs.append([key, bar, left, time])
 		else:
 			var price := Meta.research_price(m, p.name)
 			var ready: bool = m.emberEarned >= Meta.RESEARCH_UNLOCK and slot != null and d.embers >= price
-			grid.add_child(Parts.entry(p.name, _gain(m, p.name), [Parts.pill([J.loc(price), "@embers"] if price else ["Free"], ready), Look.icon("timer", 34), Look.label(Parts.clock(time), 34, Look.DIM)], press))
+			grid.add_child(Parts.entry(p.name, _gain(m, p.name), [_spend(c, [J.loc(price), "@embers"] if price else ["Free"], _start.bind(c, p.name), ready), Look.icon("timer", 34), Look.label(Parts.clock(time), 34, Look.DIM)], press))
 	box.add_child(grid)
 	tick(c)
+
+
+## A price that buys at one tap, on the entry it belongs to. The entry around it explains.
+static func _spend(_c: Castle, words: Array, press: Callable, ready: bool) -> Button:
+	var b := Look.deal(words, press, ready, 34)
+	b.custom_minimum_size.y = 76
+	return Look.off(b, not ready)
 
 
 static func _running(m: Dictionary, name: String) -> String:
@@ -145,7 +153,7 @@ func _project(c: Castle, name: String) -> void:
 		var rush := Meta.rush_price(m, key)
 		c.pop.act(Look.off(Look.deal(["Finish now", J.loc(rush), "@embers"], func(): c.pop.close(); _rush(c, key), true), c.d.embers < rush))
 		return
-	c.pop.say("Takes %s, also while the game is closed. Applies from your next castle." % Parts.clock(Meta.research_time(m, name)), 36, Look.DIM)
+	c.pop.say("Takes %s, also while the game is closed. It works as soon as it is done." % Parts.clock(Meta.research_time(m, name)), 36, Look.DIM)
 	if m.emberEarned < Meta.RESEARCH_UNLOCK: return
 	if Meta.free_job_slot(m) == null: c.pop.say("Another project is running.", 36, Look.CORAL)
 	else:

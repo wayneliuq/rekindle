@@ -6,9 +6,9 @@ const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "heal
 const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e") }
 ## What each element's Affinity gives.
 const PERKS := {
-	"Water": { "name": "Swell", "icon": "soak", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
-	"Fire": { "name": "Blaze", "icon": "burn", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
-	"Earth": { "name": "Early Harvest", "icon": "grows", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
+	"Water": { "name": "Swell", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
+	"Fire": { "name": "Blaze", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
+	"Earth": { "name": "Early Harvest", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.
@@ -51,6 +51,7 @@ static func rank_of(s: Dictionary, name: String) -> float:
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
 static func _fill(s: Dictionary, name: String, text: String, line: float, pad: float) -> String:
 	if not text.contains("{"): return text
+	if not _number: boot()
 	var fx = Cards.FX.get(name)
 	var trap: bool = J.g(fx, "k") == "fort"
 	var k: float = 1.0 if trap else Siege.text_scale(s, name, pad)
@@ -121,6 +122,23 @@ static func _statuses(on: Variant) -> Array:
 
 
 ## The numbers a card shows, as they land now. Every one comes from the same model the battle uses.
+## What Temper would change on this card: its numbers now and after, or nothing.
+static func tempers(s: Dictionary, name: String) -> Array:
+	var had: Array = s.sp.tempered
+	s.sp.tempered = had.filter(func(n): return n != name)
+	var before := chips(s, name)
+	var said := now_text(s, name)
+	s.sp.tempered = s.sp.tempered + [name]
+	var after := chips(s, name)
+	var says := now_text(s, name)
+	s.sp.tempered = had
+	var out := []
+	for i in mini(before.size(), after.size()):
+		if before[i].t != after[i].t: out.append(after[i].merged({ "t": "%s → %s" % [before[i].t, after[i].t] }, true))
+	if out.is_empty() and said != says: out = after
+	return out
+
+
 static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	var fx = Siege.fx_of(s, name)
 	if fx == null: return []

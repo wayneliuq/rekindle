@@ -199,7 +199,7 @@ static func siege_names(s: Dictionary) -> Array:
 static func roll_temper_burn(s: Dictionary):
 	# Burn: about 1 pick in 6 offers it, and it removes ANY card the player chooses (name '' = your choice)
 	if s.r.next() >= Num.N.burnShare:
-		var names: Array = siege_names(s).filter(func(n: String): return (not s.sp.tempered.has(n)))
+		var names: Array = siege_names(s).filter(func(n: String): return (not s.sp.tempered.has(n)) and (Siege.one_pace or not Words.tempers(s, n).is_empty()))
 		if not names.size():
 			return null
 		return { "t": "temper", "name": names[s.r.pick(names.size())] }
@@ -211,8 +211,21 @@ static func roll_flask(s: Dictionary):
 	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id } if fl.size() else null
 
 
+## Whether a relic can do anything in this siege.
+static func works(s: Dictionary, id: String) -> bool:
+	var own := siege_names(s)
+	match id:
+		"lamp": return s.hero.on
+		"cup": return J.t(s.sp.cfg.get("flasks"))
+		"plumb", "oathstone": return own.any(func(n): return J.g(Siege.fx_of(s, n), "k") == "fort")
+		"locket": return own.any(func(n): return Words.now_text(s, n).contains("Burn"))
+		"chain": return own.any(func(n): return Words.now_text(s, n).contains("Drag"))
+		"conch", "glassheart": return own.any(func(n): return J.g(Siege.fx_of(s, n), "k") == "spell")
+	return true
+
+
 static func roll_heirs(s: Dictionary) -> Array:
-	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return (not s.sp.heirs.has(id)))
+	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return (not s.sp.heirs.has(id)) and (Siege.one_pace or works(s, id)))
 	var out: Array = []
 	var downs: float = 0.0
 	while (out.size() < 3.0) and pool.size():
@@ -284,6 +297,11 @@ static func offer_spoils(s: Dictionary, from: String, wave = null, boss = null):
 	return p
 
 
+## The Shards a spoil pays when it is left. Those of a head start pay none.
+static func worth(p: Dictionary) -> float:
+	return 0.0 if p.get("early") else 10.0 if p.from == "hoard" else 3.0
+
+
 # ---------------- taking a pick ----------------
 ## Take offer `oi` of pick `pi` (oi = -1 skips it for Shards). A Burn needs `burn`, the card the player chose.
 static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
@@ -292,11 +310,11 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
 	if (not (p != null)) or s.over:
 		return false
 	var o = J.at(p.offers, oi)
-	if ((J.g(o, "t") == "burn") and (not o.name)) and (not burnable(s).has(burn)):
+	if ((J.g(o, "t") == "burn") and (not o.name)) and (not (find_card(s, burn.uid) if burn is Dictionary else burnable(s).has(burn))):
 		return false
 	J.splice(s.sp.picks, pi, 1.0, [])
 	if oi < 0.0:
-		s.sp.shards += 10.0 if (p.from == "hoard") else 3.0
+		s.sp.shards += worth(p)
 		Ledger.note(s.led, "sp:skip")
 		return true
 	var o_2 = J.at(p.offers, oi)
@@ -314,7 +332,10 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
 	elif o_2.t == "temper":
 		temper(s, o_2.name)
 	elif o_2.t == "burn":
-		burn_card(s, (o_2.name if o_2.name else burn))
+		if burn is Dictionary:
+			remove_card(s, burn.uid)
+		else:
+			burn_card(s, (o_2.name if o_2.name else burn))
 	elif o_2.t == "heir":
 		add_heir(s, o_2.id)
 	elif o_2.t == "flask":
@@ -356,6 +377,42 @@ static func burn_card(s: Dictionary, name: String) -> void:
 			Ledger.note(s.led, "sp:burn")
 			top(s)
 			return
+
+
+## Every card of this siege by where it is, for the player to choose one to remove: [place, cards].
+static func places(s: Dictionary) -> Array:
+	var on_map: Array = []
+	for t in s.slots:
+		if t != null: on_map.append_array(J.cat([[t.card], t.copies, t.equips]))
+	for f in s.back:
+		if f != null: on_map.append_array(J.cat([[f.card], f.copies, J.nn(f.get("gear"), [])]))
+	return [["In your hand", s.hand], ["On the map", on_map.filter(func(c): return c.get("built") != false)], ["Draw deck", s.deck], ["Discard pile", s.discard]]
+
+
+static func find_card(s: Dictionary, uid: float) -> bool:
+	return places(s).any(func(p): return p[1].any(func(c): return c.uid == uid))
+
+
+## Takes one card out of this siege at once, wherever it is. What was built with it goes: the rest of that pad's cards, its copies
+## and equips, are discarded.
+static func remove_card(s: Dictionary, uid: float) -> void:
+	var is_it := func(c): return c.uid == uid
+	for i in s.slots.size():
+		var t = s.slots[i]
+		var f = s.back[i]
+		if t != null and t.equips.any(is_it):
+			t.equips = t.equips.filter(func(c): return c.uid != uid)
+			Siege.rehp(s, t)
+		elif t != null and (is_it.call(t.card) or t.copies.any(is_it)):
+			Siege.clear_tower(s, i)
+			for e in s.enemies:
+				if e.get("tgt") == i: e.tgt = null
+		elif f != null and J.nn(f.get("gear"), []).any(is_it): f.gear = f.gear.filter(func(c): return c.uid != uid)
+		elif f != null and (is_it.call(f.card) or f.copies.any(is_it)): Siege.clear_fort(s, i)
+	for pile in ["deck", "discard", "hand"]: s[pile] = s[pile].filter(func(c): return c.uid != uid)
+	s.sp.burned += 1.0
+	Ledger.note(s.led, "sp:burn")
+	top(s)
 
 
 static func top(s: Dictionary) -> void:

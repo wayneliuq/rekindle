@@ -65,7 +65,12 @@ func shot(name_: String) -> void:
 ## Lets time pass until this step shows.
 func comes(step: String, most := 4000) -> bool:
 	for i in most:
+		play.d.tut.erase("clock")  # how long it may take is for pace.gd
+		for x in play.s.slots: if x: x.hp = x["max"]  # a lost turret would only put its lessons off
 		await process_frame
+		if play.s.sp.picks and not guide.visible:  # a spoil won on the way
+			play.s.sp.picks.clear()
+			play.sheet.close()
 		if guide.visible and (play.sheet.visible or play.tip.visible): ok("nothing is taught under a panel (%s)" % guide.step, false); return false
 		if guide.visible and guide.step == step and guide._age > 0.9:
 			ok("%s: %s" % [step, guide.view.words], guide.view.words.split(" ").size() <= 14)
@@ -117,7 +122,7 @@ func _run() -> void:
 	if await comes("cast"):
 		await drag(guide.view.from, guide.view.to)
 		ok("the spell is cast", s.spellsCast > 0.0 and not play.d.tut.get("try-cast"))
-	s.wave = 7.0
+	s.wave = 4.0
 	s.enemies.clear(); s.queue.clear()
 	for k in [["Trap", "trap"], ["", "next"], ["Monument", "monument"]]:
 		if k[0]: play.refresh(); give(k[0])
@@ -137,11 +142,13 @@ func _run() -> void:
 		while Siege.over_hand(s) > 0.0 and play.discarding: await tap(Vector2(600, play.size.y - 200))
 		ok("the hand fits again", Dynasty.learned(play.d, "salvage"))
 	s.hand = s.hand.slice(0, 3)
-	Dynasty.learn(play.d, "equips"); play.d.tut["try-equip"] = true
+	s.wave = 5.0
+	play.d.tut.erase("equips")
 	give("Equip")
 	if await comes("equip"):
 		await drag(guide.view.from, guide.view.to)
 		ok("the turret has it", s.slots.any(func(x): return x != null and J.arr(x.get("equips"))))
+	Dynasty.learn(play.d, "affinity")
 	play.d.level = 30.0
 	s.enemies.clear(); s.queue.clear()
 	play.d.tut.erase("ranged")

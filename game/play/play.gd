@@ -180,7 +180,7 @@ func start_siege(resume := false) -> void:
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
 func new_siege() -> Dictionary:
 	var m: Dictionary = d.meta
-	return Siege.new_siege({ "seed": J.u32(J.xor(J.now(), d.sieges * 7919.0)), "level": d.level, "startWave": Dynasty.muster_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
+	return Siege.new_siege({ "seed": J.u32(J.xor(J.now(), d.sieges * 7919.0)), "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
 		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
@@ -221,7 +221,7 @@ func _deck() -> Array:
 		return l == null or Dynasty.learned(d, l))
 
 
-func finish_siege() -> void:
+func finish_siege(moved := false) -> void:
 	if ended: return
 	for m in [sheet, tip]: m.close()
 	if castle.visible: castle.close()
@@ -229,7 +229,7 @@ func finish_siege() -> void:
 	place = [Dynasty.castle_name(d), d.year]
 	ended = Dynasty.end_siege(d, s, s.r.seed)
 	var beaten: bool = ended.realmOpened != ""
-	if d.sieges >= 1.0: Dynasty.learn(d, "shop")
+	if d.sieges >= 1.0: for l in ["shop", "deck"]: Dynasty.learn(d, l)
 	Dynasty.save_dynasty(d)
 	J.erase_text(SIEGE_KEY)
 	Cloud.touched = true
@@ -237,16 +237,16 @@ func finish_siege() -> void:
 	paused = false
 	_told.clear()
 	_hush()
-	Sound.play("fallen")
-	await get_tree().create_timer(1.1).timeout
-	_show_fall(beaten)
+	Sound.play("learn" if moved else "fallen")
+	await get_tree().create_timer(0.3 if moved else 1.1).timeout
+	_show_fall(beaten, moved)
 
 
-func _show_fall(beaten: bool) -> void:
+func _show_fall(beaten: bool, moved := false) -> void:
 	if ended.is_empty(): return
 	sheet.page(false)
 	var first_win: bool = beaten or ended.gemFor.has(Siege.REALM_BOSS[s.realm] + " (realm cleared)")  # the last realm opens no other
-	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if first_win else "The castle has fallen", 96)
+	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if first_win else "You move on" if moved else "The castle has fallen", 96)
 	sheet._box.add_child(HomePage.prepare_button(d, castle.open))
 	if ended.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
@@ -349,13 +349,20 @@ func _income() -> void:
 	elif a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
 
 
-## Finishes research whose time is up. It counts from the next castle.
+## What was learned, researched or ranked up works at once in the siege being fought.
+func study() -> void:
+	if s and not ended: Siege.study(s, d.meta.skills, d.meta.research, d.meta.ranks, Deeds.chronicle_effects(d))
+
+
+## Finishes research whose time is up. It works at once.
 func check_research() -> void:
+	study()
 	for i in 2:
 		var done = Meta.tick_research(d.meta, J.now())
 		if done == null: continue
 		if d.away: d.away.research.append(done)
 		else: _news.append(["research", "%s is now level %s" % [done, J.s(Meta.lv(d.meta, done))]])
+		study()
 		Dynasty.save_dynasty(d)
 
 
@@ -542,7 +549,7 @@ func _on_hud(what: String) -> void:
 				tip.say("[b]%s[/b]  %s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38, Look.PAPER, Callable(), false)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
-		"lasting": _show_card(arg)
+		"lasting": _show_card(arg, -1.0, s.lasting.map(func(l): return l.name))
 		_: _explain_counter(what)
 	refresh()
 
@@ -635,7 +642,7 @@ func _on_card(uid: float) -> void:
 			_call()
 		refresh()
 		return
-	_show_card(s.hand[i].name, uid)
+	_show_card(s.hand[i].name, uid, hand.cards.map(func(c): return c.uid))
 
 
 func _index(uid: float) -> int:
@@ -728,14 +735,18 @@ func _on_closed() -> void:
 
 
 # ---------------- panels ----------------
-func _show_card(name: String, uid := -1.0) -> void:
+## One card whole. `among` is what a swipe goes through: uids of the hand, or names of a list.
+func _show_card(name: String, uid := -1.0, among := []) -> void:
 	var i := _index(uid)
-	var box := sheet.page(true, true, 0.8)
-	var cost: String = _cost(s.hand[i]) if i >= 0 else J.s(Cards.CARD[name].cost)
-	CardFace.page(box, s, name, cost, keyword)
+	var held := i >= 0
+	var all := J.once(among) if among.has(uid if held else name) else [uid if held else name]
+	var cost := func(at: int) -> String: return _cost(s.hand[_index(all[at])]) if held else J.s(Cards.CARD[all[at]].cost)
+	var named := func(at: int) -> String: return s.hand[_index(all[at])].name if held else all[at]
+	sheet.page(true, true, 0.8)
+	CardFace.page(sheet, s, all, all.find(uid if held else name), named, cost, keyword, func(to: int): _show_card(named.call(to), all[to] if held else -1.0, all))
 	sheet.tags(Words.spoiled(s, name), keyword)
 	if i >= 0:
-		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % cost, 38, Look.CORAL)
+		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % _cost(s.hand[i]), 38, Look.CORAL)
 		var gain := J.s(Siege.salvage_mana(s))
 		sheet.act(Look.deal(["Discard for +" + gain, "@mana"], func():
 			var at := _index(uid)
@@ -765,7 +776,30 @@ func _show_pad(i: int) -> void:
 	if on.lvl < Num.N.mergeMaxLvl: sheet.say("Play another %s here to level it up." % name, 34, Look.DIM)
 
 
+## A castle that isn't the first may skip the waves that are too easy for it. Asked once, before anything else.
+func _show_ahead() -> void:
+	var to: float = s.aheadTo
+	sheet.page(false)
+	sheet.head("Where do you start?")
+	sheet.say("Skip to wave %s and get" % J.s(to), 40)
+	var spoils := Siege.ahead_spoils(s, to).size()
+	sheet.totals([[str(spoils), "spoil" if spoils == 1 else "spoils", "spoils"], [J.s(Siege.ahead_mana(to)), "mana", "mana"], [J.s(Siege.ahead_draws(to)), "new cards", "cards"]])
+	sheet.say("Each card you play draws a new one. Use the mana before the wave starts.", 40)
+	sheet.row([Look.button("Wave 1", _start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), _start_at.bind(to), true)])
+
+
+func _start_at(wave: float) -> void:
+	s.aheadTo = 1.0
+	Siege.skip_ahead(s, wave)
+	sheet.close()
+	save()
+	refresh()
+
+
 func _bonus_check() -> void:
+	if s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0:
+		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: _show_ahead()
+		return
 	var n: int = s.sp.picks.size()
 	if n > _bonus_seen and Time.get_ticks_msec() > _banner_until and not sheet.visible and _drag < 0.0:
 		_bonus_seen = n
@@ -784,7 +818,7 @@ func _show_bonus() -> void:
 		var take := func() -> void: _take(oi)
 		match o.t:
 			"card": sheet.offer(Art.card(o.name), o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), _with_cost(o.name), take, keyword, false, ["Borrowed"])
-			"temper": sheet.offer(Art.card(o.name), o.name, "Every copy is %s× stronger" % str(Spoils.TEMPER), Words.rules(Words.now_text(s, o.name), 35), Words.chips(s, o.name), take, keyword, false, ["Tempered"])
+			"temper": sheet.offer(Art.card(o.name), o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
 			"burn": sheet.offer(Art.card(o.name) if o.name else Art.icon("cards"), o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
 			"heir":
 				var h: Dictionary = Spoils.HEIR[o.id]
@@ -792,14 +826,14 @@ func _show_bonus() -> void:
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
 				sheet.offer(Art.icon("flask"), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
-	var shards := 10 if p.from == "hoard" else 3
-	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"], func(): _take(-1))])
+	var shards := int(Spoils.worth(p))
+	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], func(): _take(-1))])
 
 
-func _take(oi: int, burn := "") -> void:
+func _take(oi: int, burn = null) -> void:
 	var o = J.at(s.sp.picks[0].offers, oi)
 	if o and o.t == "burn" and not o.name and not burn:
-		_show_list("Remove a card", (s.deck + s.discard + s.hand).map(func(c): return c.name), "Tap the card to take out of this siege.", func(n): _take(oi, n))
+		_show_remove(oi)
 		return
 	Spoils.take_pick(s, 0.0, oi, burn)
 	sheet.close()
@@ -808,21 +842,38 @@ func _take(oi: int, burn := "") -> void:
 	refresh()
 
 
-## Cards as a list to read and compare. `pick` gets the name of a tapped card; without it a tap opens the card.
-func _show_list(title: String, names: Array, note: String, pick := Callable()) -> void:
-	sheet.page(true, false, 0.72, not pick.is_valid())
+## Every card of this siege, by where it is. The one tapped leaves at once.
+func _show_remove(oi: int) -> void:
+	sheet.page(true, false, 0.72, false)
+	sheet.head("Remove a card", 76)
+	for p in Spoils.places(s):
+		if p[1].is_empty(): continue
+		sheet._box.add_child(Look.label("%s (%d)" % [p[0], p[1].size()], 40, Look.GOLD, Look.bold))
+		var many := {}
+		for c in p[1]: many.get_or_add(c.name, []).append(c.uid)
+		for n in _in_order(many.keys()):
+			sheet.offer(Art.card(n), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", _with_cost(n), func(): _take(oi, { "uid": many[n][0] }))
+	sheet.act(Look.button("Back", _show_bonus))
+
+
+## The hand's order: by type, cost and name.
+func _in_order(list: Array) -> Array:
+	list.sort_custom(func(a, b): return [Look.TYPE_ORDER.get(Cards.CARD[a].type, 9), str(Cards.CARD[a].cost), a] < [Look.TYPE_ORDER.get(Cards.CARD[b].type, 9), str(Cards.CARD[b].cost), b])
+	return list
+
+
+## Cards as a list to read and compare. A tap opens the card.
+func _show_list(title: String, names: Array, note: String) -> void:
+	sheet.page()
 	sheet.head("%s (%d)" % [title, names.size()], 76)
 	if note: sheet.say(note, 36, Look.DIM)
 	var many := {}
 	for n in names: many[n] = many.get(n, 0) + 1
-	var list := many.keys()
-	list.sort_custom(func(a, b): return [Look.TYPE_ORDER.get(Cards.CARD[a].type, 9), str(Cards.CARD[a].cost), a] < [Look.TYPE_ORDER.get(Cards.CARD[b].type, 9), str(Cards.CARD[b].cost), b])
+	var list := _in_order(many.keys())
 	for n in list:
 		var press := func() -> void:
-			if pick.is_valid(): pick.call(n)
-			else: _show_card(n)
+			_show_card(n, -1.0, list)
 		sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 else ""), Words.type_line(s, n), Words.icons(Words.now_text(s, n), 35), _with_cost(n), press, keyword, false, Words.spoiled(s, n))
-	if pick.is_valid(): sheet.act(Look.button("Back", _show_bonus))
 
 
 ## A card's number chips with its cost in front.

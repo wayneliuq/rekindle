@@ -89,6 +89,12 @@ static func icon(name: String) -> Texture2D:
 	return tex("icons/%s.png" % name)
 
 
+## The hall inside a realm's castle, behind the menus.
+static func hall(realm: float) -> Texture2D:
+	var own := tex("realm%d/hall.webp" % (int(realm) + 1))
+	return own if own else tex("realm1/hall.webp")
+
+
 static func card(name: String) -> Texture2D:
 	var file := "cards/%s.webp" % slug(art_name(name))
 	for r in REALMS:
@@ -121,14 +127,26 @@ static func foe(e: Dictionary, realm: float) -> Dictionary:
 	return man.foes[FOES[int(realm)].mob]
 
 
-## Draws frame `i` of a sheet with its foot on `at` (art units), `k` times its own size.
-static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 1.0, tint := Color.WHITE) -> void:
+## Draws frame `i` of a sheet with its foot on `at` (art units), `k` times its own size. `thrown` lifts it off the ground (y) and
+## leans it to the side (x, as a share of its height).
+static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 1.0, tint := Color.WHITE, thrown := Vector2.ZERO) -> void:
 	if piece.is_empty(): return
 	var t := tex(piece.file)
 	if t == null: return
 	var cell := t.get_size() / Vector2(piece.cols, piece.rows)
 	var unit: float = k / piece.unit
-	c.draw_texture_rect_region(t, Rect2(at - Vector2(piece.ax, piece.ay) * unit, cell * unit), Rect2(Vector2(i % int(piece.cols), i / int(piece.cols)) * cell, cell), tint)
+	var box := Rect2(at - Vector2(piece.ax, piece.ay) * unit, cell * unit)
+	var part := Rect2(Vector2(i % int(piece.cols), i / int(piece.cols)) * cell, cell)
+	if thrown == Vector2.ZERO:
+		c.draw_texture_rect_region(t, box, part, tint)
+		return
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for p in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
+		var q: Vector2 = box.position + box.size * p
+		pts.append(q + Vector2((at.y - q.y) * thrown.x, -thrown.y))
+		uvs.append((part.position + part.size * p) / t.get_size())
+	c.draw_colored_polygon(pts, tint, uvs, t)
 
 
 ## The cost gem and the element sign are cut out of the card frame along their own outline, without the bricks behind them.

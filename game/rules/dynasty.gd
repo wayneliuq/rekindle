@@ -167,6 +167,10 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	d.sieges += 1.0
 	d.meta.emberEarned += embers
 	var shards: float = J.rnd(J.nn(J.g(s.sp, "shards"), 0.0))
+	if not Siege.one_pace:  # spoils won but not taken yet pay what skipping them pays
+		for p in s.sp.picks: shards += Spoils.worth(p)
+		shards += 3.0 * s.sp.get("won", []).size()
+		if s.sp.calls == 0.0: shards = 0.0  # a castle that never fought
 	d.meta.shards += shards  # Spoils left untaken turn into Shards
 	if d.sieges == 1.0:
 		d.meta.freePack = true  # the first fall gives one free pack
@@ -248,6 +252,18 @@ static func muster_wave(d: Dictionary) -> float:
 	var best: float = J.at(d.realmBest, d.realm) if J.at(d.realmBest, d.realm) != null else 0.0
 	var predicted: float = lf.wave + (log((Num.dmg_mult(d.level) / float(Num.dmg_mult(lf.level)))) / float(log(Num.N.hpGrowth)))
 	return maxf(1.0, floorf(minf((predicted - Num.N.musterBuffer), (best - Num.N.musterMargin))))
+
+
+## The wave a new castle may skip to: a share of the wave it should reach, from where the last one fell and the levels gained
+## since, and short of the best wave of this realm. 1 = nothing to skip.
+static func ahead_wave(d: Dictionary) -> float:
+	var last = J.g(d.get("lastFall"), J.k(d.realm))
+	if last == null: return 1.0
+	var best: float = J.nn(J.at(d.realmBest, d.realm), 0.0)
+	var reach: float = last.wave + log(Num.dmg_mult(d.level) / float(Num.dmg_mult(last.level))) / log(Num.N.hpGrowth)
+	var to := floorf(maxf(minf(reach, best) * Num.N.aheadShare, minf(reach, best) - Num.N.musterBuffer))
+	if fmod(to, 10.0) == 0.0: to -= 1.0
+	return to if to >= Num.N.aheadFrom else 1.0
 
 
 static func apply_levels(d: Dictionary) -> float:

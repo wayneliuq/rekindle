@@ -219,10 +219,13 @@ func _mana(at: Vector2) -> void:
 	var many := int(maxf(s.mana, s.manaMax))
 	var step := minf(62.0, 340.0 / many)
 	var lit: float = _lit.get("mana", 0.0)
+	if many > 10:  # a head start's mana: a number says it better
+		many = 1
+		step = 62.0
 	for i in many:
 		var full: bool = i < s.mana
 		Art.gem(self, at + Vector2(i * step + 28, 26), 74.0, (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8))
-	_t(at + Vector2(many * step + 12, 42), "%s/%s" % [J.s(s.mana), J.s(s.manaMax)], 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
+	_t(at + Vector2(many * step + 12, 42), "%s/%s" % [J.s(s.mana), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(s.mana), 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
 	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
 	var x := at.x
 	var y := at.y + 76
@@ -232,10 +235,10 @@ func _mana(at: Vector2) -> void:
 		var c := Vector2(x + 34, y + 32)
 		var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
 		var blue: Color = perk.color.lerp(Color.WHITE, _lit.get("aff", 0.0))
-		draw_arc(c, 29, 0, TAU, 40, Color(Look.SLATE, 1.0), 8, true)
-		if part > 0.0: draw_arc(c, 29, -PI / 2, -PI / 2 + TAU * part, 40, blue, 8, true)
-		if part >= 0.8: draw_arc(c, 37, 0, TAU, 40, Color(blue, 0.35 + 0.3 * sin(_time * 5.0)), 4, true)
-		_i(perk.icon, c - Vector2(17, 17), 34)
+		draw_arc(c, 31, 0, TAU, 40, Color(Look.SLATE, 1.0), 8, true)
+		if part > 0.0: draw_arc(c, 31, -PI / 2, -PI / 2 + TAU * part, 40, blue, 8, true)
+		if part >= 0.8: draw_arc(c, 39, 0, TAU, 40, Color(blue, 0.35 + 0.3 * sin(_time * 5.0)), 4, true)
+		Art.element_sign(self, s.affEl if s.affEl else "Water", c, 50)
 		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, blue)
 		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
 		x += 160
