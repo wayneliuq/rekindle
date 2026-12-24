@@ -29,7 +29,11 @@ func build(c: Castle, box: VBoxContainer) -> void:
 		box.add_child(b)
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.mouse_filter = Control.MOUSE_FILTER_PASS
+	gap.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
+			var to := c.earned.leads(ev.position + gap.global_position)
+			if to and Castle.tab_open(d, to.get_slice(":", 0)): c.go(to))
 	box.add_child(gap)
 
 	_now(c, box)
@@ -72,9 +76,7 @@ static func waiting(c: Castle) -> Array:
 	if Castle.tab_open(d, "packs") and m.freePack: out.append(["spoils", "Free pack", "Open", c.go.bind("packs:")])
 	var free := Meta.points_free(m, d.level)
 	if Castle.part_open(d, "skills") and free > 0.0: out.append(["skills", "1 skill point" if free == 1.0 else "%s skill points" % J.s(free), "Spend", c.go.bind("lab:skills")])
-	if Castle.part_open(d, "research") and m.emberEarned >= Meta.RESEARCH_UNLOCK and Meta.free_job_slot(m) != null:
-		var can: Array = Meta.projects_for(m).filter(func(p): return Meta.research_price(m, p.name) <= d.embers and not LabPage._running(m, p.name))
-		if can: out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])
+	if can_research(d): out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])
 	if d.claim: out.append(["chronicle", "Deed done" if d.claim.size() == 1 else "%d deeds done" % d.claim.size(), "Claim", func(): c.pages.book._claim(c, d.claim.duplicate())])
 	if Castle.tab_open(d, "deck"):
 		var up: Array = m.owned.keys().filter(func(n):
@@ -82,6 +84,13 @@ static func waiting(c: Castle) -> Array:
 			return cost != null and m.shards >= cost.shards and d.embers >= cost.embers)
 		if up: out.append(["cards", "1 card" if up.size() == 1 else "%d cards" % up.size(), "Rank up", c.show_card.bind(up[0], up)])
 	return out
+
+
+## Is a research table free, with a project that can be paid for?
+static func can_research(d: Dictionary) -> bool:
+	var m: Dictionary = d.meta
+	if not Castle.part_open(d, "research") or m.emberEarned < Meta.RESEARCH_UNLOCK or Meta.free_job_slot(m) == null: return false
+	return Meta.projects_for(m).any(func(p): return Meta.research_price(m, p.name) <= d.embers and not LabPage._running(m, p.name))
 
 
 func _now(c: Castle, box: VBoxContainer) -> void:

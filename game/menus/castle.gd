@@ -22,6 +22,7 @@ var _tabs := HBoxContainer.new()
 var _tabbar: PanelContainer
 var _all := VBoxContainer.new()
 var _view := TextureRect.new()
+var earned := Hall.new()  ## what stands and hangs in the hall
 var _tick := 0.0
 
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_view.modulate = Color(0.24, 0.28, 0.34)
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_view)
+	_view.add_child(earned)
 	add_child(_all)
 	_all.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_all.offset_left = Look.EDGE
@@ -96,6 +98,7 @@ func refresh() -> void:
 	for n in [_page, bar, foot]: Look.clear(n)
 	_view.modulate = Color.WHITE if tab == "home" else Color(0.16, 0.19, 0.24)
 	_head()
+	earned.fill(d, play.s.realm)
 	pages[tab].build(self, _page)
 	_draw_tabs()
 	bar.visible = bar.get_child_count() > 0
