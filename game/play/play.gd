@@ -259,7 +259,7 @@ func _show_fall(beaten: bool, moved := false) -> void:
 	if ended.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
 		sheet.say("%.2f× damage" % pow(Num.N.dmgPerLevel, ended.levelsGained), 40, Look.GREEN)
-	sheet.totals([[J.s(ended.wave), "Best wave yet" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]])
+	sheet.totals([[J.s(ended.wave), "Best wave yet" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.shards), "Shards", "shards"]] if ended.shards else []))
 	if d.sieges == 1.0: sheet.say(Words.titled("tallow") + ", has seen the fires. He joins you at your next castle.", 40, Look.SEA)
 	if beaten:
 		var info := Words.realm(d.realm)
