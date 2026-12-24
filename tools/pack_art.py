@@ -253,7 +253,7 @@ def turns():
 
 
 def heroes():
-    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go, but the standing one, which the menus show."""
+    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
     for key, motions in json.loads((src / "heroes.json").read_text()).items():
         n = {"tallow": 1, "brask": 2}[key]
@@ -270,8 +270,13 @@ def heroes():
             print(key, m, packed.size)
             for c in [c for c in hero["clips"] if c[0] == m]:
                 old = hero["clips"].pop(c)["file"]
-                if m != "i":
-                    for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
+                for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
+            if m == "i":  # the menus show one still picture
+                face = f"foes/{key}-face.webp"
+                Image.fromarray(tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"])[0]).save(r.out / face, quality=95)
+                r.basis(face)
+                man["props"][f"{key}:idle"] = {"file": face, "cols": 1, "rows": 1, "frames": 1, "ax": sheet["ax"], "ay": sheet["ay"], "unit": sheet["unit"], "tall": hero["tall"]}
+                hero["file"] = to  # the old one is gone
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
