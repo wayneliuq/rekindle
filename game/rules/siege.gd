@@ -407,6 +407,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.padIds = J.copy(map0.start)
 	s.slots = s.padIds.map(func(_u0): return null)
 	s.back = s.padIds.map(func(_u0): return null)
+	s.effBase = s.eff.duplicate(true)
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
 	s.padPicks = minf((map0.sites.size() - map0.start.size()), s.eff.padPicks)
 	var r_: float = o.get("rebirths") if o.get("rebirths") != null else 0.0
@@ -493,6 +494,63 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	Spoils.opening_draft(s)
 	refill_plans(s)
 	return s
+
+
+## Skills, research and card ranks as they are now, for the siege that is being fought. What a skill gives only at the start
+## of a siege (cards, mana, a built turret, a pad) it gives once now; learning it again after a reset gives it no second time.
+static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks: Dictionary, chronicle: Dictionary) -> void:
+	if s.over or (s.sk == skills and s.rs == research and s.ranks == ranks): return
+	var was: Dictionary = s.eff
+	var walls := _walls(s)
+	if not s.has("gave"): s.gave = J.mix([s.sk])
+	if not s.has("effBase"): s.effBase = Effects.fill_eff(chronicle)
+	s.sk = J.mix([skills])
+	s.rs = J.mix([research])
+	s.ranks = J.mix([ranks])
+	s.eff = Effects.fill_eff(s.effBase.duplicate(true))
+	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)
+	for id in s.sp.heirs: Spoils.HEIR_FX[id].call(s.eff)
+	# mana, pads, and the health of the fortress, the hero and the turrets
+	s.manaBase += s.eff.manaMax - was.manaMax
+	forts_changed(s)
+	var map0: Dictionary = RealmMap.map_of(s.realm)
+	s.padPicks = clampf(s.eff.padPicks - (s.padIds.size() - map0.start.size()), 0.0, map0.sites.size() - s.padIds.size())
+	var more: float = s.eff.fortHp / was.fortHp
+	s.fortMult *= more
+	var top: float = J.rnd((s.fort["max"] - walls) * more) + _walls(s)
+	s.fort.hp = clampf(s.fort.hp + maxf(0.0, top - s.fort["max"]), minf(1.0, s.fort.hp), top)
+	s.fort["max"] = top
+	for k in ["max", "hp"]: s.hero[k] *= s.eff.heroHp / was.heroHp
+	for t in s.slots:
+		if t == null: continue
+		var part: float = t.hp / t["max"]
+		rehp(s, t)
+		t.hp = t["max"] * part
+	# what a skill gives at the start of a siege
+	var fresh := func(n: String) -> float:
+		var n_: float = maxf(0.0, J.nn(s.sk.get(n), 0.0) - J.nn(s.gave.get(n), 0.0))
+		s.gave[n] = maxf(J.nn(s.sk.get(n), 0.0), J.nn(s.gave.get(n), 0.0))
+		return n_
+	if fresh.call("Steady Hand"): for i in 2: if s.hand.size() < s.handMax: draw_one(s)
+	if fresh.call("Kindled Start"): s.mana = maxf(s.mana, s.manaMax) + 3.0
+	if fresh.call("Quick Hands"): s.quick = 3.0
+	for k in int(fresh.call("Firm Foundations")):
+		var slot: float = free_pad(s)
+		var own: Array = s.deck.filter(func(c): return Cards.CARD[c.name].type == "Turret" and Cards.CARD[c.name].cost is float)
+		if slot < 0.0 or own.is_empty(): break
+		var c: Dictionary = own.reduce(func(a, b): return b if Cards.CARD[b.name].cost < Cards.CARD[a.name].cost else a)
+		s.deck = s.deck.filter(func(x): return x.uid != c.uid)
+		s.slots[slot] = mk_tower(s, c, Cards.CARD[c.name].cost)
+
+
+## The fortress health that walls give now.
+static func _walls(s: Dictionary) -> float:
+	var sum := 0.0
+	for f in s.back:
+		while f != null:
+			if trap_on(f): sum += wall_add(s, f)
+			f = f.get("also")
+	return sum
 
 
 ## A card's behaviour at the rank this siege uses.
@@ -3184,7 +3242,8 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 		Ledger.note(s.led, "kr")
 	if ((e.get("boss") and (s.sp.spoilWave != e.wave)) and (not s.enemies.any(func(x): return ((not x.dead) and x.get("boss")) and (not is_same(x, e))))) and (not s.queue.any(func(x): return J.t(x.get("boss")))):
 		s.sp.spoilWave = e.wave
-		if (Spoils.offer_spoils(s, "boss", e.wave, e.get("boss")) != null) and (J.g(s.get("wg"), J.k(e.wave)) != null):
+		if not one_pace: J.dflt(s.sp, "won", []).append(["boss", e.wave, e.get("boss")])
+		elif (Spoils.offer_spoils(s, "boss", e.wave, e.get("boss")) != null) and (J.g(s.get("wg"), J.k(e.wave)) != null):
 			s.get("wg").get(J.k(e.wave)).spoil = true
 	if e.get("boss"):
 		Ledger.note(s.led, "b")
@@ -3201,10 +3260,11 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	if g != null:
 		g.xp += xp
 		g.sparks += sp
-	# the elite's bonus: the pick opens as it falls, wherever it is (survive the wave and you get it)
+	# the elite's bonus and the boss's are won now and open when the whole wave is dead (in the web game: at once)
 	if e.get("carry"):
 		e.carry = false
-		if Spoils.offer_spoils(s, "wave", w) != null:
+		if not one_pace: J.dflt(s.sp, "won", []).append(["wave", w, ""])
+		elif Spoils.offer_spoils(s, "wave", w) != null:
 			var g_2 = J.g(s.get("wg"), J.k(w))
 			if g_2 != null:
 				g_2.spoil = true
@@ -3368,6 +3428,65 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 		"blocked": false,
 		"soaked": false,
 	}
+
+
+## How fast each kind of enemy walks, beside being Swift or slowed. The web game had one pace for all; its recordings are
+## replayed with `one_pace` on.
+const GAIT := { "vae:mob": 0.96, "vae:swift": 1.06, "vae:arm": 0.88, "vae:ranged": 1.02, "vul:mob": 1.0, "vul:swift": 1.08, "vul:arm": 0.86, "vul:ranged": 0.95, "vul:shatter": 1.06, "vul:shard": 1.15,
+	"thm:mob": 0.95, "thm:swift": 1.1, "thm:arm": 0.86, "thm:ranged": 0.98, "thm:burrow": 1.05 }
+static var one_pace := false
+
+
+## An enemy's own pace: its kind's, and up to 6% more or less for each of them. Bosses keep theirs.
+static func gait(e: Dictionary) -> float:
+	if one_pace or e.get("boss"): return 1.0
+	return GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
+
+
+## Where an enemy will be after `dt` seconds if it goes on as it went a moment ago.
+static func ahead(e: Dictionary, dt: float) -> Dictionary:
+	return e if one_pace else J.mix([e, { "y": maxf(0.0, e.y - e.get("v", 0.0) * dt) }])
+
+
+## Whether a ranged enemy with a turret in reach stands and shoots. It walks on for a while when nothing has hit it for
+## N.rangedUnhit seconds or it has stood for N.rangedStand, so no wave can stand still forever.
+static func stands(s: Dictionary, e: Dictionary) -> bool:
+	if s.t < e.get("goOn", 0.0): return false
+	if s.t - e.get("stoodAt", -9.0) > 0.5: e.stand = { "from": s.t, "hit": s.t, "hp": e.hp }
+	e.stoodAt = s.t
+	var st: Dictionary = e.stand
+	if e.hp < st.hp: st.hit = s.t
+	st.hp = e.hp
+	if s.t - st.hit < Num.N.rangedUnhit and s.t - st.from < Num.N.rangedStand: return true
+	e.goOn = s.t + Num.N.rangedGoOn
+	return false
+
+
+## Enemies walk around each other: one that comes up behind a slower or standing one moves to the freer side of the road.
+## Nothing ever stops for the enemy in front; without room it passes through.
+static func _walk_around(s: Dictionary, dt: float) -> void:
+	for e in s.enemies:
+		if e.dead or e.spawnAt > s.t or e.get("boss") or e.get("v", 0.0) <= 0.0: continue
+		var push := 0.0
+		for o in s.enemies:
+			if o.dead or o.spawnAt > s.t or is_same(o, e) or J.nn(o.get("path"), 0.0) != J.nn(e.get("path"), 0.0): continue
+			var up: float = e.y - o.y
+			if up < -1.0 or up > 6.0 or o.get("v", 0.0) >= e.v: continue
+			var side: float = e.x - (0.5 if o.get("boss") else o.x)
+			if absf(side) >= 0.4: continue
+			push += (1.0 if side > 0.0 or (side == 0.0 and int(e.id) % 2 == 0) else -1.0) * (0.4 - absf(side))
+		if push == 0.0: continue
+		if (push < 0.0 and e.x < 0.05) or (push > 0.0 and e.x > 0.95): push = -push  # at the edge: the other way round
+		e.x = clampf(e.x + signf(push) * dt * 0.5, 0.0, 1.0)
+
+
+static func _watch_walk(s: Dictionary, dt: float) -> void:
+	if one_pace: return
+	_walk_around(s, dt)
+	for e in s.enemies:
+		if e.dead or e.spawnAt > s.t: continue
+		e.v = clampf((e.get("wasY", e.y) - e.y) / dt, 0.0, Num.N.enemySpeed * 3.0)
+		e.wasY = e.y
 
 
 static func field_clear(s: Dictionary) -> bool:
@@ -3585,6 +3704,9 @@ static func step(s: Dictionary, dt = null) -> void:
 			if (not s.enemies.any(func(e): return ((not e.dead) and (e.wave == w)))) and (not s.queue.any(func(e): return (e.wave == w))):
 				var g = s.get("wg").get(J.k(w))
 				s.get("wg").erase(J.k(w))
+				for won in s.sp.get("won", []):
+					if won[1] == w and Spoils.offer_spoils(s, won[0], w, won[2]) != null: g.spoil = true
+				if s.sp.get("won"): s.sp.won = s.sp.won.filter(func(x): return x[1] != w)
 				s.fx.append(J.mix([{ "e": "cleared", "wave": w }, g]))
 	# spawn
 	if s.queue.size():
@@ -3593,6 +3715,7 @@ static func step(s: Dictionary, dt = null) -> void:
 			s.queue = s.queue.filter(func(q): return (q.spawnAt > s.t))
 			for q in due:
 				var e: Dictionary = J.mix([q, { "id": J.post(s, "eid", 1.0), "foe": Ledger.foe_id(s.realm, q) }])
+				if not one_pace: e.x = 0.1 + 0.8 * fmod(e.id * 0.618034, 1.0)  # those who follow each other walk in different lanes, so a group fills the road
 				s.enemies.append(e)
 				if e.get("boss"):
 					for k in J.keys(s.eff.bossEnter):
@@ -3635,7 +3758,7 @@ static func step(s: Dictionary, dt = null) -> void:
 		if under(s, e):
 			e.blocked = false
 			e.tgt = null
-			e.y = maxf(0.0, (e.y - ((Num.N.enemySpeed * drag_slow(stacks(s, e, "drag"))) * dt)))
+			e.y = maxf(0.0, (e.y - ((Num.N.enemySpeed * drag_slow(stacks(s, e, "drag")) * gait(e)) * dt)))
 			continue
 		# thorn patches: Drag 1, Thorns and damage while an enemy walks through (they grow each wave); the Gleaners eat them, and Seeds
 		if e.get("boss") == "The Gleaners":
@@ -3729,7 +3852,7 @@ static func step(s: Dictionary, dt = null) -> void:
 			if h.hp <= 0.0:
 				s.ownHedge = null
 			continue
-		# ranged enemies shoot the highest-Threat tower within N.rangedReach (on or off the path) as they walk on, slowly,
+		# ranged enemies stop to shoot the highest-Threat tower within N.rangedReach (on or off the path),
 		# and stop N.rangedWallY from the walls to shoot them
 		if e.get("ranged") and (not e.get("boss")):
 			var best: float = -1.0
@@ -3756,7 +3879,8 @@ static func step(s: Dictionary, dt = null) -> void:
 					e.shotT = s.t + 1.0
 					s.fx.append({ "e": "eshot", "x": pe.x, "y": pe.y, "x2": x, "y2": y })
 			
-			# they shoot while still walking (slowly), so a tower that can't reach back never holds them forever
+			# in the web game they walk on slowly while they shoot (one_pace)
+			if best >= 0.0 and not one_pace and not stands(s, e): best = -1.0
 			if best >= 0.0:
 				var p = s.slots[best]
 				e.lock = best
@@ -3766,8 +3890,8 @@ static func step(s: Dictionary, dt = null) -> void:
 				shoot.call(pads[best].x, pads[best].y)
 				if p.hp <= 0.0:
 					fall_pad(s, best)
-				if stacks(s, e, "stun") == 0.0:
-					e.y = maxf(Num.N.rangedWallY, (e.y - (((Num.N.enemySpeed * Num.N.rangedWalk) * drag_slow(stacks(s, e, "drag"))) * dt)))
+				if one_pace and stacks(s, e, "stun") == 0.0:
+					e.y = maxf(Num.N.rangedWallY, (e.y - (((Num.N.enemySpeed * Num.N.rangedWalk) * drag_slow(stacks(s, e, "drag")) * gait(e)) * dt)))
 				continue
 			if e.y <= Num.N.rangedWallY:
 				s.skipHurt = true
@@ -3784,7 +3908,7 @@ static func step(s: Dictionary, dt = null) -> void:
 				continue
 		# aggro: an enemy stops to attack the highest-Threat tower it is up against (nearest on a tie). Swift enemies run past towers.
 		# Forts are never attacked and never block: they only slow and hurt.
-		if (not e.swift) or e.get("boss"):
+		if ((not e.swift) or e.get("boss")) and s.t >= e.get("goOn", 0.0):
 			var best: float = -1.0
 			var bt: float = 0.0
 			var bd: float = 1000000000.0
@@ -3816,7 +3940,7 @@ static func step(s: Dictionary, dt = null) -> void:
 			continue
 		var swift: bool = (e.swift and (not watches.any(func(w): return (RealmMap.gap(ep(s, e), w.p, Num.N.laneWidth) < ((w.fx.get("watchReach") if w.fx.get("watchReach") != null else Num.N.monReach) + 5.0))))) and (not (((e.get("boss") == "Drownmother") or (e.get("boss") == "Solmara")) and (e.hp < (e["max"] * 0.66))))
 		var furrow: float = 1.3 if (((coulter != null) and (not is_same(coulter, e))) and (e.y > coulter.y)) and ((e.y - coulter.y) < 20.0) else 1.0
-		var sp: float = ((Num.N.enemySpeed * (Num.N.swiftMult if swift else 1.0)) * drag_slow(stacks(s, e, "drag"))) * furrow
+		var sp: float = ((Num.N.enemySpeed * (Num.N.swiftMult if swift else 1.0)) * drag_slow(stacks(s, e, "drag"))) * furrow * gait(e)
 		var was_2: float = e.y
 		e.y = maxf(0.0, (e.y - (sp * dt)))
 		pass
@@ -3974,6 +4098,7 @@ static func step(s: Dictionary, dt = null) -> void:
 					s.mana = maxf(s.mana, minf((s.manaMax + 5.0), (s.mana + (fx.get("hearthMana") if fx.get("hearthMana") != null else 1.0))))
 	# turrets
 	s.src = "turret"
+	_watch_walk(s, dt)
 	turrets(s, dt)
 	land_lobs(s)
 	s.srcCard = ""
@@ -4772,7 +4897,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 			continue
 		if (area != "splash") and (area != "bigsplash"):
 			var tp: Dictionary = ep(s, target)
-			s.fx.append({ "e": "shot", "slot": i, "x": tp.x, "y": tp.y, "big": (((fx.hit != "single") or (shot_dmg >= 40.0)) or (not (not (pulse != null)))) })
+			s.fx.append({ "e": "shot", "slot": i, "x": tp.x, "y": tp.y, "id": target.id, "big": (((fx.hit != "single") or (shot_dmg >= 40.0)) or (not (not (pulse != null)))) })
 		if J.g(pulse, "multi") or fx.get("multi"):
 			for e in J.slice(l_, 0.0, maxf(J.nn(J.g(pulse, "multi"), 0.0), (fx.get("multi") if fx.get("multi") != null else 0.0))):
 				hit_one.call(e, 1.0)
@@ -4789,11 +4914,14 @@ static func turrets(s: Dictionary, dt: float) -> void:
 				# area shots arc to the spot the target is on now and splash whatever is there when they land
 				var tp: Dictionary = ep(s, target)
 				var flight: float = minf(1.2, (0.35 + (RealmMap.gap(me, tp, Num.N.laneWidth) / 60.0)))
+				var there := ahead(target, flight)  # the shot goes where the target will be
+				tp = ep(s, there)
+				var wide: float = (16.0 if one_pace else Num.N.bigSplash) if area == "bigsplash" else (10.0 if one_pace else Num.N.splash)
 				s.lobs.append({
 					"at": (s.t + flight),
 					"x": tp.x,
 					"y": tp.y,
-					"r": (16.0 if (area == "bigsplash") else 10.0),
+					"r": wide,
 					"dmg": shot_dmg,
 					"perBurn": per_burn,
 					"mul": ((1.0 + banner) * (1.0 + wf)),
@@ -4809,7 +4937,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 					"undertow": undertow_first,
 					"patch": fx.get("patch"),
 				})
-				s.fx.append({ "e": "lob", "slot": i, "x": tp.x, "y": tp.y, "flight": flight, "big": ((area == "bigsplash") or (shot_dmg >= 40.0)) })
+				s.fx.append({ "e": "lob", "slot": i, "x": tp.x, "y": tp.y, "flight": flight, "r": wide, "path": J.nn(target.get("path"), 0.0), "left": there.y, "side": target.x, "big": ((area == "bigsplash") or (shot_dmg >= 40.0)) })
 			else:
 				hit_one.call(target, 1.0)
 				if (s.eff.volleyEvery and (fx.hit == "single")) and ((fmod(tu.shots, s.eff.volleyEvery)) == 0.0):

@@ -54,7 +54,7 @@ func _run() -> void:
 	await shot("battle-bonus", play.sheet)
 	play.s.sp.picks.clear()
 	await castle("home-battle", "home")
-	c.pages.home._ask(c, "Move on?", "The siege of %s ends now. You keep the XP and Sparks it earned." % Dynasty.castle_name(play.d), "Move on", c.pop.close)
+	c.pages.home.move_on(c)
 	await shot("home-move-on", c.pop)
 	c.pages.home.settings(c)
 	await shot("settings", c.pop)

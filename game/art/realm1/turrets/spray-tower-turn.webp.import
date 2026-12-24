@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0nh6frx6uagi"
-path="res://.godot/imported/spray-tower.webp-a1a57a5a741ab76961c28650142a367e.ctex"
+uid="uid://iosy0s4xf04d"
+path="res://.godot/imported/spray-tower-turn.webp-2f2f50648f29e5e17fb15394d0e388c6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm1/turrets/spray-tower.webp"
-dest_files=["res://.godot/imported/spray-tower.webp-a1a57a5a741ab76961c28650142a367e.ctex"]
+source_file="res://art/realm1/turrets/spray-tower-turn.webp"
+dest_files=["res://.godot/imported/spray-tower-turn.webp-2f2f50648f29e5e17fb15394d0e388c6.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

@@ -13,6 +13,7 @@ var near := 0
 
 func _init() -> void:
 	J.boot()
+	Siege.one_pace = true
 	var a := OS.get_cmdline_user_args()
 	var what := a[0] if a.size() > 0 else "all"
 	var from := int(a[1]) if a.size() > 1 else 0

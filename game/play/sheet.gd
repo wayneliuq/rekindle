@@ -11,6 +11,9 @@ var _panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 var _x := Look.fill(Look.button("", close))  ## closes the panel, in its corner
 var _cross := false
+var _swipe := Callable()  ## what a swipe to the side does, given -1 or 1
+var _from := Vector2.INF
+var _off := 0.0  ## how far the page is pulled aside
 
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func _ready() -> void:
 ## corner; a page that asks something has buttons for each answer instead.
 func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxContainer:
 	Look.clear(_box)
+	_swipe = Callable()
 	shut = can_shut
 	_cross = can_shut and cross
 	_dim.color = Color(0.02, 0.04, 0.07, dark)
@@ -62,12 +66,55 @@ func _fit() -> void:
 	var most := size.y - 330.0
 	var h := minf(_panel.get_combined_minimum_size().y, most)
 	_scroll.size = Vector2(w, h)
-	_scroll.position = Vector2(Look.EDGE, 200.0 + (most - h) * 0.5)
+	_scroll.position = Vector2(Look.EDGE + _off, 200.0 + (most - h) * 0.5)
 	_x.visible = _cross
 	_x.position = _scroll.position + Vector2(w - _x.size.x - 6.0, 6.0)
 
 
+## Lets a swipe go to the page before (-1) or after (1). `at` is this page's place among `many`, shown as arrows and numbers.
+func swipes(at: int, many: int, go: Callable) -> void:
+	if many < 2: return
+	var turn := func(by: int) -> void: go.call(posmod(at + by, many))
+	_swipe = turn
+	var row := Parts.line([Look.fill(Look.button("‹", turn.bind(-1))), Look.label("%d / %d" % [at + 1, many], 36, Look.DIM, Look.bold), Look.fill(Look.button("›", turn.bind(1)))], 30)
+	for i in [0, 2]:
+		row.get_child(i).custom_minimum_size = Vector2(140, 110)
+		row.get_child(i).add_theme_font_size_override("font_size", 80)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_box.add_child(row)
+
+
+## A finger that moves to the side takes the page with it; let go far enough, the next one comes in from the other side.
+func _input(ev: InputEvent) -> void:
+	if not is_visible_in_tree() or not _swipe.is_valid(): return
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed: _from = ev.position
+		else:
+			var went := _off
+			_from = Vector2.INF
+			if went == 0.0: return
+			get_viewport().set_input_as_handled()
+			var tw := create_tween()
+			if absf(went) < 130.0:
+				tw.tween_property(self, "_off", 0.0, 0.15)
+				return
+			var by := -1 if went > 0.0 else 1
+			var act := _swipe
+			tw.tween_property(self, "_off", -by * size.x, 0.1)
+			tw.tween_callback(func():
+				act.call(by)
+				_off = by * size.x * 0.7)
+			tw.tween_property(self, "_off", 0.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	elif ev is InputEventMouseMotion and _from != Vector2.INF:
+		var go: Vector2 = ev.position - _from
+		if _off != 0.0 or (absf(go.x) > 30.0 and absf(go.x) > absf(go.y) * 1.5):
+			_off = go.x
+			get_viewport().set_input_as_handled()
+
+
 func close() -> void:
+	_off = 0.0
+	_from = Vector2.INF
 	if not visible: return
 	visible = false
 	Look.clear(_box)

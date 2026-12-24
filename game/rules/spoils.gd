@@ -292,7 +292,7 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
 	if (not (p != null)) or s.over:
 		return false
 	var o = J.at(p.offers, oi)
-	if ((J.g(o, "t") == "burn") and (not o.name)) and (not burnable(s).has(burn)):
+	if ((J.g(o, "t") == "burn") and (not o.name)) and (not (find_card(s, burn.uid) if burn is Dictionary else burnable(s).has(burn))):
 		return false
 	J.splice(s.sp.picks, pi, 1.0, [])
 	if oi < 0.0:
@@ -314,7 +314,10 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
 	elif o_2.t == "temper":
 		temper(s, o_2.name)
 	elif o_2.t == "burn":
-		burn_card(s, (o_2.name if o_2.name else burn))
+		if burn is Dictionary:
+			remove_card(s, burn.uid)
+		else:
+			burn_card(s, (o_2.name if o_2.name else burn))
 	elif o_2.t == "heir":
 		add_heir(s, o_2.id)
 	elif o_2.t == "flask":
@@ -356,6 +359,42 @@ static func burn_card(s: Dictionary, name: String) -> void:
 			Ledger.note(s.led, "sp:burn")
 			top(s)
 			return
+
+
+## Every card of this siege by where it is, for the player to choose one to remove: [place, cards].
+static func places(s: Dictionary) -> Array:
+	var on_map: Array = []
+	for t in s.slots:
+		if t != null: on_map.append_array(J.cat([[t.card], t.copies, t.equips]))
+	for f in s.back:
+		if f != null: on_map.append_array(J.cat([[f.card], f.copies, J.nn(f.get("gear"), [])]))
+	return [["In your hand", s.hand], ["On the map", on_map.filter(func(c): return c.get("built") != false)], ["Draw deck", s.deck], ["Discard pile", s.discard]]
+
+
+static func find_card(s: Dictionary, uid: float) -> bool:
+	return places(s).any(func(p): return p[1].any(func(c): return c.uid == uid))
+
+
+## Takes one card out of this siege at once, wherever it is. What was built with it goes: the rest of that pad's cards, its copies
+## and equips, are discarded.
+static func remove_card(s: Dictionary, uid: float) -> void:
+	var is_it := func(c): return c.uid == uid
+	for i in s.slots.size():
+		var t = s.slots[i]
+		var f = s.back[i]
+		if t != null and t.equips.any(is_it):
+			t.equips = t.equips.filter(func(c): return c.uid != uid)
+			Siege.rehp(s, t)
+		elif t != null and (is_it.call(t.card) or t.copies.any(is_it)):
+			Siege.clear_tower(s, i)
+			for e in s.enemies:
+				if e.get("tgt") == i: e.tgt = null
+		elif f != null and J.nn(f.get("gear"), []).any(is_it): f.gear = f.gear.filter(func(c): return c.uid != uid)
+		elif f != null and (is_it.call(f.card) or f.copies.any(is_it)): Siege.clear_fort(s, i)
+	for pile in ["deck", "discard", "hand"]: s[pile] = s[pile].filter(func(c): return c.uid != uid)
+	s.sp.burned += 1.0
+	Ledger.note(s.led, "sp:burn")
+	top(s)
 
 
 static func top(s: Dictionary) -> void:

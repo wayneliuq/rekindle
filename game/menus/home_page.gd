@@ -37,9 +37,29 @@ func build(c: Castle, box: VBoxContainer) -> void:
 		_next(c, box)
 		c.foot.add_child(Look.button("Rekindle", func(): c.close(); play.next_castle(), true))
 	else:
-		var move := Look.button("Move on", func(): _ask(c, "Move on?", "The siege of %s ends now. You keep the XP and Sparks it earned." % Dynasty.castle_name(d), "Move on", func(): c.close(); play.finish_siege()))
-		move.custom_minimum_size.x = 280
+		var gain: float = Dynasty.level_preview(d, d.xp + play.s.xp).gain
+		var move := Look.button("Next castle", move_on.bind(c))
+		if gain: Parts.badge(move, "+%s %s" % [J.s(gain), "level" if gain == 1.0 else "levels"])
+		move.custom_minimum_size.x = 330
 		c.foot.add_child(Parts.line([move, Parts.grow(Look.button("Back to the battle", c.close, true))], 20))
+
+
+## Leaving a castle for the next one: what it gives, in the numbers the next castle will have.
+func move_on(c: Castle) -> void:
+	var d := c.d
+	var s: Dictionary = c.play.s
+	var up: Dictionary = Dynasty.level_preview(d, d.xp + s.xp)
+	var after := { "realm": d.realm, "level": d.level + up.gain, "lastFall": { J.k(d.realm): { "wave": s.wave, "level": s.level } }, "realmBest": d.realmBest.duplicate() }
+	while after.realmBest.size() <= d.realm: after.realmBest.append(0.0)
+	after.realmBest[d.realm] = maxf(after.realmBest[d.realm], s.wave)
+	c.pop.page(true, false, 0.72, false)
+	c.pop.head("Take your experience to the next castle", 72)
+	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if up.gain else J.s(d.level), "Level", "xp"],
+		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, up.gain) - 1.0) * 100.0)), "Damage", "damage"],
+		[J.s(Dynasty.muster_wave(after)), "First wave", "call-wave"]])
+	if not up.gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(up.need - up.into), 38, Look.CORAL)
+	c.pop.say("This siege ends. You keep your cards, Sparks, Shards and research. What stands on the map stays behind, and so do your spoils.", 38, Look.DIM)
+	c.pop.row([Look.button("Keep fighting", c.pop.close), Look.deal(["Move on"], func(): c.pop.close(); c.close(); c.play.finish_siege(true), true)])
 
 
 ## Your level and how far the next one is. A tap says more.

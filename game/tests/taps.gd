@@ -103,7 +103,7 @@ func _run() -> void:
 	await wait()
 	d.meta.freePack = true; c.refresh()
 	await wait()
-	await tap(find("Open free pack", c.foot))
+	await tap(find("Free pack", c.foot))
 	await tap(find("Done", c.foot))
 	ok("back to the pack", find("Done", c.foot) == null)
 	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:deeds", "book:foes", "book:story"]:
@@ -112,7 +112,7 @@ func _run() -> void:
 		ok("no joined words on " + where, not c.find_children("*", "Label", true, false).any(func(l): return l.text.contains(" · ")) and not c.find_children("*", "RichTextLabel", true, false).any(func(l): return l.text.contains(" · ")))
 	c.go("home")
 	await wait()
-	await tap(find("Move on", c.foot))
+	await tap(find("Next castle", c.foot))
 	await tap(find("Move on", c.pop))
 	await create_timer(1.6).timeout
 	ok("the castle fell", play.sheet.visible)

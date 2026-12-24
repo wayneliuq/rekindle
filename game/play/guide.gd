@@ -16,6 +16,7 @@ const MENU := {  ## what opened -> its tab, the words at the menu button, the wo
 const TOUR := ["place", "call", "draw", "more"]  ## the first steps follow each other without a pause
 const REST := 3.0  ## seconds between two other steps
 const SOFT := 9.0  ## seconds a hint stays that asks for nothing
+const LONGEST := 240.0  ## seconds of play the battle steps may take; what is not shown by then is open without a word
 const LOOP := 2.2  ## seconds of one showing of a move
 
 var play: Control
@@ -89,7 +90,13 @@ func clear() -> void:
 func _learn(l: String, then := []) -> void:
 	if not Dynasty.learn(_d(), l): return
 	var kinds := TYPE_LESSON.keys().filter(func(k): return TYPE_LESSON[k] == l)
-	if kinds: Siege.shuffle_in(_s(), Cards.STARTER_DECK.filter(func(n): return kinds.has(Cards.CARD[n].type)))
+	if kinds:
+		Siege.shuffle_in(_s(), Cards.STARTER_DECK.filter(func(n): return kinds.has(Cards.CARD[n].type)))
+		var deck: Array = _s().deck
+		kinds.reverse()
+		for k in kinds:  # one of each kind comes with the next waves, so its move is shown soon
+			var i := deck.rfind_custom(func(c): return Cards.CARD[c.name].type == k)
+			if i >= 0: deck.append(deck.pop_at(i))
 	for t in then: _d().tut["try-" + t] = true
 	if MENU.has(l): _d().tut.menu = _d().tut.get("menu", []) + [l]
 	play.save()
@@ -100,12 +107,13 @@ func _due() -> void:
 	var d := _d()
 	var s := _s()
 	if _turrets() >= 2: _learn("spells", ["cast"])
-	if s.wave >= 7.0: _learn("forts", ["trap", "next", "monument"])
-	if d.sieges >= 1.0 and s.wave >= 8.0 and _empty().is_empty(): _learn("equips", ["equip"])
+	if s.wave >= 3.0: _learn("forts", ["trap", "next", "monument"])
+	if s.wave >= 5.0 and _turrets(): _learn("equips", ["equip"])
+	if d.tut.get("clock", 0.0) >= LONGEST: _over()
 	if d.meta.realms >= 2.0: _learn("realms")
 	if d.level >= Num.N.levelsPerPoint: _learn("skills")
 	if d.meta.emberEarned >= Meta.RESEARCH_UNLOCK: _learn("research")
-	if d.sieges >= 3.0 and d.meta.owned.keys().filter(func(n): return not Cards.STARTER_DECK.has(n)).size() >= 6: _learn("deck")
+	if d.sieges >= 1.0: _learn("deck")
 	if d.meta.shards > 0.0 and d.sieges >= 4.0: _learn("ranks")
 	# moves the player has made, shown or not
 	if s.padPicks < _picks: _learn("sites")
@@ -116,6 +124,13 @@ func _due() -> void:
 	for what in now:
 		if now[what] > _made.get(what, 0.0): _tried(what)
 	_made = now
+
+
+## The battle steps have had their time: every kind of card joins the deck, and no more moves are shown.
+func _over() -> void:
+	var d := _d()
+	for l in ["spells", "forts", "equips", "draw", "salvage", "sites", "ranged", "affinity"]: _learn(l)
+	for k in d.tut.keys(): if k.begins_with("try-") and k != "try-monument": d.tut.erase(k)  # a Monument comes later, from a pack or a spoil
 
 
 func _count() -> Dictionary:
@@ -130,7 +145,7 @@ func _count() -> Dictionary:
 
 ## Shows the moves again, each when it can be made. Nothing the player has is taken away.
 func replay() -> void:
-	for l in ["draw", "salvage", "sites", "ranged", "affinity"]: _d().tut.erase(l)
+	for l in ["draw", "salvage", "sites", "ranged", "affinity", "clock"]: _d().tut.erase(l)
 	for t in ["place", "call", "cast", "trap", "next", "monument", "equip"]: _d().tut["try-" + t] = true
 	clear()
 
@@ -218,7 +233,7 @@ func _view(name_: String) -> Dictionary:
 				for e in s.enemies:
 					if e.get("ranged") and not e.dead and e.spawnAt <= s.t and e.y < 90.0: return _note("Ranged enemies shoot your turrets from a distance", _round(play.field.px(play.field._foe_at(e)) - Vector2(0, 40)), 999.0)
 		"affinity":
-			if d.sieges >= 1.0 and s.wave >= 5.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
+			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
 				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Siege.perk_every(s)), play.hud.zone("aff"))
 		"menu":
 			var due: Array = d.tut.get("menu", [])
@@ -306,6 +321,8 @@ func _middle(list: Array) -> Vector2:
 # ---------------- on screen ----------------
 func _process(dt: float) -> void:
 	_rest = maxf(0.0, _rest - dt)
+	if not play.castle.visible and not play.sheet.visible and not play.paused and play.ended.is_empty() and _age < 20.0:  # someone who puts the phone away misses nothing
+		_d().tut.clock = minf(LONGEST, _d().tut.get("clock", 0.0) + dt)
 	if not visible: return
 	_age += dt
 	if step == "menu" and not play.castle.visible and _age > SOFT:

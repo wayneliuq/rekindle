@@ -221,7 +221,7 @@ func _deck() -> Array:
 		return l == null or Dynasty.learned(d, l))
 
 
-func finish_siege() -> void:
+func finish_siege(moved := false) -> void:
 	if ended: return
 	for m in [sheet, tip]: m.close()
 	if castle.visible: castle.close()
@@ -229,7 +229,7 @@ func finish_siege() -> void:
 	place = [Dynasty.castle_name(d), d.year]
 	ended = Dynasty.end_siege(d, s, s.r.seed)
 	var beaten: bool = ended.realmOpened != ""
-	if d.sieges >= 1.0: Dynasty.learn(d, "shop")
+	if d.sieges >= 1.0: for l in ["shop", "deck"]: Dynasty.learn(d, l)
 	Dynasty.save_dynasty(d)
 	J.erase_text(SIEGE_KEY)
 	Cloud.touched = true
@@ -237,16 +237,16 @@ func finish_siege() -> void:
 	paused = false
 	_told.clear()
 	_hush()
-	Sound.play("fallen")
-	await get_tree().create_timer(1.1).timeout
-	_show_fall(beaten)
+	Sound.play("learn" if moved else "fallen")
+	await get_tree().create_timer(0.3 if moved else 1.1).timeout
+	_show_fall(beaten, moved)
 
 
-func _show_fall(beaten: bool) -> void:
+func _show_fall(beaten: bool, moved := false) -> void:
 	if ended.is_empty(): return
 	sheet.page(false)
 	var first_win: bool = beaten or ended.gemFor.has(Siege.REALM_BOSS[s.realm] + " (realm cleared)")  # the last realm opens no other
-	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if first_win else "The castle has fallen", 96)
+	sheet.head(Siege.REALM_BOSS[s.realm] + " is beaten" if first_win else "You move on" if moved else "The castle has fallen", 96)
 	sheet._box.add_child(HomePage.prepare_button(d, castle.open))
 	if ended.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
@@ -349,13 +349,20 @@ func _income() -> void:
 	elif a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
 
 
-## Finishes research whose time is up. It counts from the next castle.
+## What was learned, researched or ranked up works at once in the siege being fought.
+func study() -> void:
+	if s and not ended: Siege.study(s, d.meta.skills, d.meta.research, d.meta.ranks, Deeds.chronicle_effects(d))
+
+
+## Finishes research whose time is up. It works at once.
 func check_research() -> void:
+	study()
 	for i in 2:
 		var done = Meta.tick_research(d.meta, J.now())
 		if done == null: continue
 		if d.away: d.away.research.append(done)
 		else: _news.append(["research", "%s is now level %s" % [done, J.s(Meta.lv(d.meta, done))]])
+		study()
 		Dynasty.save_dynasty(d)
 
 
@@ -542,7 +549,7 @@ func _on_hud(what: String) -> void:
 				tip.say("[b]%s[/b]  %s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38, Look.PAPER, Callable(), false)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
-		"lasting": _show_card(arg)
+		"lasting": _show_card(arg, -1.0, s.lasting.map(func(l): return l.name))
 		_: _explain_counter(what)
 	refresh()
 
@@ -635,7 +642,7 @@ func _on_card(uid: float) -> void:
 			_call()
 		refresh()
 		return
-	_show_card(s.hand[i].name, uid)
+	_show_card(s.hand[i].name, uid, hand.cards.map(func(c): return c.uid))
 
 
 func _index(uid: float) -> int:
@@ -728,7 +735,8 @@ func _on_closed() -> void:
 
 
 # ---------------- panels ----------------
-func _show_card(name: String, uid := -1.0) -> void:
+## One card whole. `among` is what a swipe goes through: uids of the hand, or names of a list.
+func _show_card(name: String, uid := -1.0, among := []) -> void:
 	var i := _index(uid)
 	var box := sheet.page(true, true, 0.8)
 	var cost: String = _cost(s.hand[i]) if i >= 0 else J.s(Cards.CARD[name].cost)
@@ -744,6 +752,10 @@ func _show_card(name: String, uid := -1.0) -> void:
 				Sound.play("discard")
 				save()
 			refresh()))
+	var at_ := among.find(uid if i >= 0 else name)
+	if at_ >= 0: sheet.swipes(at_, among.size(), func(to: int):
+		if i < 0: _show_card(among[to], -1.0, among)
+		elif _index(among[to]) >= 0: _show_card(s.hand[_index(among[to])].name, among[to], among))
 
 
 func _show_pad(i: int) -> void:
@@ -796,10 +808,10 @@ func _show_bonus() -> void:
 	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"], func(): _take(-1))])
 
 
-func _take(oi: int, burn := "") -> void:
+func _take(oi: int, burn = null) -> void:
 	var o = J.at(s.sp.picks[0].offers, oi)
 	if o and o.t == "burn" and not o.name and not burn:
-		_show_list("Remove a card", (s.deck + s.discard + s.hand).map(func(c): return c.name), "Tap the card to take out of this siege.", func(n): _take(oi, n))
+		_show_remove(oi)
 		return
 	Spoils.take_pick(s, 0.0, oi, burn)
 	sheet.close()
@@ -808,21 +820,38 @@ func _take(oi: int, burn := "") -> void:
 	refresh()
 
 
-## Cards as a list to read and compare. `pick` gets the name of a tapped card; without it a tap opens the card.
-func _show_list(title: String, names: Array, note: String, pick := Callable()) -> void:
-	sheet.page(true, false, 0.72, not pick.is_valid())
+## Every card of this siege, by where it is. The one tapped leaves at once.
+func _show_remove(oi: int) -> void:
+	sheet.page(true, false, 0.72, false)
+	sheet.head("Remove a card", 76)
+	for p in Spoils.places(s):
+		if p[1].is_empty(): continue
+		sheet._box.add_child(Look.label("%s (%d)" % [p[0], p[1].size()], 40, Look.GOLD, Look.bold))
+		var many := {}
+		for c in p[1]: many.get_or_add(c.name, []).append(c.uid)
+		for n in _in_order(many.keys()):
+			sheet.offer(Art.card(n), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", _with_cost(n), func(): _take(oi, { "uid": many[n][0] }))
+	sheet.act(Look.button("Back", _show_bonus))
+
+
+## The hand's order: by type, cost and name.
+func _in_order(list: Array) -> Array:
+	list.sort_custom(func(a, b): return [Look.TYPE_ORDER.get(Cards.CARD[a].type, 9), str(Cards.CARD[a].cost), a] < [Look.TYPE_ORDER.get(Cards.CARD[b].type, 9), str(Cards.CARD[b].cost), b])
+	return list
+
+
+## Cards as a list to read and compare. A tap opens the card.
+func _show_list(title: String, names: Array, note: String) -> void:
+	sheet.page()
 	sheet.head("%s (%d)" % [title, names.size()], 76)
 	if note: sheet.say(note, 36, Look.DIM)
 	var many := {}
 	for n in names: many[n] = many.get(n, 0) + 1
-	var list := many.keys()
-	list.sort_custom(func(a, b): return [Look.TYPE_ORDER.get(Cards.CARD[a].type, 9), str(Cards.CARD[a].cost), a] < [Look.TYPE_ORDER.get(Cards.CARD[b].type, 9), str(Cards.CARD[b].cost), b])
+	var list := _in_order(many.keys())
 	for n in list:
 		var press := func() -> void:
-			if pick.is_valid(): pick.call(n)
-			else: _show_card(n)
+			_show_card(n, -1.0, list)
 		sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 else ""), Words.type_line(s, n), Words.icons(Words.now_text(s, n), 35), _with_cost(n), press, keyword, false, Words.spoiled(s, n))
-	if pick.is_valid(): sheet.act(Look.button("Back", _show_bonus))
 
 
 ## A card's number chips with its cost in front.

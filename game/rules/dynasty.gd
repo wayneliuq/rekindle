@@ -167,6 +167,9 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	d.sieges += 1.0
 	d.meta.emberEarned += embers
 	var shards: float = J.rnd(J.nn(J.g(s.sp, "shards"), 0.0))
+	if not Siege.one_pace:  # spoils won but not taken yet pay what skipping them pays
+		for p in s.sp.picks: shards += 10.0 if p.from == "hoard" else 3.0
+		shards += 3.0 * s.sp.get("won", []).size()
 	d.meta.shards += shards  # Spoils left untaken turn into Shards
 	if d.sieges == 1.0:
 		d.meta.freePack = true  # the first fall gives one free pack

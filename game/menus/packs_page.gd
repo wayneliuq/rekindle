@@ -1,7 +1,7 @@
 class_name PacksPage
 extends RefCounted
-## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. An open pack shows every card in it with
-## its chance per draw before anything is bought.
+## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a small button beside it
+## shows every card a pack can hold with its chance per draw.
 
 const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c") }
 const RARITY := { "Rare": Color("f1c56c"), "Uncommon": Color("9db4ff"), "Common": Color("cfd8dc") }
@@ -9,6 +9,7 @@ const RARITY := { "Rare": Color("f1c56c"), "Uncommon": Color("9db4ff"), "Common"
 var part := ""  ## the open pack
 var _drawn := []  ## what was just drawn
 var _count := 0
+var _from_shelf := false  ## bought without looking inside, so Done goes back to the shelf
 var _flip := false  ## the drawn cards still have to turn over
 var _left: Label
 
@@ -45,13 +46,10 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 	for t in packs:
 		var pool: Array = Meta.theme_pool(t.id, m.realms)
 		var found := pool.filter(func(x): return _have(c, x.name) > 0.0).size()
-		var b := Look.button("", func(): c.go("packs:" + t.id))
-		b.custom_minimum_size.y = 640
-		Look.fill(b, Color(COLOR[t.id].darkened(0.78), 0.96), 28)
+		var b := PanelContainer.new()
+		b.add_theme_stylebox_override("panel", Look.box(Color(COLOR[t.id].darkened(0.78), 0.96), Color.TRANSPARENT, 0, 28, 20))
 		var v := Parts.column(14)
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-		var back := _back(250)
+		var back := _back(230)
 		back.custom_minimum_size = back.size
 		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(back)
@@ -63,6 +61,11 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		for l in [name, count]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(l)
+		for buy in _prices(c, t.id): v.add_child(buy)
+		var look := Look.button("Look inside", func(): c.go("packs:" + t.id))
+		look.add_theme_font_size_override("font_size", 32)
+		look.custom_minimum_size.y = 76
+		v.add_child(look)
 		b.add_child(v)
 		shelf.add_child(Parts.grow(b))
 	box.add_child(shelf)
@@ -80,7 +83,7 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		var buy := Look.deal(["Bought"] if o.sold else [J.loc(o.price), "@embers"], func(): _buy(c, i), not o.sold, 36)
 		buy.custom_minimum_size.y = 92
 		v.add_child(Look.off(buy, o.sold or c.d.embers < o.price))
-		grid.add_child(Parts.tile(_face(c, o.name), c.show_card.bind(o.name), v))
+		grid.add_child(Parts.tile(_face(c, o.name), c.show_card.bind(o.name, offer.cards.map(func(y): return y.name)), v))
 	box.add_child(grid)
 
 
@@ -137,14 +140,14 @@ func _pack(c: Castle, box: VBoxContainer) -> void:
 		var grid := Parts.grid()
 		for x in list:
 			var own := _have(c, x.name)
-			grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name), Parts.line([Parts.grow(Look.label(_pct(odds.per[x.name], 1), 34, Look.PAPER, Look.bold)), Parts.dots(own) if own else Look.label("New", 34, Look.GOLD, Look.bold)])))
+			grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, list.map(func(y): return y.name)), Parts.line([Parts.grow(Look.label(_pct(odds.per[x.name], 1), 34, Look.PAPER, Look.bold)), Parts.dots(own) if own else Look.label("New", 34, Look.GOLD, Look.bold)])))
 		box.add_child(grid)
 
 	var three := pool.filter(func(x): return _have(c, x.name) >= Num.N.maxCopies)
 	if three:
 		box.add_child(Parts.title("Complete"))
 		var grid := Parts.grid()
-		for x in three: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name), Parts.line([Parts.grow(Look.label(_pct(odds.per[x.name], 1), 34, Look.PAPER, Look.bold)), Look.icon("shards", 34), Look.label("+" + J.s(Meta.shards_for(m, x.name)), 34)], 6)))
+		for x in three: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, three.map(func(y): return y.name)), Parts.line([Parts.grow(Look.label(_pct(odds.per[x.name], 1), 34, Look.PAPER, Look.bold)), Look.icon("shards", 34), Look.label("+" + J.s(Meta.shards_for(m, x.name)), 34)], 6)))
 		box.add_child(grid)
 
 	# what a pack holds, and the buttons that buy it
@@ -152,17 +155,27 @@ func _pack(c: Castle, box: VBoxContainer) -> void:
 	var foot := Parts.column(14)
 	foot.add_child(Parts.note("[center]%s cards%s. %s.[/center]" % [J.s(Meta.PACK_SIZE), "" if Meta.theme_complete(m, part) else ", at least 1 new", "Rare within %s packs" % J.s(left) if left > 1.0 else "This one has a Rare"]))
 	var row := Parts.line([])
-	if m.freePack: row.add_child(Parts.grow(Look.deal(["Open free pack"], func(): _open(c, 1), true, 46)))
-	else:
-		var one := Meta.pack_price(m)
-		var ten := Meta.pack_price(m, Meta.PACK_BUNDLE)
-		var b := Look.deal(["1 pack  ", J.loc(one), "@embers"], func(): _open(c, 1), true)
-		row.add_child(Parts.grow(Look.off(b, c.d.embers < one)))
-		# ten packs show only once they can be paid for, so nobody feels they should save up
-		if c.d.embers >= ten: row.add_child(Parts.grow(Look.deal(["%s packs  " % J.s(Meta.PACK_BUNDLE), J.loc(ten), "@embers"], func(): _open(c, int(Meta.PACK_BUNDLE)), true)))
+	for buy in _prices(c, part): row.add_child(Parts.grow(buy))
 	for b in row.get_children(): b.custom_minimum_size.y = 130
 	foot.add_child(row)
 	c.foot.add_child(foot)
+
+
+## The buttons that buy a pack at one tap: one pack, and ten once they can be paid for, so nobody feels they should save up.
+func _prices(c: Castle, id: String) -> Array:
+	var m: Dictionary = c.d.meta
+	if m.freePack: return [_price(["Free pack"], _open.bind(c, 1, id))]
+	var one := Meta.pack_price(m)
+	var ten := Meta.pack_price(m, Meta.PACK_BUNDLE)
+	var out := [Look.off(_price(["Buy  ", J.loc(one), "@embers"], _open.bind(c, 1, id)), c.d.embers < one)]
+	if c.d.embers >= ten: out.append(_price(["%s×  " % J.s(Meta.PACK_BUNDLE), J.loc(ten), "@embers"], _open.bind(c, int(Meta.PACK_BUNDLE), id)))
+	return out
+
+
+static func _price(words: Array, press: Callable) -> Button:
+	var b := Look.deal(words, press, true)
+	b.custom_minimum_size.y = 104
+	return b
 
 
 func _title(c: Castle, words: String, right: String, back: Callable) -> Control:
@@ -172,13 +185,15 @@ func _title(c: Castle, words: String, right: String, back: Callable) -> Control:
 	return Parts.line([b, Parts.grow(l), Parts.middle(Look.label(right, 36, Look.DIM))], 24)
 
 
-func _open(c: Castle, n: int) -> void:
+func _open(c: Castle, n: int, id: String) -> void:
 	var m: Dictionary = c.d.meta
 	var first: bool = m.freePack
 	if first: n = 1
 	elif not c.pay(Meta.pack_price(m, float(n))): return
 	m.freePack = false
 	_drawn = []
+	_from_shelf = part == ""
+	part = id
 	for i in n: _drawn += Meta.open_pack(m, part, J.u32(J.xor(J.now(), m.packs * 2654435761.0)), first)
 	_count = n
 	_flip = true
@@ -189,7 +204,7 @@ func _open(c: Castle, n: int) -> void:
 # ---------------- what was drawn ----------------
 func _opened(c: Castle, box: VBoxContainer) -> void:
 	var t: Dictionary = J.find(Meta.THEMES, func(x): return x.id == part)
-	var back := func() -> void: _drawn = []; c.refresh()
+	var back := func() -> void: c.go("packs:" if _from_shelf else "packs:" + part)
 	var name := Look.label("%d packs opened" % _count if _count > 1 else t.name, 66, COLOR.get(part, Look.GOLD), Look.title)
 	c.bar.add_child(name)
 	var got := {}
@@ -215,7 +230,7 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 			if not x.result is String: under.add_child(Parts.pill(["+" + J.s(x.result), "@shards"], false))
 			elif x.result == "new": under.add_child(Parts.pill(["New"]))
 			under.custom_minimum_size.y = 54
-			var tile := Parts.tile(face, c.show_card.bind(x.name), under)
+			var tile := Parts.tile(face, c.show_card.bind(x.name, _drawn.map(func(y): return y.name)), under)
 			grid.add_child(tile)
 			if _flip: _turn(c, face, under, delay)
 			delay += 0.28
@@ -231,7 +246,7 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 			for n in names:
 				var face := _face(c, n)
 				var under := Parts.line([Parts.grow(Look.label("New" if fresh else "+%d" % got[n].n, 34, Look.GOLD if fresh else Look.SEA, Look.bold)), Parts.dots(_have(c, n))])
-				grid.add_child(Parts.tile(face, c.show_card.bind(n), under))
+				grid.add_child(Parts.tile(face, c.show_card.bind(n, names), under))
 				if _flip: _turn(c, face, under, delay)
 				delay += 0.05
 			box.add_child(grid)

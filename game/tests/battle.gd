@@ -1,0 +1,265 @@
+extends SceneTree
+## Checks what a battle has to feel like: enemies walk at their own speeds and around each other, ranged ones stand to shoot,
+## shots land where the enemy is, spoils wait for the whole wave, a card can be removed from anywhere, turrets that aim
+## turn, and a swipe shows the next card. Replaces the save, so give it an empty data folder:
+##   XDG_DATA_HOME=/tmp/rekindle godot --headless --path game --resolution 1179x2556 -s tests/battle.gd
+
+## Turrets that shoot but have nothing that turns, and why.
+const NO_AIM := {
+	"Tide Bell": "rings outward", "Lock Keeper": "works all around", "Reef Turret": "corals on all sides", "The Great Fountain": "a round basin",
+	"Brazier Tower": "a fire bowl", "Sunspire": "shines from its tip", "Bellows": "feeds its neighbours", "Glass Obelisk": "shines from its tip",
+	"Bramble Post": "a living bush", "Thornback": "a living bush", "Bramble Seed": "a living plant", "Thistle Seed": "a living plant", "Oak Seed": "a living plant",
+	"Scythe Wheel": "a flat wheel", "Elder Hedge": "a hedge", "Warden Oak": "a tree" }
+## Turrets that should turn and wait for their pictures. Take a name out when its sheet comes in; none may be added.
+const WAITING := ["Leviathan Ballista", "Water Cannon", "Ballista", "Catapult", "Trebuchet", "Archer Loft", "Scorchbolt", "Arbalest Nest", "Furnace Mortar", "Siege Mortar", "Pyre Engine", "Sun Colossus",
+	"Stone Sling", "Thistle Spitter", "Rootwork Mortar", "Windmill Battery", "Harrow Engine"]
+
+var bad := 0
+
+
+func _initialize() -> void:
+	change_scene_to_file("res://play/play.tscn")
+	_run()
+
+
+func ok(what: String, yes: bool) -> void:
+	print("ok   " if yes else "WRONG ", what)
+	if not yes: bad += 1
+
+
+func siege(realm := 0.0, deck: Array = Cards.STARTER_DECK) -> Dictionary:
+	var d := Dynasty.new_dynasty()
+	d.sieges = 5.0
+	var m: Dictionary = d.meta
+	var s := Siege.new_siege({ "seed": 5.0, "level": 20.0, "startWave": 1.0, "deck": deck, "hero": false, "autoplay": false, "ranks": m.ranks, "skills": m.skills, "research": m.research,
+		"realm": realm, "heroId": "tallow", "rebirths": 0.0, "bloodlines": m.bloodlines, "xpMult": 1.0, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
+	return s
+
+
+## A battle with exactly these enemies, made from the ones the game itself sends.
+func with_foes(s: Dictionary, changes: Array) -> Array:
+	Siege.call_wave(s)
+	while s.enemies.is_empty(): Siege.step(s)
+	var one: Dictionary = s.enemies[0]
+	s.queue.clear()
+	s.enemies.clear()
+	s.sp.won = []
+	s.sp.picks = []  # a strong player skips waves and gets their spoils
+	for i in changes.size(): s.enemies.append(J.mix([one.duplicate(true), { "id": 100.0 + i, "hp": 1e9, "max": 1e9, "atk": 1.0, "wasY": changes[i].y }, changes[i]]))
+	return s.enemies
+
+
+func put(s: Dictionary, card: String) -> int:
+	for i in s.slots.size():
+		if s.slots[i] != null or s.back[i] != null: continue
+		s.hand = [J.mix([s.deck[0], { "name": card, "uid": J.post(s, "uid", 1.0) + 9000.0 }])]
+		s.mana = 99.0
+		if Siege.play(s, 0, float(i)): return i
+	return -1
+
+
+func _run() -> void:
+	J.boot()
+	for i in 6: await process_frame
+	speeds()
+	around()
+	ranged()
+	lobs()
+	spoils()
+	remove()
+	study()
+	turning()
+	await swipe()
+	print("battle: %d WRONG" % bad)
+	quit(1 if bad else 0)
+
+
+func speeds() -> void:
+	for realm in ["vae", "vul", "thm"]:
+		var kinds := Siege.GAIT.keys().filter(func(k): return k.begins_with(realm)).map(func(k): return Siege.GAIT[k])
+		ok("%s: no two kinds of enemy walk at one speed" % realm, kinds.size() == J.set_of(kinds).size())
+	for r in 3:
+		for kind in Art.FOES[r]: ok("%s has its own speed" % Art.FOES[r][kind], Siege.GAIT.has("%s:%s" % [Ledger.REALM_IDS[r], kind]))
+
+
+func around() -> void:
+	var s := siege()
+	var e := with_foes(s, [{ "y": 50.0, "x": 0.5}, { "y": 60.0, "x": 0.5 }, { "y": 64.0, "x": 0.5 }])
+	var aside := [9.0, 9.0]
+	for i in 600:
+		Siege.apply(s, e[0], "stun", 1.0, -20.0)
+		Siege.step(s)
+		for k in 2: if absf(e[k + 1].y - e[0].y) < 1.0: aside[k] = minf(aside[k], absf(e[k + 1].x - e[0].x))
+	ok("an enemy that stands holds up nobody", e[1].y < 45.0 and e[2].y < 45.0 and e[0].y > 45.0)
+	ok("they walk around it, not through it", aside.min() > 0.2 and aside.max() < 2.0)
+
+
+func ranged() -> void:
+	var s := siege()
+	var at := put(s, "Archer Loft")
+	var foe := { "y": 70.0, "x": 0.5, "ranged": true, "swift": false, "armoured": false }
+	var e: Dictionary = with_foes(s, [foe])[0]
+	var shots := 0
+	var walked := 0.0
+	for i in 1200:
+		var was: float = e.y
+		s.slots[at].hp = 1e9
+		e.hp -= 1.0
+		Siege.step(s)
+		if s.fx.any(func(f): return f.e == "eshot"):
+			shots += 1
+			walked += was - e.y
+		s.fx.clear()
+		if shots > 5: break
+	ok("a ranged enemy shoots turrets and does not walk while it does (%d shots, %.2f walked)" % [shots, walked], shots > 5 and walked == 0.0)
+	# a turret that never falls and never hits back must not hold a wave forever
+	var t0: float = s.t
+	e.atk = 0.0
+	while e.y > Num.N.rangedWallY and s.t - t0 < 400.0:
+		s.slots[at].hp = 1e9
+		s.slots[at].cd = 1e9
+		Siege.step(s)
+		s.fx.clear()
+		if s.slots[at] == null: break
+	ok("and it still comes on when nothing hits it (%d s)" % (s.t - t0), e.y <= Num.N.rangedWallY)
+
+
+func lobs() -> void:
+	for card in ["Catapult", "Trebuchet"]:
+		var s := siege()
+		if put(s, card) < 0: ok("%s can be placed" % card, false); continue
+		var e := with_foes(s, [{ "y": 75.0, "x": 0.5, "swift": true, "id": 100.0 }])
+		var landed := 0
+		var off := 0.0
+		var same := true
+		for i in 2400:
+			for ev in s.fx: if ev.e == "lob": same = same and s.lobs.any(func(l): return l.r == ev.r and l.x == ev.x and l.y == ev.y)
+			s.fx.clear()
+			var due: Array = s.lobs.filter(func(l): return l.at <= s.t + Num.N.tick)
+			Siege.step(s)
+			for l in due:
+				landed += 1
+				off = maxf(off, RealmMap.gap(Siege.ep(s, e[0]), l, Num.N.laneWidth))
+			if e[0].y <= 2.0: break
+		ok("%s: %d shots land on a Swift enemy that walks (at most %.1f off)" % [card, landed, off], landed > 0 and off < Num.N.splash * 0.6)
+		ok("%s: the zone shown is the zone hit" % card, same)
+
+
+func spoils() -> void:
+	var s := siege()
+	var e := with_foes(s, [{ "y": 60.0, "carry": true, "hp": 1.0 }, { "y": 90.0 }])
+	Siege.damage(s, e[0], 100.0, 1.0)
+	Siege.step(s)
+	ok("a spoil waits while its wave lives", e[0].dead and s.sp.picks.is_empty())
+	e[1].hp = 1.0
+	Siege.damage(s, e[1], 100.0, 1.0)
+	Siege.step(s)
+	ok("and opens when the wave is cleared", s.sp.picks.size() == 1)
+
+
+func remove() -> void:
+	var s := siege()
+	var at := put(s, "Archer Loft")
+	s.hand = [s.deck.pop_back()]
+	s.discard = [s.deck.pop_back()]
+	for p in Spoils.places(s):
+		ok("cards to remove: %s" % p[0], p[1].size() > 0)
+		var uid: float = p[1][0].uid
+		s.sp.picks = [{ "from": "boss", "label": "", "offers": [{ "t": "burn", "name": "" }], "at": s.t }]
+		ok("  one leaves at once", Spoils.take_pick(s, 0.0, 0.0, { "uid": uid }) and not Spoils.find_card(s, uid))
+	ok("  a turret on the map goes with its card", s.slots[at] == null)
+
+
+## Skills, research and ranks count in the siege that is being fought, as if it had begun with them, and only once.
+func study() -> void:
+	var s := siege()
+	var at := put(s, "Archer Loft")
+	put(s, "Stone Wall")
+	s.mana = 2.0
+	s.fort.hp = s.fort["max"] * 0.5
+	var before: Dictionary = s.duplicate(true)
+	var rs := {}
+	for p in Meta.PROJECTS: rs[p.name] = 3.0
+	var sk := { "Deep Coffers": 1.0, "Wide Walls": 1.0, "Kindled Start": 1.0, "Wellspring": 1.0, "Iron Discipline": 1.0, "Firm Foundations": 1.0 }
+	Siege.study(s, sk, rs, { "Archer Loft": 3.0 }, {})
+	var fresh := Siege.new_siege({ "seed": 5.0, "level": 20.0, "startWave": 1.0, "deck": Cards.STARTER_DECK, "hero": false, "autoplay": false, "ranks": { "Archer Loft": 3.0 }, "skills": sk, "research": rs, "realm": 0.0,
+		"heroId": "tallow", "rebirths": 0.0, "bloodlines": [], "xpMult": 1.0, "eff": s.effBase })
+	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.padPicks == fresh.padPicks)
+	ok("  and the same fortress", absf(s.fort["max"] - Siege._walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)
+	ok("  a standing turret gets stronger", s.slots[at]["max"] > before.slots[at]["max"])
+	ok("  mana and a turret come at once", s.mana >= s.manaMax + 3.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	s.mana = 0.0
+	Siege.open_pad(s, Siege.candidates(s)[0])
+	Siege.study(s, {}, {}, {}, {})
+	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.padPicks == 0.0)
+	Siege.study(s, sk, rs, {}, {})
+	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.padPicks == 0.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	ok("a siege saved in between keeps it", J.json(Siege.load_siege(Siege.save_siege(s)).eff) == J.json(s.eff))
+
+
+func turning() -> void:
+	for t in Art.man.turrets:
+		var turns: bool = Art.turret(t).has("turn")
+		if NO_AIM.has(t): continue
+		if WAITING.has(t): ok("%s waits for its turning pictures (once they are in, take it off the list)" % t, not turns)
+		else: ok("%s turns to its target" % t, turns)
+	for i in 8: ok("a turret faces the way it shoots (%d)" % i, Field.facing(Vector2(0, 1).rotated(i * PI / 4.0) * Vector2(1, sin(Field.TILT))) == i)
+
+
+func press(p: Vector2, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	e.position = p
+	e.global_position = p
+	root.push_input(e, true)
+
+
+func drag(from: Vector2, by: Vector2) -> void:
+	press(from, true)
+	for i in 10:
+		await process_frame
+		var e := InputEventMouseMotion.new()
+		e.position = from + by * (i + 1) / 10.0
+		e.global_position = e.position
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(e, true)
+	press(from + by, false)
+	for i in 30: await process_frame
+
+
+func swipe() -> void:
+	var play: Control = current_scene
+	play.skip_lessons()
+	play.castle.close()
+	for i in 10: await process_frame
+	var seen := []
+	var among := ["Archer Loft", "Moat", "Ebb"]
+	play._show_card("Archer Loft", -1.0, among)
+	for step in [["left", -600, "Moat"], ["left", -600, "Ebb"], ["left, round to the first", -600, "Archer Loft"], ["right", 600, "Ebb"], ["too short", -60, "Ebb"]]:
+		await drag(Vector2(600, 900), Vector2(step[1], 20))
+		ok("swipe %s shows %s" % [step[0], step[2]], play.sheet.visible and _names(play.sheet).has(step[2]))
+	play.sheet.close()
+	for page in ["deck", "packs"]:
+		play.castle.open()
+		play.castle.go(page)
+		for i in 6: await process_frame
+		var all := []
+		_buttons(play.castle, all)
+		ok("%s: every card opens with its neighbours" % page, all.size() > 0 and all.all(func(c): return c.get_bound_arguments_count() >= 2))
+
+
+func _names(n: Node) -> Array:
+	var out := []
+	for c in n.find_children("*", "CardFace", true, false) + n.find_children("*", "Control", true, false):
+		if c is CardFace: out.append(c.data.get("name"))
+		elif c is Label: out.append(c.text)
+	return out
+
+
+## What taps on cards call, wherever they are on a page.
+func _buttons(n: Node, out: Array) -> void:
+	for sig in ["pressed", "tapped", "gui_input"]:
+		if n.has_signal(sig):
+			for c in n.get_signal_connection_list(sig): if c.callable.get_method() == "show_card": out.append(c.callable)
+	for c in n.get_children(): _buttons(c, out)

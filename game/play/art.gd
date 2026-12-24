@@ -89,6 +89,12 @@ static func icon(name: String) -> Texture2D:
 	return tex("icons/%s.png" % name)
 
 
+## The hall inside a realm's castle, behind the menus.
+static func hall(realm: float) -> Texture2D:
+	var own := tex("realm%d/hall.webp" % (int(realm) + 1))
+	return own if own else tex("realm1/hall.webp")
+
+
 static func card(name: String) -> Texture2D:
 	var file := "cards/%s.webp" % slug(art_name(name))
 	for r in REALMS:

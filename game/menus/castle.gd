@@ -33,7 +33,7 @@ func _ready() -> void:
 	ground.color = Look.INK
 	ground.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(ground)
-	# the castle itself, far back and dark
+	# the hall inside the castle's walls
 	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -68,7 +68,7 @@ func _ready() -> void:
 # ---------------- opening and moving about ----------------
 func open(where := "home") -> void:
 	visible = true
-	_view.texture = Art.tex("realm%d/map.webp" % (int(play.s.realm) + 1))
+	_view.texture = Art.hall(play.s.realm)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.14)
 	renew()
@@ -94,7 +94,7 @@ func go(where: String) -> void:
 func refresh() -> void:
 	var at := _scroll.scroll_vertical
 	for n in [_page, bar, foot]: Look.clear(n)
-	_view.modulate = Color(0.62, 0.66, 0.72) if tab == "home" else Color(0.16, 0.19, 0.24)
+	_view.modulate = Color.WHITE if tab == "home" else Color(0.16, 0.19, 0.24)
 	_head()
 	pages[tab].build(self, _page)
 	_draw_tabs()
@@ -104,9 +104,11 @@ func refresh() -> void:
 	_scroll.scroll_vertical = at
 
 
-## After anything that changes cards, skills or research: save, count deeds, and work out the next castle's numbers again.
+## After anything that changes cards, skills or research: save, count deeds, and work out the numbers again. Skills, research and
+## ranks work at once in the siege being fought; a changed deck comes with the next castle.
 func changed() -> void:
 	Deeds.check_deeds(d)
+	play.study()
 	play.save()
 	renew()
 	refresh()
@@ -224,7 +226,8 @@ func _process(dt: float) -> void:
 
 # ---------------- one card, whole ----------------
 ## A card with its ranks, how many are in the deck, and Rank up.
-func show_card(name: String) -> void:
+## One card whole. `among` are the names a swipe goes through.
+func show_card(name: String, among := []) -> void:
 	var m: Dictionary = d.meta
 	var rank := Meta.rank_of(m, name)
 	var own: float = J.nn(m.owned.get(name), 0.0)
@@ -235,21 +238,22 @@ func show_card(name: String) -> void:
 	else:
 		if tab_open(d, "deck"):
 			var deck: Array = pages.deck.cards(self)
-			var count := pages.deck.counter(self, name, deck, func(): refresh(); show_card(name)) as Control
+			var count := pages.deck.counter(self, name, deck, func(): refresh(); show_card(name, among)) as Control
 			count.size_flags_horizontal = SIZE_SHRINK_CENTER
 			box.add_child(count)
 		var cost = Meta.rank_cost(name, rank + 1.0)
 		if cost:
-			var up := Look.deal(["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"], func(): _rank_up(name), true)
+			var up := Look.deal(["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"], func(): _rank_up(name, among), true)
 			if m.shards < cost.shards or d.embers < cost.embers:
 				pop.act(Look.off(up))
 				var have := Parts.line([Look.label("You have " + J.loc(floorf(m.shards)), 34, Look.DIM), Look.icon("shards", 36), Look.label(J.loc(floorf(d.embers)), 34, Look.DIM), Look.icon("embers", 36)], 10)
 				have.alignment = BoxContainer.ALIGNMENT_CENTER
 				box.add_child(have)
 			else: pop.act(up)
+	pop.swipes(among.find(name), among.size() if among.has(name) else 0, func(to: int): show_card(among[to], among))
 
 
-func _rank_up(name: String) -> void:
+func _rank_up(name: String, among: Array) -> void:
 	var m: Dictionary = d.meta
 	var to := Meta.rank_of(m, name) + 1.0
 	var cost = Meta.rank_cost(name, to)
@@ -259,4 +263,4 @@ func _rank_up(name: String) -> void:
 	Prefs.buzz(25)
 	Sound.play("learn")
 	changed()
-	show_card(name)
+	show_card(name, among)
