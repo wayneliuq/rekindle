@@ -1589,6 +1589,24 @@
      "ax": 184.38,
      "ay": 237.74,
      "unit": 4.0785
+    },
+    "w-30": {
+     "file": "foes/shardmaw-wl30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 222.0,
+     "ay": 217.8,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w30": {
+     "file": "foes/shardmaw-w30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 225.0,
+     "ay": 218.8,
+     "unit": 4.8,
+     "frames": 12
     }
    }
   },
@@ -1635,6 +1653,24 @@
      "ax": 201.65,
      "ay": 329.71,
      "unit": 4.0841
+    },
+    "w-30": {
+     "file": "foes/vitrex-wl30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 242.0,
+     "ay": 231.5,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w30": {
+     "file": "foes/vitrex-w30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 239.0,
+     "ay": 231.5,
+     "unit": 4.8,
+     "frames": 12
     }
    }
   },
@@ -1681,6 +1717,24 @@
      "ax": 293.18,
      "ay": 381.3,
      "unit": 4.079
+    },
+    "w-30": {
+     "file": "foes/solmara-wl30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 329.0,
+     "ay": 404.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w30": {
+     "file": "foes/solmara-w30.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 318.0,
+     "ay": 417.7,
+     "unit": 4.8,
+     "frames": 12
     }
    }
   }
