@@ -3648,16 +3648,17 @@ static func call_wave(s: Dictionary) -> bool:
 	s.skipHurt = false
 	var dare: bool = s.sp.dareOn and ((fmod((s.wave + 1.0), 10.0)) != 0.0)
 	s.sp.dareOn = false
-	if early:  # waves that are done leave the count when the next one comes
-		s.road = J.dflt(s, "road", {})
-		for k in s.road.keys(): if not J.nn(s.get("wg"), {}).has(k): s.road.erase(k)
-	else: s.road = {}
+	if not one_pace:  # the recordings of the web game know no such count
+		if early:  # waves that are done leave the count when the next one comes
+			s.road = J.dflt(s, "road", {})
+			for k in s.road.keys(): if not J.nn(s.get("wg"), {}).has(k): s.road.erase(k)
+		else: s.road = {}
 	var before := road_left(s)
 	spawn_batch(s, 1.0)
 	Ledger.top(s.led, "mx:wave", s.wave)
 	if dare:
 		dare_wave(s)
-	s.road[J.k(s.wave)] = road_left(s) - before
+	if not one_pace: s.road[J.k(s.wave)] = road_left(s) - before
 	s.sp.calls += 1.0
 	s.chain = 0.0
 	s.ownHedge = null
