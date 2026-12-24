@@ -155,6 +155,26 @@ static func check_deeds(d: Dictionary, s = null, now = null) -> Array:
 
 # export type Paid = { key: string; name: string; shards: number; perk?: string; title?: string; look?: string; foeSense?: string };
 
+## What a Decree adds to a tier: set once the tier is reached, worked out while the Decree still runs.
+static func decree_bonus(d: Dictionary, key: String) -> float:
+	if d.decrees.bonus.get(key) != null: return d.decrees.bonus[key]
+	return _bonus_for(key) if d.decrees.slots.has(key) else 0.0
+
+
+## +50% of the tier's Shards, at least 3.
+static func _bonus_for(key: String) -> float:
+	var k: Dictionary = parse_key(key)
+	return maxf(3.0, J.rnd(((J.nn(J.g(J.at(J.g(DEED.get(k.id), "reward"), (k.tier - 1.0)), "shards"), 0.0)) * 0.5)))
+
+
+## All that claiming a tier pays, a Decree's bonus included. Screens show this and claim_deed pays this, so the two agree.
+static func pays(d: Dictionary, key: String) -> Dictionary:
+	var k: Dictionary = parse_key(key)
+	var r: Dictionary = J.nn(J.at(J.g(DEED.get(k.id), "reward"), (k.tier - 1.0)), {}).duplicate()
+	r.shards = J.nn(r.get("shards"), 0.0) + decree_bonus(d, key)
+	return r
+
+
 ## Pay one claimable tier (and its Decree bonus).
 static func claim_deed(d: Dictionary, key: String):
 	var i: float = d.claim.find(key)
@@ -167,10 +187,9 @@ static func claim_deed(d: Dictionary, key: String):
 	var x = DEED.get(id)
 	if not (x != null):
 		return null
-	var r: Dictionary = J.nn(J.at(x.reward, (tier - 1.0)), {})
-	var bonus: float = d.decrees.bonus.get(key) if d.decrees.bonus.get(key) != null else 0.0
+	var r: Dictionary = pays(d, key)
 	d.decrees.bonus.erase(key)
-	var shards: float = (r.get("shards") if r.get("shards") != null else 0.0) + bonus
+	var shards: float = r.shards
 	d.meta.shards += shards
 	d.claims += 1.0
 	if r.get("perk") and (not d.perks.has(r.get("perk"))):
@@ -244,10 +263,7 @@ static func decree_done(d: Dictionary, key: String, now: float) -> void:
 	var i: float = d.decrees.slots.find(key)
 	if i < 0.0:
 		return
-	var t3_ = parse_key(key)
-	var id = t3_.get("id")
-	var tier = t3_.get("tier")
-	d.decrees.bonus[key] = maxf(3.0, J.rnd(((J.nn(J.g(J.at(J.g(DEED.get(id), "reward"), (tier - 1.0)), "shards"), 0.0)) * 0.5)))
+	d.decrees.bonus[key] = _bonus_for(key)
 	d.decrees.slots[i] = null
 	d.decrees.refill[i] = now + DECREE_REFILL_MS
 

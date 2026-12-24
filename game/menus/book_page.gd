@@ -83,18 +83,19 @@ func _deed(c: Castle, x: Dictionary) -> Control:
 	var p: Dictionary = Deeds.progress(d, x, _siege(c))
 	var hidden: bool = J.t(x.get("secret")) and p.tier == 0.0
 	var v := Parts.column(8)
-	var top := Parts.line([Parts.grow(Look.label("???" if hidden else x.name if p.done else Deeds.tier_name(x, p.tier + 1.0), 42, Look.PAPER, Look.bold))])
+	var keys := _waiting(d, x.id)
+	var tier: float = Deeds.parse_key(keys[-1]).tier if keys else minf(p.tier + 1.0, x.tiers.size())  # a reward that waits comes before the next goal
+	var top := Parts.line([Parts.grow(Look.label("???" if hidden else x.name if p.done and not keys else Deeds.tier_name(x, tier), 42, Look.PAPER, Look.bold))])
 	v.add_child(top)
 	if hidden:
 		var hint: bool = d.claims >= 10.0 or Deeds.DEEDS.any(func(y): return y.get("secret") and Deeds.tier_done(d, y.id) > 0.0)
 		v.add_child(Parts.note("Hint: " + x.hint if hint else "A secret deed.", 36))
 		return Parts.plate(v)
-	if p.done: top.add_child(Look.label("Done", 36, Look.GREEN, Look.bold))
-	else: top.add_child(_reward(J.at(x.reward, p.tier)))
-	var claim := _claim_button(c, x.id)
-	if claim: top.add_child(claim)
-	var counts: bool = not p.done and not x.cond.get("check")
-	v.add_child(_goal(Deeds.deed_text(x, minf(p.tier + 1.0, x.tiers.size())), _count(x, p.v, p.next) if counts else ""))
+	if keys: for n in _claim_parts(c, keys): top.add_child(n)
+	elif p.done: top.add_child(Look.label("Done", 36, Look.GREEN, Look.bold))
+	else: top.add_child(_reward(d, [Deeds.key_of(x.id, tier)]))
+	var counts: bool = not keys and not p.done and not x.cond.get("check")
+	v.add_child(_goal(Deeds.deed_text(x, tier), _count(x, p.v, p.next) if counts else ""))
 	if counts: v.add_child(Parts.bar(p.v / maxf(1.0, p.next)))
 	return Parts.plate(v)
 
@@ -104,27 +105,33 @@ static func _goal(words: String, count: String) -> Control:
 	return Parts.line([Parts.grow(Parts.note(words, 36)), Look.label(count, 36, Look.PAPER, Look.bold)], 20)
 
 
-## Claims the rewards that wait on one deed. Null when none do.
-func _claim_button(c: Castle, id: String) -> Button:
-	var keys: Array = c.d.claim.filter(func(k): return Deeds.parse_key(k).id == id)
-	if not keys: return null
+## The tiers of a deed whose reward waits for Claim, lowest first.
+static func _waiting(d: Dictionary, id: String) -> Array:
+	return d.claim.filter(func(k): return Deeds.parse_key(k).id == id)
+
+
+## The rewards that wait on one deed, and the button that claims exactly those.
+func _claim_parts(c: Castle, keys: Array) -> Array:
 	var b := Look.deal(["Claim"], func(): _claim(c, keys), true, 36)
 	b.custom_minimum_size.y = 80
-	return b
+	return [_reward(c.d, keys), b]
 
 
-## What a tier pays. Card and banner looks are earned too, but nothing shows them yet, so they are not promised here.
-func _reward(r: Variant) -> Control:
+## What these tiers pay together. Card and banner looks are earned too, but nothing shows them yet, so they are not promised here.
+func _reward(d: Dictionary, keys: Array) -> Control:
 	var h := Parts.line([], 8)
-	if not r: return h
-	if r.get("shards"): h.add_child(Parts.line([Look.label("+" + J.s(r.shards), 36, Look.PAPER, Look.bold), Look.icon("shards", 38)], 6))
-	if r.get("perk"): h.add_child(Look.label(Deeds.perk_name(r.perk), 34, Look.SEA, Look.bold))
-	if r.get("title"): h.add_child(Look.label("“%s”" % r.title, 34, Look.SEA, Look.bold))
-	if r.get("foeSense"): h.add_child(Look.label("+10% damage", 34, Look.SEA, Look.bold))
+	var all := keys.map(func(k): return Deeds.pays(d, k))
+	var shards: float = all.reduce(func(sum, r): return sum + r.shards, 0.0)
+	if shards: h.add_child(Parts.line([Look.label("+" + J.s(shards), 36, Look.PAPER, Look.bold), Look.icon("shards", 38)], 6))
+	for r in all:
+		if r.get("perk"): h.add_child(Look.label(Deeds.perk_name(r.perk), 34, Look.SEA, Look.bold))
+		if r.get("title"): h.add_child(Look.label("“%s”" % r.title, 34, Look.SEA, Look.bold))
+		if r.get("foeSense"): h.add_child(Look.label("+10% damage", 34, Look.SEA, Look.bold))
 	return h
 
 
 func _claim(c: Castle, keys: Array) -> void:
+	var royal: float = keys.reduce(func(sum, k): return sum + Deeds.decree_bonus(c.d, k), 0.0)
 	var paid := keys.map(func(k): return Deeds.claim_deed(c.d, k)).filter(func(p): return p != null)
 	if not paid: return
 	Deeds.refresh_decrees(c.d, J.now(), _siege(c))
@@ -140,7 +147,8 @@ func _claim(c: Castle, keys: Array) -> void:
 		if p.foeSense: more.append("[b]Foe-sense[/b]  +10%% damage to %s" % J.find(Deeds.FOES, func(x): return x.id == p.foeSense).name)
 	c.pop.page()
 	c.pop.head(paid[0].name if paid.size() == 1 else "%d deeds claimed" % paid.size(), 76)
-	c.pop.totals([["+" + J.s(shards), "Shards", "shards"]])
+	if shards: c.pop.totals([["+" + J.s(shards), "Shards", "shards"]])
+	if royal: c.pop.say("+%s of these from a Royal Decree" % J.s(royal), 38, Look.DIM)
 	for m in more: c.pop.say(m, 38)
 
 
@@ -157,9 +165,8 @@ func _decrees(c: Castle, box: VBoxContainer) -> void:
 			var key: Dictionary = Deeds.parse_key(k)
 			var x: Dictionary = Deeds.DEED[key.id]
 			var p: Dictionary = Deeds.progress(d, x, _siege(c))
-			var pay: float = J.nn(J.g(J.at(x.reward, key.tier - 1.0), "shards"), 0.0)
 			var goal: float = x.tiers[int(key.tier) - 1]
-			var top := Parts.line([Parts.grow(Look.label(Deeds.tier_name(x, key.tier), 42, Look.PAPER, Look.bold)), Look.label("+" + J.s(pay + maxf(3.0, J.rnd(pay * 0.5))), 38, Look.PAPER, Look.bold), Look.icon("shards", 40)], 8)
+			var top := Parts.line([Parts.grow(Look.label(Deeds.tier_name(x, key.tier), 42, Look.PAPER, Look.bold)), Look.label("+" + J.s(Deeds.pays(d, k).shards), 38, Look.PAPER, Look.bold), Look.icon("shards", 40)], 8)
 			if d.decrees.reroll != today:
 				var swap := Look.deal(["Swap"], func(): Deeds.reroll_decree(d, float(i), today, _siege(c)); c.changed(), false, 34)
 				swap.custom_minimum_size.y = 76
@@ -187,8 +194,9 @@ func _foes(c: Castle, box: VBoxContainer) -> void:
 		var top := Parts.line([Parts.grow(Look.label(f.name, 46, Look.CORAL if f.boss else Look.PAPER, Look.title if f.boss else Look.bold))])
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.add_child(top)
-		var claim := _claim_button(c, x.id)
-		top.add_child(claim if claim else Look.label(Look.short(kills) + ("/" + Look.short(x.tiers[int(tier)]) if tier < x.tiers.size() else ""), 36, Look.DIM, Look.bold))
+		var keys := _waiting(d, x.id)
+		if keys: for n in _claim_parts(c, keys): top.add_child(n)
+		else: top.add_child(Look.label(Look.short(kills) + ("/" + Look.short(x.tiers[int(tier)]) if tier < x.tiers.size() else ""), 36, Look.DIM, Look.bold))
 		v.add_child(Parts.note(f.trait, 36, Look.PAPER))
 		for l in f.lore.slice(0, int(tier)): v.add_child(Parts.note("“%s”" % l, 34, Look.BRONZE))
 		box.add_child(Parts.plate(Parts.line([Portrait.of(f, true), v], 26)))
