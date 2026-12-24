@@ -57,7 +57,7 @@
   "deed": "Defeat bosses",
   "kit": {
    "Moves": "Follows the wave from behind your turrets, and steps back when enemies come close.",
-   "Attack": "Lobs molten glass at the enemy with the most health in reach: Burn 1.",
+   "Attack": "Lobs molten glass at the toughest enemy, until it falls: Burn 1.",
    "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
    "Health": "Badly hurt, Brask walks home to rest. At 0% Brask sits out this wave and the next."
   },

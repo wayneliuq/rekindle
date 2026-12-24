@@ -161,12 +161,23 @@ static func _goal(s: Dictionary, foes: Array) -> Dictionary:
 		return { "path": on, "at": _beside(s, on, clampf(next.y, 3.0, LIMIT)) }
 	# to where the toughest enemy can be hit, behind the first turret or Trap and away from the next enemy
 	var top := clampf(minf(front(s) - BEHIND, next.y - AWAY), post.at, LIMIT)
-	var big: Dictionary = Siege.ep(s, toughest(foes))
+	var prey := _prey(s, foes)
+	var big: Dictionary = Siege.ep(s, prey)
 	if at(s) <= top and RealmMap.gap(big, s.hero, Num.N.laneWidth) <= LOB: return { "path": way(s), "at": at(s) }
-	var path: float = J.nn(toughest(foes).get("path"), 0.0)
+	var path: float = J.nn(prey.get("path"), 0.0)
 	var l: float = post.at
 	while l < top and RealmMap.gap(big, point(s, path, l), Num.N.laneWidth) > LOB * 0.9: l += 1.0
 	return { "path": path, "at": minf(l, top) }
+
+
+## The enemy Brask hunts: the toughest one, until it falls or a boss comes. If he changed his mind with every hit, he would walk to and fro.
+static func _prey(s: Dictionary, foes: Array) -> Dictionary:
+	var now = J.find(foes, func(e): return e.id == s.hero.get("prey", -1.0))
+	var boss = J.find(foes, func(e): return J.t(e.get("boss")))
+	if now == null or (boss != null and not now.get("boss")):
+		now = boss if boss != null else toughest(foes)
+		s.hero.prey = now.id
+	return now
 
 
 static func toughest(foes: Array) -> Dictionary:
@@ -246,7 +257,8 @@ static func _brask(s: Dictionary, foes: Array, dt: float) -> void:
 	var near := foes.filter(func(e): return e.y < 97.0 and Siege.near(s, e, LOB))
 	if near.is_empty(): return
 	h.swing = 0.0
-	var target := toughest(near)
+	var prey = J.find(near, func(e): return e.id == h.get("prey", -1.0))
+	var target: Dictionary = prey if prey != null else toughest(near)
 	var f: Dictionary = s.heroFocus
 	f.n = minf(10.0, f.n + 1.0) if f.id == target.id else 0.0
 	f.id = target.id

@@ -583,6 +583,18 @@ func heroes() -> void:
 		s.fx.clear()
 	ok("Glass Rain bursts on those around the target", burst == 2)
 	ok("Spotter marks Brask's target", Heroes.spotted(s, foes[0]) and not Heroes.spotted(s, foes[1]))
+	s = led("brask", 1.0, 1)
+	put(s, "Archer Loft")
+	foes = with_foes(s, [{ "y": 60.0, "hp": 5e6, "max": 5e6, "path": 0.0 }, { "y": 60.0, "hp": 5e6 + 10.0, "max": 5e6, "path": 1.0 }])
+	var turns := 0
+	var heading := 0.0
+	for i in 200:
+		var was := Heroes.at(s)
+		steps(s, 1)
+		var by := signf(Heroes.at(s) - was)
+		if by and heading and by != heading: turns += 1
+		if by: heading = by
+	ok("Brask stays on one enemy and does not walk to and fro (%d turns)" % turns, turns <= 2)
 	s = led("brask")
 	Heroes.played(s, 3.0)
 	ok("Annealing starts at 4 mana", s.hero.get("glass", 0.0) == 0.0)
