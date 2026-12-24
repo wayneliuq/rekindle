@@ -36,7 +36,8 @@ static func boot() -> void:
 
 ## What the card does now, at the rank it has in this siege.
 static func now_text(s: Dictionary, name: String, pad := -1.0) -> String:
-	return _fill(s, name, RankText.ranked_text(name, J.nn(J.g(Cards.CARD.get(name), "text"), ""), rank_of(s, name)), 1.0, pad)
+	var form = J.g(Cards.CARD.get(name), "say")
+	return _fill(s, name, RankText.ranked_text(Evo.base(name), J.nn(J.g(Cards.CARD.get(name), "text"), ""), rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
 
 
 ## The line for rank 2 or 3.
@@ -45,7 +46,7 @@ static func rank_line(s: Dictionary, name: String, rank: float) -> String:
 
 
 static func rank_of(s: Dictionary, name: String) -> float:
-	return J.nn(s.ranks.get(name), 1.0)
+	return Siege.rank_in(s, name)
 
 
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
@@ -69,7 +70,7 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 
 
 static func _card_number(name: String, line: float, n: float, rank: float) -> float:
-	var path = _path(Cards.ranked_fx(name, line), n)
+	var path = _path(Cards.ranked_fx(Evo.base(name), line), n)
 	if path == null: return n
 	var now = Cards.ranked_fx(name, maxf(line, rank))
 	for key in path: now = J.g(now, key)

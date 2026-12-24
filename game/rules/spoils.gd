@@ -193,7 +193,7 @@ static func siege_names(s: Dictionary) -> Array:
 	for f in s.back:
 		if f != null:
 			all.append_array(J.cat([[f.card], f.copies]))
-	return J.copy(J.set_of(all.map(func(c): return c.name)).keys())
+	return J.copy(J.set_of(all.map(func(c): return c.name if Siege.one_pace else J.orr(c.get("sprout"), c.name))).keys())
 
 
 static func roll_temper_burn(s: Dictionary):
@@ -354,7 +354,7 @@ static func temper(s: Dictionary, name: String) -> void:
 	# cards already on the board get stronger now; the rest when they are played
 	for t in s.slots:
 		if t != null:
-			if t.card.name == name:
+			if Evo.same(t, name):
 				t.card["pow"] = (t.card.get("pow") if t.card.get("pow") != null else 1.0) * TEMPER
 			for q in t.equips:
 				if q.name == name:
@@ -364,7 +364,7 @@ static func temper(s: Dictionary, name: String) -> void:
 			if q.name == name:
 				q["pow"] = (q.get("pow") if q.get("pow") != null else 1.0) * TEMPER
 	for f in s.back:
-		if (f != null) and (f.card.name == name):
+		if Evo.same(f, name):
 			f.card["pow"] = (f.card.get("pow") if f.card.get("pow") != null else 1.0) * TEMPER
 
 
