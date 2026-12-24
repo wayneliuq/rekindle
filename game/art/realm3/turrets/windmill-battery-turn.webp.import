@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd6o0qg1vfsjc"
-path="res://.godot/imported/sun-colossus-i.webp-10b53a01799d44f98df8d5ab3d2dfd11.ctex"
+uid="uid://dg6j8yxd83w4u"
+path="res://.godot/imported/windmill-battery-turn.webp-e0cf55b3b6b41faea3c1d2a061e0fde5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/turrets/sun-colossus-i.webp"
-dest_files=["res://.godot/imported/sun-colossus-i.webp-10b53a01799d44f98df8d5ab3d2dfd11.ctex"]
+source_file="res://art/realm3/turrets/windmill-battery-turn.webp"
+dest_files=["res://.godot/imported/windmill-battery-turn.webp-e0cf55b3b6b41faea3c1d2a061e0fde5.ctex"]
 
 [params]
 

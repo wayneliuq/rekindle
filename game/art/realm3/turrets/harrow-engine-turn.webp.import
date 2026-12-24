@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4eywc7tyiyi4"
-path="res://.godot/imported/stone-sling-i.webp-71a4b725c83404c29e8fb42108b0f4fc.ctex"
+uid="uid://bjgdom5xg3hqn"
+path="res://.godot/imported/harrow-engine-turn.webp-16eecce74e6ae9fc23017b4440c99af2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm3/turrets/stone-sling-i.webp"
-dest_files=["res://.godot/imported/stone-sling-i.webp-71a4b725c83404c29e8fb42108b0f4fc.ctex"]
+source_file="res://art/realm3/turrets/harrow-engine-turn.webp"
+dest_files=["res://.godot/imported/harrow-engine-turn.webp-16eecce74e6ae9fc23017b4440c99af2.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dntvyegwwc4k0"
-path="res://.godot/imported/rootwork-mortar-a.webp-1ffd096d6f5ba835d7ca5c7bd0be6bfd.ctex"
+uid="uid://bypg7uoyq7sf"
+path="res://.godot/imported/siege-mortar-turn.webp-87f3c38d76c59b555cb70ae55ebde448.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm3/turrets/rootwork-mortar-a.webp"
-dest_files=["res://.godot/imported/rootwork-mortar-a.webp-1ffd096d6f5ba835d7ca5c7bd0be6bfd.ctex"]
+source_file="res://art/realm2/turrets/siege-mortar-turn.webp"
+dest_files=["res://.godot/imported/siege-mortar-turn.webp-87f3c38d76c59b555cb70ae55ebde448.ctex"]
 
 [params]
 

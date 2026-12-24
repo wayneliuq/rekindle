@@ -11,8 +11,7 @@ const NO_AIM := {
 	"Bramble Post": "a living bush", "Thornback": "a living bush", "Bramble Seed": "a living plant", "Thistle Seed": "a living plant", "Oak Seed": "a living plant",
 	"Scythe Wheel": "a flat wheel", "Elder Hedge": "a hedge", "Warden Oak": "a tree" }
 ## Turrets that should turn and wait for their pictures. Take a name out when its sheet comes in; none may be added.
-const WAITING := ["Siege Mortar", "Pyre Engine", "Sun Colossus",
-	"Stone Sling", "Thistle Spitter", "Rootwork Mortar", "Windmill Battery", "Harrow Engine"]
+const WAITING: Array[String] = []
 
 var bad := 0
 

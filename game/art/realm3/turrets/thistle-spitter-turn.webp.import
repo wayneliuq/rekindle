@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjnmux0s5lvfv"
-path="res://.godot/imported/harrow-engine-a.webp-c0f23b5f561472f520f945a9ae15ef70.ctex"
+uid="uid://c1rbik85br8ws"
+path="res://.godot/imported/thistle-spitter-turn.webp-e5c9067e7d1fc6f15c729a7324680b08.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm3/turrets/harrow-engine-a.webp"
-dest_files=["res://.godot/imported/harrow-engine-a.webp-c0f23b5f561472f520f945a9ae15ef70.ctex"]
+source_file="res://art/realm3/turrets/thistle-spitter-turn.webp"
+dest_files=["res://.godot/imported/thistle-spitter-turn.webp-e5c9067e7d1fc6f15c729a7324680b08.ctex"]
 
 [params]
 

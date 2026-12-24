@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1l6pxart0bs0"
-path="res://.godot/imported/thistle-spitter-i.webp-ff308203f47dd7862233582caa9af25d.ctex"
+uid="uid://b50e05srcbhrj"
+path="res://.godot/imported/sun-colossus-turn.webp-860f9634049bb750ac53683464fc2ca0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm3/turrets/thistle-spitter-i.webp"
-dest_files=["res://.godot/imported/thistle-spitter-i.webp-ff308203f47dd7862233582caa9af25d.ctex"]
+source_file="res://art/realm2/turrets/sun-colossus-turn.webp"
+dest_files=["res://.godot/imported/sun-colossus-turn.webp-860f9634049bb750ac53683464fc2ca0.ctex"]
 
 [params]
 

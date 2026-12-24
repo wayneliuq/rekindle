@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6ko5v2mnxj2y"
-path="res://.godot/imported/windmill-battery-a.webp-2c030a706445903c6973adf18f6c5640.ctex"
+uid="uid://c00cfemsp3dly"
+path="res://.godot/imported/rootwork-mortar-turn.webp-b40288c81aec261c378a5b225c090912.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm3/turrets/windmill-battery-a.webp"
-dest_files=["res://.godot/imported/windmill-battery-a.webp-2c030a706445903c6973adf18f6c5640.ctex"]
+source_file="res://art/realm3/turrets/rootwork-mortar-turn.webp"
+dest_files=["res://.godot/imported/rootwork-mortar-turn.webp-b40288c81aec261c378a5b225c090912.ctex"]
 
 [params]
 

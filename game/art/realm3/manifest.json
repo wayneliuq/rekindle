@@ -61,34 +61,65 @@
    "fire": 24
   },
   "Stone Sling": {
-   "file": "turrets/stone-sling-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 134.7,
-   "ay": 129.0,
+   "file": "turrets/stone-sling-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 143.6,
+   "ay": 233.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 26.9,
-   "clips": {
-    "i": {
-     "file": "turrets/stone-sling-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 134.7,
-     "ay": 129.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/stone-sling-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 134.7,
-     "ay": 148.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      31.2
+     ],
+     [
+      -1.8,
+      31.7
+     ],
+     [
+      -3.0,
+      33.5
+     ],
+     [
+      -1.8,
+      35.3
+     ],
+     [
+      -0.0,
+      35.8
+     ],
+     [
+      1.8,
+      35.3
+     ],
+     [
+      3.0,
+      33.5
+     ],
+     [
+      1.8,
+      31.7
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Bramble Seed": {
    "file": "turrets/bramble-seed-i.webp",
@@ -181,34 +212,65 @@
    "fire": 24
   },
   "Harrow Engine": {
-   "file": "turrets/harrow-engine-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 138.7,
-   "ay": 190.0,
+   "file": "turrets/harrow-engine-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 185.6,
+   "ay": 262.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 39.6,
-   "clips": {
-    "i": {
-     "file": "turrets/harrow-engine-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 138.7,
-     "ay": 190.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/harrow-engine-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 154.7,
-     "ay": 227.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      -8.2
+     ],
+     [
+      -14.6,
+      -4.4
+     ],
+     [
+      -24.0,
+      10.2
+     ],
+     [
+      -14.6,
+      24.8
+     ],
+     [
+      0.0,
+      28.5
+     ],
+     [
+      14.6,
+      24.8
+     ],
+     [
+      24.0,
+      10.2
+     ],
+     [
+      14.6,
+      -4.4
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Scythe Wheel": {
    "file": "turrets/scythe-wheel-i.webp",
@@ -271,94 +333,187 @@
    "fire": 24
   },
   "Rootwork Mortar": {
-   "file": "turrets/rootwork-mortar-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 142.7,
-   "ay": 115.0,
+   "file": "turrets/rootwork-mortar-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 138.6,
+   "ay": 183.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 24.0,
-   "clips": {
-    "i": {
-     "file": "turrets/rootwork-mortar-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 142.7,
-     "ay": 115.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/rootwork-mortar-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 148.7,
-     "ay": 116.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      14.7
+     ],
+     [
+      -4.9,
+      16.0
+     ],
+     [
+      -8.1,
+      21.0
+     ],
+     [
+      -4.9,
+      25.9
+     ],
+     [
+      0.0,
+      27.2
+     ],
+     [
+      4.9,
+      25.9
+     ],
+     [
+      8.1,
+      21.0
+     ],
+     [
+      4.9,
+      16.0
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Windmill Battery": {
-   "file": "turrets/windmill-battery-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 136.7,
-   "ay": 168.0,
+   "file": "turrets/windmill-battery-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 140.6,
+   "ay": 231.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 35.0,
-   "clips": {
-    "i": {
-     "file": "turrets/windmill-battery-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 136.7,
-     "ay": 168.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/windmill-battery-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 136.7,
-     "ay": 169.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      11.0
+     ],
+     [
+      -8.5,
+      13.2
+     ],
+     [
+      -14.0,
+      21.7
+     ],
+     [
+      -8.5,
+      30.2
+     ],
+     [
+      0.0,
+      32.5
+     ],
+     [
+      8.5,
+      30.2
+     ],
+     [
+      14.0,
+      21.7
+     ],
+     [
+      8.5,
+      13.2
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Thistle Spitter": {
-   "file": "turrets/thistle-spitter-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 132.7,
-   "ay": 143.0,
+   "file": "turrets/thistle-spitter-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 139.6,
+   "ay": 239.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 29.8,
-   "clips": {
-    "i": {
-     "file": "turrets/thistle-spitter-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 132.7,
-     "ay": 143.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/thistle-spitter-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 132.7,
-     "ay": 151.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.2,
+      18.6
+     ],
+     [
+      -5.7,
+      20.0
+     ],
+     [
+      -9.6,
+      25.8
+     ],
+     [
+      -6.0,
+      31.7
+     ],
+     [
+      -0.2,
+      33.3
+     ],
+     [
+      5.7,
+      31.9
+     ],
+     [
+      9.6,
+      26.1
+     ],
+     [
+      6.0,
+      20.2
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Warden Oak": {
    "file": "turrets/warden-oak-i.webp",

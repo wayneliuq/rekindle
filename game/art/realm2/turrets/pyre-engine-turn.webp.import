@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ceujxq7w3fk5p"
-path="res://.godot/imported/pyre-engine-a.webp-3ff291714dacec183b0bd4cefe356ced.ctex"
+uid="uid://bb5l4kwwjkyxl"
+path="res://.godot/imported/pyre-engine-turn.webp-8f628b7cc0eca742c628c2067c08796d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/turrets/pyre-engine-a.webp"
-dest_files=["res://.godot/imported/pyre-engine-a.webp-3ff291714dacec183b0bd4cefe356ced.ctex"]
+source_file="res://art/realm2/turrets/pyre-engine-turn.webp"
+dest_files=["res://.godot/imported/pyre-engine-turn.webp-8f628b7cc0eca742c628c2067c08796d.ctex"]
 
 [params]
 

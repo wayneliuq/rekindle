@@ -213,64 +213,126 @@
    }
   },
   "Pyre Engine": {
-   "file": "turrets/pyre-engine-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 183.2,
-   "ay": 196.0,
+   "file": "turrets/pyre-engine-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 273.6,
+   "ay": 344.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 40.8,
-   "clips": {
-    "i": {
-     "file": "turrets/pyre-engine-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 183.2,
-     "ay": 196.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/pyre-engine-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 276.2,
-     "ay": 217.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      -1.9
+     ],
+     [
+      -12.6,
+      1.4
+     ],
+     [
+      -20.8,
+      14.0
+     ],
+     [
+      -12.6,
+      26.7
+     ],
+     [
+      0.0,
+      29.9
+     ],
+     [
+      12.6,
+      26.7
+     ],
+     [
+      20.8,
+      14.0
+     ],
+     [
+      12.6,
+      1.4
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Sun Colossus": {
-   "file": "turrets/sun-colossus-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 200.2,
-   "ay": 345.5,
+   "file": "turrets/sun-colossus-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 226.6,
+   "ay": 359.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 72.0,
-   "clips": {
-    "i": {
-     "file": "turrets/sun-colossus-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 200.2,
-     "ay": 345.5,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/sun-colossus-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 200.2,
-     "ay": 338.5,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      19.5
+     ],
+     [
+      -7.4,
+      21.4
+     ],
+     [
+      -12.2,
+      28.8
+     ],
+     [
+      -7.4,
+      36.2
+     ],
+     [
+      0.0,
+      38.2
+     ],
+     [
+      7.4,
+      36.2
+     ],
+     [
+      12.2,
+      28.8
+     ],
+     [
+      7.4,
+      21.4
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   },
   "Glass Obelisk": {
    "file": "turrets/glass-obelisk-i.webp",
@@ -364,34 +426,65 @@
    }
   },
   "Siege Mortar": {
-   "file": "turrets/siege-mortar-i.webp",
-   "cols": 8,
-   "rows": 3,
-   "ax": 135.7,
-   "ay": 102.0,
+   "file": "turrets/siege-mortar-turn.webp",
+   "cols": 12,
+   "rows": 8,
+   "idle": 1,
+   "fire": 23,
+   "ax": 136.6,
+   "ay": 179.0,
    "unit": 4.8,
-   "frames": 24,
-   "tall": 21.2,
-   "clips": {
-    "i": {
-     "file": "turrets/siege-mortar-i.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 135.7,
-     "ay": 102.0,
-     "unit": 4.8
-    },
-    "a": {
-     "file": "turrets/siege-mortar-a.webp",
-     "cols": 8,
-     "rows": 3,
-     "ax": 136.7,
-     "ay": 104.0,
-     "unit": 4.8
-    }
-   },
-   "idle": 24,
-   "fire": 24
+   "turn": {
+    "muzzle": [
+     [
+      0.0,
+      11.5
+     ],
+     [
+      -5.3,
+      12.9
+     ],
+     [
+      -8.8,
+      18.2
+     ],
+     [
+      -5.3,
+      23.5
+     ],
+     [
+      0.0,
+      24.9
+     ],
+     [
+      5.3,
+      23.5
+     ],
+     [
+      8.8,
+      18.2
+     ],
+     [
+      5.3,
+      12.9
+     ]
+    ],
+    "frames": [
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     17,
+     20
+    ],
+    "shot": 2
+   }
   }
  },
  "foes": {

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0bvj6656mrd4"
-path="res://.godot/imported/stone-sling-a.webp-9a5ab7602245c489857b7461c7f3281f.ctex"
+uid="uid://cra5nkvoyagad"
+path="res://.godot/imported/stone-sling-turn.webp-10222c1154f491d10066f688d10138e8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm3/turrets/stone-sling-a.webp"
-dest_files=["res://.godot/imported/stone-sling-a.webp-9a5ab7602245c489857b7461c7f3281f.ctex"]
+source_file="res://art/realm3/turrets/stone-sling-turn.webp"
+dest_files=["res://.godot/imported/stone-sling-turn.webp-10222c1154f491d10066f688d10138e8.ctex"]
 
 [params]
 
