@@ -52,7 +52,7 @@ var _marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
 var _now := 0.0
-var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0.0 }
+var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0.0, "before": -INF }
 var _shake := 0.0
 var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
@@ -174,10 +174,13 @@ func _hero_way() -> Vector2:
 	var path := int(Heroes.way(s))
 	var left := Heroes.at(s)
 	var lane := 0.0
+	_hero.before = -INF
 	for i in s.slots.size():
 		if s.slots[i] == null: continue
 		for stop in RealmMap.pad_stops(RealmMap.map_of(s.realm))[s.padIds[i]]:
-			if stop.path == path: lane = maxf(lane, smoothstep(Heroes.STEP, 1.0, absf(stop.at - left)))
+			if stop.path != path or not RealmMap.map_of(s.realm).sites[s.padIds[i]].on: continue
+			lane = maxf(lane, 1.0 - smoothstep(Heroes.STEP + 2.0, Heroes.STEP + 10.0, absf(stop.at - left)))
+			if lane > 0.5: _hero.before = maxf(_hero.before, pad_art(i).y + 4.1)  # on the near side, so not hidden by it
 	return road.at(path, left, lane * (1.4 if road.at(path, left, 1.0).y >= road.at(path, left, -1.0).y else -1.4))
 
 
@@ -364,8 +367,7 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 		var hand := _hero_at() - Vector2(0, 16)
 		var sheet = Art.prop("hero:" + s.heroId).get("turn", {}).get("h")
 		if sheet and _hero.at != Vector2.INF:
-			var from: Array = sheet.muzzle[facing(to - _hero.at)]
-			hand = _hero.at + Vector2(from[0], -from[1])
+			hand = _hero.at + _muzzle(sheet, toward(to - _hero.at))
 		_shots.append({ "kind": "slag", "from": hand, "to": to, "t": 0.0, "life": clampf(hand.distance_to(to) / 260.0, 0.15, 0.45), "big": J.t(ev.get("big")), "lob": false, "arc": 14.0, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
 		return
 	var t = J.at(s.slots, ev.slot)
@@ -378,8 +380,8 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	var from: Vector2 = pad_art(ev.slot) + MUZZLE.get(name, Vector2(-5, -(piece.get("ay", 150.0) / 4.8) * 0.62))
 	if sheet:  # it shoots the way it faces
 		var row := facing(to - pad_art(ev.slot))
-		_turns[t.uid] = { "row": float(row), "want": row }
-		from = pad_art(ev.slot) + Vector2(sheet.muzzle[row][0], -sheet.muzzle[row][1])
+		_turns[t.uid] = { "row": row, "want": row }
+		from = pad_art(ev.slot) + _muzzle(sheet, row)
 		_towers[t.uid] = minf(_towers[t.uid], _now - sheet.frames[sheet.shot] / FPS)  # the shot leaves now, so the wind-up is over
 	var kind: String = LAUNCH.get(name, "ember" if element == "Fire" else "stone" if flight > 0.0 else "thorn" if element == "Earth" else "bolt")
 	var life := flight if flight > 0.0 else clampf(from.distance_to(to) / 420.0, 0.09, 0.3)
@@ -517,7 +519,7 @@ func _aim_turrets(dt: float) -> void:
 	for i in s.slots.size():
 		var t = s.slots[i]
 		if t == null or not Art.turret(t.card.name).has("turn"): continue
-		var turn: Dictionary = _turns.get_or_add(t.uid, { "row": 0.0, "want": 0 })
+		var turn: Dictionary = _turns.get_or_add(t.uid, { "row": 0.0, "want": 0.0 })
 		var me: Dictionary = Siege.pad_at(s, i)
 		var reach := Siege.reach_of(s, t.card.name)
 		var first = null
@@ -525,7 +527,7 @@ func _aim_turrets(dt: float) -> void:
 			if (first == null or e.y < first.y) and RealmMap.gap(Siege.ep(s, e), me, Num.N.laneWidth) <= reach: first = e
 		if first != null: turn.want = facing(_foe_at(first) - pad_art(i))
 		var by := fposmod(turn.want - turn.row + 4.0, 8.0) - 4.0
-		turn.row = fposmod(turn.row + clampf(by, -dt * 14.0, dt * 14.0), 8.0)
+		turn.row = fposmod(turn.row + clampf(by * (1.0 - exp(-dt * 16.0)), -dt * 14.0, dt * 14.0), 8.0)
 
 
 ## The column of a turning sheet at a frame of its shot: `frames` says when each one begins. At rest it is the first.
@@ -537,9 +539,30 @@ static func _column(piece: Dictionary, frame: float) -> int:
 	return c
 
 
-## The row of a turning sheet that faces along `v` on the map: 0 is down the screen, then clockwise by eighths.
-static func facing(v: Vector2) -> int:
-	return posmod(roundi(-_angle(v) / (PI / 4.0)), 8)
+## The frame of a turning sheet, for a direction in eighths of a full turn. At rest there may be pictures halfway between two rows, after all others.
+static func _turned(piece: Dictionary, row: float, column: int) -> int:
+	var rows := int(piece.rows)
+	if column == 0 and piece.turn.get("between"):
+		var half := roundi(row * rows / 4.0) % (rows * 2)
+		return half / 2 * int(piece.cols) if half % 2 == 0 else rows * int(piece.cols) + half / 2
+	return roundi(row * rows / 8.0) % rows * int(piece.cols) + column
+
+
+## The direction along `v` on the map in eighths of a full turn, clockwise from down the screen, for the rows of a turret's sheet: those are even steps on the screen.
+static func facing(v: Vector2) -> float:
+	return fposmod(atan2(-v.x, v.y) / (PI / 4.0), 8.0)
+
+
+## The same for heroes, whose rows are even steps on the ground.
+static func toward(v: Vector2) -> float:
+	return fposmod(-_angle(v) / (PI / 4.0), 8.0)
+
+
+## Where a shot leaves, from the foot: `sheet` has one place for each of its rows, measured upwards.
+static func _muzzle(sheet: Dictionary, row: float) -> Vector2:
+	var n: int = sheet.muzzle.size()
+	var at: Array = sheet.muzzle[roundi(row * n / 8.0) % n]
+	return Vector2(at[0], -at[1])
 
 
 ## The direction along `v` on the ground: 0 is down the screen, minus is left.
@@ -802,7 +825,7 @@ func _draw_units() -> void:
 	for m in _marks: if m.get("low"): all.append([m.at.y, _cast.bind(_units, m)])  # where a shot lands: behind what stands in front of it
 	if s.hero.on and s.hero.homeUntil < s.t:
 		var at: Vector2 = _hero.at if _hero.at != Vector2.INF else _hero_at()
-		all.append([at.y, _draw_hero.bind(at)])
+		all.append([maxf(at.y, _hero.before), _draw_hero.bind(at)])
 	all.sort_custom(func(a, b): return a[0] < b[0])
 	for a in all: a[1].call()
 
@@ -815,8 +838,7 @@ func _draw_turret(i: int, at: Vector2) -> void:
 		return
 	if piece.has("turn"):
 		var turned: float = (_now - _towers.get(t.uid, -9.0)) * FPS
-		var row := roundi(_turns.get(t.uid, { "row": 0.0 }).row) % 8
-		_stand(_units, piece, row * int(piece.cols) + _column(piece, turned), at, 1.0, _dim(i))
+		_stand(_units, piece, _turned(piece, _turns.get(t.uid, { "row": 0.0 }).row, _column(piece, turned)), at, 1.0, _dim(i))
 		return
 	if piece.has("clips"):
 		for c in piece.clips.values(): Art.tex_soon(c.file)
@@ -981,7 +1003,7 @@ func _turn_hero(dt: float) -> void:
 	if _now - _hero.hit < HIT_FOR and _seen.has(_hero.foe): foe = _seen[_hero.foe].at
 	elif _hero.walk <= 0.0: foe = _next_foe()
 	var look: Vector2 = foe - _hero.at if foe != null else by if pace > 3.0 else Vector2.ZERO
-	if look != Vector2.ZERO: _hero.want = fposmod(-_angle(look) / (PI / 4.0), 8.0)
+	if look != Vector2.ZERO: _hero.want = toward(look)
 	elif _hero.walk <= 0.0: _hero.want = 0.0
 	var off := fposmod(_hero.want - _hero.row + 4.0, 8.0) - 4.0
 	_hero.row = fposmod(_hero.row + clampf(off * (1.0 - exp(-dt * 14.0)), -dt * 14.0, dt * 14.0), 8.0)

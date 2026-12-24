@@ -26,6 +26,7 @@ static func boot() -> void:
 				var piece: Dictionary = its[kind][name]
 				piece.file = home + piece.file
 				for c in piece.get("clips", {}).values(): c.file = home + c.file
+				if kind == "props": for c in piece.get("turn", {}).values(): c.file = home + c.file
 				man[kind][name] = its[kind][name]
 
 
@@ -163,6 +164,34 @@ static func clip_toward(piece: Dictionary, motion: String, deg: float, shown := 
 	return best
 
 
+static var _tiled := {}  ## file -> per frame: corners in picture pixels, where they are on the sheet, and the triangles
+
+
+## A frame of a picture kept as tiles (tools/tiles.py): what stands still in all frames is stored once.
+static func _pieced(piece: Dictionary, i: int, size: Vector2) -> Array:
+	var how: Dictionary = piece.tiles
+	var all: Dictionary = _tiled.get_or_add(piece.file, {})
+	if not all.has("index"): all.index = Marshalls.base64_to_raw(how.index).decompress(int(how.bytes), FileAccess.COMPRESSION_DEFLATE)
+	if all.has(i): return all[i]
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var tris := PackedInt32Array()
+	var wide := int(how.wide)
+	var many := wide * int(how.high)
+	for j in many:
+		var n: int = all.index.decode_u16((i * many + j) * 2) - 1
+		if n < 0: continue
+		var from: Vector2 = Vector2(j % wide, j / wide) * how.tile
+		var on: Vector2 = Vector2(n % int(how.across), n / int(how.across)) * (how.tile + 2.0 * how.rim) + Vector2.ONE * how.rim
+		var a := pts.size()
+		for q in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
+			pts.append(from + q * how.tile)
+			uvs.append((on + q * how.tile) / size)
+		tris.append_array([a, a + 1, a + 2, a, a + 2, a + 3])
+	all[i] = [pts, uvs, tris]
+	return all[i]
+
+
 ## Draws frame `i` of a sheet with its foot on `at` (art units), `k` times its own size. `thrown` lifts it off the ground (y) and
 ## leans it to the side (x, as a share of its height).
 static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 1.0, tint := Color.WHITE, thrown := Vector2.ZERO) -> void:
@@ -171,6 +200,11 @@ static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 
 	if t == null: return
 	var cell := t.get_size() / Vector2(piece.cols, piece.rows)
 	var unit: float = k / piece.unit
+	if piece.has("tiles"):
+		var part_ := _pieced(piece, i, t.get_size())
+		var pts_: PackedVector2Array = Transform2D(0.0, Vector2.ONE * unit, 0.0, at - Vector2(piece.ax, piece.ay) * unit) * part_[0]
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), part_[2], pts_, PackedColorArray([tint]), part_[1], PackedInt32Array(), PackedFloat32Array(), t.get_rid())
+		return
 	var box := Rect2(at - Vector2(piece.ax, piece.ay) * unit, cell * unit)
 	var part := Rect2(Vector2(i % int(piece.cols), i / int(piece.cols)) * cell, cell)
 	if thrown == Vector2.ZERO:

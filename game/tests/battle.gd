@@ -239,12 +239,24 @@ func study() -> void:
 
 
 func turning() -> void:
+	var gone := []
+	for kind in Art.man:
+		for name in Art.man[kind]:
+			var piece: Dictionary = Art.man[kind][name]
+			for c in [piece] + piece.get("clips", {}).values() + (piece.get("turn", {}).values() if kind == "props" else []):
+				if not ResourceLoader.exists(Art.ROOT + c.file): gone.append(c.file)
+	ok("every picture named in a manifest is there %s" % [gone], gone.is_empty())
+	var fine := { "cols": 12.0, "rows": 16.0, "turn": { "between": true } }
+	var steps_ := []
+	for i in 32: steps_.append(Field._turned(fine, i / 4.0, 0))
+	ok("at rest a turret has 32 directions, in their order", range(16).all(func(i): return steps_[i * 2] == i * 12 and steps_[i * 2 + 1] == 16 * 12 + i) and Field._turned(fine, 7.99, 0) == 0)
+	ok("and shoots in 16", Field._turned(fine, 1.5, 2) == 3 * 12 + 2 and Field._turned(fine, 7.9, 2) == 2)
 	for t in Art.man.turrets:
 		var turns: bool = Art.turret(t).has("turn")
 		if NO_AIM.has(t): continue
 		if WAITING.has(t): ok("%s waits for its turning pictures (once they are in, take it off the list)" % t, not turns)
 		else: ok("%s turns to its target" % t, turns)
-	for i in 8: ok("a turret faces the way it shoots (%d)" % i, Field.facing(Vector2(0, 1).rotated(i * PI / 4.0) * Vector2(1, sin(Field.TILT))) == i)
+	for i in 8: ok("a turret faces the way it shoots (%d)" % i, is_equal_approx(Field.facing(Vector2(0, 1).rotated(i * PI / 4.0)), i))
 
 
 ## Every map has a height picture that fits it, so what stands on a road is hidden by the bank in front of it.
