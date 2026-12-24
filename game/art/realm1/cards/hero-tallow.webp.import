@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1re7vlrar61v"
-path="res://.godot/imported/tallow-face.webp-03a30e369ebfd92f381ab183aefec456.ctex"
+uid="uid://q1tborbrglgs"
+path="res://.godot/imported/hero-tallow.webp-09ed1b8a03bd097f8ae80335686a07dc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm1/foes/tallow-face.webp"
-dest_files=["res://.godot/imported/tallow-face.webp-03a30e369ebfd92f381ab183aefec456.ctex"]
+source_file="res://art/realm1/cards/hero-tallow.webp"
+dest_files=["res://.godot/imported/hero-tallow.webp-09ed1b8a03bd097f8ae80335686a07dc.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -1811,16 +1811,6 @@
     }
    }
   },
-  "tallow:idle": {
-   "file": "foes/tallow-face.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 108.0,
-   "ay": 234.6,
-   "unit": 4.8,
-   "tall": 36.7
-  },
   "Spike Pit": {
    "file": "props/spike-pit-i.webp",
    "cols": 8,

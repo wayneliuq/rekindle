@@ -78,6 +78,7 @@ func _ready() -> void:
 	hero.closed.connect(_pick_hero.bind(false))
 	hero.freed.connect(func(): Heroes.roam(s); refresh())
 	hero.asked.connect(_explain_power)
+	hero.opened.connect(func(): explain_hero(s.heroId))
 	hero.visible = false
 	resized.connect(_fit)
 	Cloud.boot()
@@ -606,18 +607,18 @@ func explain(title: String, lines: Array) -> void:
 	for l in lines: tip.say(Words.icons(l, 40), 40)
 
 
-## What a hero does, from the "?" beside their name.
-func explain_hero(id: String) -> void:
-	var h := Words.hero(id)
-	tip.page()
-	tip.head(Words.titled(id), 64)
-	tip.say(h.role, 40, Look.DIM)
-	for k in ["Moves", "Attack", "Trait", "Health"]: tip.say("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 38)], 38, Look.PAPER, keyword, false)
-	var done: float = Heroes.known(d, id) + (s.hero.get("done", 0.0) if s.heroId == id and not ended else 0.0)
-	tip.add(Parts.line([Parts.pill(["Rank %d" % Heroes.rank_at(id, done)]), Parts.grow(Look.label(Heroes.next_words(id, done), 36, Look.DIM))]))
-	for p in h.skills:
-		var open: bool = Heroes.rank_at(id, done) >= p.rank
-		tip.say("[b]%s[/b]  %s%s" % [p.name, Words.rules(p.text, 38), "" if open else "  [b]Rank %s[/b]" % J.s(p.rank)], 38, Look.PAPER if open else Look.DIM, keyword, false)
+## A hero's card and what the hero does. `pick` offers to take the hero to the next castle.
+func explain_hero(id: String, pick := Callable()) -> void:
+	var among := Dynasty.heroes_open(d)
+	HeroCard.page(tip, among, among.find(id), hero_deeds, keyword, func(to: int): explain_hero(among[to], pick))
+	if pick.is_valid() and d.hero != id:
+		var b := tip.act(Look.deal(["Choose " + Words.hero(id).name], func(): tip.close(); pick.call(id), true))
+		b.get_parent().move_child(b, b.get_index() - 1)  # right under the card
+
+
+## What a hero has done, this siege included.
+func hero_deeds(id: String) -> float:
+	return Heroes.known(d, id) + (s.hero.get("done", 0.0) if s.heroId == id and not ended else 0.0)
 
 
 func keyword(word: Variant) -> void:

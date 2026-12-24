@@ -1893,16 +1893,6 @@
     }
    }
   },
-  "brask:idle": {
-   "file": "foes/brask-face.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "ax": 108.0,
-   "ay": 208.5,
-   "unit": 4.8,
-   "tall": 29.5
-  },
   "Fire Trench": {
    "file": "props/fire-trench-i.webp",
    "cols": 8,

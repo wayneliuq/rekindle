@@ -51,6 +51,10 @@ func find(words: String, n: Node = play) -> Control:
 	return null
 
 
+func hero_card(c: Castle, id: String) -> Control:
+	return c._page.find_children("*", "Control", true, false).filter(func(n): return n is HeroCard and n.id == id and not n.is_queued_for_deletion())[0].get_parent()
+
+
 func _run() -> void:
 	await wait()
 	play = current_scene
@@ -119,10 +123,31 @@ func _run() -> void:
 	ok("the castle fell", play.sheet.visible)
 	await tap(find("Prepare your next castle", play.sheet))
 	ok("prepare opens", c.visible)
-	await tap(find("Brask, Mad Glassblower", c._page))
-	ok("hero chosen", d.hero == "brask")
-	await tap(find("?", c._page))
-	ok("the ? explains and does not choose", play.tip.visible and d.hero == "brask")
+	await tap(hero_card(c, "brask"))
+	ok("hero chosen", d.hero == "brask" and not play.tip.visible)
+	await tap(hero_card(c, "brask"))
+	ok("the chosen hero's card opens", play.tip.visible and d.hero == "brask")
+	await tap(play.tip._x)
+	play.explain_hero("tallow", func(to: String): d.hero = to; c.changed())
+	await tap(find("Choose Tallis", play.tip))
+	ok("a hero is chosen from the open card", d.hero == "tallow" and not play.tip.visible)
+	d.meta.realms = 1.0
+	c.refresh()
+	await tap(hero_card(c, "brask"))
+	ok("a hero who has not come lies face down and says how to win them", hero_card(c, "brask").get_child(0).down and play.tip.visible and d.hero == "tallow")
+	d.meta.realms = 3.0
+	await tap(play.tip._x)
+	Prefs.v.calm = false
+	d.tut.erase("hero:brask")
+	c.refresh()
+	await wait()
+	var turned: HeroCard = hero_card(c, "brask").get_child(0)
+	ok("a new hero starts face down", turned.down)
+	await create_timer(1.2).timeout
+	ok("and turns over once", not turned.down and is_equal_approx(turned.scale.x, 1.0) and not Dynasty.learn(d, "hero:brask"))
+	Prefs.v.calm = true
+	await tap(hero_card(c, "brask"))
+	await tap(hero_card(c, "brask"))
 	await tap(play.tip._x)
 	await tap(find("Vulkrave", c._page))
 	ok("realm chosen", d.realm == 1.0)

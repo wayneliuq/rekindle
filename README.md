@@ -13,7 +13,7 @@
 | `game/` | The Godot project. Open `game/project.godot`. |
 | `game/rules/` | The rules: sieges, cards, packs, research, deeds, spoils. No drawing, no phone features. |
 | `game/data/` | Cards, enemies, castles, research and story text as JSON. |
-| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `road.gd` where the roads run on each map, `foil.gd` the shine on rarer cards, `sheet.gd` the panels, `guide.gd` the tutorial, `cloud.gd` the copy of the save in iCloud. |
+| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `road.gd` where the roads run on each map, `hero_card.gd` the hero cards, `foil.gd` the shine on rarer cards, `sheet.gd` the panels, `guide.gd` the tutorial, `cloud.gd` the copy of the save in iCloud. |
 | `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `parts.gd` holds the pieces they share. |
 | `game/ios/` | The one part that is not GDScript: 80 lines that put the save in the player's iCloud and get it back. `build.sh` compiles it on a Mac before the export. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |

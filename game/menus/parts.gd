@@ -171,7 +171,7 @@ static func badge(c: Control, words: String) -> void:
 
 
 ## A small card that can be tapped, with something under it.
-static func tile(face: CardFace, press: Callable, foot: Control = null) -> VBoxContainer:
+static func tile(face: Control, press: Callable, foot: Control = null) -> VBoxContainer:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
