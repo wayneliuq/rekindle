@@ -366,6 +366,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 		"plays": 0.0,
 		"best": 0.0,
 		"skipTo": (o.get("skipTo") if o.get("skipTo") != null else 0.0),
+		"aheadTo": J.nn(o.get("ahead"), 1.0),
 		"start": maxf(1.0, floorf((o.get("startWave") if o.get("startWave") != null else 1.0))),
 		"fortSecs": true,
 		"trapWaves": true,
@@ -927,6 +928,10 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 				s.discard.append_array(home(J.cat([[old.card], old.equips.filter(func(q): return (not J.has(keep, q))), old.copies])))
 			clear_fort(s, target)  # a tower built on a fort's pad replaces it
 			s.slots[target] = mk_tower(s, c, paid)
+			if building_ahead(s):
+				s.slots[target].lvl += Num.N.aheadLevel
+				rehp(s, s.slots[target])
+				s.slots[target].hp = s.slots[target]["max"]
 			s.slots[target].equips.append_array(keep)
 			if keep.size():
 				rehp(s, s.slots[target])
@@ -972,7 +977,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 			if old != null:
 				s.discard.append_array(home(J.cat([[old.card], old.copies, (old.get("gear") if old.get("gear") != null else [])])))
 			clear_tower(s, target)  # a fort built on a tower's pad replaces it
-			s.back[target] = mk_fort(s, c)
+			s.back[target] = mk_fort(s, c, building_ahead(s))
 			if fx.get("armNow") or fx.get("monument"):
 				activate(s, s.back[target], target, "armed")
 			start_fresh(s, s.back[target])
@@ -984,6 +989,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 	else:
 		resolve_spell(s, c, fx, paid, pow_, aim, pick)
 	affinity_for(s, c.name)
+	if building_ahead(s) and s.ahead.draws > 0.0: _draw_to_build(s)
 	return true
 
 
@@ -3548,6 +3554,11 @@ static func call_wave(s: Dictionary) -> bool:
 	if size > 1.0:
 		Ledger.note(s.led, "wk", (size - 1.0))
 	Ledger.top(s.led, "mx:aff", s.aff)
+	if s.has("ahead"):  # what is left over of a head start's mana counts as Affinity, like all mana over the limit
+		s.ahead.draws = 0.0
+		var over: float = maxf(0.0, s.mana - s.manaMax)
+		s.mana -= over
+		gain_mana(s, over)
 	if size > 1.0:
 		var from: float = s.wave + 1.0
 		var to: float = (s.wave + size) - 1.0
@@ -3618,6 +3629,67 @@ static func call_wave(s: Dictionary) -> bool:
 	refill_plans(s)
 	traps_age(s)
 	return true
+
+
+## Before the first wave: go straight to wave `to`. The castle gets mana at once and a new card for each one it plays, to build
+## with, and the spoils of the skipped waves. Their XP and Sparks come with the waves it clears (pay_ahead), so starting
+## castles over and over pays nothing.
+static func skip_ahead(s: Dictionary, to: float) -> bool:
+	if s.over or s.wave > 0.0 or to < 2.0: return false
+	if fmod(to, 10.0) == 0.0: to -= 1.0  # never straight into a boss
+	s.ahead = { "to": to, "paid": 0.0, "draws": ahead_draws(to) }
+	s.mana += ahead_mana(to)
+	s.wave = to - 1.0
+	s.best = s.wave
+	for w in range(1, int(to)):
+		var boss: bool = fmod(w, 10.0) == 0.0
+		if not boss and not elite_due(s, w): continue
+		s.sp.eliteDue += Num.N.spoilEvery
+		if s.sp.cfg != null: J.dflt(s.sp, "owed", []).append(["boss", w, boss_at(s.realm, w).name] if boss else ["wave", w, ""])
+	s.fx.append({ "e": "skip", "from": 1.0, "to": to })
+	return true
+
+
+## A castle that skipped waves is still building: its Traps are ready at once.
+static func building_ahead(s: Dictionary) -> bool:
+	return s.has("ahead") and s.sp.calls == 0.0
+
+
+## While it builds, each card played brings the next one from the deck that is not a spell: there is nothing to cast at yet.
+static func _draw_to_build(s: Dictionary) -> void:
+	for i in range(s.deck.size() - 1, -1, -1):
+		if J.g(Cards.CARD.get(s.deck[i].name), "type") == "Spell" or s.hand.size() >= s.handMax: continue
+		s.hand.append(s.deck.pop_at(i))
+		s.ahead.draws -= 1.0
+		return
+
+
+static func ahead_mana(to: float) -> float:
+	return minf(to * Num.N.manaPerWave, Num.N.aheadMana)
+
+
+static func ahead_draws(to: float) -> float:
+	return minf(to, Num.N.aheadDraws)
+
+
+## A cleared wave also pays for the next waves that were skipped. Gives what it paid.
+static func pay_ahead(s: Dictionary) -> Dictionary:
+	var out := { "xp": 0.0, "sparks": 0.0 }
+	if not s.has("ahead"): return out
+	for i in int(Num.N.aheadPays):
+		var w: float = s.ahead.paid + 1.0
+		if w >= s.ahead.to: break
+		s.ahead.paid = w
+		var foes: float = Num.mobs_in(w)
+		out.xp += foes * kill_xp(s, w, false)
+		out.sparks += foes * kill_embers(s, w, false)
+		if fmod(w, 10.0) == 0.0:
+			var many: float = J.nn(boss_at(s.realm, w).get("n"), 1.0)
+			out.xp += many * kill_xp(s, w, true)
+			out.sparks += many * kill_embers(s, w, true)
+	s.xp += out.xp
+	s.embers += out.sparks
+	return out
 
 
 ## The Dare (Spoils): this wave is elite, mobs +100% health and one trait; clearing it offers a pick.
@@ -3698,6 +3770,10 @@ static func step(s: Dictionary, dt = null) -> void:
 		s.clearT += dt
 	else:
 		s.clearT = 0.0
+	if s.sp.get("owed") and s.sp.picks.is_empty():  # one at a time, so each knows what the last one gave
+		var won: Array = s.sp.owed.pop_front()
+		var p = Spoils.offer_spoils(s, won[0], won[1], won[2])
+		if p != null: p.early = true
 	if s.get("wg") != null:
 		for k in J.keys(s.get("wg")):
 			var w: float = J.num(k)
@@ -3707,6 +3783,9 @@ static func step(s: Dictionary, dt = null) -> void:
 				for won in s.sp.get("won", []):
 					if won[1] == w and Spoils.offer_spoils(s, won[0], w, won[2]) != null: g.spoil = true
 				if s.sp.get("won"): s.sp.won = s.sp.won.filter(func(x): return x[1] != w)
+				var more := pay_ahead(s)
+				g.xp += more.xp
+				g.sparks += more.sparks
 				s.fx.append(J.mix([{ "e": "cleared", "wave": w }, g]))
 	# spawn
 	if s.queue.size():

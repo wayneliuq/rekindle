@@ -10,7 +10,7 @@ const FPS := 24.0
 const SMALL := 0.74  ## how much of their drawn size the enemies are on the road, so that two or three fit side by side; bosses keep theirs
 const WIDE := 1.25  ## the lanes of small enemies reach further to the road's edges
 const WALL := 306.0  ## how far down the maps their walls begin
-const MOVED := [{}, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
+const MOVED := [{ 5.0: Vector2(63.8, 297) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
 	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside a realm's wall: they stand before it, or on top
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
@@ -53,6 +53,7 @@ var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
 var _spell := ""  ## the last spell cast, for how its hit looks
 
+var _high: Image  ## how high the ground is at each point of the map
 var _world := Node2D.new()
 var _ground := Sprite2D.new()
 var _sea: ShaderMaterial  ## moves the water of realm 1's map
@@ -75,6 +76,10 @@ func _ready() -> void:
 	_over.mouse_filter = MOUSE_FILTER_IGNORE
 	_over.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_over)
+	var hide := ShaderMaterial.new()
+	hide.shader = load("res://play/ground.gdshader")
+	_floor.material = hide
+	_units.material = hide
 	_floor.draw.connect(_draw_floor)
 	_units.draw.connect(_draw_units)
 	_air.draw.connect(_draw_air)
@@ -94,6 +99,11 @@ func start(siege: Dictionary) -> void:
 	_ground.texture = Art.tex("realm%d/map.webp" % (int(s.realm) + 1))
 	_ground.scale = MAP / _ground.texture.get_size()
 	_ground.material = _sea if s.realm == 0.0 else null
+	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1))
+	_high = high.get_image()
+	var ends: Array = Road.HEIGHT[int(s.realm)]
+	_units.material.set_shader_parameter("height", high)
+	_units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	_spell = ""
 	_kegs = s.matches.duplicate()
 	_seen.clear()
@@ -620,7 +630,32 @@ func _patch(p: Dictionary) -> void:
 		var at := Road.art(p) + Vector2.from_angle(i * 2.399963 + fmod(absf(p.uid), 7.0)) * r * 0.88 * sqrt((i + 0.5) / n)
 		if _off_road(at) < 17.0: tufts.append([Road.of(s.realm).put(at), i])
 	tufts.sort_custom(func(a, b): return a[0].y < b[0].y)
-	for t in tufts: Art.draw_on(_floor, piece, (int(_now * FPS) + t[1] * 5) % int(piece.frames), t[0], 0.8)
+	for t in tufts: _stand(_floor, piece, (int(_now * FPS) + t[1] * 5) % int(piece.frames), t[0], 0.8)
+
+
+## How high the ground is where something stands, in art units: the lowest place under its feet.
+func ground(at: Vector2) -> float:
+	var low := 1.0
+	for off in [Vector2.ZERO, Vector2(4, 0), Vector2(-4, 0), Vector2(0, 3), Vector2(0, -3)]:
+		var p: Vector2 = ((at + off) / MAP * Vector2(_high.get_size())).clamp(Vector2.ZERO, Vector2(_high.get_size() - Vector2i.ONE))
+		low = minf(low, _high.get_pixel(int(p.x), int(p.y)).r)
+	var ends: Array = Road.HEIGHT[int(s.realm)]
+	return lerpf(ends[0], ends[1], low)
+
+
+## Draws a picture with its foot on `at`, and over it every part of the map that stands in front of it: a road's near bank, a rock, a
+## tree, the wall. Everything on the map is drawn with this. What lies flat (on _floor) is hidden only by what rises above it.
+func _stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, tint := Color.WHITE) -> void:
+	Art.draw_on(c, piece, i, at, k_, tint)
+	if c == _air: return
+	var t := Art.tex_soon(piece.file)
+	if t == null: return
+	var part := Rect2(at - Vector2(piece.ax, piece.ay) / piece.unit * k_, t.get_size() / Vector2(piece.cols, piece.rows) / piece.unit * k_).intersection(Rect2(Vector2.ZERO, MAP))
+	if part.size.x <= 0.0 or part.size.y <= 0.0: return
+	var map := _ground.texture
+	var by := map.get_size() / MAP
+	# ground.gdshader reads these: alpha 2 says that this is a piece of the map; red and green, where the foot is and how high
+	c.draw_texture_rect_region(map, part, Rect2(part.position * by, part.size * by), Color(0.0 if c == _floor else at.y / 400.0, (ground(at) + 50.0) / 100.0, 0.0, 2.0))
 
 
 func _draw_units() -> void:
@@ -637,18 +672,18 @@ func _draw_units() -> void:
 		if _hedge.x != s.ownHedge.uid: _hedge = Vector2(s.ownHedge.uid, _now)
 		var piece := Art.prop("spell:Hedge Laying")
 		for way in _across(maxf(s.ownHedge.y, 21.0)):  # in front of the wall
-			all.append([way[0].y, Art.draw_on.bind(_units, piece, mini(HEDGE, int((_now - _hedge.y) * FPS)), way[0], 0.6)])
+			all.append([way[0].y, _stand.bind(_units, piece, mini(HEDGE, int((_now - _hedge.y) * FPS)), way[0], 0.6)])
 	else: _hedge.x = -1.0
 	if s.hedge:  # the Hayward's
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
-		for way in _across(s.hedge.y): all.append([way[0].y, Art.draw_on.bind(_units, clips["i" + way[1]], int(_now * FPS) % 24, way[0])])
+		for way in _across(s.hedge.y): all.append([way[0].y, _stand.bind(_units, clips["i" + way[1]], int(_now * FPS) % 24, way[0])])
 	var fuse := Art.prop("spell:Slow Match")
 	for x in s.matches:
 		var at := _road(x)
-		all.append([at.y, Art.draw_on.bind(_units, fuse, int(_now * 6.0) % 3, at)])
+		all.append([at.y, _stand.bind(_units, fuse, int(_now * 6.0) % 3, at)])
 	var fire := Art.prop("spell:Burn Line")
 	for f in s.fires:
-		for way in _across(f.y): all.append([way[0].y, Art.draw_on.bind(_units, fire, int(_now * FPS) % int(fire.frames), way[0])])
+		for way in _across(f.y): all.append([way[0].y, _stand.bind(_units, fire, int(_now * FPS) % int(fire.frames), way[0])])
 	if s.hero.on and s.hero.homeUntil < s.t:
 		var at := _hero_at()
 		all.append([at.y, _draw_hero.bind(at)])
@@ -665,16 +700,16 @@ func _draw_turret(i: int, at: Vector2) -> void:
 	if piece.has("turn"):
 		var turned: float = (_now - _towers.get(t.uid, -9.0)) * FPS
 		var row := roundi(_turns.get(t.uid, { "row": 0.0 }).row) % 8
-		Art.draw_on(_units, piece, row * int(piece.cols) + _column(piece, turned), at, 1.0, _dim(i))
+		_stand(_units, piece, row * int(piece.cols) + _column(piece, turned), at, 1.0, _dim(i))
 		return
 	if piece.has("clips"):
 		for c in piece.clips.values(): Art.tex_soon(c.file)
 		var fired: float = (_now - _towers.get(t.uid, -9.0)) * FPS
-		Art.draw_on(_units, piece.clips["a" if fired < 24.0 else "i"], int(fired if fired < 24.0 else _now * FPS + t.uid * 5.0) % 24, at, 1.0, _dim(i))
+		_stand(_units, piece.clips["a" if fired < 24.0 else "i"], int(fired if fired < 24.0 else _now * FPS + t.uid * 5.0) % 24, at, 1.0, _dim(i))
 		return
 	var since: float = (_now - _towers.get(t.uid, -9.0)) * FPS
 	var frame: int = int(piece.idle) + int(since) if since < piece.fire else (int(_now * FPS) + int(t.uid) * 5) % int(piece.idle)
-	Art.draw_on(_units, piece, frame, at, 1.0, _dim(i))
+	_stand(_units, piece, frame, at, 1.0, _dim(i))
 
 
 func _dim(pad: int) -> Color:
@@ -701,7 +736,7 @@ func _trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
 	var since: float = (_now - m.at) * FPS
 	var works := on and since < 24.0
 	for clip in ["i" + way, "a" + way]: Art.tex_soon(clips[clip].file)
-	Art.draw_on(c, clips[("a" if works else "i") + way], int(since if works else _now * FPS + f.uid * 5.0) % 24, at, 1.0, _dim(i))
+	_stand(c, clips[("a" if works else "i") + way], int(since if works else _now * FPS + f.uid * 5.0) % 24, at, 1.0, _dim(i))
 
 
 ## How far a point is from the middle of the nearest road.
@@ -780,7 +815,7 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
 	var size: float = clampf(tall / 22.0, 1.2, 3.0) if e.get("boss") else big * 0.6 if e.get("shard") else big
 	if not deep and on.thorns and on.soak and on.stun: _mark("mire", m.at, size)  # it stands in the mud
-	Art.draw_on(_units, piece, frame, m.at, big, tint)
+	_stand(_units, piece, frame, m.at, big, tint)
 	if deep: return
 	if on.scorch: _mark("scorch", m.at, size)
 	if on.thorns and on.burn: _mark("briarfire", m.at, size)
@@ -793,7 +828,7 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 ## What a status looks like on an enemy.
 func _mark(name: String, at: Vector2, size: float) -> void:
 	var piece := Art.prop("mark:" + name)
-	Art.draw_on(_units, piece, int(_now * FPS + at.x) % int(piece.frames), at, size)
+	_stand(_units, piece, int(_now * FPS + at.x) % int(piece.frames), at, size)
 
 
 func _draw_hero(at: Vector2) -> void:
@@ -808,11 +843,11 @@ func _draw_hero(at: Vector2) -> void:
 		_hero.step += move / piece.pace * FPS
 		_hero.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
 	var clip: String = "h" if since < 1.0 else _hero.clip if _hero.walk > 0.0 else "i"
-	Art.draw_on(_units, piece.clips[clip], int(since * FPS if clip == "h" else _hero.step if clip != "i" else _now * FPS) % 24, at)
+	_stand(_units, piece.clips[clip], int(since * FPS if clip == "h" else _hero.step if clip != "i" else _now * FPS) % 24, at)
 
 
 func _cast(c: CanvasItem, m: Dictionary) -> void:
-	Art.draw_on(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0))
+	_stand(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0))
 
 
 func _draw_air() -> void:

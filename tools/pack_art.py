@@ -1,6 +1,6 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -158,6 +158,22 @@ class Realm:
         print(self.home, sum(f.stat().st_size for f in self.out.rglob("*") if f.is_file()) // 1024, "KB")
 
 
+def halls():
+    """The hall inside each realm's castle, behind the menus."""
+    for n in (1, 2, 3):
+        im = Image.open(PREMIUM.parents[1] / f"mobile-game/fort/realm{n}.webp").convert("RGB")
+        h = round(im.height * 1024 / im.width)
+        im.resize((1024, h), Image.LANCZOS).crop((0, 0, 1024, 2225)).save(ROOT / f"game/art/realm{n}/hall.webp", quality=90, method=6)
+        (ROOT / f"game/art/realm{n}/hall.webp.import").write_text(BASIS % f"realm{n}/hall.webp")
+
+
+def height():
+    """How high each map is at each point, so the game can hide what stands behind a bank, a rock or a wall. The heights of black and white are in Road.HEIGHT."""
+    for n in (1, 2, 3):
+        Image.open(PREMIUM.parents[1] / f"mobile-game/depth/realm{n}.png").resize((780, 1059), Image.BOX).save(ROOT / f"game/art/realm{n}/height.png")
+        (ROOT / f"game/art/realm{n}/height.png.import").write_text(BASIS.split("compress/mode")[0] % f"realm{n}/height.png" + "compress/mode=0\nmipmaps/generate=false\ndetect_3d/compress_to=0\n")  # exact, because the game reads it too
+
+
 def turn():
     """Turrets that aim: one sheet each with a row per direction, in place of the sheet that always faces one way. See PREMIUM/turn/turn.json."""
     src = PREMIUM / "turn"
@@ -250,5 +266,7 @@ def foil(out: Path):
 
 for n, make in enumerate((realm1, realm2, realm3)):
     if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
+if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
+if "height" in sys.argv[3:] or not sys.argv[3:]: height()
 if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
 if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")

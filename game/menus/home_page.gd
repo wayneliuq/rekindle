@@ -1,7 +1,7 @@
 class_name HomePage
 extends RefCounted
-## The castle: its name, your level, the realm and hero for the next castle after a fall, and the way back to the battle.
-## Everything to spend is behind the tabs, which show what waits there.
+## The castle: its name, what the player can do right now, each one tap away, the realm and hero for the next castle after a fall,
+## and the way back to the battle.
 
 const PAGES := "https://github.com/wayneliuq/rekindle/blob/main/docs/"  ## what anyone can read about the game
 
@@ -32,6 +32,7 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(gap)
 
+	_now(c, box)
 	_level(c, box)
 	if play.ended:
 		_next(c, box)
@@ -56,13 +57,50 @@ func move_on(c: Castle) -> void:
 	c.pop.head("Take your experience to the next castle", 72)
 	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if up.gain else J.s(d.level), "Level", "xp"],
 		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, up.gain) - 1.0) * 100.0)), "Damage", "damage"],
-		[J.s(Dynasty.muster_wave(after)), "First wave", "call-wave"]])
+		[J.s(Dynasty.ahead_wave(after)), "First wave", "call-wave"]])
 	if not up.gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(up.need - up.into), 38, Look.CORAL)
 	c.pop.say("This siege ends. You keep your cards, Sparks, Shards and research. What stands on the map stays behind, and so do your spoils.", 38, Look.DIM)
 	c.pop.row([Look.button("Keep fighting", c.pop.close), Look.deal(["Move on"], func(): c.pop.close(); c.close(); c.play.finish_siege(true), true)])
 
 
 ## Your level and how far the next one is. A tap says more.
+## What waits for the player now, most useful first. Nothing shows that can't be done at once.
+static func waiting(c: Castle) -> Array:
+	var d := c.d
+	var m: Dictionary = d.meta
+	var out := []
+	if Castle.tab_open(d, "packs") and m.freePack: out.append(["spoils", "Free pack", "Open", c.go.bind("packs:")])
+	var free := Meta.points_free(m, d.level)
+	if Castle.part_open(d, "skills") and free > 0.0: out.append(["skills", "1 skill point" if free == 1.0 else "%s skill points" % J.s(free), "Spend", c.go.bind("lab:skills")])
+	if Castle.part_open(d, "research") and m.emberEarned >= Meta.RESEARCH_UNLOCK and Meta.free_job_slot(m) != null:
+		var can: Array = Meta.projects_for(m).filter(func(p): return Meta.research_price(m, p.name) <= d.embers and not LabPage._running(m, p.name))
+		if can: out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])
+	if d.claim: out.append(["chronicle", "Deed done" if d.claim.size() == 1 else "%d deeds done" % d.claim.size(), "Claim", func(): c.pages.book._claim(c, d.claim.duplicate())])
+	if Castle.tab_open(d, "deck"):
+		var up: Array = m.owned.keys().filter(func(n):
+			var cost = Meta.rank_cost(n, Meta.rank_of(m, n) + 1.0)
+			return cost != null and m.shards >= cost.shards and d.embers >= cost.embers)
+		if up: out.append(["cards", "1 card" if up.size() == 1 else "%d cards" % up.size(), "Rank up", c.show_card.bind(up[0], up)])
+	return out
+
+
+func _now(c: Castle, box: VBoxContainer) -> void:
+	var row: HBoxContainer
+	for w in waiting(c).slice(0, 4):
+		var b := Look.fill(Look.button("", w[3]), Color(Look.PANEL, 0.94), 24)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 128
+		var h := Parts.line([Look.icon(w[0], 62), Parts.grow(Look.fit(Look.label(w[1], 40, Look.PAPER, Look.bold), 250.0)), Parts.pill([w[2]])], 16)
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		h.offset_left = 22
+		h.offset_right = -20
+		b.add_child(h)
+		if row == null or row.get_child_count() == 2:  # two to a row; an odd one gets the whole row
+			row = Parts.line([], 20)
+			box.add_child(row)
+		row.add_child(b)
+
+
 func _level(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var now: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if c.play.ended else c.play.s.xp))
@@ -174,7 +212,7 @@ func _credits(c: Castle) -> void:
 	c.pop.head("Credits")
 	c.pop.say("Rekindle's code is open source under the MIT license. Its art, music, story and name are reserved.", 36)
 	var texts := [["Godot Engine", Engine.get_license_text()]]
-	for f in [["Grenze Gotisch, a font", "grenze-gotisch"], ["Rubik, a font", "rubik"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
+	for f in [["Grenze Gotisch, a font", "grenze-gotisch"], ["Grenze, a font (changed as Rekindle Text)", "grenze"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
 	var parts := ""
 	for it in Engine.get_copyright_info():
 		parts += it.name + "\n"

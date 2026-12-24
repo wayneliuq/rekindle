@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://ct4vw0c6xwcnr"
-path="res://.godot/imported/rubik-latin-400-normal.woff2-64090ef70209e31516bd2d573de9e423.fontdata"
+uid="uid://brkbk5yh3da6o"
+path="res://.godot/imported/rekindle-text-400.woff2-1176a5f16f923e328beb6cc6d6b0ab73.fontdata"
 
 [deps]
 
-source_file="res://ui/fonts/rubik-latin-400-normal.woff2"
-dest_files=["res://.godot/imported/rubik-latin-400-normal.woff2-64090ef70209e31516bd2d573de9e423.fontdata"]
+source_file="res://ui/fonts/rekindle-text-400.woff2"
+dest_files=["res://.godot/imported/rekindle-text-400.woff2-1176a5f16f923e328beb6cc6d6b0ab73.fontdata"]
 
 [params]
 

@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i2jydvo8kfv0"
-path="res://.godot/imported/water-cannon.webp-70cfc3456bbdc9ffa8b8c4f157c2719f.ctex"
+uid="uid://dmh0qvj0coxmt"
+path="res://.godot/imported/water-cannon-turn.webp-cf5c762248efeae856fb11beaefcc997.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm1/turrets/water-cannon.webp"
-dest_files=["res://.godot/imported/water-cannon.webp-70cfc3456bbdc9ffa8b8c4f157c2719f.ctex"]
+source_file="res://art/realm1/turrets/water-cannon-turn.webp"
+dest_files=["res://.godot/imported/water-cannon-turn.webp-cf5c762248efeae856fb11beaefcc997.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

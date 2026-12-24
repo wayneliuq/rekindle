@@ -23,8 +23,8 @@ static var bold: Font
 static func boot() -> void:
 	if text: return
 	title = load("res://ui/fonts/grenze-gotisch-latin-700-normal.woff2")
-	text = load("res://ui/fonts/rubik-latin-400-normal.woff2")
-	bold = load("res://ui/fonts/rubik-latin-600-normal.woff2")
+	text = load("res://ui/fonts/rekindle-text-400.woff2")
+	bold = load("res://ui/fonts/rekindle-text-600.woff2")
 
 
 ## A theme for the plain controls (labels, buttons, scroll bars), so each screen only sets what is special to it.
@@ -88,6 +88,15 @@ static func rich(bb: String, size := 36, color := PAPER, tapped := Callable()) -
 	if tapped.is_valid(): r.meta_clicked.connect(tapped)
 	r.text = bb
 	return r
+
+
+## Makes the letters of a label smaller until it fits this width.
+static func fit(l: Label, width: float) -> Label:
+	var f: Font = l.get_theme_font("font") if l.has_theme_font_override("font") else text
+	var fs: int = l.get_theme_font_size("font_size")
+	var w := f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if w > width: l.add_theme_font_size_override("font_size", int(fs * width / w))
+	return l
 
 
 static func button(words: String, press: Callable, big := false) -> Button:

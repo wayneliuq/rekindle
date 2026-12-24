@@ -219,10 +219,13 @@ func _mana(at: Vector2) -> void:
 	var many := int(maxf(s.mana, s.manaMax))
 	var step := minf(62.0, 340.0 / many)
 	var lit: float = _lit.get("mana", 0.0)
+	if many > 12:  # a head start's mana: a number says it better
+		many = 1
+		step = 62.0
 	for i in many:
 		var full: bool = i < s.mana
 		Art.gem(self, at + Vector2(i * step + 28, 26), 74.0, (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8))
-	_t(at + Vector2(many * step + 12, 42), "%s/%s" % [J.s(s.mana), J.s(s.manaMax)], 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
+	_t(at + Vector2(many * step + 12, 42), "%s/%s" % [J.s(s.mana), J.s(s.manaMax)] if s.mana <= 12.0 else J.s(s.mana), 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
 	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
 	var x := at.x
 	var y := at.y + 76

@@ -180,7 +180,7 @@ func start_siege(resume := false) -> void:
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
 func new_siege() -> Dictionary:
 	var m: Dictionary = d.meta
-	return Siege.new_siege({ "seed": J.u32(J.xor(J.now(), d.sieges * 7919.0)), "level": d.level, "startWave": Dynasty.muster_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
+	return Siege.new_siege({ "seed": J.u32(J.xor(J.now(), d.sieges * 7919.0)), "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
 		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
@@ -777,7 +777,28 @@ func _show_pad(i: int) -> void:
 	if on.lvl < Num.N.mergeMaxLvl: sheet.say("Play another %s here to level it up." % name, 34, Look.DIM)
 
 
+## A castle that isn't the first may skip the waves that are too easy for it. Asked once, before anything else.
+func _show_ahead() -> void:
+	var to: float = s.aheadTo
+	sheet.page(false)
+	sheet.head("Where do you start?")
+	sheet.say("Skip the easy waves and build at once: %s mana, and a new card each time you play one. These turrets start at level 2, and Traps are ready." % J.s(Siege.ahead_mana(to)), 40)
+	sheet.say("You choose the spoils of the skipped waves now. Their XP and Sparks come as you clear waves.", 40, Look.DIM)
+	sheet.row([Look.button("Wave 1", _start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), _start_at.bind(to), true)])
+
+
+func _start_at(wave: float) -> void:
+	s.aheadTo = 1.0
+	Siege.skip_ahead(s, wave)
+	sheet.close()
+	save()
+	refresh()
+
+
 func _bonus_check() -> void:
+	if s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0:
+		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: _show_ahead()
+		return
 	var n: int = s.sp.picks.size()
 	if n > _bonus_seen and Time.get_ticks_msec() > _banner_until and not sheet.visible and _drag < 0.0:
 		_bonus_seen = n
@@ -796,7 +817,7 @@ func _show_bonus() -> void:
 		var take := func() -> void: _take(oi)
 		match o.t:
 			"card": sheet.offer(Art.card(o.name), o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), _with_cost(o.name), take, keyword, false, ["Borrowed"])
-			"temper": sheet.offer(Art.card(o.name), o.name, "Every copy is %s× stronger" % str(Spoils.TEMPER), Words.rules(Words.now_text(s, o.name), 35), Words.chips(s, o.name), take, keyword, false, ["Tempered"])
+			"temper": sheet.offer(Art.card(o.name), o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
 			"burn": sheet.offer(Art.card(o.name) if o.name else Art.icon("cards"), o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
 			"heir":
 				var h: Dictionary = Spoils.HEIR[o.id]
@@ -804,8 +825,8 @@ func _show_bonus() -> void:
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
 				sheet.offer(Art.icon("flask"), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
-	var shards := 10 if p.from == "hoard" else 3
-	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"], func(): _take(-1))])
+	var shards := int(Spoils.worth(p))
+	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], func(): _take(-1))])
 
 
 func _take(oi: int, burn = null) -> void:

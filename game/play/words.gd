@@ -121,6 +121,23 @@ static func _statuses(on: Variant) -> Array:
 
 
 ## The numbers a card shows, as they land now. Every one comes from the same model the battle uses.
+## What Temper would change on this card: its numbers now and after, or nothing.
+static func tempers(s: Dictionary, name: String) -> Array:
+	var had: Array = s.sp.tempered
+	s.sp.tempered = had.filter(func(n): return n != name)
+	var before := chips(s, name)
+	var said := now_text(s, name)
+	s.sp.tempered = s.sp.tempered + [name]
+	var after := chips(s, name)
+	var says := now_text(s, name)
+	s.sp.tempered = had
+	var out := []
+	for i in mini(before.size(), after.size()):
+		if before[i].t != after[i].t: out.append(after[i].merged({ "t": "%s → %s" % [before[i].t, after[i].t] }, true))
+	if out.is_empty() and said != says: out = after
+	return out
+
+
 static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	var fx = Siege.fx_of(s, name)
 	if fx == null: return []

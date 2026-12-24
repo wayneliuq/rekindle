@@ -179,6 +179,13 @@ static func boot() -> void:
 		"crowdMobs": 1.5,
 		"crowdHp": 0.75,
 		"eliteHp": 6.0,
+		# the skip a new castle may start with
+		"aheadShare": 0.55,
+		"aheadFrom": 5.0,
+		"aheadMana": 45.0,
+		"aheadDraws": 18.0,
+		"aheadLevel": 1.0,
+		"aheadPays": 3.0,
 		"musterBuffer": 100.0,
 		"musterMargin": 5.0,
 		"spoilEvery": 5.0,

@@ -57,4 +57,4 @@ Each siege replays the same inputs as the web game and compares the state at eve
 
 ## License
 
-The code is open source under the [MIT license](LICENSE). The art, music, story and name are [not](LICENSE-ART.md): all rights reserved. The fonts, Rubik and Grenze Gotisch, are under the SIL Open Font License; their texts sit beside them in `game/ui/fonts/`.
+The code is open source under the [MIT license](LICENSE). The art, music, story and name are [not](LICENSE-ART.md): all rights reserved. The fonts, Grenze Gotisch and Grenze (changed by `tools/make_font.py` and named Rekindle Text), are under the SIL Open Font License; their texts sit beside them in `game/ui/fonts/`.

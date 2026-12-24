@@ -3,6 +3,8 @@ extends Control
 ## One card. Small in the hand (picture, cost, name, numbers), or whole with its rules text.
 
 const SMALL := Vector2(250, 345)
+const WORDS := Rect2(160, 984, 652, 150)  ## where a whole card's rules text may lie: above the scrolls in the corners, or narrower and between them
+const WORDS_LOW := Rect2(212, 984, 548, 204)
 const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything on a whole card is placed on it
 
 var data := {}  ## name, cost, look (cheap, dear or ""), chips, poor, wait, mark
@@ -140,24 +142,41 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
 	if foil: root.add_child(foil)
 	var put := func(l: Label, r: Rect2) -> void:
+		Look.fit(l, r.size.x * u)
 		l.position = r.position * u
 		l.size = r.size * u
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		root.add_child(l)
 	put.call(Look.label(cost, int(118 * u), Color("2a1706"), Look.bold), Rect2(30, 60, 200, 140))
-	put.call(Look.label(name, int((68 if name.length() < 20 else 54) * u), Look.PAPER, Look.title), Rect2(105, 797, 762, 94))
+	put.call(Look.label(name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
 	put.call(Look.label(Words.type_line(s, name), int(36 * u), Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE), Look.bold), Rect2(140, 928, 692, 48))
 	var text := Words.now_text(s, name)
-	var fs := 46
-	if text.length() > 230: fs = 30
-	elif text.length() > 170: fs = 34
-	elif text.length() > 120: fs = 39
-	var rules := Look.rich("[center]" + Words.rules(text, int(fs * u)) + "[/center]", int(fs * u), Look.PAPER, tapped)
-	rules.position = Vector2(166, 980) * u
-	rules.size = Vector2(640, 200) * u
+	# the rules text, as large as fits: wide above the scrolls in the corners, or narrow and down between them
+	var fit := words_fit(text, u)
+	var rules := Look.rich("[center]" + Words.rules(text, fit.size) + "[/center]", fit.size, Look.PAPER, tapped)
+	rules.position = fit.box.position * u
+	rules.size = fit.box.size * u
 	root.add_child(rules)
 	return root
+
+
+## The largest letters at which a rules text stays inside the card, and the box it goes in. `size` 0 would mean that none fits.
+static func words_fit(text: String, u: float) -> Dictionary:
+	var plain := RegEx.create_from_string("\\[img[^\\]]*\\][^\\[]*\\[/img\\]").sub(Words.rules(text, 40), "WW", true)
+	plain = RegEx.create_from_string("\\[[^\\]]*\\]").sub(plain, "", true)
+	for fs in range(48, 23, -1):
+		for box in [WORDS, WORDS_LOW]:
+			var p := TextParagraph.new()
+			p.width = box.size.x * u
+			p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+			p.add_string(plain, Look.text, int(fs * u))
+			var high: float = p.get_size().y
+			if high > box.size.y * u: continue
+			var at: Rect2 = box
+			at.position.y += maxf(0.0, WORDS.size.y * u - high) * 0.4 / u
+			return { "size": int(fs * u), "box": at }
+	return { "size": int(24 * u), "box": WORDS_LOW, "over": true }
 
 
 ## The whole card with its numbers and ranks under it, added to `box`.

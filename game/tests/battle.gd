@@ -11,7 +11,7 @@ const NO_AIM := {
 	"Bramble Post": "a living bush", "Thornback": "a living bush", "Bramble Seed": "a living plant", "Thistle Seed": "a living plant", "Oak Seed": "a living plant",
 	"Scythe Wheel": "a flat wheel", "Elder Hedge": "a hedge", "Warden Oak": "a tree" }
 ## Turrets that should turn and wait for their pictures. Take a name out when its sheet comes in; none may be added.
-const WAITING := ["Leviathan Ballista", "Water Cannon", "Ballista", "Catapult", "Trebuchet", "Archer Loft", "Scorchbolt", "Arbalest Nest", "Furnace Mortar", "Siege Mortar", "Pyre Engine", "Sun Colossus",
+const WAITING := ["Catapult", "Trebuchet", "Archer Loft", "Scorchbolt", "Arbalest Nest", "Furnace Mortar", "Siege Mortar", "Pyre Engine", "Sun Colossus",
 	"Stone Sling", "Thistle Spitter", "Rootwork Mortar", "Windmill Battery", "Harrow Engine"]
 
 var bad := 0
@@ -68,7 +68,11 @@ func _run() -> void:
 	spoils()
 	remove()
 	study()
+	words()
+	tempered()
 	turning()
+	grounds()
+	ahead()
 	await swipe()
 	print("battle: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -170,6 +174,33 @@ func remove() -> void:
 	ok("  a turret on the map goes with its card", s.slots[at] == null)
 
 
+## Every card's text fits on the card, at every rank.
+func words() -> void:
+	var s := siege()
+	var least := 99
+	var over := []
+	for rank in [1.0, 2.0, 3.0]:
+		for name in Cards.CARD: s.ranks[name] = rank
+		for name in Cards.CARD:
+			var fit := CardFace.words_fit(Words.now_text(s, name), 900.0 / CardFace.WHOLE.x)
+			least = mini(least, fit.size)
+			if fit.has("over"): over.append(name)
+	ok("every card's text fits on it (smallest letters %d) %s" % [least, over], over.is_empty() and least >= 25)
+
+
+## No spoil is offered that would do nothing.
+func tempered() -> void:
+	var s := siege(0.0, ["Wellspring", "Tidal Volley", "Archer Loft"])
+	ok("Temper is offered only where a number grows", Words.tempers(s, "Wellspring").is_empty() and not Words.tempers(s, "Tidal Volley").is_empty() and not Words.tempers(s, "Archer Loft").is_empty())
+	for i in 60:
+		var o = Spoils.roll_temper_burn(s)
+		if o and o.name == "Wellspring": ok("Wellspring is never tempered", false)
+	ok("a relic for the hero waits until there is one", not Spoils.works(s, "lamp") and Spoils.works(s, "coin"))
+	s.sp.tempered = ["Tidal Volley"]
+	var on := Words.tempers(s, "Tidal Volley")
+	ok("looking at Temper changes nothing", s.sp.tempered == ["Tidal Volley"] and not on.is_empty())
+
+
 ## Skills, research and ranks count in the siege that is being fought, as if it had begun with them, and only once.
 func study() -> void:
 	var s := siege()
@@ -204,6 +235,57 @@ func turning() -> void:
 		if WAITING.has(t): ok("%s waits for its turning pictures (once they are in, take it off the list)" % t, not turns)
 		else: ok("%s turns to its target" % t, turns)
 	for i in 8: ok("a turret faces the way it shoots (%d)" % i, Field.facing(Vector2(0, 1).rotated(i * PI / 4.0) * Vector2(1, sin(Field.TILT))) == i)
+
+
+## Every map has a height picture that fits it, so what stands on a road is hidden by the bank in front of it.
+func grounds() -> void:
+	var play := current_scene
+	for realm in 3:
+		play.s = siege(realm)
+		play.field.start(play.s)
+		var wrong := []
+		var map: Dictionary = RealmMap.map_of(float(realm))
+		for i in map.sites.size():
+			var at: Vector2 = play.field.site_art(i)
+			var on_road: bool = map.sites[i].on
+			var low: float = play.field.ground(at)
+			if on_road != (low < -3.0): wrong.append([i, roundf(low)])
+		ok("realm %d: the road is sunken and the grass is not, at every building place %s" % [realm + 1, wrong], wrong.is_empty())
+	ok("the map hides what stands behind it", play.field._units.material is ShaderMaterial and play.field._floor.material is ShaderMaterial)
+
+
+## The skip a new castle may start with.
+func ahead() -> void:
+	var d := Dynasty.new_dynasty()
+	ok("the first castle has nothing to skip", Dynasty.ahead_wave(d) == 1.0)
+	d.realmBest = [40.0]
+	d.lastFall = { "0": { "wave": 40.0, "level": d.level } }
+	var to := Dynasty.ahead_wave(d)
+	ok("a new castle may skip to wave %d after one that fell at 40" % to, to > 5.0 and to <= 30.0 and fmod(to, 10.0) != 0.0)
+	d.level += 5.0
+	ok("more levels skip further, but never past the best wave", Dynasty.ahead_wave(d) >= to and Dynasty.ahead_wave(d) < 40.0)
+	var s := siege()
+	s.sp.picks.clear()
+	s.hand = s.hand.slice(0, 4)
+	var mana: float = s.mana
+	ok("the skip works before the first wave", Siege.skip_ahead(s, 24.0) and s.wave == 23.0 and s.mana > mana)
+	ok("and only then", not Siege.skip_ahead(s, 30.0))
+	ok("it pays no XP or Sparks by itself", s.xp == 0.0 and s.embers == 0.0)
+	var spoils := 0
+	for i in 40:
+		Siege.step(s)
+		if s.sp.picks:
+			spoils += 1
+			Spoils.take_pick(s, 0.0, -1.0)
+	ok("the spoils of the skipped waves are offered one after another (%d)" % spoils, spoils >= 2 and s.sp.shards == 0.0)
+	put(s, "Ballista")
+	ok("a card played while building is replaced by a new one", s.hand.size() == 1)
+	var paid := 0.0
+	for i in 20: paid += Siege.pay_ahead(s).xp
+	ok("cleared waves pay for the skipped ones, once", paid > 0.0 and Siege.pay_ahead(s).xp == 0.0)
+	d = Dynasty.new_dynasty()
+	s = siege()
+	ok("a castle that never fought pays no Shards", Dynasty.end_siege(d, s, 5.0).shards == 0.0)
 
 
 func press(p: Vector2, down: bool) -> void:

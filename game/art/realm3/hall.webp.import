@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6wu0n56wg4o2"
-path="res://.godot/imported/leviathan-ballista.webp-8d71b95314076fb5e1be12a856c511aa.ctex"
+uid="uid://b61hvjnunxhmo"
+path="res://.godot/imported/hall.webp-0ca516005502885edee4331b77993091.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm1/turrets/leviathan-ballista.webp"
-dest_files=["res://.godot/imported/leviathan-ballista.webp-8d71b95314076fb5e1be12a856c511aa.ctex"]
+source_file="res://art/realm3/hall.webp"
+dest_files=["res://.godot/imported/hall.webp-0ca516005502885edee4331b77993091.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

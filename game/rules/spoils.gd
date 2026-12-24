@@ -199,7 +199,7 @@ static func siege_names(s: Dictionary) -> Array:
 static func roll_temper_burn(s: Dictionary):
 	# Burn: about 1 pick in 6 offers it, and it removes ANY card the player chooses (name '' = your choice)
 	if s.r.next() >= Num.N.burnShare:
-		var names: Array = siege_names(s).filter(func(n: String): return (not s.sp.tempered.has(n)))
+		var names: Array = siege_names(s).filter(func(n: String): return (not s.sp.tempered.has(n)) and (Siege.one_pace or not Words.tempers(s, n).is_empty()))
 		if not names.size():
 			return null
 		return { "t": "temper", "name": names[s.r.pick(names.size())] }
@@ -211,8 +211,21 @@ static func roll_flask(s: Dictionary):
 	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id } if fl.size() else null
 
 
+## Whether a relic can do anything in this siege.
+static func works(s: Dictionary, id: String) -> bool:
+	var own := siege_names(s)
+	match id:
+		"lamp": return s.hero.on
+		"cup": return J.t(s.sp.cfg.get("flasks"))
+		"plumb", "oathstone": return own.any(func(n): return J.g(Siege.fx_of(s, n), "k") == "fort")
+		"locket": return own.any(func(n): return Words.now_text(s, n).contains("Burn"))
+		"chain": return own.any(func(n): return Words.now_text(s, n).contains("Drag"))
+		"conch", "glassheart": return own.any(func(n): return J.g(Siege.fx_of(s, n), "k") == "spell")
+	return true
+
+
 static func roll_heirs(s: Dictionary) -> Array:
-	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return (not s.sp.heirs.has(id)))
+	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return (not s.sp.heirs.has(id)) and (Siege.one_pace or works(s, id)))
 	var out: Array = []
 	var downs: float = 0.0
 	while (out.size() < 3.0) and pool.size():
@@ -284,6 +297,11 @@ static func offer_spoils(s: Dictionary, from: String, wave = null, boss = null):
 	return p
 
 
+## The Shards a spoil pays when it is left. Those of a head start pay none.
+static func worth(p: Dictionary) -> float:
+	return 0.0 if p.get("early") else 10.0 if p.from == "hoard" else 3.0
+
+
 # ---------------- taking a pick ----------------
 ## Take offer `oi` of pick `pi` (oi = -1 skips it for Shards). A Burn needs `burn`, the card the player chose.
 static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
@@ -296,7 +314,7 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
 		return false
 	J.splice(s.sp.picks, pi, 1.0, [])
 	if oi < 0.0:
-		s.sp.shards += 10.0 if (p.from == "hoard") else 3.0
+		s.sp.shards += worth(p)
 		Ledger.note(s.led, "sp:skip")
 		return true
 	var o_2 = J.at(p.offers, oi)
