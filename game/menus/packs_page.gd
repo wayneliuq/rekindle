@@ -1,6 +1,6 @@
 class_name PacksPage
 extends RefCounted
-## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a small button beside it
+## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a tap on its cards
 ## shows every card a pack can hold with its chance per draw.
 
 const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c") }
@@ -49,7 +49,7 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		var b := PanelContainer.new()
 		b.add_theme_stylebox_override("panel", Look.box(Color(COLOR[t.id].darkened(0.78), 0.96), Color.TRANSPARENT, 0, 28, 20))
 		var v := Parts.column(14)
-		v.add_child(_best(c, pool))
+		v.add_child(_best(c, pool, t.id))
 		var name := Look.label(t.name, 50, COLOR[t.id], Look.title)
 		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -59,10 +59,6 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(l)
 		for buy in _prices(c, t.id): v.add_child(buy)
-		var look := Look.button("Look inside", func(): c.go("packs:" + t.id))
-		look.add_theme_font_size_override("font_size", 32)
-		look.custom_minimum_size.y = 76
-		v.add_child(look)
 		b.add_child(v)
 		shelf.add_child(Parts.grow(b))
 	box.add_child(shelf)
@@ -84,8 +80,8 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 	box.add_child(grid)
 
 
-## A pack's Rare cards, three in a fan, the ones still missing first. A tap opens them large.
-func _best(c: Castle, pool: Array) -> Control:
+## A pack's Rare cards, three in a fan, the ones still missing first. A tap looks inside the pack, as the label on them says.
+func _best(c: Castle, pool: Array, id: String) -> Control:
 	var rare := pool.filter(func(x): return x.rarity == "Rare")
 	rare.sort_custom(func(a, b): return [_have(c, a.name), not not a.get("shared"), a.name] < [_have(c, b.name), not not b.get("shared"), b.name])
 	var names := rare.map(func(x): return x.name)
@@ -93,8 +89,8 @@ func _best(c: Castle, pool: Array) -> Control:
 	room.flat = true
 	room.focus_mode = Control.FOCUS_NONE
 	for look in ["normal", "hover", "pressed"]: room.add_theme_stylebox_override(look, StyleBoxEmpty.new())
-	room.custom_minimum_size.y = 316
-	room.pressed.connect(func(): c.show_card(names[0], names))
+	room.custom_minimum_size.y = 312
+	room.pressed.connect(func(): c.go("packs:" + id))
 	for i in [2, 1, 0]:
 		if i >= names.size(): continue
 		var f := _face(c, names[i])
@@ -105,6 +101,17 @@ func _best(c: Castle, pool: Array) -> Control:
 		room.add_child(f)
 		room.resized.connect(func(): f.position = Vector2(room.size.x * 0.5 - f.size.x * 0.5 + aside * 36.0, 40.0 + absf(aside) * 8.0))
 		if i: f.modulate = Color.WHITE.darkened(0.22)
+	var words := PanelContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := Look.box(Color(Look.INK, 0.94), Color(COLOR[id], 0.8), 2, 24, 0)
+	box.content_margin_left = 22
+	box.content_margin_right = 22
+	box.content_margin_top = 5
+	box.content_margin_bottom = 5
+	words.add_theme_stylebox_override("panel", box)
+	words.add_child(Look.label("Look inside", 30, Look.PAPER, Look.bold))
+	room.add_child(words)
+	room.resized.connect(func(): words.position = Vector2((room.size.x - words.get_combined_minimum_size().x) * 0.5, room.size.y - 44.0))
 	return room
 
 
