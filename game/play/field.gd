@@ -976,7 +976,7 @@ func _turn_hero(dt: float) -> void:
 	var pace: float = by.length() / dt
 	_hero.walk = move_toward(_hero.walk, 1.0 if pace > 3.0 else 0.0, dt * 8.0)
 	var piece := Art.prop("hero:" + s.heroId)
-	_hero.step += by.length() / piece.get("turn", {}).get("w", {}).get("v", piece.pace) * FPS
+	_hero.step += Vector2(by.x, by.y / sin(TILT)).length() / piece.get("turn", {}).get("w", {}).get("v", piece.pace) * FPS
 	var foe = null
 	if _now - _hero.hit < HIT_FOR and _seen.has(_hero.foe): foe = _seen[_hero.foe].at
 	elif _hero.walk <= 0.0: foe = _next_foe()
