@@ -72,6 +72,8 @@ func _run() -> void:
 	turning()
 	grounds()
 	ahead()
+	lifts()
+	thrown()
 	await swipe()
 	print("battle: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -290,6 +292,52 @@ func ahead() -> void:
 	d = Dynasty.new_dynasty()
 	s = siege()
 	ok("a castle that never fought pays no Shards", Dynasty.end_siege(d, s, 5.0).shards == 0.0)
+
+
+## Whatever moves an enemy is seen as a motion: no picture ever jumps.
+func thrown() -> void:
+	var f: Field = current_scene.field
+	var was: Dictionary = f.s
+	for by in [30.0, -20.0, 45.0]:
+		var s := siege()
+		s.wave = 5.0
+		var foe: Dictionary = with_foes(s, [{ "y": 35.0, "x": 0.5 }])[0]
+		f.s = s
+		f._seen.clear()
+		f.tick(0.05, 0.05)
+		if by > 0.0: Siege.apply(s, foe, "undertow", by / Num.N.undertowPer, 0.0)
+		else: foe.y += by
+		var most := 0.0
+		var far := 0.0
+		var at: Vector2 = f._seen[foe.id].at
+		var goal := f._foe_at(foe)
+		var whole := at.distance_to(goal)
+		for i in 60:
+			f.tick(1.0 / 60.0, 1.0 / 60.0)
+			var to: Vector2 = f._seen[foe.id].at
+			most = maxf(most, to.distance_to(at))
+			far = maxf(far, f._off_road(to))
+			at = to
+		ok("an enemy moved by %d slides there (at most %.1f of %.0f a frame), along the road" % [by, most, whole], most < whole * 0.2 and far < 17.0 and at.distance_to(goal) < 0.5)
+	f.s = was
+	f._seen.clear()
+
+
+## While a card is dragged, exactly what it would level up is lit.
+func lifts() -> void:
+	var play: Control = current_scene
+	var was: Dictionary = play.s
+	var s := siege()
+	var a := put(s, "Spray Tower")
+	var b := put(s, "Archer Loft")
+	play.field.s = s
+	play.field.aim = { "name": "Spray Tower", "pad": -1, "site": -1, "at": Vector2.ZERO }
+	ok("a dragged card lights the turret it levels up, and no other", play.field.ups() == [a] and play.field._dim(b) != Color.WHITE)
+	s.slots[a].lvl = Num.N.mergeMaxLvl
+	ok("one at the highest level stays dark", play.field.ups() == [])
+	play.field.aim = {}
+	ok("nothing is lit without a card", play.field.ups() == [] and play.field._dim(b) == Color.WHITE)
+	play.field.s = was
 
 
 func press(p: Vector2, down: bool) -> void:

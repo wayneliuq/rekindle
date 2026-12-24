@@ -6,6 +6,7 @@ The icons come from the web game, smoothed. manifest.json lists each picture wit
 import json, shutil, sys
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
+import make_signs
 from pixel import slug, smooth
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -207,6 +208,7 @@ def realm1():
     shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", r.out / "ui/card-front-neutral.webp")
     shutil.copy(PREMIUM / "vulkrave/cards/img/front_fire_c.webp", r.out / "ui/card-front-fire.webp")
     shutil.copy(PREMIUM / "thornmarch/cards/img/front_earth_c.webp", r.out / "ui/card-front-earth.webp")
+    make_signs.paint(r.out / "ui")
     shutil.copy(page / "B_back_c.webp", r.out / "ui/card-back.webp")
     meta = json.loads((tur / "meta.json").read_text())
     for key, name in TURRETS.items():  # here both motions are in one sheet

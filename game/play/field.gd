@@ -22,6 +22,8 @@ const MUZZLE := { "Spray Tower": Vector2(-19, -33), "Water Cannon": Vector2(-12,
 	"Windmill Battery": Vector2(-10, -18), "Thistle Spitter": Vector2(-8, -22), "Warden Oak": Vector2(-5, -28) }
 const LAUNCH := { "Spray Tower": "water", "Water Cannon": "water", "The Great Fountain": "water", "Reef Turret": "water", "Lock Keeper": "water", "Tide Bell": "ring", "Furnace Mortar": "slag", "Sun Colossus": "slag", "Glass Obelisk": "glass", "Siege Mortar": "bomb",
 	"Scythe Wheel": "blade", "Rootwork Mortar": "acorn", "Warden Oak": "acorn", "Thistle Spitter": "seed" }  ## a ring and a blade have no shot to see
+const BACK := 0.2  ## further back than this in one step: something pushed it
+const DASH := 3.0  ## the same forwards
 const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c") }
 const SHOT := { "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass", "thorn": "shot:thorn", "acorn": "shot:acorn", "seed": "shot:seed" }
 const HIT := { "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass", "thorn": "hit:thorn", "acorn": "hit:thorn", "seed": "hit:seed" }
@@ -130,9 +132,9 @@ func site_art(site: Variant) -> Vector2:
 
 
 ## Where an enemy stands: in its lane of the road. At the back of the wall they stop and spread out a little along it.
-func _foe_at(e: Dictionary) -> Vector2:
+func _foe_at(e: Dictionary, y: float = e.y) -> Vector2:
 	var id := 0 if e.get("boss") else int(e.id)
-	return _by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), e.y, 0.0 if e.get("boss") else _lane(e.x)), Road.art(Siege.ep(s, e)).y - WALL, id)
+	return _by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), y, 0.0 if e.get("boss") else _lane(e.x)), Road.art(Siege.ep(s, e)).y - WALL, id)
 
 
 ## An enemy's place across the road, from its place in the rules: -1 and 1 are the lines a big one could still walk on.
@@ -379,14 +381,15 @@ func tick(dt: float, real: float) -> void:
 	_bosses()
 	var here := {}
 	for e in Siege.alive(s):
-		var at := _foe_at(e)
 		var m = _seen.get(e.id)
-		if m == null: m = { "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "wait": 0.0, "struck": false, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
+		var y := _slide(e, m, dt) if m else float(e.y)
+		var at := _foe_at(e, y)
+		if m == null: m = { "y": y, "now": y, "push": {}, "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "wait": 0.0, "struck": false, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
 		var move: Vector2 = at - m.was
 		m.was = m.was.lerp(at, minf(1.0, dt * 6.0))
 		m.tall = Art.foe(e, s.realm).tall * _size(e)
 		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
-		if move.length() > 0.15: m.heading = lerp_angle(m.heading, atan2(move.x, move.y / sin(TILT)), minf(1.0, dt * 6.0))
+		if move.length() > 0.15 and not m.push: m.heading = lerp_angle(m.heading, atan2(move.x, move.y / sin(TILT)), minf(1.0, dt * 6.0))
 		_stride(e, m, at, dt)
 		m.flash = maxf(0.0, m.flash - dt * 5.0)
 		m.wait -= dt
@@ -464,6 +467,9 @@ static func facing(v: Vector2) -> int:
 ## Its legs move as far as the ground it covers; standing still, it attacks.
 func _stride(e: Dictionary, m: Dictionary, at: Vector2, dt: float) -> void:
 	var piece := Art.foe(e, s.realm)
+	if m.push:  # off its feet
+		m.last = at
+		return
 	if dt <= 0.0 or not piece.has("clips"): return
 	var by: Vector2 = at - m.get("last", at)
 	m.last = at
@@ -475,6 +481,33 @@ func _stride(e: Dictionary, m: Dictionary, at: Vector2, dt: float) -> void:
 	m.hits = hits
 	if hits: m.step += dt * FPS
 	elif not stunned: m.step += minf(went / (piece.pace * _size(e)), dt * 2.0) * FPS
+
+
+## How far an enemy has come, as it is drawn. It walks where the rules have it, but whatever moves it further than it walks (Undertow,
+## a dash) is shown as a motion along the road: thrown back with a hop, never set down somewhere else.
+func _slide(e: Dictionary, m: Dictionary, dt: float) -> float:
+	var by: float = e.y - m.now
+	m.now = float(e.y)
+	if by > BACK or by < -maxf(DASH, dt * Num.N.enemySpeed * 4.0):
+		var far := absf(e.y - m.y)
+		m.push = { "from": m.y, "t": 0.0, "life": clampf(0.32 + far * 0.022, 0.36, 0.85), "far": far, "back": e.y > m.y, "at": m.at, "side": 1.0 if int(e.id) % 2 else -1.0 }
+	if m.push:
+		m.push.t += dt
+		var t: float = m.push.t / m.push.life
+		if t >= 1.0:
+			m.push = {}
+			_splash_at(m.at, 5)
+		else:
+			m.y = lerpf(m.push.from, e.y, 1.0 - pow(1.0 - t, 2.6))
+			if dt > 0.0 and m.push.back: _splash_at(m.at, 2)
+			return m.y
+	m.y = float(e.y)
+	return m.y
+
+
+## Water thrown up around the feet of an enemy that slides.
+func _splash_at(at: Vector2, n: int) -> void:
+	for i in n: _drops.add(at + Vector2(randf_range(-6, 6), randf_range(-2, 2)), Vector2(randf_range(-26, 26), randf_range(-58, -22)), randf_range(0.25, 0.45), randf_range(0.7, 1.5), 0, 0.0, 240.0, 2.0)
 
 
 ## Boss pictures load two waves ahead and go when the boss is gone.
@@ -611,6 +644,9 @@ func _draw_floor() -> void:
 		if on: _range(pad_art(picked), Siege.trap_reach_of(s, on) if s.slots[picked] == null and not Siege.is_monument(s, on.card.name) else Siege.circle_of(s, on.card.name))
 	if aim and (aim.pad >= 0 or aim.site >= 0):
 		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), Siege.circle_of(s, aim.name))
+	for i in ups():
+		_oval(_floor, pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.25 + 0.2 * beat))
+		_oval(_floor, pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.95), 1.3, true)
 	for i in focus: _oval(_floor, pad_art(i), Vector2(20, 13), Color(AIM, 0.3 + 0.3 * beat))
 
 
@@ -645,11 +681,11 @@ func ground(at: Vector2) -> float:
 
 ## Draws a picture with its foot on `at`, without the parts that something on the map stands in front of: a road's near bank, a rock, a
 ## tree, the wall. Everything on the map is drawn with this. What lies flat (on _floor) is hidden only by what rises above it.
-func _stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, tint := Color.WHITE) -> void:
+func _stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, tint := Color.WHITE, thrown := Vector2.ZERO) -> void:
 	if c != _air:  # ground.gdshader takes where the foot is and how high out of the tint again
 		tint.r += 8.0 * (1.0 + (0.0 if c == _floor else roundf(at.y)))
 		tint.g += 8.0 * roundf((ground(at) + 50.0) * 4.0)
-	Art.draw_on(c, piece, i, at, k_, tint)
+	Art.draw_on(c, piece, i, at, k_, tint, thrown)
 
 
 func _draw_units() -> void:
@@ -708,7 +744,14 @@ func _draw_turret(i: int, at: Vector2) -> void:
 
 
 func _dim(pad: int) -> Color:
-	return Color(0.45, 0.45, 0.5) if focus and not focus.has(pad) else Color.WHITE
+	var lit := focus if focus else ups()
+	return Color(0.45, 0.45, 0.5) if lit and not lit.has(pad) else Color.WHITE
+
+
+## The pads where the card being dragged levels up what stands there.
+func ups() -> Array:
+	if not aim: return []
+	return range(s.slots.size()).filter(func(i): return Siege.levels_up(s, aim.name, i))
 
 
 func _draw_fort(i: int, at: Vector2) -> void:
@@ -810,7 +853,14 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
 	var size: float = clampf(tall / 22.0, 1.2, 3.0) if e.get("boss") else big * 0.6 if e.get("shard") else big
 	if not deep and on.thorns and on.soak and on.stun: _mark("mire", m.at, size)  # it stands in the mud
-	_stand(_units, piece, frame, m.at, big, tint)
+	if m.push and not deep:
+		var t: float = m.push.t / m.push.life
+		var heavy := 0.35 if e.get("boss") else 1.0
+		var hop: float = sin(PI * minf(1.0, t * 1.25)) * clampf(3.0 + m.push.far * 0.3, 4.0, 9.0) * heavy if t < 0.8 else 0.0
+		var lean: float = (clampf((m.at.x - m.push.at.x) * 0.05, -0.5, 0.5) + 0.22 * m.push.side) * (1.0 - t) * heavy * (1.0 if m.push.back else 0.4)
+		_oval(_units, m.at, Vector2(9, 5) * big, Color(0, 0, 0, 0.35))
+		_stand(_units, piece, frame, m.at, big, tint, Vector2(lean, hop))
+	else: _stand(_units, piece, frame, m.at, big, tint)
 	if deep: return
 	if on.scorch: _mark("scorch", m.at, size)
 	if on.thorns and on.burn: _mark("briarfire", m.at, size)
@@ -900,6 +950,7 @@ func _draw_over() -> void:
 			if e.st.has(st) and Siege.stacks(s, e, st) > 0.0: pips.append(st)
 		for i in pips.size(): _over.draw_texture_rect(Art.icon(pips[i]), Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28)), false)
 	for i in s.slots.size(): _draw_pad(i)
+	for i in ups(): if aim.pad != i: _arrow(pad_px(i) - Vector2(0, 47 * k + (0.0 if Prefs.v.calm else 9.0 * sin(Time.get_ticks_msec() * 0.006))))
 	if s.hero.on and s.hero.homeUntil < s.t and s.hero.hp < s.hero.max: _bar(px(_hero_at() - Vector2(0, 36)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	for m in _marks:
 		if m.kind != "num" and m.kind != "word": continue
@@ -909,6 +960,13 @@ func _draw_over() -> void:
 	if aim and aim.get("count", -1) >= 0 and Siege.target_kind(aim.name) == "none" and spot(aim.at) != null:
 		var chip: Array = Words.chips(s, aim.name).filter(func(c): return c.icon == "spell")
 		if chip: _text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)
+
+
+## An arrow up, over what a card levels up.
+func _arrow(at: Vector2) -> void:
+	_over.draw_circle(at, 37, Look.INK, true, -1.0, true)
+	_over.draw_circle(at, 32, Look.GREEN, true, -1.0, true)
+	for y in [-4.0, 11.0]: _over.draw_polyline(PackedVector2Array([at + Vector2(-14, y), at + Vector2(0, y - 13), at + Vector2(14, y)]), Look.INK, 7.0, true)
 
 
 func _draw_pad(i: int) -> void:

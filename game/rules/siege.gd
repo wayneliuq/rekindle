@@ -643,6 +643,12 @@ static func fits(s: Dictionary, name: String, pad: float) -> bool:
 	return (J.g(Cards.FX.get(name), "k") != "fort") or (on_path(s, pad) != is_monument(s, name))
 
 
+## Does this card level up what stands on pad i? The same card does, until the highest level.
+static func levels_up(s: Dictionary, name: String, i: float) -> bool:
+	var on = J.at(s.slots, i) if target_kind(name) == "slot" else (J.at(s.back, i) if target_kind(name) == "back" else null)
+	return on != null and on.card.name == name and not (not s.rules.get("merge")) and on.lvl < Num.N.mergeMaxLvl
+
+
 ## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any; a Trap that isn't
 ##  under a turret takes any too, except that the ones that only make things faster (and Crits) need a Trap that Bursts.
 static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
@@ -843,7 +849,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 		return false
 	# a merge onto a card already at max level is not allowed (it would neither level nor replace)
 	var onto = J.at(s.slots, target) if (tk == "slot") else (J.at(s.back, target) if (tk == "back") else null)
-	if (((onto != null) and s.rules.get("merge")) and (onto.card.name == c.name)) and (onto.lvl >= Num.N.mergeMaxLvl):
+	if onto != null and onto.card.name == c.name and s.rules.get("merge") and not levels_up(s, c.name, target):
 		return false
 	# pay
 	var paid = null

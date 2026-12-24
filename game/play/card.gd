@@ -61,9 +61,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
 	_chips(Vector2(12, 314) * u, u, shade)
-	# the cost gem and the element, cut from the card frame
+	# the cost gem and the element, cut from the card frame, both where a card stays in sight when others lie on it
 	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade)
-	if card.get("element", "Neutral") != "Neutral": Art.element_sign(self, card.element, Vector2(221, 25) * u, 58 * u, shade)
+	if card.get("element", "Neutral") != "Neutral": Art.element_sign(self, card.element, Vector2(29, 100) * u, 56 * u, shade)
 	var color := Color("2a1706")
 	if data.get("look") == "cheap": color = Color("07564a")
 	elif data.get("look") == "dear": color = Color("9c1d0c")

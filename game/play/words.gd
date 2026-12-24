@@ -6,9 +6,9 @@ const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "heal
 const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e") }
 ## What each element's Affinity gives.
 const PERKS := {
-	"Water": { "name": "Swell", "icon": "soak", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
-	"Fire": { "name": "Blaze", "icon": "burn", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
-	"Earth": { "name": "Early Harvest", "icon": "grows", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
+	"Water": { "name": "Swell", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
+	"Fire": { "name": "Blaze", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
+	"Earth": { "name": "Early Harvest", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.
