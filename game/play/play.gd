@@ -418,11 +418,12 @@ func refresh() -> void:
 
 func _call_view() -> Dictionary:
 	var boss := Siege.boss_alive(s)
-	var out := { "kind": "go", "pulse": Siege.field_clear(s) and not s.over, "big": "" }
-	if ended or s.over: return { "kind": "off", "pulse": false, "big": "Fallen" }
-	if boss: return { "kind": "off", "pulse": false, "big": "Boss!" }
+	var out := { "kind": "go", "pulse": Siege.field_clear(s) and not s.over, "big": "", "early": false }
+	if ended or s.over: return { "kind": "off", "early": false, "pulse": false, "big": "Fallen" }
+	if boss: return { "kind": "off", "early": false, "pulse": false, "big": "Boss!" }
 	var over := Siege.over_hand(s)
-	if over > 0.0: return { "kind": "discard", "pulse": false, "big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
+	if over > 0.0: return { "kind": "discard", "early": false, "pulse": false, "big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
+	out.early = s.wave > 0.0 and not Siege.field_clear(s)
 	var many := Siege.next_call_size(s)
 	var w: float = s.wave + many
 	if fmod(w, 10.0) == 0.0:
@@ -572,7 +573,7 @@ func _on_hud(what: String) -> void:
 
 func _explain_counter(what: String) -> void:
 	match what:
-		"wave": explain("Wave " + J.s(s.wave), ["The last wave you called in this siege. Every 10th wave has a boss.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
+		"wave": explain("Wave " + J.s(s.wave), ["The last wave you called in this siege. Every 10th wave has a boss.", "The bar shows how much of the waves on the road is done. A blue button calls the next wave early.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"level":
 			var p: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if ended else s.xp))
 			var away: Dictionary = Dynasty.passive_rate(d)
