@@ -1980,7 +1980,7 @@
   "cost": 1,
   "rarity": "Uncommon",
   "role": "extender",
-  "text": "Your face-down Traps activate 1 wave sooner. Your active Burst Traps burst again at once.",
+  "text": "Your inactive Traps activate 1 wave sooner. Your active Burst Traps burst again at once.",
   "lore": "A slip of wet paper, one word, no signature. The gate crews never ask.",
   "ranks": [
    "2 waves sooner.",
