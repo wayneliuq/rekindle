@@ -51,6 +51,7 @@ static func rank_of(s: Dictionary, name: String) -> float:
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
 static func _fill(s: Dictionary, name: String, text: String, line: float, pad: float) -> String:
 	if not text.contains("{"): return text
+	if not _number: boot()
 	var fx = Cards.FX.get(name)
 	var trap: bool = J.g(fx, "k") == "fort"
 	var k: float = 1.0 if trap else Siege.text_scale(s, name, pad)
