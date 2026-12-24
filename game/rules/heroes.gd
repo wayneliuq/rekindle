@@ -11,6 +11,7 @@ const REST := 0.05  ## share of the health that comes back each second of rest
 const LOB := 42.0  ## how far Brask throws
 const AWAY := 14.0  ## how much road Brask keeps between himself and the next enemy
 const BEHIND := 9.0  ## and how far he stays behind the first turret or Trap
+const STILL := 0.45  ## seconds a hero stands still after a hit
 const STEP := 5.0  ## how far from the middle of a turret on the road a hero stands, so that both are seen
 const MOOR := 16.0  ## how close Tallis must stand to a turret to moor it
 const MOORED := 1.25
@@ -212,7 +213,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		h.rest = true
 		s.fx.append({ "e": "hero", "what": "tired" })
 	var foes := Siege.live(s)
-	_walk(s, _goal(s, foes), SPEED[s.heroId] * (1.4 if resting(s) else 1.0) * dt)
+	if resting(s) or h.swing >= STILL: _walk(s, _goal(s, foes), SPEED[s.heroId] * (1.4 if resting(s) else 1.0) * dt)
 	h.swing += dt
 	if s.heroId == "brask": _brask(s, foes, dt)
 	else: _tallis(s, foes)
@@ -229,16 +230,17 @@ static func _tallis(s: Dictionary, foes: Array) -> void:
 	if has(s, "tallow", 4):  # Breakwater
 		for e in foes: if e.blocked: Siege.apply(s, e, "drag", 2.0, -6.0)
 	if h.swing < Num.N.heroSwing: return
-	h.swing = 0.0
 	var hit := foes.filter(func(e): return Siege.near(s, e, Num.N.heroReach))
 	if hit.is_empty(): return
+	h.swing = 0.0
 	h.sweeps += 1.0
 	for e in hit:
 		Siege.damage(s, e, Num.N.heroDmg * _power(s, e))
 		Siege.apply(s, e, "soak", 2.0 + s.eff.heroSoak, -1.0)
 	if has(s, "tallow", 3) and fmod(h.sweeps, 3.0) == 0.0:  # Riptide Hook
 		for e in hit: Siege.apply(s, e, "undertow", 2.0, -1.0)
-	s.fx.append({ "e": "hero", "what": "sweep" })
+	hit.sort_custom(func(a, b): return RealmMap.gap(Siege.ep(s, a), h, Num.N.laneWidth) < RealmMap.gap(Siege.ep(s, b), h, Num.N.laneWidth))
+	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 	while h.soaks >= 20.0:  # Lantern Wake
 		h.soaks -= 20.0
 		Siege.gain_affinity(s, 1.0)

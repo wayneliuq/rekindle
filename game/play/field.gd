@@ -12,6 +12,7 @@ const WIDE := 1.25  ## the lanes of small enemies reach further to the road's ed
 const WALL := 306.0  ## how far down the maps their walls begin
 const MOVED := [{ 5.0: Vector2(63.8, 297), 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
 	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside something on the map: they stand before it, or on top of the wall
+const HIT_FOR := 0.45  ## seconds a hero stands still to hit
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
@@ -50,7 +51,7 @@ var _marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
 var _now := 0.0
-var _hero := { "at": Vector2.ZERO, "hit": -9.0, "walk": 0.0, "step": 0.0, "clip": "w0" }
+var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0 }
 var _shake := 0.0
 var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
@@ -102,6 +103,7 @@ func start(siege: Dictionary) -> void:
 	_ground.texture = Art.tex("realm%d/map.webp" % (int(s.realm) + 1))
 	_ground.scale = MAP / _ground.texture.get_size()
 	_ground.material = _sea if s.realm == 0.0 else null
+	Art.hero_soon(s.heroId)
 	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1))
 	_high = high.get_image()
 	var ends: Array = Road.HEIGHT[int(s.realm)]
@@ -162,7 +164,20 @@ func _by_wall(at: Vector2, past: float, id := 0) -> Vector2:
 ## The hero fights from the top of the wall when the enemies have reached it.
 func _hero_at() -> Vector2:
 	var past: float = Road.art(s.hero).y - WALL
-	return _spot_at(s.hero) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
+	return _by_wall(_hero_way(), past) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
+
+
+## The hero walks the same road as the enemies, and around the turrets that stand on it.
+func _hero_way() -> Vector2:
+	var road := Road.of(s.realm)
+	var path := int(Heroes.way(s))
+	var left := Heroes.at(s)
+	var lane := 0.0
+	for i in s.slots.size():
+		if s.slots[i] == null: continue
+		for stop in RealmMap.pad_stops(RealmMap.map_of(s.realm))[s.padIds[i]]:
+			if stop.path == path: lane = maxf(lane, smoothstep(Heroes.STEP, 1.0, absf(stop.at - left)))
+	return road.at(path, left, lane * (1.4 if road.at(path, left, 1.0).y >= road.at(path, left, -1.0).y else -1.4))
 
 
 func on_hero(at: Vector2) -> bool:
@@ -309,7 +324,10 @@ func eat(ev: Dictionary) -> void:
 			_marks.append({ "kind": "ring", "at": pad_art(ev.pad), "r": 14.0, "t": 0.0, "life": 0.8, "c": GOLD })
 			for i in 24: _drops.add(pad_art(ev.pad) + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), randf_range(0.6, 1.1), randf_range(4, 8), 1, 12.0)
 			word(pad_art(ev.pad), ev.name, GOLD)
-		"hero": if ev.what == "sweep": _hero.hit = _now
+		"hero":
+			if ev.what == "sweep":
+				_hero.hit = _now
+				_hero.foe = ev.get("id", -1.0)
 		"shard": _shots.append({ "kind": "glass", "from": _spot_at(ev) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2 }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
@@ -341,7 +359,12 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	var to := _landing(ev) if lob else _spot_at(ev) - Vector2(0, 8)
 	if ev.slot < 0.0:
 		_hero.hit = _now
+		_hero.foe = ev.get("id", -1.0)
 		var hand := _hero_at() - Vector2(0, 16)
+		var sheet = Art.prop("hero:" + s.heroId).get("turn", {}).get("h")
+		if sheet and _hero.at != Vector2.INF:
+			var from: Array = sheet.muzzle[facing(to - _hero.at)]
+			hand = _hero.at + Vector2(from[0], -from[1])
 		_shots.append({ "kind": "slag", "from": hand, "to": to, "t": 0.0, "life": clampf(hand.distance_to(to) / 260.0, 0.15, 0.45), "big": J.t(ev.get("big")), "lob": false, "arc": 14.0, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
 		return
 	var t = J.at(s.slots, ev.slot)
@@ -452,6 +475,7 @@ func tick(dt: float, real: float) -> void:
 		here[e.id] = m
 	_seen = here
 	if dt > 0.0: _aim_turrets(dt)
+	_turn_hero(dt)
 	for shot in _shots: _fly(shot, dt)
 	_shots = _shots.filter(func(x): return x.t < x.life)
 	for m in _marks: m.t += dt if running else real
@@ -765,7 +789,7 @@ func _draw_units() -> void:
 		for way in _across(f.y): all.append([way[0].y, _stand.bind(_units, fire, int(_now * FPS) % int(fire.frames), way[0])])
 	for m in _marks: if m.get("low"): all.append([m.at.y, _cast.bind(_units, m)])  # where a shot lands: behind what stands in front of it
 	if s.hero.on and s.hero.homeUntil < s.t:
-		var at := _hero_at()
+		var at: Vector2 = _hero.at if _hero.at != Vector2.INF else _hero_at()
 		all.append([at.y, _draw_hero.bind(at)])
 	all.sort_custom(func(a, b): return a[0] < b[0])
 	for a in all: a[1].call()
@@ -925,19 +949,60 @@ func _mark(name: String, at: Vector2, size: float) -> void:
 	_stand(_units, piece, int(_now * FPS + at.x) % int(piece.frames), at, size)
 
 
+## Where the hero looks, and which motion they are in: at the enemy they hit, else where they walk, else at the next enemy.
+func _turn_hero(dt: float) -> void:
+	if not Heroes.here(s):
+		_hero.at = Vector2.INF
+		return
+	var to := _hero_at()
+	if _hero.at == Vector2.INF or _hero.at.distance_to(to) > 60.0: _hero.at = to
+	var was: Vector2 = _hero.at
+	_hero.at = was.lerp(to, 1.0 - exp(-dt * 14.0))
+	if dt <= 0.0: return
+	var by: Vector2 = _hero.at - was
+	var pace: float = by.length() / dt
+	_hero.walk = move_toward(_hero.walk, 1.0 if pace > 3.0 else 0.0, dt * 8.0)
+	var piece := Art.prop("hero:" + s.heroId)
+	_hero.step += by.length() / piece.get("turn", {}).get("w", {}).get("v", piece.pace) * FPS
+	var foe = null
+	if _now - _hero.hit < HIT_FOR and _seen.has(_hero.foe): foe = _seen[_hero.foe].at
+	elif _hero.walk <= 0.0: foe = _next_foe()
+	var look: Vector2 = foe - _hero.at if foe != null else by if pace > 3.0 else Vector2.ZERO
+	if look != Vector2.ZERO: _hero.want = facing(look)
+	elif _hero.walk <= 0.0: _hero.want = 0
+	var off := fposmod(_hero.want - _hero.row + 4.0, 8.0) - 4.0
+	_hero.row = fposmod(_hero.row + clampf(off, -dt * 12.0, dt * 12.0), 8.0)
+	if pace > 3.0: _hero.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
+
+
+## Where the enemy closest to the hero is.
+func _next_foe() -> Variant:
+	var best = null
+	for e in Siege.live(s):
+		var m = _seen.get(e.id)
+		if m and (best == null or m.at.distance_to(_hero.at) < best.distance_to(_hero.at)): best = m.at
+	return best
+
+
 func _draw_hero(at: Vector2) -> void:
-	var move: float = at.distance_to(_hero.at)
-	var by: Vector2 = at - _hero.at
-	_hero.at = at
-	_hero.walk = maxf(0.0, _hero.walk - 0.1) if move < 0.02 else 1.0
 	_oval(_units, at, Vector2(22, 13), Color(1.0, 0.8, 0.42, 0.13))
 	var since: float = _now - _hero.hit
 	var piece := Art.prop("hero:" + s.heroId)
-	if move >= 0.02 and move < 20.0:
-		_hero.step += move / piece.pace * FPS
-		_hero.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
-	var clip: String = "h" if since < 1.0 else _hero.clip if _hero.walk > 0.0 else "i"
-	_stand(_units, piece.clips[clip], int(since * FPS if clip == "h" else _hero.step if clip != "i" else _now * FPS) % 24, at)
+	var hits: bool = since < HIT_FOR or (since < 1.0 and _hero.walk <= 0.0)
+	var motion := "h" if hits else "w" if _hero.walk > 0.0 else "i"
+	var frame: float = since * FPS if hits else _hero.step if motion == "w" else _now * FPS
+	var sheet = piece.get("turn", {}).get(motion)
+	if sheet and hits: frame += maxf(0.0, sheet.frames[sheet.shot] - 3.0)  # the hit has landed already: no long swing before it
+	if sheet: return _stand(_units, sheet, roundi(_hero.row) % 8 * int(sheet.cols) + _when(sheet, frame), at)
+	_stand(_units, piece.clips[_hero.clip if motion == "w" else motion], int(frame) % 24, at)
+
+
+## The column of a sheet at a frame of its motion: `frames` says when each one begins.
+static func _when(sheet: Dictionary, frame: float) -> int:
+	frame = fmod(frame, sheet.length)
+	var c := 0
+	while c + 1 < sheet.frames.size() and frame >= sheet.frames[c + 1]: c += 1
+	return c
 
 
 func _cast(c: CanvasItem, m: Dictionary) -> void:

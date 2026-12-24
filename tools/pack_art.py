@@ -1,6 +1,6 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -225,6 +225,27 @@ def turn():
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
+def heroes():
+    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go, but the standing one, which the menus show."""
+    src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
+    for key, motions in json.loads((src / "heroes.json").read_text()).items():
+        n = {"tallow": 1, "brask": 2}[key]
+        r = Realm.__new__(Realm)
+        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        man = json.loads((r.out / "manifest.json").read_text())
+        hero = man["props"][f"hero:{key}"]
+        for m, sheet in motions.items():
+            to = f"foes/{key}-turn-{m}.webp"
+            shutil.copy(src / sheet["file"], r.out / to)
+            r.basis(to)
+            hero.setdefault("turn", {})[m] = {**sheet, "file": to}
+            for c in [c for c in hero["clips"] if c[0] == m]:
+                old = hero["clips"].pop(c)["file"]
+                if m != "i":
+                    for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
+        (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
+
+
 def realm1():
     r = Realm(1)
     for d in ("icons", "ui"): (r.out / d).mkdir(exist_ok=True)
@@ -299,6 +320,7 @@ for n, make in enumerate((realm1, realm2, realm3)):
 if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
 if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
+if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()
 if "height" in sys.argv[3:] or not sys.argv[3:]: height()
 if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
 if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")

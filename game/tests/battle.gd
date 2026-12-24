@@ -77,6 +77,7 @@ func _run() -> void:
 	lifts()
 	await evolves()
 	thrown()
+	hero_turns()
 	picks_hero()
 	await swipe()
 	print("battle: %d WRONG" % bad)
@@ -612,6 +613,55 @@ func heroes() -> void:
 
 
 ## On the screen: a tap on the hero opens their panel, a tap on the road sends them, a tap beside it lets go.
+## A hero looks where they walk, also up the road and through its bends, and at the enemy they hit; and doesn't slide while hitting.
+func hero_turns() -> void:
+	var field: Field = current_scene.field
+	var dt: float = Num.N.tick
+	for realm in 3:
+		for id in ["tallow", "brask"]:
+			for path in RealmMap.map_of(realm).paths.size():
+				var s := led(id, realm, 1)
+				field.start(s)
+				var seen := {}
+				var wrong := 0
+				var way := []  # where the hero was
+				var turn := func(n: int) -> void:
+					for i in n:
+						steps(s, 1)
+						for ev in s.fx: field.eat(ev)
+						s.fx.clear()
+						field.tick(dt, dt)
+						way.append(field._hero.at)
+						if way.size() < 12: continue
+						way = way.slice(-12)
+						var went: Array = range(11).map(func(j): return way[j + 1] - way[j])
+						if went.any(func(v): return v.length() < 3.0 * dt or v.angle_to(went[-1]) > 0.2) or field._now - field._hero.hit < 1.2: continue
+						var by: Vector2 = went[-1]
+						by.y /= sin(Field.TILT)
+						var off: float = absf(angle_difference(atan2(-by.x, by.y), field._hero.row * PI / 4.0))
+						seen[roundi(field._hero.row) % 8] = true
+						if off > PI / 4.0: wrong += 1
+				Heroes.send(s, path, Heroes.LIMIT)
+				turn.call(200)
+				Heroes.send(s, path, 5.0)
+				turn.call(200)
+				ok("%s, realm %d, road %d: looks where they walk (%s)" % [id, realm + 1, path + 1, seen.keys()], wrong == 0 and seen.size() >= 4 and [3, 4, 5].any(func(r): return seen.has(r)))
+				for y in [30.0, 50.0]:  # one enemy further down, one further up
+					Heroes.send(s, path, 40.0)
+					turn.call(160)
+					s.enemies.clear()
+					var foe: Dictionary = with_foes(s, [{ "y": y - (0.0 if id == "brask" else (y - 40.0) * 0.6), "path": float(path), "v": 0.0, "speed": 0.0 }])[0]
+					var tries := 0
+					var good := false
+					while tries < 60 and not good:
+						tries += 1
+						turn.call(1)
+						good = field._now - field._hero.hit < 0.4 and field._hero.foe == foe.id and roundi(field._hero.row) % 8 == Field.facing(field._seen[foe.id].at - field._hero.at)
+					ok("%s, realm %d, road %d: looks at the enemy they hit" % [id, realm + 1, path + 1], good)
+					s.enemies.clear()
+	field.start(led("tallow"))
+
+
 func picks_hero() -> void:
 	var play := current_scene
 	var s := led("tallow", 0.0, 3)

@@ -52,6 +52,15 @@ static func warm(piece: Dictionary) -> void:
 	for c in piece.get("clips", {}).values(): tex_soon(c.file)
 
 
+## Has one hero's motions loaded, and lets go of the others': their sheets are large.
+static func hero_soon(id: String) -> void:
+	for name in man.props:
+		if not name.begins_with("hero:"): continue
+		for c in man.props[name].get("turn", {}).values():
+			if name == "hero:" + id: tex_soon(c.file)
+			else: _kept.erase(c.file)
+
+
 ## Lets go of the bosses' pictures, except the ones named.
 static func forget_bosses(keep: Array) -> void:
 	for name in man.foes:
