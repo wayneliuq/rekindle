@@ -407,6 +407,19 @@ func evolves() -> void:
 	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Maelstrom")
 	play._show_pad(pad)
 	ok("its page tells the next level", play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play another Spray Tower here for level 4."))
+	put_on(s, "Tide Lens", pad)
+	play._show_pad(pad)
+	for i in 4: await process_frame
+	var piles: Array = play.sheet.find_children("*", "HFlowContainer", true, false)[0].get_children()
+	var names := piles.map(func(x): return x.get_child(0).data.name)
+	ok("its page shows the cards on it %s" % [names], names == ["Spray Tower", "Tide Lens"] and piles[0].find_children("*", "Label", true, false).any(func(l): return l.text == "×3"))
+	var middle: Vector2 = piles[1].get_global_rect().get_center()
+	press(middle, true)
+	press(middle, false)
+	for i in 4: await process_frame
+	ok("  a tap opens the card over the page", play.tip.visible and play.sheet.visible)
+	play.tip.close()
+	ok("  and closing the card leaves the page", play.sheet.visible)
 	play.sheet.close()
 	play.s = was
 	play.field.s = was

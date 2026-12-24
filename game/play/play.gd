@@ -828,10 +828,29 @@ func _show_pad(i: int) -> void:
 	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [J.s(on.left), "waves active", "timer"]]
 	sheet.totals(facts)
 	sheet.say(Words.rules(Words.now_text(s, name, i), 40), 40, Look.PAPER, keyword)
-	var gear: Array = J.nn(on.get("equips"), J.arr(on.get("gear")))
-	for q in gear: sheet.say("[b]%s[/b]  %s" % [q.name, Words.rules(Words.now_text(s, q.name), 36)], 36, Look.DIM, keyword, false)
+	_pad_cards(on)
 	if Evo.ready(on): sheet.act(Look.button("Evolve", _show_evolve.bind(i), true))
 	else: sheet.say("Play another %s here for level %s." % [J.orr(on.card.get("sprout"), name), J.s(on.lvl + 1.0)], 34, Look.DIM)
+
+
+## The cards that lie on this building, one pile for each name. A tap shows the card whole, and closing that comes back here.
+func _pad_cards(on: Dictionary) -> void:
+	var count := {}
+	for c in J.cat([[on.card], on.copies, J.nn(on.get("equips"), J.arr(on.get("gear")))]):
+		var name: String = J.orr(c.get("sprout"), c.name)
+		count[name] = count.get(name, 0) + 1
+	var piles := HFlowContainer.new()
+	piles.alignment = FlowContainer.ALIGNMENT_CENTER
+	piles.add_theme_constant_override("h_separation", 48)
+	piles.add_theme_constant_override("v_separation", 16)
+	piles.mouse_filter = Control.MOUSE_FILTER_PASS
+	for name in count: piles.add_child(CardFace.pile(name, J.s(Cards.CARD[name].cost), Words.chips(s, name), count[name], _show_pad_card.bind(count.keys(), count.keys().find(name))))
+	sheet.add(piles)
+
+
+func _show_pad_card(names: Array, at: int) -> void:
+	tip.page(true, true, 0.8)
+	CardFace.page(tip, s, names, at, func(i: int) -> String: return names[i], func(i: int) -> String: return J.s(Cards.CARD[names[i]].cost), keyword, func(to: int): _show_pad_card(names, to))
 
 
 ## A building at level 3 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.

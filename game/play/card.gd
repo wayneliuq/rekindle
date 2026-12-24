@@ -117,6 +117,30 @@ func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, most
 	draw_string(font, at + Vector2(-w * 0.5, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
+## Copies of one card as a small pile: at most five edges, and how many there are when that is more than one.
+static func pile(name: String, cost: String, chips: Array, n: int, press: Callable, width := 176.0) -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = FOCUS_NONE
+	b.mouse_filter = MOUSE_FILTER_PASS
+	b.pressed.connect(press)
+	var seen := mini(n, 5)
+	for k in seen:
+		var c := small(name, cost, chips, width)
+		c.position = Vector2(14.0 * k, 22.0 + 6.0 * (seen - 1 - k))
+		b.add_child(c)
+	var wide := width + 14.0 * (seen - 1)
+	b.custom_minimum_size = Vector2(wide, width * SMALL.y / SMALL.x + 22.0 + 6.0 * (seen - 1))
+	if n > 1:
+		var count := Look.label("×%d" % n, 40, Look.INK, Look.bold)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count.add_theme_stylebox_override("normal", Look.box(Look.GOLD, Color.TRANSPARENT, 0, 24))
+		count.size = Vector2(76, 50)
+		count.position = Vector2(wide - 54.0, 0)
+		b.add_child(count)
+	return b
+
+
 ## The whole card in its frame. `tapped` gets a tapped keyword.
 static func whole(s: Dictionary, name: String, cost: String, width: float, tapped: Callable) -> Control:
 	var u := width / WHOLE.x
