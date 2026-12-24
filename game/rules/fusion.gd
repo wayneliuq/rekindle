@@ -136,7 +136,7 @@ static func define_fusion(name: String, ranks = null) -> String:
 		text = a + " that also gives the effect of " + b + " to its Neighbour turrets."
 	elif fa.k == "fort":
 		fx = J.mix([fa, { "armNow": true, "cast": { "name": b, "pow": 0.5 } }])
-		text = a + " that activates at once. It also casts " + b + " once a wave, at half strength."
+		text = a + " that activates at once and also casts " + b + " once a wave, at half strength."
 	elif (fa.k == "equip") and (fb.k == "equip"):
 		fx = J.mix([fa, { "also": b }])
 		text = "One equip with the effects of both " + a + " and " + b + "."

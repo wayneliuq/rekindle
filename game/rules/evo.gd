@@ -85,7 +85,7 @@ const FORMS := {
 		{ "name": "Bloodthorn", "say": "Double damage to Thorned enemies.", "add": { "vsThorned": 1.0 } }],
 	"Thornback": [
 		{ "name": "Iron Maiden", "say": "Enemies that attack this turret get 6 more Thorns.", "plus": { "strikeOn": { "thorns": 6.0 } } },
-		{ "name": "The Undying", "say": "25% more health. Each wave, heals 2% of its health for each time it has grown.", "set": { "repairPerGrow": 0.02 }, "mul": { "hpMult": 1.25 } }],
+		{ "name": "The Undying", "say": "25% more health. Each wave, heals 2% of its health for each wave of growth.", "set": { "repairPerGrow": 0.02 }, "mul": { "hpMult": 1.25 } }],
 	"Stone Sling": [
 		{ "name": "Goliath", "say": "Shots have a 60% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
 		{ "name": "Skullcracker", "say": "Shots also inflict Stun 1.", "plus": { "on": { "stun": 1.0 } } }],
@@ -116,13 +116,13 @@ const FORMS := {
 		{ "name": "Jaws of the Sea", "say": "Also inflicts Drag 3 and Soak 2.", "set": { "evoOn": { "drag": 3.0, "soak": 2.0 } } }],
 	"Drowned Bastion": [
 		{ "name": "Sunken Throne", "say": "The Shield is 50% bigger.", "mul": { "bastionPct": 1.5 } },
-		{ "name": "Shipbreaker", "say": "Enemies climbing over it also get Soak 2.", "set": { "evoOn": { "soak": 2.0 } } }],
+		{ "name": "Shipbreaker", "say": "Climbing enemies also get Soak 2.", "set": { "evoOn": { "soak": 2.0 } } }],
 	"Reef Spikes": [
 		{ "name": "Razorback", "say": "60% more damage.", "mul": { "spikes": 1.6 } },
 		{ "name": "The Undertaker", "say": "Also inflicts Undertow 1.", "set": { "evoOn": { "undertow": 1.0 } } }],
 	"Stone Wall": [
 		{ "name": "Titan's Aegis", "say": "Your fortress gets 60% more extra health.", "mul": { "wall": 1.6 } },
-		{ "name": "Wall of Blades", "say": "Enemies climbing over it also get Thorns 3, and take 50% more damage.", "set": { "evoOn": { "thorns": 3.0 }, "evoDps": 1.5 } }],
+		{ "name": "Wall of Blades", "say": "Climbing enemies also get Thorns 3, and take 50% more damage.", "set": { "evoOn": { "thorns": 3.0 }, "evoDps": 1.5 } }],
 	"Spike Pit": [
 		{ "name": "Kingslayer", "say": "30% more damage, and bosses take double on top.", "mul": { "spikes": 1.3, "spikesBoss": 2.0 } },
 		{ "name": "Bonegrinder", "say": "Also inflicts Drag 3.", "set": { "evoOn": { "drag": 3.0 } } }],
@@ -131,7 +131,7 @@ const FORMS := {
 		{ "name": "Chains of Damnation", "say": "Also inflicts Stun 4 and Drag 4.", "set": { "evoOn": { "stun": 4.0, "drag": 4.0 } } }],
 	"Sinking Sand": [
 		{ "name": "The Hungering Dunes", "say": "60% more damage.", "set": { "evoDps": 1.6 } },
-		{ "name": "Graveyard of Armies", "say": "Enemies climbing over it get 3 more Drag.", "set": { "evoOn": { "drag": 3.0 } } }],
+		{ "name": "Graveyard of Armies", "say": "Climbing enemies get 3 more Drag.", "set": { "evoOn": { "drag": 3.0 } } }],
 	"Quarry Wall": [
 		{ "name": "Mountain's Oath", "say": "The Shield is 60% bigger.", "mul": { "quarry": 1.6 } },
 		{ "name": "The Living Bulwark", "say": "Repair 1%/second.", "set": { "regen": 0.01 } }],
@@ -148,7 +148,7 @@ const FORMS := {
 		{ "name": "Judgement Day", "say": "Hits every enemy in range, for 60% less damage.", "set": { "single": false }, "mul": { "spikes": 0.4 } },
 		{ "name": "Soulfurnace", "say": "60% more damage.", "mul": { "spikes": 1.6 } }],
 	"Thorn Hedge": [
-		{ "name": "Nightmare Thicket", "say": "Enemies climbing over it get 4 more Thorns.", "set": { "evoOn": { "thorns": 4.0 } } },
+		{ "name": "Nightmare Thicket", "say": "Climbing enemies get 4 more Thorns.", "set": { "evoOn": { "thorns": 4.0 } } },
 		{ "name": "Ironwood Rampart", "say": "Your fortress has +125% max health while the Trap is active.", "set": { "wall": 0.5 } }],
 	"Snare Pit": [
 		{ "name": "Hangman's Noose", "say": "Also inflicts Stun 3.", "set": { "evoOn": { "stun": 3.0 } } },

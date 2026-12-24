@@ -11,7 +11,7 @@ const MENU := {  ## what opened -> its tab, the words at the menu button, the wo
 	"skills": ["lab", "You have a skill point", "Spend your skill point here"],
 	"research": ["lab", "Research is open", "Start your first project here"],
 	"deck": ["deck", "You can build your own deck", "Choose your cards here"],
-	"ranks": ["deck", "Shards make your cards stronger", "Tap a card here to rank it up"],
+	"ranks": ["deck", "Shards make your cards stronger", "Tap a card here to raise its rank"],
 }
 const TOUR := ["place", "call", "draw", "more"]  ## the first steps follow each other without a pause
 const REST := 3.0  ## seconds between two other steps
@@ -217,15 +217,15 @@ func _view(name_: String) -> Dictionary:
 		"salvage":
 			if Dynasty.learned(d, "draw") and not Dynasty.learned(d, "salvage") and Siege.over_hand(s) > 0.0:
 				if not play.discarding: return _point("Your hand is full. Tap Discard", play.hud.zone("call"), 26.0, true)
-				return _point("Tap a card to trade it for mana", Rect2(20, play.hand.position.y + 20, size.x - 40, 400), 40.0, true)
+				return _point("Tap a card to discard for mana", Rect2(20, play.hand.position.y + 20, size.x - 40, 400), 40.0, true)
 		"sites":
 			if s.padPicks > 0.0 and not Dynasty.learned(d, "sites"):
 				var best := _middle(Siege.candidates(s).map(func(x): return play.field.px(play.field.site_art(x))))
 				if best != Vector2.INF: return _point("Tap a plus to open a new pad there", _round(best), 999.0, true)
 		"cast": if d.tut.get("try-cast"): return _drag_to("Spell", "")
-		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this Trap onto the path. It works after a few waves")
-		"monument": if d.tut.get("try-monument"): return _drag_to("Monument", "Drag this Monument beside the path. It helps your turrets")
-		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret to make it stronger")
+		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this Trap onto the path. Traps work after a few waves")
+		"monument": if d.tut.get("try-monument"): return _drag_to("Monument", "Drag this Monument beside the path. Monuments help your turrets")
+		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret for more power")
 		"next":
 			if d.tut.get("try-next") and not d.tut.get("try-trap"): return _note("The next waves. Orange means your Trap is strong against them", play.hud.zone("next"))
 		"ranged":
@@ -286,7 +286,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 			if foes.is_empty(): return {}
 			foes.sort_custom(func(a, b): return a.y < b.y)
 			at = field.px(field._foe_at(foes[foes.size() / 2]))
-			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast it"
+			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast"
 		else:
 			var pads: Array = _empty() if kind != "Equip" else range(s.slots.size()).filter(func(i): return s.slots[i] != null)
 			if kind in ["Trap", "Monument"]: pads = pads.filter(func(i): return Siege.fits(s, c.name, i))

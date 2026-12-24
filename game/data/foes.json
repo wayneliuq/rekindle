@@ -49,7 +49,7 @@
   "realm": 0,
   "name": "Harpooner",
   "tag": "Throws from a distance",
-  "trait": "Ranged: shoots turrets in range as it walks, then your fortress.",
+  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
   "boss": false,
   "lore": [
    "They kept their harpoons when they drowned.",
@@ -184,7 +184,7 @@
   "realm": 1,
   "name": "Sun Slinger",
   "tag": "Hurls molten glass",
-  "trait": "Ranged: shoots turrets in range as it walks, then your fortress.",
+  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
   "boss": false,
   "lore": [
    "They lob droplets of liquid glass.",
@@ -199,7 +199,7 @@
   "realm": 1,
   "name": "Shatterling",
   "tag": "Breaks into pieces",
-  "trait": "Shattering: splits into 2 Shardlings when it dies.",
+  "trait": "Shattering: splits into 2 Shardlings on death.",
   "boss": false,
   "lore": [
    "Too brittle to die all at once.",
@@ -244,7 +244,7 @@
   "realm": 1,
   "name": "Shardmaw",
   "tag": "the Glass Colossus",
-  "trait": "Huge health, and splits into 4 Shardlings when it dies.",
+  "trait": "Huge health, and splits into 4 Shardlings on death.",
   "boss": true,
   "lore": [
    "A hill of glass that walks.",
@@ -349,7 +349,7 @@
   "realm": 2,
   "name": "Stone-Picker",
   "tag": "They clear the fields",
-  "trait": "Ranged: shoots turrets in range as it walks, then your fortress.",
+  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
   "boss": false,
   "lore": [
    "Every child picked stones from the fields once.",
@@ -364,7 +364,7 @@
   "realm": 2,
   "name": "Furrower",
   "tag": "Ploughmen who never stopped ploughing",
-  "trait": "Burrowing: digs under the path, where nothing can hit it, and comes up further down.",
+  "trait": "Burrowing: digs under the path, out of reach, and comes up further down.",
   "boss": false,
   "lore": [
    "They plough under the road now.",

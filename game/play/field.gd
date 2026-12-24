@@ -306,7 +306,7 @@ func eat(ev: Dictionary) -> void:
 			word(at, ev.name + " is destroyed", Look.CORAL)
 			shake(0.7)
 		"evolve":
-			_marks.append({ "kind": "ring", "at": pad_art(ev.pad), "r": 14.0, "t": 0.0, "life": 0.8, "c": GOLD })
+			_marks.append({ "kind": "ring", "at": pad_art(ev.pad), "r": Vector2(28, 18), "t": 0.0, "life": 0.8, "c": GOLD })
 			for i in 24: _drops.add(pad_art(ev.pad) + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), randf_range(0.6, 1.1), randf_range(4, 8), 1, 12.0)
 			word(pad_art(ev.pad), ev.name, GOLD)
 		"hero": if ev.what == "sweep": _hero.hit = _now

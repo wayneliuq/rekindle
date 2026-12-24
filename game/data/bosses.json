@@ -68,7 +68,7 @@
   "name": "Vitrex",
   "tag": "the Mirror Knight",
   "trait": "Armoured",
-  "skill": "Mirror Shield: every 20 s, absorbs the first spell that hits it.",
+  "skill": "Mirror Shield: every 20 s, absorbs the next spell that hits.",
   "realmBoss": false
  },
  {
@@ -135,7 +135,7 @@
   "name": "The Hayward",
   "tag": "keeper of the hedges",
   "trait": "Burrowing, then Thorns, then huge health",
-  "skill": "Every 20 s he lays a hedge across the road that takes your turrets’ shots until it is cut down.",
+  "skill": "Every 20 s he lays a hedge across the road that takes your turrets’ shots until cut down.",
   "hp": "×20",
   "realmBoss": true
  }
