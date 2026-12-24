@@ -1,6 +1,6 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -186,6 +186,16 @@ def progress():
     (ROOT / "game/art/hall.json").write_text(json.dumps(out, indent=1) + "\n")
 
 
+def relics():
+    """One cut-out for each relic and flask, by its id in data/spoils.json. Small copies are stored too, because the battle bar shows them small."""
+    src, out = PREMIUM.parents[1] / "mobile-game/relics", ROOT / "game/art/relics"
+    spoils = json.loads((ROOT / "game/data/spoils.json").read_text())
+    out.mkdir(exist_ok=True)
+    for name in [f"relic-{h['id']}" for h in spoils["heirlooms"]] + [f"flask-{f['id']}" for f in spoils["flasks"]]:
+        shutil.copy(src / f"{name}.webp", out)
+        (out / f"{name}.webp.import").write_text(BASIS.split("compress/mode")[0] % f"relics/{name}.webp" + "compress/mode=0\nmipmaps/generate=true\ndetect_3d/compress_to=0\n")
+
+
 def height():
     """How high each map is at each point, so the game can hide what stands behind a bank, a rock or a wall. The heights of black and white are in Road.HEIGHT."""
     for n in (1, 2, 3):
@@ -288,6 +298,7 @@ for n, make in enumerate((realm1, realm2, realm3)):
     if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
 if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
+if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
 if "height" in sys.argv[3:] or not sys.argv[3:]: height()
 if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
 if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")

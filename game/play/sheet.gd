@@ -175,6 +175,35 @@ func say(bb: String, size_ := 38, color := Look.PAPER, tapped := Callable(), cen
 	return r
 
 
+## A picture on its own line.
+func pic(t: Texture2D, n: float) -> void:
+	_box.add_child(_picture(t, Vector2(n, n)))
+
+
+## A picture with its words to the right.
+func beside(t: Texture2D, bb: String, size_ := 38, n := 150.0) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 28)
+	h.mouse_filter = MOUSE_FILTER_PASS
+	h.add_child(_picture(t, Vector2(n, n)))
+	var r := Look.rich(bb, size_, Look.PAPER, Callable())
+	r.size_flags_horizontal = SIZE_EXPAND_FILL
+	r.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(r)
+	_box.add_child(h)
+
+
+static func _picture(t: Texture2D, room: Vector2) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = t
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = room
+	r.size_flags_vertical = SIZE_SHRINK_CENTER
+	r.mouse_filter = MOUSE_FILTER_IGNORE
+	return r
+
+
 func row(list: Array) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 24)
@@ -212,7 +241,7 @@ func tags(list: Array, tapped: Callable) -> void:
 
 
 ## A choice that shows its whole effect: picture, name, pills that say what it is, its kind, numbers and text.
-func offer(pic: Texture2D, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false, tags_ := []) -> Button:
+func offer(face: Texture2D, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false, tags_ := []) -> Button:
 	var b := Look.button("", press)
 	b.disabled = off
 	b.mouse_filter = MOUSE_FILTER_PASS
@@ -225,15 +254,7 @@ func offer(pic: Texture2D, name_: String, kind: String, bb: String, chips: Array
 	h.add_theme_constant_override("separation", 28)
 	h.mouse_filter = MOUSE_FILTER_IGNORE
 	m.add_child(h)
-	if pic:
-		var t := TextureRect.new()
-		t.texture = pic
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.custom_minimum_size = Vector2(230, 207)
-		t.size_flags_vertical = SIZE_SHRINK_CENTER
-		t.mouse_filter = MOUSE_FILTER_IGNORE
-		h.add_child(t)
+	if face: h.add_child(_picture(face, Vector2(230, 207)))
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	v.size_flags_vertical = SIZE_SHRINK_CENTER

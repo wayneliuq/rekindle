@@ -538,6 +538,7 @@ func _on_hud(what: String) -> void:
 		"flask":
 			var f: Dictionary = Spoils.FLASK[s.sp.flasks[int(arg)]]
 			tip.page()
+			tip.pic(Art.spoil("flask", f.id), 260)
 			tip.head(f.name, 72)
 			tip.say(Words.rules(f.text, 40), 40)
 			tip.act(Look.button("Use it", func(): Spoils.use_flask(s, float(arg)); tip.close(); save()))
@@ -546,7 +547,7 @@ func _on_hud(what: String) -> void:
 			tip.head("Relics", 72)
 			for id in s.sp.heirs:
 				var h: Dictionary = Spoils.HEIR[id]
-				tip.say("[b]%s[/b]  %s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38, Look.PAPER, Callable(), false)
+				tip.beside(Art.spoil("relic", id), "[b]%s[/b]\n%s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
 		"lasting": _show_card(arg, -1.0, s.lasting.map(func(l): return l.name))
@@ -845,10 +846,10 @@ func _show_bonus() -> void:
 			"burn": sheet.offer(Art.card(o.name) if o.name else Art.icon("cards"), o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
 			"heir":
 				var h: Dictionary = Spoils.HEIR[o.id]
-				sheet.offer(Art.icon("spoils"), h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
+				sheet.offer(Art.spoil("relic", o.id), h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
-				sheet.offer(Art.icon("flask"), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
+				sheet.offer(Art.spoil("flask", o.id), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
 	var shards := int(Spoils.worth(p))
 	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], func(): _take(-1))])
 

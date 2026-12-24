@@ -200,6 +200,8 @@ func tempered() -> void:
 		var o = Spoils.roll_temper_burn(s)
 		if o and o.name == "Wellspring": ok("Wellspring is never tempered", false)
 	ok("a relic for the hero waits until there is one", not Spoils.works(s, "lamp") and Spoils.works(s, "coin"))
+	var plain := Spoils.HEIRLOOMS.filter(func(h): return Art.spoil("relic", h.id) == Art.icon("spoils")) + Spoils.FLASKS.filter(func(f): return Art.spoil("flask", f.id) == Art.icon("flask"))
+	ok("every relic and flask has its own picture %s" % [plain.map(func(x): return x.id)], plain.is_empty())
 	s.sp.tempered = ["Tidal Volley"]
 	var on := Words.tempers(s, "Tidal Volley")
 	ok("looking at Temper changes nothing", s.sp.tempered == ["Tidal Volley"] and not on.is_empty())
