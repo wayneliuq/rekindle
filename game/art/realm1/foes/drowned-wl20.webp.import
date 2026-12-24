@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3qhnbch0eor"
-path="res://.godot/imported/tallow-i.webp-5ad40d8804f86b633513e6c55af820e1.ctex"
+uid="uid://bdvqxk2a372m1"
+path="res://.godot/imported/drowned-wl20.webp-a12f2879cf3c5125185b3d99620139fc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm1/foes/tallow-i.webp"
-dest_files=["res://.godot/imported/tallow-i.webp-5ad40d8804f86b633513e6c55af820e1.ctex"]
+source_file="res://art/realm1/foes/drowned-wl20.webp"
+dest_files=["res://.godot/imported/drowned-wl20.webp-a12f2879cf3c5125185b3d99620139fc.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

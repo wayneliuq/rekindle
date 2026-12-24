@@ -79,6 +79,8 @@ func _run() -> void:
 	road_bar()
 	firing()
 	thrown()
+	hero_turns()
+	foes_turn()
 	picks_hero()
 	await swipe()
 	print("battle: %d WRONG" % bad)
@@ -239,12 +241,24 @@ func study() -> void:
 
 
 func turning() -> void:
+	var gone := []
+	for kind in Art.man:
+		for name in Art.man[kind]:
+			var piece: Dictionary = Art.man[kind][name]
+			for c in [piece] + piece.get("clips", {}).values() + (piece.get("turn", {}).values() if kind == "props" else []):
+				if not ResourceLoader.exists(Art.ROOT + c.file): gone.append(c.file)
+	ok("every picture named in a manifest is there %s" % [gone], gone.is_empty())
+	var fine := { "cols": 12.0, "rows": 16.0, "turn": { "between": true } }
+	var steps_ := []
+	for i in 32: steps_.append(Field._turned(fine, i / 4.0, 0))
+	ok("at rest a turret has 32 directions, in their order", range(16).all(func(i): return steps_[i * 2] == i * 12 and steps_[i * 2 + 1] == 16 * 12 + i) and Field._turned(fine, 7.99, 0) == 0)
+	ok("and shoots in 16", Field._turned(fine, 1.5, 2) == 3 * 12 + 2 and Field._turned(fine, 7.9, 2) == 2)
 	for t in Art.man.turrets:
 		var turns: bool = Art.turret(t).has("turn")
 		if NO_AIM.has(t): continue
 		if WAITING.has(t): ok("%s waits for its turning pictures (once they are in, take it off the list)" % t, not turns)
 		else: ok("%s turns to its target" % t, turns)
-	for i in 8: ok("a turret faces the way it shoots (%d)" % i, Field.facing(Vector2(0, 1).rotated(i * PI / 4.0) * Vector2(1, sin(Field.TILT))) == i)
+	for i in 8: ok("a turret faces the way it shoots (%d)" % i, is_equal_approx(Field.facing(Vector2(0, 1).rotated(i * PI / 4.0)), i))
 
 
 ## Every map has a height picture that fits it, so what stands on a road is hidden by the bank in front of it.
@@ -708,6 +722,84 @@ func heroes() -> void:
 
 
 ## On the screen: a tap on the hero opens their panel, a tap on the road sends them, a tap beside it lets go.
+## A hero looks where they walk, also up the road and through its bends, and at the enemy they hit; and doesn't slide while hitting.
+func hero_turns() -> void:
+	var field: Field = current_scene.field
+	var dt: float = Num.N.tick
+	for realm in 3:
+		for id in ["tallow", "brask"]:
+			for path in RealmMap.map_of(realm).paths.size():
+				var s := led(id, realm, 1)
+				field.start(s)
+				var seen := {}
+				var wrong := 0
+				var way := []  # where the hero was
+				var turn := func(n: int) -> void:
+					for i in n:
+						steps(s, 1)
+						for ev in s.fx: field.eat(ev)
+						s.fx.clear()
+						field.tick(dt, dt)
+						way.append(field._hero.at)
+						if way.size() < 12: continue
+						way = way.slice(-12)
+						var went: Array = range(11).map(func(j): return way[j + 1] - way[j])
+						if went.any(func(v): return v.length() < 3.0 * dt or v.angle_to(went[-1]) > 0.2) or field._now - field._hero.hit < 1.2: continue
+						var by: Vector2 = went[-1]
+						by.y /= sin(Field.TILT)
+						var off: float = absf(angle_difference(atan2(-by.x, by.y), field._hero.row * PI / 4.0))
+						seen[roundi(field._hero.row) % 8] = true
+						if off > PI / 4.0: wrong += 1
+				Heroes.send(s, path, Heroes.LIMIT)
+				turn.call(200)
+				Heroes.send(s, path, 5.0)
+				turn.call(200)
+				ok("%s, realm %d, road %d: looks where they walk (%s)" % [id, realm + 1, path + 1, seen.keys()], wrong == 0 and seen.size() >= 4 and [3, 4, 5].any(func(r): return seen.has(r)))
+				for y in [30.0, 50.0]:  # one enemy further down, one further up
+					Heroes.send(s, path, 40.0)
+					turn.call(160)
+					s.enemies.clear()
+					var foe: Dictionary = with_foes(s, [{ "y": y - (0.0 if id == "brask" else (y - 40.0) * 0.6), "path": float(path), "v": 0.0, "speed": 0.0 }])[0]
+					var tries := 0
+					var good := false
+					while tries < 60 and not good:
+						tries += 1
+						turn.call(1)
+						good = field._now - field._hero.hit < 0.4 and field._hero.foe == foe.id and absf(fposmod(field._hero.row + Field._angle(field._seen[foe.id].at - field._hero.at) / (PI / 4.0) + 4.0, 8.0) - 4.0) < 0.5
+					ok("%s, realm %d, road %d: looks at the enemy they hit" % [id, realm + 1, path + 1], good)
+					s.enemies.clear()
+	field.start(led("tallow"))
+
+
+## Enemies turn a little at a time and look at the hero who stops them, also where the road runs sideways.
+func foes_turn() -> void:
+	var piece := { "clips": { "w0": {}, "w1": {}, "w2": {}, "w-40": {}, "w-20": {}, "w20": {}, "w40": {}, "h": {}, "h-60": {} } }
+	var seen := []
+	for d in range(-70, 71):
+		var c := Art.clip_toward(piece, "w", d, seen[-1] if seen else "")
+		if not seen or seen[-1] != c: seen.append(c)
+	ok("each picture of a turn comes in its order (%s)" % [seen], seen == ["w1", "w-40", "w-20", "w0", "w20", "w40", "w2"])
+	ok("no flicker between two", Art.clip_toward(piece, "w", 31.0, "w20") == "w20" and Art.clip_toward(piece, "w", 29.0, "w40") == "w40")
+	ok("the hit has its own", Art.clip_toward(piece, "h", -50.0) == "h-60" and Art.clip_toward(piece, "h", 50.0) == "h")
+	var field: Field = current_scene.field
+	var s := led("tallow")
+	field.start(s)
+	var foe: Dictionary = with_foes(s, [{ "y": 60.0, "path": 0.0 }])[0]
+	var most := 0.0
+	var was := 0.0
+	for i in 400:
+		steps(s, 1)
+		field.tick(Num.N.tick, Num.N.tick)
+		if not field._seen.has(foe.id): continue
+		var m: Dictionary = field._seen[foe.id]
+		if i > 20: most = maxf(most, absf(angle_difference(was, m.heading)))
+		was = m.heading
+	ok("an enemy never turns more than 20 degrees at once (%d)" % rad_to_deg(most), most < deg_to_rad(20.0))
+	var m: Dictionary = field._seen[foe.id]
+	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field._angle(field._hero_at() - m.at))) < 0.3)
+	field.start(led("tallow"))
+
+
 func picks_hero() -> void:
 	var play := current_scene
 	var s := led("tallow", 0.0, 3)

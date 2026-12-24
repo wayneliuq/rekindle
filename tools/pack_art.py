@@ -1,12 +1,14 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes | turns]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
 import make_signs
+import numpy as np
+import tiles
 from pixel import slug, smooth
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,24 +206,80 @@ def height():
 
 
 def turn():
-    """Turrets that aim: one sheet each with a row per direction, in place of the sheet that always faces one way. See PREMIUM/turn/turn.json."""
+    """Turrets that aim: a row per direction, packed as tiles (tools/tiles.py) since most of a turret stands still. mobile-game/turn/fine has
+    those drawn in more directions, with a second sheet for the resting picture halfway between two rows."""
     src = PREMIUM / "turn"
     if not src.exists(): src = PREMIUM.parents[1] / "mobile-game/turn"
-    sheets = json.loads((src / "turn.json").read_text())
+    sheets = {name: (src, m) for name, m in json.loads((src / "turn.json").read_text()).items()}
+    fine = src / "fine/turn.json"
+    if fine.exists(): sheets |= {name: (src / "fine", m) for name, m in json.loads(fine.read_text()).items()}
     for n in (1, 2, 3):
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
         man = json.loads((r.out / "manifest.json").read_text())
-        for name, m in sheets.items():
+        for name, (at, m) in sheets.items():
             old = man["turrets"].get(name)
             if not old: continue
+            frames = tiles.cells(Image.open(at / m["file"]), m["cols"], m["rows"])
+            if m.get("rest"): frames = np.concatenate([frames, tiles.cells(Image.open(at / m["rest"]), 1, m["rows"])])
+            sheet, how = tiles.pack(frames)
             to = f"turrets/{slug(name)}-turn.webp"
-            shutil.copy(src / m["file"], r.out / to)
+            sheet.save(r.out / to, quality=95, exact=True, method=4)
             r.basis(to)
             for f in {old["file"], *(c["file"] for c in old.get("clips", {}).values())} - {to}:
                 for end in ("", ".import"): (r.out / (f + end)).unlink(missing_ok=True)
-            man["turrets"][name] = {"file": to, "cols": m["cols"], "rows": m["rows"], "idle": 1, "fire": m["frames"][-1] + 3, "ax": m["ax"], "ay": m["ay"], "unit": m["unit"],
-                                    "turn": {"muzzle": m["muzzle"], "frames": m["frames"], "shot": m["shot"]}}
+            man["turrets"][name] = {"file": to, "cols": m["cols"], "rows": m["rows"], "idle": 1, "fire": m["frames"][-1] + 3, "ax": m["ax"], "ay": m["ay"], "unit": m["unit"], "tiles": how,
+                                    "turn": {"muzzle": m["muzzle"], "frames": m["frames"], "shot": m["shot"], "between": bool(m.get("rest"))}}
+            print(name, sheet.size, round(sheet.width * sheet.height / frames[..., 0].size, 2))
+        (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
+
+
+def turns():
+    """More directions for the enemies: sheets named by motion and degrees, such as w-40, beside the ones from Realm.foes."""
+    src = PREMIUM.parents[1] / "mobile-game/turn/foes"
+    sheets = json.loads((src / "foes.json").read_text())
+    for n, names in ((1, FOES), (2, FOES2), (3, FOES3)):
+        r = Realm.__new__(Realm)
+        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        man = json.loads((r.out / "manifest.json").read_text())
+        for key, clips in sheets.items():
+            if key not in names: continue
+            for c, m in clips.items():
+                to = f"foes/{key}-{c.replace('-', 'l')}.webp"
+                shutil.copy(src / m["file"], r.out / to)
+                r.basis(to)
+                man["foes"][names[key]]["clips"][c] = {**m, "file": to}
+        (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
+
+
+def heroes():
+    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
+    src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
+    for key, motions in json.loads((src / "heroes.json").read_text()).items():
+        n = {"tallow": 1, "brask": 2}[key]
+        r = Realm.__new__(Realm)
+        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        man = json.loads((r.out / "manifest.json").read_text())
+        hero = man["props"][f"hero:{key}"]
+        for m, sheet in motions.items():
+            to = f"foes/{key}-turn-{m}.webp"
+            packed, how = tiles.pack(tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"]))
+            packed.save(r.out / to, quality=95, exact=True, method=4)
+            r.basis(to)
+            hero.setdefault("turn", {})[m] = {**sheet, "file": to, "tiles": how}
+            print(key, m, packed.size)
+            for c in [c for c in hero["clips"] if c[0] == m]:
+                old = hero["clips"].pop(c)["file"]
+                for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
+            if m == "i":  # the menus show one still picture
+                face = f"foes/{key}-face.webp"
+                still = tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"])[0]
+                Image.fromarray(still).save(r.out / face, quality=95)
+                ys, xs = np.nonzero(still[..., 3] > 200)
+                tall = round(max((sheet["ay"] - ys.min()) / 0.9, 2 * abs(xs - sheet["ax"]).max()) / sheet["unit"], 1)  # all of the figure fits the disc
+                r.basis(face)
+                man["props"][f"{key}:idle"] = {"file": face, "cols": 1, "rows": 1, "frames": 1, "ax": sheet["ax"], "ay": sheet["ay"], "unit": sheet["unit"], "tall": tall}
+                hero["file"] = to  # the old one is gone
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
@@ -299,6 +357,8 @@ for n, make in enumerate((realm1, realm2, realm3)):
 if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
 if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
+if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()
+if "turns" in sys.argv[3:] or not sys.argv[3:]: turns()
 if "height" in sys.argv[3:] or not sys.argv[3:]: height()
 if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
 if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")

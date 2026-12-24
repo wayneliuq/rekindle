@@ -186,9 +186,9 @@ func start_siege(resume := false) -> void:
 
 
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
-func new_siege() -> Dictionary:
+func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0))) -> Dictionary:
 	var m: Dictionary = d.meta
-	return Siege.new_siege({ "seed": J.u32(J.xor(J.now(), d.sieges * 7919.0)), "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
+	return Siege.new_siege({ "seed": seed_, "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
 		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 

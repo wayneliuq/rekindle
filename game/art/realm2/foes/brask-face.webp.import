@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxpm4ud002i8y"
-path="res://.godot/imported/brask-w0.webp-13960f282fe1a1bab7c2db1dc3c5083b.ctex"
+uid="uid://yp7ho7fkdjyc"
+path="res://.godot/imported/brask-face.webp-f1cab8575b93aa446f94a83c6fcbbdec.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/foes/brask-w0.webp"
-dest_files=["res://.godot/imported/brask-w0.webp-13960f282fe1a1bab7c2db1dc3c5083b.ctex"]
+source_file="res://art/realm2/foes/brask-face.webp"
+dest_files=["res://.godot/imported/brask-face.webp-f1cab8575b93aa446f94a83c6fcbbdec.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

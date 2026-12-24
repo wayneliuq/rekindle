@@ -36,7 +36,7 @@ func _draw() -> void:
 	var side := maxf(cell.x, cell.y)
 	if _close:  # only the figure, not the empty ground or the shadow around it
 		side = _piece.tall * _piece.unit * 1.06
-		from = Rect2(_piece.ax - side * 0.5, _piece.ay - side * 0.98, side, side)
+		from = Rect2(_piece.ax - side * 0.5, _piece.ay - side * 0.9, side, side)
 	var k := custom_minimum_size.x * 0.86 / side
 	var seen := from.intersection(Rect2(Vector2.ZERO, cell))  # never into the next frame
 	draw_texture_rect_region(t, Rect2((size - from.size * k) * 0.5 + (seen.position - from.position) * k, seen.size * k), seen, Color.WHITE if _met else Color(0.02, 0.04, 0.06))

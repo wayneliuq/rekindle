@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn3bc1p8fkguh"
-path="res://.godot/imported/brask-w1.webp-95f62c741efe794ac991e63956ed97c7.ctex"
+uid="uid://dhkc8py0sqrqm"
+path="res://.godot/imported/tallow-turn-h.webp-bb4eb44c682aa8de28d0ba3b01b91f73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/realm2/foes/brask-w1.webp"
-dest_files=["res://.godot/imported/brask-w1.webp-95f62c741efe794ac991e63956ed97c7.ctex"]
+source_file="res://art/realm1/foes/tallow-turn-h.webp"
+dest_files=["res://.godot/imported/tallow-turn-h.webp-bb4eb44c682aa8de28d0ba3b01b91f73.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0
