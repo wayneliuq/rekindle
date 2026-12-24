@@ -589,6 +589,60 @@
      "ax": 104.5,
      "ay": 166.1,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/drowned-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 102.5,
+     "ay": 128.1,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/drowned-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 102.5,
+     "ay": 131.1,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/drowned-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 102.5,
+     "ay": 152.1,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/drowned-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 102.5,
+     "ay": 162.1,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/drowned-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 126.5,
+     "ay": 150.1,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/drowned-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 104.5,
+     "ay": 168.1,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },

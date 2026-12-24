@@ -475,6 +475,7 @@ func tick(dt: float, real: float) -> void:
 		if not m.push:
 			var toward = null
 			if m.get("hits", false): toward = _angle(_hero_at() - m.at) if e.blocked and Heroes.here(s) else 0.0  # the hero in the way, or the wall
+			elif m.at.y > WALL - 6.0: toward = 0.0  # it finds its place before the wall
 			elif move.length() > 0.15: toward = _angle(move)
 			if toward != null:
 				var off: float = clampf(toward, -1.3, 1.3) - m.heading  # they have no pictures from behind
