@@ -8,7 +8,7 @@
   "unlock": "Arrives at the start of siege 2",
   "deed": "Soak enemies",
   "kit": {
-   "Moves": "Walks up the road to meet the wave, as far as halfway.",
+   "Moves": "Walks up the road to meet the wave.",
    "Attack": "Hits every enemy nearby with a sweep of the lantern: Soak 2.",
    "Trait": "Holds up to 3 enemies in place.",
    "Health": "Badly hurt, Tallis walks home to rest. At 0% Tallis sits out until the next wave."

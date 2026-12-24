@@ -514,7 +514,7 @@ func heroes() -> void:
 				jump = maxf(jump, was.distance_to(Vector2(s.hero.x * 60.0, s.hero.y)))
 				off = maxf(off, RealmMap.gap(s.hero, Heroes.point(s, Heroes.way(s), Heroes.at(s)), 60.0))
 				top = maxf(top, Heroes.at(s))
-			ok("%s, realm %d: walks up the road (to %d), never off it or in jumps" % [id, realm + 1, top], off < 0.1 and jump < 3.0 and top > 15.0 and top <= Heroes.LIMIT)
+			ok("%s, realm %d: walks up the road (to %d), never off it or in jumps" % [id, realm + 1, top], off < 0.1 and jump < 3.0 and top > 15.0 and top <= Heroes.LIMIT + Heroes.STEP)
 			var last: float = RealmMap.map_of(realm).paths.size() - 1.0
 			Heroes.send(s, last, 33.0)
 			var to: float = s.hero.order.at
@@ -551,7 +551,7 @@ func heroes() -> void:
 	var pad := put(s, "Archer Loft")
 	var plain: float = Siege.tower_calc(s, pad).rate
 	Heroes.send(s, 0.0, RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at)
-	ok("sent to a turret, a hero stands beside it", absf(s.hero.order.at - RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at) >= 6.9)
+	ok("sent to a turret, a hero stands beside it", absf(s.hero.order.at - RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at) >= Heroes.STEP - 0.01)
 	steps(s, 200)
 	ok("Moorings: the turret beside Tallis fires faster", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * Heroes.MOORED))
 	s = led("tallow")

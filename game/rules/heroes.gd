@@ -2,7 +2,7 @@ class_name Heroes
 ## How a hero moves, fights and ranks up. Where a hero stands is measured like an enemy: which road, and how much of it (0..100) is
 ## left to the walls. Each hero has a habit of their own; a place the player chose comes before it.
 
-const LIMIT := 50.0  ## how far up the road a hero goes
+const LIMIT := 60.0  ## how far up the road a hero goes: to the middle of the map, where the first turrets on the road stand, or just before one of those
 const POST := { "tallow": 10.0, "brask": 6.0 }  ## where a hero waits, before the gate
 const SPEED := { "tallow": 9.0, "brask": 10.0 }
 const TIRED := 0.3  ## a hero with less health than this walks home to rest
@@ -11,7 +11,7 @@ const REST := 0.05  ## share of the health that comes back each second of rest
 const LOB := 42.0  ## how far Brask throws
 const AWAY := 14.0  ## how much road Brask keeps between himself and the next enemy
 const BEHIND := 9.0  ## and how far he stays behind the first turret or Trap
-const STEP := 7.0  ## how far from the middle of a turret on the road a hero is sent
+const STEP := 5.0  ## how far from the middle of a turret on the road a hero stands, so that both are seen
 const MOOR := 16.0  ## how close Tallis must stand to a turret to moor it
 const MOORED := 1.25
 const SPOT := 1.2
@@ -101,16 +101,15 @@ static func point(s: Dictionary, path: float, left: float) -> Dictionary:
 
 ## Sends the hero to a place on the road, to stay there.
 static func send(s: Dictionary, path: float, left: float) -> void:
-	s.hero.order = { "path": path, "at": clampf(_beside(s, path, clampf(left, 3.0, LIMIT)), 3.0, LIMIT) }
+	s.hero.order = { "path": path, "at": _beside(s, path, clampf(left, 3.0, LIMIT)) }
 
 
 ## Not where a turret stands on the road, but next to it: Tallis on the side the enemies come from, Brask behind it.
-static func _beside(s: Dictionary, path: float, left: float) -> float:
-	var side := -1.0 if s.heroId == "brask" else 1.0
+static func _beside(s: Dictionary, path: float, left: float, side := -1.0 if s.heroId == "brask" else 1.0) -> float:
 	for i in s.slots.size():
 		if s.slots[i] == null: continue
 		for stop in RealmMap.pad_stops(RealmMap.map_of(s.realm))[s.padIds[i]]:
-			if stop.path == path and absf(stop.at - left) < STEP: return stop.at + side * STEP * (1.0 if stop.at + side * STEP <= LIMIT else -1.0)
+			if stop.path == path and absf(stop.at - left) < STEP: return maxf(3.0, stop.at + side * STEP)
 	return left
 
 
@@ -158,7 +157,8 @@ static func _goal(s: Dictionary, foes: Array) -> Dictionary:
 	var next: Dictionary = foes.reduce(func(a, b): return b if b.y < a.y else a)
 	if s.heroId == "tallow":  # to the front of the wave
 		if foes.any(func(e): return e.blocked): return { "path": way(s), "at": at(s) }
-		return { "path": J.nn(next.get("path"), 0.0), "at": clampf(next.y, 3.0, LIMIT) }
+		var on: float = J.nn(next.get("path"), 0.0)
+		return { "path": on, "at": _beside(s, on, clampf(next.y, 3.0, LIMIT)) }
 	# to where the toughest enemy can be hit, behind the first turret or Trap and away from the next enemy
 	var top := clampf(minf(front(s) - BEHIND, next.y - AWAY), post.at, LIMIT)
 	var big: Dictionary = Siege.ep(s, toughest(foes))
