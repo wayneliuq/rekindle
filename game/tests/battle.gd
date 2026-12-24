@@ -78,6 +78,7 @@ func _run() -> void:
 	await evolves()
 	thrown()
 	hero_turns()
+	foes_turn()
 	picks_hero()
 	await swipe()
 	print("battle: %d WRONG" % bad)
@@ -656,9 +657,38 @@ func hero_turns() -> void:
 					while tries < 60 and not good:
 						tries += 1
 						turn.call(1)
-						good = field._now - field._hero.hit < 0.4 and field._hero.foe == foe.id and roundi(field._hero.row) % 8 == Field.facing(field._seen[foe.id].at - field._hero.at)
+						good = field._now - field._hero.hit < 0.4 and field._hero.foe == foe.id and absf(fposmod(field._hero.row + Field._angle(field._seen[foe.id].at - field._hero.at) / (PI / 4.0) + 4.0, 8.0) - 4.0) < 0.5
 					ok("%s, realm %d, road %d: looks at the enemy they hit" % [id, realm + 1, path + 1], good)
 					s.enemies.clear()
+	field.start(led("tallow"))
+
+
+## Enemies turn a little at a time and look at the hero who stops them, also where the road runs sideways.
+func foes_turn() -> void:
+	var piece := { "clips": { "w0": {}, "w1": {}, "w2": {}, "w-40": {}, "w-20": {}, "w20": {}, "w40": {}, "h": {}, "h-60": {} } }
+	var seen := []
+	for d in range(-70, 71):
+		var c := Art.clip_toward(piece, "w", d, seen[-1] if seen else "")
+		if not seen or seen[-1] != c: seen.append(c)
+	ok("each picture of a turn comes in its order (%s)" % [seen], seen == ["w1", "w-40", "w-20", "w0", "w20", "w40", "w2"])
+	ok("no flicker between two", Art.clip_toward(piece, "w", 31.0, "w20") == "w20" and Art.clip_toward(piece, "w", 29.0, "w40") == "w40")
+	ok("the hit has its own", Art.clip_toward(piece, "h", -50.0) == "h-60" and Art.clip_toward(piece, "h", 50.0) == "h")
+	var field: Field = current_scene.field
+	var s := led("tallow")
+	field.start(s)
+	var foe: Dictionary = with_foes(s, [{ "y": 60.0, "path": 0.0 }])[0]
+	var most := 0.0
+	var was := 0.0
+	for i in 400:
+		steps(s, 1)
+		field.tick(Num.N.tick, Num.N.tick)
+		if not field._seen.has(foe.id): continue
+		var m: Dictionary = field._seen[foe.id]
+		if i > 20: most = maxf(most, absf(angle_difference(was, m.heading)))
+		was = m.heading
+	ok("an enemy never turns more than 20 degrees at once (%d)" % rad_to_deg(most), most < deg_to_rad(20.0))
+	var m: Dictionary = field._seen[foe.id]
+	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field._angle(field._hero_at() - m.at))) < 0.3)
 	field.start(led("tallow"))
 
 

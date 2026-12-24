@@ -142,6 +142,27 @@ static func foe(e: Dictionary, realm: float) -> Dictionary:
 	return man.foes[FOES[int(realm)].mob]
 
 
+## The degrees a motion's sheet faces: 0 is down the screen, minus is left. The rest say so in their name, such as w-40.
+const FACES := { "w0": 0.0, "w1": -60.0, "w2": 60.0, "h": 0.0 }
+
+
+static func faces(clip: String) -> float:
+	return FACES[clip] if FACES.has(clip) else clip.substr(1).to_float()
+
+
+## The sheet of a motion (w walk, h hit) that faces nearest to `deg`. The one shown before is kept a little longer, so that nobody flickers between two.
+static func clip_toward(piece: Dictionary, motion: String, deg: float, shown := "") -> String:
+	var best := ""
+	var far := INF
+	for c in piece.clips:
+		if c[0] != motion: continue
+		var off := absf(faces(c) - deg) - (3.0 if c == shown else 0.0)
+		if off < far:
+			far = off
+			best = c
+	return best
+
+
 ## Draws frame `i` of a sheet with its foot on `at` (art units), `k` times its own size. `thrown` lifts it off the ground (y) and
 ## leans it to the side (x, as a share of its height).
 static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 1.0, tint := Color.WHITE, thrown := Vector2.ZERO) -> void:

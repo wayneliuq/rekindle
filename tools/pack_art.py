@@ -1,6 +1,6 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes | turns]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -225,6 +225,24 @@ def turn():
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
+def turns():
+    """More directions for the enemies: sheets named by motion and degrees, such as w-40, beside the ones from Realm.foes."""
+    src = PREMIUM.parents[1] / "mobile-game/turn/foes"
+    sheets = json.loads((src / "foes.json").read_text())
+    for n, names in ((1, FOES), (2, FOES2), (3, FOES3)):
+        r = Realm.__new__(Realm)
+        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        man = json.loads((r.out / "manifest.json").read_text())
+        for key, clips in sheets.items():
+            if key not in names: continue
+            for c, m in clips.items():
+                to = f"foes/{key}-{c.replace('-', 'l')}.webp"
+                shutil.copy(src / m["file"], r.out / to)
+                r.basis(to)
+                man["foes"][names[key]]["clips"][c] = {**m, "file": to}
+        (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
+
+
 def heroes():
     """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go, but the standing one, which the menus show."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
@@ -321,6 +339,7 @@ if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
 if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
 if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()
+if "turns" in sys.argv[3:] or not sys.argv[3:]: turns()
 if "height" in sys.argv[3:] or not sys.argv[3:]: height()
 if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
 if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")

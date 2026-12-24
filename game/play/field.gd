@@ -12,6 +12,7 @@ const WIDE := 1.25  ## the lanes of small enemies reach further to the road's ed
 const WALL := 306.0  ## how far down the maps their walls begin
 const MOVED := [{ 5.0: Vector2(63.8, 297), 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
 	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside something on the map: they stand before it, or on top of the wall
+const TURN := 2.6  ## how fast an enemy turns, in radians per second
 const HIT_FOR := 0.45  ## seconds a hero stands still to hit
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
@@ -51,7 +52,7 @@ var _marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
 var _now := 0.0
-var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0 }
+var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0.0 }
 var _shake := 0.0
 var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
@@ -459,7 +460,13 @@ func tick(dt: float, real: float) -> void:
 		m.was = m.was.lerp(at, minf(1.0, dt * 6.0))
 		m.tall = Art.foe(e, s.realm).tall * _size(e)
 		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
-		if move.length() > 0.15 and not m.push: m.heading = lerp_angle(m.heading, atan2(move.x, move.y / sin(TILT)), minf(1.0, dt * 6.0))
+		if not m.push:
+			var toward = null
+			if m.get("hits", false): toward = _angle(_hero_at() - m.at) if e.blocked and Heroes.here(s) else 0.0  # the hero in the way, or the wall
+			elif move.length() > 0.15: toward = _angle(move)
+			if toward != null:
+				var off: float = clampf(toward, -1.3, 1.3) - m.heading  # they have no pictures from behind
+				m.heading += clampf(off * (1.0 - exp(-dt * 8.0)), -dt * TURN, dt * TURN)
 		_stride(e, m, at, dt)
 		m.flash = maxf(0.0, m.flash - dt * 5.0)
 		m.wait -= dt
@@ -532,7 +539,12 @@ static func _column(piece: Dictionary, frame: float) -> int:
 
 ## The row of a turning sheet that faces along `v` on the map: 0 is down the screen, then clockwise by eighths.
 static func facing(v: Vector2) -> int:
-	return posmod(roundi(atan2(-v.x, v.y / sin(TILT)) / (PI / 4.0)), 8)
+	return posmod(roundi(-_angle(v) / (PI / 4.0)), 8)
+
+
+## The direction along `v` on the ground: 0 is down the screen, minus is left.
+static func _angle(v: Vector2) -> float:
+	return atan2(v.x, v.y / sin(TILT))
 
 
 ## Its legs move as far as the ground it covers; standing still, it attacks.
@@ -904,14 +916,15 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	var frame := int(_now * 6.0 + e.id) % int(piece.frames)
 	var tall: float = piece.tall
 	if piece.has("clips"):
-		var want: String = "h" if m.get("hits", false) else "w1" if m.heading < -0.52 else "w2" if m.heading > 0.52 else "w0"
-		frame = int(m.step) % 24
+		var want := Art.clip_toward(piece, "h" if m.get("hits", false) else "w", rad_to_deg(m.heading), m.get("clip", ""))
+		m.clip = want
 		var clip := {}
 		for c in [want, "w0", "w1", "w2", "h"]:  # until the right one is loaded, any that is
 			if Art.tex_soon(piece.clips[c].file):
 				clip = piece.clips[c]
 				break
 		if clip.is_empty(): return
+		frame = int(fmod(m.step, 24.0) * clip.get("frames", 24.0) / 24.0)
 		piece = clip
 	else: _oval(_units, m.at, Vector2(piece.tall * 0.42, piece.tall * 0.2) * _size(e), Color(0, 0, 0, 0.35))
 	var big := _size(e)
@@ -968,10 +981,10 @@ func _turn_hero(dt: float) -> void:
 	if _now - _hero.hit < HIT_FOR and _seen.has(_hero.foe): foe = _seen[_hero.foe].at
 	elif _hero.walk <= 0.0: foe = _next_foe()
 	var look: Vector2 = foe - _hero.at if foe != null else by if pace > 3.0 else Vector2.ZERO
-	if look != Vector2.ZERO: _hero.want = facing(look)
-	elif _hero.walk <= 0.0: _hero.want = 0
+	if look != Vector2.ZERO: _hero.want = fposmod(-_angle(look) / (PI / 4.0), 8.0)
+	elif _hero.walk <= 0.0: _hero.want = 0.0
 	var off := fposmod(_hero.want - _hero.row + 4.0, 8.0) - 4.0
-	_hero.row = fposmod(_hero.row + clampf(off, -dt * 12.0, dt * 12.0), 8.0)
+	_hero.row = fposmod(_hero.row + clampf(off * (1.0 - exp(-dt * 14.0)), -dt * 14.0, dt * 14.0), 8.0)
 	if pace > 3.0: _hero.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
 
 
@@ -993,7 +1006,7 @@ func _draw_hero(at: Vector2) -> void:
 	var frame: float = since * FPS if hits else _hero.step if motion == "w" else _now * FPS
 	var sheet = piece.get("turn", {}).get(motion)
 	if sheet and hits: frame += maxf(0.0, sheet.frames[sheet.shot] - 3.0)  # the hit has landed already: no long swing before it
-	if sheet: return _stand(_units, sheet, roundi(_hero.row) % 8 * int(sheet.cols) + _when(sheet, frame), at)
+	if sheet: return _stand(_units, sheet, roundi(_hero.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + _when(sheet, frame), at)
 	_stand(_units, piece.clips[_hero.clip if motion == "w" else motion], int(frame) % 24, at)
 
 
