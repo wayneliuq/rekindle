@@ -24,6 +24,7 @@ var view := {}  ## words, holes (rect, corner), card, from, to, hold, tap
 var _rest := 0.0
 var _age := 0.0
 var _picks := 0.0  ## pads the player could open a moment ago
+var _made := {}  ## how much of each move there was a moment ago
 var _trading := false  ## the player was discarding a moment ago
 var _shade := ColorRect.new()
 var _bubble := PanelContainer.new()
@@ -80,6 +81,7 @@ func clear() -> void:
 	visible = false
 	_rest = 0.0
 	_picks = _s().padPicks
+	_made = _count()
 	play.hand.lifted = -1.0
 
 
@@ -110,11 +112,27 @@ func _due() -> void:
 	_picks = s.padPicks
 	if step == "salvage" and _trading and not play.discarding: _learn("salvage")
 	_trading = play.discarding
-	if s.spellsCast > 0.0: _tried("cast")
+	var now := _count()
+	for what in now:
+		if now[what] > _made.get(what, 0.0): _tried(what)
+	_made = now
+
+
+func _count() -> Dictionary:
+	var s := _s()
+	var out := { "place": s.plays, "call": s.wave, "cast": s.spellsCast, "trap": 0.0, "monument": 0.0, "equip": 0.0 }
 	for f in s.back:
-		if f != null: _tried("monument" if Siege.is_monument(s, f.card.name) else "trap")
+		if f != null: out["monument" if Siege.is_monument(s, f.card.name) else "trap"] += 1.0
 	for on in s.slots + s.back:
-		if on != null and J.arr(J.nn(on.get("equips"), on.get("gear"))): _tried("equip")
+		if on != null: out.equip += J.arr(J.nn(on.get("equips"), on.get("gear"))).size()
+	return out
+
+
+## Shows the moves again, each when it can be made. Nothing the player has is taken away.
+func replay() -> void:
+	for l in ["draw", "salvage", "sites", "ranged", "affinity"]: _d().tut.erase(l)
+	for t in ["place", "call", "cast", "trap", "next", "monument", "equip"]: _d().tut["try-" + t] = true
+	clear()
 
 
 func _tried(what: String) -> void:
@@ -174,9 +192,9 @@ func _view(name_: String) -> Dictionary:
 	var clear_ := Siege.field_clear(s)
 	match name_:
 		"place":
-			if d.sieges == 0.0 and s.plays == 0.0 and not Dynasty.learned(d, "draw"): return _drag_to("Turret", "Drag a turret onto a glowing circle")
+			if d.tut.get("try-place") or (d.sieges == 0.0 and s.plays == 0.0 and not Dynasty.learned(d, "draw")): return _drag_to("Turret", "Drag a turret onto a glowing circle")
 		"call":
-			if d.sieges == 0.0 and s.wave == 0.0 and s.plays > 0.0 and not Dynasty.learned(d, "draw"): return _point("Tap to call the first wave", play.hud.zone("call"), 26.0, true)
+			if clear_ and play.hud.view.call.kind in ["go", "boss"] and ((d.tut.get("try-call") and not d.tut.get("try-place")) or (d.sieges == 0.0 and s.wave == 0.0 and s.plays > 0.0 and not Dynasty.learned(d, "draw"))): return _point("Tap to call the first wave" if s.wave == 0.0 else "Tap to call the next wave", play.hud.zone("call"), 26.0, true)
 		"draw":
 			if s.wave >= 1.0 and clear_ and not Dynasty.learned(d, "draw"): return _note("Every wave you call gives +%s mana and a new card" % J.s(Num.N.manaPerWave), play.hud.zone("mana"))
 		"more":

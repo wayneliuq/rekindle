@@ -492,6 +492,13 @@ func _hush() -> void:
 	line.visible = false
 
 
+func replay_lessons() -> void:
+	paused = false
+	guide.replay()
+	flash("Tutorial on", "Each move is shown when you can make it")
+	save()
+
+
 func skip_lessons() -> void:
 	var missing := Guide.TYPE_LESSON.keys().filter(func(k): return not Dynasty.learned(d, Guide.TYPE_LESSON[k]))
 	Dynasty.skip_lessons(d)

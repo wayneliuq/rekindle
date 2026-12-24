@@ -2,7 +2,9 @@
 
 **Deck Building Tower Defense.** A grim castle-defense card game for phones, built from scratch in [Godot](https://godotengine.org) 4.7. The rules, cards and balance come from the web game Heirfall; the graphics, screens and phone features are new.
 
-**Status:** an early playable of all three realms. One castle after another: drag cards onto the map, call waves, pick bonuses, fight the bosses, fall, rekindle. It saves as you go. Between waves or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, claim deeds. Not in yet: cloud saves.
+**Status:** an early playable of all three realms. One castle after another: drag cards onto the map, call waves, choose spoils, fight the bosses, fall, rekindle. It saves as you go. Between waves or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, claim deeds. Saves are copied to the player's own iCloud.
+
+[Support](docs/support.md), [privacy policy](docs/privacy.md)
 
 ## What is here
 
@@ -11,7 +13,7 @@
 | `game/` | The Godot project. Open `game/project.godot`. |
 | `game/rules/` | The rules: sieges, cards, packs, research, deeds, spoils. No drawing, no phone features. |
 | `game/data/` | Cards, enemies, castles, research and story text as JSON. |
-| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `road.gd` where the roads run on each map, `foil.gd` the shine on rarer cards, `sheet.gd` the panels, `cloud.gd` the copy of the save in iCloud. |
+| `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `hud.gd` everything around them, `road.gd` where the roads run on each map, `foil.gd` the shine on rarer cards, `sheet.gd` the panels, `guide.gd` the tutorial, `cloud.gd` the copy of the save in iCloud. |
 | `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `parts.gd` holds the pieces they share. |
 | `game/ios/` | The one part that is not GDScript: 80 lines that put the save in the player's iCloud and get it back. `build.sh` compiles it on a Mac before the export. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |
