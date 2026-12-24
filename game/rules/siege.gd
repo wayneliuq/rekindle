@@ -407,7 +407,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.padIds = J.copy(map0.start)
 	s.slots = s.padIds.map(func(_u0): return null)
 	s.back = s.padIds.map(func(_u0): return null)
-	s.effBase = s.eff.duplicate(true)
+	if not one_pace: s.effBase = s.eff.duplicate(true)
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
 	s.padPicks = minf((map0.sites.size() - map0.start.size()), s.eff.padPicks)
 	var r_: float = o.get("rebirths") if o.get("rebirths") != null else 0.0
