@@ -19,7 +19,7 @@ const SHARDS := 6.0
 const SHARD_R := 14.0
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask.
-const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 5.0, 15.0, 40.0, 100.0] }
+const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0] }
 
 static var _forks := {}
 
