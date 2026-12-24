@@ -1,6 +1,6 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -168,6 +168,24 @@ def halls():
         (ROOT / f"game/art/realm{n}/hall.webp.import").write_text(BASIS % f"realm{n}/hall.webp")
 
 
+def progress():
+    """What stands and hangs in the halls once it is earned: cut-outs on the hall picture. art/hall.json has their places, as shares of its width."""
+    src = PREMIUM.parents[1] / "mobile-game/fort/progress"
+    said = json.loads((src / "progress.json").read_text())
+    wide = said["canvas"][0]
+    out = {"manuscripts": said["manuscripts"]}
+    for n in (1, 2, 3):
+        if f"realm{n}" not in said: continue
+        (ROOT / f"game/art/realm{n}/hall").mkdir(exist_ok=True)
+        out[f"realm{n}"] = {}
+        for name, m in said[f"realm{n}"].items():
+            to = f"realm{n}/hall/{name}.webp"
+            Image.open(src / m["file"]).convert("RGBA").resize((max(1, round(m["w"] * 1024 / wide)), max(1, round(m["h"] * 1024 / wide))), Image.LANCZOS).save(ROOT / "game/art" / to, quality=92, method=6)
+            (ROOT / f"game/art/{to}.import").write_text(BASIS.split("compress/mode")[0] % to + "compress/mode=0\nmipmaps/generate=false\ndetect_3d/compress_to=0\n")
+            out[f"realm{n}"][name] = [round(m[k] / wide, 5) for k in "xywh"]
+    (ROOT / "game/art/hall.json").write_text(json.dumps(out, indent=1) + "\n")
+
+
 def height():
     """How high each map is at each point, so the game can hide what stands behind a bank, a rock or a wall. The heights of black and white are in Road.HEIGHT."""
     for n in (1, 2, 3):
@@ -269,6 +287,7 @@ def foil(out: Path):
 for n, make in enumerate((realm1, realm2, realm3)):
     if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
 if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
+if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
 if "height" in sys.argv[3:] or not sys.argv[3:]: height()
 if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
 if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")
