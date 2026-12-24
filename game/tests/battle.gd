@@ -76,6 +76,8 @@ func _run() -> void:
 	heroes()
 	lifts()
 	await evolves()
+	road_bar()
+	firing()
 	thrown()
 	picks_hero()
 	await swipe()
@@ -423,6 +425,87 @@ func evolves() -> void:
 	play.sheet.close()
 	play.s = was
 	play.field.s = was
+
+
+## The bar by the wave number: empty at a call, fuller with each fallen enemy, never back but at the next call, full on a clear road.
+func road_bar() -> void:
+	var play: Control = current_scene
+	var was: Dictionary = play.s
+	for realm in 3:
+		var s := siege(realm)
+		play.s = s
+		ok("realm %d: nothing done before the first wave" % (realm + 1), Siege.road_done(s) == 0.0 and not play._call_view().early)
+		s.hand = []
+		Siege.call_wave(s)
+		s.hand = []
+		ok("  a called wave starts empty", is_zero_approx(Siege.road_done(s)))
+		ok("  and the button tells that enemies are left", play._call_view().early)
+		var half: int = s.queue.size() / 2
+		for i in half: s.queue.pop_back()
+		var one := Siege.road_done(s)
+		ok("  half the enemies gone, half full (%.2f)" % one, absf(one - 0.5) < 0.2)
+		Siege.call_wave(s)
+		ok("  a second wave joins the count", s.road.size() == 2 and Siege.road_done(s) < one and Siege.road_done(s) > 0.0)
+		s.queue.clear()
+		ok("  a clear road is full", Siege.road_done(s) == 1.0 and not play._call_view().early)
+		s.hand = []
+		Siege.call_wave(s)
+		ok("  the next wave starts over", s.road.size() == 1 and is_zero_approx(Siege.road_done(s)))
+	play.s = was
+
+
+## Every turret and every form it takes shows that it fires: a shot large enough for a phone or a ring, a flash at the barrel, a motion.
+func firing() -> void:
+	var play: Control = current_scene
+	var was: Dictionary = play.s
+	var f: Field = play.field
+	var dull := []
+	var seen := 0
+	for card in Cards.CARDS.filter(func(c): return c.type == "Turret" and Evo.forms(c.name)):
+		for which in [-1, 0, 1]:
+			var s := siege(maxf(0.0, Cards.REALMS.find(card.collection)))
+			play.s = s
+			f.s = s
+			f._shots.clear()
+			f._marks.clear()
+			f._towers.clear()
+			f._kicks.clear()
+			var pad := range(s.slots.size()).filter(func(i): return Siege.on_path(s, i))[2] as int
+			for n in 3: put_on(s, card.name, pad)
+			if which >= 0: Evo.evolve(s, pad, which)
+			s.hand = []
+			Siege.call_wave(s)
+			var shot := {}
+			for n in 900:
+				s.fx.clear()
+				Siege.step(s, 0.05)
+				var mine: Array = s.fx.filter(func(e): return e.e in ["shot", "lob"] and e.slot == float(pad))
+				if mine:
+					shot = mine[0]
+					break
+			var name: String = s.slots[pad].card.name if s.slots[pad] else card.name
+			if shot.is_empty():
+				dull.append(name + ": never fires")
+				continue
+			f._marks.clear()
+			f.eat(shot)
+			seen += 1
+			var x: Dictionary = f._shots[-1] if f._shots else {}
+			var uid: float = s.slots[pad].uid
+			if x.is_empty() or not f._towers.has(uid): dull.append(name + ": no shot or no motion")
+			elif x.kind in ["ring", "blade"]:
+				if not f._marks.any(func(m): return m.kind == "ring"): dull.append(name + ": no ring")
+			else:
+				var piece := Art.prop(Field.SHOT.get(x.kind, ""))
+				var wide: float = Art.tex(piece.file).get_width() / float(piece.cols) / piece.unit * Field.shot_size(x) * f.k if piece else 0.0
+				if wide < 60.0: dull.append("%s: its shot is %d pixels" % [name, wide])
+				if not f._marks.any(func(m): return m.kind == "flash"): dull.append(name + ": no flash")
+			if Art.turret(name).has("turn") and not f._kicks.has(uid): dull.append(name + ": no recoil")
+	ok("every turret and form shows that it fires (%d) %s" % [seen, dull], dull.is_empty() and seen > 90)
+	f._shots.clear()
+	f._marks.clear()
+	play.s = was
+	f.s = was
 
 
 func put_on(s: Dictionary, card: String, pad: int) -> void:

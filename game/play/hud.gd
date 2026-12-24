@@ -16,6 +16,7 @@ var _held := ""
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
 var _time := 0.0
+var _done := 0.0  ## the wave bar as drawn; it glides to where it belongs
 
 
 func dock_y() -> float:
@@ -37,6 +38,7 @@ func _process(dt: float) -> void:
 	_time += dt
 	if s.is_empty(): return
 	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
+	_done = lerpf(_done, Siege.road_done(s), minf(1.0, dt * 8.0))
 	queue_redraw()
 
 
@@ -95,7 +97,6 @@ func _top() -> void:
 	_fade(Rect2(0, 0, size.x, 176), Look.INK, Look.INK)
 	_fade(Rect2(0, 176, size.x, 230), Look.INK, Color(Look.INK, 0.0))
 	var y := 200.0
-	_t(Vector2(Look.EDGE, y + 6), view.place[0], 58, Look.PAPER, Look.title)
 	var x := size.x - 130.0
 	for i in 3: draw_line(Vector2(x + 24, y - 34 + i * 22), Vector2(x + 66, y - 34 + i * 22), Look.PAPER, 5)
 	_put(Rect2(x - 10, y - 70, 130, 120), "menu")
@@ -107,14 +108,23 @@ func _top() -> void:
 	var level := J.s(d.level) + (" +" + J.s(xp.gain) if xp.gain else "")
 	for c in [["sparks", "embers", Look.short(d.embers + s.embers * live)], ["level", "xp", level], ["wave", "call-wave", J.s(s.wave)]]:
 		var w := 60.0 + Look.bold.get_string_size(c[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
+		if c[0] == "wave": w = maxf(w, 170.0)
 		x -= w
 		_i(c[1], Vector2(x, y - 34), 46)
 		_t(Vector2(x + 52, y + 4), c[2], 42)
 		if c[0] == "level":
 			draw_rect(Rect2(x, y + 20, w - 10, 7), Color(Look.SLATE, 0.9))
 			draw_rect(Rect2(x, y + 20, (w - 10) * (1.0 if xp.capped else clampf(xp.into / xp.need, 0, 1)), 7), Look.GREEN)
+		elif c[0] == "wave":
+			var bar := Rect2(x, y + 18, w - 10, 13)
+			draw_style_box(Look.box(Look.SLATE, Color.TRANSPARENT, 0, 6), bar)
+			var clear_ := Siege.field_clear(s)
+			if _done > 0.01: draw_style_box(Look.box(Look.GOLD if clear_ else Look.SEA, Color.TRANSPARENT, 0, 6), Rect2(bar.position, Vector2(maxf(13.0, bar.size.x * (1.0 if clear_ and _done > 0.98 else _done)), 13)))
 		_put(Rect2(x - 12, y - 66, w + 20, 116), c[0])
 		x -= 26.0
+	var fs := 58
+	while Look.title.get_string_size(view.place[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > x - Look.EDGE: fs -= 2
+	_t(Vector2(Look.EDGE, y + 6), view.place[0], fs, Look.PAPER, Look.title)
 	# a living boss has its health across the top
 	for e in s.enemies:
 		if e.get("boss") and not e.dead:
@@ -278,11 +288,13 @@ func _call(r: Rect2) -> void:
 	var pressed := _held == "call"
 	var box := Look.gold_box(0.82 if pressed else 1.0)
 	if c.kind == "boss" or c.kind == "discard": box.bg_color = Color("c8553c") * (Color(0.82, 0.82, 0.82) if pressed else Color.WHITE)
+	if c.early:  # enemies are still on the road: calling now is allowed, but this wave isn't done
+		box = Look.box(Color("28647c") * (Color(0.82, 0.82, 0.82) if pressed else Color.WHITE), Look.SEA, 4, 26)
 	if off:
 		box = Look.box(Look.PANEL, Color(Look.BRONZE, 0.4), 4, 26)
 	elif c.pulse: box.shadow_size = int(20 + 14 * sin(_time * 4.0))
 	draw_style_box(box, r)
-	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" else Color("2a1a08"))
+	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" or c.early else Color("2a1a08"))
 	var fs := 68
 	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2
 	_t(r.get_center() + Vector2(0, fs * 0.34), c.big, fs, ink, Look.title, 1)
