@@ -789,6 +789,60 @@
      "ax": 94.5,
      "ay": 103.1,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/glassborn-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 85.5,
+     "ay": 103.1,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/glassborn-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 96.5,
+     "ay": 99.1,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/glassborn-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 96.5,
+     "ay": 100.1,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/glassborn-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 96.5,
+     "ay": 99.1,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/glassborn-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 111.5,
+     "ay": 120.1,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/glassborn-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 135.5,
+     "ay": 101.1,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -835,6 +889,60 @@
      "ax": 92.0,
      "ay": 89.0,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/skitter-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 107.0,
+     "ay": 83.0,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/skitter-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 94.0,
+     "ay": 91.0,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/skitter-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 100.0,
+     "ay": 100.0,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/skitter-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 102.0,
+     "ay": 92.0,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/skitter-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 122.5,
+     "ay": 76.5,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/skitter-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 116.5,
+     "ay": 78.5,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -881,6 +989,60 @@
      "ax": 107.5,
      "ay": 117.7,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/kiln-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 120.5,
+     "ay": 136.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/kiln-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 120.5,
+     "ay": 123.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/kiln-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 115.5,
+     "ay": 105.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/kiln-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 116.5,
+     "ay": 109.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/kiln-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 166.0,
+     "ay": 142.2,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/kiln-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 158.0,
+     "ay": 119.2,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -927,6 +1089,60 @@
      "ax": 121.5,
      "ay": 126.2,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/slinger-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 123.5,
+     "ay": 110.2,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/slinger-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 125.5,
+     "ay": 109.2,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/slinger-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 121.5,
+     "ay": 109.2,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/slinger-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 120.5,
+     "ay": 110.2,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/slinger-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 166.0,
+     "ay": 163.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/slinger-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 166.0,
+     "ay": 113.7,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -973,6 +1189,60 @@
      "ax": 81.0,
      "ay": 94.8,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/shatter-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 86.0,
+     "ay": 79.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/shatter-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 87.0,
+     "ay": 76.8,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/shatter-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 90.0,
+     "ay": 84.8,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/shatter-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 89.0,
+     "ay": 86.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/shatter-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 123.0,
+     "ay": 89.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/shatter-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 125.0,
+     "ay": 91.8,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -1019,6 +1289,60 @@
      "ax": 35.0,
      "ay": 53.4,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/shardling-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 41.0,
+     "ay": 44.4,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/shardling-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 42.0,
+     "ay": 43.4,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/shardling-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 42.0,
+     "ay": 43.4,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/shardling-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 41.0,
+     "ay": 44.4,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/shardling-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 71.5,
+     "ay": 53.9,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/shardling-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 76.5,
+     "ay": 52.9,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -1065,6 +1389,60 @@
      "ax": 89.41,
      "ay": 144.59,
      "unit": 4.0873
+    },
+    "w-40": {
+     "file": "foes/pack-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.0,
+     "ay": 141.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/pack-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 123.0,
+     "ay": 166.8,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/pack-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 119.0,
+     "ay": 174.8,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/pack-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 150.0,
+     "ay": 153.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/pack-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 179.5,
+     "ay": 99.3,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/pack-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 182.5,
+     "ay": 111.3,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -1111,6 +1489,60 @@
      "ax": 156.19,
      "ay": 280.64,
      "unit": 4.0746
+    },
+    "w-40": {
+     "file": "foes/sirocco-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 217.0,
+     "ay": 272.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/sirocco-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 210.0,
+     "ay": 306.6,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/sirocco-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 210.0,
+     "ay": 328.6,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/sirocco-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 272.0,
+     "ay": 299.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/sirocco-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 289.0,
+     "ay": 190.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/sirocco-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 328.0,
+     "ay": 248.6,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },

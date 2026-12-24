@@ -110,6 +110,7 @@ func start(siege: Dictionary) -> void:
 	_ground.scale = MAP / _ground.texture.get_size()
 	_ground.material = _sea if s.realm == 0.0 else null
 	Art.hero_soon(s.heroId)
+	Art.forget_foes(s.realm)
 	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1))
 	_high = high.get_image()
 	var ends: Array = Road.HEIGHT[int(s.realm)]
@@ -467,6 +468,7 @@ func tick(dt: float, real: float) -> void:
 		var m = _seen.get(e.id)
 		var y := _slide(e, m, dt) if m else float(e.y)
 		var at := _foe_at(e, y)
+		if m == null: Art.warm(Art.foe(e, s.realm))  # all its directions, before the first bend
 		if m == null: m = { "y": y, "now": y, "push": {}, "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "wait": 0.0, "struck": false, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
 		var move: Vector2 = at - m.was
 		m.was = m.was.lerp(at, minf(1.0, dt * 6.0))

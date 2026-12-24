@@ -881,6 +881,60 @@
      "ax": 125.0,
      "ay": 160.9,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/harpooner-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 124.0,
+     "ay": 170.9,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/harpooner-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 124.0,
+     "ay": 169.9,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/harpooner-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 125.0,
+     "ay": 145.9,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/harpooner-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 125.0,
+     "ay": 144.9,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/harpooner-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 182.0,
+     "ay": 162.9,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/harpooner-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 127.0,
+     "ay": 147.9,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -927,6 +981,60 @@
      "ax": 145.0,
      "ay": 183.7,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/eel-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 145.0,
+     "ay": 183.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/eel-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 131.0,
+     "ay": 203.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/eel-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 149.0,
+     "ay": 195.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/eel-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 190.0,
+     "ay": 168.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/eel-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 175.0,
+     "ay": 118.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/eel-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 183.0,
+     "ay": 129.7,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -973,6 +1081,60 @@
      "ax": 123.0,
      "ay": 99.7,
      "unit": 4.8
+    },
+    "w-40": {
+     "file": "foes/crab-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 130.0,
+     "ay": 98.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/crab-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 121.0,
+     "ay": 88.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/crab-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 120.0,
+     "ay": 95.7,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/crab-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 117.0,
+     "ay": 101.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/crab-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 169.0,
+     "ay": 101.7,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/crab-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 137.0,
+     "ay": 105.7,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -1019,6 +1181,60 @@
      "ax": 178.48,
      "ay": 290.32,
      "unit": 4.0794
+    },
+    "w-40": {
+     "file": "foes/skerrow-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 222.0,
+     "ay": 283.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/skerrow-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 210.0,
+     "ay": 322.6,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/skerrow-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 224.0,
+     "ay": 341.6,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/skerrow-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 275.0,
+     "ay": 307.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/skerrow-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 295.0,
+     "ay": 202.6,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/skerrow-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 345.0,
+     "ay": 257.6,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
@@ -1065,6 +1281,60 @@
      "ax": 93.43,
      "ay": 151.87,
      "unit": 4.077
+    },
+    "w-40": {
+     "file": "foes/brood-wl40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 121.0,
+     "ay": 146.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "w-20": {
+     "file": "foes/brood-wl20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 113.0,
+     "ay": 172.8,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w20": {
+     "file": "foes/brood-w20.webp",
+     "cols": 6,
+     "rows": 2,
+     "ax": 114.0,
+     "ay": 178.8,
+     "unit": 4.8,
+     "frames": 12
+    },
+    "w40": {
+     "file": "foes/brood-w40.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 156.0,
+     "ay": 159.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h-60": {
+     "file": "foes/brood-hl60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 172.0,
+     "ay": 102.8,
+     "unit": 4.8,
+     "frames": 24
+    },
+    "h60": {
+     "file": "foes/brood-h60.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 187.0,
+     "ay": 113.8,
+     "unit": 4.8,
+     "frames": 24
     }
    }
   },
