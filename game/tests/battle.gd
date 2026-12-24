@@ -74,6 +74,7 @@ func _run() -> void:
 	ahead()
 	hall()
 	lifts()
+	await evolves()
 	thrown()
 	await swipe()
 	print("battle: %d WRONG" % bad)
@@ -184,6 +185,7 @@ func words() -> void:
 	for rank in [1.0, 2.0, 3.0]:
 		for name in Cards.CARD: s.ranks[name] = rank
 		for name in Cards.CARD:
+			if Evo.is_form(name): continue  # never seen as a card
 			var fit := CardFace.words_fit(Words.now_text(s, name), 900.0 / CardFace.WHOLE.x)
 			least = mini(least, fit.size)
 			if fit.has("over"): over.append(name)
@@ -367,11 +369,49 @@ func lifts() -> void:
 	play.field.s = s
 	play.field.aim = { "name": "Spray Tower", "pad": -1, "site": -1, "at": Vector2.ZERO }
 	ok("a dragged card lights the turret it levels up, and no other", play.field.ups() == [a] and play.field._dim(b) != Color.WHITE)
-	s.slots[a].lvl = Num.N.mergeMaxLvl
-	ok("one at the highest level stays dark", play.field.ups() == [])
+	s.slots[a].lvl = 12.0
+	ok("there is no highest level", play.field.ups() == [a])
 	play.field.aim = {}
 	ok("nothing is lit without a card", play.field.ups() == [] and play.field._dim(b) == Color.WHITE)
 	play.field.s = was
+
+
+## The card that brings a turret to level 3 opens the choice of its form. "Later" leaves it on the map.
+func evolves() -> void:
+	var play: Control = current_scene
+	var was: Dictionary = play.s
+	var s := siege()
+	play.s = s
+	play.field.s = s
+	var pad := put(s, "Spray Tower")
+	put_on(s, "Spray Tower", pad)
+	s.hand = [Siege.inst(s, "Spray Tower")]
+	s.mana = 20.0
+	play.sheet.close()
+	play._drag = s.hand[0].uid
+	play._on_drop(play.field.pad_px(pad))
+	await process_frame
+	var offers := func() -> Array: return play.sheet.find_children("*", "Label", true, false).map(func(l): return l.text)
+	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Maelstrom") and offers.call().has("Kraken's Grasp"))
+	play.sheet.close()
+	play._show_pad(pad)
+	var b: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.text == "Evolve")
+	ok("Later leaves it on the turret", b.size() == 1 and Evo.waiting(s) == [pad])
+	if b: b[0].pressed.emit()
+	ok("  and its button opens the choice again", offers.call().has("Maelstrom"))
+	play._evolve(pad, 0)
+	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Maelstrom")
+	play._show_pad(pad)
+	ok("its page tells the next level", play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play another Spray Tower here for level 4."))
+	play.sheet.close()
+	play.s = was
+	play.field.s = was
+
+
+func put_on(s: Dictionary, card: String, pad: int) -> void:
+	s.hand = [Siege.inst(s, card)]
+	s.mana = 20.0
+	Siege.play(s, 0, float(pad))
 
 
 func press(p: Vector2, down: bool) -> void:

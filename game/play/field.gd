@@ -265,6 +265,10 @@ func eat(ev: Dictionary) -> void:
 			for i in 24: _drops.add(at + Vector2(randf_range(-12, 12), randf_range(-24, 4)), Vector2(randf_range(-30, 30), randf_range(-40, 0)), randf_range(0.5, 1.1), randf_range(5, 11), 1, 12.0)
 			word(at, ev.name + " is destroyed", Look.CORAL)
 			shake(0.7)
+		"evolve":
+			_marks.append({ "kind": "ring", "at": pad_art(ev.pad), "r": 14.0, "t": 0.0, "life": 0.8, "c": GOLD })
+			for i in 24: _drops.add(pad_art(ev.pad) + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), randf_range(0.6, 1.1), randf_range(4, 8), 1, 12.0)
+			word(pad_art(ev.pad), ev.name, GOLD)
 		"hero": if ev.what == "sweep": _hero.hit = _now
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
@@ -950,7 +954,7 @@ func _draw_over() -> void:
 			if e.st.has(st) and Siege.stacks(s, e, st) > 0.0: pips.append(st)
 		for i in pips.size(): _over.draw_texture_rect(Art.icon(pips[i]), Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28)), false)
 	for i in s.slots.size(): _draw_pad(i)
-	for i in ups(): if aim.pad != i: _arrow(pad_px(i) - Vector2(0, 47 * k + (0.0 if Prefs.v.calm else 9.0 * sin(Time.get_ticks_msec() * 0.006))))
+	for i in ups(): if aim.pad != i: _arrow(pad_px(i) - Vector2(0, _bob()), Look.GREEN)
 	if s.hero.on and s.hero.homeUntil < s.t and s.hero.hp < s.hero.max: _bar(px(_hero_at() - Vector2(0, 36)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	for m in _marks:
 		if m.kind != "num" and m.kind != "word": continue
@@ -962,10 +966,28 @@ func _draw_over() -> void:
 		if chip: _text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)
 
 
-## An arrow up, over what a card levels up.
-func _arrow(at: Vector2) -> void:
+func _bob() -> float:
+	return 47 * k + (0.0 if Prefs.v.calm else 9.0 * sin(Time.get_ticks_msec() * 0.006))
+
+
+## A level's number. An evolved building's is gold and has wings.
+func _level(at: Vector2, words: String, evolved: bool) -> void:
+	if not evolved:
+		_over.draw_circle(at, 26, Look.INK, true, -1.0, true)
+		_over.draw_arc(at, 26, 0, TAU, 32, Look.GOLD, 4, true)
+		_text(at + Vector2(0, 13), words, 36, Look.GOLD)
+		return
+	for side in [-1.0, 1.0]:
+		_over.draw_colored_polygon(PackedVector2Array([Vector2(20, -20), Vector2(50, -26), Vector2(38, 0), Vector2(50, 22), Vector2(20, 20)].map(func(p): return at + p * Vector2(side, 1.0))), Look.GOLD)
+	_over.draw_circle(at, 34, Look.INK, true, -1.0, true)
+	_over.draw_circle(at, 30, Look.GOLD, true, -1.0, true)
+	_over.draw_string(Look.bold, at + Vector2(-Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x * 0.5, 13), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Look.INK)
+
+
+## An arrow up: green over what a card levels up, gold over what can evolve.
+func _arrow(at: Vector2, color: Color) -> void:
 	_over.draw_circle(at, 37, Look.INK, true, -1.0, true)
-	_over.draw_circle(at, 32, Look.GREEN, true, -1.0, true)
+	_over.draw_circle(at, 32, color, true, -1.0, true)
 	for y in [-4.0, 11.0]: _over.draw_polyline(PackedVector2Array([at + Vector2(-14, y), at + Vector2(0, y - 13), at + Vector2(14, y)]), Look.INK, 7.0, true)
 
 
@@ -983,16 +1005,14 @@ func _draw_pad(i: int) -> void:
 	if gear: parts.append(["equip", str(gear.size())])
 	_row(at, parts)
 	if on.lvl > 1.0:
-		var b := pad_px(i) + Vector2(-15 * k, -4 * k)
-		_over.draw_circle(b, 26, Look.INK, true, -1.0, true)
-		_over.draw_arc(b, 26, 0, TAU, 32, Look.GOLD, 4, true)
-		_text(b + Vector2(0, 13), J.s(on.lvl), 36, Look.GOLD)
+		_level(pad_px(i) + Vector2(-15 * k, -4 * k), J.s(on.lvl), Evo.is_form(on.card.name))
+	if not aim and Evo.ready(on): _arrow(pad_px(i) - Vector2(0, _bob()), Look.GOLD)
 	if t and t.hp < t.max: _bar(pad_px(i) + Vector2(0, 6.6 * k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
 	if aim and aim.pad == i:
 		var p = Siege.drop_preview(s, i, aim.name)
 		if p == null: return
 		var same: bool = p.nowIn == p.afterIn
-		var text := "Replaces %s" % on.card.name if p.replace else ("Level up" if on.card.name == aim.name else "Attach")
+		var text := "Replaces %s" % on.card.name if p.replace else (("Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up") if Evo.same(on, aim.name) else "Attach")
 		var y := pad_px(i) - Vector2(0, 58 * k)
 		_text(y, text, 40, Look.GOLD)
 		if same: _text(y + Vector2(0, 46), "%s → %s" % [Look.short(p.now), Look.short(p.after)], 44, Look.GREEN if p.after >= p.now else Look.CORAL)

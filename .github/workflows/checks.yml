@@ -53,6 +53,7 @@ jobs:
           - taps.gd
           - guide.gd
           - battle.gd
+          - evolve.gd
           - pace.gd
           - cloud.gd
           - saves.gd

@@ -554,9 +554,14 @@ static func _walls(s: Dictionary) -> float:
 	return sum
 
 
+## A card's rank in this siege (a form has its base card's); with no siege (the gallery), rank 1.
+static func rank_in(s, name: String) -> float:
+	return J.nn(J.g(J.g(s, "ranks"), Evo.base(name)), 1.0)
+
+
 ## A card's behaviour at the rank this siege uses.
 static func fx_of(s: Dictionary, name: String):
-	return Cards.ranked_fx(name, (s.ranks.get(name) if s.ranks.get(name) != null else 1.0))
+	return Cards.ranked_fx(name, rank_in(s, name))
 
 
 ## Register a fused card (at this siege's ranks); a fused wall or low-profile turret stays one.
@@ -578,7 +583,7 @@ static func learn_fusion(s: Dictionary, name: String) -> String:
 ## A card's own power in this siege: its rank's stand-in power, Wild Spark (×2 / ×0.5) and Temper (×1.5). Play adds the
 ##  next-card boosts (Stoke, Blaze) on top; every number a card shows uses this, so the boosts keep their own markers.
 static func card_pow(s: Dictionary, name: String) -> float:
-	return ((J.nn(J.g(fx_of(s, name), "rp"), 1.0)) * (2.0 if (J.g(s.wild, "up") == name) else (0.5 if (J.g(s.wild, "down") == name) else 1.0))) * (Spoils.TEMPER if s.sp.tempered.has(name) else 1.0)
+	return ((J.nn(J.g(fx_of(s, name), "rp"), 1.0)) * (2.0 if (J.g(s.wild, "up") == Evo.base(name)) else (0.5 if (J.g(s.wild, "down") == Evo.base(name)) else 1.0))) * (Spoils.TEMPER if s.sp.tempered.has(Evo.base(name)) else 1.0)
 
 
 static func inst(s: Dictionary, name: String) -> Dictionary:
@@ -596,7 +601,7 @@ static func shuffle(s: Dictionary, a: Array) -> Array:
 
 # ---------------- cards: costs, draw, salvage, play ----------------
 static func cost_of(s: Dictionary, c: Dictionary) -> float:
-	var printed = Cards.ranked_cost(c.name, (s.ranks.get(c.name) if s.ranks.get(c.name) != null else 1.0))
+	var printed = Cards.ranked_cost(c.name, rank_in(s, c.name))
 	if J.eq(printed, "X"):
 		return 0.0
 	var fx = fx_of(s, c.name)
@@ -636,17 +641,17 @@ static func stoke_x(s: Dictionary) -> float:
 
 ## A Monument stands beside the path, a Trap on it; turrets go anywhere.
 static func is_monument(s, name: String) -> bool:
-	return J.t(J.g(Cards.ranked_fx(name, J.nn(J.g(J.g(s, "ranks"), name), 1.0)), "monument"))
+	return J.t(J.g(Cards.ranked_fx(name, rank_in(s, name)), "monument"))
 
 
 static func fits(s: Dictionary, name: String, pad: float) -> bool:
 	return (J.g(Cards.FX.get(name), "k") != "fort") or (on_path(s, pad) != is_monument(s, name))
 
 
-## Does this card level up what stands on pad i? The same card does, until the highest level.
+## Does this card level up what stands on pad i? The same card does, whatever form it took. There is no highest level.
 static func levels_up(s: Dictionary, name: String, i: float) -> bool:
 	var on = J.at(s.slots, i) if target_kind(name) == "slot" else (J.at(s.back, i) if target_kind(name) == "back" else null)
-	return on != null and on.card.name == name and not (not s.rules.get("merge")) and on.lvl < Num.N.mergeMaxLvl
+	return Evo.same(on, name) and not (not s.rules.get("merge")) and (not one_pace or on.lvl < Num.N.mergeMaxLvl)
 
 
 ## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any; a Trap that isn't
@@ -677,7 +682,7 @@ static func x_paid(s: Dictionary) -> float:
 
 ## The printed cost (rank included), for showing when a card got cheaper.
 static func printed_cost(s: Dictionary, c: Dictionary):
-	return Cards.ranked_cost(c.name, (s.ranks.get(c.name) if s.ranks.get(c.name) != null else 1.0))
+	return Cards.ranked_cost(c.name, rank_in(s, c.name))
 
 
 static func can_afford(s: Dictionary, c: Dictionary) -> bool:
@@ -847,9 +852,9 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 		return false  # Traps on the path, Monuments beside it
 	if (tk == "turret") and (not equip_fits(s, c.name, target)):
 		return false
-	# a merge onto a card already at max level is not allowed (it would neither level nor replace)
+	# recordings of the web game have a highest level: there, a card that would pass it can't be played
 	var onto = J.at(s.slots, target) if (tk == "slot") else (J.at(s.back, target) if (tk == "back") else null)
-	if onto != null and onto.card.name == c.name and s.rules.get("merge") and not levels_up(s, c.name, target):
+	if onto != null and Evo.same(onto, c.name) and s.rules.get("merge") and not levels_up(s, c.name, target):
 		return false
 	# pay
 	var paid = null
@@ -923,7 +928,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 	# resolve
 	if fx.k == "turret":
 		var old = J.at(s.slots, target)
-		if ((old != null) and s.rules.get("merge")) and (old.card.name == c.name):
+		if ((old != null) and s.rules.get("merge")) and Evo.same(old, c.name):
 			level_up(s, old, c, paid)
 			note_merge(s, old.lvl, true)
 			if s.eff.mergeRefund:
@@ -973,7 +978,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 		if J.g(J.at(s.back, target), "under"):
 			clear_tower(s, target)  # the Trap under a fused turret goes with the turret
 		var old = J.at(s.back, target)
-		if ((old != null) and s.rules.get("merge")) and (old.card.name == c.name):
+		if ((old != null) and s.rules.get("merge")) and Evo.same(old, c.name):
 			un_fort(s, old)
 			level_up(s, old, c, 0.0)
 			if trap_on(old):
@@ -1153,7 +1158,7 @@ static func is_part(s: Dictionary, c: Dictionary) -> bool:
 
 
 static func cost_n(s: Dictionary, name: String) -> float:
-	var n = Cards.ranked_cost(name, (s.ranks.get(name) if s.ranks.get(name) != null else 1.0))
+	var n = Cards.ranked_cost(name, rank_in(s, name))
 	return n if J.is_type(n, "number") else 3.0
 
 
@@ -1622,8 +1627,19 @@ static func fort_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	return J.mix([h, { "on": on, "dps": (h.dps * g.dmg), "dmg": (h.dmg * g.dmg) }])
 
 
-## A Trap or Monument without its equips.
+## A Trap or Monument without its equips, in the form it took.
 static func bare_hits(s: Dictionary, f: Dictionary) -> Dictionary:
+	var h := card_hits(s, f)
+	var fx = fx_of(s, f.card.name)
+	h.dps *= J.nn(J.g(fx, "evoDps"), 1.0)
+	var more = J.g(fx, "evoOn")
+	if more:
+		h.on = h.on.duplicate()
+		for k in more: h.on[k] = J.nn(h.on.get(k), 0.0) + more[k]
+	return h
+
+
+static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	var fx = fx_of(s, f.card.name)
 	var pow_: float = f.card.get("pow") if f.card.get("pow") != null else 1.0
 	var fp: float = f_pow(s, f)
@@ -1659,7 +1675,7 @@ static func tower_hp(s, name: String, lvl = null, equips = null) -> float:
 	if lvl == null: lvl = 1.0
 	if equips == null: equips = 0.0
 	var cost = J.g(Cards.CARD.get(name), "cost")
-	var hp_mult: float = J.nn(J.g(Cards.ranked_fx(name, J.nn(J.g(J.g(s, "ranks"), name), 1.0)), "hpMult"), 1.0)
+	var hp_mult: float = J.nn(J.g(Cards.ranked_fx(name, rank_in(s, name)), "hpMult"), 1.0)
 	var base: float = (Num.N.towerHp0 * hp_mult) * ((J.nn((3.0 if (J.eq(cost, "X")) else cost), 2.0)) + 1.0)
 	return J.rnd((((((base * hp_scale(s)) * lvl_mult(s, lvl)) * (1.0 + (Num.N.equipHp * equips))) * s.eff.towerHp) if s != null else base))
 
@@ -1718,7 +1734,7 @@ static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
 ##  With no siege (the card gallery) it is the card's own duration at rank 1.
 static func fort_dur(s, name: String, merged = null) -> float:
 	if merged == null: merged = false
-	var fx = Cards.ranked_fx(name, J.nn(J.g(J.g(s, "ranks"), name), 1.0))
+	var fx = Cards.ranked_fx(name, rank_in(s, name))
 	if J.g(fx, "k") != "fort":
 		return 0.0
 	return maxf(1.0, J.rnd((((fx.get("last") if fx.get("last") != null else Num.N.trapLast) * (J.nn(J.g(J.g(s, "eff"), "fortDur"), 1.0))) * ((1.0 + s.eff.fortMergeDur) if merged else 1.0))))
@@ -1726,10 +1742,10 @@ static func fort_dur(s, name: String, merged = null) -> float:
 
 ## Waves a Trap waits face-down before it arms: its card's delay, 1 sooner at rank 3, never under 1.
 static func arm_of(s, name: String) -> float:
-	var fx = Cards.ranked_fx(name, J.nn(J.g(J.g(s, "ranks"), name), 1.0))
+	var fx = Cards.ranked_fx(name, rank_in(s, name))
 	if (J.g(fx, "k") != "fort") or fx.get("monument"):
 		return 0.0
-	return maxf(1.0, ((fx.get("arm") if fx.get("arm") != null else 1.0) - (1.0 if ((J.nn(J.g(J.g(s, "ranks"), name), 1.0)) >= 3.0) else 0.0)))
+	return maxf(1.0, ((fx.get("arm") if fx.get("arm") != null else 1.0) - (1.0 if ((rank_in(s, name)) >= 3.0) else 0.0)))
 
 
 ## The wave a Trap set now counts as its own (it never works in it): the wave on the field, or the next one between waves.
@@ -1785,7 +1801,7 @@ static func trap_on(f) -> bool:
 
 ## A Trap's bonus sign: it is stronger against enemies with that wave sign (the preview lights it up).
 static func sign_of(s, name: String):
-	return J.g(Cards.ranked_fx(name, J.nn(J.g(J.g(s, "ranks"), name), 1.0)), "sign")
+	return J.g(Cards.ranked_fx(name, rank_in(s, name)), "sign")
 
 
 ## A face-down Trap turns up: its timer, effects and wall health start now.
@@ -1805,7 +1821,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 		s.nextTurretDisc += (fx.get("floodDisc") if fx.get("floodDisc") != null else 1.0)  # Floodgate: Discount 1 on your next turret, when it activates
 	var sv = J.g(fx, "seedVault")
 	if sv:
-		vault_sow(s, sv)  # Seed Vault: a Seed of the last turret lost
+		vault_sow(s, sv, f.lvl)  # Seed Vault: a Seed of the last turret lost
 	if f.get("also") != null:
 		activate(s, f.get("also"), i, why)
 
@@ -1954,7 +1970,7 @@ static func sprout(s: Dictionary, i: float) -> void:
 
 
 ## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n waves; it leaves the siege when it falls).
-static func vault_sow(s: Dictionary, n: float) -> void:
+static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	var name = s.get("lastLost")
 	var pad: float = free_pad(s)
 	if (not name) or (pad < 0.0):
@@ -1963,6 +1979,10 @@ static func vault_sow(s: Dictionary, n: float) -> void:
 	c.vanish = true
 	var t: Dictionary = mk_tower(s, c, 0.0)
 	t.sowAt = s.wave + n
+	if not one_pace and lvl > t.lvl:
+		t.lvl = lvl
+		rehp(s, t)
+		t.hp = t["max"]
 	s.slots[pad] = t
 	s.fx.append({ "e": "say", "title": "Seed Vault", "text": ("Seed Vault planted a Seed of " + name + ".") })
 
@@ -2021,12 +2041,23 @@ static func strike(s: Dictionary, e: Dictionary, dt: float, on = null) -> void:
 			grow_tower(s, on, 1.0)
 
 
+## What some evolved buildings give each wave.
+static func evo_wave(s: Dictionary, on: Dictionary) -> void:
+	var fx = fx_of(s, on.card.name)
+	if fx.get("evoMana"): gain_mana(s, fx.evoMana)
+	if fx.get("evoAff"): gain_affinity(s, fx.evoAff)
+	for i in int(J.nn(fx.get("evoDraw"), 0.0)): draw_one(s)
+
+
 ## Each wave call: turrets and Traps that Grow grow (Scythe Wheel twice after a crowd, Bark Plating twice above half health,
 ##  Gearwork Loader 1 more every 3 waves), Seeds sprout, Windmill Battery draws, Elder Hedge mends, patches age and grow.
 static func earth_wave(s: Dictionary) -> void:
 	# Long Rain
 	var more: float = last_sum(s, "growMore")
 	var sooner: float = last_sum(s, "seedSooner")
+	var lush: float = 0.0
+	for p in forts(s):
+		if trap_on(p[0]): lush += J.nn(J.g(fx_of(s, p[0].card.name), "evoGrow"), 0.0)
 	var arr19_ = s.slots
 	for i in arr19_.size():
 		var t = arr19_[i]
@@ -2042,7 +2073,7 @@ static func earth_wave(s: Dictionary) -> void:
 		var age: float = s.wave - (t.get("builtW") if t.get("builtW") != null else 0.0)
 		if grows_t(s, t):
 			var eq: Callable = func(k: String): return equips_of(s, i).any(func(q): return J.t(J.t(J.g(fx_of(s, q.name), k))))
-			grow_tower(s, t, ((((1.0 + (1.0 if t.get("crowdW") and J.g(fx, "growCrowd") else 0.0)) + (1.0 if eq.call("growFast") and (t.hp > (t["max"] / 2.0)) else 0.0)) + (1.0 if (eq.call("growEvery3") and (age > 0.0)) and ((fmod(age, 3.0)) == 0.0) else 0.0)) + more))
+			grow_tower(s, t, ((((1.0 + (1.0 if t.get("crowdW") and J.g(fx, "growCrowd") else 0.0)) + (1.0 if eq.call("growFast") and (t.hp > (t["max"] / 2.0)) else 0.0)) + (1.0 if (eq.call("growEvery3") and (age > 0.0)) and ((fmod(age, 3.0)) == 0.0) else 0.0)) + more + lush))
 			if more:
 				t.grows = true
 		t.crowdW = false
@@ -2159,11 +2190,12 @@ static func mob_traits(w: float, i: float, signs: Array) -> Dictionary:
 # What a play does to the pad it lands on, shared by play() and the drop preview, so the preview is the pad after the drop.
 ## The same card merged on: one level up, the stronger power kept, full health; a fort is rebuilt to its merged duration.
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
+	var pow_: float = maxf(J.nn(on.card.get("pow"), 1.0), J.nn(c.get("pow"), 1.0) * J.nn(fx_of(s, on.card.name).get("evoPow"), 1.0))
 	if on.has("equips"):
 		on.lvl += 1.0
 		on.copies.append(c)
 		on.paid += paid
-		on.card["pow"] = maxf((on.card.get("pow") if on.card.get("pow") != null else 1.0), (c.get("pow") if c.get("pow") != null else 1.0))
+		on.card["pow"] = pow_
 		if c.get("x"):
 			on.card.x = maxf((on.card.get("x") if on.card.get("x") != null else 0.0), c.get("x"))
 		rehp(s, on)
@@ -2171,10 +2203,10 @@ static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) 
 		return
 	on.lvl += 1.0
 	on.copies.append(c)
-	on.card["pow"] = maxf((on.card.get("pow") if on.card.get("pow") != null else 1.0), (c.get("pow") if c.get("pow") != null else 1.0))
+	on.card["pow"] = pow_
 	on["max"] = fort_hp(s, on)
 	on.hp = on["max"]
-	on.left = fort_dur(s, c.name, true)
+	on.left = fort_dur(s, on.card.name, true)
 	start_fresh(s, on)
 
 
@@ -2462,7 +2494,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 			return f
 		), func(f): return trap_on(f) and J.g(fx_of(s, f.card.name), "seedVault"))
 		if v != null:
-			vault_sow(s, fx_of(s, v.card.name).seedVault)
+			vault_sow(s, fx_of(s, v.card.name).seedVault, v.lvl)
 	for e in s.enemies:
 		if e.get("tgt") == i:
 			e.tgt = null
@@ -2490,11 +2522,11 @@ static func tower_range(fx: Dictionary) -> float:
 ##  (s.eff.rangeAdd); a Moat's or Fire Trench's zone (Moat rank 2: ×1.3); 0 for the rest. The sim fires, pulses, finds
 ##  Neighbours and places with it; the ◎ badge, card detail and drag ring show it. No siege (the gallery): rank 1, no heirlooms.
 static func reach_of(s, name: String) -> float:
-	var fx = Cards.ranked_fx(name, J.nn(J.g(J.g(s, "ranks"), name), 1.0))
+	var fx = Cards.ranked_fx(name, rank_in(s, name))
 	if J.g(fx, "k") == "turret":
 		return tower_range(fx) + (((J.nn(J.g(J.g(s, "eff"), "rangeAdd"), 0.0)) + (last_sum(s, "waterReach") if (s != null) and Cards.has_el(name, "Water") else 0.0)) * Num.N.rangeUnit)
 	if (J.g(fx, "k") == "fort") and fx.get("moat"):
-		return Num.N.moatReach * (1.3 if fx.get("moatAt") else 1.0)
+		return Num.N.moatReach * (1.3 if fx.get("moatAt") else 1.0) + J.nn(fx.get("evoReach"), 0.0) * Num.N.rangeUnit
 	if (J.g(fx, "k") == "fort") and fx.get("bank"):
 		return Num.N.moatReach * (1.3 if ((fx.get("rp") if fx.get("rp") != null else 1.0) > 1.0) else 1.0)
 	if (J.g(fx, "k") == "fort") and fx.get("trench"):
@@ -2515,7 +2547,7 @@ static func circle_of(s: Dictionary, name: String) -> float:
 ## A tower's or fort's board numbers as one line: range and health (low-profile towers say so) (the gallery uses level 0; the battle
 ##  passes the siege for this heir's real health, heirlooms included).
 static func board_line(name: String, s = null) -> String:
-	var fx = Cards.ranked_fx(name, J.nn(J.g(J.g(s, "ranks"), name), 1.0))
+	var fx = Cards.ranked_fx(name, rank_in(s, name))
 	if (not (fx != null)) or ((fx.k != "turret") and (fx.k != "fort")):
 		return ""
 	var fmt_n: Callable = func(n: float): return J.loc(J.rnd(n))
@@ -3750,6 +3782,8 @@ static func on_each_wave(s: Dictionary) -> void:
 		var f = J.at(it35_, 0)
 		if gear_fx(s, f).any(func(q): return J.t(q.get("heatStart"))):
 			f.heat = 1.0
+	for t in s.slots:
+		if t != null and t.get("sowAt") == null: evo_wave(s, t)
 	for it36_ in forts(s):
 		var f = J.at(it36_, 0)
 		if not trap_on(f):
@@ -3764,8 +3798,9 @@ static func on_each_wave(s: Dictionary) -> void:
 		if fx.get("quarry"):
 			# Quarry Wall (rank 3: unbroken Shield adds to it)
 			s.fort.shield = maxf(s.fort.shield, (((s.fort["max"] * fx.get("quarry")) * f_pow(s, f)) + minf(kept, (s.fort["max"] * (fx.get("shieldKeep") if fx.get("shieldKeep") != null else 0.0)))))
+		evo_wave(s, f)
 		if fx.get("tithe"):
-			gain_affinity(s, (fx.get("tithe") * growing(s)))  # Tithe Barn: +Affinity for every card of yours that Grows
+			gain_affinity(s, J.rnd(fx.get("tithe") * growing(s) * (1.0 if one_pace else lvl_mult(s, f.lvl))))  # Tithe Barn: +Affinity for every card of yours that Grows
 	s.trapsArmed = true
 	for it37_ in forts(s):
 		var f = J.at(it37_, 0)
@@ -4150,6 +4185,7 @@ static func step(s: Dictionary, dt = null) -> void:
 					damage(s, e, (((h.dmg * vs.call(e)) * ((fx.get("spikesBoss") if fx.get("spikesBoss") != null else 1.0) if e.get("boss") else 1.0)) * (bx if J.has(dug, e) else 1.0)), x.call(e), crit)
 					if fx.get("burstOn") != null:
 						apply_on(s, e, pow_on(fx.get("burstOn"), f_mult(s, f)), f.uid)
+					apply_on(s, e, J.nn(fx.get("evoOn"), {}), f.uid)
 					apply_on(s, e, g.on, f.uid)
 			for e in J.slice((hit if fx.get("single") else at_walls), 0.0, g.under):
 				apply(s, e, "undertow", 1.0, f.uid)  # Harpoon Rig
@@ -4532,7 +4568,7 @@ static func heat_of(s: Dictionary) -> Dictionary:
 # type TowerCtx = { banner: number; watchAt: (i: number) => number; horn: number; skillRate: number; skillDmg: number; heatGain: number; overheat: number; bells: ({ bell?: true; bellBonus?: number; bellAll?: true } | null)[] };
 
 static func tower_ctx(s: Dictionary) -> Dictionary:
-	var names: Dictionary = J.set_of(J.truthy(s.slots).map(func(t): return t.card.name))
+	var names: Dictionary = J.set_of(J.truthy(s.slots).map(func(t): return Evo.base(t.card.name)))
 	var equip_names: Dictionary = J.set_of(J.flat(s.slots.map(func(t): return (t.equips.map(func(q): return q.name) if t != null else []))))
 	var banner: float = J.reduce(forts(s), 0.0, func(a: float, p1_):
 		var f = J.at(p1_, 0)
@@ -4804,7 +4840,7 @@ static func drop_preview(s: Dictionary, pad: float, name: String):
 		return null  # as play() refuses
 	var c: Dictionary = probe(s, name)
 	var on = t if t != null else f
-	var same: bool = ((on.card.name == name) and (not (not s.rules.get("merge")))) and (fx.k != "equip")
+	var same: bool = (Evo.same(on, name) and (not (not s.rules.get("merge")))) and (fx.k != "equip")
 	var slot = null
 	var back = null
 	if fx.k == "equip":
@@ -5043,6 +5079,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 
 # ---------------- autoplay ----------------
 static func auto_play(s: Dictionary) -> bool:
+	for pad in Evo.waiting(s): Evo.evolve(s, pad, Evo.bot_choice(s, pad))
 	# with chaining on, try spells first so they play in a row
 	var order: Array = J.mapi(s.hand, func(_u, i: float): return i)
 	# spells first (setups, then payoffs), so they chain
@@ -5102,8 +5139,8 @@ static func auto_play(s: Dictionary) -> bool:
 		if tk == "slot":
 			target = best_pad(s, c.name)
 			if s.rules.get("merge"):
-				var same: float = J.find_ix(s.slots, func(x): return ((J.g(J.g(x, "card"), "name") == c.name) and (x.lvl < Num.N.mergeMaxLvl)))
-				if same >= 0.0:
+				var same: float = J.find_ixi(s.slots, func(_x, j): return levels_up(s, c.name, j))
+				if same >= 0.0 and (target < 0.0 or s.slots[same].lvl < Num.N.mergeMaxLvl):  # past this level it fills the empty pads first
 					target = same
 			if target < 0.0:
 				target = weak_pad(s, c)
@@ -5120,8 +5157,8 @@ static func auto_play(s: Dictionary) -> bool:
 		if tk == "back":
 			target = best_pad(s, c.name)
 			if s.rules.get("merge"):
-				var same: float = J.find_ix(s.back, func(x): return ((J.g(J.g(x, "card"), "name") == c.name) and (x.lvl < Num.N.mergeMaxLvl)))
-				if same >= 0.0:
+				var same: float = J.find_ixi(s.back, func(_x, j): return levels_up(s, c.name, j))
+				if same >= 0.0 and (target < 0.0 or s.back[same].lvl < Num.N.mergeMaxLvl):  # past this level it fills the empty pads first
 					target = same
 			if target < 0.0:
 				target = weak_pad(s, c)

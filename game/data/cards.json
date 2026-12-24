@@ -1735,7 +1735,7 @@
   "cost": 2,
   "rarity": "Common",
   "role": "extender",
-  "text": "Lasts 12 waves. Each wave, +1 Affinity for each of your turrets and Traps that Grows.",
+  "text": "Lasts 12 waves. Each wave, +1 Affinity for each of your turrets and Traps that Grows (+50% for each extra level).",
   "lore": "The church took a tenth of every harvest. The barn still takes it, from whoever is left.",
   "ranks": [
    "+2 Affinity for each.",
@@ -1765,7 +1765,7 @@
   "cost": 3,
   "rarity": "Rare",
   "role": "finisher",
-  "text": "Lasts 12 waves. When built, and each time one of your turrets is destroyed: plants a Seed of the last turret you lost on an empty pad (Sow 2).",
+  "text": "Lasts 12 waves. When built, and each time one of your turrets is destroyed: plants a Seed of the last turret you lost on an empty pad (Sow 2). The turret starts at this Monument's level.",
   "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
   "ranks": [
    "Sow 1.",

@@ -79,10 +79,10 @@ static func slug(name: String) -> String:
 	return r.sub(name.to_lower(), "-", true)
 
 
-## A fused card looks like the part that leads it.
+## A fused card looks like the part that leads it, and an evolved one like its base card.
 static func art_name(name: String) -> String:
 	var parts = J.g(Cards.CARD.get(name), "fused")
-	return art_name(parts[0]) if parts else name
+	return art_name(parts[0]) if parts else Evo.base(name)
 
 
 static func icon(name: String) -> Texture2D:

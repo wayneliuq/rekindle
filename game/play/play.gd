@@ -3,7 +3,7 @@ extends Control
 ## plays and opens the panels. All rules are in rules/, all drawing is in field.gd, hand.gd, hud.gd and card.gd.
 
 const SIEGE_KEY := "rekindle-siege-v1"
-const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
+const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
 
 var d: Dictionary
 var s: Dictionary
@@ -717,7 +717,8 @@ func _on_drop(at: Vector2) -> void:
 		if ok:
 			field.landed(int(pad))
 			Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
-		else: flash("It can't go there", "This turret is at its highest level" if J.g(J.g(J.nn(s.slots[pad], s.back[pad]), "card"), "name") == c.name else "", Look.CORAL)
+			if Evo.ready(J.nn(s.slots[pad], s.back[pad])): _show_evolve.call_deferred(int(pad))
+		else: flash("It can't go there", "", Look.CORAL)
 	if ok:
 		Prefs.buzz(15)
 		save()
@@ -773,7 +774,29 @@ func _show_pad(i: int) -> void:
 	sheet.say(Words.rules(Words.now_text(s, name, i), 40), 40, Look.PAPER, keyword)
 	var gear: Array = J.nn(on.get("equips"), J.arr(on.get("gear")))
 	for q in gear: sheet.say("[b]%s[/b]  %s" % [q.name, Words.rules(Words.now_text(s, q.name), 36)], 36, Look.DIM, keyword, false)
-	if on.lvl < Num.N.mergeMaxLvl: sheet.say("Play another %s here to level it up." % name, 34, Look.DIM)
+	if Evo.ready(on): sheet.act(Look.button("Evolve", _show_evolve.bind(i), true))
+	else: sheet.say("Play another %s here for level %s." % [J.orr(on.card.get("sprout"), name), J.s(on.lvl + 1.0)], 34, Look.DIM)
+
+
+## A building at level 3 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.
+func _show_evolve(i: int) -> void:
+	var on = J.nn(s.slots[i], s.back[i])
+	if not Evo.ready(on): return
+	var card: Dictionary = Cards.CARD[on.card.name]
+	field.picked = i
+	sheet.page(false, false, 0.45)
+	sheet.head("%s evolves" % card.name)
+	sheet.say("Choose one. It lasts until this %s." % ("turret falls" if card.type == "Turret" else card.type + " crumbles"), 38)
+	var forms := Evo.forms(card.name)
+	for k in 2:
+		sheet.offer(Art.card(card.name), forms[k].name, "", Words.rules(forms[k].say, 35), Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i)), _evolve.bind(i, k), keyword)
+	sheet.row([Look.button("Later", sheet.close)])
+
+
+func _evolve(i: int, which: int) -> void:
+	sheet.close()
+	if Evo.evolve(s, i, which): save()
+	refresh()
 
 
 ## A castle that isn't the first may skip the waves that are too easy for it. Asked once, before anything else.

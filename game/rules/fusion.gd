@@ -90,7 +90,7 @@ static func define_fusion(name: String, ranks = null) -> String:
 		return name
 	var a = p.get("a")
 	var b = p.get("b")
-	var rk: Callable = func(n: String): return (ranks.get(n) if ranks.get(n) != null else 1.0)
+	var rk: Callable = func(n: String): return J.nn(ranks.get(Evo.base(n)), 1.0)
 	var fa = Cards.ranked_fx(a, rk.call(a))
 	var fb = Cards.ranked_fx(b, rk.call(b))
 	if (not (fa != null)) or (not (fb != null)):
