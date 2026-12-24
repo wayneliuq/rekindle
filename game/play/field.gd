@@ -26,6 +26,9 @@ const BACK := 0.2  ## further back than this in one step: something pushed it
 const DASH := 3.0  ## the same forwards
 const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c") }
 const SHOT := { "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass", "thorn": "shot:thorn", "acorn": "shot:acorn", "seed": "shot:seed" }
+const BULK := { "bolt": 1.45, "harpoon": 1.2, "stone": 1.25, "water": 1.55, "slag": 1.3, "bomb": 1.5, "glass": 1.35, "acorn": 1.5, "seed": 1.5, "thorn": 1.25, "ember": 1.25 }  ## how much larger than its picture a shot is, so that a phone shows it
+const HUE := { "water": AIM, "ring": AIM, "ember": Color("ff9a4a"), "slag": Color("ff9a4a"), "bomb": Color("ffc27a"), "glass": Color("ffd9a0"), "thorn": Color("c4e07c"), "acorn": Color("c4e07c"), "seed": Color("c4e07c") }
+const KICK := 0.2  ## seconds in which a gun jumps back from its shot
 const HIT := { "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass", "thorn": "hit:thorn", "acorn": "hit:thorn", "seed": "hit:seed" }
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 const KEG := 23.0  ## the picture of Slow Match in which its keg goes off
@@ -42,6 +45,8 @@ var chosen := false  ## the hero is selected
 
 var _turns := {}  ## per turret that aims: the way it faces (row of its sheet) and where it is turning to
 var _seen := {}  ## enemy id -> where it is drawn, its heading, its flash and the damage number collecting on it
+static var _light: GradientTexture2D
+var _kicks := {}  ## turret uid -> how its last shot threw it back, and when
 var _towers := {}  ## turret uid -> when it last fired
 var _shots: Array[Dictionary] = []
 var _traps := {}  ## Trap id -> whether it was active, its timer, when it last worked
@@ -113,6 +118,7 @@ func start(siege: Dictionary) -> void:
 	_turns.clear()
 	_traps.clear()
 	_towers.clear()
+	_kicks.clear()
 	_shots.clear()
 	_marks.clear()
 	_nums_at = -9.0
@@ -361,6 +367,10 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	var life := flight if flight > 0.0 else clampf(from.distance_to(to) / 420.0, 0.09, 0.3)
 	Sound.play({ "bolt": "arrow", "ring": "water", "slag": "ember", "bomb": "stone", "glass": "arrow", "blade": "arrow", "acorn": "stone", "seed": "thorn" }.get(kind, kind))
 	_shots.append({ "kind": kind, "from": from, "to": to, "t": 0.0, "life": life, "big": J.t(ev.get("big")), "lob": lob, "id": ev.get("id", -1.0), "r": _reach(ev.r) if lob else Vector2.ZERO })
+	var hue: Color = HUE.get(kind, Look.PAPER)
+	if kind in ["ring", "blade"]: _marks.append({ "kind": "ring", "at": pad_art(ev.slot), "r": _reach(Siege.reach_of(s, t.card.name)), "t": 0.0, "life": 0.45, "c": hue })  # it hits all around it
+	else: _marks.append({ "kind": "flash", "at": from, "t": 0.0, "life": 0.18, "c": hue, "r": 9.0 if lob or ev.get("big") else 5.5 })
+	if sheet: _kicks[t.uid] = { "t": _now, "by": (from - to).normalized() * Vector2(1.0, sin(TILT)) * (4.0 if lob or ev.get("big") else 2.4) }
 	if kind == "water":
 		var turn := (to - from).angle()
 		for i in 7: _drops.add(from, Vector2.from_angle(turn + randf_range(-0.4, 0.4)) * randf_range(50, 170), randf_range(0.15, 0.32), randf_range(0.7, 1.5), 0, 0.0, 200.0, 2.3)
@@ -629,6 +639,10 @@ func _splash(x: Dictionary, hit: Dictionary) -> void:
 	_drops.paint = 0
 
 
+static func shot_size(x: Dictionary) -> float:
+	return BULK.get(x.kind, 1.0) * (1.3 if x.get("big") else 1.0)
+
+
 func _path(x: Dictionary, t: float) -> Vector2:
 	var p: Vector2 = x.from.lerp(x.to, t)
 	if x.get("arc"): p.y -= sin(t * PI) * x.arc
@@ -637,6 +651,19 @@ func _path(x: Dictionary, t: float) -> Vector2:
 
 
 # ---------------- drawing ----------------
+## Light around a point, soft towards its edge.
+func _glow(at: Vector2, r: float, color: Color) -> void:
+	if _light == null:
+		_light = GradientTexture2D.new()
+		_light.gradient = Gradient.new()
+		_light.gradient.set_color(0, Color.WHITE)
+		_light.gradient.set_color(1, Color(1, 1, 1, 0))
+		_light.fill = GradientTexture2D.FILL_RADIAL
+		_light.fill_from = Vector2(0.5, 0.5)
+		_light.fill_to = Vector2(1.0, 0.5)
+	_air.draw_texture_rect(_light, Rect2(at - Vector2(r, r) * 1.3, Vector2(r, r) * 2.6), false, color)
+
+
 func _oval(c: CanvasItem, at: Vector2, r: Vector2, color: Color, width := 0.0, dashed := false) -> void:
 	c.draw_set_transform(at, 0.0, Vector2(1.0, r.y / r.x))
 	if width <= 0.0: c.draw_circle(Vector2.ZERO, r.x, color)
@@ -780,6 +807,8 @@ func _draw_turret(i: int, at: Vector2) -> void:
 	if piece.has("turn"):
 		var turned: float = (_now - _towers.get(t.uid, -9.0)) * FPS
 		var row := roundi(_turns.get(t.uid, { "row": 0.0 }).row) % 8
+		var kick: Dictionary = _kicks.get(t.uid, {})
+		if kick and _now - kick.t < KICK: at += kick.by * (1.0 - (_now - kick.t) / KICK)
 		_stand(_units, piece, row * int(piece.cols) + _column(piece, turned), at, 1.0, _dim(i))
 		return
 	if piece.has("clips"):
@@ -952,10 +981,18 @@ func _draw_air() -> void:
 	for x in _shots:
 		if not x.has("p"): continue
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.04)) - _path(x, x.t / x.life)).normalized()
-		Art.draw_on(_air, Art.prop(SHOT.get(x.kind, "")), posmod(roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, 1.3 if x.get("big") else 1.0)
+		var size_ := shot_size(x)
+		var hue: Color = HUE.get(x.kind, Look.PAPER)
+		if x.lob: _oval(_air, x.from.lerp(x.to, minf(1.0, x.t / x.life)), Vector2(6, 3.6) * size_, Color(0, 0, 0, 0.28))  # its shadow runs along the ground
+		else: _air.draw_line(_path(x, maxf(0.0, x.t / x.life - 0.22)), x.p, Color(hue, 0.45), 1.3 * size_)
+		_glow(x.p, 8.0 * size_, Color(hue, 0.5 if x.kind in HUE else 0.22))
+		Art.draw_on(_air, Art.prop(SHOT.get(x.kind, "")), posmod(roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, size_, Color(0.78, 1.12, 1.2) if x.kind == "water" else Color.WHITE)
 	for m in _marks:
 		var t: float = m.t / m.life
 		if m.kind == "ring": _oval(_air, m.at, m.r * (0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.9 * (1.0 - t)), 1.6)
+		elif m.kind == "flash":
+			_glow(m.at, m.r * (1.2 + t), Color(m.c, 0.9 * (1.0 - t)))
+			_glow(m.at, m.r * 0.6, Color(1, 1, 1, 1.0 - t))
 		elif m.kind == "spell" and not m.piece.get("flat") and not m.get("low"): _cast(_air, m)
 		elif m.kind == "swell":
 			var y := 353.0 * (1.0 - t)

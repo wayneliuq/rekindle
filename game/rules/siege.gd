@@ -3545,6 +3545,27 @@ static func field_clear(s: Dictionary) -> bool:
 	return (not s.queue.size()) and (not s.enemies.any(func(e): return (not e.dead)))
 
 
+## What is still to be fought of the waves on the road: 1 for each enemy at full health, 5 for a boss. An enemy that splits
+## counts what comes out of it too.
+static func road_left(s: Dictionary) -> float:
+	var left := 0.0
+	for list in [s.enemies, s.queue]:
+		for e in list:
+			if e.dead: continue
+			var size := 5.0 if e.get("boss") else (0.3 if e.get("shard") else 1.0)
+			left += size * clampf(e.hp / e["max"], 0.0, 1.0)
+			if e.get("shatter"): left += 0.3 * ceilf(e.shatter)
+	return left
+
+
+## How much of the waves on the road is done, 0 to 1.
+static func road_done(s: Dictionary) -> float:
+	if field_clear(s): return 1.0 if s.wave > 0.0 else 0.0
+	var all := 0.0
+	for k in J.nn(s.get("road"), {}): all += s.road[k]
+	return clampf(1.0 - road_left(s) / all, 0.0, 0.99) if all > 0.0 else 0.0
+
+
 ## The highest wave whose enemies are all gone.
 static func cleared_wave(s: Dictionary) -> float:
 	var lo: float = s.wave + 1.0
@@ -3627,10 +3648,17 @@ static func call_wave(s: Dictionary) -> bool:
 	s.skipHurt = false
 	var dare: bool = s.sp.dareOn and ((fmod((s.wave + 1.0), 10.0)) != 0.0)
 	s.sp.dareOn = false
+	if not one_pace:  # the recordings of the web game know no such count
+		if early:  # waves that are done leave the count when the next one comes
+			s.road = J.dflt(s, "road", {})
+			for k in s.road.keys(): if not J.nn(s.get("wg"), {}).has(k): s.road.erase(k)
+		else: s.road = {}
+	var before := road_left(s)
 	spawn_batch(s, 1.0)
 	Ledger.top(s.led, "mx:wave", s.wave)
 	if dare:
 		dare_wave(s)
+	if not one_pace: s.road[J.k(s.wave)] = road_left(s) - before
 	s.sp.calls += 1.0
 	s.chain = 0.0
 	s.ownHedge = null
