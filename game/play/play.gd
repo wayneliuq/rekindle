@@ -412,7 +412,7 @@ func refresh() -> void:
 	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
 	hand.set_cards(_hand_view())
-	if field.chosen and (ended or not Heroes.here(s) or discarding): _pick_hero(false)
+	if field.chosen and (ended or discarding): _pick_hero(false)
 	elif field.chosen: hero.show_hero(s)
 	if not ended:
 		_bonus_check()

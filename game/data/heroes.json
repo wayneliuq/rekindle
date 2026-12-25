@@ -12,7 +12,7 @@
    "Attack": "Hits every enemy nearby with a sweep of the lantern: Soak 2.",
    "Trait": "Holds up to 3 enemies in place.",
    "Mana": "1 every 8s, for the spells Tallis brings along.",
-   "Health": "Badly hurt, Tallis walks home to rest. At 0% Tallis sits out until the next wave."
+   "Health": "Badly hurt, Tallis flies home as a light to rest. At 0% Tallis sits out until the next wave."
   },
   "skills": [
    {
@@ -61,7 +61,7 @@
    "Attack": "Lobs molten glass at the toughest enemy, until that enemy falls: Burn 1.",
    "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
    "Mana": "1 every 7s, for the spells Brask brings along.",
-   "Health": "Badly hurt, Brask walks home to rest. At 0% Brask sits out this wave and the next."
+   "Health": "Badly hurt, Brask flies home as a light to rest. At 0% Brask sits out this wave and the next."
   },
   "skills": [
    {
@@ -109,7 +109,7 @@
    "Attack": "Pricks every enemy nearby.",
    "Trait": "The hedge stops enemies, gives them Thorns 1 and Grows each wave Nye stays. A broken hedge comes back with the next wave, small again.",
    "Mana": "1 every 6s, for the spells Nye brings along.",
-   "Health": "Badly hurt, Nye walks home to rest. At 0% Nye sits out until the next wave."
+   "Health": "Badly hurt, Nye flies home as a light to rest. At 0% Nye sits out until the next wave."
   },
   "skills": [
    {
@@ -159,7 +159,7 @@
    "Attack": "Lays a charge on the road every 4s, up to 5. An enemy who steps on one sets off a blast.",
    "Trait": "Charges stay on the road between waves.",
    "Mana": "1 every 7s, for the spells Garrow brings along.",
-   "Health": "Badly hurt, Garrow walks home to rest. At 0% Garrow sits out until the next wave."
+   "Health": "Badly hurt, Garrow flies home as a light to rest. At 0% Garrow sits out until the next wave."
   },
   "skills": [
    {
@@ -209,7 +209,7 @@
    "Attack": "Tolls every 3s and hits every enemy in a wide circle.",
    "Trait": "Each aimed spell you cast also lands around Vesper, for 30% damage.",
    "Mana": "1 every 5s, for the spells Vesper brings along.",
-   "Health": "Badly hurt, Vesper walks home to rest. At 0% Vesper sits out until the next wave."
+   "Health": "Badly hurt, Vesper flies home as a light to rest. At 0% Vesper sits out until the next wave."
   },
   "skills": [
    {
@@ -309,7 +309,7 @@
    "Attack": "Sets down a clockwork that copies your highest-level turret at 40% strength, equips included.",
    "Trait": "Sent elsewhere, Odile takes the clockwork along.",
    "Mana": "1 every 8s, for the spells Odile brings along.",
-   "Health": "Badly hurt, Odile packs up and walks home to rest. At 0% Odile sits out until the next wave."
+   "Health": "Badly hurt, Odile packs up and flies home as a light to rest. At 0% Odile sits out until the next wave."
   },
   "skills": [
    {
@@ -359,7 +359,7 @@
    "Attack": "Never attacks.",
    "Trait": "Heals 3% each second.",
    "Mana": "1 every 6s, for the spells Marl brings along.",
-   "Health": "Badly hurt, Marl walks home to rest. At 0% Marl sits out until the next wave."
+   "Health": "Badly hurt, Marl flies home as a light to rest. At 0% Marl sits out until the next wave."
   },
   "skills": [
    {
@@ -409,7 +409,7 @@
    "Attack": "Throws knives at the closest enemy.",
    "Trait": "Throws every card you discard at the enemy with the most health, harder for costly cards. The first one each wave is back in your hand with the next wave.",
    "Mana": "1 every 7s, for the spells Dace brings along.",
-   "Health": "Badly hurt, Dace walks home to rest. At 0% Dace sits out until the next wave."
+   "Health": "Badly hurt, Dace flies home as a light to rest. At 0% Dace sits out until the next wave."
   },
   "skills": [
    {
@@ -459,7 +459,7 @@
    "Attack": "Throws a flask every 2.5s that splashes on enemies.",
    "Trait": "The flask gives what your last card stands for: Soak for Water, Burn for Fire, Thorns for Earth, Drag for the others.",
    "Mana": "1 every 6s, for the spells Linnet brings along.",
-   "Health": "Badly hurt, Linnet walks home to rest. At 0% Linnet sits out until the next wave."
+   "Health": "Badly hurt, Linnet flies home as a light to rest. At 0% Linnet sits out until the next wave."
   },
   "skills": [
    {
@@ -509,7 +509,7 @@
    "Attack": "The falcon strikes one enemy anywhere on the map every 1.8s.",
    "Trait": "Swift and ranged enemies come first, then the one closest to your fortress.",
    "Mana": "1 every 7s, for the spells Wren brings along.",
-   "Health": "Badly hurt, Wren rests by the gate. At 0% Wren sits out until the next wave."
+   "Health": "Badly hurt, Wren flies home as a light to rest. At 0% Wren sits out until the next wave."
   },
   "skills": [
    {
@@ -559,7 +559,7 @@
    "Attack": "The drum hits every enemy nearby.",
    "Trait": "Each wave you call early makes all turrets attack 5% faster, up to 30%. A wave called onto a clear road ends the beat.",
    "Mana": "1 every 9s, for the spells Edda brings along.",
-   "Health": "Badly hurt, Edda walks home to rest. At 0% Edda sits out until the next wave."
+   "Health": "Badly hurt, Edda flies home as a light to rest. At 0% Edda sits out until the next wave."
   },
   "skills": [
    {
