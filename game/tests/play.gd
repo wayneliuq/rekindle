@@ -54,6 +54,12 @@ func pictures() -> void:
 			if file.ends_with(".gd"): for m in asked.search_all(FileAccess.get_file_as_string(folder + file)): signs.append(m.get_string(1))
 	for name in signs:
 		if not ResourceLoader.exists(Art.DIR + "icons/%s.png" % name): wrong("no sign called " + name)
+	for tune in Cards.REALMS.size():
+		if not ResourceLoader.exists("res://sound/music-%s.ogg" % preload("res://play/play.gd").TUNE[tune]): wrong("no music for realm %d" % (tune + 1))
+	for file in ["res://play/play.gd", "res://play/field.gd"]:
+		for line in FileAccess.get_file_as_string(file).split("\n"):
+			if line.contains("Sound.play("): for m in RegEx.create_from_string("\"([a-z]+(?:-[a-z]+)*)\"[,\\])}]").search_all(line.get_slice("Sound.play(", 1)):
+				if not ResourceLoader.exists("res://sound/%s.ogg" % m.get_string(1)) and not line.contains("get(\"" + m.get_string(1)): print("     maybe no sound called ", m.get_string(1), ": ", line.strip_edges().left(120))
 	for realm in Cards.REALMS.size():
 		for file in ["map.webp", "hall.webp", "height.png"]:
 			if not ResourceLoader.exists("res://art/realm%d/%s" % [realm + 1, file]): wrong("realm %d has no %s" % [realm + 1, file])

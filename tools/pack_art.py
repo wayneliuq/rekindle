@@ -425,6 +425,12 @@ for n, make in enumerate((realm1, realm2, realm3, realm4)):
     if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
 if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
+if "marks" in sys.argv[3:]:  # only the marks of conditions
+    r = Realm.__new__(Realm)
+    r.home, r.out = "realm1", ROOT / "game/art/realm1"
+    r.man = json.loads((r.out / "manifest.json").read_text())
+    r.marks(PREMIUM / "marks")
+    r.done()
 if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
 if "powerhouses" in sys.argv[3:] or not sys.argv[3:]: powerhouses()
 if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()

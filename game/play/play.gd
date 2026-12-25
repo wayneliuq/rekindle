@@ -3,6 +3,7 @@ extends Control
 ## plays and opens the panels. All rules are in rules/, all drawing is in field.gd, hand.gd, hud.gd and card.gd.
 
 const SIEGE_KEY := "rekindle-siege-v1"
+const TUNE := ["coast", "glass", "hedge", "fells"]  ## each realm's music
 const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
 
 var d: Dictionary
@@ -320,7 +321,7 @@ func _process(real: float) -> void:
 		refresh()
 	if s.fort.hp < _fort: Sound.play("hurt")
 	_fort = s.fort.hp
-	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else ["coast", "glass", "hedge"][s.realm])
+	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else TUNE[s.realm])
 	_tell_news(real)
 	_tell_line(real)
 	_pass_t += real

@@ -524,7 +524,7 @@ static func _element(name: String) -> String:
 ## A spell's hit on a circle of ground.
 func _burst(name: String, at: Vector2, r: Vector2) -> void:
 	var element := _element(name)
-	Sound.play({ "Water": "water-spell", "Fire": "fire-spell", "Earth": "earth-spell", "Frost": "water-spell" }.get(element, "spell"))
+	Sound.play({ "Water": "water-spell", "Fire": "fire-spell", "Earth": "earth-spell", "Frost": "frost-spell" }.get(element, "spell"))
 	var piece := Art.prop("spell:" + name)
 	if piece.has("fps"):
 		if not s.rains.any(func(x): return x.name == name):

@@ -3818,6 +3818,33 @@
     }
    },
    "flat": false
+  },
+  "mark:ice": {
+   "file": "props/mark-ice.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 103.0,
+   "ay": 173.8,
+   "unit": 9.6
+  },
+  "mark:chill": {
+   "file": "props/mark-chill.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 69.0,
+   "ay": 91.3,
+   "unit": 9.6
+  },
+  "mark:snow": {
+   "file": "props/mark-snow.webp",
+   "cols": 8,
+   "rows": 2,
+   "frames": 16,
+   "ax": 252.0,
+   "ay": 185.9,
+   "unit": 9.6
   }
  },
  "standins": []
