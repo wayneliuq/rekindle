@@ -65,7 +65,7 @@ static func boot() -> void:
 #   /** permanent rank per card, 1 to 3 */ ranks: Record<string, number>;
 #   shards: number;
 #   /** packs opened per theme since the last Rare in it */ dry: Record<string, number>;
-#   packs: number; freePack: boolean; /** free packs won from realm bosses, not opened yet */ wonPacks: number;
+#   packs: number; freePack: boolean; /** free packs won from realm bosses, not opened yet */ wonPacks: number; /** how many of them hold a sure Rare */ rarePacks: number;
 #   /** the deck for the next siege (30 cards) */ deck: string[];
 #   offer: { day: string; cards: { name: string; price: number; sold: boolean }[] } | null;
 #   skills: Record<string, number>; paidRespecs: number; freeRespec: boolean;
@@ -90,6 +90,7 @@ static func new_meta() -> Dictionary:
 		"packs": 0.0,
 		"freePack": false,
 		"wonPacks": 0.0,
+		"rarePacks": 0.0,
 		"deck": J.slice(Cards.STARTER_DECK),
 		"offer": null,
 		"skills": {},

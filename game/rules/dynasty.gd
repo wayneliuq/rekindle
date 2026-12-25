@@ -104,6 +104,7 @@ static func new_dynasty() -> Dictionary:
 		"run": "",
 		"gemsPaid": [],
 		"packsPaid": [],
+		"omens": Prizes.fresh(),
 		"realmBest": [],
 		"led": Ledger.new_led_book(),
 		"deeds": {},
@@ -165,6 +166,7 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	d.xp += xp
 	d.embers += embers
 	d.embTotal += embers
+	Prizes.reach(d, s)
 	d.sieges += 1.0
 	d.meta.emberEarned += embers
 	var shards: float = J.rnd(J.nn(J.g(s.sp, "shards"), 0.0))
@@ -364,6 +366,7 @@ static func reincarnate(d: Dictionary, line, seed_: float) -> String:
 	d.realmsCleared = 0.0
 	d.castleIx = 0.0
 	d.lastFall = {}
+	d.omens = Prizes.fresh()
 	d.meta.skills = {}
 	d.meta.freeRespec = true
 	d.meta.extraRespec = J.t(J.g(d.meta.gemUps, "respec"))

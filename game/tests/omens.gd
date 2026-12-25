@@ -16,7 +16,7 @@ func ok(what: String, yes: bool) -> void:
 func _init() -> void:
 	J.boot()
 	var args := OS.get_cmdline_user_args()
-	if args.is_empty() or args[0] == "cases": for case in [plain, payday, helping, chairs, slate, giants, toy, sneak, feet, variety, twins, twins_more, smith, star]: case.call()
+	if args.is_empty() or args[0] == "cases": for case in [plain, payday, helping, chairs, slate, giants, toy, sneak, feet, variety, twins, twins_more, smith, star, prizes]: case.call()
 	for i in Omens.ORDER.size(): if args.is_empty() or (args[0] == "castles" and i % int(args[2]) == int(args[1])): whole(Omens.ORDER[i])
 	print("omens: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -162,7 +162,7 @@ func chairs() -> void:
 	e.lock = 0.0
 	e.lockUid = a.uid
 	e.tgt = 1.0
-	call_(s, 3)
+	call_(s, int(Omens.CHAIRS_EVERY) - 2)
 	ok("Musical Chairs: nobody is marked yet", Omens.marked(s).is_empty())
 	call_(s)
 	var two := Omens.marked(s)
@@ -175,11 +175,12 @@ func chairs() -> void:
 	ok("Musical Chairs: no enemy goes on hitting the wrong one", e.tgt == null and e.lock == null)
 	Omens.swap(s, 0, 1)
 	call_(s)
-	ok("Musical Chairs: the marked ones swap with the 5th wave", is_same(s.slots[1], a) and is_same(s.slots[0], b))
+	ok("Musical Chairs: the marked ones swap with the next wave", is_same(s.slots[1], a) and is_same(s.slots[0], b))
+	ok("Musical Chairs: and rest a while", a.restUntil == s.t + Omens.BREATH and b.restUntil == a.restUntil)
 	# one with a Root Anchor stays, so does a Seed
 	var anchor = Cards.CARDS.filter(func(c): return J.g(Cards.FX.get(c.name), "anchor"))[0].name
 	put(s, anchor, 1.0)
-	call_(s, 4)
+	call_(s, int(Omens.CHAIRS_EVERY) - 1)
 	ok("Musical Chairs: Root Anchor holds its turret, and with one left nothing moves", Omens.marked(s).is_empty())
 	put(s, "Bramble Seed", 2.0)
 	ok("Musical Chairs: a Seed isn't asked to move", s.slots[2].get("sowAt") == null or Omens.marked(s).is_empty())
@@ -214,8 +215,8 @@ func slate() -> void:
 	var old: Array = s.hand.duplicate()
 	var n: float = s.deck.size()
 	Siege.call_wave(s)
-	ok("Clean Slate: as many new cards as you held, one more, and the one of the wave", s.hand.size() == 7 and not s.hand.any(func(c): return old.any(func(o): return o.uid == c.uid)))
-	ok("Clean Slate: the old ones lie in the discard pile, plain again", s.discard.size() == 5 and s.discard.all(func(c): return c.disc == 0.0 and J.nn(c.get("rip"), 0.0) == 0.0) and s.deck.size() == n - 7)
+	ok("Clean Slate: as many new cards as you held, and the one of the wave", s.hand.size() == 6 and not s.hand.any(func(c): return old.any(func(o): return o.uid == c.uid)))
+	ok("Clean Slate: the old ones lie in the discard pile, plain again", s.discard.size() == 5 and s.discard.all(func(c): return c.disc == 0.0 and J.nn(c.get("rip"), 0.0) == 0.0) and s.deck.size() == n - 6)
 	# the deck runs out: nobody loses a card
 	s = siege("slate")
 	s.deck = s.deck.slice(0, 2)
@@ -227,11 +228,11 @@ func slate() -> void:
 	one.hand[0].vanish = true
 	var id: float = one.hand[0].uid
 	Siege.call_wave(one)
-	ok("Clean Slate: a card that isn't part of your deck stays", one.hand.any(func(c): return c.uid == id) and one.hand.size() == 7)
+	ok("Clean Slate: a card that isn't part of your deck stays", one.hand.any(func(c): return c.uid == id) and one.hand.size() == 6)
 	s = siege("slate")
 	s.hand = []
 	Siege.call_wave(s)
-	ok("Clean Slate: an empty hand gets one and the card of the wave", s.hand.size() == 2)
+	ok("Clean Slate: an empty hand gets the card of the wave", s.hand.size() == 1)
 	s = siege("slate")
 	while s.hand.size() < s.handMax - Siege.call_draws(s): Siege.draw_one(s)
 	Siege.call_wave(s)
@@ -257,9 +258,9 @@ func giants() -> void:
 		ok("Giants and Mice: %d enemies, as shown" % small.size(), s.queue.filter(func(e): return not e.get("boss")).size() == p.mobs)
 		var hp: float = small.reduce(func(a, e): return a + e.max / (Num.N.rangedHp if e.get("ranged") else 1.0), 0.0)
 		var part: float = small.size() / p.mobs
-		ok("Giants and Mice: together a little weaker than ever", is_equal_approx(hp, norm * Num.mobs_in(s.wave) * part * Omens.LIGHT))
+		ok("Giants and Mice: together as strong as ever", is_equal_approx(hp, norm * Num.mobs_in(s.wave) * part * Omens.TOUGH))
 		ok("Giants and Mice: and worth as much", is_equal_approx(small.reduce(func(a, e): return a + e.pay, 0.0), Num.mobs_in(s.wave) * part))
-		if s.wave == 10.0: ok("Giants and Mice: a boss stays as it is", s.queue.filter(func(e): return e.get("boss"))[0].max == plain_.queue.filter(func(e): return e.get("boss"))[0].max)
+		if s.wave == 10.0: ok("Giants and Mice: a boss is as under any Omen", is_equal_approx(s.queue.filter(func(e): return e.get("boss"))[0].max, plain_.queue.filter(func(e): return e.get("boss"))[0].max * Omens.TOUGH))
 	ok("Giants and Mice: a head start pays the same", Siege.ahead_mana(20.0) == 40.0)
 
 
@@ -270,7 +271,7 @@ func toy() -> void:
 	ok("New Toy: the last one built", Omens.toy(s) == 1)
 	var now := Siege.tower_dps(s, 1)
 	put(s, "Water Cannon", 2.0)
-	ok("New Toy: 75% more damage, and only for one", is_equal_approx(now, Siege.tower_dps(s, 1) * Omens.TOY) and Omens.toy(s) == 2)
+	ok("New Toy: more damage for one, less for the others", is_equal_approx(now * Omens.SULK, Siege.tower_dps(s, 1) * Omens.TOY) and Omens.toy(s) == 2)
 	var shown = Siege.drop_preview(s, 0.0, "Archer Loft")
 	put(s, "Archer Loft", 0.0)
 	ok("New Toy: leveling up counts as building", Omens.toy(s) == 0)
@@ -327,7 +328,7 @@ func sneak() -> void:
 	var again = Siege.load_siege(Siege.save_siege(s))
 	ok("Sneak Preview: a save keeps it", again.enemies[0].gone and again.omen == "sneak")
 	run(s, 30.0)
-	ok("Sneak Preview: and is gone", s.enemies.is_empty() and Omens.hurt_before(s, 10.0, 0) == 1.0 - Omens.HAD_ENOUGH)
+	ok("Sneak Preview: and is gone", s.enemies.is_empty() and is_equal_approx(Omens.hurt_before(s, 10.0, 0), 1.0 - Omens.HAD_ENOUGH))
 	# the one who harms nobody waits
 	s = siege("sneak")
 	put(s, "Archer Loft", 0.0)
@@ -385,7 +386,7 @@ func variety() -> void:
 	s.mana = 5.0
 	s.hand = [Siege.inst(s, "Archer Loft")]
 	Siege.play(s, 0.0, 0.0)
-	ok("Variety Show: the same type costs 1 more", of.call("Spray Tower") == Cards.CARD["Spray Tower"].cost + 1.0)
+	ok("Variety Show: the same type costs more", of.call("Spray Tower") == Cards.CARD["Spray Tower"].cost + Omens.SAME)
 	ok("Variety Show: another costs 1 less, never under 1", of.call("Spike Pit") == maxf(1.0, pit - 1.0))
 	put(s, "Tide Lens", 0.0)
 	ok("Variety Show: it goes by the last card", of.call("Archer Loft") == maxf(1.0, loft - 1.0))
@@ -396,6 +397,18 @@ func variety() -> void:
 	s.sp.freeNext = true
 	ok("Variety Show: a free card stays free", of.call("Tide Lens") == 0.0)
 	s.sp.freeNext = false
+	s.hand = [Siege.inst(s, "Glass Obelisk")]
+	s.mana = 4.0
+	Siege.play(s, 0.0, 1.0)
+	s = siege("variety", { "seed": 9.0 })
+	var plain_ := siege("", { "seed": 9.0 })
+	var alone := range(1, 5).map(func(w): return Siege.roll_plan(plain_, float(w)).signs)
+	ok("Variety Show: the first waves have a sign each %s" % [s.plans.map(func(p): return p.signs)], alone.all(func(x): return x.is_empty()) and s.plans[0].signs.size() == 1)
+	for w in range(1, 41):
+		var p := Omens.signs(s, { "w": float(w), "signs": ["swift", "elite"] })
+		if p.signs.size() != 3 or J.set_of(p.signs).size() != 3: ok("Variety Show: always one more, never the same twice", false)
+	s.plan = null
+	s = siege("variety")
 	s.hand = [Siege.inst(s, "Glass Obelisk")]
 	s.mana = 4.0
 	Siege.play(s, 0.0, 1.0)
@@ -412,7 +425,7 @@ func twins() -> void:
 	var u: Dictionary = s.slots[spot]
 	ok("Two for One: the twin stands where the drag showed it", spot > 0 and u.card.name == "Archer Loft" and s.slots.filter(func(x): return x != null).size() == 2)
 	ok("Two for One: both have half the health", absf(t.max - plain_.slots[0].max * 0.5) <= 1.0 and u.max == t.max and u.hp == u.max)
-	ok("Two for One: and all the damage", is_equal_approx(Siege.tower_dps(s, 0), Siege.tower_dps(plain_, 0)))
+	ok("Two for One: and their share of the damage", is_equal_approx(Siege.tower_dps(s, 0), Siege.tower_dps(plain_, 0) * Omens.SHARED))
 	put(s, "Archer Loft", spot)
 	ok("Two for One: a card on either levels up both", t.lvl == 2.0 and u.lvl == 2.0 and u.hp == u.max and s.slots.filter(func(x): return x != null).size() == 2)
 	put(s, "Tide Lens", 0.0)
@@ -517,7 +530,7 @@ func star() -> void:
 	for id in Heroes.POST:
 		var s := siege("star", { "hero": true, "heroId": id })
 		var p := siege("", { "hero": true, "heroId": id })
-		ok("Main Character: %s hits twice as hard with the same health" % id, is_equal_approx(s.hero.max, p.hero.max) and is_equal_approx(s.eff.heroDmg, p.eff.heroDmg * 2.0))
+		ok("Main Character: %s has its strength" % id, is_equal_approx(s.hero.max, p.hero.max * Omens.STAR) and is_equal_approx(s.eff.heroDmg, p.eff.heroDmg * Omens.STAR))
 		put(s, "Archer Loft", 0.0)
 		s.slots[0].cd = 1e9
 		var e := foe(s, { "y": Heroes.at(s) + 3.0, "hp": 1e12, "max": 1e12, "swift": true })
@@ -547,7 +560,76 @@ func star() -> void:
 	s = siege("star", { "hero": true })
 	var top: float = s.hero.max
 	Siege.study(s, { "Wellspring": 1.0 }, {}, {}, {})
-	ok("Main Character: a skill learned meanwhile keeps the strength", is_equal_approx(s.hero.max, top) and is_equal_approx(s.eff.heroDmg, 2.0))
+	ok("Main Character: a skill learned meanwhile keeps the strength", is_equal_approx(s.hero.max, top) and is_equal_approx(s.eff.heroDmg, Omens.STAR))
+
+
+# ---------------- between sieges ----------------
+func prizes() -> void:
+	var d := Dynasty.new_dynasty()
+	var deck: Array = Cards.STARTER_DECK
+	ok("Prizes: nothing before the third siege", not Prizes.due(d))
+	d.sieges = 2.0
+	ok("Prizes: then Omens", Prizes.due(d))
+	var first := Prizes.offer(d, deck, true)
+	ok("Prizes: three different new ones", first.size() == 3 and J.set_of(first).size() == 3)
+	ok("Prizes: closing the game changes nothing", Prizes.offer(Dynasty.load_dynasty(J.json(d)), deck, true) == first)
+	ok("Prizes: a deck without Equips is never offered the smith", not Prizes.offer(d, ["Archer Loft"], false).any(func(id): return id in ["smith", "star"]) and d.omens.offer.size() == 3)
+	d.omens.for = -1.0
+	# one siege after another: what isn't finished comes back, the rest is new
+	var met := []
+	for n in 4:
+		var on := Prizes.offer(d, deck, true)
+		ok("Prizes: siege %d offers the unfinished one and three new ones" % n, on.size() == (3 if n == 0 else 4) and (n == 0 or on[0] == met[-1]) and not on.slice(on.size() - 3).any(func(id): return met.has(id)))
+		Prizes.choose(d, on[-1])
+		met.append(on[-1])
+		d.sieges += 1.0
+	Prizes.choose(d, "")
+	ok("Prizes: a siege without an Omen forgets nothing", Prizes.offer(d, deck, true)[0] == met[-1])
+	for id in Omens.ORDER.slice(0, 11): d.omens.marks[id] = d.omens.marks.get(id, 0.0)
+	d.sieges += 1.0
+	ok("Prizes: with too few new ones, unfinished ones come back", Prizes.offer(d, deck, true).size() == 4)
+	# marks
+	d = Dynasty.new_dynasty()
+	d.sieges = 2.0
+	Prizes.choose(d, "toy")
+	var s := siege("toy", { "ahead": 31.0 })
+	s.wave = 49.0
+	ok("Prizes: wave 49 is too early", Prizes.reach(d, s).is_empty())
+	s.wave = 50.0
+	ok("Prizes: 20 waves past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
+	ok("Prizes: once", Prizes.reach(d, s).is_empty())
+	s = Siege.load_siege(Siege.save_siege(s))
+	s.wave = 200.0
+	ok("Prizes: the others all at once, if need be", Prizes.reach(d, s).size() == 4 and Prizes.finished(d, "toy") and d.meta.wonPacks == 2.0 and d.meta.rarePacks == 1.0 and d.omens.picks.size() == 2)
+	d.omens.for = -1.0
+	ok("Prizes: a finished one isn't offered again", not Prizes.offer(d, deck, true).has("toy"))
+	# relics
+	for n in 2:
+		var three := Prizes.relic_offer(d)
+		ok("Prizes: three relics to choose from", three.size() == 3 and three == Prizes.relic_offer(d) and not three.any(func(id): return d.omens.relics.has(id)))
+		Prizes.take_relic(d, three[0])
+	ok("Prizes: both come along", d.omens.carry.size() == 2 and Prizes.relic_offer(d).is_empty())
+	d.omens.relics = ["coin", "spyglass", "feather", "lantern"]
+	d.omens.carry = ["coin", "spyglass", "feather"]
+	Prizes.swap(d, "lantern")
+	ok("Prizes: a fourth takes the place of the first", d.omens.carry == ["spyglass", "feather", "lantern"])
+	# a siege with every relic, one by one: as if it had been found there, also after learning a skill
+	for h in Spoils.HEIRLOOMS:
+		var a := siege("", { "hero": true, "relics": [h.id] })
+		var b := siege("", { "hero": true })
+		Spoils.add_heir(b, h.id)
+		ok("Prizes: %s works from the start" % h.name, a.sp.heirs == [h.id] and a.eff == b.eff and a.manaMax == b.manaMax and a.padPicks == b.padPicks and a.skip == b.skip)
+		for x in [a, b]: Siege.study(x, { "Wellspring": 1.0 }, {}, {}, {})
+		ok("Prizes: %s stays when a skill is learned" % h.name, a.eff == b.eff and a.manaMax == b.manaMax and a.padPicks == b.padPicks)
+	# a reincarnation
+	d.level = Meta.level_cap(d.meta)
+	d.meta.realms = 3.0
+	if Dynasty.can_reincarnate(d):
+		Dynasty.reincarnate(d, null, 1.0)
+		ok("Prizes: a new life starts without relics and marks, with Omens from the first siege", d.omens == Prizes.fresh() and Prizes.due(d))
+	var old := J.parse(J.json(Dynasty.new_dynasty())) as Dictionary
+	old.erase("omens")
+	ok("Prizes: a save from before Omens loads", Dynasty.load_dynasty(J.json(old)).omens == Prizes.fresh())
 
 
 # ---------------- whole castles ----------------

@@ -1425,7 +1425,8 @@ func _draw_pad(i: int) -> void:
 	var at := pad_px(i) + Vector2(0, 13 * k)
 	var parts := []
 	if _moves.has(i): return
-	if t: parts = [["damage", _nums.get(i, ""), GOLD if Omens.toy(s) == i else Look.PAPER]]
+	if t and t.get("restUntil", 0.0) > s.t: parts = [["asleep", "%ds" % ceili(t.restUntil - s.t)]]
+	elif t: parts = [["damage", _nums.get(i, ""), GOLD if Omens.toy(s) == i else Look.PAPER]]
 	elif Siege.trap_on(f): parts = [["timer", J.s(f.left)]]
 	else: parts = [["asleep", J.s(Siege.waves_to_go(s, f))], ["timer", J.s(f.left)]]
 	var gear: Array = t.equips if t else J.arr(f.get("gear"))

@@ -408,9 +408,10 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.slots = s.padIds.map(func(_u0): return null)
 	s.back = s.padIds.map(func(_u0): return null)
 	if not one_pace: s.effBase = s.eff.duplicate(true)
-	if o.get("omen") and not one_pace: Omens.begin(s, o.omen)
+	if o.get("omen") and not one_pace: Omens.begin(s, o.omen, o.get("ahead", 1.0))
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
 	Omens.effects(s)
+	if not one_pace: Prizes.bring(s, J.arr(o.get("relics")))
 	s.padPicks = minf((map0.sites.size() - map0.start.size()), s.eff.padPicks)
 	var r_: float = o.get("rebirths") if o.get("rebirths") != null else 0.0
 	s.mult *= J.pw(Num.heritage_dmg(), r_)  # Heritage: every reincarnation keeps about level 10's damage for good
@@ -3742,7 +3743,7 @@ static func spawn_batch(s: Dictionary, size: float) -> void:
 ## The boss of wave w, the i-th of them, halfway through the wave that comes now.
 static func _big(s: Dictionary, w: float, i: int, b: Dictionary) -> Dictionary:
 	var m: Dictionary = mob(s, w, ((s.t + (Num.N.spawnWindow * 0.5)) + (i * 0.8)))
-	m["max"] = (m["max"] * b.hp) * (1.2 if has_line(s, "Stormborn") else 1.0)
+	m["max"] = (m["max"] * b.hp) * (1.2 if has_line(s, "Stormborn") else 1.0) * (Omens.GRAND if Omens.on(s, "sneak") else 1.0)
 	m.hp = m["max"]
 	m.atk = m.atk * Num.N.bossAtk
 	m.swift = J.t(b.get("swift"))
@@ -3756,7 +3757,7 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 	var hp: float = (Num.mob_hp(w) * J.pw(Num.N.realmHp, s.realm)) * lm
 	var atk: float = Num.mob_atk(w) * J.pw(Num.N.realmAtk, s.realm)
 	var paths: float = RealmMap.map_of(s.realm).paths.size()
-	return {
+	var e := {
 		"y": Num.N.lane,
 		"x": (0.1 + (s.r.next() * 0.8)),
 		"path": (s.r.pick(paths) if (paths > 1.0) else 0.0),
@@ -3773,6 +3774,8 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 		"blocked": false,
 		"soaked": false,
 	}
+	if s.get("omen"): Omens.harden(s, e)
+	return e
 
 
 ## How fast each kind of enemy walks, beside being Swift or slowed. The web game had one pace for all; its recordings are
@@ -3784,8 +3787,8 @@ static var one_pace := false
 
 ## An enemy's own pace: its kind's, and up to 6% more or less for each of them. Bosses keep theirs.
 static func gait(e: Dictionary) -> float:
-	if one_pace or e.get("boss"): return 1.0
-	return GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
+	if one_pace or e.get("boss"): return e.get("hurry", 1.0)
+	return e.get("hurry", 1.0) * GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
 
 
 ## Where an enemy will be after `dt` seconds if it goes on as it went a moment ago.
@@ -5106,7 +5109,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 			extra_dmg *= s.eff.otherTowers
 	if s.sp.rallyUntil > s.t:
 		extra_dmg *= 1.5
-	if Omens.toy(s) == int(i): extra_dmg *= Omens.TOY
+	if s.get("omen"): extra_dmg *= Omens.strength(s, int(i), tu)
 	if c.get("moored", -1) == i: rate *= Heroes.MOORED
 	if not one_pace and s.lasting:
 		rate *= 1.0 + last_sum(s, "turretRate") + (last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
@@ -5336,6 +5339,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 							apply_on(s, e, fx.get("bellOn"), tu.uid)
 		if (shot_dmg <= 0.0) and (not fx.get("perBurn")):
 			continue
+		if tu.get("restUntil", 0.0) > s.t: continue  # Musical Chairs
 		# Heat: fires up to twice as fast over 8 s of firing, then Overheats for 3 s (Heat Sink: never)
 		# Heat: its own, or given by Bellows Pipe or Heat Sink (fix 2026-12-21: a card that boosts a keyword gives it)
 		if (((fx.get("heat") or no_overheat) or (heat_fast > 1.0)) or tu.get("heats")) or last_sum(s, "heat"):

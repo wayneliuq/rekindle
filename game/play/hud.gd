@@ -167,7 +167,7 @@ func _side() -> void:
 		var r := Rect2(24, y, 104, 94)
 		var n := Omens.count(s)
 		draw_style_box(Look.box(Look.INK, Look.GOLD, 4 if n in ["1", "0s"] else 3, 14), r.grow(3))
-		_i(Omens.SIGN[s.omen], r.position + Vector2(20 if n == "" else 4, 14), 64)
+		_i("omen-" + s.omen, r.position + Vector2(20 if n == "" else 4, 14), 64)
 		if n: _t(r.position + Vector2(82, 60), n.trim_suffix("s"), 40, Look.GOLD if n in ["1", "0s"] else Look.PAPER, null, 1)
 		_put(r.grow(8), "omen")
 		y += 116.0

@@ -164,7 +164,7 @@ func _take_cloud() -> void:
 	save()
 
 
-func start_siege(resume := false) -> void:
+func start_siege(resume := false, omen := "", ask := true) -> void:
 	ended = {}
 	_drag = -1.0
 	_ask = {}
@@ -179,7 +179,8 @@ func start_siege(resume := false) -> void:
 	else:
 		J.erase_text(SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
-		s = new_siege()
+		s = new_siege(J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen)
+		if ask and Prizes.due(d): s.askOmen = true
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(Words.titled(s.heroId), _hero().lines.arrive)
 	_bonus_seen = 0
 	_fort = s.fort.hp
@@ -194,10 +195,18 @@ func start_siege(resume := false) -> void:
 
 
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
-func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0))) -> Dictionary:
+func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen := "") -> Dictionary:
 	var m: Dictionary = d.meta
 	return Siege.new_siege({ "seed": seed_, "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
-		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d), "omen": d.get("omen", "") })
+		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d), "omen": omen, "relics": d.omens.carry })
+
+
+## The siege begins under this Omen, or under none.
+func begin(omen: String) -> void:
+	Prizes.choose(d, omen)
+	sheet.close()
+	start_siege(false, omen, false)
+	save()
 
 
 func next_castle() -> void:
@@ -268,6 +277,7 @@ func _show_fall(beaten: bool, moved := false) -> void:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
 		sheet.say("%.2f× damage" % pow(Num.N.dmgPerLevel, ended.levelsGained), 40, Look.GREEN)
 	sheet.totals([[J.s(ended.wave), "Best wave yet" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.shards), "Shards", "shards"]] if ended.shards else []))
+	if s.get("omen"): sheet._box.add_child(OmenPage.marks(d, s.omen, s.om.from, OmenPage.prize_page.bind(self)))
 	if d.sieges == 1.0: sheet.say(Words.titled("tallow") + ", has seen the fires. He joins you at your next castle.", 40, Look.SEA)
 	if beaten:
 		var info := Words.realm(d.realm)
@@ -304,7 +314,9 @@ func _process(real: float) -> void:
 	_hud_t += real
 	if _hud_t > 0.1:
 		_hud_t = 0.0
-		if not ended: Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
+		if not ended:
+			Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
+			for m in Prizes.reach(d, s): flash(OmenPage.title(m), "Won under %s" % Omens.NAME[s.omen], Look.GOLD)
 		refresh()
 	if s.fort.hp < _fort: Sound.play("hurt")
 	_fort = s.fort.hp
@@ -577,7 +589,9 @@ func _on_hud(what: String) -> void:
 				tip.beside(Art.spoil("relic", id), "[b]%s[/b]\n%s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
-		"omen": explain(Omens.NAME[s.omen], [Omens.SAY[s.omen]] + ([Omens.next(s) + "."] if Omens.next(s) else []))
+		"omen":
+			explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([Omens.next(s) + "."] if Omens.next(s) else []))
+			if s.om.has("from"): tip.add(OmenPage.marks(d, s.omen, s.om.from, OmenPage.prize_page.bind(self)))
 		"lasting": _show_card(arg, -1.0, s.lasting.map(func(l): return l.name))
 		_: _explain_counter(what)
 	refresh()
@@ -916,6 +930,9 @@ func _start_at(wave: float) -> void:
 
 
 func _bonus_check() -> void:
+	if s.get("askOmen"):
+		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible and not tip.visible: OmenPage.show(self)
+		return
 	if s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0:
 		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: _show_ahead()
 		return
