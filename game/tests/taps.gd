@@ -51,6 +51,29 @@ func find(words: String, n: Node = play) -> Control:
 	return null
 
 
+## A keyword inside something that can be chosen explains itself and chooses nothing. Everything else on it chooses.
+func keywords() -> void:
+	var got := { "word": 0, "press": 0, "both": 0 }
+	play.sheet.page()
+	var b: Button = play.sheet.offer(null, "A choice", "", Words.rules("Soak 1. Then more words that are no keyword.", 35), [], func(): got.press += 1, func(_w): got.word += 1)
+	await wait()
+	var r: RichTextLabel = b.find_children("*", "RichTextLabel", true, false)[0]
+	for x in range(10, 400, 20):
+		var was := got.duplicate()
+		var p := r.get_global_transform() * Vector2(x, 24)
+		var move := InputEventMouseMotion.new()
+		move.position = p
+		root.push_input(move, true)
+		await process_frame
+		at(p, true)
+		await process_frame
+		at(p, false)
+		await wait()
+		if got.word > was.word and got.press > was.press: got.both += 1
+	ok("a keyword in a choice explains itself and does not choose %s" % [got], got.word > 0 and got.press > 0 and got.both == 0)
+	play.sheet.close()
+
+
 func hero_card(c: Castle, id: String) -> Control:
 	return c._page.find_children("*", "Control", true, false).filter(func(n): return n is HeroCard and n.id == id and not n.is_queued_for_deletion())[0].get_parent()
 
@@ -106,6 +129,7 @@ func _run() -> void:
 	Prefs.v.calm = true
 	var c: Castle = play.castle
 	play.skip_lessons()
+	await keywords()
 	var d: Dictionary = play.d
 	d.level = 24.0; d.sieges = 6.0; d.embers = 5000.0; d.meta.emberEarned = 5000.0; d.meta.realms = 3.0; d.meta.shards = 90.0
 	d.titles = ["Keeper of the Coast"]

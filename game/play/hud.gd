@@ -12,6 +12,7 @@ var s: Dictionary
 var d: Dictionary
 var view := {}  ## what play.gd adds: speed, paused, call (big, kind), slow
 var _zones: Array = []
+var coming := { "deck": 0, "pile": 0 }  ## cards still flying to these counters (card_moves.gd)
 var _held := ""
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
@@ -46,6 +47,11 @@ func zone(what: String) -> Rect2:
 	for z in _zones:
 		if z[1] == what: return z[0]
 	return Rect2()
+
+
+## The middle of the deck's or the discard pile's sign.
+func counter(what: String) -> Vector2:
+	return zone(what).position + Vector2(30, 40)
 
 
 func _gui_input(ev: InputEvent) -> void:
@@ -247,9 +253,11 @@ func _mana(at: Vector2) -> void:
 		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, blue)
 		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
 		x += 160
-	for c in [["deck", "cards", str(s.deck.size())], ["pile", "rewind", str(s.discard.size())]]:
-		_i(c[1], Vector2(x, y + 10), 44, Color.WHITE if c[0] == "deck" else Color(0.7, 0.75, 0.8))
-		var w := _t(Vector2(x + 50, y + 46), c[2], 38, Look.PAPER if c[0] == "deck" else Look.DIM)
+	for c in [["deck", "cards", s.deck.size()], ["pile", "rewind", s.discard.size()]]:
+		var hit: float = _lit.get(c[0], 0.0)  # a card just arrived
+		var big := 44.0 * (1.0 + 0.4 * hit)
+		_i(c[1], Vector2(x + 22, y + 32) - Vector2(big, big) * 0.5, big, (Color.WHITE if c[0] == "deck" else Color(0.7, 0.75, 0.8)) * (1.0 + 0.6 * hit))
+		var w := _t(Vector2(x + 50, y + 46), str(maxi(0, c[2] - coming[c[0]])), 38, Look.PAPER if c[0] == "deck" else Look.DIM)
 		_put(Rect2(x - 8, y - 8, w + 72, 84), c[0])
 		x += w + 82
 	for i in s.sp.flasks.size():

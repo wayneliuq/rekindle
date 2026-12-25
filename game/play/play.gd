@@ -17,7 +17,7 @@ var _hud_t := 0.0
 var _save_t := 0.0
 var _pass_t := 0.0
 var _drag := -1.0  ## uid of the card being dragged
-var _ask := {}  ## a card that asks: uid, at, parts
+var _ask := {}  ## a card that asks: uid, at (on the map), px (on the screen), parts
 var _told: Array = []  ## lines a hero still has to say
 var _line_t := 0.0
 var place := []  ## the name and year of the castle that just fell
@@ -30,6 +30,7 @@ var _fort := 0.0  ## the fortress's health a moment ago
 var field := Field.new()
 var hud := Hud.new()
 var hand := Hand.new()
+var moves := CardMoves.new()  ## cards flying to the deck and the discard pile
 var ghost := CardFace.new()
 var sheet := Sheet.new()
 var castle := Castle.new()
@@ -53,8 +54,13 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Look.INK)
 	castle.play = self
 	guide.play = self
-	for n in [field, hud, hand, hero, banner, line, news, guide, ghost, sheet, castle, tip]: add_child(n)
-	for n in [field, hud]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for n in [field, hud, hand, hero, banner, line, news, guide, moves, ghost, sheet, castle, tip]: add_child(n)
+	for n in [field, hud, moves]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	moves.hud = hud
+	moves.hand = hand
+	hand.deck = hud.counter.bind("deck")
+	moves.field = field
+	moves.z_index = 45
 	ghost.z_index = 50
 	sheet.z_index = 60
 	castle.z_index = 65
@@ -181,6 +187,7 @@ func start_siege(resume := false) -> void:
 	_pick_hero(false)
 	hud.s = s
 	hud.d = d
+	moves.start(s)
 	guide.clear()
 	Art.forget_turrets(s.deck.map(func(c): return c.name))
 	refresh()
@@ -411,6 +418,7 @@ func _tell_news(real: float) -> void:
 func refresh() -> void:
 	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
+	if not sheet.visible and not castle.visible: moves.look(s)  # what changes behind a panel is seen once that closes
 	hand.set_cards(_hand_view())
 	if field.chosen and (ended or discarding): _pick_hero(false)
 	elif field.chosen: hero.show_hero(s)
@@ -760,10 +768,11 @@ func _on_drop(at: Vector2) -> void:
 		if spot == null: return
 		var fx = Siege.fx_of(s, c.name)
 		if fx.k == "spell" and (fx.get("choose") or fx.get("fuse")):
-			_ask = { "uid": c.uid, "at": spot, "parts": [] }
+			_ask = { "uid": c.uid, "at": spot, "px": at, "parts": [] }
 			_show_ask()
 			return
 		ok = Siege.play(s, i, -1.0, spot)
+		if ok: moves.put_down(c.uid, at)
 		if not ok: flash("You can't cast that now", _why_not(c), Look.CORAL)
 	else:
 		var near := field.target(at, c.name)
@@ -914,16 +923,17 @@ func _show_bonus() -> void:
 	for oi in p.offers.size():
 		var o: Dictionary = p.offers[oi]
 		var take := func() -> void: _take(oi)
+		var face := SpoilFace.of(s, o)
 		match o.t:
-			"card": sheet.offer(Art.card(o.name), o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), _with_cost(o.name), take, keyword, false, ["Borrowed"])
-			"temper": sheet.offer(Art.card(o.name), o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
-			"burn": sheet.offer(Art.card(o.name) if o.name else Art.icon("cards"), o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
+			"card": sheet.offer(face, o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), [], take, keyword, false, ["Borrowed"])
+			"temper": sheet.offer(face, o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
+			"burn": sheet.offer(face, o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
 			"heir":
 				var h: Dictionary = Spoils.HEIR[o.id]
-				sheet.offer(Art.spoil("relic", o.id), h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
+				sheet.offer(face, h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
-				sheet.offer(Art.spoil("flask", o.id), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
+				sheet.offer(face, f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
 	var shards := int(Spoils.worth(p))
 	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], func(): _take(-1))])
 
@@ -950,7 +960,7 @@ func _show_remove(oi: int) -> void:
 		var many := {}
 		for c in p[1]: many.get_or_add(c.name, []).append(c.uid)
 		for n in _in_order(many.keys()):
-			sheet.offer(Art.card(n), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", _with_cost(n), func(): _take(oi, { "uid": many[n][0] }))
+			sheet.offer(SpoilFace.of(s, { "t": "card", "name": n }), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", [], func(): _take(oi, { "uid": many[n][0] }))
 	sheet.act(Look.button("Back", _show_bonus))
 
 
@@ -1037,6 +1047,10 @@ func _show_ask() -> void:
 func _play_ask(pick: Dictionary) -> void:
 	var i := _index(_ask.uid)
 	var at = _ask.at
+	var uid: float = _ask.uid
+	var px: Vector2 = _ask.px
 	sheet.close()
-	if i >= 0 and Siege.play(s, i, -1.0, at, pick): save()
+	if i >= 0 and Siege.play(s, i, -1.0, at, pick):
+		moves.put_down(uid, px)
+		save()
 	refresh()
