@@ -64,6 +64,12 @@ func kits(c: Castle, d: Dictionary) -> void:
 	m.owned["Riptide"] = 3.0
 	m.owned["Iron Sights"] = 3.0
 	var in_deck: int = m.deck.count("Riptide")
+	var dull: Array = J.data("heroes.json").map(func(h): return h.id).filter(func(id):
+		var card := HeroCard.small(id, 1)
+		var shines := card._foil != null
+		card.free()
+		return not shines or Art.tex("cards/hero-%s.webp" % id) == null)
+	ok("every hero has a card of their own, and all of them shine %s" % [dull], dull.is_empty())
 	ok("a hero of rank 1 has one place for each kind", Heroes.slots(c.pages.deck.rank(c, "tallow")) == 1)
 	c.show_card("Riptide", ["Riptide"])
 	await wait()
