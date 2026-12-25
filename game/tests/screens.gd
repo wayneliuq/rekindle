@@ -59,7 +59,29 @@ func _run() -> void:
 	await shot("battle-bonus", play.sheet)
 	play.s.sp.picks.clear()
 	for id in Omens.ORDER: if only.is_empty() or "omen-" + id in only: await omen(id)
-	play.d.omen = ""
+	play.d.sieges = 4.0
+	play.d.omens = Prizes.fresh()
+	Prizes.choose(play.d, "feet")
+	play.d.omens.marks.feet = 2.0
+	play.start_siege()
+	OmenPage.show(play)
+	await shot("omen-pick", play.sheet)
+	play.d.omens.relics = ["coin", "spyglass", "barnacle", "drum", "tooth"]
+	play.d.omens.carry = ["coin", "barnacle", "tooth"]
+	OmenPage._choose(play, "feet")
+	await shot("omen-pick-relics", play.sheet)
+	OmenPage._look(play, "drum", "feet")
+	await shot("omen-relic-page", play.tip)
+	play.tip.close()
+	play.d.omens.picks = [5.0]
+	OmenPage.show(play)
+	await shot("omen-relic", play.sheet)
+	play.d.omens = Prizes.fresh()
+	Prizes.choose(play.d, "feet")
+	play.start_siege(false, "feet", false)
+	await fall("fall-omen", 34.0 + play.s.om.from)
+	play.d.omens = Prizes.fresh()
+	play.sheet.close()
 	await castle("home-battle", "home")
 	c.pages.home.move_on(c)
 	await shot("home-move-on", c.pop)
@@ -200,8 +222,7 @@ func battle(wave: float) -> void:
 
 ## A battle under an Omen, at a moment that shows what it does.
 func omen(id: String) -> void:
-	play.d.omen = id
-	play.start_siege()
+	play.start_siege(false, id, false)
 	var s: Dictionary = play.s
 	battle(14.0)
 	s.sp.calls = 14.0

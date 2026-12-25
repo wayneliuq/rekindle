@@ -320,9 +320,9 @@ def heroes():
             for c in [c for c in hero["clips"] if c[0] == m]:
                 old = hero["clips"].pop(c)["file"]
                 for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
-        if "file" not in hero:  # one that was never drawn from the front only stands in the menus with the first row of its sheet
+        if not hero["clips"]:  # the menus show the first row of the sheet
             stand = hero["turn"].get("i") or hero["turn"]["w"]
-            hero |= {k: stand[k] for k in ("file", "cols", "rows", "ax", "ay", "unit")} | {"frames": 24, "tall": round(stand["ay"] / UNIT, 1), "pace": motions.get("w", {}).get("v", 12.0)}
+            hero |= {k: stand[k] for k in ("file", "cols", "rows", "ax", "ay", "unit")} | {"frames": 24, "tall": round(stand["ay"] / UNIT, 1), "pace": motions.get("w", {}).get("v", hero.get("pace", 12.0))}
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 

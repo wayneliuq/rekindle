@@ -207,6 +207,7 @@ func _run() -> void:
 		ok("no joined words on " + where, not c.find_children("*", "Label", true, false).any(func(l): return l.text.contains(" · ")) and not c.find_children("*", "RichTextLabel", true, false).any(func(l): return l.text.contains(" · ")))
 	await claims(c)
 	await missions(c)
+	await omens(c)
 	c.go("home")
 	await wait()
 	await tap(find("Next castle", c.foot))
@@ -313,6 +314,36 @@ func missions(c: Castle) -> void:
 	await wait()
 	ok("the castle page claims all that wait (%d)" % had[2].size(), had[2].size() == 4 and is_equal_approx(d.embers - had[0], due[0]) and d.meta.shards - had[1] == due[1] and Missions.waiting(d).is_empty())
 	c.pop.close()
+
+
+## Before a siege: the relic won, then an Omen or none. Closing the game while the question stands asks again.
+func omens(c: Castle) -> void:
+	var d: Dictionary = play.d
+	var was := [d.sieges, d.omens.duplicate(true)]
+	c.close()
+	d.sieges = 4.0
+	d.omens = Prizes.fresh()
+	Prizes.choose(d, "feet")
+	d.omens.picks = [5.0]
+	play.start_siege()
+	play.save()
+	ok("the question about Omens survives a restart", J.load_text(play.SIEGE_KEY) != null and Siege.load_siege(J.load_text(play.SIEGE_KEY)).get("askOmen") == true)
+	OmenPage.show(play)
+	var won: String = Prizes.relic_offer(d)[1]
+	await tap(find(Spoils.HEIR[won].name, play.sheet))
+	ok("a tap chooses the relic", d.omens.relics == [won] and d.omens.carry == [won] and Prizes.relic_offer(d).is_empty())
+	ok("then come the Omens, the unfinished one first", find("Cold Feet", play.sheet) != null and find("Not finished yet", play.sheet) != null)
+	ok("Begin waits for a choice", find("Begin", play.sheet).disabled)
+	await tap(find("Cold Feet", play.sheet))
+	await tap(find("Begin", play.sheet))
+	ok("Begin starts the siege with the Omen and the relic", play.s.get("omen") == "feet" and play.s.sp.heirs == [won] and not play.s.get("askOmen") and find("Choose an Omen", play.sheet) == null)
+	play.start_siege()
+	OmenPage.show(play)
+	await tap(find("No Omen", play.sheet))
+	ok("No Omen starts without one, with the relic", play.s.get("omen", "") == "" and play.s.sp.heirs == [won] and not play.s.get("askOmen"))
+	d.sieges = was[0]; d.omens = was[1]
+	play.start_siege()
+	c.open("home")
 
 
 func _row(book: BookPage, keys: Array) -> Control:

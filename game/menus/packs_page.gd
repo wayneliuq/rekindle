@@ -220,7 +220,7 @@ func _pack(c: Castle, box: VBoxContainer) -> void:
 		box.add_child(grid)
 
 	# what a pack holds, and the buttons that buy it
-	var left: float = Meta.pity_rare(m) - J.nn(m.dry.get(part), 0.0)
+	var left: float = 1.0 if m.rarePacks and not m.freePack else Meta.pity_rare(m) - J.nn(m.dry.get(part), 0.0)
 	var foot := Parts.column(14)
 	foot.add_child(Parts.note("[center]%s cards%s. %s.[/center]" % [J.s(Meta.PACK_SIZE), "" if Meta.theme_complete(m, part) else ", at least 1 new", "Rare within %s packs" % J.s(left) if left > 1.0 else "This one has a Rare"]))
 	var row := Parts.line([])
@@ -261,6 +261,7 @@ func _title(c: Castle, words: String, right: String, back: Callable) -> Control:
 func _open(c: Castle, n: int, id: String) -> void:
 	var m: Dictionary = c.d.meta
 	var first: bool = m.freePack
+	var paid: bool = not first and not m.wonPacks
 	if first: n = 1
 	elif m.wonPacks: m.wonPacks -= n
 	elif not c.pay(Meta.pack_price(m, float(n))): return
@@ -268,7 +269,11 @@ func _open(c: Castle, n: int, id: String) -> void:
 	_drawn = []
 	_from_shelf = part == ""
 	part = id
-	for i in n: _drawn += Meta.open_pack(m, part, J.u32(J.xor(J.now(), m.packs * 2654435761.0)), first)
+	for i in n:
+		if m.rarePacks and not first and not paid:  # a pack from an Omen holds a sure Rare
+			m.rarePacks -= 1.0
+			m.dry[part] = Meta.pity_rare(m)
+		_drawn += Meta.open_pack(m, part, J.u32(J.xor(J.now(), m.packs * 2654435761.0)), first)
 	_count = n
 	_flip = true
 	c.changed()

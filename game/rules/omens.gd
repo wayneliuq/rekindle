@@ -8,38 +8,48 @@ const ORDER := ["payday", "helping", "chairs", "slate", "giants", "toy", "sneak"
 const NAME := { "payday": "Payday", "helping": "Second Helping", "chairs": "Musical Chairs", "slate": "Clean Slate", "giants": "Giants and Mice", "toy": "New Toy",
 	"sneak": "Sneak Preview", "feet": "Cold Feet", "variety": "Variety Show", "twins": "Two for One", "smith": "Clumsy Smith", "star": "Main Character" }
 const SAY := {
-	"payday": "The mana of a wave comes every 3rd wave, for all three at once. You can hold twice as much.",
-	"helping": "Every enemy gets up once more, with a tenth of its health.",
-	"chairs": "Every 5 waves, two of your turrets swap places.",
-	"slate": "Each wave, your whole hand is swapped for new cards, plus one more.",
+	"payday": "The mana of a wave comes every 3rd wave, for all three at once and with 1 extra. You can hold twice as much.",
+	"helping": "Every other enemy gets up once more, with a tenth of its health. Bosses always do.",
+	"chairs": "Every 3 waves, two of your turrets swap places and need 5 seconds to catch their breath.",
+	"slate": "Each wave, your whole hand is swapped for new cards.",
 	"giants": "Odd waves are a few giants. Even waves are a swarm of mice.",
-	"toy": "The turret you built or leveled up last deals 75% more damage.",
-	"sneak": "Every boss strolls past 5 waves early and attacks nothing. The damage you deal then stays.",
-	"feet": "Every 20 seconds, all enemies walk backwards for 3 seconds.",
-	"variety": "A card costs 1 less if the last one was of another type, and 1 more if the type is the same.",
-	"twins": "Every turret you build brings a free twin, if a place is free. All turrets have half the health.",
-	"smith": "Equips cost 0, but each lands on a random turret.",
-	"star": "Your hero is twice as big and hits twice as hard. Every enemy goes for the hero first.",
+	"toy": "The turret you built or leveled up last deals 50% more damage. The others sulk and deal half.",
+	"sneak": "Every boss has twice the health, but strolls past 5 waves early. The damage you deal then stays.",
+	"feet": "All enemies walk 30% faster, but every 20 seconds they walk backwards for 3.",
+	"variety": "A card costs 1 less if the last one was of another type, and 3 more if the type is the same. The enemies join in: every wave is also Swift, Armoured, Ranged or a Crowd.",
+	"twins": "Every turret you build brings a free twin, if a place is free. All turrets have half the health and deal 30% less damage.",
+	"smith": "Equips cost 0, but each lands on a random turret. Turrets without one deal 40% less damage.",
+	"star": "Your hero is twice as big and twice as strong, and enemies go for the hero first. Your turrets deal 40% less damage.",
 }
+const ALWAYS := "Enemies are 60% stronger."  ## what all Omens have in common
 
-const SIGN := { "payday": "mana", "helping": "rewind", "chairs": "turret", "slate": "cards", "giants": "boss", "toy": "damage", "sneak": "boss", "feet": "undertow", "variety": "cards", "twins": "turret", "smith": "equip", "star": "skills" }  ## stand-ins until each has a picture
 
+const TOUGH := 1.6  ## times the health and attack of every enemy, whatever the Omen
 const PAY_EVERY := 3.0
+const TIP := 1.0  ## mana on top of a payday
 const PURSE := 2.0  ## times the mana you can hold
 const REST_HP := 0.1  ## what an enemy gets up with
 const LIE := 1.0  ## seconds it lies there; nothing can hit it meanwhile
-const CHAIRS_EVERY := 5.0
+const CHAIRS_EVERY := 3.0
+const BREATH := 5.0  ## seconds after a swap in which the two don't shoot
 const FEW := 1.0 / 3.0  ## times the enemies of a wave, each as much stronger
 const MANY := 2.0
-const LIGHT := 0.8  ## times the health and strength of the wave without the Omen
-const TOY := 1.75
+const SLIM := 0.9  ## times the strength of a wave of giants or mice, which are harder to fight than they add up to
+const TOY := 1.5
+const SULK := 0.5
 const EARLY := 5.0  ## how many waves before its fight a boss strolls past
+const GRAND := 2.0  ## times the health of a boss that strolls past first
 const HAD_ENOUGH := 0.4  ## with this share of its health left it runs, so that every boss is still a fight
 const RUNS := 4.0
 const FEET_EVERY := 20.0
 const FEET_FOR := 3.0
+const HURRY := 1.3
+const SAME := 3.0  ## what a card of the same type costs more
 const FRAIL := 0.5
+const SHARED := 0.7  ## the damage of each when all come in pairs
+const BARE := 0.6  ## the damage of a turret the smith gave nothing
 const STAR := 2.0
+const EXTRAS := 0.6  ## the damage of the turrets beside the hero
 const STAR_REACH := 2.0
 const TALL := 1.7  ## how big the hero is drawn; twice as tall would hide the road
 
@@ -48,16 +58,38 @@ static func on(s: Dictionary, id: String) -> bool:
 	return s.get("omen") == id
 
 
-static func begin(s: Dictionary, id: String) -> void:
+static func begin(s: Dictionary, id: String, from := 1.0) -> void:
 	if not NAME.has(id): return
 	s.omen = id
-	s.om = {}
+	s.om = { "from": from }  # where the marks count from
 
 
 ## Joins the numbers of a siege: at its start, and whenever they are put together anew.
 static func effects(s: Dictionary) -> void:
 	if on(s, "star"):
+		s.eff.heroHp *= STAR
 		s.eff.heroDmg *= STAR
+
+
+## Every enemy of an Omen, as it is made.
+static func harden(s: Dictionary, e: Dictionary) -> void:
+	e.max *= TOUGH
+	e.hp = e.max
+	e.atk *= TOUGH
+	if on(s, "feet"): e.hurry = HURRY
+	if on(s, "helping"):
+		s.om.nth = s.om.get("nth", 0.0) + 1.0
+		e.again = fmod(s.om.nth, 2.0) == 0.0
+
+
+## Times the damage of the turret on this pad.
+static func strength(s: Dictionary, i: int, t: Dictionary) -> float:
+	match s.get("omen"):
+		"toy": return TOY if toy(s) == i else SULK
+		"twins": return SHARED
+		"smith": return BARE if t.equips.is_empty() else 1.0
+		"star": return EXTRAS
+	return 1.0
 
 
 ## Can this siege have it at all? "" or the reason why not.
@@ -72,7 +104,7 @@ static func why_not(id: String, deck: Array, hero: bool) -> String:
 ## It counts the waves you call, so a skipped wave is no payday lost.
 static func wage(s: Dictionary, n: float) -> float:
 	if not on(s, "payday"): return n
-	return n * PAY_EVERY if fmod(s.sp.calls, PAY_EVERY) == 0.0 else 0.0
+	return n * PAY_EVERY + TIP if fmod(s.sp.calls, PAY_EVERY) == 0.0 else 0.0
 
 
 static func purse(s: Dictionary) -> float:
@@ -85,10 +117,10 @@ static func calls_to(s: Dictionary, every: float) -> float:
 
 
 # ---------------- Second Helping ----------------
-## An enemy that would die lies down, and gets up where it fell with what was on it. It dies once: the XP, the Sparks, what a
+## Every other enemy, and every boss, that would die lies down, and gets up where it fell with what was on it. It dies once: the XP, the Sparks, what a
 ## kill gives, a split, a boss's spoils all come when it stays down.
 static func gets_up(s: Dictionary, e: Dictionary) -> bool:
-	if not on(s, "helping") or e.get("risen"): return false
+	if not on(s, "helping") or e.get("risen") or not (e.get("again") or e.get("boss")): return false
 	e.risen = true
 	e.hp = e.max * REST_HP
 	e.downUntil = s.t + LIE
@@ -111,7 +143,7 @@ static func away(s: Dictionary, e: Dictionary) -> bool:
 ## What is left of an enemy, 1 to 0, for the bar of the wave.
 static func left(s: Dictionary, e: Dictionary) -> float:
 	var now := clampf(e.hp / e.max, 0.0, 1.0)
-	return (now + (0.0 if e.get("risen") else REST_HP)) / (1.0 + REST_HP) if on(s, "helping") else now
+	return (now + (0.0 if e.get("risen") else REST_HP)) / (1.0 + REST_HP) if on(s, "helping") and (e.get("again") or e.get("boss")) else now
 
 
 # ---------------- Musical Chairs ----------------
@@ -143,18 +175,18 @@ static func swap(s: Dictionary, a: int, b: int) -> void:
 	for k in ["job", "lvlOf"]:  # the turret Marl works on, and the one Odile's clockwork copies
 		var i = s.hero.get(k)
 		if i == a or i == b: s.hero[k] = b if i == a else a
+	for i in [a, b]: s.slots[i].restUntil = s.t + BREATH
 	s.fx.append({ "e": "swap", "a": a, "b": b })
 
 
 # ---------------- Clean Slate ----------------
-## As many new cards as you held, and one more if there is room. The old ones go to the discard pile, only then, so none comes straight back. If the deck runs
+## As many new cards as you held. The old ones go to the discard pile, only then, so none comes straight back. If the deck runs
 ## out, the rest stay in hand, and so does a card that isn't part of your deck, which a discard would lose.
 static func slate(s: Dictionary) -> void:
 	var keep: Array = s.hand.filter(func(c): return c.get("vanish"))
 	var old: Array = s.hand.filter(func(c): return not c.get("vanish"))
 	s.hand = []
-	var room: float = s.handMax - Siege.call_draws(s) - keep.size()
-	for i in mini(old.size() + 1, int(room)): if Siege.draw_one(s) == null: break
+	for i in old.size(): if Siege.draw_one(s) == null: break
 	var gone := old.slice(0, s.hand.size())
 	s.hand.append_array(old.slice(gone.size()))
 	s.hand.append_array(keep)
@@ -173,13 +205,16 @@ static func giants(w: float) -> bool:
 	return fmod(w, 2.0) == 1.0
 
 
-## The enemies of wave w. Together they have the XP and Sparks of the wave without the Omen, and a little less health and strength. Elites and bosses stay as they are.
+## The enemies of wave w. Together they have nine tenths of the health and attack of a wave under another Omen, and all of the XP and Sparks. Elites and bosses stay as they are.
 static func many(s: Dictionary, w: float, n: float) -> float:
 	return maxf(2.0, J.rnd(Num.mobs_in(w) * (FEW if giants(w) else MANY))) if on(s, "giants") else n
 
 
-## A swarm of mice is a Crowd, for your Traps too; a few giants never are.
+## A swarm of mice is a Crowd, for your Traps too; a few giants never are. In a Variety Show every wave has one sign more, boss waves too.
 static func signs(s: Dictionary, plan: Dictionary) -> Dictionary:
+	if on(s, "variety"):
+		var rest := ["swift", "armour", "ranged", "crowd"].filter(func(x): return not plan.signs.has(x))
+		if rest: plan.signs.append(rest[s.r.pick(rest.size())])
 	if not on(s, "giants"): return plan
 	plan.signs = plan.signs.filter(func(x): return x != "crowd")
 	if not giants(plan.w): plan.signs.append("crowd")
@@ -188,9 +223,9 @@ static func signs(s: Dictionary, plan: Dictionary) -> Dictionary:
 
 static func grown(m: Dictionary, w: float, n: float) -> void:
 	var by := Num.mobs_in(w) / n
-	m.max *= by * LIGHT
+	m.max *= by * SLIM
 	m.hp = m.max
-	m.atk *= by * LIGHT
+	m.atk *= by * SLIM
 	m.pay = by
 	m.size = 1.5 if by > 1.0 else 0.65
 
@@ -271,7 +306,7 @@ static func back_off(s: Dictionary, e: Dictionary, dt: float) -> void:
 static func fashion(s: Dictionary, name: String) -> float:
 	var last: String = s.om.get("kind", "") if on(s, "variety") else ""
 	if not last: return 0.0
-	return 1.0 if Cards.CARD[name].type == last else -1.0
+	return SAME if Cards.CARD[name].type == last else -1.0
 
 
 # ---------------- Two for One ----------------
@@ -403,7 +438,7 @@ static func next(s: Dictionary) -> String:
 	match s.get("omen"):
 		"payday":
 			var n := calls_to(s, PAY_EVERY)
-			return "+%s mana %s" % [J.s((Num.N.manaPerWave + s.eff.manaPerWave) * PAY_EVERY), _when(n)]
+			return "+%s mana %s" % [J.s((Num.N.manaPerWave + s.eff.manaPerWave) * PAY_EVERY + TIP), _when(n)]
 		"chairs":
 			var two := chairs(s)
 			if two.is_empty(): return "With fewer than two turrets, nothing moves."
