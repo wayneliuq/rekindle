@@ -21,10 +21,11 @@ const SAY := {
 	"smith": "Equips cost 0, but each lands on a random turret. Turrets without one deal 40% less damage.",
 	"star": "Your hero is twice as big and twice as strong, and enemies go for the hero first. Your turrets deal 40% less damage.",
 }
-const ALWAYS := "Enemies are 60% stronger."  ## what all Omens have in common
+const ALWAYS := "Enemies are 60% stronger and give 40% more XP."  ## what all Omens have in common
 
 
 const TOUGH := 1.6  ## times the health and attack of every enemy, whatever the Omen
+const LEARNED := 1.4  ## times the XP of a kill; a siege under an Omen ends some 10 waves sooner, and this makes up for them
 const PAY_EVERY := 3.0
 const TIP := 1.0  ## mana on top of a payday
 const PURSE := 2.0  ## times the mana you can hold
@@ -80,6 +81,11 @@ static func harden(s: Dictionary, e: Dictionary) -> void:
 	if on(s, "helping"):
 		s.om.nth = s.om.get("nth", 0.0) + 1.0
 		e.again = fmod(s.om.nth, 2.0) == 0.0
+
+
+## Times the XP of a kill.
+static func worth(s: Dictionary) -> float:
+	return LEARNED if s.get("omen") else 1.0
 
 
 ## Times the damage of the turret on this pad.

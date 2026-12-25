@@ -595,6 +595,15 @@ func prizes() -> void:
 	for id in Omens.ORDER.slice(0, 11): d.omens.marks[id] = d.omens.marks.get(id, 0.0)
 	d.sieges += 1.0
 	ok("Prizes: with too few new ones, unfinished ones come back", Prizes.offer(d, deck, true).size() == 4)
+	# XP of a kill, but not of waves that are skipped
+	var xp := []
+	for id in ["", "toy"]:
+		var one := siege(id)
+		var e := foe(one, { "y": 50.0, "wave": 5.0 })
+		Siege.damage(one, e, 1e9)
+		xp.append(one.xp)
+		xp.append(Siege.kill_xp(one, 5.0, false))
+	ok("Prizes: a kill under an Omen gives more XP", is_equal_approx(xp[2], xp[0] * Omens.LEARNED) and xp[0] > 0.0 and xp[1] == xp[3])
 	# marks
 	d = Dynasty.new_dynasty()
 	d.sieges = 2.0
@@ -616,6 +625,7 @@ func prizes() -> void:
 		ok("Prizes: three relics to choose from", three.size() == 3 and three == Prizes.relic_offer(d) and not three.any(func(id): return d.omens.relics.has(id)))
 		Prizes.take_relic(d, three[0])
 	ok("Prizes: both come along", d.omens.carry.size() == 2 and Prizes.relic_offer(d).is_empty())
+	ok("Prizes: none that spoils a siege from the start", not Prizes.pool(d).any(func(id): return Prizes.NEVER.has(id)) and Prizes.NEVER.all(func(id): return Spoils.HEIR.has(id)))
 	d.omens.relics = ["coin", "spyglass", "feather", "lantern"]
 	d.omens.carry = ["coin", "spyglass", "feather"]
 	Prizes.swap(d, "lantern")
