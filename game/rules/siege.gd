@@ -1206,6 +1206,7 @@ static func at_work(s: Dictionary) -> Array:
 			m.wide = J.nn(fx.get("evoReach"), 0.0) * Num.N.rangeUnit
 			pin.mimics.append(m)
 			out.append([m, p[1]])
+		pin.t = -J.reduce(pin.mimics, 0.0, func(a: float, m): return a + J.nn(m.get("shots"), 0.0))  # field.gd shows a Trap at work each time its time goes down
 	return out
 
 
@@ -1278,7 +1279,9 @@ static func _oaks(s: Dictionary) -> void:
 	var give := 0.0
 	for p in forts(s):
 		var oak = J.g(fx_of(s, p[0].card.name), "oak")
-		if oak and trap_on(p[0]): give += J.rnd(oak * maxf(2.0, most) * f_mult(s, p[0]))
+		if not oak or not trap_on(p[0]): continue
+		give += J.rnd(oak * maxf(2.0, most) * f_mult(s, p[0]))
+		p[0].t -= 1.0  # seen at work
 	for t in s.slots:
 		if t == null or t.get("sowAt") != null: continue
 		grow_tower(s, t, give)
@@ -1328,7 +1331,9 @@ static func _mourn(s: Dictionary, e: Dictionary) -> void:
 	_collect(s, stacks(s, e, "burn"))
 	for p in forts(s):
 		var feed = J.g(fx_of(s, p[0].card.name), "feed")
-		if feed and trap_on(p[0]) and RealmMap.gap(ep(s, e), pad_at(s, p[1]), Num.N.laneWidth) <= trap_reach_of(s, p[0]): p[0].grow = J.nn(p[0].get("grow"), 0.0) + feed
+		if feed and trap_on(p[0]) and RealmMap.gap(ep(s, e), pad_at(s, p[1]), Num.N.laneWidth) <= trap_reach_of(s, p[0]):
+			p[0].grow = J.nn(p[0].get("grow"), 0.0) + feed
+			p[0].t -= 1.0  # seen at work
 
 
 static func once_used(s: Dictionary, name: String) -> bool:
@@ -2896,6 +2901,7 @@ static func swell(s: Dictionary) -> void:
 	for f in forts(s):
 		var wash = J.g(fx_of(s, f[0].card.name), "swellOn")
 		if wash and trap_on(f[0]): for e in live(s): apply_on(s, e, wash, f[0].uid)
+		if J.g(fx_of(s, f[0].card.name), "moon"): f[0].t -= 1.0  # seen at work
 	for tu in s.slots:
 		var fx = fx_of(s, tu.card.name) if tu != null else null
 		if ((tu != null) and (J.g(fx, "k") == "turret")) and fx.get("fountain"):
@@ -4492,7 +4498,7 @@ static func step(s: Dictionary, dt = null) -> void:
 		var hr: float = heat_rate(s, f, dt, heat.heatGain, heat.overheat, gr, func(): return false) if J.g(gr, "heat") else 1.0
 		if bursts(fx) and (not f.get("armed")):
 			f.t += (dt * (J.nn(J.g(gr, "rate"), 1.0))) * hr
-			if f.t >= J.nn(fx.get("burstEvery"), Num.N.trapEvery):
+			if f.t >= J.nn(fx.get("burstEvery"), Num.N.trapEvery) and (not fx.get("caldera") or f.get("heap")):
 				f.armed = true
 				f.t = 0.0
 				s.trapsArmed = true
@@ -4875,6 +4881,8 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 		var fx: Dictionary = fx_of(s, f.card.name)
 		return a + (fort_hits(s, f).banner * (names.size() + (equip_names.size() if fx.get("bannerEquips") else 0.0)))
 	)
+	# Mother Oak: more damage for each wave of growth
+	var rich: float = J.reduce(forts(s), 0.0, func(a: float, p): return a + (J.nn(fx_of(s, p[0].card.name).get("rich"), 0.0) * f_mult(s, p[0]) if trap_on(p[0]) else 0.0))
 	# Watch Fire: its Neighbours (towers within its range) deal more; rank 3 has a longer range
 	var watch_at: Callable = func(i: float):
 		return (0.0 if not placed(s, i) else J.reduce(forts(s), 0.0, func(a: float, p1_):
@@ -4898,7 +4906,7 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 	var overheat = t48_.get("overheat")
 	var skill_dmg: float = s.eff.towerDmg
 	var bells: Array = s.slots.map(func(t): return (fx_of(s, t.card.name) if t != null else null))
-	return { "banner": banner, "watchAt": watch_at, "horn": horn, "skillRate": skill_rate, "skillDmg": skill_dmg, "heatGain": heat_gain, "overheat": overheat, "bells": bells, "moored": Heroes.moored(s) }
+	return { "banner": banner, "rich": rich, "watchAt": watch_at, "horn": horn, "skillRate": skill_rate, "skillDmg": skill_dmg, "heatGain": heat_gain, "overheat": overheat, "bells": bells, "moored": Heroes.moored(s) }
 
 
 # type EquipFx = Extract<Fx, { k: 'equip' }>;
@@ -5028,6 +5036,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 	if c.get("moored", -1) == i: rate *= Heroes.MOORED
 	if not one_pace and s.lasting:
 		rate *= 1.0 + last_sum(s, "turretRate") + (last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
+	if c.get("rich"): extra_dmg *= 1.0 + c.rich * J.nn(tu.get("grow"), 0.0)
 	# merged levels; Grows
 	var power: float = ((((((extra_dmg * Num.N.turretMult) * skill_dmg) * eq_mult) * (tu.card.get("pow") if tu.card.get("pow") != null else 1.0)) * (1.0 + (s.surge if (s.surgeWave == s.wave) else 0.0))) * (1.0 + ((s.rules.get("merge") if s.rules.get("merge") != null else 0.0) * (tu.lvl - 1.0)))) * gm(tu.get("grow"))
 	var shot_dmg: float = power * base
@@ -5190,7 +5199,7 @@ static func text_scale(s: Dictionary, name: String, pad = null) -> float:
 		var k = tower_calc(s, i)
 		return ((((k.power * k.rate) / float(k.fx.sps)) * k.mul) * turret_mult(s)) if k != null else 1.0
 	
-	return read.call(pad) if (pad >= 0.0) and (J.g(J.g(J.at(s.slots, pad), "card"), "name") == name) else suppose(s, s.slots.size(), mk_tower(s, probe(s, name), 0.0), null, func(): return read.call((s.slots.size() - 1.0)))
+	return read.call(pad) if (pad >= 0.0) and (J.g(J.g(J.at(s.slots, pad), "card"), "name") == name) else suppose(s, s.slots.size(), _as_played(s, mk_tower(s, probe(s, name), 0.0), -1), null, func(): return read.call((s.slots.size() - 1.0)))
 
 
 ## The damage a Trap's text names, as it lands now: each Burst's, or a second's on a Zone or Rubble (the Trap built on pad `pad`,

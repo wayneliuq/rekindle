@@ -17,7 +17,7 @@ const HIT_FOR := 0.45  ## seconds a hero stands still to hit
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
-const MUZZLE := { "Spray Tower": Vector2(-19, -33), "Water Cannon": Vector2(-12, -26), "Archer Loft": Vector2(-8, -30), "Trebuchet": Vector2(0, -52), "The Great Fountain": Vector2(0, -36), "Reef Turret": Vector2(0, -34),
+const MUZZLE := { "Spray Tower": Vector2(-19, -33), "Water Cannon": Vector2(-12, -26), "Archer Loft": Vector2(-8, -30), "Trebuchet": Vector2(0, -52), "The Warwolf": Vector2(0, -52), "The Great Fountain": Vector2(0, -36), "Reef Turret": Vector2(0, -34),
 	"Brazier Tower": Vector2(0, -27), "Furnace Mortar": Vector2(-5, -18), "Sunspire": Vector2(0, -34), "Bellows": Vector2(0, -17), "Scorchbolt": Vector2(-20, -9), "Pyre Engine": Vector2(-20, -5),
 	"Sun Colossus": Vector2(-18, -35), "Glass Obelisk": Vector2(0, -27), "Arbalest Nest": Vector2(-21, -27), "Siege Mortar": Vector2(-8, -14),
 	"Bramble Post": Vector2(0, -28), "Thornback": Vector2(0, -14), "Stone Sling": Vector2(-11, -24), "Harrow Engine": Vector2(-19, -6), "Elder Hedge": Vector2(0, -20), "Rootwork Mortar": Vector2(-6, -16),

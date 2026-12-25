@@ -2441,7 +2441,7 @@
   "rarity": "Rare",
   "since": "Rekindle",
   "role": "finisher",
-  "text": "Activates in 2 waves. Lasts 12 waves. Collects every Burn stack that ends, anywhere on the map: run out, turned to Steam or lost with a dead enemy. Burst: every 10s, every enemy in range takes {250} damage for each stack collected.",
+  "text": "Activates in 2 waves. Lasts 12 waves. Collects every Burn stack that ends, anywhere on the map: run out, turned to Steam or lost with a dead enemy. Burst: every 6s, every enemy in range takes {500} damage for each stack collected.",
   "lore": "The desert is glass because of one afternoon. This is where the afternoon went.",
   "ranks": [
    "+50% damage.",
@@ -2492,7 +2492,7 @@
   "rarity": "Rare",
   "since": "Rekindle",
   "role": "scaler",
-  "text": "Activates in 2 waves. Lasts 5 waves. Grows. Zone: enemies in range take {300} damage/second, +5% for each wave of growth. No limit. Each enemy that dies in range is 1 more wave of growth. Each wave, spends 4 waves of growth instead of 1 of its waves.",
+  "text": "Activates in 2 waves. Lasts 5 waves. Grows. Zone: enemies in range take {500} damage/second, +5% for each wave of growth. No limit. Each enemy that dies in range is 1 more wave of growth. Each wave, spends 4 waves of growth instead of 1 of its waves.",
   "lore": "Older than the hedges and older than the fields. The plough goes round it, and nobody has to be told.",
   "ranks": [
    "+50% damage.",
@@ -2508,7 +2508,7 @@
   "rarity": "Rare",
   "since": "Rekindle",
   "role": "extender",
-  "text": "Lasts 12 waves. Each wave, all your turrets also get as much growth as the turret that grew most since the last wave, and at least 2 waves of growth.",
+  "text": "Lasts 12 waves. Your turrets deal +3% damage for each wave of growth they have. Each wave, all your turrets also get as much growth as the turret that grew most since the last wave, and at least 2 waves of growth.",
   "lore": "Every oak in the March was an acorn from this one. In a hard winter they still lean toward her.",
   "ranks": [
    "Costs 4.",
