@@ -60,6 +60,7 @@ jobs:
           - evolve.gd
           - powerhouses.gd
           - frost.gd
+          - burn.gd
           - imbue.gd
           - words.gd
           - missions.gd

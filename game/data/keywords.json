@@ -161,7 +161,7 @@
  {
   "word": "Burn",
   "collection": "vulkrave",
-  "meaning": "Status. Takes damage/second, more for each stack. Each Fire Affinity makes Burn 3% stronger.",
+  "meaning": "Status. Takes damage/second, more for each stack. Each second an enemy keeps burning, Burn gets 50% stronger, up to 5×, and the nearest enemy that isn't burning catches fire too. Each Fire Affinity makes Burn 3% stronger.",
   "forms": [
    "Burning",
    "Burns"
@@ -185,7 +185,7 @@
  {
   "word": "Stoke",
   "collection": "vulkrave",
-  "meaning": "Your next card costs double and its effects are 3× stronger.",
+  "meaning": "Your next card costs double and its effects are 3× stronger. Burn on every enemy goes to 5× at once.",
   "forms": [
    "Stoked"
   ]

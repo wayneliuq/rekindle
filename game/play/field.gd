@@ -397,6 +397,10 @@ func eat(ev: Dictionary) -> void:
 			for i in 22: _drops.add(_road(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)), randf_range(0.5, 1.0), randf_range(4, 9), 1, 12.0)
 			shake(0.3)
 		"shard": _shots.append({ "kind": "glass", "from": _spot_at({ "x": ev.x, "y": ev.y }) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2, "id": ev.id }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
+		"flare":
+			_drops.paint = 1
+			for i in 6: _drops.add(_spot_at(ev) - Vector2(randf_range(-5, 5), 6), Vector2(randf_range(-12, 12), randf_range(-60, -30)), randf_range(0.3, 0.6), randf_range(2, 4), 0, 0.0)
+			_drops.paint = 0
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
 		"swap":
@@ -1186,8 +1190,9 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 		return
 	if Siege.stacks(s, e, "chill") > 0.0: _mark("chill", m.at, size)
 	if on.scorch: _mark("scorch", m.at, size)
-	if on.thorns and on.burn: _mark("briarfire", m.at, size)
-	elif on.burn: _mark("burn", m.at, size)
+	var blaze := size * (0.8 + 0.2 * Fire.heat(s, e))  # a fire that has built is up to 1.8 times as tall
+	if on.thorns and on.burn: _mark("briarfire", m.at, blaze)
+	elif on.burn: _mark("burn", m.at, blaze)
 	elif on.thorns: _mark("thorns", m.at, size)
 	if on.cinder: _mark("cinder", m.at, size)
 	if on.seeded: _mark("seeded", m.at, size)

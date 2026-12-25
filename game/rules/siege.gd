@@ -3080,6 +3080,7 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 	Frost.cast(s, c, fx, targets)
 	if fx.get("stoke"):
 		s.stoke = 1.0
+		Fire.stoke(s)
 	words(s, c, fx, pow_, sp, at, r)
 	if fx.get("towerRepair"):
 		for t in s.slots:
@@ -4684,6 +4685,7 @@ static func step(s: Dictionary, dt = null) -> void:
 					s.blaze = maxf(s.blaze, 1.0)
 				if fx.get("sunAltar"):
 					s.stoke = maxf(s.stoke, 1.0)
+					Fire.stoke(s)
 				if fx.get("hearth"):
 					s.mana = maxf(s.mana, minf((s.manaMax + 5.0), (s.mana + (fx.get("hearthMana") if fx.get("hearthMana") != null else 1.0))))
 	# turrets
@@ -4819,7 +4821,7 @@ static func fall(s: Dictionary) -> void:
 	s.fx.append({ "e": "fall" })
 
 
-## Burn hurts every second per stack (Scorch: +10% per stack); Burn + Soak on one enemy bursts into Steam.
+## Burn hurts every second per stack (Scorch: +10% per stack), harder the longer it burns (Fire); Burn + Soak on one enemy bursts into Steam.
 static func status_ticks(s: Dictionary, dt: float) -> void:
 	var was: String = s.src
 	s.src = "status"
@@ -4856,7 +4858,8 @@ static func status_ticks(s: Dictionary, dt: float) -> void:
 		var burn: float = stacks(s, e, "burn")
 		if not burn:
 			continue
-		damage(s, e, ((((((Num.N.burnDps * burn) * (1.0 + (Num.N.scorchPer * stacks(s, e, "scorch")))) * pact) * al) * fire) * dt))
+		Fire.burns(s, e, dt)
+		damage(s, e, Fire.heat(s, e) * ((((((Num.N.burnDps * burn) * (1.0 + (Num.N.scorchPer * stacks(s, e, "scorch")))) * pact) * al) * fire) * dt))
 		var soak: float = stacks(s, e, "soak")
 		if (soak and (s.t >= (e.get("steamAt") if e.get("steamAt") != null else 0.0))) and (not e.dead):
 			e.steamAt = s.t + Num.N.steamEvery
