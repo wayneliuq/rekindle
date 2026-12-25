@@ -79,12 +79,15 @@ func open(where := "home") -> void:
 
 func close() -> void:
 	pop.close()
+	HeroPage.shut(self)
 	visible = false
 	left.emit()
 
 
 ## Goes to a tab, or to a part of one ("lab:research").
 func go(where: String) -> void:
+	HeroPage.shut(self)
+	pages.deck._hush()
 	tab = where.get_slice(":", 0)
 	if where.contains(":"): pages[tab].part = where.get_slice(":", 1)
 	pages[tab].enter(self)
@@ -174,6 +177,10 @@ static func anything_waits(dy: Dictionary) -> bool:
 # ---------------- the frame around every page ----------------
 func _head() -> void:
 	Look.clear(_top)
+	if pages[tab].has_method("head"):  # a page with a line of its own at the top
+		pages[tab].head(self, _top)
+		_top.add_child(_cross())
+		return
 	if tab == "home": _top.add_child(Parts.middle(Look.gear(pages.home.settings.bind(self))))
 	var name_: String = "" if tab == "home" else TABS.filter(func(t): return t[0] == tab)[0][1]
 	var l := Look.label(name_, 84, Look.GOLD, Look.title)
@@ -186,9 +193,13 @@ func _head() -> void:
 		b.custom_minimum_size.y = 92
 		_top.add_child(Parts.middle(b))
 	if tab == "home": return  # its own button leads back
+	_top.add_child(_cross())
+
+
+func _cross() -> Control:
 	var x := Look.fill(Look.deal(["@close"], close))
 	x.custom_minimum_size = Vector2(100, 92)
-	_top.add_child(Parts.middle(x))
+	return Parts.middle(x)
 
 
 ## The button of a tab, or null while that tab is not there.
@@ -223,6 +234,7 @@ func _draw_tabs() -> void:
 
 func _process(dt: float) -> void:
 	if not visible: return
+	if pages[tab].has_method("frame"): pages[tab].frame(dt)
 	_tick += dt
 	if _tick < 0.25: return
 	_tick = 0.0
@@ -244,14 +256,17 @@ func show_card(name: String, among := []) -> void:
 		pop.say("You don't own this card yet.", 38, Look.DIM)
 	else:
 		if tab_open(d, "deck"):
-			var deck: Array = pages.deck.cards(self)
-			var count := pages.deck.counter(self, name, deck, func(): refresh(); show_card(name, among)) as Control
-			count.size_flags_horizontal = SIZE_SHRINK_CENTER
-			box.add_child(count)
-			if Dynasty.hero_arrived(d) and Heroes.fits(name):
-				var hers := pages.deck.hero_counter(self, name, func(): show_card(name, among)) as Control
-				hers.size_flags_horizontal = SIZE_SHRINK_CENTER
-				box.add_child(hers)
+			var again := func(): refresh(); show_card(name, among)
+			var rows := [pages.deck.counter(self, name, again)]
+			if Dynasty.hero_arrived(d) and Heroes.fits(name): rows.append(pages.deck.hero_counter(self, name, again))
+			var with: Array = pages.deck.partners(self, name)
+			if with: rows.append(Look.deal(["Goes with this", str(with.size())], func():
+				pop.close()
+				pages.deck.mate = name
+				go("deck")))
+			for r in rows:
+				r.size_flags_horizontal = SIZE_SHRINK_CENTER
+				box.add_child(r)
 		var cost = Meta.rank_cost(name, rank + 1.0)
 		if cost:
 			var up := Look.deal(["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"], func(): _rank_up(name, among), true)

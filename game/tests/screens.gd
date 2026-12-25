@@ -102,6 +102,17 @@ func _run() -> void:
 	await shot("hero", play.tip)
 	play.tip.close()
 	await castle("deck", "deck")
+	c.pages.deck.spread = true
+	c.pages.deck.draw()
+	await shot("deck-open")
+	c.pages.deck.spread = false
+	c.pages.deck.grid = true
+	c.pages.deck.again()
+	await shot("deck-all")
+	c.pages.deck.grid = false
+	c.pages.deck.again()
+	c.pages.deck.summary()
+	await shot("deck-summary", c.pop)
 	c.show_card("Archer Loft")
 	await shot("deck-card", c.pop)
 	play.d.meta.freePack = false
@@ -174,8 +185,9 @@ func rich() -> void:
 	m.skills["Steady Hand"] = 1.0
 	Meta.buy_hero(m, "garrow")
 	m.heroes = { "garrow": 3000.0, "tallow": 700.0 }
-	d.hero = "garrow"
-	m.kits = { "garrow": ["Caltrops", "Undermine", "Powder Pouch", "Sapper's Hook"] }
+	Decks.open(d).hero = "garrow"
+	Decks.open(d).kits = { "garrow": ["Caltrops", "Undermine", "Powder Pouch", "Sapper's Hook"] }
+	Decks.touch(d)
 	d.titles = ["Keeper of the Coast"]
 	d.claims = 6.0
 	for f in Deeds.FOES.slice(0, 5): d.led.life["k:" + f.id] = 120.0
