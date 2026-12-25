@@ -145,9 +145,10 @@ static func foe_by_id(id: String) -> Dictionary:
 
 
 static func foe(e: Dictionary, realm: float) -> Dictionary:
-	if e.get("boss"):
+	var boss := Siege.big(e)
+	if boss:
 		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
-		return man.foes[e.boss + shape] if shape and man.foes.has(e.boss + shape) else foe_by_id(e.boss)
+		return man.foes[boss + shape] if shape and man.foes.has(boss + shape) else foe_by_id(boss)
 	for look in [["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
 		if e.get(look[0]) and FOES[int(realm)].has(look[1]): return man.foes[FOES[int(realm)][look[1]]]
 	return man.foes[FOES[int(realm)].mob]

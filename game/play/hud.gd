@@ -127,9 +127,9 @@ func _top() -> void:
 	_t(Vector2(Look.EDGE, y + 6), view.place[0], fs, Look.PAPER, Look.title)
 	# a living boss has its health across the top
 	for e in s.enemies:
-		if e.get("boss") and not e.dead:
+		if Siege.big(e) and not e.dead:
 			var r := Rect2(170, 300, size.x - 340, 26)
-			_t(Vector2(size.x * 0.5, 288), e.boss, 50, Look.CORAL, Look.title, 1)
+			_t(Vector2(size.x * 0.5, 288), Siege.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
 			draw_style_box(Look.box(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
 			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * e.hp / e.max), r.size.y)))
 			break
@@ -163,6 +163,14 @@ func _side() -> void:
 		_put(r.grow(8), b[0])
 		y += 116.0
 	y = 640.0
+	if s.get("omen"):
+		var r := Rect2(24, y, 104, 94)
+		var n := Omens.count(s)
+		draw_style_box(Look.box(Look.INK, Look.GOLD, 4 if n in ["1", "0s"] else 3, 14), r.grow(3))
+		_i(Omens.SIGN[s.omen], r.position + Vector2(20 if n == "" else 4, 14), 64)
+		if n: _t(r.position + Vector2(82, 60), n.trim_suffix("s"), 40, Look.GOLD if n in ["1", "0s"] else Look.PAPER, null, 1)
+		_put(r.grow(8), "omen")
+		y += 116.0
 	for l in s.lasting:
 		var r := Rect2(24, y, 104, 94)
 		var pic := Art.card(l.name)
@@ -207,9 +215,12 @@ func _waves(y: float) -> void:
 		var p: Dictionary = Siege.preview_wave(s, n)
 		var bits := []
 		if p.boss: bits.append([p.boss if n == 0 else "Boss", have.has("elite"), true])
+		if p.get("stroll"): bits.append([p.stroll + " strolls past" if n == 0 else "Stroll", false, false])
+		if p.get("giants"): bits.append(["Giants" + (" " + J.s(p.mobs) if n == 0 else ""), false, false])
 		for sign_ in ["elite", "swift", "armour", "ranged", "crowd"]:
 			var v = p[sign_]
-			if J.t(v): bits.append([Words.SIGNS[sign_] + (" " + J.s(p.mobs if v is bool else v) if n == 0 and sign_ != "elite" else ""), have.has(sign_), false])
+			if sign_ == "crowd" and v and Omens.on(s, "giants"): bits.append(["Mice" + (" " + J.s(p.mobs) if n == 0 else ""), have.has(sign_), false])
+			elif J.t(v): bits.append([Words.SIGNS[sign_] + (" " + J.s(p.mobs if v is bool else v) if n == 0 and sign_ != "elite" else ""), have.has(sign_), false])
 		if bits.is_empty(): continue
 		var words: String = ", ".join(bits.map(func(b): return b[0]))
 		var color := Look.PAPER if n == 0 else Look.DIM

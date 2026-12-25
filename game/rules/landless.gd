@@ -196,7 +196,7 @@ static func _marl(s: Dictionary, dt: float) -> void:
 	if i < 0 or Heroes.resting(s) or RealmMap.gap(Siege.pad_at(s, i), h, Num.N.laneWidth) > NEAR: return
 	h.works = true
 	var t: Dictionary = s.slots[i]
-	t.hp += t.max * MEND * dt * Heroes.gear(s).rate * Heroes.gear(s).dmg * Siege.gm(h.get("grow", 0.0))
+	t.hp += t.max * MEND * dt * (Omens.STAR if Omens.on(s, "star") else 1.0) * Heroes.gear(s).rate * Heroes.gear(s).dmg * Siege.gm(h.get("grow", 0.0))
 	if h.swing >= Heroes.SWING.marl:
 		h.swing = 0.0
 		h.sweeps += 1.0
@@ -348,7 +348,7 @@ static func _wren(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	if h.swing < Heroes.SWING.wren: return
 	var all := foes.filter(func(e): return e.y < 97.0)
 	if Heroes.has(s, "wren", 2):  # Sharp Eyes
-		for e in Siege.alive(s): if Siege.under(s, e) and e.y < 90.0 and all.size() < 40:
+		for e in Siege.alive(s): if Siege.under(s, e) and not Omens.away(s, e) and e.y < 90.0 and all.size() < 40:
 			Siege.surface(s, e)
 			all.append(e)
 	if all.is_empty(): return

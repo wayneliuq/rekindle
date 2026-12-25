@@ -408,12 +408,14 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.slots = s.padIds.map(func(_u0): return null)
 	s.back = s.padIds.map(func(_u0): return null)
 	if not one_pace: s.effBase = s.eff.duplicate(true)
+	if o.get("omen") and not one_pace: Omens.begin(s, o.omen)
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
+	Omens.effects(s)
 	s.padPicks = minf((map0.sites.size() - map0.start.size()), s.eff.padPicks)
 	var r_: float = o.get("rebirths") if o.get("rebirths") != null else 0.0
 	s.mult *= J.pw(Num.heritage_dmg(), r_)  # Heritage: every reincarnation keeps about level 10's damage for good
 	s.manaBase = Num.N.manaMax + s.eff.manaMax
-	s.manaMax = s.manaBase
+	s.manaMax = s.manaBase * Omens.purse(s)
 	s.fortMult = s.eff.fortHp * J.pw(Num.heritage_hp(), r_)
 	s.fort.hp = J.rnd((Num.fort_max(o.level) * s.fortMult))
 	s.fort["max"] = s.fort.hp
@@ -428,7 +430,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 		Heroes.home(s)
 		Heroes.pack(s, o.get("kit", []))
 	if s.sk.get("Kindled Start"):
-		s.mana = s.manaMax + 3.0
+		s.mana = s.manaBase + 3.0
 	if s.sk.get("Quick Hands"):
 		s.quick = 3.0
 	s.deck = shuffle(s, o.deck.map(func(name: String): return inst(s, name)))
@@ -465,7 +467,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 		if (best >= 0.0) and (slot >= 0.0):
 			var t3_ = J.splice(s.deck, best, 1.0, [])
 			var c = J.at(t3_, 0)
-			s.slots[slot] = mk_tower(s, c, turret_cost.call(c))
+			_stand(s, slot, c, turret_cost.call(c))
 	# Old Habits (bloodline): one random turret or fortification from the deck starts built
 	if has_line(s, "Old Habits"):
 		var pick: Array = J.mapi(s.deck, func(c, j: float): return [c, j]).filter(func(p0_):
@@ -480,7 +482,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 			var k: String = fx_of(s, c.name).k
 			var slot: float = J.find_ixi(s.slots, func(t, i: float): return (((not (t != null)) and (not (J.at(s.back, i) != null))) and fits(s, c.name, i)))
 			if (slot >= 0.0) and (k == "turret"):
-				s.slots[slot] = mk_tower(s, c, turret_cost.call(c))
+				_stand(s, slot, c, turret_cost.call(c))
 			elif slot >= 0.0:
 				s.back[slot] = mk_fort(s, c, true)
 				forts_changed(s)
@@ -515,6 +517,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	s.ranks = J.mix([ranks])
 	s.eff = Effects.fill_eff(s.effBase.duplicate(true))
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)
+	Omens.effects(s)
 	for id in s.sp.heirs: Spoils.HEIR_FX[id].call(s.eff)
 	# mana, pads, and the health of the fortress, the hero and the turrets
 	s.manaBase += s.eff.manaMax - was.manaMax
@@ -538,7 +541,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 		s.gave[n] = maxf(J.nn(s.sk.get(n), 0.0), J.nn(s.gave.get(n), 0.0))
 		return n_
 	if fresh.call("Steady Hand"): for i in 2: if s.hand.size() < s.handMax: draw_one(s)
-	if fresh.call("Kindled Start"): s.mana = maxf(s.mana, s.manaMax) + 3.0
+	if fresh.call("Kindled Start"): s.mana = maxf(s.mana, s.manaBase) + 3.0
 	if fresh.call("Quick Hands"): s.quick = 3.0
 	for k in int(fresh.call("Firm Foundations")):
 		var slot: float = free_pad(s)
@@ -546,7 +549,14 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 		if slot < 0.0 or own.is_empty(): break
 		var c: Dictionary = own.reduce(func(a, b): return b if Cards.CARD[b.name].cost < Cards.CARD[a.name].cost else a)
 		s.deck = s.deck.filter(func(x): return x.uid != c.uid)
-		s.slots[slot] = mk_tower(s, c, Cards.CARD[c.name].cost)
+		_stand(s, slot, c, Cards.CARD[c.name].cost)
+
+
+## A turret that a skill puts on the map from your deck, on a free pad.
+static func _stand(s: Dictionary, pad: float, c: Dictionary, paid: float) -> void:
+	var twin := Omens.double(s, c)
+	s.slots[pad] = mk_tower(s, c, paid)
+	Omens.bring_twin(s, int(pad), twin, paid)
 
 
 ## The fortress health that walls give now.
@@ -614,10 +624,14 @@ static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var base = maxf(printed, (Num.N.seedMin if J.t(fx.get("sow")) else Num.N.turretMin)) if (J.g(fx, "k") == "turret") and (printed != null) else printed
 	if ((J.g(fx, "k") == "spell") and s.eff.firstSpellFree) and (not s.get("spell0")):
 		return 0.0  # First Words (deed perk)
+	if Omens.on(s, "smith") and J.g(fx, "k") == "equip":
+		return 0.0
 	if s.sp.freeNext:
 		return 0.0  # Quicklime (flask)
 	var extra_2: float = ((s.nextDisc + ((s.nextTurretDisc + (s.eff.firstTowerDisc if (s.sp.towerWave != s.wave) else 0.0)) if (J.g(fx, "k") == "turret") else 0.0)) + (c.get("pdisc") if c.get("pdisc") != null else 0.0)) + (1.0 if (s.quick > 0.0) else 0.0)
-	var tax2: float = (s.eff.tax.get(fx.k) if fx != null else 0.0) + (1.0 if (s.blaze > 0.0) or c.get("blaze") else 0.0)
+	var fashion := Omens.fashion(s, c.name)
+	extra_2 -= minf(0.0, fashion)
+	var tax2: float = maxf(0.0, fashion) + (s.eff.tax.get(fx.k) if fx != null else 0.0) + (1.0 if (s.blaze > 0.0) or c.get("blaze") else 0.0)
 	# Common Cause: Neutral cards 1 cheaper with no Affinity
 	var cc: float = 1.0 if (s.sk.get("Common Cause") and (s.aff == 0.0)) and (Cards.element_of(c.name) == "Neutral") else 0.0
 	# card rebalance ("remove infinite loops"): discounts never take a card below 1 mana; printed 0s stay 0
@@ -854,6 +868,10 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 	var tk: String = target_kind(c.name)
 	if ((tk == "slot") or (tk == "back")) and (not ((target >= 0.0) and (target < s.slots.size()))):
 		return false
+	if tk == "turret" and Omens.on(s, "smith"):
+		target = Omens.smith(s, c.name)
+		if target < 0.0: return false
+		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
 	if (tk == "back") and (not fits(s, c.name, target)):
 		return false  # Traps on the path, Monuments beside it
 	if (tk == "turret") and (not equip_fits(s, c.name, target)):
@@ -930,6 +948,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 	J.splice(s.hand, hand_ix, 1.0, [])
 	c.disc = 0.0
 	s.plays += 1.0
+	if s.get("omen"): Omens.played(s, c.name)
 	s.manaBy[fx.k] = (s.manaBy.get(fx.k) if s.manaBy.get(fx.k) != null else 0.0) + paid
 	if fx.k == "spell":
 		s.manaBy[("spell:" + c.name)] = ((J.nn(s.manaBy.get(("spell:" + c.name)), 0.0)) + paid)
@@ -938,6 +957,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 		var old = J.at(s.slots, target)
 		if ((old != null) and s.rules.get("merge")) and Evo.same(old, c.name):
 			level_up(s, old, c, paid)
+			Omens.both_up(s, old, c, paid)
 			note_merge(s, old.lvl, true)
 			if s.eff.mergeRefund:
 				gain_mana(s, s.eff.mergeRefund)
@@ -946,6 +966,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 			if old != null:
 				s.discard.append_array(home(J.cat([[old.card], old.equips.filter(func(q): return (not J.has(keep, q))), old.copies])))
 			clear_fort(s, target)  # a tower built on a fort's pad replaces it
+			var twin := Omens.double(s, c)
 			s.slots[target] = mk_tower(s, c, paid)
 			if building_ahead(s):
 				s.slots[target].lvl += Num.N.aheadLevel
@@ -956,6 +977,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 				rehp(s, s.slots[target])
 				s.slots[target].hp = s.slots[target]["max"]
 			plant(s, target)
+			Omens.bring_twin(s, int(target), twin, paid)
 			Ledger.note(s.led, "tb")
 			Ledger.note(s.led, ("tb:on" if on_path(s, target) else "tb:off"))
 		note_full(s)
@@ -1645,7 +1667,7 @@ static func forts_changed(s: Dictionary) -> void:
 		var fx = fx_of(s, f.card.name) if f != null else null
 		if (((f != null) and trap_on(f)) and (J.g(fx, "k") == "fort")) and fx.get("vault"):
 			add += fx.get("vault") * f.lvl
-	s.manaMax = s.manaBase + add
+	s.manaMax = (s.manaBase + add) * Omens.purse(s)
 
 
 ## A merged level's strength: Lv 1 = 1, each level +merge (50%).
@@ -1730,7 +1752,7 @@ static func tower_hp(s, name: String, lvl = null, equips = null) -> float:
 	var cost = J.g(Cards.CARD.get(name), "cost")
 	var hp_mult: float = J.nn(J.g(Cards.ranked_fx(name, rank_in(s, name)), "hpMult"), 1.0)
 	var base: float = (Num.N.towerHp0 * hp_mult) * ((J.nn((3.0 if (J.eq(cost, "X")) else cost), 2.0)) + 1.0)
-	return J.rnd((((((base * hp_scale(s)) * lvl_mult(s, lvl)) * (1.0 + (Num.N.equipHp * equips))) * s.eff.towerHp) if s != null else base))
+	return J.rnd((((((base * hp_scale(s)) * lvl_mult(s, lvl)) * (1.0 + (Num.N.equipHp * equips))) * s.eff.towerHp * (Omens.FRAIL if Omens.on(s, "twins") else 1.0)) if s != null else base))
 
 
 ## Forts can't be attacked: they keep a nominal health of 1 so pads stay one shape.
@@ -1777,6 +1799,7 @@ static func retower(s: Dictionary, by: float) -> void:
 
 static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
 	var t: Dictionary = { "uid": c.uid, "card": c, "equips": [], "cd": 0.3, "shots": 0.0, "builtAt": s.t, "builtW": s.wave, "lvl": 1.0, "copies": [], "paid": paid, "hp": 0.0, "max": 0.0 }
+	Omens.stamp(s, t)
 	fit_tower(s, t, c)
 	rehp(s, t)
 	t.hp = t["max"]
@@ -2033,6 +2056,7 @@ static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	var c: Dictionary = inst(s, name)
 	c.vanish = true
 	var t: Dictionary = mk_tower(s, c, 0.0)
+	t.erase("toy")  # the Vault built this one, not you
 	t.sowAt = s.wave + n
 	if not one_pace and lvl > t.lvl:
 		t.lvl = lvl
@@ -2051,12 +2075,13 @@ static func add_patch(s: Dictionary, p: Dictionary, waves: float) -> void:
 
 ## Burrowing: under the road (nothing can hit it or put a status on it) on its stretch, or while a boss digs.
 static func under(s: Dictionary, e: Dictionary) -> bool:
+	if Omens.away(s, e): return true
 	return (not last_sum(s, "noBurrow")) and (((e.get("digUntil") if e.get("digUntil") != null else 0.0) > s.t) or ((((not e.get("up")) and (e.get("burrowAt") != null)) and (e.y <= e.get("burrowAt"))) and (e.y > (e.get("burrowTo") if e.get("burrowTo") != null else 0.0))))
 
 
 ## Bring a Burrowing enemy up for good.
 static func surface(s: Dictionary, e: Dictionary) -> void:
-	if not under(s, e):
+	if not under(s, e) or Omens.away(s, e):
 		return
 	e.up = true
 	e.digUntil = 0.0
@@ -2191,7 +2216,7 @@ static func refill_plans(s: Dictionary) -> Array:
 	for k in range(int(1.0), int(floorf(Num.N.previewWaves)) + 1):
 		var w: float = s.wave + k
 		var old = J.find(keep, func(p): return (p.w == w))
-		out.append((old if old != null else roll_plan(s, w, out)))
+		out.append((old if old != null else Omens.signs(s, roll_plan(s, w, out))))
 	s.plans = out
 	s.plan = J.at(out, 0.0)
 	return out
@@ -2215,7 +2240,7 @@ static func has_preview(p: Dictionary, sign_: String) -> bool:
 static func preview_for(s: Dictionary, plan: Dictionary) -> Dictionary:
 	var w: float = plan.w
 	var has: Callable = func(x: String): return plan.signs.has(x)
-	var n: float = mobs_for(w, has.call("crowd"))
+	var n: float = Omens.many(s, w, mobs_for(w, has.call("crowd")))
 	var swift: float = 0.0
 	var armour: float = 0.0
 	var ranged: float = 0.0
@@ -2228,7 +2253,10 @@ static func preview_for(s: Dictionary, plan: Dictionary) -> Dictionary:
 		if t.ranged:
 			ranged += 1.0
 	var b = boss_at(s.realm, w) if ((fmod(w, 10.0)) == 0.0) else null
-	return { "w": w, "mobs": n, "swift": (swift + ((b.get("n") if b.get("n") != null else 1.0) if J.g(b, "swift") else 0.0)), "armour": (armour + ((b.get("n") if b.get("n") != null else 1.0) if J.g(b, "armoured") else 0.0)), "ranged": ranged, "elite": (1.0 if has.call("elite") and (not (b != null)) else 0.0), "crowd": has.call("crowd"), "boss": J.nn(J.g(b, "name"), "") }
+	var out := { "w": w, "mobs": n, "swift": (swift + ((b.get("n") if b.get("n") != null else 1.0) if J.g(b, "swift") else 0.0)), "armour": (armour + ((b.get("n") if b.get("n") != null else 1.0) if J.g(b, "armoured") else 0.0)), "ranged": ranged, "elite": (1.0 if has.call("elite") and (not (b != null)) else 0.0), "crowd": has.call("crowd"), "boss": J.nn(J.g(b, "name"), "") }
+	if Omens.on(s, "giants") and Omens.giants(w): out.giants = true
+	if Omens.strolls(s, w): out.stroll = boss_at(s.realm, w + Omens.EARLY).name
+	return out
 
 
 ## Mobs in wave w (a Crowd wave brings ×N.crowdMobs, each weaker).
@@ -2248,6 +2276,7 @@ static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) 
 	var pow_: float = maxf(J.nn(on.card.get("pow"), 1.0), J.nn(c.get("pow"), 1.0) * J.nn(fx_of(s, on.card.name).get("evoPow"), 1.0))
 	if on.has("equips"):
 		on.lvl += 1.0
+		Omens.stamp(s, on)
 		on.copies.append(c)
 		on.paid += paid
 		on.card["pow"] = pow_
@@ -3282,6 +3311,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra_2 = null, cr
 		var t = J.find(s.slots, func(x): return (J.g(x, "uid") == src_uid))
 		if t != null:
 			hurt_turret(s, t, (d * 0.03))
+	if e.get("stroll") and Omens.bruised(e): return d
 	if e.hp <= 0.0:
 		kill(s, e)
 	return d
@@ -3344,6 +3374,7 @@ static func judge_skip(s: Dictionary) -> void:
 
 
 static func kill(s: Dictionary, e: Dictionary) -> void:
+	if Omens.gets_up(s, e): return
 	e.dead = true
 	s.kills += 1.0
 	if e.get("boss"): Heroes.did(s, "brask")
@@ -3364,7 +3395,7 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 		if REALM_BOSS.has(e.get("boss")) and (not s.led.get("f:ko")):
 			Ledger.note(s.led, ("flaw:" + e.get("boss")))
 	var w: float = e.wave
-	var shard: float = 0.3 if e.get("shard") else 1.0
+	var shard: float = (0.3 if e.get("shard") else 1.0) * e.get("pay", 1.0)
 	var xp: float = kill_xp(s, w, J.t(e.get("boss"))) * shard
 	var sp: float = kill_embers(s, w, J.t(e.get("boss"))) * shard
 	s.xp += xp
@@ -3425,6 +3456,8 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 			m.hp = m["max"]
 			m.atk = e.atk * 0.5
 			m.shard = true
+			if e.get("pay"): m.pay = e.pay
+			if e.get("size"): m.size = e.size
 			m.x = maxf(0.05, minf(0.95, (e.x + ((k - ((e.get("shatter") - 1.0) / 2.0)) * 0.08))))
 			m.y = e.y + 1.0
 			m.path = e.get("path")
@@ -3457,7 +3490,7 @@ static func spawn_batch(s: Dictionary, size: float) -> void:
 		# the wave's signs (preview): Swift, Armour, Ranged, Crowd (more, weaker mobs), Elite (one mob ×N.eliteHp)
 		var signs: Array = J.nn(J.g((s.get("plan") if (s.get("plan") != null) and (s.get("plan").w == w) else J.find(J.arr(s.get("plans")), func(p): return (p.w == w))), "signs"), [])
 		var crowd: bool = signs.has("crowd")
-		var n: float = mobs_for(w, crowd)
+		var n: float = Omens.many(s, w, mobs_for(w, crowd))
 		for i in int(ceilf(n)):
 			var m: Dictionary = mob(s, w, (t0 + ((((k * n) + i) / float(maxf(1.0, (size * n)))) * Num.N.spawnWindow)))
 			# ranged enemies: from wave N.rangedFrom, Ranged waves bring shooters (3 mobs in 4)
@@ -3470,7 +3503,9 @@ static func spawn_batch(s: Dictionary, size: float) -> void:
 				m.swift = true
 			if tr.armoured:
 				m.armoured = true
-			if crowd:
+			if Omens.on(s, "giants"):
+				if i > 0 or not signs.has("elite") or fmod(w, 10.0) == 0.0: Omens.grown(m, w, n)
+			elif crowd:
 				m["max"] = m["max"] * Num.N.crowdHp
 				m.hp = m["max"]
 			if ((i == 0.0) and signs.has("elite")) and ((fmod(w, 10.0)) != 0.0):
@@ -3498,13 +3533,9 @@ static func spawn_batch(s: Dictionary, size: float) -> void:
 			while (s.sp.cfg != null) and (s.sp.eliteDue <= ((w - s.start) + 1.0)):
 				s.sp.eliteDue += Num.N.spoilEvery  # a boss pays its own pick: its wave's elite turn passes
 			for i in int(ceilf((b.get("n") if b.get("n") != null else 1.0))):
-				var m: Dictionary = mob(s, w, ((t0 + (Num.N.spawnWindow * 0.5)) + (i * 0.8)))
-				m["max"] = (m["max"] * b.hp) * (1.2 if has_line(s, "Stormborn") else 1.0)
-				m.hp = m["max"]
-				m.atk = m.atk * Num.N.bossAtk
+				var m := _big(s, w, i, b)
 				m.boss = b.name
-				m.swift = J.t(b.get("swift"))
-				m.armoured = J.t(b.get("armoured"))
+				m.hp *= 1.0 - Omens.hurt_before(s, w, i)
 				if b.get("shatter"):
 					m.shatter = b.get("shatter")
 				m.skillT = m.spawnAt + 12.0
@@ -3513,9 +3544,27 @@ static func spawn_batch(s: Dictionary, size: float) -> void:
 			s.fx.append({ "e": "boss", "name": b.name })
 			if REALM_BOSS.has(b.name):
 				s.led["f:ko"] = 0.0
+		if Omens.strolls(s, w):
+			var b := boss_at(s.realm, w + Omens.EARLY)
+			for i in int(J.nn(b.get("n"), 1.0)):
+				var m := _big(s, w + Omens.EARLY, i, b)
+				m.merge({ "wave": w, "atk": 0.0, "stroll": b.name, "ox": float(i) }, true)
+				s.queue.append(m)
+				count += 1.0
 	s.batch = { "start": t0, "size": size, "spawned": 0.0, "total": count, "killed": 0.0, "half": null, "boss": boss }
 	s.fx.append({ "e": "wave", "wave": s.wave, "batch": size })
 	s.best = maxf(s.best, s.wave)
+
+
+## The boss of wave w, the i-th of them, halfway through the wave that comes now.
+static func _big(s: Dictionary, w: float, i: int, b: Dictionary) -> Dictionary:
+	var m: Dictionary = mob(s, w, ((s.t + (Num.N.spawnWindow * 0.5)) + (i * 0.8)))
+	m["max"] = (m["max"] * b.hp) * (1.2 if has_line(s, "Stormborn") else 1.0)
+	m.hp = m["max"]
+	m.atk = m.atk * Num.N.bossAtk
+	m.swift = J.t(b.get("swift"))
+	m.armoured = J.t(b.get("armoured"))
+	return m
 
 
 static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
@@ -3598,7 +3647,7 @@ static func _watch_walk(s: Dictionary, dt: float) -> void:
 	_walk_around(s, dt)
 	for e in s.enemies:
 		if e.dead or e.spawnAt > s.t: continue
-		e.v = clampf((e.get("wasY", e.y) - e.y) / dt, 0.0, Num.N.enemySpeed * 3.0)
+		e.v = clampf((e.get("wasY", e.y) - e.y) / dt, -Num.N.enemySpeed * 3.0 if Omens.cold(s) else 0.0, Num.N.enemySpeed * 3.0)
 		e.wasY = e.y
 
 
@@ -3612,9 +3661,9 @@ static func road_left(s: Dictionary) -> float:
 	var left := 0.0
 	for list in [s.enemies, s.queue]:
 		for e in list:
-			if e.dead: continue
+			if e.dead or e.get("stroll"): continue
 			var size := 5.0 if e.get("boss") else (0.3 if e.get("shard") else 1.0)
-			left += size * clampf(e.hp / e["max"], 0.0, 1.0)
+			left += size * Omens.left(s, e)
 			if e.get("shatter"): left += 0.3 * ceilf(e.shatter)
 	return left
 
@@ -3625,6 +3674,11 @@ static func road_done(s: Dictionary) -> float:
 	var all := 0.0
 	for k in J.nn(s.get("road"), {}): all += s.road[k]
 	return clampf(1.0 - road_left(s) / all, 0.0, 0.99) if all > 0.0 else 0.0
+
+
+## The boss an enemy is, or will be when it comes back to fight (Sneak Preview): "" for all others.
+static func big(e: Dictionary) -> String:
+	return J.orr(e.get("boss"), e.get("stroll", ""))
 
 
 ## The highest wave whose enemies are all gone.
@@ -3724,6 +3778,7 @@ static func call_wave(s: Dictionary) -> bool:
 	s.chain = 0.0
 	s.ownHedge = null
 	s.gauge = null
+	if s.get("omen"): Omens.called(s)
 	s.lasting = s.lasting.filter(func(l): return (l.until >= s.wave))
 	s.fires = s.fires.filter(func(f): return (f.w >= s.wave))
 	s.walk = s.walk.filter(func(w): return ((w.to >= s.wave) and (not (w.get("until") and (w.get("until") < s.t)))))
@@ -3736,7 +3791,7 @@ static func call_wave(s: Dictionary) -> bool:
 		if tu != null:
 			s.turretManaWaves += tu.paid
 	# Wellspring (skill): +1 mana per call; Hoarder (skill): +1 card per call but 1 less mana
-	gain_mana(s, (Num.N.manaPerWave + s.eff.manaPerWave))
+	gain_mana(s, Omens.wage(s, Num.N.manaPerWave + s.eff.manaPerWave))
 	for i in int(ceilf(Num.N.drawPerWave + s.eff.drawPerWave)):
 		draw_one(s)
 	if s.eff.drawEvery and ((fmod(s.sp.calls, s.eff.drawEvery)) == 0.0):
@@ -3844,7 +3899,7 @@ static func pay_ahead(s: Dictionary) -> Dictionary:
 static func dare_wave(s: Dictionary) -> void:
 	var trait_: float = s.r.pick(3.0)
 	for m in s.queue:
-		if (m.wave == s.wave) and (not m.get("boss")):
+		if (m.wave == s.wave) and (not m.get("boss")) and not m.get("stroll"):
 			m["max"] = m["max"] * 2.0
 			m.hp = m["max"]
 			if trait_ == 0.0:
@@ -3969,6 +4024,8 @@ static func step(s: Dictionary, dt = null) -> void:
 	var brask: bool = s.heroId == "brask"
 	var hero_up: bool = (s.hero.on and (s.hero.homeUntil < s.t)) and (not brask if one_pace else Heroes.HOLDS.has(s.heroId))
 	var hold: float = Num.N.heroBlock if one_pace else Heroes.holds(s)
+	Omens.tick(s, dt)
+	var cold := Omens.cold(s)
 	boss_skills(s)
 	status_ticks(s, dt)
 	road_spells(s, dt)
@@ -3987,7 +4044,15 @@ static func step(s: Dictionary, dt = null) -> void:
 			continue  # Burn or a boss skill killed it this tick
 		var pe: Dictionary = ep(s, e)
 		# Burrowing: under the road it only walks (nothing on the road touches it)
+		if Omens.down(s, e): continue
+		if e.get("gone"):
+			e.y -= Num.N.enemySpeed * Omens.RUNS * dt
+			if e.y <= 0.0: Omens.walked_past(s, e)
+			continue
 		if under(s, e):
+			if cold:
+				Omens.back_off(s, e, dt)
+				continue
 			e.blocked = false
 			e.tgt = null
 			e.y = maxf(0.0, (e.y - ((Num.N.enemySpeed * drag_slow(stacks(s, e, "drag")) * gait(e)) * dt)))
@@ -4062,9 +4127,13 @@ static func step(s: Dictionary, dt = null) -> void:
 				zone_under(s, trench, e, g)
 		if e.dead:
 			continue  # the moat or the rubble killed it: it neither walks nor strikes
-		if ((hero_up and (held < hold)) and near(s, e, Num.N.heroHold)) and (e.y > 0.0):
+		if cold:
+			Omens.back_off(s, e, dt)
+			continue
+		if hero_up and held < hold and not e.get("stroll") and near(s, e, Num.N.heroHold) and e.y > 0.0:
 			e.blocked = true
 			held += 1.0
+		elif not e.get("stroll") and Omens.held(s, e): e.blocked = true
 		else:
 			e.blocked = false
 		if e.blocked:
@@ -4074,7 +4143,7 @@ static func step(s: Dictionary, dt = null) -> void:
 		if stacks(s, e, "stun") > 0.0:
 			continue
 		# your own hedge (Hedge Laying): nothing on foot passes it until it breaks
-		if ((s.ownHedge != null) and (e.y <= (s.ownHedge.y + 1.0))) and (e.y >= (s.ownHedge.y - 3.0)):
+		if not e.get("stroll") and ((s.ownHedge != null) and (e.y <= (s.ownHedge.y + 1.0))) and (e.y >= (s.ownHedge.y - 3.0)):
 			var h: Dictionary = s.ownHedge
 			e.tgt = null
 			h.hp -= (e.atk * Num.N.towerAtk) * dt
@@ -4084,9 +4153,10 @@ static func step(s: Dictionary, dt = null) -> void:
 			if h.hp <= 0.0:
 				s.ownHedge = null
 			continue
-		if not one_pace and Heroes.hedged(s, e, dt): continue
+		if not one_pace and not e.get("stroll") and Heroes.hedged(s, e, dt): continue
 		# ranged enemies stop to shoot the highest-Threat tower within N.rangedReach (on or off the path),
 		# and stop N.rangedWallY from the walls to shoot them
+		if e.get("ranged") and Omens.shot_at(s, e, dt): continue
 		if e.get("ranged") and (not e.get("boss")):
 			var best: float = -1.0
 			var bt: float = 0.0
@@ -4113,7 +4183,7 @@ static func step(s: Dictionary, dt = null) -> void:
 					s.fx.append({ "e": "eshot", "x": pe.x, "y": pe.y, "x2": x, "y2": y })
 			
 			# in the web game they walk on slowly while they shoot (one_pace)
-			if best >= 0.0 and not one_pace and not stands(s, e): best = -1.0
+			if best >= 0.0 and (Omens.star(s) or not one_pace and not stands(s, e)): best = -1.0
 			if best >= 0.0:
 				var p = s.slots[best]
 				e.lock = best
@@ -4141,7 +4211,7 @@ static func step(s: Dictionary, dt = null) -> void:
 				continue
 		# aggro: an enemy stops to attack the highest-Threat tower it is up against (nearest on a tie). Swift enemies run past towers.
 		# Forts are never attacked and never block: they only slow and hurt.
-		if ((not e.swift) or e.get("boss")) and s.t >= e.get("goOn", 0.0):
+		if ((not e.swift) or e.get("boss")) and s.t >= e.get("goOn", 0.0) and not e.get("stroll") and not Omens.star(s):
 			var best: float = -1.0
 			var bt: float = 0.0
 			var bd: float = 1000000000.0
@@ -4176,7 +4246,9 @@ static func step(s: Dictionary, dt = null) -> void:
 		var sp: float = ((Num.N.enemySpeed * (Num.N.swiftMult if swift else 1.0)) * drag_slow(stacks(s, e, "drag"))) * furrow * gait(e)
 		var was_2: float = e.y
 		e.y = maxf(0.0, (e.y - (sp * dt)))
-		pass
+		if e.y <= 0.0 and e.get("stroll"):
+			Omens.walked_past(s, e)
+			continue
 		if e.y <= 0.0:
 			s.skipHurt = true
 			var hit: float = (e.atk * dt) * s.eff.fortTaken
@@ -4255,7 +4327,7 @@ static func step(s: Dictionary, dt = null) -> void:
 				continue
 			var bx: float = fx.get("burrowX") if fx.get("burrowX") != null else 0.0
 			var pp: Dictionary = pad_at(s, i)
-			var at_walls: Array = J.sort((alive(s) if bx else live(s)).filter(func(e): return (RealmMap.gap(ep(s, e), pp, Num.N.laneWidth) <= trap_reach_of(s, f))), func(a, b): return (a.y - b.y))
+			var at_walls: Array = J.sort((alive(s) if bx else live(s)).filter(func(e): return not Omens.away(s, e) and (RealmMap.gap(ep(s, e), pp, Num.N.laneWidth) <= trap_reach_of(s, f))), func(a, b): return (a.y - b.y))
 			if (not at_walls.size()) or ((f.get("hot") if f.get("hot") != null else 0.0) > 0.0):
 				continue
 			var dug: Array = at_walls.filter(func(e): return under(s, e))
@@ -4571,7 +4643,7 @@ static func heat_wave(s: Dictionary) -> void:
 	s.slots[best] = null
 	if J.g(J.at(s.back, best), "under"):
 		clear_fort(s, best)
-	for c in J.cat([home(J.cat([[t_2.card], t_2.copies, t_2.equips])), ([(J.mix([t_2.card, { "name": t_2.card.get("sprout"), "sprout": null }]) if t_2.card.get("sprout") else t_2.card)] if Fusion.is_fused(t_2.card.name) else [])]):
+	for c in J.cat([home(J.cat([[t_2.card], t_2.copies, t_2.equips])), ([(J.mix([t_2.card, { "name": t_2.card.get("sprout"), "sprout": null }]) if t_2.card.get("sprout") else t_2.card)] if Fusion.is_fused(t_2.card.name) and not t_2.card.get("twin") else [])]):
 		c.disc = 0.0
 		c["pow"] = 1.0
 		c.erase("stoke")
@@ -4832,6 +4904,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 			extra_dmg *= s.eff.otherTowers
 	if s.sp.rallyUntil > s.t:
 		extra_dmg *= 1.5
+	if Omens.toy(s) == int(i): extra_dmg *= Omens.TOY
 	if c.get("moored", -1) == i: rate *= Heroes.MOORED
 	if not one_pace and s.lasting:
 		rate *= 1.0 + last_sum(s, "turretRate") + (last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
@@ -4945,7 +5018,7 @@ static func drop_preview(s: Dictionary, pad: float, name: String):
 	var t = J.at(s.slots, pad)
 	var f = J.at(s.back, pad)
 	var fx = fx_of(s, name)
-	if (not (fx != null)) or ((not (t != null)) and (not (f != null))):
+	if (not (fx != null)) or ((not (t != null)) and (not (f != null))) or (fx.k == "equip" and Omens.on(s, "smith")):
 		return null
 	if (((fx.k != "turret") and (fx.k != "fort")) and (not ((t != null) and (fx.k == "equip")))) or (not fits(s, name, pad)):
 		return null  # as play() refuses
