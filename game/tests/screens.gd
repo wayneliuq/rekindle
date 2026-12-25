@@ -62,6 +62,11 @@ func _run() -> void:
 	await shot("credits", c.pop)
 	c.pages.home._titles(c)
 	await shot("titles", c.pop)
+	play.s.bossKills.append(Siege.REALM_BOSS[play.s.realm])
+	await fall("fall-boss", 100.0)
+	play.d.meta.wonPacks = 0.0
+	play.sheet.close()
+	play.start_siege()
 	await fall("fall", 31.0)
 	await castle("home-fallen", "home")
 	play.explain_hero("tallow")
@@ -70,6 +75,13 @@ func _run() -> void:
 	await castle("deck", "deck")
 	c.show_card("Archer Loft")
 	await shot("deck-card", c.pop)
+	play.d.meta.freePack = false
+	play.d.meta.wonPacks = 10.0
+	await castle("packs-won", "packs:")
+	await castle("pack-won", "packs:rising-tide")
+	await castle("home-won", "home")
+	play.d.meta.wonPacks = 0.0
+	play.d.meta.freePack = true
 	await castle("packs", "packs:")
 	await castle("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1, "rising-tide")

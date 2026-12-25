@@ -192,7 +192,11 @@ func _pack(c: Castle, box: VBoxContainer) -> void:
 ## The buttons that buy a pack at one tap: one pack, and ten once they can be paid for, so nobody feels they should save up.
 func _prices(c: Castle, id: String) -> Array:
 	var m: Dictionary = c.d.meta
-	if m.freePack: return [_price(["Free pack"], _open.bind(c, 1, id))]
+	if Meta.free_packs(m):
+		var free := [_price(["Free pack"], _open.bind(c, 1, id))]
+		var many := minf(Meta.PACK_BUNDLE, m.wonPacks)
+		if many > 1.0 and not m.freePack: free.append(_price(["%s×  Free" % J.s(many)], _open.bind(c, int(many), id)))
+		return free
 	var one := Meta.pack_price(m)
 	var ten := Meta.pack_price(m, Meta.PACK_BUNDLE)
 	var out := [Look.off(_price(["Buy  ", J.loc(one), "@embers"], _open.bind(c, 1, id)), c.d.embers < one)]
@@ -217,6 +221,7 @@ func _open(c: Castle, n: int, id: String) -> void:
 	var m: Dictionary = c.d.meta
 	var first: bool = m.freePack
 	if first: n = 1
+	elif m.wonPacks: m.wonPacks -= n
 	elif not c.pay(Meta.pack_price(m, float(n))): return
 	m.freePack = false
 	_drawn = []

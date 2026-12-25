@@ -266,6 +266,7 @@ func _show_fall(beaten: bool, moved := false) -> void:
 		var info := Words.realm(d.realm)
 		sheet.say("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""), 40, Look.SEA)
 	elif first_win: sheet.say("Every realm is cleared.", 40, Look.SEA)
+	if ended.packs: sheet.say("You win %s free packs." % J.s(ended.packs), 40, Look.GOLD)
 	sheet._box.add_child(Look.button("Rekindle", next_castle, true))
 
 
