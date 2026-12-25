@@ -13,6 +13,7 @@ const WALL := 306.0  ## how far down the maps their walls begin
 const MOVED := [{ 5.0: Vector2(63.8, 297), 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
 	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside something on the map: they stand before it, or on top of the wall
 const TURN := 2.6  ## how fast an enemy turns, in radians per second
+const KEEP := Vector2(129.5, 342)  ## in the gateway: here a hero heals, as a light
 const HIT_FOR := 0.45  ## seconds a hero stands still to hit
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
@@ -46,6 +47,7 @@ var picked := -1  ## a tapped pad shows its reach
 var focus: Array = []  ## pads a Fuse card can take
 var running := true
 var chosen := false  ## the hero is selected
+var _wisp := { "home": false, "from": KEEP, "t": 1.0, "life": 1.0 }  ## the light a worn-out hero turns into, on its way to the fortress or back
 var _clock := { "hit": -9.0, "row": 0.0 }  ## Odile's clockwork
 
 var _turns := {}  ## per turret that aims: the way it faces (row of its sheet) and where it is turning to
@@ -113,6 +115,8 @@ func start(siege: Dictionary) -> void:
 	_ground.scale = MAP / _ground.texture.get_size()
 	_ground.material = _sea if s.realm == 0.0 else null
 	Art.hero_soon(s.heroId)
+	_hero.at = Vector2.INF
+	_wisp = { "home": false, "from": KEEP, "t": 1.0, "life": 1.0 }
 	Art.forget_foes(s.realm)
 	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1))
 	_high = high.get_image()
@@ -195,6 +199,7 @@ func _hero_way() -> Vector2:
 
 
 func on_hero(at: Vector2) -> bool:
+	if Heroes.healing(s): return Rect2(px(KEEP) - Vector2(95, 130), Vector2(190, 190)).has_point(at)
 	return Heroes.here(s) and Rect2(px(_hero_at()) - Vector2(75, 190), Vector2(150, 230)).has_point(at)
 
 
@@ -227,7 +232,7 @@ func _draw_ways() -> void:
 	var beat := 0.5 + 0.5 * sin(_now * 5.0)
 	for path in RealmMap.map_of(s.realm).paths.size():
 		for l in range(4, int(Heroes.LIMIT) + 1, 2): _oval(_floor, Road.of(s.realm).at(path, l), Vector2(2.4, 1.6), Color(GOLD, 0.55 + 0.35 * sin(_now * 4.0 - l * 0.5)))
-	_oval(_floor, _hero_at(), Vector2(15, 9.5), Color(GOLD, 0.95), 1.4)
+	if Heroes.here(s): _oval(_floor, _hero_at(), Vector2(15, 9.5), Color(GOLD, 0.95), 1.4)
 	if s.hero.get("order"): _oval(_floor, _order_at(), Vector2(8, 5), Color(GOLD, 0.6 + 0.4 * beat), 1.6)
 	var moor := Heroes.moored(s)
 	if moor >= 0: _oval(_floor, pad_art(moor), Vector2(22, 14.5), Color(AIM, 0.6 + 0.4 * beat), 1.4, true)
@@ -938,7 +943,7 @@ func _draw_units() -> void:
 	if s.hero.get("clock"):
 		var at := _clock_at()
 		all.append([at.y, _draw_clock.bind(at)])
-	if s.hero.on and (s.hero.homeUntil < s.t or s.hero.get("fell")):
+	if (Heroes.here(s) and not _flies()) or s.hero.get("fell"):
 		var at: Vector2 = _hero.at if _hero.at != Vector2.INF else _hero_at()
 		all.append([maxf(at.y, _hero.before), _draw_hero.bind(at)])
 	all.sort_custom(func(a, b): return a[0] < b[0])
@@ -1103,6 +1108,12 @@ func _mark(name: String, at: Vector2, size: float) -> void:
 
 ## Where the hero looks, and which motion they are in: at the enemy they hit, else where they walk, else at the next enemy.
 func _turn_hero(dt: float) -> void:
+	_wisp.t = minf(_wisp.life, _wisp.t + dt)
+	var away: bool = not Heroes.healing(s).is_empty()
+	if away != _wisp.home:
+		var from: Vector2 = KEEP if not away or _hero.at == Vector2.INF else _hero.at - Vector2(0, 14)
+		_wisp = { "home": away, "from": from, "t": 0.0, "life": clampf(from.distance_to(KEEP if away else _hero_at()) / 170.0, 0.45, 1.5) }
+		_turns_to_light(from if away else KEEP)
 	if not Heroes.here(s):
 		if not s.hero.get("fell"): _hero.at = Vector2.INF
 		return
@@ -1125,6 +1136,42 @@ func _turn_hero(dt: float) -> void:
 	var off := fposmod(_hero.want - _hero.row + 4.0, 8.0) - 4.0
 	_hero.row = fposmod(_hero.row + clampf(off * (1.0 - exp(-dt * 14.0)), -dt * 14.0, dt * 14.0), 8.0)
 	if pace > 3.0: _hero.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
+
+
+func _turns_to_light(at: Vector2) -> void:
+	_marks.append({ "kind": "flash", "at": at, "t": 0.0, "life": 0.35, "c": GOLD, "r": 15.0 })
+	_marks.append({ "kind": "ring", "at": at, "r": Vector2(20, 13), "t": 0.0, "life": 0.5, "c": GOLD })
+
+
+func _flies() -> bool:
+	return _wisp.t < _wisp.life
+
+
+## Where the light is, a share of its flight on: in an arc, slower at both ends.
+func _wisp_at(part: float) -> Vector2:
+	var to: Vector2 = KEEP if _wisp.home else _hero_at() - Vector2(0, 14)
+	return _wisp.from.lerp(to, smoothstep(0.0, 1.0, part)) - Vector2(0, sin(part * PI) * (10.0 + _wisp.from.distance_to(to) * 0.16))
+
+
+func _draw_wisp() -> void:
+	if not s.hero.on or not (_wisp.home or _flies()): return
+	var part: float = _wisp.t / _wisp.life
+	if _flies():
+		for i in range(9, 0, -1): _glow(_wisp_at(maxf(0.0, part - i * 0.028)), 8.5 - i * 0.7, Color(GOLD, 0.42 - i * 0.04))
+	var at := _wisp_at(part) + (Vector2.ZERO if _flies() or Prefs.v.calm else Vector2(sin(_now * 1.3) * 2.2, sin(_now * 2.1) * 1.6))
+	var beat := 1.0 + 0.1 * sin(_now * 3.0)
+	_glow(at, 17.0 * beat, Color(GOLD, 0.5))
+	_glow(at, 8.0 * beat, Color(1.0, 0.9, 0.62, 0.95))
+	_glow(at, 4.2, Color.WHITE)
+	_glow(at, 3.0, Color.WHITE)
+
+
+## Over the gate: how far the hero is with healing, and when they are back.
+func _draw_healing() -> void:
+	var how := Heroes.healing(s)
+	if not how or _flies(): return
+	_bar(px(KEEP - Vector2(0, 17)), 168.0, 17.0, how.part, Look.GOLD)
+	_text(px(KEEP - Vector2(0, 19.5)), how.left, 38, Look.PAPER)
 
 
 ## Where the enemy closest to the hero is.
@@ -1172,6 +1219,7 @@ func _cast(c: CanvasItem, m: Dictionary) -> void:
 
 func _draw_air() -> void:
 	if s.is_empty(): return
+	_draw_wisp()
 	for r in s.rains:
 		var piece := Art.prop("spell:" + r.name)
 		if piece.has("fps"): Art.draw_on(_air, piece, int(_now * FPS) % int(piece.frames), _road(r.at) if r.get("at") is Dictionary else Vector2(130, 170), _fit(piece, _reach(r.r)) if r.get("r") else 1.5)
@@ -1273,7 +1321,8 @@ func _draw_over() -> void:
 		for i in pips.size(): _over.draw_texture_rect(Art.icon(pips[i]), Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28)), false)
 	for i in s.slots.size(): _draw_pad(i)
 	for i in ups(): if aim.pad != i: _arrow(pad_px(i) - Vector2(0, _bob()), Look.GREEN)
-	if s.hero.on and s.hero.homeUntil < s.t and s.hero.hp < s.hero.max: _bar(px(_hero_at() - Vector2(0, 36)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
+	_draw_healing()
+	if Heroes.here(s) and not _flies() and s.hero.hp < s.hero.max: _bar(px(_hero_at() - Vector2(0, 36)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	for m in _marks:
 		if m.kind != "num" and m.kind != "word": continue
 		var t: float = m.t / m.life

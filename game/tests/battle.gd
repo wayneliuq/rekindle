@@ -596,6 +596,44 @@ func _buttons(n: Node, out: Array) -> void:
 	for c in n.get_children(): _buttons(c, out)
 
 
+## A worn-out hero is a light inside the fortress: nothing hurts them, they hurt nobody, and the bar over the gate only grows until they are back.
+func heals_at_home() -> void:
+	var field: Field = current_scene.field
+	for id in Heroes.POST:
+		if id == "pell": continue  # never rests
+		var s := led(id)
+		field.start(s)
+		var foes := with_foes(s, [{ "y": 9.0, "x": 0.5 }, { "y": 10.0, "x": 0.5 }])
+		steps(s, 2)
+		s.hero.charges = []  # what lies on the road goes on without Garrow
+		s.hero.hp = s.hero.max * 0.29
+		Siege.step(s)
+		field.tick(Num.N.tick, Num.N.tick)
+		var health: Array = foes.map(func(e): return e.hp)
+		var low: float = s.hero.hp
+		var part := -1.0
+		var good: bool = field._wisp.home and not Heroes.here(s)
+		var n := 0
+		while Heroes.healing(s) and n < 600:
+			var how := Heroes.healing(s)
+			good = good and how.part >= part and how.left.ends_with("s") and s.hero.hp >= low
+			part = how.part
+			low = s.hero.hp
+			for e in foes: e.y = maxf(e.y, 9.0)
+			s.fort.hp = s.fort.max
+			Siege.step(s)
+			field.tick(Num.N.tick, Num.N.tick)
+			n += 1
+		ok("%s heals as a light, safe, in %.1fs" % [id, n * Num.N.tick], good and n * Num.N.tick < 12.0 and part > 0.9 and not field._wisp.home)
+		if s.slots.all(func(t): return t == null): ok("%s hurts nobody from there" % id, range(foes.size()).all(func(i): return foes[i].hp == health[i] or n == 0))
+		s.hero.hp = 0.0
+		Siege.step(s)
+		var waves := int(s.hero.out)
+		ok("%s knocked out counts waves" % id, Heroes.healing(s).left == ("Next wave" if waves == 1 else "%d waves" % waves) and not Heroes.here(s))
+		for i in waves: Siege.call_wave(s)
+		ok("%s is back after %d" % [id, waves], Heroes.here(s) and Heroes.healing(s).is_empty())
+
+
 ## A castle with a hero of this rank.
 func led(id: String, realm := 0.0, rank := 5) -> Dictionary:
 	var s := siege(realm)
@@ -646,10 +684,11 @@ func heroes() -> void:
 	s.hero.hp = s.hero.max * 0.2
 	Siege.step(s)
 	Siege.step(s)
-	ok("badly hurt, Tallis lets go and walks home", Heroes.resting(s) and not foes.any(func(e): return e.blocked))
+	ok("badly hurt, Tallis lets go and goes home", Heroes.resting(s) and not foes.any(func(e): return e.blocked))
 	s.enemies.clear()
 	for i in 400: Siege.step(s)
 	ok("and comes back rested", not Heroes.resting(s) and s.hero.hp >= s.hero.max * Heroes.RESTED)
+	heals_at_home()
 	s = led("tallow", 0.0, 4)
 	foes = with_foes(s, range(7).map(func(i): return { "y": 40.0 + i * 0.2, "x": 0.5 }))
 	var most := 0

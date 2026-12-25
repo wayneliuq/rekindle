@@ -61,7 +61,7 @@ static func goal(s: Dictionary, foes: Array) -> Dictionary:
 static func tick(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	Heroes._pressed(s, foes, dt)
 	var boss = J.find(foes, func(e): return J.t(e.get("boss")))
-	if boss != null and not s.hero.get("last") and Heroes.has(s, s.heroId, 5) and not Heroes.resting(s) and s.heroId != "marl":
+	if boss != null and not s.hero.get("last") and Heroes.has(s, s.heroId, 5) and s.heroId != "marl":
 		s.hero.last = _boss_comes(s, boss, foes, g)
 	match s.heroId:
 		"odile": _odile(s, foes, dt)
@@ -123,7 +123,7 @@ static func best_turret(s: Dictionary) -> int:
 static func _odile(s: Dictionary, foes: Array, dt: float) -> void:
 	var h: Dictionary = s.hero
 	var all := ranked(s)
-	if all.is_empty() or Heroes.resting(s): h.clock = null
+	if all.is_empty(): h.clock = null
 	elif h.get("clock") and (h.clock.path != Heroes.way(s) or absf(h.clock.at - Heroes.at(s)) > 4.0): h.clock = null
 	elif not h.get("clock"):
 		var to := Heroes._goal(s, foes)
@@ -193,7 +193,7 @@ static func _marl(s: Dictionary, dt: float) -> void:
 	var i := worst_turret(s)
 	if i != h.get("job", -1): h.job = i
 	h.works = false
-	if i < 0 or Heroes.resting(s) or RealmMap.gap(Siege.pad_at(s, i), h, Num.N.laneWidth) > NEAR: return
+	if i < 0 or RealmMap.gap(Siege.pad_at(s, i), h, Num.N.laneWidth) > NEAR: return
 	h.works = true
 	var t: Dictionary = s.slots[i]
 	t.hp += t.max * MEND * dt * Heroes.gear(s).rate * Heroes.gear(s).dmg * Siege.gm(h.get("grow", 0.0))
@@ -258,7 +258,6 @@ static func discarded(s: Dictionary, c: Dictionary) -> void:
 		h.coat = c
 		s.discard.erase(c)
 		if Heroes.has(s, "dace", 3): Siege.gain_mana(s, 1.0)  # Cut the Deck
-	if Heroes.resting(s): return
 	var foes := Siege.live(s)
 	if foes.is_empty(): return
 	var was: String = s.src
