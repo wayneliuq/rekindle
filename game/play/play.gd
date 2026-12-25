@@ -576,7 +576,6 @@ func _on_hud(what: String) -> void:
 
 func _explain_counter(what: String) -> void:
 	match what:
-		"wave": explain("Wave " + J.s(s.wave), ["The last wave you called in this siege. Every 10th wave has a boss.", "The bar shows how much of the waves on the road is done. A blue button calls the next wave early.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"level":
 			var p: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if ended else s.xp))
 			var away: Dictionary = Dynasty.passive_rate(d)
@@ -587,7 +586,7 @@ func _explain_counter(what: String) -> void:
 			explain("%s Sparks" % Look.short(d.embers + s.embers), ["You get Sparks from enemies you kill. They buy card packs, ranks and research.", "You also earn %.1f Sparks a minute, even with the game closed." % r.embers])
 		"mana": explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.", "Each wave you call gives +%s mana. Discarding a card gives +%s." % [J.s(Num.N.manaPerWave + s.eff.manaPerWave), J.s(Siege.salvage_mana(s))], "When your mana is full, you gain Affinity instead."])
 		"health": explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."] + (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.", "Orange means a Trap on the map or in your hand is strong against that trait."])
+		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.", "Orange means a Trap on the map or in your hand is strong against that trait.", "The border of the wave button fills as the waves on the road are beaten. A blue button calls the next wave early.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"aff":
 			var every := Siege.perk_every(s)
 			var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
