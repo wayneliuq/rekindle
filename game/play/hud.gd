@@ -248,7 +248,7 @@ func _mana(at: Vector2) -> void:
 	var y := at.y + 76
 	if s.affEl or s.aff > 0.0:
 		var every := Siege.perk_every(s)
-		var part := fmod(s.aff, every) / every
+		var part := fmod(Frost.earned(s), every) / every
 		var c := Vector2(x + 34, y + 32)
 		var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
 		var blue: Color = perk.color.lerp(Color.WHITE, _lit.get("aff", 0.0))
@@ -256,7 +256,10 @@ func _mana(at: Vector2) -> void:
 		if part > 0.0: draw_arc(c, 31, -PI / 2, -PI / 2 + TAU * part, 40, blue, 8, true)
 		if part >= 0.8: draw_arc(c, 39, 0, TAU, 40, Color(blue, 0.35 + 0.3 * sin(_time * 5.0)), 4, true)
 		Art.element_sign(self, s.affEl if s.affEl else "Water", c, 50)
-		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, blue)
+		if s.get("hold"):  # held: nothing spends it
+			draw_arc(c, 39, 0, TAU, 40, Look.GOLD, 5, true)
+			_i("hold", c + Vector2(12, 8), 34.0, Color.WHITE)
+		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, Look.GOLD if s.get("hold") else blue)
 		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
 		x += 160
 	for c in [["deck", "cards", s.deck.size()], ["pile", "rewind", s.discard.size()]]:

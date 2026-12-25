@@ -1809,8 +1809,10 @@ static func set_element(s: Dictionary, el: String) -> void:
 		var spent: float = s.get("spent", 0.0)
 		s.spent = s.get("spentOther", 0.0)
 		s.spentOther = spent
+	elif one_pace:
+		s.aff = 0.0
 	else:
-		s.aff = 0.0 if one_pace else floorf(s.aff * Frost.kept(s))
+		s.aff = floorf(s.aff * Frost.kept(s))
 		s.spent = 0.0
 	s.affEl = el
 

@@ -3,7 +3,7 @@ extends Control
 ## plays and opens the panels. All rules are in rules/, all drawing is in field.gd, hand.gd, hud.gd and card.gd.
 
 const SIEGE_KEY := "rekindle-siege-v1"
-const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
+const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
 
 var d: Dictionary
 var s: Dictionary
@@ -337,10 +337,14 @@ func _eat(ev: Dictionary) -> void:
 			var perk: Dictionary = Words.PERKS.Fire if ev.e == "blaze" else Words.PERKS.Earth
 			hud.glow("aff")
 			flash(perk.name + "!", perk.what[0].to_upper() + perk.what.substr(1), perk.color)
+		"snap":
+			hud.glow("aff")
+			flash("Cold Snap!", "The front enemy freezes for 4 seconds", Words.PERKS.Frost.color)
+		"spend": hud.glow("aff")
 		"stoke": flash("Stoked", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
 		"boss":
 			var b: Dictionary = Siege.boss_at(s.realm, s.wave)
-			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge"][s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
+			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"][s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 			Prefs.buzz(60)
 		"cleared":
 			Cloud.touched = true
@@ -600,8 +604,12 @@ func _explain_counter(what: String) -> void:
 			var every := Siege.perk_every(s)
 			var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
 			var el: String = s.affEl if s.affEl else "Water"
-			explain("%s Affinity %s" % [el, J.s(s.aff)], ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what], "The next %s comes in %s more." % [perk.name, J.s(every - fmod(s.aff, every))],
-				"Spells deal +%d%% damage. Playing a card of another element resets the bonus to 0." % roundi(s.aff * Num.N.affDmg * 100.0)])
+			var held := []
+			if Frost.can_hold(s):
+				s.hold = not s.get("hold")
+				held = ["[b]Holding on.[/b] Nothing spends your Affinity. Tap your Affinity again to let cards Delve." if s.hold else "[b]Cards may spend your Affinity.[/b] Tap your Affinity again to hold on."]
+			explain("%s Affinity %s" % [el, J.s(s.aff)], ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what], "The next %s comes in %s more." % [perk.name, J.s(every - fmod(Frost.earned(s), every))],
+				"Spells deal +%d%% damage. Playing a card of another element resets the bonus to 0." % roundi(s.aff * Num.N.affDmg * 100.0)] + held)
 
 
 func explain_wallet(what: String) -> void:

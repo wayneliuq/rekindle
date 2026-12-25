@@ -1,11 +1,11 @@
 class_name Drops
 extends MultiMeshInstance2D
-## Drops, clouds and impact rings of water, fire or earth, drawn together in one call.
+## Drops, clouds and impact rings of water, fire, earth or snow, drawn together in one call.
 
 const MAX := 1400
 var _p: Array[PackedFloat32Array] = []  ## each: x, y, vx, vy, left, life, size, grow, gravity, stretch, shape, paint
-const PAINTS := { "Water": 0, "Fire": 1, "Earth": 2 }
-var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26), Color(0.62, 0.52, 0.38)]  ## drop and cloud of each paint
+const PAINTS := { "Water": 0, "Fire": 1, "Earth": 2, "Frost": 3 }
+var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26), Color(0.62, 0.52, 0.38), Color(0.93, 0.97, 1.0), Color(0.80, 0.89, 0.98)]  ## drop and cloud of each paint
 var paint := 0  ## what is added next is made of this
 
 

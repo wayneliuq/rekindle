@@ -27,10 +27,10 @@ const LAUNCH := { "Spray Tower": "water", "Water Cannon": "water", "The Great Fo
 	"Scythe Wheel": "blade", "Rootwork Mortar": "acorn", "Warden Oak": "acorn", "Thistle Spitter": "seed" }  ## a ring and a blade have no shot to see
 const BACK := 0.2  ## further back than this in one step: something pushed it
 const DASH := 3.0  ## the same forwards
-const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c") }
+const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c"), "Frost": Color("bfe4ff") }
 const SHOT := { "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass", "thorn": "shot:thorn", "acorn": "shot:acorn", "seed": "shot:seed" }
 const BULK := { "bolt": 1.45, "harpoon": 1.2, "stone": 1.25, "water": 1.55, "slag": 1.3, "bomb": 1.5, "glass": 1.35, "acorn": 1.5, "seed": 1.5, "thorn": 1.25, "ember": 1.25 }  ## how much larger than its picture a shot is, so that a phone shows it
-const FLASK := { "soak": AIM, "burn": Color("ff7a3a"), "thorns": Color("a8dc6c"), "drag": Color("b9a2e8") }  ## the colour of what is in Linnet's flask
+const FLASK := { "soak": AIM, "burn": Color("ff7a3a"), "thorns": Color("a8dc6c"), "drag": Color("b9a2e8"), "chill": Color("bfe4ff") }  ## the colour of what is in Linnet's flask
 const THROWS := { "dace": "glass" }  ## what a hero throws, where that isn't slag
 const HUE := { "water": AIM, "ring": AIM, "ember": Color("ff9a4a"), "slag": Color("ff9a4a"), "bomb": Color("ffc27a"), "glass": Color("ffd9a0"), "thorn": Color("c4e07c"), "acorn": Color("c4e07c"), "seed": Color("c4e07c") }
 const KICK := 0.2  ## seconds in which a gun jumps back from its shot
@@ -301,7 +301,7 @@ func eat(ev: Dictionary) -> void:
 		"lob": _shoot(ev, ev.flight)
 		"eshot":
 			var to := _road({ "x": ev.x2, "y": maxf(ev.y2, 1.0) })
-			_shots.append({ "kind": ["harpoon", "slag", "stone"][int(s.realm)], "from": _spot_at(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28, "id": -1.0, "lob": false, "big": false })
+			_shots.append({ "kind": ["harpoon", "slag", "stone", "bomb"][int(s.realm)], "from": _spot_at(ev) - Vector2(0, 12), "to": to - Vector2(0, 10), "t": 0.0, "life": 0.28, "id": -1.0, "lob": false, "big": false })
 		"hit":
 			var m = _seen.get(ev.get("id"))
 			if m:
@@ -351,7 +351,9 @@ func eat(ev: Dictionary) -> void:
 			elif ev.what == "cast":
 				_marks.append({ "kind": "ring", "at": _hero_at(), "r": Vector2(22, 14), "t": 0.0, "life": 0.6, "c": GOLD })
 				word(_hero_at() - Vector2(0, 18), ev.name, GOLD)
-			elif ev.what == "lay": _hero.hit = _now
+			elif ev.what in ["lay", "ice"]:
+				_hero.hit = _now
+				_hero.foe = ev.get("id", -1.0)
 			elif ev.what == "falls":
 				_hero.fell = _now
 				_puff(_hero_at(), 12)
@@ -367,6 +369,19 @@ func eat(ev: Dictionary) -> void:
 			_hero.foe = ev.id
 			var to := _spot_at(ev) - Vector2(0, 8)
 			_shots.append({ "kind": "falcon", "from": _glove(), "to": to, "t": 0.0, "life": _flight(to), "big": false, "lob": false, "arc": 16.0, "id": ev.id, "r": Vector2.ZERO })
+		"ice": if _seen.has(ev.id): _snow(_seen[ev.id].at, 12)
+		"thaw": if _seen.has(ev.id): _snow(_seen[ev.id].at - Vector2(0, 8), 8)
+		"shatter":  # Halla's
+			_hero.hit = _now
+			_snow(_spot_at(ev) - Vector2(0, 8), 34)
+			shake(0.2)
+		"fell": _puff(_road(ev), 14)
+		"winch": if _seen.has(ev.id): _marks.append({ "kind": "rope", "at": pad_art(int(ev.slot)) - Vector2(0, 20), "id": ev.id, "t": 0.0, "life": 0.7 })
+		"blast" when ev.has("r"):  # a Powder Store
+			var piece := Art.prop("spell:Slow Match")
+			_marks.append({ "kind": "spell", "piece": piece, "at": _road(ev), "t": KEG / float(piece.fps), "life": piece.frames / float(piece.fps), "k": _fit(piece, _reach(ev.r)) })
+			Sound.play("fire-spell")
+			shake(0.3)
 		"blast":  # one of Garrow's charges
 			var piece := Art.prop("spell:Slow Match")
 			_marks.append({ "kind": "spell", "piece": piece, "at": _road(ev), "t": KEG / float(piece.fps), "life": piece.frames / float(piece.fps), "k": _fit(piece, _reach(Heroes.BLAST)) })
@@ -379,6 +394,16 @@ func eat(ev: Dictionary) -> void:
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
 		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], GOLD)
+
+
+## Chips of ice and a breath of snow.
+func _snow(at: Vector2, n: int) -> void:
+	_drops.paint = 3
+	for i in n:
+		var a := randf() * TAU
+		_drops.add(at + Vector2(randf_range(-6, 6), randf_range(-10, 4)), Vector2(cos(a) * 46, sin(a) * 26 - 30), randf_range(0.3, 0.6), randf_range(0.8, 2.0), 0, 0.0, 220.0, 1.6)
+	for i in ceili(n / 4.0): _drops.add(at + Vector2(randf_range(-8, 8), randf_range(-4, 4)), Vector2(randf_range(-14, 14), randf_range(-12, -2)), randf_range(0.5, 0.9), randf_range(5, 9), 1, 10.0)
+	_drops.paint = 0
 
 
 func _puff(at: Vector2, n: int) -> void:
@@ -481,7 +506,7 @@ static func _element(name: String) -> String:
 ## A spell's hit on a circle of ground.
 func _burst(name: String, at: Vector2, r: Vector2) -> void:
 	var element := _element(name)
-	Sound.play({ "Water": "water-spell", "Fire": "fire-spell", "Earth": "earth-spell" }.get(element, "spell"))
+	Sound.play({ "Water": "water-spell", "Fire": "fire-spell", "Earth": "earth-spell", "Frost": "water-spell" }.get(element, "spell"))
 	var piece := Art.prop("spell:" + name)
 	if piece.has("fps"):
 		if not s.rains.any(func(x): return x.name == name):
@@ -588,6 +613,7 @@ func tick(dt: float, real: float) -> void:
 			_drops.paint = Drops.PAINTS.get(_element(l.name), 0)
 			var p := Vector2(randf() * MAP.x, randf() * MAP.y * 0.92)
 			if _drops.paint == 1: _drops.add(p, Vector2(randf_range(-6, 6), randf_range(-34, -14)), randf_range(0.7, 1.4), randf_range(0.6, 1.2))
+			elif _drops.paint == 3: _drops.add(p, Vector2(randf_range(-16, -4), randf_range(14, 30)), randf_range(1.2, 2.2), randf_range(0.6, 1.3))
 			elif _drops.paint == 2: _drops.add(p, Vector2(randf_range(8, 20), randf_range(4, 14)), randf_range(0.8, 1.6), randf_range(0.7, 1.3))
 			else: _drops.add(p, Vector2(-22, 150), 0.3, randf_range(0.6, 1.0), 0, 0.0, 0.0, 4.0)
 		_drops.paint = 0
@@ -662,7 +688,7 @@ func _stride(e: Dictionary, m: Dictionary, at: Vector2, dt: float) -> void:
 	m.last = at
 	var went := Vector2(by.x, by.y / sin(TILT)).length()
 	m.still = 0.0 if went > 0.0 else m.still + dt
-	var stunned := Siege.stacks(s, e, "stun") > 0.0
+	var stunned := Siege.stacks(s, e, "stun") > 0.0 or Frost.frozen(s, e) or e.get("down") != null
 	var hits: bool = not stunned and (m.still > 0.2 or e.get("shotT", 0.0) > s.t)
 	if hits != m.get("hits", false): m.step = 0.0
 	m.hits = hits
@@ -953,6 +979,11 @@ func _draw_units() -> void:
 
 
 func _draw_turret(i: int, at: Vector2) -> void:
+	_draw_building(i, at)
+	if s.slots[i].get("snowed", -1.0) > s.t: _mark("snow", at, 1.0)  # The Drift buried it
+
+
+func _draw_building(i: int, at: Vector2) -> void:
 	var t: Dictionary = s.slots[i]
 	var piece := Art.turret(t.card.name)
 	if piece.is_empty():
@@ -1054,7 +1085,7 @@ func _token(name: String, at: Vector2) -> void:
 
 func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	var deep := Siege.under(s, e)
-	var piece: Dictionary = Art.man.foes["Burrow"] if deep else Art.foe(e, s.realm)
+	var piece: Dictionary = Art.man.foes["Burrow"] if deep and e.get("down") == null else Art.foe(e, s.realm)
 	var frame := int(_now * 6.0 + e.id) % int(piece.frames)
 	var tall: float = piece.tall
 	if piece.has("clips"):
@@ -1072,7 +1103,10 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	var big := _size(e)
 	var tint := Color.WHITE
 	if Siege.stacks(s, e, "soak") > 0.0: tint = Color(0.72, 0.92, 1.12)
+	if Siege.stacks(s, e, "chill") > 0.0: tint = Color(0.78, 0.92, 1.18)
 	if e.get("elite"): tint = Color(1.25, 1.02, 0.7)
+	var ice := Frost.frozen(s, e)
+	if ice: tint = Color(0.62, 0.86, 1.25)
 	tint = tint * (1.0 + m.flash * 0.8)
 	tint.a = clampf((100.0 - e.y) / 4.0, 0.0, 1.0)
 	if e.get("elite"): _oval(_units, m.at, Vector2(13, 8), Color(GOLD, 0.22))
@@ -1081,6 +1115,11 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
 	var size: float = clampf(tall / 22.0, 1.2, 3.0) if e.get("boss") else big * 0.6 if e.get("shard") else big
 	if not deep and on.thorns and on.soak and on.stun: _mark("mire", m.at, size)  # it stands in the mud
+	if e.get("rope"): _rope(e, m)
+	if e.get("down") != null:  # beaten, until the others pull him up
+		_oval(_units, m.at, Vector2(12, 7) * big, Color(0, 0, 0, 0.35))
+		_stand(_units, piece, 0, m.at, big, tint.darkened(0.35), Vector2(1.45, 2.0))
+		return
 	if m.push and not deep:
 		var t: float = m.push.t / m.push.life
 		var heavy := 0.35 if e.get("boss") else 1.0
@@ -1090,12 +1129,29 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 		_stand(_units, piece, frame, m.at, big, tint, Vector2(lean, hop))
 	else: _stand(_units, piece, frame, m.at, big, tint)
 	if deep: return
+	if ice:
+		_mark("ice", m.at, tall / 24.0 * big)
+		return
+	if Siege.stacks(s, e, "chill") > 0.0: _mark("chill", m.at, size)
 	if on.scorch: _mark("scorch", m.at, size)
 	if on.thorns and on.burn: _mark("briarfire", m.at, size)
 	elif on.burn: _mark("burn", m.at, size)
 	elif on.thorns: _mark("thorns", m.at, size)
 	if on.cinder: _mark("cinder", m.at, size)
 	if on.seeded: _mark("seeded", m.at, size)
+
+
+## The rope between three miners: from each to the next one on it.
+func _rope(e: Dictionary, m: Dictionary) -> void:
+	var next = null
+	for x in Siege.alive(s): if x.get("rope") == e.rope and x.id > e.id and _seen.has(x.id) and (next == null or x.id < next.id): next = x
+	if next == null: return
+	var a: Vector2 = m.at - Vector2(0, 7)
+	var b: Vector2 = _seen[next.id].at - Vector2(0, 7)
+	var line := PackedVector2Array()
+	for i in 9: line.append(a.lerp(b, i / 8.0) + Vector2(0, sin(PI * i / 8.0) * 5.0))
+	_units.draw_polyline(line, Color(0.10, 0.07, 0.05, 0.8), 1.7, true)
+	_units.draw_polyline(line, Color(0.72, 0.58, 0.38), 0.9, true)
 
 
 ## What a status looks like on an enemy.
@@ -1240,6 +1296,7 @@ func _draw_air() -> void:
 			_glow(m.at, m.r * (1.2 + t), Color(m.c, 0.9 * (1.0 - t)))
 			_glow(m.at, m.r * 0.6, Color(1, 1, 1, 1.0 - t))
 		elif m.kind == "spell" and not m.piece.get("flat") and not m.get("low"): _cast(_air, m)
+		elif m.kind == "rope": if _seen.has(m.id): _air.draw_line(m.at, _seen[m.id].at - Vector2(0, 8), Color(0.62, 0.5, 0.34, 1.0 - t * t), 1.2, true)
 		elif m.kind == "falcon": _draw_falcon(m.at.lerp(_glove(), t) - Vector2(0, sin(t * PI) * 22.0), _glove() - m.at)
 		elif m.kind == "swell":
 			var y := 353.0 * (1.0 - t)

@@ -8,6 +8,8 @@ const CHILL := 5.0
 const CHILL_SOAKED := 3.0
 ## Each Chill stack makes an enemy hit this much weaker, up to CHILL stacks.
 const WEAK := 0.1
+## What a card's effect has when it spends Affinity.
+const SPENDS := ["delve", "winch", "lode", "pump", "store", "valve"]
 ## Seconds a freeze lasts, seconds before the same enemy can freeze again, and a boss's share of both a freeze and its bonuses.
 const SECS := 3.0
 const AGAIN := 6.0
@@ -216,6 +218,15 @@ static func spend(s: Dictionary, n: float) -> void:
 		if t != null and J.g(Siege.fx_of(s, t.card.name), "lode"): t.lode = J.nn(t.get("lode"), 0.0) + n
 	Ledger.note(s.led, "spent", n)
 	s.fx.append({ "e": "spend", "n": n })
+
+
+## Is there anything in this deck that spends Affinity? Then a tap on the Affinity ring holds it back.
+static func can_hold(s: Dictionary) -> bool:
+	if s.get("hold"): return true
+	var all: Array = J.cat([s.hand, s.deck, s.discard])
+	for t in s.slots: if t != null: all = J.cat([all, [t.card], t.equips])
+	for f in s.back: if f != null: all = J.cat([all, [f.card], J.arr(f.get("gear"))])
+	return all.any(func(c): return c.get("deep") or SPENDS.any(func(k): return J.t(J.g(Siege.fx_of(s, c.name), k))))
 
 
 ## Delve: spends n Affinity if you have it and don't hold it.
