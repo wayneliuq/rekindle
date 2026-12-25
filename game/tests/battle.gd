@@ -75,6 +75,7 @@ func _run() -> void:
 	hall()
 	heroes()
 	bought_heroes()
+	later_heroes()
 	hero_cards()
 	hero_kits()
 	lifts()
@@ -83,6 +84,7 @@ func _run() -> void:
 	firing()
 	thrown()
 	hero_turns()
+	hero_throws()
 	foes_turn()
 	picks_hero()
 	await swipe()
@@ -627,7 +629,7 @@ func heroes() -> void:
 				jump = maxf(jump, was.distance_to(Vector2(s.hero.x * 60.0, s.hero.y)))
 				off = maxf(off, RealmMap.gap(s.hero, Heroes.point(s, Heroes.way(s), Heroes.at(s)), 60.0))
 				top = maxf(top, Heroes.at(s))
-			ok("%s, realm %d: walks up the road (to %d), never off it or in jumps" % [id, realm + 1, top], off < 0.1 and jump < 3.0 and top > 15.0 and top <= Heroes.LIMIT + Heroes.STEP)
+			ok("%s, realm %d: walks up the road (to %d), never off it or in jumps" % [id, realm + 1, top], off < 0.1 and jump < 3.0 and (top > 15.0 or id == "wren") and top <= Heroes.LIMIT + Heroes.STEP)
 			var last: float = RealmMap.map_of(realm).paths.size() - 1.0
 			Heroes.send(s, last, 33.0)
 			var to: float = s.hero.order.at
@@ -636,7 +638,7 @@ func heroes() -> void:
 			Heroes.roam(s)
 			s.enemies.clear()
 			steps(s, 200)
-			ok("%s, realm %d: at their place between waves" % [id, realm + 1], absf(Heroes.at(s) - s.hero.hedge.at) < 5.0 if id == "nye" else Heroes.at(s) > 15.0 if id == "garrow" else is_equal_approx(Heroes.at(s), Heroes.POST[id]))
+			ok("%s, realm %d: at their place between waves" % [id, realm + 1], absf(Heroes.at(s) - s.hero.hedge.at) < 5.0 if id == "nye" else Heroes.at(s) > 15.0 if id in ["garrow", "odile"] else is_equal_approx(Heroes.at(s), Heroes.POST[id]))
 	var s := led("tallow", 0.0, 1)
 	var foes := with_foes(s, [{ "y": 40.0, "x": 0.5 }, { "y": 40.5, "x": 0.5 }, { "y": 41.0, "x": 0.5 }, { "y": 41.5, "x": 0.5 }])
 	steps(s, 120)
@@ -812,6 +814,148 @@ func bought_heroes() -> void:
 	ok("Deep Roots keeps half of the growth", s.hero.kept == 3.0 and s.hero.hedge == null)
 
 
+## The six who joined after them.
+func later_heroes() -> void:
+	var s := led("odile")
+	var pad := put(s, "Archer Loft")
+	var foes := with_foes(s, [{ "y": 95.0 }, { "y": 96.0 }])
+	steps(s, 300)
+	ok("Odile sets the clockwork down", J.t(s.hero.get("clock")) and s.hero.clock.of == "Archer Loft")
+	foes = with_foes(s, [{ "y": s.hero.at + 6.0, "path": s.hero.path }, { "y": s.hero.at + 7.0, "path": s.hero.path }])
+	s.slots[pad].cd = 99.0
+	var was: float = foes[0].hp
+	steps(s, 12)
+	ok("and the clockwork shoots", foes[0].hp < was and s.hero.done > 0.0)
+	s.slots[pad].lvl += 1.0
+	Siege.step(s)
+	ok("Spare Key: a level winds the clockwork up", s.hero.get("keyed", -1.0) > s.t)
+	with_foes(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
+	Siege.step(s)
+	ok("Midnight comes with a boss", s.hero.get("midnight", -1.0) > s.t)
+	Heroes.send(s, s.hero.path, 5.0)
+	steps(s, 20)
+	var old = s.hero.get("clock")
+	steps(s, 200)
+	ok("the clockwork moves along", old == null and s.hero.get("clock") and s.hero.clock.at < 9.0)
+
+	s = led("marl", 0.0, 4)
+	pad = put(s, "Archer Loft")
+	with_foes(s, [{ "y": 95.0 }])
+	var t: Dictionary = s.slots[pad]
+	var most: float = t.max
+	t.hp = t.max * 0.5
+	steps(s, 100)
+	ok("Marl heals the turret that is hurt", t.hp > t.max * 0.5)
+	ok("Wet Mortar shields it", Landless.mortar(s, pad) == 0.75)
+	for i in 600: if t.hp < t.max: steps(s, 1)
+	ok("Buttress: full health and more of it", t.max > most * 1.1 and t.hp == t.max and s.hero.done == 1.0)
+	s.mana = 0.0
+	Siege.fall_pad(s, pad)
+	ok("Salvaged Stone gives mana", s.slots[pad] == null and s.mana >= 3.0)
+	s = led("marl")
+	pad = put(s, "Archer Loft")
+	s.slots[pad].hp = 0.0
+	Siege.fall_pad(s, pad)
+	ok("Not Today: the turret stands", s.slots[pad] != null and s.slots[pad].hp == s.slots[pad].max)
+	Siege.fall_pad(s, pad)
+	ok("once", s.slots[pad] == null)
+	s = led("marl", 0.0, 3)
+	pad = put(s, "Spike Pit")
+	Siege.activate(s, s.back[pad], pad, "armed")
+	s.hero.merge(Siege.pad_at(s, pad), true)
+	var left: float = s.back[pad].left
+	s.wave = 4.0
+	Siege.traps_age(s)
+	ok("Good Foundations: no wave lost on an even one", s.back[pad].left == left)
+	s.wave = 5.0
+	Siege.traps_age(s)
+	ok("but on an odd one", s.back[pad].left == left - 1.0)
+
+	s = led("dace")
+	put(s, "Archer Loft")
+	foes = with_foes(s, [{ "y": 40.0 }, { "y": 41.0 }, { "y": 95.0, "hp": 2e9, "max": 2e9 }])
+	s.hero.swing = -99.0
+	s.hand = [J.mix([s.deck[0], { "name": "Water Cannon", "uid": 9700.0 }]), J.mix([s.deck[0], { "name": "Undertow", "uid": 9701.0 }])]
+	was = foes[2].hp
+	Siege.salvage(s, 0)
+	ok("Dace throws a discarded card at the toughest", foes[2].hp < was and s.hero.done == 1.0)
+	ok("and keeps the first one", s.hero.coat.name == "Water Cannon" and not s.discard.any(func(c): return c.uid == 9700.0))
+	Siege.salvage(s, 0)
+	ok("only the first one", s.discard.any(func(c): return c.uid == 9701.0))
+	var again: Dictionary = Siege.load_siege(Siege.save_siege(s))
+	ok("the pocket is in the save", again.hero.coat.name == "Water Cannon")
+	s.hand = []
+	Heroes.wave(s)
+	ok("which comes back, 1 cheaper", s.hand.size() == 1 and s.hand[0].name == "Water Cannon" and s.hand[0].disc >= 1.0 and s.hero.coat == null)
+	s.hero.coat = s.hand[0].duplicate()
+	while s.hand.size() < s.handMax: s.hand.append(s.hand[0].duplicate())
+	var piled: int = s.discard.size()
+	Heroes.wave(s)
+	ok("or goes to the discard pile when the hand is full", s.hero.coat == null and s.discard.size() == piled + 1 and s.hand.size() == s.handMax)
+	foes = with_foes(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
+	var pile: int = s.discard.size()
+	was = foes[0].hp
+	Siege.step(s)
+	ok("Clean Getaway throws the discard pile and leaves the cards there", foes[0].hp < was and s.discard.size() == pile and pile > 0)
+
+	s = led("linnet", 0.0, 4)
+	pad = put(s, "Archer Loft")
+	foes = with_foes(s, [{ "y": 30.0 }, { "y": 31.0 }])
+	Landless.played(s, "Firebolt")
+	ok("Linnet's flask carries Burn after a Fire card, and what came before", Landless.in_flask(s).get("burn") == 2.0 and Landless.in_flask(s).size() == 2)
+	s.slots[pad].hp = s.slots[pad].max * 0.5
+	var hurt: float = s.slots[pad].hp
+	steps(s, 200)
+	ok("flasks give the status and heal a turret", Siege.stacks(s, foes[0], "burn") > 0.0 and s.slots[pad].hp > hurt and s.hero.done > 0.0)
+	s = led("linnet")
+	put(s, "Archer Loft")
+	foes = with_foes(s, [{ "y": 30.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
+	for i in 100: if not s.hero.get("last"): steps(s, 1)
+	ok("Kill or Cure", J.t(s.hero.get("last")) and Siege.stacks(s, foes[0], "thorns") > 0.0 and Siege.stacks(s, foes[0], "soak") > 0.0)
+
+	s = led("wren")
+	foes = with_foes(s, [{ "y": 40.0 }, { "y": 80.0, "swift": true }, { "y": 85.0, "ranged": true }])
+	s.fx.clear()
+	s.hero.swing = 9.0
+	Siege.step(s)
+	ok("the falcons take Swift and ranged enemies first", foes[1].hp < foes[1].max and foes[2].hp < foes[2].max and foes[0].hp == foes[0].max)
+	ok("the ones struck are Marked", Landless.marked(s, foes[1]) and s.fx.any(func(f): return f.e == "falcon"))
+	foes = with_foes(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
+	was = foes[0].hp
+	Siege.step(s)
+	ok("Stoop takes 8% from a boss", foes[0].hp <= was - foes[0].max * 0.079)
+
+	s = led("edda", 0.0, 3)
+	pad = put(s, "Archer Loft")
+	with_foes(s, [{ "y": 90.0 }])
+	var plain: float = Siege.tower_calc(s, pad).rate
+	s.slots[pad].cd = 9.0
+	s.hand = []
+	Siege.call_wave(s)
+	ok("an early wave: turrets 8% faster, and they attack at once", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * 1.08) and s.slots[pad].cd <= 0.0 and s.hero.done == 1.0)
+	for i in 9: Landless.called(s, true)
+	ok("up to 40%", is_equal_approx(Landless.beat(s), 1.4))
+	Landless.called(s, false)
+	ok("a clear road ends the beat", Landless.beat(s) == 1.0)
+	s = led("edda", 0.0, 1)
+	for i in 9: Landless.called(s, true)
+	ok("30% at first", is_equal_approx(Landless.beat(s), 1.3))
+	s = led("edda")
+	put(s, "Archer Loft")
+	with_foes(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
+	Siege.step(s)
+	ok("Last Drumroll doubles the speed", Landless.beat(s) >= 2.0)
+
+	s = led("tallow", 0.0, 1)
+	pad = put(s, "Archer Loft")
+	plain = Siege.tower_calc(s, pad).rate
+	for card in ["Marching Song", "Master Movement"]:
+		s.hand = [J.mix([s.deck[0], { "name": card, "uid": J.post(s, "uid", 1.0) + 9000.0 }])]
+		s.mana = 99.0
+		Siege.play(s, 0)
+	ok("Marching Song and Master Movement add up", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * 1.65))
+
+
 ## The cards that come with a bought hero and do what no other card does.
 func hero_cards() -> void:
 	var s := led("tallow", 0.0, 1)
@@ -899,6 +1043,39 @@ func hero_kits() -> void:
 		n += s.fx.filter(func(ev): return ev.e == "hero" and ev.what == "cast").size()
 		s.fx.clear()
 	ok("a hero's mana sets the pace (%d casts in 24s)" % n, n >= 1 and n <= 2)
+
+
+## What the later heroes throw and send is seen on the map, on its way before it hurts, and comes from where they stand.
+func hero_throws() -> void:
+	var field: Field = current_scene.field
+	var throws := { "dace": ["glass", "card"], "linnet": ["flask"], "wren": ["falcon"], "odile": ["bolt"], "edda": [], "marl": [] }
+	for want in throws:
+		var kinds: Array = throws[want]
+		var s := led(want)
+		var pad := put(s, "Archer Loft")
+		with_foes(s, [{ "y": 95.0 }])
+		steps(s, 300)
+		field.start(s)
+		with_foes(s, [{ "y": s.hero.at + 9.0, "path": s.hero.path, "v": 0.0, "speed": 0.0 }, { "y": s.hero.at + 12.0, "path": s.hero.path, "v": 0.0, "speed": 0.0 }])
+		s.slots[pad].hp = s.slots[pad].max * 0.5
+		s.slots[pad].cd = 999.0
+		var seen := {}
+		var late := 0
+		var moved := false
+		for n in 400:
+			steps(s, 1)
+			if n == 50 and want == "dace": Siege.salvage(s, 0)
+			var told := false
+			for ev in s.fx:
+				if ev.e in ["shot", "falcon"]: told = true
+				elif ev.e == "hit" and not told and s.fx.any(func(x): return x.e in ["shot", "falcon"]): late += 1
+				field.eat(ev)
+			s.fx.clear()
+			for x in field._shots: seen[x.kind] = true
+			if field._now - field._hero.hit < 0.1: moved = true
+			field.tick(Num.N.tick, Num.N.tick)
+		ok("%s: seen on the map: %s" % [want, seen.keys()], kinds.all(func(k): return seen.has(k)) and late == 0 and moved)
+	field.start(led("tallow"))
 
 
 ## On the screen: a tap on the hero opens their panel, a tap on the road sends them, a tap beside it lets go.

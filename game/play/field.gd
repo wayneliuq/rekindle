@@ -29,6 +29,8 @@ const DASH := 3.0  ## the same forwards
 const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c") }
 const SHOT := { "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass", "thorn": "shot:thorn", "acorn": "shot:acorn", "seed": "shot:seed" }
 const BULK := { "bolt": 1.45, "harpoon": 1.2, "stone": 1.25, "water": 1.55, "slag": 1.3, "bomb": 1.5, "glass": 1.35, "acorn": 1.5, "seed": 1.5, "thorn": 1.25, "ember": 1.25 }  ## how much larger than its picture a shot is, so that a phone shows it
+const FLASK := { "soak": AIM, "burn": Color("ff7a3a"), "thorns": Color("a8dc6c"), "drag": Color("b9a2e8") }  ## the colour of what is in Linnet's flask
+const THROWS := { "dace": "glass" }  ## what a hero throws, where that isn't slag
 const HUE := { "water": AIM, "ring": AIM, "ember": Color("ff9a4a"), "slag": Color("ff9a4a"), "bomb": Color("ffc27a"), "glass": Color("ffd9a0"), "thorn": Color("c4e07c"), "acorn": Color("c4e07c"), "seed": Color("c4e07c") }
 const KICK := 0.2  ## seconds in which a gun jumps back from its shot
 const HIT := { "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass", "thorn": "hit:thorn", "acorn": "hit:thorn", "seed": "hit:seed" }
@@ -44,6 +46,7 @@ var picked := -1  ## a tapped pad shows its reach
 var focus: Array = []  ## pads a Fuse card can take
 var running := true
 var chosen := false  ## the hero is selected
+var _clock := { "hit": -9.0, "row": 0.0 }  ## Odile's clockwork
 
 var _turns := {}  ## per turret that aims: the way it faces (row of its sheet) and where it is turning to
 var _seen := {}  ## enemy id -> where it is drawn, its heading, its flash and the damage number collecting on it
@@ -351,6 +354,14 @@ func eat(ev: Dictionary) -> void:
 			elif ev.what == "up":
 				_marks.append({ "kind": "ring", "at": _hero_at(), "r": Vector2(26, 17), "t": 0.0, "life": 0.5, "c": GOLD })
 				_puff(_hero_at(), 10)
+			elif ev.what == "mend":
+				_hero.hit = _now
+				_puff(pad_art(ev.slot), 5)
+		"falcon":
+			_hero.hit = _now
+			_hero.foe = ev.id
+			var to := _spot_at(ev) - Vector2(0, 8)
+			_shots.append({ "kind": "falcon", "from": _glove(), "to": to, "t": 0.0, "life": _flight(to), "big": false, "lob": false, "arc": 16.0, "id": ev.id, "r": Vector2.ZERO })
 		"blast":  # one of Garrow's charges
 			var piece := Art.prop("spell:Slow Match")
 			_marks.append({ "kind": "spell", "piece": piece, "at": _road(ev), "t": KEG / float(piece.fps), "life": piece.frames / float(piece.fps), "k": _fit(piece, _reach(Heroes.BLAST)) })
@@ -392,14 +403,16 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	var lob := flight > 0.0
 	# a lob comes down on the ground where the rules say; a straight shot follows the enemy it is for, at the height of its chest
 	var to := _landing(ev) if lob else _spot_at(ev) - Vector2(0, 8)
+	if ev.slot == -2.0: return _clock_fires(ev, to)
 	if ev.slot < 0.0:
 		_hero.hit = _now
 		_hero.foe = ev.get("id", -1.0)
 		var hand := _hero_at() - Vector2(0, 16)
 		var sheet = figure(s.heroId).get("turn", {}).get("h")
-		if sheet and _hero.at != Vector2.INF:
+		if sheet and sheet.get("muzzle") and _hero.at != Vector2.INF:
 			hand = _hero.at + _muzzle(sheet, toward(to - _hero.at))
-		_shots.append({ "kind": "slag", "from": hand, "to": to, "t": 0.0, "life": clampf(hand.distance_to(to) / 260.0, 0.15, 0.45), "big": J.t(ev.get("big")), "lob": false, "arc": 14.0, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
+		var what: String = "card" if ev.get("card") else "flask" if ev.get("flask") else THROWS.get(s.heroId, "slag")
+		_shots.append({ "kind": what, "what": ev.get("card", ev.get("flask", "")), "from": hand, "to": to, "t": 0.0, "life": clampf(hand.distance_to(to) / 260.0, 0.15, 0.45), "big": J.t(ev.get("big")), "lob": false, "arc": 14.0, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
 		return
 	var t = J.at(s.slots, ev.slot)
 	if t == null: return
@@ -425,6 +438,30 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	if kind == "water":
 		var turn := (to - from).angle()
 		for i in 7: _drops.add(from, Vector2.from_angle(turn + randf_range(-0.4, 0.4)) * randf_range(50, 170), randf_range(0.15, 0.32), randf_range(0.7, 1.5), 0, 0.0, 200.0, 2.3)
+
+
+## Odile's clockwork shoots.
+func _clock_fires(ev: Dictionary, to: Vector2) -> void:
+	if not s.hero.get("clock"): return
+	_clock = { "hit": _now, "row": toward(to - _clock_at()) }
+	var from := _clock_at() - Vector2(0, 17)
+	Sound.play("arrow")
+	_shots.append({ "kind": "bolt", "from": from, "to": to, "t": 0.0, "life": clampf(from.distance_to(to) / 420.0, 0.09, 0.3), "big": J.t(ev.get("big")), "lob": false, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
+	_marks.append({ "kind": "flash", "at": from, "t": 0.0, "life": 0.18, "c": GOLD, "r": 5.5 })
+
+
+## Odile sets it down on the road, a step nearer to the gate, where the turret and Odile don't hide it.
+func _clock_at() -> Vector2:
+	return _road(Siege.ep(s, { "y": maxf(0.0, s.hero.clock.at - 5.0), "x": 0.5, "path": s.hero.clock.path }))
+
+
+## Where Wren's falcon sits, and how long it flies to a place.
+func _glove() -> Vector2:
+	return (_hero.at if _hero.at != Vector2.INF else _hero_at()) - Vector2(0, 26)
+
+
+func _flight(to: Vector2) -> float:
+	return clampf(_glove().distance_to(to) / 420.0, 0.16, 0.5)
 
 
 ## Where a lob comes down: in the lane of the enemy it was meant for, as far along the road as the rules say.
@@ -682,6 +719,10 @@ func _fly(x: Dictionary, dt: float) -> void:
 	if x.t < x.life: return
 	var hit := Art.prop(HIT.get(x.kind, ""))
 	if x.lob: return _splash(x, hit)
+	if x.kind == "falcon":
+		_marks.append({ "kind": "falcon", "at": x.to, "t": 0.0, "life": _flight(x.to) * 1.5 })
+		for i in 6: _drops.add(x.to, Vector2(randf_range(-22, 22), randf_range(-30, 6)), randf_range(0.3, 0.6), randf_range(1.2, 2.4), 1, 8.0)
+	if x.kind == "flask": _shatter(x)
 	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to + Vector2(0, 6), "t": 0.0, "life": hit.frames / 24.0, "low": true, "k": 1.4 if x.get("big") else 1.0 })
 	match x.kind:
 		"ember", "thorn", "acorn":
@@ -699,6 +740,16 @@ func _fly(x: Dictionary, dt: float) -> void:
 			for i in 12:
 				var a := randf() * TAU
 				_drops.add(x.to + Vector2(0, 6), Vector2(cos(a) * 26, sin(a) * 12 - 14), randf_range(0.3, 0.6), randf_range(3, 7), 1, 12.0)
+
+
+## Linnet's flask breaks.
+func _shatter(x: Dictionary) -> void:
+	_marks.append({ "kind": "ring", "at": x.to + Vector2(0, 6), "r": _reach(Landless.FLASK), "t": 0.0, "life": 0.5, "c": FLASK[x.what] })
+	_drops.paint = { "burn": 1, "thorns": 2 }.get(x.what, 0)
+	for i in 22:
+		var a := randf() * TAU
+		_drops.add(x.to + Vector2(0, 3), Vector2(cos(a) * randf_range(10, 55), sin(a) * 18 - randf_range(20, 80)), randf_range(0.25, 0.5), randf_range(0.7, 1.7), 0, 0.0, 260.0, 1.9)
+	_drops.paint = 0
 
 
 ## A lob comes down: everything it shows fills the circle in which it hits, no more and no less.
@@ -884,6 +935,9 @@ func _draw_units() -> void:
 	for f in s.fires:
 		for way in _across(f.y): all.append([way[0].y, _stand.bind(_units, fire, int(_now * FPS) % int(fire.frames), way[0])])
 	for m in _marks: if m.get("low"): all.append([m.at.y, _cast.bind(_units, m)])  # where a shot lands: behind what stands in front of it
+	if s.hero.get("clock"):
+		var at := _clock_at()
+		all.append([at.y, _draw_clock.bind(at)])
 	if s.hero.on and (s.hero.homeUntil < s.t or s.hero.get("fell")):
 		var at: Vector2 = _hero.at if _hero.at != Vector2.INF else _hero_at()
 		all.append([maxf(at.y, _hero.before), _draw_hero.bind(at)])
@@ -1124,6 +1178,9 @@ func _draw_air() -> void:
 	for x in _shots:
 		if not x.has("p"): continue
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.04)) - _path(x, x.t / x.life)).normalized()
+		if x.kind in ["card", "flask", "falcon"]:
+			_draw_thrown(x, dir)
+			continue
 		var size_ := shot_size(x)
 		var hue: Color = HUE.get(x.kind, Look.PAPER)
 		if x.lob: _oval(_air, x.from.lerp(x.to, minf(1.0, x.t / x.life)), Vector2(6, 3.6) * size_, Color(0, 0, 0, 0.28))  # its shadow runs along the ground
@@ -1137,11 +1194,47 @@ func _draw_air() -> void:
 			_glow(m.at, m.r * (1.2 + t), Color(m.c, 0.9 * (1.0 - t)))
 			_glow(m.at, m.r * 0.6, Color(1, 1, 1, 1.0 - t))
 		elif m.kind == "spell" and not m.piece.get("flat") and not m.get("low"): _cast(_air, m)
+		elif m.kind == "falcon": _draw_falcon(m.at.lerp(_glove(), t) - Vector2(0, sin(t * PI) * 22.0), _glove() - m.at)
 		elif m.kind == "swell":
 			var y := 353.0 * (1.0 - t)
 			_air.draw_rect(Rect2(0, y, 260, 40), Color(0.44, 0.88, 0.77, 0.30 * (1.0 - t)))
 			_air.draw_line(Vector2(0, y), Vector2(260, y), Color(0.85, 1.0, 0.97, 0.7 * (1.0 - t)), 1.5)
 	if aim and Siege.target_kind(aim.name) == "none": _draw_aim()
+
+
+## What a hero throws that is no shot of a turret: a discarded card, a flask, the falcon.
+func _draw_thrown(x: Dictionary, dir: Vector2) -> void:
+	match x.kind:
+		"falcon": _draw_falcon(x.p, dir)
+		"flask":
+			var c: Color = FLASK[x.what]
+			_glow(x.p, 13.0, Color(c, 0.55))
+			_air.draw_circle(x.p, 3.6, c.darkened(0.25))
+			_air.draw_circle(x.p + Vector2(-1.1, -1.2), 1.3, Color(1, 1, 1, 0.75))
+			_air.draw_line(x.p, x.p + Vector2.from_angle(x.t * 16.0) * 6.4, c.lightened(0.45), 2.0)
+		"card":
+			_glow(x.p, 12.0, Color(GOLD, 0.45))
+			_air.draw_set_transform(x.p, x.t * 15.0, Vector2.ONE * (1.3 if x.big else 1.0))
+			_air.draw_rect(Rect2(-4.6, -6.4, 9.2, 12.8), Look.GOLD)
+			_air.draw_texture_rect(Art.card(x.what), Rect2(-3.8, -5.6, 7.6, 11.2), false)
+			_air.draw_set_transform(Vector2.ZERO)
+
+
+## In flight, seen from the side it flies to.
+func _draw_falcon(at: Vector2, dir: Vector2) -> void:
+	var sheet = Art.prop("hero:bird").get("turn", {}).get("w")
+	if not sheet: return
+	_oval(_air, at + Vector2(0, 26), Vector2(6, 3.4), Color(0, 0, 0, 0.22))
+	Art.draw_on(_air, sheet, roundi(toward(dir) * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + int(_now * 26.0) % int(sheet.cols), at)
+
+
+## Odile's clockwork: at the enemy it shot last, and at rest it ticks.
+func _draw_clock(at: Vector2) -> void:
+	var turn: Dictionary = Art.prop("hero:clockwork").get("turn", {})
+	if not turn: return
+	var since: float = _now - _clock.hit
+	var sheet: Dictionary = turn.h if since < 0.5 else turn.i
+	_stand(_units, sheet, roundi(_clock.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + _when(sheet, since * FPS if since < 0.5 else _now * FPS), at)
 
 
 func _draw_aim() -> void:

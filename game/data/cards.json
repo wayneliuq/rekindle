@@ -2891,5 +2891,725 @@
    "+45% damage.",
    "Those enemies also get Undertow 1."
   ]
+ },
+ {
+  "name": "Mainspring",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "Attacks 20% faster. Every 4th hit is a Critical. Fits turrets and Burst Traps.",
+  "lore": "Wound once, in Harl, by someone who expected to be home by six.",
+  "ranks": [
+   "Attacks 30% faster.",
+   "Every 3rd hit is a Critical."
+  ]
+ },
+ {
+  "name": "Loose Screw",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "+15% damage. Fits turrets and Burst Traps.",
+  "lore": "There is always one left over. Odile stopped asking where from.",
+  "ranks": [
+   "+25% damage.",
+   "Pierce 2."
+  ]
+ },
+ {
+  "name": "Overwind",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "All turrets fire 50% faster for 12s.",
+  "lore": "One more turn than the manual allows. The manual was Odile's too.",
+  "ranks": [
+   "Lasts 18s.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Cogstorm",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "text": "Aim. Every enemy in range takes {120} damage and gets Drag 1. Focus.",
+  "lore": "Three hundred small wheels, none of them turning the right way.",
+  "ranks": [
+   "+40% damage.",
+   "Drag 2."
+  ]
+ },
+ {
+  "name": "Stopped Clock",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Every enemy gets Stun 4.",
+  "lore": "The great clock of Harl stopped at nine minutes past four. The kingdom took slightly longer.",
+  "ranks": [
+   "Stun 6.",
+   "Also {90} damage."
+  ]
+ },
+ {
+  "name": "Master Movement",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Rare",
+  "text": "Lasts 3 waves. Your highest-level turret attacks 50% faster.",
+  "lore": "Take out any part and the rest stops. Harl was built the same way.",
+  "ranks": [
+   "75% faster.",
+   "Lasts 4 waves."
+  ]
+ },
+ {
+  "name": "Repair Bench",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "text": "All your turrets heal 20%.",
+  "lore": "Everything on the bench is broken, or about to be better.",
+  "ranks": [
+   "Heal 30%.",
+   "All turrets also fire 50% faster for 8s."
+  ]
+ },
+ {
+  "name": "Jewelled Bearing",
+  "collection": "landless",
+  "hero": "odile",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Attacks 35% faster. Fits turrets and Burst Traps.",
+  "lore": "A ruby the size of a lentil. The crown it came from never noticed.",
+  "ranks": [
+   "Attacks 50% faster.",
+   "+20% damage."
+  ]
+ },
+ {
+  "name": "Plumb Line",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "+10% damage. Attacks 10% faster. Fits turrets and Burst Traps.",
+  "lore": "The only thing in the war that has never leaned.",
+  "ranks": [
+   "+20% damage.",
+   "Attacks 20% faster."
+  ]
+ },
+ {
+  "name": "Fresh Mortar",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "All your turrets heal 15%. Repair 5%.",
+  "lore": "Sand, lime, and a word Marl won't repeat in front of the Regent.",
+  "ranks": [
+   "Turrets heal 25%.",
+   "Repair 10%."
+  ]
+ },
+ {
+  "name": "Buttressed Base",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "+10% damage. A turret or hero gets +80% health. A Trap lasts 5 more waves.",
+  "lore": "Ugly, said the architect. Still here, said Marl.",
+  "ranks": [
+   "+120% health, or 7 more waves.",
+   "+25% damage."
+  ]
+ },
+ {
+  "name": "Falling Masonry",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "text": "Aim. Every enemy in range takes {180} damage and gets Stun 1. Focus.",
+  "lore": "A wall is only a thrown stone that hasn't been asked yet.",
+  "ranks": [
+   "+40% damage.",
+   "Stun 2."
+  ]
+ },
+ {
+  "name": "Keystone",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Your fortress gets a Shield of 25% of its health. All your turrets heal 30%.",
+  "lore": "Every arch has one stone that does the arguing.",
+  "ranks": [
+   "Shield is 35%.",
+   "Turrets heal 50%."
+  ]
+ },
+ {
+  "name": "Rubble Slide",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Enemies on the last quarter of the path take {120} damage and get Drag 2.",
+  "lore": "Yesterday's wall, put to work.",
+  "ranks": [
+   "+50% damage.",
+   "Drag 3."
+  ]
+ },
+ {
+  "name": "Long Lease",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "text": "Active Traps last 2 waves longer. Once a wave.",
+  "lore": "Signed by Marl, and by the wall, with a crack.",
+  "ranks": [
+   "Active Traps last 3 waves longer.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Dressed Stone",
+  "collection": "landless",
+  "hero": "marl",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Common",
+  "text": "+30% damage. Fits turrets and Burst Traps.",
+  "lore": "Six flat sides. It takes a day, and one bad temper.",
+  "ranks": [
+   "+45% damage.",
+   "Every 4th hit is a Critical."
+  ]
+ },
+ {
+  "name": "Loaded Dice",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "Every 3rd hit is a Critical. Fits turrets and Burst Traps.",
+  "lore": "They land on six. They have been told to.",
+  "ranks": [
+   "+15% damage.",
+   "Criticals deal triple damage."
+  ]
+ },
+ {
+  "name": "Up the Sleeve",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "text": "Draw 1. Once a wave.",
+  "lore": "Dace has very good sleeves. The left one has a door.",
+  "ranks": [
+   "Draw 2.",
+   "+1 ◆."
+  ]
+ },
+ {
+  "name": "Smoke Bomb",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Aim. Every enemy in range gets Stun 2 and Drag 1.",
+  "lore": "Now you see a smuggler.",
+  "ranks": [
+   "Stun 3.",
+   "Bigger range."
+  ]
+ },
+ {
+  "name": "Knife in the Dark",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "text": "Aim at an enemy: {260} damage.",
+  "lore": "Nothing personal. Dace says so every time.",
+  "ranks": [
+   "+45% damage.",
+   "Also hits the enemy with the most health."
+  ]
+ },
+ {
+  "name": "Contraband",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Rare",
+  "text": "+3 ◆, up to 10 past your maximum. Draw 1. Spent.",
+  "lore": "The crate says turnips. The crate has always said turnips.",
+  "ranks": [
+   "+4 ◆.",
+   "Draw 2."
+  ]
+ },
+ {
+  "name": "Patched Coat",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Attacks 10% faster. A turret or hero gets +50% health. A Trap lasts 3 more waves.",
+  "lore": "Forty pockets. Osk is in one of them, folded small.",
+  "ranks": [
+   "+80% health, or 5 more waves.",
+   "Attacks 20% faster."
+  ]
+ },
+ {
+  "name": "Cutpurse",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "+20% damage. +30% damage to Dragged enemies. Fits turrets and Burst Traps.",
+  "lore": "Slow pockets are easy pockets.",
+  "ranks": [
+   "+35% damage.",
+   "+45% damage to Dragged enemies."
+  ]
+ },
+ {
+  "name": "Fire Sale",
+  "collection": "landless",
+  "hero": "dace",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Every enemy takes {160} damage and gets Burn 1.",
+  "lore": "Everything must go. Dace went first.",
+  "ranks": [
+   "+40% damage.",
+   "Burn 2."
+  ]
+ },
+ {
+  "name": "Smelling Salts",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "All your turrets heal 10%. Your hero is back at full health.",
+  "lore": "Up. Up. There we are. No, don't look down.",
+  "ranks": [
+   "Turrets heal 20%.",
+   "All turrets also fire 50% faster for 8s."
+  ]
+ },
+ {
+  "name": "Tonic of Three",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Aim. Every enemy in range takes {90} damage and gets Soak 1, Burn 1 and Thorns 1. Focus.",
+  "lore": "Shake before use. Stand back before shaking.",
+  "ranks": [
+   "+60% damage.",
+   "Soak 2, Burn 2 and Thorns 2."
+  ]
+ },
+ {
+  "name": "Leaky Flask",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "Hits inflict Soak 1 and Drag 1. Fits turrets and Burst Traps.",
+  "lore": "Linnet calls that the dosage.",
+  "ranks": [
+   "Soak 2.",
+   "Drag 2."
+  ]
+ },
+ {
+  "name": "Nettle Tea",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Aim. Every enemy in range takes {50} damage and gets Thorns 2.",
+  "lore": "Good for the joints. Bad for whoever they belong to.",
+  "ranks": [
+   "+60% damage.",
+   "Thorns 3."
+  ]
+ },
+ {
+  "name": "Fever Dose",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Aim at an enemy: {90} damage and Burn 3.",
+  "lore": "One drop brings a fever down. Nobody asked Linnet about two.",
+  "ranks": [
+   "+60% damage.",
+   "Burn 5."
+  ]
+ },
+ {
+  "name": "Mortar and Pestle",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "+10% damage. +25% damage to Soaked enemies. Fits turrets and Burst Traps.",
+  "lore": "Three generations of apothecaries. One licence, long ago.",
+  "ranks": [
+   "+20% damage.",
+   "+40% damage to Soaked enemies."
+  ]
+ },
+ {
+  "name": "Bed Rest",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "Repair 12%. Your fortress gets a Shield of 8% of its health.",
+  "lore": "Two weeks, no visitors. The visitors have been told with arrows.",
+  "ranks": [
+   "Repair 18%.",
+   "Shield is 14%."
+  ]
+ },
+ {
+  "name": "Sleeping Draught",
+  "collection": "landless",
+  "hero": "linnet",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Rare",
+  "text": "Every enemy gets Stun 2 and Drag 2.",
+  "lore": "Works on horses, dukes and most of an army.",
+  "ranks": [
+   "Stun 4.",
+   "Drag 4."
+  ]
+ },
+ {
+  "name": "Hunting Lure",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Aim at an enemy: {150} damage and Drag 2.",
+  "lore": "Feathers on a string. Everything looks up once.",
+  "ranks": [
+   "+40% damage.",
+   "Drag 4."
+  ]
+ },
+ {
+  "name": "Barbed Jess",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Hits inflict Drag 1. Attacks 5% faster. Fits turrets and Burst Traps.",
+  "lore": "Made to hold a falcon. The falcon has other ideas.",
+  "ranks": [
+   "Attacks 15% faster.",
+   "Drag 2."
+  ]
+ },
+ {
+  "name": "Bird's Eye",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "text": "Burrowing enemies come up. Every enemy takes {60} damage.",
+  "lore": "From up there, every secret has a shadow.",
+  "ranks": [
+   "+60% damage.",
+   "Also Drag 1."
+  ]
+ },
+ {
+  "name": "Talon",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "+25% damage. The first enemy hit gets Undertow 1. Fits turrets and Burst Traps.",
+  "lore": "Shed in spring. Wren keeps them in a tea tin.",
+  "ranks": [
+   "+40% damage.",
+   "Every 4th hit is a Critical."
+  ]
+ },
+ {
+  "name": "Steel Feathers",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Common",
+  "text": "Pierce 4. Fits turrets and Burst Traps.",
+  "lore": "Light enough to fly. Not light enough to stop.",
+  "ranks": [
+   "Pierce 6.",
+   "+20% damage."
+  ]
+ },
+ {
+  "name": "Murmuration",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Aim. For 8s, every enemy in range takes {45} damage/second. Focus.",
+  "lore": "Ten thousand starlings with one opinion.",
+  "ranks": [
+   "+33% damage.",
+   "Lasts 12s."
+  ]
+ },
+ {
+  "name": "Safe Nest",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "Repair 8%. All your turrets heal 15%.",
+  "lore": "Built in the tallest tower Bremmen had left. It was not very tall.",
+  "ranks": [
+   "Repair 14%.",
+   "Turrets heal 25%."
+  ]
+ },
+ {
+  "name": "Killing Stoop",
+  "collection": "landless",
+  "hero": "wren",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Aim at an enemy: {500} damage.",
+  "lore": "The sound comes after.",
+  "ranks": [
+   "+45% damage.",
+   "Also hits the enemy with the most health."
+  ]
+ },
+ {
+  "name": "Marching Song",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Rare",
+  "text": "Lasts 3 waves. All turrets attack 15% faster.",
+  "lore": "Forty verses. The army never got past the ninth.",
+  "ranks": [
+   "Attack 25% faster.",
+   "Lasts 4 waves."
+  ]
+ },
+ {
+  "name": "Drumstick",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Pierce 2. Attacks 10% faster. Fits turrets and Burst Traps.",
+  "lore": "Hickory. The other one went to somebody's helmet.",
+  "ranks": [
+   "Pierce 4.",
+   "Attacks 25% faster."
+  ]
+ },
+ {
+  "name": "Reveille",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Your hero is back at full health. All turrets fire 50% faster for 8s.",
+  "lore": "Edda has never slept through one. Edda has never slept.",
+  "ranks": [
+   "Lasts 14s.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Stamping Feet",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "text": "Aim. Every enemy in range takes {110} damage and gets Stun 1 and Drag 1. Focus.",
+  "lore": "A thousand boots, one floor. The floor lost.",
+  "ranks": [
+   "+40% damage.",
+   "Stun 2."
+  ]
+ },
+ {
+  "name": "Snare Strings",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "Attacks at once whenever you cast a spell. Attacks 10% faster. Fits turrets and Burst Traps.",
+  "lore": "Gut, wire and one hair from a general.",
+  "ranks": [
+   "Attacks 20% faster.",
+   "+15% damage."
+  ]
+ },
+ {
+  "name": "Battle Cry",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "text": "Every enemy takes {50} damage and gets Drag 3.",
+  "lore": "There were words in it once.",
+  "ranks": [
+   "+60% damage.",
+   "Drag 5."
+  ]
+ },
+ {
+  "name": "Long Roll",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Rare",
+  "text": "Every enemy gets Stun 2. All turrets fire 50% faster for 20s.",
+  "lore": "When the roll ends, something always does.",
+  "ranks": [
+   "Lasts 30s.",
+   "Stun 4."
+  ]
+ },
+ {
+  "name": "Victory March",
+  "collection": "landless",
+  "hero": "edda",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "text": "Repair 6%. Draw 1.",
+  "lore": "Played early, for luck, and often.",
+  "ranks": [
+   "Repair 10%.",
+   "Draw 2."
+  ]
  }
 ]

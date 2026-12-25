@@ -14,7 +14,8 @@ from pixel import slug, smooth
 ROOT = Path(__file__).resolve().parents[1]
 PREMIUM, WEB = Path(sys.argv[1]), Path(sys.argv[2])
 UNIT = 4.8  # picture pixels per art unit
-HEROES = {"tallow": 1, "brask": 2, "nye": 3, "garrow": 1, "vesper": 1, "pell": 1}  # and the realm folder that holds each one's figure
+HEROES = {"tallow": 1, "brask": 2, "nye": 3, "garrow": 1, "vesper": 1, "pell": 1,
+          "odile": 1, "marl": 1, "dace": 1, "linnet": 1, "wren": 1, "edda": 1, "bird": 1, "clockwork": 1}  # and the realm folder that holds each one's figure
 
 TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
            "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}
@@ -267,10 +268,11 @@ def hero_cards():
 
 
 def heroes():
-    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
+    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go.
+    With names after the word heroes, only those."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
     for key, motions in json.loads((src / "heroes.json").read_text()).items():
-        if key not in HEROES: continue  # drawn, and not in the game yet
+        if key not in HEROES or (sys.argv[4:] and key not in sys.argv[4:]): continue  # not in the game yet, or not asked for
         n = HEROES[key]
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
