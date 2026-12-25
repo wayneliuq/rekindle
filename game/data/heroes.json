@@ -305,7 +305,7 @@
   "unlock": "In Packs",
   "deed": "Fire the clockwork",
   "kit": {
-   "Moves": "Walks to your highest-level turret and stays beside it.",
+   "Moves": "Walks to your highest-level turret and never leaves its side.",
    "Attack": "Sets down a clockwork that copies your highest-level turret at 40% strength, equips included.",
    "Trait": "Sent elsewhere, Odile takes the clockwork along.",
    "Mana": "1 every 8s, for the spells Odile brings along.",

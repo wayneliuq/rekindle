@@ -52,7 +52,7 @@ static func goal(s: Dictionary, foes: Array) -> Dictionary:
 		"marl":
 			var i := worst_turret(s)
 			if i >= 0: return beside(s, i)
-	if foes.is_empty(): return { "path": Heroes.way(s), "at": Heroes.at(s) } if s.heroId in ["marl", "edda"] else post
+	if foes.is_empty(): return post
 	var next: Dictionary = foes.reduce(func(a, b): return b if b.y < a.y else a)
 	var path: float = J.nn(next.get("path"), 0.0)
 	return { "path": path, "at": Heroes._beside(s, path, clampf(minf(Heroes.front(s) - 4.0, next.y - Heroes.AWAY), Heroes.POST[s.heroId], Heroes.LIMIT)) }
