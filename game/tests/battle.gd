@@ -887,6 +887,11 @@ func later_heroes() -> void:
 	s.hand = []
 	Heroes.wave(s)
 	ok("which comes back, 1 cheaper", s.hand.size() == 1 and s.hand[0].name == "Water Cannon" and s.hand[0].disc >= 1.0 and s.hero.coat == null)
+	s.hero.coat = s.hand[0].duplicate()
+	while s.hand.size() < s.handMax: s.hand.append(s.hand[0].duplicate())
+	var piled: int = s.discard.size()
+	Heroes.wave(s)
+	ok("or goes to the discard pile when the hand is full", s.hero.coat == null and s.discard.size() == piled + 1 and s.hand.size() == s.handMax)
 	foes = with_foes(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
 	var pile: int = s.discard.size()
 	was = foes[0].hp

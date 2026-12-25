@@ -286,7 +286,9 @@ static func _pocket(s: Dictionary) -> void:
 	var c = s.hero.get("coat")
 	if not c: return
 	s.hero.coat = null
-	if s.hand.size() >= s.handMax: return s.discard.append(c)
+	if s.hand.size() >= s.handMax:
+		s.discard.append(c)
+		return
 	if Heroes.has(s, "dace", 1): c.disc = J.nn(c.get("disc"), 0.0) + 1.0  # Deep Pockets
 	s.hand.append(c)
 

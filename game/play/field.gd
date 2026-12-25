@@ -450,10 +450,9 @@ func _clock_fires(ev: Dictionary, to: Vector2) -> void:
 	_marks.append({ "kind": "flash", "at": from, "t": 0.0, "life": 0.18, "c": GOLD, "r": 5.5 })
 
 
-## Odile sets it down beside them, on the side with more room.
+## Odile sets it down on the road, a step nearer to the gate, where the turret and Odile don't hide it.
 func _clock_at() -> Vector2:
-	var at := _road(s.hero.clock)
-	return at + Vector2(17.0 if at.x < 200.0 else -17.0, 2)
+	return _road(Siege.ep(s, { "y": maxf(0.0, s.hero.clock.at - 5.0), "x": 0.5, "path": s.hero.clock.path }))
 
 
 ## Where Wren's falcon sits, and how long it flies to a place.
