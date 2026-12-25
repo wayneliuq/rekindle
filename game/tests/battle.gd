@@ -9,7 +9,8 @@ const NO_AIM := {
 	"Tide Bell": "rings outward", "Lock Keeper": "works all around", "Reef Turret": "corals on all sides", "The Great Fountain": "a round basin",
 	"Brazier Tower": "a fire bowl", "Sunspire": "shines from its tip", "Bellows": "feeds its neighbours", "Glass Obelisk": "shines from its tip",
 	"Bramble Post": "a living bush", "Thornback": "a living bush", "Bramble Seed": "a living plant", "Thistle Seed": "a living plant", "Oak Seed": "a living plant",
-	"Scythe Wheel": "a flat wheel", "Elder Hedge": "a hedge", "Warden Oak": "a tree" }
+	"Scythe Wheel": "a flat wheel", "Elder Hedge": "a hedge", "Warden Oak": "a tree",
+	"Assay Tower": "scales on a round tower", "Winding Engine": "a hoist, its hook goes down anywhere", "Donkey Engine": "a steam boiler" }
 ## Turrets that should turn and wait for their pictures. Take a name out when its sheet comes in; none may be added.
 const WAITING: Array[String] = []
 

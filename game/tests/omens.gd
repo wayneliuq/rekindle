@@ -666,7 +666,7 @@ func whole(id: String) -> void:
 	for realm in Cards.REALMS.size():
 		var r := Rng.new(realm * 7.0 + 3.0)
 		var deck := range(30).map(func(_i): return plain_[r.pick(plain_.size())])
-		var s := siege(id, { "realm": float(realm), "deck": deck, "hero": true, "level": [20.0, 45.0, 45.0][realm], "heroId": ["tallow", "marl", "dace"][realm], "seed": 11.0 + realm })
+		var s := siege(id, { "realm": float(realm), "deck": deck, "hero": true, "level": [20.0, 45.0, 45.0, 45.0][realm], "heroId": ["tallow", "marl", "dace", "halla"][realm], "seed": 11.0 + realm })
 		var start := cards(s)
 		start.sort()
 		var again = null
