@@ -271,7 +271,7 @@ func turning() -> void:
 ## Every map has a height picture that fits it, so what stands on a road is hidden by the bank in front of it.
 func grounds() -> void:
 	var play := current_scene
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		play.s = siege(realm)
 		play.field.start(play.s)
 		var wrong := []
@@ -374,7 +374,7 @@ func hall() -> void:
 	var h := Hall.new()
 	root.add_child(h)
 	h.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		var all := Hall.names(d, float(realm)) + ["papers"]
 		for high in Hall.places().manuscripts: all.append_array(high)
 		h.fill(d, float(realm))
@@ -452,7 +452,7 @@ func evolves() -> void:
 func road_bar() -> void:
 	var play: Control = current_scene
 	var was: Dictionary = play.s
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		var s := siege(realm)
 		play.s = s
 		ok("realm %d: nothing done before the first wave" % (realm + 1), Siege.road_done(s) == 0.0 and not play._call_view().early)
@@ -655,7 +655,7 @@ func steps(s: Dictionary, n: int) -> void:
 
 ## Heroes keep to the road and to their habits, go where they are sent, rest when badly hurt, and each power does what it says.
 func heroes() -> void:
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		for id in Heroes.RANKS:
 			var s := led(id, realm, 1)
 			for card in ["Archer Loft", "Archer Loft"]: put(s, card)
@@ -829,7 +829,7 @@ func bought_heroes() -> void:
 	Siege.step(s)
 	ok("Dismissed takes 10% from a boss", foes[0].hp <= was - foes[0].max * 0.1 + 1.0)
 
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		s = led("nye", realm, 4)
 		put(s, "Archer Loft")
 		foes = with_foes(s, [{ "y": 95.0 }])
@@ -1124,7 +1124,7 @@ func hero_throws() -> void:
 func hero_turns() -> void:
 	var field: Field = current_scene.field
 	var dt: float = Num.N.tick
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		for id in ["tallow", "brask", "pell"]:
 			for path in RealmMap.map_of(realm).paths.size():
 				var s := led(id, realm, 1)
@@ -1174,7 +1174,7 @@ func hero_turns() -> void:
 ## stopped before (by the hero, a turret or a hedge) is seen on the road, looking at what it hits.
 func at_the_wall() -> void:
 	var field: Field = current_scene.field
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		for path in RealmMap.map_of(float(realm)).paths.size():
 			var s := siege(realm)
 			field.start(s)

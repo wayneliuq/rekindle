@@ -23,7 +23,8 @@ const MUZZLE := { "Spray Tower": Vector2(-19, -33), "Water Cannon": Vector2(-12,
 	"Brazier Tower": Vector2(0, -27), "Furnace Mortar": Vector2(-5, -18), "Sunspire": Vector2(0, -34), "Bellows": Vector2(0, -17), "Scorchbolt": Vector2(-20, -9), "Pyre Engine": Vector2(-20, -5),
 	"Sun Colossus": Vector2(-18, -35), "Glass Obelisk": Vector2(0, -27), "Arbalest Nest": Vector2(-21, -27), "Siege Mortar": Vector2(-8, -14),
 	"Bramble Post": Vector2(0, -28), "Thornback": Vector2(0, -14), "Stone Sling": Vector2(-11, -24), "Harrow Engine": Vector2(-19, -6), "Elder Hedge": Vector2(0, -20), "Rootwork Mortar": Vector2(-6, -16),
-	"Windmill Battery": Vector2(-10, -18), "Thistle Spitter": Vector2(-8, -22), "Warden Oak": Vector2(-5, -28) }
+	"Windmill Battery": Vector2(-10, -18), "Thistle Spitter": Vector2(-8, -22), "Warden Oak": Vector2(-5, -28),
+	"Assay Tower": Vector2(-10, -21), "Winding Engine": Vector2(7, -18), "Donkey Engine": Vector2(7, -10) }
 const LAUNCH := { "Spray Tower": "water", "Water Cannon": "water", "The Great Fountain": "water", "Reef Turret": "water", "Lock Keeper": "water", "Tide Bell": "ring", "Furnace Mortar": "slag", "Sun Colossus": "slag", "Glass Obelisk": "glass", "Siege Mortar": "bomb",
 	"Scythe Wheel": "blade", "Rootwork Mortar": "acorn", "Warden Oak": "acorn", "Thistle Spitter": "seed",
 	"Rime Sprayer": "ice", "Snow Mortar": "snow", "Pick Thrower": "pick", "Assay Tower": "ice", "Winding Engine": "harpoon", "Frost Lance": "ice", "Blast Crew": "bomb", "Motherlode": "ice", "Donkey Engine": "stone" }  ## a ring and a blade have no shot to see

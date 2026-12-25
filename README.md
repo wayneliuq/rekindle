@@ -2,7 +2,7 @@
 
 **Deck Building Tower Defense.** A grim castle-defense card game for phones, built from scratch in [Godot](https://godotengine.org) 4.7. The rules, cards and balance come from the web game Heirfall; the graphics, screens and phone features are new.
 
-**Status:** an early playable of all three realms. One castle after another: drag cards onto the map, call waves, choose spoils, fight the bosses, fall, rekindle. It saves as you go. Between waves or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, finish daily and weekly missions, claim deeds. Saves are copied to the player's own iCloud.
+**Status:** an early playable of four realms. One castle after another: drag cards onto the map, call waves, choose spoils, fight the bosses, fall, rekindle. It saves as you go. Between waves or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, finish daily and weekly missions, claim deeds. Saves are copied to the player's own iCloud.
 
 [Support](docs/support.md), [privacy policy](docs/privacy.md)
 
@@ -41,9 +41,9 @@ godot --headless -s tests/parity.gd -- screens     # the numbers and previews th
 godot --headless -s tests/parity.gd -- sieges 0 5  # the first five sieges
 ```
 
-`godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/battle.gd` checks how a battle feels: speeds, aim, splash, spoils and swiping. `tests/evolve.gd` builds and checks both evolutions of every card (`rules/evo.gd`). `tests/missions.gd` checks how daily and weekly missions come, count and pay. `tests/words.gd` reads every text of the rules and buttons: none may say "it", so each names the thing meant. `tests/pace.gd` plays the tutorial as a beginner and measures that it stays under five minutes. `tests/saves.gd` loads damaged, cut and old saves and plays on. `tests/screens.gd` photographs every screen; all three say at the top how to run them without touching your save.
+`godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/battle.gd` checks how a battle feels: speeds, aim, splash, spoils and swiping. `tests/evolve.gd` builds and checks both evolutions of every card (`rules/evo.gd`). `tests/frost.gd` checks the frost realm: ice, Delve, Stockpile, its enemies and Halla. `tests/missions.gd` checks how daily and weekly missions come, count and pay. `tests/words.gd` reads every text of the rules and buttons: none may say "it", so each names the thing meant. `tests/pace.gd` plays the tutorial as a beginner and measures that it stays under five minutes. `tests/saves.gd` loads damaged, cut and old saves and plays on. `tests/screens.gd` photographs every screen; all three say at the top how to run them without touching your save.
 
-`godot --headless -s tests/play.gd` plays all three realms past their last boss and saves and loads on the way, in about a minute. `tests/soak.gd` taps and drags at random through many castles, looking for errors, freezes and growing memory. All of them run on GitHub for every pull request, and `.github/workflows/ios.yml` builds the iPhone app and starts it in the simulator.
+`godot --headless -s tests/play.gd` plays every realm past its last boss and saves and loads on the way, in about a minute. `tests/soak.gd` taps and drags at random through many castles, looking for errors, freezes and growing memory. All of them run on GitHub for every pull request, and `.github/workflows/ios.yml` builds the iPhone app and starts it in the simulator.
 
 Each siege replays the same inputs as the web game and compares the state at every wave, including the position of the random number generator, so one extra or missing dice roll anywhere fails the check. A rule change on purpose will fail it too: that is the point where these recordings stop being the reference and need replacing.
 
