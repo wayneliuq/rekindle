@@ -14,7 +14,8 @@ from pixel import slug, smooth
 ROOT = Path(__file__).resolve().parents[1]
 PREMIUM, WEB = Path(sys.argv[1]), Path(sys.argv[2])
 UNIT = 4.8  # picture pixels per art unit
-HEROES = {"tallow": 1, "brask": 2, "nye": 3, "garrow": 1, "vesper": 1, "pell": 1}  # and the realm folder that holds each one's figure
+HEROES = {"tallow": 1, "brask": 2, "nye": 3, "garrow": 1, "vesper": 1, "pell": 1,
+          "odile": 1, "marl": 1, "dace": 1, "linnet": 1, "wren": 1, "edda": 1, "bird": 1, "clockwork": 1}  # and the realm folder that holds each one's figure
 
 TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
            "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}

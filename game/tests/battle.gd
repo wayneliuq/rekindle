@@ -84,6 +84,7 @@ func _run() -> void:
 	firing()
 	thrown()
 	hero_turns()
+	hero_throws()
 	foes_turn()
 	picks_hero()
 	await swipe()
@@ -1037,6 +1038,39 @@ func hero_kits() -> void:
 		n += s.fx.filter(func(ev): return ev.e == "hero" and ev.what == "cast").size()
 		s.fx.clear()
 	ok("a hero's mana sets the pace (%d casts in 24s)" % n, n >= 1 and n <= 2)
+
+
+## What the later heroes throw and send is seen on the map, on its way before it hurts, and comes from where they stand.
+func hero_throws() -> void:
+	var field: Field = current_scene.field
+	var throws := { "dace": ["glass", "card"], "linnet": ["flask"], "wren": ["falcon"], "odile": ["bolt"], "edda": [], "marl": [] }
+	for want in throws:
+		var kinds: Array = throws[want]
+		var s := led(want)
+		var pad := put(s, "Archer Loft")
+		with_foes(s, [{ "y": 95.0 }])
+		steps(s, 300)
+		field.start(s)
+		with_foes(s, [{ "y": s.hero.at + 9.0, "path": s.hero.path, "v": 0.0, "speed": 0.0 }, { "y": s.hero.at + 12.0, "path": s.hero.path, "v": 0.0, "speed": 0.0 }])
+		s.slots[pad].hp = s.slots[pad].max * 0.5
+		s.slots[pad].cd = 999.0
+		var seen := {}
+		var late := 0
+		var moved := false
+		for n in 400:
+			steps(s, 1)
+			if n == 50 and want == "dace": Siege.salvage(s, 0)
+			var told := false
+			for ev in s.fx:
+				if ev.e in ["shot", "falcon"]: told = true
+				elif ev.e == "hit" and not told and s.fx.any(func(x): return x.e in ["shot", "falcon"]): late += 1
+				field.eat(ev)
+			s.fx.clear()
+			for x in field._shots: seen[x.kind] = true
+			if field._now - field._hero.hit < 0.1: moved = true
+			field.tick(Num.N.tick, Num.N.tick)
+		ok("%s: seen on the map: %s" % [want, seen.keys()], kinds.all(func(k): return seen.has(k)) and late == 0 and moved)
+	field.start(led("tallow"))
 
 
 ## On the screen: a tap on the hero opens their panel, a tap on the road sends them, a tap beside it lets go.

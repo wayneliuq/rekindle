@@ -33,7 +33,7 @@ func show_hero(s: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	_life.value = clampf(h.hp / h.max, 0.0, 1.0)
 	_words.life.text = "%s / %s" % [Look.short(maxf(0.0, ceilf(h.hp))), Look.short(h.max)]
-	_words.hit.text = Look.short(Heroes.attack(s))
+	if _words.has("hit"): _words.hit.text = Look.short(Heroes.attack(s))
 	_words.deeds.text = Heroes.next_words(s.heroId, Heroes.deeds(s))
 
 
@@ -54,8 +54,12 @@ func _make() -> void:
 	_words.life.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_words.life.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_life.add_child(_words.life)
-	_words.hit = Look.label("", 38, Look.PAPER, Look.bold)
-	var second := Parts.line([Look.icon("health", 40), Parts.grow(_life), Look.icon("damage", 40), _words.hit, _doing()])
+	_words.erase("hit")
+	var row_ := [Look.icon("health", 40), Parts.grow(_life)]
+	if Heroes.attack(s) > 0.0:  # Marl never attacks
+		_words.hit = Look.label("", 38, Look.PAPER, Look.bold)
+		row_ += [Look.icon("damage", 40), _words.hit]
+	var second := Parts.line(row_ + [_doing()])
 	second.custom_minimum_size.y = 66.0
 	v.add_child(second)
 	var flow := HFlowContainer.new()

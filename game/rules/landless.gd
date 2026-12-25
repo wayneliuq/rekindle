@@ -85,14 +85,14 @@ static func _boss_comes(s: Dictionary, boss: Dictionary, foes: Array, g: Diction
 			s.fx.append({ "e": "say", "title": "Clean Getaway", "text": "Dace throws your whole discard pile" })
 		"linnet":
 			if not Siege.near(s, boss, FLASK_FAR): return false
+			s.fx.append(J.mix([_shot(s, boss, true), { "flask": "burn" }]))
 			for k in GIVES.values(): Siege.apply(s, boss, k, 5.0, -8.0)
-			s.fx.append(_shot(s, boss, true))
 			s.fx.append({ "e": "say", "title": "Kill or Cure", "text": "The boss gets Soak, Burn and Thorns 5" })
 		"wren":
 			if boss.y > 80.0: return false
+			s.fx.append(_swoop(s, boss))
 			Siege.damage(s, boss, boss.max * 0.08 / s.mult)
 			Siege.apply(s, boss, "stun", 3.0, -8.0)
-			s.fx.append(_swoop(s, boss))
 			s.fx.append({ "e": "say", "title": "Stoop", "text": "The falcon drops on the boss" })
 		"edda":
 			if boss.y > 80.0: return false
@@ -161,12 +161,12 @@ static func _clockwork(s: Dictionary, foes: Array, dt: float, n: int, i: int, pa
 	elif k.fx.hit in ["splash", "bigsplash"]:
 		var at := Siege.ep(s, first)
 		hit = near.filter(func(e): return RealmMap.gap(Siege.ep(s, e), at, Num.N.laneWidth) <= (Num.N.bigSplash if k.fx.hit == "bigsplash" else Num.N.splash))
+	var p := Siege.ep(s, first)
+	s.fx.append({ "e": "shot", "slot": -2.0, "x": p.x, "y": p.y, "id": first.id, "big": crit })
 	for e in hit:
 		Siege.damage(s, e, k.shotDmg * k.mul * part * gear_x(s, e), k.critMult * 0.5 if crit else 1.0, crit)
 		for st in k.on: Siege.apply(s, e, st, k.on[st], -8.0)
 	Heroes.did(s, "odile")
-	var p := Siege.ep(s, first)
-	s.fx.append({ "e": "shot", "slot": -2.0, "x": p.x, "y": p.y, "id": first.id, "big": crit })
 
 
 static func gear_x(s: Dictionary, e: Dictionary) -> float:
@@ -244,9 +244,9 @@ static func _dace(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	h.swing = 0.0
 	h.sweeps += 1.0
 	var foe: Dictionary = near.reduce(func(a, b): return b if b.y < a.y else a)
+	s.fx.append(_shot(s, foe))
 	Heroes._swung(s, [foe], g)
 	for e in [foe] + Heroes._behind(s, foes, foe, g): Heroes._hit(s, e, Heroes.DAMAGE.dace, g)
-	s.fx.append(_shot(s, foe))
 
 
 ## You discarded a card for mana: Dace throws it, and slips the first one of each wave into a pocket.
@@ -273,12 +273,12 @@ static func _throw(s: Dictionary, foes: Array, name: String, foe: Dictionary, g:
 	if Heroes.has(s, "dace", 2):  # Marked Cards
 		var at := Siege.ep(s, foe)
 		hit += foes.filter(func(e): return e.id != foe.id and not e.dead and RealmMap.gap(Siege.ep(s, e), at, Num.N.laneWidth) <= 14.0).slice(0, 2)
+	s.fx.append(J.mix([_shot(s, foe, cost >= 4.0), { "card": name }]))
 	for e in hit:
 		if e.dead: continue
 		Heroes._hit(s, e, CARD * (cost + 1.0) * (1.0 if e.id == foe.id else 0.5), g)
 		if cost >= 4.0 and Heroes.has(s, "dace", 4): Siege.apply(s, e, "stun", 2.0, -8.0)  # Contraband
 	Heroes.did(s, "dace")
-	s.fx.append(J.mix([_shot(s, foe, cost >= 4.0), { "card": name }]))
 
 
 ## A new wave: the card from the pocket is back, if the hand has room.
@@ -322,12 +322,12 @@ static func _linnet(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	var at := Siege.ep(s, foe)
 	var on := in_flask(s)
 	var hit := foes.filter(func(e): return not e.dead and RealmMap.gap(Siege.ep(s, e), at, Num.N.laneWidth) <= FLASK + g.reach * Heroes.WIDER)
+	s.fx.append(J.mix([_shot(s, foe, true), { "flask": on.keys()[0] }]))
 	Heroes._swung(s, hit, g)
 	for e in hit:
 		Heroes._hit(s, e, Heroes.DAMAGE.linnet, g)
 		for k in on: Siege.apply(s, e, k, on[k], -8.0)
 	Heroes.did(s, "linnet")
-	s.fx.append(J.mix([_shot(s, foe, true), { "flask": on.keys()[0] }]))
 	if not Heroes.has(s, "linnet", 4): return
 	var worst = null  # House Call
 	for t in s.slots: if t != null and t.hp < t.max and (worst == null or t.hp / t.max < worst.hp / worst.max): worst = t
@@ -359,13 +359,13 @@ static func _wren(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	var hit := all.slice(0, 2 if Heroes.has(s, "wren", 3) else 1)  # Second Bird
 	Heroes._swung(s, hit, g)
 	for e in hit:
+		s.fx.append(_swoop(s, e))
 		var fresh: bool = not e.get("struck")
 		e.struck = true
 		if Heroes.has(s, "wren", 4): e.marked = s.t + 3.0  # Marked Prey
 		Heroes._hit(s, e, Heroes.DAMAGE.wren * (2.0 if fresh and Heroes.has(s, "wren", 1) else 1.0), g)  # Hood Off
 		for x in Heroes._behind(s, foes, e, g): Heroes._hit(s, x, Heroes.DAMAGE.wren, g)
 		Heroes.did(s, "wren")
-		s.fx.append(_swoop(s, e))
 
 
 static func _wanted(e: Dictionary) -> int:
