@@ -54,6 +54,7 @@ jobs:
           - guide.gd
           - battle.gd
           - evolve.gd
+          - powerhouses.gd
           - words.gd
           - missions.gd
           - pace.gd

@@ -3789,6 +3789,35 @@
    "frames": 24,
    "tall": 28.9,
    "pace": 11.74
+  },
+  "Moonwheel": {
+   "file": "props/moonwheel-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 102.8,
+   "ay": 121.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 25.4,
+   "clips": {
+    "i": {
+     "file": "props/moonwheel-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 102.8,
+     "ay": 121.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/moonwheel-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 153.8,
+     "ay": 145.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   }
  },
  "standins": []

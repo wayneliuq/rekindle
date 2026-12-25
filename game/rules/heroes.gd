@@ -36,7 +36,7 @@ const ECHO := 0.3
 const UP_AGAIN := 6.0  ## seconds until Pell gets up
 const FALL_COST := 0.04
 const TENDS := 16.0  ## how close to Nye the turrets are that Nye looks after
-const HAND := ["draw", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare", "gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn", "chainStart", "echoNext", "toll", "lastMore"]  ## what a spell does to your hand, deck or mana: no hero can do that for you
+const HAND := ["draw", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare", "gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn", "chainStart", "echoNext", "toll", "lastMore", "muster"]  ## what a spell does to your hand, deck or mana: no hero can do that for you
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]  ## what an equip can do for a hero
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask, enemies hit by charges for Garrow, spells cast for
