@@ -331,5 +331,43 @@
   "forms": [
    "Multi-shots"
   ]
+ },
+ {
+  "word": "Delve",
+  "collection": "coldharrow",
+  "meaning": "\"Delve 5\": if you have 5 Affinity, spend 5 for the effect that follows. Tap your Affinity to hold on, and no card Delves."
+ },
+ {
+  "word": "Stockpile",
+  "collection": "coldharrow",
+  "meaning": "\"Stockpile 10\": the effect that follows works while you hold 10 Affinity or more."
+ },
+ {
+  "word": "Chill",
+  "collection": "coldharrow",
+  "meaning": "Status. Hits 10% weaker for each stack, and freezes at 5 stacks. A Soaked enemy freezes at 3.",
+  "forms": [
+   "Chilled"
+  ]
+ },
+ {
+  "word": "Frozen",
+  "collection": "coldharrow",
+  "meaning": "Stands still for 3s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. Burn melts the ice at once and gives everyone stuck behind Soak 2.",
+  "forms": [
+   "frozen",
+   "freeze",
+   "freezes"
+  ]
+ },
+ {
+  "word": "Cold Snap",
+  "collection": "coldharrow",
+  "meaning": "Frost's perk. Every 10 frost Affinity you earn, the front enemy freezes for 4s. Affinity you spend still counts."
+ },
+ {
+  "word": "Roped",
+  "collection": "coldharrow",
+  "meaning": "Three enemies on one rope split the damage they take. A status on one goes to all three."
  }
 ]

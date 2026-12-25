@@ -594,5 +594,54 @@
    "home": "Keep time without me. You won't, but try.",
    "fall": "Oh. Quiet. So that's what that's like."
   }
+ },
+ {
+  "id": "halla",
+  "name": "Halla",
+  "tag": "Tireless Ice-Cutter",
+  "collection": "coldharrow",
+  "role": "Freezes the front enemy, then shatters the ice",
+  "unlock": "Beat The Hayward",
+  "deed": "Shatter frozen enemies",
+  "kit": {
+   "Moves": "Walks behind your first turret and stays out of the next enemy's reach.",
+   "Attack": "Throws chips of ice at the front enemy.",
+   "Trait": "Every 12s, Halla freezes the front enemy. When the ice is about to melt, Halla shatters the frozen enemy: a normal enemy dies, a boss or an Elite loses 5% health. At most once every 6s.",
+   "Mana": "1 every 7s, for the spells Halla brings along.",
+   "Health": "Badly hurt, Halla flies home as a light to rest. At 0% Halla sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Splinters",
+    "text": "A shattered enemy gives everyone stuck behind Chill 2."
+   },
+   {
+    "rank": 2,
+    "name": "Clean Cut",
+    "text": "Each time Halla shatters an enemy: +1 Affinity."
+   },
+   {
+    "rank": 3,
+    "name": "Thick Ice",
+    "text": "Enemies near Halla stay frozen 2s longer."
+   },
+   {
+    "rank": 4,
+    "name": "Heave",
+    "text": "Before the ice breaks, Halla shoves the frozen enemy and everyone stuck behind back up the road."
+   },
+   {
+    "rank": 5,
+    "name": "Deep Winter",
+    "text": "Once per castle, a boss that reaches the middle of the road freezes for 6s, then loses 15% health."
+   }
+  ],
+  "lines": {
+   "arrive": "Forty winters on the ice. Point me at the thick bit.",
+   "quip": "Hold still. You will not feel this. Nobody does.",
+   "home": "Keep my saw dry. I will be back before it melts.",
+   "fall": "Ice gives. So do I, now and then."
+  }
  }
 ]

@@ -32,5 +32,17 @@
   "perk": "Early Harvest: every 10 earth Affinity, gain +2 ◆ and draw 1 card.",
   "blurb": "Farmland of hedgerows and slow rivers, cut by sunken holloways. Earth spends time: turrets and Traps Grow every wave they stand, cards Ripen in your hand, and Seeds sprout into turrets. New enemy trait: Burrowing.",
   "resist": "Fire (moderate, mainly bosses)"
+ },
+ {
+  "id": "coldharrow",
+  "number": 4,
+  "name": "Coldharrow",
+  "tag": "The Iron Fells",
+  "element": "Frost",
+  "pack": "Deep Seam",
+  "status": "in prototype",
+  "perk": "Cold Snap: every 10 frost Affinity you earn, the front enemy freezes for 4 seconds.",
+  "blurb": "High fells under snow all year, hollow with old mines. Frost saves Affinity and then spends it: Delve pays for a stronger effect, Stockpile works while you hold on. A frozen enemy blocks the road. New enemy trait: Roped.",
+  "resist": null
  }
 ]

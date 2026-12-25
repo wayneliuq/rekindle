@@ -12,7 +12,7 @@ const NEAR := 16.0  ## how close Marl stands to a turret to work on it
 const CARD := 30.0  ## damage of a card Dace throws, for each mana it costs and one more
 const FLASK := 10.0  ## how wide a flask of Linnet's splashes
 const FLASK_FAR := 46.0
-const GIVES := { "Water": "soak", "Fire": "burn", "Earth": "thorns" }
+const GIVES := { "Water": "soak", "Fire": "burn", "Earth": "thorns", "Frost": "chill" }
 const BEAT := 0.05  ## turret speed for each wave called early, with Edda
 const QUICK := 0.08
 const LOUD := 0.3
@@ -70,6 +70,7 @@ static func tick(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 		"linnet": _linnet(s, foes, g)
 		"wren": _wren(s, foes, g)
 		"edda": _edda(s, foes, g)
+		"halla": Coldharrow.halla(s, foes, g)
 
 
 ## The fifth power of five of them: once a castle, when a boss comes. True once it has happened.
@@ -94,6 +95,7 @@ static func _boss_comes(s: Dictionary, boss: Dictionary, foes: Array, g: Diction
 			Siege.damage(s, boss, boss.max * 0.08 / s.mult)
 			Siege.apply(s, boss, "stun", 3.0, -8.0)
 			s.fx.append({ "e": "say", "title": "Stoop", "text": "The falcon drops on the boss" })
+		"halla": return Coldharrow.deep_winter(s, boss)
 		"edda":
 			if boss.y > 80.0: return false
 			s.hero.roll = s.t + ROLL

@@ -2533,6 +2533,615 @@
   ]
  },
  {
+  "name": "Rime Sprayer",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "8 dmg × 4/s = 32 DPS",
+  "role": "extender",
+  "text": "Shots inflict Chill 1.",
+  "lore": "It was built to keep the dust down. The dust is no longer the problem.",
+  "ranks": [
+   "+25% damage.",
+   "Every 5th shot inflicts Chill 2."
+  ]
+ },
+ {
+  "name": "Snow Mortar",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "30 dmg × 0.75/s = 22 DPS",
+  "role": "extender",
+  "text": "Shots Splash and inflict Chill 1.",
+  "lore": "The shell is only packed snow. Nobody has ever stood under a second one.",
+  "ranks": [
+   "30% bigger Splash.",
+   "Double damage to enemies stuck behind a frozen one."
+  ]
+ },
+ {
+  "name": "Pick Thrower",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "10 dmg × 5.6/s = 56 DPS",
+  "role": "payoff",
+  "text": "Stockpile 10: fires 40% faster.",
+  "lore": "Paid by the pick. He has never once missed a payday.",
+  "ranks": [
+   "+25% damage.",
+   "Stockpile 20: fires 80% faster."
+  ]
+ },
+ {
+  "name": "Assay Tower",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "24 dmg × 1.5/s = 36 DPS",
+  "role": "payoff",
+  "text": "When played, Delve 5: starts at level 2.",
+  "lore": "They weigh the ore, then they weigh you.",
+  "ranks": [
+   "Delve 4 instead of 5.",
+   "Delve 10: starts at level 3."
+  ]
+ },
+ {
+  "name": "Winding Engine",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "stats": "26 dmg × 1/s = 26 DPS",
+  "role": "payoff",
+  "text": "Every 12s, Delve 2: the enemy furthest along gets Undertow 1.",
+  "lore": "It has lowered nine thousand men into the dark. It can raise a few back up.",
+  "ranks": [
+   "Every 9s.",
+   "Undertow 2."
+  ]
+ },
+ {
+  "name": "Frost Lance",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 4,
+  "rarity": "Uncommon",
+  "stats": "44 dmg × 0.8/s = 35 DPS",
+  "role": "payoff",
+  "text": "Shots Pierce 2, inflict Chill 1 and deal double damage to frozen enemies.",
+  "lore": "The first shot makes the target. The second one breaks it.",
+  "ranks": [
+   "+1 range.",
+   "Pierce 4."
+  ]
+ },
+ {
+  "name": "Blast Crew",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 4,
+  "rarity": "Uncommon",
+  "stats": "68 dmg × 0.6/s = 41 DPS",
+  "role": "payoff",
+  "text": "Shots Splash. +10% damage for each enemy hit by the same shot.",
+  "lore": "Four men, one fuse, and an argument about who lit it.",
+  "ranks": [
+   "+15% for each enemy.",
+   "30% bigger Splash."
+  ]
+ },
+ {
+  "name": "Motherlode",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Turret",
+  "cost": 6,
+  "rarity": "Rare",
+  "stats": "120 dmg × 0.8/s = 96 DPS",
+  "role": "finisher",
+  "text": "Shots Pierce 3. +1% damage for each Affinity you spend while this turret stands, with no limit. Each wave, Delve 3.",
+  "lore": "They stopped digging when the seam began to glow. The seam did not stop.",
+  "ranks": [
+   "Pierce 5.",
+   "+1.5% damage for each Affinity."
+  ]
+ },
+ {
+  "name": "Donkey Engine",
+  "collection": "coldharrow",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 3,
+  "rarity": "Common",
+  "stats": "20 dmg × 1.5/s = 30 DPS",
+  "role": "ramp",
+  "text": "Every 15s while enemies are on the road: +1 Affinity.",
+  "lore": "Eats coal, works all night, kicks.",
+  "ranks": [
+   "Every 12s.",
+   "+25% damage."
+  ]
+ },
+ {
+  "name": "Frost Nozzle",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Hits inflict Chill 1.",
+  "lore": "Screw it on, stand back, do not lick it.",
+  "ranks": [
+   "+10% damage.",
+   "Every 4th hit inflicts Chill 2."
+  ]
+ },
+ {
+  "name": "Snow Chains",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "payoff",
+  "text": "+15% damage. Stockpile 10: +35% instead.",
+  "lore": "Good grip is mostly a matter of what you have saved up.",
+  "ranks": [
+   "+20%, or +45%.",
+   "Stockpile 20: +70%."
+  ]
+ },
+ {
+  "name": "Pressure Valve",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "payoff",
+  "text": "Whenever you spend Affinity, attacks 50% faster for 5s. Every 12s, Delve 1.",
+  "lore": "The needle has been in the red since the day it was fitted.",
+  "ranks": [
+   "Lasts 8s.",
+   "Attacks 100% faster."
+  ]
+ },
+ {
+  "name": "Cold Storage",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Equip",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "ramp",
+  "text": "+10% damage. When this turret is destroyed or this Trap runs out: +5 Affinity.",
+  "lore": "Label everything. You will want to know whose this was.",
+  "ranks": [
+   "+8 Affinity.",
+   "This card also returns to your hand."
+  ]
+ },
+ {
+  "name": "Ice Lens",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Equip",
+  "cost": 3,
+  "rarity": "Rare",
+  "role": "payoff",
+  "text": "Shots at a frozen enemy also hit everyone stuck behind that enemy. Every 8th hit freezes the target.",
+  "lore": "Ground from the oldest ice in the Fells. Look through it and you see the queue.",
+  "ranks": [
+   "Those hits also inflict Chill 1.",
+   "Every 6th hit freezes."
+  ]
+ },
+ {
+  "name": "Miner's Lamp",
+  "collection": "coldharrow",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "+1 range. Aims at the biggest crowd first.",
+  "lore": "It only shows you what is already coming.",
+  "ranks": [
+   "+10% damage.",
+   "+2 range."
+  ]
+ },
+ {
+  "name": "Cold Front",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Aim. Every enemy in range takes {80} damage and gets Chill 2. Focus.",
+  "lore": "The bell on the ridge rings itself. That is how you know.",
+  "ranks": [
+   "+50% damage.",
+   "Chill 3."
+  ]
+ },
+ {
+  "name": "Snowball",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Aim at an enemy: {150} damage and Chill 2. Delve 5: the enemy freezes at once.",
+  "lore": "There is a stone in it. There is always a stone in it.",
+  "ranks": [
+   "+50% damage.",
+   "Delve 4 instead of 5."
+  ]
+ },
+ {
+  "name": "Dig In",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "ramp",
+  "text": "+3 Affinity. Once a wave.",
+  "lore": "The first rule of the Fells: be under something when the weather starts.",
+  "ranks": [
+   "+4 Affinity.",
+   "Draw 1."
+  ]
+ },
+ {
+  "name": "Rockfall",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 3,
+  "rarity": "Common",
+  "role": "payoff",
+  "text": "Aim. Every enemy in range takes {130} damage. Delve 5: triple damage. Focus.",
+  "lore": "The mountain has been waiting for somebody to ask.",
+  "ranks": [
+   "+40% damage.",
+   "Delve 4 instead of 5."
+  ]
+ },
+ {
+  "name": "Snow Blind",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Every enemy gets Chill 1. Delve 5: Chill 3 instead.",
+  "lore": "On a bright day the dead walk with their hands out in front of them.",
+  "ranks": [
+   "Every enemy also takes {40} damage.",
+   "Delve 4 instead of 5."
+  ]
+ },
+ {
+  "name": "Rum Ration",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "starter",
+  "text": "Repair 10%. Delve 5: Repair 25% instead.",
+  "lore": "Medicinal. The doctor has two.",
+  "ranks": [
+   "Repair 15%, or 30%.",
+   "Delve 3 instead of 5."
+  ]
+ },
+ {
+  "name": "Avalanche",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "payoff",
+  "text": "Aim. Every enemy in range takes {90} damage, plus {30} for each other enemy in range.",
+  "lore": "It does not hate you. It is simply on its way down.",
+  "ranks": [
+   "+40% damage.",
+   "Every enemy in range also gets Chill 2."
+  ]
+ },
+ {
+  "name": "Payday",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "consistency",
+  "text": "Draw 1. Delve 5: Draw 3 instead. Once a wave.",
+  "lore": "Nobody was ever late for it.",
+  "ranks": [
+   "Costs 0.",
+   "Delve 4 instead of 5."
+  ]
+ },
+ {
+  "name": "Long Winter",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "extender",
+  "text": "Lasts 3 waves. Frozen enemies stay frozen 2s longer. Each wave, the first enemy to reach the middle of the road freezes.",
+  "lore": "The almanac has a page for spring. It has never been cut.",
+  "ranks": [
+   "Lasts 4 waves.",
+   "3s longer."
+  ]
+ },
+ {
+  "name": "Cold Weld",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Uncommon",
+  "role": "synergy",
+  "text": "Fuse two Frost cards. The fused card gains Delve 5: 1.5× stronger. This card is Spent. Once a wave.",
+  "lore": "Hold the two halves together and wait. Up here you will not wait long.",
+  "ranks": [
+   "1.75× stronger.",
+   "2× stronger."
+  ]
+ },
+ {
+  "name": "White Silence",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Spell",
+  "cost": 5,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Every enemy gets Chill 2. Delve 20: everyone on the road freezes for 5s instead.",
+  "lore": "When it lifted there were footprints leading in, and that was all.",
+  "ranks": [
+   "6s.",
+   "Delve 15 instead of 20."
+  ]
+ },
+ {
+  "name": "Shift Change",
+  "collection": "coldharrow",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "consistency",
+  "text": "Discard your hand, then draw as many cards. Once a wave.",
+  "lore": "The whistle goes. Everyone who can still stand goes with it.",
+  "ranks": [
+   "Draw 1 more.",
+   "The first card drawn gets Discount 1."
+  ]
+ },
+ {
+  "name": "Hazard Pay",
+  "collection": "coldharrow",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Uncommon",
+  "role": "ramp",
+  "text": "+1 ◆ for every 3 enemies on the road, up to 3 ◆. Once a wave.",
+  "lore": "Read the small print. The small print is most of it.",
+  "ranks": [
+   "Up to 4 ◆.",
+   "Costs 0."
+  ]
+ },
+ {
+  "name": "Ice Sheet",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 9 waves. Zone: enemies in range get Chill 2 and take {42} damage/second.",
+  "lore": "The road crew salts everything except this.",
+  "ranks": [
+   "Lasts 14 waves.",
+   "Chill 3. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Frost Pit",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Trap",
+  "cost": 1,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,250} damage and gets Chill 1. With 6 or more enemies in range: Chill 3.",
+  "lore": "Dug in an afternoon. It has been getting deeper by itself.",
+  "ranks": [
+   "+50% damage.",
+   "Lasts 7 waves."
+  ]
+ },
+ {
+  "name": "Loose Scree",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "payoff",
+  "text": "Activates in 2 waves. Lasts 9 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Stockpile 10: double damage.",
+  "lore": "Every stone up there has somewhere to be.",
+  "ranks": [
+   "Lasts 12 waves.",
+   "Climbing enemies also get Chill 1. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Powder Store",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Trap",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "payoff",
+  "text": "Activates in 2 waves. Lasts 7 waves. Enemies in range get Chill 1. Whenever an enemy freezes in range, everyone in range takes {5,000} damage.",
+  "lore": "No lamps past this point. No boots with nails. No sudden cold.",
+  "ranks": [
+   "+50% damage.",
+   "Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Toll Gate",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Uncommon",
+  "role": "ramp",
+  "text": "Activates in 1 wave. Lasts 7 waves. Burst: every 4s, every enemy in range takes {1,500} damage. An enemy that dies in range gives +1 Affinity, up to 4 a wave.",
+  "lore": "Everybody pays on the way in. Nobody has asked about the way out.",
+  "ranks": [
+   "Up to 6 a wave.",
+   "+50% damage."
+  ]
+ },
+ {
+  "name": "Twin Pump",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Trap",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "payoff",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {2,250} damage. On each Burst, Delve 2: another Burst at once.",
+  "lore": "One pump for the water. Nobody will say what the other one is for.",
+  "ranks": [
+   "+50% damage.",
+   "Lasts 7 waves."
+  ]
+ },
+ {
+  "name": "Open Shaft",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Trap",
+  "cost": 5,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Activates in 3 waves. Lasts 9 waves. Enemies in range get Chill 2. An enemy that freezes in range falls, and starts the road again at half health. Each enemy falls only once. Bosses take {6,500} damage instead.",
+  "lore": "They dropped a stone to hear how deep it was. That was in spring.",
+  "ranks": [
+   "Lasts 12 waves.",
+   "Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Runaway Cart",
+  "collection": "coldharrow",
+  "element": "Neutral",
+  "type": "Trap",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "payoff",
+  "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 8s, every enemy in range takes {1,500} damage, plus a third of that for each other enemy in range.",
+  "lore": "The brake was next on the list.",
+  "ranks": [
+   "+50% damage.",
+   "Every 6s."
+  ]
+ },
+ {
+  "name": "Cold Cairn",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Monument",
+  "cost": 2,
+  "rarity": "Common",
+  "role": "extender",
+  "text": "Lasts 12 waves. Enemies in range get Chill 1, and freeze at 1 Chill fewer.",
+  "lore": "Add a stone when you pass. Do not count them.",
+  "ranks": [
+   "Lasts 14 waves.",
+   "+1 range."
+  ]
+ },
+ {
+  "name": "Ice House",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Monument",
+  "cost": 3,
+  "rarity": "Uncommon",
+  "role": "synergy",
+  "text": "Lasts 12 waves. Playing a card of another element costs you only half your Affinity, not everything.",
+  "lore": "Pack it in sawdust and it keeps until August. There has been no August.",
+  "ranks": [
+   "Lasts 14 waves.",
+   "You lose a quarter."
+  ]
+ },
+ {
+  "name": "Strongroom",
+  "collection": "coldharrow",
+  "element": "Frost",
+  "type": "Monument",
+  "cost": 5,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Lasts 14 waves. Each Affinity you hold also gives all your turrets +2% damage.",
+  "lore": "The door is as thick as a man is tall. They measured with a man.",
+  "ranks": [
+   "+3% damage.",
+   "Affinity you spend counts for 10s more."
+  ]
+ },
+ {
+  "name": "Company Store",
+  "collection": "coldharrow",
+  "element": "Neutral",
+  "type": "Monument",
+  "cost": 4,
+  "rarity": "Rare",
+  "role": "finisher",
+  "text": "Lasts 14 waves. When you are short of ◆, 2 Affinity pay for each ◆ you’re missing.",
+  "lore": "Everything a miner needs, on credit, at a price, for life.",
+  "ranks": [
+   "Lasts 18 waves.",
+   "3 Affinity pay for 2 ◆."
+  ]
+ },
+ {
   "name": "Tripwire",
   "collection": "landless",
   "hero": "garrow",

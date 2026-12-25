@@ -11,9 +11,10 @@ const WAY := [
 	[[[130, 6, 8], [130, 68, 7], [72, 125, 8], [72, 251, 8], [130, 306, 7]],
 		[[130, 6, 8], [130, 68, 7], [188, 125, 8], [188, 251, 8], [130, 306, 7]]],
 	[[[183, 6, 8], [183, 58, 8], [85, 104, 8], [85, 163, 8], [116, 178, 7], [178, 207, 7], [175, 276, 8], [129, 301, 7], [129, 306, 7]]],
+	[[[201, 6, 8], [201, 55, 8], [59, 98, 8], [59, 144, 8], [201, 187, 8], [201, 232, 8], [66, 276, 8], [66, 306, 7]]],
 ]
 ## How high the darkest and the lightest point of each map's height.png are, in art units. Grass is about 0, a road about -14.
-const HEIGHT := [[-31.0, 81.0], [-31.0, 41.0], [-31.0, 51.0]]
+const HEIGHT := [[-31.0, 81.0], [-31.0, 41.0], [-31.0, 51.0], [-31.0, 51.0]]
 const BEND := 20.0  ## how far before a corner a turn begins
 const TILT := sin(deg_to_rad(50.0))  ## the ground is this much shorter from top to bottom
 const STEPS := 400

@@ -214,6 +214,70 @@ const FORMS := {
 	"Seed Vault": [
 		{ "name": "Cradle of Giants", "say": "Each wave, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } },
 		{ "name": "Elderroot Sanctum", "say": "Turrets in range take 40% less damage.", "set": { "mantlet": 0.4 } }],
+	# ---------------- Coldharrow ----------------
+	"Rime Sprayer": [
+		{ "name": "Hoarfrost Choir", "say": "Each shot hits 3 enemies, for 40% less damage.", "set": { "hit": "multi", "multi": 3.0 }, "mul": { "dmg": 0.6 } },
+		{ "name": "Winter's Maw", "say": "Shots inflict 2 more Chill.", "plus": { "on": { "chill": 2.0 } } }],
+	"Snow Mortar": [
+		{ "name": "White Death", "say": "Fires twice as fast, for 30% less damage.", "mul": { "sps": 2.0, "dmg": 0.7 } },
+		{ "name": "Glacierfall", "say": "Shots also inflict Stun 2.", "plus": { "on": { "stun": 2.0 } } }],
+	"Pick Thrower": [
+		{ "name": "Storm of a Thousand Picks", "say": "Each shot hits 3 enemies, for 40% less damage.", "set": { "hit": "multi", "multi": 3.0 }, "mul": { "dmg": 0.6 } },
+		{ "name": "Vein Reaper", "say": "Each wave: +2 Affinity.", "set": { "evoAff": 2.0 } }],
+	"Assay Tower": [
+		{ "name": "Judge of Souls", "say": "70% more damage.", "mul": { "dmg": 1.7 } },
+		{ "name": "The Golden Scale", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } }],
+	"Winding Engine": [
+		{ "name": "Hoist of the Damned", "say": "The pull also inflicts Stun 4.", "plus": { "winchOn": { "stun": 4.0 } } },
+		{ "name": "Chainbreaker Colossus", "say": "3× damage.", "mul": { "dmg": 3.0 } }],
+	"Frost Lance": [
+		{ "name": "Spear of the Long Night", "say": "Shots Pierce all.", "set": { "pierce": 99.0 } },
+		{ "name": "Icebreaker", "say": "Frozen enemies take twice as much again.", "mul": { "vsFrozen": 2.0 } }],
+	"Blast Crew": [
+		{ "name": "Doomsday Shift", "say": "The bonus for each enemy is twice as big.", "mul": { "perHit": 2.0 } },
+		{ "name": "Mountainbreaker", "say": "Shots also inflict Stun 2.", "plus": { "on": { "stun": 2.0 } } }],
+	"Motherlode": [
+		{ "name": "Heart of the Mountain", "say": "The bonus for each Affinity is 50% bigger.", "mul": { "lode": 1.5 } },
+		{ "name": "Worldvein", "say": "+2 range. Fires 30% faster.", "add": { "range": 2.0 }, "mul": { "sps": 1.3 } }],
+	"Donkey Engine": [
+		{ "name": "The Iron Mule", "say": "+1 Affinity more each time.", "set": { "donkeyN": 2.0 } },
+		{ "name": "Old Thunderhoof", "say": "2.5× damage. Shots Splash.", "set": { "hit": "splash" }, "mul": { "dmg": 2.5 } }],
+	"Ice Sheet": [
+		{ "name": "The Black Mirror", "say": "Enemies in range also get Soak 2.", "set": { "evoOn": { "soak": 2.0 } } },
+		{ "name": "Frozen Grave", "say": "3× damage.", "set": { "evoDps": 3.0 } }],
+	"Frost Pit": [
+		{ "name": "Winterfang", "say": "60% more damage.", "mul": { "spikes": 1.6 } },
+		{ "name": "Jaws of the Glacier", "say": "Also inflicts Stun 3.", "set": { "evoOn": { "stun": 3.0 } } }],
+	"Loose Scree": [
+		{ "name": "The Falling Mountain", "say": "60% more damage.", "set": { "evoDps": 1.6 } },
+		{ "name": "Cairnfall", "say": "Climbing enemies also get Soak 3.", "set": { "evoOn": { "soak": 3.0 } } }],
+	"Powder Store": [
+		{ "name": "Kingdom Come", "say": "60% more damage.", "mul": { "powder": 1.6 } },
+		{ "name": "Blackpowder Cathedral", "say": "Enemies in range also get Drag 3.", "set": { "evoOn": { "drag": 3.0 } } }],
+	"Toll Gate": [
+		{ "name": "The King's Share", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } },
+		{ "name": "Gate of the Dead", "say": "60% more damage.", "mul": { "spikes": 1.6 } }],
+	"Twin Pump": [
+		{ "name": "Leviathan's Lungs", "say": "Also inflicts Soak 3.", "set": { "evoOn": { "soak": 3.0 } } },
+		{ "name": "The Drowned Engine", "say": "60% more damage.", "mul": { "spikes": 1.6 } }],
+	"Open Shaft": [
+		{ "name": "The Bottomless", "say": "Enemies that fall start again at a quarter of their health.", "set": { "fallHp": 0.25 } },
+		{ "name": "Throat of the World", "say": "Enemies that fall also start again with Drag 4 for 60s.", "set": { "fallOn": { "drag": 4.0 } } }],
+	"Runaway Cart": [
+		{ "name": "Hellbound Express", "say": "Each other enemy in range adds half instead of a third.", "mul": { "perOther": 1.5 } },
+		{ "name": "The Midnight Haul", "say": "Also inflicts Stun 3.", "set": { "evoOn": { "stun": 3.0 } } }],
+	"Cold Cairn": [
+		{ "name": "Tomb of Winter", "say": "Enemies in range freeze at 2 Chill fewer.", "set": { "cairn": 2.0 } },
+		{ "name": "Crown of the Fells", "say": "Turrets in range deal +40% damage. Burrowing enemies in range come up.", "set": { "lookout": 0.4 } }],
+	"Ice House": [
+		{ "name": "The Everwinter Vault", "say": "Each wave: +3 Affinity.", "set": { "evoAff": 3.0 } },
+		{ "name": "Hall of Hollow Kings", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+	"Strongroom": [
+		{ "name": "The Tyrant's Ransom", "say": "The bonus is 50% bigger.", "mul": { "strong": 1.5 } },
+		{ "name": "Seal of the Mountain King", "say": "Each wave: +3 Affinity.", "set": { "evoAff": 3.0 } }],
+	"Company Store": [
+		{ "name": "The Iron Ledger", "say": "You pay a quarter less Affinity.", "mul": { "store": 0.75 } },
+		{ "name": "Debt of Souls", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
 }
 
 ## What a number is when the card's effect leaves it out.

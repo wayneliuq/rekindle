@@ -1,6 +1,7 @@
 class_name Cards
 # Card behaviour for the prototype: the text lives in ../data/cards.json, the numbers the battle
-# needs live here, one row per card. Collection 1 (Vaelbrine), 2 (Vulkrave) and 3 (Thornmarch: The Long Furrow).
+# needs live here, one row per card. Collection 1 (Vaelbrine), 2 (Vulkrave) 3 (Thornmarch: The Long Furrow)
+# and 4 (Coldharrow: Deep Seam).
 
 static var FX: Dictionary
 ## Seeds' turrets (tokens): what each costs for its health.
@@ -279,16 +280,57 @@ static func boot() -> void:
 		"Battle Cry": { "k": "spell", "all": true, "dmg": 50.0, "on": { "drag": 3.0 } },
 		"Long Roll": { "k": "spell", "all": true, "on": { "stun": 2.0 }, "horn": 20.0 },
 		"Victory March": { "k": "spell", "repair": 0.06, "draw": 1.0 },
+		# Coldharrow: Deep Seam
+		"Rime Sprayer": { "k": "turret", "range": 3.0, "dmg": 8.0, "sps": 4.0, "hit": "single", "on": { "chill": 1.0 } },
+		"Snow Mortar": { "k": "turret", "range": 5.0, "dmg": 30.0, "sps": 0.75, "hit": "splash", "on": { "chill": 1.0 } },
+		"Pick Thrower": { "k": "turret", "range": 4.0, "dmg": 10.0, "sps": 4.0, "hit": "single", "stock": [{ "at": 10.0, "fx": { "sps": 5.6 } }] },
+		"Assay Tower": { "k": "turret", "range": 4.0, "dmg": 24.0, "sps": 1.5, "hit": "single", "delve": [{ "n": 5.0, "lvl": 1.0 }] },
+		"Winding Engine": { "k": "turret", "range": 4.0, "dmg": 26.0, "sps": 1.0, "hit": "single", "winch": { "every": 12.0, "n": 2.0 }, "winchOn": { "undertow": 1.0 } },
+		"Frost Lance": { "k": "turret", "range": 5.0, "dmg": 44.0, "sps": 0.8, "hit": "pierce", "pierce": 2.0, "on": { "chill": 1.0 }, "vsFrozen": 2.0 },
+		"Blast Crew": { "k": "turret", "range": 5.0, "dmg": 68.0, "sps": 0.6, "hit": "splash", "perHit": 0.1 },
+		"Motherlode": { "k": "turret", "range": 6.0, "dmg": 120.0, "sps": 0.8, "hit": "pierce", "pierce": 3.0, "lode": 0.01 },
+		"Donkey Engine": { "k": "turret", "range": 3.0, "dmg": 20.0, "sps": 1.5, "hit": "single", "donkey": 15.0 },
+		"Frost Nozzle": { "k": "equip", "on": { "chill": 1.0 } },
+		"Snow Chains": { "k": "equip", "mult": 1.15, "stock": [{ "at": 10.0, "fx": { "mult": 1.35 } }] },
+		"Pressure Valve": { "k": "equip", "rate": 1.0, "valve": 0.5, "valveS": 5.0, "valveEvery": 12.0 },
+		"Cold Storage": { "k": "equip", "mult": 1.1, "bank": 5.0 },
+		"Ice Lens": { "k": "equip", "lens": true, "iceEvery": 8.0 },
+		"Miner's Lamp": { "k": "equip", "reach": 1.0, "crowdAim": true },
+		"Cold Front": { "k": "spell", "front": 6.0, "dmg": 80.0, "on": { "chill": 2.0 } },
+		"Snowball": { "k": "spell", "toughest": true, "dmg": 150.0, "on": { "chill": 2.0 }, "delve": [{ "n": 5.0, "ice": 3.0 }] },
+		"Dig In": { "k": "spell", "gainAff": 3.0, "once": true, "mark": true },
+		"Rockfall": { "k": "spell", "front": 7.0, "dmg": 130.0, "delve": [{ "n": 5.0, "dmgX": 3.0 }] },
+		"Snow Blind": { "k": "spell", "all": true, "on": { "chill": 1.0 }, "delve": [{ "n": 5.0, "on": { "chill": 3.0 } }] },
+		"Rum Ration": { "k": "spell", "repair": 0.1, "delve": [{ "n": 5.0, "repair": 0.25 }] },
+		"Avalanche": { "k": "spell", "nearest": 8.0, "dmg": 90.0, "perOther": 30.0 },
+		"Payday": { "k": "spell", "draw": 1.0, "once": true, "mark": true, "delve": [{ "n": 5.0, "draw": 3.0 }] },
+		"Long Winter": { "k": "spell", "field": { "iceLonger": 2.0, "midIce": 1.0 } },
+		"Cold Weld": { "k": "spell", "fuse": { "el": "Frost", "spends": "fuse", "deep": { "n": 5.0, "x": 1.5 } }, "once": true },
+		"White Silence": { "k": "spell", "all": true, "on": { "chill": 2.0 }, "delve": [{ "n": 20.0, "ice": 5.0 }] },
+		"Shift Change": { "k": "spell", "shift": true, "once": true, "mark": true },
+		"Hazard Pay": { "k": "spell", "hazard": 3.0, "once": true, "mark": true },
+		"Ice Sheet": { "k": "fort", "arm": 2.0, "last": 9.0, "zone": { "on": { "chill": 2.0 }, "dps": 16.8 } },
+		"Frost Pit": { "k": "fort", "arm": 1.0, "last": 5.0, "spikes": 500.0, "burstOn": { "chill": 1.0 }, "crowdOn": { "chill": 3.0 } },
+		"Loose Scree": { "k": "fort", "arm": 2.0, "last": 9.0, "stock": [{ "at": 10.0, "fx": { "thornX": 2.0 } }] },
+		"Powder Store": { "k": "fort", "arm": 2.0, "last": 7.0, "zone": { "on": { "chill": 1.0 } }, "powder": 2000.0 },
+		"Toll Gate": { "k": "fort", "arm": 1.0, "last": 7.0, "spikes": 600.0, "gate": 4.0 },
+		"Twin Pump": { "k": "fort", "arm": 1.0, "last": 5.0, "spikes": 900.0, "pump": 2.0 },
+		"Open Shaft": { "k": "fort", "arm": 3.0, "last": 9.0, "zone": { "on": { "chill": 2.0 } }, "shaft": 2600.0 },
+		"Runaway Cart": { "k": "fort", "arm": 1.0, "last": 5.0, "spikes": 600.0, "perOther": 0.3333, "burstEvery": 8.0 },
+		"Cold Cairn": { "k": "fort", "monument": true, "last": 12.0, "zone": { "on": { "chill": 1.0 } }, "cairn": 1.0, "cairnR": 3.0 },
+		"Ice House": { "k": "fort", "monument": true, "last": 12.0, "loss": 0.5 },
+		"Strongroom": { "k": "fort", "monument": true, "last": 14.0, "strong": 0.02 },
+		"Company Store": { "k": "fort", "monument": true, "last": 14.0, "store": 2.0 },
 	}
 	SPROUT_COST = { "Thistle Spitter": 2.0, "Warden Oak": 5.0 }
-	REALMS = ["vaelbrine", "vulkrave", "thornmarch"]
+	REALMS = ["vaelbrine", "vulkrave", "thornmarch", "coldharrow"]
 	CARDS = J.data("cards.json").filter(func(c): return REALMS.has(c.collection) or c.get("hero"))
 	CARD = J.from_entries(CARDS.map(func(c): return [c.name, c]))
 	CARD_LORE_IN_GAME = false
 	STARTER_COPIES = { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Lock Keeper": 1.0, "Floodgate": 1.0, "Stone Wall": 1.0, "Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }
 	STARTER_DECK = J.flat(CARDS.filter(func(c): return c.get("starter") and (c.collection == "vaelbrine")).map(func(c): return J.fill(J.blank((STARTER_COPIES.get(c.name) if STARTER_COPIES.get(c.name) != null else 2.0)), c.name)))
 	ALL_DECK = CARDS.filter(func(c): return (c.collection == "vaelbrine")).map(func(c): return c.name)
-	AFF_ELEMENTS = ["Water", "Fire", "Earth"]
+	AFF_ELEMENTS = ["Water", "Fire", "Earth", "Frost"]
 	RANK_FX = {
 		"Spray Tower": [{ "range": 3.0, "dmg": 10.0 }, { "pulse": { "every": 5.0, "splash": true, "on": { "soak": 1.0, "drag": 2.0 } } }],
 		"Tide Bell": [{ "bellEvery": 3.0, "bellBonus": 0.35 }, { "bellOn": { "soak": 1.0 }, "bellAll": true }],
@@ -530,6 +572,47 @@ static func boot() -> void:
 		"Battle Cry": [{ "dmg": 80.0 }, { "on": { "drag": 5.0 } }],
 		"Long Roll": [{ "horn": 30.0 }, { "on": { "stun": 4.0 } }],
 		"Victory March": [{ "repair": 0.1 }, { "draw": 2.0 }],
+		# Coldharrow
+		"Rime Sprayer": [{ "dmg": 10.0 }, { "nth": { "every": 5.0, "on": { "chill": 2.0 } } }],
+		"Snow Mortar": [{ "splashX": 1.3 }, { "vsStuck": 2.0 }],
+		"Pick Thrower": [{ "dmg": 12.5 }, { "stock": [{ "at": 20.0, "fx": { "sps": 7.2 } }, { "at": 10.0, "fx": { "sps": 5.6 } }] }],
+		"Assay Tower": [{ "delve": [{ "n": 4.0, "lvl": 1.0 }] }, { "delve": [{ "n": 10.0, "lvl": 2.0 }, { "n": 4.0, "lvl": 1.0 }] }],
+		"Winding Engine": [{ "winch": { "every": 9.0, "n": 2.0 } }, { "winchOn": { "undertow": 2.0 } }],
+		"Frost Lance": [{ "range": 6.0 }, { "pierce": 4.0 }],
+		"Blast Crew": [{ "perHit": 0.15 }, { "splashX": 1.3 }],
+		"Motherlode": [{ "pierce": 5.0 }, { "lode": 0.015 }],
+		"Donkey Engine": [{ "donkey": 12.0 }, { "dmg": 25.0 }],
+		"Frost Nozzle": [{ "mult": 1.1 }, { "nth": { "every": 4.0, "on": { "chill": 2.0 } } }],
+		"Snow Chains": [{ "mult": 1.2, "stock": [{ "at": 10.0, "fx": { "mult": 1.45 } }] }, { "stock": [{ "at": 20.0, "fx": { "mult": 1.7 } }, { "at": 10.0, "fx": { "mult": 1.45 } }] }],
+		"Pressure Valve": [{ "valveS": 8.0 }, { "valve": 1.0 }],
+		"Cold Storage": [{ "bank": 8.0 }, { "comeback": true }],
+		"Ice Lens": [{ "lensOn": { "chill": 1.0 } }, { "iceEvery": 6.0 }],
+		"Miner's Lamp": [{ "mult": 1.1 }, { "reach": 2.0 }],
+		"Cold Front": [{ "dmg": 120.0 }, { "on": { "chill": 3.0 } }],
+		"Snowball": [{ "dmg": 225.0 }, { "delve": [{ "n": 4.0, "ice": 3.0 }] }],
+		"Dig In": [{ "gainAff": 4.0 }, { "draw": 1.0 }],
+		"Rockfall": [{ "dmg": 182.0 }, { "delve": [{ "n": 4.0, "dmgX": 3.0 }] }],
+		"Snow Blind": [{ "dmg": 40.0 }, { "delve": [{ "n": 4.0, "on": { "chill": 3.0 } }] }],
+		"Rum Ration": [{ "repair": 0.15, "delve": [{ "n": 5.0, "repair": 0.3 }] }, { "delve": [{ "n": 3.0, "repair": 0.3 }] }],
+		"Avalanche": [{ "dmg": 126.0, "perOther": 42.0 }, { "on": { "chill": 2.0 } }],
+		"Payday": [{}, { "delve": [{ "n": 4.0, "draw": 3.0 }] }],
+		"Long Winter": [{ "fieldW": 4.0 }, { "field": { "iceLonger": 3.0, "midIce": 1.0 } }],
+		"Cold Weld": [{ "fuse": { "el": "Frost", "spends": "fuse", "deep": { "n": 5.0, "x": 1.75 } } }, { "fuse": { "el": "Frost", "spends": "fuse", "deep": { "n": 5.0, "x": 2.0 } } }],
+		"White Silence": [{ "delve": [{ "n": 20.0, "ice": 6.0 }] }, { "delve": [{ "n": 15.0, "ice": 6.0 }] }],
+		"Shift Change": [{ "shiftMore": 1.0 }, { "shiftDisc": 1.0 }],
+		"Hazard Pay": [{ "hazard": 4.0 }, {}],
+		"Ice Sheet": [{ "last": 14.0 }, { "zone": { "on": { "chill": 3.0 }, "dps": 16.8 } }],
+		"Frost Pit": [{ "spikes": 750.0 }, { "last": 7.0 }],
+		"Loose Scree": [{ "last": 12.0 }, { "rubbleOn": { "chill": 1.0 } }],
+		"Powder Store": [{ "powder": 3000.0 }, {}],
+		"Toll Gate": [{ "gate": 6.0 }, { "spikes": 900.0 }],
+		"Twin Pump": [{ "spikes": 1350.0 }, { "last": 7.0 }],
+		"Open Shaft": [{ "last": 12.0 }, {}],
+		"Runaway Cart": [{ "spikes": 900.0 }, { "burstEvery": 6.0 }],
+		"Cold Cairn": [{ "last": 14.0 }, { "cairnR": 4.0 }],
+		"Ice House": [{ "last": 14.0 }, { "loss": 0.25 }],
+		"Strongroom": [{ "strong": 0.03 }, { "strongS": 10.0 }],
+		"Company Store": [{ "last": 18.0 }, { "store": 1.5 }],
 	}
 	RANK_COST = {
 		"Leviathan Ballista": [null, 2.0],
@@ -569,6 +652,8 @@ static func boot() -> void:
 		"Overwind": [null, 0.0],
 		"Long Lease": [null, 0.0],
 		"Reveille": [null, 0.0],
+		"Payday": [0.0, 0.0],
+		"Hazard Pay": [null, 0.0],
 	}
 	RANKED = {}
 	for name in J.keys(FX):
@@ -689,7 +774,12 @@ static func req_choice(seek_disc: float) -> Array:
 
 ## The cards of the first n realms (packs, the offer and the deck only show realms you've reached).
 static func cards_in(realms: float) -> Array:
-	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (not (Siege.one_pace and c.get("since"))) and (REALMS.find(c.collection) < realms)))
+	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (not (Siege.one_pace and newer(c))) and (REALMS.find(c.collection) < realms)))
+
+
+## Cards the web game never had: its recordings know nothing of them.
+static func newer(c: Dictionary) -> bool:
+	return J.t(c.get("since")) or c.collection == "coldharrow"
 
 
 ## The cards that come with a hero who is bought.

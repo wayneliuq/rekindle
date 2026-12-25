@@ -39,7 +39,7 @@ static func boot() -> void:
 	PACK_SIZE = 4.0
 	PITY_RARE = 10.0
 	ODDS = [["Common", 0.68], ["Uncommon", 0.26], ["Rare", 0.06]]
-	THEMES = [{ "id": "rising-tide", "name": "Rising Tide", "blurb": "Vaelbrine", "has": func(c): return (c.collection == "vaelbrine"), "realm": 1.0 }, { "id": "firebreak", "name": "Firebreak", "blurb": "Vulkrave", "has": func(c): return ((c.collection == "vulkrave") or (not (not c.get("shared")))), "realm": 2.0 }, { "id": "long-furrow", "name": "The Long Furrow", "blurb": "Thornmarch", "has": func(c): return ((c.collection == "thornmarch") or (not (not c.get("shared")))), "realm": 3.0 }]
+	THEMES = [{ "id": "rising-tide", "name": "Rising Tide", "blurb": "Vaelbrine", "has": func(c): return (c.collection == "vaelbrine"), "realm": 1.0 }, { "id": "firebreak", "name": "Firebreak", "blurb": "Vulkrave", "has": func(c): return ((c.collection == "vulkrave") or (not (not c.get("shared")))), "realm": 2.0 }, { "id": "long-furrow", "name": "The Long Furrow", "blurb": "Thornmarch", "has": func(c): return ((c.collection == "thornmarch") or (not (not c.get("shared")))), "realm": 3.0 }, { "id": "deep-seam", "name": "Deep Seam", "blurb": "Coldharrow", "has": func(c): return ((c.collection == "coldharrow") or (not (not c.get("shared")))), "realm": 4.0 }]
 	PACK_BUNDLE = 10.0
 	BUNDLE_FREE = 1.0
 	SHARD_VALUE = { "Common": 1.0, "Uncommon": 3.0, "Rare": 10.0 }

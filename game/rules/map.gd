@@ -39,6 +39,14 @@ static func boot() -> void:
 		"lockedAt": [{ "path": 0.0, "at": 72.0 }, { "path": 0.0, "at": 34.0 }, { "path": 0.0, "at": 92.0 }],
 		"offAt": [{ "path": 0.0, "at": 8.0, "side": 15.0 }, { "path": 0.0, "at": 22.0, "side": -15.0 }, { "path": 0.0, "at": 38.0, "side": 15.0 }, { "path": 0.0, "at": 48.0, "side": -15.0 }, { "path": 0.0, "at": 60.0, "side": 15.0 }, { "path": 0.0, "at": 74.0, "side": -15.0 }, { "path": 0.0, "at": 86.0, "side": 15.0 }],
 		"start": [0.0, 1.0, 2.0, 3.0, 11.0, 13.0],
+	}, {
+		# switchbacks down a hillside: most places beside the road reach two stretches of it
+		"name": "Switchback",
+		"paths": [[{ "x": 0.8, "y": 100.0 }, { "x": 0.8, "y": 88.0 }, { "x": 0.2, "y": 76.0 }, { "x": 0.2, "y": 64.0 }, { "x": 0.8, "y": 52.0 }, { "x": 0.8, "y": 40.0 }, { "x": 0.22, "y": 28.0 }, { "x": 0.22, "y": 14.0 }, { "x": 0.5, "y": 0.0 }]],
+		"padAt": [{ "path": 0.0, "at": 60.0 }, { "path": 0.0, "at": 38.0 }, { "path": 0.0, "at": 80.0 }, { "path": 0.0, "at": 22.0 }, { "path": 0.0, "at": 50.0 }, { "path": 0.0, "at": 14.0 }],
+		"lockedAt": [{ "path": 0.0, "at": 70.0 }, { "path": 0.0, "at": 30.0 }, { "path": 0.0, "at": 90.0 }],
+		"offAt": [{ "path": 0.0, "at": 18.0, "side": 24.0 }, { "path": 0.0, "at": 25.0, "side": -16.0 }, { "path": 0.0, "at": 34.0, "side": -10.0 }, { "path": 0.0, "at": 61.0, "side": 10.0 }, { "path": 0.0, "at": 88.0, "side": 16.0 }, { "path": 0.0, "at": 83.0, "side": -11.0 }, { "path": 0.0, "at": 43.0, "side": 9.0 }],
+		"start": [0.0, 1.0, 2.0, 3.0, 11.0, 13.0],
 	}]
 	MAPS = DEFS.map(func(d):
 		var pads: Array = d.padAt.map(func(p): return point_at(d.paths[p.path], p.at, 0.0, 60.0))

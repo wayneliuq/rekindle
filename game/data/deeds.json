@@ -1349,5 +1349,182 @@
   ],
   "flavour": "The crown is heavy. The thorns are heavier.",
   "needs": "open:heirlooms"
+ },
+ {
+  "id": "frozen",
+  "group": "Elements",
+  "name": "Ice Cutter",
+  "text": "Freeze {n} enemies.",
+  "cond": {
+   "key": "frozen"
+  },
+  "tiers": [
+   100,
+   1000,
+   10000
+  ],
+  "reward": [
+   {
+    "shards": 3
+   },
+   {
+    "shards": 10
+   },
+   {
+    "shards": 25
+   }
+  ],
+  "flavour": "The road is longer when nobody can use it.",
+  "needs": "realm:4"
+ },
+ {
+  "id": "delve",
+  "group": "Elements",
+  "name": "Deeper",
+  "text": "Spend {n} Affinity.",
+  "cond": {
+   "key": "spent"
+  },
+  "tiers": [
+   100,
+   1000,
+   10000
+  ],
+  "reward": [
+   {
+    "shards": 3
+   },
+   {
+    "shards": 10
+   },
+   {
+    "shards": 25
+   }
+  ],
+  "flavour": "There is always another seam.",
+  "needs": "realm:4"
+ },
+ {
+  "id": "melt",
+  "group": "Elements",
+  "name": "Thaw",
+  "text": "Melt the ice on {n} enemies with Burn.",
+  "cond": {
+   "key": "rx:melt"
+  },
+  "tiers": [
+   25,
+   250,
+   2500
+  ],
+  "reward": [
+   {
+    "shards": 5
+   },
+   {
+    "shards": 15
+   },
+   {
+    "shards": 30
+   }
+  ],
+  "flavour": "Everyone behind gets wet.",
+  "needs": "realm:4"
+ },
+ {
+  "id": "skcage",
+  "group": "Foes",
+  "name": "Out of Order",
+  "text": "Defeat The Cage before the lift has stopped 3 times.",
+  "cond": {
+   "key": "sk:cage"
+  },
+  "tiers": [
+   1
+  ],
+  "reward": [
+   {
+    "shards": 10
+   }
+  ],
+  "flavour": "No more passengers.",
+  "needs": "realm:4"
+ },
+ {
+  "id": "skdrift",
+  "group": "Foes",
+  "name": "Snowed Under",
+  "text": "Defeat The Drift while one of your turrets is buried in snow.",
+  "cond": {
+   "key": "sk:drift"
+  },
+  "tiers": [
+   1
+  ],
+  "reward": [
+   {
+    "shards": 10
+   }
+  ],
+  "flavour": "Dig later. Shoot now.",
+  "needs": "realm:4"
+ },
+ {
+  "id": "skauger",
+  "group": "Foes",
+  "name": "Jammed",
+  "text": "Defeat Auger while he is stunned by the ice he drills.",
+  "cond": {
+   "key": "sk:auger"
+  },
+  "tiers": [
+   1
+  ],
+  "reward": [
+   {
+    "shards": 15
+   }
+  ],
+  "flavour": "The ice was not soft.",
+  "needs": "realm:4"
+ },
+ {
+  "id": "skshift",
+  "group": "Foes",
+  "name": "Clocked Off",
+  "text": "Defeat The Day Shift without any of the three being pulled back up.",
+  "cond": {
+   "key": "sk:shift"
+  },
+  "tiers": [
+   1
+  ],
+  "reward": [
+   {
+    "shards": 15
+   }
+  ],
+  "flavour": "All three, on time.",
+  "needs": "realm:4"
+ },
+ {
+  "id": "skreeve",
+  "group": "Foes",
+  "name": "Closing the Books",
+  "text": "Defeat The Pitreeve while holding 30 Affinity.",
+  "cond": {
+   "key": "sk:reeve"
+  },
+  "tiers": [
+   1
+  ],
+  "reward": [
+   {
+    "shards": 30,
+    "title": "of the Deep Seam"
+   }
+  ],
+  "flavour": "The accounts balance at last.",
+  "needs": "realm:4"
  }
 ]

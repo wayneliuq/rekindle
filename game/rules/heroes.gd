@@ -3,15 +3,15 @@ class_name Heroes
 ## left to the walls. Each hero has a habit of their own; a place the player chose comes before it.
 
 const LIMIT := 60.0  ## how far up the road a hero goes: to the middle of the map, where the first turrets on the road stand, or just before one of those
-const POST := { "tallow": 10.0, "brask": 6.0, "garrow": 8.0, "vesper": 7.0, "pell": 11.0, "nye": 9.0, "odile": 7.0, "marl": 8.0, "dace": 6.0, "linnet": 7.0, "wren": 4.0, "edda": 7.0 }  ## where a hero waits, before the gate
-const SPEED := { "tallow": 9.0, "brask": 10.0, "garrow": 12.0, "vesper": 6.0, "pell": 13.0, "nye": 8.0, "odile": 8.0, "marl": 12.0, "dace": 11.0, "linnet": 9.0, "wren": 8.0, "edda": 9.0 }
-const HEALTH := { "tallow": 1.0, "brask": 0.6, "garrow": 0.6, "vesper": 0.6, "pell": 0.7, "nye": 0.8, "odile": 0.6, "marl": 1.0, "dace": 0.7, "linnet": 0.6, "wren": 0.5, "edda": 0.8 }  ## times the health every hero starts from
-const DAMAGE := { "garrow": 70.0, "vesper": 16.0, "pell": 26.0, "nye": 10.0, "marl": 0.0, "odile": 0.0, "dace": 16.0, "linnet": 18.0, "wren": 40.0, "edda": 14.0 }
-const SWING := { "garrow": 4.0, "vesper": 3.0, "pell": 0.6, "nye": 1.5, "odile": 1.0, "marl": 1.0, "dace": 1.2, "linnet": 2.5, "wren": 1.8, "edda": 2.0 }  ## seconds between two attacks
-const MANA := { "tallow": 8.0, "brask": 7.0, "garrow": 7.0, "vesper": 5.0, "pell": 10.0, "nye": 6.0, "odile": 8.0, "marl": 6.0, "dace": 7.0, "linnet": 6.0, "wren": 7.0, "edda": 9.0 }  ## seconds of battle for 1 mana
+const POST := { "tallow": 10.0, "brask": 6.0, "garrow": 8.0, "vesper": 7.0, "pell": 11.0, "nye": 9.0, "odile": 7.0, "marl": 8.0, "dace": 6.0, "linnet": 7.0, "wren": 4.0, "edda": 7.0, "halla": 7.0 }  ## where a hero waits, before the gate
+const SPEED := { "tallow": 9.0, "brask": 10.0, "garrow": 12.0, "vesper": 6.0, "pell": 13.0, "nye": 8.0, "odile": 8.0, "marl": 12.0, "dace": 11.0, "linnet": 9.0, "wren": 8.0, "edda": 9.0, "halla": 9.0 }
+const HEALTH := { "tallow": 1.0, "brask": 0.6, "garrow": 0.6, "vesper": 0.6, "pell": 0.7, "nye": 0.8, "odile": 0.6, "marl": 1.0, "dace": 0.7, "linnet": 0.6, "wren": 0.5, "edda": 0.8, "halla": 0.7 }  ## times the health every hero starts from
+const DAMAGE := { "garrow": 70.0, "vesper": 16.0, "pell": 26.0, "nye": 10.0, "marl": 0.0, "odile": 0.0, "dace": 16.0, "linnet": 18.0, "wren": 40.0, "edda": 14.0, "halla": 18.0 }
+const SWING := { "garrow": 4.0, "vesper": 3.0, "pell": 0.6, "nye": 1.5, "odile": 1.0, "marl": 1.0, "dace": 1.2, "linnet": 2.5, "wren": 1.8, "edda": 2.0, "halla": 2.0 }  ## seconds between two attacks
+const MANA := { "tallow": 8.0, "brask": 7.0, "garrow": 7.0, "vesper": 5.0, "pell": 10.0, "nye": 6.0, "odile": 8.0, "marl": 6.0, "dace": 7.0, "linnet": 6.0, "wren": 7.0, "edda": 9.0, "halla": 7.0 }  ## seconds of battle for 1 mana
 const HOLDS := { "tallow": 3.0, "pell": 1.0 }  ## how many enemies a hero stops
-const BEHIND_IT := ["brask", "vesper", "nye", "odile", "dace", "linnet", "edda"]  ## who stands behind a turret on the road; the others stand before it
-const LATER := ["odile", "marl", "dace", "linnet", "wren", "edda"]  ## how these fight is in landless.gd
+const BEHIND_IT := ["brask", "vesper", "nye", "odile", "dace", "linnet", "edda", "halla"]  ## who stands behind a turret on the road; the others stand before it
+const LATER := ["odile", "marl", "dace", "linnet", "wren", "edda", "halla"]  ## how these fight is in landless.gd, and Halla in coldharrow.gd
 const PURSE := 6.0  ## the most mana a hero saves up
 const TIRED := 0.3  ## a hero with less health than this turns into a light and goes home to rest
 const RESTED := 0.8  ## and comes back with this much
@@ -36,7 +36,7 @@ const ECHO := 0.3
 const UP_AGAIN := 6.0  ## seconds until Pell gets up
 const FALL_COST := 0.04
 const TENDS := 16.0  ## how close to Nye the turrets are that Nye looks after
-const HAND := ["draw", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare", "gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn", "chainStart", "echoNext", "toll", "lastMore", "muster"]  ## what a spell does to your hand, deck or mana: no hero can do that for you
+const HAND := ["draw", "shift", "hazard", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare", "gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn", "chainStart", "echoNext", "toll", "lastMore", "muster"]  ## what a spell does to your hand, deck or mana: no hero can do that for you
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]  ## what an equip can do for a hero
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask, enemies hit by charges for Garrow, spells cast for
@@ -45,7 +45,7 @@ const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked",
 const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0], "garrow": [0.0, 50.0, 270.0, 1100.0, 3200.0],
 	"vesper": [0.0, 80.0, 420.0, 1700.0, 5000.0], "pell": [0.0, 4.0, 20.0, 80.0, 250.0], "nye": [0.0, 25.0, 130.0, 500.0, 1600.0],
 	"odile": [0.0, 2500.0, 10000.0, 40000.0, 120000.0], "marl": [0.0, 10.0, 50.0, 200.0, 600.0], "dace": [0.0, 60.0, 300.0, 1200.0, 3600.0],
-	"linnet": [0.0, 600.0, 3000.0, 12000.0, 38000.0], "wren": [0.0, 1400.0, 6000.0, 26000.0, 80000.0], "edda": [0.0, 80.0, 350.0, 1500.0, 5000.0] }
+	"linnet": [0.0, 600.0, 3000.0, 12000.0, 38000.0], "wren": [0.0, 1400.0, 6000.0, 26000.0, 80000.0], "edda": [0.0, 80.0, 350.0, 1500.0, 5000.0], "halla": [0.0, 40.0, 200.0, 800.0, 2400.0] }
 
 static var _forks := {}
 
@@ -87,7 +87,7 @@ static func did(s: Dictionary, id: String) -> void:
 static func next_words(id: String, done: float) -> String:
 	var r := rank_at(id, done)
 	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "times up", "nye": "stopped", "odile": "shots",
-		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "early waves" }[id]
+		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "early waves", "halla": "shattered" }[id]
 	return "Highest rank" if r >= RANKS[id].size() else "%s / %s %s" % [Look.short(done), Look.short(RANKS[id][r]), what]
 
 
