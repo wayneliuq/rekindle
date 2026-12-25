@@ -125,7 +125,7 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 	for x in list: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, names), Parts.dots(_have(c, x.name))))
 	box.add_child(grid)
 	var foot := Parts.column(14)
-	if not Meta.has_hero(c.d.meta, id): foot.add_child(Parts.note("[center]%s joins you, with 1 of each card. A second and a third of each cost %s Sparks a set.[/center]" % [h.name, J.loc(Meta.SET_PRICE)]))
+	if not Meta.has_hero(c.d.meta, id): foot.add_child(Parts.note("[center]%s joins you, with 1 of each card. More copies cost %s Sparks a set.[/center]" % [h.name, J.loc(Meta.SET_PRICE)]))
 	foot.add_child(_hire(c, id, 44))
 	c.foot.add_child(foot)
 
