@@ -268,10 +268,11 @@ def hero_cards():
 
 
 def heroes():
-    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
+    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go.
+    With names after the word heroes, only those."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
     for key, motions in json.loads((src / "heroes.json").read_text()).items():
-        if key not in HEROES: continue  # drawn, and not in the game yet
+        if key not in HEROES or (sys.argv[4:] and key not in sys.argv[4:]): continue  # not in the game yet, or not asked for
         n = HEROES[key]
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
