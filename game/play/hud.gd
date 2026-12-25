@@ -17,7 +17,7 @@ var _held := ""
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
 var _time := 0.0
-var _done := 0.0  ## the wave bar as drawn; it glides to where it belongs
+var _done := 0.0  ## the wave's progress as drawn; it glides to where it belongs
 
 
 func dock_y() -> float:
@@ -112,20 +112,14 @@ func _top() -> void:
 	var live := 0.0 if view.over else 1.0  # once the castle falls, its gains are already in the dynasty
 	var xp: Dictionary = Dynasty.level_preview(d, d.xp + s.xp * live)
 	var level := J.s(d.level) + (" +" + J.s(xp.gain) if xp.gain else "")
-	for c in [["sparks", "embers", Look.short(d.embers + s.embers * live)], ["level", "xp", level], ["wave", "call-wave", J.s(s.wave)]]:
+	for c in [["sparks", "embers", Look.short(d.embers + s.embers * live)], ["level", "level", level]]:
 		var w := 60.0 + Look.bold.get_string_size(c[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
-		if c[0] == "wave": w = maxf(w, 170.0)
 		x -= w
 		_i(c[1], Vector2(x, y - 34), 46)
 		_t(Vector2(x + 52, y + 4), c[2], 42)
 		if c[0] == "level":
 			draw_rect(Rect2(x, y + 20, w - 10, 7), Color(Look.SLATE, 0.9))
 			draw_rect(Rect2(x, y + 20, (w - 10) * (1.0 if xp.capped else clampf(xp.into / xp.need, 0, 1)), 7), Look.GREEN)
-		elif c[0] == "wave":
-			var bar := Rect2(x, y + 18, w - 10, 13)
-			draw_style_box(Look.box(Look.SLATE, Color.TRANSPARENT, 0, 6), bar)
-			var clear_ := Siege.field_clear(s)
-			if _done > 0.01: draw_style_box(Look.box(Look.GOLD if clear_ else Look.SEA, Color.TRANSPARENT, 0, 6), Rect2(bar.position, Vector2(maxf(13.0, bar.size.x * (1.0 if clear_ and _done > 0.98 else _done)), 13)))
 		_put(Rect2(x - 12, y - 66, w + 20, 116), c[0])
 		x -= 26.0
 	var fs := 58
@@ -311,8 +305,34 @@ func _call(r: Rect2) -> void:
 		box = Look.box(Look.PANEL, Color(Look.BRONZE, 0.4), 4, 26)
 	elif c.pulse: box.shadow_size = int(20 + 14 * sin(_time * 4.0))
 	draw_style_box(box, r)
+	if s.wave > 0.0 and not view.over and not Siege.field_clear(s): _border(r, _done)
 	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" or c.early else Color("2a1a08"))
 	var fs := 68
 	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2
 	_t(r.get_center() + Vector2(0, fs * 0.34), c.big, fs, ink, Look.title, 1)
 	if not off: _put(r, "call")
+
+
+## The border of the call button fills clockwise from the top as the waves on the road are beaten.
+func _border(r: Rect2, part: float) -> void:
+	const WIDE := 12.0
+	var in_ := r.grow(-WIDE * 0.5)
+	var round_ := 26.0 - WIDE * 0.5
+	var line := PackedVector2Array([Vector2(in_.get_center().x, in_.position.y)])
+	var corners := [Vector2(in_.end.x - round_, in_.position.y + round_), in_.end - Vector2(round_, round_), Vector2(in_.position.x + round_, in_.end.y - round_), in_.position + Vector2(round_, round_)]
+	for i in 4:
+		for k in 9: line.append(corners[i] + Vector2.from_angle(-PI / 2 + PI / 2 * (i + k / 8.0)) * round_)
+	line.append(line[0])
+	draw_polyline(line, Look.INK, WIDE, true)
+	var long := 0.0
+	for i in line.size() - 1: long += line[i].distance_to(line[i + 1])
+	var left := long * part
+	if left < 1.0: return
+	var done := PackedVector2Array([line[0]])
+	for i in line.size() - 1:
+		var step := line[i].distance_to(line[i + 1])
+		if step < 0.01: continue
+		done.append(line[i].lerp(line[i + 1], minf(1.0, left / step)))
+		left -= step
+		if left <= 0.0: break
+	draw_polyline(done, Look.SEA, WIDE, true)

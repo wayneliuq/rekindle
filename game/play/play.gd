@@ -58,6 +58,7 @@ func _ready() -> void:
 	for n in [field, hud, moves]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	moves.hud = hud
 	moves.hand = hand
+	hand.deck = hud.counter.bind("deck")
 	moves.field = field
 	moves.z_index = 45
 	ghost.z_index = 50
@@ -584,7 +585,6 @@ func _on_hud(what: String) -> void:
 
 func _explain_counter(what: String) -> void:
 	match what:
-		"wave": explain("Wave " + J.s(s.wave), ["The last wave you called in this siege. Every 10th wave has a boss.", "The bar shows how much of the waves on the road is done. A blue button calls the next wave early.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"level":
 			var p: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if ended else s.xp))
 			var away: Dictionary = Dynasty.passive_rate(d)
@@ -595,7 +595,7 @@ func _explain_counter(what: String) -> void:
 			explain("%s Sparks" % Look.short(d.embers + s.embers), ["You get Sparks from enemies you kill. They buy card packs, ranks and research.", "You also earn %.1f Sparks a minute, even with the game closed." % r.embers])
 		"mana": explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.", ("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday") else "Each wave you call gives +%s mana." % J.s(Num.N.manaPerWave + s.eff.manaPerWave)) + " Discarding a card gives +%s." % J.s(Siege.salvage_mana(s)), "When your mana is full, you gain Affinity instead."])
 		"health": explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."] + (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.", "Orange means a Trap on the map or in your hand is strong against that trait."])
+		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.", "Orange means a Trap on the map or in your hand is strong against that trait.", "The border of the wave button fills as the waves on the road are beaten. A blue button calls the next wave early.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"aff":
 			var every := Siege.perk_every(s)
 			var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
@@ -935,16 +935,17 @@ func _show_bonus() -> void:
 	for oi in p.offers.size():
 		var o: Dictionary = p.offers[oi]
 		var take := func() -> void: _take(oi)
+		var face := SpoilFace.of(s, o)
 		match o.t:
-			"card": sheet.offer(Art.card(o.name), o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), _with_cost(o.name), take, keyword, false, ["Borrowed"])
-			"temper": sheet.offer(Art.card(o.name), o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
-			"burn": sheet.offer(Art.card(o.name) if o.name else Art.icon("cards"), o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
+			"card": sheet.offer(face, o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), [], take, keyword, false, ["Borrowed"])
+			"temper": sheet.offer(face, o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
+			"burn": sheet.offer(face, o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
 			"heir":
 				var h: Dictionary = Spoils.HEIR[o.id]
-				sheet.offer(Art.spoil("relic", o.id), h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
+				sheet.offer(face, h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
-				sheet.offer(Art.spoil("flask", o.id), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
+				sheet.offer(face, f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
 	var shards := int(Spoils.worth(p))
 	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], func(): _take(-1))])
 
@@ -971,7 +972,7 @@ func _show_remove(oi: int) -> void:
 		var many := {}
 		for c in p[1]: many.get_or_add(c.name, []).append(c.uid)
 		for n in _in_order(many.keys()):
-			sheet.offer(Art.card(n), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", _with_cost(n), func(): _take(oi, { "uid": many[n][0] }))
+			sheet.offer(SpoilFace.of(s, { "t": "card", "name": n }), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", [], func(): _take(oi, { "uid": many[n][0] }))
 	sheet.act(Look.button("Back", _show_bonus))
 
 

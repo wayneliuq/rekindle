@@ -59,7 +59,7 @@ func move_on(c: Castle) -> void:
 	after.realmBest[d.realm] = maxf(after.realmBest[d.realm], s.wave)
 	c.pop.page(true, false, 0.72, false)
 	c.pop.head("Take your experience to the next castle", 72)
-	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if up.gain else J.s(d.level), "Level", "xp"],
+	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if up.gain else J.s(d.level), "Level", "level"],
 		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, up.gain) - 1.0) * 100.0)), "Damage", "damage"],
 		[J.s(Dynasty.ahead_wave(after)), "First wave", "call-wave"]])
 	if not up.gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(up.need - up.into), 38, Look.CORAL)
@@ -117,7 +117,7 @@ func _level(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var now: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if c.play.ended else c.play.s.xp))
 	var b := Look.fill(Look.button("", c.play._explain_counter.bind("level")), Color(Look.PANEL, 0.94), 24)
-	var h := Parts.line([Look.icon("xp", 54), Look.label("Level " + J.s(d.level), 46, Look.PAPER, Look.bold)], 20)
+	var h := Parts.line([Look.icon("level", 54), Look.label(J.s(d.level), 46, Look.PAPER, Look.bold)], 20)
 	if now.gain: h.add_child(Look.label("+" + J.s(now.gain), 46, Look.GREEN, Look.bold))
 	h.add_child(Parts.middle(Parts.bar(1.0 if now.capped else now.into / now.need)))
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

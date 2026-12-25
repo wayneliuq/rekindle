@@ -1313,6 +1313,21 @@ func card_moves() -> void:
 	var both: Dictionary = ways.call()
 	ok("a card discarded and reshuffled at once flies to the pile first", m._air[0].to == "pile" and both.deck == s.deck.size() and m._air[-1].t < m._air[0].t)
 	land.call()
+	s.hand = []
+	m.start(s)
+	play.refresh()
+	var drawn: float = s.deck[-1].uid
+	Siege.draw_one(s)
+	play.refresh()
+	var face: CardFace = play.hand.face(drawn)
+	ok("a drawn card waits in the deck", not face.visible)
+	play.hand._process(0.001)
+	ok("and comes out of its sign", face.visible and (face.position + face.pivot_offset + play.hand.position).distance_to(play.hud.counter("deck")) < 30.0)
+	s.discard = [Siege.inst(s, "Undertow")]
+	m.start(s)
+	s.hand.append(s.discard.pop_back())
+	m.look(s)
+	ok("a card brought back comes out of the discard pile", play.hand.dealt[s.hand[-1].uid].at.call() == play.hud.counter("pile"))
 	Prefs.v.calm = true
 	s.hand = [Siege.inst(s, "Undertow")]
 	m.start(s)

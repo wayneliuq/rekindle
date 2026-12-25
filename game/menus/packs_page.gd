@@ -174,15 +174,6 @@ func _face(c: Castle, name: String) -> CardFace:
 	return CardFace.small(name, J.s(Cards.ranked_cost(name, Meta.rank_of(c.d.meta, name))), Words.chips(c.next, name))
 
 
-func _back(width: float) -> TextureRect:
-	var t := TextureRect.new()
-	t.texture = Art.tex("ui/card-back.webp")
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.size = CardFace.SMALL * width / CardFace.SMALL.x
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return t
-
-
 func _buy(c: Castle, i: int) -> void:
 	var o: Dictionary = c.d.meta.offer.cards[i]
 	if o.sold or not c.pay(o.price): return
@@ -343,7 +334,7 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 
 ## Turns a card over: its back narrows, then the card opens.
 func _turn(c: Castle, face: CardFace, under: Control, delay: float) -> void:
-	var back := _back(face.size.x)
+	var back := SpoilFace.back(face.size.x)
 	back.pivot_offset = back.size * 0.5
 	face.get_parent().add_child(back)
 	face.pivot_offset = face.size * 0.5
