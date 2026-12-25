@@ -365,6 +365,9 @@ def foil(out: Path):
     for f in sorted((PREMIUM.parents[1] / "mobile-game/hero-cards/subjects").glob("*.webp")):  # the subjects of the hero cards
         names.append(f.stem)
         cells.append(cleared(Image.open(f).convert("L")))
+    for f in sorted((PREMIUM.parents[1] / "mobile-game/hero-cards/heroes").glob("*.webp")):  # the heroes on their own cards
+        names.append(f"hero-{f.stem}")
+        cells.append(cleared(Image.open(f).convert("L")))
     sheet = Image.new("L", (9 * 120, -(-len(cells) // 9) * 108))
     for i, cell in enumerate(cells): sheet.paste(cell, (i % 9 * 120, i // 9 * 108))
     sheet.convert("RGB").save(out / "realm1/ui/foil.webp", quality=92)
