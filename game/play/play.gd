@@ -872,7 +872,7 @@ func _show_pad(i: int) -> void:
 	elif Siege.trap_on(on): facts = [[Words.waves(on.left), "waves left", "timer"]]
 	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]
 	sheet.totals(facts)
-	sheet.say(Words.rules(Words.now_text(s, name, i), 40), 40, Look.PAPER, keyword)
+	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(Imbue.on(on), {})), 40), 40, Look.PAPER, keyword)
 	if Imbue.on(on) != null: SkipPage.powers(sheet, s, Imbue.on(on), keyword)
 	_pad_cards(on)
 	if Evo.ready(on): sheet.act(Look.button("Evolve", _show_evolve.bind(i), true))

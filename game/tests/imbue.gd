@@ -66,6 +66,9 @@ func _init() -> void:
 	traps()
 	saved()
 	bots()
+	var s := siege()
+	for n in Cards.CARDS: if Imbue.good(s, n.name) and Imbue.kind(s, n.name) == "fort":
+		ok("no imbued %s says two times how long" % n.name, not "Lasts" in Words.now_text(s, n.name, -1.0, { "name": n.name, "fpow": 1.0, "imb": { "p": [], "n": 1.0 } }))
 	print("imbue: %d WRONG" % bad)
 	quit(1 if bad else 0)
 
