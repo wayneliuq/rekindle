@@ -270,6 +270,7 @@ def heroes():
     """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
     for key, motions in json.loads((src / "heroes.json").read_text()).items():
+        if key not in HEROES: continue  # drawn, and not in the game yet
         n = HEROES[key]
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
@@ -286,8 +287,8 @@ def heroes():
                 old = hero["clips"].pop(c)["file"]
                 for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
         if "file" not in hero:  # one that was never drawn from the front only stands in the menus with the first row of its sheet
-            stand = hero["turn"]["i"]
-            hero |= {k: stand[k] for k in ("file", "cols", "rows", "ax", "ay", "unit")} | {"frames": 24, "tall": round(stand["ay"] / UNIT, 1), "pace": motions["w"]["v"]}
+            stand = hero["turn"].get("i") or hero["turn"]["w"]
+            hero |= {k: stand[k] for k in ("file", "cols", "rows", "ax", "ay", "unit")} | {"frames": 24, "tall": round(stand["ay"] / UNIT, 1), "pace": motions.get("w", {}).get("v", 12.0)}
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
