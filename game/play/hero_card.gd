@@ -40,7 +40,8 @@ func turn_up() -> void:
 
 
 static func portrait(id_: String) -> Texture2D:
-	return Art.tex("cards/hero-%s.webp" % id_)
+	var own := Art.tex("cards/hero-%s.webp" % id_)
+	return own if own else Art.tex("cards/hero-tallow.webp")
 
 
 func _draw() -> void:

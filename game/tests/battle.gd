@@ -74,6 +74,8 @@ func _run() -> void:
 	ahead()
 	hall()
 	heroes()
+	bought_heroes()
+	hero_kits()
 	lifts()
 	await evolves()
 	road_bar()
@@ -611,7 +613,7 @@ func steps(s: Dictionary, n: int) -> void:
 ## Heroes keep to the road and to their habits, go where they are sent, rest when badly hurt, and each power does what it says.
 func heroes() -> void:
 	for realm in 3:
-		for id in ["tallow", "brask"]:
+		for id in Heroes.RANKS:
 			var s := led(id, realm, 1)
 			for card in ["Archer Loft", "Archer Loft"]: put(s, card)
 			with_foes(s, [{ "y": 90.0, "path": 0.0 }, { "y": 95.0, "path": float(RealmMap.map_of(realm).paths.size() - 1) }])
@@ -633,7 +635,7 @@ func heroes() -> void:
 			Heroes.roam(s)
 			s.enemies.clear()
 			steps(s, 200)
-			ok("%s, realm %d: back home between waves" % [id, realm + 1], is_equal_approx(Heroes.at(s), Heroes.POST[id]))
+			ok("%s, realm %d: at their place between waves" % [id, realm + 1], absf(Heroes.at(s) - s.hero.hedge.at) < 5.0 if id == "nye" else Heroes.at(s) > 15.0 if id == "garrow" else is_equal_approx(Heroes.at(s), Heroes.POST[id]))
 	var s := led("tallow", 0.0, 1)
 	var foes := with_foes(s, [{ "y": 40.0, "x": 0.5 }, { "y": 40.5, "x": 0.5 }, { "y": 41.0, "x": 0.5 }, { "y": 41.5, "x": 0.5 }])
 	steps(s, 120)
@@ -713,12 +715,135 @@ func heroes() -> void:
 	foes = with_foes(s, [{ "y": 30.0, "boss": "The Tideworn", "hp": 4e8 }])
 	steps(s, 2)
 	ok("Molten Core burns a boss at half health", Siege.stacks(s, foes[0], "burn") >= 10.0)
-	for id in ["tallow", "brask"]:
+	for id in Heroes.RANKS:
 		s = led(id)
 		Heroes.send(s, 0.0, 30.0)
 		steps(s, 20)
 		var again: Dictionary = Siege.load_siege(Siege.save_siege(s))
 		ok("%s: place, order and rank are in the save" % id, is_equal_approx(Heroes.at(again), Heroes.at(s)) and again.hero.order.at == 30.0 and Heroes.rank(again) == 5)
+
+
+## Garrow, Vesper, Pell and Nye: what they do, and each of their powers.
+func bought_heroes() -> void:
+	var s := led("garrow", 0.0, 1)
+	put(s, "Archer Loft")
+	steps(s, 500)
+	ok("Garrow lays 5 charges and no more", Heroes.charges(s).size() == Heroes.CHARGES)
+	var again: Dictionary = Siege.load_siege(Siege.save_siege(s))
+	ok("charges are in the save", Heroes.charges(again).size() == Heroes.CHARGES)
+	var foe: Dictionary = with_foes(s, [{ "y": Heroes.charges(s)[0].at, "x": 0.5 }])[0]
+	var was: float = foe.hp
+	steps(s, 1)
+	ok("an enemy who steps on a charge sets it off", foe.hp < was and Heroes.charges(s).size() < Heroes.CHARGES and s.hero.done > 0.0)
+	for r in [3, 4]:
+		s = led("garrow", 0.0, r)
+		foe = with_foes(s, [{ "y": 30.0, "x": 0.5 }])[0]
+		for i in 3: Heroes.lay(s, 0.0, 30.0 + i * 4.0)
+		steps(s, 1)
+		ok("rank %d: charges go off %s" % [r, "together" if r == 4 else "one at a time"], Heroes.charges(s).size() == (0 if r == 4 else 2))
+	s = led("garrow")
+	for i in 4: Heroes.lay(s, 0.0, 20.0 + i * 5.0)
+	with_foes(s, [{ "y": 49.0, "boss": "The Tideworn", "hp": 4e8 }])
+	steps(s, 1)
+	ok("Last Fuse sets off every charge, once", Heroes.charges(s).is_empty() and s.hero.fuse)
+
+	s = led("vesper", 0.0, 3)
+	put(s, "Archer Loft")
+	var foes := with_foes(s, [{ "y": 32.0 }, { "y": 33.0 }])
+	steps(s, 70)
+	ok("the bell reaches all around and gives Drag", foes.all(func(e): return Siege.stacks(s, e, "drag") > 0.0))
+	was = foes[0].hp
+	Siege.cur_aim = { "x": 0.5, "y": 95.0 }
+	Heroes.spell(s, "Riptide", 1.0)
+	ok("an aimed spell lands around Vesper too", foes[0].hp < was and s.hero.done == 1.0)
+	ok("Resonance keeps the Chain once a wave", Heroes.keeps_chain(s) and not Heroes.keeps_chain(s))
+
+	s = led("pell", 0.0, 4)
+	foes = with_foes(s, [{ "y": 11.0, "hp": 1e6, "max": 1e6 }])
+	s.mana = 0.0
+	var fort: float = s.fort.hp
+	for i in 3: Siege.step(s)
+	s.hero.hp = 0.0
+	Siege.step(s)
+	ok("a fall costs 4% of the fortress and gives mana", s.fort.hp < fort and s.mana >= 1.0 and not Heroes.here(s))
+	ok("Grudge: who knocked Pell down", Heroes.grudge(s, foes[0]))
+	foes[0].y = 90.0
+	for i in int(Heroes.UP_AGAIN / Num.N.tick) + 3: Siege.step(s)
+	ok("Pell gets up by themselves, stronger", Heroes.here(s) and s.hero.risen == 1.0 and s.hero.hp > s.hero.max * 0.9)
+	s.hero.risen = 5.0
+	Heroes.wave(s)
+	ok("Long Memory keeps half", s.hero.risen == 2.0)
+	s.fort.hp = 1.0
+	s.hero.hp = 0.0
+	Siege.step(s)
+	ok("a fall never ends the castle", not s.over and s.fort.hp >= 1.0)
+	s = led("pell")
+	foes = with_foes(s, [{ "y": 11.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
+	for i in 5: Siege.step(s)
+	was = foes[0].hp
+	s.hero.hp = 0.0
+	Siege.step(s)
+	ok("Dismissed takes 10% from a boss", foes[0].hp <= was - foes[0].max * 0.1 + 1.0)
+
+	for realm in 3:
+		s = led("nye", realm, 4)
+		put(s, "Archer Loft")
+		foes = with_foes(s, [{ "y": 95.0 }])
+		steps(s, 400)
+		ok("realm %d: Nye raises a hedge" % (realm + 1), Heroes.hedges(s).size() == 1)
+		foes = with_foes(s, [{ "y": s.hero.hedge.at + 0.5, "path": s.hero.hedge.path, "burrowAt": -1.0, "burrowTo": -1.0 }])
+		var stood: float = foes[0].y
+		steps(s, 10)
+		ok("realm %d: the hedge stops an enemy and pricks" % (realm + 1), foes[0].y >= stood - 1.5 and Siege.stacks(s, foes[0], "thorns") > 0.0)
+	s.enemies.clear()
+	var size: float = s.hero.hedge.max
+	Heroes.wave(s)
+	ok("the hedge grows with a wave", s.hero.hedge.max > size)
+	Heroes.send(s, s.hero.hedge.path, 15.0)
+	ok("Cuttings: the old hedge stays", s.hero.cuttings.size() == 1 and s.hero.hedge == null)
+	for i in 3: Heroes.wave(s)
+	ok("for 3 waves", s.hero.cuttings.is_empty())
+	s = led("nye", 0.0, 1)
+	with_foes(s, [{ "y": 95.0 }])
+	steps(s, 400)
+	s.hero.hedge.grow = 6.0
+	Heroes._breaks(s, s.hero.hedge)
+	ok("Deep Roots keeps half of the growth", s.hero.kept == 3.0 and s.hero.hedge == null)
+
+
+## What a hero carries: spells are cast with the hero's own mana, equips work for the hero.
+func hero_kits() -> void:
+	for id in Heroes.RANKS:
+		var all := Cards.CARDS.filter(func(c): return Heroes.fits(c.name) != "").map(func(c): return c.name)
+		if Words.hero(id).get("pack"): ok("%s: 8 cards, and most of them fit a hero" % id, Cards.of_hero(id).size() == 8 and Cards.of_hero(id).filter(func(c): return Heroes.fits(c.name) != "").size() >= 5)
+		var cast := {}
+		for at in range(0, all.size(), 6):  # every card once, a few at a time
+			var s := led(id, 0.0, 5)
+			put(s, "Archer Loft")
+			Heroes.pack(s, all.slice(at, at + 6))
+			with_foes(s, [{ "y": 30.0 }, { "y": 32.0 }])
+			for i in 60:
+				s.hero.mana = Heroes.PURSE
+				if s.enemies.is_empty(): with_foes(s, [{ "y": 30.0 }, { "y": 32.0 }])
+				steps(s, 1)
+				for ev in s.fx: if ev.e == "hero" and ev.what == "cast": cast[ev.name] = true
+				s.fx.clear()
+		ok("%s: casts what they carry (%d spells)" % [id, cast.size()], cast.size() > 25)
+	var s := led("pell", 0.0, 5)
+	var plain := Heroes.attack(s)
+	Heroes.pack(s, ["Dress Sword", "Livery Coat"])
+	ok("equips make the hero stronger", Heroes.attack(s) > plain * 1.25 and is_equal_approx(s.hero.max, led("pell").hero.max * 1.5))
+	Heroes.pack(s, ["Silver Tray"])
+	with_foes(s, [{ "y": 60.0 }])
+	s.fort.hp = s.fort.max * 0.5
+	var n := 0
+	for i in int(24.0 / Num.N.tick):
+		s.hero.hp = s.hero.max
+		s.fort.hp = s.fort.max * 0.5
+		Siege.step(s)
+		n += s.fx.filter(func(ev): return ev.e == "hero" and ev.what == "cast").size()
+		s.fx.clear()
+	ok("a hero's mana sets the pace (%d casts in 24s)" % n, n >= 1 and n <= 2)
 
 
 ## On the screen: a tap on the hero opens their panel, a tap on the road sends them, a tap beside it lets go.
@@ -727,7 +852,7 @@ func hero_turns() -> void:
 	var field: Field = current_scene.field
 	var dt: float = Num.N.tick
 	for realm in 3:
-		for id in ["tallow", "brask"]:
+		for id in ["tallow", "brask", "pell"]:
 			for path in RealmMap.map_of(realm).paths.size():
 				var s := led(id, realm, 1)
 				field.start(s)

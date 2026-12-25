@@ -152,6 +152,7 @@ static func waits(dy: Dictionary, id: String) -> String:
 	var m: Dictionary = dy.meta
 	match id:
 		"packs": return "Free" if m.freePack else ""
+		"deck": return Parts.DOT if DeckPage.met(dy) else ""
 		"lab":
 			return Parts.DOT if part_waits(dy, "skills") or part_waits(dy, "research") else ""
 		"book": return Parts.DOT if dy.claim else ""
@@ -246,6 +247,10 @@ func show_card(name: String, among := []) -> void:
 			var count := pages.deck.counter(self, name, deck, func(): refresh(); show_card(name, among)) as Control
 			count.size_flags_horizontal = SIZE_SHRINK_CENTER
 			box.add_child(count)
+			if Dynasty.hero_arrived(d) and Heroes.fits(name):
+				var hers := pages.deck.hero_counter(self, name, func(): show_card(name, among)) as Control
+				hers.size_flags_horizontal = SIZE_SHRINK_CENTER
+				box.add_child(hers)
 		var cost = Meta.rank_cost(name, rank + 1.0)
 		if cost:
 			var up := Look.deal(["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"], func(): _rank_up(name, among), true)

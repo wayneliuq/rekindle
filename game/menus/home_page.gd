@@ -1,6 +1,6 @@
 class_name HomePage
 extends RefCounted
-## The castle: its name, what the player can do right now, each one tap away, the realm and hero for the next castle after a fall,
+## The castle: its name, what the player can do right now, each one tap away, the realm for the next castle after a fall,
 ## and the way back to the battle.
 
 const PAGES := "https://github.com/wayneliuq/rekindle/blob/main/docs/"  ## what anyone can read about the game
@@ -138,18 +138,11 @@ static func prepare_button(d: Dictionary, press: Callable) -> Button:
 	return b
 
 
-## The realm and the hero for the next castle.
+## The realm for the next castle, once there is more than one.
 func _next(c: Castle, box: VBoxContainer) -> void:
-	var open: Array = Dynasty.heroes_open(c.d)
-	var row := Parts.line([], 56)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	for h in J.data("heroes.json"): row.add_child(_hero(c, h.id, open.has(h.id), open.size() > 1))
-	if open.size() == 1:  # no realm to choose yet
-		box.add_child(row)
-		return
+	if c.d.meta.realms < 2.0: return
 	var v := Parts.column(24)
 	_realms(c, v)
-	v.add_child(row)
 	box.add_child(Parts.plate(v))
 
 
@@ -163,21 +156,6 @@ func _realms(c: Castle, v: VBoxContainer) -> void:
 	var info := Words.realm(d.realm)
 	var words := Parts.note("[center]%s[/center]" % ("Enemies resist %s, bosses most of all" % info.resist.get_slice(" ", 0) if info.resist else "Enemies resist nothing"), 34)
 	v.add_child(words)
-
-
-## A hero's card. The first tap chooses the hero, the next one opens the card; a hero who has not come yet lies face down.
-func _hero(c: Castle, id: String, here: bool, choose: bool) -> Control:
-	var face := HeroCard.small(id, Heroes.rank_at(id, c.play.hero_deeds(id)), 330.0, not here)
-	var on: bool = here and choose and c.d.hero == id
-	if on: face.mark = Look.GOLD
-	elif here and choose: face.modulate = Color(0.72, 0.72, 0.78)
-	if here and id != "tallow" and Dynasty.learn(c.d, "hero:" + id) and not Prefs.v.calm: face.turn_up()
-	return Parts.tile(face, func():
-		if not here: c.play.explain(Words.titled(id), [Words.hero(id).unlock])
-		elif choose and not on:
-			c.d.hero = id
-			c.changed()
-		else: c.play.explain_hero(id, func(to: String): c.d.hero = to; c.changed()))
 
 
 func _ask(c: Castle, title: String, words: String, yes: String, act: Callable, color := Look.GOLD) -> void:

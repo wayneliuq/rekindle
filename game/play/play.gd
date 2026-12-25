@@ -190,7 +190,7 @@ func start_siege(resume := false) -> void:
 func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0))) -> Dictionary:
 	var m: Dictionary = d.meta
 	return Siege.new_siege({ "seed": seed_, "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
-		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
+		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
 func next_castle() -> void:
@@ -607,13 +607,9 @@ func explain(title: String, lines: Array) -> void:
 	for l in lines: tip.say(Words.icons(l, 40), 40)
 
 
-## A hero's card and what the hero does. `pick` offers to take the hero to the next castle.
-func explain_hero(id: String, pick := Callable()) -> void:
-	var among := Dynasty.heroes_open(d)
-	HeroCard.page(tip, among, among.find(id), hero_deeds, keyword, func(to: int): explain_hero(among[to], pick))
-	if pick.is_valid() and d.hero != id:
-		var b := tip.act(Look.deal(["Choose " + Words.hero(id).name], func(): tip.close(); pick.call(id), true))
-		b.get_parent().move_child(b, b.get_index() - 1)  # right under the card
+## A hero's card and what the hero does.
+func explain_hero(id: String, among := Dynasty.heroes_open(d)) -> void:
+	HeroCard.page(tip, among, among.find(id), hero_deeds, keyword, func(to: int): explain_hero(among[to], among))
 
 
 ## What a hero has done, this siege included.

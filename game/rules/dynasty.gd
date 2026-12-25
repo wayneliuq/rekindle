@@ -132,9 +132,9 @@ static func hero_arrived(d: Dictionary) -> bool:
 	return d.sieges >= 1.0
 
 
-## Heroes you can take: Brask comes with Vulkrave (beat Drownmother).
+## Heroes you can take: one with each realm, and the ones who were bought.
 static func heroes_open(d: Dictionary) -> Array:
-	return ["tallow", "brask"] if (d.meta.realms >= 2.0) else ["tallow"]
+	return ["tallow", "brask", "nye"].slice(0, int(d.meta.realms)) + d.meta.get("joined", [])
 
 
 static func learned(d: Dictionary, l: String) -> bool:

@@ -196,10 +196,35 @@ static func boot() -> void:
 		"Furrow Mine": { "k": "fort", "sign": "armour", "arm": 1.0, "last": 5.0, "grows": true, "spikes": 900.0, "burrowX": 3.0 },
 		"Seed Vault": { "k": "fort", "monument": true, "last": 12.0, "seedVault": 2.0 },
 		"Lookout Post": { "k": "fort", "monument": true, "last": 9.0, "lookout": 0.15 },
+		# ---------------- the cards of the heroes from no realm ----------------
+		"Tripwire": { "k": "equip", "rate": 1.1, "wake": true },
+		"False Floor": { "k": "spell", "armSooner": 1.0, "lastMore": 1.0, "once": true },
+		"Powder Pouch": { "k": "equip", "mult": 1.25 },
+		"Blasting Charge": { "k": "spell", "front": 5.0, "dmg": 140.0, "on": { "stun": 2.0 } },
+		"Caltrops": { "k": "spell", "front": 6.0, "dmg": 30.0, "on": { "drag": 2.0 } },
+		"Sapper's Hook": { "k": "equip", "on": { "drag": 1.0 } },
+		"Undermine": { "k": "spell", "all": true, "dmg": 110.0, "unburrow": true, "on": { "stun": 2.0 } },
+		"Long Fuse": { "k": "spell", "front": 5.0, "match": { "dmg": 240.0, "per": 160.0, "at": 3.0 } },
+		"Long Echo": { "k": "spell", "echoNext": 1.0 },
+		"Bell Rope": { "k": "equip", "ring": true, "on": { "drag": 1.0 } },
+		"Passing Bell": { "k": "spell", "all": true, "dmg": 40.0, "on": { "drag": 1.0 } },
+		"Steeplefall": { "k": "spell", "front": 4.0, "dmg": 260.0, "on": { "stun": 2.0 } },
+		"Tuning Fork": { "k": "equip", "rate": 1.15 },
+		"Evensong": { "k": "spell", "repair": 0.06, "horn": 15.0 },
+		"Bronze Clapper": { "k": "equip", "pierce": 3.0, "rate": 1.1 },
+		"Full Circle": { "k": "spell", "field": { "spellRepair": 0.02 } },
+		"Paid in Full": { "k": "spell", "toll": 0.1, "mana": 3.0, "heroHeal": true, "once": true },
+		"Standing Order": { "k": "spell", "field": { "alarm": 0.25 } },
+		"Silver Tray": { "k": "spell", "shield": 0.12 },
+		"Second Wind": { "k": "spell", "repair": 0.1, "heroHeal": true },
+		"Livery Coat": { "k": "equip", "mult": 1.1, "hpAdd": 0.5 },
+		"Dress Sword": { "k": "equip", "mult": 1.2, "crit4": true },
+		"Show the Door": { "k": "spell", "toughest": true, "dmg": 220.0, "on": { "undertow": 1.0 } },
+		"Last Supper": { "k": "spell", "nearWalls": true, "dmg": 280.0, "shield": 0.1, "on": { "drag": 2.0 } },
 	}
 	SPROUT_COST = { "Thistle Spitter": 2.0, "Warden Oak": 5.0 }
 	REALMS = ["vaelbrine", "vulkrave", "thornmarch"]
-	CARDS = J.data("cards.json").filter(func(c): return REALMS.has(c.collection))
+	CARDS = J.data("cards.json").filter(func(c): return REALMS.has(c.collection) or c.get("hero"))
 	CARD = J.from_entries(CARDS.map(func(c): return [c.name, c]))
 	CARD_LORE_IN_GAME = false
 	STARTER_COPIES = { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Lock Keeper": 1.0, "Floodgate": 1.0, "Stone Wall": 1.0, "Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }
@@ -364,6 +389,31 @@ static func boot() -> void:
 		"Pressure Gauge": [{ "gauge": 4.0 }, {}],
 		"Welding Rig": [{ "fuse": { "el": "mixed", "spends": "card", "pow": 1.25 } }, { "fuse": { "el": "mixed", "spends": "card", "pow": 1.5 } }],
 		"Clockwork Relay": [{ "field": { "relay": 0.75 } }, { "fieldW": 4.0 }],
+		# the cards of the heroes from no realm
+		"Tripwire": [{ "rate": 1.2 }, { "undertowFirst": true }],
+		"False Floor": [{ "lastMore": 2.0 }, {}],
+		"Powder Pouch": [{ "mult": 1.4 }, { "crit4": true }],
+		"Blasting Charge": [{ "dmg": 196.0 }, { "front": 8.0 }],
+		"Caltrops": [{ "on": { "drag": 3.0 } }, { "front": 9.0 }],
+		"Sapper's Hook": [{ "on": { "drag": 2.0 } }, { "vsDragged": 0.15 }],
+		"Undermine": [{ "dmg": 154.0 }, { "on": { "stun": 2.0, "drag": 2.0 } }],
+		"Long Fuse": [{ "match": { "dmg": 330.0, "per": 160.0, "at": 3.0 } }, { "match": { "dmg": 330.0, "per": 240.0, "at": 3.0 } }],
+		"Long Echo": [{}, { "echoNext": 2.0 }],
+		"Bell Rope": [{ "rate": 1.15 }, { "on": { "drag": 2.0 } }],
+		"Passing Bell": [{ "dmg": 64.0 }, { "on": { "drag": 2.0 } }],
+		"Steeplefall": [{ "dmg": 377.0 }, { "on": { "stun": 4.0 } }],
+		"Tuning Fork": [{ "rate": 1.25 }, { "crit4": true }],
+		"Evensong": [{ "horn": 25.0 }, { "repair": 0.12 }],
+		"Bronze Clapper": [{ "pierce": 5.0 }, { "rate": 1.25 }],
+		"Full Circle": [{ "field": { "spellRepair": 0.03 } }, { "fieldW": 4.0 }],
+		"Paid in Full": [{ "mana": 4.0 }, { "toll": 0.06 }],
+		"Standing Order": [{ "field": { "alarm": 0.4 } }, { "fieldW": 4.0 }],
+		"Silver Tray": [{ "shield": 0.18 }, { "repair": 0.05 }],
+		"Second Wind": [{ "repair": 0.15 }, { "repairShield": true }],
+		"Livery Coat": [{ "hpAdd": 0.8 }, { "mult": 1.25 }],
+		"Dress Sword": [{ "mult": 1.35 }, { "critEvery": 3.0 }],
+		"Show the Door": [{ "dmg": 319.0 }, { "twoToughest": true }],
+		"Last Supper": [{ "dmg": 406.0 }, { "on": { "drag": 2.0, "undertow": 1.0 } }],
 	}
 	RANK_COST = {
 		"Leviathan Ballista": [null, 2.0],
@@ -396,6 +446,8 @@ static func boot() -> void:
 		"Tinker's Bench": [null, 0.0],
 		"Ember Vault": [2.0, 2.0],
 		"Sun Altar": [4.0, 4.0],
+		"False Floor": [null, 0.0],
+		"Long Echo": [0.0],
 	}
 	RANKED = {}
 	for name in J.keys(FX):
@@ -516,7 +568,12 @@ static func req_choice(seek_disc: float) -> Array:
 
 ## The cards of the first n realms (packs, the offer and the deck only show realms you've reached).
 static func cards_in(realms: float) -> Array:
-	return CARDS.filter(func(c): return ((not c.get("token")) and (REALMS.find(c.collection) < realms)))
+	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (REALMS.find(c.collection) < realms)))
+
+
+## The cards that come with a hero who is bought.
+static func of_hero(id: String) -> Array:
+	return CARDS.filter(func(c): return c.get("hero") == id)
 
 
 ## Does a card count as this element (a fused card can count as two)?
