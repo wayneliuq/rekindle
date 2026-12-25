@@ -70,6 +70,11 @@ func _held_x(x: float) -> float:
 	return clampf(x, more, size.x - CardFace.SMALL.x - more)
 
 
+## The card as it lies in the hand, or null.
+func face(uid: float) -> CardFace:
+	return _faces.get(uid)
+
+
 ## Where a card held up is on screen.
 func rect(uid: float) -> Rect2:
 	for i in cards.size():

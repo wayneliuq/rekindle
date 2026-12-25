@@ -13,9 +13,10 @@ const HOLDS := { "tallow": 3.0, "pell": 1.0 }  ## how many enemies a hero stops
 const BEHIND_IT := ["brask", "vesper", "nye", "odile", "dace", "linnet", "edda"]  ## who stands behind a turret on the road; the others stand before it
 const LATER := ["odile", "marl", "dace", "linnet", "wren", "edda"]  ## how these fight is in landless.gd
 const PURSE := 6.0  ## the most mana a hero saves up
-const TIRED := 0.3  ## a hero with less health than this walks home to rest
+const TIRED := 0.3  ## a hero with less health than this turns into a light and goes home to rest
 const RESTED := 0.8  ## and comes back with this much
 const REST := 0.05  ## share of the health that comes back each second of rest
+const HOMEWARD := 1.4  ## how much faster than on foot they get there
 const LOB := 42.0  ## how far Brask throws
 const AWAY := 14.0  ## how much road Brask keeps between himself and the next enemy
 const BEHIND := 9.0  ## and how far he stays behind the first turret or Trap
@@ -35,7 +36,7 @@ const ECHO := 0.3
 const UP_AGAIN := 6.0  ## seconds until Pell gets up
 const FALL_COST := 0.04
 const TENDS := 16.0  ## how close to Nye the turrets are that Nye looks after
-const HAND := ["draw", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare", "gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn", "chainStart", "echoNext", "toll", "lastMore"]  ## what a spell does to your hand, deck or mana: no hero can do that for you
+const HAND := ["draw", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare", "gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn", "chainStart", "echoNext", "toll", "lastMore", "muster"]  ## what a spell does to your hand, deck or mana: no hero can do that for you
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]  ## what an equip can do for a hero
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask, enemies hit by charges for Garrow, spells cast for
@@ -104,8 +105,22 @@ static func has(s: Dictionary, id: String, at: int) -> bool:
 
 
 # ---------------- where they go ----------------
+## On the map. A hero who rests or is knocked out is a light inside the fortress: nothing reaches them there, and they reach nothing.
 static func here(s: Dictionary) -> bool:
-	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0
+	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0 and not resting(s)
+
+
+## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest, or waves after a knockout. Empty for a hero on the map.
+static func healing(s: Dictionary) -> Dictionary:
+	var h: Dictionary = s.hero
+	if not h.on or here(s) or h.get("fell"): return {}
+	if h.hp > 0.0 and resting(s):
+		var from: float = h.get("tiredAt", 0.0)
+		var left: float = maxf(0.0, h.max * RESTED - h.hp) / (h.max * REST) + maxf(0.0, at(s) - POST[s.heroId]) / (SPEED[s.heroId] * HOMEWARD)
+		return { "part": clampf((h.hp - from) / maxf(0.01, h.max * RESTED - from), 0.0, 1.0), "left": "%ds" % maxi(1, ceili(left)) }
+	var all: float = maxf(h.out, h.get("outs", h.out))
+	var missed: float = h.get("outFrom", 0.0)  # the wave they fell in had begun
+	return { "part": clampf((all - h.out + Siege.road_done(s) - missed) / maxf(0.01, all - missed), 0.0, 1.0), "left": "Next wave" if h.out <= 1.0 else "%d waves" % int(h.out) }
 
 
 static func resting(s: Dictionary) -> bool:
@@ -249,16 +264,26 @@ static func tick(s: Dictionary, dt: float) -> void:
 		h.rest = false
 		h.grow = 0.0
 		h.out = (Num.N.braskOutWaves if s.heroId == "brask" else Num.N.heroOutWaves) + (1.0 if Siege.has_line(s, "Iron Will") else 0.0)
+		h.outs = h.out
+		h.outFrom = Siege.road_done(s)
+		h.erase("clock")
 		s.fx.append({ "e": "hero", "what": "home" })
 		return
 	if resting(s):
+		_walk(s, _goal(s, []), SPEED[s.heroId] * HOMEWARD * dt)
 		if at(s) <= POST[s.heroId]: h.hp = minf(h.max, h.hp + h.max * REST * dt)
-		if h.hp >= h.max * RESTED: h.rest = false
+		if h.hp < h.max * RESTED: return
+		h.rest = false
+		s.fx.append({ "e": "hero", "what": "back" })
 	elif h.hp < h.max * TIRED and s.heroId != "pell":
 		h.rest = true
+		h.tiredAt = h.hp
+		h.works = false
+		h.erase("clock")
 		s.fx.append({ "e": "hero", "what": "tired" })
+		return
 	var foes := Siege.live(s)
-	if resting(s) or h.swing >= STILL: _walk(s, _goal(s, foes), SPEED[s.heroId] * (1.4 if resting(s) else 1.0) * dt)
+	if h.swing >= STILL: _walk(s, _goal(s, foes), SPEED[s.heroId] * dt)
 	var g := gear(s)
 	h.swing += dt * g.rate
 	match s.heroId:
@@ -326,7 +351,7 @@ static func gear(s: Dictionary) -> Dictionary:
 ## Pays for the next spell of the row and casts it, once there is something for it to do.
 static func _cast(s: Dictionary, foes: Array, dt: float) -> void:
 	var h: Dictionary = s.hero
-	if not h.get("book") or foes.is_empty() or resting(s): return
+	if not h.get("book") or foes.is_empty(): return
 	h.mana = minf(PURSE, h.get("mana", 0.0) + dt / MANA[s.heroId])
 	if h.mana < 1.0 or foes.all(func(e): return e.y > 88.0): return
 	for i in h.book.size():
@@ -478,7 +503,7 @@ static func charges(s: Dictionary) -> Array:
 static func _garrow(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	_pressed(s, foes, dt)
-	if not resting(s) and h.swing >= SWING.garrow and charges(s).size() < CHARGES and not foes.any(func(e): return Siege.near(s, e, AWAY * 0.7)):
+	if h.swing >= SWING.garrow and charges(s).size() < CHARGES and not foes.any(func(e): return Siege.near(s, e, AWAY * 0.7)):
 		var goal := _goal(s, foes)
 		if absf(at(s) - goal.at) < 2.0:
 			h.swing = 0.0
@@ -586,7 +611,7 @@ static func spell(s: Dictionary, name: String, pow_: float) -> void:
 	h.told = h.get("told", 0.0) + 1.0
 	if Siege.spell_aim(name) != "area": return
 	h.last = (J.dflt(h, "last", []) + [[name, pow_]]).slice(-3)
-	if not here(s) or resting(s): return
+	if not here(s): return
 	var full: bool = fmod(h.told, 5.0) == 0.0 and has(s, "vesper", 4)
 	_ring(s, name, pow_ * (1.0 if full else ECHO), has(s, "vesper", 3))
 
@@ -681,7 +706,6 @@ static func _get_up(s: Dictionary) -> void:
 static func _nye(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	_pressed(s, foes, dt)
-	if resting(s): return
 	var hedge = h.get("hedge")
 	if hedge:
 		if absf(at(s) - hedge.at) < 10.0 and way(s) == hedge.path: hedge.hp = minf(hedge.max, hedge.hp + hedge.max * 0.02 * dt)
@@ -777,7 +801,7 @@ static func wave(s: Dictionary) -> void:
 
 ## Does the turret or Trap on this pad stand close to Nye?
 static func tended(s: Dictionary, i: int) -> bool:
-	return s.heroId == "nye" and here(s) and not resting(s) and RealmMap.gap(Siege.pad_at(s, i), s.hero, Num.N.laneWidth) <= TENDS
+	return s.heroId == "nye" and here(s) and RealmMap.gap(Siege.pad_at(s, i), s.hero, Num.N.laneWidth) <= TENDS
 
 
 # ---------------- powers that act elsewhere ----------------
@@ -805,7 +829,7 @@ static func leftovers(s: Dictionary, i: int) -> void:
 
 ## Moorings: the turret nearest to Tallis, if he stands close to it.
 static func moored(s: Dictionary) -> int:
-	if not has(s, "tallow", 2) or not here(s) or resting(s): return -1
+	if not has(s, "tallow", 2) or not here(s): return -1
 	var best := -1
 	var far := MOOR
 	for i in s.slots.size():

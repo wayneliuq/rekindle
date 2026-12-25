@@ -1,6 +1,6 @@
 """Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes | herocards | turns]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes | herocards | turns | powerhouses]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -43,6 +43,9 @@ SPELLS3 = {"ripereckoning": "Ripe Reckoning", "thornburst": "Thornburst", "lands
 FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit", "snarepit", "furrowmine",  # these Traps lie on the road, so enemies walk over them
         "undertow", "riptide", "breaker", "rising", "ebb", "mirepit")  # and enemies wade through these spells
 COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling", "ploughman", "scarecrow", "hare", "ox", "burrow")
+# The powerhouse cards came later and have a folder of their own: which figures belong to each realm. The Warwolf aims, so turn() packs it.
+POWER = {1: {"moonwheel": "Moonwheel"}, 2: {"caldera": "Caldera", "linchpin": "Linchpin"}, 3: {"oldbarrow": "The Old Barrow", "motheroak": "Mother Oak"}}
+NEW_TURRETS = {"The Warwolf": 2}
 MARKS = {"thorntuft": "patch"}  # the others keep their name
 # Bosses are a little under phone sharpness, and loaded shortly before they arrive. They and all sheets of motions are stored in the smaller Basis form, at one size.
 BOSS_SIZE = 0.85
@@ -220,7 +223,7 @@ def turn():
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
         man = json.loads((r.out / "manifest.json").read_text())
         for name, (at, m) in sheets.items():
-            old = man["turrets"].get(name)
+            old = man["turrets"].get(name) or ({"file": f"turrets/{slug(name)}-turn.webp"} if NEW_TURRETS.get(name) == n else None)
             if not old: continue
             frames = tiles.cells(Image.open(at / m["file"]), m["cols"], m["rows"])
             if m.get("rest"): frames = np.concatenate([frames, tiles.cells(Image.open(at / m["rest"]), 1, m["rows"])])
@@ -265,6 +268,23 @@ def hero_cards():
     for f in sorted((src / "cards").glob("*.webp")):
         shutil.copy(f, r.out / "cards")
         r.basis(f"cards/{f.name}")
+
+
+def powerhouses():
+    """The cards a deck is built around: their pictures, and the figures of their Traps and Monuments."""
+    src = PREMIUM.parents[1] / "mobile-game/powerhouses"
+    home = {c["name"]: c["collection"] for c in json.loads((ROOT / "game/data/cards.json").read_text())}
+    for n, names in POWER.items():
+        r = Realm.__new__(Realm)
+        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        r.man = json.loads((r.out / "manifest.json").read_text())
+        r.forts(src / "pieces", names)
+        for name, at in home.items():
+            f = src / f"cards/{slug(name)}.webp"
+            if at != ("vaelbrine", "vulkrave", "thornmarch")[n - 1] or not f.exists(): continue
+            shutil.copy(f, r.out / "cards")
+            r.basis(f"cards/{f.name}")
+        r.done()
 
 
 def heroes():
@@ -362,8 +382,12 @@ def foil(out: Path):
             a = Image.open(PREMIUM / home / f"img/{c['id']}_fg.webp").getchannel("A").resize((840, 1176), Image.LANCZOS).crop((0, 120, 840, 876))
             names.append(slug(c["name"]))
             cells.append(cleared(a))
-    for f in sorted((PREMIUM.parents[1] / "mobile-game/hero-cards/subjects").glob("*.webp")):  # the subjects of the hero cards
+    later = [f for at in ("hero-cards", "powerhouses") for f in sorted((PREMIUM.parents[1] / f"mobile-game/{at}/subjects").glob("*.webp"))]
+    for f in later:  # the subjects of the hero cards and the powerhouses
         names.append(f.stem)
+        cells.append(cleared(Image.open(f).convert("L")))
+    for f in sorted((PREMIUM.parents[1] / "mobile-game/hero-cards/heroes").glob("*.webp")):  # the heroes on their own cards
+        names.append(f"hero-{f.stem}")
         cells.append(cleared(Image.open(f).convert("L")))
     sheet = Image.new("L", (9 * 120, -(-len(cells) // 9) * 108))
     for i, cell in enumerate(cells): sheet.paste(cell, (i % 9 * 120, i // 9 * 108))
@@ -376,6 +400,7 @@ for n, make in enumerate((realm1, realm2, realm3)):
 if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
 if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
+if "powerhouses" in sys.argv[3:] or not sys.argv[3:]: powerhouses()
 if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()
 if "herocards" in sys.argv[3:] or not sys.argv[3:]: hero_cards()
 if "turns" in sys.argv[3:] or not sys.argv[3:]: turns()

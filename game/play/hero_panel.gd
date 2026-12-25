@@ -26,7 +26,7 @@ func show_hero(s: Dictionary) -> void:
 	if not visible:
 		_made = ""
 		return
-	var now := "%s %d %s %s" % [s.heroId, Heroes.rank(s), s.hero.has("order"), Heroes.resting(s)]
+	var now := "%s %d %s %s" % [s.heroId, Heroes.rank(s), s.hero.has("order"), Heroes.healing(s).is_empty()]
 	if now != _made:
 		_made = now
 		_make()
@@ -34,6 +34,7 @@ func show_hero(s: Dictionary) -> void:
 	_life.value = clampf(h.hp / h.max, 0.0, 1.0)
 	_words.life.text = "%s / %s" % [Look.short(maxf(0.0, ceilf(h.hp))), Look.short(h.max)]
 	if _words.has("hit"): _words.hit.text = Look.short(Heroes.attack(s))
+	if _words.has("left"): _words.left.text = _back()
 	_words.deeds.text = Heroes.next_words(s.heroId, Heroes.deeds(s))
 
 
@@ -55,6 +56,7 @@ func _make() -> void:
 	_words.life.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_life.add_child(_words.life)
 	_words.erase("hit")
+	_words.erase("left")
 	var row_ := [Look.icon("health", 40), Parts.grow(_life)]
 	if Heroes.attack(s) > 0.0:  # Marl never attacks
 		_words.hit = Look.label("", 38, Look.PAPER, Look.bold)
@@ -88,9 +90,16 @@ func _close() -> Button:
 	return b
 
 
+func _back() -> String:
+	var left: String = Heroes.healing(_s).get("left", "")
+	return "Back next wave" if left == "Next wave" else "Back in " + left
+
+
 ## What the hero is doing, or the way back to doing it alone.
 func _doing() -> Control:
-	if Heroes.resting(_s): return Look.label("Resting", 36, Look.SEA, Look.bold)
+	if Heroes.healing(_s):
+		_words.left = Look.label(_back(), 32, Look.GOLD, Look.bold)
+		return _words.left
 	if not _s.hero.has("order"): return Look.label("Tap the road to move", 32, Look.SEA, Look.bold)
 	var b := Look.button("Roam", func(): freed.emit())
 	b.custom_minimum_size = Vector2(190, 66)

@@ -57,6 +57,7 @@ jobs:
           - omens.gd -- castles 0 2
           - omens.gd -- castles 1 2
           - evolve.gd
+          - powerhouses.gd
           - words.gd
           - missions.gd
           - pace.gd

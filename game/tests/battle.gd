@@ -86,7 +86,9 @@ func _run() -> void:
 	hero_turns()
 	hero_throws()
 	foes_turn()
+	at_the_wall()
 	picks_hero()
+	await card_moves()
 	await swipe()
 	print("battle: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -596,6 +598,44 @@ func _buttons(n: Node, out: Array) -> void:
 	for c in n.get_children(): _buttons(c, out)
 
 
+## A worn-out hero is a light inside the fortress: nothing hurts them, they hurt nobody, and the bar over the gate only grows until they are back.
+func heals_at_home() -> void:
+	var field: Field = current_scene.field
+	for id in Heroes.POST:
+		if id == "pell": continue  # never rests
+		var s := led(id)
+		field.start(s)
+		var foes := with_foes(s, [{ "y": 9.0, "x": 0.5 }, { "y": 10.0, "x": 0.5 }])
+		steps(s, 2)
+		s.hero.charges = []  # what lies on the road goes on without Garrow
+		s.hero.hp = s.hero.max * 0.29
+		Siege.step(s)
+		field.tick(Num.N.tick, Num.N.tick)
+		var health: Array = foes.map(func(e): return e.hp)
+		var low: float = s.hero.hp
+		var part := -1.0
+		var good: bool = field._wisp.home and not Heroes.here(s)
+		var n := 0
+		while Heroes.healing(s) and n < 600:
+			var how := Heroes.healing(s)
+			good = good and how.part >= part and how.left.ends_with("s") and s.hero.hp >= low
+			part = how.part
+			low = s.hero.hp
+			for e in foes: e.y = maxf(e.y, 9.0)
+			s.fort.hp = s.fort.max
+			Siege.step(s)
+			field.tick(Num.N.tick, Num.N.tick)
+			n += 1
+		ok("%s heals as a light, safe, in %.1fs" % [id, n * Num.N.tick], good and n * Num.N.tick < 12.0 and part > 0.9 and not field._wisp.home)
+		if s.slots.all(func(t): return t == null): ok("%s hurts nobody from there" % id, range(foes.size()).all(func(i): return foes[i].hp == health[i] or n == 0))
+		s.hero.hp = 0.0
+		Siege.step(s)
+		var waves := int(s.hero.out)
+		ok("%s knocked out counts waves" % id, Heroes.healing(s).left == ("Next wave" if waves == 1 else "%d waves" % waves) and not Heroes.here(s))
+		for i in waves: Siege.call_wave(s)
+		ok("%s is back after %d" % [id, waves], Heroes.here(s) and Heroes.healing(s).is_empty())
+
+
 ## A castle with a hero of this rank.
 func led(id: String, realm := 0.0, rank := 5) -> Dictionary:
 	var s := siege(realm)
@@ -646,10 +686,11 @@ func heroes() -> void:
 	s.hero.hp = s.hero.max * 0.2
 	Siege.step(s)
 	Siege.step(s)
-	ok("badly hurt, Tallis lets go and walks home", Heroes.resting(s) and not foes.any(func(e): return e.blocked))
+	ok("badly hurt, Tallis lets go and goes home", Heroes.resting(s) and not foes.any(func(e): return e.blocked))
 	s.enemies.clear()
 	for i in 400: Siege.step(s)
 	ok("and comes back rested", not Heroes.resting(s) and s.hero.hp >= s.hero.max * Heroes.RESTED)
+	heals_at_home()
 	s = led("tallow", 0.0, 4)
 	foes = with_foes(s, range(7).map(func(i): return { "y": 40.0 + i * 0.2, "x": 0.5 }))
 	var most := 0
@@ -1129,6 +1170,53 @@ func hero_turns() -> void:
 
 
 ## Enemies turn a little at a time and look at the hero who stops them, also where the road runs sideways.
+## What seems to strike the fortress does: an enemy comes to the wall in the moment it begins to hurt it, and one that is
+## stopped before (by the hero, a turret or a hedge) is seen on the road, looking at what it hits.
+func at_the_wall() -> void:
+	var field: Field = current_scene.field
+	for realm in 3:
+		for path in RealmMap.map_of(float(realm)).paths.size():
+			var s := siege(realm)
+			field.start(s)
+			var foe: Dictionary = with_foes(s, [{ "y": 45.0, "x": 0.5, "path": float(path), "swift": false, "ranged": false }])[0]
+			var wrong := 0
+			var least := INF
+			var was: Vector2 = field._foe_at(foe)
+			var hurt := 0
+			for i in 400:
+				steps(s, 1)  # it starts with a whole fortress
+				field.tick(Num.N.tick, Num.N.tick)
+				var at: Vector2 = field._foe_at(foe)
+				if foe.y > 0.0: least = minf(least, at.distance_to(was))
+				if (Road.of(realm).at(path, foe.y).y >= Field.WALL - 0.01) != (s.fort.hp < s.fort.max): wrong += 1
+				if s.fort.hp < s.fort.max: hurt += 1
+				was = at
+			ok("realm %d, road %d: an enemy hurts the fortress whenever it stands at the wall, and only then" % [realm + 1, path + 1], wrong == 0 and hurt > 0)
+			ok("and walks until it is there (at least %.2f a step)" % least, least > 0.3)
+	var s := led("tallow")
+	field.start(s)
+	Heroes.send(s, 0.0, 3.0)
+	s.hero.at = 3.0
+	s.hero.path = 0.0
+	s.hero.merge(Heroes.point(s, 0.0, 3.0), true)
+	var foe: Dictionary = with_foes(s, [{ "y": 9.0, "x": 0.5, "path": 0.0, "swift": false, "ranged": false }])[0]
+	for i in 60:
+		steps(s, 1)
+		field.tick(Num.N.tick, Num.N.tick)
+	ok("an enemy the hero stops stands before the wall (%.0f)" % field._seen[foe.id].at.y, foe.blocked and s.fort.hp == s.fort.max and field._seen[foe.id].at.y < Field.WALL - 5.0)
+	s = siege()
+	field.start(s)
+	s.padIds[0] = 5.0  # the building place on the road nearest to the wall
+	var pad := put(s, "Ballista")
+	foe = with_foes(s, [{ "y": 30.0, "x": 0.5, "path": 0.0, "swift": false, "ranged": false }])[0]
+	for i in 100:
+		steps(s, 1)
+		field.tick(Num.N.tick, Num.N.tick)
+	var m: Dictionary = field._seen[foe.id]
+	ok("and one that hits a turret looks at the turret", pad == 0 and foe.get("tgt") == 0.0 and absf(angle_difference(m.heading, clampf(Field._angle(field.pad_art(0) - m.at), -1.3, 1.3))) < 0.2 and s.fort.hp == s.fort.max)
+	field.start(led("tallow"))
+
+
 func foes_turn() -> void:
 	var piece := { "clips": { "w0": {}, "w1": {}, "w2": {}, "w-40": {}, "w-20": {}, "w20": {}, "w40": {}, "h": {}, "h-60": {} } }
 	var seen := []
@@ -1155,6 +1243,83 @@ func foes_turn() -> void:
 	var m: Dictionary = field._seen[foe.id]
 	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field._angle(field._hero_at() - m.at))) < 0.3)
 	field.start(led("tallow"))
+
+
+## Whatever puts a card into the discard pile or the deck, the card is seen flying there, and is counted once it arrives.
+func card_moves() -> void:
+	var play := current_scene
+	var m: CardMoves = play.moves
+	var calm: bool = Prefs.v.calm
+	Prefs.v.calm = false
+	play.start_siege()
+	play.sheet.close()
+	var s: Dictionary = play.s
+	s.sp.picks.clear()
+	play.paused = true
+	await process_frame
+	await process_frame
+	var ways := func() -> Dictionary:
+		m.look(s)
+		var out := {}
+		for f in m._air: out[f.to] = out.get(f.to, 0) + f.many
+		return out
+	var land := func() -> void: m._process(9.0)
+	land.call()
+	ok("nothing flies while nothing moves", ways.call().is_empty())
+	var hand_size: int = s.hand.size()
+	Siege.salvage(s, 0)
+	ok("a discarded card flies to the discard pile", ways.call() == { "pile": 1 })
+	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
+	land.call()
+	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
+	while s.hand: Siege.salvage(s, 0)
+	ok("a whole hand flies, card by card", ways.call() == { "pile": hand_size - 1 } and m._air.size() == hand_size - 1)
+	land.call()
+	var pad := put(s, "Water Cannon")
+	m.start(s)
+	Siege.clear_tower(s, float(pad))
+	ok("a turret that falls flies to the discard pile", ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	land.call()
+	s.hand = [Siege.inst(s, "Undertow")]
+	s.mana = 99.0
+	m.start(s)
+	m.put_down(s.hand[0].uid, Vector2(300, 900))
+	Siege.play(s, 0, -1.0, { "x": 0.5, "y": 50.0 })
+	ok("a spell flies from where it was cast", ways.call().get("pile") == 1 and m._air.any(func(f): return f.from == Vector2(300, 900)))
+	land.call()
+	s.sp.picks = [{ "label": "", "offers": [{ "t": "card", "name": "Undertow", "borrowed": false }] }]
+	Spoils.take_pick(s, 0.0, 0.0)
+	ok("a card won as a spoil flies to the deck", ways.call() == { "deck": 1 })
+	land.call()
+	s.discard.append_array(s.deck)
+	s.deck = []
+	s.hand = []
+	s.erase("shuffleWave")
+	m.start(s)
+	var many: int = s.discard.size()
+	Siege.draw_one(s)
+	ok("a reshuffle streams from the pile to the deck", ways.call() == { "deck": many - 1 } and m._air.size() == CardMoves.BACKS and m._air[0].from == play.hud.counter("pile"))
+	land.call()
+	s.discard = s.deck
+	s.deck = []
+	s.erase("shuffleWave")
+	m.start(s)
+	var gone: float = s.hand[0].uid
+	Siege.salvage(s, 0)
+	Siege.draw_one(s)
+	if s.hand[0].uid == gone:  # drawn again at once: it would just stay in the hand
+		s.deck.append(s.hand.pop_back())
+		s.hand.append(s.deck.pop_front())
+	var both: Dictionary = ways.call()
+	ok("a card discarded and reshuffled at once flies to the pile first", m._air[0].to == "pile" and both.deck == s.deck.size() and m._air[-1].t < m._air[0].t)
+	land.call()
+	Prefs.v.calm = true
+	s.hand = [Siege.inst(s, "Undertow")]
+	m.start(s)
+	Siege.salvage(s, 0)
+	ok("with less motion nothing flies", ways.call().is_empty())
+	Prefs.v.calm = calm
+	play.paused = false
 
 
 func picks_hero() -> void:

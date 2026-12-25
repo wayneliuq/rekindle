@@ -17,7 +17,7 @@ var _hud_t := 0.0
 var _save_t := 0.0
 var _pass_t := 0.0
 var _drag := -1.0  ## uid of the card being dragged
-var _ask := {}  ## a card that asks: uid, at, parts
+var _ask := {}  ## a card that asks: uid, at (on the map), px (on the screen), parts
 var _told: Array = []  ## lines a hero still has to say
 var _line_t := 0.0
 var place := []  ## the name and year of the castle that just fell
@@ -30,6 +30,7 @@ var _fort := 0.0  ## the fortress's health a moment ago
 var field := Field.new()
 var hud := Hud.new()
 var hand := Hand.new()
+var moves := CardMoves.new()  ## cards flying to the deck and the discard pile
 var ghost := CardFace.new()
 var sheet := Sheet.new()
 var castle := Castle.new()
@@ -53,8 +54,12 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Look.INK)
 	castle.play = self
 	guide.play = self
-	for n in [field, hud, hand, hero, banner, line, news, guide, ghost, sheet, castle, tip]: add_child(n)
-	for n in [field, hud]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for n in [field, hud, hand, hero, banner, line, news, guide, moves, ghost, sheet, castle, tip]: add_child(n)
+	for n in [field, hud, moves]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	moves.hud = hud
+	moves.hand = hand
+	moves.field = field
+	moves.z_index = 45
 	ghost.z_index = 50
 	sheet.z_index = 60
 	castle.z_index = 65
@@ -181,6 +186,7 @@ func start_siege(resume := false) -> void:
 	_pick_hero(false)
 	hud.s = s
 	hud.d = d
+	moves.start(s)
 	guide.clear()
 	Art.forget_turrets(s.deck.map(func(c): return c.name))
 	refresh()
@@ -411,8 +417,9 @@ func _tell_news(real: float) -> void:
 func refresh() -> void:
 	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
+	if not sheet.visible and not castle.visible: moves.look(s)  # what changes behind a panel is seen once that closes
 	hand.set_cards(_hand_view())
-	if field.chosen and (ended or not Heroes.here(s) or discarding): _pick_hero(false)
+	if field.chosen and (ended or discarding): _pick_hero(false)
 	elif field.chosen: hero.show_hero(s)
 	if not ended:
 		_bonus_check()
@@ -762,10 +769,11 @@ func _on_drop(at: Vector2) -> void:
 		if spot == null: return
 		var fx = Siege.fx_of(s, c.name)
 		if fx.k == "spell" and (fx.get("choose") or fx.get("fuse")):
-			_ask = { "uid": c.uid, "at": spot, "parts": [] }
+			_ask = { "uid": c.uid, "at": spot, "px": at, "parts": [] }
 			_show_ask()
 			return
 		ok = Siege.play(s, i, -1.0, spot)
+		if ok: moves.put_down(c.uid, at)
 		if not ok: flash("You can't cast that now", _why_not(c), Look.CORAL)
 	elif _finds_its_own(c.name):
 		if field.spot(at) == null: return
@@ -1050,6 +1058,10 @@ func _show_ask() -> void:
 func _play_ask(pick: Dictionary) -> void:
 	var i := _index(_ask.uid)
 	var at = _ask.at
+	var uid: float = _ask.uid
+	var px: Vector2 = _ask.px
 	sheet.close()
-	if i >= 0 and Siege.play(s, i, -1.0, at, pick): save()
+	if i >= 0 and Siege.play(s, i, -1.0, at, pick):
+		moves.put_down(uid, px)
+		save()
 	refresh()

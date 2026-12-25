@@ -277,6 +277,7 @@ static func fashion(s: Dictionary, name: String) -> float:
 # ---------------- Two for One ----------------
 ## The twin takes the free pad closest to the turret; without one there is no twin. It comes with all the turret came with, but it is no card: when it
 ## falls or is replaced, nothing goes to your discard pile. It never pushes out what stands on a pad.
+## The Warwolf takes down every other turret, so it has none.
 static func twin_pad(s: Dictionary, at: Dictionary, but := -1) -> int:
 	var best := -1
 	var far := INF
@@ -289,16 +290,20 @@ static func twin_pad(s: Dictionary, at: Dictionary, but := -1) -> int:
 	return best
 
 
+static func _twinned(s: Dictionary, name: String) -> bool:
+	return on(s, "twins") and not J.g(Siege.fx_of(s, name), "devour")
+
+
 ## Before a card is dropped on pad i, or on a building place that is still shut: where the twin would stand, or -1.
 static func twin_spot(s: Dictionary, name: String, i: int, site := -1) -> int:
-	if not on(s, "twins") or Siege.target_kind(name) != "slot" or (i < 0 and site < 0): return -1
+	if not _twinned(s, name) or Siege.target_kind(name) != "slot" or (i < 0 and site < 0): return -1
 	if i >= 0 and Siege.levels_up(s, name, i): return -1
 	return twin_pad(s, RealmMap.map_of(s.realm).sites[site].pt if i < 0 else Siege.pad_at(s, i), i)
 
 
 ## The card of the twin, taken before the first turret uses up what the card carries.
 static func double(s: Dictionary, c: Dictionary) -> Dictionary:
-	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]) if on(s, "twins") else {}
+	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]) if _twinned(s, c.name) else {}
 
 
 static func bring_twin(s: Dictionary, i: int, c: Dictionary, paid: float) -> void:

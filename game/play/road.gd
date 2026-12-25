@@ -4,7 +4,8 @@ class_name Road
 ## its height picture.
 
 ## For each realm, for each of its paths in the rules: points along the middle of the road on the picture (art units) and the room beside it.
-## The last one is where enemies stop before the wall.
+## The last one is where enemies stop before the wall: they are there when nothing of their path is left, not sooner, because only then
+## do they hurt the fortress.
 const WAY := [
 	[[[66, 6, 8], [66, 101, 8], [197, 141, 8], [196, 213, 8], [66, 254, 8], [66, 306, 7]]],
 	[[[130, 6, 8], [130, 68, 7], [72, 125, 8], [72, 251, 8], [130, 306, 7]],
@@ -16,6 +17,7 @@ const HEIGHT := [[-31.0, 81.0], [-31.0, 41.0], [-31.0, 51.0]]
 const BEND := 20.0  ## how far before a corner a turn begins
 const TILT := sin(deg_to_rad(50.0))  ## the ground is this much shorter from top to bottom
 const STEPS := 400
+const LAST := 40.0  ## the rules' paths go on under the wall; what is left of a path below this is spread over the road that can be seen
 const NEAR := 21.0  ## what is this close to a path of the rules lies on its road; from FAR on it doesn't
 const FAR := 34.0
 
@@ -58,6 +60,8 @@ func _lay(line: Array, way: Array) -> void:
 				if line[j][0].y <= stop and line[j + 1][0].y > stop: left = remap(stop, line[j][0].y, line[j + 1][0].y, line[j][1], line[j + 1][1])
 		if points: left = minf(left, points[-1].z - 0.5)
 		points.append(Vector4(p.x, p.y, left, way[i][2]))
+	var under: float = points[-1].z
+	for i in points.size(): if points[i].z < LAST: points[i].z = (points[i].z - under) * LAST / (LAST - under)
 	# the way with its corners rounded
 	var fine: Array[Vector4] = [points[0]]
 	for i in range(1, points.size() - 1):

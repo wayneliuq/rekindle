@@ -457,6 +457,12 @@ func twins_more() -> void:
 	s = siege("twins", { "skills": { "Wide Walls": 1.0 } })
 	var shut := Siege.candidates(s)
 	if shut: ok("Two for One: a new building place shows its twin too", Omens.twin_spot(s, "Archer Loft", -1, shut[0]) >= 0)
+	# The Warwolf stands alone, as its card says
+	s = siege("twins")
+	put(s, "Archer Loft", 0.0)
+	ok("Two for One: The Warwolf brings no twin, and the drag shows none", Omens.twin_spot(s, "The Warwolf", 3) < 0)
+	put(s, "The Warwolf", 3.0)
+	ok("Two for One: it takes down both of a pair, and counts both", s.slots.filter(func(x): return x != null).size() == 1 and s.slots[3].lvl == 3.0)
 
 
 func smith() -> void:
