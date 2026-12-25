@@ -44,17 +44,20 @@ func _make() -> void:
 	var v := Parts.column(14)
 	add_child(Parts.line([Parts.tile(HeroCard.small(s.heroId, Heroes.rank(s), 246.0), func(): opened.emit()), Parts.grow(v)], 28))
 	var name_ := Look.label(h.name + ", " + h.tag, 42, Look.GOLD, Look.title)
-	Look.fit(name_, 640)
-	v.add_child(Parts.line([Parts.grow(name_), Look.fill(_close())]))
-	_life = Parts.bar(0.0, Look.GREEN, 18.0)
+	Look.fit(name_, 440)
+	_words.deeds = Look.label("", 28, Look.DIM)
+	v.add_child(Parts.line([Parts.grow(name_), _words.deeds, Look.fill(_close())]))
+	_life = Parts.bar(0.0, Look.GREEN, 40.0)
 	_life.max_value = 1.0
-	_words.life = Look.label("", 38, Look.PAPER, Look.bold)
+	_words.life = Look.label("", 30, Look.PAPER, Look.bold)
+	_words.life.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_words.life.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_words.life.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_life.add_child(_words.life)
 	_words.hit = Look.label("", 38, Look.PAPER, Look.bold)
-	v.add_child(Parts.line([Look.icon("health", 40), _words.life, Parts.grow(_life), Look.icon("damage", 40), _words.hit]))
-	_words.deeds = Look.label("", 32, Look.DIM)
-	var third := Parts.line([Parts.grow(_words.deeds), _doing()])
-	third.custom_minimum_size.y = 66.0
-	v.add_child(third)
+	var second := Parts.line([Look.icon("health", 40), Parts.grow(_life), Look.icon("damage", 40), _words.hit, _doing()])
+	second.custom_minimum_size.y = 66.0
+	v.add_child(second)
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 14)
 	flow.add_theme_constant_override("v_separation", 12)
@@ -67,8 +70,9 @@ func _make() -> void:
 	var with := Heroes.carried(s)
 	if not with: return
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 10)
-	for name in with: row.add_child(Parts.tile(CardFace.small(name, "", [], 84.0), func(): asked.emit(name)))
+	row.add_theme_constant_override("h_separation", 6)
+	var wide := 84.0 if with.size() <= 8 else 72.0
+	for name in with: row.add_child(Parts.tile(CardFace.small(name, "", [], wide), func(): asked.emit(name)))
 	v.add_child(row)
 
 

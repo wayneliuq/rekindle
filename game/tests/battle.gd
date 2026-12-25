@@ -869,6 +869,7 @@ func hero_cards() -> void:
 func hero_kits() -> void:
 	for id in Heroes.RANKS:
 		var all := Cards.CARDS.filter(func(c): return Heroes.fits(c.name) != "").map(func(c): return c.name)
+		ok("%s: the page tells the right mana speed" % id, Words.hero(id).kit.Mana == "1 every %ss, for the spells %s brings along." % [J.s(Heroes.MANA[id]), Words.hero(id).name])
 		if Words.hero(id).get("pack"): ok("%s: 8 cards, and most of them fit a hero" % id, Cards.of_hero(id).size() == 8 and Cards.of_hero(id).filter(func(c): return Heroes.fits(c.name) != "").size() >= 5)
 		var cast := {}
 		for at in range(0, all.size(), 6):  # every card once, a few at a time

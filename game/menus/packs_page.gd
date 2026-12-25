@@ -116,7 +116,7 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 	var name := Look.label(h.name + ", " + h.tag, 46, Look.GOLD, Look.title)
 	Look.fit(name, 660)
 	words.add_child(name)
-	for k in ["Attack", "Trait", "Moves"]: words.add_child(Look.rich("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 34)], 34, Look.PAPER, c.play.keyword))
+	for k in ["Attack", "Trait", "Moves", "Mana"]: words.add_child(Look.rich("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 34)], 34, Look.PAPER, c.play.keyword))
 	var face := HeroCard.small(id, Heroes.rank_at(id, c.play.hero_deeds(id)), 330.0)
 	box.add_child(Parts.plate(Parts.line([Parts.tile(face, func(): c.play.explain_hero(id, [id])), Parts.grow(words)], 28)))
 	var list := Cards.of_hero(id)

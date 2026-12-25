@@ -39,8 +39,8 @@ const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked",
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask, enemies hit by charges for Garrow, spells cast for
 ## Vesper, times Pell got up, enemies stopped by Nye's hedge.
-const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0], "garrow": [0.0, 40.0, 200.0, 800.0, 2500.0],
-	"vesper": [0.0, 60.0, 300.0, 1200.0, 4000.0], "pell": [0.0, 100.0, 700.0, 3500.0, 14000.0], "nye": [0.0, 10.0, 60.0, 250.0, 800.0] }
+const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0], "garrow": [0.0, 50.0, 270.0, 1100.0, 3200.0],
+	"vesper": [0.0, 80.0, 420.0, 1700.0, 5000.0], "pell": [0.0, 4.0, 20.0, 80.0, 250.0], "nye": [0.0, 25.0, 130.0, 500.0, 1600.0] }
 
 static var _forks := {}
 

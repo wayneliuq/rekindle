@@ -79,7 +79,7 @@ func _run() -> void:
 	await castle("hero-pack", "packs:pell")
 	await castle("packs", "packs:")
 	await castle("pack", "packs:rising-tide")
-	c.pages.packs._open(c, 1)
+	c.pages.packs._open(c, 1, "rising-tide")
 	await shot("pack-opened")
 	await castle("skills", "lab:skills")
 	await castle("research", "lab:research")
