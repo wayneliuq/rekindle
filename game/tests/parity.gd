@@ -90,7 +90,7 @@ func shop(g: Dictionary) -> void:
 	check("odds", Meta.THEMES.map(func(t): return Meta.draw_odds(m, t.id)), g.odds)
 	var noon: float = Time.get_unix_time_from_datetime_string("2026-12-22T12:00:00") - Time.get_time_zone_from_system().bias * 60.0
 	check("offer", Meta.refresh_offer(m, noon * 1000.0), g.offer)
-	check("rank costs", Cards.CARDS.map(func(c): return [c.name, Meta.rank_cost(c.name, 2.0), Meta.rank_cost(c.name, 3.0)]), g.rankCosts)
+	check("rank costs", Cards.CARDS.filter(func(c): return not c.get("hero")).map(func(c): return [c.name, Meta.rank_cost(c.name, 2.0), Meta.rank_cost(c.name, 3.0)]), g.rankCosts)
 
 
 func snap(s: Dictionary) -> Dictionary:
@@ -160,7 +160,7 @@ func _screen(s: Dictionary) -> Dictionary:
 
 ## Every card played by hand once into a running fight.
 func cards(g: Array) -> void:
-	var list := Cards.CARDS.filter(func(c): return not c.get("token"))
+	var list := Cards.CARDS.filter(func(c): return not c.get("token") and not c.get("hero"))  # the web game has no hero cards
 	check("card count", list.size(), float(g.size()))
 	for k in g.size():
 		var c: Dictionary = list[k]

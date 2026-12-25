@@ -277,6 +277,48 @@ static func deck_problems(m: Dictionary, deck: Array):
 	return null
 
 
+# ---------------- heroes ----------------
+const HERO_PRICE := 3000.0  ## a hero with one of each of their cards
+const SET_PRICE := 500.0  ## one more of each
+
+## The heroes who can be bought: everyone who comes from no realm.
+static func for_sale() -> Array:
+	return J.data("heroes.json").filter(func(h): return h.get("pack"))
+
+
+static func has_hero(m: Dictionary, id: String) -> bool:
+	return m.get("joined", []).has(id)
+
+
+## What the next thing in a hero's pack costs: the hero, then a second and a third set of the cards; 0 when there is nothing left.
+static func hero_price(m: Dictionary, id: String) -> float:
+	if not has_hero(m, id): return HERO_PRICE
+	return SET_PRICE if Cards.of_hero(id).any(func(c): return J.nn(m.owned.get(c.name), 0.0) < Num.N.maxCopies) else 0.0
+
+
+## The hero joins (the first time) and one of each card is added. The caller takes the Sparks.
+static func buy_hero(m: Dictionary, id: String) -> void:
+	if not has_hero(m, id): J.dflt(m, "joined", []).append(id)
+	for c in Cards.of_hero(id): m.owned[c.name] = minf(Num.N.maxCopies, J.nn(m.owned.get(c.name), 0.0) + 1.0)
+
+
+## Every card a deck can be built from: the realms reached, and the cards of the heroes who joined.
+static func pool(m: Dictionary) -> Array:
+	return Cards.cards_in(m.realms) + Cards.CARDS.filter(func(c): return c.get("hero") and has_hero(m, c.hero))
+
+
+## The spells and equips a hero takes along: one of each per rank, and no copy that the deck already uses.
+static func kit(m: Dictionary, id: String, rank: int, deck: Array) -> Array:
+	var room := { "spell": Heroes.slots(rank), "equip": Heroes.slots(rank) }
+	var out := []
+	for n in J.nn(J.g(m.get("kits"), id), []):
+		var row := Heroes.fits(n)
+		if not row or room[row] <= 0 or deck.count(n) + out.count(n) >= J.nn(m.owned.get(n), 0.0): continue
+		room[row] -= 1
+		out.append(n)
+	return out
+
+
 # ---------------- skill tree ----------------
 # type Skill = { name: string; points: number; max: number; text: string; tier: number; gate: number; collection: string };
 

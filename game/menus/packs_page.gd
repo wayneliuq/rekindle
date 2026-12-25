@@ -25,6 +25,7 @@ func tick(c: Castle) -> void:
 
 func build(c: Castle, box: VBoxContainer) -> void:
 	if part == "": _shelf(c, box)
+	elif Meta.for_sale().any(func(h): return h.id == part): _hero(c, box)
 	elif _drawn: _opened(c, box)
 	else: _pack(c, box)
 
@@ -62,6 +63,7 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		b.add_child(v)
 		shelf.add_child(Parts.grow(b))
 	box.add_child(shelf)
+	if Dynasty.hero_arrived(c.d): _company(c, box)
 	_left = Look.label(_next_offer(), 34, Look.DIM)
 	box.add_child(Parts.line([Parts.grow(Look.label("Today's offer", 56, Look.GOLD, Look.title)), Parts.middle(Look.icon("timer", 38)), Parts.middle(_left)], 10))
 	var offer: Dictionary = Meta.refresh_offer(m, J.now())
@@ -78,6 +80,54 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		v.add_child(Look.off(buy, o.sold or c.d.embers < o.price))
 		grid.add_child(Parts.tile(_face(c, o.name), c.show_card.bind(o.name, offer.cards.map(func(y): return y.name)), v))
 	box.add_child(grid)
+
+
+# ---------------- heroes ----------------
+## Who can be hired: a tap on the hero shows everything that is sold with them.
+func _company(c: Castle, box: VBoxContainer) -> void:
+	box.add_child(Parts.title("Heroes"))
+	var grid := Parts.grid()
+	for h in Meta.for_sale(): grid.add_child(Parts.tile(HeroCard.small(h.id, Heroes.rank_at(h.id, c.play.hero_deeds(h.id))), func(): c.go("packs:" + h.id), _hire(c, h.id, 36)))
+	box.add_child(grid)
+
+
+func _hire(c: Castle, id: String, size: int) -> Button:
+	var m: Dictionary = c.d.meta
+	var price := Meta.hero_price(m, id)
+	if not price: return Look.off(Look.deal(["Complete"], func(): pass, false, size))
+	var joined := Meta.has_hero(m, id)
+	var words := [("Buy  " if not joined else "+8 cards  ") if size > 36 else "", J.loc(price), "@embers"].filter(func(w): return w != "")
+	var b := Look.deal(words, func():
+		if not c.pay(price): return
+		Meta.buy_hero(m, id)
+		Prefs.buzz(25)
+		Sound.play("rare")
+		c.changed(), true, size)
+	b.custom_minimum_size.y = 92 if size == 36 else 130
+	return Look.off(b, c.d.embers < price)
+
+
+## One hero and the 8 cards that come along. All of it is on the page, and nothing is left to chance.
+func _hero(c: Castle, box: VBoxContainer) -> void:
+	var h := Words.hero(part)
+	var id := part
+	c.bar.add_child(_title(c, h.pack, "", func(): c.go("packs:")))
+	var words := Parts.column(14)
+	var name := Look.label(h.name + ", " + h.tag, 46, Look.GOLD, Look.title)
+	Look.fit(name, 660)
+	words.add_child(name)
+	for k in ["Attack", "Trait", "Moves", "Mana"]: words.add_child(Look.rich("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 34)], 34, Look.PAPER, c.play.keyword))
+	var face := HeroCard.small(id, Heroes.rank_at(id, c.play.hero_deeds(id)), 330.0)
+	box.add_child(Parts.plate(Parts.line([Parts.tile(face, func(): c.play.explain_hero(id, [id])), Parts.grow(words)], 28)))
+	var list := Cards.of_hero(id)
+	var names := list.map(func(x): return x.name)
+	var grid := Parts.grid()
+	for x in list: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, names), Parts.dots(_have(c, x.name))))
+	box.add_child(grid)
+	var foot := Parts.column(14)
+	if not Meta.has_hero(c.d.meta, id): foot.add_child(Parts.note("[center]%s joins you, with 1 of each card. More copies cost %s Sparks a set.[/center]" % [h.name, J.loc(Meta.SET_PRICE)]))
+	foot.add_child(_hire(c, id, 44))
+	c.foot.add_child(foot)
 
 
 ## A pack's Rare cards, three in a fan, the ones still missing first. A tap looks inside the pack, as the label on them says.

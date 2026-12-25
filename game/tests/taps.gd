@@ -55,6 +55,45 @@ func hero_card(c: Castle, id: String) -> Control:
 	return c._page.find_children("*", "Control", true, false).filter(func(n): return n is HeroCard and n.id == id and not n.is_queued_for_deletion())[0].get_parent()
 
 
+## The hero's cards: one spell and one equip for each rank, never more copies than owned, and heroes bought with Sparks.
+func kits(c: Castle, d: Dictionary) -> void:
+	var m: Dictionary = d.meta
+	d.hero = "tallow"
+	m.kits = {}
+	m.heroes = {}
+	m.owned["Riptide"] = 3.0
+	m.owned["Iron Sights"] = 3.0
+	var in_deck: int = m.deck.count("Riptide")
+	ok("a hero of rank 1 has one place for each kind", Heroes.slots(c.pages.deck.rank(c, "tallow")) == 1)
+	c.show_card("Riptide", ["Riptide"])
+	await wait()
+	ok("a card has a second counter for the hero", find("+", c.pop) != null)
+	c.pop.close()
+	J.dflt(m, "kits", {})["tallow"] = ["Riptide", "Riptide", "Iron Sights", "Archer Loft"]
+	ok("only as many as the rank allows, and only cards a hero can use", c.pages.deck.kit(c) == (["Riptide", "Iron Sights"] if in_deck < 3 else ["Iron Sights"]))
+	m.heroes["tallow"] = 60000.0
+	m.kits["tallow"] = ["Riptide", "Riptide", "Riptide", "Riptide", "Riptide"]
+	ok("deck and hero share the copies you own", c.pages.deck.kit(c).size() == 3 - in_deck)
+	m.heroes["tallow"] = 0.0
+	m.kits = {}
+	m.joined = []
+	d.embers = Meta.HERO_PRICE - 1.0
+	c.go("packs:garrow")
+	await wait()
+	var buy := c.foot.find_children("*", "Button", true, false).back() as Button
+	await tap(buy)
+	ok("a hero can't be bought with too few Sparks", not Meta.has_hero(m, "garrow"))
+	d.embers = Meta.HERO_PRICE
+	c.refresh()
+	await wait()
+	await tap(c.foot.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion()).back())
+	ok("a hero is bought with Sparks and brings one of each card", Meta.has_hero(m, "garrow") and d.embers == 0.0 and Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 1.0))
+	ok("and can be chosen", Dynasty.heroes_open(d).has("garrow"))
+	d.embers = 1e6
+	for i in 4: if Meta.hero_price(m, "garrow"): Meta.buy_hero(m, "garrow")
+	ok("three of each card at most", Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 3.0) and not Meta.hero_price(m, "garrow"))
+
+
 func _run() -> void:
 	await wait()
 	play = current_scene
@@ -146,15 +185,15 @@ func _run() -> void:
 	ok("the castle fell", play.sheet.visible)
 	await tap(find("Prepare your next castle", play.sheet))
 	ok("prepare opens", c.visible)
+	ok("the castle page has no hero to pick", c._page.find_children("*", "Control", true, false).all(func(n): return not n is HeroCard))
+	c.go("deck:hero")
 	await tap(hero_card(c, "brask"))
 	ok("hero chosen", d.hero == "brask" and not play.tip.visible)
 	await tap(hero_card(c, "brask"))
 	ok("the chosen hero's card opens", play.tip.visible and d.hero == "brask")
 	await tap(play.tip._x)
-	play.explain_hero("tallow", func(to: String): d.hero = to; c.changed())
-	await tap(find("Choose Tallis", play.tip))
-	ok("a hero is chosen from the open card", d.hero == "tallow" and not play.tip.visible)
 	d.meta.realms = 1.0
+	d.hero = "tallow"
 	c.refresh()
 	await tap(hero_card(c, "brask"))
 	ok("a hero who has not come lies face down and says how to win them", hero_card(c, "brask").get_child(0).down and play.tip.visible and d.hero == "tallow")
@@ -169,9 +208,10 @@ func _run() -> void:
 	await create_timer(1.2).timeout
 	ok("and turns over once", not turned.down and is_equal_approx(turned.scale.x, 1.0) and not Dynasty.learn(d, "hero:brask"))
 	Prefs.v.calm = true
-	await tap(hero_card(c, "brask"))
-	await tap(hero_card(c, "brask"))
-	await tap(play.tip._x)
+	await kits(c, d)
+	d.hero = "brask"
+	c.go("home")
+	await wait()
 	await tap(find("Vulkrave", c._page))
 	ok("realm chosen", d.realm == 1.0)
 	await tap(find("Rekindle", c.foot))

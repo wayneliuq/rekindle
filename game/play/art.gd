@@ -53,12 +53,15 @@ static func warm(piece: Dictionary) -> void:
 	for c in piece.get("clips", {}).values(): tex_soon(c.file)
 
 
+const BESIDE := { "odile": "clockwork", "wren": "bird" }  ## what two heroes have with them, with sheets of its own
+
+
 ## Has one hero's motions loaded, and lets go of the others': their sheets are large.
 static func hero_soon(id: String) -> void:
 	for name in man.props:
 		if not name.begins_with("hero:"): continue
 		for c in man.props[name].get("turn", {}).values():
-			if name == "hero:" + id: tex_soon(c.file)
+			if name in ["hero:" + id, "hero:" + BESIDE.get(id, "")]: tex_soon(c.file)
 			else: _kept.erase(c.file)
 
 

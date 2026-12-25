@@ -418,7 +418,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.fort.hp = J.rnd((Num.fort_max(o.level) * s.fortMult))
 	s.fort["max"] = s.fort.hp
 	var brask: bool = s.heroId == "brask"
-	s.hero.hp = ((s.hero["max"] * s.eff.heroHp) * J.pw(Num.heritage_hp(), r_)) * (Num.N.braskHp if brask else 1.0)
+	s.hero.hp = ((s.hero["max"] * s.eff.heroHp) * J.pw(Num.heritage_hp(), r_)) * (Num.N.braskHp if brask else 1.0 if one_pace else Heroes.HEALTH[s.heroId])
 	s.hero["max"] = s.hero.hp
 	if brask:
 		s.hero.y = Num.N.braskAt
@@ -426,6 +426,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 		s.hero.before = o.get("heroDeeds", 0.0)
 		s.hero.done = 0.0
 		Heroes.home(s)
+		Heroes.pack(s, o.get("kit", []))
 	if s.sk.get("Kindled Start"):
 		s.mana = s.manaMax + 3.0
 	if s.sk.get("Quick Hands"):
@@ -736,6 +737,7 @@ static func salvage(s: Dictionary, hand_ix: float) -> bool:
 	c.rip = 0.0
 	c.erase("boost")
 	s.discard.append_array(home([c]))
+	Landless.discarded(s, c)
 	Ledger.note(s.led, "salv")
 	# Salvager: the first salvage each wave gives +2
 	var mana: float = salvage_mana(s)
@@ -870,6 +872,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 		paid = cost_of(s, c)
 		s.mana -= paid
 	Heroes.played(s, paid)
+	Landless.played(s, c.name)
 	# the effect multiplier: Stoke ×3 (stokeX), Blaze ×1.5; a Stoked All-in card counts half its mana
 	var stoked: bool = s.stoke > 0.0
 	var blazed: bool = (s.blaze > 0.0) or (not (not c.get("blaze")))
@@ -994,6 +997,9 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 				s.discard.append_array(home(J.cat([[old.card], old.copies, (old.get("gear") if old.get("gear") != null else [])])))
 			clear_tower(s, target)  # a fort built on a tower's pad replaces it
 			s.back[target] = mk_fort(s, c, building_ahead(s))
+			if not trap_on(s.back[target]) and not fx.get("monument") and Heroes.short_fuse(s, int(target)):
+				s.back[target].armAt -= 1.0
+				if s.back[target].armAt <= s.wave: activate(s, s.back[target], target, "armed")
 			if fx.get("armNow") or fx.get("monument"):
 				activate(s, s.back[target], target, "armed")
 			start_fresh(s, s.back[target])
@@ -1023,7 +1029,8 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	if pick == null: pick = {}
 	var el: String = Cards.element_of(c.name)
 	var first: bool = s.get("firstSpellW") != s.wave
-	s.chain = chain_for(s, c.name)  # an unrelated spell breaks the chain (other cards don't, spell review 2026-12-21)
+	var broken: bool = s.chain > 0.0 and chain_for(s, c.name) == 0.0
+	if not (broken and Heroes.keeps_chain(s)): s.chain = chain_for(s, c.name)  # an unrelated spell breaks the chain (other cards don't, spell review 2026-12-21)
 	var linked: bool = s.chain >= 1.0
 	var k0: float = s.kills
 	cur_pick = pick
@@ -1043,6 +1050,8 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	var relay: float = last_sum(s, "relay") if (first and (not (fx.get("field") != null))) and (not (fx.get("next") != null)) else 0.0
 	if relay:
 		mini_(s, c.name, (relay * (pow_ / float(card_pow(s, c.name)))), c.uid, true, aim, paid)
+	Heroes.spell(s, c.name, pow_)
+	if not one_pace: _rung(s, c, fx, pow_, aim)
 	s.src = "other"
 	s.srcCard = ""
 	c.held = 0.0
@@ -1080,6 +1089,45 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 
 # ---------------- new spell words ----------------
 ## What one lasting spell does; the effects of different ones add up.
+## What casting a spell sets off: a Long Echo that waits for an aimed one, Full Circle, and Bell Ropes.
+static func _rung(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, aim) -> void:
+	if fx.get("echoNext"): s.echoNext = fx.echoNext
+	elif s.get("echoNext", 0.0) and spell_aim(c.name) == "area":
+		var at = aim if aim != null else auto_aim(s, aim_radius(s, c.name))
+		if at != null:
+			for k in int(s.echoNext): J.dflt(s, "later", []).append({ "t": s.t + 5.0 * (k + 1.0), "name": c.name, "pow": pow_, "at": { "x": at.x, "y": at.y } })
+			s.echoNext = 0.0
+	var mend := last_sum(s, "spellRepair")
+	if mend: repair(s, mend)
+	for t in s.slots:
+		if t != null and equip_has(s, t.equips, "ring"): t.cd = 0.0
+	for f in forts(s):
+		if trap_on(f[0]) and equip_has(s, J.nn(f[0].get("gear"), []), "ring"):
+			f[0].armed = true
+			s.trapsArmed = true
+	if equip_has(s, J.nn(s.hero.get("gear"), []), "ring"): s.hero.swing = maxf(s.hero.swing, 5.0)
+
+
+static func equip_has(s: Dictionary, equips: Array, key: String) -> bool:
+	return equips.any(func(q): return J.t(J.g(fx_of(s, q.name), key)))
+
+
+## Spells that Long Echo repeats land when their time comes.
+static func _echoes(s: Dictionary) -> void:
+	if not s.get("later"): return
+	for it in s.later.filter(func(x): return x.t <= s.t):
+		s.later.erase(it)
+		var fx: Dictionary = fx_of(s, it.name)
+		mini_(s, it.name, it.pow / card_pow(s, it.name), -0.8, fx.has("match") or fx.has("line"), it.at)
+
+
+## Standing Order: is the fortress being damaged now, or was it in the last 5 s?
+static func _alarm(s: Dictionary) -> void:
+	var now: float = s.fort.hp + s.fort.shield
+	if now < s.get("fortWas", now) - 0.01: s.alarmUntil = s.t + 5.0
+	s.fortWas = now
+
+
 static func last_fx(s: Dictionary, l: Dictionary):
 	return fx_of(s, l.name)
 
@@ -1715,7 +1763,7 @@ static func un_fort(s: Dictionary, f: Dictionary) -> void:
 
 static func rehp(s: Dictionary, t: Dictionary) -> void:
 	var add: float = J.reduce(t.equips, 0.0, func(a: float, q): return (a + (J.nn(J.g(fx_of(s, q.name), "hpAdd"), 0.0))))  # Bark Plating
-	t["max"] = J.rnd(((tower_hp(s, t.card.name, t.lvl, t.equips.size()) * gm(t.get("grow"))) * (1.0 + add)))
+	t["max"] = J.rnd(((tower_hp(s, t.card.name, t.lvl, t.equips.size()) * gm(t.get("grow"))) * (1.0 + add) * (1.0 + 0.15 * t.get("butt", 0.0))))
 	t.hp = minf(t.hp, t["max"])
 
 
@@ -1857,6 +1905,7 @@ static func guard_at(s: Dictionary, i, ranged = null) -> float:
 		var m = J.g(fx_of(s, f.card.name), "mantlet")
 		if m and (RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= Num.N.monReach):
 			g = minf(g, (1.0 - ((m * (Num.N.mantletRanged if ranged else 1.0)) * minf(1.6, f_mult(s, f)))))
+	if not one_pace: g *= Heroes.shelter(s, int(i)) * Landless.mortar(s, int(i))
 	return maxf(0.2, g)
 
 
@@ -1875,11 +1924,12 @@ static func traps_age(s: Dictionary) -> void:
 		if J.g(f, "fresh"):
 			f.erase("fresh")
 			continue
-		if ((((f != null) and trap_on(f)) and (not f.get("under"))) and (not s.eff.fortsForever)) and ((J.pre(f, "left", -1.0)) <= 0.0):
+		if ((((f != null) and trap_on(f)) and (not f.get("under"))) and (not s.eff.fortsForever)) and (not Landless.founded(s, i)) and ((J.pre(f, "left", -1.0)) <= 0.0):
 			f.card.lost = true
 			s.fx.append({ "e": "say", "title": ("Monument" if is_monument(s, f.card.name) else "Trap"), "text": (f.card.name + " ran out and is now in your discard pile.") })
 			gear_back(s, f, i)
 			clear_fort(s, i)
+			if not is_monument(s, f.card.name): Heroes.leftovers(s, i)
 	var arr18_ = s.back
 	for i in arr18_.size():
 		var f = arr18_[i]
@@ -2251,6 +2301,7 @@ static func attach_trap(s: Dictionary, f: Dictionary, c: Dictionary) -> void:
 		var e: Dictionary = fx_of(s, x.name)
 		if e.get("hpAdd"):
 			f.left += J.rnd((e.get("hpAdd") * Num.N.gearWaves))
+		if e.get("wake"): activate(s, f, s.back.find(f), "armed")  # Tripwire
 		if e.get("heatStart"):
 			f.heat = 1.0
 
@@ -2458,6 +2509,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	# Root and Branch (Reflex): the turret doesn't fall
 	if ((J.at(s.slots, i) != null) and (s.slots[i].get("sowAt") == null)) and reflex(s, "fall", i):
 		return
+	if Landless.falls(s, int(i)): return
 	var name: String = J.nn(J.nnf(J.g(J.g(J.at(s.slots, i), "card"), "name"), func(): return J.g(J.g(J.at(s.back, i), "card"), "name")), "")
 	for c in J.cat([[J.g(J.at(s.slots, i), "card")], J.nn(J.g(J.at(s.slots, i), "copies"), []), J.nn(J.g(J.at(s.slots, i), "equips"), []), [J.g(J.at(s.back, i), "card")], J.nn(J.g(J.at(s.back, i), "copies"), [])]):
 		if c != null:
@@ -2815,8 +2867,11 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 		s.nextDisc += fx.get("nextDisc")
 		if fx.get("nextDiscCards"):
 			s.nextDiscLeft = maxf(s.nextDiscLeft, fx.get("nextDiscCards"))
+	if fx.get("toll"):  # Paid in Full: never the last of the fortress
+		s.fort.hp = maxf(1.0, s.fort.hp - s.fort.max * fx.toll)
+		s.onceW[c.name] = s.wave
 	if fx.get("heroHeal") and s.hero.on:
-		s.hero.hp = s.hero["max"]
+		Heroes.heal(s)
 		if s.hero.out > 0.0:
 			s.hero.out = 0.0
 			s.hero.homeUntil = -1.0
@@ -2956,6 +3011,10 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, sp:
 				f.armAt = (f.get("armAt") if f.get("armAt") != null else (s.wave + 1.0)) - fx.get("armSooner")
 				if (s.wave >= f.get("armAt")) and (is_same(J.at(s.back, i), f)):
 					activate(s, f, i, "the sluice opened")
+	if fx.get("lastMore"):  # False Floor
+		s.onceW[c.name] = s.wave
+		for f in forts(s):
+			if trap_on(f[0]) and not is_monument(s, f[0].card.name): f[0].left += fx.lastMore
 	# Sluice Order: Burst Traps go off again at once
 	if fx.get("reburst"):
 		s.trapsArmed = true
@@ -3201,6 +3260,8 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra_2 = null, cr
 	if ((e.get("boss") and J.at(RESIST, s.realm)) and s.srcCard) and (Cards.element_of(s.srcCard) == J.at(RESIST, s.realm)):
 		extra_2 *= Num.N.realmResist
 	if s.src == "turret" and Heroes.spotted(s, e): extra_2 *= Heroes.SPOT
+	if Heroes.grudge(s, e): extra_2 *= 1.5
+	if s.src == "turret" and Landless.marked(s, e): extra_2 *= Landless.PREY
 	var d: float = ((((base * s.mult) * (1.0 + ((0.0 if Num.N.affSpellsOnly and (not s.src.begins_with("spell:")) else Num.N.affDmg) * s.aff))) * extra_2) * (1.0 + ((Num.N.soakPer * alchemy(s)) * stacks(s, e, "soak")))) * (2.0 if crit else 1.0)
 	if (not is_finite(d)) or (d <= 0.0):
 		return 0.0  # a bad number never reaches an enemy's health (a NaN would make it unkillable)
@@ -3697,6 +3758,7 @@ static func call_wave(s: Dictionary) -> bool:
 		for h in s.hand:
 			h.disc += 99.0  # Sunken Crown (heirloom)
 	s.clearT = 0.0
+	Landless.called(s, early)
 	hero_wave(s)
 	earth_wave(s)
 	on_each_wave(s)
@@ -3799,6 +3861,7 @@ static func dare_wave(s: Dictionary) -> void:
 ## A knocked-out hero sits out the wave it fell in and comes back at full health when the next wave is called.
 static func hero_wave(s: Dictionary) -> void:
 	var h: Dictionary = s.hero
+	Heroes.wave(s)
 	if (not h.on) or (h.out <= 0.0):
 		return
 	if (J.pre(h, "out", -1.0)) <= 0.0:
@@ -3904,7 +3967,7 @@ static func step(s: Dictionary, dt = null) -> void:
 	var walls: Array = around.filter(func(a): return WALLS.has(a.f.card.name)).map(func(a): return J.mix([a, { "crowd": ((sign_of(s, a.f.card.name) == "crowd") and (l_.filter(func(e): return (RealmMap.gap(ep(s, e), a.p, Num.N.laneWidth) <= Num.N.rubbleReach)).size() >= Num.N.crowdAt)) }]))
 	var pads: Array = J.mapi(s.slots, func(_u, i: float): return pad_at(s, i))
 	var brask: bool = s.heroId == "brask"
-	var hero_up: bool = (s.hero.on and (s.hero.homeUntil < s.t)) and (not brask)
+	var hero_up: bool = (s.hero.on and (s.hero.homeUntil < s.t)) and (not brask if one_pace else Heroes.HOLDS.has(s.heroId))
 	var hold: float = Num.N.heroBlock if one_pace else Heroes.holds(s)
 	boss_skills(s)
 	status_ticks(s, dt)
@@ -4021,6 +4084,7 @@ static func step(s: Dictionary, dt = null) -> void:
 			if h.hp <= 0.0:
 				s.ownHedge = null
 			continue
+		if not one_pace and Heroes.hedged(s, e, dt): continue
 		# ranged enemies stop to shoot the highest-Threat tower within N.rangedReach (on or off the path),
 		# and stop N.rangedWallY from the walls to shoot them
 		if e.get("ranged") and (not e.get("boss")):
@@ -4205,7 +4269,9 @@ static func step(s: Dictionary, dt = null) -> void:
 			f.shots = (f.get("shots") if f.get("shots") != null else 0.0) + 1.0
 			# Iron Sights: every 4th Burst (damage() doubles a Crit)
 			var crit: bool = (not (not g.critEvery)) and ((fmod(f.get("shots"), g.critEvery)) == 0.0)
-			var x: Callable = func(e): return (gear_vs(s, e, g) * ((g.critMult / 2.0) if crit else 1.0))
+			var times := 3.0 if f.get("triple") else 1.0  # Last Fuse
+			f.erase("triple")
+			var x: Callable = func(e): return (gear_vs(s, e, g) * ((g.critMult / 2.0) if crit else 1.0)) * times
 			# Trap bonuses: Crowd Traps ×2 with N.crowdAt+ enemies within range; the rest ×2 on enemies with their sign
 			var crowd_x: float = Num.N.trapBonus if (sg == "crowd") and (at_walls.size() >= Num.N.crowdAt) else 1.0
 			var vs: Callable = func(e): return (Num.N.trapBonus if (sg and (sg != "crowd")) and has_sign(e, sg) else 1.0)
@@ -4285,6 +4351,9 @@ static func step(s: Dictionary, dt = null) -> void:
 			if r.get("soak"):
 				apply(s, e, "soak", 1.0, -2.0)
 	s.src = "other"
+	if not one_pace:
+		_echoes(s)
+		_alarm(s)
 	fused_casts(s)
 	triggers(s)
 	# autoplay: the oldest affordable card, slowly
@@ -4629,7 +4698,8 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 			return (a + ((q.get("watchPct") if q.get("watchPct") != null else Num.N.watchPct) * f_mult(s, f))) if q.get("watchFire") and (RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= (q.get("watchReach") if q.get("watchReach") != null else Num.N.monReach)) else a
 		))
 	
-	var horn: float = (s.get("hornRate") if s.get("hornRate") != null else 1.5) if (s.hornUntil > s.t) else 1.0
+	var alarm: float = 1.0 + (last_sum(s, "alarm") if s.get("alarmUntil", -1.0) > s.t else 0.0)
+	var horn: float = Landless.beat(s) * alarm * ((s.get("hornRate") if s.get("hornRate") != null else 1.5) if (s.hornUntil > s.t) else 1.0)
 	# skills: Iron Discipline and Deep Current (faster turrets), Tidecaller's Oath (weaker turrets); research: Siege Engines
 	var skill_rate: float = (s.eff.towerRate * (1.5 if s.sk.get("Deep Current") and (s.aff >= 20.0) else 1.0)) * (1.5 if has_line(s, "Last Stand") and (s.fort.hp < (s.fort["max"] * 0.25)) else 1.0)
 	var t48_ = heat_of(s)
@@ -4763,6 +4833,8 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 	if s.sp.rallyUntil > s.t:
 		extra_dmg *= 1.5
 	if c.get("moored", -1) == i: rate *= Heroes.MOORED
+	if not one_pace and s.lasting:
+		rate *= 1.0 + last_sum(s, "turretRate") + (last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
 	# merged levels; Grows
 	var power: float = ((((((extra_dmg * Num.N.turretMult) * skill_dmg) * eq_mult) * (tu.card.get("pow") if tu.card.get("pow") != null else 1.0)) * (1.0 + (s.surge if (s.surgeWave == s.wave) else 0.0))) * (1.0 + ((s.rules.get("merge") if s.rules.get("merge") != null else 0.0) * (tu.lvl - 1.0)))) * gm(tu.get("grow"))
 	var shot_dmg: float = power * base

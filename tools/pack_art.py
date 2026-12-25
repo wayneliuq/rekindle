@@ -14,6 +14,8 @@ from pixel import slug, smooth
 ROOT = Path(__file__).resolve().parents[1]
 PREMIUM, WEB = Path(sys.argv[1]), Path(sys.argv[2])
 UNIT = 4.8  # picture pixels per art unit
+HEROES = {"tallow": 1, "brask": 2, "nye": 3, "garrow": 1, "vesper": 1, "pell": 1,
+          "odile": 1, "marl": 1, "dace": 1, "linnet": 1, "wren": 1, "edda": 1, "bird": 1, "clockwork": 1}  # and the realm folder that holds each one's figure
 
 TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
            "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}
@@ -253,24 +255,29 @@ def turns():
 
 
 def hero_cards():
-    """The portrait of each hero, and the front and back of a hero card."""
+    """The portrait of each hero, the front and back of a hero card, and the pictures of the cards that belong to a hero."""
     src = PREMIUM.parents[1] / "mobile-game/hero-cards"
     r = Realm.__new__(Realm)
     r.home, r.out = "realm1", ROOT / "game/art/realm1"
-    for name, folder in (("tallow", "cards"), ("brask", "cards"), ("front", "ui"), ("back", "ui")):
+    for name, folder in [(h, "cards") for h in HEROES if (src / f"hero-{h}.webp").exists()] + [("front", "ui"), ("back", "ui")]:
         shutil.copy(src / f"hero-{name}.webp", r.out / folder)
         r.basis(f"{folder}/hero-{name}.webp")
+    for f in sorted((src / "cards").glob("*.webp")):
+        shutil.copy(f, r.out / "cards")
+        r.basis(f"cards/{f.name}")
 
 
 def heroes():
-    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
+    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go.
+    With names after the word heroes, only those."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
     for key, motions in json.loads((src / "heroes.json").read_text()).items():
-        n = {"tallow": 1, "brask": 2}[key]
+        if key not in HEROES or (sys.argv[4:] and key not in sys.argv[4:]): continue  # not in the game yet, or not asked for
+        n = HEROES[key]
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
         man = json.loads((r.out / "manifest.json").read_text())
-        hero = man["props"][f"hero:{key}"]
+        hero = man["props"].setdefault(f"hero:{key}", {"clips": {}})
         for m, sheet in motions.items():
             to = f"foes/{key}-turn-{m}.webp"
             packed, how = tiles.pack(tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"]))
@@ -281,6 +288,9 @@ def heroes():
             for c in [c for c in hero["clips"] if c[0] == m]:
                 old = hero["clips"].pop(c)["file"]
                 for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
+        if "file" not in hero:  # one that was never drawn from the front only stands in the menus with the first row of its sheet
+            stand = hero["turn"].get("i") or hero["turn"]["w"]
+            hero |= {k: stand[k] for k in ("file", "cols", "rows", "ax", "ay", "unit")} | {"frames": 24, "tall": round(stand["ay"] / UNIT, 1), "pace": motions.get("w", {}).get("v", 12.0)}
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
@@ -338,6 +348,11 @@ def realm3():
     r.done()
 
 
+def cleared(subject: Image.Image) -> Image.Image:
+    """White where the background shows, with a soft edge around the subject."""
+    return ImageOps.invert(subject.resize((600, 540)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))).resize((120, 108), Image.LANCZOS)
+
+
 def foil(out: Path):
     """Where a card's picture shows its background, small, for every card with a shine, on one sheet: game/play/foil.gd reads it."""
     names, cells = [], []
@@ -346,7 +361,10 @@ def foil(out: Path):
             if c["rar"] not in ("Uncommon", "Rare"): continue
             a = Image.open(PREMIUM / home / f"img/{c['id']}_fg.webp").getchannel("A").resize((840, 1176), Image.LANCZOS).crop((0, 120, 840, 876))
             names.append(slug(c["name"]))
-            cells.append(ImageOps.invert(a.resize((600, 540)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))).resize((120, 108), Image.LANCZOS))
+            cells.append(cleared(a))
+    for f in sorted((PREMIUM.parents[1] / "mobile-game/hero-cards/subjects").glob("*.webp")):  # the subjects of the hero cards
+        names.append(f.stem)
+        cells.append(cleared(Image.open(f).convert("L")))
     sheet = Image.new("L", (9 * 120, -(-len(cells) // 9) * 108))
     for i, cell in enumerate(cells): sheet.paste(cell, (i % 9 * 120, i // 9 * 108))
     sheet.convert("RGB").save(out / "realm1/ui/foil.webp", quality=92)
