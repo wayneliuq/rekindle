@@ -42,9 +42,9 @@ const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked",
 ## Vesper, times Pell got up, enemies stopped by Nye's hedge, shots of Odile's clockwork, turrets Marl brought back to full health,
 ## cards Dace threw, Linnet's flasks, strikes of Wren's falcon, waves called early for Edda.
 const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0], "garrow": [0.0, 50.0, 270.0, 1100.0, 3200.0],
-	"vesper": [0.0, 80.0, 420.0, 1700.0, 5000.0], "pell": [0.0, 4.0, 20.0, 80.0, 250.0], "nye": [0.0, 25.0, 130.0, 500.0, 1600.0], 
+	"vesper": [0.0, 80.0, 420.0, 1700.0, 5000.0], "pell": [0.0, 4.0, 20.0, 80.0, 250.0], "nye": [0.0, 25.0, 130.0, 500.0, 1600.0],
 	"odile": [0.0, 2500.0, 10000.0, 40000.0, 120000.0], "marl": [0.0, 10.0, 50.0, 200.0, 600.0], "dace": [0.0, 60.0, 300.0, 1200.0, 3600.0],
-	"linnet": [0.0, 200.0, 1000.0, 4000.0, 12000.0], "wren": [0.0, 250.0, 1250.0, 5000.0, 15000.0], "edda": [0.0, 40.0, 200.0, 800.0, 2400.0] }
+	"linnet": [0.0, 600.0, 3000.0, 12000.0, 38000.0], "wren": [0.0, 1400.0, 6000.0, 26000.0, 80000.0], "edda": [0.0, 80.0, 350.0, 1500.0, 5000.0] }
 
 static var _forks := {}
 
