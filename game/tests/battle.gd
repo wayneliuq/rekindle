@@ -88,6 +88,7 @@ func _run() -> void:
 	foes_turn()
 	at_the_wall()
 	picks_hero()
+	await card_moves()
 	await swipe()
 	print("battle: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -1242,6 +1243,83 @@ func foes_turn() -> void:
 	var m: Dictionary = field._seen[foe.id]
 	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field._angle(field._hero_at() - m.at))) < 0.3)
 	field.start(led("tallow"))
+
+
+## Whatever puts a card into the discard pile or the deck, the card is seen flying there, and is counted once it arrives.
+func card_moves() -> void:
+	var play := current_scene
+	var m: CardMoves = play.moves
+	var calm: bool = Prefs.v.calm
+	Prefs.v.calm = false
+	play.start_siege()
+	play.sheet.close()
+	var s: Dictionary = play.s
+	s.sp.picks.clear()
+	play.paused = true
+	await process_frame
+	await process_frame
+	var ways := func() -> Dictionary:
+		m.look(s)
+		var out := {}
+		for f in m._air: out[f.to] = out.get(f.to, 0) + f.many
+		return out
+	var land := func() -> void: m._process(9.0)
+	land.call()
+	ok("nothing flies while nothing moves", ways.call().is_empty())
+	var hand_size: int = s.hand.size()
+	Siege.salvage(s, 0)
+	ok("a discarded card flies to the discard pile", ways.call() == { "pile": 1 })
+	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
+	land.call()
+	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
+	while s.hand: Siege.salvage(s, 0)
+	ok("a whole hand flies, card by card", ways.call() == { "pile": hand_size - 1 } and m._air.size() == hand_size - 1)
+	land.call()
+	var pad := put(s, "Water Cannon")
+	m.start(s)
+	Siege.clear_tower(s, float(pad))
+	ok("a turret that falls flies to the discard pile", ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	land.call()
+	s.hand = [Siege.inst(s, "Undertow")]
+	s.mana = 99.0
+	m.start(s)
+	m.put_down(s.hand[0].uid, Vector2(300, 900))
+	Siege.play(s, 0, -1.0, { "x": 0.5, "y": 50.0 })
+	ok("a spell flies from where it was cast", ways.call().get("pile") == 1 and m._air.any(func(f): return f.from == Vector2(300, 900)))
+	land.call()
+	s.sp.picks = [{ "label": "", "offers": [{ "t": "card", "name": "Undertow", "borrowed": false }] }]
+	Spoils.take_pick(s, 0.0, 0.0)
+	ok("a card won as a spoil flies to the deck", ways.call() == { "deck": 1 })
+	land.call()
+	s.discard.append_array(s.deck)
+	s.deck = []
+	s.hand = []
+	s.erase("shuffleWave")
+	m.start(s)
+	var many: int = s.discard.size()
+	Siege.draw_one(s)
+	ok("a reshuffle streams from the pile to the deck", ways.call() == { "deck": many - 1 } and m._air.size() == CardMoves.BACKS and m._air[0].from == play.hud.counter("pile"))
+	land.call()
+	s.discard = s.deck
+	s.deck = []
+	s.erase("shuffleWave")
+	m.start(s)
+	var gone: float = s.hand[0].uid
+	Siege.salvage(s, 0)
+	Siege.draw_one(s)
+	if s.hand[0].uid == gone:  # drawn again at once: it would just stay in the hand
+		s.deck.append(s.hand.pop_back())
+		s.hand.append(s.deck.pop_front())
+	var both: Dictionary = ways.call()
+	ok("a card discarded and reshuffled at once flies to the pile first", m._air[0].to == "pile" and both.deck == s.deck.size() and m._air[-1].t < m._air[0].t)
+	land.call()
+	Prefs.v.calm = true
+	s.hand = [Siege.inst(s, "Undertow")]
+	m.start(s)
+	Siege.salvage(s, 0)
+	ok("with less motion nothing flies", ways.call().is_empty())
+	Prefs.v.calm = calm
+	play.paused = false
 
 
 func picks_hero() -> void:
