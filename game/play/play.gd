@@ -58,6 +58,7 @@ func _ready() -> void:
 	for n in [field, hud, moves]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	moves.hud = hud
 	moves.hand = hand
+	hand.deck = hud.counter.bind("deck")
 	moves.field = field
 	moves.z_index = 45
 	ghost.z_index = 50

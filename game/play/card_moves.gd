@@ -1,6 +1,6 @@
 class_name CardMoves
 extends Control
-## Cards on their way to the draw deck or the discard pile. Nobody tells it that a card moved: it looks at where every card of the siege is
+## Cards on their way to the draw deck, the discard pile or the hand. Nobody tells it that a card moved: it looks at where every card of the siege is
 ## and was, so whatever puts a card there, a rule of today or a new one, the card is seen flying there.
 
 const FLY := 0.36  ## seconds from where a card was to its counter
@@ -64,7 +64,6 @@ func look(s: Dictionary) -> void:
 			ways.get_or_add([from, "pile"], []).append(uid)
 			back.append(uid)
 		elif from != to and to in ["deck", "pile"]: ways.get_or_add([from, to], []).append(uid)
-	_was = now
 	_mixed = s.get("shuffleWave")
 	var names := {}
 	for c in s.hand + s.deck + s.discard: names[c.uid] = c.name
@@ -76,6 +75,13 @@ func look(s: Dictionary) -> void:
 		for uid in ways[way]:
 			_send(uid, names[uid], way[0], way[1], wait, 0 if back.has(uid) else 1)
 			wait += NEXT
+	var next := wait + FLY * 2.0 if back else 0.0  # drawn cards come after the reshuffle
+	for uid in now:
+		var from: String = _was.get(uid, "new")
+		if now[uid] != "hand" or from == "hand": continue
+		hand.dealt[uid] = { "at": _spot.bind(uid, "deck" if from == "new" or mixed and from == "pile" else from), "wait": next }
+		next += NEXT
+	_was = now
 	if back: _send_pile("pile", "deck", back.filter(func(uid): return now[uid] == "deck").size(), wait + FLY if wait else 0.0)
 	_from.clear()
 	_count()
@@ -87,23 +93,29 @@ func _send(uid: float, name: String, from: String, to: String, wait: float, many
 	c.set_width(250.0)
 	c.pivot_offset = c.size * 0.5
 	c.show_card({ "name": name, "cost": J.s(Cards.CARD[name].cost), "chips": [] })
-	var at := Vector2(size.x * 0.5, field.top + 700.0)
+	var at := _spot(uid, from)
 	var big := 0.6
 	var turn := 0.0
 	var face := hand.face(uid)
-	if _from.has(uid): at = _from[uid]
+	if _from.has(uid): pass
 	elif from == "hand" and face:
-		at = face.get_global_transform() * (face.size * 0.5)
 		big = face.scale.x
 		turn = face.rotation
 		c.show_card(face.data)
-	elif from == "hand": at = hand.get_global_rect().get_center()
-	elif from == "hero": at = field.px(field._hero_at())
-	elif from.begins_with("pad:"): at = field.pad_px(int(from.substr(4))) - Vector2(0, 60)
-	elif from in ["deck", "pile"]:
-		at = hud.counter(from)
-		big = TINY / 250.0
+	elif from in ["deck", "pile"]: big = TINY / 250.0
 	_launch(c, at, big, turn, to, wait, many)
+
+
+## Where on the screen a card at this place is seen.
+func _spot(uid: float, from: String) -> Vector2:
+	if _from.has(uid): return _from[uid]
+	if from in ["deck", "pile"]: return hud.counter(from)
+	if from == "hero": return field.px(field._hero_at())
+	if from.begins_with("pad:"): return field.pad_px(int(from.substr(4))) - Vector2(0, 60)
+	if from == "hand":
+		var face := hand.face(uid)
+		return face.get_global_transform() * (face.size * 0.5) if face else hand.get_global_rect().get_center()
+	return Vector2(size.x * 0.5, field.top + 700.0)
 
 
 ## Many cards from one counter to the other: a quick stream of card backs.
