@@ -3402,7 +3402,7 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	if e.get("boss") == "The Hayward":
 		s.hedge = null
 	var p: Dictionary = ep(s, e)
-	s.fx.append({ "e": "kill", "x": p.x, "y": p.y, "boss": J.t(e.get("boss")) })
+	s.fx.append({ "e": "kill", "id": e.id, "x": p.x, "y": p.y, "boss": J.t(e.get("boss")) })
 	# Cinder: its Burn spreads to enemies nearby; Conflagration (skill): Burn jumps to the nearest enemy
 	var burn: float = stacks(s, e, "burn")
 	if (burn > 0.0) and ((stacks(s, e, "cinder") > 0.0) or s.sk.get("Conflagration")):
@@ -4110,7 +4110,7 @@ static func step(s: Dictionary, dt = null) -> void:
 			var shoot: Callable = func(x: float, y: float):
 				if s.t >= (e.get("shotT") if e.get("shotT") != null else 0.0):
 					e.shotT = s.t + 1.0
-					s.fx.append({ "e": "eshot", "x": pe.x, "y": pe.y, "x2": x, "y2": y })
+					s.fx.append({ "e": "eshot", "id": e.id, "x": pe.x, "y": pe.y, "x2": x, "y2": y })
 			
 			# in the web game they walk on slowly while they shoot (one_pace)
 			if best >= 0.0 and not one_pace and not stands(s, e): best = -1.0

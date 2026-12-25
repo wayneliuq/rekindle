@@ -10,8 +10,8 @@ const FPS := 24.0
 const SMALL := 0.74  ## how much of their drawn size the enemies are on the road, so that two or three fit side by side; bosses keep theirs
 const WIDE := 1.25  ## the lanes of small enemies reach further to the road's edges
 const WALL := 306.0  ## how far down the maps their walls begin
-const MOVED := [{ 5.0: Vector2(63.8, 297), 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) },
-	{ 3.0: Vector2(164, 277), 5.0: Vector2(133, 285), 9.0: Vector2(190, 293) }]  ## building places that would be inside something on the map: they stand before it, or on top of the wall
+const CROWD := 14.0  ## how far before the wall enemies begin to spread out along it
+const MOVED := [{ 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) }, {}]  ## building places that would be inside something on the map: they stand before it, or on top of the wall
 const TURN := 2.6  ## how fast an enemy turns, in radians per second
 const KEEP := Vector2(129.5, 342)  ## in the gateway: here a hero heals, as a light
 const HIT_FOR := 0.45  ## seconds a hero stands still to hit
@@ -146,13 +146,13 @@ func pad_art(i: int) -> Vector2:
 
 func site_art(site: Variant) -> Vector2:
 	var place: Dictionary = RealmMap.map_of(s.realm).sites[site]
-	return MOVED[int(s.realm)].get(float(site), _road(place.pt) if place.on and s.realm > 0.0 else Road.art(place.pt))
+	return MOVED[int(s.realm)].get(float(site), _road(place.pt) if place.on else Road.art(place.pt))
 
 
 ## Where an enemy stands: in its lane of the road. At the back of the wall they stop and spread out a little along it.
 func _foe_at(e: Dictionary, y: float = e.y) -> Vector2:
 	var id := 0 if e.get("boss") else int(e.id)
-	return _by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), y, 0.0 if e.get("boss") else _lane(e.x)), Road.art(Siege.ep(s, e)).y - WALL, id)
+	return _by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), y, 0.0 if e.get("boss") else _lane(e.x)), id)
 
 
 ## An enemy's place across the road, from its place in the rules: -1 and 1 are the lines a big one could still walk on.
@@ -165,21 +165,21 @@ static func _size(e: Dictionary) -> float:
 	return 1.0 if e.get("boss") else SMALL * (1.4 if e.get("elite") else 1.0)
 
 
-## The same for a place in the rules, such as where something happened.
+## Where something happened: at the enemy it is about, else at its place in the rules (where two roads meet, that place alone
+## doesn't say on which of them it is).
 func _spot_at(p: Dictionary) -> Vector2:
-	var at := Road.art(p)
-	return _by_wall(_road(p), at.y - WALL)
+	var m = _seen.get(p.get("id"))
+	return m.at if m else _by_wall(_road(p))
 
 
-func _by_wall(at: Vector2, past: float, id := 0) -> Vector2:
+func _by_wall(at: Vector2, id := 0) -> Vector2:
+	var past := at.y - WALL + CROWD
 	if past <= 0.0: return at
-	return Vector2(at.x, minf(at.y, WALL)) + Vector2(((id * 7) % 5 - 2) * 4.0, -((id * 3) % 5) * 5.0) * minf(1.0, past / 20.0)
+	return Vector2(at.x, minf(at.y, WALL)) + Vector2(((id * 7) % 5 - 2) * 4.0, -((id * 3) % 5) * 5.0) * minf(1.0, past / CROWD)
 
 
-## The hero fights from the top of the wall when the enemies have reached it.
 func _hero_at() -> Vector2:
-	var past: float = Road.art(s.hero).y - WALL
-	return _by_wall(_hero_way(), past) + Vector2(4, 12) * clampf(past / 12.0, 0.0, 1.0)
+	return _by_wall(_hero_way())
 
 
 ## The hero walks the same road as the enemies, and around the turrets that stand on it.
@@ -375,7 +375,7 @@ func eat(ev: Dictionary) -> void:
 		"hedge":  # one of Nye's breaks
 			for i in 22: _drops.add(_road(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)), randf_range(0.5, 1.0), randf_range(4, 9), 1, 12.0)
 			shake(0.3)
-		"shard": _shots.append({ "kind": "glass", "from": _spot_at(ev) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2 }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
+		"shard": _shots.append({ "kind": "glass", "from": _spot_at({ "x": ev.x, "y": ev.y }) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2, "id": ev.id }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
 		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], GOLD)
@@ -457,7 +457,7 @@ func _clock_fires(ev: Dictionary, to: Vector2) -> void:
 
 ## Odile sets it down on the road, a step nearer to the gate, where the turret and Odile don't hide it.
 func _clock_at() -> Vector2:
-	return _road(Siege.ep(s, { "y": maxf(0.0, s.hero.clock.at - 5.0), "x": 0.5, "path": s.hero.clock.path }))
+	return Road.of(s.realm).at(int(s.hero.clock.path), maxf(0.0, s.hero.clock.at - 5.0))
 
 
 ## Where Wren's falcon sits, and how long it flies to a place.
@@ -471,7 +471,7 @@ func _flight(to: Vector2) -> float:
 
 ## Where a lob comes down: in the lane of the enemy it was meant for, as far along the road as the rules say.
 func _landing(ev: Dictionary) -> Vector2:
-	return _by_wall(Road.of(s.realm).at(int(ev.path), ev.left, _lane(ev.side)), Road.art(ev).y - WALL)
+	return _by_wall(Road.of(s.realm).at(int(ev.path), ev.left, _lane(ev.side)))
 
 
 static func _element(name: String) -> String:
@@ -542,7 +542,9 @@ func tick(dt: float, real: float) -> void:
 		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
 		if not m.push:
 			var toward = null
-			if m.get("hits", false): toward = _angle(_hero_at() - m.at) if e.blocked and Heroes.here(s) else 0.0  # the hero in the way, or the wall
+			if m.get("hits", false):  # it looks at what it hits: the hero in the way, a turret, or the wall
+				var pad = e.get("tgt")
+				toward = _angle(_hero_at() - m.at) if e.blocked and Heroes.here(s) else _angle(pad_art(int(pad)) - m.at) if pad != null and not e.blocked and s.slots[pad] != null else 0.0
 			elif m.at.y > WALL - 6.0: toward = 0.0  # it finds its place before the wall
 			elif move.length() > 0.15: toward = _angle(move)
 			if toward != null:
@@ -919,19 +921,19 @@ func _draw_units() -> void:
 	if s.ownHedge:
 		if _hedge.x != s.ownHedge.uid: _hedge = Vector2(s.ownHedge.uid, _now)
 		var piece := Art.prop("spell:Hedge Laying")
-		for way in _across(maxf(s.ownHedge.y, 21.0)):  # in front of the wall
+		for way in range(RealmMap.map_of(s.realm).paths.size()).map(_run.bind(s.ownHedge.y)):
 			all.append([way[0].y, _stand.bind(_units, piece, mini(HEDGE, int((_now - _hedge.y) * FPS)), way[0], 0.6)])
 	else: _hedge.x = -1.0
 	if s.hedge:  # the Hayward's
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
 		for way in _across(s.hedge.y): all.append([way[0].y, _stand.bind(_units, clips["i" + way[1]], int(_now * FPS) % 24, way[0])])
 	for h in Heroes.hedges(s):
-		var at := _road(h)
+		var at := Road.of(s.realm).at(int(h.path), h.at)
 		var by := Road.of(s.realm).at(int(h.path), h.at - 1.0, 0.0) - Road.of(s.realm).at(int(h.path), h.at + 1.0, 0.0)
 		all.append([at.y, _stand.bind(_units, Art.prop("Thorn Hedge").clips["i" + _turn(by)], int(_now * FPS) % 24, at, minf(1.15, 0.7 + 0.05 * h.grow))])
 	var fuse := Art.prop("spell:Slow Match")
 	for c in s.hero.get("charges", []):
-		var at := _road(c)
+		var at := Road.of(s.realm).at(int(c.path), c.at)
 		all.append([at.y, _stand.bind(_units, fuse, (int(_now * 6.0) + int(c.at)) % 3, at, 0.55)])
 	for x in s.matches:
 		var at := _road(x)
@@ -1016,18 +1018,14 @@ func _off_road(at: Vector2) -> float:
 
 ## Which way the road runs at a building place: "" towards you, "1" to the left, "2" to the right.
 func _way(site: int) -> String:
-	var at := Road.art(RealmMap.map_of(s.realm).sites[site].pt)
-	var best := INF
-	var way := ""
-	for path in RealmMap.map_of(s.realm).paths:
-		for i in path.size() - 1:
-			var a := Road.art(path[i])
-			var b := Road.art(path[i + 1])
-			var off := at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
-			if off >= best - 0.01: continue
-			best = off
-			way = _turn(b - a)
-	return way
+	var stops: Array = RealmMap.pad_stops(RealmMap.map_of(s.realm))[site]
+	return _run(int(stops[0].path), stops[0].at)[1] if stops else ""
+
+
+## Where a road is with this much of it left, and which way it runs there.
+func _run(path: int, left: float) -> Array:
+	var road := Road.of(s.realm)
+	return [road.at(path, left), _turn(road.at(path, maxf(0.0, left - 2.0)) - road.at(path, left + 2.0))]
 
 
 static func _turn(run: Vector2) -> String:

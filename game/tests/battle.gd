@@ -86,6 +86,7 @@ func _run() -> void:
 	hero_turns()
 	hero_throws()
 	foes_turn()
+	at_the_wall()
 	picks_hero()
 	await swipe()
 	print("battle: %d WRONG" % bad)
@@ -1168,6 +1169,53 @@ func hero_turns() -> void:
 
 
 ## Enemies turn a little at a time and look at the hero who stops them, also where the road runs sideways.
+## What seems to strike the fortress does: an enemy comes to the wall in the moment it begins to hurt it, and one that is
+## stopped before (by the hero, a turret or a hedge) is seen on the road, looking at what it hits.
+func at_the_wall() -> void:
+	var field: Field = current_scene.field
+	for realm in 3:
+		for path in RealmMap.map_of(float(realm)).paths.size():
+			var s := siege(realm)
+			field.start(s)
+			var foe: Dictionary = with_foes(s, [{ "y": 45.0, "x": 0.5, "path": float(path), "swift": false, "ranged": false }])[0]
+			var wrong := 0
+			var least := INF
+			var was: Vector2 = field._foe_at(foe)
+			var hurt := 0
+			for i in 400:
+				steps(s, 1)  # it starts with a whole fortress
+				field.tick(Num.N.tick, Num.N.tick)
+				var at: Vector2 = field._foe_at(foe)
+				if foe.y > 0.0: least = minf(least, at.distance_to(was))
+				if (Road.of(realm).at(path, foe.y).y >= Field.WALL - 0.01) != (s.fort.hp < s.fort.max): wrong += 1
+				if s.fort.hp < s.fort.max: hurt += 1
+				was = at
+			ok("realm %d, road %d: an enemy hurts the fortress whenever it stands at the wall, and only then" % [realm + 1, path + 1], wrong == 0 and hurt > 0)
+			ok("and walks until it is there (at least %.2f a step)" % least, least > 0.3)
+	var s := led("tallow")
+	field.start(s)
+	Heroes.send(s, 0.0, 3.0)
+	s.hero.at = 3.0
+	s.hero.path = 0.0
+	s.hero.merge(Heroes.point(s, 0.0, 3.0), true)
+	var foe: Dictionary = with_foes(s, [{ "y": 9.0, "x": 0.5, "path": 0.0, "swift": false, "ranged": false }])[0]
+	for i in 60:
+		steps(s, 1)
+		field.tick(Num.N.tick, Num.N.tick)
+	ok("an enemy the hero stops stands before the wall (%.0f)" % field._seen[foe.id].at.y, foe.blocked and s.fort.hp == s.fort.max and field._seen[foe.id].at.y < Field.WALL - 5.0)
+	s = siege()
+	field.start(s)
+	s.padIds[0] = 5.0  # the building place on the road nearest to the wall
+	var pad := put(s, "Ballista")
+	foe = with_foes(s, [{ "y": 30.0, "x": 0.5, "path": 0.0, "swift": false, "ranged": false }])[0]
+	for i in 100:
+		steps(s, 1)
+		field.tick(Num.N.tick, Num.N.tick)
+	var m: Dictionary = field._seen[foe.id]
+	ok("and one that hits a turret looks at the turret", pad == 0 and foe.get("tgt") == 0.0 and absf(angle_difference(m.heading, clampf(Field._angle(field.pad_art(0) - m.at), -1.3, 1.3))) < 0.2 and s.fort.hp == s.fort.max)
+	field.start(led("tallow"))
+
+
 func foes_turn() -> void:
 	var piece := { "clips": { "w0": {}, "w1": {}, "w2": {}, "w-40": {}, "w-20": {}, "w20": {}, "w40": {}, "h": {}, "h-60": {} } }
 	var seen := []
