@@ -659,7 +659,7 @@ func siege_plain() -> Dictionary:
 func castles() -> void:
 	var deck: Array = []
 	for c in Cards.CARDS: if c.collection == "coldharrow" and not c.get("hero"): deck.append(c.name)
-	var s := Siege.new_siege({ "seed": 7.0, "level": 15.0, "startWave": 1.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
-	var end = Siege.run_bot(s)
+	var s := Siege.new_siege({ "seed": 7.0, "level": 30.0, "startWave": 1.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
+	Siege.run_bot(s)
 	print("     Auto with one of each card: wave %.0f" % s.wave)
-	ok("the castle ends", s.over if s.has("over") else end != null)
+	ok("and it gets past the first boss, with a frost deck of single cards", s.wave > 10.0)
