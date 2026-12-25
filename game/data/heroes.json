@@ -294,5 +294,305 @@
    "home": "",
    "fall": "Shall I lay for one, then?"
   }
+ },
+ {
+  "id": "odile",
+  "name": "Odile",
+  "tag": "Disgraced Clockmaker",
+  "collection": "landless",
+  "pack": "Fine Movements",
+  "role": "Copies your best turret",
+  "unlock": "In Packs",
+  "deed": "Fire the clockwork",
+  "kit": {
+   "Moves": "Walks to your highest-level turret and stays beside it.",
+   "Attack": "Sets down a clockwork that copies your highest-level turret at 40% strength, equips included.",
+   "Trait": "Sent elsewhere, Odile takes the clockwork along.",
+   "Mana": "1 every 8s, for the spells Odile brings along.",
+   "Health": "Badly hurt, Odile packs up and walks home to rest. At 0% Odile sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Spare Key",
+    "text": "When that turret gains a level, the clockwork attacks twice as fast for 10s."
+   },
+   {
+    "rank": 2,
+    "name": "Tight Spring",
+    "text": "The clockwork copies at 55% strength."
+   },
+   {
+    "rank": 3,
+    "name": "Fine Adjustment",
+    "text": "Every 5th hit of the clockwork is a Critical."
+   },
+   {
+    "rank": 4,
+    "name": "Twin Movement",
+    "text": "The clockwork also copies your second-best turret, at half that strength."
+   },
+   {
+    "rank": 5,
+    "name": "Midnight",
+    "text": "Once per castle, when a boss comes, the clockwork runs at full strength for 12s."
+   }
+  ],
+  "lines": {
+   "arrive": "I told the king his clock was wrong. The king disagreed. The clock did not.",
+   "quip": "Tick. Wait for the other one.",
+   "home": "A spring has gone. Mine, not hers.",
+   "fall": "Stop the pendulum, would you? Somebody should."
+  }
+ },
+ {
+  "id": "marl",
+  "name": "Marl",
+  "tag": "Stubborn Mason",
+  "collection": "landless",
+  "pack": "Lime and Stone",
+  "role": "Mends your turrets",
+  "unlock": "In Packs",
+  "deed": "Bring turrets back to full health",
+  "kit": {
+   "Moves": "Walks to the turret that is hurt most and stays until the work is done.",
+   "Attack": "Never attacks.",
+   "Trait": "Heals that turret 3% each second.",
+   "Mana": "1 every 6s, for the spells Marl brings along.",
+   "Health": "Badly hurt, Marl walks home to rest. At 0% Marl sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Wet Mortar",
+    "text": "The turret Marl works on takes 25% less damage."
+   },
+   {
+    "rank": 2,
+    "name": "Buttress",
+    "text": "A turret Marl brings to full health gets +15% health, up to 3 times."
+   },
+   {
+    "rank": 3,
+    "name": "Good Foundations",
+    "text": "Every 2nd wave, Traps and Monuments near Marl don't lose a wave."
+   },
+   {
+    "rank": 4,
+    "name": "Salvaged Stone",
+    "text": "The first turret that falls each wave gives +3 ◆."
+   },
+   {
+    "rank": 5,
+    "name": "Not Today",
+    "text": "Once per castle, a turret that would fall is back at full health instead."
+   }
+  ],
+  "lines": {
+   "arrive": "Who built this? No, don't tell me. I'll only want to meet them.",
+   "quip": "Hold still, you're a wall.",
+   "home": "Stone waits. I don't bend like I did.",
+   "fall": "Mind the corner. That one's still wet."
+  }
+ },
+ {
+  "id": "dace",
+  "name": "Dace",
+  "tag": "Shameless Smuggler",
+  "collection": "landless",
+  "pack": "False Bottom",
+  "role": "Throws what you discard",
+  "unlock": "In Packs",
+  "deed": "Throw cards",
+  "kit": {
+   "Moves": "Keeps behind your first turret, out of reach.",
+   "Attack": "Throws knives at the closest enemy.",
+   "Trait": "Throws every card you discard at the enemy with the most health, harder for costly cards. The first one each wave is back in your hand with the next wave.",
+   "Mana": "1 every 7s, for the spells Dace brings along.",
+   "Health": "Badly hurt, Dace walks home to rest. At 0% Dace sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Deep Pockets",
+    "text": "The card that comes back gets Discount 1."
+   },
+   {
+    "rank": 2,
+    "name": "Marked Cards",
+    "text": "A thrown card also hits 2 enemies close by for half."
+   },
+   {
+    "rank": 3,
+    "name": "Cut the Deck",
+    "text": "The first card you discard each wave gives +1 ◆ more."
+   },
+   {
+    "rank": 4,
+    "name": "Contraband",
+    "text": "A thrown card that costs 4 or more gives Stun 2."
+   },
+   {
+    "rank": 5,
+    "name": "Clean Getaway",
+    "text": "Once per castle, when a boss comes, Dace throws your whole discard pile. The cards stay there."
+   }
+  ],
+  "lines": {
+   "arrive": "You didn't see me come in. Good. Neither did your guards.",
+   "quip": "Finders, keepers.",
+   "home": "I know a door. Back before you miss me.",
+   "fall": "Check my left pocket. No, the other left."
+  }
+ },
+ {
+  "id": "linnet",
+  "name": "Linnet",
+  "tag": "Unlicensed Apothecary",
+  "collection": "landless",
+  "pack": "Bitter Remedies",
+  "role": "Throws flasks of your last element",
+  "unlock": "In Packs",
+  "deed": "Throw flasks",
+  "kit": {
+   "Moves": "Keeps behind your first turret, out of reach.",
+   "Attack": "Throws a flask every 2.5s that splashes on enemies.",
+   "Trait": "The flask gives what your last card stands for: Soak for Water, Burn for Fire, Thorns for Earth, Drag for the others.",
+   "Mana": "1 every 6s, for the spells Linnet brings along.",
+   "Health": "Badly hurt, Linnet walks home to rest. At 0% Linnet sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Shake Well",
+    "text": "Playing a card makes Linnet throw at once."
+   },
+   {
+    "rank": 2,
+    "name": "Double Dose",
+    "text": "Flasks give 2 stacks."
+   },
+   {
+    "rank": 3,
+    "name": "Mixed Drinks",
+    "text": "Flasks carry your last 2 elements."
+   },
+   {
+    "rank": 4,
+    "name": "House Call",
+    "text": "Every flask heals the turret that is hurt most by 2%."
+   },
+   {
+    "rank": 5,
+    "name": "Kill or Cure",
+    "text": "Once per castle, when a boss comes close, that boss gets Soak 5, Burn 5 and Thorns 5."
+   }
+  ],
+  "lines": {
+   "arrive": "They took the licence. They forgot to take the recipes.",
+   "quip": "Side effects include that.",
+   "home": "Physician, et cetera. Give me a minute.",
+   "fall": "Well. That one didn't work."
+  }
+ },
+ {
+  "id": "wren",
+  "name": "Wren",
+  "tag": "Outlawed Falconer",
+  "collection": "landless",
+  "pack": "Jess and Hood",
+  "role": "Sends a falcon anywhere",
+  "unlock": "In Packs",
+  "deed": "Strike with the falcon",
+  "kit": {
+   "Moves": "Stays by the gate.",
+   "Attack": "The falcon strikes one enemy anywhere on the map every 1.8s.",
+   "Trait": "Swift and ranged enemies come first, then the one closest to your fortress.",
+   "Mana": "1 every 7s, for the spells Wren brings along.",
+   "Health": "Badly hurt, Wren rests by the gate. At 0% Wren sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Hood Off",
+    "text": "The first strike on each enemy hits twice as hard."
+   },
+   {
+    "rank": 2,
+    "name": "Sharp Eyes",
+    "text": "The falcon finds Burrowing enemies and drags them up."
+   },
+   {
+    "rank": 3,
+    "name": "Second Bird",
+    "text": "Two falcons, two enemies at once."
+   },
+   {
+    "rank": 4,
+    "name": "Marked Prey",
+    "text": "An enemy the falcon struck takes 15% more damage from turrets for 3s."
+   },
+   {
+    "rank": 5,
+    "name": "Stoop",
+    "text": "Once per castle, when a boss comes, that boss loses 8% of its health and gets Stun 3."
+   }
+  ],
+  "lines": {
+   "arrive": "The bird is wanted in three kingdoms. I just carry her.",
+   "quip": "Up.",
+   "home": "She'll keep watch. She won't keep quiet.",
+   "fall": "Let her go. She knows the way."
+  }
+ },
+ {
+  "id": "edda",
+  "name": "Edda",
+  "tag": "Sleepless Drummer",
+  "collection": "landless",
+  "pack": "Marching Orders",
+  "role": "Drums turrets faster for early waves",
+  "unlock": "In Packs",
+  "deed": "Call waves early",
+  "kit": {
+   "Moves": "Keeps behind your first turret and drums.",
+   "Attack": "The drum hits every enemy nearby.",
+   "Trait": "Each wave you call early makes all turrets attack 5% faster, up to 30%. A wave called onto a clear road ends the beat.",
+   "Mana": "1 every 9s, for the spells Edda brings along.",
+   "Health": "Badly hurt, Edda walks home to rest. At 0% Edda sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Downbeat",
+    "text": "When you call a wave early, all turrets attack at once."
+   },
+   {
+    "rank": 2,
+    "name": "Quick March",
+    "text": "8% for each wave, up to 40%."
+   },
+   {
+    "rank": 3,
+    "name": "Marching Pay",
+    "text": "Every 2nd wave you call early gives +1 ◆."
+   },
+   {
+    "rank": 4,
+    "name": "Hold the Beat",
+    "text": "A clear road only halves the beat."
+   },
+   {
+    "rank": 5,
+    "name": "Last Drumroll",
+    "text": "Once per castle, when a boss comes, all turrets attack twice as fast for 10s."
+   }
+  ],
+  "lines": {
+   "arrive": "I haven't slept since Bremmen. Might as well be useful.",
+   "quip": "Again! Faster!",
+   "home": "Keep time without me. You won't, but try.",
+   "fall": "Oh. Quiet. So that's what that's like."
+  }
  }
 ]

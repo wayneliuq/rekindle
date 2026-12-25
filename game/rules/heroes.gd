@@ -3,14 +3,15 @@ class_name Heroes
 ## left to the walls. Each hero has a habit of their own; a place the player chose comes before it.
 
 const LIMIT := 60.0  ## how far up the road a hero goes: to the middle of the map, where the first turrets on the road stand, or just before one of those
-const POST := { "tallow": 10.0, "brask": 6.0, "garrow": 8.0, "vesper": 7.0, "pell": 11.0, "nye": 9.0 }  ## where a hero waits, before the gate
-const SPEED := { "tallow": 9.0, "brask": 10.0, "garrow": 12.0, "vesper": 6.0, "pell": 13.0, "nye": 8.0 }
-const HEALTH := { "tallow": 1.0, "brask": 0.6, "garrow": 0.6, "vesper": 0.6, "pell": 0.7, "nye": 0.8 }  ## times the health every hero starts from
-const DAMAGE := { "garrow": 70.0, "vesper": 16.0, "pell": 26.0, "nye": 10.0 }
-const SWING := { "garrow": 4.0, "vesper": 3.0, "pell": 0.6, "nye": 1.5 }  ## seconds between two attacks
-const MANA := { "tallow": 8.0, "brask": 7.0, "garrow": 7.0, "vesper": 5.0, "pell": 10.0, "nye": 6.0 }  ## seconds of battle for 1 mana
+const POST := { "tallow": 10.0, "brask": 6.0, "garrow": 8.0, "vesper": 7.0, "pell": 11.0, "nye": 9.0, "odile": 7.0, "marl": 8.0, "dace": 6.0, "linnet": 7.0, "wren": 4.0, "edda": 7.0 }  ## where a hero waits, before the gate
+const SPEED := { "tallow": 9.0, "brask": 10.0, "garrow": 12.0, "vesper": 6.0, "pell": 13.0, "nye": 8.0, "odile": 8.0, "marl": 12.0, "dace": 11.0, "linnet": 9.0, "wren": 8.0, "edda": 9.0 }
+const HEALTH := { "tallow": 1.0, "brask": 0.6, "garrow": 0.6, "vesper": 0.6, "pell": 0.7, "nye": 0.8, "odile": 0.6, "marl": 1.0, "dace": 0.7, "linnet": 0.6, "wren": 0.5, "edda": 0.8 }  ## times the health every hero starts from
+const DAMAGE := { "garrow": 70.0, "vesper": 16.0, "pell": 26.0, "nye": 10.0, "marl": 0.0, "odile": 0.0, "dace": 16.0, "linnet": 18.0, "wren": 40.0, "edda": 14.0 }
+const SWING := { "garrow": 4.0, "vesper": 3.0, "pell": 0.6, "nye": 1.5, "odile": 1.0, "marl": 1.0, "dace": 1.2, "linnet": 2.5, "wren": 1.8, "edda": 2.0 }  ## seconds between two attacks
+const MANA := { "tallow": 8.0, "brask": 7.0, "garrow": 7.0, "vesper": 5.0, "pell": 10.0, "nye": 6.0, "odile": 8.0, "marl": 6.0, "dace": 7.0, "linnet": 6.0, "wren": 7.0, "edda": 9.0 }  ## seconds of battle for 1 mana
 const HOLDS := { "tallow": 3.0, "pell": 1.0 }  ## how many enemies a hero stops
-const BEHIND_IT := ["brask", "vesper", "nye"]  ## who stands behind a turret on the road; the others stand before it
+const BEHIND_IT := ["brask", "vesper", "nye", "odile", "dace", "linnet", "edda"]  ## who stands behind a turret on the road; the others stand before it
+const LATER := ["odile", "marl", "dace", "linnet", "wren", "edda"]  ## how these fight is in landless.gd
 const PURSE := 6.0  ## the most mana a hero saves up
 const TIRED := 0.3  ## a hero with less health than this walks home to rest
 const RESTED := 0.8  ## and comes back with this much
@@ -38,9 +39,12 @@ const HAND := ["draw", "copy", "mana", "nextDisc", "discountRand", "gainAff", "s
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]  ## what an equip can do for a hero
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask, enemies hit by charges for Garrow, spells cast for
-## Vesper, times Pell got up, enemies stopped by Nye's hedge.
+## Vesper, times Pell got up, enemies stopped by Nye's hedge, shots of Odile's clockwork, turrets Marl brought back to full health,
+## cards Dace threw, Linnet's flasks, strikes of Wren's falcon, waves called early for Edda.
 const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0], "garrow": [0.0, 50.0, 270.0, 1100.0, 3200.0],
-	"vesper": [0.0, 80.0, 420.0, 1700.0, 5000.0], "pell": [0.0, 4.0, 20.0, 80.0, 250.0], "nye": [0.0, 25.0, 130.0, 500.0, 1600.0] }
+	"vesper": [0.0, 80.0, 420.0, 1700.0, 5000.0], "pell": [0.0, 4.0, 20.0, 80.0, 250.0], "nye": [0.0, 25.0, 130.0, 500.0, 1600.0], 
+	"odile": [0.0, 300.0, 1500.0, 6000.0, 18000.0], "marl": [0.0, 10.0, 50.0, 200.0, 600.0], "dace": [0.0, 60.0, 300.0, 1200.0, 3600.0],
+	"linnet": [0.0, 200.0, 1000.0, 4000.0, 12000.0], "wren": [0.0, 250.0, 1250.0, 5000.0, 15000.0], "edda": [0.0, 40.0, 200.0, 800.0, 2400.0] }
 
 static var _forks := {}
 
@@ -81,7 +85,8 @@ static func did(s: Dictionary, id: String) -> void:
 ## How far the next rank is, in words.
 static func next_words(id: String, done: float) -> String:
 	var r := rank_at(id, done)
-	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "times up", "nye": "stopped" }[id]
+	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "times up", "nye": "stopped", "odile": "shots",
+		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "early waves" }[id]
 	return "Highest rank" if r >= RANKS[id].size() else "%s / %s %s" % [Look.short(done), Look.short(RANKS[id][r]), what]
 
 
@@ -183,6 +188,7 @@ static func _goal(s: Dictionary, foes: Array) -> Dictionary:
 	if s.hero.get("order"): return s.hero.order
 	if s.heroId == "nye" and s.hero.get("hedge"): return { "path": s.hero.hedge.path, "at": maxf(3.0, s.hero.hedge.at - 4.0) }
 	if s.heroId == "garrow": return _garrow_goal(s, foes)
+	if LATER.has(s.heroId): return Landless.goal(s, foes)
 	if foes.is_empty(): return post
 	var next: Dictionary = foes.reduce(func(a, b): return b if b.y < a.y else a)
 	if s.heroId == "nye": return { "path": J.nn(next.get("path"), 0.0), "at": _beside(s, J.nn(next.get("path"), 0.0), clampf(front(s) + 6.0, 20.0, LIMIT)) }
@@ -261,7 +267,8 @@ static func tick(s: Dictionary, dt: float) -> void:
 		"vesper": _vesper(s, foes, dt, g)
 		"pell": _pell(s, foes, g)
 		"nye": _nye(s, foes, dt, g)
-		_: _tallis(s, foes, g)
+		"tallow": _tallis(s, foes, g)
+		_: Landless.tick(s, foes, dt, g)
 	_cast(s, foes, dt)
 
 
@@ -748,6 +755,7 @@ static func wave(s: Dictionary) -> void:
 		h.falls = 0.0
 		h.grudge = -1.0
 		h.risen = floorf(h.get("risen", 0.0) * 0.5) if has(s, "pell", 4) else 0.0  # Long Memory
+	Landless.wave(s)
 	if s.heroId != "nye": return
 	for c in h.get("cuttings", []): c.left -= 1.0
 	h.cuttings = h.get("cuttings", []).filter(func(c): return c.left > 0.0)
