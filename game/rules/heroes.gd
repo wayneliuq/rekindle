@@ -411,7 +411,7 @@ static func _behind(s: Dictionary, foes: Array, first: Dictionary, g: Dictionary
 ## Enemies who reach a hero who doesn't hold them hurt that hero in passing.
 static func _pressed(s: Dictionary, foes: Array, dt: float) -> void:
 	for e in foes:
-		if Siege.near(s, e, 5.0): s.hero.hp -= e.atk * dt
+		if Siege.near(s, e, 5.0) and not e.blocked: s.hero.hp -= e.atk * dt  # one who was stopped strikes already
 
 
 # ---------------- how each of them fights ----------------
@@ -442,7 +442,7 @@ static func _tallis(s: Dictionary, foes: Array, g: Dictionary) -> void:
 static func _brask(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	for e in foes:
-		if Siege.near(s, e, 5.0): h.hp -= e.atk * dt
+		if Siege.near(s, e, 5.0) and not e.blocked: h.hp -= e.atk * dt
 		if e.get("boss") and e.hp < e.max * 0.5 and not h.get("core") and has(s, "brask", 5):  # Molten Core
 			h.core = true
 			Siege.apply(s, e, "burn", 10.0, -7.0)

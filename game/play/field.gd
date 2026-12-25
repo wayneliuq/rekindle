@@ -15,6 +15,7 @@ const MOVED := [{ 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vecto
 const TURN := 2.6  ## how fast an enemy turns, in radians per second
 const KEEP := Vector2(129.5, 342)  ## in the gateway: here a hero heals, as a light
 const HIT_FOR := 0.45  ## seconds a hero stands still to hit
+const GLIDE := 0.9  ## seconds in which two turrets swap places
 const GOLD := Color("f1c56c")
 const AIM := Color("8fe0ff")
 ## Where shots leave a turret, from its foot. Turrets that are not listed fire from a bit above their middle.
@@ -44,6 +45,7 @@ var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
 var aim: Dictionary = {}  ## the card being dragged: name, pad, site, at (screen pixels)
 var picked := -1  ## a tapped pad shows its reach
+var loose := Vector2.INF  ## where an Equip was let go that finds its own turret
 var focus: Array = []  ## pads a Fuse card can take
 var running := true
 var chosen := false  ## the hero is selected
@@ -64,6 +66,7 @@ var _nums_at := -9.0
 var _now := 0.0
 var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0.0, "before": -INF, "fell": -9.0 }
 var _shake := 0.0
+var _moves := {}  ## pad -> where its turret comes from, and since when
 var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
 var _spell := ""  ## the last spell cast, for how its hit looks
@@ -130,6 +133,7 @@ func start(siege: Dictionary) -> void:
 	_traps.clear()
 	_towers.clear()
 	_kicks.clear()
+	_moves.clear()
 	_shots.clear()
 	_marks.clear()
 	_nums_at = -9.0
@@ -151,8 +155,8 @@ func site_art(site: Variant) -> Vector2:
 
 ## Where an enemy stands: in its lane of the road. At the back of the wall they stop and spread out a little along it.
 func _foe_at(e: Dictionary, y: float = e.y) -> Vector2:
-	var id := 0 if e.get("boss") else int(e.id)
-	return _by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), y, 0.0 if e.get("boss") else _lane(e.x)), id)
+	var id := 0 if Siege.big(e) else int(e.id)
+	return _by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), y, 0.0 if Siege.big(e) else _lane(e.x)), id)
 
 
 ## An enemy's place across the road, from its place in the rules: -1 and 1 are the lines a big one could still walk on.
@@ -162,7 +166,7 @@ static func _lane(x: float) -> float:
 
 ## How big an enemy is drawn.
 static func _size(e: Dictionary) -> float:
-	return 1.0 if e.get("boss") else SMALL * (1.4 if e.get("elite") else 1.0)
+	return 1.0 if Siege.big(e) else SMALL * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
 
 
 ## Where something happened: at the enemy it is about, else at its place in the rules (where two roads meet, that place alone
@@ -378,6 +382,18 @@ func eat(ev: Dictionary) -> void:
 		"shard": _shots.append({ "kind": "glass", "from": _spot_at({ "x": ev.x, "y": ev.y }) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2, "id": ev.id }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
+		"swap":
+			_moves[int(ev.a)] = { "from": int(ev.b), "t": _now }
+			_moves[int(ev.b)] = { "from": int(ev.a), "t": _now }
+			for i in [ev.a, ev.b]: _puff(pad_art(i), 10)
+		"twin": landed(int(ev.pad))
+		"smith":
+			var to := pad_art(int(ev.pad))
+			var from: Vector2 = (loose - Vector2(left, top)) / k if loose != Vector2.INF else to - Vector2(0, 60)
+			_shots.append({ "kind": "card", "what": ev.name, "from": from, "to": to - Vector2(0, 12), "t": 0.0, "life": 0.45, "big": true, "lob": false, "arc": 30.0, "id": -1.0, "r": Vector2.ZERO })
+			landed(int(ev.pad))
+		"down": _puff(_spot_at(ev), 4)
+		"strolled": word(Vector2(130, 250), "%s will be back" % ev.name, GOLD)
 		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], GOLD)
 
 
@@ -536,7 +552,7 @@ func tick(dt: float, real: float) -> void:
 		var at := _foe_at(e, y)
 		if m == null: Art.warm(Art.foe(e, s.realm))  # all its directions, before the first bend
 		if m == null: m = { "y": y, "now": y, "push": {}, "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "wait": 0.0, "struck": false, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
-		var move: Vector2 = at - m.was
+		var move: Vector2 = (at - m.was) * (-1.0 if Omens.cold(s) else 1.0)
 		m.was = m.was.lerp(at, minf(1.0, dt * 6.0))
 		m.tall = Art.foe(e, s.realm).tall * _size(e)
 		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
@@ -675,7 +691,7 @@ func _stride(e: Dictionary, m: Dictionary, at: Vector2, dt: float) -> void:
 func _slide(e: Dictionary, m: Dictionary, dt: float) -> float:
 	var by: float = e.y - m.now
 	m.now = float(e.y)
-	if by > BACK or by < -maxf(DASH, dt * Num.N.enemySpeed * 4.0):
+	if (by > BACK and not Omens.cold(s)) or by < -maxf(DASH, dt * Num.N.enemySpeed * 4.0):
 		var far := absf(e.y - m.y)
 		m.push = { "from": m.y, "t": 0.0, "life": clampf(0.32 + far * 0.022, 0.36, 0.85), "far": far, "back": e.y > m.y, "at": m.at, "side": 1.0 if int(e.id) % 2 else -1.0 }
 	if m.push:
@@ -703,7 +719,8 @@ func _bosses() -> void:
 	var w: float = ceilf(s.wave / 10.0) * 10.0
 	if w > 0.0 and w - s.wave <= 2.0: keep.append(Siege.boss_at(s.realm, w).name)
 	for e in s.enemies:
-		if e.get("boss") and not e.dead: keep.append(e.boss)
+		if Siege.big(e) and not e.dead: keep.append(Siege.big(e))
+	for p in J.arr(s.get("plans")): if Omens.strolls(s, p.w) and p.w - s.wave <= 2.0: keep.append(Siege.boss_at(s.realm, p.w + Omens.EARLY).name)
 	for name in keep.duplicate(): keep.append_array([name + " II", name + " III"])
 	if keep == _boss_art: return
 	_boss_art = keep
@@ -863,6 +880,12 @@ func _draw_floor() -> void:
 		if on: _range(pad_art(picked), Siege.trap_reach_of(s, on) if s.slots[picked] == null and not Siege.is_monument(s, on.card.name) else Siege.circle_of(s, on.card.name))
 	if aim and (aim.pad >= 0 or aim.site >= 0):
 		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), Siege.circle_of(s, aim.name))
+	for i in Omens.marked(s): _oval(_floor, pad_art(i), Vector2(23, 15), Color(AIM, 0.6 + 0.4 * beat), 1.6, true)
+	var toy := Omens.toy(s)
+	if toy >= 0: _oval(_floor, pad_art(toy), Vector2(22, 14.5), Color(GOLD, 0.28))
+	if picked >= 0 and s.slots[picked] != null and Omens.other(s, s.slots[picked]) >= 0: _oval(_floor, pad_art(Omens.other(s, s.slots[picked])), Vector2(22, 14.5), Color(GOLD, 0.85), 1.2, true)
+	if aim and Omens.on(s, "smith") and kind == "turret":
+		for i in Omens.anvils(s, aim.name): _oval(_floor, pad_art(i), Vector2(23, 15), Color(GOLD, 0.35 + 0.4 * beat), 1.4, true)
 	for i in ups():
 		_oval(_floor, pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.25 + 0.2 * beat))
 		_oval(_floor, pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.95), 1.3, true)
@@ -911,8 +934,10 @@ func _stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, ti
 func _draw_units() -> void:
 	if s.is_empty(): return
 	var all: Array = []
+	var twin := Omens.twin_spot(s, aim.name, aim.pad, aim.site) if aim else -1
+	if twin >= 0: all.append([pad_art(twin).y + 4.0, _ghost.bind(aim.name, pad_art(twin))])
 	for i in s.slots.size():
-		var at := pad_art(i)
+		var at := _where(i)
 		if s.slots[i] != null: all.append([at.y + 4.0, _draw_turret.bind(i, at)])
 		elif s.back[i] != null and Siege.trap_on(s.back[i]): all.append([at.y + 2.0, _draw_fort.bind(i, at)])
 	for e in Siege.alive(s):
@@ -972,6 +997,27 @@ func _draw_turret(i: int, at: Vector2) -> void:
 	var since: float = (_now - _towers.get(t.uid, -9.0)) * FPS
 	var frame: int = int(piece.idle) + int(since) if since < piece.fire else (int(_now * FPS) + int(t.uid) * 5) % int(piece.idle)
 	_stand(_units, piece, frame, at, 1.0, _dim(i))
+
+
+## Where a turret is drawn: on its pad, or on the way there while two swap places.
+func _where(i: int) -> Vector2:
+	var at := pad_art(i)
+	var m = _moves.get(i)
+	if m == null: return at
+	var t: float = (_now - m.t) / GLIDE
+	if t >= 1.0:
+		_moves.erase(i)
+		return at
+	var from := pad_art(m.from)
+	return from.lerp(at, smoothstep(0.0, 1.0, t)) - Vector2(0, 14.0 * sin(PI * t))
+
+
+## The twin that the turret under your finger will bring.
+func _ghost(name: String, at: Vector2) -> void:
+	var piece := Art.turret(name)
+	_oval(_units, at, Vector2(20, 13), Color(GOLD, 0.9), 1.2, true)
+	if piece.is_empty(): _token(name, at)
+	else: _stand(_units, piece if piece.has("turn") or not piece.has("clips") else piece.clips["i"], 0, at, 1.0, Color(1, 1, 1, 0.55))
 
 
 func _dim(pad: int) -> Color:
@@ -1053,7 +1099,7 @@ func _token(name: String, at: Vector2) -> void:
 
 
 func _draw_foe(e: Dictionary, m: Dictionary) -> void:
-	var deep := Siege.under(s, e)
+	var deep := Siege.under(s, e) and not Omens.away(s, e)
 	var piece: Dictionary = Art.man.foes["Burrow"] if deep else Art.foe(e, s.realm)
 	var frame := int(_now * 6.0 + e.id) % int(piece.frames)
 	var tall: float = piece.tall
@@ -1079,17 +1125,20 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	if Siege.stacks(s, e, "drag") > 0.0: _oval(_units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
 	var on := {}
 	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
-	var size: float = clampf(tall / 22.0, 1.2, 3.0) if e.get("boss") else big * 0.6 if e.get("shard") else big
+	var size: float = clampf(tall / 22.0, 1.2, 3.0) if Siege.big(e) else big * 0.6 if e.get("shard") else big
 	if not deep and on.thorns and on.soak and on.stun: _mark("mire", m.at, size)  # it stands in the mud
 	if m.push and not deep:
 		var t: float = m.push.t / m.push.life
-		var heavy := 0.35 if e.get("boss") else 1.0
+		var heavy := 0.35 if Siege.big(e) else 1.0
 		var hop: float = sin(PI * minf(1.0, t * 1.25)) * clampf(3.0 + m.push.far * 0.3, 4.0, 9.0) * heavy if t < 0.8 else 0.0
 		var lean: float = (clampf((m.at.x - m.push.at.x) * 0.05, -0.5, 0.5) + 0.22 * m.push.side) * (1.0 - t) * heavy * (1.0 if m.push.back else 0.4)
 		_oval(_units, m.at, Vector2(9, 5) * big, Color(0, 0, 0, 0.35))
 		_stand(_units, piece, frame, m.at, big, tint, Vector2(lean, hop))
+	elif Omens.down(s, e):  # on its back, and up again at the end
+		var lies := clampf((e.downUntil - s.t) * 4.0, 0.0, 1.0) * clampf((s.t - e.downUntil + Omens.LIE) * 6.0, 0.0, 1.0)
+		_stand(_units, piece, frame, m.at, big, tint.lerp(Color(0.5, 0.55, 0.65, tint.a), lies), Vector2(1.45 * lies * (1.0 if int(e.id) % 2 else -1.0), 0.0))
 	else: _stand(_units, piece, frame, m.at, big, tint)
-	if deep: return
+	if deep or Omens.away(s, e): return
 	if on.scorch: _mark("scorch", m.at, size)
 	if on.thorns and on.burn: _mark("briarfire", m.at, size)
 	elif on.burn: _mark("burn", m.at, size)
@@ -1187,20 +1236,21 @@ static func figure(id: String) -> Dictionary:
 
 
 func _draw_hero(at: Vector2) -> void:
-	_oval(_units, at, Vector2(22, 13), Color(1.0, 0.8, 0.42, 0.13))
+	var big := Omens.TALL if Omens.on(s, "star") else 1.0
+	_oval(_units, at, Vector2(22, 13) * big, Color(1.0, 0.8, 0.42, 0.13))
 	var since: float = _now - _hero.hit
 	var piece := figure(s.heroId)
 	if s.hero.get("fell"):  # Pell, until they get up
 		var d = piece.get("turn", {}).get("d")
-		if d: _stand(_units, d, roundi(_hero.row * d.rows / 8.0) % int(d.rows) * int(d.cols) + mini(int(d.cols) - 1, _when(d, minf(d.length - 1.0, (_now - _hero.fell) * FPS))), at)
+		if d: _stand(_units, d, roundi(_hero.row * d.rows / 8.0) % int(d.rows) * int(d.cols) + mini(int(d.cols) - 1, _when(d, minf(d.length - 1.0, (_now - _hero.fell) * FPS))), at, big)
 		return
 	var hits: bool = since < HIT_FOR or (since < 1.0 and _hero.walk <= 0.0)
 	var motion := "h" if hits else "w" if _hero.walk > 0.0 else "i"
 	var frame: float = since * FPS if hits else _hero.step if motion == "w" else _now * FPS
 	var sheet = piece.get("turn", {}).get(motion)
 	if sheet and hits: frame += maxf(0.0, sheet.frames[sheet.shot] - 3.0)  # the hit has landed already: no long swing before it
-	if sheet: return _stand(_units, sheet, roundi(_hero.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + _when(sheet, frame), at)
-	_stand(_units, piece.clips[_hero.clip if motion == "w" else motion], int(frame) % 24, at)
+	if sheet: return _stand(_units, sheet, roundi(_hero.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + _when(sheet, frame), at, big)
+	_stand(_units, piece.clips[_hero.clip if motion == "w" else motion], int(frame) % 24, at, big)
 
 
 ## The column of a sheet at a frame of its motion: `frames` says when each one begins.
@@ -1308,7 +1358,7 @@ func _draw_over() -> void:
 	if s.is_empty(): return
 	for e in Siege.alive(s):
 		var m = _seen.get(e.id)
-		if m == null or e.get("boss") or Siege.under(s, e): continue
+		if m == null or Siege.big(e) or Siege.under(s, e): continue
 		var tall: float = Art.foe(e, s.realm).tall * _size(e)
 		var at := px(m.at - Vector2(0, tall + 3.0))
 		var wide := 92.0 if e.get("elite") else 62.0
@@ -1318,9 +1368,10 @@ func _draw_over() -> void:
 			if e.st.has(st) and Siege.stacks(s, e, st) > 0.0: pips.append(st)
 		for i in pips.size(): _over.draw_texture_rect(Art.icon(pips[i]), Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28)), false)
 	for i in s.slots.size(): _draw_pad(i)
+	for i in Omens.marked(s): _swaps(pad_px(i) - Vector2(0, _bob()))
 	for i in ups(): if aim.pad != i: _arrow(pad_px(i) - Vector2(0, _bob()), Look.GREEN)
 	_draw_healing()
-	if Heroes.here(s) and not _flies() and s.hero.hp < s.hero.max: _bar(px(_hero_at() - Vector2(0, 36)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
+	if Heroes.here(s) and not _flies() and s.hero.hp < s.hero.max: _bar(px(_hero_at() - Vector2(0, 36.0 * (Omens.TALL if Omens.on(s, "star") else 1.0))), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	for m in _marks:
 		if m.kind != "num" and m.kind != "word": continue
 		var t: float = m.t / m.life
@@ -1356,6 +1407,16 @@ func _arrow(at: Vector2, color: Color) -> void:
 	for y in [-4.0, 11.0]: _over.draw_polyline(PackedVector2Array([at + Vector2(-14, y), at + Vector2(0, y - 13), at + Vector2(14, y)]), Look.INK, 7.0, true)
 
 
+## Two arrows, over turrets that swap places with the next wave.
+func _swaps(at: Vector2) -> void:
+	_over.draw_circle(at, 37, Look.INK, true, -1.0, true)
+	_over.draw_circle(at, 32, AIM, true, -1.0, true)
+	for side in [-1.0, 1.0]:
+		var tip := at + Vector2(19.0 * side, 8.0 * side)
+		_over.draw_line(tip - Vector2(36.0 * side, 0), tip, Look.INK, 6.0, true)
+		_over.draw_polyline(PackedVector2Array([tip + Vector2(-10.0 * side, -9), tip, tip + Vector2(-10.0 * side, 9)]), Look.INK, 6.0, true)
+
+
 func _draw_pad(i: int) -> void:
 	var t = s.slots[i]
 	var f = s.back[i]
@@ -1363,7 +1424,8 @@ func _draw_pad(i: int) -> void:
 	if on == null: return
 	var at := pad_px(i) + Vector2(0, 13 * k)
 	var parts := []
-	if t: parts = [["damage", _nums.get(i, "")]]
+	if _moves.has(i): return
+	if t: parts = [["damage", _nums.get(i, ""), GOLD if Omens.toy(s) == i else Look.PAPER]]
 	elif Siege.trap_on(f): parts = [["timer", J.s(f.left)]]
 	else: parts = [["asleep", J.s(Siege.waves_to_go(s, f))], ["timer", J.s(f.left)]]
 	var gear: Array = t.equips if t else J.arr(f.get("gear"))
@@ -1400,7 +1462,7 @@ func _row(at: Vector2, parts: Array) -> void:
 	for p in parts:
 		_over.draw_texture_rect(Art.icon(p[0]), Rect2(x, at.y - 16, 32, 32), false)
 		x += 36.0
-		_over.draw_string(Look.bold, Vector2(x, at.y + 11), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Look.PAPER)
+		_over.draw_string(Look.bold, Vector2(x, at.y + 11), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, p[2] if p.size() > 2 else Look.PAPER)
 		x += Look.bold.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 12.0
 
 

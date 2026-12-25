@@ -58,6 +58,8 @@ func _run() -> void:
 	play._show_bonus()
 	await shot("battle-bonus", play.sheet)
 	play.s.sp.picks.clear()
+	for id in Omens.ORDER: if only.is_empty() or "omen-" + id in only: await omen(id)
+	play.d.omen = ""
 	await castle("home-battle", "home")
 	c.pages.home.move_on(c)
 	await shot("home-move-on", c.pop)
@@ -194,6 +196,46 @@ func battle(wave: float) -> void:
 		e.id = 5000.0 + y
 		e.y = y
 		s.enemies.append(e)
+
+
+## A battle under an Omen, at a moment that shows what it does.
+func omen(id: String) -> void:
+	play.d.omen = id
+	play.start_siege()
+	var s: Dictionary = play.s
+	battle(14.0)
+	s.sp.calls = 14.0
+	Siege.refill_plans(s)
+	if id in ["variety", "toy"]: for n in ["Archer Loft", "Archer Loft"]:
+		s.hand.append(Siege.inst(s, n))
+		s.mana = 9.0
+		Siege.play(s, s.hand.size() - 1.0, 1.0)
+	if id == "helping": for e in s.enemies.slice(-2): Siege.damage(s, e, 1e9)
+	if id == "helping": s.t += 0.4
+	if id == "feet": s.om.clock = 18.0
+	if id == "giants":
+		s.enemies.clear()
+		for i in 7:
+			var e := Siege.mob(s, 15.0, s.t)
+			e.merge({ "id": 6000.0 + i, "y": 30.0 + 9.0 * i, "size": 0.65 if i % 3 else 1.5, "foe": "vae:mob" }, true)
+			s.enemies.append(e)
+	if id == "sneak":
+		var e := Siege._big(s, 20.0, 0, Siege.boss_at(s.realm, 20.0))
+		e.merge({ "id": 7000.0, "y": 50.0, "stroll": Siege.boss_at(s.realm, 20.0).name, "ox": 0.0, "atk": 0.0, "spawnAt": s.t }, true)
+		s.enemies.append(e)
+	if id in ["twins", "smith"]:
+		Siege.clear_tower(s, 0.0)
+		Siege.clear_fort(s, 0.0)
+		Siege.clear_tower(s, 3.0)
+		Siege.clear_fort(s, 3.0)
+		var name := "Water Cannon" if id == "twins" else "Tide Lens"
+		play.field.aim = { "name": name, "pad": 0 if id == "twins" else -1, "site": -1, "at": play.field.pad_px(0) }
+	await shot("omen-" + id)
+	play.field.aim = {}
+	if id == "chairs":
+		play._on_hud("omen")
+		await shot("omen-page", play.tip)
+		play.tip.close()
 
 
 func fall(name: String, wave: float) -> void:
