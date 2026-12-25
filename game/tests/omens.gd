@@ -615,6 +615,7 @@ func prizes() -> void:
 		ok("Prizes: three relics to choose from", three.size() == 3 and three == Prizes.relic_offer(d) and not three.any(func(id): return d.omens.relics.has(id)))
 		Prizes.take_relic(d, three[0])
 	ok("Prizes: both come along", d.omens.carry.size() == 2 and Prizes.relic_offer(d).is_empty())
+	ok("Prizes: none that spoils a siege from the start", not Prizes.pool(d).any(func(id): return Prizes.NEVER.has(id)) and Prizes.NEVER.all(func(id): return Spoils.HEIR.has(id)))
 	d.omens.relics = ["coin", "spyglass", "feather", "lantern"]
 	d.omens.carry = ["coin", "spyglass", "feather"]
 	Prizes.swap(d, "lantern")

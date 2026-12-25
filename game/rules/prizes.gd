@@ -1,5 +1,5 @@
 class_name Prizes
-## What Omens leave behind between sieges (Wayne, 2026-12-25). Before every siege from the third on you may pick one of 3 new Omens, or the
+## What Omens leave behind between sieges. Before every siege from the third on you may pick one of 3 new Omens, or the
 ## last one again as long as its final mark isn't reached. Each Omen has 5 marks: waves cleared past the start of the siege. A mark
 ## pays once in a life. Relics won this way come along into every siege. A reincarnation clears it all.
 
@@ -85,7 +85,8 @@ static func pool(d: Dictionary) -> Array:
 	return open.filter(func(id): return not NEVER.has(id) and not d.omens.relics.has(id))
 
 
-const NEVER := []
+## Not worth carrying from the first wave on: without a new card each wave a siege ends far sooner, and with the Crown easy waves could never be skipped again.
+const NEVER := ["hungry", "sunken"]
 
 
 static func _win_relic(d: Dictionary) -> void:
