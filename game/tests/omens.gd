@@ -88,7 +88,7 @@ func payday() -> void:
 		call_(s)
 		got.append(s.mana)
 		s.mana = 0.0
-	ok("Payday: nothing, nothing, three waves' worth", got == [0.0, 0.0, 6.0, 0.0, 0.0, 6.0])
+	ok("Payday: nothing, nothing, three waves' worth and 1 more", got == [0.0, 0.0, 7.0, 0.0, 0.0, 7.0])
 	Siege.salvage(s, 0)
 	ok("Payday: a discard pays at once", s.mana == Siege.salvage_mana(s))
 	Siege.gain_mana(s, 50.0)
@@ -106,7 +106,7 @@ func helping() -> void:
 	var s := siege("helping")
 	call_(s)
 	s.queue = []
-	var e := foe(s, { "y": 60.0, "wave": 1.0, "carry": true, "shatter": 2.0 })
+	var e := foe(s, { "y": 60.0, "wave": 1.0, "carry": true, "shatter": 2.0, "again": true })
 	Siege.apply(s, e, "soak", 3.0, -9.0)
 	var xp: float = s.xp
 	Siege.damage(s, e, 1e9)
@@ -122,7 +122,13 @@ func helping() -> void:
 	ok("Second Helping: then it walks on, still Soaked", e.y < y and Siege.stacks(s, e, "soak") > 0.0)
 	Siege.damage(s, e, 1e9)
 	ok("Second Helping: the second time it is dead and pays once", e.dead and s.kills == 1.0 and s.xp > xp and s.queue.size() == 2)
-	ok("Second Helping: what comes out of it gets up too", not s.queue[0].get("risen"))
+	ok("Second Helping: of the two that come out, one gets up", s.queue.filter(func(x): return x.get("again")).size() == 1)
+	var plain_foe := foe(s, { "y": 50.0, "again": false })
+	Siege.damage(s, plain_foe, 1e9)
+	ok("Second Helping: every other enemy stays down", plain_foe.dead)
+	s.bossKills = []
+	var all := range(10).map(func(_i): return Siege.mob(s, 5.0, s.t))
+	ok("Second Helping: it is every other one", range(1, 10).all(func(i): return all[i].again != all[i - 1].again))
 	var b := foe(s, { "boss": "Skerrow", "y": 50.0, "wave": 10.0 })
 	Siege.damage(s, b, 1e9)
 	ok("Second Helping: a boss gets up, and is still there for the call button", not b.dead and Siege.boss_alive(s) and s.bossKills.is_empty())
@@ -132,7 +138,7 @@ func helping() -> void:
 	# Thorns knock it down with the very blow that takes the turret
 	s = siege("helping")
 	put(s, "Archer Loft", 0.0)
-	e = foe(s, { "hp": 0.001, "atk": 1e12 })
+	e = foe(s, { "hp": 0.001, "atk": 1e12, "again": true })
 	for up in range(5, 95):
 		e.y = float(up)
 		if RealmMap.gap(Siege.ep(s, e), Siege.pad_at(s, 0), Num.N.laneWidth) < Num.N.contact * 0.5: break
@@ -142,7 +148,7 @@ func helping() -> void:
 	run(s, 0.3)
 	ok("Second Helping: its last blow still counts", s.slots[0] == null and e.get("risen") and not e.dead)
 	s = siege("helping")
-	e = foe(s, { "y": 60.0 })
+	e = foe(s, { "y": 60.0, "again": true })
 	s.road = { "1": Siege.road_left(s) }
 	var was := Siege.road_done(s)
 	Siege.damage(s, e, 1e9)
@@ -258,7 +264,7 @@ func giants() -> void:
 		ok("Giants and Mice: %d enemies, as shown" % small.size(), s.queue.filter(func(e): return not e.get("boss")).size() == p.mobs)
 		var hp: float = small.reduce(func(a, e): return a + e.max / (Num.N.rangedHp if e.get("ranged") else 1.0), 0.0)
 		var part: float = small.size() / p.mobs
-		ok("Giants and Mice: together as strong as ever", is_equal_approx(hp, norm * Num.mobs_in(s.wave) * part * Omens.TOUGH))
+		ok("Giants and Mice: together a tenth weaker", is_equal_approx(hp, norm * Num.mobs_in(s.wave) * part * Omens.TOUGH * Omens.SLIM))
 		ok("Giants and Mice: and worth as much", is_equal_approx(small.reduce(func(a, e): return a + e.pay, 0.0), Num.mobs_in(s.wave) * part))
 		if s.wave == 10.0: ok("Giants and Mice: a boss is as under any Omen", is_equal_approx(s.queue.filter(func(e): return e.get("boss"))[0].max, plain_.queue.filter(func(e): return e.get("boss"))[0].max * Omens.TOUGH))
 	ok("Giants and Mice: a head start pays the same", Siege.ahead_mana(20.0) == 40.0)
