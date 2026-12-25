@@ -149,6 +149,28 @@ func _run() -> void:
 	await tap(find("Free pack", c.foot))
 	await tap(find("Done", c.foot))
 	ok("back to the pack", find("Done", c.foot) == null)
+	# a realm boss gives its packs once, and never again after that
+	d.meta.freePack = false; d.bosses = ["Skerrow", "Drownmother"]; d.packsPaid = []
+	ok("10 packs for a realm boss, none for a mini-boss", Dynasty.boss_packs(d) == Meta.BOSS_PACKS and d.meta.wonPacks == Meta.BOSS_PACKS)
+	ok("only once", Dynasty.boss_packs(d) == 0.0 and d.meta.wonPacks == Meta.BOSS_PACKS)
+	d.bosses.append("Solmara")
+	ok("the next realm boss pays too", Dynasty.boss_packs(d) == Meta.BOSS_PACKS and d.meta.wonPacks == 2.0 * Meta.BOSS_PACKS)
+	d.meta.wonPacks = 10.0
+	var kept: Dictionary = J.parse(J.json(d))
+	ok("a save keeps them", Dynasty.load_dynasty(J.json(kept)).meta.wonPacks == 10.0)
+	for part in ["wonPacks", "freePack"]: kept.meta.erase(part)
+	kept.erase("packsPaid")
+	ok("an old save gets its packs", Dynasty.load_dynasty(J.json(kept)).meta.wonPacks == 2.0 * Meta.BOSS_PACKS)
+	var sparks: float = d.embers
+	var packs: float = d.meta.packs
+	c.go("packs:rising-tide")
+	await tap(find("Free pack", c.foot))
+	ok("one won pack opens free", d.meta.wonPacks == 9.0 and d.meta.packs == packs + 1.0 and d.embers == sparks)
+	await tap(find("Done", c.foot))
+	await tap(find("9×  Free", c.foot))
+	ok("the rest open at one tap", d.meta.wonPacks == 0.0 and d.meta.packs == packs + 10.0 and d.embers == sparks)
+	await tap(find("Done", c.foot))
+	ok("then packs cost Sparks again", find("Free pack", c.foot) == null)
 	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:missions", "book:deeds", "book:foes", "book:story"]:
 		c.go(where)
 		await wait()

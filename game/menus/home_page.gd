@@ -73,7 +73,8 @@ static func waiting(c: Castle) -> Array:
 	var d := c.d
 	var m: Dictionary = d.meta
 	var out := []
-	if Castle.tab_open(d, "packs") and m.freePack: out.append(["spoils", "Free pack", "Open", c.go.bind("packs:")])
+	var packs := Meta.free_packs(m)
+	if Castle.tab_open(d, "packs") and packs: out.append(["spoils", "Free pack" if packs == 1.0 else "%s free packs" % J.s(packs), "Open", c.go.bind("packs:")])
 	var free := Meta.points_free(m, d.level)
 	if Castle.part_open(d, "skills") and free > 0.0: out.append(["skills", "1 skill point" if free == 1.0 else "%s skill points" % J.s(free), "Spend", c.go.bind("lab:skills")])
 	if can_research(d): out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])

@@ -103,6 +103,7 @@ static func new_dynasty() -> Dictionary:
 		"lineOffer": null,
 		"run": "",
 		"gemsPaid": [],
+		"packsPaid": [],
 		"realmBest": [],
 		"led": Ledger.new_led_book(),
 		"deeds": {},
@@ -215,7 +216,9 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	var deeds: Array = Deeds.check_deeds(d, s)
 	Missions.check(d, s)
 	Missions.refresh(d)
-	return { "line": line, "levelsGained": levels_gained, "xp": xp, "embers": embers, "wave": s.wave, "newBest": new_best, "realmOpened": realm_opened, "gems": gems, "gemFor": gem_for, "deeds": deeds, "shards": shards }
+	var end := { "line": line, "levelsGained": levels_gained, "xp": xp, "embers": embers, "wave": s.wave, "newBest": new_best, "realmOpened": realm_opened, "gems": gems, "gemFor": gem_for, "deeds": deeds, "shards": shards }
+	if not Siege.one_pace: end.packs = boss_packs(d)
+	return end
 
 
 ## Gems a siege earns: the first kill of each mini-boss 5, of each realm boss 25, plus 25 for clearing the realm the
@@ -235,6 +238,18 @@ static func gem_milestones(d: Dictionary, s: Dictionary) -> Dictionary:
 			gems += GEMS.miniBoss
 			gem_for.append(b)
 	return { "gems": gems, "gemFor": gem_for }
+
+
+## Free packs for every realm boss beaten and not paid for yet; returns how many were added. packsPaid stays in the save, so
+## a boss never pays twice, not even after reincarnating.
+static func boss_packs(d: Dictionary) -> float:
+	var won := 0.0
+	for b in Siege.REALM_BOSS:
+		if not d.bosses.has(b) or d.packsPaid.has(b): continue
+		d.packsPaid.append(b)
+		won += Meta.BOSS_PACKS
+	d.meta.wonPacks += won
+	return won
 
 
 ## The leaderboard's second number: highest realm reached × 1000 + the best wave in it.
@@ -418,6 +433,7 @@ static func load_dynasty(from_slot = null) -> Dictionary:
 				for n in J.vals(d.decrees.get("bonus")): if n is float: out.meta.shards += n
 			out.erase("decrees")
 			rename_old(out)
+			boss_packs(out)  # saves from before realm bosses gave packs
 			return out
 	return new_dynasty()
 

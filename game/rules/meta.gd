@@ -14,6 +14,8 @@ static var THEMES: Array
 ## Ten packs at once cost nine.
 static var PACK_BUNDLE: float
 static var BUNDLE_FREE: float
+## Free packs for the first win over each realm boss.
+const BOSS_PACKS := 10.0
 static var SHARD_VALUE: Dictionary
 static var RARITY_FACTOR: Dictionary
 # ---------------- rotating offer ----------------
@@ -63,7 +65,7 @@ static func boot() -> void:
 #   /** permanent rank per card, 1 to 3 */ ranks: Record<string, number>;
 #   shards: number;
 #   /** packs opened per theme since the last Rare in it */ dry: Record<string, number>;
-#   packs: number; freePack: boolean;
+#   packs: number; freePack: boolean; /** free packs won from realm bosses, not opened yet */ wonPacks: number;
 #   /** the deck for the next siege (30 cards) */ deck: string[];
 #   offer: { day: string; cards: { name: string; price: number; sold: boolean }[] } | null;
 #   skills: Record<string, number>; paidRespecs: number; freeRespec: boolean;
@@ -87,6 +89,7 @@ static func new_meta() -> Dictionary:
 		"dry": {},
 		"packs": 0.0,
 		"freePack": false,
+		"wonPacks": 0.0,
 		"deck": J.slice(Cards.STARTER_DECK),
 		"offer": null,
 		"skills": {},
@@ -123,6 +126,11 @@ static func theme_complete(m: Dictionary, theme: String) -> bool:
 
 static func has_line(m: Dictionary, name: String) -> bool:
 	return m.bloodlines.has(name)
+
+
+## Packs that can be opened now for nothing: the gift of the first castle and those won from realm bosses.
+static func free_packs(m: Dictionary) -> float:
+	return m.wonPacks + (1.0 if m.freePack else 0.0)
 
 
 ## Price of n packs (Shard Hoarder: +15%).

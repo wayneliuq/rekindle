@@ -152,7 +152,7 @@ static func waits(dy: Dictionary, id: String) -> String:
 	if not tab_open(dy, id): return ""
 	var m: Dictionary = dy.meta
 	match id:
-		"packs": return "Free" if m.freePack else ""
+		"packs": return "Free" if Meta.free_packs(m) else ""
 		"deck": return Parts.DOT if DeckPage.met(dy) else ""
 		"lab":
 			return Parts.DOT if part_waits(dy, "skills") or part_waits(dy, "research") else ""
