@@ -123,12 +123,39 @@ func kits(c: Castle, d: Dictionary) -> void:
 	ok("three of each card at most", Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 3.0) and not Meta.hero_price(m, "garrow"))
 
 
+## The Dare: a button of a finger's size beside the next waves; one tap turns it on, another off, and one too early explains.
+func dare() -> void:
+	var s: Dictionary = play.s
+	var before := [s.sp.cfg, s.sp.dareNext, s.wave]
+	s.sp.cfg = J.mix([s.sp.cfg, { "dare": true }])
+	s.wave = 1.0
+	s.sp.dareNext = 0.0
+	play.refresh()
+	await wait()
+	var r: Rect2 = play.hud.zone("dare")
+	ok("the Dare is large enough for a finger", r.size.x >= 132.0 and r.size.y >= 96.0)
+	ok("the Dare sits in the row of the next waves and covers no other button", absf(r.get_center().y - play.hud.zone("next").get_center().y) < 12.0 and ["next", "call", "mana", "health"].all(func(z): return not r.grow(-1).intersects(play.hud.zone(z))))
+	for on in [true, false]:
+		play.hud.tapped.emit("dare")
+		ok("a tap turns the Dare %s" % ("on" if on else "off"), s.sp.dareOn == on)
+	s.sp.dareNext = 6.0
+	play.hud.tapped.emit("dare")
+	ok("a Dare too early explains", not s.sp.dareOn and play.tip.visible)
+	play.tip.close()
+	s.sp.cfg = before[0]
+	s.sp.dareNext = before[1]
+	s.wave = before[2]
+	play.refresh()
+	await wait()
+
+
 func _run() -> void:
 	await wait()
 	play = current_scene
 	Prefs.v.calm = true
 	var c: Castle = play.castle
 	play.skip_lessons()
+	await dare()
 	await keywords()
 	var d: Dictionary = play.d
 	d.level = 24.0; d.sieges = 6.0; d.embers = 5000.0; d.meta.emberEarned = 5000.0; d.meta.realms = 3.0; d.meta.shards = 90.0

@@ -199,13 +199,16 @@ func _dock() -> void:
 	if s.fort.shield > 0.0: draw_style_box(Look.box(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
 	_t(r.get_center() + Vector2(0, 13), "%s / %s" % [Look.short(s.fort.hp), Look.short(s.fort.max)], 36, Color.WHITE, null, 1)
 	_put(Rect2(0, y + 10, size.x, 76), "health")
-	_waves(y + 92)
+	var right := size.x - Look.EDGE
+	if s.sp.cfg and s.sp.cfg.get("dare"): right -= 236.0 + 16.0
+	_waves(y + 104, right)
+	if right < size.x - Look.EDGE: _dare(Rect2(right + 16, y + 88, 236, 86))
 	_mana(Vector2(Look.EDGE, y + 186))
-	_call(Rect2(size.x - Look.EDGE - 470, y + 170, 470, 158))
+	_call(Rect2(size.x - Look.EDGE - 470, y + 190, 470, 142))
 
 
 ## The next waves: what is special about each. Orange means one of your Traps is strong against it.
-func _waves(y: float) -> void:
+func _waves(y: float, right: float) -> void:
 	var have := {}
 	for f in s.back:
 		if f != null: have[Siege.sign_of(s, f.card.name)] = true
@@ -228,12 +231,28 @@ func _waves(y: float) -> void:
 		elif p.boss: color = Look.CORAL
 		var lead := J.s(p.w)
 		var w := Look.bold.get_string_size(lead, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + Look.text.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 44
-		if x + w > size.x - 20.0: break
+		if x + w > right: break
 		draw_style_box(Look.box(Color(Look.SLATE, 0.75 if n == 0 else 0.4), Color.TRANSPARENT, 0, 14), Rect2(x, y, w, 54))
 		var lw := _t(Vector2(x + 14, y + 38), lead, 30, Look.GOLD if n == 0 else Look.DIM)
 		_t(Vector2(x + 28 + lw, y + 38), words, 30, color, Look.text)
 		x += w + 12
-	_put(Rect2(0, y - 4, size.x, 66), "next")
+	_put(Rect2(0, y - 16, right, 82), "next")
+
+
+## The Dare makes the next wave harder, so its button ends the row of the next waves. Coral while on, faded until the next one.
+func _dare(r: Rect2) -> void:
+	var on: bool = s.sp.dareOn
+	var can: bool = on or Spoils.can_dare(s)
+	var fill := Color("c8553c") if on else Look.SLATE
+	if not can: fill = Color(Look.SLATE, 0.35)
+	elif _held == "dare": fill = fill.darkened(0.18)
+	draw_style_box(Look.box(fill, Look.GOLD if on else Color.TRANSPARENT, 4 if on else 0, 22), r)
+	var words := "Dared" if on else "Dare"
+	var wide := 58.0 + Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+	var at := r.get_center() - Vector2(wide * 0.5, 0)
+	_i("dare", at + Vector2(0, -24), 48, Color(1, 1, 1, 1.0 if can else 0.35))
+	_t(at + Vector2(58, 15), words, 44, Color(Look.PAPER, 1.0 if can else 0.4))
+	_put(r.grow_individual(8, 2, Look.EDGE, 12), "dare")
 
 
 ## Mana as gems, then the Affinity ring, the deck and what else can be tapped.
@@ -277,12 +296,6 @@ func _mana(at: Vector2) -> void:
 	for i in s.sp.flasks.size():
 		_pic(Art.spoil("flask", s.sp.flasks[i]), Vector2(x, y + 2), 60)
 		_put(Rect2(x - 8, y - 8, 72, 84), "flask:%d" % i)
-		x += 74
-	if s.sp.cfg and s.sp.cfg.get("dare"):
-		var can: bool = s.sp.dareOn or Spoils.can_dare(s)
-		if s.sp.dareOn: draw_style_box(Look.box(Color(Look.CORAL, 0.35), Look.CORAL, 3, 16), Rect2(x - 6, y - 2, 68, 68))
-		_i("dare", Vector2(x, y + 4), 56, Color.WHITE if can else Color(1, 1, 1, 0.35))
-		_put(Rect2(x - 8, y - 8, 72, 84), "dare")
 		x += 74
 	if s.sp.heirs:
 		_pic(Art.spoil("relic", s.sp.heirs[-1]), Vector2(x - 6, y + 2), 60)  # the newest one
