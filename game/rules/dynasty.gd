@@ -64,9 +64,9 @@ static func boot() -> void:
 #   /** levels were tripled (2026-12-14): saves without this flag have their level ×3 on load */ lv3?: boolean;
 #   /** Muster: per realm, the wave the last heir fell at and the level it fought with */ lastFall?: Record<number, { wave: number; level: number }>;
 #   /** the Chronicle (spec 01-chronicle): the Ledger, deed tiers done, tiers waiting for Claim, tiers claimed so far,
-#    *  deed perks, titles and looks earned (and the ones shown), Foe-sense foes, Decrees, past dynasties, recent deeds */
+#    *  deed perks, titles and looks earned (and the ones shown), Foe-sense foes, Missions, past dynasties, recent deeds */
 #   led: LedBook; deeds: Record<string, number>; claim: string[]; claims: number; perks: string[]; titles: string[]; title: string;
-#   looks: string[]; look: string; foeSense: string[]; decrees: Decrees; houses: HouseSum[]; founded: number; foundLine: string; deedLog: string[];
+#   looks: string[]; look: string; foeSense: string[]; missions: Missions; houses: HouseSum[]; founded: number; foundLine: string; deedLog: string[];
 # };
 
 # One finished dynasty, for the Chronicle's Houses page.
@@ -114,7 +114,7 @@ static func new_dynasty() -> Dictionary:
 		"looks": [],
 		"look": "",
 		"foeSense": [],
-		"decrees": Deeds.new_decrees(),
+		"missions": Missions.fresh(),
 		"houses": [],
 		"founded": 984.0,
 		"foundLine": "",
@@ -213,7 +213,8 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	d.castleIx = 0.0 if realm_opened else fmod((d.castleIx + 1.0), (J.at(CASTLES_BY_REALM, d.realm) if J.at(CASTLES_BY_REALM, d.realm) != null else CASTLES).size())
 	d.year += 3.0 + (fmod(seed_, 5.0))
 	var deeds: Array = Deeds.check_deeds(d, s)
-	Deeds.refresh_decrees(d)
+	Missions.check(d, s)
+	Missions.refresh(d)
 	return { "line": line, "levelsGained": levels_gained, "xp": xp, "embers": embers, "wave": s.wave, "newBest": new_best, "realmOpened": realm_opened, "gems": gems, "gemFor": gem_for, "deeds": deeds, "shards": shards }
 
 
@@ -412,7 +413,10 @@ static func load_dynasty(from_slot = null) -> Dictionary:
 				out.lv3 = true
 			if d.get("led") == null:
 				backfill_chronicle(out)  # saves from before the Chronicle: credit what the save already knows
-			out.decrees = J.mix([Deeds.new_decrees(), J.nn(d.get("decrees"), {})])
+			out.missions = Missions.restore(d.get("missions"))
+			if d.get("decrees") is Dictionary:  # saves from before Missions: pay what Royal Decrees still owed on unclaimed deeds
+				for n in J.vals(d.decrees.get("bonus")): if n is float: out.meta.shards += n
+			out.erase("decrees")
 			rename_old(out)
 			return out
 	return new_dynasty()

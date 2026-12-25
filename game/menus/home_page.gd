@@ -77,6 +77,8 @@ static func waiting(c: Castle) -> Array:
 	var free := Meta.points_free(m, d.level)
 	if Castle.part_open(d, "skills") and free > 0.0: out.append(["skills", "1 skill point" if free == 1.0 else "%s skill points" % J.s(free), "Spend", c.go.bind("lab:skills")])
 	if can_research(d): out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])
+	var done := Missions.waiting(d)
+	if done: out.append(["chronicle", "Mission done" if done.size() == 1 else "%d missions done" % done.size(), "Claim", func(): c.pages.book._claim_missions(c, done)])
 	if d.claim: out.append(["chronicle", "Deed done" if d.claim.size() == 1 else "%d deeds done" % d.claim.size(), "Claim", func(): c.pages.book._claim(c, d.claim.duplicate())])
 	if Castle.tab_open(d, "deck"):
 		var up: Array = m.owned.keys().filter(func(n):

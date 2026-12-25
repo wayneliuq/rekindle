@@ -111,6 +111,7 @@ func refresh() -> void:
 ## ranks work at once in the siege being fought; a changed deck comes with the next castle.
 func changed() -> void:
 	Deeds.check_deeds(d)
+	Missions.check(d, null if play.ended else play.s)
 	play.study()
 	play.save()
 	renew()
@@ -154,7 +155,7 @@ static func waits(dy: Dictionary, id: String) -> String:
 		"packs": return "Free" if m.freePack else ""
 		"lab":
 			return Parts.DOT if part_waits(dy, "skills") or part_waits(dy, "research") else ""
-		"book": return Parts.DOT if dy.claim else ""
+		"book": return Parts.DOT if dy.claim or Missions.waiting(dy) else ""
 		"home": return Parts.DOT if Dynasty.can_reincarnate(dy) else ""
 	return ""
 

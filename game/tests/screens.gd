@@ -72,7 +72,7 @@ func _run() -> void:
 	await shot("deck-card", c.pop)
 	await castle("packs", "packs:")
 	await castle("pack", "packs:rising-tide")
-	c.pages.packs._open(c, 1)
+	c.pages.packs._open(c, 1, "rising-tide")
 	await shot("pack-opened")
 	await castle("skills", "lab:skills")
 	await castle("research", "lab:research")
@@ -83,6 +83,7 @@ func _run() -> void:
 	await shot("skill", c.pop)
 	c.pages.lab._project(c, "Masonry")
 	await shot("project", c.pop)
+	await castle("missions", "book:missions")
 	await castle("deeds", "book:deeds")
 	await castle("enemies", "book:foes")
 	await castle("story", "book:story")
@@ -133,7 +134,12 @@ func rich() -> void:
 	for f in Deeds.FOES.slice(0, 5): d.led.life["k:" + f.id] = 120.0
 	d.led.life["b:" + Deeds.FOES[0].id] = 1.0
 	Deeds.check_deeds(d)
-	Deeds.refresh_decrees(d, J.now())
+	d.led.life["b"] = 4.0
+	Missions.refresh(d)
+	for won in [d.missions.daily[0], d.missions.weekly[1]]: won.have = Missions.MISSION[won.id].n
+	d.missions.daily[1].have = Missions.MISSION[d.missions.daily[1].id].n - 1.0
+	d.missions.weekly[0].have = 7.0
+	Missions.check(d)
 	d.lastSeen = J.now()
 
 

@@ -380,13 +380,14 @@ func check_research() -> void:
 		Dynasty.save_dynasty(d)
 
 
-## Deeds reached in this siege, looked at whenever a wave is called.
+## Deeds and missions reached in this siege, looked at whenever a wave is called.
 func _check_deeds() -> void:
 	for k in Deeds.check_deeds(d, s):
 		var key: Dictionary = Deeds.parse_key(k)
 		var x: Dictionary = Deeds.DEED[key.id]
 		_news.append(["chronicle", "Secret deed: " + x.name if x.get("secret") else Deeds.tier_name(x, key.tier)])
-	Deeds.refresh_decrees(d, J.now(), s)
+	for m in Missions.check(d, s): _news.append(["chronicle", "Mission done: " + Missions.text(m)])
+	Missions.refresh(d, s)
 
 
 ## One short line at a time, over the fortress wall.
@@ -547,7 +548,7 @@ func _on_hud(what: String) -> void:
 			flash("Autoplay on" if d.autoplay else "Autoplay off", "Plays a card every %d seconds" % roundi(Num.N.autoplayEvery / s.eff.autoRate) if d.autoplay else "")
 		"pause": paused = not paused
 		"menu": castle.open()
-		"decrees": castle.open("book:deeds")
+		"missions": castle.open("book:missions")
 		"bonus": _show_bonus()
 		"dare":
 			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off", "Next wave, enemies have double health and one trait. Clear that wave to choose a spoil." if s.sp.dareOn else "")
@@ -595,10 +596,10 @@ func _explain_counter(what: String) -> void:
 
 
 func explain_wallet(what: String) -> void:
-	if what == "shards": explain("%s Shards" % J.loc(floorf(d.meta.shards)), ["Shards rank your cards up.", "You get them from deeds, and from any copy of a card past the third."])
+	if what == "shards": explain("%s Shards" % J.loc(floorf(d.meta.shards)), ["Shards rank your cards up.", "You get them from deeds and weekly missions, and from any copy of a card past the third."])
 	else:
 		var more := ["[b]+%s[/b] more when this siege ends." % Look.short(floorf(s.embers))] if not ended and s.embers >= 1.0 else []
-		explain("%s Sparks" % J.loc(floorf(d.embers)), ["Sparks buy card packs, ranks and research. You earn them by killing enemies and while you're away."] + more)
+		explain("%s Sparks" % J.loc(floorf(d.embers)), ["Sparks buy card packs, ranks and research. You earn them by killing enemies, from missions and while you're away."] + more)
 
 
 func explain(title: String, lines: Array) -> void:

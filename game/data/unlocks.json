@@ -11,14 +11,15 @@
   "hint": "Finish your first siege"
  },
  {
-  "id": "decrees",
-  "name": "Decrees",
-  "blurb": "Three deeds shown on the battle screen that pay extra Shards.",
+  "id": "missions",
+  "name": "Missions",
+  "blurb": "Three daily and three weekly missions that pay Sparks and Shards.",
   "when": {
-   "claims": 5
+   "derived": "heirs",
+   "n": 2
   },
   "kind": "feature",
-  "hint": "Claim 5 deeds"
+  "hint": "Finish 2 sieges"
  },
  {
   "id": "spoils",
