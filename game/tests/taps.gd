@@ -110,11 +110,12 @@ func _run() -> void:
 	await tap(find("Free pack", c.foot))
 	await tap(find("Done", c.foot))
 	ok("back to the pack", find("Done", c.foot) == null)
-	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:deeds", "book:foes", "book:story"]:
+	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:missions", "book:deeds", "book:foes", "book:story"]:
 		c.go(where)
 		await wait()
 		ok("no joined words on " + where, not c.find_children("*", "Label", true, false).any(func(l): return l.text.contains(" · ")) and not c.find_children("*", "RichTextLabel", true, false).any(func(l): return l.text.contains(" · ")))
 	await claims(c)
+	await missions(c)
 	c.go("home")
 	await wait()
 	await tap(find("Next castle", c.foot))
@@ -164,29 +165,24 @@ func promised(n: Node) -> float:
 	return 0.0
 
 
-## What the Chronicle promises beside Claim is what the pop-up says and what the wallet gets: every tier of every deed, alone,
-## under a Royal Decree, and all tiers at once.
+## What the Chronicle promises beside Claim is what the pop-up says and what the wallet gets: every tier of every deed, alone
+## and all tiers at once.
 func claims(c: Castle) -> void:
 	var d: Dictionary = play.d
 	var book: BookPage = c.pages.book
-	var was := [d.claim, d.decrees, d.deeds]
+	var was := [d.claim, d.deeds]
 	var wrong := []
 	for x in Deeds.ALL_DEEDS:
 		var all: Array = range(1, x.tiers.size() + 1).map(func(n): return Deeds.key_of(x.id, float(n)))
 		for keys in all.map(func(k): return [k]) + [all]:
-			for royal in [false, true]:
-				d.decrees = Deeds.new_decrees()
-				if royal: d.decrees.slots[0] = keys[0]
-				var before := promised(_row(book, d, keys))
-				if royal: Deeds.decree_done(d, keys[0], J.now())
-				d.claim = keys.duplicate()
-				var row := promised(_row(book, d, keys))
-				var had: float = d.meta.shards
-				book._claim(c, keys)
-				if before != row or row != promised(c.pop._box) or row != d.meta.shards - had: wrong.append("%s%s" % [keys, " with a Decree" if royal else ""])
+			var before := promised(_row(book, keys))
+			d.claim = keys.duplicate()
+			var row := promised(_row(book, keys))
+			var had: float = d.meta.shards
+			book._claim(c, keys)
+			if before != row or row != promised(c.pop._box) or row != d.meta.shards - had: wrong.append(keys)
 	ok("every deed pays what the Chronicle says %s" % [wrong], wrong.is_empty())
 	# the row itself: two tiers wait while a bigger third one is next
-	d.decrees = Deeds.new_decrees()
 	c.pop.close()
 	c.go("book:deeds")
 	d.deeds = { "line": 2.0 }
@@ -197,11 +193,37 @@ func claims(c: Castle) -> void:
 	await tap(find("Claim", c._page))
 	ok("Claim on a deed pays its finished tiers", c.pop.visible and promised(c.pop._box) == 8.0 and d.meta.shards - had == 8.0 and book._waiting(d, "line").is_empty())
 	c.pop.close()
-	d.claim = was[0]; d.decrees = was[1]; d.deeds = was[2]
+	d.claim = was[0]; d.deeds = was[1]
 	c.go("home")
 
 
-func _row(book: BookPage, d: Dictionary, keys: Array) -> Control:
-	var r := book._reward(d, keys)
+## Missions: Swap once a day, Claim pays what stands beside the button, the castle page claims all that wait.
+func missions(c: Castle) -> void:
+	var d: Dictionary = play.d
+	c.go("book:missions")
+	await wait()
+	await tap(find("Swap", c._page))
+	ok("one swap a day", d.missions.swap > 0.0 and find("Swap", c._page) == null)
+	for m in d.missions.daily + d.missions.weekly: m.have = Missions.MISSION[m.id].n
+	d.missions.daily[1].have = 0.0
+	c.changed()
+	await wait()
+	var had := [d.embers, d.meta.shards]
+	await tap(find("Claim", c._page))
+	ok("Claim pays one mission", [100.0, 500.0].has(roundf(d.embers - had[0])) and d.missions.weekly.filter(func(m): return m.paid).size() + d.missions.daily.filter(func(m): return m.paid).size() == 1)
+	c.pop.close()
+	had = [d.embers, d.meta.shards, Missions.waiting(d)]
+	var due := [0.0, 0.0]
+	for w in had[2]: due = [due[0] + Missions.PAY[w[0]].sparks, due[1] + Missions.PAY[w[0]].shards]
+	c.go("home")
+	await wait()
+	HomePage.waiting(c).filter(func(w): return w[1].contains("mission") or w[1].contains("Mission"))[0][3].call()
+	await wait()
+	ok("the castle page claims all that wait (%d)" % had[2].size(), had[2].size() == 4 and is_equal_approx(d.embers - had[0], due[0]) and d.meta.shards - had[1] == due[1] and Missions.waiting(d).is_empty())
+	c.pop.close()
+
+
+func _row(book: BookPage, keys: Array) -> Control:
+	var r := book._reward(keys)
 	r.queue_free()
 	return r

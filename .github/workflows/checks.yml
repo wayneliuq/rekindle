@@ -55,6 +55,7 @@ jobs:
           - battle.gd
           - evolve.gd
           - words.gd
+          - missions.gd
           - pace.gd
           - cloud.gd
           - saves.gd
