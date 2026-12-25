@@ -14,6 +14,8 @@ var cards: Array = []  ## uid + what CardFace shows, in order
 var front := -1.0  ## the card held up
 var out := -1.0  ## the card pulled out of the hand
 var lifted := -1.0  ## a card held up for the player to take
+var dealt := {}  ## uid -> { at, wait }: where a new card comes from, and after how many seconds (card_moves.gd)
+var deck := Callable()  ## where the deck is on the screen; a new card comes from there if nothing else is known
 var _faces := {}
 var _from := Vector2.ZERO
 var _mode := ""  ## "", down, slide, drag
@@ -28,15 +30,15 @@ func set_cards(list: Array) -> void:
 		if f == null:
 			f = CardFace.new()
 			f.set_width(250)
-			f.position = Vector2(size.x + 60, 60)  # new cards are dealt in from the deck's side
-			f.scale = Vector2.ONE * 0.4
-			f.set_meta("new", true)
+			f.visible = false
+			f.set_meta("deal", dealt.get(c.uid, { "at": deck, "wait": 0.0 }).duplicate())
 			add_child(f)
 		f.show_card(c)
 		here[c.uid] = f
 	for uid in _faces:
 		if not here.has(uid): _faces[uid].queue_free()
 	_faces = here
+	dealt.clear()
 	if not here.has(front): front = -1.0
 	if not here.has(out): out = -1.0
 
@@ -55,6 +57,7 @@ func _process(dt: float) -> void:
 	for i in cards.size():
 		var f: CardFace = _faces[cards[i].uid]
 		var to := _spot(i)
+		if not f.visible and not _deal(f, to, dt): continue
 		var up: bool = cards[i].uid == front or (cards[i].uid == lifted and front < 0.0)
 		var at := Vector2(_held_x(to.x) if cards[i].uid == lifted else to.x, to.y - (90.0 if up else 0.0))
 		f.position = f.position.lerp(at, ease_)
@@ -64,10 +67,28 @@ func _process(dt: float) -> void:
 		f.z_index = 20 if up else i
 
 
+## A new card waits for its turn, then comes out small. True once it is out.
+func _deal(f: CardFace, to: Dictionary, dt: float) -> bool:
+	var deal: Dictionary = f.get_meta("deal")
+	deal.wait -= dt
+	if deal.wait > 0.0: return false
+	f.visible = true
+	if Prefs.v.calm: f.position = Vector2(to.x, to.y)
+	else:
+		f.scale = Vector2.ONE * CardMoves.TINY / f.size.x
+		f.position = get_global_transform().affine_inverse() * deal.at.call() - f.pivot_offset
+	return true
+
+
 ## A card held up is bigger, so at the hand's ends it moves in to stay whole.
 func _held_x(x: float) -> float:
 	var more := CardFace.SMALL.x * 0.11 + 24.0
 	return clampf(x, more, size.x - CardFace.SMALL.x - more)
+
+
+## The card as it lies in the hand, or null.
+func face(uid: float) -> CardFace:
+	return _faces.get(uid)
 
 
 ## Where a card held up is on screen.
