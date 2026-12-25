@@ -13,7 +13,7 @@ static func start(play: Control) -> void:
 	sheet.head("Where do you start?")
 	sheet.say("Skip to wave %s and get" % J.s(to), 40)
 	var many := Imbue.relics(s, to)
-	var gets := [["%s×" % J.s(Imbue.strength(to)), "a card", "temper"]] if Imbue.is_open(s) else []
+	var gets := [["up to %s×" % J.s(Imbue.strength(to)), "a card", "temper"]] if Imbue.is_open(s) else []
 	if many: gets.push_front([str(many), "relic" if many == 1 else "relics to fuse", "spoils"])
 	sheet.totals(gets + [[J.s(Siege.ahead_mana(to)), "mana", "mana"], [J.s(Siege.ahead_draws(to)), "new cards", "cards"]])
 	if gets: sheet.add(_steps(to))

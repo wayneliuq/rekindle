@@ -8,6 +8,7 @@ class_name Imbue
 const FROM := [5.0, 35.0, 80.0]  ## a skip to these waves lets you choose 1, 2 and 3 powers, and cast an imbued spell as often in a wave
 const FUSE := [[60.0, 3, 5], [35.0, 2, 5], [15.0, 2, 4], [0.0, 1, 3]]  ## from this wave: so many relics become one, out of so many
 const STRONG := [[5.0, 1.3], [12.0, 1.5], [28.0, 2.0], [45.0, 3.0], [88.0, 5.0]]  ## a skip to this wave: how many times as strong
+const TRAP := 0.25  ## of that, a Trap gains this part: staying all siege is worth the rest
 const FOREVER := 99999.0  ## the waves an imbued Trap lasts
 const LEVELS := 2.0
 const FAR := 3.0
@@ -189,7 +190,7 @@ static func can_refresh(s: Dictionary) -> bool:
 ## The card as it will be, from the one in the deck.
 static func made(s: Dictionary, name: String, powers: Array) -> Dictionary:
 	var w := waiting(s)
-	var c := { "uid": -1.0, "name": name, "disc": 0.0, "fpow": w.x, "imb": { "p": powers.duplicate(), "n": float(w.pick) } }
+	var c := { "uid": -1.0, "name": name, "disc": 0.0, "fpow": 1.0 + (w.x - 1.0) * (TRAP if kind(s, name) == "fort" else 1.0), "imb": { "p": powers.duplicate(), "n": float(w.pick) } }
 	if "cheap" in powers: c.pdisc = 99.0  # a discount never takes a card below 1 mana
 	return c
 
