@@ -355,9 +355,9 @@
   "unlock": "In Packs",
   "deed": "Bring turrets back to full health",
   "kit": {
-   "Moves": "Walks to the turret that is hurt most and stays until the work is done.",
+   "Moves": "Walks to the turret that is hurt most and heals until the work is done.",
    "Attack": "Never attacks.",
-   "Trait": "Heals that turret 3% each second.",
+   "Trait": "Heals 3% each second.",
    "Mana": "1 every 6s, for the spells Marl brings along.",
    "Health": "Badly hurt, Marl walks home to rest. At 0% Marl sits out until the next wave."
   },
