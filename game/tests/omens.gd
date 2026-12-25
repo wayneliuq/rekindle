@@ -129,6 +129,18 @@ func helping() -> void:
 	run(s, 1.1)
 	Siege.damage(s, b, 1e9)
 	ok("Second Helping: and is beaten once", s.bossKills == ["Skerrow"])
+	# Thorns knock it down with the very blow that takes the turret
+	s = siege("helping")
+	put(s, "Archer Loft", 0.0)
+	e = foe(s, { "hp": 0.001, "atk": 1e12 })
+	for up in range(5, 95):
+		e.y = float(up)
+		if RealmMap.gap(Siege.ep(s, e), Siege.pad_at(s, 0), Num.N.laneWidth) < Num.N.contact * 0.5: break
+	Siege.apply(s, e, "thorns", 50.0, 9.0)
+	s.slots[0].hp = 0.001
+	s.slots[0].cd = 1e9
+	run(s, 0.3)
+	ok("Second Helping: its last blow still counts", s.slots[0] == null and e.get("risen") and not e.dead)
 	s = siege("helping")
 	e = foe(s, { "y": 60.0 })
 	s.road = { "1": Siege.road_left(s) }

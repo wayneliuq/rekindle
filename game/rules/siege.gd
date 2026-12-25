@@ -4419,10 +4419,11 @@ static func step(s: Dictionary, dt = null) -> void:
 			if not (p != null):
 				e.tgt = null
 				continue
-			hurt_turret(s, p, (((e.atk * Num.N.towerAtk) * dt) * guard_at(s, e.get("tgt"))))
+			var pad_: float = e.tgt  # its own blow may knock it down, and then it has no target
+			hurt_turret(s, p, (((e.atk * Num.N.towerAtk) * dt) * guard_at(s, pad_)))
 			strike(s, e, dt, p)
 			if p.hp <= 0.0:
-				fall_pad(s, e.get("tgt"))
+				fall_pad(s, pad_)
 			continue
 		var swift: bool = (e.swift and (not watches.any(func(w): return (RealmMap.gap(ep(s, e), w.p, Num.N.laneWidth) < ((w.fx.get("watchReach") if w.fx.get("watchReach") != null else Num.N.monReach) + 5.0))))) and (not (((e.get("boss") == "Drownmother") or (e.get("boss") == "Solmara")) and (e.hp < (e["max"] * 0.66))))
 		var furrow: float = 1.3 if (((coulter != null) and (not is_same(coulter, e))) and (e.y > coulter.y)) and ((e.y - coulter.y) < 20.0) else 1.0
