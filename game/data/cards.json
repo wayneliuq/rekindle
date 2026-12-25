@@ -2384,6 +2384,155 @@
   ]
  },
  {
+  "name": "Abyssal Harpoon",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Equip",
+  "cost": 4,
+  "rarity": "Rare",
+  "since": "Rekindle",
+  "role": "scaler",
+  "text": "Each attack that hits a Dragged enemy: +1% damage for the rest of the siege. No limit. This card keeps the bonus if the turret falls. Fits turrets and Burst Traps.",
+  "lore": "The line has never gone slack. Whatever took the first one is still pulling.",
+  "ranks": [
+   "+1.5% damage for each attack.",
+   "Hits inflict Drag 1."
+  ]
+ },
+ {
+  "name": "Moonwheel",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Monument",
+  "cost": 5,
+  "rarity": "Rare",
+  "since": "Rekindle",
+  "role": "extender",
+  "text": "Lasts 14 waves. Swell triggers every 8 Affinity instead of 10. Each extra level: 1 Affinity sooner, down to 5. Cisterns still pay once every 10.",
+  "lore": "The tide tables stopped being right in 981. The keepers built this to find out who was turning the moon.",
+  "ranks": [
+   "Costs 4.",
+   "Swell triggers every 7 Affinity."
+  ]
+ },
+ {
+  "name": "Grand Muster",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 6,
+  "rarity": "Rare",
+  "shared": true,
+  "since": "Rekindle",
+  "role": "finisher",
+  "text": "Every enemy takes {60} damage for each different card you have played in this siege. Spent.",
+  "lore": "Every name on the roll was called. Every name answered, even the ones the clerk had crossed out.",
+  "ranks": [
+   "+33% damage.",
+   "No longer Spent."
+  ]
+ },
+ {
+  "name": "Caldera",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Trap",
+  "cost": 5,
+  "rarity": "Rare",
+  "since": "Rekindle",
+  "role": "finisher",
+  "text": "Activates in 2 waves. Lasts 12 waves. Collects every Burn stack that ends, anywhere on the map: run out, turned to Steam or lost with a dead enemy. Burst: every 10s, every enemy in range takes {250} damage for each stack collected.",
+  "lore": "The desert is glass because of one afternoon. This is where the afternoon went.",
+  "ranks": [
+   "+50% damage.",
+   "The Burst also inflicts Burn 4. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Linchpin",
+  "collection": "vulkrave",
+  "element": "Neutral",
+  "type": "Trap",
+  "cost": 5,
+  "rarity": "Rare",
+  "shared": true,
+  "since": "Rekindle",
+  "role": "extender",
+  "text": "Activates in 2 waves. Lasts 12 waves. Does to enemies in range what each of your other active Traps does, at 50% strength.",
+  "lore": "The engineers drew the whole road as one machine. Then they drew the part you must never pull out.",
+  "ranks": [
+   "At 65% strength.",
+   "At 80% strength. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "The Warwolf",
+  "collection": "vulkrave",
+  "element": "Neutral",
+  "type": "Turret",
+  "cost": 7,
+  "rarity": "Rare",
+  "shared": true,
+  "since": "Rekindle",
+  "stats": "200 dmg × 0.4/s = 80 DPS",
+  "role": "finisher",
+  "text": "Shots have a 60% bigger Splash. When played: takes down all your other turrets and gains their levels. Those cards go to your discard pile.",
+  "lore": "It took thirty wagons to carry and five towers to feed. Nobody who saw it finished asked for the towers back.",
+  "ranks": [
+   "+30% damage.",
+   "The equips of those turrets move to this turret."
+  ]
+ },
+ {
+  "name": "The Old Barrow",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Trap",
+  "cost": 5,
+  "rarity": "Rare",
+  "since": "Rekindle",
+  "role": "scaler",
+  "text": "Activates in 2 waves. Lasts 5 waves. Grows. Zone: enemies in range take {300} damage/second, +5% for each wave of growth. No limit. Each enemy that dies in range is 1 more wave of growth. Each wave, spends 4 waves of growth instead of 1 of its waves.",
+  "lore": "Older than the hedges and older than the fields. The plough goes round it, and nobody has to be told.",
+  "ranks": [
+   "+50% damage.",
+   "Each enemy that dies in range is 2 waves of growth. Activates 1 wave sooner."
+  ]
+ },
+ {
+  "name": "Mother Oak",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Monument",
+  "cost": 5,
+  "rarity": "Rare",
+  "since": "Rekindle",
+  "role": "extender",
+  "text": "Lasts 12 waves. Each wave, all your turrets also get as much growth as the turret that grew most since the last wave, and at least 2 waves of growth.",
+  "lore": "Every oak in the March was an acorn from this one. In a hard winter they still lean toward her.",
+  "ranks": [
+   "Costs 4.",
+   "Twice as much growth."
+  ]
+ },
+ {
+  "name": "Crown Gear",
+  "collection": "thornmarch",
+  "element": "Neutral",
+  "type": "Equip",
+  "cost": 4,
+  "rarity": "Rare",
+  "shared": true,
+  "since": "Rekindle",
+  "role": "finisher",
+  "text": "This turret also gets half of every equip on your other turrets. Fits turrets only.",
+  "lore": "Every smaller wheel in the March turns because this one does. Or the other way round; the smiths still argue.",
+  "ranks": [
+   "Also half of every equip on your Traps.",
+   "Gets 75% instead of half."
+  ]
+ },
+ {
   "name": "Tripwire",
   "collection": "landless",
   "hero": "garrow",

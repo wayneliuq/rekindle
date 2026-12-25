@@ -196,6 +196,16 @@ static func boot() -> void:
 		"Furrow Mine": { "k": "fort", "sign": "armour", "arm": 1.0, "last": 5.0, "grows": true, "spikes": 900.0, "burrowX": 3.0 },
 		"Seed Vault": { "k": "fort", "monument": true, "last": 12.0, "seedVault": 2.0 },
 		"Lookout Post": { "k": "fort", "monument": true, "last": 9.0, "lookout": 0.15 },
+		# ---------------- powerhouses (2026-12-25): a deck is built around each ----------------
+		"Abyssal Harpoon": { "k": "equip", "bite": 0.01 },
+		"Moonwheel": { "k": "fort", "monument": true, "last": 14.0, "moon": 8.0 },
+		"Grand Muster": { "k": "spell", "all": true, "muster": 60.0, "spent": true },
+		"Caldera": { "k": "fort", "arm": 2.0, "last": 12.0, "caldera": 100.0, "burstEvery": 10.0 },
+		"Linchpin": { "k": "fort", "arm": 2.0, "last": 12.0, "mimic": 0.5 },
+		"The Warwolf": { "k": "turret", "range": 8.0, "dmg": 200.0, "sps": 0.4, "hit": "bigsplash", "devour": true },
+		"The Old Barrow": { "k": "fort", "arm": 2.0, "last": 5.0, "grows": true, "barrow": 120.0, "perGrowth": 0.05, "feed": 1.0, "feast": 4.0 },
+		"Mother Oak": { "k": "fort", "monument": true, "last": 12.0, "oak": 1.0 },
+		"Crown Gear": { "k": "equip", "crown": 0.5 },
 		# ---------------- the cards of the heroes from no realm ----------------
 		"Tripwire": { "k": "equip", "rate": 1.1, "wake": true },
 		"False Floor": { "k": "spell", "armSooner": 1.0, "lastMore": 1.0, "once": true },
@@ -389,6 +399,16 @@ static func boot() -> void:
 		"Pressure Gauge": [{ "gauge": 4.0 }, {}],
 		"Welding Rig": [{ "fuse": { "el": "mixed", "spends": "card", "pow": 1.25 } }, { "fuse": { "el": "mixed", "spends": "card", "pow": 1.5 } }],
 		"Clockwork Relay": [{ "field": { "relay": 0.75 } }, { "fieldW": 4.0 }],
+		# powerhouses
+		"Abyssal Harpoon": [{ "bite": 0.015 }, { "on": { "drag": 1.0 } }],
+		"Moonwheel": [{}, { "moon": 7.0 }],
+		"Grand Muster": [{ "muster": 80.0 }, { "spent": false }],
+		"Caldera": [{ "caldera": 150.0 }, { "burstOn": { "burn": 4.0 } }],
+		"Linchpin": [{ "mimic": 0.65 }, { "mimic": 0.8 }],
+		"The Warwolf": [{ "dmg": 260.0 }, { "devourEquips": true }],
+		"The Old Barrow": [{ "barrow": 180.0 }, { "feed": 2.0 }],
+		"Mother Oak": [{}, { "oak": 2.0 }],
+		"Crown Gear": [{ "crownTraps": true }, { "crown": 0.75 }],
 		# the cards of the heroes from no realm
 		"Tripwire": [{ "rate": 1.2 }, { "undertowFirst": true }],
 		"False Floor": [{ "lastMore": 2.0 }, {}],
@@ -446,6 +466,8 @@ static func boot() -> void:
 		"Tinker's Bench": [null, 0.0],
 		"Ember Vault": [2.0, 2.0],
 		"Sun Altar": [4.0, 4.0],
+		"Moonwheel": [4.0, 4.0],
+		"Mother Oak": [4.0, 4.0],
 		"False Floor": [null, 0.0],
 		"Long Echo": [0.0],
 	}
@@ -568,7 +590,7 @@ static func req_choice(seek_disc: float) -> Array:
 
 ## The cards of the first n realms (packs, the offer and the deck only show realms you've reached).
 static func cards_in(realms: float) -> Array:
-	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (REALMS.find(c.collection) < realms)))
+	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (not (Siege.one_pace and c.get("since"))) and (REALMS.find(c.collection) < realms)))
 
 
 ## The cards that come with a hero who is bought.
@@ -591,7 +613,7 @@ static func element_of(name: String) -> String:
 
 ## A damage spell: it hits for damage itself, over time (rain) or per Affinity (what Standing Orders holds back).
 static func deals_damage(f) -> bool:
-	return (J.g(f, "k") == "spell") and (not (not ((f.get("dmg") or (f.get("rain") != null)) or f.get("perAff"))))
+	return (J.g(f, "k") == "spell") and (not (not ((f.get("dmg") or (f.get("rain") != null)) or f.get("perAff") or f.get("muster"))))
 
 
 # ---------------- ranks (SPEC Appendix C) ----------------

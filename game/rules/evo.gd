@@ -48,6 +48,9 @@ const FORMS := {
 	"Arbalest Nest": [
 		{ "name": "Hydra", "say": "Hits 3 more enemies with each shot.", "add": { "multi": 3.0 } },
 		{ "name": "Headsman", "say": "Hits 1 fewer enemy with each shot, for 2.5× damage.", "mul": { "dmg": 2.5 }, "add": { "multi": -1.0 } }],
+	"The Warwolf": [
+		{ "name": "Ragnarok", "say": "Shots also inflict Stun 3 and Burn 4.", "plus": { "on": { "stun": 3.0, "burn": 4.0 } } },
+		{ "name": "Fenrir Unchained", "say": "Fires twice as fast, for 25% less damage.", "mul": { "sps": 2.0, "dmg": 0.75 } }],
 	"Siege Mortar": [
 		{ "name": "Thunderlord", "say": "Shots also inflict Stun 2.", "plus": { "on": { "stun": 2.0 } } },
 		{ "name": "Endless Barrage", "say": "Fires twice as fast, for 30% less damage.", "mul": { "sps": 2.0, "dmg": 0.7 } }],
@@ -159,7 +162,22 @@ const FORMS := {
 	"Furrow Mine": [
 		{ "name": "Earthsplitter", "say": "60% more damage.", "mul": { "spikes": 1.6 } },
 		{ "name": "Tremorfang", "say": "Also inflicts Stun 3.", "set": { "evoOn": { "stun": 3.0 } } }],
+	"Caldera": [
+		{ "name": "Extinction", "say": "60% more damage.", "mul": { "caldera": 1.6 } },
+		{ "name": "The Sleeping God", "say": "Keeps half of the collected stacks after each Burst.", "set": { "heapKeep": 0.5 } }],
+	"Linchpin": [
+		{ "name": "The Grand Design", "say": "The copied effects are 40% stronger.", "set": { "evoPow": 1.4 } },
+		{ "name": "Hand of the Architect", "say": "The copied effects reach 2 further.", "set": { "evoReach": 2.0 } }],
+	"The Old Barrow": [
+		{ "name": "King Under the Hill", "say": "Enemies in range also get Drag 3 and Thorns 3.", "set": { "evoOn": { "drag": 3.0, "thorns": 3.0 } } },
+		{ "name": "Mound of a Thousand Swords", "say": "60% more damage.", "set": { "evoDps": 1.6 } }],
 	# ---------------- Monuments ----------------
+	"Moonwheel": [
+		{ "name": "The Blood Moon", "say": "Each wave: +4 Affinity.", "set": { "evoAff": 4.0 } },
+		{ "name": "The Drowned Moon", "say": "Each Swell: every enemy gets Soak 2 and Drag 2.", "set": { "swellOn": { "soak": 2.0, "drag": 2.0 } } }],
+	"Mother Oak": [
+		{ "name": "The Worldroot", "say": "50% more growth.", "mul": { "oak": 1.5 } },
+		{ "name": "Heart of the Elder Wood", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Cistern": [
 		{ "name": "Bottomless Grail", "say": "+2 ◆ more each time your element's bonus triggers.", "add": { "cisternMana": 2.0 } },
 		{ "name": "Skydrinker", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } }],

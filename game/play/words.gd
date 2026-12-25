@@ -1,7 +1,7 @@
 class_name Words
 ## Card texts with live numbers, the number chips a card shows, and keywords that explain themselves.
 
-const DAMAGE := ["dmg", "dps", "per", "perAff", "perBurn", "allIn", "vsBurning", "perRip", "perCast", "perGrow"]
+const DAMAGE := ["dmg", "dps", "per", "perAff", "perBurn", "allIn", "vsBurning", "perRip", "perCast", "perGrow", "muster"]
 const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "health", "⏳": "timer", "◆": "mana", "✦": "spell", "⛨": "fort" }
 const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e") }
 ## What each element's Affinity gives.
@@ -165,6 +165,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	var out := []
 	var hit := func(base: float) -> String: return Look.short(Siege.spell_hit(s, name, base))
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
+	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Siege.mustered(s)))))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
 	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn) + "×"))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))

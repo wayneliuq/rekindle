@@ -40,7 +40,7 @@ static func boot() -> void:
 	cur_pick = {}
 	cur_pad = -1.0
 	NO_GEAR = { "dmg": 1.0, "on": {}, "rate": 1.0, "reach": 0.0, "critEvery": 0.0, "critMult": 2.0, "under": 0.0, "vsDrag": 0.0, "vsSoak": 0.0, "vsThorn": 0.0, "vsBurn": 0.0, "heat": false, "noOverheat": false, "heatFast": 1.0, "heatTop": 1.0 }
-	LOW = J.set_of(["Ballista", "Leviathan Ballista", "Trebuchet", "Catapult", "Scorchbolt", "Siege Mortar", "Glass Obelisk", "Furnace Mortar"])
+	LOW = J.set_of(["Ballista", "Leviathan Ballista", "Trebuchet", "Catapult", "Scorchbolt", "Siege Mortar", "Glass Obelisk", "Furnace Mortar", "The Warwolf"])
 	WALLS = J.set_of(["Stone Wall", "Quarry Wall", "Drowned Bastion", "Sinking Sand", "Thorn Hedge"])
 	harvesting = false
 	swelling = false
@@ -668,12 +668,15 @@ static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
 	var q = fx_of(s, name)
 	if (((not (f != null)) or f.get("under")) or (J.g(q, "k") != "equip")) or is_monument(s, f.card.name):
 		return false
+	if q.get("crown"): return false
+	if q.get("bite"): return bursts(fx_of(s, f.card.name))
+	if fx_of(s, f.card.name).get("mimic"): return true  # what a Linchpin wears works on every Trap it copies
 	return bursts(fx_of(s, f.card.name)) or (not (((((q.get("rate") or q.get("crit4")) or q.get("heatFast")) and (not (q.get("on") != null))) and (not q.get("pierce"))) and (not q.get("mult"))))
 
 
 static func bursts(fx) -> bool:
 	var q = fx
-	return (J.g(q, "floodgate") or J.g(q, "cinderTrap")) or J.g(q, "spikes")
+	return (J.g(q, "floodgate") or J.g(q, "cinderTrap")) or J.g(q, "spikes") or J.g(q, "caldera")
 
 
 static func is_x(c: Dictionary) -> bool:
@@ -933,6 +936,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 		s.manaBy[("spell:" + c.name)] = ((J.nn(s.manaBy.get(("spell:" + c.name)), 0.0)) + paid)
 	# resolve
 	if fx.k == "turret":
+		var meal := _devour(s, target, c.name, fx) if fx.get("devour") else {}
 		var old = J.at(s.slots, target)
 		if ((old != null) and s.rules.get("merge")) and Evo.same(old, c.name):
 			level_up(s, old, c, paid)
@@ -956,6 +960,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 			plant(s, target)
 			Ledger.note(s.led, "tb")
 			Ledger.note(s.led, ("tb:on" if on_path(s, target) else "tb:off"))
+		if meal: _fed(s, s.slots[target], meal)
 		note_full(s)
 		if fx.get("onPlay") == "discountMax":
 			for k in int(ceilf((fx.get("discountMaxN") if fx.get("discountMaxN") != null else 1.0))):
@@ -1169,6 +1174,159 @@ static func forts(s: Dictionary) -> Array:
 			if f.get("also") != null:
 				out.append([f.get("also"), i])
 	return out
+
+
+# ---------------- powerhouses (2026-12-25) ----------------
+## Every Trap and Monument, and what each Linchpin copies: another active Trap at its pad, at part of its strength, with a
+## timer of its own.
+static func at_work(s: Dictionary) -> Array:
+	var all := forts(s)
+	if one_pace: return all
+	var out := all.duplicate()
+	for p in all:
+		var pin: Dictionary = p[0]
+		var fx: Dictionary = fx_of(s, pin.card.name)
+		if not fx.get("mimic") or not trap_on(pin): continue
+		var had: Array = pin.get("mimics", [])
+		pin.mimics = []
+		for q in all:
+			var f: Dictionary = q[0]
+			var own: Dictionary = fx_of(s, f.card.name)
+			if not trap_on(f) or own.get("monument") or own.get("mimic"): continue
+			var m = J.find(had, func(x): return x.of == f.uid)
+			if m == null: m = { "of": f.uid, "uid": -1000000.0 - pin.uid * 1000.0 - f.uid, "t": 0.0, "armed": true, "on": true, "w": s.wave }
+			if m.w != s.wave: m.merge({ "w": s.wave, "t": 0.0, "armed": true }, true)
+			m.card = { "uid": m.uid, "name": f.card.name, "pow": J.nn(f.card.get("pow"), 1.0) * fx.mimic * f_mult(s, pin) }
+			m.lvl = f.lvl
+			m.left = f.left
+			m.grow = J.nn(f.get("grow"), 0.0)
+			m.gear = J.arr(f.get("gear")) + J.arr(pin.get("gear"))
+			m.wide = J.nn(fx.get("evoReach"), 0.0) * Num.N.rangeUnit
+			pin.mimics.append(m)
+			out.append([m, p[1]])
+	return out
+
+
+## The Affinity between Swells under your best Moonwheel, or 0.
+static func _moon(s: Dictionary) -> float:
+	if s.affEl != "Water": return 0.0
+	var best := 0.0
+	for p in forts(s):
+		var moon = J.g(fx_of(s, p[0].card.name), "moon")
+		if moon and trap_on(p[0]):
+			var every := maxf(5.0, moon - (p[0].lvl - 1.0))
+			best = minf(best, every) if best else every
+	return best
+
+
+## How many different cards you have played in this siege.
+static func mustered(s: Dictionary) -> float:
+	return s.led.keys().filter(func(k): return k.begins_with("pc:")).size()
+
+
+## The levels of all turrets but the one on this pad.
+static func _levels(s: Dictionary, but: int) -> float:
+	var n := 0.0
+	for i in s.slots.size(): if s.slots[i] != null and i != but: n += s.slots[i].lvl
+	return n
+
+
+## The Warwolf is played on this pad: every other turret is taken down, and one it does not level up counts too.
+static func _devour(s: Dictionary, target: float, name: String, fx: Dictionary) -> Dictionary:
+	var onto := int(target) if Evo.same(s.slots[target], name) else -1
+	var meal := { "lvl": _levels(s, onto), "equips": [] }
+	for i in s.slots.size():
+		var t = s.slots[i]
+		if t == null or i == onto: continue
+		if fx.get("devourEquips"):
+			meal.equips.append_array(t.equips.filter(func(q): return not q.get("built")))
+			t.equips = t.equips.filter(func(q): return q.get("built"))
+		clear_tower(s, i)
+		for e in s.enemies: if e.get("tgt") == i: e.tgt = null
+	return meal
+
+
+static func _fed(s: Dictionary, t: Dictionary, meal: Dictionary) -> void:
+	t.lvl += meal.lvl
+	for q in meal.equips: attach(s, t, q, 0.0)
+	rehp(s, t)
+	t.hp = t["max"]
+
+
+## A turret that is only looked at, with what playing it would do: The Warwolf's levels.
+static func _as_played(s: Dictionary, t: Dictionary, pad: int) -> Dictionary:
+	if J.g(fx_of(s, t.card.name), "devour"):
+		t.lvl += _levels(s, pad if pad >= 0 and Evo.same(s.slots[pad], t.card.name) else -1)
+		rehp(s, t)
+	return t
+
+
+## The Old Barrow spends growth instead of one of its waves, if it has enough.
+static func _feasts(s: Dictionary, f: Dictionary) -> bool:
+	var feast = J.g(fx_of(s, f.card.name), "feast")
+	if not feast or J.nn(f.get("grow"), 0.0) < feast: return false
+	f.grow -= feast
+	return true
+
+
+## Mother Oak: what the turret that grew most gained since the last wave goes to all. What the Oak gives doesn't count next time.
+static func _oaks(s: Dictionary) -> void:
+	var most := 0.0
+	for t in s.slots: if t != null: most = maxf(most, J.nn(t.get("grow"), 0.0) - J.nn(t.get("oak"), 0.0))
+	var give := 0.0
+	for p in forts(s):
+		var oak = J.g(fx_of(s, p[0].card.name), "oak")
+		if oak and trap_on(p[0]): give += J.rnd(oak * maxf(2.0, most) * f_mult(s, p[0]))
+	for t in s.slots:
+		if t == null or t.get("sowAt") != null: continue
+		grow_tower(s, t, give)
+		t.oak = J.nn(t.get("grow"), 0.0)
+
+
+## What a Crown Gear among a turret's equips brings: a part of every equip on the other turrets (rank 2: and on Traps).
+static func _crowned(s: Dictionary, pad: int, own: Array) -> Array:
+	var got := []
+	for c in own:
+		var fx = fx_of(s, c.name)
+		if not J.g(fx, "crown"): continue
+		var share: float = fx.crown
+		var from := []
+		for j in s.slots.size(): if j != pad and s.slots[j] != null: from.append_array(s.slots[j].equips)
+		if fx.get("crownTraps"): for p in forts(s): from.append_array(J.arr(p[0].get("gear")))
+		for q in from:
+			if not J.g(fx_of(s, q.name), "crown"): got.append(J.mix([q, { "part": share, "pow": J.nn(q.get("pow"), 1.0) * share }]))
+	return got
+
+
+## Abyssal Harpoon: an attack that hits a Dragged enemy makes the card stronger, once for each attack.
+static func _bite(s: Dictionary, equips: Array, hit: Array) -> bool:
+	if not equip_has(s, equips, "bite") or not hit.any(func(e): return stacks(s, e, "drag") > 0.0): return false
+	for q in equips:
+		var bite = J.g(fx_of(s, q.name), "bite")
+		if bite: q.bite = J.nn(q.get("bite"), 0.0) + bite * J.nn(q.get("pow"), 1.0)
+	return true
+
+
+## The Calderas at work, and what Linchpins copy of them.
+static func _calderas(s: Dictionary) -> Array:
+	var out := []
+	if one_pace: return out
+	for p in forts(s):
+		if not trap_on(p[0]): continue
+		for f in [p[0]] + p[0].get("mimics", []): if J.g(fx_of(s, f.card.name), "caldera"): out.append(f)
+	return out
+
+
+static func _collect(s: Dictionary, n: float) -> void:
+	if n > 0.0: for f in _calderas(s): f.heap = J.nn(f.get("heap"), 0.0) + n
+
+
+## An enemy died: its Burn goes to the Calderas, and an Old Barrow near it grows.
+static func _mourn(s: Dictionary, e: Dictionary) -> void:
+	_collect(s, stacks(s, e, "burn"))
+	for p in forts(s):
+		var feed = J.g(fx_of(s, p[0].card.name), "feed")
+		if feed and trap_on(p[0]) and RealmMap.gap(ep(s, e), pad_at(s, p[1]), Num.N.laneWidth) <= trap_reach_of(s, p[0]): p[0].grow = J.nn(p[0].get("grow"), 0.0) + feed
 
 
 static func once_used(s: Dictionary, name: String) -> bool:
@@ -1653,7 +1811,8 @@ static func lvl_mult(s: Dictionary, lvl: float) -> float:
 
 ## A fortification's strength: its level, times the Stoke/Blaze it was played with.
 static func f_mult(s: Dictionary, f: Dictionary) -> float:
-	return (lvl_mult(s, f.lvl) * (f.card.get("pow") if f.card.get("pow") != null else 1.0)) * gm(f.get("grow"))
+	var flat = J.g(fx_of(s, f.card.name), "perGrowth")  # The Old Barrow: each wave of growth counts the same
+	return (lvl_mult(s, f.lvl) * (f.card.get("pow") if f.card.get("pow") != null else 1.0)) * (1.0 + flat * J.nn(f.get("grow"), 0.0) if flat else gm(f.get("grow")))
 
 
 ## Direct fort effects (damage, burns, shields, wall health) are ×N.fortPow: forts crumble after a few waves, so they hit harder per wave.
@@ -1711,6 +1870,8 @@ static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 		return { "on": J.mix([pow_on({ "burn": 2.0, "scorch": 1.0 }, fp), fx.get("plusOn")]), "dps": 0.0, "dmg": 0.0, "banner": 0.0 }
 	if J.t(fx.get("spikes")):
 		return { "on": {}, "dps": 0.0, "dmg": (fx.get("spikes") * fp), "banner": 0.0 }
+	if fx.get("caldera"): return { "on": {}, "dps": 0.0, "dmg": fx.caldera * fp, "banner": 0.0 }
+	if fx.get("barrow"): return { "on": {}, "dps": fx.barrow * fp, "dmg": 0.0, "banner": 0.0 }
 	return { "on": {}, "dps": 0.0, "dmg": 0.0, "banner": ((fx.get("banner") if fx.get("banner") != null else 0.0) * f_mult(s, f)) }
 
 
@@ -1922,6 +2083,7 @@ static func traps_age(s: Dictionary) -> void:
 		if J.g(f, "fresh"):
 			f.erase("fresh")
 			continue
+		if f != null and trap_on(f) and not f.get("under") and not s.eff.fortsForever and _feasts(s, f): continue
 		if ((((f != null) and trap_on(f)) and (not f.get("under"))) and (not s.eff.fortsForever)) and ((J.pre(f, "left", -1.0)) <= 0.0):
 			f.card.lost = true
 			s.fx.append({ "e": "say", "title": ("Monument" if is_monument(s, f.card.name) else "Trap"), "text": (f.card.name + " ran out and is now in your discard pile.") })
@@ -2140,6 +2302,7 @@ static func earth_wave(s: Dictionary) -> void:
 			var g: Callable = func(k: String): return gear_fx(s, f).any(func(q): return J.t(J.t(q.get(k))))
 			var age: float = s.wave - (f.get("armAt") if f.get("armAt") != null else s.wave)
 			f.grow = (((f.get("grow") if f.get("grow") != null else 0.0) + 1.0) + (1.0 if g.call("growFast") and (f.left > (fort_dur(s, f.card.name) / 2.0)) else 0.0)) + (1.0 if (g.call("growEvery3") and (age > 0.0)) and ((fmod(age, 3.0)) == 0.0) else 0.0)
+	if not one_pace: _oaks(s)
 	s.patches = s.patches.filter(func(p): return ((J.pre(p, "left", -1.0)) > 0.0))
 	for p in s.patches:
 		p.grow += 1.0
@@ -2274,6 +2437,7 @@ static func equips_of(s: Dictionary, i: float) -> Array:
 		var g = J.g(fx_of(s, f.card.name), "gives") if trap_on(f) else null
 		return [{ "uid": f.uid, "name": g, "disc": 0.0, "pow": (card_pow(s, g) * extra(s, f.card)) }] if g and (RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= Num.N.nbReach) else []
 	))
+	if not own.is_empty() and not one_pace: got.append_array(_crowned(s, int(i), own))
 	return J.cat([own, got]) if got.size() else own
 
 
@@ -2365,7 +2529,7 @@ static func gear_of(s: Dictionary, f: Dictionary) -> Dictionary:
 	for c in f.get("gear"):
 		var q: Dictionary = fx_of(s, c.name)
 		var a: Dictionary = equip_adds(q, (c.get("pow") if c.get("pow") != null else 1.0), c.get("stoke"))
-		g.dmg += a.dmg
+		g.dmg += a.dmg + J.nn(c.get("bite"), 0.0)
 		g.rate += a.rate
 		for k in J.keys(a.on):
 			g.on[k] = (g.on.get(k) if g.on.get(k) != null else 0.0) + a.on.get(k)
@@ -2399,7 +2563,7 @@ static func gear_vs(s: Dictionary, e: Dictionary, g: Dictionary) -> float:
 ## How far a Trap's hits reach, its Pierce equips included.
 static func trap_reach_of(s: Dictionary, f: Dictionary) -> float:
 	var fx = fx_of(s, f.card.name)
-	return (reach_of(s, f.card.name) if (J.g(fx, "moat") or J.g(fx, "bank")) or J.g(fx, "trench") else (Num.N.rubbleReach if WALLS.has(f.card.name) else Num.N.trapReach)) + (gear_of(s, f).reach * Num.N.rangeUnit)
+	return (reach_of(s, f.card.name) if (J.g(fx, "moat") or J.g(fx, "bank")) or J.g(fx, "trench") else (Num.N.rubbleReach if WALLS.has(f.card.name) else Num.N.trapReach)) + J.nn(f.get("wide"), 0.0) + (gear_of(s, f).reach * Num.N.rangeUnit)
 
 
 ## An equipped Zone or Rubble's Undertow: its first enemy every N.trapEvery seconds.
@@ -2595,6 +2759,7 @@ static func circle_of(s: Dictionary, name: String) -> float:
 	var fx = fx_of(s, name)
 	if own or (J.g(fx, "k") != "fort"):
 		return own
+	if fx.get("barrow") or fx.get("mimic"): return Num.N.trapReach + J.nn(fx.get("evoReach"), 0.0) * Num.N.rangeUnit
 	return Num.N.rubbleReach if WALLS.has(name) else (Num.N.trapReach if bursts(fx) else (look_reach(fx) if fx.get("lookout") else ((fx.get("watchReach") if fx.get("watchReach") != null else Num.N.monReach) if fx.get("watchFire") or fx.get("mantlet") else 0.0)))
 
 
@@ -2657,6 +2822,8 @@ static func discount_rand(s: Dictionary) -> void:
 
 ## Affinity between the element's perks: 10, or 8 for Fire's Blaze with Twin Flames.
 static func perk_every(s: Dictionary) -> float:
+	var moon := _moon(s)
+	if moon: return moon
 	return 8.0 if (s.affEl == "Fire") and s.sk.get("Twin Flames") else Num.N.swellEvery
 
 
@@ -2666,6 +2833,7 @@ static func gain_affinity(s: Dictionary, n: float) -> void:
 	var every: float = perk_every(s)
 	var before: float = floorf((s.aff / float(every)))
 	s.aff += n
+	if _moon(s): s.tide = s.get("tide", 0.0) + n
 	s.affMax = maxf(s.affMax, s.aff)
 	var after: float = floorf((s.aff / float(every)))
 	for i in range(int(before), int(ceilf(after))):
@@ -2717,7 +2885,14 @@ static func swell(s: Dictionary) -> void:
 	s.fx.append({ "e": "swell", "n": s.swells })
 	for h in s.hand:
 		h.disc += 1.0
-	cistern_pay(s)
+	# under a Moonwheel a Cistern still pays once every 10 Affinity: the same mana as before, so cards never pay for themselves
+	if not _moon(s): cistern_pay(s)
+	elif s.get("tide", 0.0) >= Num.N.swellEvery:
+		s.tide -= Num.N.swellEvery
+		cistern_pay(s)
+	for f in forts(s):
+		var wash = J.g(fx_of(s, f[0].card.name), "swellOn")
+		if wash and trap_on(f[0]): for e in live(s): apply_on(s, e, wash, f[0].uid)
 	for tu in s.slots:
 		var fx = fx_of(s, tu.card.name) if tu != null else null
 		if ((tu != null) and (J.g(fx, "k") == "turret")) and fx.get("fountain"):
@@ -2753,6 +2928,7 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 		fx = J.mix([fx, { "dmg": ((fx.get("dmg") if fx.get("dmg") != null else 0.0) + (fx.get("perCast") * s.spellsCast)) }])  # Ember Count
 	if fx.get("perGrow"):
 		fx = J.mix([fx, { "dmg": (fx.get("perGrow") * J.reduce(s.slots, 0.0, func(a: float, t): return (a + (J.nn(J.g(t, "grow"), 0.0))))) }])  # Harvest Moon
+	if fx.get("muster"): fx = J.mix([fx, { "dmg": fx.muster * mustered(s) }])  # Grand Muster
 	# Counterweight
 	if fx.get("elOn"):
 		var st = { "Water": "soak", "Fire": "burn", "Earth": "thorns" }.get(s.affEl)
@@ -3342,6 +3518,7 @@ static func judge_skip(s: Dictionary) -> void:
 static func kill(s: Dictionary, e: Dictionary) -> void:
 	e.dead = true
 	s.kills += 1.0
+	if not one_pace: _mourn(s, e)
 	if e.get("boss"): Heroes.did(s, "brask")
 	s.batch.killed += 1.0
 	var f: String = e.get("foe") if e.get("foe") != null else Ledger.foe_id(s.realm, e)
@@ -3951,13 +4128,13 @@ static func step(s: Dictionary, dt = null) -> void:
 	# forts that work around their pad, every copy of each: Watch Fires (Swift enemies near one slow down), Moats and Fire
 	# Trenches (zones: an enemy passing close gets Dragged and Soaked, or Burned), walls (rubble)
 	# type FortFx = { watchFire?: true; watchReach?: number; moat?: true; moatAt?: number; moatUndertow?: true; trench?: true };
-	var around: Array = J.flat(forts(s).map(func(p0_):
+	var around: Array = J.flat(at_work(s).map(func(p0_):
 		var f = J.at(p0_, 0)
 		var i = J.at(p0_, 1)
 		return [{ "f": f, "fx": fx_of(s, f.card.name), "p": pad_at(s, i), "g": gear_of(s, f) }] if trap_on(f) else []
 	))
 	var watches: Array = around.filter(func(a): return J.t(a.fx.get("watchFire")))
-	var moats: Array = around.filter(func(a): return a.fx.get("moat") or a.fx.get("bank"))
+	var moats: Array = around.filter(func(a): return a.fx.get("moat") or a.fx.get("bank") or a.fx.get("barrow"))
 	var trenches: Array = around.filter(func(a): return J.t(a.fx.get("trench")))
 	var walls: Array = around.filter(func(a): return WALLS.has(a.f.card.name)).map(func(a): return J.mix([a, { "crowd": ((sign_of(s, a.f.card.name) == "crowd") and (l_.filter(func(e): return (RealmMap.gap(ep(s, e), a.p, Num.N.laneWidth) <= Num.N.rubbleReach)).size() >= Num.N.crowdAt)) }]))
 	var pads: Array = J.mapi(s.slots, func(_u, i: float): return pad_at(s, i))
@@ -4240,14 +4417,15 @@ static func step(s: Dictionary, dt = null) -> void:
 	s.src = "fort"
 	# traps fire once per wave, when enemies come close to their pad
 	if s.trapsArmed:
-		for it42_ in forts(s):
+		for it42_ in at_work(s):
 			var f = J.at(it42_, 0)
 			var i = J.at(it42_, 1)
 			if (not f.get("armed")) or (not trap_on(f)):
 				continue
 			var fx = fx_of(s, f.card.name)
-			if (J.g(fx, "k") != "fort") or (not ((fx.get("floodgate") or fx.get("cinderTrap")) or fx.get("spikes"))):
+			if (J.g(fx, "k") != "fort") or (not bursts(fx)):
 				continue
+			if fx.get("caldera") and not f.get("heap"): continue  # nothing collected yet
 			var bx: float = fx.get("burrowX") if fx.get("burrowX") != null else 0.0
 			var pp: Dictionary = pad_at(s, i)
 			var at_walls: Array = J.sort((alive(s) if bx else live(s)).filter(func(e): return (RealmMap.gap(ep(s, e), pp, Num.N.laneWidth) <= trap_reach_of(s, f))), func(a, b): return (a.y - b.y))
@@ -4274,6 +4452,13 @@ static func step(s: Dictionary, dt = null) -> void:
 				for e in at_walls:
 					damage(s, e, (h.dmg * crowd_x), x.call(e), crit)
 					apply_on(s, e, h.on, f.uid)
+			if not one_pace: _bite(s, J.arr(f.get("gear")), at_walls)
+			if fx.get("caldera"):
+				for e in at_walls:
+					damage(s, e, h.dmg * f.heap, x.call(e), crit)
+					apply_on(s, e, pow_on(J.nn(fx.get("burstOn"), {}), f_mult(s, f)), f.uid)
+					apply_on(s, e, h.on, f.uid)
+				f.heap = floorf(f.heap * J.nn(fx.get("heapKeep"), 0.0))
 			if fx.get("cinderTrap"):
 				for e in at_walls:
 					apply_on(s, e, (pow_on(h.on, crowd_x) if (crowd_x > 1.0) else h.on), f.uid)
@@ -4290,7 +4475,7 @@ static func step(s: Dictionary, dt = null) -> void:
 				apply(s, e, "undertow", 1.0, f.uid)  # Harpoon Rig
 	# forts with timers
 	var heat: Dictionary = heat_of(s)
-	for it43_ in forts(s):
+	for it43_ in at_work(s):
 		var f = J.at(it43_, 0)
 		if not trap_on(f):
 			continue
@@ -4300,12 +4485,13 @@ static func step(s: Dictionary, dt = null) -> void:
 		# traps re-arm every few seconds (and when a wave is called)
 		var gr = gear_of(s, f) if J.size(f.get("gear")) and bursts(fx) else null
 		var hr: float = heat_rate(s, f, dt, heat.heatGain, heat.overheat, gr, func(): return false) if J.g(gr, "heat") else 1.0
-		if ((fx.get("floodgate") or fx.get("cinderTrap")) or fx.get("spikes")) and (not f.get("armed")):
+		if bursts(fx) and (not f.get("armed")):
 			f.t += (dt * (J.nn(J.g(gr, "rate"), 1.0))) * hr
-			if f.t >= Num.N.trapEvery:
+			if f.t >= J.nn(fx.get("burstEvery"), Num.N.trapEvery):
 				f.armed = true
 				f.t = 0.0
 				s.trapsArmed = true
+		if f.has("of"): continue  # a Linchpin copies only what a Trap does to enemies
 		# a waiting discount doesn't stack (card rebalance)
 		if fx.get("manaWell"):
 			f.t += dt
@@ -4491,6 +4677,9 @@ static func status_ticks(s: Dictionary, dt: float) -> void:
 				if ((not is_same(x, e)) and stacks(s, x, "thorns")) and (stacks(s, x, "burn") < b):
 					x.briarAt = maxf((x.get("briarAt") if x.get("briarAt") != null else 0.0), (s.t + Num.N.briarEvery))
 					apply(s, x, "burn", b, -12.0)
+	if _calderas(s):
+		for e in alive(s):
+			for x in e.st.burn: if x.until <= s.t and x.until > s.t - dt: _collect(s, x.n)
 	for e in live(s):
 		var burn: float = stacks(s, e, "burn")
 		if not burn:
@@ -4506,6 +4695,7 @@ static func status_ticks(s: Dictionary, dt: float) -> void:
 			for x in live(s):
 				if dist(s, x, e) < (10.0 * (1.0 + s.eff.steamSpread)):
 					damage(s, x, burst)
+			if not e.dead: _collect(s, stacks(s, e, "burn"))
 			e.st.burn = []
 			if not s.sk.get("Steamworks"):
 				e.st.soak = []
@@ -4641,6 +4831,7 @@ static func land_lobs(s: Dictionary) -> void:
 			var d = J.at(p0_, 1)
 			return d < l.r
 		), func(a, b): return (a[1.0] - b[1.0]))
+		if not one_pace: _bite(s, J.arr(J.g(J.find(s.slots, func(t): return J.g(t, "uid") == l.uid), "equips")), hit.map(func(h): return h[0]))
 		var firsts: float = 0.0
 		var arr47_ = hit
 		for k in arr47_.size():
@@ -4753,20 +4944,21 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 		var q = fx_of(s, eq.name)
 		if J.g(q, "k") != "equip":
 			continue
-		var x2: float = (2.0 if eq.get("built") else 1.0)  # built into a fused turret: double strength
+		var x2: float = 2.0 if eq.get("built") else J.nn(eq.get("part"), 1.0)  # built into a fused turret: double strength; a part of one, through a Crown Gear
+		var part: float = minf(1.0, x2)
 		var a: Dictionary = equip_adds(q, (eq.get("pow") if eq.get("pow") != null else 1.0), eq.get("stoke"))  # equips add up
-		eq_add += a.dmg
+		eq_add += a.dmg + J.nn(eq.get("bite"), 0.0) * x2  # Abyssal Harpoon: what it has gained so far
 		if q.get("noOverheat"):
 			no_overheat = true
 		if q.get("heatFast"):
-			heat_fast *= q.get("heatFast")
+			heat_fast *= 1.0 + (q.get("heatFast") - 1.0) * part
 		if q.get("heatTop"):
-			heat_top = maxf(heat_top, q.get("heatTop"))
+			heat_top = maxf(heat_top, 1.0 + (q.get("heatTop") - 1.0) * part)
 		if q.get("vsBurn"):
 			vs_burn += q.get("vsBurn") * x2
 		rate_add += a.rate
 		if q.get("pierce"):
-			pierce = maxf(pierce, (q.get("pierce") * x2))
+			pierce = maxf(pierce, ceilf(q.get("pierce") * x2))
 		if q.get("vsDragged"):
 			vs_drag += q.get("vsDragged") * x2
 		if q.get("vsSoaked"):
@@ -4774,7 +4966,8 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 		if q.get("vsThorned"):
 			vs_thorn += q.get("vsThorned") * x2
 		if q.get("crit4"):
-			crit_every = minf(crit_every, (q.get("critEvery") if q.get("critEvery") != null else 4.0)) if crit_every else (q.get("critEvery") if q.get("critEvery") != null else 4.0)
+			var nth: float = ceilf(J.nn(q.get("critEvery"), 4.0) / part)
+			crit_every = minf(crit_every, nth) if crit_every else nth
 			crit_mult = maxf(crit_mult, (q.get("critMult") if q.get("critMult") != null else 2.0))
 		if q.get("undertowFirst"):
 			undertow_first = maxf(undertow_first, (1.0 if (J.eq(q.get("undertowFirst"), true)) else q.get("undertowFirst")))
@@ -4924,7 +5117,7 @@ static func card_numbers(s: Dictionary, name: String):
 	var fx = fx_of(s, name)
 	var c: Dictionary = probe(s, name)
 	if J.g(fx, "k") == "turret":
-		return suppose(s, s.slots.size(), mk_tower(s, c, 0.0), null, func(): return pad_numbers(s, (s.slots.size() - 1.0)))
+		return suppose(s, s.slots.size(), _as_played(s, mk_tower(s, c, 0.0), -1), null, func(): return pad_numbers(s, (s.slots.size() - 1.0)))
 	if J.g(fx, "k") == "fort":
 		return suppose(s, s.slots.size(), null, new_fort(s, c), func(): return pad_numbers(s, (s.slots.size() - 1.0)))
 	return null
@@ -4953,11 +5146,12 @@ static func drop_preview(s: Dictionary, pad: float, name: String):
 	elif same and (t != null):
 		slot = J.mix([t, { "card": J.mix([t.card]), "copies": J.copy(t.copies) }])
 		level_up(s, slot, c, 0.0)
+		_as_played(s, slot, int(pad))
 	elif same and (f != null):
 		back = J.mix([f, { "card": J.mix([f.card]), "copies": J.copy(f.copies) }])
 		level_up(s, back, c, 0.0)
 	elif fx.k == "turret":
-		slot = mk_tower(s, c, 0.0)
+		slot = _as_played(s, mk_tower(s, c, 0.0), int(pad))
 		slot.equips = kept_equips(s, t)
 	else:
 		back = new_fort(s, c)
@@ -5112,8 +5306,9 @@ static func turrets(s: Dictionary, dt: float) -> void:
 		var wf: float = c.watchAt.call(i)
 		var dry: float = last_sum(s, "vsBurning")
 		var mods: Callable = func(e): return ((((((((1.0 + banner) * (1.0 + wf)) * ((1.0 + vs_drag) if (stacks(s, e, "drag") > 0.0) else 1.0)) * ((1.0 + vs_soak) if (stacks(s, e, "soak") > 0.0) else 1.0)) * ((1.0 + vs_thorn) if vs_thorn and (stacks(s, e, "thorns") > 0.0) else 1.0)) * burn_x(s, e, vs_burn)) * ((1.0 + dry) if dry and (stacks(s, e, "burn") > 0.0) else 1.0)) * ((crit_mult / 2.0) if crit else 1.0))
-		var firsts: Dictionary = { "n": 0.0 }
+		var firsts: Dictionary = { "n": 0.0, "bit": one_pace }
 		var hit_one: Callable = func(e, ratio: float):
+			if not firsts.bit: firsts.bit = _bite(s, tu.equips, [e])
 			damage(s, e, ((shot_dmg + (per_burn * stacks(s, e, "burn"))) * ratio), mods.call(e), crit)
 			apply_on(s, e, on, tu.uid)
 			if hot_on != null:
@@ -5237,6 +5432,9 @@ static func auto_play(s: Dictionary) -> bool:
 			continue
 		if (J.g(fx, "k") == "fort") and (not trap_wanted(s, c.name)):
 			continue
+		if fx.get("devour") and _levels(s, -1) < 4.0: continue  # The Warwolf waits for turrets worth taking down
+		if fx.get("mimic") and forts(s).filter(func(p): return not is_monument(s, p[0].card.name)).size() < 2: continue
+		if fx.get("crown") and s.slots.filter(func(t): return t != null and not t.equips.is_empty()).size() < 2: continue
 		var target: float = -1.0
 		if (((tk == "slot") or (tk == "back")) and (s.padPicks > 0.0)) and (best_pad(s, c.name) < 0.0):
 			open_best_site(s, c.name)
@@ -5320,6 +5518,7 @@ static func bot_wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 		return ((not (not (m != null))) and ((not m.get("stoke")) or (pick_mode(s, c, fx) >= 0.0))) and ((not (m.get("seek") != null)) or (s.hand.size() <= 6.0))
 	if ((fx.get("seek") != null) or fx.get("dig")) or (fx.get("recall") and fx.get("once")):
 		return s.hand.size() <= 6.0
+	if fx.get("muster"): return mustered(s) >= 8.0 and (big or l_.size() >= 8.0)
 	if fx.get("perGrow"):
 		return J.reduce(s.slots, 0.0, func(a: float, t): return (a + (J.nn(J.g(t, "grow"), 0.0)))) >= 8.0
 	return true
@@ -5379,7 +5578,7 @@ static func pad_score(s: Dictionary, i: float, name: String) -> float:
 		)
 		if WALLS.has(name):
 			v = (guns * 100.0) + pad_cover(s, i, Num.N.rubbleReach).cover
-		elif (((fx.get("moat") or fx.get("trench")) or fx.get("floodgate")) or fx.get("spikes")) or fx.get("cinderTrap"):
+		elif (((fx.get("moat") or fx.get("trench")) or fx.get("floodgate")) or fx.get("spikes")) or fx.get("cinderTrap") or fx.get("caldera") or fx.get("barrow") or fx.get("mimic"):
 			v = (guns * 100.0) + pad_cover(s, i, (Num.N.moatReach if fx.get("moat") else Num.N.trapReach)).cover
 		elif (fx.get("watchFire") or fx.get("mantlet")) or fx.get("lookout"):
 			v = J.reducei(s.slots, 0.0, func(a: float, t, j: float): return (a + (1.0 if (t != null) and (RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= (fx.get("watchReach") if fx.get("watchReach") != null else Num.N.monReach)) else 0.0)))

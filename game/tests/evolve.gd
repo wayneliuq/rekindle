@@ -60,7 +60,7 @@ func names() -> void:
 		var c: Dictionary = Cards.CARD[name]
 		if c.get("form") or Cards.FX[name].get("sow") or c.type in ["Spell", "Equip"]: continue
 		ok("%s has two forms" % name, Evo.forms(name).size() == 2)
-	ok("120 names, all different", Evo._base.size() == 120)
+	ok("two names for each, all different", Evo._base.size() == Evo.FORMS.size() * 2)
 	for name in Evo._base: ok("%s is no other thing's name" % name, not data.contains('"%s"' % name))
 
 
