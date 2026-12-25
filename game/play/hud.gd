@@ -297,9 +297,10 @@ func _mana(at: Vector2) -> void:
 		_pic(Art.spoil("flask", s.sp.flasks[i]), Vector2(x, y + 2), 60)
 		_put(Rect2(x - 8, y - 8, 72, 84), "flask:%d" % i)
 		x += 74
-	if s.sp.heirs:
-		_pic(Art.spoil("relic", s.sp.heirs[-1]), Vector2(x - 6, y + 2), 60)  # the newest one
-		_t(Vector2(x + 58, y + 46), str(s.sp.heirs.size()), 36)
+	var relics := Imbue.listed(s)
+	if relics:
+		_pic(Art.spoil("relic", relics[-1][0]), Vector2(x - 6, y + 2), 60)  # the newest one
+		_t(Vector2(x + 58, y + 46), str(relics.size()), 36)
 		_put(Rect2(x - 8, y - 8, 96, 84), "relics")
 		x += 96
 	if s.sp.picks:

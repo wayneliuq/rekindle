@@ -181,11 +181,12 @@ func pic(t: Texture2D, n: float) -> void:
 
 
 ## A picture with its words to the right.
-func beside(t: Texture2D, bb: String, size_ := 38, n := 150.0) -> void:
+func beside(face: Variant, bb: String, size_ := 38, n := 150.0) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 28)
 	h.mouse_filter = MOUSE_FILTER_PASS
-	h.add_child(_picture(t, Vector2(n, n)))
+	if face is Control: face.size_flags_horizontal = SIZE_SHRINK_CENTER
+	h.add_child(face if face is Control else _picture(face, Vector2(n, n)))
 	var r := Look.rich(bb, size_, Look.PAPER, Callable())
 	r.size_flags_horizontal = SIZE_EXPAND_FILL
 	r.size_flags_vertical = SIZE_SHRINK_CENTER

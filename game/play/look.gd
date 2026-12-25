@@ -25,7 +25,7 @@ static var bold: Font
 
 static func boot() -> void:
 	if text: return
-	title = load("res://ui/fonts/grenze-gotisch-latin-700-normal.woff2")
+	title = load("res://ui/fonts/rekindle-title-700.woff2")
 	text = load("res://ui/fonts/rekindle-text-400.woff2")
 	bold = load("res://ui/fonts/rekindle-text-600.woff2")
 

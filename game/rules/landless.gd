@@ -150,7 +150,7 @@ static func _clockwork(s: Dictionary, foes: Array, dt: float, n: int, i: int, pa
 	if clock.cd[n] > 0.0: return
 	var k = Siege.tower_calc(s, i)
 	if k == null or k.shotDmg <= 0.0: return
-	var reach: float = Siege.reach_of(s, s.slots[i].card.name)
+	var reach: float = Siege.reach_t(s, s.slots[i])
 	var near := foes.filter(func(e): return not e.dead and RealmMap.gap(Siege.ep(s, e), clock, Num.N.laneWidth) <= reach)
 	if near.is_empty(): return
 	clock.cd[n] = 1.0 / (k.rate * (2.0 if s.hero.get("keyed", -1.0) > s.t else 1.0))

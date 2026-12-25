@@ -474,7 +474,7 @@ func _hand_view() -> Array:
 
 func _face(c: Dictionary) -> Dictionary:
 	var arm := Siege.arm_of(s, c.name)
-	var out := { "uid": c.uid, "name": c.name, "cost": _cost(c), "look": _cost_look(c), "chips": Words.chips(s, c.name), "poor": not Siege.can_afford(s, c) and not discarding, "wait": "" }
+	var out := { "uid": c.uid, "name": c.name, "cost": _cost(c), "look": _cost_look(c), "chips": Words.chips(s, c.name, -1.0, c), "imbued": c.has("imb"), "poor": not Siege.can_afford(s, c) and not discarding, "wait": "" }
 	if arm: out.chips = out.chips.slice(0, 3)
 	if discarding: out.mark = Color(Look.CORAL, 0.8)
 	return out
@@ -589,9 +589,9 @@ func _on_hud(what: String) -> void:
 		"relics":
 			tip.page()
 			tip.head("Relics", 72)
-			for id in s.sp.heirs:
-				var h: Dictionary = Spoils.HEIR[id]
-				tip.beside(Art.spoil("relic", id), "[b]%s[/b]\n%s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38)
+			for ids in Imbue.listed(s):
+				var face: Variant = Art.spoil("relic", ids[0]) if ids.size() == 1 else SkipPage.together(ids, 150.0)
+				tip.beside(face, "[b]%s[/b]\n%s" % [Imbue.relic_name(ids), "\n".join(ids.map(SkipPage.says))], 38)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
 		"omen":
@@ -761,7 +761,7 @@ func _on_drag(at: Vector2) -> void:
 	var near := { "pad": -1, "site": -1 }
 	var free := Siege.target_kind(name) == "none" or _finds_its_own(name)
 	if not free: near = field.target(at, name)
-	field.aim = { "name": name, "pad": near.pad, "site": near.site, "at": at }
+	field.aim = { "name": name, "card": s.hand[i], "pad": near.pad, "site": near.site, "at": at }
 	var over_map: bool = at.y < hud.dock_y()
 	# over the map the card gets out of the way: small, above and beside the finger
 	var small := 0.62 if over_map else 1.0
@@ -845,8 +845,8 @@ func _show_card(name: String, uid := -1.0, among := []) -> void:
 	var cost := func(at: int) -> String: return _cost(s.hand[_index(all[at])]) if held else J.s(Cards.CARD[all[at]].cost)
 	var named := func(at: int) -> String: return s.hand[_index(all[at])].name if held else all[at]
 	sheet.page(true, true, 0.8)
-	CardFace.page(sheet, s, all, all.find(uid if held else name), named, cost, keyword, func(to: int): _show_card(named.call(to), all[to] if held else -1.0, all))
-	sheet.tags(Words.spoiled(s, name), keyword)
+	CardFace.page(sheet, s, all, all.find(uid if held else name), named, cost, keyword, func(to: int): _show_card(named.call(to), all[to] if held else -1.0, all), func(at: int) -> Dictionary: return s.hand[_index(all[at])] if held else {})
+	sheet.tags(Words.spoiled(s, name, s.hand[i] if held else {}), keyword)
 	if i >= 0:
 		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % _cost(s.hand[i]), 38, Look.CORAL)
 		var gain := J.s(Siege.salvage_mana(s))
@@ -864,15 +864,16 @@ func _show_pad(i: int) -> void:
 	var on: Dictionary = J.nn(s.slots[i], s.back[i])
 	var name: String = on.card.name
 	sheet.page(true, false, 0.35)
-	sheet.head(name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
+	sheet.head(("Imbued " if Imbue.on(on) != null else "") + name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
 	var facts := []
 	if s.slots[i] != null:
 		var n = Siege.pad_numbers(s, i)
 		facts = [[Look.short(n.dps), "damage a second", "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"], ["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
-	elif Siege.trap_on(on): facts = [[J.s(on.left), "waves left", "timer"]]
-	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [J.s(on.left), "waves active", "timer"]]
+	elif Siege.trap_on(on): facts = [[Words.waves(on.left), "waves left", "timer"]]
+	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]
 	sheet.totals(facts)
 	sheet.say(Words.rules(Words.now_text(s, name, i), 40), 40, Look.PAPER, keyword)
+	if Imbue.on(on) != null: SkipPage.powers(sheet, s, Imbue.on(on), keyword)
 	_pad_cards(on)
 	if Evo.ready(on): sheet.act(Look.button("Evolve", _show_evolve.bind(i), true))
 	else: sheet.say("Play another %s here for level %s." % [J.orr(on.card.get("sprout"), name), J.s(on.lvl + 1.0)], 34, Look.DIM)
@@ -880,22 +881,28 @@ func _show_pad(i: int) -> void:
 
 ## The cards that lie on this building, one pile for each name. A tap shows the card whole, and closing that comes back here.
 func _pad_cards(on: Dictionary) -> void:
-	var count := {}
+	var cards := []  # one of each kind, and how many
+	var count := []
 	for c in J.cat([[on.card], on.copies, J.nn(on.get("equips"), J.arr(on.get("gear")))]):
-		var name: String = J.orr(c.get("sprout"), c.name)
-		count[name] = count.get(name, 0) + 1
+		var one := J.mix([{ "name": J.orr(c.get("sprout"), c.name) }, { "imb": c.imb, "fpow": c.fpow } if c.get("imb") else {}])
+		if cards.has(one): count[cards.find(one)] += 1
+		else:
+			cards.append(one)
+			count.append(1)
 	var piles := HFlowContainer.new()
 	piles.alignment = FlowContainer.ALIGNMENT_CENTER
 	piles.add_theme_constant_override("h_separation", 48)
 	piles.add_theme_constant_override("v_separation", 16)
 	piles.mouse_filter = Control.MOUSE_FILTER_PASS
-	for name in count: piles.add_child(CardFace.pile(name, J.s(Cards.CARD[name].cost), Words.chips(s, name), count[name], _show_pad_card.bind(count.keys(), count.keys().find(name))))
+	for i in cards.size(): piles.add_child(CardFace.pile(cards[i].name, J.s(Cards.CARD[cards[i].name].cost), Words.chips(s, cards[i].name, -1.0, cards[i]), count[i], _show_pad_card.bind(cards, i), 176.0, cards[i].has("imb")))
 	sheet.add(piles)
 
 
-func _show_pad_card(names: Array, at: int) -> void:
+## `cards` are names, or cards where a card may be imbued.
+func _show_pad_card(cards: Array, at: int) -> void:
+	var one := func(i: int) -> Dictionary: return cards[i] if cards[i] is Dictionary else { "name": cards[i] }
 	tip.page(true, true, 0.8)
-	CardFace.page(tip, s, names, at, func(i: int) -> String: return names[i], func(i: int) -> String: return J.s(Cards.CARD[names[i]].cost), keyword, func(to: int): _show_pad_card(names, to))
+	CardFace.page(tip, s, cards, at, func(i: int) -> String: return one.call(i).name, func(i: int) -> String: return J.s(Cards.CARD[one.call(i).name].cost), keyword, func(to: int): _show_pad_card(cards, to), one)
 
 
 ## A building at level 3 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.
@@ -920,14 +927,7 @@ func _evolve(i: int, which: int) -> void:
 
 ## A castle that isn't the first may skip the waves that are too easy for it. Asked once, before anything else.
 func _show_ahead() -> void:
-	var to: float = s.aheadTo
-	sheet.page(false)
-	sheet.head("Where do you start?")
-	sheet.say("Skip to wave %s and get" % J.s(to), 40)
-	var spoils := Siege.ahead_spoils(s, to).size()
-	sheet.totals([[str(spoils), "spoil" if spoils == 1 else "spoils", "spoils"], [J.s(Siege.ahead_mana(to)), "mana", "mana"], [J.s(Siege.ahead_draws(to)), "new cards", "cards"]])
-	sheet.say("Each card you play draws a new one. Use the mana before the wave starts.", 40)
-	sheet.row([Look.button("Wave 1", _start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), _start_at.bind(to), true)])
+	SkipPage.start(self)
 
 
 func _start_at(wave: float) -> void:
@@ -944,6 +944,9 @@ func _bonus_check() -> void:
 		return
 	if s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0:
 		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: _show_ahead()
+		return
+	if Imbue.waiting(s):
+		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: SkipPage.show(self)
 		return
 	var n: int = s.sp.picks.size()
 	if n > _bonus_seen and Time.get_ticks_msec() > _banner_until and not sheet.visible and _drag < 0.0:

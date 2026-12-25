@@ -821,7 +821,7 @@ static func area_n(fx: Dictionary) -> float:
 ## An area spell's radius in map units (the field is 60 wide): bigger N, bigger circle.
 static func aim_radius(s: Dictionary, name: String) -> float:
 	var fx = fx_of(s, name)
-	return (Num.N.aimR0 + (Num.N.aimPer * area_n(fx))) if (J.g(fx, "k") == "spell") else 0.0
+	return (Num.N.aimR0 + (Num.N.aimPer * area_n(fx))) * (Imbue.WIDE if Imbue.has(Imbue.now(name), "wide") else 1.0) if (J.g(fx, "k") == "spell") else 0.0
 
 
 ## Up to n live enemies within r of a point, nearest the centre first.
@@ -959,6 +959,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 		pick = J.mix([pick, { "parts": [moved.call(pick.get("parts")[0.0]), moved.call(pick.get("parts")[1.0])] }])
 	J.splice(s.hand, hand_ix, 1.0, [])
 	c.disc = 0.0
+	c.erase("back")
 	s.plays += 1.0
 	if s.get("omen"): Omens.played(s, c.name)
 	s.manaBy[fx.k] = (s.manaBy.get(fx.k) if s.manaBy.get(fx.k) != null else 0.0) + paid
@@ -1043,6 +1044,7 @@ static func play(s: Dictionary, hand_ix: float, target = null, aim = null, pick 
 			Ledger.note(s.led, "fb")
 			if not trap_on(s.back[target]):
 				Ledger.note(s.led, "trap:set")
+		Imbue.wake(s)
 		note_full(s)
 		forts_changed(s)
 	else:
@@ -1084,6 +1086,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	if s.eff.echoHalf and (s.sp.echoWave != s.wave):
 		s.sp.echoWave = s.wave
 		cast_spell(s, c, fx, paid, (pow_ * s.eff.echoHalf))
+	if Imbue.has(c, "echo"): cast_spell(s, c, fx, paid, pow_ * Imbue.ECHO)
 	# Clockwork Relay: the first spell each wave again at half power
 	var relay: float = last_sum(s, "relay") if (first and (not (fx.get("field") != null))) and (not (fx.get("next") != null)) else 0.0
 	if relay:
@@ -1104,6 +1107,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 		s.firstSpellW = s.wave
 		for k in int(ceilf(Num.N.firstSpellDraw)):
 			draw_one(s)
+	if Imbue.has(c, "draw"): draw_one(s)
 	# Pressure Gauge
 	if ((linked and (s.gauge != null)) and (s.gauge.w == s.wave)) and (s.gauge.left > 0.0):
 		s.gauge.left -= 1.0
@@ -1117,6 +1121,8 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	if ((not fx.get("spent")) and (J.g(fx.get("fuse"), "spends") != "fuse")) and (not c.get("vanish")):
 		if Num.N.spellEcho:
 			s.deck.append(c)
+		elif Imbue.again(s, c):
+			s.hand.append(c)
 		else:
 			s.discard.append(c)
 	s.spellsCast += 1.0
@@ -1520,7 +1526,7 @@ static func road_spot(s: Dictionary) -> Dictionary:
 	var path = RealmMap.map_of(s.realm).paths[0.0]
 	for l in range(int(70.0), int(ceilf(20.0)) - 1, -5):
 		var p: Dictionary = RealmMap.point_at(path, l, 0.0, Num.N.laneWidth)
-		var n: float = J.filteri(s.slots, func(t, i): return (t != null) and (RealmMap.gap(pad_at(s, i), p, Num.N.laneWidth) <= reach_of(s, t.card.name))).size()
+		var n: float = J.filteri(s.slots, func(t, i): return (t != null) and (RealmMap.gap(pad_at(s, i), p, Num.N.laneWidth) <= reach_t(s, t))).size()
 		if n > v:
 			v = n
 			best = p
@@ -1731,7 +1737,7 @@ static func fuse_worth(s: Dictionary, a: Dictionary, b: Dictionary) -> float:
 
 ## A card on its way to the discard pile, with nothing left of how it was last played.
 static func fresh(c: Dictionary) -> Dictionary:
-	return J.mix([{ "uid": c.uid, "name": c.name, "disc": 0.0 }, ({ "pdisc": c.get("pdisc") } if c.get("pdisc") else {}), ({ "grown": true } if c.get("grown") else {}), ({ "fpow": c.get("fpow") } if c.get("fpow") else {}), ({ "deep": c.get("deep") } if c.get("deep") else {})])
+	return J.mix([{ "uid": c.uid, "name": c.name, "disc": 0.0 }, ({ "pdisc": c.get("pdisc") } if c.get("pdisc") else {}), ({ "grown": true } if c.get("grown") else {}), ({ "fpow": c.get("fpow") } if c.get("fpow") else {}), ({ "deep": c.get("deep") } if c.get("deep") else {}), ({ "imb": c.get("imb") } if c.get("imb") else {})])
 
 
 ## Two cards become one (in hand). One of three things is spent for the siege, by the Fuse spell: the fused card, its
@@ -1985,6 +1991,7 @@ static func retower(s: Dictionary, by: float) -> void:
 static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
 	var t: Dictionary = { "uid": c.uid, "card": c, "equips": [], "cd": 0.3, "shots": 0.0, "builtAt": s.t, "builtW": s.wave, "lvl": 1.0, "copies": [], "paid": paid, "hp": 0.0, "max": 0.0 }
 	Omens.stamp(s, t)
+	t.lvl += Imbue.levels(c)
 	fit_tower(s, t, c)
 	rehp(s, t)
 	t.hp = t["max"]
@@ -2021,6 +2028,7 @@ static func new_fort(s: Dictionary, c: Dictionary, active = null) -> Dictionary:
 	var f: Dictionary = J.mix([{ "uid": c.uid, "card": c, "t": 0.0, "lvl": 1.0, "copies": [], "hp": 0.0, "max": 0.0, "armed": true, "left": fort_dur(s, c.name), "on": active, "armAt": (own_wave(s) + arm_of(s, c.name)) }, ({ "grow": c.get("grow0") } if c.get("grow0") else {}), ({ "grows": true } if c.get("grows0") else {})])
 	if c.get("lv0"):
 		f.lvl = c.get("lv0")
+	if c.get("imb"): f.left = Imbue.FOREVER
 	var also = J.g(fx_of(s, c.name), "also")
 	if also:
 		f.also = new_fort(s, half2(s, c, also), active)
@@ -2031,13 +2039,13 @@ static func new_fort(s: Dictionary, c: Dictionary, active = null) -> Dictionary:
 
 ## Waves until a face-down Trap arms (0 once it works).
 static func arms_in(s: Dictionary, f: Dictionary) -> float:
-	return 0.0 if trap_on(f) else maxf(1.0, ((f.get("armAt") if f.get("armAt") != null else (s.wave + 1.0)) - s.wave))
+	return 0.0 if trap_on(f) else maxf(1.0, ((f.get("armAt") if f.get("armAt") != null else (s.wave + 1.0)) - Imbue.sooner(s, f) - s.wave))
 
 
 ## Waves still to pass before a face-down Trap activates, as the player counts them: the card's own number when it is set, one
 ##  less as each wave ends, 0 when the next wave called activates it.
 static func waves_to_go(s: Dictionary, f: Dictionary) -> float:
-	return 0.0 if trap_on(f) else maxf(0.0, ((f.get("armAt") if f.get("armAt") != null else (s.wave + 1.0)) - own_wave(s)))
+	return 0.0 if trap_on(f) else maxf(0.0, ((f.get("armAt") if f.get("armAt") != null else (s.wave + 1.0)) - Imbue.sooner(s, f) - own_wave(s)))
 
 
 static func mk_fort(s: Dictionary, c: Dictionary, active = null) -> Dictionary:
@@ -2142,7 +2150,7 @@ static func traps_age(s: Dictionary) -> void:
 	var arr18_ = s.back
 	for i in arr18_.size():
 		var f = arr18_[i]
-		if ((f != null) and (not trap_on(f))) and (s.wave >= (f.get("armAt") if f.get("armAt") != null else 0.0)):
+		if ((f != null) and (not trap_on(f))) and (s.wave >= (f.get("armAt") if f.get("armAt") != null else 0.0) - Imbue.sooner(s, f)):
 			activate(s, f, i, "armed")
 
 
@@ -2462,7 +2470,8 @@ static func mob_traits(w: float, i: float, signs: Array) -> Dictionary:
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
 	var pow_: float = maxf(J.nn(on.card.get("pow"), 1.0), J.nn(c.get("pow"), 1.0) * J.nn(fx_of(s, on.card.name).get("evoPow"), 1.0))
 	if on.has("equips"):
-		on.lvl += 1.0
+		on.lvl = maxf(on.lvl, J.nn(c.get("lv0"), 0.0)) + 1.0 + Imbue.levels(c)
+		c.erase("lv0")
 		Omens.stamp(s, on)
 		on.copies.append(c)
 		on.paid += paid
@@ -2477,7 +2486,7 @@ static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) 
 	on.card["pow"] = pow_
 	on["max"] = fort_hp(s, on)
 	on.hp = on["max"]
-	on.left = fort_dur(s, on.card.name, true)
+	on.left = Imbue.FOREVER if Imbue.on(on) != null else fort_dur(s, on.card.name, true)
 	start_fresh(s, on)
 
 
@@ -2620,7 +2629,7 @@ static func gear_vs(s: Dictionary, e: Dictionary, g: Dictionary) -> float:
 ## How far a Trap's hits reach, its Pierce equips included.
 static func trap_reach_of(s: Dictionary, f: Dictionary) -> float:
 	var fx = fx_of(s, f.card.name)
-	return (reach_of(s, f.card.name) if (J.g(fx, "moat") or J.g(fx, "bank")) or J.g(fx, "trench") else (Num.N.rubbleReach if WALLS.has(f.card.name) else (fx.cairnR * Num.N.rangeUnit if J.g(fx, "cairnR") else Num.N.trapReach))) + J.nn(f.get("wide"), 0.0) + (gear_of(s, f).reach * Num.N.rangeUnit)
+	return ((reach_of(s, f.card.name) if (J.g(fx, "moat") or J.g(fx, "bank")) or J.g(fx, "trench") else (Num.N.rubbleReach if WALLS.has(f.card.name) else (fx.cairnR * Num.N.rangeUnit if J.g(fx, "cairnR") else Num.N.trapReach))) + J.nn(f.get("wide"), 0.0) + (gear_of(s, f).reach * Num.N.rangeUnit)) * (Imbue.WIDE if Imbue.on_has(s, f, "broad") else 1.0)
 
 
 ## An equipped Zone or Rubble's Undertow: its first enemy every N.trapEvery seconds.
@@ -2764,6 +2773,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 		if fp:
 			add_patch(s, pad_at(s, i), fp)  # Thornback rank 3
 		Frost.comes_back(s, lost)
+		Imbue.fallen(s, lost)
 	clear_tower(s, i)
 	clear_fort(s, i)
 	if lost != null:
@@ -2812,16 +2822,23 @@ static func reach_of(s, name: String) -> float:
 	return 0.0
 
 
+## How far a turret on the map reaches by itself: its card's range, and what the card was imbued with.
+static func reach_t(s: Dictionary, t: Dictionary) -> float:
+	return reach_of(s, t.card.name) + Imbue.far(s, t)
+
+
 ## How far the turret on this pad reaches, its equips included (Miner's Lamp).
 static func reach_at(s: Dictionary, i: float) -> float:
 	var t: Dictionary = s.slots[i]
-	return reach_of(s, t.card.name) + J.reduce(t.equips, 0.0, func(a: float, q): return maxf(a, J.nn(J.g(fx_of(s, q.name), "reach"), 0.0))) * Num.N.rangeUnit
+	return reach_t(s, t) + J.reduce(t.equips, 0.0, func(a: float, q): return maxf(a, J.nn(J.g(fx_of(s, q.name), "reach"), 0.0))) * Num.N.rangeUnit
 
 
 ## The circle drawn around a tapped turret or Trap, in map units: a turret's range, or how far a Trap finds enemies or
 ##  Neighbours; 0 for a Trap that works everywhere (Mana Well).
 static func circle_of(s: Dictionary, name: String) -> float:
 	var own: float = reach_of(s, name)
+	if own and Imbue.has(Imbue.now(name), "far"): own += Imbue.FAR * Num.N.rangeUnit
+	if Imbue.has(Imbue.now(name), "broad"): own *= Imbue.WIDE
 	var fx = fx_of(s, name)
 	if own or (J.g(fx, "k") != "fort"):
 		return own
@@ -3005,7 +3022,7 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 		if st:
 			fx = J.mix([fx, { "on": J.mix([fx.get("on"), { st: fx.get("elOn") }]) }])
 	var n: float = area_n(fx)
-	var r: float = Num.N.aimR0 + (Num.N.aimPer * n)
+	var r: float = (Num.N.aimR0 + (Num.N.aimPer * n)) * (Imbue.WIDE if Imbue.has(c, "wide") else 1.0)
 	var at = J.nnf((cur_aim if cur_aim != null else auto_aim(s, r)), func(): return (road_spot(s) if (fx.get("match") != null) or (fx.get("line") != null) else null)) if n else null
 	var one = (enemy_at(s, cur_aim) if cur_aim != null else J.at(J.sort(live(s), func(a, b): return (b.hp - a.hp)), 0.0)) if fx.get("toughest") else null
 	# Flare Rocket, Landslide rank 3: Burrowing enemies in the circle (or everywhere) come up first
@@ -3295,7 +3312,7 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, sp:
 			t_2.hot = 0.0
 			t_2.coolW = s.wave
 			for e in live(s):
-				if RealmMap.gap(ep(s, e), pad_at(s, i), Num.N.laneWidth) <= reach_of(s, t_2.card.name):
+				if RealmMap.gap(ep(s, e), pad_at(s, i), Num.N.laneWidth) <= reach_t(s, t_2):
 					apply(s, e, "burn", J.rnd((fx.get("vent") * pow_)), c.uid, Num.N.spellStatusS)
 	if fx.get("hedge") != null:
 		var hp: float = ((((Num.N.towerHp0 * Num.N.hedgeOwn) * hp_scale(s)) * s.eff.towerHp) * fx.get("hedge").hp) * pow_
@@ -3958,6 +3975,7 @@ static func trim_hand(s: Dictionary) -> void:
 
 ## Call the next wave: it spawns now, and you get mana and cards. Calls can stack, but never past a living boss.
 static func call_wave(s: Dictionary) -> bool:
+	if Imbue.waiting(s) and not s.over: Imbue.auto(s)
 	if (s.over or boss_alive(s)) or (over_hand(s) > 0.0):
 		return false
 	var size: float = next_call_size(s)
@@ -4040,6 +4058,7 @@ static func call_wave(s: Dictionary) -> bool:
 			if d != null:
 				d.ripen = true
 				d.rip = (d.get("rip") if d.get("rip") != null else 0.0) + 2.0
+	Imbue.called(s)
 	if s.eff.randFree and s.hand.size():
 		s.hand[s.r.pick(s.hand.size())].disc += 99.0  # Bone Dice (heirloom)
 	if s.eff.freeEvery and ((fmod(s.wave, s.eff.freeEvery)) == 0.0):
@@ -4060,15 +4079,13 @@ static func call_wave(s: Dictionary) -> bool:
 ## castles over and over pays nothing.
 static func skip_ahead(s: Dictionary, to: float) -> bool:
 	if s.over or s.wave > 0.0 or to < 2.0: return false
-	var spoils := ahead_spoils(s, to)
 	if fmod(to, 10.0) == 0.0: to -= 1.0  # never straight into a boss
 	s.ahead = { "to": to, "paid": 0.0, "draws": ahead_draws(to) }
 	s.mana += ahead_mana(to)
 	s.wave = to - 1.0
 	s.best = s.wave
-	for won in spoils:
-		s.sp.eliteDue += Num.N.spoilEvery
-		if s.sp.cfg != null: J.dflt(s.sp, "owed", []).append(won)
+	s.sp.eliteDue += Num.N.spoilEvery * ahead_spoils(s, to).size()
+	Imbue.begin(s, to)
 	s.fx.append({ "e": "skip", "from": 1.0, "to": to })
 	return true
 
@@ -4093,6 +4110,7 @@ static func building_ahead(s: Dictionary) -> bool:
 
 ## While it builds, each card played brings the next one from the deck that is not a spell: there is nothing to cast at yet.
 static func _draw_to_build(s: Dictionary) -> void:
+	if s.sp.get("imbued") and s.hand.size() + call_draws(s) >= s.handMax: return  # the imbued card takes a place
 	for i in range(s.deck.size() - 1, -1, -1):
 		if J.g(Cards.CARD.get(s.deck[i].name), "type") == "Spell" or s.hand.size() >= s.handMax: continue
 		s.hand.append(s.deck.pop_at(i))
@@ -4211,7 +4229,7 @@ static func step(s: Dictionary, dt = null) -> void:
 		s.clearT += dt
 	else:
 		s.clearT = 0.0
-	if s.sp.get("owed") and s.sp.picks.is_empty():  # one at a time, so each knows what the last one gave
+	if s.sp.get("owed") and s.sp.picks.is_empty():  # from saves of when a skip gave its spoils one after another
 		var won: Array = s.sp.owed.pop_front()
 		var p = Spoils.offer_spoils(s, won[0], won[1], won[2])
 		if p != null: p.early = true
@@ -4253,6 +4271,7 @@ static func step(s: Dictionary, dt = null) -> void:
 	var watches: Array = around.filter(func(a): return J.t(a.fx.get("watchFire")))
 	var moats: Array = around.filter(func(a): return a.fx.get("moat") or a.fx.get("bank") or a.fx.get("barrow") or a.fx.get("zone") or a.fx.get("cairn"))
 	var trenches: Array = around.filter(func(a): return J.t(a.fx.get("trench")))
+	var pulls: Array = forts(s).filter(func(p): return trap_on(p[0]) and Imbue.on_has(s, p[0], "drag")).map(func(p): return [p[0], pad_at(s, p[1])])
 	var walls: Array = around.filter(func(a): return WALLS.has(a.f.card.name)).map(func(a): return J.mix([a, { "crowd": ((sign_of(s, a.f.card.name) == "crowd") and (l_.filter(func(e): return (RealmMap.gap(ep(s, e), a.p, Num.N.laneWidth) <= Num.N.rubbleReach)).size() >= Num.N.crowdAt)) }]))
 	var pads: Array = J.mapi(s.slots, func(_u, i: float): return pad_at(s, i))
 	var brask: bool = s.heroId == "brask"
@@ -4334,6 +4353,8 @@ static func step(s: Dictionary, dt = null) -> void:
 				damage(s, e, (h.dps * dt), gear_vs(s, e, g))
 				s.src = was
 				e.moated = true
+		for it in pulls:
+			if RealmMap.gap(pe, it[1], Num.N.laneWidth) <= trap_reach_of(s, it[0]): apply(s, e, "drag", 1.0, it[0].uid + 0.5, 1.5)
 		# walls are rubble across the road: enemies climbing over are Dragged and take damage, but always get through
 		for it40_ in walls:
 			var wl = it40_.get("f")
@@ -5152,7 +5173,8 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 			var b = J.at(bells, j)
 			var nfx = fx_of(s, nb.card.name)
 			var d: float = RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth)
-			var adj: bool = (J.g(nfx, "k") == "turret") and (d <= reach_of(s, nb.card.name))
+			var adj: bool = (J.g(nfx, "k") == "turret") and (d <= reach_t(s, nb))
+			if adj and Imbue.on_has(s, nb, "rally"): rate *= 1.0 + Imbue.RALLY
 			if J.g(b, "bell") and (adj or b.get("bellAll")):
 				vs_drag += b.get("bellBonus") if b.get("bellBonus") != null else 0.25
 			if adj:
@@ -5240,7 +5262,7 @@ static func pad_numbers(s: Dictionary, pad: float):
 		return { "k": "turret", "dps": dps_of(s, k), "reach": reach_at(s, pad), "pierce": k.pierce, "on": k.on, "hp": t["max"], "threat": threat_of(s, pad), "dur": 0.0, "left": 0.0, "dmg": 0.0, "banner": 0.0 }
 	if f != null:
 		var h: Dictionary = fort_hits(s, f)
-		return { "k": "fort", "dps": 0.0, "reach": reach_of(s, f.card.name), "pierce": 0.0, "on": h.on, "hp": 0.0, "threat": 0.0, "dur": fort_dur(s, f.card.name, (f.lvl > 1.0)), "left": f.left, "dmg": h.dmg, "banner": h.banner }
+		return { "k": "fort", "dps": 0.0, "reach": reach_of(s, f.card.name), "pierce": 0.0, "on": h.on, "hp": 0.0, "threat": 0.0, "dur": Imbue.FOREVER if Imbue.lasts(f) else fort_dur(s, f.card.name, (f.lvl > 1.0)), "left": f.left, "dmg": h.dmg, "banner": h.banner }
 	return null
 
 
@@ -5249,7 +5271,17 @@ static func pad_numbers(s: Dictionary, pad: float):
 static func probe(s: Dictionary, name: String) -> Dictionary:
 	var c: Dictionary = { "uid": -1.0, "name": name, "disc": 0.0, "pow": card_pow(s, name) }
 	c.x = x_paid(s) if is_x(c) else 0.0
+	var own := Imbue.now(name)
+	if own:
+		c.imb = own.imb
+		c["pow"] *= own.fpow
+		if own.get("lv0"): c.lv0 = own.lv0
 	return c
+
+
+## What an imbued card's strength adds to the numbers it shows.
+static func shown_x(name: String) -> float:
+	return J.nn(Imbue.now(name).get("fpow"), 1.0)
 
 
 ## Is pad i on the map (a supposed pad off the board has no Neighbours and no Watch Fire)?
@@ -5333,7 +5365,7 @@ static func drop_preview(s: Dictionary, pad: float, name: String):
 
 ## A spell's damage per enemy hit, as it would land now (its own power, spell power, research, level, Affinity).
 static func spell_hit(s: Dictionary, name: String, base: float) -> float:
-	return ((((base * card_pow(s, name)) * (1.0 + (Num.N.chain * chain_for(s, name)))) * s.eff.spellDmg) * s.mult) * (1.0 + (Num.N.affDmg * s.aff))
+	return ((((base * card_pow(s, name) * shown_x(name)) * (1.0 + (Num.N.chain * chain_for(s, name)))) * s.eff.spellDmg) * s.mult) * (1.0 + (Num.N.affDmg * s.aff))
 
 
 ## What a damage number written on a card is worth now (card texts show it, ui/cardtext.ts): a spell's as spellHit, a turret's
@@ -5369,7 +5401,7 @@ static func turret_mult(s: Dictionary) -> float:
 ## The statuses a spell puts on each enemy it hits, at its own power.
 static func spell_on(s: Dictionary, name: String) -> Dictionary:
 	var fx = fx_of(s, name)
-	return pow_on(fx.get("on"), card_pow(s, name)) if (J.g(fx, "k") == "spell") and (fx.get("on") != null) else {}
+	return pow_on(fx.get("on"), card_pow(s, name) * shown_x(name)) if (J.g(fx, "k") == "spell") and (fx.get("on") != null) else {}
 
 
 static func turrets(s: Dictionary, dt: float) -> void:
@@ -5406,7 +5438,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 			var k_prev: float = floorf((((s.t - dt) - tu.builtAt) / float(every)))
 			if k_2 > k_prev:
 				for e in live(s):
-					if RealmMap.gap(ep(s, e), pad_at(s, i), Num.N.laneWidth) <= reach_of(s, tu.card.name):
+					if RealmMap.gap(ep(s, e), pad_at(s, i), Num.N.laneWidth) <= reach_t(s, tu):
 						apply(s, e, "drag", 2.0, tu.uid)
 						if fx.get("bellOn") != null:
 							apply_on(s, e, fx.get("bellOn"), tu.uid)
@@ -5754,7 +5786,7 @@ static func pad_score(s: Dictionary, i: float, name: String) -> float:
 		# walls, zones and traps go where your towers can shoot (then where most path passes)
 		var guns: float = J.reducei(s.slots, 0.0, func(a: float, t, j: float):
 			var q = fx_of(s, t.card.name) if t != null else null
-			return a + (1.0 if (J.g(q, "k") == "turret") and (RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= reach_of(s, t.card.name)) else 0.0)
+			return a + (1.0 if (J.g(q, "k") == "turret") and (RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= reach_t(s, t)) else 0.0)
 		)
 		if WALLS.has(name):
 			v = (guns * 100.0) + pad_cover(s, i, Num.N.rubbleReach).cover

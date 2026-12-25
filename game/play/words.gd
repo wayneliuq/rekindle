@@ -17,12 +17,14 @@ const SPOIL := {
 	"Borrowed": "One copy joins your deck until this castle falls, but is not added to your collection.",
 	"Tempered": "Every copy of this card, also those on the map, is 1.5× stronger until this castle falls.",
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
+	"Imbued": "This card has powers of its own until this castle falls.",
 	"Relic": "Works until this castle falls. Your Relics are above your hand.",
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
+static var _lasts := RegEx.create_from_string("Lasts \\d+ waves\\. ?")
 
 
 static func boot() -> void:
@@ -36,7 +38,10 @@ static func boot() -> void:
 
 
 ## What the card does now, at the rank it has in this siege.
-static func now_text(s: Dictionary, name: String, pad := -1.0) -> String:
+static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> String:
+	if c:
+		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
+		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	return _fill(s, name, RankText.ranked_text(Evo.base(name), J.nn(J.g(Cards.CARD.get(name), "text"), ""), rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
 
@@ -141,7 +146,9 @@ static func tempers(s: Dictionary, name: String) -> Array:
 	return out
 
 
-static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
+## `c` is the card itself where there is one: an imbued card has numbers of its own.
+static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
+	if c: return Imbue.read(c, func(): return chips(s, name, pad))
 	var fx = Siege.fx_of(s, name)
 	if fx == null: return []
 	if fx.k == "turret" or fx.k == "fort":
@@ -151,11 +158,11 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 		if n.k == "turret": return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
 		if not Siege.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Siege.arm_of(s, name))))
-		out.append(_chip("timer", J.s(n.dur)))
+		out.append(_chip("timer", waves(n.dur)))
 		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * s.mult)))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
-	var pow_: float = Siege.card_pow(s, name)
+	var pow_: float = Siege.card_pow(s, name) * Siege.shown_x(name)
 	if fx.k == "equip":
 		var a: Dictionary = Siege.equip_adds(fx, pow_)
 		var out := []
@@ -177,9 +184,14 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	return out.slice(0, 2) + _statuses(Siege.spell_on(s, name))
 
 
+## How many waves something lasts.
+static func waves(n: float) -> String:
+	return "∞" if n > Imbue.FOREVER * 0.5 else J.s(n)
+
+
 ## The pills a card carries in this siege: what spoils did to it.
-static func spoiled(s: Dictionary, name: String) -> Array:
-	return (["Borrowed"] if s.sp.borrowed.has(name) else []) + (["Tempered"] if s.sp.tempered.has(name) else [])
+static func spoiled(s: Dictionary, name: String, c := {}) -> Array:
+	return (["Imbued"] if c.get("imb") else []) + (["Borrowed"] if s.sp.borrowed.has(name) else []) + (["Tempered"] if s.sp.tempered.has(name) else [])
 
 
 static func type_line(s: Dictionary, name: String) -> String:

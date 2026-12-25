@@ -303,18 +303,13 @@ func ahead() -> void:
 	s.sp.picks.clear()
 	s.hand = s.hand.slice(0, 4)
 	var mana: float = s.mana
-	var said := Siege.ahead_spoils(s, 24.0).size()
+	var due: float = s.sp.eliteDue
 	ok("the skip works before the first wave", Siege.skip_ahead(s, 24.0) and s.wave == 23.0 and s.mana > mana)
 	ok("and only then", not Siege.skip_ahead(s, 30.0))
-	ok("it gives as many spoils as the page says (%d)" % said, said > 0 and s.sp.get("owed", []).size() == said)
+	ok("no row of spoils waits, only the relics and a card (tests/imbue.gd)", not s.sp.has("owed") and s.sp.picks.is_empty() and Imbue.waiting(s).cards.size() == 3)
+	ok("the next spoil of a wave is as far away as after fighting there", s.sp.eliteDue > due)
 	ok("it pays no XP or Sparks by itself", s.xp == 0.0 and s.embers == 0.0)
-	var spoils := 0
-	for i in 40:
-		Siege.step(s)
-		if s.sp.picks:
-			spoils += 1
-			Spoils.take_pick(s, 0.0, -1.0)
-	ok("the spoils of the skipped waves are offered one after another (%d)" % spoils, spoils >= 2 and s.sp.shards == 0.0)
+	Imbue.auto(s)
 	put(s, "Ballista")
 	ok("a card played while building is replaced by a new one", s.hand.size() == 1)
 	var paid := 0.0

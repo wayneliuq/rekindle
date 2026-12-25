@@ -480,7 +480,7 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 	Sound.play({ "bolt": "arrow", "ring": "water", "slag": "ember", "bomb": "stone", "glass": "arrow", "blade": "arrow", "acorn": "stone", "seed": "thorn", "ice": "arrow", "snow": "stone", "pick": "arrow" }.get(kind, kind))
 	_shots.append({ "kind": kind, "from": from, "to": to, "t": 0.0, "life": life, "big": J.t(ev.get("big")), "lob": lob, "id": ev.get("id", -1.0), "r": _reach(ev.r) if lob else Vector2.ZERO })
 	var hue: Color = HUE.get(kind, Look.PAPER)
-	if kind in ["ring", "blade"]: _marks.append({ "kind": "ring", "at": pad_art(ev.slot), "r": _reach(Siege.reach_of(s, t.card.name)), "t": 0.0, "life": 0.45, "c": hue })  # it hits all around it
+	if kind in ["ring", "blade"]: _marks.append({ "kind": "ring", "at": pad_art(ev.slot), "r": _reach(Siege.reach_t(s, t)), "t": 0.0, "life": 0.45, "c": hue })  # it hits all around it
 	else: _marks.append({ "kind": "flash", "at": from, "t": 0.0, "life": 0.18, "c": hue, "r": 9.0 if lob or ev.get("big") else 5.5 })
 	if sheet: _kicks[t.uid] = { "t": _now, "by": (from - to).normalized() * Vector2(1.0, sin(TILT)) * (4.0 if lob or ev.get("big") else 2.4) }
 	if kind == "water":
@@ -646,7 +646,7 @@ func _aim_turrets(dt: float) -> void:
 		if t == null or not Art.turret(t.card.name).has("turn"): continue
 		var turn: Dictionary = _turns.get_or_add(t.uid, { "row": 0.0, "want": 0.0 })
 		var me: Dictionary = Siege.pad_at(s, i)
-		var reach := Siege.reach_of(s, t.card.name)
+		var reach := Siege.reach_t(s, t)
 		var first = null
 		for e in foes:
 			if (first == null or e.y < first.y) and RealmMap.gap(Siege.ep(s, e), me, Num.N.laneWidth) <= reach: first = e
@@ -908,7 +908,7 @@ func _draw_floor() -> void:
 		var on = J.nn(J.at(s.slots, picked), J.at(s.back, picked))
 		if on: _range(pad_art(picked), Siege.trap_reach_of(s, on) if s.slots[picked] == null and not Siege.is_monument(s, on.card.name) else Siege.circle_of(s, on.card.name))
 	if aim and (aim.pad >= 0 or aim.site >= 0):
-		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), Siege.circle_of(s, aim.name))
+		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), _aimed(func(): return Siege.circle_of(s, aim.name)))
 	for i in Omens.marked(s): _oval(_floor, pad_art(i), Vector2(23, 15), Color(AIM, 0.6 + 0.4 * beat), 1.6, true)
 	var toy := Omens.toy(s)
 	if toy >= 0: _oval(_floor, pad_art(toy), Vector2(22, 14.5), Color(GOLD, 0.28))
@@ -1394,13 +1394,18 @@ func _draw_clock(at: Vector2) -> void:
 	_stand(_units, sheet, roundi(_clock.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + _when(sheet, since * FPS if since < 0.5 else _now * FPS), at)
 
 
+## A number of the very card that is being dragged.
+func _aimed(what: Callable) -> Variant:
+	return Imbue.read(aim.get("card", {}), what)
+
+
 func _draw_aim() -> void:
 	var at = spot(aim.at)
 	if at == null: return
 	var hit: Array = []
 	match Siege.spell_aim(aim.name):
 		"area":
-			var r := Siege.aim_radius(s, aim.name)
+			var r: float = _aimed(func(): return Siege.aim_radius(s, aim.name))
 			_oval(_air, _road(at), _reach(r), Color(AIM, 0.14))
 			_oval(_air, _road(at), _reach(r), AIM, 0.9, true)
 			hit = Siege.in_area(s, at, r)
@@ -1439,7 +1444,7 @@ func _draw_over() -> void:
 		var big: bool = m.kind == "word"
 		_text(px(m.at) - Vector2(0, 60.0 * t), m.text, 44 if big else 34, Color(m.c, 1.0 - t * t))
 	if aim and aim.get("count", -1) >= 0 and Siege.target_kind(aim.name) == "none" and spot(aim.at) != null:
-		var chip: Array = Words.chips(s, aim.name).filter(func(c): return c.icon == "spell")
+		var chip: Array = Words.chips(s, aim.name, -1.0, aim.get("card", {})).filter(func(c): return c.icon == "spell")
 		if chip: _text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)
 
 
@@ -1488,8 +1493,8 @@ func _draw_pad(i: int) -> void:
 	if _moves.has(i): return
 	if t and t.get("restUntil", 0.0) > s.t: parts = [["asleep", "%ds" % ceili(t.restUntil - s.t)]]
 	elif t: parts = [["damage", _nums.get(i, ""), GOLD if Omens.toy(s) == i else Look.PAPER]]
-	elif Siege.trap_on(f): parts = [["timer", J.s(f.left)]]
-	else: parts = [["asleep", J.s(Siege.waves_to_go(s, f))], ["timer", J.s(f.left)]]
+	elif Siege.trap_on(f): parts = [["timer", Words.waves(f.left)]]
+	else: parts = [["asleep", J.s(Siege.waves_to_go(s, f))], ["timer", Words.waves(f.left)]]
 	var gear: Array = t.equips if t else J.arr(f.get("gear"))
 	if gear: parts.append(["equip", str(gear.size())])
 	_row(at, parts)
@@ -1498,7 +1503,7 @@ func _draw_pad(i: int) -> void:
 	if not aim and Evo.ready(on): _arrow(pad_px(i) - Vector2(0, _bob()), Look.GOLD)
 	if t and t.hp < t.max: _bar(pad_px(i) + Vector2(0, 6.6 * k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
 	if aim and aim.pad == i:
-		var p = Siege.drop_preview(s, i, aim.name)
+		var p = _aimed(func(): return Siege.drop_preview(s, i, aim.name))
 		if p == null: return
 		var same: bool = p.nowIn == p.afterIn
 		var text := "Replaces %s" % on.card.name if p.replace else (("Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up") if Evo.same(on, aim.name) else "Attach")

@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://x080h2wkctb"
-path="res://.godot/imported/grenze-gotisch-latin-700-normal.woff2-6f487ad8cab8cd5719b27006d3c8651c.fontdata"
+path="res://.godot/imported/rekindle-title-700.woff2-64c202c7139d4d9a086ba98b5d33ad52.fontdata"
 
 [deps]
 
-source_file="res://ui/fonts/grenze-gotisch-latin-700-normal.woff2"
-dest_files=["res://.godot/imported/grenze-gotisch-latin-700-normal.woff2-6f487ad8cab8cd5719b27006d3c8651c.fontdata"]
+source_file="res://ui/fonts/rekindle-title-700.woff2"
+dest_files=["res://.godot/imported/rekindle-title-700.woff2-64c202c7139d4d9a086ba98b5d33ad52.fontdata"]
 
 [params]
 

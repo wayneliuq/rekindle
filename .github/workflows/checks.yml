@@ -59,6 +59,7 @@ jobs:
           - evolve.gd
           - powerhouses.gd
           - frost.gd
+          - imbue.gd
           - words.gd
           - missions.gd
           - pace.gd

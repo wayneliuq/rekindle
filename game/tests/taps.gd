@@ -149,6 +149,60 @@ func dare() -> void:
 	await wait()
 
 
+## After a skip: one page for the relics, one for the card, and then the battle. Everything on them can be tapped.
+func skip() -> void:
+	var d: Dictionary = play.d
+	var before := [d.level, d.realmBest, d.get("lastFall"), d.sieges]
+	d.level = 24.0; d.sieges = 6.0
+	d.realmBest = [90.0]
+	d.lastFall = { "0": { "wave": 80.0, "level": 24.0 } }
+	play.sheet.close()
+	play.start_siege()
+	play._news.clear()
+	if play.s.get("askOmen"): play.begin("")
+	play._banner_until = 0
+	play.s.sp.cfg.heirs = Spoils.HEIR.keys()  # every relic is open
+	play.s.sp.picks.clear()
+	var to: float = play.s.aheadTo
+	await create_timer(0.4).timeout
+	ok("a castle may skip (wave %d)" % to, to >= 35.0 and find("Skip to wave %d" % to, play.sheet) != null)
+	await tap(find("Skip to wave %d" % to, play.sheet))
+	await create_timer(0.4).timeout
+	var s: Dictionary = play.s
+	var w := Imbue.waiting(s)
+	ok("then the relics", find("Fuse", play.sheet) != null and w.take == 2)
+	var relics: Array = w.relics.duplicate()
+	await tap(play.sheet._box.get_child(2).get_child(3))
+	ok("a tap chooses a relic in place of the oldest", play.sheet.visible and s.sp.heirs.is_empty())
+	await tap(find("Fuse", play.sheet))
+	ok("fused are the last two chosen", s.sp.heirs == [relics[1], relics[3]])
+	await create_timer(0.4).timeout
+	ok("then the card, with nothing between", find("Imbue", play.sheet) != null and find("Refresh", play.sheet) != null)
+	var had: Array = w.cards.map(func(c): return c.name)
+	await tap(find("Refresh", play.sheet))
+	ok("one refresh: other cards, and the button is gone", find("Refresh", play.sheet) == null and not w.cards.any(func(c): return c.name in had))
+	await tap(play.sheet._box.get_child(2).get_child(1))
+	var tiles: Array = play.sheet._box.find_children("*", "GridContainer", true, false)[0].get_children()
+	ok("each power is as large as a finger", tiles.all(func(b): return b.size.y >= 130.0 and b.size.x >= 400.0))
+	await tap(tiles[tiles.size() - 1])
+	var want: Array = [w.cards[1].powers[1], w.cards[1].powers[-1]]
+	await tap(find("Imbue", play.sheet))
+	var c = J.find(s.hand, func(x): return x.get("imb"))
+	ok("the card in the hand has the powers that were tapped %s" % [want], c != null and c.name == w.cards[1].name and c.imb.p == want)
+	await create_timer(0.4).timeout
+	ok("and that was all: the battle is open", not play.sheet.visible and s.sp.picks.is_empty())
+	play._show_card(c.name, c.uid, s.hand.map(func(x): return x.uid))
+	await wait()
+	ok("its page names its powers", play.sheet._box.find_children("*", "RichTextLabel", true, false).any(func(r): return want.any(func(p): return r.get_parsed_text() == Imbue.POWER[p][2])))
+	play.sheet.close()
+	d.level = before[0]; d.realmBest = before[1]; d.sieges = before[3]
+	if before[2] == null: d.erase("lastFall")
+	else: d.lastFall = before[2]
+	play.start_siege()
+	play._news.clear()
+	await wait()
+
+
 func _run() -> void:
 	await wait()
 	play = current_scene
@@ -156,6 +210,7 @@ func _run() -> void:
 	var c: Castle = play.castle
 	play.skip_lessons()
 	await dare()
+	await skip()
 	await keywords()
 	var d: Dictionary = play.d
 	d.level = 24.0; d.sieges = 6.0; d.embers = 5000.0; d.meta.emberEarned = 5000.0; d.meta.realms = 3.0; d.meta.shards = 90.0

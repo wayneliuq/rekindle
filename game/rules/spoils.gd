@@ -523,6 +523,7 @@ static func spoils_tick(s: Dictionary) -> void:
 		sp.bird = { "at": s.t, "y": (30.0 + (s.r.next() * 50.0)) }
 		sp.birdNext = (s.t + 360.0) + (s.r.next() * 240.0)
 	if s.autoplay:
+		if Imbue.waiting(s) and s.t >= AUTO_PICK_S: Imbue.auto(s)
 		if (J.at(sp.picks, 0.0) != null) and ((s.t - J.at(sp.picks, 0.0).at) >= AUTO_PICK_S):
 			auto_pick(s)
 		auto_flask(s)

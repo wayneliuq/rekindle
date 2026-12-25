@@ -194,7 +194,7 @@ func _credits(c: Castle) -> void:
 	c.pop.head("Credits")
 	c.pop.say("Rekindle's code is open source under the MIT license. Its art, music, story and name are reserved.", 36)
 	var texts := [["Godot Engine", Engine.get_license_text()]]
-	for f in [["Grenze Gotisch, a font", "grenze-gotisch"], ["Grenze, a font (changed as Rekindle Text)", "grenze"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
+	for f in [["Grenze Gotisch, a font (changed as Rekindle Title)", "grenze-gotisch"], ["Grenze, a font (changed as Rekindle Text)", "grenze"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
 	var parts := ""
 	for it in Engine.get_copyright_info():
 		parts += it.name + "\n"
