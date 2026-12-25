@@ -5363,6 +5363,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 		if l_.size() >= 3.0:
 			tu.crowdW = true  # Scythe Wheel grows twice as fast after a wave with a crowd in range
 		J.sort(l_, func(a, b): return (a.y - b.y))
+		if Omens.on(s, "sneak"): l_ = l_.filter(func(e): return not e.get("stroll")) + l_.filter(func(e): return e.get("stroll"))  # who harms nobody can wait
 		var target = l_[0.0]
 		if crit_every:
 			var sw = J.find(l_, func(e): return e.swift)

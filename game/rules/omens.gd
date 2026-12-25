@@ -215,7 +215,7 @@ static func stamp(s: Dictionary, t: Dictionary) -> void:
 
 # ---------------- Sneak Preview ----------------
 ## The boss of 5 waves later walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
-## holds up no wave call, wakes no hero's boss power and pays nothing. With less than HAD_ENOUGH health it runs off, unhurt.
+## holds up no wave call, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than HAD_ENOUGH health it runs off, unhurt.
 static func strolls(s: Dictionary, w: float) -> bool:
 	return on(s, "sneak") and fmod(w + EARLY, 10.0) == 0.0
 

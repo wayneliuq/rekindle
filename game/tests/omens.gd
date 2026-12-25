@@ -328,6 +328,21 @@ func sneak() -> void:
 	ok("Sneak Preview: a save keeps it", again.enemies[0].gone and again.omen == "sneak")
 	run(s, 30.0)
 	ok("Sneak Preview: and is gone", s.enemies.is_empty() and Omens.hurt_before(s, 10.0, 0) == 1.0 - Omens.HAD_ENOUGH)
+	# the one who harms nobody waits
+	s = siege("sneak")
+	put(s, "Archer Loft", 0.0)
+	var at := 0.0
+	for y in range(10, 95):
+		at = float(y)
+		if RealmMap.gap(Siege.ep(s, foe(s, { "y": at, "dead": true })), Siege.pad_at(s, 0), Num.N.laneWidth) < 5.0: break
+	s.enemies = []
+	var big := foe(s, { "y": at - 2.0, "stroll": "Skerrow", "ox": 0.0, "hp": 1e9, "max": 1e9 })
+	var small := foe(s, { "y": at + 2.0, "hp": 1e9, "max": 1e9 })
+	run(s, 1.5)
+	ok("Sneak Preview: turrets shoot at the others first", small.hp < small.max and big.hp == big.max)
+	small.dead = true
+	run(s, 1.5)
+	ok("Sneak Preview: and at the boss when nobody else is there", big.hp < big.max)
 
 
 func feet() -> void:
