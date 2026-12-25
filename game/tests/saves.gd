@@ -48,6 +48,7 @@ func start(dynasty: String, siege: String, seconds := 6.0) -> String:
 	for page in ["home", "deck", "packs:", "lab:skills", "lab:research", "book:deeds"]: play.castle.open(page)
 	play.castle.close()
 	play.refresh()
+	await process_frame  # what the pages left to do is done now, not all at the end
 	return "" if ears.heard.is_empty() else ears.heard[0]
 
 
@@ -87,30 +88,30 @@ func _run() -> void:
 	var siege: String = Siege.save_siege(s)
 	print("wave %d, %d turrets, %d enemies; dynasty %d KB, siege %d KB" % [s.wave, s.slots.filter(func(x): return x != null).size(), s.enemies.size(), dynasty.length() / 1024, siege.length() / 1024])
 
-	var err := start(dynasty, siege)
+	var err := await start(dynasty, siege)
 	if err: wrong("the untouched save: " + err)
 	if play.s.wave < s.wave: wrong("the siege did not come back")
 	if play.d.level != d.level: wrong("the dynasty did not come back")
 
 	for k in J.parse(dynasty):
-		err = start(_without(dynasty, k), siege)
+		err = await start(_without(dynasty, k), siege)
 		if err: wrong("dynasty without %s: %s" % [k, err])
 	for k in J.parse(dynasty).meta:
-		err = start(_without(dynasty, k, "meta"), siege)
+		err = await start(_without(dynasty, k, "meta"), siege)
 		if err: wrong("dynasty without meta.%s: %s" % [k, err])
 	for k in J.parse(siege):
-		err = start(dynasty, _without(siege, k))
+		err = await start(dynasty, _without(siege, k))
 		if err: wrong("siege without %s: %s" % [k, err])
 
 	for part in [0.0, 0.3, 0.8, 0.999]:
-		err = start(dynasty, siege.left(int(siege.length() * part)))
+		err = await start(dynasty, siege.left(int(siege.length() * part)))
 		if err: wrong("a siege cut at %d %%: %s" % [part * 100, err])
 		if play.d.level != d.level: wrong("a damaged siege took the dynasty with it")
 
 	for hours in [-9000.0, -5.0, 5.0, 90000.0]:  # the phone's clock was wrong when it was saved
 		var o: Dictionary = J.parse(dynasty)
 		o.lastSeen = J.now() + hours * 3600000.0
-		err = start(J.json(o), siege)
+		err = await start(J.json(o), siege)
 		if err: wrong("last seen %d hours from now: %s" % [hours, err])
 		if play.d.embers < d.embers or not is_finite(play.d.embers): wrong("the clock took Sparks away")
 	print("saves: %d WRONG" % bad)
