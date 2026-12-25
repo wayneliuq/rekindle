@@ -11,7 +11,7 @@ static var _next_id := 1
 
 ## Fills every table of the rules, in the order they depend on each other. Call once at start.
 static func boot() -> void:
-	for m in [Num, RealmMap, Cards, Ledger, Unlocks, Effects, Fusion, Meta, Deeds, Spoils, Dynasty, Siege, RankText, Evo]:
+	for m in [Num, RealmMap, Cards, Ledger, Unlocks, Effects, Fusion, Meta, Deeds, Missions, Spoils, Dynasty, Siege, RankText, Evo]:
 		m.boot()
 
 

@@ -1,16 +1,18 @@
 class_name BookPage
 extends RefCounted
-## The Chronicle: deeds and their rewards, the enemies met, and the story so far.
+## The Chronicle: missions, deeds and their rewards, the enemies met, and the story so far.
 
 const GROUP := { "Foes": "Enemies" }
 
-var part := "deeds"
+var part := "missions"
 var _open := { "Siege": true }
 
 
 func enter(c: Castle) -> void:
-	Deeds.check_deeds(c.d, null if c.play.ended else c.play.s)
-	Deeds.refresh_decrees(c.d, J.now(), null if c.play.ended else c.play.s)
+	Deeds.check_deeds(c.d, _siege(c))
+	Missions.check(c.d, _siege(c))
+	Missions.refresh(c.d, _siege(c))
+	if part == "missions" and not Missions.is_open(c.d): part = "deeds"
 	for k in c.d.claim: _open[Deeds.DEED[Deeds.parse_key(k).id].group] = true
 
 
@@ -21,8 +23,10 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var foes := d.claim.filter(func(k): return k.begins_with("foe:")).size() as int
 	var deeds: int = d.claim.size() - foes
-	c.bar.add_child(Parts.choices([["deeds", "Deeds", "", Parts.DOT if deeds else ""], ["foes", "Enemies", "", Parts.DOT if foes else ""], ["story", "Story", "", ""]], part, func(id): c.go("book:" + id)))
+	var first := [["missions", "Missions", "", Parts.DOT if Missions.waiting(d) else ""]] if Missions.is_open(d) else []
+	c.bar.add_child(Parts.choices(first + [["deeds", "Deeds", "", Parts.DOT if deeds else ""], ["foes", "Enemies", "", Parts.DOT if foes else ""], ["story", "Story", "", ""]], part, func(id): c.go("book:" + id)))
 	match part:
+		"missions": _missions(c, box)
 		"deeds": _deeds(c, box)
 		"foes": _foes(c, box)
 		"story": _story(c, box)
@@ -30,6 +34,66 @@ func build(c: Castle, box: VBoxContainer) -> void:
 
 func _siege(c: Castle) -> Variant:
 	return null if c.play.ended else c.play.s
+
+
+# ---------------- missions ----------------
+func _missions(c: Castle, box: VBoxContainer) -> void:
+	var now := J.now()
+	for list in Missions.PAY:
+		var slots: Array = c.d.missions[list]
+		var done: int = slots.filter(func(m): return m.done >= 0.0).size()
+		var head := Parts.line([Parts.grow(Look.label("Today" if list == "daily" else "This week", 56, Look.GOLD, Look.title))])
+		var when := "in " + Parts.clock(Missions.to_midnight(now)) if list == "daily" else "on Monday"
+		if done: head.add_child(Parts.middle(Look.label("New mission%s %s" % ["" if done == 1 else "s", when], 34, Look.DIM)))
+		box.add_child(head)
+		for i in slots.size(): box.add_child(_mission(c, list, i))
+
+
+func _mission(c: Castle, list: String, i: int) -> Control:
+	var d := c.d
+	var m: Dictionary = d.missions[list][i]
+	var x: Dictionary = Missions.MISSION[m.id]
+	var top := Parts.line([Parts.grow(Look.label(Missions.text(m), 42, Look.DIM if m.paid else Look.PAPER, Look.bold))], 20)
+	top.get_child(0).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var v := Parts.column(12)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(top)
+	if m.paid: top.add_child(Look.label("Done", 38, Look.GREEN, Look.bold))
+	elif m.done >= 0.0:
+		top.add_child(_pay(list))
+		var b := Look.deal(["Claim"], func(): _claim_missions(c, [[list, i]]), true, 36)
+		b.custom_minimum_size.y = 80
+		top.add_child(Parts.middle(b))
+	else:
+		if Missions.can_swap(d, list, i):
+			var b := Look.deal(["Swap"], func(): Missions.swap(d, list, i, _siege(c)); c.changed(), false, 34)
+			b.custom_minimum_size.y = 76
+			top.add_child(Parts.middle(b))
+		var have: float = floorf(Missions.have(d, m, _siege(c)))
+		v.add_child(Parts.line([Parts.middle(Parts.bar(have / x.n, Look.GOLD)), Look.label("%s / %s" % [J.loc(have), J.loc(x.n)], 36, Look.DIM, Look.bold), _pay(list)], 24))
+	var pic := Look.icon(x.icon, 84)
+	if m.paid: pic.modulate.a = 0.45
+	return Parts.plate(Parts.line([Parts.middle(pic), v], 28))
+
+
+func _pay(list: String) -> Control:
+	var h := Parts.line([], 20)
+	for w in [["sparks", "embers"], ["shards", "shards"]]:
+		if Missions.PAY[list][w[0]]: h.add_child(Parts.line([Look.label("+" + J.s(Missions.PAY[list][w[0]]), 38, Look.PAPER, Look.bold), Look.icon(w[1], 40)], 6))
+	return h
+
+
+func _claim_missions(c: Castle, which: Array) -> void:
+	var paid := which.map(func(w): return Missions.claim(c.d, w[0], w[1])).filter(func(p): return p != null)
+	if not paid: return
+	Missions.refresh(c.d, _siege(c))
+	Prefs.buzz(20)
+	Sound.play("claim")
+	c.changed()
+	var sum := func(what: String) -> float: return paid.reduce(func(n, p): return n + p[what], 0.0)
+	c.pop.page()
+	c.pop.head("Mission done" if paid.size() == 1 else "%d missions done" % paid.size(), 76)
+	c.pop.totals([["+" + J.loc(sum.call("sparks")), "Sparks", "embers"]] + ([["+" + J.s(sum.call("shards")), "Shards", "shards"]] if sum.call("shards") else []))
 
 
 # ---------------- deeds ----------------
@@ -41,7 +105,6 @@ func _deeds(c: Castle, box: VBoxContainer) -> void:
 	else: top.add_child(Parts.grow(Control.new()))
 	if d.claim: top.add_child(Look.deal(["Claim all"], func(): _claim(c, d.claim.duplicate()), true))
 	if d.claim or soon: box.add_child(top)
-	_decrees(c, box)
 	if d.perks or d.foeSense:
 		box.add_child(_fold("rewards", "Your deed rewards", str(d.perks.size() + d.foeSense.size()), c))
 		if _open.get("rewards"):
@@ -93,7 +156,7 @@ func _deed(c: Castle, x: Dictionary) -> Control:
 		return Parts.plate(v)
 	if keys: for n in _claim_parts(c, keys): top.add_child(n)
 	elif p.done: top.add_child(Look.label("Done", 36, Look.GREEN, Look.bold))
-	else: top.add_child(_reward(d, [Deeds.key_of(x.id, tier)]))
+	else: top.add_child(_reward([Deeds.key_of(x.id, tier)]))
 	var counts: bool = not keys and not p.done and not x.cond.get("check")
 	v.add_child(_goal(Deeds.deed_text(x, tier), _count(x, p.v, p.next) if counts else ""))
 	if counts: v.add_child(Parts.bar(p.v / maxf(1.0, p.next)))
@@ -114,13 +177,13 @@ static func _waiting(d: Dictionary, id: String) -> Array:
 func _claim_parts(c: Castle, keys: Array) -> Array:
 	var b := Look.deal(["Claim"], func(): _claim(c, keys), true, 36)
 	b.custom_minimum_size.y = 80
-	return [_reward(c.d, keys), b]
+	return [_reward(keys), b]
 
 
 ## What these tiers pay together. Card and banner looks are earned too, but nothing shows them yet, so they are not promised here.
-func _reward(d: Dictionary, keys: Array) -> Control:
+func _reward(keys: Array) -> Control:
 	var h := Parts.line([], 8)
-	var all := keys.map(func(k): return Deeds.pays(d, k))
+	var all := keys.map(func(k): return Deeds.pays(k))
 	var shards: float = all.reduce(func(sum, r): return sum + r.shards, 0.0)
 	if shards: h.add_child(Parts.line([Look.label("+" + J.s(shards), 36, Look.PAPER, Look.bold), Look.icon("shards", 38)], 6))
 	for r in all:
@@ -131,10 +194,8 @@ func _reward(d: Dictionary, keys: Array) -> Control:
 
 
 func _claim(c: Castle, keys: Array) -> void:
-	var royal: float = keys.reduce(func(sum, k): return sum + Deeds.decree_bonus(c.d, k), 0.0)
 	var paid := keys.map(func(k): return Deeds.claim_deed(c.d, k)).filter(func(p): return p != null)
 	if not paid: return
-	Deeds.refresh_decrees(c.d, J.now(), _siege(c))
 	Prefs.buzz(20)
 	Sound.play("claim")
 	c.changed()
@@ -148,33 +209,7 @@ func _claim(c: Castle, keys: Array) -> void:
 	c.pop.page()
 	c.pop.head(paid[0].name if paid.size() == 1 else "%d deeds claimed" % paid.size(), 76)
 	if shards: c.pop.totals([["+" + J.s(shards), "Shards", "shards"]])
-	if royal: c.pop.say("+%s of these from a Royal Decree" % J.s(royal), 38, Look.DIM)
 	for m in more: c.pop.say(m, 38)
-
-
-func _decrees(c: Castle, box: VBoxContainer) -> void:
-	var d := c.d
-	if not Unlocks.is_open(d, "decrees"): return
-	box.add_child(Parts.title("Royal Decrees"))
-	var today: String = Time.get_date_string_from_system(true)
-	for i in d.decrees.slots.size():
-		var k = d.decrees.slots[i]
-		var v := Parts.column(8)
-		if not k: v.add_child(Parts.note("New decree in " + Parts.clock(d.decrees.refill[i] - J.now()), 36))
-		else:
-			var key: Dictionary = Deeds.parse_key(k)
-			var x: Dictionary = Deeds.DEED[key.id]
-			var p: Dictionary = Deeds.progress(d, x, _siege(c))
-			var goal: float = x.tiers[int(key.tier) - 1]
-			var top := Parts.line([Parts.grow(Look.label(Deeds.tier_name(x, key.tier), 42, Look.PAPER, Look.bold)), Look.label("+" + J.s(Deeds.pays(d, k).shards), 38, Look.PAPER, Look.bold), Look.icon("shards", 40)], 8)
-			if d.decrees.reroll != today:
-				var swap := Look.deal(["Swap"], func(): Deeds.reroll_decree(d, float(i), today, _siege(c)); c.changed(), false, 34)
-				swap.custom_minimum_size.y = 76
-				top.add_child(swap)
-			v.add_child(top)
-			v.add_child(_goal(Deeds.deed_text(x, key.tier), _count(x, p.v, goal)))
-			v.add_child(Parts.bar(p.v / maxf(1.0, goal), Look.GOLD))
-		box.add_child(Parts.plate(v))
 
 
 # ---------------- enemies ----------------

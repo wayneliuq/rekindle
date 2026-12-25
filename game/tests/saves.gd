@@ -45,10 +45,10 @@ func start(dynasty: String, siege: String, seconds := 6.0) -> String:
 		if play.s.over: break
 		Siege.step(play.s, 0.1)
 	Siege.save_siege(play.s)
-	for page in ["home", "deck", "packs:", "lab:skills", "lab:research", "book:deeds"]: play.castle.open(page)
+	for page in ["home", "deck", "packs:", "lab:skills", "lab:research", "book:missions", "book:deeds"]: play.castle.open(page)
 	play.castle.close()
 	play.refresh()
-	await process_frame  # what the pages left to do is done now, not all at the end
+	await process_frame  # what the pages put off until later happens now, and does not pile up
 	return "" if ears.heard.is_empty() else ears.heard[0]
 
 
@@ -102,6 +102,17 @@ func _run() -> void:
 	for k in J.parse(siege):
 		err = await start(dynasty, _without(siege, k))
 		if err: wrong("siege without %s: %s" % [k, err])
+
+	var before: Dictionary = J.parse(dynasty)  # a save from before Missions, with a Royal Decree still to be paid
+	before.erase("missions")
+	before.decrees = { "slots": ["waves#2", null, null], "refill": [0.0, 0.0, 0.0], "reroll": "", "bonus": { "line#1": 3.0 } }
+	err = await start(J.json(before), siege)
+	if err: wrong("a save with Royal Decrees: " + err)
+	if play.d.meta.shards != d.meta.shards + 3.0 or play.d.has("decrees") or play.d.missions.daily.has(null): wrong("Royal Decrees did not turn into missions")
+	for junk in [7.0, { "daily": 3.0, "weekly": [{ "id": "gone" }, "x"], "swap": "y" }]:
+		before.missions = junk
+		err = await start(J.json(before), siege)
+		if err: wrong("damaged missions: " + err)
 
 	for part in [0.0, 0.3, 0.8, 0.999]:
 		err = await start(dynasty, siege.left(int(siege.length() * part)))
