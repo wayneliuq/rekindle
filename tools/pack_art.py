@@ -40,8 +40,7 @@ FOES3 = {"ploughman": "Ploughman", "scarecrow": "Scarecrow", "hare": "Field Hare
 TRAPS3 = {"thornhedge": "Thorn Hedge", "snarepit": "Snare Pit", "bramblebank": "Bramble Bank", "furrowmine": "Furrow Mine", "tithebarn": "Tithe Barn", "seedvault": "Seed Vault", "lookout": "Lookout Post"}
 SPELLS3 = {"ripereckoning": "Ripe Reckoning", "thornburst": "Thornburst", "landslide": "Landslide", "briartorch": "Briar Torch", "hedgelaying": "Hedge Laying", "harvestmoon": "Harvest Moon",
            "mirepit": "Mire Pit", "scatterseed": "Scatter Seed", "cutandlay": "Cut and Lay", "flarerocket": "Flare Rocket"}
-TURRETS4 = {"rime": "Rime Sprayer", "snowmortar": "Snow Mortar", "pickthrower": "Pick Thrower", "assay": "Assay Tower", "winding": "Winding Engine", "frostlance": "Frost Lance",
-            "blastcrew": "Blast Crew", "motherlode": "Motherlode", "donkey": "Donkey Engine"}
+TURRETS4 = {"assay": "Assay Tower", "winding": "Winding Engine", "donkey": "Donkey Engine"}  # the other six aim, so turn() packs them
 FOES4 = {"picksman": "Picksman", "shotfirer": "Shotfirer", "pithound": "Pit Hound", "propman": "Propman", "roped": "Roped Miner", "cage": "The Cage", "drift": "The Drift", "auger": "Auger",
          "dayshift": "The Day Shift", "pitreeve": "The Pitreeve"}
 TRAPS4 = {"icesheet": "Ice Sheet", "frostpit": "Frost Pit", "scree": "Loose Scree", "powderstore": "Powder Store", "tollgate": "Toll Gate", "twinpump": "Twin Pump", "openshaft": "Open Shaft",
@@ -52,7 +51,7 @@ FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "fire
 COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling", "ploughman", "scarecrow", "hare", "ox", "burrow", "picksman", "shotfirer", "pithound", "propman", "roped")
 # The powerhouse cards came later and have a folder of their own: which figures belong to each realm. The Warwolf aims, so turn() packs it.
 POWER = {1: {"moonwheel": "Moonwheel"}, 2: {"caldera": "Caldera", "linchpin": "Linchpin"}, 3: {"oldbarrow": "The Old Barrow", "motheroak": "Mother Oak"}}
-NEW_TURRETS = {"The Warwolf": 2}
+NEW_TURRETS = {"The Warwolf": 2} | dict.fromkeys(("Rime Sprayer", "Snow Mortar", "Pick Thrower", "Frost Lance", "Blast Crew", "Motherlode"), 4)
 MARKS = {"thorntuft": "patch"}  # the others keep their name
 # Bosses are a little under phone sharpness, and loaded shortly before they arrive. They and all sheets of motions are stored in the smaller Basis form, at one size.
 BOSS_SIZE = 0.85
