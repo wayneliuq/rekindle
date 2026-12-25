@@ -1,0 +1,423 @@
+class_name Omens
+## An Omen bends one rule for a whole siege. Everything an Omen does is in this file; siege.gd asks here at the places an Omen
+## touches. A siege without one has no "omen" and plays as it always did, and so do the replays of the web game.
+##
+## What each does in the odd cases is written beside it, and tests/omens.gd holds it to that.
+
+const ORDER := ["payday", "helping", "chairs", "slate", "giants", "toy", "sneak", "feet", "variety", "twins", "smith", "star"]
+const NAME := { "payday": "Payday", "helping": "Second Helping", "chairs": "Musical Chairs", "slate": "Clean Slate", "giants": "Giants and Mice", "toy": "New Toy",
+	"sneak": "Sneak Preview", "feet": "Cold Feet", "variety": "Variety Show", "twins": "Two for One", "smith": "Clumsy Smith", "star": "Main Character" }
+const SAY := {
+	"payday": "The mana of a wave comes every 3rd wave, for all three at once. You can hold twice as much.",
+	"helping": "Every enemy gets up once more, with a tenth of its health.",
+	"chairs": "Every 5 waves, two of your turrets swap places.",
+	"slate": "Each wave, your whole hand is swapped for new cards, plus one more.",
+	"giants": "Odd waves are a few giants. Even waves are a swarm of mice.",
+	"toy": "The turret you built or leveled up last deals 75% more damage.",
+	"sneak": "Every boss strolls past 5 waves early and attacks nothing. The damage you deal then stays.",
+	"feet": "Every 20 seconds, all enemies walk backwards for 3 seconds.",
+	"variety": "A card costs 1 less if the last one was of another type, and 1 more if the type is the same.",
+	"twins": "Every turret you build brings a free twin, if a place is free. All turrets have half the health.",
+	"smith": "Equips cost 0, but each lands on a random turret.",
+	"star": "Your hero is twice as big and hits twice as hard. Every enemy goes for the hero first.",
+}
+
+const SIGN := { "payday": "mana", "helping": "rewind", "chairs": "turret", "slate": "cards", "giants": "boss", "toy": "damage", "sneak": "boss", "feet": "undertow", "variety": "cards", "twins": "turret", "smith": "equip", "star": "skills" }  ## stand-ins until each has a picture
+
+const PAY_EVERY := 3.0
+const PURSE := 2.0  ## times the mana you can hold
+const REST_HP := 0.1  ## what an enemy gets up with
+const LIE := 1.0  ## seconds it lies there; nothing can hit it meanwhile
+const CHAIRS_EVERY := 5.0
+const FEW := 1.0 / 3.0  ## times the enemies of a wave, each as much stronger
+const MANY := 2.0
+const LIGHT := 0.8  ## times the health and strength of the wave without the Omen
+const TOY := 1.75
+const EARLY := 5.0  ## how many waves before its fight a boss strolls past
+const HAD_ENOUGH := 0.4  ## with this share of its health left it runs, so that every boss is still a fight
+const RUNS := 4.0
+const FEET_EVERY := 20.0
+const FEET_FOR := 3.0
+const FRAIL := 0.5
+const STAR := 2.0
+const STAR_REACH := 2.0
+const TALL := 1.7  ## how big the hero is drawn; twice as tall would hide the road
+
+
+static func on(s: Dictionary, id: String) -> bool:
+	return s.get("omen") == id
+
+
+static func begin(s: Dictionary, id: String) -> void:
+	if not NAME.has(id): return
+	s.omen = id
+	s.om = {}
+
+
+## Joins the numbers of a siege: at its start, and whenever they are put together anew.
+static func effects(s: Dictionary) -> void:
+	if on(s, "star"):
+		s.eff.heroDmg *= STAR
+
+
+## Can this siege have it at all? "" or the reason why not.
+static func why_not(id: String, deck: Array, hero: bool) -> String:
+	if id == "star" and not hero: return "No hero has joined you yet"
+	if id == "smith" and not deck.any(func(n): return J.g(Cards.CARD.get(n), "type") == "Equip"): return "Your deck has no Equips"
+	return ""
+
+
+# ---------------- Payday ----------------
+## Only the mana of a wave call waits (skills that change it included). What discards, Traps, relics and kills give comes at once.
+## It counts the waves you call, so a skipped wave is no payday lost.
+static func wage(s: Dictionary, n: float) -> float:
+	if not on(s, "payday"): return n
+	return n * PAY_EVERY if fmod(s.sp.calls, PAY_EVERY) == 0.0 else 0.0
+
+
+static func purse(s: Dictionary) -> float:
+	return PURSE if on(s, "payday") else 1.0
+
+
+## How many wave calls until something happens that comes every `every` calls: 1 = with the next one.
+static func calls_to(s: Dictionary, every: float) -> float:
+	return every - fmod(s.sp.calls, every)
+
+
+# ---------------- Second Helping ----------------
+## An enemy that would die lies down, and gets up where it fell with what was on it. It dies once: the XP, the Sparks, what a
+## kill gives, a split, a boss's spoils all come when it stays down.
+static func gets_up(s: Dictionary, e: Dictionary) -> bool:
+	if not on(s, "helping") or e.get("risen"): return false
+	e.risen = true
+	e.hp = e.max * REST_HP
+	e.downUntil = s.t + LIE
+	e.blocked = false
+	e.tgt = null
+	var p := Siege.ep(s, e)
+	s.fx.append({ "e": "down", "id": e.id, "x": p.x, "y": p.y })
+	return true
+
+
+static func down(s: Dictionary, e: Dictionary) -> bool:
+	return e.get("downUntil", -1.0) > s.t
+
+
+## Nothing can hit it, and nothing can dig it out as it could a Burrowing one.
+static func away(s: Dictionary, e: Dictionary) -> bool:
+	return J.t(e.get("gone")) or down(s, e)
+
+
+## What is left of an enemy, 1 to 0, for the bar of the wave.
+static func left(s: Dictionary, e: Dictionary) -> float:
+	var now := clampf(e.hp / e.max, 0.0, 1.0)
+	return (now + (0.0 if e.get("risen") else REST_HP)) / (1.0 + REST_HP) if on(s, "helping") else now
+
+
+# ---------------- Musical Chairs ----------------
+## The two turrets that swap next. It is settled by which turrets stand there, so it can be shown before it happens: it only
+## changes when one of the two is gone or a new one draws an earlier place. A Seed waits, and Root Anchor holds its turret.
+static func chairs(s: Dictionary) -> Array:
+	var turn := floorf(s.sp.calls / CHAIRS_EVERY)
+	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and not Siege.anchored(s, s.slots[i]))
+	if all.size() < 2: return []
+	var place := func(i): return fposmod(s.slots[i].uid * 0.618034 + turn * 0.414214, 1.0)
+	all.sort_custom(func(a, b): return place.call(a) < place.call(b))
+	return [all[0], all[1]]
+
+
+## The pads to mark: from the wave before on.
+static func marked(s: Dictionary) -> Array:
+	return chairs(s) if on(s, "chairs") and calls_to(s, CHAIRS_EVERY) == 1.0 else []
+
+
+## They take everything along: level, equips, growth, health, and the Trap that is part of a fused turret. Pads, and other Traps, stay.
+static func swap(s: Dictionary, a: int, b: int) -> void:
+	for row in [s.slots, s.back]:
+		var x = row[a]
+		row[a] = row[b]
+		row[b] = x
+	for e in s.enemies:
+		if e.get("tgt") == a or e.get("tgt") == b: e.tgt = null
+		if e.get("lock") == a or e.get("lock") == b: e.lock = null
+	for k in ["job", "lvlOf"]:  # the turret Marl works on, and the one Odile's clockwork copies
+		var i = s.hero.get(k)
+		if i == a or i == b: s.hero[k] = b if i == a else a
+	s.fx.append({ "e": "swap", "a": a, "b": b })
+
+
+# ---------------- Clean Slate ----------------
+## As many new cards as you held, and one more if there is room. The old ones go to the discard pile, only then, so none comes straight back. If the deck runs
+## out, the rest stay in hand, and so does a card that isn't part of your deck, which a discard would lose.
+static func slate(s: Dictionary) -> void:
+	var keep: Array = s.hand.filter(func(c): return c.get("vanish"))
+	var old: Array = s.hand.filter(func(c): return not c.get("vanish"))
+	s.hand = []
+	var room: float = s.handMax - Siege.call_draws(s) - keep.size()
+	for i in mini(old.size() + 1, int(room)): if Siege.draw_one(s) == null: break
+	var gone := old.slice(0, s.hand.size())
+	s.hand.append_array(old.slice(gone.size()))
+	s.hand.append_array(keep)
+	for c in gone:
+		c.disc = 0.0
+		c.blaze = false
+		c.rip = 0.0
+		c.held = 0.0
+		c.erase("boost")
+	s.discard.append_array(Siege.home(gone))
+	if gone: s.fx.append({ "e": "slate", "n": float(gone.size()) })
+
+
+# ---------------- Giants and Mice ----------------
+static func giants(w: float) -> bool:
+	return fmod(w, 2.0) == 1.0
+
+
+## The enemies of wave w. Together they have the XP and Sparks of the wave without the Omen, and a little less health and strength. Elites and bosses stay as they are.
+static func many(s: Dictionary, w: float, n: float) -> float:
+	return maxf(2.0, J.rnd(Num.mobs_in(w) * (FEW if giants(w) else MANY))) if on(s, "giants") else n
+
+
+## A swarm of mice is a Crowd, for your Traps too; a few giants never are.
+static func signs(s: Dictionary, plan: Dictionary) -> Dictionary:
+	if not on(s, "giants"): return plan
+	plan.signs = plan.signs.filter(func(x): return x != "crowd")
+	if not giants(plan.w): plan.signs.append("crowd")
+	return plan
+
+
+static func grown(m: Dictionary, w: float, n: float) -> void:
+	var by := Num.mobs_in(w) / n
+	m.max *= by * LIGHT
+	m.hp = m.max
+	m.atk *= by * LIGHT
+	m.pay = by
+	m.size = 1.5 if by > 1.0 else 0.65
+
+
+# ---------------- New Toy ----------------
+## Every turret knows when a card of yours was last played on it. The newest one that stands is the toy: if it falls, the one before
+## it is again. A Seed is no toy until it is a turret.
+static func toy(s: Dictionary) -> int:
+	var best := -1
+	if not on(s, "toy"): return best
+	for i in s.slots.size():
+		var t = s.slots[i]
+		if t == null or t.get("sowAt") != null or not t.get("toy"): continue
+		if best < 0 or t.toy >= s.slots[best].toy: best = i
+	return best
+
+
+## A turret made or leveled up: newer than all that stand. Previews ask with one that isn't built, so nothing is counted here.
+static func stamp(s: Dictionary, t: Dictionary) -> void:
+	if on(s, "toy"): t.toy = 1.0 + s.slots.reduce(func(a, x): return maxf(a, x.get("toy", 0.0)) if x != null else a, 0.0)
+
+
+# ---------------- Sneak Preview ----------------
+## The boss of 5 waves later walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
+## holds up no wave call, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than HAD_ENOUGH health it runs off, unhurt.
+static func strolls(s: Dictionary, w: float) -> bool:
+	return on(s, "sneak") and fmod(w + EARLY, 10.0) == 0.0
+
+
+static func hurt_before(s: Dictionary, w: float, i: int) -> float:
+	return J.at(J.arr(s.om.get("hurt", {}).get(J.k(w))), i) if on(s, "sneak") and J.at(J.arr(s.om.get("hurt", {}).get(J.k(w))), i) != null else 0.0
+
+
+## After damage. True if it has had enough.
+static func bruised(e: Dictionary) -> bool:
+	if not e.get("stroll") or e.hp > e.max * HAD_ENOUGH: return false
+	e.hp = e.max * HAD_ENOUGH
+	e.gone = true
+	return true
+
+
+static func walked_past(s: Dictionary, e: Dictionary) -> void:
+	e.dead = true
+	var all: Dictionary = J.dflt(s.om, "hurt", {})
+	var list: Array = J.dflt(all, J.k(e.wave + EARLY), [])
+	while list.size() <= e.ox: list.append(0.0)
+	list[int(e.ox)] = 1.0 - e.hp / e.max
+	s.fx.append({ "e": "strolled", "name": e.stroll, "left": e.hp / e.max })
+
+
+# ---------------- Cold Feet ----------------
+## One clock for all, so that it can be shown. It runs while enemies are on the road. Walking backwards they attack nothing, a hero
+## or a hedge can't hold them, and they stop where they came from. Stunned ones stay; whoever has come up out of the ground stays up.
+static func tick(s: Dictionary, dt: float) -> void:
+	if on(s, "feet") and s.enemies.any(func(e): return not e.dead and e.spawnAt <= s.t): s.om.clock = s.om.get("clock", 0.0) + dt
+
+
+static func cold(s: Dictionary) -> bool:
+	return on(s, "feet") and fmod(s.om.get("clock", 0.0), FEET_EVERY) >= FEET_EVERY - FEET_FOR
+
+
+## Seconds until they turn, 0 while they walk backwards.
+static func turns_in(s: Dictionary) -> float:
+	return maxf(0.0, FEET_EVERY - FEET_FOR - fmod(s.om.get("clock", 0.0), FEET_EVERY))
+
+
+static func back_off(s: Dictionary, e: Dictionary, dt: float) -> void:
+	e.blocked = false
+	e.tgt = null
+	if Siege.stacks(s, e, "stun") > 0.0: return
+	if e.get("burrowTo") != null and e.y <= e.burrowTo: e.up = true
+	e.y = minf(Num.N.lane, e.y + Num.N.enemySpeed * (Num.N.swiftMult if e.swift else 1.0) * Siege.drag_slow(Siege.stacks(s, e, "drag")) * Siege.gait(e) * dt)
+
+
+# ---------------- Variety Show ----------------
+## The type is the one printed on the card. A discard, and what a hero casts, is no card played. A free card stays free, a card for
+## all your mana costs all your mana, and like every discount this one never goes below 1.
+static func fashion(s: Dictionary, name: String) -> float:
+	var last: String = s.om.get("kind", "") if on(s, "variety") else ""
+	if not last: return 0.0
+	return 1.0 if Cards.CARD[name].type == last else -1.0
+
+
+# ---------------- Two for One ----------------
+## The twin takes the free pad closest to the turret; without one there is no twin. It comes with all the turret came with, but it is no card: when it
+## falls or is replaced, nothing goes to your discard pile. It never pushes out what stands on a pad.
+## The Warwolf takes down every other turret, so it has none.
+static func twin_pad(s: Dictionary, at: Dictionary, but := -1) -> int:
+	var best := -1
+	var far := INF
+	for i in s.slots.size():
+		if i == but or s.slots[i] != null or s.back[i] != null: continue
+		var d := RealmMap.gap(Siege.pad_at(s, i), at, Num.N.laneWidth)
+		if d < far:
+			far = d
+			best = i
+	return best
+
+
+static func _twinned(s: Dictionary, name: String) -> bool:
+	return on(s, "twins") and not J.g(Siege.fx_of(s, name), "devour")
+
+
+## Before a card is dropped on pad i, or on a building place that is still shut: where the twin would stand, or -1.
+static func twin_spot(s: Dictionary, name: String, i: int, site := -1) -> int:
+	if not _twinned(s, name) or Siege.target_kind(name) != "slot" or (i < 0 and site < 0): return -1
+	if i >= 0 and Siege.levels_up(s, name, i): return -1
+	return twin_pad(s, RealmMap.map_of(s.realm).sites[site].pt if i < 0 else Siege.pad_at(s, i), i)
+
+
+## The card of the twin, taken before the first turret uses up what the card carries.
+static func double(s: Dictionary, c: Dictionary) -> Dictionary:
+	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]) if _twinned(s, c.name) else {}
+
+
+static func bring_twin(s: Dictionary, i: int, c: Dictionary, paid: float) -> void:
+	if not c: return
+	var j := twin_pad(s, Siege.pad_at(s, i), i)
+	if j < 0: return
+	var t := Siege.mk_tower(s, c, paid)
+	if Siege.building_ahead(s):
+		t.lvl += Num.N.aheadLevel
+		Siege.rehp(s, t)
+		t.hp = t.max
+	t.twin = s.slots[i].uid
+	s.slots[i].twin = t.uid
+	s.slots[j] = t
+	Siege.plant(s, j)
+	s.fx.append({ "e": "twin", "pad": float(j), "from": float(i) })
+
+
+## Where the other of the two stands, as long as both do.
+static func other(s: Dictionary, t: Dictionary) -> int:
+	if not on(s, "twins") or not t.get("twin"): return -1
+	for i in s.slots.size(): if s.slots[i] != null and s.slots[i].uid == t.twin: return i
+	return -1
+
+
+## A card that levels up one levels up both. An equip goes on one.
+static func both_up(s: Dictionary, t: Dictionary, c: Dictionary, paid: float) -> void:
+	var j := other(s, t)
+	if j < 0: return
+	Siege.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]), paid)
+	s.fx.append({ "e": "twin", "pad": float(j), "from": float(s.slots.find(t)) })
+
+
+# ---------------- Clumsy Smith ----------------
+## Any turret, as likely as any other, wherever you drop the card. Only without a turret it is a Trap that can use it.
+static func anvils(s: Dictionary, name: String) -> Array:
+	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null)
+	return all if all else range(s.back.size()).filter(func(i): return s.back[i] != null and Siege.equip_fits(s, name, i))
+
+
+static func smith(s: Dictionary, name: String) -> float:
+	var all := anvils(s, name)
+	return all[s.r.pick(all.size())] if all else -1.0
+
+
+# ---------------- Main Character ----------------
+## While the hero stands, enemies leave your turrets alone: they stop at the hero, whoever it is, and ranged ones shoot the hero. Those on another road
+## still walk to the walls. They let go after a while, as ranged enemies do, so that no wave stands still forever. A hero who is
+## knocked out leaves everything as it always is.
+static func star(s: Dictionary) -> bool:
+	return on(s, "star") and Heroes.here(s)
+
+
+static func held(s: Dictionary, e: Dictionary) -> bool:
+	return star(s) and Siege.near(s, e, Num.N.heroHold * STAR_REACH) and Siege.stands(s, e)
+
+
+## A ranged enemy with the hero in reach shoots. True if it did.
+static func shot_at(s: Dictionary, e: Dictionary, dt: float) -> bool:
+	if not star(s) or not Siege.near(s, e, Num.N.rangedReach) or not Siege.stands(s, e): return false
+	s.hero.hp -= e.atk * Num.N.rangedAtk * dt
+	Siege.strike(s, e, dt)
+	if s.t >= e.get("shotT", 0.0):
+		var p := Siege.ep(s, e)
+		e.shotT = s.t + 1.0
+		s.fx.append({ "e": "eshot", "x": p.x, "y": p.y, "x2": s.hero.x, "y2": s.hero.y })
+	return true
+
+
+# ---------------- what siege.gd calls ----------------
+## A card of yours was played.
+static func played(s: Dictionary, name: String) -> void:
+	if on(s, "variety"): s.om.kind = Cards.CARD[name].type
+
+
+## A wave was called, before its mana and cards come.
+static func called(s: Dictionary) -> void:
+	s.sp.calls -= 1.0  # as it stood before the call: the pair that was marked, the cards this wave draws
+	if on(s, "slate"): slate(s)
+	var two := chairs(s) if on(s, "chairs") and fmod(s.sp.calls + 1.0, CHAIRS_EVERY) == 0.0 else []
+	if two: swap(s, two[0], two[1])
+	s.sp.calls += 1.0
+
+
+## The counter beside the Omen: how long until it does something, "" if there is nothing to count.
+static func count(s: Dictionary) -> String:
+	match s.get("omen"):
+		"payday": return J.s(calls_to(s, PAY_EVERY))
+		"chairs": return J.s(calls_to(s, CHAIRS_EVERY))
+		"sneak": return J.s(fposmod(EARLY - s.wave - 1.0, 10.0) + 1.0)
+		"feet": return J.s(ceilf(turns_in(s))) + "s"
+	return ""
+
+
+## What it does next, for its page.
+static func next(s: Dictionary) -> String:
+	match s.get("omen"):
+		"payday":
+			var n := calls_to(s, PAY_EVERY)
+			return "+%s mana %s" % [J.s((Num.N.manaPerWave + s.eff.manaPerWave) * PAY_EVERY), _when(n)]
+		"chairs":
+			var two := chairs(s)
+			if two.is_empty(): return "With fewer than two turrets, nothing moves."
+			return "%s and %s swap %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _when(calls_to(s, CHAIRS_EVERY))]
+		"sneak":
+			var w: float = s.wave + fposmod(EARLY - s.wave - 1.0, 10.0) + 1.0
+			return "%s strolls past in wave %s" % [Siege.boss_at(s.realm, w + EARLY).name, J.s(w)]
+		"giants": return "Wave %s: %s" % [J.s(s.wave + 1.0), "giants" if giants(s.wave + 1.0) else "mice"]
+		"toy":
+			var i := toy(s)
+			return "Now: %s" % s.slots[i].card.name if i >= 0 else ""
+		"variety": return "Your last card: %s" % s.om.kind if s.om.get("kind") else ""
+	return ""
+
+
+static func _when(n: float) -> String:
+	return "with the next wave" if n == 1.0 else "in %s waves" % J.s(n)

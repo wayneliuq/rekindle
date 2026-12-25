@@ -53,6 +53,9 @@ jobs:
           - taps.gd
           - guide.gd
           - battle.gd
+          - omens.gd -- cases
+          - omens.gd -- castles 0 2
+          - omens.gd -- castles 1 2
           - evolve.gd
           - powerhouses.gd
           - words.gd

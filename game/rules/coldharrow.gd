@@ -201,6 +201,7 @@ static func _shatter(s: Dictionary, e: Dictionary) -> void:
 		Frost._thaw(s, e)
 		Siege.damage(s, e, e.max * part / s.mult)
 	else:
+		Frost._thaw(s, e)  # it may get up again (Second Helping), and then without the ice
 		e.hp = 0.0
 		Siege.kill(s, e)
 	if Heroes.has(s, "halla", 1): for x in held: Siege.apply(s, x, "chill", 2.0, -8.5, Num.N.spellStatusS)  # Splinters

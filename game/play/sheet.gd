@@ -240,9 +240,10 @@ func tags(list: Array, tapped: Callable) -> void:
 	_box.add_child(h)
 
 
-## A choice that shows its whole effect: picture, name, pills that say what it is, its kind, numbers and text.
-func offer(face: Texture2D, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false, tags_ := []) -> Button:
-	var b := Look.button("", press)
+## A choice that shows its whole effect: picture (or any piece of the screen, such as a small card), name, pills that say what it is, its kind, numbers and text.
+func offer(face: Variant, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false, tags_ := []) -> Button:
+	var word := [-1]  # when a keyword was tapped: that tap also reaches the button, and must not choose
+	var b := Look.button("", func(): if word[0] != Engine.get_process_frames(): press.call())
 	b.disabled = off
 	b.mouse_filter = MOUSE_FILTER_PASS
 	var m := MarginContainer.new()
@@ -254,7 +255,7 @@ func offer(face: Texture2D, name_: String, kind: String, bb: String, chips: Arra
 	h.add_theme_constant_override("separation", 28)
 	h.mouse_filter = MOUSE_FILTER_IGNORE
 	m.add_child(h)
-	if face: h.add_child(_picture(face, Vector2(230, 207)))
+	if face: h.add_child(face if face is Control else _picture(face, Vector2(230, 207)))
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	v.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -281,7 +282,9 @@ func offer(face: Texture2D, name_: String, kind: String, bb: String, chips: Arra
 			one.add_child(Look.label(x.t, 36, Look.PAPER, Look.bold))
 			c.add_child(one)
 		v.add_child(c)
-	v.add_child(Look.rich(bb, 35, Color(Look.PAPER, 0.92), tapped))
+	var says := Look.rich(bb, 35, Color(Look.PAPER, 0.92), tapped)
+	says.meta_clicked.connect(func(_w): word[0] = Engine.get_process_frames())
+	v.add_child(says)
 	# a button does not grow with what is inside it, so it is told how tall that is
 	var fit := func() -> void: b.custom_minimum_size.y = maxf(150.0, h.get_combined_minimum_size().y + 48.0)
 	h.minimum_size_changed.connect(fit)
