@@ -1,0 +1,309 @@
+[
+ {
+  "id": "d-waves",
+  "kind": "fight",
+  "icon": "call-wave",
+  "text": "Call {n} waves",
+  "n": 40,
+  "key": "w"
+ },
+ {
+  "id": "d-bosses",
+  "kind": "fight",
+  "icon": "boss",
+  "text": "Defeat {n} bosses",
+  "n": 5,
+  "key": "b"
+ },
+ {
+  "id": "d-foes",
+  "kind": "fight",
+  "icon": "damage",
+  "text": "Defeat {n} enemies",
+  "n": 800,
+  "key": "k"
+ },
+ {
+  "id": "d-ranged",
+  "kind": "fight",
+  "icon": "range",
+  "text": "Defeat {n} ranged enemies",
+  "n": 150,
+  "key": "kr"
+ },
+ {
+  "id": "d-spoils",
+  "kind": "fight",
+  "icon": "spoils",
+  "text": "Choose {n} spoils",
+  "n": 5,
+  "key": "sp",
+  "needs": {
+   "open": "spoils"
+  }
+ },
+ {
+  "id": "d-turrets",
+  "kind": "build",
+  "icon": "turret",
+  "text": "Build {n} turrets",
+  "n": 5,
+  "key": "tb",
+  "needs": {
+   "type": [
+    "Turret"
+   ],
+   "n": 6
+  }
+ },
+ {
+  "id": "d-traps",
+  "kind": "build",
+  "icon": "fort",
+  "text": "Build {n} Traps or Monuments",
+  "n": 6,
+  "key": "fb",
+  "needs": {
+   "type": [
+    "Trap",
+    "Monument"
+   ],
+   "n": 4
+  }
+ },
+ {
+  "id": "d-levels",
+  "kind": "build",
+  "icon": "skills",
+  "text": "Level up turrets, Traps or Monuments {n} times",
+  "n": 6,
+  "key": "merge",
+  "needs": {
+   "type": [
+    "Turret",
+    "Trap",
+    "Monument"
+   ],
+   "n": 10
+  }
+ },
+ {
+  "id": "d-equips",
+  "kind": "build",
+  "icon": "equip",
+  "text": "Attach {n} equips",
+  "n": 3,
+  "key": "eq",
+  "needs": {
+   "type": [
+    "Equip"
+   ],
+   "n": 3
+  }
+ },
+ {
+  "id": "d-spells",
+  "kind": "cast",
+  "icon": "spell",
+  "text": "Cast {n} spells",
+  "n": 25,
+  "key": "p:s",
+  "needs": {
+   "type": [
+    "Spell"
+   ],
+   "n": 8
+  }
+ },
+ {
+  "id": "d-plays",
+  "kind": "cast",
+  "icon": "cards",
+  "text": "Play {n} cards",
+  "n": 50,
+  "key": "p"
+ },
+ {
+  "id": "d-discard",
+  "kind": "cast",
+  "icon": "mana",
+  "text": "Discard {n} cards for mana",
+  "n": 20,
+  "key": "salv"
+ },
+ {
+  "id": "d-water",
+  "kind": "cast",
+  "icon": "soak",
+  "text": "Play {n} Water cards",
+  "n": 20,
+  "key": "p:water",
+  "needs": {
+   "element": "Water",
+   "n": 12
+  }
+ },
+ {
+  "id": "d-fire",
+  "kind": "cast",
+  "icon": "burn",
+  "text": "Play {n} Fire cards",
+  "n": 20,
+  "key": "p:fire",
+  "needs": {
+   "element": "Fire",
+   "n": 12
+  }
+ },
+ {
+  "id": "d-earth",
+  "kind": "cast",
+  "icon": "thorns",
+  "text": "Play {n} Earth cards",
+  "n": 20,
+  "key": "p:earth",
+  "needs": {
+   "element": "Earth",
+   "n": 12
+  }
+ },
+ {
+  "id": "w-daily",
+  "kind": "days",
+  "icon": "chronicle",
+  "text": "Finish {n} daily missions",
+  "n": 10,
+  "key": "daily"
+ },
+ {
+  "id": "w-waves",
+  "kind": "long",
+  "icon": "call-wave",
+  "text": "Call {n} waves",
+  "n": 300,
+  "key": "w"
+ },
+ {
+  "id": "w-bosses",
+  "kind": "long",
+  "icon": "boss",
+  "text": "Defeat {n} bosses",
+  "n": 40,
+  "key": "b"
+ },
+ {
+  "id": "w-foes",
+  "kind": "long",
+  "icon": "damage",
+  "text": "Defeat {n} enemies",
+  "n": 6000,
+  "key": "k"
+ },
+ {
+  "id": "w-levels",
+  "kind": "long",
+  "icon": "skills",
+  "text": "Level up turrets, Traps or Monuments {n} times",
+  "n": 40,
+  "key": "merge"
+ },
+ {
+  "id": "w-spells",
+  "kind": "long",
+  "icon": "spell",
+  "text": "Cast {n} spells",
+  "n": 180,
+  "key": "p:s",
+  "needs": {
+   "type": [
+    "Spell"
+   ],
+   "n": 8
+  }
+ },
+ {
+  "id": "w-noturret",
+  "kind": "play",
+  "icon": "turret",
+  "text": "Call {n} waves in one siege without a turret",
+  "n": 20,
+  "siege": "noTurret"
+ },
+ {
+  "id": "w-nospell",
+  "kind": "play",
+  "icon": "spell",
+  "text": "Call {n} waves in one siege without a spell",
+  "n": 25,
+  "siege": "noSpell"
+ },
+ {
+  "id": "w-water",
+  "kind": "play",
+  "icon": "soak",
+  "text": "Call {n} waves in one siege with only Water cards",
+  "n": 20,
+  "siege": "only:water",
+  "needs": {
+   "owned": "Water",
+   "n": 30
+  }
+ },
+ {
+  "id": "w-fire",
+  "kind": "play",
+  "icon": "burn",
+  "text": "Call {n} waves in one siege with only Fire cards",
+  "n": 20,
+  "siege": "only:fire",
+  "needs": {
+   "owned": "Fire",
+   "n": 30
+  }
+ },
+ {
+  "id": "w-earth",
+  "kind": "play",
+  "icon": "thorns",
+  "text": "Call {n} waves in one siege with only Earth cards",
+  "n": 20,
+  "siege": "only:earth",
+  "needs": {
+   "owned": "Earth",
+   "n": 30
+  }
+ },
+ {
+  "id": "w-level4",
+  "kind": "play",
+  "icon": "turret",
+  "text": "Level up {n} turrets to level 4 in one siege",
+  "n": 2,
+  "siege": "lv4"
+ },
+ {
+  "id": "w-gear",
+  "kind": "play",
+  "icon": "equip",
+  "text": "Attach {n} equips to one turret",
+  "n": 4,
+  "siege": "mx:eq",
+  "needs": {
+   "type": [
+    "Equip"
+   ],
+   "n": 4
+  }
+ },
+ {
+  "id": "w-dares",
+  "kind": "play",
+  "icon": "dare",
+  "text": "Win {n} Dares",
+  "n": 5,
+  "key": "dare",
+  "needs": {
+   "open": "dare"
+  }
+ }
+]

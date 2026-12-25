@@ -101,7 +101,7 @@ func _top() -> void:
 	for i in 3: draw_line(Vector2(x + 24, y - 34 + i * 22), Vector2(x + 66, y - 34 + i * 22), Look.PAPER, 5)
 	_put(Rect2(x - 10, y - 70, 130, 120), "menu")
 	if view.waits: draw_circle(Vector2(x + 86, y - 52), 17, Color("e0573c"), true, -1, true)
-	_decrees(Vector2(Look.EDGE, y + 38))
+	_missions(Vector2(Look.EDGE, y + 38))
 	x -= 24.0
 	var live := 0.0 if view.over else 1.0  # once the castle falls, its gains are already in the dynasty
 	var xp: Dictionary = Dynasty.level_preview(d, d.xp + s.xp * live)
@@ -135,19 +135,17 @@ func _top() -> void:
 			break
 
 
-## How far the three Royal Decrees are.
-func _decrees(at: Vector2) -> void:
-	if not Unlocks.is_open(d, "decrees"): return
+## How far the three daily missions are. Green = done.
+func _missions(at: Vector2) -> void:
+	if not Missions.is_open(d): return
 	for i in 3:
-		var k = d.decrees.slots[i]
+		var m = d.missions.daily[i]
 		var r := Rect2(at + Vector2(i * 62, 0), Vector2(52, 14))
-		draw_style_box(Look.box(Color(Look.INK, 0.8), Color(Look.BRONZE, 0.8 if k else 0.3), 2, 7), r)
-		if not k: continue
-		var key: Dictionary = Deeds.parse_key(k)
-		var x: Dictionary = Deeds.DEED[key.id]
-		var part := clampf(Deeds.progress(d, x, s).v / x.tiers[int(key.tier) - 1], 0.0, 1.0)
-		if part > 0.0: draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, 5), Rect2(r.position + Vector2(3, 3), Vector2(maxf(10.0, 46.0 * part), 8)))
-	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "decrees")
+		draw_style_box(Look.box(Color(Look.INK, 0.8), Color(Look.BRONZE, 0.8 if m else 0.3), 2, 7), r)
+		if not m: continue
+		var part: float = Missions.have(d, m, s) / Missions.MISSION[m.id].n
+		if part > 0.0: draw_style_box(Look.box(Look.GREEN if m.done >= 0.0 else Look.GOLD, Color.TRANSPARENT, 0, 5), Rect2(r.position + Vector2(3, 3), Vector2(maxf(10.0, 46.0 * part), 8)))
+	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "missions")
 
 
 ## Speed, autoplay and pause, over the sea where nothing happens. Spells that last sit on the other side.
