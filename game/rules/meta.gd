@@ -310,9 +310,13 @@ static func pool(m: Dictionary) -> Array:
 
 ## The spells and equips a hero takes along: one of each per rank, and no copy that the deck already uses.
 static func kit(m: Dictionary, id: String, rank: int, deck: Array) -> Array:
+	return fit_kit(m, J.nn(J.g(m.get("kits"), id), []), rank, deck)
+
+
+static func fit_kit(m: Dictionary, names: Array, rank: int, deck: Array) -> Array:
 	var room := { "spell": Heroes.slots(rank), "equip": Heroes.slots(rank) }
 	var out := []
-	for n in J.nn(J.g(m.get("kits"), id), []):
+	for n in names:
 		var row := Heroes.fits(n)
 		if not row or room[row] <= 0 or deck.count(n) + out.count(n) >= J.nn(m.owned.get(n), 0.0): continue
 		room[row] -= 1

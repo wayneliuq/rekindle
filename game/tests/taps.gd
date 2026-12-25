@@ -75,14 +75,15 @@ func keywords() -> void:
 
 
 func hero_card(c: Castle, id: String) -> Control:
-	return c._page.find_children("*", "Control", true, false).filter(func(n): return n is HeroCard and n.id == id and not n.is_queued_for_deletion())[0].get_parent()
+	return c.get_node("HeroPage").find_children("*", "Control", true, false).filter(func(n): return n is HeroCard and n.id == id and not n.is_queued_for_deletion())[0].get_parent()
 
 
 ## The hero's cards: one spell and one equip for each rank, never more copies than owned, and heroes bought with Sparks.
 func kits(c: Castle, d: Dictionary) -> void:
 	var m: Dictionary = d.meta
-	d.hero = "tallow"
-	m.kits = {}
+	var deck := Decks.open(d)
+	deck.hero = "tallow"
+	deck.kits = {}
 	m.heroes = {}
 	m.owned["Riptide"] = 3.0
 	m.owned["Iron Sights"] = 3.0
@@ -98,13 +99,13 @@ func kits(c: Castle, d: Dictionary) -> void:
 	await wait()
 	ok("a card has a second counter for the hero", find("+", c.pop) != null)
 	c.pop.close()
-	J.dflt(m, "kits", {})["tallow"] = ["Riptide", "Riptide", "Iron Sights", "Archer Loft"]
+	deck.kits["tallow"] = ["Riptide", "Riptide", "Iron Sights", "Archer Loft"]
 	ok("only as many as the rank allows, and only cards a hero can use", c.pages.deck.kit(c) == (["Riptide", "Iron Sights"] if in_deck < 3 else ["Iron Sights"]))
 	m.heroes["tallow"] = 60000.0
-	m.kits["tallow"] = ["Riptide", "Riptide", "Riptide", "Riptide", "Riptide"]
+	deck.kits["tallow"] = ["Riptide", "Riptide", "Riptide", "Riptide", "Riptide"]
 	ok("deck and hero share the copies you own", c.pages.deck.kit(c).size() == 3 - in_deck)
 	m.heroes["tallow"] = 0.0
-	m.kits = {}
+	deck.kits = {}
 	m.joined = []
 	d.embers = Meta.HERO_PRICE - 1.0
 	c.go("packs:garrow")
@@ -197,8 +198,7 @@ func _run() -> void:
 	ok("research finished", d.meta.research.get("Masonry") == 1.0)
 	c.go("deck")
 	await wait()
-	await tap(c._page.find_children("*", "Button", true, false).filter(func(b): return b.text == "−" and not b.disabled)[0])
-	ok("Save shows once the deck changed", find("Save deck", c.foot) != null)
+	ok("the deck page opens with 30 cards", c.pages.deck.total.text == "30/30")  # more in tests/decks.gd
 	c.go("packs:rising-tide")
 	await wait()
 	d.meta.freePack = true; c.refresh()
@@ -246,28 +246,29 @@ func _run() -> void:
 	ok("the castle page has no hero to pick", c._page.find_children("*", "Control", true, false).all(func(n): return not n is HeroCard))
 	c.go("deck:hero")
 	await tap(hero_card(c, "brask"))
-	ok("hero chosen", d.hero == "brask" and not play.tip.visible)
-	await tap(hero_card(c, "brask"))
-	ok("the chosen hero's card opens", play.tip.visible and d.hero == "brask")
-	await tap(play.tip._x)
+	ok("a tap on a hero opens their page and chooses nothing", c.get_node("HeroPage").id == "brask" and d.hero == "tallow")
+	await tap(find("Take Brask", c.get_node("HeroPage")))
+	ok("hero chosen", d.hero == "brask" and c.get_node_or_null("HeroPage") == null)
 	d.meta.realms = 1.0
-	d.hero = "tallow"
-	c.refresh()
+	Decks.open(d).hero = "tallow"
+	Decks.touch(d)
+	c.go("deck:hero")
 	await tap(hero_card(c, "brask"))
-	ok("a hero who has not come lies face down and says how to win them", hero_card(c, "brask").get_child(0).down and play.tip.visible and d.hero == "tallow")
+	ok("a hero who has not come lies face down and says how to win them", hero_card(c, "brask").get_child(0).down and find("Take Brask") == null and d.hero == "tallow")
 	d.meta.realms = 3.0
-	await tap(play.tip._x)
 	Prefs.v.calm = false
 	d.tut.erase("hero:brask")
-	c.refresh()
+	c.go("deck:hero")
 	await wait()
 	var turned: HeroCard = hero_card(c, "brask").get_child(0)
 	ok("a new hero starts face down", turned.down)
 	await create_timer(1.2).timeout
 	ok("and turns over once", not turned.down and is_equal_approx(turned.scale.x, 1.0) and not Dynasty.learn(d, "hero:brask"))
+	HeroPage.shut(c)
 	Prefs.v.calm = true
 	await kits(c, d)
-	d.hero = "brask"
+	Decks.open(d).hero = "brask"
+	Decks.touch(d)
 	c.go("home")
 	await wait()
 	await tap(find("Vulkrave", c._page))

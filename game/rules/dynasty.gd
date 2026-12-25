@@ -437,6 +437,7 @@ static func load_dynasty(from_slot = null) -> Dictionary:
 			out.erase("decrees")
 			rename_old(out)
 			boss_packs(out)  # saves from before realm bosses gave packs
+			Decks.restore(out)
 			return out
 	return new_dynasty()
 

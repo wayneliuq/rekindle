@@ -583,7 +583,7 @@ func swipe() -> void:
 		play._show_card(play.s.hand[play._index(uid)].name, uid, play.hand.cards.map(func(c): return c.uid))
 		ok("a card of the hand opens among the hand", play.sheet._fan.many == play.hand.cards.size())
 	play.sheet.close()
-	for page in ["deck", "packs"]:
+	for page in ["packs"]:  # the deck page has its own test, tests/decks.gd
 		play.castle.open()
 		play.castle.go(page)
 		for i in 6: await process_frame
