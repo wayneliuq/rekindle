@@ -3580,7 +3580,7 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 			Ledger.note(s.led, ("flaw:" + e.get("boss")))
 	var w: float = e.wave
 	var shard: float = (0.3 if e.get("shard") else 1.0) * e.get("pay", 1.0)
-	var xp: float = kill_xp(s, w, J.t(e.get("boss"))) * shard
+	var xp: float = kill_xp(s, w, J.t(e.get("boss"))) * shard * Omens.worth(s)
 	var sp: float = kill_embers(s, w, J.t(e.get("boss"))) * shard
 	s.xp += xp
 	s.embers += sp

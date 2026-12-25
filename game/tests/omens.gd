@@ -594,6 +594,15 @@ func prizes() -> void:
 	for id in Omens.ORDER.slice(0, 11): d.omens.marks[id] = d.omens.marks.get(id, 0.0)
 	d.sieges += 1.0
 	ok("Prizes: with too few new ones, unfinished ones come back", Prizes.offer(d, deck, true).size() == 4)
+	# XP of a kill, but not of waves that are skipped
+	var xp := []
+	for id in ["", "toy"]:
+		var one := siege(id)
+		var e := foe(one, { "y": 50.0, "wave": 5.0 })
+		Siege.damage(one, e, 1e9)
+		xp.append(one.xp)
+		xp.append(Siege.kill_xp(one, 5.0, false))
+	ok("Prizes: a kill under an Omen gives more XP", is_equal_approx(xp[2], xp[0] * Omens.LEARNED) and xp[0] > 0.0 and xp[1] == xp[3])
 	# marks
 	d = Dynasty.new_dynasty()
 	d.sieges = 2.0
