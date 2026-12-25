@@ -130,7 +130,7 @@ static func goes_down(s: Dictionary, e: Dictionary) -> bool:
 	if crew.any(func(x): return not is_same(x, e) and x.get("down") == null):
 		e.down = s.t
 		e.hp = 1.0
-		e.st = {}
+		for k in e.st: e.st[k] = []  # the lists stay: the rest of the rules read them
 		e.iceUntil = -1.0
 		s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One is down. The others pull him back up in 10s." })
 		return true

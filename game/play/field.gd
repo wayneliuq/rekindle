@@ -24,17 +24,18 @@ const MUZZLE := { "Spray Tower": Vector2(-19, -33), "Water Cannon": Vector2(-12,
 	"Bramble Post": Vector2(0, -28), "Thornback": Vector2(0, -14), "Stone Sling": Vector2(-11, -24), "Harrow Engine": Vector2(-19, -6), "Elder Hedge": Vector2(0, -20), "Rootwork Mortar": Vector2(-6, -16),
 	"Windmill Battery": Vector2(-10, -18), "Thistle Spitter": Vector2(-8, -22), "Warden Oak": Vector2(-5, -28) }
 const LAUNCH := { "Spray Tower": "water", "Water Cannon": "water", "The Great Fountain": "water", "Reef Turret": "water", "Lock Keeper": "water", "Tide Bell": "ring", "Furnace Mortar": "slag", "Sun Colossus": "slag", "Glass Obelisk": "glass", "Siege Mortar": "bomb",
-	"Scythe Wheel": "blade", "Rootwork Mortar": "acorn", "Warden Oak": "acorn", "Thistle Spitter": "seed" }  ## a ring and a blade have no shot to see
+	"Scythe Wheel": "blade", "Rootwork Mortar": "acorn", "Warden Oak": "acorn", "Thistle Spitter": "seed",
+	"Rime Sprayer": "ice", "Snow Mortar": "snow", "Pick Thrower": "pick", "Assay Tower": "ice", "Winding Engine": "harpoon", "Frost Lance": "ice", "Blast Crew": "bomb", "Motherlode": "ice", "Donkey Engine": "stone" }  ## a ring and a blade have no shot to see
 const BACK := 0.2  ## further back than this in one step: something pushed it
 const DASH := 3.0  ## the same forwards
 const ELEMENT := { "Water": AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c"), "Frost": Color("bfe4ff") }
-const SHOT := { "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass", "thorn": "shot:thorn", "acorn": "shot:acorn", "seed": "shot:seed" }
-const BULK := { "bolt": 1.45, "harpoon": 1.2, "stone": 1.25, "water": 1.55, "slag": 1.3, "bomb": 1.5, "glass": 1.35, "acorn": 1.5, "seed": 1.5, "thorn": 1.25, "ember": 1.25 }  ## how much larger than its picture a shot is, so that a phone shows it
+const SHOT := { "bolt": "shot:arrow", "harpoon": "shot:harpoon", "stone": "shot:boulder", "water": "shot:water", "ember": "shot:fire", "slag": "shot:slag", "bomb": "shot:bomb", "glass": "shot:glass", "thorn": "shot:thorn", "acorn": "shot:acorn", "seed": "shot:seed", "ice": "shot:ice", "snow": "shot:snow", "pick": "shot:pick" }
+const BULK := { "bolt": 1.45, "harpoon": 1.2, "stone": 1.25, "water": 1.55, "slag": 1.3, "bomb": 1.5, "glass": 1.35, "acorn": 1.5, "seed": 1.5, "thorn": 1.25, "ember": 1.25, "ice": 1.3, "snow": 1.4, "pick": 1.4 }  ## how much larger than its picture a shot is, so that a phone shows it
 const FLASK := { "soak": AIM, "burn": Color("ff7a3a"), "thorns": Color("a8dc6c"), "drag": Color("b9a2e8"), "chill": Color("bfe4ff") }  ## the colour of what is in Linnet's flask
 const THROWS := { "dace": "glass" }  ## what a hero throws, where that isn't slag
-const HUE := { "water": AIM, "ring": AIM, "ember": Color("ff9a4a"), "slag": Color("ff9a4a"), "bomb": Color("ffc27a"), "glass": Color("ffd9a0"), "thorn": Color("c4e07c"), "acorn": Color("c4e07c"), "seed": Color("c4e07c") }
+const HUE := { "water": AIM, "ring": AIM, "ember": Color("ff9a4a"), "slag": Color("ff9a4a"), "bomb": Color("ffc27a"), "glass": Color("ffd9a0"), "thorn": Color("c4e07c"), "acorn": Color("c4e07c"), "seed": Color("c4e07c"), "ice": Color("bfe4ff"), "snow": Color("e2f0fc"), "pick": Color("bfe4ff") }
 const KICK := 0.2  ## seconds in which a gun jumps back from its shot
-const HIT := { "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass", "thorn": "hit:thorn", "acorn": "hit:thorn", "seed": "hit:seed" }
+const HIT := { "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass", "thorn": "hit:thorn", "acorn": "hit:thorn", "seed": "hit:seed", "ice": "hit:ice", "snow": "hit:snow", "pick": "hit:stone" }
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 const KEG := 23.0  ## the picture of Slow Match in which its keg goes off
 
@@ -459,7 +460,7 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 		_towers[t.uid] = minf(_towers[t.uid], _now - sheet.frames[sheet.shot] / FPS)  # the shot leaves now, so the wind-up is over
 	var kind: String = LAUNCH.get(name, "ember" if element == "Fire" else "stone" if flight > 0.0 else "thorn" if element == "Earth" else "bolt")
 	var life := flight if flight > 0.0 else clampf(from.distance_to(to) / 420.0, 0.09, 0.3)
-	Sound.play({ "bolt": "arrow", "ring": "water", "slag": "ember", "bomb": "stone", "glass": "arrow", "blade": "arrow", "acorn": "stone", "seed": "thorn" }.get(kind, kind))
+	Sound.play({ "bolt": "arrow", "ring": "water", "slag": "ember", "bomb": "stone", "glass": "arrow", "blade": "arrow", "acorn": "stone", "seed": "thorn", "ice": "arrow", "snow": "stone", "pick": "arrow" }.get(kind, kind))
 	_shots.append({ "kind": kind, "from": from, "to": to, "t": 0.0, "life": life, "big": J.t(ev.get("big")), "lob": lob, "id": ev.get("id", -1.0), "r": _reach(ev.r) if lob else Vector2.ZERO })
 	var hue: Color = HUE.get(kind, Look.PAPER)
 	if kind in ["ring", "blade"]: _marks.append({ "kind": "ring", "at": pad_art(ev.slot), "r": _reach(Siege.reach_of(s, t.card.name)), "t": 0.0, "life": 0.45, "c": hue })  # it hits all around it
@@ -798,6 +799,7 @@ func _splash(x: Dictionary, hit: Dictionary) -> void:
 		_drops.paint = 2
 		color = ELEMENT.Earth
 	elif x.kind == "water": color = ELEMENT.Water
+	elif x.kind in ["snow", "ice"]: color = ELEMENT.Frost
 	_marks.append({ "kind": "ring", "at": x.to, "r": r, "t": 0.0, "life": 0.4, "c": color })
 	if hit: _marks.append({ "kind": "spell", "piece": hit, "at": x.to, "t": 0.0, "life": hit.frames / 24.0, "low": true, "k": r.x * 1.3 / hit.wide })
 	var solid: bool = x.kind in ["stone", "slag", "bomb"]
@@ -1288,7 +1290,8 @@ func _draw_air() -> void:
 		if x.lob: _oval(_air, x.from.lerp(x.to, minf(1.0, x.t / x.life)), Vector2(6, 3.6) * size_, Color(0, 0, 0, 0.28))  # its shadow runs along the ground
 		else: _air.draw_line(_path(x, maxf(0.0, x.t / x.life - 0.22)), x.p, Color(hue, 0.45), 1.3 * size_)
 		_glow(x.p, 8.0 * size_, Color(hue, 0.5 if x.kind in HUE else 0.22))
-		Art.draw_on(_air, Art.prop(SHOT.get(x.kind, "")), posmod(roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, size_, Color(0.78, 1.12, 1.2) if x.kind == "water" else Color.WHITE)
+		var spin := int(_now * 26.0) if x.kind == "pick" else 0  # a thrown pick turns over and over
+		Art.draw_on(_air, Art.prop(SHOT.get(x.kind, "")), posmod(spin + roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, size_, Color(0.78, 1.12, 1.2) if x.kind == "water" else Color.WHITE)
 	for m in _marks:
 		var t: float = m.t / m.life
 		if m.kind == "ring": _oval(_air, m.at, m.r * (0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.9 * (1.0 - t)), 1.6)

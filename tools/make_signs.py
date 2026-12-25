@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 AT, INSIDE, BIG = (842, 129), 77, 8  # the middle of the sign on a frame, the radius inside its gold ring, and how much larger it is drawn
-COLOR = {"": ((38, 196, 214), (6, 92, 128)), "-fire": ((255, 122, 40), (176, 26, 10)), "-earth": ((132, 200, 62), (34, 104, 30)), "-neutral": ((132, 150, 182), (58, 70, 96))}
+COLOR = {"": ((38, 196, 214), (6, 92, 128)), "-fire": ((255, 122, 40), (176, 26, 10)), "-earth": ((132, 200, 62), (34, 104, 30)), "-frost": ((176, 226, 250), (44, 104, 158)), "-neutral": ((132, 150, 182), (58, 70, 96))}
 LINE = (255, 244, 214)
 
 
@@ -29,7 +29,18 @@ def leaf(x, y, way):
     return curve(low, (x + way * 8, y - 22), (x + way * 26, y - 26), tip, (x + way * 34, y - 2), (x + way * 14, y + 6), low)
 
 
+def flake(r=50, twig=17):
+    """Six arms, each with a pair of twigs."""
+    out = []
+    for i in range(6):
+        a = math.tau * (i / 6 + 1 / 12)
+        at = lambda k, turn=0.0, far=0.0: (k * math.cos(a) + far * math.cos(a + turn), k * math.sin(a) + far * math.sin(a + turn))
+        out += [[(0, 0), at(r)], [at(r * 0.52, 0.95, twig), at(r * 0.52), at(r * 0.52, -0.95, twig)]]
+    return out
+
+
 SHAPES = {
+    "-frost": flake(),
     "": [[(x, y + 9.5 * math.sin((x + 46) / 92 * math.tau * 1.5 + 0.4)) for x in range(-46 + e, 47 - e, 2)] for y, e in ((-25, 6), (0, 0), (25, 6))],
     "-fire": [curve((4, -54), (10, -34), (38, -14), (38, 14), (38, 38), (20, 50), (0, 50), (-20, 50), (-38, 38), (-38, 13), (-38, -4), (-26, -14), (-16, -17), (-4, -20), (2, -36), (4, -54)),
               curve((0, 4), (6, 12), (13, 18), (13, 27), (13, 36), (6, 40), (0, 40), (-6, 40), (-13, 36), (-13, 27), (-13, 18), (-6, 12), (0, 4))],

@@ -4,12 +4,13 @@ class_name Art
 
 const ROOT := "res://art/"
 const DIR := ROOT + "realm1/"  ## also holds what every realm shares: icons and the card frame
-const REALMS := 3
+const REALMS := 4
 const FOES := [
 	{ "mob": "Drowned", "ranged": "Harpooner", "swift": "Mist Eel", "arm": "Reef Crab" },
 	{ "mob": "Glassborn", "ranged": "Sun Slinger", "swift": "Dune Skitter", "arm": "Kiln Guard", "shatter": "Shatterling", "shard": "Shardling" },
-	{ "mob": "Ploughman", "ranged": "Scarecrow", "swift": "Field Hare", "arm": "Plough Ox", "burrow": "Burrow" }]
-const FRAMES := { "Water": "card-front", "Fire": "card-front-fire", "Earth": "card-front-earth", "Neutral": "card-front-neutral" }
+	{ "mob": "Ploughman", "ranged": "Scarecrow", "swift": "Field Hare", "arm": "Plough Ox", "burrow": "Burrow" },
+	{ "mob": "Picksman", "ranged": "Shotfirer", "swift": "Pit Hound", "arm": "Propman", "rope": "Roped Miner" }]
+const FRAMES := { "Water": "card-front", "Fire": "card-front-fire", "Earth": "card-front-earth", "Frost": "card-front-frost", "Neutral": "card-front-neutral" }
 const BOSSES := { "Coulter": "Coulter the Ploughman" }  ## drawn under a longer name
 
 static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of all realms
@@ -148,7 +149,7 @@ static func foe(e: Dictionary, realm: float) -> Dictionary:
 	if e.get("boss"):
 		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
 		return man.foes[e.boss + shape] if shape and man.foes.has(e.boss + shape) else foe_by_id(e.boss)
-	for look in [["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
+	for look in [["rope", "rope"], ["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
 		if e.get(look[0]) and FOES[int(realm)].has(look[1]): return man.foes[FOES[int(realm)][look[1]]]
 	return man.foes[FOES[int(realm)].mob]
 
