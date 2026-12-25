@@ -9,7 +9,11 @@ const NAMED := 290.0  ## a card at least this wide has room for the hero's title
 var id := ""
 var rank := 1
 var mark := Color.TRANSPARENT
-var down := false
+var down := false:
+	set(v):
+		down = v
+		if _foil: _foil.visible = not v
+var _foil: Foil
 
 
 static func small(id_: String, rank_: int, width := 250.0, down_ := false) -> HeroCard:
@@ -21,6 +25,11 @@ static func small(id_: String, rank_: int, width := 250.0, down_ := false) -> He
 	c.custom_minimum_size = c.size
 	c.pivot_offset = c.size * 0.5
 	c.mouse_filter = MOUSE_FILTER_IGNORE
+	var high := c._high()
+	c._foil = Foil.hero(id_, c.size, Rect2(8.0 / 250.0, 8.0 / 250.0, 234.0 / 250.0, high / 250.0), Vector2(1.0, c._shown(portrait(id_), high) / portrait(id_).get_height()))
+	if c._foil:
+		c._foil.visible = not down_
+		c.add_child(c._foil)
 	return c
 
 
@@ -44,6 +53,20 @@ static func portrait(id_: String) -> Texture2D:
 	return own if own else Art.tex("cards/hero-tallow.webp")
 
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_RESIZED, NOTIFICATION_ENTER_TREE] and _foil: _foil.fit(size)
+
+
+## The height of the picture on a card 250 wide.
+func _high() -> float:
+	return 226.0 if size.x >= NAMED else 246.0
+
+
+## How much of the portrait fits in, from the top.
+func _shown(pic: Texture2D, high: float) -> float:
+	return pic.get_width() * high / 234.0
+
+
 func _draw() -> void:
 	var u := size.x / CardFace.SMALL.x
 	var all := Rect2(Vector2.ZERO, size)
@@ -53,9 +76,9 @@ func _draw() -> void:
 		return
 	draw_style_box(Look.box(Look.HERO_DARK, Look.HERO, int(5 * u), int(18 * u)), all)
 	var titled := size.x >= NAMED
-	var high := 226.0 if titled else 246.0
+	var high := _high()
 	var pic := portrait(id)
-	var part := Vector2(pic.get_width(), pic.get_width() * high / 234.0)
+	var part := Vector2(pic.get_width(), _shown(pic, high))
 	draw_texture_rect_region(pic, Rect2(Vector2(8, 8) * u, Vector2(234, high) * u), Rect2(Vector2.ZERO, part))
 	draw_rect(Rect2(Vector2(5, high + 6) * u, Vector2(240, 5) * u), Look.HERO)
 	var h := Words.hero(id)
@@ -99,6 +122,9 @@ static func whole(id_: String, rank_: int, width: float) -> Control:
 		t.clip_contents = true
 		t.mouse_filter = MOUSE_FILTER_IGNORE
 		root.add_child(t)
+	var w := CardFace.WHOLE.x
+	var foil := Foil.hero(id_, CardFace.WHOLE * u, Rect2(108.0 / w, 108.0 / w, 756.0 / w, 840.0 / w), Vector2.ONE, true)
+	if foil: root.add_child(foil)
 	for it in [[h.name, 88, Look.PAPER, Look.title, Rect2(110, 926, 752, 96)], [h.tag, 42, Look.HERO_PALE, Look.bold, Rect2(110, 1030, 752, 54)]]:
 		var l := Look.label(it[0], int(it[1] * u), it[2], it[3])
 		l.position = it[4].position * u
