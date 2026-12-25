@@ -38,9 +38,9 @@ const HAND := ["draw", "copy", "mana", "nextDisc", "discountRand", "gainAff", "s
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]  ## what an equip can do for a hero
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask, enemies hit by charges for Garrow, spells cast for
-## Vesper, enemies defeated after getting up for Pell, enemies given Thorns for Nye.
-const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0], "garrow": [0.0, 400.0, 2500.0, 12000.0, 50000.0],
-	"vesper": [0.0, 60.0, 300.0, 1200.0, 4000.0], "pell": [0.0, 100.0, 700.0, 3500.0, 14000.0], "nye": [0.0, 400.0, 2500.0, 12000.0, 50000.0] }
+## Vesper, times Pell got up, enemies stopped by Nye's hedge.
+const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0, 10.0, 45.0, 200.0, 600.0], "garrow": [0.0, 40.0, 200.0, 800.0, 2500.0],
+	"vesper": [0.0, 60.0, 300.0, 1200.0, 4000.0], "pell": [0.0, 100.0, 700.0, 3500.0, 14000.0], "nye": [0.0, 10.0, 60.0, 250.0, 800.0] }
 
 static var _forks := {}
 
@@ -81,7 +81,7 @@ static func did(s: Dictionary, id: String) -> void:
 ## How far the next rank is, in words.
 static func next_words(id: String, done: float) -> String:
 	var r := rank_at(id, done)
-	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "defeated", "nye": "pricked" }[id]
+	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "times up", "nye": "stopped" }[id]
 	return "Highest rank" if r >= RANKS[id].size() else "%s / %s %s" % [Look.short(done), Look.short(RANKS[id][r]), what]
 
 
@@ -304,6 +304,11 @@ static func pack(s: Dictionary, names: Array) -> void:
 	s.hero.max *= tough
 	s.hero.hp = s.hero.max
 	for q in s.hero.gear: s.hero.grow = s.hero.get("grow", 0.0) + J.nn(Siege.fx_of(s, q.name).get("growNow"), 0.0)
+
+
+## The names of the spells and equips the hero took along.
+static func carried(s: Dictionary) -> Array:
+	return s.hero.get("book", []) + s.hero.get("gear", []).map(func(q): return q.name)
 
 
 ## What the equips add up to, in the same numbers as on a Trap.
@@ -623,7 +628,6 @@ static func _pell(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	_swung(s, [foe], g)
 	for e in [foe] + _behind(s, foes, foe, g):
 		_hit(s, e, DAMAGE.pell * _risen(s), g)
-		if e.dead and h.get("risen", 0.0) > 0.0: did(s, "pell")
 	s.fx.append({ "e": "hero", "what": "sweep", "id": foe.id })
 
 
@@ -662,6 +666,7 @@ static func _get_up(s: Dictionary) -> void:
 	h.homeUntil = -1.0
 	h.hp = h.max
 	h.risen = h.get("risen", 0.0) + 1.0
+	did(s, "pell")
 	s.fx.append({ "e": "hero", "what": "up" })
 
 
@@ -712,6 +717,9 @@ static func hedged(s: Dictionary, e: Dictionary, dt: float) -> bool:
 		if e.y > h.at + 1.0 or e.y < h.at - 3.0 or h.hp <= 0.0: continue
 		if J.nn(e.get("path"), 0.0) != h.path and h.at > fork(s.realm): continue
 		e.tgt = null
+		if not e.get("hedged"):
+			e.hedged = true
+			did(s, "nye")
 		Siege.strike(s, e, dt)
 		var oak: bool = h.get("oak", -1.0) > s.t
 		if not oak: h.hp -= e.atk * Num.N.towerAtk * dt

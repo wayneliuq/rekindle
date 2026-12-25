@@ -57,7 +57,7 @@ var _marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
 var _now := 0.0
-var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0.0, "before": -INF }
+var _hero := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0.0, "before": -INF, "fell": -9.0 }
 var _shake := 0.0
 var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
@@ -339,10 +339,34 @@ func eat(ev: Dictionary) -> void:
 			if ev.what == "sweep":
 				_hero.hit = _now
 				_hero.foe = ev.get("id", -1.0)
+				if s.heroId == "vesper": _marks.append({ "kind": "ring", "at": _hero_at(), "r": _reach(Heroes.TOLL), "t": 0.0, "life": 0.9, "c": Color(GOLD, 0.55) })
+			elif ev.what == "cast":
+				_marks.append({ "kind": "ring", "at": _hero_at(), "r": Vector2(22, 14), "t": 0.0, "life": 0.6, "c": GOLD })
+				word(_hero_at() - Vector2(0, 18), ev.name, GOLD)
+			elif ev.what == "lay": _hero.hit = _now
+			elif ev.what == "falls":
+				_hero.fell = _now
+				_puff(_hero_at(), 12)
+				word(_hero_at() - Vector2(0, 14), "%s falls" % Words.hero(s.heroId).name, Look.CORAL)
+			elif ev.what == "up":
+				_marks.append({ "kind": "ring", "at": _hero_at(), "r": Vector2(26, 17), "t": 0.0, "life": 0.5, "c": GOLD })
+				_puff(_hero_at(), 10)
+		"blast":  # one of Garrow's charges
+			var piece := Art.prop("spell:Slow Match")
+			_marks.append({ "kind": "spell", "piece": piece, "at": _road(ev), "t": KEG / float(piece.fps), "life": piece.frames / float(piece.fps), "k": _fit(piece, _reach(Heroes.BLAST)) })
+			Sound.play("fire-spell")
+			shake(0.15)
+		"hedge":  # one of Nye's breaks
+			for i in 22: _drops.add(_road(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)), randf_range(0.5, 1.0), randf_range(4, 9), 1, 12.0)
+			shake(0.3)
 		"shard": _shots.append({ "kind": "glass", "from": _spot_at(ev) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2 }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
 		"steam":
 			for i in 8: _drops.add(_spot_at(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 1, 12.0)
 		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], GOLD)
+
+
+func _puff(at: Vector2, n: int) -> void:
+	for i in n: _drops.add(at + Vector2(randf_range(-9, 9), randf_range(-4, 2)), Vector2(randf_range(-22, 22), randf_range(-14, -2)), randf_range(0.4, 0.8), randf_range(4, 8), 1, 10.0)
 
 
 ## A turret or Trap was placed.
@@ -372,7 +396,7 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 		_hero.hit = _now
 		_hero.foe = ev.get("id", -1.0)
 		var hand := _hero_at() - Vector2(0, 16)
-		var sheet = Art.prop("hero:" + s.heroId).get("turn", {}).get("h")
+		var sheet = figure(s.heroId).get("turn", {}).get("h")
 		if sheet and _hero.at != Vector2.INF:
 			hand = _hero.at + _muzzle(sheet, toward(to - _hero.at))
 		_shots.append({ "kind": "slag", "from": hand, "to": to, "t": 0.0, "life": clampf(hand.distance_to(to) / 260.0, 0.15, 0.45), "big": J.t(ev.get("big")), "lob": false, "arc": 14.0, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
@@ -845,7 +869,14 @@ func _draw_units() -> void:
 	if s.hedge:  # the Hayward's
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
 		for way in _across(s.hedge.y): all.append([way[0].y, _stand.bind(_units, clips["i" + way[1]], int(_now * FPS) % 24, way[0])])
+	for h in Heroes.hedges(s):
+		var at := _road(h)
+		var by := Road.of(s.realm).at(int(h.path), h.at - 1.0, 0.0) - Road.of(s.realm).at(int(h.path), h.at + 1.0, 0.0)
+		all.append([at.y, _stand.bind(_units, Art.prop("Thorn Hedge").clips["i" + _turn(by)], int(_now * FPS) % 24, at, minf(1.15, 0.7 + 0.05 * h.grow))])
 	var fuse := Art.prop("spell:Slow Match")
+	for c in s.hero.get("charges", []):
+		var at := _road(c)
+		all.append([at.y, _stand.bind(_units, fuse, (int(_now * 6.0) + int(c.at)) % 3, at, 0.55)])
 	for x in s.matches:
 		var at := _road(x)
 		all.append([at.y, _stand.bind(_units, fuse, int(_now * 6.0) % 3, at)])
@@ -853,7 +884,7 @@ func _draw_units() -> void:
 	for f in s.fires:
 		for way in _across(f.y): all.append([way[0].y, _stand.bind(_units, fire, int(_now * FPS) % int(fire.frames), way[0])])
 	for m in _marks: if m.get("low"): all.append([m.at.y, _cast.bind(_units, m)])  # where a shot lands: behind what stands in front of it
-	if s.hero.on and s.hero.homeUntil < s.t:
+	if s.hero.on and (s.hero.homeUntil < s.t or s.hero.get("fell")):
 		var at: Vector2 = _hero.at if _hero.at != Vector2.INF else _hero_at()
 		all.append([maxf(at.y, _hero.before), _draw_hero.bind(at)])
 	all.sort_custom(func(a, b): return a[0] < b[0])
@@ -1019,7 +1050,7 @@ func _mark(name: String, at: Vector2, size: float) -> void:
 ## Where the hero looks, and which motion they are in: at the enemy they hit, else where they walk, else at the next enemy.
 func _turn_hero(dt: float) -> void:
 	if not Heroes.here(s):
-		_hero.at = Vector2.INF
+		if not s.hero.get("fell"): _hero.at = Vector2.INF
 		return
 	var to := _hero_at()
 	if _hero.at == Vector2.INF or _hero.at.distance_to(to) > 60.0: _hero.at = to
@@ -1029,7 +1060,7 @@ func _turn_hero(dt: float) -> void:
 	var by: Vector2 = _hero.at - was
 	var pace: float = by.length() / dt
 	_hero.walk = move_toward(_hero.walk, 1.0 if pace > 3.0 else 0.0, dt * 8.0)
-	var piece := Art.prop("hero:" + s.heroId)
+	var piece := figure(s.heroId)
 	_hero.step += Vector2(by.x, by.y / sin(TILT)).length() / piece.get("turn", {}).get("w", {}).get("v", piece.pace) * FPS
 	var foe = null
 	if _now - _hero.hit < HIT_FOR and _seen.has(_hero.foe): foe = _seen[_hero.foe].at
@@ -1051,10 +1082,19 @@ func _next_foe() -> Variant:
 	return best
 
 
+static func figure(id: String) -> Dictionary:
+	var own := Art.prop("hero:" + id)
+	return own if own else Art.prop("hero:tallow")
+
+
 func _draw_hero(at: Vector2) -> void:
 	_oval(_units, at, Vector2(22, 13), Color(1.0, 0.8, 0.42, 0.13))
 	var since: float = _now - _hero.hit
-	var piece := Art.prop("hero:" + s.heroId)
+	var piece := figure(s.heroId)
+	if s.hero.get("fell"):  # Pell, until they get up
+		var d = piece.get("turn", {}).get("d")
+		if d: _stand(_units, d, roundi(_hero.row * d.rows / 8.0) % int(d.rows) * int(d.cols) + mini(int(d.cols) - 1, _when(d, minf(d.length - 1.0, (_now - _hero.fell) * FPS))), at)
+		return
 	var hits: bool = since < HIT_FOR or (since < 1.0 and _hero.walk <= 0.0)
 	var motion := "h" if hits else "w" if _hero.walk > 0.0 else "i"
 	var frame: float = since * FPS if hits else _hero.step if motion == "w" else _now * FPS

@@ -670,6 +670,8 @@ func _explain_power(name_: String) -> void:
 		tip.head(p.name, 72)
 		tip.say(Words.rules(p.text, 40), 40, Look.PAPER, keyword)
 		if Heroes.rank(s) < p.rank: tip.say("Opens at rank %s" % J.s(p.rank), 36, Look.DIM)
+	var with := Heroes.carried(s)
+	if with.has(name_): _show_pad_card(with, with.find(name_))
 
 
 func _call() -> void:

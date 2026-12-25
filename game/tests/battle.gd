@@ -75,6 +75,7 @@ func _run() -> void:
 	hall()
 	heroes()
 	bought_heroes()
+	hero_cards()
 	hero_kits()
 	lifts()
 	await evolves()
@@ -809,6 +810,59 @@ func bought_heroes() -> void:
 	s.hero.hedge.grow = 6.0
 	Heroes._breaks(s, s.hero.hedge)
 	ok("Deep Roots keeps half of the growth", s.hero.kept == 3.0 and s.hero.hedge == null)
+
+
+## The cards that come with a bought hero and do what no other card does.
+func hero_cards() -> void:
+	var s := led("tallow", 0.0, 1)
+	var pad := put(s, "Archer Loft")
+	var foes := with_foes(s, [{ "y": 60.0 }, { "y": 61.0 }])
+	var cast := func(card: String) -> bool:
+		s.hand = [J.mix([s.deck[0], { "name": card, "uid": J.post(s, "uid", 1.0) + 9000.0 }])]
+		s.mana = 99.0
+		return Siege.play(s, 0)
+	ok("Long Echo is played", cast.call("Long Echo") and s.echoNext == 1.0)
+	cast.call("Caltrops")
+	var was: float = foes[0].hp
+	ok("the next aimed spell waits to land again", s.later.size() == 1 and s.echoNext == 0.0)
+	s.slots[pad].cd = 99.0
+	steps(s, int(5.0 / Num.N.tick) + 2)
+	ok("and lands 5s later", s.later.is_empty() and foes[0].hp < was)
+	cast.call("Full Circle")
+	s.fort.hp = s.fort.max * 0.5
+	cast.call("Caltrops")
+	ok("Full Circle repairs with each spell", s.fort.hp > s.fort.max * 0.515)
+	s.slots[pad].equips.append({ "name": "Bell Rope", "uid": 1.0 })
+	s.slots[pad].cd = 5.0
+	cast.call("Caltrops")
+	ok("Bell Rope: the turret attacks at once", s.slots[pad].cd <= 0.0)
+	var plain: float = Siege.tower_calc(s, pad).rate
+	cast.call("Standing Order")
+	ok("Standing Order waits for damage", is_equal_approx(Siege.tower_calc(s, pad).rate, plain))
+	Siege.step(s)
+	s.fort.hp -= 50.0
+	Siege.step(s)
+	ok("and then turrets fire 25% faster", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * 1.25))
+	s.fort.hp = 10.0
+	s.hero.hp = 1.0
+	s.hand = [J.mix([s.deck[0], { "name": "Paid in Full", "uid": 9800.0 }])]
+	s.mana = 0.0
+	Siege.play(s, 0)
+	ok("Paid in Full never ends the castle and heals the hero", s.fort.hp >= 1.0 and s.hero.hp == s.hero.max and s.mana == 3.0)
+	s = led("tallow", 0.0, 1)
+	pad = put(s, "Moat")
+	ok("a Trap is set", pad >= 0 and s.back[pad] != null and not Siege.trap_on(s.back[pad]))
+	var left: float = s.back[pad].armAt
+	s.hand = [J.mix([s.deck[0], { "name": "False Floor", "uid": 9900.0 }])]
+	s.mana = 99.0
+	Siege.play(s, 0)
+	ok("False Floor: a Trap activates sooner", Siege.trap_on(s.back[pad]) or s.back[pad].armAt < left)
+	s = led("tallow", 0.0, 1)
+	pad = put(s, "Spike Pit")
+	s.hand = [J.mix([s.deck[0], { "name": "Tripwire", "uid": 9901.0 }])]
+	s.mana = 99.0
+	ok("Tripwire goes on a Trap", Siege.play(s, 0, float(pad)))
+	ok("and it activates at once", Siege.trap_on(s.back[pad]))
 
 
 ## What a hero carries: spells are cast with the hero's own mana, equips work for the hero.

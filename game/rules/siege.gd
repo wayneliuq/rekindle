@@ -3227,9 +3227,6 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 		e.soaked = true
 		s.hero.soaks += 1.0
 		Heroes.did(s, "tallow")
-	if st == "thorns" and not one_pace and s.heroId == "nye" and not e.get("pricked"):
-		e.pricked = true
-		Heroes.did(s, "nye")
 		Ledger.note(s.led, "soaked")
 
 
@@ -4697,7 +4694,7 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 		))
 	
 	var alarm: float = 1.0 + (last_sum(s, "alarm") if s.get("alarmUntil", -1.0) > s.t else 0.0)
-	var horn: float = alarm * (s.get("hornRate") if s.get("hornRate") != null else 1.5) if (s.hornUntil > s.t) else 1.0
+	var horn: float = alarm * ((s.get("hornRate") if s.get("hornRate") != null else 1.5) if (s.hornUntil > s.t) else 1.0)
 	# skills: Iron Discipline and Deep Current (faster turrets), Tidecaller's Oath (weaker turrets); research: Siege Engines
 	var skill_rate: float = (s.eff.towerRate * (1.5 if s.sk.get("Deep Current") and (s.aff >= 20.0) else 1.0)) * (1.5 if has_line(s, "Last Stand") and (s.fort.hp < (s.fort["max"] * 0.25)) else 1.0)
 	var t48_ = heat_of(s)

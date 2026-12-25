@@ -37,6 +37,11 @@ func _run() -> void:
 	play.start_siege()
 	battle(24.0)
 	await shot("battle")
+	play.hero.show_hero(play.s)
+	play.hand.visible = false
+	await shot("battle-hero")
+	play.hero.show_hero({})
+	play.hand.visible = true
 	play._show_card(play.s.hand[0].name, play.s.hand[0].uid)
 	await shot("battle-card", play.sheet)
 	for i in play.s.slots.size():
@@ -70,6 +75,8 @@ func _run() -> void:
 	await castle("deck", "deck")
 	c.show_card("Archer Loft")
 	await shot("deck-card", c.pop)
+	await castle("deck-hero", "deck:hero")
+	await castle("hero-pack", "packs:pell")
 	await castle("packs", "packs:")
 	await castle("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1)
@@ -128,6 +135,10 @@ func rich() -> void:
 		i += 1
 		if i % 3 and not m.owned.has(x.name): m.owned[x.name] = 1.0 + i % 3
 	m.skills["Steady Hand"] = 1.0
+	Meta.buy_hero(m, "garrow")
+	m.heroes = { "garrow": 3000.0, "tallow": 700.0 }
+	d.hero = "garrow"
+	m.kits = { "garrow": ["Caltrops", "Undermine", "Powder Pouch", "Sapper's Hook"] }
 	d.titles = ["Keeper of the Coast"]
 	d.claims = 6.0
 	for f in Deeds.FOES.slice(0, 5): d.led.life["k:" + f.id] = 120.0

@@ -62,15 +62,15 @@ func kits(c: Castle, d: Dictionary) -> void:
 	m.kits = {}
 	m.heroes = {}
 	m.owned["Riptide"] = 3.0
-	m.owned["Whetstone"] = 3.0
+	m.owned["Iron Sights"] = 3.0
 	var in_deck: int = m.deck.count("Riptide")
 	ok("a hero of rank 1 has one place for each kind", Heroes.slots(c.pages.deck.rank(c, "tallow")) == 1)
 	c.show_card("Riptide", ["Riptide"])
 	await wait()
 	ok("a card has a second counter for the hero", find("+", c.pop) != null)
 	c.pop.close()
-	J.dflt(m, "kits", {})["tallow"] = ["Riptide", "Riptide", "Whetstone", "Archer Loft"]
-	ok("only as many as the rank allows, and only cards a hero can use", c.pages.deck.kit(c) == (["Riptide", "Whetstone"] if in_deck < 3 else ["Whetstone"]))
+	J.dflt(m, "kits", {})["tallow"] = ["Riptide", "Riptide", "Iron Sights", "Archer Loft"]
+	ok("only as many as the rank allows, and only cards a hero can use", c.pages.deck.kit(c) == (["Riptide", "Iron Sights"] if in_deck < 3 else ["Iron Sights"]))
 	m.heroes["tallow"] = 60000.0
 	m.kits["tallow"] = ["Riptide", "Riptide", "Riptide", "Riptide", "Riptide"]
 	ok("deck and hero share the copies you own", c.pages.deck.kit(c).size() == 3 - in_deck)

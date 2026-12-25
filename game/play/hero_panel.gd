@@ -64,6 +64,12 @@ func _make() -> void:
 		t.modulate.a = 1.0 if Heroes.rank(s) >= p.rank else 0.45
 		flow.add_child(t)
 	v.add_child(flow)
+	var with := Heroes.carried(s)
+	if not with: return
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 10)
+	for name in with: row.add_child(Parts.tile(CardFace.small(name, "", [], 84.0), func(): asked.emit(name)))
+	v.add_child(row)
 
 
 func _close() -> Button:
