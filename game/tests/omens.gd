@@ -663,9 +663,10 @@ func cards(s: Dictionary) -> Array:
 
 func whole(id: String) -> void:
 	var plain_: Array = Cards.CARDS.filter(func(c): return not c.get("hero") and not J.g(Cards.FX.get(c.name), "spent") and not J.g(Cards.FX.get(c.name), "fuse") and not J.g(Cards.FX.get(c.name), "built")).map(func(c): return c.name)
+	var sure: Array = Cards.CARDS.filter(func(c): return c.type == "Turret" and str(c.cost).to_float() == 3.0 and not c.get("hero") and not c.text.contains("Grow")).map(func(c): return c.name)
 	for realm in Cards.REALMS.size():
 		var r := Rng.new(realm * 7.0 + 3.0)
-		var deck := range(30).map(func(_i): return plain_[r.pick(plain_.size())])
+		var deck := range(30).map(func(i): return sure[r.pick(sure.size())] if i < 10 else plain_[r.pick(plain_.size())])  # chance, but with turrets to begin with
 		var s := siege(id, { "realm": float(realm), "deck": deck, "hero": true, "level": [20.0, 45.0, 45.0, 45.0][realm], "heroId": ["tallow", "marl", "dace", "halla"][realm], "seed": 11.0 + realm })
 		var start := cards(s)
 		start.sort()

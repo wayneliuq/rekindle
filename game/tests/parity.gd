@@ -195,14 +195,8 @@ func _run(s: Dictionary, secs: int) -> void:
 	s.fx.clear()
 
 
-## The web version ends with the third realm.
-func _shut_fourth(d: Dictionary, e: Dictionary) -> void:
-	e.realmOpened = ""
-	d.meta.realms = 3.0
-	d.realm = 2.0
-
-
 func dynasties(g: Array) -> void:
+	Cards.REALMS.resize(3)  # the web version ends with the third realm
 	for run in g:
 		var d := Dynasty.new_dynasty()
 		var now := 1.7e12
@@ -212,7 +206,6 @@ func dynasties(g: Array) -> void:
 			play(s, 3600.0, func(): return true)
 			Dynasty.note_cleared(d, s.wave - 1.0, s.bossKills.has(J.nn(J.at(Siege.REALM_BOSS, s.realm), "")))
 			var e = Dynasty.end_siege(d, s, run.seed + n)
-			if J.g(e, "realmOpened") == Cards.REALMS[3]: _shut_fourth(d, e)
 			now += 3.0 * 3600000.0
 			Dynasty.accrue(d, now)
 			var away = Dynasty.collect_away(d)
