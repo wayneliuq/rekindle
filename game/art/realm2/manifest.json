@@ -2401,6 +2401,64 @@
    "fps": 24,
    "wide": 11.9,
    "flat": false
+  },
+  "Caldera": {
+   "file": "props/caldera-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 145.8,
+   "ay": 129.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 27.1,
+   "clips": {
+    "i": {
+     "file": "props/caldera-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 145.8,
+     "ay": 129.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/caldera-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 191.8,
+     "ay": 171.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "Linchpin": {
+   "file": "props/linchpin-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 151.8,
+   "ay": 85.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 17.9,
+   "clips": {
+    "i": {
+     "file": "props/linchpin-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 151.8,
+     "ay": 85.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/linchpin-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 151.8,
+     "ay": 97.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   }
  },
  "standins": [],

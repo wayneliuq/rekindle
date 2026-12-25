@@ -2153,6 +2153,64 @@
    "frames": 24,
    "tall": 30.4,
    "pace": 12.16
+  },
+  "The Old Barrow": {
+   "file": "props/the-old-barrow-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 141.8,
+   "ay": 98.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 20.6,
+   "clips": {
+    "i": {
+     "file": "props/the-old-barrow-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 141.8,
+     "ay": 98.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/the-old-barrow-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 154.8,
+     "ay": 133.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "Mother Oak": {
+   "file": "props/mother-oak-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 192.8,
+   "ay": 185.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 38.7,
+   "clips": {
+    "i": {
+     "file": "props/mother-oak-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 192.8,
+     "ay": 185.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/mother-oak-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 196.8,
+     "ay": 194.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   }
  }
 }
