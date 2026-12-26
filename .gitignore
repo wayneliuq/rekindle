@@ -4,4 +4,4 @@ __pycache__/
 /build/
 /export/
 .DS_Store
-libcloud.a
+game/ios/plugins/*/*.a

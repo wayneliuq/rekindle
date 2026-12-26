@@ -451,6 +451,11 @@ func word(at: Vector2, text: String, color: Color) -> void:
 	_marks.append({ "kind": "word", "at": at, "text": text, "c": color, "t": 0.0, "life": 1.7 })
 
 
+## How strong a flash is drawn: Reduce motion leaves a quarter of it.
+static func _bright(n: float) -> float:
+	return n * 0.25 if Prefs.v.calm else n
+
+
 func shake(n: float) -> void:
 	if Prefs.v.calm: return
 	_shake = maxf(_shake, n)
@@ -1165,7 +1170,7 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	if e.get("elite"): tint = Color(1.25, 1.02, 0.7)
 	var ice := Frost.frozen(s, e)
 	if ice: tint = Color(0.62, 0.86, 1.25)
-	tint = tint * (1.0 + m.flash * 0.8)
+	tint = tint * (1.0 + m.flash * _bright(0.8))
 	tint.a = clampf((100.0 - e.y) / 4.0, 0.0, 1.0)
 	if e.get("elite"): _oval(_units, m.at, Vector2(13, 8), Color(GOLD, 0.22))
 	if Siege.stacks(s, e, "drag") > 0.0: _oval(_units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
@@ -1357,8 +1362,8 @@ func _draw_air() -> void:
 		var t: float = m.t / m.life
 		if m.kind == "ring": _oval(_air, m.at, m.r * (0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.9 * (1.0 - t)), 1.6)
 		elif m.kind == "flash":
-			_glow(m.at, m.r * (1.2 + t), Color(m.c, 0.9 * (1.0 - t)))
-			_glow(m.at, m.r * 0.6, Color(1, 1, 1, 1.0 - t))
+			_glow(m.at, m.r * (1.2 + t), Color(m.c, _bright(0.9) * (1.0 - t)))
+			_glow(m.at, m.r * 0.6, Color(1, 1, 1, _bright(1.0) * (1.0 - t)))
 		elif m.kind == "spell" and not m.piece.get("flat") and not m.get("low"): _cast(_air, m)
 		elif m.kind == "rope": if _seen.has(m.id): _air.draw_line(m.at, _seen[m.id].at - Vector2(0, 8), Color(0.62, 0.5, 0.34, 1.0 - t * t), 1.2, true)
 		elif m.kind == "falcon": _draw_falcon(m.at.lerp(_glove(), t) - Vector2(0, sin(t * PI) * 22.0), _glove() - m.at)

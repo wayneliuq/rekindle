@@ -227,6 +227,7 @@ func reborn(line: Variant) -> void:
 
 func erase() -> void:
 	Dynasty.reset_dynasty()
+	Cloud.forget()
 	_news.clear()
 	J.erase_text(SIEGE_KEY)
 	_load()

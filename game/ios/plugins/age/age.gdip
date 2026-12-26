@@ -1,0 +1,17 @@
+[config]
+
+name="RekindleAge"
+binary="libage.a"
+initialization="rekindle_age_start"
+deinitialization="rekindle_age_stop"
+
+[dependencies]
+
+linked=[]
+embedded=[]
+system=["Foundation.framework", "UIKit.framework"]
+capabilities=[]
+files=[]
+linker_flags=["-weak_framework DeclaredAgeRange"]
+
+[plist]
