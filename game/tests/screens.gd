@@ -128,6 +128,8 @@ func _run() -> void:
 	await castle("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1, "rising-tide")
 	await shot("pack-opened")
+	c.pages.packs._open(c, 10, "rising-tide")
+	await shot("packs-opened")
 	await castle("skills", "lab:skills")
 	await castle("research", "lab:research")
 	c._scroll.scroll_vertical = 0
