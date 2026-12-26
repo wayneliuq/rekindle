@@ -15,9 +15,10 @@ public func ask() {
 		if done || asking { return }
 		asking = true
 		defer { asking = false }
+		NSLog("Rekindle: asking Apple if the age range is needed")
 		do {
 			if try await required() {
-				guard let page = front() else { return }  // the next return to the game asks again
+				guard let page = await front() else { return NSLog("Rekindle: no page to ask for the age range on") }  // the next return to the game asks again
 				_ = try await AgeRangeService.shared.requestAgeRange(ageGates: 13, 16, 18, in: page)
 				NSLog("Rekindle: age range asked for")
 			} else {
@@ -36,7 +37,12 @@ private func required() async throws -> Bool {
 	return try await AgeRangeService.shared.isEligibleForAgeFeatures
 }
 
-@MainActor private func front() -> UIViewController? {
-	let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-	return (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController
+/// The page Apple's question opens over. The game may still be loading, so this waits up to 10 seconds for one.
+@MainActor private func front() async -> UIViewController? {
+	for _ in 0..<20 {
+		let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+		if let page = (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController, page.viewIfLoaded?.window != nil { return page }
+		try? await Task.sleep(nanoseconds: 500_000_000)
+	}
+	return nil
 }
