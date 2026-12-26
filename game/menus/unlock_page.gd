@@ -1,7 +1,7 @@
 class_name UnlockPage
 ## The page of the full game: what it adds, what it costs, and the way to pay or to get an earlier purchase back. It opens once by
-## itself, when the last free realm is won, and otherwise only from something with a lock on it. The numbers on it are counted, so
-## it promises nothing that isn't in the game.
+## itself, when the last free realm is won, and otherwise only from something with a lock on it. The numbers on it are counted, and what is
+## still to come says so.
 
 const SAY := { "waiting": "Waiting for approval. The full game opens as soon as Apple says yes.", "none": "This Apple account has not bought the full game.",
 	"offline": "The App Store can't be reached. Please try again later.", "failed": "The purchase did not go through. Please try again later." }
@@ -35,8 +35,8 @@ static func adds() -> Array:
 	var realms := range(int(free), Cards.REALMS.size()).map(func(r): return Words.realm(r).name)
 	var heroes: int = J.data("heroes.json").size() - int(free) - Dynasty.FREE_HEROES
 	return [["house", "%d more realms: %s" % [realms.size(), " and ".join(realms)]], ["cards", "%d more cards, in %d new packs" % [cards, realms.size()]],
-		["skills", "%d more heroes, with cards of their own" % heroes], ["dare", "%d more Omens" % (Omens.ORDER.size() - Dynasty.FREE_OMENS.size())],
-		["spoils", "Every realm and pack added later"]]
+		["skills", "%d more heroes, with cards of their own" % heroes], ["dare", "%d more Omens, more skills and research to come" % (Omens.ORDER.size() - Dynasty.FREE_OMENS.size())],
+		["spoils", "More content coming, all included"]]
 
 
 static func open(play: Control, note := "") -> void:
@@ -44,7 +44,7 @@ static func open(play: Control, note := "") -> void:
 	var tip: Sheet = play.tip
 	var box: VBoxContainer = tip.page()
 	_mark(box)
-	tip.head("The full game", 92)
+	tip.head("Unlock the full game", 84)
 	_faces(play, box)
 	_list(box)
 	if Store.busy:
@@ -57,12 +57,12 @@ static func open(play: Control, note := "") -> void:
 	elif waits: pass  # nothing more to press until the answer comes
 	elif not price: tip.say(SAY.offline, 40, Look.DIM)
 	else:
-		if Store.early(): tip.say("[b]Early price.[/b] The full game will cost $%s later." % Store.LATER, 40, Look.GOLD)
+		if Store.early(): tip.say("[s]$%s[/s]\nEarly bird price - thank you for playing our game" % Store.LATER, 40, Look.GOLD)
 		var buy := Look.button("Unlock for " + price, _wish.bind(play, "buy"), true)
 		buy.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		buy.custom_minimum_size.x = 760
 		tip.add(buy)
-	tip.say("One payment, for your whole family with Family Sharing. No ads. Sparks and packs are never sold for money.", 34, Look.DIM)
+	tip.say("No microtransactions, no ads, we promise.", 38, Look.DIM)
 	tip.row([Look.button("Not now", tip.close), Look.button("Restore purchase", _wish.bind(play, "restore"))])
 
 

@@ -68,7 +68,7 @@ Each siege replays the same inputs as the web game and compares the state at eve
 - **Big changes.** Some states ask for a parent's yes again when an app starts to collect data, gets another age rating, or adds its first purchase or ad. So settle those before the first release, and look up `SignificantAppUpdateTopic` before changing one later.
 - **Selling packs, or the Sparks that buy them, is ruled out.** That would make the packs loot boxes: 18+ in Brazil, 16+ in Australia.
 - **The purchase.** App Store Connect needs a non-consumable purchase with the ID in `game/ios/plugins/store/store.swift`, with Family Sharing, sent in together with the build. The store text and any picture of a paid realm, card or hero must say that they need the purchase. Prices stay out of the name, subtitle and pictures.
-- **The early price.** The page names the later price (`LATER` in `game/play/store.gd`) while the App Store's price in US dollars is lower. That is only honest if the price really goes up. Raising it in App Store Connect takes the line away without an update. Never call the App Store version a beta: Apple refuses those.
+- **The early price.** The page shows the later price crossed out (`LATER` in `game/play/store.gd`) while the App Store's price in US dollars is lower. That is only honest if the price really goes up. Raising it in App Store Connect takes the line away without an update. Never call the App Store version a beta: Apple refuses those.
 - **Privacy.** Any new plugin, analytics or online feature needs a new privacy policy, new answers in App Store Connect and a look at `PrivacyInfo.xcprivacy`, which the iPhone build prints.
 
 ## License

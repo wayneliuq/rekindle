@@ -120,15 +120,15 @@ func _run() -> void:
 
 	# ---- the page ----
 	ok("the page has the App Store's price", find("Unlock for $2.99", play.tip) != null)
-	ok("the early price names the later one", says("Early price", play.tip) and says("$4.99", play.tip))
+	ok("the early price stands beside the later one", says("Early bird price", play.tip) and says("$4.99", play.tip))
 	var words: Array = UnlockPage.adds().map(func(x): return x[1])
-	ok("the page counts what is there: %s" % [words], words.has("2 more realms: Thornmarch and Coldharrow") and words.has("88 more cards, in 2 new packs") and words.has("10 more heroes, with cards of their own") and words.has("8 more Omens"))
+	ok("the page counts what is there: %s" % [words], words.has("2 more realms: Thornmarch and Coldharrow") and words.has("88 more cards, in 2 new packs") and words.has("10 more heroes, with cards of their own") and words.any(func(w): return w.begins_with("8 more Omens")))
 	for other in [{ "price": "$4.99", "amount": 4.99 }, { "price": "2,99 €", "currency": "EUR" }]:
 		apple(other)
 		await heard()
 		UnlockPage.open(play)
 		await wait()
-		ok("%s is shown without an earlier or a later price" % other.price, find("Unlock for " + other.price, play.tip) != null and not says("Early price", play.tip))
+		ok("%s is shown without an earlier or a later price" % other.price, find("Unlock for " + other.price, play.tip) != null and not says("Early bird price", play.tip))
 	apple({ "price": "$2.99", "amount": 2.99, "currency": "USD", "can": false })
 	await heard()
 	UnlockPage.open(play)
