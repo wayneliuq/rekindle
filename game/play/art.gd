@@ -4,12 +4,13 @@ class_name Art
 
 const ROOT := "res://art/"
 const DIR := ROOT + "realm1/"  ## also holds what every realm shares: icons and the card frame
-const REALMS := 3
+const REALMS := 4
 const FOES := [
 	{ "mob": "Drowned", "ranged": "Harpooner", "swift": "Mist Eel", "arm": "Reef Crab" },
 	{ "mob": "Glassborn", "ranged": "Sun Slinger", "swift": "Dune Skitter", "arm": "Kiln Guard", "shatter": "Shatterling", "shard": "Shardling" },
-	{ "mob": "Ploughman", "ranged": "Scarecrow", "swift": "Field Hare", "arm": "Plough Ox", "burrow": "Burrow" }]
-const FRAMES := { "Water": "card-front", "Fire": "card-front-fire", "Earth": "card-front-earth", "Neutral": "card-front-neutral" }
+	{ "mob": "Ploughman", "ranged": "Scarecrow", "swift": "Field Hare", "arm": "Plough Ox", "burrow": "Burrow" },
+	{ "mob": "Picksman", "ranged": "Shotfirer", "swift": "Pit Hound", "arm": "Propman", "rope": "Roped Miner" }]
+const FRAMES := { "Water": "card-front", "Fire": "card-front-fire", "Earth": "card-front-earth", "Frost": "card-front-frost", "Neutral": "card-front-neutral" }
 const BOSSES := { "Coulter": "Coulter the Ploughman" }  ## drawn under a longer name
 
 static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of all realms
@@ -53,12 +54,15 @@ static func warm(piece: Dictionary) -> void:
 	for c in piece.get("clips", {}).values(): tex_soon(c.file)
 
 
+const BESIDE := { "odile": "clockwork", "wren": "bird" }  ## what two heroes have with them, with sheets of its own
+
+
 ## Has one hero's motions loaded, and lets go of the others': their sheets are large.
 static func hero_soon(id: String) -> void:
 	for name in man.props:
 		if not name.begins_with("hero:"): continue
 		for c in man.props[name].get("turn", {}).values():
-			if name == "hero:" + id: tex_soon(c.file)
+			if name in ["hero:" + id, "hero:" + BESIDE.get(id, "")]: tex_soon(c.file)
 			else: _kept.erase(c.file)
 
 
@@ -142,10 +146,11 @@ static func foe_by_id(id: String) -> Dictionary:
 
 
 static func foe(e: Dictionary, realm: float) -> Dictionary:
-	if e.get("boss"):
+	var boss := Siege.big(e)
+	if boss:
 		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
-		return man.foes[e.boss + shape] if shape and man.foes.has(e.boss + shape) else foe_by_id(e.boss)
-	for look in [["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
+		return man.foes[boss + shape] if shape and man.foes.has(boss + shape) else foe_by_id(boss)
+	for look in [["rope", "rope"], ["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
 		if e.get(look[0]) and FOES[int(realm)].has(look[1]): return man.foes[FOES[int(realm)][look[1]]]
 	return man.foes[FOES[int(realm)].mob]
 
@@ -237,7 +242,7 @@ static func element_sign(c: CanvasItem, element: String, at: Vector2, h: float, 
 	_cut(c, at, h / 190.0, ring, Vector2(842, 129), tint, element)
 
 
-## The card frame of an element.
+## The card frame of an element, or of ice.
 static func frame(element: String) -> Texture2D:
 	return tex("ui/%s.webp" % FRAMES.get(element, "card-front"))
 

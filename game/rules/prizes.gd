@@ -1,0 +1,128 @@
+class_name Prizes
+## What Omens leave behind between sieges. Before every siege from the third on you may pick one of 3 new Omens, or the
+## last one again as long as its final mark isn't reached. Each Omen has 5 marks: waves cleared past the start of the siege. A mark
+## pays once in a life. Relics won this way come along into every siege. A reincarnation clears it all.
+
+const FROM := 2.0  ## sieges behind you when the first Omens are offered
+const NEW := 3
+const MARKS := [{ "at": 20.0, "shards": 10.0 }, { "at": 45.0, "pack": 1.0 }, { "at": 80.0, "relic": 1.0 }, { "at": 120.0, "pack": 1.0, "rare": 1.0 }, { "at": 160.0, "relic": 1.0 }]
+const CARRY := 3  ## relics that come along at once
+const FIRST := 8  ## relics that can be won before any are open in Spoils
+
+
+static func fresh() -> Dictionary:
+	return { "marks": {}, "last": "", "offer": [], "for": -1.0, "relics": [], "carry": [], "picks": [] }
+
+
+static func due(d: Dictionary) -> bool:
+	return d.sieges >= FROM or d.meta.rebirths > 0.0
+
+
+static func marks(d: Dictionary, id: String) -> int:
+	return int(d.omens.marks.get(id, 0.0))
+
+
+static func finished(d: Dictionary, id: String) -> bool:
+	return marks(d, id) >= MARKS.size()
+
+
+# ---------------- which Omens are on offer ----------------
+## The one that isn't finished yet first, then 3 that are new in this life. With fewer than 3 new ones left, those that were left behind
+## unfinished come back, then the finished ones. What is offered stays until the next siege, except an Omen that this deck can't have.
+static func offer(d: Dictionary, deck: Array, hero: bool) -> Array:
+	var o: Dictionary = d.omens
+	var can := Omens.ORDER.filter(func(id): return Omens.why_not(id, deck, hero) == "")
+	var again: Array = [o.last] if can.has(o.last) and not finished(d, o.last) else []
+	if o.for != d.sieges:
+		o.for = d.sieges
+		o.offer = []
+	o.offer = o.offer.filter(func(id): return can.has(id) and not again.has(id))
+	var r := Rng.new(J.u32(J.xor(d.year * 7919.0, d.sieges * 2654435761.0 + d.meta.rebirths)))
+	var rest := can.filter(func(id): return not again.has(id) and not o.offer.has(id))
+	for kind in [func(id): return not o.marks.has(id), func(id): return not finished(d, id), func(_id): return true]:
+		var pool := rest.filter(kind)
+		while o.offer.size() < NEW and pool:
+			var id: String = pool.pop_at(int(r.pick(pool.size())))
+			o.offer.append(id)
+			rest.erase(id)
+	return again + o.offer
+
+
+## The Omen of the next siege, "" for none. An Omen counts as met once it is picked.
+static func choose(d: Dictionary, id: String) -> void:
+	if not id: return
+	d.omens.last = id
+	if not d.omens.marks.has(id): d.omens.marks[id] = 0.0
+
+
+# ---------------- marks ----------------
+## The wave to clear for mark i, in a siege that may start at wave `from`.
+static func wave(i: int, from: float) -> float:
+	return maxf(1.0, from) - 1.0 + MARKS[i].at
+
+
+## Pays the marks this siege has reached and the Omen hasn't paid in this life. Gives them.
+static func reach(d: Dictionary, s: Dictionary) -> Array:
+	var id: String = s.get("omen", "")
+	if not id or not s.om.has("from"): return []
+	var got := []
+	while not finished(d, id) and Siege.cleared_wave(s) >= wave(marks(d, id), s.om.from):
+		var m: Dictionary = MARKS[marks(d, id)]
+		d.omens.marks[id] = marks(d, id) + 1.0
+		d.meta.shards += m.get("shards", 0.0)
+		d.meta.wonPacks += m.get("pack", 0.0)
+		d.meta.rarePacks += m.get("rare", 0.0)
+		if m.get("relic"): _win_relic(d)
+		got.append(m)
+	return got
+
+
+# ---------------- relics ----------------
+## Relics that can be won: those open in Spoils that you haven't won in this life and that are of use from the first wave on.
+static func pool(d: Dictionary) -> Array:
+	var open := Spoils.heir_pool(d)
+	if open.is_empty(): open = Spoils.HEIRLOOMS.slice(0, FIRST).map(func(h): return h.id)
+	return open.filter(func(id): return not NEVER.has(id) and not d.omens.relics.has(id))
+
+
+## Not worth carrying from the first wave on: without a new card each wave a siege ends far sooner, and with the Crown easy waves could never be skipped again.
+const NEVER := ["hungry", "sunken"]
+
+
+static func _win_relic(d: Dictionary) -> void:
+	d.omens.picks.append(J.u32(J.xor(J.now(), d.meta.shards * 7919.0 + d.omens.picks.size())))
+
+
+## The three to choose from for a relic that was won, or none if there is nothing left to win.
+static func relic_offer(d: Dictionary) -> Array:
+	if d.omens.picks.is_empty(): return []
+	var r := Rng.new(d.omens.picks[0])
+	var all := pool(d)
+	var out := []
+	while out.size() < 3 and all: out.append(all.pop_at(int(r.pick(all.size()))))
+	return out
+
+
+static func take_relic(d: Dictionary, id: String) -> void:
+	d.omens.picks.pop_front()
+	if not id or d.omens.relics.has(id): return
+	d.omens.relics.append(id)
+	if d.omens.carry.size() < CARRY: d.omens.carry.append(id)
+
+
+## Carries it along or leaves it at home. With three already along, the one that came first makes room.
+static func swap(d: Dictionary, id: String) -> void:
+	var c: Array = d.omens.carry
+	if c.has(id): c.erase(id)
+	elif d.omens.relics.has(id):
+		if c.size() >= CARRY: c.pop_front()
+		c.append(id)
+
+
+## A new siege starts with them, as if each had been found before the first wave.
+static func bring(s: Dictionary, ids: Array) -> void:
+	for id in ids:
+		if not Spoils.HEIR_FX.has(id) or s.sp.heirs.has(id): continue
+		s.sp.heirs.append(id)
+		Spoils.HEIR_FX[id].call(s.eff)
+		if id == "sunken": s.skip = 1.0

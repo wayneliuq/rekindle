@@ -1,6 +1,6 @@
 class_name HomePage
 extends RefCounted
-## The castle: its name, what the player can do right now, each one tap away, the realm and hero for the next castle after a fall,
+## The castle: its name, what the player can do right now, each one tap away, the realm for the next castle after a fall,
 ## and the way back to the battle.
 
 const PAGES := "https://github.com/wayneliuq/rekindle/blob/main/docs/"  ## what anyone can read about the game
@@ -59,7 +59,7 @@ func move_on(c: Castle) -> void:
 	after.realmBest[d.realm] = maxf(after.realmBest[d.realm], s.wave)
 	c.pop.page(true, false, 0.72, false)
 	c.pop.head("Take your experience to the next castle", 72)
-	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if up.gain else J.s(d.level), "Level", "xp"],
+	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if up.gain else J.s(d.level), "Level", "level"],
 		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, up.gain) - 1.0) * 100.0)), "Damage", "damage"],
 		[J.s(Dynasty.ahead_wave(after)), "First wave", "call-wave"]])
 	if not up.gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(up.need - up.into), 38, Look.CORAL)
@@ -73,7 +73,8 @@ static func waiting(c: Castle) -> Array:
 	var d := c.d
 	var m: Dictionary = d.meta
 	var out := []
-	if Castle.tab_open(d, "packs") and m.freePack: out.append(["spoils", "Free pack", "Open", c.go.bind("packs:")])
+	var packs := Meta.free_packs(m)
+	if Castle.tab_open(d, "packs") and packs: out.append(["spoils", "Free pack" if packs == 1.0 else "%s free packs" % J.s(packs), "Open", c.go.bind("packs:")])
 	var free := Meta.points_free(m, d.level)
 	if Castle.part_open(d, "skills") and free > 0.0: out.append(["skills", "1 skill point" if free == 1.0 else "%s skill points" % J.s(free), "Spend", c.go.bind("lab:skills")])
 	if can_research(d): out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])
@@ -116,7 +117,7 @@ func _level(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var now: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if c.play.ended else c.play.s.xp))
 	var b := Look.fill(Look.button("", c.play._explain_counter.bind("level")), Color(Look.PANEL, 0.94), 24)
-	var h := Parts.line([Look.icon("xp", 54), Look.label("Level " + J.s(d.level), 46, Look.PAPER, Look.bold)], 20)
+	var h := Parts.line([Look.icon("level", 54), Look.label(J.s(d.level), 46, Look.PAPER, Look.bold)], 20)
 	if now.gain: h.add_child(Look.label("+" + J.s(now.gain), 46, Look.GREEN, Look.bold))
 	h.add_child(Parts.middle(Parts.bar(1.0 if now.capped else now.into / now.need)))
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -140,18 +141,11 @@ static func prepare_button(d: Dictionary, press: Callable) -> Button:
 	return b
 
 
-## The realm and the hero for the next castle.
+## The realm for the next castle, once there is more than one.
 func _next(c: Castle, box: VBoxContainer) -> void:
-	var open: Array = Dynasty.heroes_open(c.d)
-	var row := Parts.line([], 56)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	for h in J.data("heroes.json"): row.add_child(_hero(c, h.id, open.has(h.id), open.size() > 1))
-	if open.size() == 1:  # no realm to choose yet
-		box.add_child(row)
-		return
+	if c.d.meta.realms < 2.0: return
 	var v := Parts.column(24)
 	_realms(c, v)
-	v.add_child(row)
 	box.add_child(Parts.plate(v))
 
 
@@ -165,21 +159,6 @@ func _realms(c: Castle, v: VBoxContainer) -> void:
 	var info := Words.realm(d.realm)
 	var words := Parts.note("[center]%s[/center]" % ("Enemies resist %s, bosses most of all" % info.resist.get_slice(" ", 0) if info.resist else "Enemies resist nothing"), 34)
 	v.add_child(words)
-
-
-## A hero's card. The first tap chooses the hero, the next one opens the card; a hero who has not come yet lies face down.
-func _hero(c: Castle, id: String, here: bool, choose: bool) -> Control:
-	var face := HeroCard.small(id, Heroes.rank_at(id, c.play.hero_deeds(id)), 330.0, not here)
-	var on: bool = here and choose and c.d.hero == id
-	if on: face.mark = Look.GOLD
-	elif here and choose: face.modulate = Color(0.72, 0.72, 0.78)
-	if here and id != "tallow" and Dynasty.learn(c.d, "hero:" + id) and not Prefs.v.calm: face.turn_up()
-	return Parts.tile(face, func():
-		if not here: c.play.explain(Words.titled(id), [Words.hero(id).unlock])
-		elif choose and not on:
-			c.d.hero = id
-			c.changed()
-		else: c.play.explain_hero(id, func(to: String): c.d.hero = to; c.changed()))
 
 
 func _ask(c: Castle, title: String, words: String, yes: String, act: Callable, color := Look.GOLD) -> void:
@@ -215,7 +194,7 @@ func _credits(c: Castle) -> void:
 	c.pop.head("Credits")
 	c.pop.say("Rekindle's code is open source under the MIT license. Its art, music, story and name are reserved.", 36)
 	var texts := [["Godot Engine", Engine.get_license_text()]]
-	for f in [["Grenze Gotisch, a font", "grenze-gotisch"], ["Grenze, a font (changed as Rekindle Text)", "grenze"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
+	for f in [["Grenze Gotisch, a font (changed as Rekindle Title)", "grenze-gotisch"], ["Grenze, a font (changed as Rekindle Text)", "grenze"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
 	var parts := ""
 	for it in Engine.get_copyright_info():
 		parts += it.name + "\n"

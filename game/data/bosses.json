@@ -138,5 +138,55 @@
   "skill": "Every 20 s he lays a hedge across the road that takes your turrets’ shots until cut down.",
   "hp": "×20",
   "realmBoss": true
+ },
+ {
+  "collection": "coldharrow",
+  "wave": 10,
+  "name": "The Cage",
+  "tag": "the pit lift that still runs",
+  "trait": "Huge health",
+  "skill": "Every 12s The Cage stops and lets 2 miners off.",
+  "hp": "×8",
+  "realmBoss": false
+ },
+ {
+  "collection": "coldharrow",
+  "wave": 20,
+  "name": "The Drift",
+  "tag": "the snow that walks",
+  "trait": "Huge health",
+  "skill": "Every 15s, buries the nearest turret in snow, which fires half as fast for 8s.",
+  "hp": "×12",
+  "realmBoss": false
+ },
+ {
+  "collection": "coldharrow",
+  "wave": 30,
+  "name": "Auger",
+  "tag": "the driller",
+  "trait": "Armoured",
+  "skill": "Drills through frozen enemies, but is stunned for 3s each time.",
+  "hp": "×10",
+  "realmBoss": false
+ },
+ {
+  "collection": "coldharrow",
+  "wave": 40,
+  "name": "The Day Shift",
+  "tag": "three who never clocked off",
+  "trait": "Three Roped miners",
+  "skill": "Whoever falls is pulled back up after 10s, unless all three are down.",
+  "hp": "3 × ×5",
+  "realmBoss": false
+ },
+ {
+  "collection": "coldharrow",
+  "wave": 100,
+  "name": "The Pitreeve",
+  "tag": "overseer of the fells",
+  "trait": "Huge health",
+  "skill": "Every 20s his bell calls miners up out of the road.",
+  "hp": "×20",
+  "realmBoss": true
  }
 ]

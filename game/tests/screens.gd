@@ -37,6 +37,11 @@ func _run() -> void:
 	play.start_siege()
 	battle(24.0)
 	await shot("battle")
+	play.hero.show_hero(play.s)
+	play.hand.visible = false
+	await shot("battle-hero")
+	play.hero.show_hero({})
+	play.hand.visible = true
 	play._show_card(play.s.hand[0].name, play.s.hand[0].uid)
 	await shot("battle-card", play.sheet)
 	for i in play.s.slots.size():
@@ -53,6 +58,30 @@ func _run() -> void:
 	play._show_bonus()
 	await shot("battle-bonus", play.sheet)
 	play.s.sp.picks.clear()
+	for id in Omens.ORDER: if only.is_empty() or "omen-" + id in only: await omen(id)
+	play.d.sieges = 4.0
+	play.d.omens = Prizes.fresh()
+	Prizes.choose(play.d, "feet")
+	play.d.omens.marks.feet = 2.0
+	play.start_siege()
+	OmenPage.show(play)
+	await shot("omen-pick", play.sheet)
+	play.d.omens.relics = ["coin", "spyglass", "barnacle", "drum", "tooth"]
+	play.d.omens.carry = ["coin", "barnacle", "tooth"]
+	OmenPage._choose(play, "feet")
+	await shot("omen-pick-relics", play.sheet)
+	OmenPage._look(play, "drum", "feet")
+	await shot("omen-relic-page", play.tip)
+	play.tip.close()
+	play.d.omens.picks = [5.0]
+	OmenPage.show(play)
+	await shot("omen-relic", play.sheet)
+	play.d.omens = Prizes.fresh()
+	Prizes.choose(play.d, "feet")
+	play.start_siege(false, "feet", false)
+	await fall("fall-omen", 34.0 + play.s.om.from)
+	play.d.omens = Prizes.fresh()
+	play.sheet.close()
 	await castle("home-battle", "home")
 	c.pages.home.move_on(c)
 	await shot("home-move-on", c.pop)
@@ -62,14 +91,39 @@ func _run() -> void:
 	await shot("credits", c.pop)
 	c.pages.home._titles(c)
 	await shot("titles", c.pop)
+	play.s.bossKills.append(Siege.REALM_BOSS[play.s.realm])
+	await fall("fall-boss", 100.0)
+	play.d.meta.wonPacks = 0.0
+	play.sheet.close()
+	play.start_siege()
 	await fall("fall", 31.0)
 	await castle("home-fallen", "home")
 	play.explain_hero("tallow")
 	await shot("hero", play.tip)
 	play.tip.close()
 	await castle("deck", "deck")
+	c.pages.deck.spread = true
+	c.pages.deck.draw()
+	await shot("deck-open")
+	c.pages.deck.spread = false
+	c.pages.deck.grid = true
+	c.pages.deck.again()
+	await shot("deck-all")
+	c.pages.deck.grid = false
+	c.pages.deck.again()
+	c.pages.deck.summary()
+	await shot("deck-summary", c.pop)
 	c.show_card("Archer Loft")
 	await shot("deck-card", c.pop)
+	play.d.meta.freePack = false
+	play.d.meta.wonPacks = 10.0
+	await castle("packs-won", "packs:")
+	await castle("pack-won", "packs:rising-tide")
+	await castle("home-won", "home")
+	play.d.meta.wonPacks = 0.0
+	play.d.meta.freePack = true
+	await castle("deck-hero", "deck:hero")
+	await castle("hero-pack", "packs:pell")
 	await castle("packs", "packs:")
 	await castle("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1, "rising-tide")
@@ -129,6 +183,11 @@ func rich() -> void:
 		i += 1
 		if i % 3 and not m.owned.has(x.name): m.owned[x.name] = 1.0 + i % 3
 	m.skills["Steady Hand"] = 1.0
+	Meta.buy_hero(m, "garrow")
+	m.heroes = { "garrow": 3000.0, "tallow": 700.0 }
+	Decks.open(d).hero = "garrow"
+	Decks.open(d).kits = { "garrow": ["Caltrops", "Undermine", "Powder Pouch", "Sapper's Hook"] }
+	Decks.touch(d)
 	d.titles = ["Keeper of the Coast"]
 	d.claims = 6.0
 	for f in Deeds.FOES.slice(0, 5): d.led.life["k:" + f.id] = 120.0
@@ -171,6 +230,45 @@ func battle(wave: float) -> void:
 		e.id = 5000.0 + y
 		e.y = y
 		s.enemies.append(e)
+
+
+## A battle under an Omen, at a moment that shows what it does.
+func omen(id: String) -> void:
+	play.start_siege(false, id, false)
+	var s: Dictionary = play.s
+	battle(14.0)
+	s.sp.calls = 14.0
+	Siege.refill_plans(s)
+	if id in ["variety", "toy"]: for n in ["Archer Loft", "Archer Loft"]:
+		s.hand.append(Siege.inst(s, n))
+		s.mana = 9.0
+		Siege.play(s, s.hand.size() - 1.0, 1.0)
+	if id == "helping": for e in s.enemies.slice(-2): Siege.damage(s, e, 1e9)
+	if id == "helping": s.t += 0.4
+	if id == "feet": s.om.clock = 18.0
+	if id == "giants":
+		s.enemies.clear()
+		for i in 7:
+			var e := Siege.mob(s, 15.0, s.t)
+			e.merge({ "id": 6000.0 + i, "y": 30.0 + 9.0 * i, "size": 0.65 if i % 3 else 1.5, "foe": "vae:mob" }, true)
+			s.enemies.append(e)
+	if id == "sneak":
+		var e := Siege._big(s, 20.0, 0, Siege.boss_at(s.realm, 20.0))
+		e.merge({ "id": 7000.0, "y": 50.0, "stroll": Siege.boss_at(s.realm, 20.0).name, "ox": 0.0, "atk": 0.0, "spawnAt": s.t }, true)
+		s.enemies.append(e)
+	if id in ["twins", "smith"]:
+		Siege.clear_tower(s, 0.0)
+		Siege.clear_fort(s, 0.0)
+		Siege.clear_tower(s, 3.0)
+		Siege.clear_fort(s, 3.0)
+		var name := "Water Cannon" if id == "twins" else "Tide Lens"
+		play.field.aim = { "name": name, "pad": 0 if id == "twins" else -1, "site": -1, "at": play.field.pad_px(0) }
+	await shot("omen-" + id)
+	play.field.aim = {}
+	if id == "chairs":
+		play._on_hud("omen")
+		await shot("omen-page", play.tip)
+		play.tip.close()
 
 
 func fall(name: String, wave: float) -> void:

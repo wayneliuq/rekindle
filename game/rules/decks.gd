@@ -1,0 +1,178 @@
+class_name Decks
+## The player's decks: up to six, each with a name, a hero and the cards that hero takes along. One of them is open in the menus.
+## `meta.deck`, `hero` and `meta.kits` stay what the next castle starts with: the last deck that was opened or changed with all 30
+## cards. A deck that isn't finished is kept, and changes nothing in play.
+##   meta.decks = [{ name, hero, cards: [names], kits: { hero: [names] } }], meta.deckAt = the open one, meta.deckGo = the one in play
+
+const MOST := 6
+const LONGEST := 14  ## letters in a name
+const MARK := "RK1"  ## what every deck code starts with
+
+
+static func all(d: Dictionary) -> Array:
+	if not d.meta.get("decks"): restore(d)
+	return d.meta.decks
+
+
+## Makes the decks of a save fit to use: a save from before there were several gets its one deck, and what can't be read is left out.
+static func restore(d: Dictionary) -> void:
+	var m: Dictionary = d.meta
+	var out := []
+	for x in _list(m.get("decks")):
+		if not x is Dictionary: continue
+		var kits := {}
+		if x.get("kits") is Dictionary: for id in x.kits: if x.kits[id] is Array: kits[id] = _known(x.kits[id])
+		out.append({ "name": str(J.nn(x.get("name"), "Deck")).left(LONGEST), "hero": _hero(d, x.get("hero")), "cards": _owned(m, _known(_list(x.get("cards")))), "kits": kits })
+	if out.is_empty():
+		var cards := _known(_list(m.get("deck")))
+		var sorted := cards.duplicate()
+		var starter := Cards.STARTER_DECK.duplicate()
+		for l in [sorted, starter]: l.sort()
+		out.append({ "name": "Starter" if sorted == starter else "My deck", "hero": _hero(d, d.get("hero")), "cards": cards, "kits": m.kits.duplicate(true) if m.get("kits") is Dictionary else {} })
+	m.decks = out.slice(0, MOST)
+	for k in ["deckAt", "deckGo"]: m[k] = clampf(m[k], 0.0, m.decks.size() - 1.0) if m.get(k) is float else 0.0
+
+
+static func _list(x: Variant) -> Array:
+	return x if x is Array else []
+
+
+static func _known(list: Array) -> Array:
+	return list.filter(func(n): return n is String and Cards.CARD.has(n) and not Cards.CARD[n].get("token"))
+
+
+static func _owned(m: Dictionary, list: Array) -> Array:
+	var out := []
+	for n in list: if out.size() < 99 and out.count(n) < J.nn(m.owned.get(n), 0.0): out.append(n)
+	return out
+
+
+static func _hero(d: Dictionary, id: Variant) -> String:
+	return id if id is String and Dynasty.heroes_open(d).has(id) else "tallow"
+
+
+static func open(d: Dictionary) -> Dictionary:
+	return all(d)[int(d.meta.deckAt)]
+
+
+static func full(deck: Dictionary) -> bool:
+	return deck.cards.size() == int(Meta.DECK_SIZE)
+
+
+## The open deck goes to the next castle once all its cards are chosen. Call after every change.
+static func touch(d: Dictionary) -> void:
+	var deck := open(d)
+	if not full(deck) or Meta.deck_problems(d.meta, deck.cards): return
+	d.meta.deckGo = d.meta.deckAt
+	d.meta.deck = deck.cards.duplicate()
+	d.hero = deck.hero
+	J.dflt(d.meta, "kits", {})[deck.hero] = J.nn(deck.kits.get(deck.hero), []).duplicate()
+
+
+static func pick(d: Dictionary, i: int) -> void:
+	d.meta.deckAt = clampf(i, 0.0, all(d).size() - 1.0)
+	touch(d)
+
+
+# ---------------- cards in and out ----------------
+## What the open deck's hero takes along, as far as this rank and the copies left allow.
+static func kit(d: Dictionary, rank: int) -> Array:
+	var deck := open(d)
+	return Meta.fit_kit(d.meta, J.nn(deck.kits.get(deck.hero), []), rank, deck.cards) if Dynasty.hero_arrived(d) else []
+
+
+## Copies that are neither in the open deck nor with its hero.
+static func left(d: Dictionary, name: String, rank: int) -> int:
+	return int(J.nn(d.meta.owned.get(name), 0.0)) - open(d).cards.count(name) - kit(d, rank).count(name)
+
+
+static func room(d: Dictionary, name: String, rank: int) -> bool:
+	var row := Heroes.fits(name)
+	return row != "" and kit(d, rank).filter(func(n): return Heroes.fits(n) == row).size() < Heroes.slots(rank)
+
+
+static func add(d: Dictionary, name: String, copies := 1) -> void:
+	for i in copies: open(d).cards.append(name)
+
+
+static func take(d: Dictionary, name: String, copies := 1) -> void:
+	var cards: Array = open(d).cards
+	for i in copies: if cards.has(name): cards.remove_at(cards.rfind(name))
+
+
+## One more or one less with the hero.
+static func give(d: Dictionary, name: String, by: int, rank: int) -> void:
+	var now := kit(d, rank)
+	if by > 0: now.append(name)
+	elif now.has(name): now.remove_at(now.rfind(name))
+	open(d).kits[open(d).hero] = now
+
+
+## How many more copies there are of every card that can be in a deck.
+static func spare(d: Dictionary, rank: int) -> Dictionary:
+	var out := {}
+	for c in Meta.pool(d.meta):
+		var n := left(d, c.name, rank)
+		if n > 0: out[c.name] = n
+	return out
+
+
+## Fills the open deck, and says with which element.
+static func fill(d: Dictionary, rank: int) -> String:
+	var r := Combos.fill(open(d).cards, spare(d, rank))
+	open(d).cards = r.deck
+	return r.element
+
+
+# ---------------- decks ----------------
+static func fresh(d: Dictionary, hero: String, cards := []) -> void:
+	var names := all(d).map(func(x): return x.name)
+	var called: String = J.find(J.data("heroes.json"), func(h): return h.id == hero).name
+	var name := called
+	var i := 2
+	while names.has(name):
+		name = "%s %d" % [called, i]
+		i += 1
+	d.meta.decks.append({ "name": name, "hero": hero, "cards": _owned(d.meta, cards), "kits": {} })
+	pick(d, d.meta.decks.size() - 1)
+
+
+static func double(d: Dictionary) -> void:
+	var two: Dictionary = open(d).duplicate(true)
+	two.name = two.name.left(LONGEST - 2) + " 2"
+	d.meta.decks.append(two)
+	pick(d, d.meta.decks.size() - 1)
+
+
+## The last deck can't go. What the next castle starts with stays until another deck is finished or picked.
+static func drop(d: Dictionary) -> void:
+	if all(d).size() < 2: return
+	var i := int(d.meta.deckAt)
+	d.meta.decks.remove_at(i)
+	if d.meta.deckGo >= i: d.meta.deckGo = maxf(0.0, d.meta.deckGo - 1.0)
+	pick(d, maxi(0, i - 1))
+
+
+# ---------------- codes ----------------
+## A deck as a line of text to send to a friend. Cards are named, so a code still works after new cards came.
+static func code(deck: Dictionary) -> String:
+	var n := {}
+	for c in deck.cards: n[c] = n.get(c, 0) + 1
+	return "%s.%s.%s" % [MARK, deck.hero, ".".join(n.keys().map(func(c): return "%s-%d" % [_short(c), n[c]]))]
+
+
+static func _short(name: String) -> String:
+	return name.to_lower().replace(" ", "_").replace("-", "~").replace(".", "")
+
+
+## The hero and the cards of a code, as far as they are owned, or {} when this is no code.
+static func read(d: Dictionary, text: String) -> Dictionary:
+	var parts := text.strip_edges().split(".")
+	if parts.size() < 2 or parts[0] != MARK: return {}
+	var by := {}
+	for c in Meta.pool(d.meta): by[_short(c.name)] = c.name
+	var cards := []
+	for p in parts.slice(2):
+		var name: String = by.get(p.get_slice("-", 0), "")
+		if name: for i in clampi(int(p.get_slice("-", 1)), 0, 3): cards.append(name)
+	return { "hero": _hero(d, parts[1]), "cards": _owned(d.meta, cards) }

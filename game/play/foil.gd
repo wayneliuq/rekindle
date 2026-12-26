@@ -1,9 +1,9 @@
 class_name Foil
 extends Control
 ## The shine on a card, by its rarity: Uncommons a soft metal sheen, Rares a rainbow foil, and Rares that cost 5 or more, or all your
-## mana, a gold sunburst. It follows the tilt of the phone and drifts slowly; reduced motion and the battery saver hold it still.
+## mana, a gold sunburst. Every hero has a hologram in splinters. It follows the tilt of the phone and drifts slowly; reduced motion and the battery saver hold it still.
 
-enum { NONE, METAL, RAINBOW, SUNBURST }
+enum { NONE, METAL, RAINBOW, SUNBURST, HOLOGRAM }
 const DRIFT := 0.045  ## bands of light a second
 const COLUMNS := 9  ## on the sheet of cleared backgrounds
 
@@ -44,19 +44,27 @@ func _draw() -> void:
 static func of(name: String, size_: Vector2, window: Rect2, whole := false) -> Foil:
 	var t := tier(name)
 	if t == NONE: return null
+	var element: String = Cards.CARD[name].get("element", "Neutral")
+	return _made(t, Art.slug(Art.art_name(name)), Art.card(name), size_, window, whole, { "signed_": whole or element != "Neutral" }, Art.frame(Cards.look(name)) if whole else null)
+
+
+## The hologram of a hero card, `part` being how much of the portrait its window shows.
+static func hero(id: String, size_: Vector2, window: Rect2, part := Vector2.ONE, whole := false) -> Foil:
+	return _made(HOLOGRAM, "hero-" + id, HeroCard.portrait(id), size_, window, whole, { "signed_": false, "part": part }, Art.tex("ui/hero-front.webp") if whole else null)
+
+
+static func _made(t: int, picture: String, art: Texture2D, size_: Vector2, window: Rect2, whole: bool, its: Dictionary, plate: Texture2D) -> Foil:
 	if not _names: _names = JSON.parse_string(FileAccess.get_file_as_string(Art.ROOT + "foil.json"))
-	var i := _names.find(Art.slug(Art.art_name(name)))
+	var i := _names.find(picture)
 	if i < 0: return null
 	var f := Foil.new()
 	var sheet: Texture2D = Art.tex("realm1/ui/foil.webp")
 	var cell := Vector2(1.0 / COLUMNS, 1.0 / ceilf(_names.size() / float(COLUMNS)))
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://play/foil.gdshader")
-	var its := { "tier": t, "whole": whole, "art": Art.card(name), "clear": sheet, "window": _four(window),
-		"cell": _four(Rect2(Vector2(i % COLUMNS, i / COLUMNS) * cell, cell)) }
-	var element: String = Cards.CARD[name].get("element", "Neutral")
-	its.signed_ = whole or element != "Neutral"
-	if whole: its.plate = Art.frame(element)
+	its.merge({ "tier": t, "whole": whole, "art": art, "clear": sheet, "window": _four(window),
+		"cell": _four(Rect2(Vector2(i % COLUMNS, i / COLUMNS) * cell, cell)) })
+	if plate: its.plate = plate
 	for k in its: m.set_shader_parameter(k, its[k])
 	f.material = m
 	f.fit(size_)

@@ -54,9 +54,8 @@ func _skills(c: Castle, box: VBoxContainer) -> void:
 		var grid := Parts.pairs()
 		for sk in t.skills:
 			var have: float = J.nn(m.skills.get(sk.name), 0.0)
-			var last := [_spend(c, ["Learn ", J.s(sk.points), "@skills"], _learn.bind(c, sk.name), Meta.can_learn(m, d.level, sk.name) == null)]
-			if have >= sk["max"]: last = [Look.label("Learned", 34, Look.GREEN, Look.bold)]
-			elif sk["max"] > 1.0: last.append(Look.label("%s/%s" % [J.s(have), J.s(sk["max"])], 34, Look.DIM))
+			var last := [Look.label("Learned", 34, Look.GREEN, Look.bold)] if have >= sk["max"] else [_spend(c, ["Learn ", J.s(sk.points), "@skills"], _learn.bind(c, sk.name), Meta.can_learn(m, d.level, sk.name) == null)]
+			if have < sk["max"] and sk["max"] > 1.0: last.append(Look.label("%s/%s" % [J.s(have), J.s(sk["max"])], 34, Look.DIM))
 			grid.add_child(Parts.entry(sk.name, Words.icons(sk.text, 34), last, _skill.bind(c, sk), not open))
 		box.add_child(grid)
 

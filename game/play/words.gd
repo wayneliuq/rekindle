@@ -1,14 +1,16 @@
 class_name Words
 ## Card texts with live numbers, the number chips a card shows, and keywords that explain themselves.
 
-const DAMAGE := ["dmg", "dps", "per", "perAff", "perBurn", "allIn", "vsBurning", "perRip", "perCast", "perGrow"]
+const DAMAGE := ["dmg", "dps", "per", "perAff", "perBurn", "allIn", "vsBurning", "perRip", "perCast", "perGrow", "muster", "perOther"]
 const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "health", "⏳": "timer", "◆": "mana", "✦": "spell", "⛨": "fort" }
-const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e") }
+const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e"), "chill": Color("2f6f96") }
 ## What each element's Affinity gives.
 const PERKS := {
-	"Water": { "name": "Swell", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
-	"Fire": { "name": "Blaze", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
-	"Earth": { "name": "Early Harvest", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
+	"Water": { "name": "Water Surge", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
+	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
+	"Earth": { "name": "Earth Surge", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
+## What spending water Affinity gives.
+const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 4 seconds" }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.
@@ -16,26 +18,34 @@ const SPOIL := {
 	"Borrowed": "One copy joins your deck until this castle falls, but is not added to your collection.",
 	"Tempered": "Every copy of this card, also those on the map, is 1.5× stronger until this castle falls.",
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
+	"Imbued": "This card has powers of its own until this castle falls.",
 	"Relic": "Works until this castle falls. Your Relics are above your hand.",
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
+
+## What is true of every status that stacks.
+const STACKS := " Different cards add up, but one card can't stack past its own number. Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over."
 
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
+static var _lasts := RegEx.create_from_string("Lasts \\d+ waves\\. ?")
 
 
 static func boot() -> void:
 	if _finder: return
 	for k in J.data("keywords.json"):
 		for form in [k.word] + J.arr(k.get("forms")): _words[form] = k
-	var forms := _words.keys()
+	var forms := _words.keys().filter(func(f): return not _words[f].get("type"))  # Trap and Monument: a tap on the card's type explains them
 	forms.sort_custom(func(a, b): return a.length() > b.length())
 	_finder = RegEx.create_from_string("\\b(%s)\\b" % "|".join(forms))
 	_number = RegEx.create_from_string("\\{([\\d.,]+)\\}")
 
 
 ## What the card does now, at the rank it has in this siege.
-static func now_text(s: Dictionary, name: String, pad := -1.0) -> String:
+static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> String:
+	if c:
+		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
+		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	return _fill(s, name, RankText.ranked_text(Evo.base(name), J.nn(J.g(Cards.CARD.get(name), "text"), ""), rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
 
@@ -107,7 +117,10 @@ static func icons(text: String, size := 36) -> String:
 
 
 static func meaning(word: String) -> String:
-	return SPOIL[word] if SPOIL.has(word) else J.nn(J.g(_words.get(word), "meaning"), "")
+	if SPOIL.has(word): return SPOIL[word]
+	boot()
+	var k: Dictionary = _words.get(word, {})
+	return k.get("meaning", "") + (STACKS if k.get("stacks") else "")
 
 
 # ---------------- number chips ----------------
@@ -118,7 +131,7 @@ static func _chip(icon: String, t: String, color := Color("33291f")) -> Dictiona
 static func _statuses(on: Variant) -> Array:
 	var out := []
 	for k in (on if on is Dictionary else {}):
-		if on[k] > 0.0: out.append(_chip(k, J.s(on[k]), STATUS.get(k, Look.SLATE)))
+		if on[k] > 0.0: out.append(_chip(k, "%ss" % J.s(on[k] * 0.5) if k == "stun" else "%d%%" % roundi(on[k] * Num.N.undertowPer) if k == "undertow" else J.s(on[k]), STATUS.get(k, Look.SLATE)))
 	return out
 
 
@@ -140,7 +153,9 @@ static func tempers(s: Dictionary, name: String) -> Array:
 	return out
 
 
-static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
+## `c` is the card itself where there is one: an imbued card has numbers of its own.
+static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
+	if c: return Imbue.read(c, func(): return chips(s, name, pad))
 	var fx = Siege.fx_of(s, name)
 	if fx == null: return []
 	if fx.k == "turret" or fx.k == "fort":
@@ -150,11 +165,11 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 		if n.k == "turret": return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
 		if not Siege.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Siege.arm_of(s, name))))
-		out.append(_chip("timer", J.s(n.dur)))
+		out.append(_chip("timer", waves(n.dur)))
 		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * s.mult)))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
-	var pow_: float = Siege.card_pow(s, name)
+	var pow_: float = Siege.card_pow(s, name) * Siege.shown_x(name)
 	if fx.k == "equip":
 		var a: Dictionary = Siege.equip_adds(fx, pow_)
 		var out := []
@@ -165,6 +180,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	var out := []
 	var hit := func(base: float) -> String: return Look.short(Siege.spell_hit(s, name, base))
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
+	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Siege.mustered(s)))))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
 	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn) + "×"))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
@@ -175,9 +191,14 @@ static func chips(s: Dictionary, name: String, pad := -1.0) -> Array:
 	return out.slice(0, 2) + _statuses(Siege.spell_on(s, name))
 
 
+## How many waves something lasts.
+static func waves(n: float) -> String:
+	return "∞" if n > Imbue.FOREVER * 0.5 else J.s(n)
+
+
 ## The pills a card carries in this siege: what spoils did to it.
-static func spoiled(s: Dictionary, name: String) -> Array:
-	return (["Borrowed"] if s.sp.borrowed.has(name) else []) + (["Tempered"] if s.sp.tempered.has(name) else [])
+static func spoiled(s: Dictionary, name: String, c := {}) -> Array:
+	return (["Imbued"] if c.get("imb") else []) + (["Borrowed"] if s.sp.borrowed.has(name) else []) + (["Tempered"] if s.sp.tempered.has(name) else [])
 
 
 static func type_line(s: Dictionary, name: String) -> String:

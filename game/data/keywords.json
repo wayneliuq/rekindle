@@ -2,53 +2,47 @@
  {
   "word": "Aim",
   "collection": "vaelbrine",
-  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in reach. Let go to cast. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
+  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in reach. Let go to cast. When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
   "forms": [
    "Aimed"
-  ]
- },
- {
-  "word": "Status",
-  "collection": "vaelbrine",
-  "meaning": "An effect on an enemy. \"Burn 2\" adds 2 stacks. One card can't stack past its own number, but different cards add up. Lasts 4s from turrets and Traps, 12s from spells. New stacks restart the timer.",
-  "forms": [
-   "Statuses"
-  ]
+  ],
+  "about": "which enemies are hit",
+  "why": "Chosen by the player, for spells."
  },
  {
   "word": "Soak",
   "collection": "vaelbrine",
-  "meaning": "Status. Takes +25% damage from everything, per stack.",
+  "meaning": "Takes +25% damage from everything, per stack.",
   "forms": [
    "Soaked",
    "Soaks"
-  ]
+  ],
+  "stacks": true,
+  "about": "how hard hits land"
  },
  {
   "word": "Drag",
   "collection": "vaelbrine",
-  "meaning": "Status. Moves slower: 20% with 1 stack, 33% with 2, 43% with 3.",
+  "meaning": "Moves slower: 20% with 1 stack, 33% with 2, 43% with 3.",
   "forms": [
    "Dragged"
-  ]
- },
- {
-  "word": "Undertow",
-  "collection": "vaelbrine",
-  "meaning": "Status. Pulled 15% of the way back up the path, per stack.",
-  "forms": [
-   "Undertows"
-  ]
+  ],
+  "stacks": true,
+  "about": "speed"
  },
  {
   "word": "Stun",
   "collection": "vaelbrine",
-  "meaning": "Status. Stops for 0.5s per stack."
+  "meaning": "Stands still for as long as the number says.",
+  "about": "speed",
+  "why": "Wayne kept the word: a full stop for a time, where Drag slows by stacks."
  },
  {
   "word": "Pierce",
   "collection": "vaelbrine",
-  "meaning": "Shots pass through enemies: Pierce 3 hits up to 3. Armoured enemies stop them. On a Trap, Pierce adds 1 to its range, or 2 from Pierce 4."
+  "meaning": "Shots pass through enemies: Pierce 3 hits up to 3. An Armoured enemy stops them, unless that enemy is Burning. On a Trap, Pierce adds 1 to its range, or 2 from Pierce 4.",
+  "about": "which enemies are hit",
+  "why": "A line of enemies."
  },
  {
   "word": "Splash",
@@ -56,157 +50,110 @@
   "meaning": "Shots also hit enemies around the target, for 60% damage.",
   "forms": [
    "Splashes"
-  ]
- },
- {
-  "word": "Critical",
-  "collection": "vaelbrine",
-  "meaning": "A hit that deals double damage.",
-  "forms": [
-   "Criticals"
-  ]
+  ],
+  "about": "which enemies are hit",
+  "why": "The enemies around the target."
  },
  {
   "word": "Shield",
   "collection": "vaelbrine",
-  "meaning": "Takes damage before your fortress does."
- },
- {
-  "word": "Repair",
-  "collection": "vaelbrine",
-  "meaning": "Heals your fortress and your turrets by that share of their health.",
-  "forms": [
-   "Repairs"
-  ]
- },
- {
-  "word": "Discount",
-  "collection": "vaelbrine",
-  "meaning": "The card costs that much less, down to 1, until played or discarded."
- },
- {
-  "word": "Draw",
-  "collection": "vaelbrine",
-  "meaning": "Take the top card of your deck into your hand. If your deck is empty, your discard pile is shuffled back into your deck first."
- },
- {
-  "word": "Copy",
-  "collection": "vaelbrine",
-  "meaning": "Adds a copy of the card to your deck. This siege only.",
-  "forms": [
-   "Copies"
-  ]
- },
- {
-  "word": "Spent",
-  "collection": "vaelbrine",
-  "meaning": "Once used, the card is removed from your deck for this siege."
+  "meaning": "Takes damage before your fortress does.",
+  "about": "your fortress"
  },
  {
   "word": "Affinity",
   "collection": "vaelbrine",
-  "meaning": "You gain 1 for each card of your element you play, and 1 for each ◆ gained while your mana is full. Each point gives spells +3% damage. Playing a card of another element resets Affinity to 0, but Neutral cards don't."
+  "meaning": "You gain 1 for each card of your element you play, and 1 for each ◆ gained while your mana is full. Each point gives spells +3% damage. Playing a card of another element resets Affinity to 0, but Neutral cards don't. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 4s. Up to 3 freezes wait for an enemy to come. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 4s. Up to 3 freezes wait for an enemy to come.",
+  "about": "your element"
  },
  {
-  "word": "Focus",
+  "word": "Surge",
   "collection": "vaelbrine",
-  "meaning": "When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. A lone boss takes all of the damage."
+  "meaning": "Comes every 10 Affinity you earn, also if you spend them. Water: every card in your hand costs 1 less. Fire: Stoke 1.5× your next card. Earth: +2 ◆ and Draw 1.",
+  "forms": [
+   "Surges"
+  ],
+  "system": true,
+  "about": "your element",
+  "why": "What Affinity pays at every tenth point, so that three perk names are one."
  },
  {
   "word": "Chain",
   "collection": "vaelbrine",
-  "meaning": "Spells of the same element played in a row are linked (Neutral links with any). Each link gives your next spell +100% damage, and your first link each wave draws 1 card. Any other card, or calling a wave, breaks the Chain."
+  "meaning": "Spells of the same element played in a row are linked (Neutral links with any). Each link gives your next spell +100% damage, and your first link each wave draws 1 card. Any other card, or calling a wave, breaks the Chain.",
+  "system": true,
+  "about": "the order of spells"
  },
  {
-  "word": "Swell",
+  "word": "Fuse",
   "collection": "vaelbrine",
-  "meaning": "Water's perk. Every 10 water Affinity, every card in your hand costs 1 less."
- },
- {
-  "word": "Activates in",
-  "collection": "vaelbrine",
-  "meaning": "How many waves you must call before the Trap activates. Set the Trap early for what the wave preview shows coming.",
+  "meaning": "Turn two cards from your hand or the map into one fused card in your hand. The fused card costs as much as the more expensive of the two. Each Fuse spell says which cards leave your deck for this siege. The rest goes to your discard pile.",
   "forms": [
-   "activates in"
-  ]
+   "fused",
+   "Fused"
+  ],
+  "about": "two cards"
  },
  {
-  "word": "Burst",
+  "word": "Trap",
   "collection": "vaelbrine",
-  "meaning": "Hits every enemy in range every 4s, unless the card says otherwise."
+  "meaning": "Stands on the path. \"Activates in 2 waves\": works once you have called 2 waves, so set a Trap early for what the next waves bring. Burst: hits every enemy in range every 4s, unless the card says otherwise. When its waves are over, the Trap goes to your discard pile and its equips return to your hand. Play the same card on the same pad to gain a level and start the waves over.",
+  "type": true
  },
  {
-  "word": "Lasts",
+  "word": "Monument",
   "collection": "vaelbrine",
-  "meaning": "How many waves the card works. A Trap or Monument then goes to your discard pile, and the equips on a Trap return to your hand. Play the same card on the same pad to gain a level and start the waves over. Several different spells can be active at once. Cast an active spell again to start its waves over."
- },
- {
-  "word": "Neighbour",
-  "collection": "vaelbrine",
-  "meaning": "A turret or Trap in this card's range.",
-  "forms": [
-   "Neighbours"
-  ]
+  "meaning": "Stands beside the path, helps your side. When its waves are over, the Monument goes to your discard pile. Play the same card on the same pad to gain a level and start the waves over.",
+  "type": true
  },
  {
   "word": "Swift",
   "collection": "vaelbrine",
-  "meaning": "Enemy trait. Moves 70% faster and runs past turrets to your fortress. Swift bosses still stop at turrets."
+  "meaning": "Enemy trait. Moves 70% faster and runs past turrets to your fortress. Swift bosses still stop at turrets.",
+  "trait": true
  },
  {
   "word": "Armoured",
   "collection": "vaelbrine",
-  "meaning": "Enemy trait. Stops Pierce shots."
+  "meaning": "Enemy trait. Stops Pierce shots, unless Burning.",
+  "trait": true
  },
  {
   "word": "Burn",
   "collection": "vulkrave",
-  "meaning": "Status. Takes damage/second, more for each stack. Each Fire Affinity makes Burn 3% stronger.",
+  "meaning": "Takes damage/second, more for each stack. Each second an enemy keeps burning, Burn gets 50% stronger, up to 5×, and the nearest enemy that isn't burning catches fire too. Each Fire Affinity makes Burn 3% stronger.",
   "forms": [
    "Burning",
    "Burns"
-  ]
+  ],
+  "stacks": true,
+  "about": "health"
  },
  {
-  "word": "Scorch",
+  "word": "Reaction",
   "collection": "vulkrave",
-  "meaning": "Status. Loses Armoured, and takes 10% more Burn damage for each stack."
- },
- {
-  "word": "Cinder",
-  "collection": "vulkrave",
-  "meaning": "Status. On death, the Burn stacks spread to up to 4 enemies around."
- },
- {
-  "word": "Steam",
-  "collection": "vulkrave",
-  "meaning": "Burn and Soak on the same enemy burst and hit the enemies around, harder with more stacks. The burst uses up both. Each enemy can burst once every 4s."
+  "meaning": "Two statuses on the same enemy set each other off. Burn and Soak: a burst of Steam hits the enemies around, harder with more stacks, and uses up both. At most once every 4s. Soak and Thorns: Stun 2s. At most once every 6s. Burn and Thorns: the Burn spreads to every enemy with Thorns. At most once every 6s.",
+  "forms": [
+   "Reactions"
+  ],
+  "system": true,
+  "about": "what is already on the enemy"
  },
  {
   "word": "Stoke",
   "collection": "vulkrave",
-  "meaning": "Your next card costs double and its effects are 3× stronger.",
-  "forms": [
-   "Stoked"
-  ]
- },
- {
-  "word": "Blaze",
-  "collection": "vulkrave",
-  "meaning": "Fire's perk. Every 10 fire Affinity, your next card costs 1 more and its effects are 1.5× stronger."
- },
- {
-  "word": "All-in",
-  "collection": "vulkrave",
-  "meaning": "Spends all your mana. The more ◆ spent, the stronger the card. A turret keeps that strength until destroyed. If the card is Stoked, only half the ◆ counts, but its effects are still 3× stronger."
+  "meaning": "The number says how much stronger your next card's effects are. Stoke 3× doubles the card's cost and brings Burn on every enemy to 5× at once. Stoke 1.5× makes the card cost 1 more. Both work together. With Stoke 3×, a card that spends all your ◆ counts only half of them.",
+  "about": "your next card"
  },
  {
   "word": "Heat",
   "collection": "vulkrave",
   "meaning": "A turret with Heat fires faster and faster, up to twice as fast after 8s, then Overheats and stops for 3s. On a Trap, Heat makes its Burst come faster in the same way.",
   "forms": [
-   "Overheats"
-  ]
+   "Overheats",
+   "Overheat"
+  ],
+  "about": "how fast a turret fires"
  },
  {
   "word": "Shattering",
@@ -214,65 +161,41 @@
   "meaning": "Enemy trait. Splits into 2 Shardlings on death, each with 30% of the health.",
   "forms": [
    "Shardlings"
-  ]
+  ],
+  "trait": true
  },
  {
   "word": "Grows",
   "collection": "thornmarch",
-  "meaning": "Gains 1 wave of growth each time you call a wave: about +10% damage and health for a turret, or strength for a Trap. Each new wave adds a little less than the last. Levelling up keeps the growth. Replacing the card loses the growth.",
+  "meaning": "Gains 1 wave of growth each time you call a wave: about +10% damage and health for a turret, or strength for a Trap. Each new wave adds a little less than the last. Levelling up keeps the growth. Replacing the card loses the growth. A card that Grows in your hand gains +15% strength for each wave there, until played or discarded.",
   "forms": [
    "Grow",
    "Growth",
    "grows",
    "grown"
-  ]
- },
- {
-  "word": "Ripen",
-  "collection": "thornmarch",
-  "meaning": "Gains +15% strength for each wave the card waits in your hand. Playing or discarding the card resets this to 0.",
-  "forms": [
-   "Ripens",
-   "Ripened"
-  ]
- },
- {
-  "word": "Sow",
-  "collection": "thornmarch",
-  "meaning": "Plant a Seed on a pad. After that many waves, the Seed becomes the turret named on the card. Enemies ignore Seeds.",
-  "forms": [
-   "Sown",
-   "Seed",
-   "Seeds"
-  ]
+  ],
+  "about": "time"
  },
  {
   "word": "Thorns",
   "collection": "thornmarch",
-  "meaning": "Status. Takes damage/second while hitting a turret, your hero or your fortress, more for each stack.",
+  "meaning": "Takes damage/second while hitting a turret, your hero or your fortress, more for each stack.",
   "forms": [
    "Thorned"
-  ]
+  ],
+  "stacks": true,
+  "about": "attack",
+  "why": "Punishes attacking. Chill makes the attack weaker."
  },
  {
-  "word": "Seeded",
+  "word": "Thorn patch",
   "collection": "thornmarch",
-  "meaning": "Status. When this enemy dies, a thorn patch covers that spot for 2 waves. Enemies on the patch get Drag 1 and Thorns 1. The patch Grows."
- },
- {
-  "word": "Mire",
-  "collection": "thornmarch",
-  "meaning": "An enemy with both Thorns and Soak is stuck in place for 2s. Once every 6s per enemy."
- },
- {
-  "word": "Briarfire",
-  "collection": "thornmarch",
-  "meaning": "When an enemy has both Thorns and Burn, its Burn spreads to every enemy with Thorns. Once every 6s per enemy."
- },
- {
-  "word": "Early Harvest",
-  "collection": "thornmarch",
-  "meaning": "Earth's perk. Every 10 earth Affinity, gain +2 ◆ and draw 1 card."
+  "meaning": "Covers the spot where the enemy died for 2 waves. Enemies on the patch get Drag 1 and Thorns 1. The patch Grows.",
+  "forms": [
+   "thorn patch",
+   "thorn patches"
+  ],
+  "about": "what the enemy leaves"
  },
  {
   "word": "Burrowing",
@@ -282,54 +205,35 @@
    "Burrow",
    "Burrows",
    "Burrowed"
-  ]
+  ],
+  "trait": true
  },
  {
-  "word": "Seek",
-  "collection": "vaelbrine",
-  "meaning": "Take a card of that kind from your deck into your hand. Once a wave per card.",
+  "word": "Chill",
+  "collection": "coldharrow",
+  "meaning": "Hits 10% weaker for each stack, and freezes at 5 stacks. A Soaked enemy freezes at 3.",
   "forms": [
-   "Seeks"
-  ]
+   "Chilled"
+  ],
+  "stacks": true,
+  "about": "attack",
+  "why": "Counts up to Frozen."
  },
  {
-  "word": "Recall",
-  "collection": "vaelbrine",
-  "meaning": "Take a card from your discard pile into your hand, but never another Recall card. Once a wave per card.",
+  "word": "Frozen",
+  "collection": "coldharrow",
+  "meaning": "Stands still for 3s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. The ice saves the damage the enemy takes. When the ice melts or the enemy dies frozen, everyone around or stuck behind takes double that damage and gets Chill 2. Burn melts the ice at once and gives everyone stuck behind Soak 2.",
   "forms": [
-   "Recalls"
-  ]
+   "frozen",
+   "freeze",
+   "freezes"
+  ],
+  "about": "place"
  },
  {
-  "word": "Reflex",
-  "collection": "vaelbrine",
-  "meaning": "While in your hand, this card is cast for free when the trigger happens. Only one Reflex a wave. You can also cast the card yourself for its cost."
- },
- {
-  "word": "Countdown",
-  "collection": "vaelbrine",
-  "meaning": "The spell waits before working. Countdown 1 works on the next wave. With no number, the spell waits until enemies walk into the circle."
- },
- {
-  "word": "Fuse",
-  "collection": "vaelbrine",
-  "meaning": "Turn two cards from your hand or the map into one fused card in your hand. The fused card costs as much as the more expensive of the two. Each Fuse spell says what is Spent: the fused card, the two cards or the Fuse spell. The rest goes to your discard pile.",
-  "forms": [
-   "fused",
-   "Fused"
-  ]
- },
- {
-  "word": "Choose one",
-  "collection": "vaelbrine",
-  "meaning": "Choose one of the effects when you cast the card."
- },
- {
-  "word": "Multi-shot",
-  "collection": "vaelbrine",
-  "meaning": "One shot hits that many enemies at once.",
-  "forms": [
-   "Multi-shots"
-  ]
+  "word": "Roped",
+  "collection": "coldharrow",
+  "meaning": "Three enemies on one rope split the damage they take. A status on one goes to all three.",
+  "trait": true
  }
 ]

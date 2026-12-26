@@ -3,7 +3,8 @@ extends Control
 ## plays and opens the panels. All rules are in rules/, all drawing is in field.gd, hand.gd, hud.gd and card.gd.
 
 const SIEGE_KEY := "rekindle-siege-v1"
-const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
+const TUNE := ["coast", "glass", "hedge", "fells"]  ## each realm's music
+const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
 
 var d: Dictionary
 var s: Dictionary
@@ -17,7 +18,7 @@ var _hud_t := 0.0
 var _save_t := 0.0
 var _pass_t := 0.0
 var _drag := -1.0  ## uid of the card being dragged
-var _ask := {}  ## a card that asks: uid, at, parts
+var _ask := {}  ## a card that asks: uid, at (on the map), px (on the screen), parts
 var _told: Array = []  ## lines a hero still has to say
 var _line_t := 0.0
 var place := []  ## the name and year of the castle that just fell
@@ -30,6 +31,7 @@ var _fort := 0.0  ## the fortress's health a moment ago
 var field := Field.new()
 var hud := Hud.new()
 var hand := Hand.new()
+var moves := CardMoves.new()  ## cards flying to the deck and the discard pile
 var ghost := CardFace.new()
 var sheet := Sheet.new()
 var castle := Castle.new()
@@ -53,8 +55,13 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Look.INK)
 	castle.play = self
 	guide.play = self
-	for n in [field, hud, hand, hero, banner, line, news, guide, ghost, sheet, castle, tip]: add_child(n)
-	for n in [field, hud]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for n in [field, hud, hand, hero, banner, line, news, guide, moves, ghost, sheet, castle, tip]: add_child(n)
+	for n in [field, hud, moves]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	moves.hud = hud
+	moves.hand = hand
+	hand.deck = hud.counter.bind("deck")
+	moves.field = field
+	moves.z_index = 45
 	ghost.z_index = 50
 	sheet.z_index = 60
 	castle.z_index = 65
@@ -158,7 +165,7 @@ func _take_cloud() -> void:
 	save()
 
 
-func start_siege(resume := false) -> void:
+func start_siege(resume := false, omen := "", ask := true) -> void:
 	ended = {}
 	_drag = -1.0
 	_ask = {}
@@ -173,7 +180,8 @@ func start_siege(resume := false) -> void:
 	else:
 		J.erase_text(SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
-		s = new_siege()
+		s = new_siege(J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen)
+		if ask and Prizes.due(d): s.askOmen = true
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(Words.titled(s.heroId), _hero().lines.arrive)
 	_bonus_seen = 0
 	_fort = s.fort.hp
@@ -181,16 +189,25 @@ func start_siege(resume := false) -> void:
 	_pick_hero(false)
 	hud.s = s
 	hud.d = d
+	moves.start(s)
 	guide.clear()
 	Art.forget_turrets(s.deck.map(func(c): return c.name))
 	refresh()
 
 
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
-func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0))) -> Dictionary:
+func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen := "") -> Dictionary:
 	var m: Dictionary = d.meta
 	return Siege.new_siege({ "seed": seed_, "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
-		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
+		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d), "omen": omen, "relics": d.omens.carry })
+
+
+## The siege begins under this Omen, or under none.
+func begin(omen: String) -> void:
+	Prizes.choose(d, omen)
+	sheet.close()
+	start_siege(false, omen, false)
+	save()
 
 
 func next_castle() -> void:
@@ -261,11 +278,13 @@ func _show_fall(beaten: bool, moved := false) -> void:
 		sheet.head("Level %s → %s" % [J.s(d.level - ended.levelsGained), J.s(d.level)], 90, Look.PAPER)
 		sheet.say("%.2f× damage" % pow(Num.N.dmgPerLevel, ended.levelsGained), 40, Look.GREEN)
 	sheet.totals([[J.s(ended.wave), "Best wave yet" if ended.newBest else "Wave", "call-wave"], ["+" + Look.short(ended.xp), "XP", "xp"], ["+" + Look.short(ended.embers), "Sparks", "embers"]] + ([["+" + J.s(ended.shards), "Shards", "shards"]] if ended.shards else []))
+	if s.get("omen"): sheet._box.add_child(OmenPage.marks(d, s.omen, s.om.from, OmenPage.prize_page.bind(self)))
 	if d.sieges == 1.0: sheet.say(Words.titled("tallow") + ", has seen the fires. He joins you at your next castle.", 40, Look.SEA)
 	if beaten:
 		var info := Words.realm(d.realm)
 		sheet.say("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""), 40, Look.SEA)
 	elif first_win: sheet.say("Every realm is cleared.", 40, Look.SEA)
+	if ended.packs: sheet.say("You win %s free packs." % J.s(ended.packs), 40, Look.GOLD)
 	sheet._box.add_child(Look.button("Rekindle", next_castle, true))
 
 
@@ -296,11 +315,13 @@ func _process(real: float) -> void:
 	_hud_t += real
 	if _hud_t > 0.1:
 		_hud_t = 0.0
-		if not ended: Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
+		if not ended:
+			Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
+			for m in Prizes.reach(d, s): flash(OmenPage.title(m), "Won under %s" % Omens.NAME[s.omen], Look.GOLD)
 		refresh()
 	if s.fort.hp < _fort: Sound.play("hurt")
 	_fort = s.fort.hp
-	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else ["coast", "glass", "hedge"][s.realm])
+	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else TUNE[s.realm])
 	_tell_news(real)
 	_tell_line(real)
 	_pass_t += real
@@ -324,15 +345,19 @@ func _eat(ev: Dictionary) -> void:
 		"trap": flash(ev.name, "Active for %s waves" % J.s(J.nn(J.g(J.at(s.back, ev.pad), "left"), 1.0)))
 		"swell":
 			hud.glow("aff")
-			flash("Swell!", "Every card in your hand costs 1 less")
+			flash(Words.PERKS.Water.name + "!", "Every card in your hand costs 1 less")
 		"blaze", "harvest":
 			var perk: Dictionary = Words.PERKS.Fire if ev.e == "blaze" else Words.PERKS.Earth
 			hud.glow("aff")
 			flash(perk.name + "!", perk.what[0].to_upper() + perk.what.substr(1), perk.color)
-		"stoke": flash("Stoked", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
+		"snap":
+			hud.glow("aff")
+			flash("%s Affinity spent" % J.s(Frost.SNAP_EVERY), Words.SNAP.what[0].to_upper() + Words.SNAP.what.substr(1), Words.SNAP.color)
+		"spend": hud.glow("aff")
+		"stoke": flash("Stoke", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
 		"boss":
 			var b: Dictionary = Siege.boss_at(s.realm, s.wave)
-			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge"][s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
+			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"][s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 			Prefs.buzz(60)
 		"cleared":
 			Cloud.touched = true
@@ -410,8 +435,9 @@ func _tell_news(real: float) -> void:
 func refresh() -> void:
 	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
+	if not sheet.visible and not castle.visible: moves.look(s)  # what changes behind a panel is seen once that closes
 	hand.set_cards(_hand_view())
-	if field.chosen and (ended or not Heroes.here(s) or discarding): _pick_hero(false)
+	if field.chosen and (ended or discarding): _pick_hero(false)
 	elif field.chosen: hero.show_hero(s)
 	if not ended:
 		_bonus_check()
@@ -448,7 +474,7 @@ func _hand_view() -> Array:
 
 func _face(c: Dictionary) -> Dictionary:
 	var arm := Siege.arm_of(s, c.name)
-	var out := { "uid": c.uid, "name": c.name, "cost": _cost(c), "look": _cost_look(c), "chips": Words.chips(s, c.name), "poor": not Siege.can_afford(s, c) and not discarding, "wait": "" }
+	var out := { "uid": c.uid, "name": c.name, "cost": _cost(c), "look": _cost_look(c), "chips": Words.chips(s, c.name, -1.0, c), "imbued": c.has("imb"), "poor": not Siege.can_afford(s, c) and not discarding, "wait": "" }
 	if arm: out.chips = out.chips.slice(0, 3)
 	if discarding: out.mark = Color(Look.CORAL, 0.8)
 	return out
@@ -563,11 +589,14 @@ func _on_hud(what: String) -> void:
 		"relics":
 			tip.page()
 			tip.head("Relics", 72)
-			for id in s.sp.heirs:
-				var h: Dictionary = Spoils.HEIR[id]
-				tip.beside(Art.spoil("relic", id), "[b]%s[/b]\n%s [color=#f0785a]%s[/color]" % [h.name, Words.icons(h.text, 38), J.nn(h.get("down"), "")], 38)
+			for ids in Imbue.listed(s):
+				var face: Variant = Art.spoil("relic", ids[0]) if ids.size() == 1 else SkipPage.together(ids, 150.0)
+				tip.beside(face, "[b]%s[/b]\n%s" % [Imbue.relic_name(ids), "\n".join(ids.map(SkipPage.says))], 38)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
+		"omen":
+			explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([Omens.next(s) + "."] if Omens.next(s) else []))
+			if s.om.has("from"): tip.add(OmenPage.marks(d, s.omen, s.om.from, OmenPage.prize_page.bind(self)))
 		"lasting": _show_card(arg, -1.0, s.lasting.map(func(l): return l.name))
 		_: _explain_counter(what)
 	refresh()
@@ -575,7 +604,6 @@ func _on_hud(what: String) -> void:
 
 func _explain_counter(what: String) -> void:
 	match what:
-		"wave": explain("Wave " + J.s(s.wave), ["The last wave you called in this siege. Every 10th wave has a boss.", "The bar shows how much of the waves on the road is done. A blue button calls the next wave early.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"level":
 			var p: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if ended else s.xp))
 			var away: Dictionary = Dynasty.passive_rate(d)
@@ -584,15 +612,20 @@ func _explain_counter(what: String) -> void:
 		"sparks":
 			var r: Dictionary = Dynasty.passive_rate(d)
 			explain("%s Sparks" % Look.short(d.embers + s.embers), ["You get Sparks from enemies you kill. They buy card packs, ranks and research.", "You also earn %.1f Sparks a minute, even with the game closed." % r.embers])
-		"mana": explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.", "Each wave you call gives +%s mana. Discarding a card gives +%s." % [J.s(Num.N.manaPerWave + s.eff.manaPerWave), J.s(Siege.salvage_mana(s))], "When your mana is full, you gain Affinity instead."])
+		"mana": explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.", ("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday") else "Each wave you call gives +%s mana." % J.s(Num.N.manaPerWave + s.eff.manaPerWave)) + " Discarding a card gives +%s." % J.s(Siege.salvage_mana(s)), "When your mana is full, you gain Affinity instead."])
 		"health": explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."] + (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.", "Orange means a Trap on the map or in your hand is strong against that trait."])
+		"next": explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.", "Orange means a Trap on the map or in your hand is strong against that trait.", "The border of the wave button fills as the waves on the road are beaten. A blue button calls the next wave early.", "Your best cleared wave: %s." % J.s(d.bestCleared)])
 		"aff":
 			var every := Siege.perk_every(s)
 			var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
 			var el: String = s.affEl if s.affEl else "Water"
-			explain("%s Affinity %s" % [el, J.s(s.aff)], ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what], "The next %s comes in %s more." % [perk.name, J.s(every - fmod(s.aff, every))],
-				"Spells deal +%d%% damage. Playing a card of another element resets the bonus to 0." % roundi(s.aff * Num.N.affDmg * 100.0)])
+			var held := []
+			if Frost.can_hold(s):
+				s.hold = not s.get("hold")
+				held = ["[b]Holding on.[/b] Nothing spends your Affinity. Tap your Affinity again to let cards spend." if s.hold else "[b]Cards may spend your Affinity.[/b] Tap your Affinity again to hold on."]
+				if el == "Water": held.push_front("Every %s Affinity you spend: %s." % [J.s(Frost.SNAP_EVERY), Words.SNAP.what])
+			explain("%s Affinity %s" % [el, J.s(s.aff)], ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what], "The next %s comes in %s more." % [perk.name, J.s(every - fmod(Frost.earned(s), every))],
+				"Spells deal +%d%% damage. Playing a card of another element resets the bonus to 0." % roundi(s.aff * Num.N.affDmg * 100.0)] + held)
 
 
 func explain_wallet(what: String) -> void:
@@ -608,13 +641,9 @@ func explain(title: String, lines: Array) -> void:
 	for l in lines: tip.say(Words.icons(l, 40), 40)
 
 
-## A hero's card and what the hero does. `pick` offers to take the hero to the next castle.
-func explain_hero(id: String, pick := Callable()) -> void:
-	var among := Dynasty.heroes_open(d)
-	HeroCard.page(tip, among, among.find(id), hero_deeds, keyword, func(to: int): explain_hero(among[to], pick))
-	if pick.is_valid() and d.hero != id:
-		var b := tip.act(Look.deal(["Choose " + Words.hero(id).name], func(): tip.close(); pick.call(id), true))
-		b.get_parent().move_child(b, b.get_index() - 1)  # right under the card
+## A hero's card and what the hero does.
+func explain_hero(id: String, among := Dynasty.heroes_open(d)) -> void:
+	HeroCard.page(tip, among, among.find(id), hero_deeds, keyword, func(to: int): explain_hero(among[to], among))
 
 
 ## What a hero has done, this siege included.
@@ -675,6 +704,8 @@ func _explain_power(name_: String) -> void:
 		tip.head(p.name, 72)
 		tip.say(Words.rules(p.text, 40), 40, Look.PAPER, keyword)
 		if Heroes.rank(s) < p.rank: tip.say("Opens at rank %s" % J.s(p.rank), 36, Look.DIM)
+	var with := Heroes.carried(s)
+	if with.has(name_): _show_pad_card(with, with.find(name_))
 
 
 func _call() -> void:
@@ -729,9 +760,9 @@ func _on_drag(at: Vector2) -> void:
 	if i < 0: return _drop_drag()
 	var name: String = s.hand[i].name
 	var near := { "pad": -1, "site": -1 }
-	var free := Siege.target_kind(name) == "none"
+	var free := Siege.target_kind(name) == "none" or _finds_its_own(name)
 	if not free: near = field.target(at, name)
-	field.aim = { "name": name, "pad": near.pad, "site": near.site, "at": at }
+	field.aim = { "name": name, "card": s.hand[i], "pad": near.pad, "site": near.site, "at": at }
 	var over_map: bool = at.y < hud.dock_y()
 	# over the map the card gets out of the way: small, above and beside the finger
 	var small := 0.62 if over_map else 1.0
@@ -762,11 +793,18 @@ func _on_drop(at: Vector2) -> void:
 		if spot == null: return
 		var fx = Siege.fx_of(s, c.name)
 		if fx.k == "spell" and (fx.get("choose") or fx.get("fuse")):
-			_ask = { "uid": c.uid, "at": spot, "parts": [] }
+			_ask = { "uid": c.uid, "at": spot, "px": at, "parts": [] }
 			_show_ask()
 			return
 		ok = Siege.play(s, i, -1.0, spot)
+		if ok: moves.put_down(c.uid, at)
 		if not ok: flash("You can't cast that now", _why_not(c), Look.CORAL)
+	elif _finds_its_own(c.name):
+		if field.spot(at) == null: return
+		field.loose = at
+		ok = Siege.play(s, i)
+		if ok: Sound.play("equip")
+		else: flash("Build a turret first", "", Look.CORAL)
 	else:
 		var near := field.target(at, c.name)
 		var pad: float = near.pad
@@ -782,6 +820,11 @@ func _on_drop(at: Vector2) -> void:
 		Prefs.buzz(15)
 		save()
 	refresh()
+
+
+## An Equip under the Clumsy Smith: drop the card anywhere on the map.
+func _finds_its_own(name: String) -> bool:
+	return Omens.on(s, "smith") and Cards.CARD[name].type == "Equip"
 
 
 func _why_not(c: Dictionary) -> String:
@@ -803,8 +846,8 @@ func _show_card(name: String, uid := -1.0, among := []) -> void:
 	var cost := func(at: int) -> String: return _cost(s.hand[_index(all[at])]) if held else J.s(Cards.CARD[all[at]].cost)
 	var named := func(at: int) -> String: return s.hand[_index(all[at])].name if held else all[at]
 	sheet.page(true, true, 0.8)
-	CardFace.page(sheet, s, all, all.find(uid if held else name), named, cost, keyword, func(to: int): _show_card(named.call(to), all[to] if held else -1.0, all))
-	sheet.tags(Words.spoiled(s, name), keyword)
+	CardFace.page(sheet, s, all, all.find(uid if held else name), named, cost, keyword, func(to: int): _show_card(named.call(to), all[to] if held else -1.0, all), func(at: int) -> Dictionary: return s.hand[_index(all[at])] if held else {})
+	sheet.tags(Words.spoiled(s, name, s.hand[i] if held else {}), keyword)
 	if i >= 0:
 		if not Siege.can_afford(s, s.hand[i]): sheet.say("Not enough mana: this card costs %s ◆".replace("◆", Words.icons("◆", 38)) % _cost(s.hand[i]), 38, Look.CORAL)
 		var gain := J.s(Siege.salvage_mana(s))
@@ -822,15 +865,16 @@ func _show_pad(i: int) -> void:
 	var on: Dictionary = J.nn(s.slots[i], s.back[i])
 	var name: String = on.card.name
 	sheet.page(true, false, 0.35)
-	sheet.head(name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
+	sheet.head(("Imbued " if Imbue.on(on) != null else "") + name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
 	var facts := []
 	if s.slots[i] != null:
 		var n = Siege.pad_numbers(s, i)
 		facts = [[Look.short(n.dps), "damage a second", "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"], ["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
-	elif Siege.trap_on(on): facts = [[J.s(on.left), "waves left", "timer"]]
-	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [J.s(on.left), "waves active", "timer"]]
+	elif Siege.trap_on(on): facts = [[Words.waves(on.left), "waves left", "timer"]]
+	else: facts = [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]
 	sheet.totals(facts)
-	sheet.say(Words.rules(Words.now_text(s, name, i), 40), 40, Look.PAPER, keyword)
+	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(Imbue.on(on), {})), 40), 40, Look.PAPER, keyword)
+	if Imbue.on(on) != null: SkipPage.powers(sheet, s, Imbue.on(on), keyword)
 	_pad_cards(on)
 	if Evo.ready(on): sheet.act(Look.button("Evolve", _show_evolve.bind(i), true))
 	else: sheet.say("Play another %s here for level %s." % [J.orr(on.card.get("sprout"), name), J.s(on.lvl + 1.0)], 34, Look.DIM)
@@ -838,22 +882,28 @@ func _show_pad(i: int) -> void:
 
 ## The cards that lie on this building, one pile for each name. A tap shows the card whole, and closing that comes back here.
 func _pad_cards(on: Dictionary) -> void:
-	var count := {}
+	var cards := []  # one of each kind, and how many
+	var count := []
 	for c in J.cat([[on.card], on.copies, J.nn(on.get("equips"), J.arr(on.get("gear")))]):
-		var name: String = J.orr(c.get("sprout"), c.name)
-		count[name] = count.get(name, 0) + 1
+		var one := J.mix([{ "name": J.orr(c.get("sprout"), c.name) }, { "imb": c.imb, "fpow": c.fpow } if c.get("imb") else {}])
+		if cards.has(one): count[cards.find(one)] += 1
+		else:
+			cards.append(one)
+			count.append(1)
 	var piles := HFlowContainer.new()
 	piles.alignment = FlowContainer.ALIGNMENT_CENTER
 	piles.add_theme_constant_override("h_separation", 48)
 	piles.add_theme_constant_override("v_separation", 16)
 	piles.mouse_filter = Control.MOUSE_FILTER_PASS
-	for name in count: piles.add_child(CardFace.pile(name, J.s(Cards.CARD[name].cost), Words.chips(s, name), count[name], _show_pad_card.bind(count.keys(), count.keys().find(name))))
+	for i in cards.size(): piles.add_child(CardFace.pile(cards[i].name, J.s(Cards.CARD[cards[i].name].cost), Words.chips(s, cards[i].name, -1.0, cards[i]), count[i], _show_pad_card.bind(cards, i), 176.0, cards[i].has("imb")))
 	sheet.add(piles)
 
 
-func _show_pad_card(names: Array, at: int) -> void:
+## `cards` are names, or cards where a card may be imbued.
+func _show_pad_card(cards: Array, at: int) -> void:
+	var one := func(i: int) -> Dictionary: return cards[i] if cards[i] is Dictionary else { "name": cards[i] }
 	tip.page(true, true, 0.8)
-	CardFace.page(tip, s, names, at, func(i: int) -> String: return names[i], func(i: int) -> String: return J.s(Cards.CARD[names[i]].cost), keyword, func(to: int): _show_pad_card(names, to))
+	CardFace.page(tip, s, cards, at, func(i: int) -> String: return one.call(i).name, func(i: int) -> String: return J.s(Cards.CARD[one.call(i).name].cost), keyword, func(to: int): _show_pad_card(cards, to), one)
 
 
 ## A building at level 3 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.
@@ -878,14 +928,7 @@ func _evolve(i: int, which: int) -> void:
 
 ## A castle that isn't the first may skip the waves that are too easy for it. Asked once, before anything else.
 func _show_ahead() -> void:
-	var to: float = s.aheadTo
-	sheet.page(false)
-	sheet.head("Where do you start?")
-	sheet.say("Skip to wave %s and get" % J.s(to), 40)
-	var spoils := Siege.ahead_spoils(s, to).size()
-	sheet.totals([[str(spoils), "spoil" if spoils == 1 else "spoils", "spoils"], [J.s(Siege.ahead_mana(to)), "mana", "mana"], [J.s(Siege.ahead_draws(to)), "new cards", "cards"]])
-	sheet.say("Each card you play draws a new one. Use the mana before the wave starts.", 40)
-	sheet.row([Look.button("Wave 1", _start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), _start_at.bind(to), true)])
+	SkipPage.start(self)
 
 
 func _start_at(wave: float) -> void:
@@ -897,8 +940,14 @@ func _start_at(wave: float) -> void:
 
 
 func _bonus_check() -> void:
+	if s.get("askOmen"):
+		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible and not tip.visible: OmenPage.show(self)
+		return
 	if s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0:
 		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: _show_ahead()
+		return
+	if Imbue.waiting(s):
+		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: SkipPage.show(self)
 		return
 	var n: int = s.sp.picks.size()
 	if n > _bonus_seen and Time.get_ticks_msec() > _banner_until and not sheet.visible and _drag < 0.0:
@@ -916,16 +965,17 @@ func _show_bonus() -> void:
 	for oi in p.offers.size():
 		var o: Dictionary = p.offers[oi]
 		var take := func() -> void: _take(oi)
+		var face := SpoilFace.of(s, o)
 		match o.t:
-			"card": sheet.offer(Art.card(o.name), o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), _with_cost(o.name), take, keyword, false, ["Borrowed"])
-			"temper": sheet.offer(Art.card(o.name), o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
-			"burn": sheet.offer(Art.card(o.name) if o.name else Art.icon("cards"), o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
+			"card": sheet.offer(face, o.name, Words.type_line(s, o.name), Words.rules(Words.now_text(s, o.name), 35), [], take, keyword, false, ["Borrowed"])
+			"temper": sheet.offer(face, o.name, "All your copies, 1.5× stronger", Words.rules(Words.now_text(s, o.name), 35), Words.tempers(s, o.name), take, keyword, false, ["Tempered"])
+			"burn": sheet.offer(face, o.name if o.name else "A card you choose", "", "Take one copy out, so you draw your best cards more often.", [], take, keyword, false, ["Remove"])
 			"heir":
 				var h: Dictionary = Spoils.HEIR[o.id]
-				sheet.offer(Art.spoil("relic", o.id), h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
+				sheet.offer(face, h.name, "", Words.rules(h.text, 35) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else ""), [], take, keyword, false, ["Relic"])
 			"flask":
 				var f: Dictionary = Spoils.FLASK[o.id]
-				sheet.offer(Art.spoil("flask", o.id), f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
+				sheet.offer(face, f.name, "", Words.rules(f.text, 35), [], take, keyword, false, ["Flask"])
 	var shards := int(Spoils.worth(p))
 	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], func(): _take(-1))])
 
@@ -952,7 +1002,7 @@ func _show_remove(oi: int) -> void:
 		var many := {}
 		for c in p[1]: many.get_or_add(c.name, []).append(c.uid)
 		for n in _in_order(many.keys()):
-			sheet.offer(Art.card(n), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", _with_cost(n), func(): _take(oi, { "uid": many[n][0] }))
+			sheet.offer(SpoilFace.of(s, { "t": "card", "name": n }), n + (" ×%d" % many[n].size() if many[n].size() > 1 else ""), Words.type_line(s, n), "", [], func(): _take(oi, { "uid": many[n][0] }))
 	sheet.act(Look.button("Back", _show_bonus))
 
 
@@ -1039,6 +1089,10 @@ func _show_ask() -> void:
 func _play_ask(pick: Dictionary) -> void:
 	var i := _index(_ask.uid)
 	var at = _ask.at
+	var uid: float = _ask.uid
+	var px: Vector2 = _ask.px
 	sheet.close()
-	if i >= 0 and Siege.play(s, i, -1.0, at, pick): save()
+	if i >= 0 and Siege.play(s, i, -1.0, at, pick):
+		moves.put_down(uid, px)
+		save()
 	refresh()

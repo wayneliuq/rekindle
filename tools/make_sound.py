@@ -111,6 +111,7 @@ SOUNDS = {
     "water-spell": lambda: room(mix((splash(1.1, 150, 2400, 3.2), 0), (thud(48, 0.7, 6), 0.05, 0.9), (splash(0.7, 1500, 6000, 5), 0.12, 0.35)), 1.0, 0.3),
     "fire-spell": lambda: room(mix((swell(band(noise(1.0), 90, 1100) * fall(1.0, 3.6), 0.05, 0.2) * 2.4, 0), (thud(52, 0.6, 7), 0, 0.9), (crackle(0.8, 26), 0.1, 0.4)), 0.9, 0.25),
     "earth-spell": lambda: room(mix((thud(44, 0.8, 5), 0), (band(noise(0.9), 60, 500) * fall(0.9, 4), 0, 2.2), *[(band(noise(0.08), 300, 1500) * fall(0.08, 40), rng.uniform(0.05, 0.7), 0.7) for _ in range(9)]), 0.8, 0.25),
+    "frost-spell": lambda: room(mix((swell(band(noise(0.9), 700, 5200) * fall(0.9, 4.5), 0.06, 0.2) * 1.5, 0), (thud(46, 0.6, 7), 0.02, 0.7), *[(bell(hz, 0.5, 11), at, 0.16) for hz, at in ((2093, 0.05), (2637, 0.12), (3136, 0.2), (2349, 0.3), (3520, 0.38))], (crackle(0.6, 16), 0.1, 0.35)), 1.1, 0.35),
     "spell": lambda: room(mix((bell(392, 0.8, 4), 0, 0.5), (swell(band(noise(0.7), 600, 3500), 0.2, 0.4), 0, 0.3)), 1.0, 0.4),
     # what happens in the siege
     "wave": lambda: room(mix((horn(146.8, 1.0), 0), (horn(220.0, 0.9), 0.02, 0.5), (thud(50, 0.6, 7), 0, 0.8)), 1.4, 0.35, 2200),
@@ -235,6 +236,26 @@ def hedge():
     return s.done(2.8)
 
 
+def fells():
+    """Coldharrow: snow over a mine that still works. C minor, very slow; low strings, a hammer far down, a few cold bells, the wind."""
+    s = Song(60, 4, 24)
+    chords = [[36, 43, 51], [32, 44, 51], [41, 48, 56], [31, 43, 50], [36, 43, 51], [34, 41, 50], [32, 39, 48], [31, 43, 47]] * 3
+    for i, c in enumerate(chords):
+        s.put(pad(c, 5.4 * s.beat), i * 4, 0.85, 0, 0.6)
+        for j, n in enumerate((c[0] + 12, c[2] + 12, c[1] + 12, c[2] + 12)): s.put(harp(n, 3.0), i * 4 + j, 0.17 + 0.05 * (j == 0), -0.3 + 0.2 * j, 0.6)
+        if i >= 4:  # three blows and a rest, as in the seam
+            for at, k in ((0, .11), (1, .07), (2, .09)): s.put(bell(midi(91), 0.9, 7), i * 4 + at, k * 0.5, 0.55, 0.9)
+            s.put(drum(50, 0.9, 6), i * 4, 0.42, 0, 0.55)
+        if i % 4 == 2: s.put(bell(midi(79), 4.5, 1.0), i * 4 + 2, 0.06, -0.6, 0.9)
+    air = [(None, 16), (67, 4), (63, 2), (65, 2), (68, 5), (67, 3), (62, 4), (59, 4), (63, 3), (65, 1), (67, 4), (72, 4), (70, 2), (68, 2), (67, 6), (None, 2),
+           (75, 3), (74, 1), (72, 4), (68, 3), (70, 1), (67, 4), (65, 2), (63, 2), (62, 4), (60, 6), (59, 2)]
+    tune(s, air, lambda n, d: horn(midi(n - 12), d, 0.12), 0.13, 0.15, 0.75)
+    t = np.arange(s.n) / SR
+    for c in (0, 1):  # gusts, a whole number of them per loop
+        s.dry[c] += band(rng.uniform(-1, 1, s.n), 350, 1500) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * t / t[-1] + c * 1.1)) ** 3 * 0.05
+    return s.done(3.8, 2200)
+
+
 def hall():
     """The castle between sieges: one harp by a low fire. F major leaning on D minor."""
     s = Song(58, 4, 16)
@@ -261,7 +282,7 @@ def boss():
     return s.done(2.2, 2400)
 
 
-MUSIC = {"coast": coast, "glass": glass, "hedge": hedge, "hall": hall, "boss": boss}
+MUSIC = {"coast": coast, "glass": glass, "hedge": hedge, "fells": fells, "hall": hall, "boss": boss}
 
 
 def loud(x): return np.sqrt((x ** 2).mean())

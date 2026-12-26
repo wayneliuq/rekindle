@@ -80,17 +80,18 @@ func maths(g: Dictionary) -> void:
 
 func shop(g: Dictionary) -> void:
 	var m := Meta.new_meta()
-	m.realms = float(Cards.REALMS.size())
-	var n := Meta.THEMES.size()
-	for i in g.packs.size(): check("pack %d" % i, Meta.open_pack(m, Meta.THEMES[i % n].id, 500.0 + i, i == 0), g.packs[i])
+	m.realms = 3.0
+	var themes: Array = Meta.THEMES.filter(func(t): return t.name != "Deep Seam")
+	var n := themes.size()
+	for i in g.packs.size(): check("pack %d" % i, Meta.open_pack(m, themes[i % n].id, 500.0 + i, i == 0), g.packs[i])
 	check("owned", m.owned, g.owned)
 	check("shards", m.shards, g.shards)
 	check("dry", m.dry, g.dry)
 	check("price", [Meta.pack_price(m), Meta.pack_price(m, 10.0)], g.price)
-	check("odds", Meta.THEMES.map(func(t): return Meta.draw_odds(m, t.id)), g.odds)
+	check("odds", themes.map(func(t): return Meta.draw_odds(m, t.id)), g.odds)
 	var noon: float = Time.get_unix_time_from_datetime_string("2026-12-22T12:00:00") - Time.get_time_zone_from_system().bias * 60.0
 	check("offer", Meta.refresh_offer(m, noon * 1000.0), g.offer)
-	check("rank costs", Cards.CARDS.map(func(c): return [c.name, Meta.rank_cost(c.name, 2.0), Meta.rank_cost(c.name, 3.0)]), g.rankCosts)
+	check("rank costs", Cards.CARDS.filter(func(c): return not c.get("hero") and not Cards.newer(c)).map(func(c): return [c.name, Meta.rank_cost(c.name, 2.0), Meta.rank_cost(c.name, 3.0)]), g.rankCosts)
 
 
 func snap(s: Dictionary) -> Dictionary:
@@ -160,7 +161,7 @@ func _screen(s: Dictionary) -> Dictionary:
 
 ## Every card played by hand once into a running fight.
 func cards(g: Array) -> void:
-	var list := Cards.CARDS.filter(func(c): return not c.get("token"))
+	var list := Cards.CARDS.filter(func(c): return not c.get("token") and not c.get("hero") and not Cards.newer(c))  # the web game has no hero cards
 	check("card count", list.size(), float(g.size()))
 	for k in g.size():
 		var c: Dictionary = list[k]
@@ -195,6 +196,7 @@ func _run(s: Dictionary, secs: int) -> void:
 
 
 func dynasties(g: Array) -> void:
+	Cards.REALMS.resize(3)  # the web version ends with the third realm
 	for run in g:
 		var d := Dynasty.new_dynasty()
 		var now := 1.7e12

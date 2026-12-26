@@ -1,5 +1,5 @@
-# Plays all three realms from wave 1 past the last boss, without drawing, and checks:
-#   every card, foe and boss has a picture; enemies walk every road without a jump or a sharp turn; no siege gets stuck; every ten waves, a save loads back to the same values.
+# Plays every realm from wave 1 past the last boss, without drawing, and checks:
+#   every card, foe, boss, hero, shot, mark and sign has a picture; enemies walk every road without a jump or a sharp turn; no siege gets stuck; every ten waves, a save loads back to the same values.
 # The fortress is kept at full health, so this says nothing about difficulty.
 #   godot --headless -s tests/play.gd
 extends SceneTree
@@ -15,7 +15,7 @@ func _initialize() -> void:
 	pictures()
 	roads()
 	saves()
-	for realm in 3: play(realm)
+	for realm in Cards.REALMS.size(): play(realm)
 	print("play: %d WRONG" % bad)
 	quit(1 if bad else 0)
 
@@ -26,7 +26,7 @@ func wrong(what: String) -> void:
 
 
 func pictures() -> void:
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		for w in range(10, 101, 10):
 			var b: String = Siege.boss_at(float(realm), float(w)).name
 			if not Art.man.foes.has(Art.BOSSES.get(b, b)): wrong("no picture of " + b)
@@ -38,11 +38,36 @@ func pictures() -> void:
 		if c.get("fused"): continue
 		if Art.card(c.name) == null: wrong("no card picture of " + c.name)
 		if c.type == "Turret" and Art.turret(c.name).is_empty(): wrong("no turret picture of " + c.name)
+		if c.type in ["Trap", "Monument"] and Art.prop(c.name).is_empty(): wrong("no picture on the map of " + c.name)
+	for kind in Field.LAUNCH.values() + Field.THROWS.values():
+		for made in [Field.SHOT, Field.HIT]:
+			if made.has(kind) and Art.prop(made[kind]).is_empty(): wrong("no picture of " + made[kind])
+	var marks := RegEx.create_from_string("(?:_mark\\(\"|\"mark:)(\\w+)\"")  # the names Field asks for
+	for m in marks.search_all((Field as GDScript).source_code):
+		if Art.prop("mark:" + m.get_string(1)).is_empty(): wrong("no picture of the mark " + m.get_string(1))
+	for id in Heroes.POST:
+		if Art.prop("hero:" + id).is_empty(): wrong("no picture on the map of " + id)
+	var signs: Array = Words.GLYPHS.values() + Words.STATUS.keys()
+	var asked := RegEx.create_from_string("icon\\(\"(\\w+)\"")
+	for folder in ["res://play/", "res://menus/"]:
+		for file in DirAccess.get_files_at(folder):
+			if file.ends_with(".gd"): for m in asked.search_all(FileAccess.get_file_as_string(folder + file)): signs.append(m.get_string(1))
+	for name in signs:
+		if not ResourceLoader.exists(Art.DIR + "icons/%s.png" % name): wrong("no sign called " + name)
+	for tune in Cards.REALMS.size():
+		if not ResourceLoader.exists("res://sound/music-%s.ogg" % preload("res://play/play.gd").TUNE[tune]): wrong("no music for realm %d" % (tune + 1))
+	for file in ["res://play/play.gd", "res://play/field.gd"]:
+		for line in FileAccess.get_file_as_string(file).split("\n"):
+			if line.contains("Sound.play("): for m in RegEx.create_from_string("\"([a-z]+(?:-[a-z]+)*)\"[,\\])}]").search_all(line.get_slice("Sound.play(", 1)):
+				if not ResourceLoader.exists("res://sound/%s.ogg" % m.get_string(1)) and not line.contains("get(\"" + m.get_string(1)): print("     maybe no sound called ", m.get_string(1), ": ", line.strip_edges().left(120))
+	for realm in Cards.REALMS.size():
+		for file in ["map.webp", "hall.webp", "height.png"]:
+			if not ResourceLoader.exists("res://art/realm%d/%s" % [realm + 1, file]): wrong("realm %d has no %s" % [realm + 1, file])
 
 
 ## In the middle of a road and at both edges of it.
 func roads() -> void:
-	for realm in 3:
+	for realm in Cards.REALMS.size():
 		var road := Road.of(float(realm))
 		for path in RealmMap.map_of(float(realm)).paths.size():
 			for lane in [-1.0, 0.0, 1.0]:

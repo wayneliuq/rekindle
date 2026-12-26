@@ -1,6 +1,6 @@
-"""Gathers the finished art of each realm into game/art/realm1, realm2 and realm3.
+"""Gathers the finished art of each realm into game/art/realm1 to realm4.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | foil | turn | height | hall | progress | relics | heroes | herocards | turns]
+    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | 4 | foil | turn | height | hall | progress | relics | heroes | herocards | turns | powerhouses]
 
 The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
 import json, shutil, sys
@@ -14,6 +14,8 @@ from pixel import slug, smooth
 ROOT = Path(__file__).resolve().parents[1]
 PREMIUM, WEB = Path(sys.argv[1]), Path(sys.argv[2])
 UNIT = 4.8  # picture pixels per art unit
+HEROES = {"tallow": 1, "brask": 2, "nye": 3, "garrow": 1, "vesper": 1, "pell": 1,
+          "odile": 1, "marl": 1, "dace": 1, "linnet": 1, "wren": 1, "edda": 1, "halla": 4, "bird": 1, "clockwork": 1}  # and the realm folder that holds each one's figure
 
 TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
            "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}
@@ -38,9 +40,18 @@ FOES3 = {"ploughman": "Ploughman", "scarecrow": "Scarecrow", "hare": "Field Hare
 TRAPS3 = {"thornhedge": "Thorn Hedge", "snarepit": "Snare Pit", "bramblebank": "Bramble Bank", "furrowmine": "Furrow Mine", "tithebarn": "Tithe Barn", "seedvault": "Seed Vault", "lookout": "Lookout Post"}
 SPELLS3 = {"ripereckoning": "Ripe Reckoning", "thornburst": "Thornburst", "landslide": "Landslide", "briartorch": "Briar Torch", "hedgelaying": "Hedge Laying", "harvestmoon": "Harvest Moon",
            "mirepit": "Mire Pit", "scatterseed": "Scatter Seed", "cutandlay": "Cut and Lay", "flarerocket": "Flare Rocket"}
-FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit", "snarepit", "furrowmine",  # these Traps lie on the road, so enemies walk over them
+TURRETS4 = {"assay": "Assay Tower", "winding": "Winding Engine", "donkey": "Donkey Engine"}  # the other six aim, so turn() packs them
+FOES4 = {"picksman": "Picksman", "shotfirer": "Shotfirer", "pithound": "Pit Hound", "propman": "Propman", "roped": "Roped Miner", "cage": "The Cage", "drift": "The Drift", "auger": "Auger",
+         "dayshift": "The Day Shift", "pitreeve": "The Pitreeve"}
+TRAPS4 = {"icesheet": "Ice Sheet", "frostpit": "Frost Pit", "scree": "Loose Scree", "powderstore": "Powder Store", "tollgate": "Toll Gate", "twinpump": "Twin Pump", "openshaft": "Open Shaft",
+          "runcart": "Runaway Cart", "coldcairn": "Cold Cairn", "icehouse": "Ice House", "strongroom": "Strongroom", "companystore": "Company Store"}
+SPELLS4 = {"coldfront": "Cold Front", "snowball": "Snowball", "rockfall": "Rockfall", "snowblind": "Snow Blind", "avalanche": "Avalanche", "whitesilence": "White Silence"}
+FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit", "snarepit", "furrowmine", "icesheet", "frostpit", "openshaft",  # these Traps lie on the road, so enemies walk over them
         "undertow", "riptide", "breaker", "rising", "ebb", "mirepit")  # and enemies wade through these spells
-COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling", "ploughman", "scarecrow", "hare", "ox", "burrow")
+COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling", "ploughman", "scarecrow", "hare", "ox", "burrow", "picksman", "shotfirer", "pithound", "propman", "roped")
+# The powerhouse cards came later and have a folder of their own: which figures belong to each realm. The Warwolf aims, so turn() packs it.
+POWER = {1: {"moonwheel": "Moonwheel"}, 2: {"caldera": "Caldera", "linchpin": "Linchpin"}, 3: {"oldbarrow": "The Old Barrow", "motheroak": "Mother Oak"}}
+NEW_TURRETS = {"The Warwolf": 2} | dict.fromkeys(("Rime Sprayer", "Snow Mortar", "Pick Thrower", "Frost Lance", "Blast Crew", "Motherlode"), 4)
 MARKS = {"thorntuft": "patch"}  # the others keep their name
 # Bosses are a little under phone sharpness, and loaded shortly before they arrive. They and all sheets of motions are stored in the smaller Basis form, at one size.
 BOSS_SIZE = 0.85
@@ -111,6 +122,12 @@ class Realm:
             bg.alpha_composite(fg, (0, 0), (0, 0, w, min(1080, fg.height)))
             bg.crop((0, 120, 840, 876)).convert("RGB").resize((600, 540), Image.LANCZOS).save(self.out / f"cards/{slug(c['name'])}.webp", quality=90)
 
+    def painted(self, src: Path):
+        """Cards that were painted as one picture, by the name of their file."""
+        for f in sorted(src.glob("*.webp")):
+            shutil.copy(f, self.out / "cards")
+            self.basis(f"cards/{f.name}")
+
     def foes(self, page: Path, names: dict):
         """Each enemy walks towards you (w0), left (w1) and right (w2), and attacks (h); `pace` is how far a walking loop carries it, in art units."""
         look = json.loads((page / "meta.json").read_text())
@@ -163,7 +180,7 @@ class Realm:
 
 def halls():
     """The hall inside each realm's castle, behind the menus."""
-    for n in (1, 2, 3):
+    for n in (1, 2, 3, 4):
         im = Image.open(PREMIUM.parents[1] / f"mobile-game/fort/realm{n}.webp").convert("RGB")
         h = round(im.height * 1024 / im.width)
         im.resize((1024, h), Image.LANCZOS).crop((0, 0, 1024, 2225)).save(ROOT / f"game/art/realm{n}/hall.webp", quality=90, method=6)
@@ -176,7 +193,7 @@ def progress():
     said = json.loads((src / "progress.json").read_text())
     wide = said["canvas"][0]
     out = {"manuscripts": said["manuscripts"]}
-    for n in (1, 2, 3):
+    for n in (1, 2, 3, 4):
         if f"realm{n}" not in said: continue
         (ROOT / f"game/art/realm{n}/hall").mkdir(exist_ok=True)
         out[f"realm{n}"] = {}
@@ -200,7 +217,7 @@ def relics():
 
 def height():
     """How high each map is at each point, so the game can hide what stands behind a bank, a rock or a wall. The heights of black and white are in Road.HEIGHT."""
-    for n in (1, 2, 3):
+    for n in (1, 2, 3, 4):
         Image.open(PREMIUM.parents[1] / f"mobile-game/depth/realm{n}.png").resize((780, 1059), Image.BOX).save(ROOT / f"game/art/realm{n}/height.png")
         (ROOT / f"game/art/realm{n}/height.png.import").write_text(BASIS.split("compress/mode")[0] % f"realm{n}/height.png" + "compress/mode=0\nmipmaps/generate=false\ndetect_3d/compress_to=0\n")  # exact, because the game reads it too
 
@@ -213,12 +230,12 @@ def turn():
     sheets = {name: (src, m) for name, m in json.loads((src / "turn.json").read_text()).items()}
     fine = src / "fine/turn.json"
     if fine.exists(): sheets |= {name: (src / "fine", m) for name, m in json.loads(fine.read_text()).items()}
-    for n in (1, 2, 3):
+    for n in (1, 2, 3, 4):
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
         man = json.loads((r.out / "manifest.json").read_text())
         for name, (at, m) in sheets.items():
-            old = man["turrets"].get(name)
+            old = man["turrets"].get(name) or ({"file": f"turrets/{slug(name)}-turn.webp"} if NEW_TURRETS.get(name) == n else None)
             if not old: continue
             frames = tiles.cells(Image.open(at / m["file"]), m["cols"], m["rows"])
             if m.get("rest"): frames = np.concatenate([frames, tiles.cells(Image.open(at / m["rest"]), 1, m["rows"])])
@@ -238,7 +255,7 @@ def turns():
     """More directions for the enemies: sheets named by motion and degrees, such as w-40, beside the ones from Realm.foes."""
     src = PREMIUM.parents[1] / "mobile-game/turn/foes"
     sheets = json.loads((src / "foes.json").read_text())
-    for n, names in ((1, FOES), (2, FOES2), (3, FOES3)):
+    for n, names in ((1, FOES), (2, FOES2), (3, FOES3), (4, FOES4)):
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
         man = json.loads((r.out / "manifest.json").read_text())
@@ -253,24 +270,46 @@ def turns():
 
 
 def hero_cards():
-    """The portrait of each hero, and the front and back of a hero card."""
+    """The portrait of each hero, the front and back of a hero card, and the pictures of the cards that belong to a hero."""
     src = PREMIUM.parents[1] / "mobile-game/hero-cards"
     r = Realm.__new__(Realm)
     r.home, r.out = "realm1", ROOT / "game/art/realm1"
-    for name, folder in (("tallow", "cards"), ("brask", "cards"), ("front", "ui"), ("back", "ui")):
+    for name, folder in [(h, "cards") for h in HEROES if (src / f"hero-{h}.webp").exists()] + [("front", "ui"), ("back", "ui")]:
         shutil.copy(src / f"hero-{name}.webp", r.out / folder)
         r.basis(f"{folder}/hero-{name}.webp")
+    for f in sorted((src / "cards").glob("*.webp")):
+        shutil.copy(f, r.out / "cards")
+        r.basis(f"cards/{f.name}")
+
+
+def powerhouses():
+    """The cards a deck is built around: their pictures, and the figures of their Traps and Monuments."""
+    src = PREMIUM.parents[1] / "mobile-game/powerhouses"
+    home = {c["name"]: c["collection"] for c in json.loads((ROOT / "game/data/cards.json").read_text())}
+    for n, names in POWER.items():
+        r = Realm.__new__(Realm)
+        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        r.man = json.loads((r.out / "manifest.json").read_text())
+        r.forts(src / "pieces", names)
+        for name, at in home.items():
+            f = src / f"cards/{slug(name)}.webp"
+            if at != ("vaelbrine", "vulkrave", "thornmarch")[n - 1] or not f.exists(): continue
+            shutil.copy(f, r.out / "cards")
+            r.basis(f"cards/{f.name}")
+        r.done()
 
 
 def heroes():
-    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go."""
+    """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go.
+    With names after the word heroes, only those."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
     for key, motions in json.loads((src / "heroes.json").read_text()).items():
-        n = {"tallow": 1, "brask": 2}[key]
+        if key not in HEROES or (sys.argv[4:] and key not in sys.argv[4:]): continue  # not in the game yet, or not asked for
+        n = HEROES[key]
         r = Realm.__new__(Realm)
         r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
         man = json.loads((r.out / "manifest.json").read_text())
-        hero = man["props"][f"hero:{key}"]
+        hero = man["props"].setdefault(f"hero:{key}", {"clips": {}})
         for m, sheet in motions.items():
             to = f"foes/{key}-turn-{m}.webp"
             packed, how = tiles.pack(tiles.cells(Image.open(src / sheet["file"]), sheet["cols"], sheet["rows"]))
@@ -281,6 +320,9 @@ def heroes():
             for c in [c for c in hero["clips"] if c[0] == m]:
                 old = hero["clips"].pop(c)["file"]
                 for end in ("", ".import"): (r.out / (old + end)).unlink(missing_ok=True)
+        if not hero["clips"]:  # the menus show the first row of the sheet
+            stand = hero["turn"].get("i") or hero["turn"]["w"]
+            hero |= {k: stand[k] for k in ("file", "cols", "rows", "ax", "ay", "unit")} | {"frames": 24, "tall": round(stand["ay"] / UNIT, 1), "pace": motions.get("w", {}).get("v", hero.get("pace", 12.0))}
         (r.out / "manifest.json").write_text(json.dumps(man, indent=1))
 
 
@@ -295,6 +337,7 @@ def realm1():
     shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", r.out / "ui/card-front-neutral.webp")
     shutil.copy(PREMIUM / "vulkrave/cards/img/front_fire_c.webp", r.out / "ui/card-front-fire.webp")
     shutil.copy(PREMIUM / "thornmarch/cards/img/front_earth_c.webp", r.out / "ui/card-front-earth.webp")
+    shutil.copy(PREMIUM / "coldharrow/cards/img/front_frost_c.webp", r.out / "ui/card-front-frost.webp")
     make_signs.paint(r.out / "ui")
     shutil.copy(page / "B_back_c.webp", r.out / "ui/card-back.webp")
     meta = json.loads((tur / "meta.json").read_text())
@@ -310,6 +353,7 @@ def realm1():
     r.effects(PREMIUM / "effects/page", SPELLS)
     r.marks(PREMIUM / "marks")
     for src in sorted((WEB / "art/icons").glob("*.png")): smooth(Image.open(src), 64 / Image.open(src).width).save(r.out / f"icons/{src.stem}.png")
+    shutil.copy(PREMIUM / "coldharrow/icons/chill.png", r.out / "icons")
     r.done()
 
 
@@ -338,6 +382,23 @@ def realm3():
     r.done()
 
 
+def realm4():
+    r = Realm(4)
+    art = PREMIUM / "coldharrow"
+    r.map("coldharrow_map.png")
+    r.painted(art / "cards")
+    r.forts(art / "pieces", TURRETS4, "turrets")
+    r.foes(art / "pieces", FOES4)
+    r.forts(art / "pieces", TRAPS4)
+    r.effects(art / "effects", SPELLS4)
+    r.done()
+
+
+def cleared(subject: Image.Image) -> Image.Image:
+    """White where the background shows, with a soft edge around the subject."""
+    return ImageOps.invert(subject.resize((600, 540)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))).resize((120, 108), Image.LANCZOS)
+
+
 def foil(out: Path):
     """Where a card's picture shows its background, small, for every card with a shine, on one sheet: game/play/foil.gd reads it."""
     names, cells = [], []
@@ -346,18 +407,32 @@ def foil(out: Path):
             if c["rar"] not in ("Uncommon", "Rare"): continue
             a = Image.open(PREMIUM / home / f"img/{c['id']}_fg.webp").getchannel("A").resize((840, 1176), Image.LANCZOS).crop((0, 120, 840, 876))
             names.append(slug(c["name"]))
-            cells.append(ImageOps.invert(a.resize((600, 540)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))).resize((120, 108), Image.LANCZOS))
+            cells.append(cleared(a))
+    later = [f for at in ("mobile-game/hero-cards", "mobile-game/powerhouses", "idle-td/premium/coldharrow") for f in sorted((PREMIUM.parents[1] / at / "subjects").glob("*.webp"))]
+    for f in later:  # the subjects of the cards painted as one picture
+        names.append(f.stem)
+        cells.append(cleared(Image.open(f).convert("L")))
+    for f in sorted((PREMIUM.parents[1] / "mobile-game/hero-cards/heroes").glob("*.webp")):  # the heroes on their own cards
+        names.append(f"hero-{f.stem}")
+        cells.append(cleared(Image.open(f).convert("L")))
     sheet = Image.new("L", (9 * 120, -(-len(cells) // 9) * 108))
     for i, cell in enumerate(cells): sheet.paste(cell, (i % 9 * 120, i // 9 * 108))
     sheet.convert("RGB").save(out / "realm1/ui/foil.webp", quality=92)
     (out / "foil.json").write_text(json.dumps(names))
 
 
-for n, make in enumerate((realm1, realm2, realm3)):
+for n, make in enumerate((realm1, realm2, realm3, realm4)):
     if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
 if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
 if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
+if "marks" in sys.argv[3:]:  # only the marks of conditions
+    r = Realm.__new__(Realm)
+    r.home, r.out = "realm1", ROOT / "game/art/realm1"
+    r.man = json.loads((r.out / "manifest.json").read_text())
+    r.marks(PREMIUM / "marks")
+    r.done()
 if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
+if "powerhouses" in sys.argv[3:] or not sys.argv[3:]: powerhouses()
 if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()
 if "herocards" in sys.argv[3:] or not sys.argv[3:]: hero_cards()
 if "turns" in sys.argv[3:] or not sys.argv[3:]: turns()

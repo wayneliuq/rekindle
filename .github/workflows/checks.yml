@@ -1,4 +1,4 @@
-# Runs on every pull request: the rules against the recordings, and a play-through of all three realms.
+# Runs on every pull request: the rules against the recordings, and a play-through of every realm.
 name: Checks
 on:
   pull_request:
@@ -51,9 +51,17 @@ jobs:
         run:
           - play.gd
           - taps.gd
+          - decks.gd
           - guide.gd
           - battle.gd
+          - omens.gd -- cases
+          - omens.gd -- castles 0 2
+          - omens.gd -- castles 1 2
           - evolve.gd
+          - powerhouses.gd
+          - frost.gd
+          - burn.gd
+          - imbue.gd
           - words.gd
           - missions.gd
           - pace.gd

@@ -1,6 +1,7 @@
 class_name Cards
 # Card behaviour for the prototype: the text lives in ../data/cards.json, the numbers the battle
-# needs live here, one row per card. Collection 1 (Vaelbrine), 2 (Vulkrave) and 3 (Thornmarch: The Long Furrow).
+# needs live here, one row per card. Collection 1 (Vaelbrine), 2 (Vulkrave) 3 (Thornmarch: The Long Furrow)
+# and 4 (Coldharrow: Deep Seam).
 
 static var FX: Dictionary
 ## Seeds' turrets (tokens): what each costs for its health.
@@ -196,10 +197,134 @@ static func boot() -> void:
 		"Furrow Mine": { "k": "fort", "sign": "armour", "arm": 1.0, "last": 5.0, "grows": true, "spikes": 900.0, "burrowX": 3.0 },
 		"Seed Vault": { "k": "fort", "monument": true, "last": 12.0, "seedVault": 2.0 },
 		"Lookout Post": { "k": "fort", "monument": true, "last": 9.0, "lookout": 0.15 },
+		# ---------------- powerhouses (2026-12-25): a deck is built around each ----------------
+		"Abyssal Harpoon": { "k": "equip", "bite": 0.01 },
+		"Moonwheel": { "k": "fort", "monument": true, "last": 14.0, "moon": 8.0 },
+		"Grand Muster": { "k": "spell", "all": true, "muster": 60.0, "spent": true },
+		"Caldera": { "k": "fort", "arm": 2.0, "last": 12.0, "caldera": 200.0, "burstEvery": 6.0 },
+		"Linchpin": { "k": "fort", "arm": 2.0, "last": 12.0, "mimic": 0.5 },
+		"The Warwolf": { "k": "turret", "range": 8.0, "dmg": 200.0, "sps": 0.4, "hit": "bigsplash", "devour": true },
+		"The Old Barrow": { "k": "fort", "arm": 2.0, "last": 5.0, "grows": true, "barrow": 200.0, "perGrowth": 0.05, "feed": 1.0, "feast": 4.0 },
+		"Mother Oak": { "k": "fort", "monument": true, "last": 12.0, "oak": 1.0, "rich": 0.03 },
+		"Crown Gear": { "k": "equip", "crown": 0.5 },
+		# ---------------- the cards of the heroes from no realm ----------------
+		"Tripwire": { "k": "equip", "rate": 1.1, "wake": true },
+		"False Floor": { "k": "spell", "armSooner": 1.0, "lastMore": 1.0, "once": true },
+		"Powder Pouch": { "k": "equip", "mult": 1.25 },
+		"Blasting Charge": { "k": "spell", "front": 5.0, "dmg": 140.0, "on": { "stun": 2.0 } },
+		"Caltrops": { "k": "spell", "front": 6.0, "dmg": 30.0, "on": { "drag": 2.0 } },
+		"Sapper's Hook": { "k": "equip", "on": { "drag": 1.0 } },
+		"Undermine": { "k": "spell", "all": true, "dmg": 110.0, "unburrow": true, "on": { "stun": 2.0 } },
+		"Long Fuse": { "k": "spell", "front": 5.0, "match": { "dmg": 240.0, "per": 160.0, "at": 3.0 } },
+		"Long Echo": { "k": "spell", "echoNext": 1.0 },
+		"Bell Rope": { "k": "equip", "ring": true, "on": { "drag": 1.0 } },
+		"Passing Bell": { "k": "spell", "all": true, "dmg": 40.0, "on": { "drag": 1.0 } },
+		"Steeplefall": { "k": "spell", "front": 4.0, "dmg": 260.0, "on": { "stun": 2.0 } },
+		"Tuning Fork": { "k": "equip", "rate": 1.15 },
+		"Evensong": { "k": "spell", "repair": 0.06, "horn": 15.0 },
+		"Bronze Clapper": { "k": "equip", "pierce": 3.0, "rate": 1.1 },
+		"Full Circle": { "k": "spell", "field": { "spellRepair": 0.02 } },
+		"Paid in Full": { "k": "spell", "toll": 0.1, "mana": 3.0, "heroHeal": true, "once": true },
+		"Standing Order": { "k": "spell", "field": { "alarm": 0.25 } },
+		"Silver Tray": { "k": "spell", "shield": 0.12 },
+		"Second Wind": { "k": "spell", "repair": 0.1, "heroHeal": true },
+		"Livery Coat": { "k": "equip", "mult": 1.1, "hpAdd": 0.5 },
+		"Dress Sword": { "k": "equip", "mult": 1.2, "crit4": true },
+		"Show the Door": { "k": "spell", "toughest": true, "dmg": 220.0, "on": { "undertow": 1.0 } },
+		"Last Supper": { "k": "spell", "nearWalls": true, "dmg": 280.0, "shield": 0.1, "on": { "drag": 2.0 } },
+		"Mainspring": { "k": "equip", "rate": 1.2, "crit4": true },
+		"Loose Screw": { "k": "equip", "mult": 1.15 },
+		"Overwind": { "k": "spell", "horn": 12.0 },
+		"Cogstorm": { "k": "spell", "front": 5.0, "dmg": 120.0, "on": { "drag": 1.0 } },
+		"Stopped Clock": { "k": "spell", "all": true, "on": { "stun": 4.0 } },
+		"Master Movement": { "k": "spell", "field": { "topRate": 0.5 } },
+		"Repair Bench": { "k": "spell", "towerRepair": 0.2 },
+		"Jewelled Bearing": { "k": "equip", "rate": 1.35 },
+		"Plumb Line": { "k": "equip", "mult": 1.1, "rate": 1.1 },
+		"Fresh Mortar": { "k": "spell", "towerRepair": 0.15, "repair": 0.05 },
+		"Buttressed Base": { "k": "equip", "mult": 1.1, "hpAdd": 0.8 },
+		"Falling Masonry": { "k": "spell", "front": 4.0, "dmg": 180.0, "on": { "stun": 1.0 } },
+		"Keystone": { "k": "spell", "shield": 0.25, "towerRepair": 0.3 },
+		"Rubble Slide": { "k": "spell", "nearWalls": true, "dmg": 120.0, "on": { "drag": 2.0 } },
+		"Long Lease": { "k": "spell", "lastMore": 2.0, "once": true },
+		"Dressed Stone": { "k": "equip", "mult": 1.3 },
+		"Loaded Dice": { "k": "equip", "crit4": true, "critEvery": 3.0 },
+		"Up the Sleeve": { "k": "spell", "draw": 1.0, "once": true },
+		"Smoke Bomb": { "k": "spell", "front": 6.0, "on": { "stun": 2.0, "drag": 1.0 } },
+		"Knife in the Dark": { "k": "spell", "toughest": true, "dmg": 260.0 },
+		"Contraband": { "k": "spell", "mana": 3.0, "draw": 1.0, "spent": true },
+		"Patched Coat": { "k": "equip", "rate": 1.1, "hpAdd": 0.5 },
+		"Cutpurse": { "k": "equip", "mult": 1.2, "vsDragged": 0.3 },
+		"Fire Sale": { "k": "spell", "all": true, "dmg": 160.0, "on": { "burn": 1.0 } },
+		"Smelling Salts": { "k": "spell", "towerRepair": 0.1, "heroHeal": true },
+		"Tonic of Three": { "k": "spell", "front": 6.0, "dmg": 90.0, "on": { "soak": 1.0, "burn": 1.0, "thorns": 1.0 } },
+		"Leaky Flask": { "k": "equip", "on": { "soak": 1.0, "drag": 1.0 } },
+		"Nettle Tea": { "k": "spell", "front": 5.0, "dmg": 50.0, "on": { "thorns": 2.0 } },
+		"Fever Dose": { "k": "spell", "toughest": true, "dmg": 90.0, "on": { "burn": 3.0 } },
+		"Mortar and Pestle": { "k": "equip", "mult": 1.1, "vsSoaked": 0.25 },
+		"Bed Rest": { "k": "spell", "repair": 0.12, "shield": 0.08 },
+		"Sleeping Draught": { "k": "spell", "all": true, "on": { "stun": 2.0, "drag": 2.0 } },
+		"Hunting Lure": { "k": "spell", "toughest": true, "dmg": 150.0, "on": { "drag": 2.0 } },
+		"Barbed Jess": { "k": "equip", "on": { "drag": 1.0 }, "rate": 1.05 },
+		"Bird's Eye": { "k": "spell", "all": true, "unburrow": true, "dmg": 60.0 },
+		"Talon": { "k": "equip", "mult": 1.25, "undertowFirst": true },
+		"Steel Feathers": { "k": "equip", "pierce": 4.0 },
+		"Murmuration": { "k": "spell", "rain": { "dps": 45.0, "s": 8.0, "front": 8.0 } },
+		"Safe Nest": { "k": "spell", "repair": 0.08, "towerRepair": 0.15 },
+		"Killing Stoop": { "k": "spell", "toughest": true, "dmg": 500.0 },
+		"Marching Song": { "k": "spell", "field": { "turretRate": 0.15 } },
+		"Drumstick": { "k": "equip", "rate": 1.1, "pierce": 2.0 },
+		"Reveille": { "k": "spell", "heroHeal": true, "horn": 8.0 },
+		"Stamping Feet": { "k": "spell", "front": 6.0, "dmg": 110.0, "on": { "stun": 1.0, "drag": 1.0 } },
+		"Snare Strings": { "k": "equip", "ring": true, "rate": 1.1 },
+		"Battle Cry": { "k": "spell", "all": true, "dmg": 50.0, "on": { "drag": 3.0 } },
+		"Long Roll": { "k": "spell", "all": true, "on": { "stun": 2.0 }, "horn": 20.0 },
+		"Victory March": { "k": "spell", "repair": 0.06, "draw": 1.0 },
+		# Coldharrow: Deep Seam
+		"Rime Sprayer": { "k": "turret", "range": 3.0, "dmg": 8.0, "sps": 4.0, "hit": "single", "on": { "chill": 1.0 } },
+		"Snow Mortar": { "k": "turret", "range": 5.0, "dmg": 30.0, "sps": 0.75, "hit": "splash", "on": { "chill": 1.0 } },
+		"Pick Thrower": { "k": "turret", "range": 4.0, "dmg": 10.0, "sps": 4.0, "hit": "single", "stock": [{ "at": 10.0, "fx": { "sps": 5.6 } }] },
+		"Assay Tower": { "k": "turret", "range": 4.0, "dmg": 24.0, "sps": 1.5, "hit": "single", "delve": [{ "n": 5.0, "lvl": 1.0 }] },
+		"Winding Engine": { "k": "turret", "range": 4.0, "dmg": 26.0, "sps": 1.0, "hit": "single", "winch": { "every": 12.0, "n": 2.0 }, "winchOn": { "undertow": 1.0 } },
+		"Frost Lance": { "k": "turret", "range": 5.0, "dmg": 44.0, "sps": 0.8, "hit": "pierce", "pierce": 2.0, "on": { "chill": 1.0 }, "vsFrozen": 2.0 },
+		"Blast Crew": { "k": "turret", "range": 5.0, "dmg": 68.0, "sps": 0.6, "hit": "splash", "perHit": 0.1 },
+		"Motherlode": { "k": "turret", "range": 6.0, "dmg": 120.0, "sps": 0.8, "hit": "pierce", "pierce": 3.0, "lode": 0.01 },
+		"Donkey Engine": { "k": "turret", "range": 3.0, "dmg": 20.0, "sps": 1.5, "hit": "single", "donkey": 15.0 },
+		"Frost Nozzle": { "k": "equip", "on": { "chill": 1.0 } },
+		"Snow Chains": { "k": "equip", "mult": 1.15, "stock": [{ "at": 10.0, "fx": { "mult": 1.35 } }] },
+		"Pressure Valve": { "k": "equip", "rate": 1.0, "valve": 0.5, "valveS": 5.0, "valveEvery": 12.0 },
+		"Cold Storage": { "k": "equip", "mult": 1.1, "bank": 5.0 },
+		"Ice Lens": { "k": "equip", "lens": true, "iceEvery": 8.0 },
+		"Miner's Lamp": { "k": "equip", "reach": 1.0, "crowdAim": true },
+		"Cold Front": { "k": "spell", "front": 6.0, "dmg": 80.0, "on": { "chill": 2.0 } },
+		"Snowball": { "k": "spell", "toughest": true, "dmg": 150.0, "on": { "chill": 2.0 }, "delve": [{ "n": 5.0, "ice": 3.0 }] },
+		"Dig In": { "k": "spell", "gainAff": 3.0, "once": true, "mark": true },
+		"Rockfall": { "k": "spell", "front": 7.0, "dmg": 130.0, "delve": [{ "n": 5.0, "dmgX": 3.0 }] },
+		"Snow Blind": { "k": "spell", "all": true, "on": { "chill": 1.0 }, "delve": [{ "n": 5.0, "on": { "chill": 3.0 } }] },
+		"Rum Ration": { "k": "spell", "repair": 0.1, "delve": [{ "n": 5.0, "repair": 0.25 }] },
+		"Avalanche": { "k": "spell", "nearest": 8.0, "dmg": 90.0, "perOther": 30.0 },
+		"Payday": { "k": "spell", "draw": 1.0, "once": true, "mark": true, "delve": [{ "n": 5.0, "draw": 3.0 }] },
+		"Long Winter": { "k": "spell", "field": { "iceLonger": 2.0, "midIce": 1.0 } },
+		"Cold Weld": { "k": "spell", "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.5 } }, "once": true },
+		"White Silence": { "k": "spell", "all": true, "on": { "chill": 2.0 }, "delve": [{ "n": 20.0, "ice": 5.0 }] },
+		"Shift Change": { "k": "spell", "shift": true, "once": true, "mark": true },
+		"Hazard Pay": { "k": "spell", "hazard": 3.0, "once": true, "mark": true },
+		"Ice Sheet": { "k": "fort", "arm": 2.0, "last": 9.0, "zone": { "on": { "chill": 2.0 }, "dps": 16.8 } },
+		"Frost Pit": { "k": "fort", "arm": 1.0, "last": 5.0, "spikes": 500.0, "burstOn": { "chill": 1.0 }, "crowdOn": { "chill": 3.0 } },
+		"Loose Scree": { "k": "fort", "arm": 2.0, "last": 9.0, "stock": [{ "at": 10.0, "fx": { "thornX": 2.0 } }] },
+		"Powder Store": { "k": "fort", "arm": 2.0, "last": 7.0, "zone": { "on": { "chill": 1.0 } }, "powder": 2000.0 },
+		"Toll Gate": { "k": "fort", "arm": 1.0, "last": 7.0, "spikes": 600.0, "gate": 4.0 },
+		"Twin Pump": { "k": "fort", "arm": 1.0, "last": 5.0, "spikes": 900.0, "pump": 2.0 },
+		"Open Shaft": { "k": "fort", "arm": 3.0, "last": 9.0, "zone": { "on": { "chill": 2.0 } }, "shaft": 2600.0 },
+		"Runaway Cart": { "k": "fort", "arm": 1.0, "last": 5.0, "spikes": 600.0, "perOther": 0.3333, "burstEvery": 8.0 },
+		"Cold Cairn": { "k": "fort", "monument": true, "last": 12.0, "zone": { "on": { "chill": 1.0 } }, "cairn": 1.0, "cairnR": 3.0 },
+		"Ice House": { "k": "fort", "monument": true, "last": 12.0, "loss": 0.5 },
+		"Strongroom": { "k": "fort", "monument": true, "last": 14.0, "strong": 0.02 },
+		"Company Store": { "k": "fort", "monument": true, "last": 14.0, "store": 2.0 },
 	}
 	SPROUT_COST = { "Thistle Spitter": 2.0, "Warden Oak": 5.0 }
-	REALMS = ["vaelbrine", "vulkrave", "thornmarch"]
-	CARDS = J.data("cards.json").filter(func(c): return REALMS.has(c.collection))
+	REALMS = ["vaelbrine", "vulkrave", "thornmarch", "coldharrow"]
+	CARDS = J.data("cards.json").filter(func(c): return REALMS.has(c.collection) or c.get("hero"))
 	CARD = J.from_entries(CARDS.map(func(c): return [c.name, c]))
 	CARD_LORE_IN_GAME = false
 	STARTER_COPIES = { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Lock Keeper": 1.0, "Floodgate": 1.0, "Stone Wall": 1.0, "Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }
@@ -364,6 +489,130 @@ static func boot() -> void:
 		"Pressure Gauge": [{ "gauge": 4.0 }, {}],
 		"Welding Rig": [{ "fuse": { "el": "mixed", "spends": "card", "pow": 1.25 } }, { "fuse": { "el": "mixed", "spends": "card", "pow": 1.5 } }],
 		"Clockwork Relay": [{ "field": { "relay": 0.75 } }, { "fieldW": 4.0 }],
+		# powerhouses
+		"Abyssal Harpoon": [{ "bite": 0.015 }, { "on": { "drag": 1.0 } }],
+		"Moonwheel": [{}, { "moon": 7.0 }],
+		"Grand Muster": [{ "muster": 80.0 }, { "spent": false }],
+		"Caldera": [{ "caldera": 300.0 }, { "burstOn": { "burn": 4.0 } }],
+		"Linchpin": [{ "mimic": 0.65 }, { "mimic": 0.8 }],
+		"The Warwolf": [{ "dmg": 260.0 }, { "devourEquips": true }],
+		"The Old Barrow": [{ "barrow": 300.0 }, { "feed": 2.0 }],
+		"Mother Oak": [{}, { "oak": 2.0 }],
+		"Crown Gear": [{ "crownTraps": true }, { "crown": 0.75 }],
+		# the cards of the heroes from no realm
+		"Tripwire": [{ "rate": 1.2 }, { "undertowFirst": true }],
+		"False Floor": [{ "lastMore": 2.0 }, {}],
+		"Powder Pouch": [{ "mult": 1.4 }, { "crit4": true }],
+		"Blasting Charge": [{ "dmg": 196.0 }, { "front": 8.0 }],
+		"Caltrops": [{ "on": { "drag": 3.0 } }, { "front": 9.0 }],
+		"Sapper's Hook": [{ "on": { "drag": 2.0 } }, { "vsDragged": 0.15 }],
+		"Undermine": [{ "dmg": 154.0 }, { "on": { "stun": 2.0, "drag": 2.0 } }],
+		"Long Fuse": [{ "match": { "dmg": 330.0, "per": 160.0, "at": 3.0 } }, { "match": { "dmg": 330.0, "per": 240.0, "at": 3.0 } }],
+		"Long Echo": [{}, { "echoNext": 2.0 }],
+		"Bell Rope": [{ "rate": 1.15 }, { "on": { "drag": 2.0 } }],
+		"Passing Bell": [{ "dmg": 64.0 }, { "on": { "drag": 2.0 } }],
+		"Steeplefall": [{ "dmg": 377.0 }, { "on": { "stun": 4.0 } }],
+		"Tuning Fork": [{ "rate": 1.25 }, { "crit4": true }],
+		"Evensong": [{ "horn": 25.0 }, { "repair": 0.12 }],
+		"Bronze Clapper": [{ "pierce": 5.0 }, { "rate": 1.25 }],
+		"Full Circle": [{ "field": { "spellRepair": 0.03 } }, { "fieldW": 4.0 }],
+		"Paid in Full": [{ "mana": 4.0 }, { "toll": 0.06 }],
+		"Standing Order": [{ "field": { "alarm": 0.4 } }, { "fieldW": 4.0 }],
+		"Silver Tray": [{ "shield": 0.18 }, { "repair": 0.05 }],
+		"Second Wind": [{ "repair": 0.15 }, { "repairShield": true }],
+		"Livery Coat": [{ "hpAdd": 0.8 }, { "mult": 1.25 }],
+		"Dress Sword": [{ "mult": 1.35 }, { "critEvery": 3.0 }],
+		"Show the Door": [{ "dmg": 319.0 }, { "twoToughest": true }],
+		"Last Supper": [{ "dmg": 406.0 }, { "on": { "drag": 2.0, "undertow": 1.0 } }],
+		"Mainspring": [{ "rate": 1.3 }, { "critEvery": 3.0 }],
+		"Loose Screw": [{ "mult": 1.25 }, { "pierce": 2.0 }],
+		"Overwind": [{ "horn": 18.0 }, {}],
+		"Cogstorm": [{ "dmg": 168.0 }, { "on": { "drag": 2.0 } }],
+		"Stopped Clock": [{ "on": { "stun": 6.0 } }, { "dmg": 90.0 }],
+		"Master Movement": [{ "field": { "topRate": 0.75 } }, { "fieldW": 4.0 }],
+		"Repair Bench": [{ "towerRepair": 0.3 }, { "horn": 8.0 }],
+		"Jewelled Bearing": [{ "rate": 1.5 }, { "mult": 1.2 }],
+		"Plumb Line": [{ "mult": 1.2 }, { "rate": 1.2 }],
+		"Fresh Mortar": [{ "towerRepair": 0.25 }, { "repair": 0.1 }],
+		"Buttressed Base": [{ "hpAdd": 1.2 }, { "mult": 1.25 }],
+		"Falling Masonry": [{ "dmg": 252.0 }, { "on": { "stun": 2.0 } }],
+		"Keystone": [{ "shield": 0.35 }, { "towerRepair": 0.5 }],
+		"Rubble Slide": [{ "dmg": 180.0 }, { "on": { "drag": 3.0 } }],
+		"Long Lease": [{ "lastMore": 3.0 }, {}],
+		"Dressed Stone": [{ "mult": 1.45 }, { "crit4": true }],
+		"Loaded Dice": [{ "mult": 1.15 }, { "critMult": 3.0 }],
+		"Up the Sleeve": [{ "draw": 2.0 }, { "mana": 1.0 }],
+		"Smoke Bomb": [{ "on": { "stun": 3.0, "drag": 1.0 } }, { "front": 9.0 }],
+		"Knife in the Dark": [{ "dmg": 377.0 }, { "twoToughest": true }],
+		"Contraband": [{ "mana": 4.0 }, { "draw": 2.0 }],
+		"Patched Coat": [{ "hpAdd": 0.8 }, { "rate": 1.2 }],
+		"Cutpurse": [{ "mult": 1.35 }, { "vsDragged": 0.45 }],
+		"Fire Sale": [{ "dmg": 224.0 }, { "on": { "burn": 2.0 } }],
+		"Smelling Salts": [{ "towerRepair": 0.2 }, { "horn": 8.0 }],
+		"Tonic of Three": [{ "dmg": 144.0 }, { "on": { "soak": 2.0, "burn": 2.0, "thorns": 2.0 } }],
+		"Leaky Flask": [{ "on": { "soak": 2.0, "drag": 1.0 } }, { "on": { "soak": 2.0, "drag": 2.0 } }],
+		"Nettle Tea": [{ "dmg": 80.0 }, { "on": { "thorns": 3.0 } }],
+		"Fever Dose": [{ "dmg": 144.0 }, { "on": { "burn": 5.0 } }],
+		"Mortar and Pestle": [{ "mult": 1.2 }, { "vsSoaked": 0.4 }],
+		"Bed Rest": [{ "repair": 0.18 }, { "shield": 0.14 }],
+		"Sleeping Draught": [{ "on": { "stun": 4.0, "drag": 2.0 } }, { "on": { "stun": 4.0, "drag": 4.0 } }],
+		"Hunting Lure": [{ "dmg": 210.0 }, { "on": { "drag": 4.0 } }],
+		"Barbed Jess": [{ "rate": 1.15 }, { "on": { "drag": 2.0 } }],
+		"Bird's Eye": [{ "dmg": 96.0 }, { "on": { "drag": 1.0 } }],
+		"Talon": [{ "mult": 1.4 }, { "crit4": true }],
+		"Steel Feathers": [{ "pierce": 6.0 }, { "mult": 1.2 }],
+		"Murmuration": [{ "rain": { "dps": 60.0, "s": 8.0, "front": 8.0 } }, { "rain": { "dps": 60.0, "s": 12.0, "front": 8.0 } }],
+		"Safe Nest": [{ "repair": 0.14 }, { "towerRepair": 0.25 }],
+		"Killing Stoop": [{ "dmg": 725.0 }, { "twoToughest": true }],
+		"Marching Song": [{ "field": { "turretRate": 0.25 } }, { "fieldW": 4.0 }],
+		"Drumstick": [{ "pierce": 4.0 }, { "rate": 1.25 }],
+		"Reveille": [{ "horn": 14.0 }, {}],
+		"Stamping Feet": [{ "dmg": 154.0 }, { "on": { "stun": 2.0, "drag": 1.0 } }],
+		"Snare Strings": [{ "rate": 1.2 }, { "mult": 1.15 }],
+		"Battle Cry": [{ "dmg": 80.0 }, { "on": { "drag": 5.0 } }],
+		"Long Roll": [{ "horn": 30.0 }, { "on": { "stun": 4.0 } }],
+		"Victory March": [{ "repair": 0.1 }, { "draw": 2.0 }],
+		# Coldharrow
+		"Rime Sprayer": [{ "dmg": 10.0 }, { "nth": { "every": 5.0, "on": { "chill": 2.0 } } }],
+		"Snow Mortar": [{ "splashX": 1.3 }, { "vsStuck": 2.0 }],
+		"Pick Thrower": [{ "dmg": 12.5 }, { "stock": [{ "at": 20.0, "fx": { "sps": 7.2 } }, { "at": 10.0, "fx": { "sps": 5.6 } }] }],
+		"Assay Tower": [{ "delve": [{ "n": 4.0, "lvl": 1.0 }] }, { "delve": [{ "n": 10.0, "lvl": 2.0 }, { "n": 4.0, "lvl": 1.0 }] }],
+		"Winding Engine": [{ "winch": { "every": 9.0, "n": 2.0 } }, { "winchOn": { "undertow": 2.0 } }],
+		"Frost Lance": [{ "range": 6.0 }, { "pierce": 4.0 }],
+		"Blast Crew": [{ "perHit": 0.15 }, { "splashX": 1.3 }],
+		"Motherlode": [{ "pierce": 5.0 }, { "lode": 0.015 }],
+		"Donkey Engine": [{ "donkey": 12.0 }, { "dmg": 25.0 }],
+		"Frost Nozzle": [{ "mult": 1.1 }, { "nth": { "every": 4.0, "on": { "chill": 2.0 } } }],
+		"Snow Chains": [{ "mult": 1.2, "stock": [{ "at": 10.0, "fx": { "mult": 1.45 } }] }, { "stock": [{ "at": 20.0, "fx": { "mult": 1.7 } }, { "at": 10.0, "fx": { "mult": 1.45 } }] }],
+		"Pressure Valve": [{ "valveS": 8.0 }, { "valve": 1.0 }],
+		"Cold Storage": [{ "bank": 8.0 }, { "comeback": true }],
+		"Ice Lens": [{ "lensOn": { "chill": 1.0 } }, { "iceEvery": 6.0 }],
+		"Miner's Lamp": [{ "mult": 1.1 }, { "reach": 2.0 }],
+		"Cold Front": [{ "dmg": 120.0 }, { "on": { "chill": 3.0 } }],
+		"Snowball": [{ "dmg": 225.0 }, { "delve": [{ "n": 4.0, "ice": 3.0 }] }],
+		"Dig In": [{ "gainAff": 4.0 }, { "draw": 1.0 }],
+		"Rockfall": [{ "dmg": 182.0 }, { "delve": [{ "n": 4.0, "dmgX": 3.0 }] }],
+		"Snow Blind": [{ "dmg": 40.0 }, { "delve": [{ "n": 4.0, "on": { "chill": 3.0 } }] }],
+		"Rum Ration": [{ "repair": 0.15, "delve": [{ "n": 5.0, "repair": 0.3 }] }, { "delve": [{ "n": 3.0, "repair": 0.3 }] }],
+		"Avalanche": [{ "dmg": 126.0, "perOther": 42.0 }, { "on": { "chill": 2.0 } }],
+		"Payday": [{}, { "delve": [{ "n": 4.0, "draw": 3.0 }] }],
+		"Long Winter": [{ "fieldW": 4.0 }, { "field": { "iceLonger": 3.0, "midIce": 1.0 } }],
+		"Cold Weld": [{ "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.75 } } }, { "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 2.0 } } }],
+		"White Silence": [{ "delve": [{ "n": 20.0, "ice": 6.0 }] }, { "delve": [{ "n": 15.0, "ice": 6.0 }] }],
+		"Shift Change": [{ "shiftMore": 1.0 }, { "shiftDisc": 1.0 }],
+		"Hazard Pay": [{ "hazard": 4.0 }, {}],
+		"Ice Sheet": [{ "last": 14.0 }, { "zone": { "on": { "chill": 3.0 }, "dps": 16.8 } }],
+		"Frost Pit": [{ "spikes": 750.0 }, { "last": 7.0 }],
+		"Loose Scree": [{ "last": 12.0 }, { "rubbleOn": { "chill": 1.0 } }],
+		"Powder Store": [{ "powder": 3000.0 }, {}],
+		"Toll Gate": [{ "gate": 6.0 }, { "spikes": 900.0 }],
+		"Twin Pump": [{ "spikes": 1350.0 }, { "last": 7.0 }],
+		"Open Shaft": [{ "last": 12.0 }, {}],
+		"Runaway Cart": [{ "spikes": 900.0 }, { "burstEvery": 6.0 }],
+		"Cold Cairn": [{ "last": 14.0 }, { "cairnR": 4.0 }],
+		"Ice House": [{ "last": 14.0 }, { "loss": 0.25 }],
+		"Strongroom": [{ "strong": 0.03 }, { "strongS": 10.0 }],
+		"Company Store": [{ "last": 18.0 }, { "store": 1.5 }],
 	}
 	RANK_COST = {
 		"Leviathan Ballista": [null, 2.0],
@@ -396,6 +645,15 @@ static func boot() -> void:
 		"Tinker's Bench": [null, 0.0],
 		"Ember Vault": [2.0, 2.0],
 		"Sun Altar": [4.0, 4.0],
+		"Moonwheel": [4.0, 4.0],
+		"Mother Oak": [4.0, 4.0],
+		"False Floor": [null, 0.0],
+		"Long Echo": [0.0],
+		"Overwind": [null, 0.0],
+		"Long Lease": [null, 0.0],
+		"Reveille": [null, 0.0],
+		"Payday": [0.0, 0.0],
+		"Hazard Pay": [null, 0.0],
 	}
 	RANKED = {}
 	for name in J.keys(FX):
@@ -496,19 +754,19 @@ static func boot() -> void:
 # type Modes = NonNullable<SpellFx['choose']>;
 
 static func tide_choice(dmg: float, seek_disc = null) -> Array:
-	return [{ "label": "Seek a Water turret", "seek": { "k": "turret", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Seek a Water spell", "seek": { "k": "spell", "el": "Water" }, "seekDisc": seek_disc }, { "label": ("Every Soaked enemy: " + J.s(dmg) + " damage"), "all": true, "soakedOnly": true, "dmg": dmg }]
+	return [{ "label": "Take a Water turret from your deck", "seek": { "k": "turret", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Take a Water spell from your deck", "seek": { "k": "spell", "el": "Water" }, "seekDisc": seek_disc }, { "label": ("Every Soaked enemy: " + J.s(dmg) + " damage"), "all": true, "soakedOnly": true, "dmg": dmg }]
 
 
 static func stoke_choice(dmg: float, seek_disc = null) -> Array:
-	return [{ "label": "Stoke", "stoke": true }, { "label": "Seek a Fire turret", "seek": { "k": "turret", "el": "Fire" }, "seekDisc": seek_disc }, { "label": ("Every Burning enemy: " + J.s(dmg) + " damage"), "all": true, "burningOnly": true, "dmg": dmg }]
+	return [{ "label": "Stoke 3× your next card", "stoke": true }, { "label": "Take a Fire turret from your deck", "seek": { "k": "turret", "el": "Fire" }, "seekDisc": seek_disc }, { "label": ("Every Burning enemy: " + J.s(dmg) + " damage"), "all": true, "burningOnly": true, "dmg": dmg }]
 
 
 static func hedge_choice(hp: float, thorns: float) -> Array:
-	return [{ "label": "Raise a hedge across the road", "hedge": { "hp": hp, "thorns": thorns } }, { "label": "Seek a Trap", "seek": { "k": "fort" } }]
+	return [{ "label": "Raise a hedge across the road", "hedge": { "hp": hp, "thorns": thorns } }, { "label": "Take a Trap from your deck", "seek": { "k": "fort" } }]
 
 
 static func req_choice(seek_disc: float) -> Array:
-	return [{ "label": "Seek a turret", "seek": { "k": "turret" }, "seekDisc": seek_disc }, { "label": "Seek a Trap", "seek": { "k": "fort" }, "seekDisc": seek_disc }, { "label": "Seek a spell", "seek": { "k": "spell" }, "seekDisc": seek_disc }]
+	return [{ "label": "Take a turret from your deck", "seek": { "k": "turret" }, "seekDisc": seek_disc }, { "label": "Take a Trap from your deck", "seek": { "k": "fort" }, "seekDisc": seek_disc }, { "label": "Take a spell from your deck", "seek": { "k": "spell" }, "seekDisc": seek_disc }]
 
 
 # a rank's effect multiplier (Traps that work at ×1.5 or ×2)
@@ -516,12 +774,28 @@ static func req_choice(seek_disc: float) -> Array:
 
 ## The cards of the first n realms (packs, the offer and the deck only show realms you've reached).
 static func cards_in(realms: float) -> Array:
-	return CARDS.filter(func(c): return ((not c.get("token")) and (REALMS.find(c.collection) < realms)))
+	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (not (Siege.one_pace and newer(c))) and (REALMS.find(c.collection) < realms)))
+
+
+## Cards the web game never had: its recordings know nothing of them.
+static func newer(c: Dictionary) -> bool:
+	return J.t(c.get("since")) or c.collection == "coldharrow"
+
+
+## The cards that come with a hero who is bought.
+static func of_hero(id: String) -> Array:
+	return CARDS.filter(func(c): return c.get("hero") == id)
 
 
 ## Does a card count as this element (a fused card can count as two)?
 static func has_el(name: String, el: String) -> bool:
 	return (J.g(CARD.get(name), "element") == el) or (J.g(CARD.get(name), "element2") == el)
+
+
+## What a card looks and sounds like. Coldharrow's cards are Water, but of ice.
+static func look(name: String) -> String:
+	var c = CARD.get(name)
+	return "Frost" if J.g(c, "collection") == "coldharrow" and J.g(c, "element") == "Water" else element_of(name)
 
 
 static func is_water(name: String) -> bool:
@@ -534,7 +808,7 @@ static func element_of(name: String) -> String:
 
 ## A damage spell: it hits for damage itself, over time (rain) or per Affinity (what Standing Orders holds back).
 static func deals_damage(f) -> bool:
-	return (J.g(f, "k") == "spell") and (not (not ((f.get("dmg") or (f.get("rain") != null)) or f.get("perAff"))))
+	return (J.g(f, "k") == "spell") and (not (not ((f.get("dmg") or (f.get("rain") != null)) or f.get("perAff") or f.get("muster"))))
 
 
 # ---------------- ranks (SPEC Appendix C) ----------------
@@ -544,7 +818,7 @@ static func deals_damage(f) -> bool:
 ## A card's behaviour at a rank (1 to 3).
 static func ranked_fx(name: String, rank = null):
 	if rank == null: rank = 1.0
-	return J.nnf(J.at(RANKED.get(name), (maxf(1.0, minf(3.0, rank)) - 1.0)), func(): return FX.get(name))
+	return J.nnf(J.at(RANKED.get(name) if Siege.one_pace or not Fire.cards.has(name) else Fire.cards[name], (maxf(1.0, minf(3.0, rank)) - 1.0)), func(): return FX.get(name))
 
 
 ## A card's printed cost at a rank.

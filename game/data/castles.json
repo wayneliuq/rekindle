@@ -89,5 +89,33 @@
  {
   "collection": "thornmarch",
   "name": "The Bounds"
+ },
+ {
+  "collection": "coldharrow",
+  "name": "Coldgate"
+ },
+ {
+  "collection": "coldharrow",
+  "name": "Highseam"
+ },
+ {
+  "collection": "coldharrow",
+  "name": "Adit Hold"
+ },
+ {
+  "collection": "coldharrow",
+  "name": "Cairnwick"
+ },
+ {
+  "collection": "coldharrow",
+  "name": "The Lamp Room"
+ },
+ {
+  "collection": "coldharrow",
+  "name": "Snowmoor"
+ },
+ {
+  "collection": "coldharrow",
+  "name": "Last Shaft"
  }
 ]

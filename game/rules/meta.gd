@@ -14,6 +14,8 @@ static var THEMES: Array
 ## Ten packs at once cost nine.
 static var PACK_BUNDLE: float
 static var BUNDLE_FREE: float
+## Free packs for the first win over each realm boss.
+const BOSS_PACKS := 10.0
 static var SHARD_VALUE: Dictionary
 static var RARITY_FACTOR: Dictionary
 # ---------------- rotating offer ----------------
@@ -37,7 +39,7 @@ static func boot() -> void:
 	PACK_SIZE = 4.0
 	PITY_RARE = 10.0
 	ODDS = [["Common", 0.68], ["Uncommon", 0.26], ["Rare", 0.06]]
-	THEMES = [{ "id": "rising-tide", "name": "Rising Tide", "blurb": "Vaelbrine", "has": func(c): return (c.collection == "vaelbrine"), "realm": 1.0 }, { "id": "firebreak", "name": "Firebreak", "blurb": "Vulkrave", "has": func(c): return ((c.collection == "vulkrave") or (not (not c.get("shared")))), "realm": 2.0 }, { "id": "long-furrow", "name": "The Long Furrow", "blurb": "Thornmarch", "has": func(c): return ((c.collection == "thornmarch") or (not (not c.get("shared")))), "realm": 3.0 }]
+	THEMES = [{ "id": "rising-tide", "name": "Rising Tide", "blurb": "Vaelbrine", "has": func(c): return (c.collection == "vaelbrine"), "realm": 1.0 }, { "id": "firebreak", "name": "Firebreak", "blurb": "Vulkrave", "has": func(c): return ((c.collection == "vulkrave") or (not (not c.get("shared")))), "realm": 2.0 }, { "id": "long-furrow", "name": "The Long Furrow", "blurb": "Thornmarch", "has": func(c): return ((c.collection == "thornmarch") or (not (not c.get("shared")))), "realm": 3.0 }, { "id": "deep-seam", "name": "Deep Seam", "blurb": "Coldharrow", "has": func(c): return ((c.collection == "coldharrow") or (not (not c.get("shared")))), "realm": 4.0 }]
 	PACK_BUNDLE = 10.0
 	BUNDLE_FREE = 1.0
 	SHARD_VALUE = { "Common": 1.0, "Uncommon": 3.0, "Rare": 10.0 }
@@ -63,7 +65,7 @@ static func boot() -> void:
 #   /** permanent rank per card, 1 to 3 */ ranks: Record<string, number>;
 #   shards: number;
 #   /** packs opened per theme since the last Rare in it */ dry: Record<string, number>;
-#   packs: number; freePack: boolean;
+#   packs: number; freePack: boolean; /** free packs won from realm bosses, not opened yet */ wonPacks: number; /** how many of them hold a sure Rare */ rarePacks: number;
 #   /** the deck for the next siege (30 cards) */ deck: string[];
 #   offer: { day: string; cards: { name: string; price: number; sold: boolean }[] } | null;
 #   skills: Record<string, number>; paidRespecs: number; freeRespec: boolean;
@@ -87,6 +89,8 @@ static func new_meta() -> Dictionary:
 		"dry": {},
 		"packs": 0.0,
 		"freePack": false,
+		"wonPacks": 0.0,
+		"rarePacks": 0.0,
 		"deck": J.slice(Cards.STARTER_DECK),
 		"offer": null,
 		"skills": {},
@@ -123,6 +127,11 @@ static func theme_complete(m: Dictionary, theme: String) -> bool:
 
 static func has_line(m: Dictionary, name: String) -> bool:
 	return m.bloodlines.has(name)
+
+
+## Packs that can be opened now for nothing: the gift of the first castle and those won from realm bosses.
+static func free_packs(m: Dictionary) -> float:
+	return m.wonPacks + (1.0 if m.freePack else 0.0)
 
 
 ## Price of n packs (Shard Hoarder: +15%).
@@ -267,6 +276,52 @@ static func deck_problems(m: Dictionary, deck: Array):
 		if n.get(c) > (m.owned.get(c) if m.owned.get(c) != null else 0.0):
 			return "Your deck has more copies of " + c + " than you own (" + J.s((m.owned.get(c) if m.owned.get(c) != null else 0.0)) + ")."
 	return null
+
+
+# ---------------- heroes ----------------
+const HERO_PRICE := 3000.0  ## a hero with one of each of their cards
+const SET_PRICE := 500.0  ## one more of each
+
+## The heroes who can be bought: everyone who comes from no realm.
+static func for_sale() -> Array:
+	return J.data("heroes.json").filter(func(h): return h.get("pack"))
+
+
+static func has_hero(m: Dictionary, id: String) -> bool:
+	return m.get("joined", []).has(id)
+
+
+## What the next thing in a hero's pack costs: the hero, then a second and a third set of the cards; 0 when there is nothing left.
+static func hero_price(m: Dictionary, id: String) -> float:
+	if not has_hero(m, id): return HERO_PRICE
+	return SET_PRICE if Cards.of_hero(id).any(func(c): return J.nn(m.owned.get(c.name), 0.0) < Num.N.maxCopies) else 0.0
+
+
+## The hero joins (the first time) and one of each card is added. The caller takes the Sparks.
+static func buy_hero(m: Dictionary, id: String) -> void:
+	if not has_hero(m, id): J.dflt(m, "joined", []).append(id)
+	for c in Cards.of_hero(id): m.owned[c.name] = minf(Num.N.maxCopies, J.nn(m.owned.get(c.name), 0.0) + 1.0)
+
+
+## Every card a deck can be built from: the realms reached, and the cards of the heroes who joined.
+static func pool(m: Dictionary) -> Array:
+	return Cards.cards_in(m.realms) + Cards.CARDS.filter(func(c): return c.get("hero") and has_hero(m, c.hero))
+
+
+## The spells and equips a hero takes along: one of each per rank, and no copy that the deck already uses.
+static func kit(m: Dictionary, id: String, rank: int, deck: Array) -> Array:
+	return fit_kit(m, J.nn(J.g(m.get("kits"), id), []), rank, deck)
+
+
+static func fit_kit(m: Dictionary, names: Array, rank: int, deck: Array) -> Array:
+	var room := { "spell": Heroes.slots(rank), "equip": Heroes.slots(rank) }
+	var out := []
+	for n in names:
+		var row := Heroes.fits(n)
+		if not row or room[row] <= 0 or deck.count(n) + out.count(n) >= J.nn(m.owned.get(n), 0.0): continue
+		room[row] -= 1
+		out.append(n)
+	return out
 
 
 # ---------------- skill tree ----------------

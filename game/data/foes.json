@@ -173,7 +173,7 @@
   "boss": false,
   "lore": [
    "Baked in the temple kilns until hard as iron.",
-   "Scorch strips their glaze away.",
+   "Fire strips their glaze away.",
    "They march in perfect lines.",
    "Their faces are temple masks.",
    "Steam cracks them open."
@@ -447,6 +447,156 @@
    "His hedges stop shots; cut them down.",
    "He was kindled to keep the bounds forever.",
    "Beyond him, the next realm waits."
+  ]
+ },
+ {
+  "id": "cld:mob",
+  "realm": 3,
+  "name": "Picksman",
+  "tag": "The night shift, still digging",
+  "trait": "No tricks. Just many.",
+  "boss": false,
+  "lore": [
+   "They went in at dusk and dusk never ended.",
+   "The picks are sharper than they were.",
+   "They nod to each other as they pass.",
+   "Snow does not melt on them.",
+   "They were owed a week's pay."
+  ]
+ },
+ {
+  "id": "cld:swift",
+  "realm": 3,
+  "name": "Pit Hound",
+  "tag": "Ratters loosed from the shafts",
+  "trait": "Swift: runs past turrets to your fortress.",
+  "boss": false,
+  "lore": [
+   "Bred small, for the low galleries.",
+   "They remember the rats.",
+   "They come down the slope without touching half of it.",
+   "A frozen one still growls.",
+   "They only ever answered to one whistle."
+  ]
+ },
+ {
+  "id": "cld:arm",
+  "realm": 3,
+  "name": "Propman",
+  "tag": "He carries the roof with him",
+  "trait": "Armoured: stops Pierce shots.",
+  "boss": false,
+  "lore": [
+   "Four inches of oak and an iron band.",
+   "He holds up a ceiling that is no longer there.",
+   "Arrows stick in the timber and stay.",
+   "He leans into the hill.",
+   "If he ever puts it down, stand back."
+  ]
+ },
+ {
+  "id": "cld:ranged",
+  "realm": 3,
+  "name": "Shotfirer",
+  "tag": "Short fuses, long memory",
+  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
+  "boss": false,
+  "lore": [
+   "He used to shout a warning.",
+   "The cartridges are damp. Most of them.",
+   "He throws underarm, to be polite.",
+   "He counts under his breath.",
+   "He has nine fingers left and is proud of it."
+  ]
+ },
+ {
+  "id": "cld:roped",
+  "realm": 3,
+  "name": "Roped Miner",
+  "tag": "Three to a rope",
+  "trait": "Roped: three on one rope split the damage they take, and a status on one goes to all three.",
+  "boss": false,
+  "lore": [
+   "You rope up so nobody goes missing.",
+   "Nobody has gone missing.",
+   "What one feels, they all feel.",
+   "The knots were tied by a careful man.",
+   "Chill one and you have chilled the lot."
+  ]
+ },
+ {
+  "id": "The Cage",
+  "realm": 3,
+  "name": "The Cage",
+  "tag": "the pit lift that still runs",
+  "trait": "Huge health. Every 12s, The Cage stops and lets 2 miners off.",
+  "boss": true,
+  "lore": [
+   "Rated for twelve men. Nobody counts any more.",
+   "The rope was cut in 951. The Cage did not notice.",
+   "Ring once for up. Ring twice for the other thing.",
+   "Everyone who rode down got out eventually.",
+   "It still smells of lamp oil."
+  ]
+ },
+ {
+  "id": "The Drift",
+  "realm": 3,
+  "name": "The Drift",
+  "tag": "the snow that walks",
+  "trait": "Huge health. Every 15s, buries the nearest turret in snow. That turret fires half as fast for 8s.",
+  "boss": true,
+  "lore": [
+   "It came down in the first winter and never stopped coming.",
+   "There is a village somewhere inside.",
+   "You can hear a church bell when it leans.",
+   "Burn does more than arrows here.",
+   "It has never once hurried."
+  ]
+ },
+ {
+  "id": "Auger",
+  "realm": 3,
+  "name": "Auger",
+  "tag": "the driller",
+  "trait": "Armoured. Drills through frozen enemies in the way, but gets Stun 3s each time.",
+  "boss": true,
+  "lore": [
+   "He was hired to find the bottom.",
+   "He took the drill to bed with him.",
+   "Ice is only soft rock, he says.",
+   "The bit jams when the ice is thick. Hit him then.",
+   "He is still looking for the bottom."
+  ]
+ },
+ {
+  "id": "The Day Shift",
+  "realm": 3,
+  "name": "The Day Shift",
+  "tag": "three who never clocked off",
+  "trait": "Three at once, Roped. Whoever falls is pulled back up after 10s, unless all three are down.",
+  "boss": true,
+  "lore": [
+   "One rope, three men, no arguments.",
+   "They come in on time every morning. It is always morning.",
+   "If one goes down, the other two pull.",
+   "Take them all at once or not at all.",
+   "Nobody ever relieved them."
+  ]
+ },
+ {
+  "id": "The Pitreeve",
+  "realm": 3,
+  "name": "The Pitreeve",
+  "tag": "overseer of the fells",
+  "trait": "Huge health. Every 20s, his bell calls 3 miners up out of the road, and 5 once he is below half health.",
+  "boss": true,
+  "lore": [
+   "He kept the books. Every name is in them.",
+   "The bell is for the shift. The shift is everyone.",
+   "He has never docked a man for dying.",
+   "He was kindled to keep the mine open.",
+   "Under the last seam there is another door."
   ]
  }
 ]

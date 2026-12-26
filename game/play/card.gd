@@ -12,10 +12,10 @@ var _sig := ""
 var _foil: Foil
 
 
-static func small(name: String, cost: String, chips: Array, width := 250.0) -> CardFace:
+static func small(name: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
 	var c := CardFace.new()
 	c.set_width(width)
-	c.show_card({ "name": name, "cost": cost, "chips": chips })
+	c.show_card({ "name": name, "cost": cost, "chips": chips, "imbued": imbued })
 	return c
 
 
@@ -53,6 +53,7 @@ func _draw() -> void:
 	var kind: String = card.get("type", "Spell")
 	var edge: Color = Look.TYPE_COLOR.get(kind, Look.BRONZE)
 	var shade := Color(0.5, 0.52, 0.58) if data.get("poor") else Color.WHITE
+	if data.get("imbued"): draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, int(23 * u)), Rect2(Vector2.ZERO, size).grow(5 * u))
 	if data.get("mark"): draw_style_box(Look.box(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
 	var rim := edge.darkened(0.6) if Foil.tier(data.name) > Foil.METAL else edge  # a foil has its own colours there; the bar under the picture keeps the type's
 	draw_style_box(Look.box(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
@@ -75,7 +76,7 @@ func _draw() -> void:
 
 func _name(r: Rect2, u: float, shade: Color) -> void:
 	var fs := int(30 * u)
-	var words: String = data.name
+	var words: String = ("Imbued " if data.get("imbued") else "") + data.name
 	var lines := PackedStringArray([words])
 	if Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x:
 		var best := INF
@@ -118,7 +119,7 @@ func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, most
 
 
 ## Copies of one card as a small pile: at most five edges, and how many there are when that is more than one.
-static func pile(name: String, cost: String, chips: Array, n: int, press: Callable, width := 176.0) -> Button:
+static func pile(name: String, cost: String, chips: Array, n: int, press: Callable, width := 176.0, imbued := false) -> Button:
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = FOCUS_NONE
@@ -126,7 +127,7 @@ static func pile(name: String, cost: String, chips: Array, n: int, press: Callab
 	b.pressed.connect(press)
 	var seen := mini(n, 5)
 	for k in seen:
-		var c := small(name, cost, chips, width)
+		var c := small(name, cost, chips, width, imbued)
 		c.position = Vector2(14.0 * k, 22.0 + 6.0 * (seen - 1 - k))
 		b.add_child(c)
 	var wide := width + 14.0 * (seen - 1)
@@ -142,7 +143,7 @@ static func pile(name: String, cost: String, chips: Array, n: int, press: Callab
 
 
 ## The whole card in its frame. `tapped` gets a tapped keyword.
-static func whole(s: Dictionary, name: String, cost: String, width: float, tapped: Callable) -> Control:
+static func whole(s: Dictionary, name: String, cost: String, width: float, tapped: Callable, own := {}) -> Control:
 	var u := width / WHOLE.x
 	var card: Dictionary = Cards.CARD.get(name, {})
 	var root := Control.new()
@@ -157,8 +158,7 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	pic.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(pic)
 	var frame := TextureRect.new()
-	var element: String = card.get("element", "Neutral")
-	frame.texture = Art.frame(element)
+	frame.texture = Art.frame(Cards.look(name))
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	frame.size = WHOLE * u
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
@@ -173,9 +173,16 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		root.add_child(l)
 	put.call(Look.label(cost, int(118 * u), Color("2a1706"), Look.bold), Rect2(30, 60, 200, 140))
-	put.call(Look.label(name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
-	put.call(Look.label(Words.type_line(s, name), int(36 * u), Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE), Look.bold), Rect2(140, 928, 692, 48))
-	var text := Words.now_text(s, name)
+	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
+	var line := Words.type_line(s, name)
+	var color: Color = Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE)
+	if tapped.is_valid() and Words.meaning(card.get("type", "")):  # a Trap or a Monument explains itself
+		var kind := Look.rich("[center][b][url=%s]%s[/url][/b][/center]" % [card.type, line], int(36 * u), color, tapped)
+		kind.position = Vector2(140, 926) * u
+		kind.size = Vector2(692, 52) * u
+		root.add_child(kind)
+	else: put.call(Look.label(line, int(36 * u), color, Look.bold), Rect2(140, 928, 692, 48))
+	var text := Words.now_text(s, name, -1.0, own)
 	# the rules text, as large as fits: wide above the scrolls in the corners, or narrow and down between them
 	var fit := words_fit(text, u)
 	var rules := Look.rich("[center]" + Words.rules(text, fit.size) + "[/center]", fit.size, Look.PAPER, tapped)
@@ -205,8 +212,9 @@ static func words_fit(text: String, u: float) -> Dictionary:
 
 ## One card's page: the whole cards of `among` to slide through, then the numbers and ranks of the one in front. `cost` gives the cost
 ## of the card at a place, `named` its name, `go` opens the page of another place.
-static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Callable, cost: Callable, tapped: Callable, go: Callable) -> void:
-	sheet.cards(among, at, func(i: int) -> Control: return whole(s, named.call(i), cost.call(i), CardFan.WIDE, tapped), go)
+static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Callable, cost: Callable, tapped: Callable, go: Callable, own := Callable()) -> void:
+	sheet.cards(among, at, func(i: int) -> Control: return whole(s, named.call(i), cost.call(i), CardFan.WIDE, tapped, own.call(i) if own else {}), go)
+	var card: Dictionary = own.call(at) if own else {}
 	var name: String = named.call(at)
 	var more := PanelContainer.new()
 	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color.TRANSPARENT, 0, 24, 28))
@@ -217,12 +225,15 @@ static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Call
 	var chips := HBoxContainer.new()
 	chips.alignment = BoxContainer.ALIGNMENT_CENTER
 	chips.add_theme_constant_override("separation", 34)
-	for c in Words.chips(s, name):
+	for c in Words.chips(s, name, -1.0, card):
 		var one := HBoxContainer.new()
 		one.add_child(Look.icon(c.icon, 46))
 		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
 		chips.add_child(one)
 	v.add_child(chips)
+	for l in Imbue.lines(s, card):
+		var says := Look.rich(Words.rules(l[1], 36), 36, Look.GOLD, tapped)
+		v.add_child(Parts.line([Look.icon(l[0], 40), Parts.grow(says)]))
 	for r in [2.0, 3.0]:
 		var line := Words.rank_line(s, name, r)
 		if line: v.add_child(Look.rich("[b]Rank %d[/b]  %s" % [r, Words.icons(line, 34)], 34, Look.PAPER if Words.rank_of(s, name) >= r else Look.DIM))

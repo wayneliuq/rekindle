@@ -11,7 +11,8 @@
    "Moves": "Walks up the road to meet the wave.",
    "Attack": "Hits every enemy nearby with a sweep of the lantern: Soak 2.",
    "Trait": "Holds up to 3 enemies in place.",
-   "Health": "Badly hurt, Tallis walks home to rest. At 0% Tallis sits out until the next wave."
+   "Mana": "1 every 8s, for the spells Tallis brings along.",
+   "Health": "Badly hurt, Tallis flies home as a light to rest. At 0% Tallis sits out until the next wave."
   },
   "skills": [
    {
@@ -27,7 +28,7 @@
    {
     "rank": 3,
     "name": "Riptide Hook",
-    "text": "Every third sweep gives Undertow 2."
+    "text": "Every third sweep pulls enemies back 30% of the path."
    },
    {
     "rank": 4,
@@ -59,7 +60,8 @@
    "Moves": "Follows the wave from behind your turrets, and steps back when enemies come close.",
    "Attack": "Lobs molten glass at the toughest enemy, until that enemy falls: Burn 1.",
    "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
-   "Health": "Badly hurt, Brask walks home to rest. At 0% Brask sits out this wave and the next."
+   "Mana": "1 every 7s, for the spells Brask brings along.",
+   "Health": "Badly hurt, Brask flies home as a light to rest. At 0% Brask sits out this wave and the next."
   },
   "skills": [
    {
@@ -92,6 +94,554 @@
    "arrive": "Hold still. Glass sets better when the target doesn't wriggle.",
    "quip": "Big one! Finally, something worth the heat.",
    "home": "Furnace is out. Back in a bit, don't touch my pipes."
+  }
+ },
+ {
+  "id": "nye",
+  "name": "Nye",
+  "tag": "Barefoot Hedge-Layer",
+  "collection": "thornmarch",
+  "role": "Raises a hedge across the road",
+  "unlock": "Beat Solmara",
+  "deed": "Stop enemies with the hedge",
+  "kit": {
+   "Moves": "Walks to your first turret and stays with the hedge. Sent elsewhere, Nye raises a new one there.",
+   "Attack": "Pricks every enemy nearby.",
+   "Trait": "The hedge stops enemies, gives them Thorns 1 and Grows each wave Nye stays. A broken hedge comes back with the next wave, small again.",
+   "Mana": "1 every 6s, for the spells Nye brings along.",
+   "Health": "Badly hurt, Nye flies home as a light to rest. At 0% Nye sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Deep Roots",
+    "text": "A broken hedge comes back with half its growth."
+   },
+   {
+    "rank": 2,
+    "name": "Windbreak",
+    "text": "Turrets near Nye take 30% less damage."
+   },
+   {
+    "rank": 3,
+    "name": "Good Soil",
+    "text": "Every 3 waves Nye stays, turrets and Traps nearby gain Grows and 1 extra wave of growth."
+   },
+   {
+    "rank": 4,
+    "name": "Cuttings",
+    "text": "When Nye moves on, the old hedge stands for 3 more waves."
+   },
+   {
+    "rank": 5,
+    "name": "Old Growth",
+    "text": "Once per castle, when a boss reaches the hedge, the hedge can't break for 10s and gives Thorns 10."
+   }
+  ],
+  "lines": {
+   "arrive": "Mind your feet. No, really, mind them, I've just planted there.",
+   "quip": "Go round? There is no round.",
+   "home": "Only a scratch. Water the hedge while I'm gone.",
+   "fall": "The roots are still down there. Roots are patient."
+  }
+ },
+ {
+  "id": "garrow",
+  "name": "Garrow",
+  "tag": "Half-Deaf Sapper",
+  "collection": "landless",
+  "pack": "Powder and Fuse",
+  "role": "Lays charges beside your Traps",
+  "unlock": "In Packs",
+  "deed": "Hit enemies with charges",
+  "kit": {
+   "Moves": "Walks ahead of the wave to the next Trap, and backs off when enemies come close.",
+   "Attack": "Lays a charge on the road every 4s, up to 5. An enemy who steps on one sets off a blast.",
+   "Trait": "Charges stay on the road between waves.",
+   "Mana": "1 every 7s, for the spells Garrow brings along.",
+   "Health": "Badly hurt, Garrow flies home as a light to rest. At 0% Garrow sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Short Fuse",
+    "text": "A Trap set near Garrow activates 1 wave sooner."
+   },
+   {
+    "rank": 2,
+    "name": "Packed Powder",
+    "text": "A charge near a Trap also gives that Trap's statuses."
+   },
+   {
+    "rank": 3,
+    "name": "Leftovers",
+    "text": "A Trap that runs out leaves 3 charges behind."
+   },
+   {
+    "rank": 4,
+    "name": "Chain Blast",
+    "text": "Charges that lie together go off one after another, each 25% stronger than the last."
+   },
+   {
+    "rank": 5,
+    "name": "Last Fuse",
+    "text": "Once per castle, when a boss reaches the middle of the road, every charge and Burst Trap goes off for triple damage."
+   }
+  ],
+  "lines": {
+   "arrive": "Eh? Speak up. Oh, a siege. Lovely. Where do you want the holes?",
+   "quip": "Did it go off? I felt it go off.",
+   "home": "Out of fuse. Nobody touch the round ones.",
+   "fall": "Quiet, isn't it? It's always quiet."
+  }
+ },
+ {
+  "id": "vesper",
+  "name": "Vesper",
+  "tag": "Exiled Bell-Ringer",
+  "collection": "landless",
+  "pack": "The Ninth Bell",
+  "role": "Repeats your spells",
+  "unlock": "In Packs",
+  "deed": "Cast spells",
+  "kit": {
+   "Moves": "Stands behind your first turret, where the bell reaches the most enemies.",
+   "Attack": "Tolls every 3s and hits every enemy in a wide circle.",
+   "Trait": "Each aimed spell you cast also lands around Vesper, for 30% damage.",
+   "Mana": "1 every 5s, for the spells Vesper brings along.",
+   "Health": "Badly hurt, Vesper flies home as a light to rest. At 0% Vesper sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Resonance",
+    "text": "Once a wave, a spell that would break your Chain doesn't."
+   },
+   {
+    "rank": 2,
+    "name": "Low Bell",
+    "text": "The bell gives Drag 1."
+   },
+   {
+    "rank": 3,
+    "name": "Overtone",
+    "text": "Repeated spells also give their statuses."
+   },
+   {
+    "rank": 4,
+    "name": "Full Peal",
+    "text": "Every 5th spell you cast is repeated at full damage."
+   },
+   {
+    "rank": 5,
+    "name": "The Ninth Bell",
+    "text": "Once per castle, when a boss comes near Vesper, your last 3 aimed spells land there again."
+   }
+  ],
+  "lines": {
+   "arrive": "I rang the bell for Osk when they said not to. I would ring it again.",
+   "quip": "And again.",
+   "home": "My ears need a moment. The rest of me needs two.",
+   "fall": "Listen. There. That was the last of it."
+  }
+ },
+ {
+  "id": "pell",
+  "name": "Pell",
+  "tag": "Undying Footman",
+  "collection": "landless",
+  "pack": "House Silver",
+  "role": "Falls and gets up stronger",
+  "unlock": "In Packs",
+  "deed": "Get up after a fall",
+  "kit": {
+   "Moves": "Runs up the road to meet the wave.",
+   "Attack": "Fights one enemy at a time with fast blows.",
+   "Trait": "Gets up 6s after every fall and hits 20% harder each time, until the next wave.",
+   "Mana": "1 every 10s, for the spells Pell brings along.",
+   "Health": "Never rests. Each fall costs your fortress 4% of its health, but never all that is left."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "At Your Service",
+    "text": "The first 2 falls each wave give +1 ◆."
+   },
+   {
+    "rank": 2,
+    "name": "Grudge",
+    "text": "The enemy that knocked Pell down takes 50% more damage from everything."
+   },
+   {
+    "rank": 3,
+    "name": "House Silver",
+    "text": "Shield pays for the fall before your fortress does."
+   },
+   {
+    "rank": 4,
+    "name": "Long Memory",
+    "text": "Half of the strength from falls carries over to the next wave."
+   },
+   {
+    "rank": 5,
+    "name": "Dismissed",
+    "text": "The first time each boss knocks Pell down, that boss loses 10% of its health."
+   }
+  ],
+  "lines": {
+   "arrive": "Good evening. I was told to hold the door. Nobody has told me to stop.",
+   "quip": "After you, sir. I insist.",
+   "home": "",
+   "fall": "Shall I lay for one, then?"
+  }
+ },
+ {
+  "id": "odile",
+  "name": "Odile",
+  "tag": "Disgraced Clockmaker",
+  "collection": "landless",
+  "pack": "Fine Movements",
+  "role": "Copies your best turret",
+  "unlock": "In Packs",
+  "deed": "Fire the clockwork",
+  "kit": {
+   "Moves": "Walks to your highest-level turret and never leaves its side.",
+   "Attack": "Sets down a clockwork that copies your highest-level turret at 40% strength, equips included.",
+   "Trait": "Sent elsewhere, Odile takes the clockwork along.",
+   "Mana": "1 every 8s, for the spells Odile brings along.",
+   "Health": "Badly hurt, Odile packs up and flies home as a light to rest. At 0% Odile sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Spare Key",
+    "text": "When that turret gains a level, the clockwork attacks twice as fast for 10s."
+   },
+   {
+    "rank": 2,
+    "name": "Tight Spring",
+    "text": "The clockwork copies at 55% strength."
+   },
+   {
+    "rank": 3,
+    "name": "Fine Adjustment",
+    "text": "Every 5th hit of the clockwork deals double damage."
+   },
+   {
+    "rank": 4,
+    "name": "Twin Movement",
+    "text": "The clockwork also copies your second-best turret, at half that strength."
+   },
+   {
+    "rank": 5,
+    "name": "Midnight",
+    "text": "Once per castle, when a boss comes, the clockwork runs at full strength for 12s."
+   }
+  ],
+  "lines": {
+   "arrive": "I told the king his clock was wrong. The king disagreed. The clock did not.",
+   "quip": "Tick. Wait for the other one.",
+   "home": "A spring has gone. Mine, not hers.",
+   "fall": "Stop the pendulum, would you? Somebody should."
+  }
+ },
+ {
+  "id": "marl",
+  "name": "Marl",
+  "tag": "Stubborn Mason",
+  "collection": "landless",
+  "pack": "Lime and Stone",
+  "role": "Mends your turrets",
+  "unlock": "In Packs",
+  "deed": "Bring turrets back to full health",
+  "kit": {
+   "Moves": "Walks to the turret that is hurt most and heals until the work is done.",
+   "Attack": "Never attacks.",
+   "Trait": "Heals 3% each second.",
+   "Mana": "1 every 6s, for the spells Marl brings along.",
+   "Health": "Badly hurt, Marl flies home as a light to rest. At 0% Marl sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Wet Mortar",
+    "text": "The turret Marl works on takes 25% less damage."
+   },
+   {
+    "rank": 2,
+    "name": "Buttress",
+    "text": "A turret Marl brings to full health gets +15% health, up to 3 times."
+   },
+   {
+    "rank": 3,
+    "name": "Good Foundations",
+    "text": "Every 2nd wave, Traps and Monuments near Marl don't lose a wave."
+   },
+   {
+    "rank": 4,
+    "name": "Salvaged Stone",
+    "text": "The first turret that falls each wave gives +3 ◆."
+   },
+   {
+    "rank": 5,
+    "name": "Not Today",
+    "text": "Once per castle, a turret that would fall is back at full health instead."
+   }
+  ],
+  "lines": {
+   "arrive": "Who built this? No, don't tell me. I'll only want to meet them.",
+   "quip": "Hold still, you're a wall.",
+   "home": "Stone waits. I don't bend like I did.",
+   "fall": "Mind the corner. That one's still wet."
+  }
+ },
+ {
+  "id": "dace",
+  "name": "Dace",
+  "tag": "Shameless Smuggler",
+  "collection": "landless",
+  "pack": "False Bottom",
+  "role": "Throws what you discard",
+  "unlock": "In Packs",
+  "deed": "Throw cards",
+  "kit": {
+   "Moves": "Keeps behind your first turret, out of reach.",
+   "Attack": "Throws knives at the closest enemy.",
+   "Trait": "Throws every card you discard at the enemy with the most health, harder for costly cards. The first one each wave is back in your hand with the next wave.",
+   "Mana": "1 every 7s, for the spells Dace brings along.",
+   "Health": "Badly hurt, Dace flies home as a light to rest. At 0% Dace sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Deep Pockets",
+    "text": "The card that comes back costs 1 less."
+   },
+   {
+    "rank": 2,
+    "name": "Marked Cards",
+    "text": "A thrown card also hits 2 enemies close by for half."
+   },
+   {
+    "rank": 3,
+    "name": "Cut the Deck",
+    "text": "The first card you discard each wave gives +1 ◆ more."
+   },
+   {
+    "rank": 4,
+    "name": "Contraband",
+    "text": "A thrown card that costs 4 or more gives Stun 1s."
+   },
+   {
+    "rank": 5,
+    "name": "Clean Getaway",
+    "text": "Once per castle, when a boss comes, Dace throws your whole discard pile. The cards stay there."
+   }
+  ],
+  "lines": {
+   "arrive": "You didn't see me come in. Good. Neither did your guards.",
+   "quip": "Finders, keepers.",
+   "home": "I know a door. Back before you miss me.",
+   "fall": "Check my left pocket. No, the other left."
+  }
+ },
+ {
+  "id": "linnet",
+  "name": "Linnet",
+  "tag": "Unlicensed Apothecary",
+  "collection": "landless",
+  "pack": "Bitter Remedies",
+  "role": "Throws flasks of your last element",
+  "unlock": "In Packs",
+  "deed": "Throw flasks",
+  "kit": {
+   "Moves": "Keeps behind your first turret, out of reach.",
+   "Attack": "Throws a flask every 2.5s that splashes on enemies.",
+   "Trait": "The flask gives what your last card stands for: Soak for Water, Burn for Fire, Thorns for Earth, Drag for the others.",
+   "Mana": "1 every 6s, for the spells Linnet brings along.",
+   "Health": "Badly hurt, Linnet flies home as a light to rest. At 0% Linnet sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Shake Well",
+    "text": "Playing a card makes Linnet throw at once."
+   },
+   {
+    "rank": 2,
+    "name": "Double Dose",
+    "text": "Flasks give 2 stacks."
+   },
+   {
+    "rank": 3,
+    "name": "Mixed Drinks",
+    "text": "Flasks carry your last 2 elements."
+   },
+   {
+    "rank": 4,
+    "name": "House Call",
+    "text": "Every flask heals the turret that is hurt most by 2%."
+   },
+   {
+    "rank": 5,
+    "name": "Kill or Cure",
+    "text": "Once per castle, when a boss comes close, that boss gets Soak 5, Burn 5 and Thorns 5."
+   }
+  ],
+  "lines": {
+   "arrive": "They took the licence. They forgot to take the recipes.",
+   "quip": "Side effects include that.",
+   "home": "Physician, et cetera. Give me a minute.",
+   "fall": "Well. That one didn't work."
+  }
+ },
+ {
+  "id": "wren",
+  "name": "Wren",
+  "tag": "Outlawed Falconer",
+  "collection": "landless",
+  "pack": "Jess and Hood",
+  "role": "Sends a falcon anywhere",
+  "unlock": "In Packs",
+  "deed": "Strike with the falcon",
+  "kit": {
+   "Moves": "Stays by the gate.",
+   "Attack": "The falcon strikes one enemy anywhere on the map every 1.8s.",
+   "Trait": "Swift and ranged enemies come first, then the one closest to your fortress.",
+   "Mana": "1 every 7s, for the spells Wren brings along.",
+   "Health": "Badly hurt, Wren flies home as a light to rest. At 0% Wren sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Hood Off",
+    "text": "The first strike on each enemy hits twice as hard."
+   },
+   {
+    "rank": 2,
+    "name": "Sharp Eyes",
+    "text": "The falcon finds Burrowing enemies and drags them up."
+   },
+   {
+    "rank": 3,
+    "name": "Second Bird",
+    "text": "Two falcons, two enemies at once."
+   },
+   {
+    "rank": 4,
+    "name": "Marked Prey",
+    "text": "An enemy the falcon struck takes 15% more damage from turrets for 3s."
+   },
+   {
+    "rank": 5,
+    "name": "Stoop",
+    "text": "Once per castle, when a boss comes, that boss loses 8% of its health and gets Stun 1.5s."
+   }
+  ],
+  "lines": {
+   "arrive": "The bird is wanted in three kingdoms. I just carry her.",
+   "quip": "Up.",
+   "home": "She'll keep watch. She won't keep quiet.",
+   "fall": "Let her go. She knows the way."
+  }
+ },
+ {
+  "id": "edda",
+  "name": "Edda",
+  "tag": "Sleepless Drummer",
+  "collection": "landless",
+  "pack": "Marching Orders",
+  "role": "Drums turrets faster for early waves",
+  "unlock": "In Packs",
+  "deed": "Call waves early",
+  "kit": {
+   "Moves": "Keeps behind your first turret and drums.",
+   "Attack": "The drum hits every enemy nearby.",
+   "Trait": "Each wave you call early makes all turrets attack 5% faster, up to 30%. A wave called onto a clear road ends the beat.",
+   "Mana": "1 every 9s, for the spells Edda brings along.",
+   "Health": "Badly hurt, Edda flies home as a light to rest. At 0% Edda sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Downbeat",
+    "text": "When you call a wave early, all turrets attack at once."
+   },
+   {
+    "rank": 2,
+    "name": "Quick March",
+    "text": "8% for each wave, up to 40%."
+   },
+   {
+    "rank": 3,
+    "name": "Marching Pay",
+    "text": "Every 2nd wave you call early gives +1 ◆."
+   },
+   {
+    "rank": 4,
+    "name": "Hold the Beat",
+    "text": "A clear road only halves the beat."
+   },
+   {
+    "rank": 5,
+    "name": "Last Drumroll",
+    "text": "Once per castle, when a boss comes, all turrets attack twice as fast for 10s."
+   }
+  ],
+  "lines": {
+   "arrive": "I haven't slept since Bremmen. Might as well be useful.",
+   "quip": "Again! Faster!",
+   "home": "Keep time without me. You won't, but try.",
+   "fall": "Oh. Quiet. So that's what that's like."
+  }
+ },
+ {
+  "id": "halla",
+  "name": "Halla",
+  "tag": "Tireless Ice-Cutter",
+  "collection": "coldharrow",
+  "role": "Freezes the front enemy, then shatters the ice",
+  "unlock": "Beat The Hayward",
+  "deed": "Shatter frozen enemies",
+  "kit": {
+   "Moves": "Walks behind your first turret and stays out of the next enemy's reach.",
+   "Attack": "Throws chips of ice at the front enemy.",
+   "Trait": "Every 12s, Halla freezes the front enemy. When the ice is about to melt, Halla shatters the frozen enemy: a normal enemy dies, a boss or an Elite loses 5% health. At most once every 6s.",
+   "Mana": "1 every 7s, for the spells Halla brings along.",
+   "Health": "Badly hurt, Halla flies home as a light to rest. At 0% Halla sits out until the next wave."
+  },
+  "skills": [
+   {
+    "rank": 1,
+    "name": "Splinters",
+    "text": "A shattered enemy gives everyone stuck behind Chill 2."
+   },
+   {
+    "rank": 2,
+    "name": "Clean Cut",
+    "text": "Each time Halla shatters an enemy: +1 Affinity."
+   },
+   {
+    "rank": 3,
+    "name": "Thick Ice",
+    "text": "Enemies near Halla stay frozen 2s longer."
+   },
+   {
+    "rank": 4,
+    "name": "Heave",
+    "text": "Before the ice breaks, Halla shoves the frozen enemy and everyone stuck behind back up the road."
+   },
+   {
+    "rank": 5,
+    "name": "Deep Winter",
+    "text": "Once per castle, a boss that reaches the middle of the road freezes for 6s, then loses 15% health."
+   }
+  ],
+  "lines": {
+   "arrive": "Forty winters on the ice. Point me at the thick bit.",
+   "quip": "Hold still. You will not feel this. Nobody does.",
+   "home": "Keep my saw dry. I will be back before it melts.",
+   "fall": "Ice gives. So do I, now and then."
   }
  }
 ]

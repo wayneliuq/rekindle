@@ -8,7 +8,7 @@ static var _ready := false
 static func boot() -> void:
 	if _ready: return
 	_ready = true
-	REALM_IDS = ["vae", "vul", "thm"]
+	REALM_IDS = ["vae", "vul", "thm", "cld"]
 
 
 # The Ledger (Chronicle spec §3): counts what happens, per siege (s.led), per dynasty and for life (d.led).
@@ -57,7 +57,7 @@ static func foe_id(realm: float, e: Dictionary) -> String:
 	if e.get("boss"):
 		return e.get("boss")
 	var r: String = J.at(REALM_IDS, realm) if J.at(REALM_IDS, realm) != null else ("r" + J.s(realm))
-	var kind: String = "shard" if e.get("shard") else ("shatter" if e.get("shatter") else ("burrow" if (e.get("burrowAt") != null) else ("ranged" if e.get("ranged") else ("swift" if e.swift else ("arm" if e.armoured else "mob")))))
+	var kind: String = "shard" if e.get("shard") else ("roped" if e.get("rope") else ("shatter" if e.get("shatter") else ("burrow" if (e.get("burrowAt") != null) else ("ranged" if e.get("ranged") else ("swift" if e.swift else ("arm" if e.armoured else "mob"))))))
 	return r + ":" + kind
 
 

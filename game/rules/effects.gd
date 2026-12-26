@@ -22,7 +22,7 @@ static func boot() -> void:
 		"soakLonger": { "name": "Deep Drench", "text": "Soak from turrets and Traps lasts 1s longer.", "add": func(e): e.soakSecs += 1.0 },
 		"bossDrag": { "name": "Heavy Tides", "text": "Bosses arrive with Drag 1.", "add": func(e): e.bossEnter.drag = ((e.bossEnter.get("drag") if e.bossEnter.get("drag") != null else 0.0) + 1.0) },
 		"heirHand": { "name": "Well Taught", "text": "Your first hand each siege has 1 more card.", "add": func(e): e.openHand += 1.0 },
-		"steamSpread": { "name": "Scalding Mist", "text": "Steam bursts reach 50% further.", "add": func(e): e.steamSpread += 0.5 },
+		"steamSpread": { "name": "Scalding Mist", "text": "The burst of the Burn and Soak Reaction reaches 50% further.", "add": func(e): e.steamSpread += 0.5 },
 	}
 	FOE_SENSE = 0.1
 

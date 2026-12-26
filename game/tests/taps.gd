@@ -51,8 +51,157 @@ func find(words: String, n: Node = play) -> Control:
 	return null
 
 
+## A keyword inside something that can be chosen explains itself and chooses nothing. Everything else on it chooses.
+func keywords() -> void:
+	var got := { "word": 0, "press": 0, "both": 0 }
+	play.sheet.page()
+	var b: Button = play.sheet.offer(null, "A choice", "", Words.rules("Soak 1. Then more words that are no keyword.", 35), [], func(): got.press += 1, func(_w): got.word += 1)
+	await wait()
+	var r: RichTextLabel = b.find_children("*", "RichTextLabel", true, false)[0]
+	for x in range(10, 400, 20):
+		var was := got.duplicate()
+		var p := r.get_global_transform() * Vector2(x, 24)
+		var move := InputEventMouseMotion.new()
+		move.position = p
+		root.push_input(move, true)
+		await process_frame
+		at(p, true)
+		await process_frame
+		at(p, false)
+		await wait()
+		if got.word > was.word and got.press > was.press: got.both += 1
+	ok("a keyword in a choice explains itself and does not choose %s" % [got], got.word > 0 and got.press > 0 and got.both == 0)
+	play.sheet.close()
+
+
 func hero_card(c: Castle, id: String) -> Control:
-	return c._page.find_children("*", "Control", true, false).filter(func(n): return n is HeroCard and n.id == id and not n.is_queued_for_deletion())[0].get_parent()
+	return c.get_node("HeroPage").find_children("*", "Control", true, false).filter(func(n): return n is HeroCard and n.id == id and not n.is_queued_for_deletion())[0].get_parent()
+
+
+## The hero's cards: one spell and one equip for each rank, never more copies than owned, and heroes bought with Sparks.
+func kits(c: Castle, d: Dictionary) -> void:
+	var m: Dictionary = d.meta
+	var deck := Decks.open(d)
+	deck.hero = "tallow"
+	deck.kits = {}
+	m.heroes = {}
+	m.owned["Riptide"] = 3.0
+	m.owned["Iron Sights"] = 3.0
+	var in_deck: int = m.deck.count("Riptide")
+	var dull: Array = J.data("heroes.json").map(func(h): return h.id).filter(func(id):
+		var card := HeroCard.small(id, 1)
+		var shines := card._foil != null
+		card.free()
+		return not shines or Art.tex("cards/hero-%s.webp" % id) == null)
+	ok("every hero has a card of their own, and all of them shine %s" % [dull], dull.is_empty())
+	ok("a hero of rank 1 has one place for each kind", Heroes.slots(c.pages.deck.rank(c, "tallow")) == 1)
+	c.show_card("Riptide", ["Riptide"])
+	await wait()
+	ok("a card has a second counter for the hero", find("+", c.pop) != null)
+	c.pop.close()
+	deck.kits["tallow"] = ["Riptide", "Riptide", "Iron Sights", "Archer Loft"]
+	ok("only as many as the rank allows, and only cards a hero can use", c.pages.deck.kit(c) == (["Riptide", "Iron Sights"] if in_deck < 3 else ["Iron Sights"]))
+	m.heroes["tallow"] = 60000.0
+	deck.kits["tallow"] = ["Riptide", "Riptide", "Riptide", "Riptide", "Riptide"]
+	ok("deck and hero share the copies you own", c.pages.deck.kit(c).size() == 3 - in_deck)
+	m.heroes["tallow"] = 0.0
+	deck.kits = {}
+	m.joined = []
+	d.embers = Meta.HERO_PRICE - 1.0
+	c.go("packs:garrow")
+	await wait()
+	var buy := c.foot.find_children("*", "Button", true, false).back() as Button
+	await tap(buy)
+	ok("a hero can't be bought with too few Sparks", not Meta.has_hero(m, "garrow"))
+	d.embers = Meta.HERO_PRICE
+	c.refresh()
+	await wait()
+	await tap(c.foot.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion()).back())
+	ok("a hero is bought with Sparks and brings one of each card", Meta.has_hero(m, "garrow") and d.embers == 0.0 and Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 1.0))
+	ok("and can be chosen", Dynasty.heroes_open(d).has("garrow"))
+	d.embers = 1e6
+	for i in 4: if Meta.hero_price(m, "garrow"): Meta.buy_hero(m, "garrow")
+	ok("three of each card at most", Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 3.0) and not Meta.hero_price(m, "garrow"))
+
+
+## The Dare: a button of a finger's size beside the next waves; one tap turns it on, another off, and one too early explains.
+func dare() -> void:
+	var s: Dictionary = play.s
+	var before := [s.sp.cfg, s.sp.dareNext, s.wave]
+	s.sp.cfg = J.mix([s.sp.cfg, { "dare": true }])
+	s.wave = 1.0
+	s.sp.dareNext = 0.0
+	play.refresh()
+	await wait()
+	var r: Rect2 = play.hud.zone("dare")
+	ok("the Dare is large enough for a finger", r.size.x >= 132.0 and r.size.y >= 96.0)
+	ok("the Dare sits in the row of the next waves and covers no other button", absf(r.get_center().y - play.hud.zone("next").get_center().y) < 12.0 and ["next", "call", "mana", "health"].all(func(z): return not r.grow(-1).intersects(play.hud.zone(z))))
+	for on in [true, false]:
+		play.hud.tapped.emit("dare")
+		ok("a tap turns the Dare %s" % ("on" if on else "off"), s.sp.dareOn == on)
+	s.sp.dareNext = 6.0
+	play.hud.tapped.emit("dare")
+	ok("a Dare too early explains", not s.sp.dareOn and play.tip.visible)
+	play.tip.close()
+	s.sp.cfg = before[0]
+	s.sp.dareNext = before[1]
+	s.wave = before[2]
+	play.refresh()
+	await wait()
+
+
+## After a skip: one page for the relics, one for the card, and then the battle. Everything on them can be tapped.
+func skip() -> void:
+	var d: Dictionary = play.d
+	var before := [d.level, d.realmBest, d.get("lastFall"), d.sieges]
+	d.level = 24.0; d.sieges = 6.0
+	d.realmBest = [90.0]
+	d.lastFall = { "0": { "wave": 80.0, "level": 24.0 } }
+	play.sheet.close()
+	play.start_siege()
+	play._news.clear()
+	if play.s.get("askOmen"): play.begin("")
+	play._banner_until = 0
+	play.s.sp.cfg.heirs = Spoils.HEIR.keys()  # every relic is open
+	play.s.sp.picks.clear()
+	var to: float = play.s.aheadTo
+	await create_timer(0.4).timeout
+	ok("a castle may skip (wave %d)" % to, to >= 35.0 and find("Skip to wave %d" % to, play.sheet) != null)
+	await tap(find("Skip to wave %d" % to, play.sheet))
+	await create_timer(0.4).timeout
+	var s: Dictionary = play.s
+	var w := Imbue.waiting(s)
+	ok("then the relics", find("Fuse", play.sheet) != null and w.take == 2)
+	var relics: Array = w.relics.duplicate()
+	await tap(play.sheet._box.get_child(2).get_child(3))
+	ok("a tap chooses a relic in place of the oldest", play.sheet.visible and s.sp.heirs.is_empty())
+	await tap(find("Fuse", play.sheet))
+	ok("fused are the last two chosen", s.sp.heirs == [relics[1], relics[3]])
+	await create_timer(0.4).timeout
+	ok("then the card, with nothing between", find("Imbue", play.sheet) != null and find("Refresh", play.sheet) != null)
+	var had: Array = w.cards.map(func(c): return c.name)
+	await tap(find("Refresh", play.sheet))
+	ok("one refresh: other cards, and the button is gone", find("Refresh", play.sheet) == null and not w.cards.any(func(c): return c.name in had))
+	await tap(play.sheet._box.get_child(2).get_child(1))
+	var tiles: Array = play.sheet._box.find_children("*", "GridContainer", true, false)[0].get_children()
+	ok("each power is as large as a finger", tiles.all(func(b): return b.size.y >= 130.0 and b.size.x >= 400.0))
+	await tap(tiles[tiles.size() - 1])
+	var want: Array = [w.cards[1].powers[1], w.cards[1].powers[-1]]
+	await tap(find("Imbue", play.sheet))
+	var c = J.find(s.hand, func(x): return x.get("imb"))
+	ok("the card in the hand has the powers that were tapped %s" % [want], c != null and c.name == w.cards[1].name and c.imb.p == want)
+	await create_timer(0.4).timeout
+	ok("and that was all: the battle is open", not play.sheet.visible and s.sp.picks.is_empty())
+	play._show_card(c.name, c.uid, s.hand.map(func(x): return x.uid))
+	await wait()
+	ok("its page names its powers", play.sheet._box.find_children("*", "RichTextLabel", true, false).any(func(r): return want.any(func(p): return r.get_parsed_text() == Imbue.POWER[p][2])))
+	play.sheet.close()
+	d.level = before[0]; d.realmBest = before[1]; d.sieges = before[3]
+	if before[2] == null: d.erase("lastFall")
+	else: d.lastFall = before[2]
+	play.start_siege()
+	play._news.clear()
+	await wait()
 
 
 func _run() -> void:
@@ -61,6 +210,9 @@ func _run() -> void:
 	Prefs.v.calm = true
 	var c: Castle = play.castle
 	play.skip_lessons()
+	await dare()
+	await skip()
+	await keywords()
 	var d: Dictionary = play.d
 	d.level = 24.0; d.sieges = 6.0; d.embers = 5000.0; d.meta.emberEarned = 5000.0; d.meta.realms = 3.0; d.meta.shards = 90.0
 	d.titles = ["Keeper of the Coast"]
@@ -101,8 +253,7 @@ func _run() -> void:
 	ok("research finished", d.meta.research.get("Masonry") == 1.0)
 	c.go("deck")
 	await wait()
-	await tap(c._page.find_children("*", "Button", true, false).filter(func(b): return b.text == "−" and not b.disabled)[0])
-	ok("Save shows once the deck changed", find("Save deck", c.foot) != null)
+	ok("the deck page opens with 30 cards", c.pages.deck.total.text == "30/30")  # more in tests/decks.gd
 	c.go("packs:rising-tide")
 	await wait()
 	d.meta.freePack = true; c.refresh()
@@ -110,12 +261,35 @@ func _run() -> void:
 	await tap(find("Free pack", c.foot))
 	await tap(find("Done", c.foot))
 	ok("back to the pack", find("Done", c.foot) == null)
+	# a realm boss gives its packs once, and never again after that
+	d.meta.freePack = false; d.bosses = ["Skerrow", "Drownmother"]; d.packsPaid = []
+	ok("10 packs for a realm boss, none for a mini-boss", Dynasty.boss_packs(d) == Meta.BOSS_PACKS and d.meta.wonPacks == Meta.BOSS_PACKS)
+	ok("only once", Dynasty.boss_packs(d) == 0.0 and d.meta.wonPacks == Meta.BOSS_PACKS)
+	d.bosses.append("Solmara")
+	ok("the next realm boss pays too", Dynasty.boss_packs(d) == Meta.BOSS_PACKS and d.meta.wonPacks == 2.0 * Meta.BOSS_PACKS)
+	d.meta.wonPacks = 10.0
+	var kept: Dictionary = J.parse(J.json(d))
+	ok("a save keeps them", Dynasty.load_dynasty(J.json(kept)).meta.wonPacks == 10.0)
+	for part in ["wonPacks", "freePack"]: kept.meta.erase(part)
+	kept.erase("packsPaid")
+	ok("an old save gets its packs", Dynasty.load_dynasty(J.json(kept)).meta.wonPacks == 2.0 * Meta.BOSS_PACKS)
+	var sparks: float = d.embers
+	var packs: float = d.meta.packs
+	c.go("packs:rising-tide")
+	await tap(find("Free pack", c.foot))
+	ok("one won pack opens free", d.meta.wonPacks == 9.0 and d.meta.packs == packs + 1.0 and d.embers == sparks)
+	await tap(find("Done", c.foot))
+	await tap(find("9×  Free", c.foot))
+	ok("the rest open at one tap", d.meta.wonPacks == 0.0 and d.meta.packs == packs + 10.0 and d.embers == sparks)
+	await tap(find("Done", c.foot))
+	ok("then packs cost Sparks again", find("Free pack", c.foot) == null)
 	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:missions", "book:deeds", "book:foes", "book:story"]:
 		c.go(where)
 		await wait()
 		ok("no joined words on " + where, not c.find_children("*", "Label", true, false).any(func(l): return l.text.contains(" · ")) and not c.find_children("*", "RichTextLabel", true, false).any(func(l): return l.text.contains(" · ")))
 	await claims(c)
 	await missions(c)
+	await omens(c)
 	c.go("home")
 	await wait()
 	await tap(find("Next castle", c.foot))
@@ -124,32 +298,34 @@ func _run() -> void:
 	ok("the castle fell", play.sheet.visible)
 	await tap(find("Prepare your next castle", play.sheet))
 	ok("prepare opens", c.visible)
+	ok("the castle page has no hero to pick", c._page.find_children("*", "Control", true, false).all(func(n): return not n is HeroCard))
+	c.go("deck:hero")
 	await tap(hero_card(c, "brask"))
-	ok("hero chosen", d.hero == "brask" and not play.tip.visible)
-	await tap(hero_card(c, "brask"))
-	ok("the chosen hero's card opens", play.tip.visible and d.hero == "brask")
-	await tap(play.tip._x)
-	play.explain_hero("tallow", func(to: String): d.hero = to; c.changed())
-	await tap(find("Choose Tallis", play.tip))
-	ok("a hero is chosen from the open card", d.hero == "tallow" and not play.tip.visible)
+	ok("a tap on a hero opens their page and chooses nothing", c.get_node("HeroPage").id == "brask" and d.hero == "tallow")
+	await tap(find("Take Brask", c.get_node("HeroPage")))
+	ok("hero chosen", d.hero == "brask" and c.get_node_or_null("HeroPage") == null)
 	d.meta.realms = 1.0
-	c.refresh()
+	Decks.open(d).hero = "tallow"
+	Decks.touch(d)
+	c.go("deck:hero")
 	await tap(hero_card(c, "brask"))
-	ok("a hero who has not come lies face down and says how to win them", hero_card(c, "brask").get_child(0).down and play.tip.visible and d.hero == "tallow")
+	ok("a hero who has not come lies face down and says how to win them", hero_card(c, "brask").get_child(0).down and find("Take Brask") == null and d.hero == "tallow")
 	d.meta.realms = 3.0
-	await tap(play.tip._x)
 	Prefs.v.calm = false
 	d.tut.erase("hero:brask")
-	c.refresh()
+	c.go("deck:hero")
 	await wait()
 	var turned: HeroCard = hero_card(c, "brask").get_child(0)
 	ok("a new hero starts face down", turned.down)
 	await create_timer(1.2).timeout
 	ok("and turns over once", not turned.down and is_equal_approx(turned.scale.x, 1.0) and not Dynasty.learn(d, "hero:brask"))
+	HeroPage.shut(c)
 	Prefs.v.calm = true
-	await tap(hero_card(c, "brask"))
-	await tap(hero_card(c, "brask"))
-	await tap(play.tip._x)
+	await kits(c, d)
+	Decks.open(d).hero = "brask"
+	Decks.touch(d)
+	c.go("home")
+	await wait()
 	await tap(find("Vulkrave", c._page))
 	ok("realm chosen", d.realm == 1.0)
 	await tap(find("Rekindle", c.foot))
@@ -221,6 +397,36 @@ func missions(c: Castle) -> void:
 	await wait()
 	ok("the castle page claims all that wait (%d)" % had[2].size(), had[2].size() == 4 and is_equal_approx(d.embers - had[0], due[0]) and d.meta.shards - had[1] == due[1] and Missions.waiting(d).is_empty())
 	c.pop.close()
+
+
+## Before a siege: the relic won, then an Omen or none. Closing the game while the question stands asks again.
+func omens(c: Castle) -> void:
+	var d: Dictionary = play.d
+	var was := [d.sieges, d.omens.duplicate(true)]
+	c.close()
+	d.sieges = 4.0
+	d.omens = Prizes.fresh()
+	Prizes.choose(d, "feet")
+	d.omens.picks = [5.0]
+	play.start_siege()
+	play.save()
+	ok("the question about Omens survives a restart", J.load_text(play.SIEGE_KEY) != null and Siege.load_siege(J.load_text(play.SIEGE_KEY)).get("askOmen") == true)
+	OmenPage.show(play)
+	var won: String = Prizes.relic_offer(d)[1]
+	await tap(find(Spoils.HEIR[won].name, play.sheet))
+	ok("a tap chooses the relic", d.omens.relics == [won] and d.omens.carry == [won] and Prizes.relic_offer(d).is_empty())
+	ok("then come the Omens, the unfinished one first", find("Cold Feet", play.sheet) != null and find("Not finished yet", play.sheet) != null)
+	ok("Begin waits for a choice", find("Begin", play.sheet).disabled)
+	await tap(find("Cold Feet", play.sheet))
+	await tap(find("Begin", play.sheet))
+	ok("Begin starts the siege with the Omen and the relic", play.s.get("omen") == "feet" and play.s.sp.heirs == [won] and not play.s.get("askOmen") and find("Choose an Omen", play.sheet) == null)
+	play.start_siege()
+	OmenPage.show(play)
+	await tap(find("No Omen", play.sheet))
+	ok("No Omen starts without one, with the relic", play.s.get("omen", "") == "" and play.s.sp.heirs == [won] and not play.s.get("askOmen"))
+	d.sieges = was[0]; d.omens = was[1]
+	play.start_siege()
+	c.open("home")
 
 
 func _row(book: BookPage, keys: Array) -> Control:
