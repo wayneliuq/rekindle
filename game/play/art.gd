@@ -242,7 +242,7 @@ static func element_sign(c: CanvasItem, element: String, at: Vector2, h: float, 
 	_cut(c, at, h / 190.0, ring, Vector2(842, 129), tint, element)
 
 
-## The card frame of an element.
+## The card frame of an element, or of ice.
 static func frame(element: String) -> Texture2D:
 	return tex("ui/%s.webp" % FRAMES.get(element, "card-front"))
 

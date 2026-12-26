@@ -80,7 +80,7 @@ func run(s: Dictionary, secs: float) -> void:
 
 
 func aff(s: Dictionary, n: float) -> void:
-	s.affEl = "Frost"
+	s.affEl = "Water"
 	s.aff = n
 	s.spent = 0.0
 
@@ -93,7 +93,7 @@ func _init() -> void:
 	J.boot()
 	# name some parts after -- to run only those
 	var only := OS.get_cmdline_user_args()
-	for part in ["pack", "ice", "walls", "spending", "perk", "turrets", "equips", "spells", "traps", "monuments", "roped", "bosses", "halla", "places", "castles"]:
+	for part in ["pack", "ice", "breaking", "walls", "spending", "perk", "turrets", "equips", "spells", "traps", "monuments", "roped", "bosses", "halla", "places", "castles"]:
 		if only.is_empty() or only.has(part): call(part)
 	print("frost: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -157,7 +157,8 @@ func walls() -> void:
 	l[1].y = 64.0
 	Frost.freeze(s, l[0], 6.0)
 	run(s, 2.0)
-	Siege.damage(s, l[0], TANK * 100.0)
+	l[0].hp = 1.0
+	Siege.damage(s, l[0], 100.0)
 	run(s, 1.5)
 	ok("a dead one opens the road", l[0].dead and l[1].y < 61.0)
 	# a road under endless Chill still lets them through
@@ -205,23 +206,77 @@ func spending() -> void:
 func perk() -> void:
 	var s := siege()
 	foes(s, 60.0, 3)
-	aff(s, 0.0)
-	Siege.gain_affinity(s, 9.0)
+	aff(s, 9.0)
+	Frost.spend(s, 4.0)
 	run(s, 0.2)
-	ok("9 earned: no Cold Snap", not s.enemies.any(func(e): return Frost.frozen(s, e)))
-	Frost.spend(s, 9.0)
-	Siege.gain_affinity(s, 1.0)
+	ok("4 spent: no Cold Snap", not s.enemies.any(func(e): return Frost.frozen(s, e)))
+	Frost.spend(s, 1.0)
 	run(s, 0.2)
-	ok("10 earned, 9 of them spent: the front enemy freezes", s.enemies.filter(func(e): return Frost.frozen(s, e)).size() == 1)
+	ok("5 spent: the front enemy freezes", s.enemies.filter(func(e): return Frost.frozen(s, e)).size() == 1)
 	run(s, 3.6)
 	ok("for 4 s", s.enemies.any(func(e): return Frost.frozen(s, e)))
-	var n := 0
-	for k in 40:
-		Frost.spend(s, 1.0)
-		var had: float = s.get("snaps", 0.0)
-		Siege.gain_affinity(s, 1.0)
-		if s.snaps > had: n += 1
-	ok("earning and spending 40 gives 4 Cold Snaps, 3 of them kept (%d)" % n, n <= 4 and s.snaps == 3.0)
+	var swells: float = s.swells
+	Siege.gain_affinity(s, 1.0)
+	ok("10 earned, 5 of them spent: Swell", s.swells == swells + 1.0)
+	aff(s, 40.0)
+	s.snaps = 0.0
+	Frost.spend(s, 40.0)
+	ok("40 spent at once: 3 Cold Snaps wait", s.snaps == 3.0)
+	s = siege()
+	foes(s, 60.0)
+	s.affEl = "Fire"
+	s.aff = 20.0
+	Frost.spend(s, 20.0)
+	ok("Fire Affinity brings no Cold Snap", not s.get("snaps", 0.0))
+	s = siege()
+	foes(s, 60.0)
+	aff(s, 6.0)
+	give(s, "Tidal Volley")
+	give(s, "Cold Front")
+	ok("the sea's cards and the ice's share one Affinity", s.affEl == "Water" and s.aff == 8.0)
+	ok("ice cards are Water, and look like ice", Cards.element_of("Cold Front") == "Water" and Cards.look("Cold Front") == "Frost" and Cards.look("Tidal Volley") == "Water" and Cards.look("Shift Change") == "Neutral")
+	s.affEl = "Frost"
+	var old = Siege.load_siege(Siege.save_siege(s))
+	ok("a siege saved on Frost Affinity goes on with Water's", old.affEl == "Water" and old.aff == 8.0)
+	s = siege({}, 0.0, "linnet")
+	foes(s, 60.0)
+	give(s, "Cold Front")
+	ok("Linnet's flask holds Chill after a card of ice", Landless.in_flask(s).has("chill"))
+
+
+## Ice saves the damage its enemy takes, and hits everyone around with twice that when it goes.
+func breaking() -> void:
+	var s := siege()
+	var l := foes(s, 60.0, 3)
+	l[2].stay = 95.0
+	l[2].y = 95.0
+	Frost.freeze(s, l[0])
+	Siege.damage(s, l[0], 500.0)
+	ok("ice holds what it takes", l[0].iceHeld == 500.0 and hurt(l[1]) == 0.0)
+	run(s, 3.2)
+	ok("and gives double when it melts (%.0f)" % hurt(l[1]), near(hurt(l[1]), 1000.0) and chill(s, l[1]) == 2.0)
+	ok("not to one far away, nor to itself", hurt(l[2]) == 0.0 and hurt(l[0]) == 500.0)
+	run(s, 1.0)
+	ok("once", near(hurt(l[1]), 1000.0))
+	Siege.damage(s, l[0], 500.0)
+	ok("without ice nothing is held", l[0].get("iceHeld") == null)
+	s = siege()
+	l = foes(s, 60.0, 2)
+	l[0].hp = 300.0
+	Frost.freeze(s, l[0])
+	Siege.damage(s, l[0], 9999.0)
+	ok("dying in the ice: double the health it had left (%.0f)" % hurt(l[1]), l[0].dead and near(hurt(l[1]), 600.0))
+	s = siege()
+	l = foes(s, 60.0, 2)
+	Frost.freeze(s, l[0])
+	Siege.damage(s, l[0], 100.0)
+	Siege.apply(s, l[0], "burn", 1.0, 1.0)
+	ok("Burn breaks it at once", near(hurt(l[1]), 200.0, 0.1))
+	s = siege()
+	l = foes(s, 60.0, 12, false, 100.0)
+	for e in l: Frost.freeze(s, e, 3.0, true)
+	Siege.damage(s, l[0], 200.0)
+	ok("one breaks the next, and it ends", l.all(func(e): return e.dead))
 
 
 func calc(s: Dictionary, i: int) -> Dictionary: return Siege.tower_calc(s, i)

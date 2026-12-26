@@ -8,8 +8,9 @@ const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": 
 const PERKS := {
 	"Water": { "name": "Swell", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
 	"Fire": { "name": "Blaze", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
-	"Earth": { "name": "Early Harvest", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" },
-	"Frost": { "name": "Cold Snap", "color": Color("9fd8f4"), "what": "the front enemy freezes for 4 seconds" } }
+	"Earth": { "name": "Early Harvest", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
+## What spending water Affinity gives.
+const SNAP := { "name": "Cold Snap", "color": Color("9fd8f4"), "what": "the front enemy freezes for 4 seconds" }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.

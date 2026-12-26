@@ -120,7 +120,7 @@
  {
   "word": "Swell",
   "collection": "vaelbrine",
-  "meaning": "Water's perk. Every 10 water Affinity, every card in your hand costs 1 less."
+  "meaning": "Water's perk. Every 10 water Affinity you earn, every card in your hand costs 1 less. Affinity you spend still counts."
  },
  {
   "word": "Activates in",
@@ -353,7 +353,7 @@
  {
   "word": "Frozen",
   "collection": "coldharrow",
-  "meaning": "Stands still for 3s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. Burn melts the ice at once and gives everyone stuck behind Soak 2.",
+  "meaning": "Stands still for 3s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. The ice saves the damage the enemy takes. When the ice melts or the enemy dies frozen, everyone nearby or stuck behind takes double that damage and gets Chill 2. Burn melts the ice at once and gives everyone stuck behind Soak 2.",
   "forms": [
    "frozen",
    "freeze",
@@ -363,7 +363,7 @@
  {
   "word": "Cold Snap",
   "collection": "coldharrow",
-  "meaning": "Frost's perk. Every 10 frost Affinity you earn, the front enemy freezes for 4s. Affinity you spend still counts."
+  "meaning": "Every 5 water Affinity you spend, the front enemy freezes for 4s. Up to 3 wait for an enemy to come."
  },
  {
   "word": "Roped",

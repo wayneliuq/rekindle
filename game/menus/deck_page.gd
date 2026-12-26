@@ -6,7 +6,7 @@ extends RefCounted
 
 const HERO := "hero"  ## the part of the page that is the hero's own page
 const SORTS := ["Cost", "Rarity", "Element", "Type"]
-const ELEMENTS := ["Water", "Fire", "Earth", "Frost", "Neutral"]
+const ELEMENTS := ["Water", "Fire", "Earth", "Neutral"]
 const RARITY := ["Common", "Uncommon", "Rare"]
 const TYPES := [["Turret", "turret"], ["Equip", "equip"], ["Trap", "fort"], ["Monument", "monument"], ["Spell", "spell"]]
 const HOLD := 0.43
@@ -941,8 +941,7 @@ func summary(deal := []) -> void:
 	row.call(TYPES.map(func(t): return [Look.icon(t[1], 58), many.call("type", t[0])]))
 	var costs := names.map(_price).filter(func(v): return v < 99.0)
 	var mean: float = costs.reduce(func(a, b): return a + b, 0.0) / maxf(1.0, costs.size())
-	var elements_ := ELEMENTS.filter(func(e): return many.call("element", e) != "0" or e != "Frost")
-	row.call(elements_.map(func(e): return [_element(e), many.call("element", e)]) + [[Look.icon("mana", 58), "%.1f" % mean]])
+	row.call(ELEMENTS.map(func(e): return [_element(e), many.call("element", e)]) + [[Look.icon("mana", 58), "%.1f" % mean]])
 	var lacks := Combos.lacks(names)
 	if lacks:
 		var h := HFlowContainer.new()

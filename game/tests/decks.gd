@@ -232,10 +232,10 @@ func page() -> void:
 	p.bar.jumped.emit(3)
 	await wait()
 	ok("the bar jumps to a cost", p._group(p.seen[p.hand.front()], "Cost") == 3)
-	p.elements = ["Frost"]
+	p.elements = ["Water"]
 	p.types = ["Trap"]
 	p.again()
-	ok("filters", p.seen.size() > 3 and p.seen.all(func(y): return Cards.CARD[y].element == "Frost" and Cards.CARD[y].type == "Trap"))
+	ok("filters", p.seen.size() > 3 and p.seen.all(func(y): return Cards.CARD[y].element == "Water" and Cards.CARD[y].type == "Trap"))
 	p._clear()
 	p.search = "BURN"
 	p.grid = true

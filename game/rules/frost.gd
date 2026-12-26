@@ -14,7 +14,8 @@ const SPENDS := ["delve", "winch", "lode", "pump", "store", "valve"]
 const SECS := 3.0
 const AGAIN := 6.0
 const BOSS := 0.5
-## Cold Snap: seconds of ice for the front enemy, and how many can wait for an enemy to come.
+## Cold Snap: the Affinity spent for each, seconds of ice for the front enemy, and how many can wait for an enemy to come.
+const SNAP_EVERY := 5.0
 const SNAP := 4.0
 const SNAPS := 3.0
 ## A road can stay closed for this long. Once the ice is gone, the road stays open for OPEN seconds before the next wall.
@@ -24,6 +25,10 @@ const OPEN := 2.0
 const GAP := 2.0
 const ROW := 2.2
 const ABREAST := 3.0
+## Ice saves the damage its enemy takes. When it goes, everyone this close or held up behind it takes that times BREAK, and Chill.
+const BREAK := 2.0
+const BREAK_FAR := 20.0
+const BREAK_ON := { "chill": 2.0 }
 ## Soak for everyone piled up when the ice melts from Burn.
 const MELT := { "soak": 2.0 }
 
@@ -80,6 +85,7 @@ static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) ->
 	e.iceFrom = s.t
 	e.iceUntil = s.t + secs
 	e.iceFree = e.iceUntil + AGAIN
+	e.iceHeld = 0.0
 	e.blocked = false
 	e.tgt = null
 	e.st.chill = []
@@ -121,6 +127,7 @@ static func _fall(s: Dictionary, e: Dictionary, fx: Dictionary) -> void:
 	s.fx.append({ "e": "fell", "id": e.id, "x": p.x, "y": p.y })
 	Ledger.note(s.led, "fell")
 	e.fell = true
+	_break(s, e)
 	e.iceUntil = s.t
 	e.y = Num.N.lane
 	e.hp = minf(e.hp, e["max"] * J.nn(fx.get("fallHp"), 0.5))
@@ -140,6 +147,29 @@ static func _thaw(s: Dictionary, e: Dictionary) -> void:
 	e.iceUntil = s.t
 	e.iceFree = s.t + AGAIN
 	s.fx.append({ "e": "thaw", "id": e.id })
+	_break(s, e)
+
+
+## The ice is gone, or its enemy died in it: what it saved hits everyone around. Once for each ice.
+static func _break(s: Dictionary, e: Dictionary) -> void:
+	if e.get("iceHeld") == null: return
+	var dmg: float = e.iceHeld * BREAK
+	e.erase("iceHeld")
+	var near := Siege.live(s).filter(func(x): return not is_same(x, e) and (stuck(s, x) and x.stuck == e.id or Siege.dist(s, x, e) <= BREAK_FAR))
+	if near.is_empty(): return
+	var p: Dictionary = Siege.ep(s, e)
+	Ledger.note(s.led, "broken")
+	s.fx.append({ "e": "icebreak", "x": p.x, "y": p.y, "r": BREAK_FAR, "dmg": dmg })
+	var was: Array = [s.src, Siege.src_uid, s.srcCard]
+	s.src = "ice"
+	Siege.src_uid = 0.0
+	s.srcCard = ""
+	for x in near:
+		if dmg > 0.0: Siege.damage(s, x, dmg / s.mult)
+		if not x.dead: Siege.apply_on(s, x, BREAK_ON, -44.0)
+	s.src = was[0]
+	Siege.src_uid = was[1]
+	s.srcCard = was[2]
 
 
 ## The enemies on the road that are held up behind this frozen one.
@@ -191,12 +221,11 @@ static func _front(s: Dictionary) -> Variant:
 	return J.find(Siege.front(s, INF), func(e): return can(s, e) and e.y < Num.N.lane - 4.0)
 
 
-## Cold Snap: Frost's bonus. The freeze waits for an enemy that can freeze.
+## Cold Snap: what spending water Affinity brings. The freeze waits for an enemy that can freeze.
 static func snap(s: Dictionary) -> void:
 	s.snaps = minf(SNAPS, s.get("snaps", 0.0) + 1.0)
 	s.fx.append({ "e": "snap" })
 	Ledger.note(s.led, "snap")
-	Siege.cistern_pay(s)
 
 
 # ---------------- Affinity ----------------
@@ -218,6 +247,7 @@ static func spend(s: Dictionary, n: float) -> void:
 		if t != null and J.g(Siege.fx_of(s, t.card.name), "lode"): t.lode = J.nn(t.get("lode"), 0.0) + n
 	Ledger.note(s.led, "spent", n)
 	s.fx.append({ "e": "spend", "n": n })
+	if s.affEl == "Water": for k in int(floorf(s.spent / SNAP_EVERY) - floorf((s.spent - n) / SNAP_EVERY)): snap(s)
 
 
 ## Is there anything in this deck that spends Affinity? Then a tap on the Affinity ring holds it back.
@@ -358,9 +388,10 @@ static func through(s: Dictionary, q: Dictionary, hit: Array, shots: float, agai
 
 # ---------------- the tick ----------------
 static func tick(s: Dictionary, dt: float) -> void:
-	for e in s.enemies:
-		if e.dead or not e.has("iceUntil"): continue
-		if e.iceUntil <= s.t and e.iceUntil > s.t - dt and e.iceFree > e.iceUntil: s.fx.append({ "e": "thaw", "id": e.id })
+	for e in s.enemies.duplicate():  # ice that breaks can kill, and some come back in pieces
+		if e.dead or e.get("iceHeld") == null or frozen(s, e): continue
+		s.fx.append({ "e": "thaw", "id": e.id })
+		_break(s, e)
 	for k in s.get("roads", {}):
 		var road: Dictionary = s.roads[k]
 		if road.from != null and not s.enemies.any(func(e): return not e.dead and frozen(s, e) and J.k(J.nn(e.get("path"), 0.0)) == k):
@@ -413,8 +444,9 @@ static func on_wave(s: Dictionary) -> void:
 
 
 # ---------------- Traps ----------------
-## Toll Gate: an enemy died in its range.
+## An enemy died: its ice breaks, and a Toll Gate in range takes its toll.
 static func died(s: Dictionary, e: Dictionary) -> void:
+	_break(s, e)
 	for p in Siege.forts(s):
 		var gate = J.g(Siege.fx_of(s, p[0].card.name), "gate")
 		if not gate or not Siege.trap_on(p[0]) or not _in_reach(s, p, e): continue

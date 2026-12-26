@@ -305,7 +305,7 @@ static func boot() -> void:
 		"Avalanche": { "k": "spell", "nearest": 8.0, "dmg": 90.0, "perOther": 30.0 },
 		"Payday": { "k": "spell", "draw": 1.0, "once": true, "mark": true, "delve": [{ "n": 5.0, "draw": 3.0 }] },
 		"Long Winter": { "k": "spell", "field": { "iceLonger": 2.0, "midIce": 1.0 } },
-		"Cold Weld": { "k": "spell", "fuse": { "el": "Frost", "spends": "fuse", "deep": { "n": 5.0, "x": 1.5 } }, "once": true },
+		"Cold Weld": { "k": "spell", "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.5 } }, "once": true },
 		"White Silence": { "k": "spell", "all": true, "on": { "chill": 2.0 }, "delve": [{ "n": 20.0, "ice": 5.0 }] },
 		"Shift Change": { "k": "spell", "shift": true, "once": true, "mark": true },
 		"Hazard Pay": { "k": "spell", "hazard": 3.0, "once": true, "mark": true },
@@ -330,7 +330,7 @@ static func boot() -> void:
 	STARTER_COPIES = { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Lock Keeper": 1.0, "Floodgate": 1.0, "Stone Wall": 1.0, "Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }
 	STARTER_DECK = J.flat(CARDS.filter(func(c): return c.get("starter") and (c.collection == "vaelbrine")).map(func(c): return J.fill(J.blank((STARTER_COPIES.get(c.name) if STARTER_COPIES.get(c.name) != null else 2.0)), c.name)))
 	ALL_DECK = CARDS.filter(func(c): return (c.collection == "vaelbrine")).map(func(c): return c.name)
-	AFF_ELEMENTS = ["Water", "Fire", "Earth", "Frost"]
+	AFF_ELEMENTS = ["Water", "Fire", "Earth"]
 	RANK_FX = {
 		"Spray Tower": [{ "range": 3.0, "dmg": 10.0 }, { "pulse": { "every": 5.0, "splash": true, "on": { "soak": 1.0, "drag": 2.0 } } }],
 		"Tide Bell": [{ "bellEvery": 3.0, "bellBonus": 0.35 }, { "bellOn": { "soak": 1.0 }, "bellAll": true }],
@@ -597,7 +597,7 @@ static func boot() -> void:
 		"Avalanche": [{ "dmg": 126.0, "perOther": 42.0 }, { "on": { "chill": 2.0 } }],
 		"Payday": [{}, { "delve": [{ "n": 4.0, "draw": 3.0 }] }],
 		"Long Winter": [{ "fieldW": 4.0 }, { "field": { "iceLonger": 3.0, "midIce": 1.0 } }],
-		"Cold Weld": [{ "fuse": { "el": "Frost", "spends": "fuse", "deep": { "n": 5.0, "x": 1.75 } } }, { "fuse": { "el": "Frost", "spends": "fuse", "deep": { "n": 5.0, "x": 2.0 } } }],
+		"Cold Weld": [{ "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.75 } } }, { "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 2.0 } } }],
 		"White Silence": [{ "delve": [{ "n": 20.0, "ice": 6.0 }] }, { "delve": [{ "n": 15.0, "ice": 6.0 }] }],
 		"Shift Change": [{ "shiftMore": 1.0 }, { "shiftDisc": 1.0 }],
 		"Hazard Pay": [{ "hazard": 4.0 }, {}],
@@ -790,6 +790,12 @@ static func of_hero(id: String) -> Array:
 ## Does a card count as this element (a fused card can count as two)?
 static func has_el(name: String, el: String) -> bool:
 	return (J.g(CARD.get(name), "element") == el) or (J.g(CARD.get(name), "element2") == el)
+
+
+## What a card looks and sounds like. Coldharrow's cards are Water, but of ice.
+static func look(name: String) -> String:
+	var c = CARD.get(name)
+	return "Frost" if J.g(c, "collection") == "coldharrow" and J.g(c, "element") == "Water" else element_of(name)
 
 
 static func is_water(name: String) -> bool:

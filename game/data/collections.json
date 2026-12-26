@@ -38,11 +38,11 @@
   "number": 4,
   "name": "Coldharrow",
   "tag": "The Iron Fells",
-  "element": "Frost",
+  "element": "Water",
   "pack": "Deep Seam",
   "status": "in prototype",
-  "perk": "Cold Snap: every 10 frost Affinity you earn, the front enemy freezes for 4 seconds.",
-  "blurb": "High fells under snow all year, hollow with old mines. Frost saves Affinity and then spends it: Delve pays for a stronger effect, Stockpile works while you hold on. A frozen enemy blocks the road. New enemy trait: Roped.",
+  "perk": "Cold Snap: every 5 water Affinity you spend, the front enemy freezes for 4 seconds.",
+  "blurb": "High fells under snow all year, hollow with old mines. Its cards are Water too, and they save Affinity and then spend it: Delve pays for a stronger effect, Stockpile works while you hold on. A frozen enemy blocks the road, and its ice breaks on everyone nearby. New enemy trait: Roped.",
   "resist": null
  }
 ]

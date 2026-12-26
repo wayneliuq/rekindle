@@ -2535,7 +2535,7 @@
  {
   "name": "Rime Sprayer",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 3,
   "rarity": "Common",
@@ -2551,7 +2551,7 @@
  {
   "name": "Snow Mortar",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 3,
   "rarity": "Common",
@@ -2567,7 +2567,7 @@
  {
   "name": "Pick Thrower",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 3,
   "rarity": "Common",
@@ -2583,7 +2583,7 @@
  {
   "name": "Assay Tower",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 3,
   "rarity": "Common",
@@ -2599,7 +2599,7 @@
  {
   "name": "Winding Engine",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 3,
   "rarity": "Uncommon",
@@ -2615,7 +2615,7 @@
  {
   "name": "Frost Lance",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 4,
   "rarity": "Uncommon",
@@ -2631,7 +2631,7 @@
  {
   "name": "Blast Crew",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 4,
   "rarity": "Uncommon",
@@ -2647,7 +2647,7 @@
  {
   "name": "Motherlode",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Turret",
   "cost": 6,
   "rarity": "Rare",
@@ -2679,7 +2679,7 @@
  {
   "name": "Frost Nozzle",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
@@ -2694,7 +2694,7 @@
  {
   "name": "Snow Chains",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
@@ -2709,7 +2709,7 @@
  {
   "name": "Pressure Valve",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
@@ -2724,7 +2724,7 @@
  {
   "name": "Cold Storage",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
@@ -2739,7 +2739,7 @@
  {
   "name": "Ice Lens",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Equip",
   "cost": 3,
   "rarity": "Rare",
@@ -2769,7 +2769,7 @@
  {
   "name": "Cold Front",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
@@ -2784,7 +2784,7 @@
  {
   "name": "Snowball",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
@@ -2799,7 +2799,7 @@
  {
   "name": "Dig In",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
@@ -2814,7 +2814,7 @@
  {
   "name": "Rockfall",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
@@ -2829,7 +2829,7 @@
  {
   "name": "Snow Blind",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
@@ -2844,7 +2844,7 @@
  {
   "name": "Rum Ration",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
@@ -2859,7 +2859,7 @@
  {
   "name": "Avalanche",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
@@ -2874,7 +2874,7 @@
  {
   "name": "Payday",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
@@ -2889,7 +2889,7 @@
  {
   "name": "Long Winter",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
@@ -2904,12 +2904,12 @@
  {
   "name": "Cold Weld",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
   "role": "synergy",
-  "text": "Fuse two Frost cards. The fused card gains Delve 5: 1.5× stronger. This card is Spent. Once a wave.",
+  "text": "Fuse two Water cards. The fused card gains Delve 5: 1.5× stronger. This card is Spent. Once a wave.",
   "lore": "Hold the two halves together and wait. Up here you will not wait long.",
   "ranks": [
    "1.75× stronger.",
@@ -2919,7 +2919,7 @@
  {
   "name": "White Silence",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Spell",
   "cost": 5,
   "rarity": "Rare",
@@ -2964,7 +2964,7 @@
  {
   "name": "Ice Sheet",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
@@ -2979,7 +2979,7 @@
  {
   "name": "Frost Pit",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
@@ -2994,7 +2994,7 @@
  {
   "name": "Loose Scree",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
@@ -3009,7 +3009,7 @@
  {
   "name": "Powder Store",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
@@ -3024,7 +3024,7 @@
  {
   "name": "Toll Gate",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
@@ -3039,7 +3039,7 @@
  {
   "name": "Twin Pump",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
@@ -3054,7 +3054,7 @@
  {
   "name": "Open Shaft",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
@@ -3084,7 +3084,7 @@
  {
   "name": "Cold Cairn",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
@@ -3099,7 +3099,7 @@
  {
   "name": "Ice House",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
@@ -3114,7 +3114,7 @@
  {
   "name": "Strongroom",
   "collection": "coldharrow",
-  "element": "Frost",
+  "element": "Water",
   "type": "Monument",
   "cost": 5,
   "rarity": "Rare",

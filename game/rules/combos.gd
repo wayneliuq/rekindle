@@ -45,7 +45,7 @@ static func traits(name: String) -> Array:
 	if _says(t, "\\bSow \\d") and c.type == "Turret": gives.append("Seeds")
 	if _says(t, "\\bSeeds?\\b") and c.type != "Turret": likes.append("Seeds")
 	var affinity: String = c.element + " Affinity"
-	if c.element == "Frost":  # Frost saves Affinity up to spend a lot at once
+	if c.collection == "coldharrow" and c.element != "Neutral":  # Coldharrow saves Affinity up to spend a lot at once
 		if _says(t, "\\+\\d Affinity"): gives.append(affinity)
 		if _says(t, "Delve \\d|Stockpile \\d|Affinity you (hold|spend)|spend Affinity"): likes.append(affinity)
 	elif c.element != "Neutral":
@@ -103,7 +103,7 @@ static func fill(deck: Array, free: Dictionary, full := int(Meta.DECK_SIZE)) -> 
 	var rest := free.duplicate()
 	var element := ""
 	var top := -INF
-	for e in ["Water", "Fire", "Earth", "Frost"]:
+	for e in ["Water", "Fire", "Earth"]:
 		var worth := 100.0 * deck.filter(func(n): return Cards.CARD[n].element == e).size()
 		for n in rest: if rest[n] > 0 and Cards.CARD[n].element == e:
 			worth += minf(2.0, rest[n]) * 0.2

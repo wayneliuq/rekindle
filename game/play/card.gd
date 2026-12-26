@@ -158,8 +158,7 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	pic.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(pic)
 	var frame := TextureRect.new()
-	var element: String = card.get("element", "Neutral")
-	frame.texture = Art.frame(element)
+	frame.texture = Art.frame(Cards.look(name))
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	frame.size = WHOLE * u
 	frame.mouse_filter = MOUSE_FILTER_IGNORE

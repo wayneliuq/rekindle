@@ -295,11 +295,11 @@ static func _pocket(s: Dictionary) -> void:
 
 
 # ---------------- Linnet ----------------
-## You played a card: its element is in the next flasks.
+## You played a card: its element is in the next flasks (Chill for one of ice).
 static func played(s: Dictionary, name: String) -> void:
 	if s.heroId != "linnet" or Siege.one_pace: return
 	var h: Dictionary = s.hero
-	var el: String = Cards.element_of(name)
+	var el: String = Cards.look(name)
 	if el != h.get("el", ""):
 		h.elWas = h.get("el", "")
 		h.el = el

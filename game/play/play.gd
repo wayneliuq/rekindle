@@ -352,7 +352,7 @@ func _eat(ev: Dictionary) -> void:
 			flash(perk.name + "!", perk.what[0].to_upper() + perk.what.substr(1), perk.color)
 		"snap":
 			hud.glow("aff")
-			flash("Cold Snap!", "The front enemy freezes for 4 seconds", Words.PERKS.Frost.color)
+			flash(Words.SNAP.name + "!", Words.SNAP.what[0].to_upper() + Words.SNAP.what.substr(1), Words.SNAP.color)
 		"spend": hud.glow("aff")
 		"stoke": flash("Stoked", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
 		"boss":
@@ -623,6 +623,7 @@ func _explain_counter(what: String) -> void:
 			if Frost.can_hold(s):
 				s.hold = not s.get("hold")
 				held = ["[b]Holding on.[/b] Nothing spends your Affinity. Tap your Affinity again to let cards Delve." if s.hold else "[b]Cards may spend your Affinity.[/b] Tap your Affinity again to hold on."]
+				if el == "Water": held.push_front("Every %s Affinity you spend: [b]%s[/b], %s." % [J.s(Frost.SNAP_EVERY), Words.SNAP.name, Words.SNAP.what])
 			explain("%s Affinity %s" % [el, J.s(s.aff)], ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what], "The next %s comes in %s more." % [perk.name, J.s(every - fmod(Frost.earned(s), every))],
 				"Spells deal +%d%% damage. Playing a card of another element resets the bonus to 0." % roundi(s.aff * Num.N.affDmg * 100.0)] + held)
 

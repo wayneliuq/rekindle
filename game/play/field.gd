@@ -381,6 +381,11 @@ func eat(ev: Dictionary) -> void:
 			_hero.hit = _now
 			_snow(_spot_at(ev) - Vector2(0, 8), 34)
 			shake(0.2)
+		"icebreak":
+			_marks.append({ "kind": "ring", "at": _road(ev), "r": _reach(ev.r), "t": 0.0, "life": 0.5, "c": ELEMENT.Frost })
+			_snow(_road(ev) - Vector2(0, 8), 26)
+			Sound.play("frost-spell")
+			shake(0.12)
 		"fell": _puff(_road(ev), 14)
 		"winch": if _seen.has(ev.id): _marks.append({ "kind": "rope", "at": pad_art(int(ev.slot)) - Vector2(0, 20), "id": ev.id, "t": 0.0, "life": 0.7 })
 		"blast" when ev.has("r"):  # a Powder Store
@@ -522,7 +527,7 @@ func _landing(ev: Dictionary) -> Vector2:
 
 
 static func _element(name: String) -> String:
-	return Cards.CARD.get(name, {}).get("element", "Neutral")
+	return Cards.look(name)
 
 
 ## A spell's hit on a circle of ground.

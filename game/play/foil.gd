@@ -45,7 +45,7 @@ static func of(name: String, size_: Vector2, window: Rect2, whole := false) -> F
 	var t := tier(name)
 	if t == NONE: return null
 	var element: String = Cards.CARD[name].get("element", "Neutral")
-	return _made(t, Art.slug(Art.art_name(name)), Art.card(name), size_, window, whole, { "signed_": whole or element != "Neutral" }, Art.frame(element) if whole else null)
+	return _made(t, Art.slug(Art.art_name(name)), Art.card(name), size_, window, whole, { "signed_": whole or element != "Neutral" }, Art.frame(Cards.look(name)) if whole else null)
 
 
 ## The hologram of a hero card, `part` being how much of the portrait its window shows.

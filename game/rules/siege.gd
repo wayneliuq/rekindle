@@ -234,6 +234,7 @@ static func load_siege(json: String):
 	if old.get("field") != null:
 		sv.lasting = [J.mix([{ "from": 0.0 }, old.get("field")])]
 	sv.erase("field")  # saves from when only one could be active
+	if sv.get("affEl") == "Frost": sv.affEl = "Water"  # Frost had an Affinity of its own for a while
 	if sv.manaBase == null: sv.manaBase = sv.manaMax
 	if sv.lobs == null: sv.lobs = []
 	sv.handMax = Num.N.handMax  # the hand limit was removed after some saves were made
@@ -2932,8 +2933,6 @@ static func gain_affinity(s: Dictionary, n: float) -> void:
 			cistern_pay(s)
 		elif s.affEl == "Earth":
 			harvest(s)
-		elif s.affEl == "Frost":
-			Frost.snap(s)
 		else:
 			swell(s)
 
@@ -3018,7 +3017,7 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 	if fx.get("muster"): fx = J.mix([fx, { "dmg": fx.muster * mustered(s) }])  # Grand Muster
 	# Counterweight
 	if fx.get("elOn"):
-		var st = { "Water": "soak", "Fire": "burn", "Earth": "thorns", "Frost": "chill" }.get(s.affEl)
+		var st = { "Water": "soak", "Fire": "burn", "Earth": "thorns" }.get(s.affEl)
 		if st:
 			fx = J.mix([fx, { "on": J.mix([fx.get("on"), { st: fx.get("elOn") }]) }])
 	var n: float = area_n(fx)
@@ -3532,6 +3531,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra_2 = null, cr
 	var d: float = ((((base * s.mult) * (1.0 + ((0.0 if Num.N.affSpellsOnly and (not s.src.begins_with("spell:")) else Num.N.affDmg) * s.aff))) * extra_2) * (1.0 + ((Num.N.soakPer * alchemy(s)) * stacks(s, e, "soak")))) * (2.0 if crit else 1.0)
 	if (not is_finite(d)) or (d <= 0.0):
 		return 0.0  # a bad number never reaches an enemy's health (a NaN would make it unkillable)
+	if Frost.frozen(s, e): e.iceHeld = J.nn(e.get("iceHeld"), 0.0) + minf(d, e.hp)
 	if d > e["max"]:
 		Ledger.top(s.led, "mx:hitx", floorf((d / float(e["max"]))))
 	e.hp -= d
