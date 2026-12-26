@@ -3000,7 +3000,41 @@ static func chain_for(s: Dictionary, name: String) -> float:
 	return s.chain if ((el == "Neutral") or (s.chainEl == "Neutral")) or Cards.has_el(name, s.chainEl) else 0.0
 
 
+static var _blows := 0.0
+
+
+## What is shown must land before it hurts. The rules settle a shot, a Burst, a spell or a hero's blow at once, but the map needs
+## time to show it: so everything that came of one (since `from` in s.fx) carries its number as "by", and field.gd holds it back
+## until the shot, the spikes or the blade is there. New things that hurt from afar must tell so BEFORE they hurt, and be in BLOWS.
+const BLOWS := ["shot", "falcon", "shard", "burst", "cast"]
+static func lands(s: Dictionary, from: int) -> void:
+	if one_pace: return
+	var by := 0.0
+	var lead := 0.0  # the blow that shards fly off from
+	for i in range(from, s.fx.size()):
+		var ev: Dictionary = s.fx[i]
+		var blow: bool = ev.e in BLOWS or ev.e == "hero" and ev.what == "sweep"
+		if ev.has("n"):  # a spell cast in between has its own already
+			by = 0.0
+			continue
+		if ev.has("by"): continue
+		if ev.e in ["lob", "shatter"] or ev.e == "hero" and not blow: by = 0.0
+		if ev.e == "shard": ev.by = lead
+		elif by and not blow: ev.by = by
+		if blow:
+			_blows += 1.0
+			ev.n = _blows
+			by = ev.n
+			if ev.e != "shard": lead = by
+
+
 static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_ = null) -> void:
+	var from: int = s.fx.size()
+	_cast_spell(s, c, fx, paid, pow_)
+	lands(s, from)
+
+
+static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_ = null) -> void:
 	if pow_ == null: pow_ = 1.0
 	var src: float = c.uid
 	# fused: spell + spell
@@ -3032,7 +3066,7 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 				surface(s, e)
 	var targets: Array = live(s) if fx.get("all") else ((in_area(s, at, r) if at != null else []) if n and (not (fx.get("rain") != null)) else ([one] if one != null else (live(s).filter(func(e): return (e.y < Num.N.nearWalls)) if fx.get("nearWalls") else [])))
 	if (at != null) and (not (fx.get("rain") != null)):
-		s.fx.append({ "e": "aim", "x": at.x, "y": at.y, "r": r })
+		s.fx.append({ "e": "aim", "x": at.x, "y": at.y, "r": r, "name": c.name })
 	var in_circle: float = targets.size()  # Focus counts the circle only
 	if fx.get("everyone"):
 		targets = J.cat([targets, live(s).filter(func(e): return (not J.has(targets, e)))])  # Flame Wave, Glass Volley rank 3
@@ -3054,6 +3088,7 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 	if fx.get("perRip"):
 		for h in s.hand:
 			h.rip = floorf(((h.get("rip") if h.get("rip") != null else 0.0) * fx.get("keepRip"))) if fx.get("keepRip") else 0.0
+	if not one_pace and targets: s.fx.append({ "e": "cast", "name": c.name, "ids": targets.map(func(e): return e.id) })
 	for e in targets:
 		if fx.get("dmg"):
 			var d: float = fx.get("dmg") * J.nn(fx.get("dmgX"), 1.0) + J.nn(fx.get("perOther"), 0.0) * (in_circle - 1.0) + ((fx.get("perHeld") if fx.get("perHeld") != null else 0.0) * (c.get("held") if c.get("held") != null else 0.0))
@@ -3544,7 +3579,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra_2 = null, cr
 		s.dmgBy.spell = (s.dmgBy.get("spell") if s.dmgBy.get("spell") != null else 0.0) + real
 	if d >= 1.0:
 		var p: Dictionary = ep(s, e)
-		s.fx.append({ "e": "hit", "x": p.x, "y": p.y, "dmg": J.rnd(d), "crit": crit, "id": e.id })
+		s.fx.append({ "e": "hit", "x": p.x, "y": p.y, "dmg": J.rnd(d), "all": d, "crit": crit, "id": e.id })
 	# the Hayward's second phase: turrets that hit it are pricked (3% of the hit)
 	if ((((e.get("boss") == "The Hayward") and (e.hp < (e["max"] * 0.66))) and (e.hp > (e["max"] * 0.33))) and (s.src == "turret")) and src_uid:
 		var t = J.find(s.slots, func(x): return (J.g(x, "uid") == src_uid))
@@ -4535,7 +4570,10 @@ static func step(s: Dictionary, dt = null) -> void:
 			strike(s, e, dt)
 	# hero
 	s.src = "hero"
-	if s.hero.on and not one_pace: Heroes.tick(s, dt)
+	if s.hero.on and not one_pace:
+		var from: int = s.fx.size()
+		Heroes.tick(s, dt)
+		lands(s, from)
 	elif s.hero.on and brask:
 		brask_tick(s, dt)
 	elif s.hero.on:
@@ -4601,6 +4639,8 @@ static func step(s: Dictionary, dt = null) -> void:
 				surface(s, e)
 			f.armed = false
 			f.t = 0.0
+			var from: int = s.fx.size()
+			if not one_pace: s.fx.append({ "e": "burst", "pad": i, "ids": at_walls.map(func(e): return e.id) })
 			var h: Dictionary = fort_hits(s, f)
 			var sg = sign_of(s, f.card.name)
 			var g: Dictionary = gear_of(s, f)
@@ -4647,6 +4687,7 @@ static func step(s: Dictionary, dt = null) -> void:
 				if lens: Frost.through(s, lens, J.copy(hit), f.shots, func(e): damage(s, e, h.dmg, x.call(e), crit))
 			for e in J.slice((hit if fx.get("single") else at_walls), 0.0, g.under):
 				apply(s, e, "undertow", 1.0, f.uid)  # Harpoon Rig
+			lands(s, from)
 	# forts with timers
 	var heat: Dictionary = heat_of(s)
 	for it43_ in at_work(s):
@@ -5414,7 +5455,10 @@ static func turrets(s: Dictionary, dt: float) -> void:
 	var overheat = c.get("overheat")
 	var banner = c.get("banner")
 	var arr54_ = s.slots
+	var from: int = s.fx.size()
 	for i in arr54_.size():
+		lands(s, from)  # what the turret before this one did
+		from = s.fx.size()
 		var _u = arr54_[i]
 		var k = tower_calc(s, i, c)
 		if not (k != null):
@@ -5539,7 +5583,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 			continue
 		if (area != "splash") and (area != "bigsplash"):
 			var tp: Dictionary = ep(s, target)
-			s.fx.append({ "e": "shot", "slot": i, "x": tp.x, "y": tp.y, "id": target.id, "big": (((fx.hit != "single") or (shot_dmg >= 40.0)) or (not (not (pulse != null)))) })
+			s.fx.append({ "e": "shot", "slot": i, "x": tp.x, "y": tp.y, "id": target.id, "way": "many" if J.g(pulse, "multi") or fx.get("multi") else "line" if pierce > 0.0 else "one", "big": (((fx.hit != "single") or (shot_dmg >= 40.0)) or (not (not (pulse != null)))) })
 		if J.g(pulse, "multi") or fx.get("multi"):
 			var many: Array = J.slice(l_, 0.0, maxf(J.nn(J.g(pulse, "multi"), 0.0), (fx.get("multi") if fx.get("multi") != null else 0.0)))
 			for e in many:
@@ -5583,12 +5627,13 @@ static func turrets(s: Dictionary, dt: float) -> void:
 					"patch": fx.get("patch"),
 				})
 				if not one_pace: s.lobs[-1].shots = tu.shots
-				s.fx.append({ "e": "lob", "slot": i, "x": tp.x, "y": tp.y, "flight": flight, "r": wide, "path": J.nn(target.get("path"), 0.0), "left": there.y, "side": target.x, "big": ((area == "bigsplash") or (shot_dmg >= 40.0)) })
+				s.fx.append({ "e": "lob", "slot": i, "x": tp.x, "y": tp.y, "flight": flight, "r": wide, "path": J.nn(target.get("path"), 0.0), "left": there.y, "side": target.x, "at": s.t + flight, "big": ((area == "bigsplash") or (shot_dmg >= 40.0)) })
 			else:
 				hit_one.call(target, 1.0)
 				if (s.eff.volleyEvery and (fx.hit == "single")) and ((fmod(tu.shots, s.eff.volleyEvery)) == 0.0):
 					hit_one.call(target, 1.0)
 				if lens: Frost.through(s, lens, [target], tu.shots, func(e): hit_one.call(e, 1.0))
+	lands(s, from)
 
 
 # ---------------- autoplay ----------------

@@ -182,9 +182,9 @@ static func halla(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	h.swing = 0.0
 	h.sweeps += 1.0
 	var hit: Array = [first] + Heroes._behind(s, near, first, g)
+	s.fx.append(J.mix([Landless._shot(s, first), { "chip": true }]))
 	Heroes._swung(s, hit, g)
 	for e in hit: Heroes._hit(s, e, Heroes.DAMAGE.halla, g)
-	s.fx.append(J.mix([Landless._shot(s, first), { "chip": true }]))
 
 
 static func _shatter(s: Dictionary, e: Dictionary) -> void:

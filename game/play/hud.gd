@@ -10,6 +10,7 @@ const DOCK := 790.0  ## height of the part below the map
 
 var s: Dictionary
 var d: Dictionary
+var field: Field
 var view := {}  ## what play.gd adds: speed, paused, call (big, kind), slow
 var _zones: Array = []
 var coming := { "deck": 0, "pile": 0 }  ## cards still flying to these counters (card_moves.gd)
@@ -126,12 +127,12 @@ func _top() -> void:
 	while Look.title.get_string_size(view.place[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > x - Look.EDGE: fs -= 2
 	_t(Vector2(Look.EDGE, y + 6), view.place[0], fs, Look.PAPER, Look.title)
 	# a living boss has its health across the top
-	for e in s.enemies:
-		if Siege.big(e) and not e.dead:
+	for e in field.standing():
+		if Siege.big(e):
 			var r := Rect2(170, 300, size.x - 340, 26)
 			_t(Vector2(size.x * 0.5, 288), Siege.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
 			draw_style_box(Look.box(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
-			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * e.hp / e.max), r.size.y)))
+			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * field.health(e)), r.size.y)))
 			break
 
 

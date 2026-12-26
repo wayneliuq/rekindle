@@ -164,7 +164,7 @@ static func _clockwork(s: Dictionary, foes: Array, dt: float, n: int, i: int, pa
 		var at := Siege.ep(s, first)
 		hit = near.filter(func(e): return RealmMap.gap(Siege.ep(s, e), at, Num.N.laneWidth) <= (Num.N.bigSplash if k.fx.hit == "bigsplash" else Num.N.splash))
 	var p := Siege.ep(s, first)
-	s.fx.append({ "e": "shot", "slot": -2.0, "x": p.x, "y": p.y, "id": first.id, "big": crit })
+	s.fx.append({ "e": "shot", "slot": -2.0, "x": p.x, "y": p.y, "id": first.id, "way": "line" if k.pierce else "one", "big": crit })
 	for e in hit:
 		Siege.damage(s, e, k.shotDmg * k.mul * part * gear_x(s, e), k.critMult * 0.5 if crit else 1.0, crit)
 		for st in k.on: Siege.apply(s, e, st, k.on[st], -8.0)
@@ -264,7 +264,9 @@ static func discarded(s: Dictionary, c: Dictionary) -> void:
 	if foes.is_empty(): return
 	var was: String = s.src
 	s.src = "hero"
+	var from: int = s.fx.size()
 	_throw(s, foes, c.name, Heroes.toughest(foes), Heroes.gear(s))
+	Siege.lands(s, from)
 	s.src = was
 
 
@@ -387,9 +389,9 @@ static func _edda(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	if hit.is_empty(): return
 	h.swing = 0.0
 	h.sweeps += 1.0
+	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 	Heroes._swung(s, hit, g)
 	for e in hit: Heroes._hit(s, e, Heroes.DAMAGE.edda, g)
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 
 
 static func loudest(s: Dictionary) -> float:

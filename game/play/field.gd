@@ -36,6 +36,16 @@ const BULK := { "bolt": 1.45, "harpoon": 1.2, "stone": 1.25, "water": 1.55, "sla
 const FLASK := { "soak": AIM, "burn": Color("ff7a3a"), "thorns": Color("a8dc6c"), "drag": Color("b9a2e8"), "chill": Color("bfe4ff") }  ## the colour of what is in Linnet's flask
 const THROWS := { "dace": "glass" }  ## what a hero throws, where that isn't slag
 const HUE := { "water": AIM, "ring": AIM, "ember": Color("ff9a4a"), "slag": Color("ff9a4a"), "bomb": Color("ffc27a"), "glass": Color("ffd9a0"), "thorn": Color("c4e07c"), "acorn": Color("c4e07c"), "seed": Color("c4e07c"), "ice": Color("bfe4ff"), "snow": Color("e2f0fc"), "pick": Color("bfe4ff") }
+## How fast each kind of shot flies, in art units a second: part of how a turret feels. The enemy is hit, and dies, when it gets there.
+const PACE := { "bolt": 460.0, "harpoon": 380.0, "thorn": 420.0, "glass": 400.0, "ice": 430.0, "water": 330.0, "ember": 300.0, "slag": 270.0, "pick": 260.0, "seed": 280.0, "acorn": 270.0, "stone": 260.0, "bomb": 250.0, "snow": 250.0, "ring": 170.0, "blade": 260.0,
+	"card": 260.0, "flask": 230.0, "falcon": 420.0 }
+## Turrets whose shots are faster or slower than others of their kind.
+const OWN_PACE := { "Ballista": 560.0, "Leviathan Ballista": 520.0, "Scorchbolt": 560.0, "Frost Lance": 560.0, "Spray Tower": 400.0, "Sun Colossus": 230.0, "Motherlode": 340.0 }
+const FLIGHT := Vector2(0.07, 0.5)  ## no shot is quicker or slower than this, in seconds
+## The picture of a spell in which it comes down on the enemies; the others are there in the 4th.
+const LANDS := { "Tidal Volley": 10, "Firebolt": 8, "Snowball": 10, "Flare Rocket": 9, "Ember Count": 8, "Glass Volley": 8, "Rain of Arrows": 8, "Rockfall": 10, "Landslide": 8, "Avalanche": 7, "Thornburst": 7, "Scatter Seed": 12, "Briar Torch": 6, "Breaker": 7, "Slow Match": 0 }
+const SPRUNG := 5  ## the picture of a Trap in which it strikes
+const WIND_UP := 3.0  ## pictures of a hero's blow that are seen before it hits
 const KICK := 0.2  ## seconds in which a gun jumps back from its shot
 const HIT := { "water": "hit:water", "stone": "hit:stone", "ember": "hit:fire", "slag": "hit:fire", "bomb": "hit:fire", "glass": "hit:glass", "thorn": "hit:thorn", "acorn": "hit:thorn", "seed": "hit:seed", "ice": "hit:ice", "snow": "hit:snow", "pick": "hit:stone" }
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
@@ -71,7 +81,6 @@ var _shake := 0.0
 var _moves := {}  ## pad -> where its turret comes from, and since when
 var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 var _kegs: Array = []  ## where Slow Matches wait
-var _spell := ""  ## the last spell cast, for how its hit looks
 
 var _high: Image  ## how high the ground is at each point of the map
 var _world := Node2D.new()
@@ -128,7 +137,6 @@ func start(siege: Dictionary) -> void:
 	var ends: Array = Road.HEIGHT[int(s.realm)]
 	_units.material.set_shader_parameter("height", high)
 	_units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
-	_spell = ""
 	_kegs = s.matches.duplicate()
 	_seen.clear()
 	_turns.clear()
@@ -301,9 +309,98 @@ func site_near(at: Vector2) -> int:
 
 
 # ---------------- what happened ----------------
+## The rules settle a blow at once; here it takes its time. What came of a blow that is still on its way ("by", Siege.lands) goes
+## along with it and happens when it gets there. Who was killed stands and walks until everything on its way to them has landed.
 func eat(ev: Dictionary) -> void:
+	var m = _seen.get(ev.get("id"))
+	if ev.e == "kill" and m:
+		m.kill = ev
+		return
+	var x := _carrier(ev)
+	if x.is_empty(): return _happen(ev)
+	if ev.e == "hit" and m: m.owed += ev.get("all", ev.dmg)
+	x.cargo.append(ev)
+
+
+## The blow on its way that this came of. A shot that goes on to more enemies gets one more stop, or a twin, for each.
+func _carrier(ev: Dictionary) -> Dictionary:
+	if not ev.get("by"): return {}
+	var id: float = ev.get("id", -1.0)
+	var lead := {}
+	for x in _shots:
+		if x.get("landed"): continue
+		if x.get("n") == ev.by:
+			if x.id == id: return x
+			if not x.get("twin"): lead = x
+		elif x.has("cargo") and x.cargo.any(func(c): return c.get("n") == ev.by): return x  # that blow starts when this one lands
+	if lead.is_empty() or id < 0.0 or ev.e == "shard" or not _seen.has(id): return lead
+	match lead.get("way", "one"):
+		"line":
+			for stop in lead.stops: if stop.id == id: return stop
+			lead.stops.append({ "id": id, "cargo": [] })
+			return lead.stops[-1]
+		"many":
+			var to: Vector2 = _seen[id].at - Vector2(0, 8)
+			var twin: Dictionary = lead.duplicate()
+			twin.merge({ "id": id, "to": to, "t": 0.0, "cargo": [], "stops": [], "twin": true, "life": _flight_time(lead.from, to, lead.pace) }, true)
+			_shots.append(twin)
+			return twin
+	return lead
+
+
+## Is this blow still on its way to this enemy?
+static func _bound(x: Dictionary, id: float) -> bool:
+	return x.has("cargo") and not x.get("landed") and (x.id == id or x.get("ids", []).has(id) or x.cargo.any(func(c): return c.get("id") == id) or x.stops.any(func(stop): return stop.id == id))
+
+
+## Someone the rules have counted dead still stands on the map, because the shot isn't there yet.
+func dying() -> bool:
+	return _seen.values().any(func(m): return m.has("kill"))
+
+
+## An enemy's health as the map shows it: without the blows that are still on their way.
+func health(e: Dictionary) -> float:
+	var m = _seen.get(e.id)
+	var part: float = (e.hp + (m.owed if m else 0.0)) / e.max
+	return 1.0 if part > 0.9999 else maxf(0.0, part)  # sums of large numbers are a hair off
+
+
+## Every enemy that stands on the map.
+func standing() -> Array:
+	return Siege.alive(s) + _seen.values().filter(func(m): return m.has("kill")).map(func(m): return m.e)
+
+
+## A blow with nothing that flies: a spell coming down, a Trap springing, a hero's swing.
+func _strike(ev: Dictionary, life: float) -> void:
+	if ev.has("n"): _shots.append({ "kind": "blow", "n": ev.n, "id": ev.get("id", -1.0), "ids": ev.get("ids", []), "cargo": [], "stops": [], "from": Vector2.ZERO, "to": Vector2.ZERO, "t": 0.0, "life": life, "big": false, "lob": false })
+
+
+static func _flight_time(from: Vector2, to: Vector2, pace: float) -> float:
+	return clampf(from.distance_to(to) / pace, FLIGHT.x, FLIGHT.y)
+
+
+## Every shot carries what it does, and may have more enemies to go to.
+func _launch(ev: Dictionary, x: Dictionary) -> void:
+	_shots.append(J.mix([{ "n": ev.get("n", -1.0), "id": ev.get("id", -1.0), "way": ev.get("way", "one"), "cargo": [], "stops": [], "t": 0.0, "big": J.t(ev.get("big")), "lob": false, "r": Vector2.ZERO }, x]))
+
+
+## The blow with this number is there: what it did is seen now, but for what waits for a blow that starts here.
+func _deliver(cargo: Array, n: float) -> void:
+	for ev in cargo:
+		var m = _seen.get(ev.get("id"))
+		if ev.e == "hit" and m: m.owed -= ev.get("all", ev.dmg)
+		if ev.by == n: ev.erase("by")
+		eat(ev)
+
+
+func _happen(ev: Dictionary) -> void:
 	match ev.e:
 		"shot": _shoot(ev, 0.0)
+		"cast": _strike(ev, LANDS.get(ev.name, 4) / FPS)
+		"burst":
+			_strike(ev, SPRUNG / FPS)
+			var f = s.back[ev.pad]
+			if f != null: _traps.get_or_add(f.uid, { "on": true, "t": 0.0, "at": -9.0 }).at = _now
 		"lob": _shoot(ev, ev.flight)
 		"eshot":
 			var to := _road({ "x": ev.x2, "y": maxf(ev.y2, 1.0) })
@@ -311,9 +408,7 @@ func eat(ev: Dictionary) -> void:
 		"hit":
 			var m = _seen.get(ev.get("id"))
 			if m:
-				var on_way: Array = _shots.filter(func(x): return x.id == ev.id)
-				m.wait = on_way[-1].life - on_way[-1].t if on_way else 0.0  # it flinches when the shot is there
-				m.struck = true
+				m.flash = 1.0
 				m.sum += ev.dmg
 				m.crit = m.crit or J.t(ev.get("crit"))
 				if m.sum_t <= 0.0: m.sum_t = 0.45
@@ -325,13 +420,12 @@ func eat(ev: Dictionary) -> void:
 				_drops.add(at + Vector2(cos(a) * 3, -randf_range(2, 14)), Vector2(cos(a) * 22, sin(a) * 9 - 14), randf_range(0.4, 0.9), randf_range(3, 7) * (2.0 if ev.boss else 1.0), 1, 10.0)
 			if ev.boss: shake(1.0)
 		"spell":
-			_spell = ev.name
 			if Siege.target_kind(ev.name) == "none" and Siege.spell_aim(ev.name) == "map": _everywhere(ev.name)
 		"aim":
 			var at := _road(ev)
 			var r := _reach(ev.r)
 			var here := func(x): return x.x == ev.x and x.y == ev.y
-			var name := _spell
+			var name: String = ev.get("name", "")
 			var waits: bool = name == "Burn Line" or s.matches.any(here)  # these stay on the road: _draw_units shows them
 			if not waits and _kegs.any(here): name = "Slow Match"
 			_kegs = s.matches.duplicate()
@@ -353,6 +447,7 @@ func eat(ev: Dictionary) -> void:
 			if ev.what == "sweep":
 				_hero.hit = _now
 				_hero.foe = ev.get("id", -1.0)
+				_strike(ev, WIND_UP / FPS)
 				if s.heroId == "vesper": _marks.append({ "kind": "ring", "at": _hero_at(), "r": _reach(Heroes.TOLL), "t": 0.0, "life": 0.9, "c": Color(GOLD, 0.55) })
 			elif ev.what == "cast":
 				_marks.append({ "kind": "ring", "at": _hero_at(), "r": Vector2(22, 14), "t": 0.0, "life": 0.6, "c": GOLD })
@@ -374,7 +469,7 @@ func eat(ev: Dictionary) -> void:
 			_hero.hit = _now
 			_hero.foe = ev.id
 			var to := _spot_at(ev) - Vector2(0, 8)
-			_shots.append({ "kind": "falcon", "from": _glove(), "to": to, "t": 0.0, "life": _flight(to), "big": false, "lob": false, "arc": 16.0, "id": ev.id, "r": Vector2.ZERO })
+			_launch(ev, { "kind": "falcon", "from": _glove(), "to": to, "life": _flight(to), "arc": 16.0 })
 		"ice": if _seen.has(ev.id): _snow(_seen[ev.id].at, 12)
 		"thaw": if _seen.has(ev.id): _snow(_seen[ev.id].at - Vector2(0, 8), 8)
 		"shatter":  # Halla's
@@ -401,7 +496,7 @@ func eat(ev: Dictionary) -> void:
 		"hedge":  # one of Nye's breaks
 			for i in 22: _drops.add(_road(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)), randf_range(0.5, 1.0), randf_range(4, 9), 1, 12.0)
 			shake(0.3)
-		"shard": _shots.append({ "kind": "glass", "from": _spot_at({ "x": ev.x, "y": ev.y }) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2, "id": ev.id }) - Vector2(0, 8), "t": 0.0, "life": 0.25, "big": false, "lob": false, "arc": 8.0, "id": ev.id, "r": Vector2.ZERO })
+		"shard": _launch(ev, { "kind": "glass", "from": _spot_at({ "x": ev.x, "y": ev.y }) - Vector2(0, 8), "to": _spot_at({ "x": ev.x2, "y": ev.y2, "id": ev.id }) - Vector2(0, 8), "life": 0.25, "arc": 8.0 })
 		"flare":
 			_drops.paint = 1
 			for i in 6: _drops.add(_spot_at(ev) - Vector2(randf_range(-5, 5), 6), Vector2(randf_range(-12, 12), randf_range(-60, -30)), randf_range(0.3, 0.6), randf_range(2, 4), 0, 0.0)
@@ -469,7 +564,7 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 		if sheet and sheet.get("muzzle") and _hero.at != Vector2.INF:
 			hand = _hero.at + _muzzle(sheet, toward(to - _hero.at))
 		var what: String = "card" if ev.get("card") else "flask" if ev.get("flask") else THROWS.get(s.heroId, "slag")
-		_shots.append({ "kind": what, "what": ev.get("card", ev.get("flask", "")), "from": hand, "to": to, "t": 0.0, "life": clampf(hand.distance_to(to) / 260.0, 0.15, 0.45), "big": J.t(ev.get("big")), "lob": false, "arc": 14.0, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
+		_launch(ev, { "kind": what, "what": ev.get("card", ev.get("flask", "")), "from": hand, "to": to, "life": _flight_time(hand, to, PACE[what]), "pace": PACE[what], "arc": 14.0 })
 		return
 	var t = J.at(s.slots, ev.slot)
 	if t == null: return
@@ -485,11 +580,17 @@ func _shoot(ev: Dictionary, flight: float) -> void:
 		from = pad_art(ev.slot) + _muzzle(sheet, row)
 		_towers[t.uid] = minf(_towers[t.uid], _now - sheet.frames[sheet.shot] / FPS)  # the shot leaves now, so the wind-up is over
 	var kind: String = LAUNCH.get(name, "ember" if element == "Fire" else "stone" if flight > 0.0 else "thorn" if element == "Earth" else "bolt")
-	var life := flight if flight > 0.0 else clampf(from.distance_to(to) / 420.0, 0.09, 0.3)
+	var pace: float = OWN_PACE.get(name, PACE[kind])
+	var around: bool = kind in ["ring", "blade"]
+	var life := maxf(0.05, ev.get("at", s.t + flight) - s.t) if lob else _reach(Siege.reach_t(s, t)).x / pace if around else _flight_time(from, to, pace)
 	Sound.play({ "bolt": "arrow", "ring": "water", "slag": "ember", "bomb": "stone", "glass": "arrow", "blade": "arrow", "acorn": "stone", "seed": "thorn", "ice": "arrow", "snow": "stone", "pick": "arrow" }.get(kind, kind))
-	_shots.append({ "kind": kind, "from": from, "to": to, "t": 0.0, "life": life, "big": J.t(ev.get("big")), "lob": lob, "id": ev.get("id", -1.0), "r": _reach(ev.r) if lob else Vector2.ZERO })
+	var shot := { "kind": kind, "from": from, "to": to, "life": life, "pace": pace, "lob": lob }
+	if lob: shot.r = _reach(ev.r)
+	if ev.has("at"): shot.at = ev.at
+	if around: shot.merge({ "way": "around", "from": pad_art(ev.slot), "r": _reach(Siege.reach_t(s, t)) }, true)
+	_launch(ev, shot)
 	var hue: Color = HUE.get(kind, Look.PAPER)
-	if kind in ["ring", "blade"]: _marks.append({ "kind": "ring", "at": pad_art(ev.slot), "r": _reach(Siege.reach_t(s, t)), "t": 0.0, "life": 0.45, "c": hue })  # it hits all around it
+	if around: _marks.append({ "kind": "ring", "grows": true, "at": pad_art(ev.slot), "r": shot.r, "t": 0.0, "life": life, "c": hue })  # it hits all around it
 	else: _marks.append({ "kind": "flash", "at": from, "t": 0.0, "life": 0.18, "c": hue, "r": 9.0 if lob or ev.get("big") else 5.5 })
 	if sheet: _kicks[t.uid] = { "t": _now, "by": (from - to).normalized() * Vector2(1.0, sin(TILT)) * (4.0 if lob or ev.get("big") else 2.4) }
 	if kind == "water":
@@ -503,7 +604,7 @@ func _clock_fires(ev: Dictionary, to: Vector2) -> void:
 	_clock = { "hit": _now, "row": toward(to - _clock_at()) }
 	var from := _clock_at() - Vector2(0, 17)
 	Sound.play("arrow")
-	_shots.append({ "kind": "bolt", "from": from, "to": to, "t": 0.0, "life": clampf(from.distance_to(to) / 420.0, 0.09, 0.3), "big": J.t(ev.get("big")), "lob": false, "id": ev.get("id", -1.0), "r": Vector2.ZERO })
+	_launch(ev, { "kind": "bolt", "from": from, "to": to, "life": _flight_time(from, to, PACE.bolt), "pace": PACE.bolt })
 	_marks.append({ "kind": "flash", "at": from, "t": 0.0, "life": 0.18, "c": GOLD, "r": 5.5 })
 
 
@@ -518,7 +619,7 @@ func _glove() -> Vector2:
 
 
 func _flight(to: Vector2) -> float:
-	return clampf(_glove().distance_to(to) / 420.0, 0.16, 0.5)
+	return clampf(_glove().distance_to(to) / PACE.falcon, 0.16, 0.5)
 
 
 ## Where a lob comes down: in the lane of the enemy it was meant for, as far along the road as the rules say.
@@ -584,10 +685,12 @@ func tick(dt: float, real: float) -> void:
 	var here := {}
 	for e in Siege.alive(s):
 		var m = _seen.get(e.id)
+		if m and dt > 0.0 and not m.push: m.v = lerpf(m.v, clampf((m.now - e.y) / dt, 0.0, 30.0), minf(1.0, dt * 6.0))
 		var y := _slide(e, m, dt) if m else float(e.y)
 		var at := _foe_at(e, y)
 		if m == null: Art.warm(Art.foe(e, s.realm))  # all its directions, before the first bend
-		if m == null: m = { "y": y, "now": y, "push": {}, "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "wait": 0.0, "struck": false, "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
+		if m == null: m = { "y": y, "now": y, "push": {}, "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "owed": 0.0, "v": 0.0, "on": {}, "held": {}, "from": _parent(e), "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
+		m.e = e
 		var move: Vector2 = (at - m.was) * (-1.0 if Omens.cold(s) else 1.0)
 		m.was = m.was.lerp(at, minf(1.0, dt * 6.0))
 		m.tall = Art.foe(e, s.realm).tall * _size(e)
@@ -604,22 +707,30 @@ func tick(dt: float, real: float) -> void:
 				m.heading += clampf(off * (1.0 - exp(-dt * 8.0)), -dt * TURN, dt * TURN)
 		_stride(e, m, at, dt)
 		m.flash = maxf(0.0, m.flash - dt * 5.0)
-		m.wait -= dt
-		if m.struck and m.wait <= 0.0:
-			m.struck = false
-			m.flash = 1.0
 		if m.sum_t > 0.0:
 			m.sum_t -= dt
-			if m.sum_t <= 0.0:
-				if Prefs.v.numbers and m.sum >= maxf(1.0, e.max * 0.02): _marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36), "text": Look.short(m.sum), "c": GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.8 })
-				m.sum = 0.0
-				m.crit = false
+			if m.sum_t <= 0.0: _tell_sum(e, m)
+		_states(e, m)
 		here[e.id] = m
+	for id in _seen:  # killed, but the shot is still on its way
+		var m: Dictionary = _seen[id]
+		if not m.has("kill") or here.has(id): continue
+		if not m.push and not m.get("hits", false): m.y = maxf(minf(m.y, 1.0), m.y - m.v * dt)
+		var at := _foe_at(m.e, m.y)
+		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
+		_stride(m.e, m, at, dt)
+		m.flash = maxf(0.0, m.flash - dt * 5.0)
+		here[id] = m
 	_seen = here
 	if dt > 0.0: _aim_turrets(dt)
 	_turn_hero(dt)
-	for shot in _shots: _fly(shot, dt)
-	_shots = _shots.filter(func(x): return x.t < x.life)
+	for shot in _shots.duplicate(): _fly(shot, dt)
+	_shots = _shots.filter(func(x): return x.t < x.life or x.has("cargo") and not x.get("landed"))
+	for id in _seen.keys():
+		var m: Dictionary = _seen[id]
+		if not m.has("kill") or _shots.any(func(x): return _bound(x, id)): continue
+		_happen(m.kill)
+		_seen.erase(id)
 	for m in _marks: m.t += dt if running else real
 	_marks = _marks.filter(func(m): return m.t < m.life)
 	for r in s.rains:
@@ -645,6 +756,47 @@ func tick(dt: float, real: float) -> void:
 			else: _drops.add(p, Vector2(-22, 150), 0.3, randf_range(0.6, 1.0), 0, 0.0, 0.0, 4.0)
 		_drops.paint = 0
 	for n in [_floor, _units, _air, _over]: n.queue_redraw()
+
+
+## The damage that came in over a moment, as one number.
+func _tell_sum(e: Dictionary, m: Dictionary) -> void:
+	if Prefs.v.numbers and m.sum >= maxf(1.0, e.max * 0.02): _marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36), "text": Look.short(m.sum), "c": GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.8 })
+	m.sum = 0.0
+	m.crit = false
+
+
+## The number of the newest blow on its way to this enemy, or 0.
+func _coming(id: float) -> float:
+	for i in range(_shots.size() - 1, -1, -1): if _bound(_shots[i], id): return _shots[i].n
+	return 0.0
+
+
+func _lands_later(n: float, id: float) -> bool:
+	return n != 0.0 and _shots.any(func(x): return x.get("n") == n and _bound(x, id))
+
+
+## What an enemy has on it, as it is drawn. The rules put it there when the shot leaves; it shows when the shot is there.
+func _states(e: Dictionary, m: Dictionary) -> void:
+	var now := { "ice": Frost.frozen(s, e), "beaten": e.get("down") != null, "lies": Omens.down(s, e) }
+	for st in Words.STATUS: now[st] = e.st.has(st) and Siege.stacks(s, e, st) > 0.0
+	for st in now:
+		if now[st] and not m.on.get(st, false):
+			if _lands_later(m.held.get_or_add(st, _coming(e.id)), e.id):
+				now[st] = false
+				continue
+		m.held.erase(st)
+	m.on = now
+
+
+## The one a piece broke off: until that one falls, the piece isn't seen.
+func _parent(e: Dictionary) -> float:
+	if e.get("shard"):
+		for id in _seen: if _seen[id].has("kill") and _seen[id].e.get("shatter") and absf(_seen[id].e.y - e.y) < 12.0: return id
+	return -1.0
+
+
+func _hidden(m: Dictionary) -> bool:
+	return m.from >= 0.0 and _seen.has(m.from)
 
 
 ## Turrets with something that aims keep it on the enemy they will shoot next, and turn there step by step.
@@ -730,8 +882,11 @@ func _slide(e: Dictionary, m: Dictionary, dt: float) -> float:
 	m.now = float(e.y)
 	if (by > BACK and not Omens.cold(s)) or by < -maxf(DASH, dt * Num.N.enemySpeed * 4.0):
 		var far := absf(e.y - m.y)
-		m.push = { "from": m.y, "t": 0.0, "life": clampf(0.32 + far * 0.022, 0.36, 0.85), "far": far, "back": e.y > m.y, "at": m.at, "side": 1.0 if int(e.id) % 2 else -1.0 }
+		m.push = { "from": m.y, "t": 0.0, "life": clampf(0.32 + far * 0.022, 0.36, 0.85), "far": far, "back": e.y > m.y, "at": m.at, "side": 1.0 if int(e.id) % 2 else -1.0, "by": _coming(e.id) if by > 0.0 else 0.0 }
 	if m.push:
+		if m.push.by:  # what throws it back isn't there yet
+			if _lands_later(m.push.by, e.id): return m.y
+			m.push.by = 0.0
 		m.push.t += dt
 		var t: float = m.push.t / m.push.life
 		if t >= 1.0:
@@ -753,6 +908,7 @@ func _splash_at(at: Vector2, n: int) -> void:
 ## Boss pictures load two waves ahead and go when the boss is gone.
 func _bosses() -> void:
 	var keep := []
+	for m in _seen.values(): if m.has("kill") and Siege.big(m.e): keep.append(Siege.big(m.e))
 	var w: float = ceilf(s.wave / 10.0) * 10.0
 	if w > 0.0 and w - s.wave <= 2.0: keep.append(Siege.boss_at(s.realm, w).name)
 	for e in s.enemies:
@@ -767,10 +923,15 @@ func _bosses() -> void:
 
 func _fly(x: Dictionary, dt: float) -> void:
 	x.t += dt
+	if x.has("at"): x.t = maxf(x.life, x.t) if s.t >= x.at else minf(x.t, x.life - 0.001)  # a lob is there when the rules say so
+	if x.kind == "blow":
+		if x.t >= x.life: _land(x)
+		return
+	if x.get("way") == "around": return _spread(x)
 	var m = _seen.get(x.id)
 	if m: x.to = m.at - Vector2(0, m.get("tall", 20.0) * 0.45)
 	x.p = _path(x, minf(1.0, x.t / x.life))
-	if x.kind == "water" and dt > 0.0:
+	if x.kind == "water" and dt > 0.0 and not x.get("twin"):
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.05)) - x.p).normalized()
 		for i in (7 if x.get("big") else 4): _drops.add(x.p + Vector2(randf_range(-1.6, 1.6), randf_range(-1.6, 1.6)), dir * randf_range(30, 90), randf_range(0.1, 0.26), randf_range(1.0, 2.4 if x.get("big") else 1.8), 0, 0.0, 60.0, 2.6)
 	if x.kind in ["ember", "slag"] and dt > 0.0:
@@ -778,6 +939,37 @@ func _fly(x: Dictionary, dt: float) -> void:
 		for i in 2: _drops.add(x.p + Vector2(randf_range(-1, 1), randf_range(-1, 1)), Vector2(randf_range(-10, 10), randf_range(-18, 4)), randf_range(0.15, 0.35), randf_range(0.8, 1.7))
 		_drops.paint = 0
 	if x.t < x.life: return
+	_shows_hit(x)
+	if x.has("cargo"): _land(x)
+
+
+## The shot is there: it does what it does, and goes on if there is more in its way.
+func _land(x: Dictionary) -> void:
+	var cargo: Array = x.cargo
+	if x.stops:
+		var stop: Dictionary = x.stops.pop_front()
+		var m = _seen.get(stop.id)
+		var to: Vector2 = m.at - Vector2(0, m.get("tall", 20.0) * 0.45) if m else x.to
+		x.merge({ "id": stop.id, "cargo": stop.cargo, "from": x.to, "to": to, "t": 0.0, "life": maxf(0.02, x.to.distance_to(to) / x.pace), "arc": 0.0 }, true)
+	else: x.landed = true
+	_deliver(cargo, x.n)
+
+
+## A ring or a blade runs outwards, and hits each enemy when it gets to them.
+func _spread(x: Dictionary) -> void:
+	var now := []
+	var later := []
+	for ev in x.cargo:
+		var m = _seen.get(ev.get("id"))
+		(now if x.t >= x.life or m and ((m.at - x.from) / x.r).length() <= x.t / x.life else later).append(ev)
+	x.cargo = later
+	if x.t >= x.life: x.landed = true
+	x.id = -1.0  # it is on its way to those in its cargo only
+	_deliver(now, x.n)
+
+
+## What a shot looks like where it hits.
+func _shows_hit(x: Dictionary) -> void:
 	var hit := Art.prop(HIT.get(x.kind, ""))
 	if x.lob: return _splash(x, hit)
 	if x.kind == "falcon":
@@ -978,9 +1170,9 @@ func _draw_units() -> void:
 		var at := _where(i)
 		if s.slots[i] != null: all.append([at.y + 4.0, _draw_turret.bind(i, at)])
 		elif s.back[i] != null and Siege.trap_on(s.back[i]): all.append([at.y + 2.0, _draw_fort.bind(i, at)])
-	for e in Siege.alive(s):
+	for e in standing():
 		var m = _seen.get(e.id)
-		if m: all.append([m.at.y, _draw_foe.bind(e, m)])
+		if m and not _hidden(m): all.append([m.at.y, _draw_foe.bind(e, m)])
 	if s.ownHedge:
 		if _hedge.x != s.ownHedge.uid: _hedge = Vector2(s.ownHedge.uid, _now)
 		var piece := Art.prop("spell:Hedge Laying")
@@ -1087,7 +1279,7 @@ func _trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
 	var clips: Dictionary = Art.prop(name).clips
 	var on := Siege.trap_on(f)
 	var m: Dictionary = _traps.get_or_add(f.uid, { "on": on, "t": f.get("t", 0.0), "at": -9.0 })
-	if on and (not m.on or f.get("t", 0.0) < m.t): m.at = _now
+	if on and (not m.on or f.get("t", 0.0) < m.t and not Siege.bursts(Siege.fx_of(s, f.card.name))): m.at = _now  # a Burst tells itself
 	m.on = on
 	m.t = f.get("t", 0.0)
 	var way := _way(int(s.padIds[i])) if clips.has("i1") else ""
@@ -1160,40 +1352,39 @@ func _draw_foe(e: Dictionary, m: Dictionary) -> void:
 	else: _oval(_units, m.at, Vector2(piece.tall * 0.42, piece.tall * 0.2) * _size(e), Color(0, 0, 0, 0.35))
 	var big := _size(e)
 	var tint := Color.WHITE
-	if Siege.stacks(s, e, "soak") > 0.0: tint = Color(0.72, 0.92, 1.12)
-	if Siege.stacks(s, e, "chill") > 0.0: tint = Color(0.78, 0.92, 1.18)
+	if m.on.soak: tint = Color(0.72, 0.92, 1.12)
+	if m.on.chill: tint = Color(0.78, 0.92, 1.18)
 	if e.get("elite"): tint = Color(1.25, 1.02, 0.7)
-	var ice := Frost.frozen(s, e)
+	var ice: bool = m.on.ice
 	if ice: tint = Color(0.62, 0.86, 1.25)
 	tint = tint * (1.0 + m.flash * 0.8)
 	tint.a = clampf((100.0 - e.y) / 4.0, 0.0, 1.0)
 	if e.get("elite"): _oval(_units, m.at, Vector2(13, 8), Color(GOLD, 0.22))
-	if Siege.stacks(s, e, "drag") > 0.0: _oval(_units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
-	var on := {}
-	for st in ["thorns", "burn", "soak", "stun", "scorch", "cinder", "seeded"]: on[st] = Siege.stacks(s, e, st) > 0.0
+	if m.on.drag: _oval(_units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
+	var on: Dictionary = m.on
 	var size: float = clampf(tall / 22.0, 1.2, 3.0) if Siege.big(e) else big * 0.6 if e.get("shard") else big
 	if not deep and on.thorns and on.soak and on.stun: _mark("mire", m.at, size)  # it stands in the mud
 	if e.get("rope"): _rope(e, m)
-	if e.get("down") != null:  # beaten, until the others pull him up
+	if on.beaten:  # beaten, until the others pull him up
 		_oval(_units, m.at, Vector2(12, 7) * big, Color(0, 0, 0, 0.35))
 		_stand(_units, piece, 0, m.at, big, tint.darkened(0.35), Vector2(1.45, 2.0))
 		return
-	if m.push and not deep:
+	if m.push and not m.push.by and not deep:
 		var t: float = m.push.t / m.push.life
 		var heavy := 0.35 if Siege.big(e) else 1.0
 		var hop: float = sin(PI * minf(1.0, t * 1.25)) * clampf(3.0 + m.push.far * 0.3, 4.0, 9.0) * heavy if t < 0.8 else 0.0
 		var lean: float = (clampf((m.at.x - m.push.at.x) * 0.05, -0.5, 0.5) + 0.22 * m.push.side) * (1.0 - t) * heavy * (1.0 if m.push.back else 0.4)
 		_oval(_units, m.at, Vector2(9, 5) * big, Color(0, 0, 0, 0.35))
 		_stand(_units, piece, frame, m.at, big, tint, Vector2(lean, hop))
-	elif Omens.down(s, e):  # on its back, and up again at the end
+	elif on.lies:  # on its back, and up again at the end
 		var lies := clampf((e.downUntil - s.t) * 4.0, 0.0, 1.0) * clampf((s.t - e.downUntil + Omens.LIE) * 6.0, 0.0, 1.0)
 		_stand(_units, piece, frame, m.at, big, tint.lerp(Color(0.5, 0.55, 0.65, tint.a), lies), Vector2(1.45 * lies * (1.0 if int(e.id) % 2 else -1.0), 0.0))
 	else: _stand(_units, piece, frame, m.at, big, tint)
-	if deep or Omens.away(s, e): return
+	if deep or e.get("gone") or on.lies: return
 	if ice:
 		_mark("ice", m.at, tall / 24.0 * big)
 		return
-	if Siege.stacks(s, e, "chill") > 0.0: _mark("chill", m.at, size)
+	if on.chill: _mark("chill", m.at, size)
 	if on.scorch: _mark("scorch", m.at, size)
 	var blaze := size * (0.8 + 0.2 * Fire.heat(s, e))  # a fire that has built is up to 1.8 times as tall
 	if on.thorns and on.burn: _mark("briarfire", m.at, blaze)
@@ -1317,7 +1508,7 @@ func _draw_hero(at: Vector2) -> void:
 	var motion := "h" if hits else "w" if _hero.walk > 0.0 else "i"
 	var frame: float = since * FPS if hits else _hero.step if motion == "w" else _now * FPS
 	var sheet = piece.get("turn", {}).get(motion)
-	if sheet and hits: frame += maxf(0.0, sheet.frames[sheet.shot] - 3.0)  # the hit has landed already: no long swing before it
+	if sheet and hits: frame += maxf(0.0, sheet.frames[sheet.shot] - WIND_UP)  # the last of the swing; then it hits
 	if sheet: return _stand(_units, sheet, roundi(_hero.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + _when(sheet, frame), at, big)
 	_stand(_units, piece.clips[_hero.clip if motion == "w" else motion], int(frame) % 24, at, big)
 
@@ -1341,7 +1532,7 @@ func _draw_air() -> void:
 		var piece := Art.prop("spell:" + r.name)
 		if piece.has("fps"): Art.draw_on(_air, piece, int(_now * FPS) % int(piece.frames), _road(r.at) if r.get("at") is Dictionary else Vector2(130, 170), _fit(piece, _reach(r.r)) if r.get("r") else 1.5)
 	for x in _shots:
-		if not x.has("p"): continue
+		if not x.has("p") or x.kind == "blow" or x.get("way") == "around": continue
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.04)) - _path(x, x.t / x.life)).normalized()
 		if x.kind in ["card", "flask", "falcon"]:
 			_draw_thrown(x, dir)
@@ -1355,7 +1546,7 @@ func _draw_air() -> void:
 		Art.draw_on(_air, Art.prop(SHOT.get(x.kind, "")), posmod(spin + roundi(atan2(-dir.y / sin(TILT), dir.x) / PI * 8.0), 16), x.p, size_, Color(0.78, 1.12, 1.2) if x.kind == "water" else Color.WHITE)
 	for m in _marks:
 		var t: float = m.t / m.life
-		if m.kind == "ring": _oval(_air, m.at, m.r * (0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.9 * (1.0 - t)), 1.6)
+		if m.kind == "ring": _oval(_air, m.at, m.r * (t if m.get("grows") else 0.55 + 0.45 * sqrt(t)), Color(m.get("c", AIM), 0.95 - 0.5 * t if m.get("grows") else 0.9 * (1.0 - t)), 1.6)
 		elif m.kind == "flash":
 			_glow(m.at, m.r * (1.2 + t), Color(m.c, 0.9 * (1.0 - t)))
 			_glow(m.at, m.r * 0.6, Color(1, 1, 1, 1.0 - t))
@@ -1432,16 +1623,16 @@ func _draw_aim() -> void:
 ## Bars, numbers and words, in screen pixels.
 func _draw_over() -> void:
 	if s.is_empty(): return
-	for e in Siege.alive(s):
+	for e in standing():
 		var m = _seen.get(e.id)
-		if m == null or Siege.big(e) or Siege.under(s, e): continue
+		if m == null or _hidden(m) or Siege.big(e) or Siege.under(s, e) and (m.on.lies or not Omens.down(s, e)): continue
 		var tall: float = Art.foe(e, s.realm).tall * _size(e)
 		var at := px(m.at - Vector2(0, tall + 3.0))
 		var wide := 92.0 if e.get("elite") else 62.0
-		if e.hp < e.max: _bar(at, wide, 9.0, e.hp / e.max, Look.GOLD if e.get("elite") else Look.CORAL)
+		if health(e) < 1.0: _bar(at, wide, 9.0, health(e), Look.GOLD if e.get("elite") else Look.CORAL)
 		var pips := []
 		for st in Words.STATUS:
-			if e.st.has(st) and Siege.stacks(s, e, st) > 0.0: pips.append(st)
+			if m.on.get(st): pips.append(st)
 		for i in pips.size(): _over.draw_texture_rect(Art.icon(pips[i]), Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28)), false)
 	for i in s.slots.size(): _draw_pad(i)
 	for i in Omens.marked(s): _swaps(pad_px(i) - Vector2(0, _bob()))

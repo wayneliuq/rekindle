@@ -425,14 +425,14 @@ static func _tallis(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	if hit.is_empty(): return
 	h.swing = 0.0
 	h.sweeps += 1.0
+	var first: Dictionary = hit.reduce(func(a, b): return b if RealmMap.gap(Siege.ep(s, b), h, Num.N.laneWidth) < RealmMap.gap(Siege.ep(s, a), h, Num.N.laneWidth) else a)
+	s.fx.append({ "e": "hero", "what": "sweep", "id": first.id })
 	_swung(s, hit, g)
 	for e in hit:
 		_hit(s, e, Num.N.heroDmg, g)
 		Siege.apply(s, e, "soak", 2.0 + s.eff.heroSoak, -1.0)
 	if has(s, "tallow", 3) and fmod(h.sweeps, 3.0) == 0.0:  # Riptide Hook
 		for e in hit: Siege.apply(s, e, "undertow", 2.0, -1.0)
-	hit.sort_custom(func(a, b): return RealmMap.gap(Siege.ep(s, a), h, Num.N.laneWidth) < RealmMap.gap(Siege.ep(s, b), h, Num.N.laneWidth))
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 	while h.soaks >= 20.0:  # Lantern Wake
 		h.soaks -= 20.0
 		Siege.gain_affinity(s, 1.0)
@@ -595,11 +595,11 @@ static func _vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> voi
 	if hit.is_empty(): return
 	h.swing = 0.0
 	h.sweeps += 1.0
+	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 	_swung(s, hit, g)
 	for e in hit:
 		_hit(s, e, DAMAGE.vesper, g)
 		if has(s, "vesper", 2): Siege.apply(s, e, "drag", 1.0, -6.0)  # Low Bell
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 
 
 ## You cast a spell: Vesper counts it, and an aimed one lands around Vesper too.
@@ -657,10 +657,10 @@ static func _pell(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	h.sweeps += 1.0
 	var now = J.find(near, func(e): return e.blocked)
 	var foe: Dictionary = now if now != null else near.reduce(func(a, b): return b if b.y < a.y else a)
+	s.fx.append({ "e": "hero", "what": "sweep", "id": foe.id })
 	_swung(s, [foe], g)
 	for e in [foe] + _behind(s, foes, foe, g):
 		_hit(s, e, DAMAGE.pell * _risen(s), g)
-	s.fx.append({ "e": "hero", "what": "sweep", "id": foe.id })
 
 
 ## A card brings the hero back at full health; Pell gets up as after any fall.
@@ -724,9 +724,9 @@ static func _nye(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	if hit.is_empty(): return
 	h.swing = 0.0
 	h.sweeps += 1.0
+	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 	_swung(s, hit, g)
 	for e in hit: _hit(s, e, DAMAGE.nye, g)
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
 
 
 static func _raise(s: Dictionary, path: float, left: float, grow: float) -> Dictionary:
