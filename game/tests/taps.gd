@@ -51,6 +51,14 @@ func find(words: String, n: Node = play) -> Control:
 	return null
 
 
+## Skips the opening of a pack; tests/packs.gd goes through it.
+func skip_opening() -> void:
+	var o: Node = play.castle.get_node_or_null("PackOpening")
+	if not o: return
+	await tap(find("Skip", o))
+	while is_instance_valid(o): await process_frame
+
+
 ## A keyword inside something that can be chosen explains itself and chooses nothing. Everything else on it chooses.
 func keywords() -> void:
 	var got := { "word": 0, "press": 0, "both": 0 }
@@ -259,6 +267,7 @@ func _run() -> void:
 	d.meta.freePack = true; c.refresh()
 	await wait()
 	await tap(find("Free pack", c.foot))
+	await skip_opening()
 	await tap(find("Done", c.foot))
 	ok("back to the pack", find("Done", c.foot) == null)
 	# a realm boss gives its packs once, and never again after that
@@ -278,9 +287,11 @@ func _run() -> void:
 	c.go("packs:rising-tide")
 	await tap(find("Free pack", c.foot))
 	ok("one won pack opens free", d.meta.wonPacks == 9.0 and d.meta.packs == packs + 1.0 and d.embers == sparks)
+	await skip_opening()
 	await tap(find("Done", c.foot))
 	await tap(find("9×  Free", c.foot))
 	ok("the rest open at one tap", d.meta.wonPacks == 0.0 and d.meta.packs == packs + 10.0 and d.embers == sparks)
+	await skip_opening()
 	await tap(find("Done", c.foot))
 	ok("then packs cost Sparks again", find("Free pack", c.foot) == null)
 	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:missions", "book:deeds", "book:foes", "book:story"]:

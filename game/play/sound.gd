@@ -7,8 +7,8 @@ const VOICES := 14
 const DB := [-80.0, -14.0, -6.0, 0.0]  ## Off, Low, Medium, High
 const GAP := 0.08  ## the same sound never starts twice within this many seconds
 const GAPS := { "kill": 0.12, "crash": 0.14, "hurt": 0.9, "tap": 0.03 }
-const QUIET := { "arrow": -15.0, "thorn": -15.0, "water": -15.0, "ember": -14.0, "stone": -14.0, "harpoon": -13.0, "crash": -11.0, "kill": -14.0, "tap": -12.0, "lift": -14.0, "discard": -8.0, "flip": -8.0, "hurt": -5.0, "wave": -7.0, "coins": -9.0 }
-const SAME := ["wave", "boss", "boss-dead", "cleared", "perk", "fallen", "rare", "learn", "claim"]  ## these keep their pitch
+const QUIET := { "arrow": -15.0, "thorn": -15.0, "water": -15.0, "ember": -14.0, "stone": -14.0, "harpoon": -13.0, "crash": -11.0, "kill": -14.0, "tap": -12.0, "lift": -14.0, "discard": -8.0, "flip": -8.0, "hurt": -5.0, "wave": -7.0, "coins": -9.0, "rip": -7.0, "whoosh": -10.0, "pack": -6.0, "glint": -9.0, "riser": -6.0, "riser-long": -6.0, "rare-turn": -1.0, "rare-grand": 0.0 }
+const SAME := ["wave", "boss", "boss-dead", "cleared", "perk", "fallen", "rare", "learn", "claim", "open", "riser", "riser-long", "rare-turn", "rare-grand"]  ## these keep their pitch
 
 static var me: Sound
 

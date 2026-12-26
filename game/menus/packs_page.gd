@@ -3,14 +3,13 @@ extends RefCounted
 ## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a tap on its cards
 ## shows every card a pack can hold with its chance per draw.
 
-const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c") }
+const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c"), "deep-seam": Color("8fd0ff") }
 const RARITY := { "Rare": Color("f1c56c"), "Uncommon": Color("9db4ff"), "Common": Color("cfd8dc") }
 
 var part := ""  ## the open pack
 var _drawn := []  ## what was just drawn
 var _count := 0
 var _from_shelf := false  ## bought without looking inside, so Done goes back to the shelf
-var _flip := false  ## the drawn cards still have to turn over
 var _left: Label
 
 
@@ -275,9 +274,10 @@ func _open(c: Castle, n: int, id: String) -> void:
 			m.dry[part] = Meta.pity_rare(m)
 		_drawn += Meta.open_pack(m, part, J.u32(J.xor(J.now(), m.packs * 2654435761.0)), first)
 	_count = n
-	_flip = true
 	c.changed()
 	c._scroll.set_deferred("scroll_vertical", 0)
+	if Prefs.v.calm: Sound.play("rare" if _drawn.any(func(x): return Cards.CARD[x.name].rarity == "Rare") else "flip")
+	else: PackOpening.open(c, part, COLOR[part], _drawn)
 
 
 # ---------------- what was drawn ----------------
@@ -286,69 +286,56 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 	var back := func() -> void: c.go("packs:" if _from_shelf else "packs:" + part)
 	var name := Look.label("%d packs opened" % _count if _count > 1 else t.name, 66, COLOR.get(part, Look.GOLD), Look.title)
 	c.bar.add_child(name)
-	var got := {}
-	var shards := 0.0
-	for x in _drawn:
-		if x.result is float or x.result is int: shards += x.result
-		elif _count > 1:
-			if not got.has(x.name): got[x.name] = { "n": 0, "fresh": false }
-			got[x.name].n += 1
-			got[x.name].fresh = got[x.name].fresh or x.result == "new"
-	if Prefs.v.calm: _flip = false
-	var delay := 0.15
+	var all := PackOpening.sorted(_drawn)
 	if _count == 1:
 		# one pack: its cards large, two by two
 		var grid := Parts.grid(2)
 		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		grid.add_theme_constant_override("h_separation", 70)
-		for x in _drawn:
+		for x in all:
 			var face := _face(c, x.name)
 			face.set_width(400)
-			var under := Parts.line([Parts.middle(Look.label(Cards.CARD[x.name].rarity, 38, RARITY[Cards.CARD[x.name].rarity], Look.bold))], 16)
+			var under := Parts.line([Parts.middle(Look.label(x.rarity, 38, RARITY[x.rarity], Look.bold))], 16)
 			under.alignment = BoxContainer.ALIGNMENT_CENTER
 			if not x.result is String: under.add_child(Parts.pill(["+" + J.s(x.result), "@shards"], false))
 			elif x.result == "new": under.add_child(Parts.pill(["New"]))
 			under.custom_minimum_size.y = 54
-			var tile := Parts.tile(face, c.show_card.bind(x.name, _drawn.map(func(y): return y.name)), under)
-			grid.add_child(tile)
-			if _flip: _turn(c, face, under, delay)
-			delay += 0.28
+			grid.add_child(Parts.tile(face, c.show_card.bind(x.name, all.map(func(y): return y.name)), under))
 		box.add_child(grid)
-	else:
-		for fresh in [true, false]:
-			var names := got.keys().filter(func(n): return got[n].fresh == fresh)
-			if not names: continue
-			var order := ["Rare", "Uncommon", "Common"]
-			names.sort_custom(func(a, b): return [order.find(Cards.CARD[a].rarity), a] < [order.find(Cards.CARD[b].rarity), b])
-			box.add_child(Parts.title("New" if fresh else "Another copy", str(names.size())))
-			var grid := Parts.grid()
-			for n in names:
-				var face := _face(c, n)
-				var under := Parts.line([Parts.grow(Look.label("New" if fresh else "+%d" % got[n].n, 34, Look.GOLD if fresh else Look.SEA, Look.bold)), Parts.dots(_have(c, n))])
-				grid.add_child(Parts.tile(face, c.show_card.bind(n, names), under))
-				if _flip: _turn(c, face, under, delay)
-				delay += 0.05
-			box.add_child(grid)
-	if shards and _count > 1: box.add_child(Parts.plate(Parts.line([Look.icon("shards", 60), Look.label("+%s Shards" % J.loc(shards), 46, Look.PAPER, Look.bold)])))
-	_flip = false
+	else: _haul(c, box, all)
 	var done := Look.deal(["Done"], back, true, 46)
 	done.custom_minimum_size = Vector2(480, 130)
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c.foot.add_child(done)
 
 
-## Turns a card over: its back narrows, then the card opens.
-func _turn(c: Castle, face: CardFace, under: Control, delay: float) -> void:
-	var back := SpoilFace.back(face.size.x)
-	back.pivot_offset = back.size * 0.5
-	face.get_parent().add_child(back)
-	face.pivot_offset = face.size * 0.5
-	face.scale.x = 0.0
-	under.modulate.a = 0.0
-	var tw := c.create_tween()
-	tw.tween_interval(delay)
-	tw.tween_property(back, "scale:x", 0.0, 0.13).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(Prefs.buzz.bind(8))
-	tw.tween_callback(Sound.play.bind("rare" if Cards.CARD[face.data.name].rarity == "Rare" else "flip"))
-	tw.tween_property(face, "scale:x", 1.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	tw.tween_property(under, "modulate:a", 1.0, 0.12)
+## What many packs gave, by rarity: the Rares first and larger, the new ones ahead of the copies.
+func _haul(c: Castle, box: VBoxContainer, all: Array) -> void:
+	var got := {}
+	for x in all:
+		if not got.has(x.name): got[x.name] = { "n": 0, "fresh": false, "shards": 0.0, "rarity": x.rarity }
+		if x.result is String:
+			got[x.name].n += 1
+			got[x.name].fresh = got[x.name].fresh or x.result == "new"
+		else: got[x.name].shards += x.result
+	for r in ["Rare", "Uncommon", "Common"]:
+		var names := got.keys().filter(func(n): return got[n].rarity == r)
+		if not names: continue
+		names.sort_custom(func(a, b): return [0 if got[a].fresh else 1, a] < [0 if got[b].fresh else 1, b])
+		var h := Parts.title(r, str(all.filter(func(x): return x.rarity == r).size()))
+		h.get_child(0).add_theme_color_override("font_color", RARITY[r])
+		box.add_child(h)
+		var grid := Parts.grid(3 if r == "Rare" else 4)
+		for n in names:
+			var its: Dictionary = got[n]
+			var face := _face(c, n)
+			if r == "Rare": face.set_width(341)
+			var under := Parts.line([], 6)
+			if its.n: under.add_child(Look.label("New" if its.fresh else "+%d" % its.n, 34, Look.GOLD if its.fresh else Look.SEA, Look.bold))
+			if its.shards:
+				under.add_child(Look.label("+" + J.s(its.shards), 34, Look.PAPER, Look.bold))
+				under.add_child(Look.icon("shards", 34))
+			under.add_child(Parts.grow(Control.new()))
+			under.add_child(Parts.dots(_have(c, n)))
+			grid.add_child(Parts.tile(face, c.show_card.bind(n, names), under))
+		box.add_child(grid)
