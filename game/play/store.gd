@@ -6,7 +6,8 @@ class_name Store
 const ASK := "rekindle-store-ask"
 const IN := "rekindle-store-in"
 const KEY := "rekindle-review-v1"
-const LATER := 4.99  ## the price in US dollars after the early one. Said only while the App Store's own price is lower.
+const EARLY := true  ## the early bird price holds. Turn this off in the update that goes with the higher price.
+const LATER := 4.99  ## the price in US dollars after that. Never shown; at this price the early bird line goes by itself.
 const PATIENCE := 90.0  ## seconds a wish may take to be picked up
 
 ## When to ask for a review: on the page of a fallen castle, after a siege that went better than any before, never right after a tap
@@ -77,9 +78,9 @@ static func price() -> String:
 	return str(says.get("price", ""))
 
 
-## The later price is only said in the money it is meant in, and no longer once it holds.
+## Is this the early bird price? In US dollars the App Store's own price tells when it has ended, also in an app without the update.
 static func early() -> bool:
-	return says.get("currency") == "USD" and price() != "" and J.nn(says.get("amount"), LATER) < LATER
+	return EARLY and price() != "" and not (says.get("currency") == "USD" and J.nn(says.get("amount"), LATER) >= LATER)
 
 
 # ---------------- a review ----------------

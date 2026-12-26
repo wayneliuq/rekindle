@@ -57,7 +57,7 @@ static func open(play: Control, note := "") -> void:
 	elif waits: pass  # nothing more to press until the answer comes
 	elif not price: tip.say(SAY.offline, 40, Look.DIM)
 	else:
-		if Store.early(): tip.say("[s]$%s[/s]\nEarly bird price - thank you for playing our game" % Store.LATER, 40, Look.GOLD)
+		if Store.early(): tip.say("Early bird price - thank you for playing our game", 40, Look.GOLD)
 		var buy := Look.button("Unlock for " + price, _wish.bind(play, "buy"), true)
 		buy.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		buy.custom_minimum_size.x = 760
