@@ -71,6 +71,12 @@ static func keep() -> void:
 	touched = true
 
 
+## The player erases everything: no older castle stays behind on this device. The new castle then replaces the one in iCloud.
+static func forget() -> void:
+	waiting = {}
+	for key in [ASIDE, IN, OUT]: J.erase_text(key)
+
+
 static func _decided() -> void:
 	_me.done = waiting.id
 	_see(waiting.id)

@@ -184,8 +184,18 @@ func settings(c: Castle) -> void:
 	var first: bool = c.d.sieges == 0.0 and not Dynasty.LESSONS.all(func(l): return Dynasty.learned(c.d, l))
 	var tutorial := Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()) if first else Look.button("Replay tutorial", func(): c.close(); c.play.replay_lessons())
 	c.pop.row([tutorial, Look.button("Credits", _credits.bind(c))])
-	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md"))])
+	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md")), Look.button("Flashing lights", _flashes.bind(c))])
 	c.pop.act(erase)
+
+
+## France asks for these words with every video game, and they are good to have anywhere.
+func _flashes(c: Castle) -> void:
+	c.pop.page()
+	c.pop.head("Flashing lights")
+	c.pop.say("Rekindle has flashing lights. Flashing lights cause seizures in a small number of people, even in people who never had one.", 38)
+	c.pop.say("Stop playing and see a doctor if you feel dizzy, your sight changes or your muscles twitch.", 38)
+	c.pop.say("Reduce motion makes the flash of each hit 75% weaker.", 38)
+	c.pop.act(Look.button("Back", settings.bind(c)))
 
 
 ## The licenses of the engine, of what is inside it, and of the fonts ask to be shown with the game.

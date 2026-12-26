@@ -15,7 +15,7 @@
 | `game/data/` | Cards, enemies, castles, research and story text as JSON. |
 | `game/play/` | The game you play. `play.gd` runs it; `field.gd` draws the map, `hand.gd` the cards, `card_moves.gd` cards flying to the deck and the discard pile, `hud.gd` everything around them, `road.gd` where the roads run on each map, `hero_card.gd` the hero cards, `foil.gd` the shine on rarer cards, `sheet.gd` the panels, `guide.gd` the tutorial, `cloud.gd` the copy of the save in iCloud. |
 | `game/menus/` | The castle screen. `castle.gd` is the frame, each `*_page.gd` is one tab, `deck_hand.gd` and `deck_tile.gd` are the cards beside and on the deck page's table, `hero_page.gd` is a hero on the whole screen, `parts.gd` holds the pieces they share. |
-| `game/ios/` | The one part that is not GDScript: 80 lines that put the save in the player's iCloud and get it back. `build.sh` compiles it on a Mac before the export. |
+| `game/ios/` | The parts that are not GDScript. `plugins/cloud` puts the save in the player's iCloud and gets it back. `plugins/age` asks Apple for the player's age range where the law makes every app ask, and drops the answer: the game is the same for everyone. `build.sh` compiles both on a Mac before the export. |
 | `game/art/` | The pictures. Not open source: see [the art license](LICENSE-ART.md). |
 | `game/sound/` | Sound effects and music, all made by `tools/make_sound.py`: no recordings, no samples. |
 | `tools/` | `apple.py` talks to App Store Connect for `.github/workflows/testflight.yml`, which signs a build and sends it to TestFlight. `pack_art.py` makes `game/art` from the source pictures, which are not in this repo, and the icons from the web game. |
@@ -54,6 +54,13 @@ Each siege replays the same inputs as the web game and compares the state at eve
 - `game/rules/` never draws, plays sound or reads the clock on its own.
 - Numbers are decimals everywhere in the rules, and tables are plain dictionaries, so a siege saves as JSON as it stands.
 - `game/rules/j.gd` holds the small helpers that keep the web game's behaviour where GDScript's differs: stable sorting, rounding, missing values.
+
+## Before a release
+
+- **Age rating.** The answers in App Store Connect must match the game. New content with more than a passing mention of alcohol, with betting, or with blood changes them.
+- **Big changes.** Some states ask for a parent's yes again when an app starts to collect data, gets another age rating, or adds its first purchase or ad. So settle those before the first release, and look up `SignificantAppUpdateTopic` before changing one later.
+- **Selling packs, or the Sparks that buy them, is ruled out.** That would make the packs loot boxes: 18+ in Brazil, 16+ in Australia.
+- **Privacy.** Any new plugin, analytics or online feature needs a new privacy policy, new answers in App Store Connect and a look at `PrivacyInfo.xcprivacy`, which the iPhone build prints.
 
 ## License
 

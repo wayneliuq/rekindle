@@ -49,8 +49,8 @@ jobs:
           fi
           to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$to" && cp ios.zip version.txt "$to/"
-      - name: Build the iCloud part
-        run: game/ios/plugins/cloud/build.sh
+      - name: Build the plugins
+        run: game/ios/build.sh
       - &import
         name: Import the pictures and sounds
         run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
@@ -65,6 +65,13 @@ jobs:
           xcodebuild -project build/device/Rekindle.xcodeproj -scheme Rekindle -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build | tail -40
           app=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app')
           du -ah "$app" | sort -rh | head -12
+          # The age question needs iOS 26, and the game runs on 16: the phone must be allowed to do without that part.
+          otool -l "$app/Rekindle" | grep -B2 -A2 "DeclaredAgeRange.framework" | tee build/age.txt
+          grep -q LC_LOAD_WEAK_DYLIB build/age.txt
+          # What Apple wants declared about the phone functions in use. A new one Apple asks about shows up here.
+          plutil -p "$app/PrivacyInfo.xcprivacy" | tee build/privacy.txt
+          for name in FileTimestamp SystemBootTime DiskSpace; do grep -q "APICategory$name" build/privacy.txt; done
+          if nm -u "$app/Rekindle" | grep -E "NSUserDefaults|activeInputModes"; then grep -qE "UserDefaults|ActiveKeyboards" build/privacy.txt || echo "::warning::The app uses a function that PrivacyInfo.xcprivacy does not declare"; fi
           echo "::notice title=iPhone app::$(du -sh "$app" | cut -f1) unsigned, built with $(xcodebuild -version | head -1)"
       - name: Draw the iPhone's files with the Mac's graphics chip
         run: |
@@ -93,7 +100,7 @@ jobs:
           # The simulator also can't draw compressed pictures (they come out black), so it gets plain ones.
           find game -name '*.import' -not -path '*/.godot/*' -exec sed -i '' 's/^compress\/mode=[24]/compress\/mode=0/' {} +
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import > /dev/null
-          game/ios/plugins/cloud/build.sh simulator
+          game/ios/build.sh simulator
           mkdir -p build/sim build/shots
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-debug iOS "$PWD/build/sim/Rekindle.xcodeproj"
           xcodebuild -project build/sim/Rekindle.xcodeproj -scheme Rekindle -configuration Debug -sdk iphonesimulator ARCHS=x86_64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dds CODE_SIGNING_ALLOWED=NO build | tail -40
@@ -114,6 +121,7 @@ jobs:
           xcrun simctl spawn "$id" launchctl list > build/running.txt
           grep rekindle build/running.txt  # still running
           grep "iCloud saves started" build/shots/log.txt
+          grep "Rekindle: .*age range" build/shots/log.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         if: always()
         with:
