@@ -1,10 +1,21 @@
 extends SceneTree
 ## Checks the words a player reads: a rule or a button names the thing meant and never says "it", and every edit a rank makes
-## to a card's text finds its words. A Trap activates: before that a text calls it inactive, never face-down or armed. The story (lore, flavour, what heroes say) is free.
+## to a card's text finds its words. Keywords stay few: see KEYWORDS. A Trap activates: before that a text calls it inactive, never face-down or armed. The story (lore, flavour, what heroes say) is free.
 ##   godot --headless --path game -s tests/words.gd
 
 const STORY := ["lore", "flavour", "lines", "blurb"]
 const CODE := ["res://rules", "res://play", "res://menus", "res://ui", "res://battle"]
+
+## KEYWORDS. An effect on a card is one thing it changes ("about" in keywords.json) plus how much, how long, who, when, only if and at what
+## cost. Only a new thing can be a new keyword; the rest is written out with its number ("costs 1 less", "Stun 1s"). So:
+## at most BUDGET of them (enemy traits and the two card types are apart), each on LEAST cards or more, at most MOST on one card, and two
+## about the same thing need a "why". To add one over the budget, take one away. Those marked "system" are rules of the game, not effects a card
+## picks, so they may stand on fewer cards.
+const BUDGET := 20
+const LEAST := 5
+const MOST := 4
+## What was a keyword once, or a second name for one. Plain words with a number took their place.
+const GONE := "\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neighbours?|Scorch|Cinder|Blaze|All-in|Ripen(s|ed)?|Sow|Sown|Seeded|Mire|Briarfire|Early Harvest|Seeks?|Recalls?|Reflex|Countdown|Multi-shots?|Delves?|Stockpile|Cold Snap)\\b"
 
 var bad := 0
 var read := 0
@@ -27,6 +38,7 @@ func _init() -> void:
 	for dir in CODE:
 		for file in DirAccess.get_files_at(dir): if file.ends_with(".gd"): code(dir + "/" + file)
 	ranks()
+	keywords()
 	ok("there was something to read (%d)" % read, read > 3000)
 	print("words: %d texts, %d WRONG" % [read, bad])
 	quit(1 if bad else 0)
@@ -72,3 +84,58 @@ func ranks() -> void:
 			for e in RankText.edits_of(RankText.RANK_EDITS[name][r]):
 				ok("%s, rank %d: \"%s\" is in the text" % [name, r + 2, e[0]], not e[0] or text.contains(e[0]))
 			text = RankText.ranked_text(name, Cards.CARD[name].text, r + 2.0)
+
+
+## Every text a card can show: at each rank, and what each evolved form says.
+func card_texts() -> Dictionary:
+	var out := {}
+	for c in Cards.CARDS: if c.get("text"):
+		out[c.name] = [1.0, 2.0, 3.0].map(func(r): return RankText.ranked_text(c.name, c.text, r)) + J.arr(c.get("ranks")).filter(func(l): return l)
+	for b in Evo.FORMS: for form in Evo.FORMS[b]: out[form.name] = [form.say]
+	return out
+
+
+func keywords() -> void:
+	Words.boot()
+	var on := {}
+	var gone := RegEx.create_from_string(GONE)
+	var stun := RegEx.create_from_string("Stun \\d+(\\.\\d)?(?!\\.?\\d|s)")
+	ok("the check finds an old keyword", gone.search("Discount 1") != null and stun.search("Stun 2.") != null and stun.search("Stun 1.5s.") == null)
+	var texts := card_texts()
+	for name in texts:
+		var here := {}
+		for text in texts[name]:
+			ok("%s uses a word that is no keyword any more: %s" % [name, text], gone.search(text) == null and stun.search(text) == null)
+			var once := {}
+			for m in Words._finder.search_all(text):
+				var k: Dictionary = Words._words[m.get_string()]
+				here[k.word] = true
+				if not k.get("trait"): once[k.word] = true
+			ok("%s has %d keywords, %d is the most: %s" % [name, once.size(), MOST, ", ".join(once.keys())], once.size() <= MOST)
+		for k in here: on[k] = on.get(k, 0) + 1
+	for file in ["heroes", "trees", "deeds", "spoils", "foes", "missions", "research", "unlocks"]:
+		for text in _texts(JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))):
+			ok("%s.json uses a word that is no keyword any more: %s" % [file, text], gone.search(text) == null and stun.search(text) == null)
+	var count := 0
+	var about := {}
+	for k in J.data("keywords.json"):
+		if k.get("trait") or k.get("type"): continue
+		count += 1
+		ok("%s is on %d cards, %d is the least" % [k.word, on.get(k.word, 0), LEAST], k.get("system") or on.get(k.word, 0) >= LEAST)
+		ok("%s says what it changes" % k.word, k.get("about", "") != "")
+		if about.has(k.about): ok("%s and %s both change %s: one of them says why" % [about[k.about].word, k.word, k.about], k.has("why") or about[k.about].has("why"))
+		else: about[k.about] = k
+	ok("%d keywords, %d is the most" % [count, BUDGET], count <= BUDGET)
+	for type in ["Trap", "Monument"]: ok("a tap on %s explains the type, the word in a text does not" % type, Words.meaning(type) != "" and Words._finder.search("a %s here" % type) == null)
+	print("keywords: %d of %d, %s" % [count, BUDGET, on])
+
+
+## The rules in a file of data: the texts, not the names and not the story.
+func _texts(x: Variant) -> Array:
+	var out := []
+	if x is Array: for y in x: out += _texts(y)
+	elif x is Dictionary:
+		for k in x:
+			if x[k] is String and k in ["text", "trait", "perk"]: out.append(x[k])
+			elif not x[k] is String and not k in STORY: out += _texts(x[k])
+	return out

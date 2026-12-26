@@ -174,7 +174,14 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		root.add_child(l)
 	put.call(Look.label(cost, int(118 * u), Color("2a1706"), Look.bold), Rect2(30, 60, 200, 140))
 	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
-	put.call(Look.label(Words.type_line(s, name), int(36 * u), Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE), Look.bold), Rect2(140, 928, 692, 48))
+	var line := Words.type_line(s, name)
+	var color: Color = Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE)
+	if tapped.is_valid() and Words.meaning(card.get("type", "")):  # a Trap or a Monument explains itself
+		var kind := Look.rich("[center][b][url=%s]%s[/url][/b][/center]" % [card.type, line], int(36 * u), color, tapped)
+		kind.position = Vector2(140, 926) * u
+		kind.size = Vector2(692, 52) * u
+		root.add_child(kind)
+	else: put.call(Look.label(line, int(36 * u), color, Look.bold), Rect2(140, 928, 692, 48))
 	var text := Words.now_text(s, name, -1.0, own)
 	# the rules text, as large as fits: wide above the scrolls in the corners, or narrow and down between them
 	var fit := words_fit(text, u)

@@ -6,11 +6,11 @@ const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "heal
 const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e"), "chill": Color("2f6f96") }
 ## What each element's Affinity gives.
 const PERKS := {
-	"Water": { "name": "Swell", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
-	"Fire": { "name": "Blaze", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
-	"Earth": { "name": "Early Harvest", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
+	"Water": { "name": "Water Surge", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
+	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
+	"Earth": { "name": "Earth Surge", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 ## What spending water Affinity gives.
-const SNAP := { "name": "Cold Snap", "color": Color("9fd8f4"), "what": "the front enemy freezes for 4 seconds" }
+const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 4 seconds" }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.
@@ -22,6 +22,9 @@ const SPOIL := {
 	"Relic": "Works until this castle falls. Your Relics are above your hand.",
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
+## What is true of every status that stacks.
+const STACKS := " Different cards add up, but one card can't stack past its own number. Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over."
+
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
@@ -32,7 +35,7 @@ static func boot() -> void:
 	if _finder: return
 	for k in J.data("keywords.json"):
 		for form in [k.word] + J.arr(k.get("forms")): _words[form] = k
-	var forms := _words.keys()
+	var forms := _words.keys().filter(func(f): return not _words[f].get("type"))  # Trap and Monument: a tap on the card's type explains them
 	forms.sort_custom(func(a, b): return a.length() > b.length())
 	_finder = RegEx.create_from_string("\\b(%s)\\b" % "|".join(forms))
 	_number = RegEx.create_from_string("\\{([\\d.,]+)\\}")
@@ -114,7 +117,10 @@ static func icons(text: String, size := 36) -> String:
 
 
 static func meaning(word: String) -> String:
-	return SPOIL[word] if SPOIL.has(word) else J.nn(J.g(_words.get(word), "meaning"), "")
+	if SPOIL.has(word): return SPOIL[word]
+	boot()
+	var k: Dictionary = _words.get(word, {})
+	return k.get("meaning", "") + (STACKS if k.get("stacks") else "")
 
 
 # ---------------- number chips ----------------
@@ -125,7 +131,7 @@ static func _chip(icon: String, t: String, color := Color("33291f")) -> Dictiona
 static func _statuses(on: Variant) -> Array:
 	var out := []
 	for k in (on if on is Dictionary else {}):
-		if on[k] > 0.0: out.append(_chip(k, J.s(on[k]), STATUS.get(k, Look.SLATE)))
+		if on[k] > 0.0: out.append(_chip(k, "%ss" % J.s(on[k] * 0.5) if k == "stun" else "%d%%" % roundi(on[k] * Num.N.undertowPer) if k == "undertow" else J.s(on[k]), STATUS.get(k, Look.SLATE)))
 	return out
 
 

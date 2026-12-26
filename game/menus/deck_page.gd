@@ -331,8 +331,8 @@ static func _keywords(n: String) -> Array:
 	if not _said.has(n):
 		var out := []
 		for m in Words._finder.search_all(J.nn(Cards.CARD[n].text, "")):
-			var k: String = Words._words[m.get_string()].word
-			if not out.has(k) and not k in ["Aim", "Status", "Lasts", "Spent", "Activates in", "Countdown", "Swift", "Armoured", "Shattering", "Burrowing"]: out.append(k)
+			var k: Dictionary = Words._words[m.get_string()]
+			if not out.has(k.word) and not k.get("trait") and k.word != "Aim": out.append(k.word)
 		_said[n] = out
 	return _said[n]
 

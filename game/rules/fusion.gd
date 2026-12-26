@@ -115,7 +115,7 @@ static func define_fusion(name: String, ranks = null) -> String:
 		var s: Dictionary = (sow_a if (sow_a.n >= sow_b.n) else sow_b) if (sow_a != null) and (sow_b != null) else (sow_a if sow_a != null else sow_b)
 		var into: String = define_fusion(((J.join([J.nn(J.g(sow_a, "into"), a), J.nn(J.g(sow_b, "into"), b)], JOIN) + BY) + p.by), ranks)
 		fx = J.mix([(fa if sow_a != null else fb), { "sow": J.mix([s, { "into": into }]) }])
-		text = "Sow " + J.s(s.n) + ": becomes a fused turret. " + J.rx_replace(Cards.CARD.get(into).text, r" Spent\.$", "", false)
+		text = "In " + J.s(s.n) + (" wave" if s.n == 1.0 else " waves") + ": becomes a fused turret. " + J.rx_replace(Cards.CARD.get(into).text, r" One use per siege\.$", "", false)
 	elif (fa.k == "turret") and (fb.k == "turret"):
 		fx = merge_turrets(fa, fb, cost_a, cost_b)
 		text = "One turret with the damage and shot effects of both " + a + " and " + b + ", and the longer range of the two."
@@ -133,7 +133,7 @@ static func define_fusion(name: String, ranks = null) -> String:
 		text = a + " and " + b + " on the same pad. Both last as long as the longer of the two."
 	elif (fa.k == "fort") and (fb.k == "equip"):
 		fx = J.mix([fa, { "gives": b }])
-		text = a + " that also gives the effect of " + b + " to its Neighbour turrets."
+		text = a + " that also gives the effect of " + b + " to the turrets in range."
 	elif fa.k == "fort":
 		fx = J.mix([fa, { "armNow": true, "cast": { "name": b, "pow": 0.5 } }])
 		text = a + " that activates at once and also casts " + b + " once a wave, at half strength."
@@ -151,7 +151,7 @@ static func define_fusion(name: String, ranks = null) -> String:
 		text = "Casts " + a + " and " + b + " together, and counts as 2 links of the Chain."
 	var all: Array = [Cards.element_of(a), Cards.element_of(b)]
 	var els: Array = J.filteri(all, func(e: String, i: float): return ((e != "Neutral") and (all.find(e) == i)))
-	var card: Dictionary = J.mix([{ "name": name, "collection": Cards.CARD.get(a).collection, "element": (J.at(els, 0.0) if J.at(els, 0.0) != null else "Neutral"), "type": Cards.CARD.get(a).type, "cost": maxf(cost_a, cost_b), "rarity": "Fused", "text": ((text + " Spent.") if once else text), "token": true, "fused": [a, b] }, ({ "element2": J.at(els, 1.0) } if J.at(els, 1.0) else {})])
+	var card: Dictionary = J.mix([{ "name": name, "collection": Cards.CARD.get(a).collection, "element": (J.at(els, 0.0) if J.at(els, 0.0) != null else "Neutral"), "type": Cards.CARD.get(a).type, "cost": maxf(cost_a, cost_b), "rarity": "Fused", "text": ((text + " One use per siege.") if once else text), "token": true, "fused": [a, b] }, ({ "element2": J.at(els, 1.0) } if J.at(els, 1.0) else {})])
 	Cards.CARD[name] = card
 	Cards.FX[name] = fx
 	Cards.RANKED[name] = [fx, fx, fx]

@@ -6,7 +6,7 @@
   "tag": "The Sunken Coast",
   "element": "Water",
   "status": "in prototype",
-  "perk": "Swell: every 10 water Affinity, every card in your hand costs 1 less.",
+  "perk": "Water Surge: every 10 water Affinity, every card in your hand costs 1 less.",
   "blurb": "A gentle night coast, one element (water), and 42 cards to learn the game on. About a third of the water cards make other cards cheaper, building toward one huge turret or a storm that won't stop.",
   "resist": null
  },
@@ -17,8 +17,8 @@
   "tag": "The Glass Desert",
   "element": "Fire",
   "status": "in prototype",
-  "perk": "Blaze: every 10 fire Affinity, your next card costs 1 more and its effects are 1.5× stronger.",
-  "blurb": "Sun-scorched dunes fused into glass, ruined sun temples. Fire costs more and hits harder: Stoke doubles your next card's cost and triples its effect, All-in cards pour every mana into one blow. New enemy trait: Shattering.",
+  "perk": "Fire Surge: every 10 fire Affinity, your next card costs 1 more and its effects are 1.5× stronger.",
+  "blurb": "Sun-scorched dunes fused into glass, ruined sun temples. Fire costs more and hits harder: Stoke doubles your next card's cost and triples its effect, some cards pour all your mana into one blow. New enemy trait: Shattering.",
   "resist": "Water (moderate, mainly bosses)"
  },
  {
@@ -29,8 +29,8 @@
   "element": "Earth",
   "pack": "The Long Furrow",
   "status": "in prototype",
-  "perk": "Early Harvest: every 10 earth Affinity, gain +2 ◆ and draw 1 card.",
-  "blurb": "Farmland of hedgerows and slow rivers, cut by sunken holloways. Earth spends time: turrets and Traps Grow every wave they stand, cards Ripen in your hand, and Seeds sprout into turrets. New enemy trait: Burrowing.",
+  "perk": "Earth Surge: every 10 earth Affinity, gain +2 ◆ and draw 1 card.",
+  "blurb": "Farmland of hedgerows and slow rivers, cut by sunken holloways. Earth spends time: turrets and Traps Grow every wave they stand, some cards Grow in your hand too, and Seeds sprout into turrets. New enemy trait: Burrowing.",
   "resist": "Fire (moderate, mainly bosses)"
  },
  {
@@ -41,8 +41,8 @@
   "element": "Water",
   "pack": "Deep Seam",
   "status": "in prototype",
-  "perk": "Cold Snap: every 5 water Affinity you spend, the front enemy freezes for 4 seconds.",
-  "blurb": "High fells under snow all year, hollow with old mines. Its cards are Water too, and they save Affinity and then spend it: Delve pays for a stronger effect, Stockpile works while you hold on. A frozen enemy blocks the road, and its ice breaks on everyone nearby. New enemy trait: Roped.",
+  "perk": "Every 5 water Affinity you spend, the front enemy freezes for 4 seconds.",
+  "blurb": "High fells under snow all year, hollow with old mines. Its cards are Water too, and they save Affinity and then spend it: some cards spend Affinity for a stronger effect, others work while you hold on. A frozen enemy blocks the road, and its ice breaks on everyone nearby. New enemy trait: Roped.",
   "resist": null
  }
 ]

@@ -28,7 +28,7 @@
    {
     "rank": 3,
     "name": "Riptide Hook",
-    "text": "Every third sweep gives Undertow 2."
+    "text": "Every third sweep pulls enemies back 30% of the path."
    },
    {
     "rank": 4,
@@ -325,7 +325,7 @@
    {
     "rank": 3,
     "name": "Fine Adjustment",
-    "text": "Every 5th hit of the clockwork is a Critical."
+    "text": "Every 5th hit of the clockwork deals double damage."
    },
    {
     "rank": 4,
@@ -415,7 +415,7 @@
    {
     "rank": 1,
     "name": "Deep Pockets",
-    "text": "The card that comes back gets Discount 1."
+    "text": "The card that comes back costs 1 less."
    },
    {
     "rank": 2,
@@ -430,7 +430,7 @@
    {
     "rank": 4,
     "name": "Contraband",
-    "text": "A thrown card that costs 4 or more gives Stun 2."
+    "text": "A thrown card that costs 4 or more gives Stun 1s."
    },
    {
     "rank": 5,
@@ -535,7 +535,7 @@
    {
     "rank": 5,
     "name": "Stoop",
-    "text": "Once per castle, when a boss comes, that boss loses 8% of its health and gets Stun 3."
+    "text": "Once per castle, when a boss comes, that boss loses 8% of its health and gets Stun 1.5s."
    }
   ],
   "lines": {

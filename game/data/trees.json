@@ -191,7 +191,7 @@
       "name": "Stoker's Rhythm",
       "points": 1,
       "max": 1,
-      "text": "Each Stoked card you play draws 1 card."
+      "text": "Each time you play a card with Stoke 3×: Draw 1."
      },
      {
       "name": "Glass Hands",
@@ -209,7 +209,7 @@
       "name": "Twin Flames",
       "points": 2,
       "max": 1,
-      "text": "Blaze happens every 8 Affinity instead of 10."
+      "text": "A Fire Surge comes every 8 Affinity instead of 10."
      },
      {
       "name": "Pyromancer's Pact",
@@ -227,13 +227,13 @@
       "name": "Steamworks",
       "points": 2,
       "max": 1,
-      "text": "Steam no longer uses up Soak."
+      "text": "The Burn and Soak Reaction no longer uses up Soak."
      },
      {
       "name": "Last Coin",
       "points": 1,
       "max": 1,
-      "text": "All-in cards leave you 1 ◆."
+      "text": "Cards that spend all your ◆ leave you 1 ◆."
      }
     ]
    },
@@ -245,7 +245,7 @@
       "name": "Sunforged",
       "points": 3,
       "max": 1,
-      "text": "Stoked cards are 4× stronger instead of 3×."
+      "text": "Stoke 4× instead of 3×."
      },
      {
       "name": "Conflagration",

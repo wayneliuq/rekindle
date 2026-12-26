@@ -1,9 +1,9 @@
 class_name Combos
-## How cards go together, and what fills a deck. A card gives something (Soak, a Discount) or likes something (Soaked enemies, a card
-## worth a Discount). One that gives and one that likes the same thing are a combo. All of this is read from the cards' own texts, so a
+## How cards go together, and what fills a deck. A card gives something (Soak, 1 less to pay) or likes something (Soaked enemies, a card
+## worth paying less for). One that gives and one that likes the same thing are a combo. All of this is read from the cards' own texts, so a
 ## new card takes part by itself.
 
-const STATUS := { "Soak": "Soaked", "Drag": "Dragged", "Burn": "Burning", "Thorns": "Thorned", "Undertow": "", "Scorch": "", "Seeded": "", "Chill": "frozen" }  ## what cards put on enemies, and an enemy that has some
+const STATUS := { "Soak": "Soaked", "Drag": "Dragged", "Burn": "Burning", "Thorns": "Thorned", "Chill": "frozen" }  ## what cards put on enemies, and an enemy that has some
 const SHAPE := { "Turret": 11, "Spell": 12, "Equip": 3, "Trap": 3, "Monument": 1 }  ## the kinds of cards in 30
 const CURVE := [2, 6, 10, 9, 2, 1]  ## how many of the 30 cost 0, 1, 2, 3, 4, and more
 
@@ -30,24 +30,24 @@ static func traits(name: String) -> Array:
 	var gives := []
 	var likes := []
 	for k in STATUS:
-		if _says(t, "\\b%s \\d" % k) or (k == "Seeded" and t.contains("inflict Seeded")): gives.append(k)
-		if (STATUS[k] and _says(t, "\\b%s\\b" % STATUS[k])) or _says(t, "(each|every) %s stack|%s never" % [k, k]): likes.append(k)
-	if t.contains("Discount 1"): gives.append("Discount")
+		if _says(t, "\\b%s \\d" % k): gives.append(k)
+		if _says(t, "\\b%s\\b" % STATUS[k]) or _says(t, "(each|every) %s stack|%s never" % [k, k]): likes.append(k)
+	if _says(t, "costs? 1 less"): gives.append("Discount")
 	if cost(name) >= 4.0: likes.append("Discount")
-	if _says(t, "Stoke your next|is Stoked\\. Stoked"): gives.append("Stoke")
-	if c.element == "Fire" and (cost(name) >= 4.0 or t.contains("if this card is Stoked")): likes.append("Stoke")
+	if _says(t, "Stoke 3× your next"): gives.append("Stoke")
+	if c.element == "Fire" and (cost(name) >= 4.0 or t.contains("with Stoke 3×")): likes.append("Stoke")
 	if _says(t, "[Gg]ains? Heat|full Heat"): gives.append("Heat")
 	if t.contains("Heat: fires"): likes.append("Heat")
-	if _says(t, "\\bGrows[.,]"): gives.append("Growth")
-	if _says(t, "that Grows|gain Grows|waves? of growth"): likes.append("Growth")
-	if _says(t, "\\bRipen\\."): gives.append("Ripen")
-	if _says(t, "Ripens once|Ripened"): likes.append("Ripen")
-	if _says(t, "\\bSow \\d") and c.type == "Turret": gives.append("Seeds")
+	if _says(t, "\\bGrows([.]|,(?! also in your hand,))"): gives.append("Growth")
+	if _says(t, "Grows in your hand\\.|Grows, also in your hand\\."): gives.append("Ripen")
+	if _says(t, "Grows there|have grown there|growth in your hand|grown \\d waves in your hand"): likes.append("Ripen")
+	elif _says(t, "that Grows|gain Grows|waves? of growth"): likes.append("Growth")
+	if _says(t, "Enemies ignore Seeds") and c.type == "Turret": gives.append("Seeds")
 	if _says(t, "\\bSeeds?\\b") and c.type != "Turret": likes.append("Seeds")
 	var affinity: String = c.element + " Affinity"
 	if c.collection == "coldharrow" and c.element != "Neutral":  # Coldharrow saves Affinity up to spend a lot at once
 		if _says(t, "\\+\\d Affinity"): gives.append(affinity)
-		if _says(t, "Delve \\d|Stockpile \\d|Affinity you (hold|spend)|spend Affinity"): likes.append(affinity)
+		if _says(t, "[Ss]pend \\d+ Affinity|With \\d+ Affinity|Affinity you (hold|spend)|spend Affinity"): likes.append(affinity)
 	elif c.element != "Neutral":
 		if c.type == "Spell" and cost(name) <= 1.0: gives.append(affinity)
 		if _says(t, "for each Affinity|all your Affinity"): likes.append(affinity)

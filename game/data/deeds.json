@@ -688,7 +688,7 @@
   "id": "steam",
   "group": "Elements",
   "name": "Steamworks",
-  "text": "Set off Steam {n} times.",
+  "text": "Set off the Burn and Soak Reaction {n} times.",
   "cond": {
    "key": "rx:steam"
   },
@@ -771,7 +771,7 @@
   "id": "swell",
   "group": "Elements",
   "name": "Swell Season",
-  "text": "Set off Swell or Blaze {n} times.",
+  "text": "Set off a Water or Fire Surge {n} times.",
   "cond": {
    "key": "perk"
   },

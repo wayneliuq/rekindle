@@ -173,7 +173,7 @@
   "boss": false,
   "lore": [
    "Baked in the temple kilns until hard as iron.",
-   "Scorch strips their glaze away.",
+   "Fire strips their glaze away.",
    "They march in perfect lines.",
    "Their faces are temple masks.",
    "Steam cracks them open."
@@ -559,7 +559,7 @@
   "realm": 3,
   "name": "Auger",
   "tag": "the driller",
-  "trait": "Armoured. Drills through frozen enemies in the way, but gets Stun 6 each time.",
+  "trait": "Armoured. Drills through frozen enemies in the way, but gets Stun 3s each time.",
   "boss": true,
   "lore": [
    "He was hired to find the bottom.",

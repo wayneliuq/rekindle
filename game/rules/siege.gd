@@ -1429,7 +1429,7 @@ static func seek_ix(s: Dictionary, q: Dictionary, self_: String) -> float:
 		if (not (fx != null)) or (d.name == self_):
 			continue
 		if (q.k == "fort") and is_monument(s, d.name):
-			continue  # "Seek a Trap"
+			continue  # "Take a Trap"
 		var seed_: bool = (fx.k == "turret") and (not (not (fx.get("sow") != null)))
 		if (not seed_) if (q.k == "seed") else (fx.k != q.k):
 			continue
@@ -1596,27 +1596,28 @@ static func half2(s: Dictionary, c: Dictionary, name: String, mul = null) -> Dic
 	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0, "vanish": true, "built": true, "pow": ((card_pow(s, name) * extra(s, c)) * mul) }
 
 
-## Reflex: a card in hand answers its trigger, free, one Reflex a wave.
+## Reflex: a card in hand answers its trigger, free. Each card does so once a wave (in the web game: one card a wave).
 static func reflex(s: Dictionary, on: String, pad = null) -> bool:
 	if pad == null: pad = -1.0
-	if s.reflexW == s.wave:
+	if one_pace and s.reflexW == s.wave:
 		return false
 	var i: float = J.find_ix(s.hand, func(h):
 		var f = fx_of(s, h.name)
-		return (J.g(f, "k") == "spell") and (f.get("reflex") == on)
+		return (J.g(f, "k") == "spell") and (f.get("reflex") == on) and (one_pace or s.onceW.get("reflex:" + h.name) != s.wave)
 	)
 	if i < 0.0:
 		return false
 	var c = J.splice(s.hand, i, 1.0, [])[0.0]
 	var fx: Dictionary = fx_of(s, c.name)
 	s.reflexW = s.wave
+	if not one_pace: s.onceW["reflex:" + c.name] = s.wave
 	s.plays += 1.0
 	Ledger.note(s.led, "reflex")
 	noteplay(s, c.name, "spell", 0.0)
 	var was: Dictionary = { "src": s.src, "card": s.srcCard, "uid": src_uid }
 	src_uid = 0.0
 	cur_pad = pad
-	s.fx.append({ "e": "say", "title": "Reflex", "text": (c.name + "!") })
+	s.fx.append({ "e": "say", "title": c.name, "text": "Cast for free" })
 	c["pow"] = card_pow(s, c.name)
 	c.disc = 0.0
 	resolve_spell(s, c, fx, 0.0, c.get("pow"), null)
@@ -1918,11 +1919,11 @@ static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	if WALLS.has(f.card.name):
 		return { "on": (J.mix([{ "drag": J.rnd(2.0 * pow_) }, pow_on(fx.get("wallOn"), (gm(f.get("grow")) * pow_)), ({ "seeded": 1.0 } if J.t(fx.get("seedCross")) else {})]) if J.t(fx.get("wallOn")) else { "drag": J.rnd((((Num.N.rubbleDrag + f.lvl) - 1.0) * pow_)) }), "dps": ((Num.N.wallThorns * J.nn(fx.get("thornX"), 1.0) * fp) * (1.2 if J.t(fx.get("wallOn")) else 1.0)), "dmg": 0.0, "banner": 0.0 }
 	if J.t(fx.get("trench")):
-		return { "on": J.mix([{ "burn": J.rnd(fp) }, fx.get("plusOn")]), "dps": 0.0, "dmg": 0.0, "banner": 0.0 }
+		return { "on": J.mix([{ "burn": J.rnd(fp) + J.nn(fx.get("moreBurn"), 0.0) }, fx.get("plusOn")]), "dps": 0.0, "dmg": 0.0, "banner": 0.0 }
 	if J.t(fx.get("floodgate")):
 		return { "on": { "undertow": 1.0 }, "dps": 0.0, "dmg": (Num.N.floodDmg * fp), "banner": 0.0 }
 	if J.t(fx.get("cinderTrap")):
-		return { "on": J.mix([pow_on({ "burn": 2.0, "scorch": 1.0 }, fp), fx.get("plusOn")]), "dps": 0.0, "dmg": 0.0, "banner": 0.0 }
+		return { "on": J.mix([pow_on({ "burn": fx.trapBurn } if fx.get("trapBurn") else { "burn": 2.0, "scorch": 1.0 }, fp), fx.get("plusOn")]), "dps": 0.0, "dmg": 0.0, "banner": 0.0 }
 	if J.t(fx.get("spikes")):
 		return { "on": {}, "dps": 0.0, "dmg": (fx.get("spikes") * fp), "banner": 0.0 }
 	if fx.get("caldera"): return { "on": {}, "dps": 0.0, "dmg": fx.caldera * fp, "banner": 0.0 }
@@ -2232,7 +2233,7 @@ static func sprout(s: Dictionary, i: float) -> void:
 		t.card = { "uid": seed_.uid, "name": sow.into, "disc": 0.0, "pow": ((seed_.get("pow") if seed_.get("pow") != null else 1.0) * (sow.get("pow") if sow.get("pow") != null else 1.0)), "sprout": seed_.name, "vanish": seed_.get("vanish") }
 		if sow.get("lvl"):
 			t.lvl = maxf(t.lvl, sow.get("lvl"))
-		s.fx.append({ "e": "say", "title": "Sow", "text": (seed_.name + " grew into a " + sow.into + ".") })
+		s.fx.append({ "e": "say", "title": "Grown", "text": (seed_.name + " grew into a " + sow.into + ".") })
 	if seed_card != null:
 		fit_tower(s, t, seed_card)  # what the Seed was planted with (Compost, Graftwork)
 	rehp(s, t)
@@ -4798,7 +4799,7 @@ static func road_spells(s: Dictionary, _dt: float) -> void:
 
 ## Reflex triggers looked for once a tick: an enemy at the walls; a boss or Elite on the road, or N.reflexCrowd enemies.
 static func triggers(s: Dictionary) -> void:
-	if (s.reflexW == s.wave) or (not s.hand.size()):
+	if (one_pace and s.reflexW == s.wave) or (not s.hand.size()):
 		return
 	var l_: Array = live(s)
 	if not l_.size():
@@ -5549,7 +5550,7 @@ static func turrets(s: Dictionary, dt: float) -> void:
 			var line: Array = J.slice(l_.filter(func(e): return ((e.y >= target.y) and ((e.y - target.y) < 24.0))), 0.0, pierce)
 			for e in line:
 				hit_one.call(e, 1.0)
-				if (e.armoured and (not fx.get("pierceArmour"))) and (stacks(s, e, "scorch") == 0.0):
+				if (e.armoured and (not fx.get("pierceArmour"))) and (not Fire.melts(s, e)):
 					break
 			if lens: Frost.through(s, lens, line, tu.shots, func(e): hit_one.call(e, 1.0))
 		else:

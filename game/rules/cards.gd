@@ -754,19 +754,19 @@ static func boot() -> void:
 # type Modes = NonNullable<SpellFx['choose']>;
 
 static func tide_choice(dmg: float, seek_disc = null) -> Array:
-	return [{ "label": "Seek a Water turret", "seek": { "k": "turret", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Seek a Water spell", "seek": { "k": "spell", "el": "Water" }, "seekDisc": seek_disc }, { "label": ("Every Soaked enemy: " + J.s(dmg) + " damage"), "all": true, "soakedOnly": true, "dmg": dmg }]
+	return [{ "label": "Take a Water turret from your deck", "seek": { "k": "turret", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Take a Water spell from your deck", "seek": { "k": "spell", "el": "Water" }, "seekDisc": seek_disc }, { "label": ("Every Soaked enemy: " + J.s(dmg) + " damage"), "all": true, "soakedOnly": true, "dmg": dmg }]
 
 
 static func stoke_choice(dmg: float, seek_disc = null) -> Array:
-	return [{ "label": "Stoke", "stoke": true }, { "label": "Seek a Fire turret", "seek": { "k": "turret", "el": "Fire" }, "seekDisc": seek_disc }, { "label": ("Every Burning enemy: " + J.s(dmg) + " damage"), "all": true, "burningOnly": true, "dmg": dmg }]
+	return [{ "label": "Stoke 3× your next card", "stoke": true }, { "label": "Take a Fire turret from your deck", "seek": { "k": "turret", "el": "Fire" }, "seekDisc": seek_disc }, { "label": ("Every Burning enemy: " + J.s(dmg) + " damage"), "all": true, "burningOnly": true, "dmg": dmg }]
 
 
 static func hedge_choice(hp: float, thorns: float) -> Array:
-	return [{ "label": "Raise a hedge across the road", "hedge": { "hp": hp, "thorns": thorns } }, { "label": "Seek a Trap", "seek": { "k": "fort" } }]
+	return [{ "label": "Raise a hedge across the road", "hedge": { "hp": hp, "thorns": thorns } }, { "label": "Take a Trap from your deck", "seek": { "k": "fort" } }]
 
 
 static func req_choice(seek_disc: float) -> Array:
-	return [{ "label": "Seek a turret", "seek": { "k": "turret" }, "seekDisc": seek_disc }, { "label": "Seek a Trap", "seek": { "k": "fort" }, "seekDisc": seek_disc }, { "label": "Seek a spell", "seek": { "k": "spell" }, "seekDisc": seek_disc }]
+	return [{ "label": "Take a turret from your deck", "seek": { "k": "turret" }, "seekDisc": seek_disc }, { "label": "Take a Trap from your deck", "seek": { "k": "fort" }, "seekDisc": seek_disc }, { "label": "Take a spell from your deck", "seek": { "k": "spell" }, "seekDisc": seek_disc }]
 
 
 # a rank's effect multiplier (Traps that work at ×1.5 or ×2)
@@ -818,7 +818,7 @@ static func deals_damage(f) -> bool:
 ## A card's behaviour at a rank (1 to 3).
 static func ranked_fx(name: String, rank = null):
 	if rank == null: rank = 1.0
-	return J.nnf(J.at(RANKED.get(name), (maxf(1.0, minf(3.0, rank)) - 1.0)), func(): return FX.get(name))
+	return J.nnf(J.at(RANKED.get(name) if Siege.one_pace or not Fire.cards.has(name) else Fire.cards[name], (maxf(1.0, minf(3.0, rank)) - 1.0)), func(): return FX.get(name))
 
 
 ## A card's printed cost at a rank.

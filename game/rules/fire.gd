@@ -11,6 +11,32 @@ const REACH := 20.0
 ## What Burn that caught from another enemy counts as its source.
 const CAUGHT := -41.0
 
+## What the cards that inflicted Scorch in the web game do now, as patches for rank 1, 2 and 3 (each builds on the one before).
+const NOW := {
+	"Scorchbolt": [{ "on": { "burn": 1.0 } }, {}, { "on": { "burn": 2.0 } }],
+	"Glass Obelisk": [{ "on": { "burn": 1.0 } }, {}, {}],
+	"Fused Glass": [{ "on": { "burn": 1.0 } }, {}, { "on": { "burn": 2.0 } }],
+	"Scorching Sun": [{ "on": { "burn": 2.0 } }, { "on": { "burn": 3.0 } }, { "arrive": { "on": { "burn": 3.0 }, "s": 15.0 } }],
+	"Fire Trench": [{}, {}, { "plusOn": null, "moreBurn": 1.0 }],
+	"Cinder Trap": [{ "trapBurn": 2.82 }, {}, {}],
+	"Burn Line": [{ "line": { "burn": 4.0, "cinder": 1.0 } }, { "line": { "burn": 5.0, "cinder": 1.0 } }, {}],
+}
+static var cards := {}  ## name -> its effect at rank 1, 2 and 3, with those patches
+
+
+static func boot() -> void:
+	for name in NOW:
+		var more := {}
+		cards[name] = []
+		for r in 3:
+			more.merge(NOW[name][r], true)
+			cards[name].append(J.mix([Cards.RANKED[name][r], more]))
+
+
+## Fire strips armour: Pierce shots pass through an Armoured enemy that burns.
+static func melts(s: Dictionary, e: Dictionary) -> bool:
+	return Siege.stacks(s, e, "scorch") > 0.0 or (not Siege.one_pace and Siege.stacks(s, e, "burn") > 0.0)
+
 
 ## How many times stronger Burn is on this enemy now: 1 when lit, 5 after SECS seconds.
 static func heat(s: Dictionary, e: Dictionary) -> float:

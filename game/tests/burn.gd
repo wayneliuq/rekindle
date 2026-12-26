@@ -1,6 +1,7 @@
 extends SceneTree
 ## Checks Burn: it builds while an enemy keeps burning, starts over once out, catches on the nearest enemy, and Stoke brings
-## every fire to its hottest.
+## every fire to its hottest. The cards that had Scorch inflict Burn, and Burn lets Pierce through armour. A card that is cast for
+## free from the hand does so once a wave, each on its own.
 ##   godot --headless --path game -s tests/burn.gd
 
 var bad := 0
@@ -54,6 +55,9 @@ func _init() -> void:
 	builds()
 	catches()
 	stokes()
+	scorched()
+	pierces()
+	free_casts()
 	recorded()
 	print("burn: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -120,10 +124,44 @@ func stokes() -> void:
 		ok("%s: lights nobody new" % card, Siege.stacks(s, s.enemies[1], "burn") == 0.0)
 
 
+## The Burn these cards inflict is the Burn their texts promise.
+func scorched() -> void:
+	var s := siege([50.0])
+	for name in Fire.NOW:
+		for r in [1.0, 2.0, 3.0]:
+			s.ranks = { name: r }
+			var fx: Dictionary = Siege.fx_of(s, name)
+			var on: Dictionary = Siege.card_hits(s, { "card": { "name": name, "pow": Siege.card_pow(s, name) }, "lvl": 1.0 }).on if fx.k == "fort" else fx.get("line", fx.get("on", {}))
+			var says := RegEx.create_from_string("Burn (\\d+)").search(RankText.ranked_text(name, Cards.CARD[name].text, r))
+			ok("%s, rank %d: Burn %s as written" % [name, r, on.get("burn")], says and float(says.get_string(1)) == on.get("burn") and not on.has("scorch"))
+	for form in Evo.FORMS.values().reduce(func(a, b): return a + b, []):
+		ok("%s has no Scorch" % form.name, not str(Cards.FX[form.name]).contains("scorch"))
+
+
+func pierces() -> void:
+	var s := siege([50.0])
+	var e: Dictionary = s.enemies[0]
+	ok("armour holds", not Fire.melts(s, e))
+	burn(s, e)
+	ok("fire strips armour", Fire.melts(s, e))
+
+
+## Breakwater and Counterweight both answer in the same wave, each once.
+func free_casts() -> void:
+	var s := siege([20.0])
+	s.hand = [Siege.inst(s, "Breakwater"), Siege.inst(s, "Counterweight"), Siege.inst(s, "Breakwater")]
+	ok("one card answers", Siege.reflex(s, "walls"))
+	ok("another card in the same wave too", Siege.reflex(s, "big"))
+	ok("the same card not twice", not Siege.reflex(s, "walls"))
+	s.wave += 1.0
+	ok("but again next wave", Siege.reflex(s, "walls"))
+
+
 func recorded() -> void:
 	Siege.one_pace = true
 	var s := siege([50.0, 52.0])
 	burn(s, s.enemies[0])
 	run(s, 5.0)
+	ok("the recordings keep Scorch", Cards.ranked_fx("Scorchbolt").on == { "scorch": 1.0 })
 	ok("the recordings keep the old Burn", Fire.heat(s, s.enemies[0]) == 1.0 and Siege.stacks(s, s.enemies[1], "burn") == 0.0)
 	Siege.one_pace = false
