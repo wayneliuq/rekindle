@@ -3,7 +3,7 @@ extends RefCounted
 ## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a tap on its cards
 ## shows every card a pack can hold with its chance per draw.
 
-const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c") }
+const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c"), "deep-seam": Color("a9d3f2") }
 const RARITY := { "Rare": Color("f1c56c"), "Uncommon": Color("9db4ff"), "Common": Color("cfd8dc") }
 
 var part := ""  ## the open pack
@@ -63,6 +63,10 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 		b.add_child(v)
 		shelf.add_child(Parts.grow(b))
 	box.add_child(shelf)
+	if UnlockPage.shows(c.d):
+		var more := Parts.line([], 20)
+		for t in Meta.THEMES: if t.realm > Dynasty.FREE_REALMS: more.add_child(Parts.grow(UnlockPage.lock(t.name, c.play, COLOR[t.id])))
+		box.add_child(more)
 	if Dynasty.hero_arrived(c.d): _company(c, box)
 	_left = Look.label(_next_offer(), 34, Look.DIM)
 	box.add_child(Parts.line([Parts.grow(Look.label("Today's offer", 56, Look.GOLD, Look.title)), Parts.middle(Look.icon("timer", 38)), Parts.middle(_left)], 10))
@@ -96,13 +100,23 @@ func _hire(c: Castle, id: String, size: int) -> Button:
 	var price := Meta.hero_price(m, id)
 	if not price: return Look.off(Look.deal(["Complete"], func(): pass, false, size))
 	var joined := Meta.has_hero(m, id)
+	if Meta.hero_waits(m, id):
+		var shut := UnlockPage.lock("Full game" if size > 36 else "", c.play)
+		shut.custom_minimum_size.y = 92 if size == 36 else 130
+		return shut
 	var words := [("Buy  " if not joined else "+8 cards  ") if size > 36 else "", J.loc(price), "@embers"].filter(func(w): return w != "")
-	var b := Look.deal(words, func():
+	var hire := func():
 		if not c.pay(price): return
 		Meta.buy_hero(m, id)
 		Prefs.buzz(25)
 		Sound.play("rare")
-		c.changed(), true, size)
+		c.changed()
+	# without the full game only one can join, so that choice is asked about once more
+	var b := Look.deal(words, hire if joined or Dynasty.full else func():
+		c.pop.page(true, false, 0.72, false)
+		c.pop.head("Choose %s?" % Words.hero(id).name, 80)
+		c.pop.say("One of these heroes can join you in the free game, for good. The full game opens all of them.", 40)
+		c.pop.row([Look.button("Not now", c.pop.close), Look.button("Choose", func(): c.pop.close(); hire.call())]), true, size)
 	b.custom_minimum_size.y = 92 if size == 36 else 130
 	return Look.off(b, c.d.embers < price)
 

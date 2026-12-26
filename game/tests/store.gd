@@ -1,0 +1,270 @@
+extends SceneTree
+## The full game and the App Store, with this script in the App Store's place (ios/plugins/store does its part on an iPhone). It
+## replaces the save, so give it an empty data folder, like taps.gd.
+
+var play: Control
+var bad := 0
+
+
+func _initialize() -> void:
+	Store.HERE = true
+	Tester.allowed = false
+	apple({ "full": false })
+	change_scene_to_file("res://play/play.tscn")
+	_run()
+
+
+func ok(what: String, yes: bool) -> void:
+	print("ok   " if yes else "WRONG ", what)
+	if not yes: bad += 1
+
+
+func wait(n := 4) -> void:
+	for i in n: await process_frame
+
+
+## What the App Store says now. `end` answers the wish that waits.
+func apple(more: Dictionary, end: Variant = null) -> void:
+	var now := { "v": 1.0, "full": false, "can": true, "price": "$2.99", "amount": 2.99, "currency": "USD", "answer": 0.0, "end": "" }
+	now.merge(Store.says, true)
+	now.merge(more, true)
+	if end != null:
+		now.answer = J.parse(J.load_text(Store.ASK)).n
+		now.end = end
+		J.erase_text(Store.ASK)
+	J.save_text(Store.IN, J.json(now))
+
+
+## Until the game has looked again.
+func heard() -> void:
+	play._store_t = 1.0
+	await wait()
+
+
+func wish() -> String:
+	var text = J.load_text(Store.ASK)
+	return J.parse(text).do if text else ""
+
+
+func find(words: String, on: Node) -> Button:
+	for b in on.find_children("*", "Button", true, false):
+		if b.is_queued_for_deletion() or not b.is_visible_in_tree(): continue
+		if b.text == words or b.find_children("*", "Label", true, false).any(func(l): return l.text == words): return b
+	return null
+
+
+func press(words: String, on: Node) -> void:
+	var b := find(words, on)
+	if b == null: return ok("there is a button " + words, false)
+	b.pressed.emit()
+	await wait()
+
+
+func says(words: String, on: Node) -> bool:
+	return on.find_children("*", "RichTextLabel", true, false).any(func(l): return not l.is_queued_for_deletion() and words in l.get_parsed_text()) or on.find_children("*", "Label", true, false).any(func(l): return not l.is_queued_for_deletion() and words in l.text)
+
+
+func fell(boss := "", wave := 30.0) -> Dictionary:
+	var s: Dictionary = play.s
+	s.wave = wave
+	if boss: s.bossKills = [boss]
+	await play.finish_siege()
+	return play.ended
+
+
+func _run() -> void:
+	await wait()
+	play = current_scene
+	Prefs.v.calm = true
+	play.skip_lessons()
+	play.castle.close()
+	play.sheet.close()
+	var d: Dictionary = play.d
+	var c: Castle = play.castle
+	ok("a new player has the free game", not Dynasty.full and d.meta.realms == 1.0)
+
+	# ---- what is free ----
+	ok("no lock shows in the first realm", not UnlockPage.shows(d))
+	var end: Dictionary = await fell("Drownmother")
+	ok("the first realm boss opens Vulkrave", end.realmOpened == "vulkrave" and d.meta.realms == 2.0 and not end.has("behind"))
+	ok("114 cards are free", Meta.pool(d.meta).size() == 114)
+	ok("two packs are on sale", Meta.themes_for(d.meta).map(func(t): return t.id) == ["rising-tide", "firebreak"])
+	var met := {}
+	for i in 60:
+		d.sieges = 3.0 + i
+		for id in Prizes.offer(d, play._deck(), true): met[id] = true
+		Prizes.choose(d, Prizes.offer(d, play._deck(), true)[0])
+	ok("four Omens are free, and always enough to choose from", met.size() == 4 and Prizes.offer(d, play._deck(), true).size() >= 3)
+
+	# ---- one hero ----
+	d.sieges = 4.0
+	d.embers = 20000.0
+	c.open("packs")
+	await wait()
+	ok("the locked packs are on the shelf", find("The Long Furrow", c) != null and find("Deep Seam", c) != null)
+	c.go("packs:garrow")
+	await wait()
+	await press("Buy  ", c.foot)
+	ok("choosing the one hero is asked about", says("One of these heroes can join you", c.pop) and not Meta.has_hero(d.meta, "garrow"))
+	await press("Not now", c.pop)
+	ok("not now takes nothing", d.embers == 20000.0 and not Meta.has_hero(d.meta, "garrow"))
+	await press("Buy  ", c.foot)
+	await press("Choose", c.pop)
+	ok("the hero joins for Sparks", Meta.has_hero(d.meta, "garrow") and d.embers == 17000.0)
+	await press("+8 cards  ", c.foot)
+	ok("their other cards stay on sale", d.embers == 16500.0)
+	c.go("packs:pell")
+	await wait()
+	await press("Full game", c.foot)
+	ok("a second hero leads to the full game and costs nothing", UnlockPage.shown(play) and d.embers == 16500.0 and not Meta.has_hero(d.meta, "pell"))
+
+	# ---- the page ----
+	ok("the page has the App Store's price", find("Unlock for $2.99", play.tip) != null)
+	ok("the early price names the later one", says("Early price", play.tip) and says("$4.99", play.tip))
+	var words: Array = UnlockPage.adds().map(func(x): return x[1])
+	ok("the page counts what is there: %s" % [words], words.has("2 more realms: Thornmarch and Coldharrow") and words.has("88 more cards, in 2 new packs") and words.has("10 more heroes, with cards of their own") and words.has("8 more Omens"))
+	for other in [{ "price": "$4.99", "amount": 4.99 }, { "price": "2,99 €", "currency": "EUR" }]:
+		apple(other)
+		await heard()
+		UnlockPage.open(play)
+		await wait()
+		ok("%s is shown without an earlier or a later price" % other.price, find("Unlock for " + other.price, play.tip) != null and not says("Early price", play.tip))
+	apple({ "price": "$2.99", "amount": 2.99, "currency": "USD", "can": false })
+	await heard()
+	UnlockPage.open(play)
+	await wait()
+	ok("a device without purchases says so", says("turned off", play.tip) and find("Unlock for $2.99", play.tip) == null and find("Restore purchase", play.tip) != null)
+	apple({ "can": true, "price": "" })
+	await heard()
+	UnlockPage.open(play)
+	await wait()
+	ok("without the App Store there is no price to press", says("can't be reached", play.tip))
+	apple({ "price": "$2.99" })
+	await heard()
+
+	# ---- buying ----
+	for how in [["", ""], ["waiting", "Waiting for approval"], ["failed", "did not go through"], ["offline", "can't be reached"]]:
+		UnlockPage.open(play)
+		await wait()
+		await press("Unlock for $2.99", play.tip)
+		ok("one wish, and no second press", wish() == "buy" and find("Unlock for $2.99", play.tip) == null)
+		apple({}, how[0])
+		await heard()
+		ok("a purchase that ended '%s' opens nothing, and can be tried again unless a parent is asked" % how[0], not Dynasty.full and (find("Unlock for $2.99", play.tip) != null) == (how[0] != "waiting") and (how[1] == "" or says(how[1], play.tip)))
+	await press("Restore purchase", play.tip)
+	ok("restore asks the App Store", wish() == "restore")
+	apple({}, "none")
+	await heard()
+	ok("nothing to restore", says("has not bought", play.tip))
+	await press("Unlock for $2.99", play.tip)
+	Store._since -= 200000.0
+	await heard()
+	ok("a wish nobody picks up ends", Store.busy == "" and says("did not go through", play.tip))
+	play.tip.close()
+	c.close()
+
+	# ---- the way on after the last free realm ----
+	play.next_castle()
+	d.realm = 1.0
+	play.start_siege()
+	var shards: float = d.meta.wonPacks
+	end = await fell("Solmara", 104.0)
+	ok("Solmara leads to the full game", end.get("behind") == true and end.realmOpened == "" and d.meta.realms == 2.0 and d.meta.reached == 3.0)
+	ok("the free packs for Solmara are paid", d.meta.wonPacks == shards + 10.0)
+	ok("the page of the fall says what comes next", says("Thornmarch comes next", play.sheet) and not says("Every realm is cleared", play.sheet))
+	ok("the offer does not cover the page at once", not UnlockPage.shown(play))
+	await create_timer(2.6).timeout
+	ok("the offer opens by itself", UnlockPage.shown(play))
+	play.tip.close()
+	c.open("home")
+	await wait()
+	await press("Thornmarch", c)
+	ok("the locked realm leads to the offer", UnlockPage.shown(play) and d.realm == 1.0)
+	play.tip.close()
+	play.next_castle()
+	end = await fell("Solmara", 105.0)
+	await create_timer(2.6).timeout
+	ok("the second time the offer stays away", not end.has("behind") and not play.tip.visible)
+	d = Dynasty.load_dynasty()
+	ok("a restart keeps both what is open and what was reached", d.meta.realms == 2.0 and d.meta.reached == 3.0)
+
+	# ---- bought ----
+	d = play.d
+	OmenPage.show(play)
+	await wait()
+	ok("the other Omens wait behind a lock", find("8 more Omens", play.sheet) != null)
+	var before := J.json([d.level, d.xp, d.embers, d.meta.shards, d.meta.wonPacks, d.meta.owned, d.meta.ranks, d.meta.skills, d.meta.research])
+	UnlockPage.open(play)
+	await wait()
+	await press("Unlock for $2.99", play.tip)
+	apple({ "full": true }, "bought")
+	await heard()
+	ok("bought: thanks, and Thornmarch is ready", Dynasty.full and says("Thornmarch is ready", play.tip) and d.meta.realms == 3.0 and d.realm == 2.0)
+	ok("a purchase gives no level, card, Spark or Shard", before == J.json([d.level, d.xp, d.embers, d.meta.shards, d.meta.wonPacks, d.meta.owned, d.meta.ranks, d.meta.skills, d.meta.research]))
+	play.tip.close()
+	ok("and the lock on the Omens is gone", play.sheet.visible and find("8 more Omens", play.sheet) == null)
+	play.sheet.close()
+	ok("Nye can join, and the pack is on sale", Dynasty.heroes_open(d).has("nye") and Meta.themes_for(d.meta).size() == 3 and not Meta.hero_waits(d.meta, "pell"))
+	c.open("packs")
+	await wait()
+	ok("no lock is left", c.find_children("*", "Button", true, false).all(func(b): return b.is_queued_for_deletion() or b.text != "Full game") and find("Deep Seam", c) == null)
+	c.close()
+	play.next_castle()
+	ok("the next castle stands in Thornmarch", play.s.realm == 2.0)
+
+	# ---- refunded, and offline ----
+	d.meta.owned["Elder Hedge"] = 1.0
+	d.hero = "nye"
+	apple({ "full": false })
+	await heard()
+	ok("a refund closes the realms and keeps the cards", not Dynasty.full and d.meta.realms == 2.0 and d.realm == 1.0 and d.hero == "tallow" and Meta.pool(d.meta).any(func(x): return x.name == "Elder Hedge"))
+	apple({ "full": true })
+	await heard()
+	ok("and opens again where the player was", Dynasty.full and d.meta.realms == 3.0)
+	J.save_text(Dynasty.KEY, J.json(d))
+	apple({ "full": true, "price": "" })
+	Store.boot()
+	ok("a start without a connection stays open", Dynasty.full and Dynasty.load_dynasty().meta.realms == 3.0)
+	Store.says = {}
+	J.erase_text(Store.IN)
+	Store.boot()
+	ok("the save alone opens nothing", not Dynasty.full and Dynasty.load_dynasty().meta.realms == 2.0)
+	Tester.allowed = true
+	Store.boot()
+	ok("a test build is open while the App Store has no purchase to sell", Dynasty.full)
+	Tester.allowed = false
+	Store.HERE = false
+	Store.boot()
+	ok("without an App Store the whole game is open", Dynasty.full and not UnlockPage.sold())
+
+	# ---- a review ----
+	Store.HERE = true
+	apple({ "full": false })
+	Store.boot()
+	J.erase_text(Store.KEY)
+	J.erase_text(Store.ASK)
+	var good := { "newBest": true }
+	var young := { "sieges": 2.0, "bosses": ["Skerrow"] }
+	ok("no review after 2 castles, without a boss, or after a bad siege", not Store.review_due(young, good) and not Store.review_due({ "sieges": 5.0, "bosses": [] }, good) and not Store.review_due({ "sieges": 5.0, "bosses": ["Skerrow"] }, { "newBest": false }))
+	ok("never beside the offer", not Store.review_due({ "sieges": 5.0, "bosses": ["Skerrow"] }, { "newBest": true, "behind": true }))
+	play.gate()
+	play.tip.close()
+	play.sheet.close()
+	play.next_castle()
+	d = play.d
+	d.sieges = 2.0
+	d.best = 10.0
+	d.bosses = ["Skerrow"]
+	end = await fell("", 20.0)
+	ok("a third castle that went further", end.newBest and d.sieges == 3.0 and wish() == "")
+	await create_timer(2.6).timeout
+	ok("asks for a review, on the page of the fall", wish() == "review" and Store.busy == "" and play.sheet.visible)
+	J.erase_text(Store.ASK)
+	play.next_castle()
+	end = await fell("", 40.0)
+	await create_timer(2.6).timeout
+	ok("and then not again for months", wish() == "" and end.newBest)
+	J.save_text(Store.KEY, J.json({ "at": J.now() - 121.0 * 86400000.0 }))
+	ok("but once more later", Store.review_due(d, end))
+	print("store: %d WRONG" % bad)
+	quit(1 if bad else 0)

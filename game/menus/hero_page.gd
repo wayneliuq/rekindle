@@ -215,5 +215,6 @@ func _act(h: Dictionary, here: bool) -> Button:
 			c.pages.deck.did(c, func(): Decks.open(c.d).hero = id)
 			leave()
 			c.pages.deck.say("%s joins %s" % [h.name, Decks.open(c.d).name], c.pages.deck.undo), true, 46)
+	if h.get("pack") and Meta.hero_waits(c.d.meta, id): return UnlockPage.lock("Full game", c.play)
 	if h.get("pack") and Castle.tab_open(c.d, "packs"): return Look.deal([J.loc(Meta.HERO_PRICE), "@embers"], c.go.bind("packs:" + id), true, 46)
 	return null

@@ -44,11 +44,13 @@ func _ready() -> void:
 func boot() -> void:
 	var was = J.parse(J.nn(J.load_text(KEY), "null")) if allowed else null
 	safe = was is Dictionary and was.get("safe") == true
+	Store.test(was.get("full") if was is Dictionary and was.get("on") == true else null)
 	_use(was is Dictionary and was.get("on") == true)
 
 
 func _use(test: bool) -> void:
 	on = test
+	if not on: Store.test(null)
 	var keys: Array = TEST if on else REAL
 	Dynasty.KEY = keys[0]
 	play.SIEGE_KEY = keys[1]
@@ -58,7 +60,13 @@ func _use(test: bool) -> void:
 
 
 func _keep() -> void:
-	J.save_text(KEY, J.json({ "on": on, "safe": safe }))
+	J.save_text(KEY, J.json({ "on": on, "safe": safe, "full": Store.pretend }))
+
+
+## The full game, bought or not, on the test castle.
+func _full(owned: bool) -> void:
+	Store.test(owned)
+	_keep()
 
 
 ## The button works over everything, the tutorial too.
@@ -159,6 +167,9 @@ func _tools() -> void:
 		safe = not safe
 		s.cantFall = safe
 		_keep())))
+	sheet.add(Parts.switch_("Full game", Dynasty.full, _then(func():
+		_full(not Dynasty.full)
+		play.gate())))
 	_step("Level", d.level, func(n: float): power(d, s, d.level + n, d.meta.rebirths))
 	_step("Reincarnations", d.meta.rebirths, func(n: float): power(d, s, d.level, d.meta.rebirths + n), [-1.0, 1.0])
 	_title("New castle in")
@@ -170,7 +181,7 @@ func _tools() -> void:
 		d.meta.wonPacks = 0.0
 		d.meta.freePack = false]])
 	_title("Open")
-	_row([["Menus", func(): menus(d)], ["Realms", func(): d.meta.realms = float(Cards.REALMS.size())], ["Cards", func(): cards(d)], ["Heroes", func(): heroes(d)]])
+	_row([["Menus", func(): menus(d)], ["Realms", func(): _full(true); d.meta.realms = float(Cards.REALMS.size())], ["Cards", func(): cards(d)], ["Heroes", func(): heroes(d)]])
 	_title("Finish")
 	_row([["Research", func(): for j in [d.meta.job, d.meta.job2]: if j != null: j.ends = 0.0], ["Missions", func(): missions(d, s)], ["8 hours away", func(): d.lastSeen -= 8.0 * 3600000.0; sheet.close()]])
 	sheet.row([Look.button("Start over", _over), Look.button("Your castle", leave)])
@@ -307,6 +318,7 @@ static func power(d: Dictionary, s: Dictionary, level: float, rebirths: float) -
 ## A new castle in this realm. The one left behind pays nothing.
 func realm(r: float) -> void:
 	var d: Dictionary = play.d
+	if r >= Dynasty.FREE_REALMS and not Dynasty.full: _full(true)
 	d.meta.realms = maxf(d.meta.realms, r + 1.0)
 	d.realm = r
 	d.castleIx = 0.0
