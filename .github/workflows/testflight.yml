@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: Send a new build, or only ask Apple about the last ones or about what testers wrote
+        description: Send a new build for testers (with the tester menu, never for the App Store), send one for the App Store (without), or only ask Apple about the last ones or about what testers wrote
         type: choice
-        options: [send, status, feedback]
+        options: [send, store, status, feedback]
       reader:
         description: For feedback, the public key that locks it (a PEM file in base64)
 permissions:
@@ -18,7 +18,7 @@ env:
   GODOT: 4.7.2-stable
 jobs:
   status:
-    if: inputs.what != 'send'
+    if: inputs.what != 'send' && inputs.what != 'store'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,12 +33,13 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
   send:
-    if: inputs.what == 'send'
+    if: inputs.what == 'send' || inputs.what == 'store'
     runs-on: macos-latest
     timeout-minutes: 90
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      TESTER: ${{ inputs.what == 'send' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -73,8 +74,8 @@ jobs:
           fi
           to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$to" && cp ios.zip version.txt "$to/"
-      - name: Build the iCloud part
-        run: game/ios/plugins/cloud/build.sh
+      - name: Build the plugins
+        run: game/ios/build.sh
       - name: Import the pictures and sounds
         run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
       - name: Get a certificate and a profile
@@ -102,6 +103,16 @@ jobs:
       - name: Make the Xcode project
         run: |
           sed -i '' -e "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" -e "s/^application\/version=.*/application\/version=\"$GITHUB_RUN_NUMBER\"/" game/export_presets.cfg
+          if [ "$AGE" != yes ]; then  # Apple would refuse the signature
+            echo "::warning::This build can't ask for the age range: switch on Declared Age Range for the app at developer.apple.com, under Identifiers."
+            perl -0pi -e 's/\n<key>com\.apple\.developer\.declared-age-range<\/key>\n<true\/>//' game/export_presets.cfg
+          fi
+          if [ "$TESTER" = true ]; then  # this feature opens the tester menu (game/play/tester.gd)
+            sed -i '' 's/^custom_features=""$/custom_features="tester"/' game/export_presets.cfg
+            grep -q '^custom_features="tester"$' game/export_presets.cfg
+          else
+            grep -q '^custom_features=""$' game/export_presets.cfg
+          fi
           mkdir -p build/device
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-release iOS "$PWD/build/device/Rekindle.xcodeproj"
       - name: Build and sign
@@ -126,12 +137,13 @@ jobs:
           plutil -insert signingStyle -string manual $plist
           plutil -insert signingCertificate -string "Apple Distribution" $plist
           plutil -insert manageAppVersionAndBuildNumber -bool false $plist
+          plutil -insert testFlightInternalTestingOnly -bool "$TESTER" $plist  # Apple then refuses the build for the App Store
           plutil -insert provisioningProfiles -dictionary $plist
           /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:io.github.wayneliuq.rekindle string $PROFILE" $plist
           xcodebuild -exportArchive -archivePath build/Rekindle.xcarchive -exportOptionsPlist $plist -exportPath build/out \
             -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
           python3 tools/apple.py testers
-          echo "::notice title=TestFlight::Build $GITHUB_RUN_NUMBER was sent. Apple needs some minutes to process it."
+          echo "::notice title=TestFlight::Build $GITHUB_RUN_NUMBER was sent, tester menu: $TESTER. Apple needs some minutes to process it."
       - name: Revoke the certificate
         if: always()
         env:

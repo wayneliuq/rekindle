@@ -152,7 +152,11 @@ func _next(c: Castle, box: VBoxContainer) -> void:
 func _realms(c: Castle, v: VBoxContainer) -> void:
 	var d := c.d
 	var realms := range(int(d.meta.realms)).map(func(r): return [str(r), Words.realm(r).name, "", ""])
+	if UnlockPage.shows(d): realms.append(["more", Words.realm(d.meta.realms).name, "lock", ""])
 	v.add_child(Parts.choices(realms, J.s(d.realm), func(r: String):
+		if r == "more":
+			UnlockPage.open(c.play)
+			return
 		if d.realm != r.to_float(): d.castleIx = 0.0
 		d.realm = r.to_float()
 		c.changed()))
@@ -183,9 +187,19 @@ func settings(c: Castle) -> void:
 	erase.add_theme_color_override("font_color", Look.CORAL)
 	var first: bool = c.d.sieges == 0.0 and not Dynasty.LESSONS.all(func(l): return Dynasty.learned(c.d, l))
 	var tutorial := Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()) if first else Look.button("Replay tutorial", func(): c.close(); c.play.replay_lessons())
-	c.pop.row([tutorial, Look.button("Credits", _credits.bind(c))])
-	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md"))])
-	c.pop.act(erase)
+	c.pop.row([tutorial, Look.button("Credits", _credits.bind(c))] + ([Look.button("Full game", func(): c.pop.close(); UnlockPage.open(c.play))] if UnlockPage.sold() else []))
+	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md")), Look.button("Flashing lights", _flashes.bind(c))])
+	if not Tester.on: c.pop.act(erase)  # that would also be the castle being tested; the tester menu starts over
+
+
+## France asks for these words with every video game, and they are good to have anywhere.
+func _flashes(c: Castle) -> void:
+	c.pop.page()
+	c.pop.head("Flashing lights")
+	c.pop.say("Rekindle has flashing lights. Flashing lights cause seizures in a small number of people, even in people who never had one.", 38)
+	c.pop.say("Stop playing and see a doctor if you feel dizzy, your sight changes or your muscles twitch.", 38)
+	c.pop.say("Reduce motion makes the flash of each hit 75% weaker.", 38)
+	c.pop.act(Look.button("Back", settings.bind(c)))
 
 
 ## The licenses of the engine, of what is inside it, and of the fonts ask to be shown with the game.

@@ -8,7 +8,8 @@ const IN := "rekindle-cloud-in"
 const KEY := "rekindle-cloud-v1"
 const ASIDE := "rekindle-before-cloud"  ## the castle that was last replaced here, in case somebody needs it back
 
-static var on := OS.has_feature("ios")
+static var HERE := OS.has_feature("ios")  ## this device has iCloud
+static var on := HERE  ## off while a test castle is played (tester.gd)
 static var touched := false  ## played here since the last copy
 static var waiting := {}  ## a copy the player has to decide about; nothing goes up until then
 static var _me := { "device": "", "seen": "", "done": "" }  ## `seen` is the copy this castle comes from, `done` the last one from another device that was decided about
@@ -69,6 +70,12 @@ static func take(siege_key: String) -> void:
 static func keep() -> void:
 	_decided()
 	touched = true
+
+
+## The player erases everything: no older castle stays behind on this device. The new castle then replaces the one in iCloud.
+static func forget() -> void:
+	waiting = {}
+	for key in [ASIDE, IN, OUT]: J.erase_text(key)
 
 
 static func _decided() -> void:

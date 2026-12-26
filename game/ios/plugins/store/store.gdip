@@ -1,0 +1,17 @@
+[config]
+
+name="RekindleStore"
+binary="libstore.a"
+initialization="rekindle_store_start"
+deinitialization="rekindle_store_stop"
+
+[dependencies]
+
+linked=[]
+embedded=[]
+system=["Foundation.framework", "UIKit.framework", "StoreKit.framework"]
+capabilities=[]
+files=[]
+linker_flags=[]
+
+[plist]
