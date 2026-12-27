@@ -64,7 +64,7 @@ func pieces() -> void:
 	for name in Arms.TURRET:
 		if Art.turret(name).is_empty(): gone.append("turret %s of the table" % name)
 		if not Arms.SHOT.has(Arms.TURRET[name].get("shot", "bolt")): gone.append("the shot of " + name)
-	for id in Heroes.POST: if Art.prop("hero:" + id).is_empty(): gone.append(id)
+	for id in Heroes.POST: if Art.prop("hero:" + id).is_empty() or HeroCard.portrait(id) == null: gone.append(id)
 	none("every boss, card, form, shot and hero has a picture", gone, Cards.CARDS.size())
 
 
@@ -73,9 +73,9 @@ func signs() -> void:
 	none("every sign asked for is there", asked.filter(func(x): return not ResourceLoader.exists(Art.DIR + "icons/%s.png" % x)), asked.size())
 	var marks := named("(?:_mark\\(\"|\"mark:)(\\w+)\"")
 	none("every mark on an enemy is there", marks.filter(func(x): return Art.prop("mark:" + x).is_empty()), marks.size())
-	var plain := Spoils.HEIRLOOMS.filter(func(h): return Art.spoil("relic", h.id) == Art.icon("spoils"))
-	plain += Spoils.FLASKS.filter(func(f): return Art.spoil("flask", f.id) == Art.icon("flask"))
-	none("every relic and flask has its own picture", plain.map(func(x): return x.id), Spoils.HEIRLOOMS.size())
+	var plain := Spoils.HEIRLOOMS.filter(func(h): return Art.spoil("relic", h.id) == null)
+	plain += Spoils.FLASKS.filter(func(f): return Art.spoil("flask", f.id) == null)
+	none("every relic and flask has its picture", plain.map(func(x): return x.id), Spoils.HEIRLOOMS.size())
 
 
 func sounds() -> void:

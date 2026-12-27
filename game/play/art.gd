@@ -1,6 +1,6 @@
 class_name Art
 ## Finds the picture for everything the rules can name. Each realm's manifest.json says which file each piece uses, its frames and its
-## foot point, so new art goes in by changing files and that list. Pieces without a picture get a plain one, never an error.
+## foot point, so new art goes in by changing files and that list. A name without a picture is an error: tests/pictures.gd asks for all.
 
 const ROOT := "res://art/"
 const DIR := ROOT + "realm1/"  ## also holds what every realm shares: icons and the card frame
@@ -36,7 +36,7 @@ static func boot() -> void:
 static func tex(file: String) -> Texture2D:
 	if not _kept.has(file):
 		var path := (ROOT if file.begins_with("realm") or file.begins_with("relics/") else DIR) + file
-		_kept[file] = load(path) if ResourceLoader.exists(path) else null
+		_kept[file] = load(path)
 	return _kept[file]
 
 
@@ -113,24 +113,20 @@ static func icon(name: String) -> Texture2D:
 	return tex("icons/%s.png" % name)
 
 
-## The picture of one relic or flask, by its id; the general sign if it has none.
+## The picture of one relic or flask, by its id.
 static func spoil(kind: String, id: String) -> Texture2D:
-	var own := tex("relics/%s-%s.webp" % [kind, id])
-	return own if own else icon("flask" if kind == "flask" else "spoils")
+	return tex("relics/%s-%s.webp" % [kind, id])
 
 
 ## The hall inside a realm's castle, behind the menus.
 static func hall(realm: float) -> Texture2D:
-	var own := tex("realm%d/hall.webp" % (int(realm) + 1))
-	return own if own else tex("realm1/hall.webp")
+	return tex("realm%d/hall.webp" % (int(realm) + 1))
 
 
 static func card(name: String) -> Texture2D:
-	var file := "cards/%s.webp" % slug(art_name(name))
-	for r in REALMS:
-		var t := tex("realm%d/%s" % [r + 1, file])
-		if t: return t
-	return null
+	var shown := art_name(name)
+	var home := maxi(0, Cards.REALMS.find(Cards.CARD[shown].collection))  # the cards of no realm are with the first one's
+	return tex("realm%d/cards/%s.webp" % [home + 1, slug(shown)])
 
 
 static func turret(name: String) -> Dictionary:

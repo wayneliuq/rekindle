@@ -457,8 +457,7 @@ func across(y: float) -> Array:
 ## Something with no picture of its own on the map: its card's picture on a bronze disc.
 func token(name: String, at: Vector2) -> void:
 	oval(units, at, Vector2(15, 10), Look.INK)
-	var t := Art.card(name)
-	if t: units.draw_texture_rect(t, Rect2(at + Vector2(-13, -26), Vector2(26, 23.4)), false)
+	units.draw_texture_rect(Art.card(name), Rect2(at + Vector2(-13, -26), Vector2(26, 23.4)), false)
 	units.draw_rect(Rect2(at + Vector2(-13, -26), Vector2(26, 23.4)), Look.BRONZE, false, 1.0)
 
 
