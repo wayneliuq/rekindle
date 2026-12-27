@@ -54,7 +54,8 @@ static func give(d: Dictionary, siege: Variant, always := false) -> void:
 	if not on or waiting or _news() or _newer or (d.sieges < 1.0 and not always and not _me.seen): return
 	if _me.seen and not touched and not always: return
 	var id := "%s-%d" % [_me.device, int(J.now())]
-	J.save_text(OUT, J.json({ "v": 1.0, "id": id, "from": _me.seen, "time": J.now(), "level": d.level, "sieges": d.sieges, "castle": J.json(d), "siege": siege }))
+	J.save_text(OUT, J.json({ "v": 1.0, "id": id, "from": _me.seen, "time": J.now(), "level": d.level, "sieges": d.sieges,
+		"castle": J.json(d), "siege": siege }))
 	_see(id)
 
 

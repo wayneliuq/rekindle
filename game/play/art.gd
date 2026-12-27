@@ -214,7 +214,8 @@ static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 
 	if piece.has("tiles"):
 		var part_ := _pieced(piece, i, t.get_size())
 		var pts_: PackedVector2Array = Transform2D(0.0, Vector2.ONE * unit, 0.0, at - Vector2(piece.ax, piece.ay) * unit) * part_[0]
-		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), part_[2], pts_, PackedColorArray([tint]), part_[1], PackedInt32Array(), PackedFloat32Array(), t.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), part_[2], pts_, PackedColorArray([tint]), part_[1],
+			PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 		return
 	var box := Rect2(at - Vector2(piece.ax, piece.ay) * unit, cell * unit)
 	var part := Rect2(Vector2(i % int(piece.cols), i / int(piece.cols)) * cell, cell)

@@ -158,8 +158,10 @@ func _tools() -> void:
 	if play.ended.is_empty():
 		_step("Next wave", s.wave + 1.0, func(n: float): jump(s, s.wave + 1.0 + n))
 		var boss: float = floorf((s.wave + 1.0) / 10.0) * 10.0 + 10.0
-		_row([["Boss %s" % J.s(boss), func(): jump(s, boss)], ["Boss 100", func(): jump(s, 100.0)], ["Win wave", func(): win(s)], ["Fall", func(): sheet.close(); Siege.fall(s)]])
-		_row([["@mana", "Full", func(): s.mana = maxf(s.mana, s.manaMax)], ["@cards", "+1", func(): Piles.draw_one(s)], ["@spoils", "Spoil", func(): spoil(d, s, false)], ["Relic", func(): spoil(d, s, true)]])
+		_row([["Boss %s" % J.s(boss), func(): jump(s, boss)], ["Boss 100", func(): jump(s, 100.0)], ["Win wave", func(): win(s)],
+			["Fall", func(): sheet.close(); Siege.fall(s)]])
+		_row([["@mana", "Full", func(): s.mana = maxf(s.mana, s.manaMax)], ["@cards", "+1", func(): Piles.draw_one(s)],
+			["@spoils", "Spoil", func(): spoil(d, s, false)], ["Relic", func(): spoil(d, s, true)]])
 	sheet.add(Parts.switch_("The castle can't fall", safe, _then(func():
 		safe = not safe
 		s.cantFall = safe
@@ -170,17 +172,21 @@ func _tools() -> void:
 	_step("Level", d.level, func(n: float): power(d, s, d.level + n, d.meta.rebirths))
 	_step("Reincarnations", d.meta.rebirths, func(n: float): power(d, s, d.level, d.meta.rebirths + n), [-1.0, 1.0])
 	_title("New castle in")
-	sheet.add(Parts.choices(range(Cards.REALMS.size()).map(func(r): return [str(r), Words.realm(r).name, "", ""]), J.s(s.realm), func(r: String): realm(r.to_float())))
+	var realms := range(Cards.REALMS.size()).map(func(r): return [str(r), Words.realm(r).name, "", ""])
+	sheet.add(Parts.choices(realms, J.s(s.realm), func(r: String): realm(r.to_float())))
 	_title("Purse")
-	_row([["@embers", "+10k", func(): d.embers += 10000.0], ["@shards", "+1k", func(): d.meta.shards += 1000.0], ["@spoils", "+10", func(): d.meta.wonPacks += 10.0], ["Empty", func():
+	_row([["@embers", "+10k", func(): d.embers += 10000.0], ["@shards", "+1k", func(): d.meta.shards += 1000.0],
+		["@spoils", "+10", func(): d.meta.wonPacks += 10.0], ["Empty", func():
 		d.embers = 0.0
 		d.meta.shards = 0.0
 		d.meta.wonPacks = 0.0
 		d.meta.freePack = false]])
 	_title("Open")
-	_row([["Menus", func(): menus(d)], ["Realms", func(): _full(true); d.meta.realms = float(Cards.REALMS.size())], ["Cards", func(): cards(d)], ["Heroes", func(): heroes(d)]])
+	_row([["Menus", func(): menus(d)],
+		["Realms", func(): _full(true); d.meta.realms = float(Cards.REALMS.size())], ["Cards", func(): cards(d)], ["Heroes", func(): heroes(d)]])
 	_title("Finish")
-	_row([["Research", func(): if d.meta.job: d.meta.job.ends = 0.0], ["Missions", func(): missions(d, s)], ["8 hours away", func(): d.lastSeen -= 8.0 * 3600000.0; sheet.close()]])
+	_row([["Research", func(): if d.meta.job: d.meta.job.ends = 0.0], ["Missions", func(): missions(d, s)],
+		["8 hours away", func(): d.lastSeen -= 8.0 * 3600000.0; sheet.close()]])
 	sheet.row([Look.button("Start over", _over), Look.button("Your castle", leave)])
 
 

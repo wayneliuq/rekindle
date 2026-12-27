@@ -47,12 +47,14 @@ static func of(name: String, size_: Vector2, window: Rect2, whole := false) -> F
 	var t := tier(name)
 	if t == NONE: return null
 	var element: String = Cards.CARD[name].get("element", "Neutral")
-	return _made(t, Art.slug(Art.art_name(name)), Art.card(name), size_, window, whole, { "signed_": whole or element != "Neutral" }, Art.frame(Cards.look(name)) if whole else null)
+	var plate := Art.frame(Cards.look(name)) if whole else null
+	return _made(t, Art.slug(Art.art_name(name)), Art.card(name), size_, window, whole, { "signed_": whole or element != "Neutral" }, plate)
 
 
 ## The hologram of a hero card, `part` being how much of the portrait its window shows.
 static func hero(id: String, size_: Vector2, window: Rect2, part := Vector2.ONE, whole := false) -> Foil:
-	return _made(HOLOGRAM, "hero-" + id, HeroCard.portrait(id), size_, window, whole, { "signed_": false, "part": part }, Art.tex("ui/hero-front.webp") if whole else null)
+	var plate := Art.tex("ui/hero-front.webp") if whole else null
+	return _made(HOLOGRAM, "hero-" + id, HeroCard.portrait(id), size_, window, whole, { "signed_": false, "part": part }, plate)
 
 
 static func _made(t: int, picture: String, art: Texture2D, size_: Vector2, window: Rect2, whole: bool, its: Dictionary, plate: Texture2D) -> Foil:

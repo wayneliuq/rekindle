@@ -414,7 +414,8 @@ func _process(real: float) -> void:
 		else: refresh()
 	if s.fort.hp < _fort: Sound.play("hurt")
 	_fort = s.fort.hp
-	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else TUNE[s.realm])
+	var boss: bool = s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t)
+	Sound.music("hall" if castle.visible or ended else "boss" if boss else TUNE[s.realm])
 	crier.tick(real)
 	_store(real)
 	_pass_t += real
@@ -526,7 +527,8 @@ func _on_hud(what: String) -> void:
 		"auto":
 			d.autoplay = not d.autoplay
 			s.autoplay = d.autoplay
-			flash("Autoplay on" if d.autoplay else "Autoplay off", "Plays a card every %d seconds" % roundi(Num.N.autoplayEvery / s.eff.autoRate) if d.autoplay else "")
+			flash("Autoplay on" if d.autoplay else "Autoplay off",
+				"Plays a card every %d seconds" % roundi(Num.N.autoplayEvery / s.eff.autoRate) if d.autoplay else "")
 		"pause": paused = not paused
 		"menu": castle.open()
 		"missions": castle.open("book:missions")
@@ -692,7 +694,7 @@ func _start_at(wave: float) -> void:
 	refresh()
 
 
-func _take(oi: int, burn = null) -> void:
+func _take(oi: int, burn: Variant = null) -> void:
 	var o = J.at(s.sp.picks[0].offers, oi)
 	if o and o.t == "burn" and not o.name and not burn:
 		SpoilPage.remove(self, oi)

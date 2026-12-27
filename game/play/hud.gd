@@ -259,7 +259,9 @@ func _next_waves() -> Array:
 		for sign_ in ["elite", "swift", "armour", "ranged", "crowd"]:
 			var v = p[sign_]
 			if sign_ == "crowd" and v and Omens.on(s, "giants"): bits.append(["Mice" + (" " + J.s(p.mobs) if n == 0 else ""), have.has(sign_), false])
-			elif J.t(v): bits.append([Words.SIGNS[sign_] + (" " + J.s(p.mobs if v is bool else v) if n == 0 and sign_ != "elite" else ""), have.has(sign_), false])
+			elif J.t(v):
+				var many := " " + J.s(p.mobs if v is bool else v) if n == 0 and sign_ != "elite" else ""
+				bits.append([Words.SIGNS[sign_] + many, have.has(sign_), false])
 		if bits.is_empty(): continue
 		var words: String = ", ".join(bits.map(func(b): return b[0]))
 		var color := Look.PAPER if n == 0 else Look.DIM
@@ -275,7 +277,8 @@ func _waves(y: float, right: float) -> void:
 		var lead: String = wave[0]
 		var words: String = wave[1]
 		var now: bool = wave[3]
-		var w := Look.bold.get_string_size(lead, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + Look.text.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 44
+		var w := 44.0
+		for part in [[Look.bold, lead], [Look.text, words]]: w += part[0].get_string_size(part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 		if x + w > right: break
 		draw_style_box(Look.flat(Color(Look.SLATE, 0.75 if now else 0.4), Color.TRANSPARENT, 0, 14), Rect2(x, y, w, 54))
 		var lw := _t(Vector2(x + 14, y + 38), lead, 30, Look.GOLD if now else Look.DIM)
@@ -311,7 +314,8 @@ func _mana(at: Vector2) -> void:
 	for i in many:
 		var full: bool = i < s.mana
 		Art.gem(self, at + Vector2(i * step + 28, 26), 74.0, (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8))
-	_t(at + Vector2(many * step + 12, 42), "%s/%s" % [J.s(s.mana), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(s.mana), 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
+	var words := "%s/%s" % [J.s(s.mana), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(s.mana)
+	_t(at + Vector2(many * step + 12, 42), words, 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
 	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
 	var x := at.x
 	var y := at.y + 76

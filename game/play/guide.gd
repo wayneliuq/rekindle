@@ -5,7 +5,8 @@ extends Control
 ## with a panel. What the player has seen is kept in d.tut: a lesson's name, or "try-…" for a move still to be shown.
 
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }  ## card types join the deck with a lesson
-const STEPS := ["place", "call", "draw", "more", "salvage", "sites", "cast", "trap", "next", "monument", "equip", "ranged", "affinity", "menu"]  ## the first that can show, shows
+## The first that can show, shows.
+const STEPS := ["place", "call", "draw", "more", "salvage", "sites", "cast", "trap", "next", "monument", "equip", "ranged", "affinity", "menu"]
 const MENU := {  ## what opened -> its tab, the words at the menu button, the words at the tab
 	"realms": ["home", "A new realm is open", "Choose your realm and hero here"],
 	"skills": ["lab", "You have a skill point", "Spend your skill point here"],
@@ -211,15 +212,20 @@ func _view(name_: String) -> Dictionary:
 	var s := _s()
 	if play.castle.visible and name_ != "menu": return {}
 	var clear_ := Lane.field_clear(s)
+	var first: bool = d.sieges == 0.0 and not Dynasty.learned(d, "draw")
 	match name_:
 		"place":
-			if d.tut.get("try-place") or (d.sieges == 0.0 and s.plays == 0.0 and not Dynasty.learned(d, "draw")): return _drag_to("Turret", "Drag a turret onto a glowing circle")
+			if d.tut.get("try-place") or first and s.plays == 0.0: return _drag_to("Turret", "Drag a turret onto a glowing circle")
 		"call":
-			if clear_ and play.hud.view.call.kind in ["go", "boss"] and ((d.tut.get("try-call") and not d.tut.get("try-place")) or (d.sieges == 0.0 and s.wave == 0.0 and s.plays > 0.0 and not Dynasty.learned(d, "draw"))): return _point("Tap to call the first wave" if s.wave == 0.0 else "Tap to call the next wave", play.hud.zone("call"), 26.0, true)
+			var again: bool = d.tut.get("try-call") and not d.tut.get("try-place")
+			if clear_ and play.hud.view.call.kind in ["go", "boss"] and (again or first and s.wave == 0.0 and s.plays > 0.0):
+				return _point("Tap to call the first wave" if s.wave == 0.0 else "Tap to call the next wave", play.hud.zone("call"), 26.0, true)
 		"draw":
-			if s.wave >= 1.0 and clear_ and not Dynasty.learned(d, "draw"): return _note("Every wave you call gives +%s mana and a new card" % J.s(Num.N.manaPerWave), play.hud.zone("mana"))
+			if s.wave >= 1.0 and clear_ and not Dynasty.learned(d, "draw"):
+				return _note("Every wave you call gives +%s mana and a new card" % J.s(Num.N.manaPerWave), play.hud.zone("mana"))
 		"more":
-			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"): return _drag_to("Turret", "Build a second turret")
+			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"):
+				return _drag_to("Turret", "Build a second turret")
 		"salvage":
 			if Dynasty.learned(d, "draw") and not Dynasty.learned(d, "salvage") and Piles.over_hand(s) > 0.0:
 				if not play.discarding: return _point("Your hand is full. Tap Discard", play.hud.zone("call"), 26.0, true)
@@ -233,11 +239,14 @@ func _view(name_: String) -> Dictionary:
 		"monument": if d.tut.get("try-monument"): return _drag_to("Monument", "Drag this Monument beside the path. Monuments help your turrets")
 		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret for more power")
 		"next":
-			if d.tut.get("try-next") and not d.tut.get("try-trap"): return _note("The next waves. Orange means your Trap is strong against them", play.hud.zone("next"))
+			if d.tut.get("try-next") and not d.tut.get("try-trap"):
+				return _note("The next waves. Orange means your Trap is strong against them", play.hud.zone("next"))
 		"ranged":
 			if not Dynasty.learned(d, "ranged"):
 				for e in s.enemies:
-					if e.get("ranged") and not e.dead and e.spawnAt <= s.t and e.y < 90.0: return _note("Ranged enemies shoot your turrets from a distance", _round(play.field.px(play.field.foes.place_of(e)) - Vector2(0, 40)), 999.0)
+					if not e.get("ranged") or e.dead or e.spawnAt > s.t or e.y >= 90.0: continue
+					var at: Vector2 = play.field.px(play.field.foes.place_of(e)) - Vector2(0, 40)
+					return _note("Ranged enemies shoot your turrets from a distance", _round(at), 999.0)
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
 				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Mana.perk_every(s)), play.hud.zone("aff"))
@@ -299,7 +308,8 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 			at = _middle(pads.map(func(i): return field.pad_px(i)))
 		if at == Vector2.INF: continue
 		var card: Rect2 = play.hand.rect(c.uid)
-		return { "words": say, "holes": [[_round(at), 999.0], [card, 24.0]], "card": c.uid, "face": shown, "from": card.get_center(), "to": at, "hold": true, "tap": false }
+		return { "words": say, "holes": [[_round(at), 999.0], [card, 24.0]], "card": c.uid, "face": shown,
+			"from": card.get_center(), "to": at, "hold": true, "tap": false }
 	return {}
 
 

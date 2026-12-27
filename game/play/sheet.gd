@@ -254,8 +254,10 @@ func tags(list: Array, tapped: Callable) -> void:
 	_box.add_child(h)
 
 
-## A choice that shows its whole effect: picture (or any piece of the screen, such as a small card), name, pills that say what it is, its kind, numbers and text.
-func offer(face: Variant, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false, tags_ := []) -> Button:
+## A choice that shows its whole effect: picture (or any piece of the screen, such as a small card), name, pills that say what it is, its
+## kind, numbers and text.
+func offer(face: Variant, name_: String, kind: String, bb: String, chips: Array, press: Callable,
+		tapped := Callable(), off := false, tags_ := []) -> Button:
 	var b := Look.button("", Look.not_on_word(press))
 	b.disabled = off
 	b.mouse_filter = MOUSE_FILTER_PASS

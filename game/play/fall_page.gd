@@ -29,7 +29,8 @@ static func _next(d: Dictionary, end: Dictionary, beaten: bool, first_win: bool)
 	if d.sieges == 1.0: out.append(Words.titled("tallow") + ", has seen the fires. He joins you at your next castle.")
 	if beaten:
 		var info := Words.realm(d.realm)
-		out.append("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""))
+		var joins := " %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""
+		out.append("%s is open: %s. Its cards are in Packs.%s" % [info.name, info.tag, joins])
 	elif first_win and not end.get("behind"): out.append("Every realm is cleared.")
 	if end.get("behind"): out.append("Both free realms are cleared. %s comes next, with the full game." % Words.realm(Dynasty.FREE_REALMS).name)
 	return out
