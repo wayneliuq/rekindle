@@ -73,8 +73,8 @@ jobs:
           fi
           to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$to" && cp ios.zip version.txt "$to/"
-      - name: Build the iCloud part
-        run: game/ios/plugins/cloud/build.sh
+      - name: Build the plugins
+        run: game/ios/build.sh
       - name: Import the pictures and sounds
         run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
       - name: Get a certificate and a profile
@@ -102,6 +102,10 @@ jobs:
       - name: Make the Xcode project
         run: |
           sed -i '' -e "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" -e "s/^application\/version=.*/application\/version=\"$GITHUB_RUN_NUMBER\"/" game/export_presets.cfg
+          if [ "$AGE" != yes ]; then  # Apple would refuse the signature
+            echo "::warning::This build can't ask for the age range: switch on Declared Age Range for the app at developer.apple.com, under Identifiers."
+            perl -0pi -e 's/\n<key>com\.apple\.developer\.declared-age-range<\/key>\n<true\/>//' game/export_presets.cfg
+          fi
           mkdir -p build/device
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-release iOS "$PWD/build/device/Rekindle.xcodeproj"
       - name: Build and sign

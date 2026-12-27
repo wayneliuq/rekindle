@@ -87,6 +87,8 @@ func _run() -> void:
 	await shot("home-move-on", c.pop)
 	c.pages.home.settings(c)
 	await shot("settings", c.pop)
+	c.pages.home._flashes(c)
+	await shot("flashes", c.pop)
 	c.pages.home._credits(c)
 	await shot("credits", c.pop)
 	c.pages.home._titles(c)
