@@ -343,9 +343,13 @@ func held() -> bool:
 	return paused or discarding or sheet.visible or castle.visible or tip.visible or tester.sheet.visible or guide.holds() or not ended.is_empty()
 
 
+	var price := Store.price()
 func _process(real: float) -> void:
 	real = minf(real, 0.25)
 	Foil.tick(real)
+	elif UnlockPage.shown(self) and not price:
+		if Store.price(): UnlockPage.open(self)
+		else: Store.ask_price()
 	var slow := _drag >= 0.0
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))

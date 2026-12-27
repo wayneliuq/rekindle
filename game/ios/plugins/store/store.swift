@@ -76,7 +76,8 @@ public func begin() {
 		case "buy": end = await buy()
 		case "restore": end = await restore()
 		case "review": if let on = scene() { AppStore.requestReview(in: on) }
-		default: await look()
+		case "look": await look()  // the price is missing
+		default: break
 		}
 		says["answer"] = ask["n"] ?? 0
 		says["end"] = end
