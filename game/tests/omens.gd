@@ -67,8 +67,8 @@ func names(a: Array) -> Array:
 # ---------------- the odd cases ----------------
 func plain() -> void:
 	var s := siege()
-	ok("no Omen: the siege knows nothing of them", not s.has("omen") and not s.has("om"))
-	ok("an unknown Omen is none", not siege("nothing").has("omen"))
+	ok("no Omen: the siege knows nothing of them", not s.omen and not s.om)
+	ok("an unknown Omen is none", not siege("nothing").omen)
 	for id in Omens.ORDER: ok("%s has a name and a rule" % id, Omens.NAME.has(id) and Omens.SAY.has(id))
 	ok("no hero, no Main Character", Omens.why_not("star", Cards.STARTER_DECK, false) != "" and Omens.why_not("star", Cards.STARTER_DECK, true) == "")
 	ok("no Equips, no Clumsy Smith", Omens.why_not("smith", ["Archer Loft"], true) != "")

@@ -1,6 +1,6 @@
 class_name Omens
-## An Omen bends one rule for a whole siege. Everything an Omen does is in this file; siege.gd asks here at the places an Omen
-## touches. A siege without one has no "omen" and plays as it always did.
+## An Omen bends one rule for a whole siege. Everything an Omen does is in this file; the rules ask here at the places an Omen
+## touches. A siege without one has omen "" and plays as it always did.
 ##
 ## What each does in the odd cases is written beside it, and tests/omens.gd holds it to that.
 
@@ -414,7 +414,7 @@ static func shot_at(s: Dictionary, e: Dictionary, dt: float) -> bool:
 	return true
 
 
-# ---------------- what siege.gd calls ----------------
+# ---------------- what the rules ask ----------------
 ## A card of yours was played.
 static func played(s: Dictionary, name: String) -> void:
 	if on(s, "variety"): s.om.kind = Cards.CARD[name].type

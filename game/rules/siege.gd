@@ -124,7 +124,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		# who fights
 		"realm": o.get("realm", 0.0),
 		"level": o.level,
-		"heroId": o.get("heroId", "tallow"),
+		"heroId": J.nn(o.get("heroId"), "tallow"),
 		"lines": J.copy(o.get("bloodlines", [])),
 		"ranks": J.mix([o.get("ranks", {})]),
 		"sk": J.mix([o.get("skills", {})]),
@@ -2721,10 +2721,12 @@ static func chain_for(s: Dictionary, name: String) -> float:
 static var _blows := 0.0
 
 
+const BLOWS := ["shot", "falcon", "shard", "burst", "cast"]  ## events that say so before they hurt; lands() needs them
+
+
 ## What is shown must land before it hurts. The rules settle a shot, a Burst, a spell or a hero's blow at once, but the map needs
 ## time to show it: so everything that came of one (since `from` in s.fx) carries its number as "by", and field.gd holds it back
 ## until the shot, the spikes or the blade is there. New things that hurt from afar must tell so BEFORE they hurt, and be in BLOWS.
-const BLOWS := ["shot", "falcon", "shard", "burst", "cast"]
 static func lands(s: Dictionary, from: int) -> void:
 	var by := 0.0
 	var lead := 0.0  # the blow that shards fly off from
@@ -4012,7 +4014,7 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 	if road.cold:
 		Omens.back_off(s, e, dt)
 		return
-	var stroll: bool = e.get("stroll", false)
+	var stroll := e.has("stroll")
 	e.blocked = _blocked(s, road, e, stroll)
 	if e.blocked:
 		s.hero.hp -= Frost.might(s, e) * dt

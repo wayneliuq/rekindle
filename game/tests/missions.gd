@@ -103,7 +103,8 @@ func _init() -> void:
 	ok("20 waves without a turret", d.missions.weekly[2].done >= 0.0)
 
 	# every mission can be offered, counts something the Ledger knows, and shows a picture
-	var rules := FileAccess.get_file_as_string("res://rules/siege.gd") + FileAccess.get_file_as_string("res://rules/spoils.gd")
+	var rules := ""
+	for file in DirAccess.get_files_at("res://rules"): if file.ends_with(".gd"): rules += FileAccess.get_file_as_string("res://rules/" + file)
 	for x in Missions.ALL:
 		ok(x.id + " has a picture and a text", ResourceLoader.exists("res://art/realm1/icons/%s.png" % x.icon) and x.text.contains("{n}"))
 		var key: String = x.get("key", "")

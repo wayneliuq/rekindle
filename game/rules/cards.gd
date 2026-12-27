@@ -684,7 +684,7 @@ static func has_el(name: String, el: String) -> bool:
 
 ## What a card looks and sounds like. Coldharrow's cards are Water, but of ice.
 static func look(name: String) -> String:
-	var c = CARD.get(name)
+	var c = CARD.get(name, {})
 	return "Frost" if c.get("collection") == "coldharrow" and c.get("element") == "Water" else element_of(name)
 
 
