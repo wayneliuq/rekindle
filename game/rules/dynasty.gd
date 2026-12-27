@@ -7,16 +7,18 @@ const NTH := ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh",
 const KEEP := 30  ## lines of the Chronicle, and lives before this one
 const AWAY_MINS := 5.0  ## a longer absence is collected on a page of its own
 
+const NEWER := "rekindle-newer"  ## a save this version can't read is kept here
+
 static var KEY := "rekindle-v1"
 static var CASTLES: Array  ## names in order, for each realm
 static var BLOODLINES: Array  ## the mutations
 
 ## The full game, one purchase (play/store.gd sets this). Without it these stay open for good: the first realms with their packs,
 ## one hero from no realm, and these Omens. What was earned before is kept.
-static var full := true
 const FREE_REALMS := 2.0
 const FREE_HEROES := 1
 const FREE_OMENS := ["payday", "giants", "toy", "feet"]
+static var full := true
 
 static var _ready := false
 
@@ -60,6 +62,7 @@ static func new_dynasty() -> Dictionary:
 		"packsPaid": [],
 		"omens": Prizes.fresh(),
 		"realmBest": [],
+		"lastFall": {},
 		"led": Ledger.new_led_book(),
 		"deeds": {},
 		"claim": [],
@@ -93,7 +96,7 @@ static func hero_arrived(d: Dictionary) -> bool:
 
 ## Heroes you can take: one with each realm, and the ones who were bought.
 static func heroes_open(d: Dictionary) -> Array:
-	return ["tallow", "brask", "nye", "halla"].slice(0, int(d.meta.realms)) + d.meta.get("joined", [])
+	return ["tallow", "brask", "nye", "halla"].slice(0, int(d.meta.realms)) + d.meta.joined
 
 
 static func learned(d: Dictionary, l: String) -> bool:
@@ -125,6 +128,7 @@ static func _write(d: Dictionary, text: String) -> void:
 # ---------------- a siege ends ----------------
 ## The castle falls: pays what the siege earned, opens realms and names the next castle. Returns what the page of the fall shows.
 static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
+	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "gemFor": [], "realmOpened": "", "levelsGained": 0.0, "packs": 0.0 }
 	Siege.fall(s)
 	var line := "Year %s: %s fell at wave %s." % [J.s(d.year), castle_name(d), J.s(s.wave)]
 	var end := _pay(d, s)
@@ -142,6 +146,22 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	Missions.refresh(d)
 	end.packs = boss_packs(d)
 	return end
+
+
+## A siege carries the number of its castle, so one that was read back from an old file can't pay again.
+static func number(d: Dictionary, s: Dictionary) -> void:
+	s.no = d.sieges
+
+
+static func was_paid(d: Dictionary, s: Dictionary) -> bool:
+	return s.has("no") and s.no < d.sieges
+
+
+## This dynasty as it would be if the siege ended now. Nothing changes.
+static func after_siege(d: Dictionary, s: Dictionary) -> Dictionary:
+	var copy := d.duplicate(true)
+	end_siege(copy, Siege.load_siege(Siege.save_siege(s)), s.r.seed)
+	return copy
 
 
 ## XP, Sparks and Shards of a siege. Spoils that were won and not taken pay what skipping them pays.
@@ -166,7 +186,7 @@ static func _records(d: Dictionary, s: Dictionary) -> void:
 	for b in s.bossKills: if not d.bosses.has(b): d.bosses.append(b)
 	while d.realmBest.size() <= s.realm: d.realmBest.append(0.0)
 	d.realmBest[int(s.realm)] = maxf(best_in(d, s.realm), s.wave)
-	J.dflt(d, "lastFall", {})[J.k(s.realm)] = { "wave": s.wave, "level": s.level }
+	d.lastFall[J.k(s.realm)] = { "wave": s.wave, "level": s.level }
 
 
 ## Beating a realm boss opens the next realm and makes it the next castle's. `behind`: the next realm belongs to the full game.
@@ -176,8 +196,8 @@ static func _open_realms(d: Dictionary, s: Dictionary) -> Dictionary:
 		var to := i + 2.0  # realms open once this boss is beaten
 		if not s.bossKills.has(Siege.REALM_BOSS[i]) or d.meta.realms >= to: continue
 		if not full and to > FREE_REALMS:
-			if J.nn(d.meta.get("reached"), 1.0) < to: out.behind = true
-			d.meta.reached = maxf(J.nn(d.meta.get("reached"), 1.0), to)
+			if d.meta.reached < to: out.behind = true
+			d.meta.reached = maxf(d.meta.reached, to)
 			continue
 		d.meta.realms = to
 		d.realm = i + 1.0
@@ -221,9 +241,8 @@ static func boss_packs(d: Dictionary) -> float:
 static func gate(d: Dictionary) -> bool:
 	var m: Dictionary = d.meta
 	var was: float = m.realms
-	var got := maxf(J.nn(m.get("reached"), 1.0), was)
-	m.realms = got if full else minf(got, FREE_REALMS)
-	if got > m.realms or m.has("reached"): m.reached = got
+	m.reached = maxf(m.reached, was)
+	m.realms = m.reached if full else minf(m.reached, FREE_REALMS)
 	if d.realm >= m.realms:
 		d.realm = m.realms - 1.0
 		d.castleIx = 0.0
@@ -234,7 +253,7 @@ static func gate(d: Dictionary) -> bool:
 ## The wave a new castle may skip to: a share of the wave it should reach, from where the last one fell and the levels gained
 ## since, and short of the best wave of this realm. 1 = nothing to skip.
 static func ahead_wave(d: Dictionary) -> float:
-	var last = d.get("lastFall", {}).get(J.k(d.realm))
+	var last = d.lastFall.get(J.k(d.realm))
 	if last == null: return 1.0
 	var reach: float = last.wave + log(Num.dmg_mult(d.level) / Num.dmg_mult(last.level)) / log(Num.N.hpGrowth)
 	var most := minf(reach, best_in(d, d.realm))
@@ -297,6 +316,12 @@ static func offer_lines(d: Dictionary, seed_: float) -> Array:
 	return out
 
 
+## What comes before a new life: the siege being fought ends and pays, and what was earned while away is added.
+static func settle(d: Dictionary, s: Variant = null) -> void:
+	if s != null: end_siege(d, s, s.r.seed)
+	collect_away(d)
+
+
 ## A new life: level, skills, income while away and castle order start over; cards, ranks, Shards, Sparks, research, realms and mutations
 ## stay. Returns the line that goes into the Chronicle, "" when the time hasn't come.
 static func reincarnate(d: Dictionary, line: Variant, _seed: float) -> String:
@@ -338,12 +363,15 @@ static func house_sum(d: Dictionary) -> Dictionary:
 
 
 # ---------------- the save ----------------
-## Reads a dynasty from this text, else from this device's save, else starts a new one.
+## Reads a dynasty from this text, else from this device's save, else starts a new one. A save that a newer version wrote, or that is
+## damaged, is put aside first: the new one takes its place.
 static func load_dynasty(text: Variant = null) -> Dictionary:
-	var d = J.parse(J.nn(text, J.nn(J.load_text(KEY), "")))
-	if not d is Dictionary or d.get("v") != 1.0: return new_dynasty()
-	var fresh := new_dynasty()
-	var out: Dictionary = J.mix([fresh, d, { "meta": J.mix([fresh.meta, d.get("meta")]) }])
+	var mine = J.load_text(KEY) if text == null else null
+	var d = J.parse(J.nn(text, J.nn(mine, "")))
+	if not d is Dictionary or d.get("v") != 1.0:
+		if mine: J.save_text(NEWER, mine)
+		return new_dynasty()
+	var out := _fit(new_dynasty(), d)
 	out.missions = Missions.restore(d.get("missions"))
 	if d.get("decrees") is Dictionary:  # Royal Decrees became Missions: pay what they still owed on unclaimed deeds
 		for n in J.vals(d.decrees.get("bonus")): if n is float: out.meta.shards += n
@@ -351,6 +379,18 @@ static func load_dynasty(text: Variant = null) -> Dictionary:
 	boss_packs(out)  # saves from before realm bosses gave packs
 	gate(out)
 	Decks.restore(out)
+	return out
+
+
+## The saved values in the shape of a new dynasty. What is missing, null or of another type starts new; what only a newer version knows
+## stays. A part that is null in a new dynasty (a job, an offer) is taken as it was saved.
+static func _fit(fresh: Dictionary, saved: Dictionary) -> Dictionary:
+	var out := saved.duplicate()
+	for k in fresh:
+		var was = saved.get(k)
+		if fresh[k] == null: out[k] = was if was is Dictionary or was is Array else null
+		elif typeof(was) != typeof(fresh[k]): out[k] = fresh[k]
+		elif was is Dictionary and k != "owned": out[k] = _fit(fresh[k], was)  # no starter cards on top of the player's own
 	return out
 
 
