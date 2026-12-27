@@ -34,18 +34,25 @@ func up(from: String) -> void:
 	await wait()
 
 
+## The castle on this device has come this far.
+func reached(castle_no: float, level: float) -> void:
+	d.sieges = castle_no
+	d.level = level
+	Dynasty.number(d, play.s)
+
+
 func go() -> void:
 	await start_calm()
 	play.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	ok("a first castle is not sent", J.load_text(Cloud.OUT) == null)
-	d.sieges = 4.0; d.level = 20.0
+	reached(4.0, 20.0)
 	Cloud.touched = true
 	await pick_up("b")
 	ok("a played castle is sent", shelf.a.has(Cloud.OUT))
 	print("     a copy is %d KB" % (shelf.a[Cloud.OUT].length() / 1024))
 	await up("a")
 	ok("a new device takes it without asking", d.level == 20.0 and d.sieges == 4.0 and not Cloud.waiting)
-	d.level = 21.0; d.sieges = 5.0
+	reached(5.0, 21.0)
 	Cloud.touched = true
 	await pick_up("a")
 	ok("the first device still has its own", d.level == 20.0)
@@ -54,6 +61,10 @@ func go() -> void:
 	Cloud.touched = true; d.level = 22.0
 	await pick_up("b")
 	Cloud.touched = true; d.level = 30.0
+	J.save_text(Cloud.IN, shelf.a[Cloud.OUT])
+	J.erase_text(Cloud.OUT)
+	play.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	ok("nothing is sent over a copy that nobody has looked at yet", J.load_text(Cloud.OUT) == null)
 	await up("a")
 	ok("played on both: it asks", button("Keep this", play.sheet) != null and d.level == 30.0)
 	var before = J.load_text(Cloud.OUT)
@@ -83,3 +94,11 @@ func go() -> void:
 	J.save_text(Cloud.IN, J.json({ "v": 1.0, "id": "x-1", "sieges": 9.0, "level": 9.0, "castle": "broken" }))
 	Cloud.keep()
 	ok("a broken copy is left alone", Cloud.look(d, 1.0) == "")
+	J.save_text(Cloud.IN, J.json({ "v": 1.0, "id": "x-2", "sieges": 9.0, "level": 9.0, "castle": J.json({ "v": 2.0 }) }))
+	J.erase_text(Cloud.OUT)
+	Cloud.touched = true
+	Cloud.give(d, null)
+	ok("a copy of a newer version of the game is left alone, here and in iCloud", Cloud.look(d, 1.0) == "" and J.load_text(Cloud.OUT) == null)
+	Cloud.forget()
+	Cloud.give(d, null, true)
+	ok("only erasing everything replaces it", J.load_text(Cloud.OUT) != null)
