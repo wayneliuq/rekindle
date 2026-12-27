@@ -14,7 +14,7 @@ static func boot() -> void:
 	RANK_EDITS = {
 		"Spray Tower": ["", "+ A Splash shot with Drag 2 is triggered every 5s."],
 		"Tide Bell": ["Every 4s => Every 3s | +25% => +35%", "get Drag 2 => get Drag 2 and Soak 1 | Turrets and Traps in range deal => Every turret deals"],
-		"Water Cannon": ["Shots Splash and inflict => Shots have a 60% bigger Splash and inflict", ""],
+		"Water Cannon": ["Shots Splash and inflict => Shots have a 70% bigger Splash and inflict", ""],
 		"Lock Keeper": ["", "the most expensive card in your hand costs => the 2 most expensive cards in your hand cost"],
 		"Reef Turret": ["", "+ When you lose or spend Affinity, this turret keeps half of its highest bonus."],
 		"Leviathan Ballista": ["inflict Soak 1 => inflict Soak 1 and Drag 2", ""],
@@ -59,7 +59,7 @@ static func boot() -> void:
 		"Harpoon Pit": ["", "Activates in 2 waves => Activates in 1 wave | Elites and bosses take double. => Elites take double and bosses take 4× damage."],
 		"Sinking Sand": ["Lasts 7 waves => Lasts 10 waves", "Drag 3 => Drag 5"],
 		"Brazier Tower": ["", "Burn 1 => Burn 2"],
-		"Furnace Mortar": ["Shots Splash and inflict => Shots have a 60% bigger Splash and inflict", "Burn 1 => Burn 2"],
+		"Furnace Mortar": ["Shots Splash and inflict => Shots have a 70% bigger Splash and inflict", "Burn 1 => Burn 2"],
 		"Sunspire": ["", ""],
 		"Bellows": ["+3 ◆ => +4 ◆", ""],
 		"Scorchbolt": ["Pierce 3 => Pierce 5", "Burn 1 => Burn 2"],

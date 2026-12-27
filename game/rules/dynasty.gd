@@ -2,7 +2,8 @@ class_name Dynasty
 ## What lasts from castle to castle: levels, Sparks, realms, the Chronicle and the save. Each fall passes the crown to the next castle.
 
 ## First-hour lessons: each unlocks something at an action.
-const LESSONS := ["spells", "draw", "forts", "shop", "equips", "salvage", "skills", "affinity", "research", "deck", "chronicle", "realms", "ranks", "sites", "ranged", "spoils", "heirlooms", "dare"]
+const LESSONS := ["spells", "draw", "forts", "shop", "equips", "salvage", "skills", "affinity", "research", "deck", "chronicle", "realms",
+	"ranks", "sites", "ranged", "spoils", "heirlooms", "dare"]
 const NTH := ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth", "Thirteenth"]
 const KEEP := 30  ## lines of the Chronicle, and lives before this one
 const AWAY_MINS := 5.0  ## a longer absence is collected on a page of its own
@@ -10,6 +11,7 @@ const AWAY_MINS := 5.0  ## a longer absence is collected on a page of its own
 const NEWER := "rekindle-newer"  ## a save this version can't read is kept here
 
 static var KEY := "rekindle-v1"
+static var SIEGE_KEY := "rekindle-siege-v1"  ## the siege that is being fought
 static var CASTLES: Array  ## names in order, for each realm
 static var BLOODLINES: Array  ## the mutations
 
@@ -128,7 +130,9 @@ static func _write(d: Dictionary, text: String) -> void:
 # ---------------- a siege ends ----------------
 ## The castle falls: pays what the siege earned, opens realms and names the next castle. Returns what the page of the fall shows.
 static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
-	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "gemFor": [], "realmOpened": "", "levelsGained": 0.0, "packs": 0.0 }
+	if was_paid(d, s):
+		return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "gemFor": [], "realmOpened": "",
+			"levelsGained": 0.0, "packs": 0.0 }
 	Siege.fall(s)
 	var line := "Year %s: %s fell at wave %s." % [J.s(d.year), castle_name(d), J.s(s.wave)]
 	var end := _pay(d, s)
@@ -302,7 +306,8 @@ static func banked_levels(d: Dictionary) -> float:
 static func rebirth_boost(d: Dictionary) -> Dictionary:
 	var lives: float = d.meta.rebirths + 1.0
 	var banked: float = d.bankedLevels + banked_levels(d)
-	return { "dmg": pow(Num.heritage_dmg(), lives), "hp": pow(Num.heritage_hp(), lives), "xp": 1.0 + 0.5 * lives + 0.1 * banked, "cap": Num.N.levelCap + Num.N.capPerRebirth * lives }
+	return { "dmg": pow(Num.heritage_dmg(), lives), "hp": pow(Num.heritage_hp(), lives), "xp": 1.0 + 0.5 * lives + 0.1 * banked,
+		"cap": Num.N.levelCap + Num.N.capPerRebirth * lives }
 
 
 ## Three mutations to choose from that aren't carried yet.
@@ -420,10 +425,12 @@ static func note_cleared(d: Dictionary, wave: float, realm_boss_down: bool) -> v
 
 
 ## Adds the income since lastSeen, up to the hours it is held. A long absence waits in d.away for Collect. Returns what was earned.
+## When the clock goes back, lastSeen stays ahead, so no hour is paid twice; but not further than that many hours.
 static func accrue(d: Dictionary, now: float) -> Dictionary:
 	if not d.lastSeen: d.lastSeen = now
-	var mins := clampf((now - d.lastSeen) / 60000.0, 0.0, Meta.away_cap_h(d.meta) * 60.0)
-	d.lastSeen = now
+	var most := Meta.away_cap_h(d.meta) * 60.0
+	var mins := clampf((now - d.lastSeen) / 60000.0, 0.0, most)
+	d.lastSeen = clampf(d.lastSeen, now, now + most * 60000.0)
 	var rate := passive_rate(d)
 	var got := { "xp": rate.xp * mins, "embers": rate.embers * mins, "mins": mins }
 	if mins < AWAY_MINS or got.xp < 1.0 and got.embers < 1.0:

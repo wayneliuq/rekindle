@@ -42,7 +42,7 @@
   "text": "Shots Splash and inflict Soak 1.",
   "lore": "Pulled off a harbour tug whose crew never came back for it. Nobody has asked where they went.",
   "ranks": [
-   "+50% damage. 60% bigger Splash.",
+   "+50% damage. 70% bigger Splash.",
    "Double health."
   ]
  },
@@ -437,7 +437,7 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "80 dmg × 0.5/s = 40 DPS",
-  "text": "Shots have a 60% bigger Splash.",
+  "text": "Shots have a 70% bigger Splash.",
   "lore": "Built for the Alliance's march on Mirac and left behind as too slow. It has had three years to catch up.",
   "ranks": [
    "Range 8. +25% damage.",
@@ -697,7 +697,7 @@
   "text": "Shots Splash and inflict Burn 1.",
   "lore": "Lobs the forge's slag over the walls. The smiths say it is the first time slag has paid its way.",
   "ranks": [
-   "+50% damage. 60% bigger Splash.",
+   "+50% damage. 70% bigger Splash.",
    "Shots inflict Burn 2."
   ]
  },
@@ -814,7 +814,7 @@
   "cost": 5,
   "rarity": "Common",
   "stats": "100 dmg × 0.5/s = 50 DPS",
-  "text": "Shots have a 60% bigger Splash.",
+  "text": "Shots have a 70% bigger Splash.",
   "lore": "Built to crack the walls of Mirac. Now it is aimed the other way.",
   "ranks": [
    "+50% damage.",
@@ -1356,7 +1356,7 @@
   "cost": 5,
   "rarity": "Rare",
   "stats": "80 dmg every 2 s, large Splash",
-  "text": "Grows. Shots have a 60% bigger Splash and leave a thorn patch where they land, for 1 wave.",
+  "text": "Grows. Shots have a 70% bigger Splash and leave a thorn patch where they land, for 1 wave.",
   "lore": "Pleomane’s first apprentice built it to clear fields. It clears them of everything but thorns.",
   "ranks": [
    "The patches last 2 waves.",
@@ -2315,7 +2315,7 @@
   "shared": true,
   "since": "Rekindle",
   "stats": "200 dmg × 0.4/s = 80 DPS",
-  "text": "Shots have a 60% bigger Splash. When played: takes down all your other turrets and gains their levels. Those cards go to your discard pile.",
+  "text": "Shots have a 70% bigger Splash. When played: takes down all your other turrets and gains their levels. Those cards go to your discard pile.",
   "lore": "It took thirty wagons to carry and five towers to feed. Nobody who saw it finished asked for the towers back.",
   "ranks": [
    "+30% damage.",

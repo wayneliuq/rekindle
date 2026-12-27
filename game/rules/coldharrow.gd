@@ -126,7 +126,8 @@ static func drills(s: Dictionary, e: Dictionary, w: Dictionary) -> bool:
 ## One of The Day Shift is beaten while another stands: he lies there until he is pulled up. When the last one falls, all of them die.
 static func goes_down(s: Dictionary, e: Dictionary) -> bool:
 	if e.get("let_go"): return false
-	var crew: Array = s.enemies.filter(func(x): return not x.dead and x.get("boss") == e.boss and x.wave == e.wave) + s.queue.filter(func(x): return x.get("boss") == e.boss)
+	var crew: Array = s.enemies.filter(func(x): return not x.dead and x.get("boss") == e.boss and x.wave == e.wave)
+	crew += s.queue.filter(func(x): return x.get("boss") == e.boss)
 	if crew.any(func(x): return not is_same(x, e) and x.get("down") == null):
 		e.down = s.t
 		e.hp = 1.0
@@ -175,12 +176,9 @@ static func halla(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	if s.t >= h.get("breakAt", 0.0):
 		var e = J.find(foes, func(x): return Frost.frozen(s, x) and x.iceUntil - s.t <= LAST and (x.get("deep") or Lane.near(s, x, REACH)))
 		if e != null: _shatter(s, e)
-	if h.swing < Heroes.SWING.halla: return
-	var near := foes.filter(func(e): return not e.dead and Lane.near(s, e, 34.0))
+	var near := Heroes.strike(s, foes, 34.0)
 	if near.is_empty(): return
-	var first: Dictionary = near.reduce(func(a, b): return b if b.y < a.y else a)
-	h.swing = 0.0
-	h.sweeps += 1.0
+	var first := Heroes.closest(near)
 	var hit: Array = [first] + Heroes.behind(s, near, first, g)
 	s.fx.append(J.mix([Landless._shot(s, first), { "chip": true }]))
 	Heroes.swung(s, hit, g)

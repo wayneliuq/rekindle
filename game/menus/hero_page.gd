@@ -64,7 +64,7 @@ func _count() -> Dictionary:
 	c.d.hero = id
 	var s: Dictionary = c.play.new_siege()
 	c.d.hero = was
-	return { "health": Look.short(s.hero.max), "damage": Look.short(Heroes.attack(s)), "every": Heroes.SWING.get(id, Num.N.braskSwing if id == "brask" else Num.N.heroSwing), "mana": Heroes.MANA[id] }
+	return { "health": Look.short(s.hero.max), "damage": Look.short(Heroes.attack(s)), "every": Heroes.every(id), "mana": Heroes.MANA[id] }
 
 
 func _build(r: int) -> void:

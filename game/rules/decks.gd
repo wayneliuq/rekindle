@@ -62,7 +62,8 @@ static func full(deck: Dictionary) -> bool:
 	return deck.cards.size() == int(Meta.DECK_SIZE)
 
 
-## The open deck goes to the next castle once all its cards are chosen. Call after every change.
+## The open deck goes to the next castle once all its cards are chosen. The menus change decks only through DeckHistory, which
+## calls this each time.
 static func touch(d: Dictionary) -> void:
 	var deck := open(d)
 	if not full(deck) or Meta.deck_problems(d.meta, deck.cards): return

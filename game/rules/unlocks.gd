@@ -9,7 +9,7 @@ static var _ready := false
 static func boot() -> void:
 	if _ready: return
 	_ready = true
-	UNLOCKS = J.data("unlocks.json").filter(func(u): return not u.get("later"))
+	UNLOCKS = J.data("unlocks.json")
 
 
 ## How far an unlock is: have / need.
@@ -23,7 +23,6 @@ static func unlock_progress(d: Dictionary, u: Dictionary) -> Dictionary:
 	return { "have": have, "need": when.n }
 
 
-## What this version doesn't offer is never open.
 static func is_open(d: Dictionary, id: String) -> bool:
 	var u = J.find(UNLOCKS, func(x): return x.id == id)
 	if u == null: return false

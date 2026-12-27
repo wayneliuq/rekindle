@@ -31,7 +31,8 @@ func go() -> void:
 	ok("the check finds a Trap's old words",
 		_trap.search("Your face-down Traps") != null and _trap.search("Arms in 2 waves") != null
 		and _trap.search("Armoured, the Over-Armed") == null)
-	for file in files("res://data", ".json"): look(JSON.parse_string(FileAccess.get_file_as_string(file)), file)
+	for file in files("res://data", ".json").filter(func(f): return not f.ends_with("effect_words.json")):  # that one no player reads
+		look(JSON.parse_string(FileAccess.get_file_as_string(file)), file)
 	for folder in ["res://rules", "res://play", "res://menus"]: for file in files(folder, ".gd"): code(file)
 	for text in JOINED: ok("no longer in the code, so take it off the list: %s" % text, _joined.has(text))
 	ranks()

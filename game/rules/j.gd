@@ -323,10 +323,14 @@ static func now() -> float:
 	return floorf(Time.get_unix_time_from_system() * 1000.0)
 
 
+## Milliseconds the player's clock is ahead of the world's.
+static func zone() -> float:
+	return Time.get_time_zone_from_system().bias * 60000.0
+
+
 ## The date where the player is, for the daily offer ("2026-12-22", no leading zeros).
 static func day(ms: float) -> String:
-	var bias: float = Time.get_time_zone_from_system().bias * 60.0
-	var d := Time.get_date_dict_from_unix_time(int(ms / 1000.0 + bias))
+	var d := Time.get_date_dict_from_unix_time(int((ms + zone()) / 1000.0))
 	return "%d-%d-%d" % [d.year, d.month, d.day]
 
 
@@ -358,6 +362,17 @@ static func loc(v: float) -> String:
 		whole = whole.left(-3)
 	var rest := fixed(x - floorf(x), 3).substr(1).rstrip("0").rstrip(".")
 	return ("-" if v < 0.0 and x > 0.0 else "") + whole + out + rest
+
+
+## 950, 12.3k, 4.1M: numbers that fit on a card or a counter.
+static func short(n: float) -> String:
+	var a := absf(n)
+	if roundf(a) < 1000.0: return str(int(roundf(n)))
+	for unit in [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]]:
+		if a >= unit[0] * 0.9995:  # rounded up, 999,950 is a million
+			var v: float = n / unit[0]
+			return (("%.1f" if absf(v) < 10.0 else "%.0f") % v) + unit[1]
+	return ""
 
 
 static func sslice(text: String, from: float, to: float = INF) -> String:

@@ -77,8 +77,9 @@ static func deed_value(d: Dictionary, x: Dictionary, s: Variant = null) -> float
 	return 0.0
 
 
-## A deed shows once its realm is open, or what it is about.
+## A deed shows once its realm is open, or what it is about. One marked `later` stays hidden: nothing in the game counts for it yet.
 static func deed_visible(d: Dictionary, x: Dictionary) -> bool:
+	if x.get("later"): return false
 	var needs: String = J.nn(x.get("needs"), "")
 	if needs.begins_with("realm:"): return d.meta.realms >= needs.substr(6).to_float()
 	if needs.begins_with("open:"): return Unlocks.is_open(d, needs.substr(5))

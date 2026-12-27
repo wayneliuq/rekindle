@@ -5,7 +5,7 @@ extends "res://tests/kit.gd"
 func ahead(to := 45.0, more := {}) -> Dictionary:
 	var deck: Array = more.get("deck", Cards.STARTER_DECK)
 	var s := Siege.new_siege(J.mix([{ "seed": 5.0, "level": 20.0, "ahead": to, "deck": deck, "hero": false,
-		"spoils": { "cards": true, "heirs": Spoils.HEIR.keys(), "dare": false, "flasks": false, "birds": false,
+		"spoils": { "cards": true, "heirs": Spoils.HEIR.keys(), "dare": false, "flasks": false,
 		"pool": Cards.cards_in(1.0).map(func(c): return c.name), "owned": {}, "noDraft": false } }, more]))
 	return s
 

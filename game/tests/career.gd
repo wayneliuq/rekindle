@@ -5,8 +5,6 @@ extends SceneTree
 
 const HOUR := 3600000.0
 const NOW := 1.8e12
-## Goals that nothing counts yet: a Surge writes no counter in rules/siege.gd.
-const UNCOUNTED := ["perk"]
 var bad := 0
 
 
@@ -208,8 +206,8 @@ func deeds() -> void:
 			if lines[i].contains("Ledger.") or lines[i].contains(".led["): for m in word.search_all(lines[maxi(0, i - 1)] + lines[i]): counted[m.get_string(1)] = true
 	for x in Deeds.DEEDS:
 		var key: String = x.cond.get("key", "")
-		if not key: continue
-		ok("%s counts something" % x.name, UNCOUNTED.has(key) or counted.has(key) or counted.has(key.get_slice(":", 0) + ":"))
+		if not key or x.get("later"): continue
+		ok("%s counts something" % x.name, counted.has(key) or counted.has(key.get_slice(":", 0) + ":"))
 
 
 ## Omen birds are for later: they are not offered, and saves that know them go on.
@@ -217,7 +215,7 @@ func birds() -> void:
 	var d := rich()
 	d.meta.realms = 4.0
 	var deed: Dictionary = Deeds.DEED.birdwatch
-	ok("no Omen birds", not Unlocks.is_open(d, "birds") and not Spoils.spoil_cfg(d).birds and not Unlocks.UNLOCKS.any(func(u): return u.id == "birds"))
+	ok("no Omen birds", not Unlocks.is_open(d, "birds") and not Unlocks.UNLOCKS.any(func(u): return u.id == "birds"))
 	ok("no Birdwatcher", not Deeds.deed_visible(d, deed))
 	d.led.life.bird = 40.0
 	d.deeds.birdwatch = 1.0

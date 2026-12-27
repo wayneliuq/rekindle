@@ -103,6 +103,7 @@ static func gain_affinity(s: Dictionary, n: float) -> void:
 
 static func blaze(s: Dictionary) -> void:
 	s.blazes += 1.0
+	Ledger.note(s.led, "perk")
 	s.blaze = minf(s.blaze + 1.0, 3.0)
 	s.fx.append({ "e": "blaze", "n": s.blazes })
 	cistern_pay(s)
@@ -137,6 +138,7 @@ static func cistern_pay(s: Dictionary) -> void:
 
 static func swell(s: Dictionary) -> void:
 	s.swells += 1.0
+	Ledger.note(s.led, "perk")
 	s.fx.append({ "e": "swell", "n": s.swells })
 	for h in s.hand: h.disc += 1.0
 	# under a Moonwheel a Cistern still pays once every 10 Affinity, so cards never pay for themselves

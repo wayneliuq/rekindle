@@ -82,7 +82,7 @@ func _run() -> void:
 	await picture("powers-fresh")
 	await finger(button("Use").get_global_rect().get_center())
 	ok("then the hand is drawn anew, with as many cards", s.hand.size() == before.size() and s.hand.map(func(c): return c.uid) != before and s.hand.size() + s.deck.size() == all)
-	ok("and that is saved", SiegeSave.read(J.load_text(play.SIEGE_KEY)).freshWave == s.wave)
+	ok("and that is saved", SiegeSave.read(J.load_text(Dynasty.SIEGE_KEY)).freshWave == s.wave)
 	await wait(60)
 	await finger(play.hud.zone("fresh").get_center())
 	ok("not twice in one wave", play.tip.visible and button("Use") == null)

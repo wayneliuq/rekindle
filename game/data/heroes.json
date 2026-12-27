@@ -430,7 +430,7 @@
   "kit": {
    "Moves": "Keeps behind your first turret, out of reach.",
    "Attack": "Throws a flask every 2.5s that splashes on enemies.",
-   "Trait": "The flask gives what your last card stands for: Soak for Water, Burn for Fire, Thorns for Earth, Drag for the others.",
+   "Trait": "The flask gives what your last card stands for: Soak for Water, Burn for Fire, Thorns for Earth, Chill for ice, Drag for the others.",
    "Mana": "1 every 6s, for the spells Linnet brings along.",
    "Health": "Badly hurt, Linnet flies home as a light to rest. At 0% Linnet sits out until the next wave."
   },

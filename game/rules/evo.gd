@@ -3,11 +3,9 @@ class_name Evo
 ## (a token, never in a deck): its base card with some effects changed. The building keeps its base card's name in card.sprout, so
 ## its cards go back to the deck as they were.
 ## A form: name; say = what it changes; set, mul and add change numbers of the card's effect, plus adds statuses to the ones it
-## has. Any card can also get: evoPow (stronger all round), evoOn (statuses a Trap puts on what it hits, which don't grow with its
-## level), evoReach (range), and each wave evoMana, evoDraw, evoAff (Affinity) and evoGrow (growth for every turret that Grows). evoDps makes a Trap's damage per second stronger.
+## has. The words that begin with "evo" work on any card; data/effect_words.json says what each does.
 
-## The level a building evolves at (simulations change it).
-static var at := 3.0
+static var at := 3.0  ## the level a building evolves at; a simulation can change it
 
 const FORMS := {
 	# ---------------- Water turrets ----------------
@@ -40,7 +38,7 @@ const FORMS := {
 		{ "name": "Dragonslayer", "say": "3.5× damage, but shots hit one enemy.", "set": { "hit": "single" }, "mul": { "dmg": 3.5 } },
 		{ "name": "Conqueror", "say": "+2 range. Shots Pierce all.", "set": { "pierce": 99.0 }, "add": { "range": 2.0 } }],
 	"Catapult": [
-		{ "name": "Earthshaker", "say": "Shots have a 60% bigger Splash.", "set": { "hit": "bigsplash" } },
+		{ "name": "Earthshaker", "say": "Shots have a 70% bigger Splash.", "set": { "hit": "bigsplash" } },
 		{ "name": "Stonestorm", "say": "Fires twice as fast, for 30% less damage.", "mul": { "sps": 2.0, "dmg": 0.7 } }],
 	"Trebuchet": [
 		{ "name": "Worldbreaker", "say": "50% more damage.", "mul": { "dmg": 1.5 } },
@@ -77,7 +75,7 @@ const FORMS := {
 		{ "name": "Cremator", "say": "Double damage from Burn stacks.", "mul": { "perBurn": 2.0 } },
 		{ "name": "Corpsefire", "say": "Shots Splash and inflict Burn 2.", "set": { "hit": "splash" }, "plus": { "on": { "burn": 2.0 } } }],
 	"Sun Colossus": [
-		{ "name": "Armageddon", "say": "Shots have a 60% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
+		{ "name": "Armageddon", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
 		{ "name": "Ashen Emperor", "say": "Double health. Enemies attack this turret first, and get Burn 6 when they do.", "set": { "taunt": true, "strikeOn": { "burn": 6.0 } }, "mul": { "hpMult": 2.0 } }],
 	"Glass Obelisk": [
 		{ "name": "Total Eclipse", "say": "Shots Splash, for 20% more damage.", "set": { "hit": "splash" }, "mul": { "allIn": 1.2 } },
@@ -90,7 +88,7 @@ const FORMS := {
 		{ "name": "Iron Maiden", "say": "Enemies that attack this turret get 6 more Thorns.", "plus": { "strikeOn": { "thorns": 6.0 } } },
 		{ "name": "The Undying", "say": "25% more health. Each wave, heals 2% of its health for each wave of growth.", "set": { "repairPerGrow": 0.02 }, "mul": { "hpMult": 1.25 } }],
 	"Stone Sling": [
-		{ "name": "Goliath", "say": "Shots have a 60% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
+		{ "name": "Goliath", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
 		{ "name": "Skullcracker", "say": "Shots also inflict Stun 0.5s.", "plus": { "on": { "stun": 1.0 } } }],
 	"Harrow Engine": [
 		{ "name": "Warplough", "say": "Shots Pierce 2 more enemies and inflict 1 more Drag.", "add": { "pierce": 2.0 }, "plus": { "on": { "drag": 1.0 } } },
@@ -109,7 +107,7 @@ const FORMS := {
 		{ "name": "Needlestorm", "say": "Each shot hits 3 enemies, for 25% less damage.", "set": { "hit": "multi", "multi": 3.0 }, "mul": { "dmg": 0.75 } }],
 	"Warden Oak": [
 		{ "name": "Yggdrasil", "say": "Double health. Enemies attack this turret first, and get 2 more Thorns.", "set": { "taunt": true }, "mul": { "hpMult": 2.0 }, "plus": { "strikeOn": { "thorns": 2.0 } } },
-		{ "name": "Wrath of the Wild", "say": "Shots have a 60% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } }],
+		{ "name": "Wrath of the Wild", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } }],
 	# ---------------- Traps ----------------
 	"Moat": [
 		{ "name": "The Devourer", "say": "Its damage, Drag and Soak are 50% stronger.", "set": { "evoPow": 1.5 } },
@@ -203,7 +201,7 @@ const FORMS := {
 		{ "name": "Dragonhoard", "say": "+1 more to your maximum ◆ for each level.", "add": { "vault": 1.0 } },
 		{ "name": "Treasury of the Damned", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Sun Altar": [
-		{ "name": "Altar of Sacrifice", "say": "Stoke 4.5× instead of 3×.", "set": { "stokeX": 4.5 } },
+		{ "name": "Altar of Sacrifice", "say": "Stoke 4.5×.", "set": { "stokeX": 4.5 } },
 		{ "name": "Bloodfire Shrine", "say": "Works twice as often.", "set": { "every": 10.0 } }],
 	"Ember Hearth": [
 		{ "name": "Anvil of Heroes", "say": "Each time, also Stoke 1.5× your next card.", "set": { "signalPyre": true } },
@@ -327,13 +325,13 @@ static func forms(name: String) -> Array:
 
 
 ## Is what stands there this card, whatever form it took or Seed it grew from?
-static func same(on, name: String) -> bool:
+static func same(on: Variant, name: String) -> bool:
 	if on == null: return false
 	return on.card.name == name or base(on.card.name) == name or on.card.get("sprout") == name
 
 
 ## Can this building choose a form now?
-static func ready(on) -> bool:
+static func ready(on: Variant) -> bool:
 	return on != null and on.lvl >= at and on.get("sowAt") == null and FORMS.has(on.card.name)
 
 
