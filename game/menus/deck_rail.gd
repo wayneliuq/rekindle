@@ -44,7 +44,9 @@ static func sign_button(art: Callable, press: Callable) -> Button:
 
 static func arrow(down: bool, press: Callable) -> Button:
 	var y := 9.0 if down else -9.0
-	return sign_button(func(b: Button): b.draw_polyline([b.size * 0.5 + Vector2(-20, -y), b.size * 0.5 + Vector2(0, y), b.size * 0.5 + Vector2(20, -y)], Look.PAPER, 7.0, true), press)
+	return sign_button(func(b: Button):
+		var mid := b.size * 0.5
+		b.draw_polyline([mid + Vector2(-20, -y), mid + Vector2(0, y), mid + Vector2(20, -y)], Look.PAPER, 7.0, true), press)
 
 
 func _fill_filters() -> void:
@@ -55,7 +57,8 @@ func _fill_filters() -> void:
 		_filters.add_child(_filter(_page.elements, e, func(b: Button): Art.element_sign(b, e, b.size * 0.5, 74.0)))
 	for t in DeckPage.TYPES:
 		if not mine.any(func(n): return Cards.CARD[n].type == t[0]): continue
-		_filters.add_child(_filter(_page.types, t[0], func(b: Button): b.draw_texture_rect(Art.icon(t[1]), Rect2(b.size * 0.5 - Vector2(33, 33), Vector2(66, 66)), false)))
+		_filters.add_child(_filter(_page.types, t[0], func(b: Button):
+			b.draw_texture_rect(Art.icon(t[1]), Rect2(b.size * 0.5 - Vector2(33, 33), Vector2(66, 66)), false)))
 
 
 func _filter(on: Array, what: String, art: Callable) -> Button:
@@ -98,7 +101,8 @@ func _fill_row() -> void:
 	by.custom_minimum_size = Vector2(200, 104)
 	_row.add_child(by)
 	bar = DeckBar.new()
-	bar.groups = { "Cost": ["0", "1", "2", "3", "4", "5+"], "Rarity": DeckPage.RARITY, "Element": DeckPage.ELEMENTS, "Type": DeckPage.TYPES.map(func(x): return "@" + x[1]) }[_page.sort]
+	bar.groups = { "Cost": ["0", "1", "2", "3", "4", "5+"], "Rarity": DeckPage.RARITY, "Element": DeckPage.ELEMENTS,
+		"Type": DeckPage.TYPES.map(func(x): return "@" + x[1]) }[_page.sort]
 	bar.down = not _page.up
 	bar.jumped.connect(_page.jump)
 	_row.add_child(Parts.grow(bar))

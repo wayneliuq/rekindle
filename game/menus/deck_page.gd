@@ -78,7 +78,7 @@ func mine(castle: Castle) -> Array:
 ## − 2 in deck + for the page of a card.
 func counter(castle: Castle, name: String, after: Callable) -> Control:
 	return _steps(Decks.open(castle.d).cards.count(name), " in deck", Decks.left(castle.d, name, _rank(castle)) > 0, func(by: int):
-		did(castle, func(): Decks.add(castle.d, name) if by > 0 else Decks.take(castle.d, name))
+		did(castle, (Decks.add if by > 0 else Decks.take).bind(castle.d, name))
 		after.call())
 
 
@@ -411,7 +411,8 @@ func _strip() -> void:
 	var at := int(c.d.meta.deckAt)
 	for i in list.size():
 		var x: Dictionary = list[i]
-		var b := _deck_button(DeckTile.face(x.hero, Vector2(146, 146)) if Dynasty.hero_arrived(c.d) else null, x.name, i == at, func(): summary() if i == at else pick(i))
+		var portrait: Control = DeckTile.face(x.hero, Vector2(146, 146)) if Dynasty.hero_arrived(c.d) else null
+		var b := _deck_button(portrait, x.name, i == at, summary if i == at else pick.bind(i))
 		if not Decks.full(x):
 			Parts.badge(b, str(x.cards.size()))
 			b.get_child(-1).offset_top = 0
@@ -425,24 +426,25 @@ func _strip() -> void:
 	var n: int = _deck().cards.size()
 	total.text = "%d/%s" % [n, J.s(Meta.DECK_SIZE)]
 	total.add_theme_font_size_override("font_size", 52)
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]: total.add_theme_color_override(state, Look.PAPER if n == int(Meta.DECK_SIZE) else Look.CORAL)
+	var ink := Look.PAPER if n == int(Meta.DECK_SIZE) else Look.CORAL
+	for state in ["font_color", "font_hover_color", "font_pressed_color"]: total.add_theme_color_override(state, ink)
 
 
-func _deck_button(face: Control, name: String, on: bool, press: Callable) -> Button:
+func _deck_button(pic: Control, name: String, on: bool, press: Callable) -> Button:
 	var b := Look.fill(Look.button("", press))
 	b.custom_minimum_size = Vector2(172, 206)
 	var v := Parts.column(4)
-	if face == null:
-		face = Control.new()
-		face.custom_minimum_size = Vector2(146, 146)
-		face.draw.connect(func():
-			face.draw_style_box(Look.box(Color(Look.PANEL, 0.94), Look.SLATE, 4, 18), Rect2(Vector2.ZERO, face.size))
-			if name == "New": for w in [Vector2(26, 0), Vector2(0, 26)]: face.draw_line(face.size * 0.5 - w, face.size * 0.5 + w, Look.PAPER, 8.0)
-			else: face.draw_texture_rect(Art.icon("cards"), Rect2(face.size * 0.5 - Vector2(40, 40), Vector2(80, 80)), false))
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	if on and face is DeckTile: face.chosen = true
-	v.add_child(face)
+	if pic == null:
+		pic = Control.new()
+		pic.custom_minimum_size = Vector2(146, 146)
+		pic.draw.connect(func():
+			pic.draw_style_box(Look.box(Color(Look.PANEL, 0.94), Look.SLATE, 4, 18), Rect2(Vector2.ZERO, pic.size))
+			if name == "New": for w in [Vector2(26, 0), Vector2(0, 26)]: pic.draw_line(pic.size * 0.5 - w, pic.size * 0.5 + w, Look.PAPER, 8.0)
+			else: pic.draw_texture_rect(Art.icon("cards"), Rect2(pic.size * 0.5 - Vector2(40, 40), Vector2(80, 80)), false))
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if on and pic is DeckTile: pic.chosen = true
+	v.add_child(pic)
 	var l := Look.label(name, 32, Look.PAPER if on else Look.DIM, Look.bold)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Look.fit(l, 168.0)
@@ -459,10 +461,10 @@ func _kit() -> void:
 	var r := _rank(c)
 	var with := kit(c)
 	var room := Vector2(minf(146.0, (c.size.x - Look.EDGE * 2.0 - 28.0 - 12.0 * r * 2.0) / (1.0 + r * 2.0)), 132)
-	var face := DeckTile.face(id, room)
-	face.gui_input.connect(func(ev): if _is_tap(ev): HeroPage.open(c, id))
-	if met(c.d): Parts.badge(face, Parts.DOT)
-	kit_row.add_child(face)
+	var pic := DeckTile.face(id, room)
+	pic.gui_input.connect(func(ev): if _is_tap(ev): HeroPage.open(c, id))
+	if met(c.d): Parts.badge(pic, Parts.DOT)
+	kit_row.add_child(pic)
 	for kind in ["spell", "equip"]:
 		var names := with.filter(func(n): return Heroes.fits(n) == kind)
 		for i in r:
@@ -517,7 +519,7 @@ func _tiles() -> void:
 		t.named = spread
 		t.chosen = mate == names[i]
 		t.size = s
-		var row := i / columns
+		var row := floori(i / float(columns))
 		var here := mini(columns, names.size() - row * columns)
 		t.position = Vector2((tiles.size.x - here * (s.x + gap) + gap) * 0.5 + (i % columns) * (s.x + gap), 8 + row * (s.y + gap))
 		tiles.add_child(t)
@@ -651,7 +653,7 @@ func _hand() -> void:
 func say(text: String, back := Callable()) -> void:
 	_hush()
 	_say += 1
-	var mine := _say
+	var turn := _say
 	var row := Parts.line([Look.label(text, 40, Look.PAPER, Look.bold)], 30)
 	if back.is_valid():
 		var b := Look.fill(Look.button("Undo", func():
@@ -666,11 +668,10 @@ func say(text: String, back := Callable()) -> void:
 	c.add_child(toast)
 	c.move_child(toast, c.pop.get_index())
 	var s := toast.get_combined_minimum_size()
-	var over: Control = hand if grid or spread else rail
-	var y := c.size.y - 420.0 if grid or spread else over.global_position.y / c.get_global_transform().get_scale().y
+	var y := c.size.y - 420.0 if grid or spread else rail.global_position.y / c.get_global_transform().get_scale().y
 	toast.position = Vector2((c.size.x - s.x) * 0.5, y)
 	await c.get_tree().create_timer(5.0 if back.is_valid() else 2.4).timeout
-	if mine == _say: _hush()
+	if turn == _say: _hush()
 
 
 func _hush() -> void:

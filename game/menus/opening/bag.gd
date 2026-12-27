@@ -3,7 +3,8 @@ extends Control
 ## A card pack you can tear open. Its middle is where it stands; `tear` goes from 0 to 1.
 
 const RATIO := 1.52
-const FACE := { "rising-tide": "The Great Fountain", "firebreak": "Phoenix Rite", "long-furrow": "Elder Hedge", "deep-seam": "Strongroom" }  ## the card on the wrapper
+## The card on the wrapper.
+const FACE := { "rising-tide": "The Great Fountain", "firebreak": "Phoenix Rite", "long-furrow": "Elder Hedge", "deep-seam": "Strongroom" }
 const LINE := 0.108  ## where it tears, from the top
 
 var tear := 0.0: set = _torn
@@ -49,7 +50,8 @@ func _quad(area: Rect2, seed_: float) -> ColorRect:
 	q.size = area.size * size
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://menus/opening/bag.gdshader")
-	var its := { "art": Art.card(FACE.values()[0]), "tint": Vector3(_tint.r, _tint.g, _tint.b), "seed": seed_, "area": Vector4(area.position.x, area.position.y, area.size.x, area.size.y) }
+	var its := { "art": Art.card(FACE.values()[0]), "tint": Vector3(_tint.r, _tint.g, _tint.b), "seed": seed_,
+		"area": Vector4(area.position.x, area.position.y, area.size.x, area.size.y) }
 	for k in its: m.set_shader_parameter(k, its[k])
 	q.material = m
 	return q

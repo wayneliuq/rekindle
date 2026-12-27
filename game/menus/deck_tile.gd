@@ -92,4 +92,6 @@ func _name(r: Rect2) -> void:
 			best = absf(i - id.length() * 0.5)
 			lines = [id.left(i), id.substr(i + 1)]
 	for l in lines: fs = mini(fs, int(34.0 * r.size.x / Look.bold.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x))
-	for i in lines.size(): draw_string(Look.bold, Vector2(r.position.x, r.position.y + r.size.y * (i + 0.5) / lines.size() + fs * 0.33), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Look.PAPER)
+	for i in lines.size():
+		var y := r.position.y + r.size.y * (i + 0.5) / lines.size() + fs * 0.33
+		draw_string(Look.bold, Vector2(r.position.x, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Look.PAPER)

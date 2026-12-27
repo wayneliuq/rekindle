@@ -65,10 +65,12 @@ static func waiting(c: Castle) -> Array:
 	var packs := Meta.free_packs(m)
 	if Castle.tab_open(d, "packs") and packs: out.append(["spoils", "Free pack" if packs == 1.0 else "%s free packs" % J.s(packs), "Open", c.go.bind("packs:")])
 	var free := Meta.points_free(m, d.level)
-	if Castle.part_open(d, "skills") and free > 0.0: out.append(["skills", "1 skill point" if free == 1.0 else "%s skill points" % J.s(free), "Spend", c.go.bind("lab:skills")])
+	if Castle.part_open(d, "skills") and free > 0.0: out.append(["skills", Parts.plural(free, "skill point"), "Spend", c.go.bind("lab:skills")])
 	if can_research(d): out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])
 	var done := Missions.waiting(d)
-	if done: out.append(["chronicle", "Mission done" if done.size() == 1 else "%d missions done" % done.size(), "Claim", func(): c.pages.book._claim_missions(c, done)])
+	if done:
+		var words := "Mission done" if done.size() == 1 else "%d missions done" % done.size()
+		out.append(["chronicle", words, "Claim", func(): c.pages.book._claim_missions(c, done)])
 	var deeds := Deeds.waiting(d)
 	if deeds: out.append(["chronicle", "Deed done" if deeds.size() == 1 else "%d deeds done" % deeds.size(), "Claim", func(): c.pages.book._claim(c, deeds)])
 	if Castle.tab_open(d, "deck"):
@@ -87,7 +89,7 @@ static func can_research(d: Dictionary) -> bool:
 
 
 func _now(c: Castle, box: VBoxContainer) -> void:
-	var row: HBoxContainer
+	var row: HBoxContainer = null
 	for w in waiting(c).slice(0, 4):
 		var b := Look.fill(Look.button("", w[3]), Color(Look.PANEL, 0.94), 24)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -146,8 +148,8 @@ func _realms(c: Castle, v: VBoxContainer) -> void:
 		d.realm = r.to_float()
 		c.changed()))
 	var info := Words.realm(d.realm)
-	var words := Parts.note("[center]%s[/center]" % ("Enemies resist %s, bosses most of all" % info.resist.get_slice(" ", 0) if info.resist else "Enemies resist nothing"), 34)
-	v.add_child(words)
+	var words: String = "Enemies resist %s, bosses most of all" % info.resist.get_slice(" ", 0) if info.resist else "Enemies resist nothing"
+	v.add_child(Parts.note("[center]%s[/center]" % words, 34))
 
 
 func settings(c: Castle) -> void:
@@ -162,12 +164,17 @@ func settings(c: Castle) -> void:
 		box.add_child(Parts.switch_(it[1], Prefs.v[it[0]], func(): Prefs.put(it[0], not Prefs.v[it[0]]); settings(c)))
 	if Cloud.on: c.pop.say("Your castle is saved to iCloud when this device is signed in.", 32, Look.DIM)
 	var gone := "Your level, cards, Sparks, Shards, research and deeds are deleted for good, on this device and in iCloud."
-	var erase := Look.button("Erase everything", func(): Parts.ask(c.pop, "Erase everything?", gone, "Erase", func(): c.close(); c.play.erase(), 80, Look.CORAL))
+	var erase := Look.button("Erase everything", func():
+		Parts.ask(c.pop, "Erase everything?", gone, "Erase", func(): c.close(); c.play.erase(), 80, Look.CORAL))
 	erase.add_theme_color_override("font_color", Look.CORAL)
 	var first: bool = c.d.sieges == 0.0 and not Dynasty.LESSONS.all(func(l): return Dynasty.learned(c.d, l))
-	var tutorial := Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()) if first else Look.button("Replay tutorial", func(): c.close(); c.play.replay_lessons())
-	c.pop.row([tutorial, Look.button("Credits", _credits.bind(c))] + ([Look.button("Full game", func(): c.pop.close(); UnlockPage.open(c.play))] if UnlockPage.sold() else []))
-	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md")), Look.button("Flashing lights", _flashes.bind(c))])
+	var skip := func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()
+	var replay := func(): c.close(); c.play.replay_lessons()
+	var row := [Look.button("Skip tutorial", skip) if first else Look.button("Replay tutorial", replay), Look.button("Credits", _credits.bind(c))]
+	if UnlockPage.sold(): row.append(Look.button("Full game", func(): c.pop.close(); UnlockPage.open(c.play)))
+	c.pop.row(row)
+	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md")),
+		Look.button("Flashing lights", _flashes.bind(c))])
 	if not Tester.on: c.pop.act(erase)  # that would also be the castle being tested; the tester menu starts over
 
 
@@ -187,7 +194,8 @@ func _credits(c: Castle) -> void:
 	c.pop.head("Credits")
 	c.pop.say("Rekindle's code is open source under the MIT license. Its art, music, story and name are reserved.", 36)
 	var texts := [["Godot Engine", Engine.get_license_text()]]
-	for f in [["Grenze Gotisch, a font (changed as Rekindle Title)", "grenze-gotisch"], ["Grenze, a font (changed as Rekindle Text)", "grenze"]]: texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
+	for f in [["Grenze Gotisch, a font (changed as Rekindle Title)", "grenze-gotisch"], ["Grenze, a font (changed as Rekindle Text)", "grenze"]]:
+		texts.append([f[0], FileAccess.get_file_as_string("res://ui/fonts/OFL-%s.txt" % f[1])])
 	var parts := ""
 	for it in Engine.get_copyright_info():
 		parts += it.name + "\n"
@@ -223,11 +231,14 @@ func _rebirth(c: Castle) -> void:
 	c.pop.head("Reincarnate")
 	c.pop.say("Start again from level 0 and keep these for good:", 38)
 	c.pop.totals([[Look.short(b.dmg) + "×", "damage", "damage"], ["%.1f×" % b.hp, "health", "health"], ["%.1f×" % b.xp, "XP", "xp"]])
-	c.pop.say("[b]Resets:[/b] your level, skills, income while away, castle order and this siege. Your level cap rises to %s.\n[b]Keeps:[/b] cards, ranks, Shards, Sparks, research, mutations and the Chronicle." % J.s(b.cap), 34, Look.DIM, Callable(), false)
+	var resets := "[b]Resets:[/b] your level, skills, income while away, castle order and this siege. Your level cap rises to %s." % J.s(b.cap)
+	var keeps := "[b]Keeps:[/b] cards, ranks, Shards, Sparks, research, mutations and the Chronicle."
+	c.pop.say(resets + "\n" + keeps, 34, Look.DIM, Callable(), false)
 	c.pop.head("Choose a mutation", 60)
 	for name in d.lineOffer:
 		var line: Dictionary = J.find(Dynasty.BLOODLINES, func(x): return x.name == name)
-		c.pop.offer(null, name, "", Words.icons(line.boon, 35) + ("  [color=#f0785a]%s[/color]" % Words.icons(line.cost, 35) if line.get("cost") else ""), [], func(): _begin_life(c, name))
+		var cost: String = "  [color=#f0785a]%s[/color]" % Words.icons(line.cost, 35) if line.get("cost") else ""
+		c.pop.offer(null, name, "", Words.icons(line.boon, 35) + cost, [], _begin_life.bind(c, name))
 	c.pop.act(Look.button("No mutation", func(): _begin_life(c, null)))
 
 

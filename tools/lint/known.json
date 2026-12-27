@@ -7,12 +7,12 @@
 	"a siege has only fields it starts with": 27,
 	"cards and rules use the same words": 6,
 	"only the player calls a wave": 0,
-	"pages don't pay out": 1,
-	"buttons come from Look": 3,
+	"pages don't pay out": 0,
+	"buttons come from Look": 1,
 	"the later price stays hidden": 0,
 	"sounds are there": 0,
 	"comments say how things are": 2,
-	"lines fit": 225,
-	"functions say their types": 68,
+	"lines fit": 169,
+	"functions say their types": 67,
 	"functions stay short": {}
 }

@@ -28,7 +28,8 @@ func _init(front: Control, plate: Texture2D, light: Color) -> void:
 	_quad.position = -_quad.size * 0.5
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://menus/opening/turn.gdshader")
-	var its := { "front": view.get_texture(), "back": Art.tex("ui/card-back.webp"), "plate": plate, "card": Vector2.ONE / ROOM, "high": card.y / card.x, "yaw": yaw, "light": Vector3(light.r, light.g, light.b) }
+	var its := { "front": view.get_texture(), "back": Art.tex("ui/card-back.webp"), "plate": plate, "card": Vector2.ONE / ROOM,
+		"high": card.y / card.x, "yaw": yaw, "light": Vector3(light.r, light.g, light.b) }
 	for k in its: m.set_shader_parameter(k, its[k])
 	_quad.material = m
 	add_child(_quad)

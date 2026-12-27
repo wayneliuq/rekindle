@@ -64,7 +64,8 @@ func _count() -> Dictionary:
 	c.d.hero = id
 	var s: Dictionary = c.play.new_siege()
 	c.d.hero = was
-	return { "health": Look.short(s.hero.max), "damage": Look.short(Heroes.attack(s)), "every": Heroes.SWING.get(id, Num.N.braskSwing if id == "brask" else Num.N.heroSwing), "mana": Heroes.MANA[id] }
+	return { "health": Look.short(s.hero.max), "damage": Look.short(Heroes.attack(s)),
+		"every": Heroes.SWING.get(id, Num.N.braskSwing if id == "brask" else Num.N.heroSwing), "mana": Heroes.MANA[id] }
 
 
 func _build(r: int) -> void:
@@ -104,7 +105,8 @@ func _build(r: int) -> void:
 	var folds := Parts.column(10)
 	for k in h.skills: _row(folds, int(k.rank), k.name, int(k.rank) <= r and here, func() -> Array:
 		return [Words.rules(k.text, 36) + ("  [b]+1 spell and +1 equip[/b]" if k.rank > maxf(1.0, r) else "")], r)
-	_row(folds, 0, "How %s fights" % h.name, true, func() -> Array: return h.kit.keys().map(func(k): return "[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 36)]), r)
+	_row(folds, 0, "How %s fights" % h.name, true, func() -> Array:
+		return h.kit.keys().map(func(k): return "[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 36)]), r)
 	box.add_child(folds)
 	all.add_child(_others(slid))
 	var act := _act(h, here)
@@ -162,7 +164,10 @@ func _task(h: Dictionary, r: int) -> Control:
 	var line := func(words: String, far: String, share: float, color: Color) -> void:
 		v.add_child(Parts.line([Parts.grow(Look.fit(Look.label(words, 40, Look.PAPER, Look.bold), 700.0)), Look.label(far, 38, Look.DIM)]))
 		v.add_child(Parts.bar(share, color))
-	if r < steps.size(): line.call("Rank %d: %s" % [r + 1, h.deed.left(1).to_lower() + h.deed.substr(1)], "%s / %s" % [Look.short(done), Look.short(steps[r])], (done - steps[r - 1]) / (steps[r] - steps[r - 1]), Look.GOLD)
+	var low := func(words: String) -> String: return words.left(1).to_lower() + words.substr(1)
+	if r < steps.size():
+		var share: float = (done - steps[r - 1]) / (steps[r] - steps[r - 1])
+		line.call("Rank %d: %s" % [r + 1, low.call(h.deed)], "%s / %s" % [Look.short(done), Look.short(steps[r])], share, Look.GOLD)
 	else: v.add_child(Look.label("Highest rank", 40, Look.GOLD, Look.bold))
 	if COUNTS.has(id) and Missions.is_open(c.d):
 		var s = null if c.play.ended else c.play.s
@@ -170,7 +175,7 @@ func _task(h: Dictionary, r: int) -> Control:
 			if m == null or m.done >= 0.0 or Missions.MISSION[m.id].get("key") != COUNTS[id]: continue
 			var x: Dictionary = Missions.MISSION[m.id]
 			var have := Missions.have(c.d, m, s)
-			line.call("Today: " + Missions.text(m).left(1).to_lower() + Missions.text(m).substr(1), "%s / %s" % [Look.short(have), Look.short(x.n)], have / x.n, Look.SEA)
+			line.call("Today: " + low.call(Missions.text(m)), "%s / %s" % [Look.short(have), Look.short(x.n)], have / x.n, Look.SEA)
 	return Parts.plate(v)
 
 

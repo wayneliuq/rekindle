@@ -82,7 +82,8 @@ func _ready() -> void:
 	for n in [_world, _words, _stage, _table, _front, _bags, _sparks]:
 		n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		n.mouse_filter = MOUSE_FILTER_IGNORE
-	for side in [[SIDE_LEFT, -60.0], [SIDE_TOP, -60.0], [SIDE_RIGHT, 60.0], [SIDE_BOTTOM, 60.0]]: _stage.set_offset(side[0], side[1])  # nothing shows at the edge when it shakes
+	# larger than the screen, so nothing shows at the edge when it shakes
+	for side in [[SIDE_LEFT, -60.0], [SIDE_TOP, -60.0], [SIDE_RIGHT, 60.0], [SIDE_BOTTOM, 60.0]]: _stage.set_offset(side[0], side[1])
 	_stage.material = ShaderMaterial.new()
 	_stage.material.shader = preload("res://menus/opening/stage.gdshader")
 	_shade("size", size + Vector2(120, 120))
@@ -188,13 +189,14 @@ func _tile(card: Dictionary) -> void:
 
 # ---------------- the packs ----------------
 func _arrive() -> void:
-	var n: int = _cards.size() / int(Meta.PACK_SIZE)
+	var n := int(_cards.size() / Meta.PACK_SIZE)
 	var mid := size * Vector2(0.5, 0.47)
 	for i in n:
 		var bag := PackBag.new(_theme, _tint, 760.0 if n == 1 else 400.0, i * 3.7).face(_theme.id)
 		var off := i - (n - 1) * 0.5
 		var its := { "bag": bag, "at": mid + Vector2(off * 80.0, off * off * 7.0), "turn": off * 0.052, "done": false, "land": 0.0, "power": 1.0 }
-		bag.light = LIGHT[_cards.filter(func(x): return x.pack == i).map(func(x): return x.rarity).reduce(func(a, b): return a if ORDER.find(a) < ORDER.find(b) else b)]
+		var inside := _cards.filter(func(x): return x.pack == i).map(func(x): return x.rarity)
+		bag.light = LIGHT[inside.reduce(func(a, b): return a if ORDER.find(a) < ORDER.find(b) else b)]
 		_bags.add_child(bag)
 		bag.put(Vector2(mid.x, -bag.size.y))
 		_packs.append(its)
@@ -305,7 +307,8 @@ func _deal() -> void:
 	for i in _cards.size():
 		var tile: Control = _cards[i].tile
 		var t := _tw().set_parallel()
-		t.tween_property(tile, "position", pile + Vector2(randf_range(-5, 5), -i * 1.6), 0.38).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC).set_delay(i * 0.004)
+		var move := t.tween_property(tile, "position", pile + Vector2(randf_range(-5, 5), -i * 1.6), 0.38)
+		move.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC).set_delay(i * 0.004)
 		t.tween_property(tile, "rotation", randf_range(-0.05, 0.05), 0.38)
 	await _wait(0.60)
 	# from the pile to the table, the common ones first

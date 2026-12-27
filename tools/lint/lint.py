@@ -204,11 +204,11 @@ def rewards(files):
 		if f.folder in SCREEN and f.name != "tester.gd": yield from f.find(r"\.(?:embers|shards|wonPacks|gems)(?:\[[^\]]*\])? *[-+*]?= ")
 
 
-@rule("buttons come from Look", "Look.button and Look.deal keep them one label with nothing under it",
+@rule("buttons come from Look", "Look.button and Look.deal keep them one label with nothing under it, Parts.bare is for pictures",
 	[("menus/x.gd", "	var b := Button.new()")], [("menus/x.gd", "	var b := Look.button(\"Play\")"), ("play/look.gd", "	var b := Button.new()")])
 def button(files):
 	for f in files:
-		if f.folder in SCREEN and f.name != "look.gd": yield from f.find(r"\bButton\.new\(")
+		if f.folder in SCREEN and f.name not in ("look.gd", "parts.gd"): yield from f.find(r"\bButton\.new\(")
 
 
 @rule("the later price stays hidden", "Store.LATER is only for store.gd's own sums",

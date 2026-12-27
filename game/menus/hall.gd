@@ -4,7 +4,8 @@ extends Control
 ## research can start, and trophies on the wall. A tap on one leads to where it was earned.
 
 const PILES := [1.0, 5.0, 15.0, 40.0, 100.0]  ## finished research for each height of the manuscripts
-const TROPHY := { "Siege": 5.0, "Board": 5.0, "Cards": 5.0, "Elements": 5.0, "Foes": 5.0, "Kindling": 5.0, "Secret": 1.0 }  ## finished deeds of a kind for its trophy
+## How many finished deeds of a kind give its trophy.
+const TROPHY := { "Siege": 5.0, "Board": 5.0, "Cards": 5.0, "Elements": 5.0, "Foes": 5.0, "Kindling": 5.0, "Secret": 1.0 }
 
 static var _places := {}
 
