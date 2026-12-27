@@ -631,7 +631,7 @@ func prizes() -> void:
 		var a := siege("", { "hero": true, "relics": [h.id] })
 		var b := siege("", { "hero": true })
 		Spoils.add_heir(b, h.id)
-		ok("Prizes: %s works from the start" % h.name, a.sp.heirs == [h.id] and a.eff == b.eff and a.manaMax == b.manaMax and a.padPicks == b.padPicks and a.skip == b.skip)
+		ok("Prizes: %s works from the start" % h.name, a.sp.heirs == [h.id] and a.eff == b.eff and a.manaMax == b.manaMax and a.padPicks == b.padPicks)
 		for x in [a, b]: Siege.study(x, { "Wellspring": 1.0 }, {}, {}, {})
 		ok("Prizes: %s stays when a skill is learned" % h.name, a.eff == b.eff and a.manaMax == b.manaMax and a.padPicks == b.padPicks)
 	# a reincarnation

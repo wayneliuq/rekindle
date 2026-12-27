@@ -125,4 +125,3 @@ static func bring(s: Dictionary, ids: Array) -> void:
 		if not Spoils.HEIR_FX.has(id) or s.sp.heirs.has(id): continue
 		s.sp.heirs.append(id)
 		Spoils.HEIR_FX[id].call(s.eff)
-		if id == "sunken": s.skip = 1.0
