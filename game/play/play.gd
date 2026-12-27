@@ -649,8 +649,8 @@ func _on_hud(what: String) -> void:
 			for ids in Imbue.listed(s):
 				var face: Variant = Art.spoil("relic", ids[0]) if ids.size() == 1 else SkipPage.together(ids, 150.0)
 				tip.beside(face, "[b]%s[/b]\n%s" % [Imbue.relic_name(ids), "\n".join(ids.map(SkipPage.says))], 38)
-		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
-		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
+		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name))
+		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name))
 		"omen":
 			explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([Omens.next(s) + "."] if Omens.next(s) else []))
 			if s.om.has("from"): tip.add(OmenPage.marks(d, s.omen, s.om.from, OmenPage.prize_page.bind(self)))
@@ -1071,10 +1071,9 @@ func _in_order(list: Array) -> Array:
 
 
 ## Cards as a list to read and compare. A tap opens the card.
-func _show_list(title: String, names: Array, note: String) -> void:
+func _show_list(title: String, names: Array) -> void:
 	sheet.page()
 	sheet.head("%s (%d)" % [title, names.size()], 76)
-	if note: sheet.say(note, 36, Look.DIM)
 	var many := {}
 	for n in names: many[n] = many.get(n, 0) + 1
 	var list := _in_order(many.keys())

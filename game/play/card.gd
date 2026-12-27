@@ -110,11 +110,8 @@ func _left(words: String, at: Vector2, fs: int, color: Color, most: float) -> vo
 	draw_string(Look.bold, at + Vector2(0, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
-func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, most := 9999.0) -> void:
+func _center(font: Font, words: String, at: Vector2, fs: int, color: Color) -> void:
 	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	if w > most:
-		fs = int(fs * most / w)
-		w = most
 	draw_string(font, at + Vector2(-w * 0.5, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 

@@ -98,7 +98,7 @@ func _ready() -> void:
 	add_child(_world)
 	_ground.centered = false
 	_ground.material = ShaderMaterial.new()
-	_ground.material.shader = load("res://battle/sea.gdshader")
+	_ground.material.shader = load("res://play/sea.gdshader")
 	_ground.material.set_shader_parameter("mask", Art.tex("mask.webp"))
 	_sea = _ground.material
 	for n in [_ground, _floor, _units, _air, _drops]: _world.add_child(n)
