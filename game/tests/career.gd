@@ -5,8 +5,6 @@ extends SceneTree
 
 const HOUR := 3600000.0
 const NOW := 1.8e12
-## Goals that nothing counts yet: a Surge writes no counter in rules/siege.gd.
-const UNCOUNTED := ["perk"]
 var bad := 0
 
 
@@ -209,7 +207,7 @@ func deeds() -> void:
 	for x in Deeds.DEEDS:
 		var key: String = x.cond.get("key", "")
 		if not key: continue
-		ok("%s counts something" % x.name, UNCOUNTED.has(key) or counted.has(key) or counted.has(key.get_slice(":", 0) + ":"))
+		ok("%s counts something" % x.name, counted.has(key) or counted.has(key.get_slice(":", 0) + ":"))
 
 
 ## Omen birds are for later: they are not offered, and saves that know them go on.
