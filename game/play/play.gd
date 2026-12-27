@@ -201,7 +201,8 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	hud.d = d
 	moves.start(s)
 	guide.clear()
-	Art.forget_turrets(s.deck.map(func(c): return c.name))
+	var built: Array = (s.slots + s.back).filter(func(on): return on != null).map(func(on): return on.card)
+	Art.forget_turrets((s.hand + s.deck + s.discard + built).map(func(c): return c.name))
 	refresh()
 
 

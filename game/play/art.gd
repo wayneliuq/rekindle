@@ -80,8 +80,9 @@ static func forget_bosses(keep: Array) -> void:
 			for c in man.foes[name].clips.values(): _kept.erase(c.file)
 
 
-## Turret pictures are large; the ones a castle does not use are let go when the next one starts.
-static func forget_turrets(keep: Array) -> void:
+## Turret pictures are large; the ones a castle does not use are let go when the next one starts. `cards` are all of its cards.
+static func forget_turrets(cards: Array) -> void:
+	var keep := J.once(cards.map(art_name))
 	for name in man.turrets:
 		if not keep.has(name):
 			for file in _files(man.turrets[name]): _kept.erase(file)
