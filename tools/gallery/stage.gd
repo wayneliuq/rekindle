@@ -1,6 +1,6 @@
 extends SceneTree
 ## Puts a few enemies and bosses on the road of realm 1, to look at their pictures. Run it with a window:
-##   godot --path game -s tests/stage.gd --write-movie /tmp/f.png --fixed-fps 10 --quit-after 40
+##   godot --path game -s "$PWD/tools/gallery/stage.gd" --write-movie /tmp/f.png --fixed-fps 10 --quit-after 40
 
 const ON := [["", 88.0], ["Drownmother", 80.0], ["Hullgrim", 57.0], ["Skerrow", 38.0], ["", 30.0], ["", 8.0]]
 var n := 0
