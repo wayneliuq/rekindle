@@ -31,7 +31,7 @@ static func finished(d: Dictionary, id: String) -> bool:
 ## unfinished come back, then the finished ones. What is offered stays until the next siege, except an Omen that this deck can't have.
 static func offer(d: Dictionary, deck: Array, hero: bool) -> Array:
 	var o: Dictionary = d.omens
-	var can := Omens.ORDER.filter(func(id): return Omens.why_not(id, deck, hero) == "")
+	var can := Omens.ORDER.filter(func(id): return (Dynasty.full or Dynasty.FREE_OMENS.has(id)) and Omens.why_not(id, deck, hero) == "")
 	var again: Array = [o.last] if can.has(o.last) and not finished(d, o.last) else []
 	if o.for != d.sieges:
 		o.for = d.sieges

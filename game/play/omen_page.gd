@@ -22,6 +22,10 @@ static func _choose(play: Control, on: String) -> void:
 		h.add_child(Look.icon("omen-" + id, 130))
 		h.move_child(h.get_child(-1), 0)
 		if id == on: for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.GOLD, 0.14), Look.GOLD, 5, 22))
+	if UnlockPage.shows(d):
+		var more := UnlockPage.lock("%d more Omens" % (Omens.ORDER.size() - Dynasty.FREE_OMENS.size()), play)
+		more.name = "MoreOmens"
+		box.add_child(more)
 	box.add_child(marks(d, on, Dynasty.ahead_wave(d), prize_page.bind(play)))
 	if d.omens.relics:
 		box.add_child(Parts.title("Your relics", "%d/%d" % [d.omens.carry.size(), Prizes.CARRY] if d.omens.relics.size() > Prizes.CARRY else ""))
