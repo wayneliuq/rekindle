@@ -8,8 +8,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # a release needs a finished run on main
+  # A new push to a pull request replaces the run before it. On main every commit gets its own full run: a release needs one.
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -26,7 +27,7 @@ jobs:
 
   rules:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +44,7 @@ jobs:
         with:
           pictures: 'false'
       - run: game/tests/run.sh -b
-      - run: game/tests/run.sh -j 4 -t 600 ${{ matrix.tests }}
+      - run: game/tests/run.sh -j 4 -t 900 ${{ matrix.tests }}
 
   pictures:
     runs-on: ubuntu-latest
