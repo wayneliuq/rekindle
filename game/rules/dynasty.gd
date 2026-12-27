@@ -129,7 +129,7 @@ static func _write(d: Dictionary, text: String) -> void:
 ## The castle falls: pays what the siege earned, opens realms and names the next castle. Returns what the page of the fall shows.
 static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "firsts": [], "realmOpened": "",
-		 "levelsGained": 0.0, "packs": 0.0 }
+		"levelsGained": 0.0, "packs": 0.0 }
 	Siege.fall(s)
 	var line := "Year %s: %s fell at wave %s." % [J.s(d.year), castle_name(d), J.s(s.wave)]
 	var end := _pay(d, s)
