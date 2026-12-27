@@ -94,7 +94,7 @@ func _run() -> void:
 	await away()
 	await fingers()
 	await order()
-	await lessons()
+	lessons()
 	pictures()
 	await reading()
 	hanging()

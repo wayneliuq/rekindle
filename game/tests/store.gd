@@ -111,7 +111,7 @@ func go() -> void:
 	ok("the open page asks for the price again", wish() == "look" and Store.busy == "")
 	apple({ "price": "$2.99" }, "")
 	await heard()
-	ok("and the button comes with the price", find("Unlock for $2.99", play.tip) != null)
+	ok("and the button comes with the price", button("Unlock for $2.99", play.tip) != null)
 
 	# ---- buying ----
 	for how in [["", ""], ["waiting", "Waiting for approval"], ["failed", "did not go through"], ["offline", "can't be reached"]]:
@@ -141,7 +141,7 @@ func go() -> void:
 	ok("Apple's page may stay open for long", Store.busy == "buy")
 	Store._since -= 500000.0
 	await heard()
-	ok("but a wish that never gets an answer ends too", Store.busy == "" and find("Unlock for $2.99", play.tip) != null)
+	ok("but a wish that never gets an answer ends too", Store.busy == "" and button("Unlock for $2.99", play.tip) != null)
 	play.tip.close()
 	c.close()
 

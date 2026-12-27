@@ -4,7 +4,9 @@ class_name ChoicePage
 
 static func show(play: Control) -> void:
 	var i: int = play._index(play._ask.uid)
-	if i < 0: return play.sheet.close()
+	if i < 0:
+		play.sheet.close()
+		return
 	var c: Dictionary = play.s.hand[i]
 	var ask: Dictionary = play._ask
 	play.sheet.page(true, false, 0.5)
