@@ -420,10 +420,12 @@ static func note_cleared(d: Dictionary, wave: float, realm_boss_down: bool) -> v
 
 
 ## Adds the income since lastSeen, up to the hours it is held. A long absence waits in d.away for Collect. Returns what was earned.
+## When the clock goes back, lastSeen stays ahead, so no hour is paid twice; but not further than that many hours.
 static func accrue(d: Dictionary, now: float) -> Dictionary:
 	if not d.lastSeen: d.lastSeen = now
-	var mins := clampf((now - d.lastSeen) / 60000.0, 0.0, Meta.away_cap_h(d.meta) * 60.0)
-	d.lastSeen = now
+	var most := Meta.away_cap_h(d.meta) * 60.0
+	var mins := clampf((now - d.lastSeen) / 60000.0, 0.0, most)
+	d.lastSeen = clampf(d.lastSeen, now, now + most * 60000.0)
 	var rate := passive_rate(d)
 	var got := { "xp": rate.xp * mins, "embers": rate.embers * mins, "mins": mins }
 	if mins < AWAY_MINS or got.xp < 1.0 and got.embers < 1.0:
