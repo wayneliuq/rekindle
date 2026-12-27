@@ -11,6 +11,7 @@ func go() -> void:
 	later()
 	useful()
 	tempers()
+	alone()
 	bot_burns()
 
 
@@ -124,3 +125,10 @@ func bot_burns() -> void:
 	s.hand = []
 	s.deck = ["Tidal Volley", "Monsoon", "Scout's Report"].map(func(n): return Fx.inst(s, n))
 	ok("autoplay burns the cheapest spell also beside one that costs X", Spoils.burn_choice(s) == "Scout's Report")
+
+
+## The rules can be read and run without the screens.
+func alone() -> void:
+	var screens := RegEx.create_from_string("\\b(Look|Words|Art|Sound|Sheet|Play|Cloud|Store|Prefs)\\.")
+	var by := files("res://rules", ".gd").filter(func(file): return screens.search(FileAccess.get_file_as_string(file)) != null)
+	ok("no file of the rules names a screen %s" % [by], by.is_empty())

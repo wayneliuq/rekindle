@@ -352,6 +352,17 @@ static func loc(v: float) -> String:
 	return ("-" if v < 0.0 and x > 0.0 else "") + whole + out + rest
 
 
+## 950, 12.3k, 4.1M: numbers that fit on a card or a counter.
+static func short(n: float) -> String:
+	var a := absf(n)
+	if roundf(a) < 1000.0: return str(int(roundf(n)))
+	for unit in [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]]:
+		if a >= unit[0] * 0.9995:  # rounded up, 999,950 is a million
+			var v: float = n / unit[0]
+			return (("%.1f" if absf(v) < 10.0 else "%.0f") % v) + unit[1]
+	return ""
+
+
 static func sslice(text: String, from: float, to: float = INF) -> String:
 	var a := _bound(from, text.length())
 	var b := _bound(to, text.length())

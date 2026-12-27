@@ -146,12 +146,17 @@ static func next_words(id: String, done: float) -> String:
 	var r := rank_at(id, done)
 	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "times up", "nye": "stopped", "odile": "shots",
 		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "early waves", "halla": "shattered" }[id]
-	return "Highest rank" if r >= RANKS[id].size() else "%s / %s %s" % [Look.short(done), Look.short(RANKS[id][r]), what]
+	return "Highest rank" if r >= RANKS[id].size() else "%s / %s %s" % [J.short(done), J.short(RANKS[id][r]), what]
 
 
 ## The damage of one hit, before anything about the enemy.
 static func attack(s: Dictionary) -> float:
 	return _base(s.heroId) * s.mult * s.eff.heroDmg * (s.heroBoost if s.heroBoostUntil > s.t else 1.0) * gear(s).dmg * Fx.gm(s.hero.get("grow", 0.0)) * (HeroFights.risen(s) if s.heroId == "pell" else 1.0)
+
+
+## Seconds between two attacks.
+static func every(id: String) -> float:
+	return SWING.get(id, Num.N.braskSwing if id == "brask" else Num.N.heroSwing)
 
 
 static func _base(id: String) -> float:
