@@ -18,30 +18,51 @@ MOST_WIDE = 160   # signs in one line, a tab is 4
 SCREEN = ("play", "menus", "ui")
 CODE = ("rules",) + SCREEN
 
-# Modules of the rules in order: each uses only those above it. A module that isn't in the list is free to use and be used.
-ORDER = """J Rng Num Cards RankText Ledger Fx Lane Reach Hurt Mana Piles Board Turrets Traps Enemies Aim Spells Fusion CardPlay
-	Waves HeadStart Siege Show Bot SiegeSave""".split()
-CYCLES = {("Hurt", "Mana")}  # a kill pays Mana, a Swell hurts
-SIBLINGS = {"Turrets", "Traps", "Enemies"}
-
-# What only one file may do, so the rest that belongs to the change is never forgotten.
-OWNED = {
-	"end a siege": r"\bs\.over *= ",
-	"change the castle's greatest health": r"\.fort\.max *[-+*]?= ",
-	"change the greatest Mana": r"\bs\.manaMax *[-+*]?= ",
-	"put a card in the hand": r"\bs\.hand\.append",
-	"put on or clear a pad": r"\bs\.(slots|back)\[[^\]]*\] *= ",
+# Modules of the rules in order: each uses only those above it. The rest of rules/ is free to use and be used: heroes, Omens and
+# whatever belongs to one realm, which the modules call at fixed points, and the castle between sieges.
+ORDER = """J Rng Num Cards RankText Ledger RealmMap Fx Lane Reach Piles Hurt Mana Board Turrets Traps Enemies Aim Fusion Spells Lasting
+	CardPlay Waves HeadStart Bot Siege SiegeSave Show""".split()
+UPWARDS = {  # the calls that go the other way
+	("Hurt", "Mana.gain_mana"): "a kill pays Mana",
+	("Board", "Spells.reflex"): "a card that comes from the hand by itself casts its Reflex",
+	("Turrets", "Spells.reflex"): "a shot casts the Reflex of what it hits with",
+	("Turrets", "Spells.small_cast"): "a turret casts the spell that is fused into it",
 }
+
+# What only one file may do, so the rest that belongs to the change is never forgotten: what, how it looks, where it may stand.
+OWNED = [
+	("end a siege", r"\bs\.over *= ", "siege.gd"),
+	("change the castle's greatest health", r"\.fort\.max *[-+*]?= ", "board.gd"),
+	("change the greatest Mana", r"\bs\.manaMax *[-+*]?= ", "mana.gd"),
+	("put a card in the hand", r"\bs\.hand\.append(?:_array)?\(", "piles.gd"),
+	("discard a card", r"\bs\.discard\.append(?:_array)?\(", "piles.gd"),
+	("put on or clear a pad", r"\bs\.(?:slots|back)\[[^\]]*\] *= ", "board.gd"),
+]
+
+# The dictionaries whose fields all stand in one literal: the name in the code, the file and the function that has the literal.
+# What one hero (s.hero) or one Omen (s.om) keeps for itself is not here: those fields come and go with their owner.
+STATE = {
+	"s": ("rules/siege.gd", "_blank"),
+	"s.sp": ("rules/spoils.gd", "new_sp"),
+	"s.eff": ("rules/effects.gd", "no_eff"),
+}
+# The files with the tables of what cards do: "word": value.
+CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd", "rules/fusion.gd")
+OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate merge merged clear append".split())
 
 RULES = {}
 
 
 def rule(name, why, bad, good):
-	"""bad and good: lists of (path, text) or of text, which then stands in rules/x.gd."""
+	"""bad and good: lists of (path, text) or of text, which then stands in rules/x.gd. Each of bad must be found; a list in it is files that belong together. good is one game."""
 	def add(check):
 		RULES[name] = {"why": why, "check": check, "bad": bad, "good": good}
 		return check
 	return add
+
+
+SIEGE = ("rules/siege.gd", "static func _blank() -> Dictionary:\n	return {\n		\"wave\": 0.0,\n		\"hero\": { \"hp\": 1.0 },\n	}\n\n\nstatic func f() -> void: pass")
+TABLE = ("rules/cards.gd", "	FX = {\n		\"Moat\": { \"dmg\": 1.0, \"soak\": 2.0 },\n	}")
 
 
 class File:
@@ -49,6 +70,7 @@ class File:
 		self.path, self.lines = path, text.split("\n")
 		self.folder, self.name = path.split("/")[0], path.split("/")[-1]
 		self.code, self.notes = zip(*map(split, self.lines))  # code with its texts emptied; comments
+		self.said = [line[:len(line) - len(note)] for line, note in zip(self.lines, self.notes)]  # code with its texts
 		self.klass = next((m[1] for l in self.code if (m := re.match(r"class_name (\w+)", l))), "")
 
 	def find(self, pattern, notes=False):
@@ -56,12 +78,25 @@ class File:
 		return [(self, n, m[0].strip()) for n, line in enumerate(self.notes if notes else self.code, 1) for m in seek.finditer(line)]
 
 	def functions(self):
-		"""(name, first line, how many lines)"""
-		out = []
+		"""(name, first line, how many lines). Rows of a table don't count."""
+		out, rows = [], 0
 		for n, line in enumerate(self.code):
-			if m := re.match(r"(?:static )?func (\w+)", line): out.append([m[1], n + 1, n + 1])
-			elif out and line.startswith("\t") and line.strip(): out[-1][2] = n + 1
-		return [(name, first, last - first + 1) for name, first, last in out]
+			if m := re.match(r"(?:static )?func (\w+)", line): out.append([m[1], n + 1, 1]); rows = 0
+			elif out and re.match(r"\t+\"\" *:", line): rows += 1
+			elif out and line.startswith("\t") and line.strip(): out[-1][2] = n + 2 - out[-1][1] - rows
+		return out
+
+	def fields(self, function):
+		"""the first keys of the literal that a function has"""
+		at = next((n for n, line in enumerate(self.said) if re.match(r"(?:static )?func %s\b" % function, line)), len(self.said))
+		body = [line for line in self.said[at + 1:]]
+		end = next((n for n, line in enumerate(body) if re.match(r"\S", line)), len(body))
+		return {m[1] for line in body[:end] if (m := re.match(r"\t\t\"(\w+)\":", line))}
+
+	def words(self, pattern):
+		"""(line, word) for each word that the pattern names in one of its groups"""
+		seek = re.compile(pattern)
+		return [(n, next(filter(None, m.groups()))) for n, line in enumerate(self.said, 1) for m in seek.finditer(line)]
 
 
 def split(line):
@@ -89,15 +124,13 @@ def off_screen(files):
 
 
 @rule("modules only use those before them", "the order is in tools/lint/lint.py; it keeps the rules free of circles",
-	[("rules/lane.gd", "class_name Lane\n	Siege.fall(s)"), ("rules/traps.gd", "class_name Traps\n	Turrets.fire(s)")],
-	[("rules/siege.gd", "class_name Siege\n	Lane.alive(s)"), ("rules/hurt.gd", "class_name Hurt\n	Mana.gain(s)\n	Frost.tick(s)")])
+	[("rules/lane.gd", "class_name Lane\n	Siege.fall(s)"), ("rules/hurt.gd", "class_name Hurt\n	Mana.swell(s)")],
+	[("rules/siege.gd", "class_name Siege\n	Lane.alive(s)"), ("rules/hurt.gd", "class_name Hurt\n	Mana.gain_mana(s)\n	Frost.tick(s)")])
 def order(files):
 	for f in files:
 		if f.folder != "rules" or f.klass not in ORDER: continue
-		at = ORDER.index(f.klass)
-		later = {m for i, m in enumerate(ORDER) if i > at or m in SIBLINGS and f.klass in SIBLINGS}
-		later -= {f.klass} | {b for a, b in CYCLES if a == f.klass}
-		if later: yield from f.find(r"(?<![\w.])(?:%s)\.\w+" % "|".join(sorted(later)))
+		later = ORDER[ORDER.index(f.klass) + 1:]
+		if later: yield from (h for h in f.find(r"(?<![\w.])(?:%s)\.\w+" % "|".join(later)) if (f.klass, h[2]) not in UPWARDS)
 
 
 @rule("dice come from the siege", "a siege saved and loaded must roll the same",
@@ -114,15 +147,47 @@ def stable(files):
 		if f.folder == "rules" and f.name != "j.gd": yield from f.find(r"\.sort_custom\(")
 
 
-@rule("one file does each of these", "; ".join(OWNED) + ": the rest that belongs to the change is there too",
-	[("rules/a.gd", "	s.over = true"), ("rules/b.gd", "	s.over = true")], [("rules/a.gd", "	s.over = true\n	s.over = false"), ("rules/b.gd", "	if s.over == true: return")])
+@rule("one file does each of these", "; ".join("%s: %s" % (what, where) for what, _, where in OWNED) + ". The rest that belongs to the change is there too",
+	["	s.over = true", "	s.hand.append(c)", "	s.discard.append_array(cards)", ("play/x.gd", "	s.fort.max += 1.0"), "	s.slots[i] = null"],
+	[("rules/siege.gd", "	s.over = true"), "	if s.over == true: return", ("rules/piles.gd", "	s.hand.append(c)"), "	var t = s.slots[i]"])
 def owners(files):
-	for pattern in OWNED.values():
-		hits = [h for f in files if f.folder in CODE for h in f.find(pattern)]
-		count = defaultdict(int)
-		for h in hits: count[h[0].path] += 1
-		owner = max(sorted(count), key=count.get, default="")
-		yield from (h for h in hits if h[0].path != owner)
+	for f in files:
+		if f.folder in CODE: yield from (h for _, pattern, where in OWNED if f.name != where for h in f.find(pattern))
+
+
+@rule("a siege has only fields it starts with", "; ".join("%s: %s in %s" % (name, *at) for name, at in STATE.items()) + ". An older save lacks any other",
+	[[SIEGE, "	s.wvae += 1.0"], [SIEGE, "	if s.get(\"wvae\"): return"], [SIEGE, ("play/x.gd", "	play.s.wvae = 1.0")], [SIEGE, "	J.post(s, \"wvae\", 1.0)"],
+		[("rules/spoils.gd", "static func new_sp() -> Dictionary:\n	return {\n		\"picks\": [],\n	}"), "	s.sp.piks = []"]],
+	[SIEGE, "	s.wave += s.get(\"wave\")", "	if s.has(\"wave\"): s.erase(\"wave\")", "	s.hero.hedge = null", "	e.s.wave", "	Fx.gems.x = 1.0", "	# s.wvae", "	print(\"s.wvae\")",
+		("menus/x.gd", "	s.shadow_size = 1"), "	for k in s.keys(): pass"])
+def fields(files):
+	by = {f.path: f for f in files}
+	for name, (path, function) in STATE.items():
+		if path not in by: continue
+		known = by[path].fields(function) | OF_DICTIONARY
+		at = re.escape(name)
+		for f in files:
+			if f.folder in ("rules", "play"):
+				words = f.words(r"(?<!\w)%s\.(?:(?:get|has|erase)\(\"(\w+)\"|(\w+))|\bJ\.\w+\(%s, \"(\w+)\"" % (at, at))
+				yield from ((f, n, name + "." + word) for n, word in words if word not in known
+					and re.search(r"(?<!\w)%s(?:\.(?:%s\b|(?:get|has|erase)\(\")|, \")" % (at, word), f.code[n - 1]))
+
+
+@rule("cards and rules use the same words", "each word in the tables of cards is read somewhere, and each word read from a card's effect is in a table",
+	[[TABLE, "	if fx.get(\"dmg\"): pass"], [TABLE, "	return fx.dmg + fx.sosk"], [TABLE, "	var n = fx.dmg + Fx.of(s, name).get(\"sosk\")"], [TABLE, "	var n = fx.dmg + a.fx.sosk"]],
+	[TABLE, "	return fx.dmg * fx.get(\"soak\", 1.0) * fx.size()", "	s.fx.append(1)", "	# fx.sosk"])
+def words(files):
+	tables = [f for f in files if f.path in CARD_TABLES]
+	given = {}
+	for f in tables:
+		for n, word in f.words(r"\"([a-z]\w*)\" *:"): given.setdefault(word, (f, n, word + " is never read"))
+	read = {word for f in files if f.folder in CODE for _, word in f.words(r"\.(\w+)|\"(\w+)\"(?! *:)")}
+	yield from (at for word, at in given.items() if word not in read)
+	of_card = r"(?:(?<![\w.])fx|(?<!\bs)\.fx|\bFx\.of\([^()]*\)|\branked_fx\([^()]*\)|\bCards\.FX(?:\[[^\]]*\]|\.get\([^()]*\)))"
+	for f in files:
+		if f.folder == "rules":
+			for n, word in f.words(of_card + r"\.(?:(?:get|has|erase)\(\"(\w+)\"|(\w+))"):
+				if word not in given and word not in OF_DICTIONARY: yield f, n, word + " is in no table"
 
 
 @rule("only the player calls a wave", "nothing in the rules calls one but the player's stand-in",
@@ -201,8 +266,7 @@ def test():
 	for name, r in RULES.items():
 		def hits(cases):
 			return list(r["check"]([File(*c) if isinstance(c, tuple) else File("rules/x.gd", c) for c in cases]))
-		alone = [[c] for c in r["bad"]] if all(isinstance(c, str) for c in r["bad"]) else [r["bad"]]
-		for cases in alone:
+		for cases in [c if isinstance(c, list) else [c] for c in r["bad"]]:
 			if not hits(cases): broken += 1; print("%s: doesn't find %r" % (name, cases))
 		for h in hits(r["good"]): broken += 1; print("%s: finds %r, which is fine" % (name, h[2]))
 	print("lint: %d rules, %d broken" % (len(RULES), broken))
@@ -213,6 +277,10 @@ def main():
 	if "--test" in sys.argv: return test()
 	files = [File(str(p.relative_to(GAME)), p.read_text()) for d in CODE + ("tests",) for p in sorted((GAME / d).rglob("*.gd"))]
 	if len(files) < 50: return print("only %d scripts found" % len(files)) or 1
+	rules = {f.name: f.klass for f in files if f.folder == "rules"}
+	readme = (ROOT / "README.md").read_text()
+	if gone := set(ORDER) - set(rules.values()): return print("ORDER in tools/lint/lint.py names modules that aren't there: %s" % ", ".join(sorted(gone))) or 1
+	if odd := set(rules) ^ set(re.findall(r"(?m)^\| `(\w+\.gd)` \|", readme)): return print("README.md's list of the rules and game/rules differ: %s" % ", ".join(sorted(odd))) or 1
 	known = json.loads(KNOWN.read_text())
 	left, wrong = {}, 0
 	for name, r in RULES.items():
