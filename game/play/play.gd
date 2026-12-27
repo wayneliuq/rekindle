@@ -2,7 +2,6 @@ extends Control
 ## The game: one siege after another. This file owns the dynasty and the running siege, passes time, answers taps
 ## and decides what may open. The pages themselves are in the *_page.gd files, a card under the finger is card_drag.gd.
 
-static var SIEGE_KEY := "rekindle-siege-v1"
 const TUNE := ["coast", "glass", "hedge", "fells"]  ## each realm's music
 
 var d: Dictionary
@@ -125,7 +124,7 @@ func save() -> void:
 
 func write() -> void:
 	Dynasty.save_dynasty(d)
-	if s and not ended and not s.over: J.save_text(SIEGE_KEY, SiegeSave.write(s))
+	if s and not ended and not s.over: J.save_text(Dynasty.SIEGE_KEY, SiegeSave.write(s))
 
 
 func _to_cloud(always := false) -> void:
@@ -148,7 +147,7 @@ func keep_mine() -> void:
 
 func take_cloud() -> void:
 	sheet.close()
-	Cloud.take(SIEGE_KEY)
+	Cloud.take(Dynasty.SIEGE_KEY)
 	crier.forget_news()
 	_load()
 	start_siege(true)
@@ -163,13 +162,13 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	_ask = {}
 	crier.hush()
 	discarding = false
-	var saved = J.load_text(SIEGE_KEY) if resume else null
+	var saved = J.load_text(Dynasty.SIEGE_KEY) if resume else null
 	var old = SiegeSave.read(saved) if saved else null
 	if old:
 		s = old
 		s.autoplay = d.autoplay
 	else:
-		J.erase_text(SIEGE_KEY)
+		J.erase_text(Dynasty.SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
 		s = new_siege(J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen)
 		if ask and Prizes.due(d): s.askOmen = true
@@ -217,7 +216,7 @@ func next_castle() -> void:
 func reborn(line: Variant) -> void:
 	var words := Dynasty.reincarnate(d, line, J.now())
 	if not words: return
-	J.erase_text(SIEGE_KEY)
+	J.erase_text(Dynasty.SIEGE_KEY)
 	next_castle()
 	flash("Reincarnated", words, Look.GOLD)
 	save()
@@ -227,7 +226,7 @@ func erase() -> void:
 	Dynasty.reset_dynasty()
 	Cloud.forget()
 	crier.forget_news()
-	J.erase_text(SIEGE_KEY)
+	J.erase_text(Dynasty.SIEGE_KEY)
 	_load()
 	next_castle()
 	_to_cloud(true)
@@ -265,7 +264,7 @@ func finish_siege(moved := false) -> void:
 	var beaten: bool = ended.realmOpened != ""
 	if d.sieges >= 1.0: for l in ["shop", "deck"]: Dynasty.learn(d, l)
 	Dynasty.save_dynasty(d)
-	J.erase_text(SIEGE_KEY)
+	J.erase_text(Dynasty.SIEGE_KEY)
 	Cloud.played()
 	_to_cloud()
 	paused = false

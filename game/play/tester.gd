@@ -52,7 +52,7 @@ func _use(test: bool) -> void:
 	if not on: Store.test(null)
 	var keys: Array = TEST if on else REAL
 	Dynasty.KEY = keys[0]
-	play.SIEGE_KEY = keys[1]
+	Dynasty.SIEGE_KEY = keys[1]
 	Cloud.on = Cloud.HERE and not on
 	pill.add_theme_stylebox_override("panel", Look.box(Look.GOLD if on else Color(Look.INK, 0.8), Color(Look.BRONZE, 0.9), 2, 30, 14))
 	_word.add_theme_color_override("font_color", Color("2a1a08") if on else Look.PAPER)

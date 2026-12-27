@@ -10,6 +10,7 @@ const AWAY_MINS := 5.0  ## a longer absence is collected on a page of its own
 const NEWER := "rekindle-newer"  ## a save this version can't read is kept here
 
 static var KEY := "rekindle-v1"
+static var SIEGE_KEY := "rekindle-siege-v1"  ## the siege that is being fought
 static var CASTLES: Array  ## names in order, for each realm
 static var BLOODLINES: Array  ## the mutations
 

@@ -374,7 +374,7 @@ func omens(c: Castle) -> void:
 	play.start_siege()
 	play.save()
 	ok("the question about Omens survives a restart",
-		J.load_text(play.SIEGE_KEY) != null and SiegeSave.read(J.load_text(play.SIEGE_KEY)).get("askOmen") == true)
+		J.load_text(Dynasty.SIEGE_KEY) != null and SiegeSave.read(J.load_text(Dynasty.SIEGE_KEY)).get("askOmen") == true)
 	OmenPage.show(play)
 	var won: String = Prizes.relic_offer(d)[1]
 	await press(Spoils.HEIR[won].name, play.sheet)
