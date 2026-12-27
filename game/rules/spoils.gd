@@ -50,6 +50,11 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"echoWave": -1.0,
 		"rallyUntil": -1.0,
 		"freeNext": false,
+		"won": [],  # what the fight has won and the next cleared wave offers: [what gave it, wave, boss]
+		"skip": {},  # what a head start still asks for (Imbue)
+		"fused": [],  # the relics that a head start fused into one
+		"imbued": false,  # there is an imbued card
+		"owed": [],  # spoils that older saves still wait for
 	}
 
 
@@ -152,7 +157,7 @@ static func gives(s: Dictionary, name: String, status: String) -> bool:
 static func gains(s: Dictionary, name: String) -> bool:
 	var fx := Fx.of(s, name)
 	match fx.get("k"):
-		"turret": return not fx.has("sow")
+		"turret": return not fx.has("sow") or fx.sow.n == 0.0
 		"fort":
 			var hits := Reach.fort_hits(s, Board.new_fort(s, Show.probe(s, name)))
 			return not hits.on.is_empty() or hits.dmg > 0.0 or hits.dps > 0.0 or hits.banner > 0.0

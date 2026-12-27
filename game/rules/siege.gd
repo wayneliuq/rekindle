@@ -41,6 +41,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"eid": 1.0,  ## the next enemy's
 		"fx": [],  ## what happened, for the screen to show and clear
 		"over": false,
+		"no": -1.0,  ## which castle of the dynasty this is, once Dynasty.number has said so
 		"autoplay": J.t(o.get("autoplay")),
 		"autoT": 0.0,  ## seconds since autoplay last played
 		"cantFall": false,  ## testers only
@@ -349,7 +350,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 
 ## Older saves may owe the spoils of a skip, one after another.
 static func _owed_spoils(s: Dictionary) -> void:
-	if not s.sp.get("owed") or not s.sp.picks.is_empty(): return
+	if not s.sp.owed or not s.sp.picks.is_empty(): return
 	var won: Array = s.sp.owed.pop_front()
 	var p = Spoils.offer_spoils(s, won[0], won[1])
 	if p != null: p.early = true
@@ -363,9 +364,9 @@ static func _pay_cleared(s: Dictionary) -> void:
 			continue
 		var gains: Dictionary = s.wg[key]
 		s.wg.erase(key)
-		for won in s.sp.get("won", []):
+		for won in s.sp.won:
 			if won[1] == w and Spoils.offer_spoils(s, won[0], w) != null: gains.spoil = true
-		if s.sp.get("won"): s.sp.won = s.sp.won.filter(func(x): return x[1] != w)
+		if s.sp.won: s.sp.won = s.sp.won.filter(func(x): return x[1] != w)
 		var more := HeadStart.pay_ahead(s)
 		gains.xp += more.xp
 		gains.sparks += more.sparks

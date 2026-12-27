@@ -267,7 +267,7 @@ static func _kill_notes(s: Dictionary, e: Dictionary) -> void:
 	var last: bool = not s.enemies.any(func(x): return not x.dead and x.get("boss") and not is_same(x, e)) and not s.queue.any(func(x): return x.get("boss"))
 	if s.sp.spoilWave != e.wave and last:
 		s.sp.spoilWave = e.wave
-		J.dflt(s.sp, "won", []).append(["boss", e.wave, e.boss])
+		s.sp.won.append(["boss", e.wave, e.boss])
 	Ledger.note(s.led, "b")
 	Ledger.note(s.led, "b:" + e.boss)
 	if Lane.REALM_BOSS.has(e.boss) and not s.led.get("f:ko"): Ledger.note(s.led, "flaw:" + e.boss)
@@ -287,7 +287,7 @@ static func _kill_pays(s: Dictionary, e: Dictionary) -> void:
 	# the elite's bonus and the boss's are won now and open when the whole wave is dead
 	if e.get("carry"):
 		e.carry = false
-		J.dflt(s.sp, "won", []).append(["wave", e.wave, ""])
+		s.sp.won.append(["wave", e.wave, ""])
 	if boss: s.bossKills.append(e.boss)
 	# High Water: the first Soaked enemies to die each wave give mana
 	var soaked: float = Fx.last_sum(s, "soakMana")

@@ -180,7 +180,7 @@ func ahead() -> void:
 	ok("the skip works before the first wave", HeadStart.skip_ahead(s, 24.0) and s.wave == 23.0 and s.mana > mana)
 	ok("and only then", not HeadStart.skip_ahead(s, 30.0))
 	ok("no row of spoils waits, only the relics and a card (tests/imbue.gd)",
-		not s.sp.has("owed") and s.sp.picks.is_empty() and Imbue.waiting(s).cards.size() == 3)
+		not s.sp.owed and s.sp.picks.is_empty() and Imbue.waiting(s).cards.size() == 3)
 	ok("the next spoil of a wave is as far away as after fighting there", s.sp.eliteDue > due)
 	ok("it pays no XP or Sparks by itself", s.xp == 0.0 and s.embers == 0.0)
 	Imbue.auto(s)

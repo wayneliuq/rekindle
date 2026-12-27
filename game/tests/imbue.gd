@@ -71,7 +71,7 @@ func choices() -> void:
 		ok("wave %d: %d relics become one, %d powers, three different cards" % [row[0], row[1], row[2]],
 			w.take == row[1] and said == row[1] and w.pick == row[2] and w.cards.size() == 3
 			and J.once(w.cards.map(func(c): return c.name)).size() == 3)
-		ok("the relic of the opening is one of them, so no other page waits", s.sp.picks.is_empty() and not s.sp.has("owed"))
+		ok("the relic of the opening is one of them, so no other page waits", s.sp.picks.is_empty() and not s.sp.owed)
 		ok("a turret, a spell and a Trap", w.cards.map(func(c): return Imbue.kind(s, c.name)) == ["turret", "spell", "fort"])
 		ok("at most one relic with a price", w.relics.filter(func(id): return J.g(Spoils.HEIR[id], "down")).size() <= 1)
 		ok("enough powers for each (%s)" % str(w.cards.map(func(c): return c.powers.size())),

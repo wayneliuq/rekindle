@@ -157,7 +157,7 @@ static func number(d: Dictionary, s: Dictionary) -> void:
 
 
 static func was_paid(d: Dictionary, s: Dictionary) -> bool:
-	return s.has("no") and s.no < d.sieges
+	return s.no >= 0.0 and s.no < d.sieges
 
 
 ## This dynasty as it would be if the siege ended now. Nothing changes.
@@ -176,7 +176,7 @@ static func _pay(d: Dictionary, s: Dictionary) -> Dictionary:
 	d.sieges += 1.0
 	var shards := J.rnd(J.nn(s.sp.get("shards"), 0.0))
 	for p in s.sp.picks: shards += Spoils.worth(p)
-	shards += 3.0 * s.sp.get("won", []).size()
+	shards += 3.0 * s.sp.won.size()
 	if s.sp.calls == 0.0: shards = 0.0  # a castle that never fought
 	d.meta.shards += shards
 	Heroes.bank(d, s)

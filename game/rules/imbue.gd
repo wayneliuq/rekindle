@@ -93,11 +93,11 @@ static func begin(s: Dictionary, to: float) -> void:
 
 ## What the player still has to choose after the skip, or nothing.
 static func waiting(s: Dictionary) -> Dictionary:
-	return s.sp.get("skip", {})
+	return s.sp.skip
 
 
 static func _tidy(s: Dictionary) -> void:
-	if s.sp.skip.relics.is_empty() and s.sp.skip.cards.is_empty(): s.sp.erase("skip")
+	if s.sp.skip.relics.is_empty() and s.sp.skip.cards.is_empty(): s.sp.skip = {}
 
 
 # ---------------- the relics ----------------
@@ -121,7 +121,7 @@ static func relic_name(ids: Array) -> String:
 
 ## The relics of this siege as they are listed: the fused ones are one.
 static func listed(s: Dictionary) -> Array:
-	var one: Array = s.sp.get("fused", [])
+	var one: Array = s.sp.fused
 	var out := []
 	for id in s.sp.heirs:
 		if not id in one: out.append([id])
@@ -217,7 +217,7 @@ static func imbue(s: Dictionary, at: int, powers: Array) -> bool:
 	if "copy" in powers: _hand(s, J.mix([c, { "uid": J.post(s, "uid", 1.0), "imb": c.imb.duplicate(true) }]))
 	s.sp.taken += 1.0
 	Ledger.note(s.led, "sp")
-	s.sp.erase("skip")
+	s.sp.skip = {}
 	return true
 
 
@@ -251,7 +251,7 @@ static func on(b: Variant) -> Variant:
 
 
 static func on_has(s: Dictionary, b: Variant, id: String) -> bool:
-	return (s.sp.get("imbued", false) or shown) and b != null and has(on(b), id)
+	return (s.sp.imbued or shown) and b != null and has(on(b), id)
 
 
 static func lasts(b: Variant) -> bool:
@@ -288,7 +288,7 @@ static func fallen(s: Dictionary, t: Dictionary) -> void:
 
 ## A wave was called: imbued spells and fallen turrets come back to the hand.
 static func called(s: Dictionary) -> void:
-	if not s.sp.get("imbued"): return
+	if not s.sp.imbued: return
 	for pile in ["deck", "discard"]:
 		for c in s[pile].filter(func(x): return x.get("imb") and (x.get("back") or kind(s, x.name) == "spell")):
 			s[pile].erase(c)
@@ -298,13 +298,13 @@ static func called(s: Dictionary) -> void:
 
 ## How many waves sooner this Trap activates.
 static func sooner(s: Dictionary, f: Dictionary) -> float:
-	if not s.sp.get("imbued"): return 0.0
+	if not s.sp.imbued: return 0.0
 	return SOONER if s.back.any(func(b): return b != null and b.uid != f.uid and has(on(b), "soon")) else 0.0
 
 
 ## Traps whose time has come because another one stands there now.
 static func wake(s: Dictionary) -> void:
-	if not s.sp.get("imbued"): return
+	if not s.sp.imbued: return
 	for i in s.back.size():
 		var f = s.back[i]
 		if f != null and not Fx.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Board.activate(s, f, i, "armed")

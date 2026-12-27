@@ -211,7 +211,7 @@ static func building_ahead(s: Dictionary) -> bool:
 
 ## While it builds, each card played brings the next one from the deck that is not a spell: there is nothing to cast at yet.
 static func draw_to_build(s: Dictionary) -> void:
-	if s.sp.get("imbued") and s.hand.size() + call_draws(s) >= s.handMax: return  # the imbued card takes a place
+	if s.sp.imbued and s.hand.size() + call_draws(s) >= s.handMax: return  # the imbued card takes a place
 	for i in range(s.deck.size() - 1, -1, -1):
 		if Cards.CARD.get(s.deck[i].name, {}).get("type") == "Spell" or s.hand.size() >= s.handMax: continue
 		s.hand.append(s.deck.pop_at(i))
