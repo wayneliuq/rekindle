@@ -44,7 +44,7 @@ static func might(s: Dictionary, e: Dictionary) -> float:
 
 
 static func _road(s: Dictionary, e: Dictionary) -> Dictionary:
-	return J.dflt(J.dflt(s, "roads", {}), J.k(J.nn(e.get("path"), 0.0)), { "from": null, "open": 0.0 })
+	return J.dflt(J.dflt(s, "roads", {}), J.k(e.get("path", 0.0)), { "from": null, "open": 0.0 })
 
 
 ## Can this enemy freeze now? A freeze that was paid for with Affinity doesn't wait for the road.
@@ -129,7 +129,7 @@ static func _fall(s: Dictionary, e: Dictionary, fx: Dictionary) -> void:
 	_break(s, e)
 	e.iceUntil = s.t
 	e.y = Num.N.lane
-	e.hp = minf(e.hp, e["max"] * J.nn(fx.get("fallHp"), 0.5))
+	e.hp = minf(e.hp, e.max * fx.get("fallHp", 0.5))
 	e.wasY = e.y
 	if fx.get("fallOn"): Siege.apply_on(s, e, fx.fallOn, -41.0, 60.0)
 
@@ -184,7 +184,7 @@ static func stuck(s: Dictionary, e: Dictionary) -> bool:
 static func walls(s: Dictionary) -> Array:
 	var out: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and frozen(s, e))
 	out.sort_custom(func(a, b): return a.y > b.y)
-	return out.map(func(e): return { "id": e.id, "y": e.y, "path": J.nn(e.get("path"), 0.0), "n": 0.0 })
+	return out.map(func(e): return { "id": e.id, "y": e.y, "path": e.get("path", 0.0), "n": 0.0 })
 
 
 ## Where an enemy that wants to walk to `to` gets: ice on its road holds it up.
@@ -203,7 +203,7 @@ static func held_at(s: Dictionary, e: Dictionary, to: float, ice: Array) -> floa
 
 ## Two roads that share a stretch are one road there.
 static func _same_road(s: Dictionary, e: Dictionary, w: Dictionary) -> bool:
-	var path: float = J.nn(e.get("path"), 0.0)
+	var path: float = e.get("path", 0.0)
 	if path == w.path: return true
 	var paths: Array = RealmMap.map_of(s.realm).paths
 	return RealmMap.gap(RealmMap.point_at(paths[path], w.y, 0.0, Num.N.laneWidth), RealmMap.point_at(paths[w.path], w.y, 0.0, Num.N.laneWidth), Num.N.laneWidth) < 4.0
@@ -242,7 +242,7 @@ static func spend(s: Dictionary, n: float) -> void:
 	s.spentAt = s.t
 	J.dflt(s, "spends", []).append({ "n": n, "t": s.t })
 	for t in s.slots:
-		if t != null and J.g(Siege.fx_of(s, t.card.name), "lode"): t.lode = J.nn(t.get("lode"), 0.0) + n
+		if t != null and Siege.fx_of(s, t.card.name).get("lode"): t.lode = t.get("lode", 0.0) + n
 	Ledger.note(s.led, "spent", n)
 	s.fx.append({ "e": "spend", "n": n })
 	if s.affEl == "Water": for k in int(floorf(s.spent / SNAP_EVERY) - floorf((s.spent - n) / SNAP_EVERY)): snap(s)
@@ -251,10 +251,10 @@ static func spend(s: Dictionary, n: float) -> void:
 ## Is there anything in this deck that spends Affinity? Then a tap on the Affinity ring holds it back.
 static func can_hold(s: Dictionary) -> bool:
 	if s.get("hold"): return true
-	var all: Array = J.cat([s.hand, s.deck, s.discard])
-	for t in s.slots: if t != null: all = J.cat([all, [t.card], t.equips])
-	for f in s.back: if f != null: all = J.cat([all, [f.card], J.arr(f.get("gear"))])
-	return all.any(func(c): return c.get("deep") or SPENDS.any(func(k): return J.t(J.g(Siege.fx_of(s, c.name), k))))
+	var all: Array = s.hand + s.deck + s.discard
+	for t in s.slots: if t != null: all = all + [t.card] + t.equips
+	for f in s.back: if f != null: all = all + [f.card] + f.get("gear", [])
+	return all.any(func(c): return c.get("deep") or SPENDS.any(func(k): return J.t(Siege.fx_of(s, c.name).get(k))))
 
 
 ## Delve: spends n Affinity if you have it and don't hold it.
@@ -267,7 +267,7 @@ static func delve(s: Dictionary, n: float) -> bool:
 
 ## A card's effect as it is played: the dearest Delve you can pay changes it.
 static func delved(s: Dictionary, fx: Dictionary, aim = null) -> Dictionary:
-	for d in J.arr(fx.get("delve")):
+	for d in fx.get("delve", []):
 		if d.get("ice") and not _ice_target(s, fx, aim): continue  # nobody there can freeze: the Affinity stays
 		if delve(s, d.n): return J.mix([fx, d])
 	return fx
@@ -280,7 +280,7 @@ static func _ice_target(s: Dictionary, fx: Dictionary, aim) -> bool:
 
 
 static func _toughest(s: Dictionary, aim) -> Variant:
-	return Siege.enemy_at(s, aim) if aim != null else J.at(J.sort(Siege.live(s), func(a, b): return b.hp - a.hp), 0.0)
+	return Siege.enemy_at(s, aim) if aim != null else J.at(J.sort(Siege.live(s), func(a, b): return b.hp - a.hp), 0)
 
 
 ## Cold Weld: what the fused card's own Delve makes it stronger by.
@@ -300,7 +300,7 @@ static func stocked(s: Dictionary, fx: Dictionary) -> Dictionary:
 static func kept(s: Dictionary) -> float:
 	var best := 0.0
 	for p in Siege.forts(s):
-		var loss = J.g(Siege.fx_of(s, p[0].card.name), "loss")
+		var loss = Siege.fx_of(s, p[0].card.name).get("loss")
 		if loss and Siege.trap_on(p[0]): best = maxf(best, 1.0 - loss / Siege.lvl_mult(s, p[0].lvl))
 	return best
 
@@ -310,7 +310,7 @@ static func store(s: Dictionary) -> float:
 	if s.get("hold"): return 0.0
 	var best := 0.0
 	for p in Siege.forts(s):
-		var rate = J.g(Siege.fx_of(s, p[0].card.name), "store")
+		var rate = Siege.fx_of(s, p[0].card.name).get("store")
 		if rate and Siege.trap_on(p[0]): best = minf(best, rate) if best else rate
 	return best
 
@@ -368,7 +368,7 @@ static func crowded(s: Dictionary, l_: Array) -> Dictionary:
 static func lens(s: Dictionary, equips: Array) -> Variant:
 	for q in equips:
 		var fx = Siege.fx_of(s, q.name)
-		if J.g(fx, "lens"): return fx
+		if fx.get("lens"): return fx
 	return null
 
 
@@ -392,7 +392,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		_break(s, e)
 	for k in s.get("roads", {}):
 		var road: Dictionary = s.roads[k]
-		if road.from != null and not s.enemies.any(func(e): return not e.dead and frozen(s, e) and J.k(J.nn(e.get("path"), 0.0)) == k):
+		if road.from != null and not s.enemies.any(func(e): return not e.dead and frozen(s, e) and J.k(e.get("path", 0.0)) == k):
 			road.from = null
 			road.open = s.t + OPEN
 	if s.get("spends"): s.spends = s.spends.filter(func(x): return s.t - x.t < 20.0)
@@ -412,33 +412,33 @@ static func tick(s: Dictionary, dt: float) -> void:
 		if t == null or t.get("sowAt") != null: continue
 		var fx = Siege.fx_of(s, t.card.name)
 		if fx.get("winch"):
-			t.clock = J.nn(t.get("clock"), 0.0) + dt
+			t.clock = t.get("clock", 0.0) + dt
 			if t.clock >= fx.winch.every and s.aff >= fx.winch.n and delve(s, fx.winch.n):
 				t.clock = 0.0
 				var e: Dictionary = Siege.front(s, 1.0)[0]
 				Siege.apply_on(s, e, fx.winchOn, t.uid)
 				s.fx.append({ "e": "winch", "slot": i, "id": e.id })
 		if fx.get("donkey"):
-			t.clock = J.nn(t.get("clock"), 0.0) + dt
+			t.clock = t.get("clock", 0.0) + dt
 			if t.clock >= fx.donkey:
 				t.clock -= fx.donkey
-				Siege.gain_affinity(s, J.nn(fx.get("donkeyN"), 1.0))
+				Siege.gain_affinity(s, fx.get("donkeyN", 1.0))
 		_valves(s, t.equips, dt)
-	for f in s.back: if f != null and Siege.trap_on(f): _valves(s, J.arr(f.get("gear")), dt)
+	for f in s.back: if f != null and Siege.trap_on(f): _valves(s, f.get("gear", []), dt)
 
 
 static func _valves(s: Dictionary, equips: Array, dt: float) -> void:
 	for c in equips:
 		var q = Siege.fx_of(s, c.name)
-		if not J.g(q, "valve"): continue
-		c.clock = J.nn(c.get("clock"), 0.0) + dt
+		if not q.get("valve"): continue
+		c.clock = c.get("clock", 0.0) + dt
 		if c.clock >= q.valveEvery and delve(s, 1.0): c.clock = 0.0
 
 
 ## A new wave: Motherlodes dig.
 static func on_wave(s: Dictionary) -> void:
 	for t in s.slots:
-		if t != null and J.g(Siege.fx_of(s, t.card.name), "lode"): delve(s, 3.0)
+		if t != null and Siege.fx_of(s, t.card.name).get("lode"): delve(s, 3.0)
 
 
 # ---------------- Traps ----------------
@@ -446,7 +446,7 @@ static func on_wave(s: Dictionary) -> void:
 static func died(s: Dictionary, e: Dictionary) -> void:
 	_break(s, e)
 	for p in Siege.forts(s):
-		var gate = J.g(Siege.fx_of(s, p[0].card.name), "gate")
+		var gate = Siege.fx_of(s, p[0].card.name).get("gate")
 		if not gate or not Siege.trap_on(p[0]) or not _in_reach(s, p, e): continue
 		var f: Dictionary = p[0]
 		if f.get("gateW") != s.wave:
@@ -461,13 +461,13 @@ static func died(s: Dictionary, e: Dictionary) -> void:
 ## Cold Storage: its turret was destroyed or its Trap ran out.
 static func lost(s: Dictionary, equips: Array) -> void:
 	for c in equips:
-		var bank = J.g(Siege.fx_of(s, c.name), "bank")
+		var bank = Siege.fx_of(s, c.name).get("bank")
 		if bank: Siege.gain_affinity(s, bank)
 
 
 ## Rank 3: Cold Storage comes back to your hand when its turret is destroyed.
 static func comes_back(s: Dictionary, t: Dictionary) -> void:
-	for c in t.equips.filter(func(q): return J.g(Siege.fx_of(s, q.name), "comeback")):
+	for c in t.equips.filter(func(q): return Siege.fx_of(s, q.name).get("comeback")):
 		if s.hand.size() >= s.handMax: return
 		t.equips.erase(c)
 		s.hand.append_array(Siege.home([J.mix([c, { "disc": 0.0, "pow": 1.0 }])]))
@@ -478,7 +478,7 @@ static func comes_back(s: Dictionary, t: Dictionary) -> void:
 static func cast(s: Dictionary, c: Dictionary, fx: Dictionary, targets: Array) -> void:
 	if fx.get("ice"): for e in targets: freeze(s, e, fx.ice, true)
 	if fx.get("shift"):
-		var n: float = s.hand.size() + J.nn(fx.get("shiftMore"), 0.0)
+		var n: float = s.hand.size() + fx.get("shiftMore", 0.0)
 		s.discard.append_array(Siege.home(s.hand).map(func(h): return J.mix([h, { "rip": 0.0, "disc": 0.0 }])))
 		s.hand = []
 		for k in int(n):
@@ -491,8 +491,8 @@ static func cast(s: Dictionary, c: Dictionary, fx: Dictionary, targets: Array) -
 ## Is now a good time for Auto to cast this one?
 static func bot_wants(s: Dictionary, fx: Dictionary) -> bool:
 	var foes := Siege.live(s)
-	if fx.get("shift"): return s.hand.size() >= 4 and not s.hand.any(func(h): return Siege.can_afford(s, h) and not J.g(Siege.fx_of(s, h.name), "shift"))
+	if fx.get("shift"): return s.hand.size() >= 4 and not s.hand.any(func(h): return Siege.can_afford(s, h) and not Siege.fx_of(s, h.name).get("shift"))
 	if fx.get("hazard"): return foes.size() >= 3.0 * minf(2.0, fx.hazard)
 	if fx.get("mark") and fx.get("draw"): return s.hand.size() <= 6
-	if fx.get("all") and J.g(fx.get("on"), "chill"): return foes.size() >= 5 or foes.any(func(e): return J.t(e.get("boss")))
+	if fx.get("all") and fx.get("on", {}).get("chill"): return foes.size() >= 5 or foes.any(func(e): return e.get("boss"))
 	return true

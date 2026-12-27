@@ -10,8 +10,16 @@ static var _next_id := 1
 
 ## Fills every table of the rules, in the order they depend on each other. Call once at start.
 static func boot() -> void:
-	for m in [Num, RealmMap, Cards, Ledger, Unlocks, Effects, Fusion, Meta, Deeds, Missions, Spoils, Dynasty, Siege, RankText, Fire, Evo]:
+	for m in [Num, RealmMap, Cards, Ledger, Unlocks, Effects, Meta, Deeds, Missions, Spoils, Dynasty, RankText, Fire, Evo]:
 		m.boot()
+
+
+## The dictionaries laid over each other in a new one; a null takes a field away.
+static func lay(list: Array) -> Dictionary:
+	var out := mix(list)
+	for key in out.keys():
+		if out[key] == null: out.erase(key)
+	return out
 
 
 ## The same list with every entry only once.
@@ -55,16 +63,6 @@ static func eq(a: Variant, b: Variant) -> bool:
 	return is_same(a, b) if x == TYPE_DICTIONARY or x == TYPE_ARRAY else a == b
 
 
-static func is_type(v: Variant, type: String) -> bool:
-	match type:
-		"number": return v is float or v is int
-		"string": return v is String
-		"boolean": return v is bool
-		"undefined": return v == null
-		"function": return v is Callable
-	return v is Dictionary or v is Array
-
-
 static func call_if(f: Variant, args: Array) -> Variant:
 	return f.callv(args) if f != null else null
 
@@ -82,25 +80,9 @@ static func at(o: Variant, i: float) -> Variant:
 	return o[int(i)]
 
 
-static func size(o: Variant) -> Variant:
-	if o == null: return null
-	return o.length() if o is String else o.size()
-
-
-static func setx(o: Variant, key: Variant, v: Variant) -> Variant:
-	o[key] = v
-	return v
-
-
 ## Reads o[key], filling it with v first when it is missing.
 static func dflt(o: Dictionary, key: Variant, v: Variant) -> Variant:
 	if o.get(key) == null: o[key] = v
-	return o[key]
-
-
-## Adds, then returns the new value.
-static func pre(o: Dictionary, key: String, by: float) -> float:
-	o[key] += by
 	return o[key]
 
 
@@ -109,11 +91,6 @@ static func post(o: Dictionary, key: String, by: float) -> float:
 	var v: float = o[key]
 	o[key] = v + by
 	return v
-
-
-static func put(o: Dictionary, key: Variant, v: Variant) -> Dictionary:
-	o[key] = v
-	return o
 
 
 ## A number as a dictionary key ("3").
@@ -189,17 +166,6 @@ static func cat(list: Array) -> Array:
 	return o
 
 
-static func blank(n: float) -> Array:
-	var o: Array = []
-	o.resize(int(n))
-	return o
-
-
-static func fill(a: Array, v: Variant) -> Array:
-	a.fill(v)
-	return a
-
-
 static func resize(a: Array, n: float) -> void:
 	a.resize(int(n))
 
@@ -228,27 +194,6 @@ static func find_ixi(a: Array, f: Callable) -> float:
 	return -1.0
 
 
-static func filteri(a: Array, f: Callable) -> Array:
-	var o: Array = []
-	for i in a.size(): if f.call(a[i], float(i)): o.append(a[i])
-	return o
-
-
-static func mapi(a: Array, f: Callable) -> Array:
-	var o: Array = []
-	for i in a.size(): o.append(f.call(a[i], float(i)))
-	return o
-
-
-static func alli(a: Array, f: Callable) -> bool:
-	for i in a.size(): if not f.call(a[i], float(i)): return false
-	return true
-
-
-static func truthy(a: Array) -> Array:
-	return a.filter(func(x): return t(x))
-
-
 static func flat(a: Array) -> Array:
 	var o: Array = []
 	for x in a:
@@ -260,12 +205,6 @@ static func flat(a: Array) -> Array:
 static func reduce(a: Array, start: Variant, f: Callable) -> Variant:
 	var v: Variant = start
 	for x in a: v = f.call(v, x)
-	return v
-
-
-static func reducei(a: Array, start: Variant, f: Callable) -> Variant:
-	var v: Variant = start
-	for i in a.size(): v = f.call(v, a[i], float(i))
 	return v
 
 
@@ -326,19 +265,6 @@ static func splice(a: Array, from: float, count: float, add: Array) -> Array:
 	return out
 
 
-static func unshift(a: Array, add: Array) -> void:
-	for i in add.size(): a.insert(i, add[i])
-
-
-static func reversed_in_place(a: Array) -> Array:
-	a.reverse()
-	return a
-
-
-static func join(a: Array, sep: String) -> String:
-	return sep.join(PackedStringArray(a.map(func(x): return s(x) if x != null else "")))
-
-
 # ---------- numbers ----------
 static func num(v: Variant) -> float:
 	if v == null: return NAN
@@ -374,12 +300,6 @@ static func hypot(x: float, y: float) -> float:
 		fix = (p - sum) - q
 		sum = p
 	return sqrt(sum) * m
-
-
-static func maxa(a: Array) -> float:
-	var m := -INF
-	for x in a: m = maxf(m, x)
-	return m
 
 
 static func xor(a: float, b: float) -> float:
@@ -430,10 +350,6 @@ static func loc(v: float) -> String:
 		whole = whole.left(-3)
 	var rest := fixed(x - floorf(x), 3).substr(1).rstrip("0").rstrip(".")
 	return ("-" if v < 0.0 and x > 0.0 else "") + whole + out + rest
-
-
-static func split(text: String, sep: String) -> Array:
-	return Array(text.split(sep))
 
 
 static func sslice(text: String, from: float, to: float = INF) -> String:

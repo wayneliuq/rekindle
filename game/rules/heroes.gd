@@ -206,18 +206,18 @@ static func _goal(s: Dictionary, foes: Array) -> Dictionary:
 	if LATER.has(s.heroId): return Landless.goal(s, foes)
 	if foes.is_empty(): return post
 	var next: Dictionary = foes.reduce(func(a, b): return b if b.y < a.y else a)
-	if s.heroId == "nye": return { "path": J.nn(next.get("path"), 0.0), "at": _beside(s, J.nn(next.get("path"), 0.0), clampf(front(s) + 6.0, 20.0, LIMIT)) }
+	if s.heroId == "nye": return { "path": next.get("path", 0.0), "at": _beside(s, next.get("path", 0.0), clampf(front(s) + 6.0, 20.0, LIMIT)) }
 	if s.heroId == "vesper": return _vesper_goal(s, foes, next)
 	if HOLDS.has(s.heroId):  # to the front of the wave
 		if foes.any(func(e): return e.blocked): return { "path": way(s), "at": at(s) }
-		var on: float = J.nn(next.get("path"), 0.0)
+		var on: float = next.get("path", 0.0)
 		return { "path": on, "at": _beside(s, on, clampf(next.y, 3.0, LIMIT)) }
 	# to where the toughest enemy can be hit, behind the first turret or Trap and away from the next enemy
 	var top := clampf(minf(front(s) - BEHIND, next.y - AWAY), post.at, LIMIT)
 	var prey := _prey(s, foes)
 	var big: Dictionary = Siege.ep(s, prey)
 	if at(s) <= top and RealmMap.gap(big, s.hero, Num.N.laneWidth) <= LOB: return { "path": way(s), "at": at(s) }
-	var path: float = J.nn(prey.get("path"), 0.0)
+	var path: float = prey.get("path", 0.0)
 	var l: float = post.at
 	while l < top and RealmMap.gap(big, point(s, path, l), Num.N.laneWidth) > LOB * 0.9: l += 1.0
 	return { "path": path, "at": minf(l, top) }
@@ -226,7 +226,7 @@ static func _goal(s: Dictionary, foes: Array) -> Dictionary:
 ## The enemy Brask hunts: the toughest one, until it falls or a boss comes. If he changed his mind with every hit, he would walk to and fro.
 static func _prey(s: Dictionary, foes: Array) -> Dictionary:
 	var now = J.find(foes, func(e): return e.id == s.hero.get("prey", -1.0))
-	var boss = J.find(foes, func(e): return J.t(e.get("boss")))
+	var boss = J.find(foes, func(e): return e.get("boss"))
 	if now == null or (boss != null and not now.get("boss")):
 		now = boss if boss != null else toughest(foes)
 		s.hero.prey = now.id
@@ -298,7 +298,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 
 
 static func _power(s: Dictionary, e: Dictionary) -> float:
-	var hook: bool = Siege.stacks(s, e, "drag") > 0.0 and s.slots.any(func(tu): return J.t(J.arr(J.g(tu, "equips")).any(func(q): return J.t(Siege.fx_of(s, q.name).get("heroVsDrag")))))
+	var hook: bool = Siege.stacks(s, e, "drag") > 0.0 and s.slots.any(func(tu): return J.arr(J.g(tu, "equips")).any(func(q): return Siege.fx_of(s, q.name).get("heroVsDrag")))
 	return s.eff.heroDmg * (s.heroBoost if s.heroBoostUntil > s.t else 1.0) * (1.45 if hook else 1.0)
 
 
@@ -306,7 +306,7 @@ static func _power(s: Dictionary, e: Dictionary) -> float:
 ## Can a hero cast this spell alone? Only what happens on the map: a hero can't draw, pay or choose for you.
 static func can_cast(name: String) -> bool:
 	var fx = Cards.FX.get(name)
-	return fx != null and fx.k == "spell" and not J.eq(Cards.CARD[name].cost, "X") and not HAND.any(func(k): return fx.has(k))
+	return fx != null and fx.k == "spell" and not Siege.costs_x(name) and not HAND.any(func(k): return fx.has(k))
 
 
 ## Does this equip do anything for a hero?
@@ -332,10 +332,10 @@ static func pack(s: Dictionary, names: Array) -> void:
 	s.hero.mana = 0.0
 	s.hero.turn = 0.0
 	var tough := 1.0
-	for q in s.hero.gear: tough += J.nn(Siege.fx_of(s, q.name).get("hpAdd"), 0.0)
+	for q in s.hero.gear: tough += Siege.fx_of(s, q.name).get("hpAdd", 0.0)
 	s.hero.max *= tough
 	s.hero.hp = s.hero.max
-	for q in s.hero.gear: s.hero.grow = s.hero.get("grow", 0.0) + J.nn(Siege.fx_of(s, q.name).get("growNow"), 0.0)
+	for q in s.hero.gear: s.hero.grow = s.hero.get("grow", 0.0) + Siege.fx_of(s, q.name).get("growNow", 0.0)
 
 
 ## The names of the spells and equips the hero took along.
@@ -487,7 +487,7 @@ static func _garrow_goal(s: Dictionary, foes: Array) -> Dictionary:
 	for e in foes:
 		if e.y < next:
 			next = e.y
-			path = J.nn(e.get("path"), 0.0)
+			path = e.get("path", 0.0)
 	var spot := clampf(front(s), 20.0, LIMIT)
 	for f in Siege.forts(s):
 		if Siege.is_monument(s, f[0].card.name): continue
@@ -552,7 +552,7 @@ static func _powder(s: Dictionary, c: Dictionary) -> Dictionary:
 	for f in Siege.forts(s):
 		if not Siege.trap_on(f[0]) or Siege.is_monument(s, f[0].card.name) or RealmMap.gap(Siege.pad_at(s, f[1]), c, Num.N.laneWidth) > BLAST: continue
 		var on: Dictionary = Siege.fort_hits(s, f[0]).on.duplicate()
-		on.merge(J.nn(Siege.fx_of(s, f[0].card.name).get("burstOn"), {}))
+		on.merge(Siege.fx_of(s, f[0].card.name).get("burstOn", {}))
 		if on: return on
 	return {}
 
@@ -578,7 +578,7 @@ static func _vesper_goal(s: Dictionary, foes: Array, next: Dictionary) -> Dictio
 	var stay := { "path": way(s), "at": at(s) }
 	if next.y > 85.0: return { "path": way(s), "at": maxf(at(s), POST.vesper) }
 	if foes.any(func(e): return Siege.near(s, e, TOLL * 0.8)) and not foes.any(func(e): return Siege.near(s, e, 6.0)): return stay
-	var path: float = J.nn(next.get("path"), 0.0)
+	var path: float = next.get("path", 0.0)
 	return { "path": path, "at": clampf(minf(front(s) + 4.0, next.y - 8.0), 5.0, LIMIT) }
 
 
@@ -622,7 +622,7 @@ static func _ring(s: Dictionary, name: String, pow_: float, statuses: bool) -> v
 	for k in ["front", "nearest", "dmg", "vsSoaked", "perStack", "perAff", "perGrow", "rain", "vsBurning"]:
 		if fx.has(k): only[k] = fx[k]
 	if statuses and fx.has("on"): only.on = fx.on
-	if fx.has("rain") and not statuses: only.rain = J.mix([fx.rain, { "soak": null }])
+	if fx.has("rain") and not statuses: only.rain = J.lay([fx.rain, { "soak": null }])
 	var was := [s.src, s.srcCard, Siege.cur_aim, s.chain]
 	s.src = "spell:" + name
 	s.srcCard = name
@@ -746,7 +746,7 @@ static func hedges(s: Dictionary) -> Array:
 static func hedged(s: Dictionary, e: Dictionary, dt: float) -> bool:
 	for h in hedges(s):
 		if e.y > h.at + 1.0 or e.y < h.at - 3.0 or h.hp <= 0.0: continue
-		if J.nn(e.get("path"), 0.0) != h.path and h.at > fork(s.realm): continue
+		if e.get("path", 0.0) != h.path and h.at > fork(s.realm): continue
 		e.tgt = null
 		if not e.get("hedged"):
 			e.hedged = true
@@ -796,7 +796,7 @@ static func wave(s: Dictionary) -> void:
 				Siege.grow_tower(s, s.slots[i], 1.0)
 			if s.back[i] != null and not Siege.is_monument(s, s.back[i].card.name):
 				s.back[i].grows = true
-				s.back[i].grow = J.nn(s.back[i].get("grow"), 0.0) + 1.0
+				s.back[i].grow = s.back[i].get("grow", 0.0) + 1.0
 
 
 ## Does the turret or Trap on this pad stand close to Nye?

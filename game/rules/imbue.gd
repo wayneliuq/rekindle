@@ -84,7 +84,7 @@ static func begin(s: Dictionary, to: float) -> void:
 	var show: Array = []
 	while show.size() < _fuse(to)[2] and pool:
 		var id: String = pool.pop_at(int(s.r.pick(pool.size())))
-		if J.g(Spoils.HEIR[id], "down") and show.any(func(x): return J.g(Spoils.HEIR[x], "down")): continue
+		if Spoils.HEIR[id].get("down") and show.any(func(x): return J.g(Spoils.HEIR[x], "down")): continue
 		show.append(id)
 	if show: s.sp.picks = s.sp.picks.filter(func(p): return p.from != "hoard")
 	s.sp.skip = { "to": to, "relics": show, "take": mini(take, show.size()), "cards": roll(s, to), "pick": many(to), "x": strength(to), "fresh": 1 }
@@ -93,7 +93,7 @@ static func begin(s: Dictionary, to: float) -> void:
 
 ## What the player still has to choose after the skip, or nothing.
 static func waiting(s: Dictionary) -> Dictionary:
-	return J.nn(s.sp.get("skip"), {})
+	return s.sp.get("skip", {})
 
 
 static func _tidy(s: Dictionary) -> void:
@@ -120,7 +120,7 @@ static func relic_name(ids: Array) -> String:
 
 ## The relics of this siege as they are listed: the fused ones are one.
 static func listed(s: Dictionary) -> Array:
-	var one: Array = J.arr(s.sp.get("fused"))
+	var one: Array = s.sp.get("fused", [])
 	var out := []
 	for id in s.sp.heirs:
 		if not id in one: out.append([id])
@@ -130,17 +130,17 @@ static func listed(s: Dictionary) -> Array:
 
 # ---------------- the card ----------------
 static func kind(s: Dictionary, name: String) -> String:
-	return J.nn(J.g(Siege.fx_of(s, name), "k"), "")
+	return Siege.fx_of(s, name).get("k", "")
 
 
 ## Cards that are worth the strength: those Temper changes, but no Seeds, Monuments and fused cards, and no spell that leaves the deck,
 ## lasts for waves or works once a wave.
 static func good(s: Dictionary, name: String) -> bool:
 	var fx = Siege.fx_of(s, name)
-	if fx == null or Fusion.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or Words.tempers(s, name).is_empty(): return false
+	if fx.is_empty() or Fusion.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or Words.tempers(s, name).is_empty(): return false
 	if fx.k == "turret": return not fx.get("sow")
 	if fx.k == "fort": return not Siege.is_monument(s, name)
-	return not ["fuse", "spent", "once", "field", "next"].any(func(k): return J.t(fx.get(k)))
+	return not ["fuse", "spent", "once", "field", "next"].any(func(k): return fx.get(k))
 
 
 ## Can this card use the power?
@@ -157,7 +157,7 @@ static func fits(s: Dictionary, name: String, id: String) -> bool:
 
 ## Three cards of the deck, a turret, a spell and a Trap if it has them, each with powers to choose from.
 static func roll(s: Dictionary, to: float, not_ := []) -> Array:
-	var all: Array = J.once(J.cat([s.deck, s.discard, s.hand]).map(func(c): return c.name)).filter(func(n): return good(s, n))
+	var all: Array = J.once((s.deck + s.discard + s.hand).map(func(c): return c.name)).filter(func(n): return good(s, n))
 	all.sort()  # the same cards come whatever order the deck has
 	all = Siege.shuffle(s, all)
 	all = all.filter(func(n): return not n in not_) + all.filter(func(n): return n in not_)
@@ -184,7 +184,7 @@ static func can_refresh(s: Dictionary) -> bool:
 	var w := waiting(s)
 	if not w or not w.fresh: return false
 	var now: Array = w.cards.map(func(c): return c.name)
-	return J.cat([s.deck, s.discard, s.hand]).any(func(c): return not c.name in now and good(s, c.name))
+	return (s.deck + s.discard + s.hand).any(func(c): return not c.name in now and good(s, c.name))
 
 
 ## The card as it will be, from the one in the deck.

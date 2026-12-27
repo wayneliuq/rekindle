@@ -54,7 +54,7 @@ func _run() -> void:
 	play._on_hud("level")
 	await shot("battle-explain", play.tip)
 	play.tip.close()
-	Spoils.offer_spoils(play.s, "boss", 10.0, "Skerrow")
+	Spoils.offer_spoils(play.s, "boss", 10.0)
 	play._show_bonus()
 	await shot("battle-bonus", play.sheet)
 	play.s.sp.picks.clear()

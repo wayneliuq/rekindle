@@ -122,6 +122,6 @@ static func swap(d: Dictionary, id: String) -> void:
 ## A new siege starts with them, as if each had been found before the first wave.
 static func bring(s: Dictionary, ids: Array) -> void:
 	for id in ids:
-		if not Spoils.HEIR_FX.has(id) or s.sp.heirs.has(id): continue
+		if not Spoils.HEIR.has(id) or s.sp.heirs.has(id): continue
 		s.sp.heirs.append(id)
-		Spoils.HEIR_FX[id].call(s.eff)
+		Spoils.put_on(s.eff, id)

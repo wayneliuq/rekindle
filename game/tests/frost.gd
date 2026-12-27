@@ -30,7 +30,7 @@ func give(s: Dictionary, card: String, on = null) -> bool:
 	s.mana = 99.0
 	if on == null: return Siege.play(s, 0)
 	if J.g(Siege.fx_of(s, card), "k") != "spell": return Siege.play(s, 0, float(on))
-	return Siege.play(s, 0, null, Siege.ep(s, s.enemies[0]) if J.g(Siege.fx_of(s, card), "aim") else null)
+	return Siege.play(s, 0, -1.0, Siege.ep(s, s.enemies[0]) if J.g(Siege.fx_of(s, card), "aim") else null)
 
 
 func put(s: Dictionary, card: String) -> int:

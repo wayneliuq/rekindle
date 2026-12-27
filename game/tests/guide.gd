@@ -169,7 +169,7 @@ func _run() -> void:
 	play.castle.close()
 	# spoils explain themselves on their own page
 	s.sp.cfg = Spoils.spoil_cfg(play.d) if Spoils.spoil_cfg(play.d) else { "owned": play.d.meta.owned, "heirs": [], "flasks": false }
-	Spoils.offer_spoils(s, "boss", 10.0, "Skerrow")
+	Spoils.offer_spoils(s, "boss", 10.0)
 	play._show_bonus()
 	await frames(10)
 	var tags: Array = play.sheet.find_children("*", "Tag", true, false)

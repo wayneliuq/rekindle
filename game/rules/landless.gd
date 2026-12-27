@@ -54,13 +54,13 @@ static func goal(s: Dictionary, foes: Array) -> Dictionary:
 			if i >= 0: return beside(s, i)
 	if foes.is_empty(): return post
 	var next: Dictionary = foes.reduce(func(a, b): return b if b.y < a.y else a)
-	var path: float = J.nn(next.get("path"), 0.0)
+	var path: float = next.get("path", 0.0)
 	return { "path": path, "at": Heroes._beside(s, path, clampf(minf(Heroes.front(s) - 4.0, next.y - Heroes.AWAY), Heroes.POST[s.heroId], Heroes.LIMIT)) }
 
 
 static func tick(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	Heroes._pressed(s, foes, dt)
-	var boss = J.find(foes, func(e): return J.t(e.get("boss")))
+	var boss = J.find(foes, func(e): return e.get("boss"))
 	if boss != null and not s.hero.get("last") and Heroes.has(s, s.heroId, 5) and s.heroId != "marl":
 		s.hero.last = _boss_comes(s, boss, foes, g)
 	match s.heroId:
@@ -292,7 +292,7 @@ static func _pocket(s: Dictionary) -> void:
 	if s.hand.size() >= s.handMax:
 		s.discard.append(c)
 		return
-	if Heroes.has(s, "dace", 1): c.disc = J.nn(c.get("disc"), 0.0) + 1.0  # Deep Pockets
+	if Heroes.has(s, "dace", 1): c.disc = c.get("disc", 0.0) + 1.0  # Deep Pockets
 	s.hand.append(c)
 
 

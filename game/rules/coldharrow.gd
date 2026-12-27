@@ -66,7 +66,7 @@ static func skills(s: Dictionary) -> void:
 	for e in s.enemies:
 		if e.get("down") != null and s.t - e.down >= PULLED: _pulled_up(s, e)
 	for e in Siege.alive(s):
-		if not e.get("boss") or Frost.frozen(s, e) or s.t < J.nn(e.get("skillT"), 0.0): continue
+		if not e.get("boss") or Frost.frozen(s, e) or s.t < e.get("skillT", 0.0): continue
 		match e.boss:
 			"The Cage":
 				e.skillT = s.t + LIFT

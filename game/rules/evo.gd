@@ -294,7 +294,7 @@ static func boot() -> void:
 			Cards.RANKED[form.name] = Fire.cards.get(b, Cards.RANKED[b]).map(func(fx): return _changed(fx, form))
 			Cards.FX[form.name] = Cards.RANKED[form.name][0]
 			if Cards.RANK_COST.has(b): Cards.RANK_COST[form.name] = Cards.RANK_COST[b]
-			for kind in [Siege.WALLS, Siege.LOW]: if kind.has(b): J.put(kind, form.name, true)
+			for kind in [Siege.WALLS, Siege.LOW]: if kind.has(b): kind[form.name] = true
 			var card: Dictionary = Cards.CARD[b].duplicate(true)
 			card.merge({ "name": form.name, "token": true, "starter": false, "form": b, "say": form.say }, true)
 			Cards.CARD[form.name] = card
@@ -303,11 +303,11 @@ static func boot() -> void:
 static func _changed(fx: Dictionary, form: Dictionary) -> Dictionary:
 	fx = fx.duplicate(true)
 	for k in form.get("set", {}): fx[k] = form.set[k]
-	for k in form.get("mul", {}): fx[k] = J.nn(fx.get(k), ELSE.get(k)) * form.mul[k]
-	for k in form.get("add", {}): fx[k] = J.nn(fx.get(k), 0.0) + form.add[k]
+	for k in form.get("mul", {}): fx[k] = fx.get(k, ELSE.get(k)) * form.mul[k]
+	for k in form.get("add", {}): fx[k] = fx.get(k, 0.0) + form.add[k]
 	for k in form.get("plus", {}):
-		var on: Dictionary = J.nn(fx.get(k), {}).duplicate()
-		for st in form.plus[k]: on[st] = J.nn(on.get(st), 0.0) + form.plus[k][st]
+		var on: Dictionary = fx.get(k, {}).duplicate()
+		for st in form.plus[k]: on[st] = on.get(st, 0.0) + form.plus[k][st]
 		fx[k] = on
 	return fx
 
@@ -355,13 +355,13 @@ static func evolve(s: Dictionary, pad: int, which: int) -> bool:
 	if up: Siege.un_fort(s, on)  # the fortress health it gives is taken back at the old strength and given at the new one
 	if not on.card.get("sprout"): on.card.sprout = on.card.name
 	on.card.name = form.name
-	on.card["pow"] = J.nn(on.card.get("pow"), 1.0) * J.nn(Cards.FX[form.name].get("evoPow"), 1.0)
+	on.card.pow = on.card.get("pow", 1.0) * Cards.FX[form.name].get("evoPow", 1.0)
 	if trap:
 		if up: Siege.wall_up(s, on)
 		Siege.forts_changed(s)
 	else:
 		Siege.rehp(s, on)
-		on.hp = on["max"]
+		on.hp = on.max
 	Ledger.note(s.led, "evolve")
 	s.fx.append({ "e": "evolve", "pad": pad, "name": form.name })
 	return true
@@ -372,7 +372,7 @@ static func as_form(s: Dictionary, pad: int, which: int, read: Callable) -> Vari
 	var row: Array = s.back if s.slots[pad] == null else s.slots
 	var on: Dictionary = row[pad]
 	var form: String = FORMS[on.card.name][which].name
-	row[pad] = J.mix([on, { "card": J.mix([on.card, { "name": form, "pow": J.nn(on.card.get("pow"), 1.0) * J.nn(Cards.FX[form].get("evoPow"), 1.0) }]) }])
+	row[pad] = J.mix([on, { "card": J.mix([on.card, { "name": form, "pow": on.card.get("pow", 1.0) * Cards.FX[form].get("evoPow", 1.0) }]) }])
 	var out = read.call()
 	row[pad] = on
 	return out

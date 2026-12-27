@@ -116,7 +116,7 @@ func stokes() -> void:
 		run(s, 0.5)
 		s.hand = [Siege.inst(s, card)]
 		s.mana = 99.0
-		ok("%s is played" % card, Siege.play(s, 0, null, null, { "mode": 0.0 }) if card == "Stoker's Choice" else Siege.play(s, 0))
+		ok("%s is played" % card, Siege.play(s, 0, -1.0, null, { "mode": 0.0 }) if card == "Stoker's Choice" else Siege.play(s, 0))
 		ok("%s: every fire at its hottest" % card, s.stoke > 0.0 and Fire.heat(s, s.enemies[0]) == 5.0)
 		run(s, 0.1)
 		ok("%s: and stays so" % card, Fire.heat(s, s.enemies[0]) == 5.0)

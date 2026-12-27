@@ -101,7 +101,7 @@ static func strength(s: Dictionary, i: int, t: Dictionary) -> float:
 ## Can this siege have it at all? "" or the reason why not.
 static func why_not(id: String, deck: Array, hero: bool) -> String:
 	if id == "star" and not hero: return "No hero has joined you yet"
-	if id == "smith" and not deck.any(func(n): return J.g(Cards.CARD.get(n), "type") == "Equip"): return "Your deck has no Equips"
+	if id == "smith" and not deck.any(func(n): return Cards.CARD.get(n, {}).get("type") == "Equip"): return "Your deck has no Equips"
 	return ""
 
 
@@ -143,7 +143,7 @@ static func down(s: Dictionary, e: Dictionary) -> bool:
 
 ## Nothing can hit it, and nothing can dig it out as it could a Burrowing one.
 static func away(s: Dictionary, e: Dictionary) -> bool:
-	return J.t(e.get("gone")) or down(s, e)
+	return e.get("gone") or down(s, e)
 
 
 ## What is left of an enemy, 1 to 0, for the bar of the wave.
@@ -332,7 +332,7 @@ static func twin_pad(s: Dictionary, at: Dictionary, but := -1) -> int:
 
 
 static func _twinned(s: Dictionary, name: String) -> bool:
-	return on(s, "twins") and not J.g(Siege.fx_of(s, name), "devour")
+	return on(s, "twins") and not Siege.fx_of(s, name).get("devour")
 
 
 ## Before a card is dropped on pad i, or on a building place that is still shut: where the twin would stand, or -1.

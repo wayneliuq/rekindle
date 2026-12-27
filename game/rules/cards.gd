@@ -1,16 +1,12 @@
 class_name Cards
-# Card behaviour for the prototype: the text lives in ../data/cards.json, the numbers the battle
-# needs live here, one row per card. Collection 1 (Vaelbrine), 2 (Vulkrave) 3 (Thornmarch: The Long Furrow)
-# and 4 (Coldharrow: Deep Seam).
+# What each card does in a siege, one row per card and per rank. Its text, cost and element are in data/cards.json.
 
 static var FX: Dictionary
 ## Realms in order; a card's collection is the realm it comes with.
 static var REALMS: Array
 static var CARDS: Array
 static var CARD: Dictionary
-## The starter deck (30 cards, Appendix A ★): 17 commons, two copies each, except: three of Spray Tower, Water Cannon
-##  and Tide Lens; one of Lock Keeper, Floodgate, Stone Wall, Iron Sights, Tidewash, Undertow and Rain of Arrows.
-##  That makes 9 turrets, 4 forts, 4 equips, 13 spells, with two setup + payoff pairs (Soak → Riptide, Drag → Drowning Pull).
+## The starter deck: two copies of each starter card where this names no other number.
 static var STARTER_COPIES: Dictionary
 static var STARTER_DECK: Array
 ## The element whose cards build Affinity (Neutral never does).
@@ -68,7 +64,7 @@ static func boot() -> void:
 		"Watch Fire": { "k": "fort", "sign": "swift", "monument": true, "last": 7.0, "watchFire": true },
 		"Mana Well": { "k": "fort", "monument": true, "last": 14.0, "manaWell": true, "wellEvery": 5.0 },
 		"Royal Banner": { "k": "fort", "monument": true, "last": 14.0, "banner": 0.3 },
-		# new Traps: every enemy sign gets two Traps per realm
+		# Traps: every enemy sign gets two Traps per realm
 		"Reef Spikes": { "k": "fort", "sign": "armour", "arm": 1.0, "last": 5.0, "spikes": 700.0, "burstOn": { "soak": 2.0 } },
 		"Mantlet": { "k": "fort", "sign": "ranged", "monument": true, "last": 9.0, "mantlet": 0.5 },
 		"Harpoon Pit": { "k": "fort", "sign": "elite", "arm": 2.0, "last": 7.0, "spikes": 2600.0, "single": true },
@@ -113,7 +109,7 @@ static func boot() -> void:
 		"Quarry Wall": { "k": "fort", "sign": "ranged", "arm": 2.0, "last": 9.0, "quarry": 0.08 },
 		"Slag Pit": { "k": "fort", "sign": "armour", "arm": 1.0, "last": 5.0, "spikes": 700.0, "burstOn": { "burn": 3.0 } },
 		"Kiln Pit": { "k": "fort", "sign": "elite", "arm": 2.0, "last": 7.0, "spikes": 2600.0, "single": true, "burstOn": { "burn": 4.0 } },
-		# ---------------- collection 3: Thornmarch, The Long Furrow (earth, 2026-12-21) ----------------
+		# ---------------- collection 3: Thornmarch (earth) ----------------
 		# Earth turrets start about 20% weaker than other turrets of their cost, because they Grow (+N.growPer a wave)
 		"Bramble Post": { "k": "turret", "range": 3.0, "dmg": 6.0, "sps": 4.0, "hit": "single", "grows": true, "on": { "thorns": 1.0 } },
 		"Thornback": { "k": "turret", "range": 2.0, "dmg": 13.0, "sps": 1.0, "hit": "single", "grows": true, "hpMult": 3.0, "taunt": true, "strikeOn": { "thorns": 2.0 } },
@@ -146,7 +142,7 @@ static func boot() -> void:
 		"Fallow Field": { "k": "spell", "fallow": 2.0 },
 		"Flare Rocket": { "k": "spell", "front": 5.0, "dmg": 70.0, "unburrow": true },
 		"Farmer's Almanac": { "k": "spell", "draw": 2.0, "spent": true },
-		# ---------------- new spells ----------------
+		# ---------------- spells ----------------
 		# Rising Tide
 		"Squall": { "k": "spell", "field": { "walkOn": { "soak": 1.0 } } },
 		"Backwash": { "k": "spell", "front": 5.0, "dmg": 120.0, "on": { "undertow": 1.0 }, "recall": "lastWater" },
@@ -191,7 +187,7 @@ static func boot() -> void:
 		"Furrow Mine": { "k": "fort", "sign": "armour", "arm": 1.0, "last": 5.0, "grows": true, "spikes": 900.0, "burrowX": 3.0 },
 		"Seed Vault": { "k": "fort", "monument": true, "last": 12.0, "seedVault": 2.0 },
 		"Lookout Post": { "k": "fort", "monument": true, "last": 9.0, "lookout": 0.15 },
-		# ---------------- powerhouses (2026-12-25): a deck is built around each ----------------
+		# ---------------- powerhouses: a deck is built around each ----------------
 		"Abyssal Harpoon": { "k": "equip", "bite": 0.01 },
 		"Moonwheel": { "k": "fort", "monument": true, "last": 14.0, "moon": 8.0 },
 		"Grand Muster": { "k": "spell", "all": true, "muster": 60.0, "spent": true },
@@ -318,9 +314,11 @@ static func boot() -> void:
 	}
 	REALMS = ["vaelbrine", "vulkrave", "thornmarch", "coldharrow"]
 	CARDS = J.data("cards.json").filter(func(c): return REALMS.has(c.collection) or c.get("hero"))
-	CARD = J.from_entries(CARDS.map(func(c): return [c.name, c]))
+	for c in CARDS: CARD[c.name] = c
 	STARTER_COPIES = { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Lock Keeper": 1.0, "Floodgate": 1.0, "Stone Wall": 1.0, "Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }
-	STARTER_DECK = J.flat(CARDS.filter(func(c): return c.get("starter") and (c.collection == "vaelbrine")).map(func(c): return J.fill(J.blank((STARTER_COPIES.get(c.name) if STARTER_COPIES.get(c.name) != null else 2.0)), c.name)))
+	for c in CARDS:
+		if c.get("starter") and c.collection == "vaelbrine":
+			for i in STARTER_COPIES.get(c.name, 2.0): STARTER_DECK.append(c.name)
 	AFF_ELEMENTS = ["Water", "Fire", "Earth"]
 	RANK_FX = {
 		"Spray Tower": [{ "range": 3.0, "dmg": 10.0 }, { "pulse": { "every": 5.0, "splash": true, "on": { "soak": 1.0, "drag": 2.0 } } }],
@@ -376,7 +374,7 @@ static func boot() -> void:
 		"Watch Fire": [{ "watchPct": 3.0 }, { "watchReach": 50.0, "last": 12.0 }],
 		"Mana Well": [{ "wellEvery": 4.0 }, { "wellEvery": 3.0 }],
 		"Royal Banner": [{ "banner": 0.45 }, { "bannerEquips": true }],
-		# Vulkrave equips, spells and Traps (these replaced the ×1.5 / ×2 stand-ins)
+		# Vulkrave equips, spells and Traps
 		"Ember Coil": [{ "on": { "burn": 2.0 } }, { "vsBurn": 0.1 }],
 		"Heat Sink": [{ "mult": 1.25 }, { "heatStart": true }],
 		"Fused Glass": [{ "pierce": 4.0 }, { "on": { "scorch": 2.0 } }],
@@ -409,7 +407,7 @@ static func boot() -> void:
 		"Mantlet": [{ "mantlet": 0.65 }, { "last": 14.0 }],
 		"Harpoon Pit": [{ "rp": 1.5 }, { "spikesBoss": 2.0 }],
 		"Sinking Sand": [{ "last": 10.0 }, { "rp": 1.5 }],
-		# Thornmarch (The Long Furrow, 2026-12-21)
+		# Thornmarch
 		"Bramble Post": [{ "dmg": 7.0 }, { "on": { "thorns": 2.0 } }],
 		"Thornback": [{ "hpMult": 4.0 }, { "fallPatch": 3.0 }],
 		"Stone Sling": [{ "range": 6.0 }, { "on": { "seeded": 1.0 } }],
@@ -446,7 +444,7 @@ static func boot() -> void:
 		"Furrow Mine": [{ "rp": 1.5 }, { "burstOn": { "thorns": 2.0 } }],
 		"Seed Vault": [{ "seedVault": 1.0 }, {}],
 		"Lookout Post": [{ "lookout": 0.25 }, { "lookR": 2.0 }],
-		# new spells (2026-12-21)
+		# spells
 		"Squall": [{ "field": { "walkOn": { "soak": 2.0 } } }, { "field": { "walkOn": { "soak": 2.0, "drag": 1.0 } } }],
 		"Backwash": [{ "dmg": 160.0 }, { "recallDisc": 1.0 }],
 		"Pearl Diver": [{ "dig": 5.0 }, {}],
@@ -647,22 +645,18 @@ static func boot() -> void:
 		"Hazard Pay": [null, 0.0],
 	}
 	RANKED = {}
-	for name in J.keys(FX):
-		var base = FX.get(name)
-		var t1_ = RANK_FX.get(name) if RANK_FX.get(name) != null else [{}, {}]
-		var p2 = J.at(t1_, 0)
-		var p3 = J.at(t1_, 1)
-		var r2: Dictionary = J.mix([base, p2])
-		var r3: Dictionary = J.mix([r2, p3])
-		RANKED[name] = [base, r2, r3]
+	for name in FX:
+		var more: Array = RANK_FX.get(name, [{}, {}])
+		var second := J.lay([FX[name], more[0]])
+		RANKED[name] = [FX[name], second, J.lay([second, more[1]])]
 
 
-static func tide_choice(dmg: float, seek_disc = null) -> Array:
-	return [{ "label": "Take a Water turret from your deck", "seek": { "k": "turret", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Take a Water spell from your deck", "seek": { "k": "spell", "el": "Water" }, "seekDisc": seek_disc }, { "label": ("Every Soaked enemy: " + J.s(dmg) + " damage"), "all": true, "soakedOnly": true, "dmg": dmg }]
+static func tide_choice(dmg: float, seek_disc := 0.0) -> Array:
+	return [{ "label": "Take a Water turret from your deck", "seek": { "k": "turret", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Take a Water spell from your deck", "seek": { "k": "spell", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Every Soaked enemy: " + J.s(dmg) + " damage", "all": true, "soakedOnly": true, "dmg": dmg }]
 
 
-static func stoke_choice(dmg: float, seek_disc = null) -> Array:
-	return [{ "label": "Stoke 3× your next card", "stoke": true }, { "label": "Take a Fire turret from your deck", "seek": { "k": "turret", "el": "Fire" }, "seekDisc": seek_disc }, { "label": ("Every Burning enemy: " + J.s(dmg) + " damage"), "all": true, "burningOnly": true, "dmg": dmg }]
+static func stoke_choice(dmg: float, seek_disc := 0.0) -> Array:
+	return [{ "label": "Stoke 3× your next card", "stoke": true }, { "label": "Take a Fire turret from your deck", "seek": { "k": "turret", "el": "Fire" }, "seekDisc": seek_disc }, { "label": "Every Burning enemy: " + J.s(dmg) + " damage", "all": true, "burningOnly": true, "dmg": dmg }]
 
 
 static func hedge_choice(hp: float, thorns: float) -> Array:
@@ -675,7 +669,7 @@ static func req_choice(seek_disc: float) -> Array:
 
 ## The cards of the first n realms (packs, the offer and the deck only show realms you've reached).
 static func cards_in(realms: float) -> Array:
-	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (REALMS.find(c.collection) < realms)))
+	return CARDS.filter(func(c): return not c.get("token") and not c.get("hero") and REALMS.find(c.collection) < realms)
 
 
 ## The cards that come with a hero who is bought.
@@ -685,13 +679,13 @@ static func of_hero(id: String) -> Array:
 
 ## Does a card count as this element (a fused card can count as two)?
 static func has_el(name: String, el: String) -> bool:
-	return (J.g(CARD.get(name), "element") == el) or (J.g(CARD.get(name), "element2") == el)
+	return CARD.get(name, {}).get("element") == el or CARD.get(name, {}).get("element2") == el
 
 
 ## What a card looks and sounds like. Coldharrow's cards are Water, but of ice.
 static func look(name: String) -> String:
 	var c = CARD.get(name)
-	return "Frost" if J.g(c, "collection") == "coldharrow" and J.g(c, "element") == "Water" else element_of(name)
+	return "Frost" if c.get("collection") == "coldharrow" and c.get("element") == "Water" else element_of(name)
 
 
 static func is_water(name: String) -> bool:
@@ -699,30 +693,27 @@ static func is_water(name: String) -> bool:
 
 
 static func element_of(name: String) -> String:
-	return J.nn(J.g(CARD.get(name), "element"), "Neutral")
+	return CARD.get(name, {}).get("element", "Neutral")
 
 
 ## A damage spell: it hits for damage itself, over time (rain) or per Affinity (what Standing Orders holds back).
 static func deals_damage(f) -> bool:
-	return (J.g(f, "k") == "spell") and (not (not ((f.get("dmg") or (f.get("rain") != null)) or f.get("perAff") or f.get("muster"))))
+	return f.get("k") == "spell" and (f.get("dmg") or f.get("rain") or f.get("perAff") or f.get("muster"))
 
 
-# ---------------- ranks (SPEC Appendix C) ----------------
+# ---------------- ranks ----------------
 ## A card's behaviour at a rank (1 to 3).
-static func ranked_fx(name: String, rank = null):
-	if rank == null: rank = 1.0
-	return J.nnf(J.at(Fire.cards[name] if Fire.cards.has(name) else RANKED.get(name), (maxf(1.0, minf(3.0, rank)) - 1.0)), func(): return FX.get(name))
+static func ranked_fx(name: String, rank := 1.0):
+	var ranks = Fire.cards.get(name, RANKED.get(name))
+	return ranks[clampf(rank, 1.0, 3.0) - 1.0] if ranks else FX.get(name)
 
 
 ## A card's printed cost at a rank.
-static func ranked_cost(name: String, rank = null):
-	if rank == null: rank = 1.0
-	var base = J.g(CARD.get(name), "cost")
-	if (J.eq(base, "X")) or (base == null):
+static func ranked_cost(name: String, rank := 1.0):
+	var base = CARD.get(name, {}).get("cost")
+	if base == null or base is String:
 		return base
-	var c = RANK_COST.get(name)
-	if not (c != null):
-		return base
-	return J.nn(((J.at(c, 1.0) if J.at(c, 1.0) != null else J.at(c, 0.0)) if (rank >= 3.0) else (J.at(c, 0.0) if (rank >= 2.0) else null)), base)
-
-
+	var out = base
+	for cost in RANK_COST.get(name, []).slice(0, maxi(0, int(rank) - 1)):
+		if cost != null: out = cost
+	return out

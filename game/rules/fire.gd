@@ -30,7 +30,7 @@ static func boot() -> void:
 		cards[name] = []
 		for r in 3:
 			more.merge(NOW[name][r], true)
-			cards[name].append(J.mix([Cards.RANKED[name][r], more]))
+			cards[name].append(J.lay([Cards.RANKED[name][r], more]))
 
 
 ## Fire strips armour: Pierce shots pass through an Armoured enemy that burns.

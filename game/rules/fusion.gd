@@ -1,161 +1,163 @@
 class_name Fusion
-# Fusion: any two cards become one card, by one rule per pair of card types. A fused card is an
-# ordinary card whose name says what it is made of ("Spray Tower + Undertow · Water Fusion"): its behaviour, cost, text and element are
-# worked out from its two parts and registered under that name, so the rest of the sim reads it like any other card, and a save only
-# has to keep the name.
+# Fusion: any two cards become one card, by one rule per pair of card types. A fused card is an ordinary card whose name says what
+# it is made of ("Spray Tower + Undertow · Water Fusion"): its behaviour, cost, text and element are worked out from its parts and
+# registered under that name, so the rules read it like any other card, and a save only has to keep the name.
 
-static var JOIN: String
-static var BY: String
-## Which of the two leads: it gives the fused card its type (a turret, then a Trap, then an equip, then a spell; the dearer on a tie).
-static var LEAD: Dictionary
-static var HIT: Array
-
-static var _ready := false
-## Fills the tables above. J.boot() calls each file once, in order.
-static func boot() -> void:
-	if _ready: return
-	_ready = true
-	JOIN = " + "
-	BY = " · "
-	LEAD = { "turret": 0.0, "fort": 1.0, "equip": 2.0, "spell": 3.0 }
-	HIT = ["single", "pierce", "multi", "splash", "bigsplash"]
+const JOIN := " + "
+const BY := " · "
+## Which of the two leads: it gives the fused card its type (the dearer one leads when they are alike).
+const LEAD := { "turret": 0.0, "fort": 1.0, "equip": 2.0, "spell": 3.0 }
+const HIT := ["single", "pierce", "multi", "splash", "bigsplash"]  ## the wider shot stays
 
 
 static func is_fused(name: String) -> bool:
 	return name.contains(BY) and name.contains(JOIN)
 
 
-## The two parts and the Fuse spell of a fused card's name.
+## The two parts and the Fuse spell of a fused card's name, null for any other card.
 static func parts_of(name: String):
 	if not is_fused(name):
 		return null
-	var t1_ = J.split(name, BY)
-	var pair = J.at(t1_, 0)
-	var by = J.at(t1_, 1)
-	var t2_ = J.split(pair, JOIN)
-	var a = J.at(t2_, 0)
-	var b = J.at(t2_, 1)
-	return { "a": a, "b": b, "by": by }
+	var at := name.find(BY)
+	var pair := name.left(at).split(JOIN)
+	return { "a": pair[0], "b": pair[1], "by": name.substr(at + BY.length()) }
 
 
 ## Whether a Fuse spell's fused card is used once, then gone for the siege.
 static func fused_is_spent(by: String) -> bool:
 	var f = Cards.FX.get(by)
-	return not (((J.g(f, "k") == "spell") and (f.get("fuse") != null)) and (f.get("fuse").spends != "card"))
+	return f.get("k") != "spell" or f.get("fuse") == null or f.fuse.spends == "card"
 
 
-static func add_on(a = null, b = null) -> Dictionary:
-	if a == null: a = {}
-	if b == null: b = {}
-	var out: Dictionary = J.mix([a])
-	for k in J.keys(b):
-		out[k] = maxf((out.get(k) if out.get(k) != null else 0.0), b.get(k))
+## Both lists of statuses in one, the higher stack of each.
+static func add_on(a, b) -> Dictionary:
+	var out: Dictionary = a.duplicate() if a != null else {}
+	if b != null:
+		for k in b: out[k] = maxf(out.get(k, 0.0), b[k])
 	return out
 
 
 ## Turret + turret: both damages (per second, so a slow and a fast one add up), both shot effects, the longer range, both healths.
 static func merge_turrets(a: Dictionary, b: Dictionary, ca: float, cb: float) -> Dictionary:
-	var ra: float = a.get("rp") if a.get("rp") != null else 1.0
-	var rb: float = b.get("rp") if b.get("rp") != null else 1.0
+	var ra: float = a.get("rp", 1.0)
+	var rb: float = b.get("rp", 1.0)
 	var sps: float = maxf(a.sps, b.sps)
-	var sum: Callable = func(k: String): return ({ k: (((a.get(k) if a.get(k) != null else 0.0) * ra) + ((b.get(k) if b.get(k) != null else 0.0) * rb)) } if a.get(k) or b.get(k) else {})
-	var hit: String = a.hit if (HIT.find(a.hit) >= HIT.find(b.hit)) else b.hit
-	var on: Dictionary = add_on(a.get("on"), b.get("on"))
-	return J.mix([b, a, {
-		"rp": 1.0,
-		"dmg": ((((a.dmg * ra) * a.sps) + ((b.dmg * rb) * b.sps)) / float(sps)),
-		"sps": sps,
-		"hit": hit,
-		"range": maxf((a.get("range") if a.get("range") != null else 3.0), (b.get("range") if b.get("range") != null else 3.0)),
-		"hpMult": ((((ca + 1.0) * (a.get("hpMult") if a.get("hpMult") != null else 1.0)) + ((cb + 1.0) * (b.get("hpMult") if b.get("hpMult") != null else 1.0))) / float((maxf(ca, cb) + 1.0))),
-	}, ({ "pierce": maxf((a.get("pierce") if a.get("pierce") != null else 0.0), (b.get("pierce") if b.get("pierce") != null else 0.0)) } if a.get("pierce") or b.get("pierce") else {}), ({ "multi": maxf((a.get("multi") if a.get("multi") != null else 0.0), (b.get("multi") if b.get("multi") != null else 0.0)) } if a.get("multi") or b.get("multi") else {}), sum.call("perAff"), sum.call("perBurn"), ({ "on": on } if J.keys(on).size() else {}), ({ "strikeOn": add_on(a.get("strikeOn"), b.get("strikeOn")) } if (a.get("strikeOn") != null) or (b.get("strikeOn") != null) else {}), {
-		"grow": null,
-		"hitGrow": null,
-	}, ({ "grows": true } if a.get("hitGrow") or b.get("hitGrow") else {})])
+	var out: Dictionary = b.merged(a, true)
+	out.rp = 1.0
+	out.dmg = (a.dmg * ra * a.sps + b.dmg * rb * b.sps) / sps
+	out.sps = sps
+	out.hit = a.hit if HIT.find(a.hit) >= HIT.find(b.hit) else b.hit
+	out.range = maxf(a.get("range", 3.0), b.get("range", 3.0))
+	out.hpMult = ((ca + 1.0) * a.get("hpMult", 1.0) + (cb + 1.0) * b.get("hpMult", 1.0)) / (maxf(ca, cb) + 1.0)
+	for k in ["pierce", "multi"]:
+		if a.get(k) or b.get(k): out[k] = maxf(a.get(k, 0.0), b.get(k, 0.0))
+	for k in ["perAff", "perBurn"]:
+		if a.get(k) or b.get(k): out[k] = a.get(k, 0.0) * ra + b.get(k, 0.0) * rb
+	var on := add_on(a.get("on"), b.get("on"))
+	if on: out.on = on
+	if a.get("strikeOn") != null or b.get("strikeOn") != null: out.strikeOn = add_on(a.get("strikeOn"), b.get("strikeOn"))
+	out.erase("grow")
+	out.erase("hitGrow")
+	if a.get("hitGrow") or b.get("hitGrow"): out.grows = true
+	return out
 
 
-static func num(c) -> float:
-	return c if J.is_type(c, "number") else 3.0
+## A cost as a number: an X counts as 3.
+static func num(cost) -> float:
+	return cost if cost is float else 3.0
 
 
 ## Make sure a fused card exists: registers its behaviour and its card (at the parts' ranks) and returns its name.
 static func define_fusion(name: String, ranks = null) -> String:
-	if ranks == null: ranks = {}
 	var p = parts_of(name)
-	if not (p != null):
+	if p == null:
 		return name
-	var a = p.get("a")
-	var b = p.get("b")
-	var rk: Callable = func(n: String): return J.nn(ranks.get(Evo.base(n)), 1.0)
-	var fa = Cards.ranked_fx(a, rk.call(a))
-	var fb = Cards.ranked_fx(b, rk.call(b))
-	if (not (fa != null)) or (not (fb != null)):
+	var parts := []
+	for n in [p.a, p.b]:
+		var rank: float = ranks.get(Evo.base(n), 1.0) if ranks != null else 1.0
+		parts.append({ "name": n, "fx": Cards.ranked_fx(n, rank), "cost": num(Cards.ranked_cost(n, rank)) })
+	if parts[0].fx == null or parts[1].fx == null:
 		return name
-	var ca: float = num(Cards.ranked_cost(a, rk.call(a)))
-	var cb: float = num(Cards.ranked_cost(b, rk.call(b)))
-	if (LEAD.get(fb.k) < LEAD.get(fa.k)) or ((fa.k == fb.k) and (cb > ca)):
-		var t3_ = [b, a]
-		a = t3_[0]
-		b = t3_[1]
-		var t4_ = [fb, fa]
-		fa = t4_[0]
-		fb = t4_[1]
-	var cost_a: float = num(Cards.ranked_cost(a, rk.call(a)))
-	var cost_b: float = num(Cards.ranked_cost(b, rk.call(b)))
-	var fx = null
-	var text = null
-	var once: bool = fused_is_spent(p.by)
-	var sow_a = fa.get("sow") if (fa.k == "turret") else null
-	var sow_b = fb.get("sow") if (fb.k == "turret") else null
-	if (sow_a != null) or (sow_b != null):
-		var s: Dictionary = (sow_a if (sow_a.n >= sow_b.n) else sow_b) if (sow_a != null) and (sow_b != null) else (sow_a if sow_a != null else sow_b)
-		var into: String = define_fusion(((J.join([J.nn(J.g(sow_a, "into"), a), J.nn(J.g(sow_b, "into"), b)], JOIN) + BY) + p.by), ranks)
-		fx = J.mix([(fa if sow_a != null else fb), { "sow": J.mix([s, { "into": into }]) }])
-		text = "In " + J.s(s.n) + (" wave" if s.n == 1.0 else " waves") + ": becomes a fused turret. " + J.rx_replace(Cards.CARD.get(into).text, r" One use per siege\.$", "", false)
-	elif (fa.k == "turret") and (fb.k == "turret"):
-		fx = merge_turrets(fa, fb, cost_a, cost_b)
-		text = "One turret with the damage and shot effects of both " + a + " and " + b + ", and the longer range of the two."
-	elif (fa.k == "turret") and (fb.k == "fort"):
-		fx = J.mix([fa, { "under": b }])
-		text = a + " with " + b + " on the same pad. " + b + " activates at once and lasts as long as the turret stands."
-	elif (fa.k == "turret") and (fb.k == "equip"):
-		fx = J.mix([fa, { "built": b }])
-		text = a + " with " + b + " built in. The effect of " + b + " is doubled."
-	elif fa.k == "turret":
-		fx = J.mix([fa, { "cast": { "name": b, "pow": 0.5 } }])
-		text = a + " that also casts " + b + " once a wave, at half strength."
-	elif (fa.k == "fort") and (fb.k == "fort"):
-		fx = J.mix([fa, { "also": b, "last": maxf((fa.get("last") if fa.get("last") != null else 9.0), (fb.get("last") if fb.get("last") != null else 9.0)), "arm": minf((fa.get("arm") if fa.get("arm") != null else 1.0), (fb.get("arm") if fb.get("arm") != null else 1.0)) }])
-		text = a + " and " + b + " on the same pad. Both last as long as the longer of the two."
-	elif (fa.k == "fort") and (fb.k == "equip"):
-		fx = J.mix([fa, { "gives": b }])
-		text = a + " that also gives the effect of " + b + " to the turrets in range."
-	elif fa.k == "fort":
-		fx = J.mix([fa, { "armNow": true, "cast": { "name": b, "pow": 0.5 } }])
-		text = a + " that activates at once and also casts " + b + " once a wave, at half strength."
-	elif (fa.k == "equip") and (fb.k == "equip"):
-		fx = J.mix([fa, { "also": b }])
-		text = "One equip with the effects of both " + a + " and " + b + "."
-	elif fa.k == "equip":
-		fx = J.mix([fa, { "shotCast": { "name": b, "pow": 0.25, "every": 10.0 } }])
-		text = a + ". Every 10th shot also casts " + b + " at quarter strength."
-	else:
-		var sa: Dictionary = fa
-		var sb: Dictionary = fb
-		var n: float = maxf(J.nn(J.nnf((sa.get("front") if sa.get("front") != null else sa.get("nearest")), func(): return J.g(sa.get("rain"), "front")), 0.0), J.nn(J.nnf((sb.get("front") if sb.get("front") != null else sb.get("nearest")), func(): return J.g(sb.get("rain"), "front")), 0.0))
-		fx = J.mix([{ "k": "spell", "both": [a, b] }, ({ "spent": true } if once else {}), ({ "front": n } if n else ({ "toughest": true } if sa.get("toughest") or sb.get("toughest") else {})), ({ "dmg": ((sa.get("dmg") if sa.get("dmg") != null else 0.0) + (sb.get("dmg") if sb.get("dmg") != null else 0.0)) } if ((sa.get("dmg") if sa.get("dmg") != null else 0.0) + (sb.get("dmg") if sb.get("dmg") != null else 0.0)) else {}), ({ "on": add_on(sa.get("on"), sb.get("on")) } if (sa.get("on") != null) or (sb.get("on") != null) else {})])
-		text = "Casts " + a + " and " + b + " together, and counts as 2 links of the Chain."
-	var all: Array = [Cards.element_of(a), Cards.element_of(b)]
-	var els: Array = J.filteri(all, func(e: String, i: float): return ((e != "Neutral") and (all.find(e) == i)))
-	var card: Dictionary = J.mix([{ "name": name, "collection": Cards.CARD.get(a).collection, "element": (J.at(els, 0.0) if J.at(els, 0.0) != null else "Neutral"), "type": Cards.CARD.get(a).type, "cost": maxf(cost_a, cost_b), "rarity": "Fused", "text": ((text + " One use per siege.") if once else text), "token": true, "fused": [a, b] }, ({ "element2": J.at(els, 1.0) } if J.at(els, 1.0) else {})])
+	var lead: float = LEAD[parts[0].fx.k] - LEAD[parts[1].fx.k]
+	if lead > 0.0 or (lead == 0.0 and parts[1].cost > parts[0].cost):
+		parts.reverse()
+	var a: Dictionary = parts[0]
+	var b: Dictionary = parts[1]
+	var once := fused_is_spent(p.by)
+	var made: Array = _fused_seed(a, b, p.by, ranks) if a.fx.get("sow") != null or b.fx.k == "turret" and b.fx.get("sow") != null else _fused(a, b, once)
+	var els := []
+	for el in [Cards.element_of(a.name), Cards.element_of(b.name)]:
+		if el != "Neutral" and not els.has(el): els.append(el)
+	var card := { "name": name, "collection": Cards.CARD[a.name].collection, "element": els[0] if els else "Neutral", "type": Cards.CARD[a.name].type,
+		"cost": maxf(a.cost, b.cost), "rarity": "Fused", "text": made[1] + (" One use per siege." if once else ""), "token": true, "fused": [a.name, b.name] }
+	if els.size() > 1: card.element2 = els[1]
 	Cards.CARD[name] = card
-	Cards.FX[name] = fx
-	Cards.RANKED[name] = [fx, fx, fx]
+	Cards.FX[name] = made[0]
+	Cards.RANKED[name] = [made[0], made[0], made[0]]
 	return name
+
+
+## The behaviour and text of two parts together; `a` leads.
+static func _fused(a: Dictionary, b: Dictionary, once: bool) -> Array:
+	var na: String = a.name
+	var nb: String = b.name
+	match a.fx.k + "+" + b.fx.k:
+		"turret+turret":
+			return [merge_turrets(a.fx, b.fx, a.cost, b.cost),
+				"One turret with the damage and shot effects of both " + na + " and " + nb + ", and the longer range of the two."]
+		"turret+fort":
+			return [_with(a, { "under": nb }), na + " with " + nb + " on the same pad. " + nb + " activates at once and lasts as long as the turret stands."]
+		"turret+equip":
+			return [_with(a, { "built": nb }), na + " with " + nb + " built in. The effect of " + nb + " is doubled."]
+		"turret+spell":
+			return [_with(a, { "cast": { "name": nb, "pow": 0.5 } }), na + " that also casts " + nb + " once a wave, at half strength."]
+		"fort+fort":
+			var last := maxf(a.fx.get("last", 9.0), b.fx.get("last", 9.0))
+			return [_with(a, { "also": nb, "last": last, "arm": minf(a.fx.get("arm", 1.0), b.fx.get("arm", 1.0)) }),
+				na + " and " + nb + " on the same pad. Both last as long as the longer of the two."]
+		"fort+equip":
+			return [_with(a, { "gives": nb }), na + " that also gives the effect of " + nb + " to the turrets in range."]
+		"fort+spell":
+			return [_with(a, { "armNow": true, "cast": { "name": nb, "pow": 0.5 } }), na + " that activates at once and also casts " + nb + " once a wave, at half strength."]
+		"equip+equip":
+			return [_with(a, { "also": nb }), "One equip with the effects of both " + na + " and " + nb + "."]
+		"equip+spell":
+			return [_with(a, { "shotCast": { "name": nb, "pow": 0.25, "every": 10.0 } }), na + ". Every 10th shot also casts " + nb + " at quarter strength."]
+	return [_both_spells(a, b, once), "Casts " + na + " and " + nb + " together, and counts as 2 links of the Chain."]
+
+
+static func _with(part: Dictionary, more: Dictionary) -> Dictionary:
+	return part.fx.merged(more, true)
+
+
+## Two spells in one: what it aims at and shows is the more of the two.
+static func _both_spells(a: Dictionary, b: Dictionary, once: bool) -> Dictionary:
+	var fx := { "k": "spell", "both": [a.name, b.name] }
+	if once: fx.spent = true
+	var front := 0.0
+	for part in [a.fx, b.fx]:
+		front = maxf(front, part.get("front", part.get("nearest", part.get("rain", {}).get("front", 0.0))))
+	if front: fx.front = front
+	elif a.fx.get("toughest") or b.fx.get("toughest"): fx.toughest = true
+	var dmg: float = a.fx.get("dmg", 0.0) + b.fx.get("dmg", 0.0)
+	if dmg: fx.dmg = dmg
+	if a.fx.get("on") != null or b.fx.get("on") != null: fx.on = add_on(a.fx.get("on"), b.fx.get("on"))
+	return fx
+
+
+## A Seed fused with a turret or another Seed: it grows, in the longer time of the two, into the fused turret.
+static func _fused_seed(a: Dictionary, b: Dictionary, by: String, ranks) -> Array:
+	var sow_a = a.fx.get("sow")
+	var sow_b = b.fx.get("sow") if b.fx.k == "turret" else null
+	var into := define_fusion(fusion_name(sow_a.into if sow_a != null else a.name, sow_b.into if sow_b != null else b.name, by), ranks)
+	var sow: Dictionary = sow_a if sow_b == null or sow_a != null and sow_a.n >= sow_b.n else sow_b
+	var text: String = Cards.CARD[into].text.trim_suffix(" One use per siege.")
+	return [_with(a if sow_a != null else b, { "sow": sow.merged({ "into": into }, true) }),
+		"In " + J.s(sow.n) + (" wave" if sow.n == 1.0 else " waves") + ": becomes a fused turret. " + text]
 
 
 ## The fused card two parts make with a Fuse spell.
 static func fusion_name(a: String, b: String, by: String) -> String:
-	return (((a + JOIN) + b) + BY) + by
+	return a + JOIN + b + BY + by
 
 

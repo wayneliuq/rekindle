@@ -84,8 +84,7 @@ static func boot() -> void:
 		# ranges are whole numbers of range units on cards (1 unit = 10 map units; the field is 100 tall, 60 wide, so 8 covers about all of it)
 		"rangeUnit": 10.0,
 		"range": { "single": 30.0, "splash": 30.0, "multi": 30.0, "pierce": 40.0, "bigsplash": 50.0 },
-		# levels ("levelling should have good numbers so people feel like they are making progress"): 3 levels now do
-		# what 1 level did (×1.6 damage, ×1.3 health per 3 levels), so a realm has about three times as many level-ups at the same pace
+		# levels: ×1.6 damage and ×1.3 health per 3 levels
 		"fort0": 400.0,
 		"fortPerLevel": 1.0914,
 		"dmgPerLevel": 1.1696,
@@ -139,14 +138,14 @@ static func boot() -> void:
 		"overheatS": 3.0,
 		"shatterChance": 0.25,
 		"shardlingHp": 0.3,
-		# passive income per minute (proposal; ~20% of active play at the same wave)
+		# passive income per minute: about 20% of active play at the same wave
 		"passiveXp": 0.45,
 		"passiveEmbers": 0.7,
 		"passiveRealmMult": 2.0,
 		"passiveCapH": 12.0,
 		# autoplay: one card every 120 s at first
 		"autoplayEvery": 120.0,
-		# Traps (like Yu-Gi-Oh): set face-down, never working in the wave they are set; they arm after their card's
+		# Traps: set face-down, never working in the wave they are set; they arm after their card's
 		# waves, then last their card's waves (N.trapLast if it names none). A Trap with a sign is ×trapBonus against it (Crowd: with
 		# N.crowdAt+ enemies within range); Mantlet ×mantletRanged against ranged. The preview shows N.previewWaves. Signs from wave N.signsFrom;
 		# a Crowd wave brings ×crowdMobs mobs at ×crowdHp health; an Elite is one mob at ×eliteHp
@@ -171,13 +170,13 @@ static func boot() -> void:
 		"spoilEvery": 5.0,
 		"burnShare": (1.0 / 6.0),
 		"realmEmbers": 1.0,
-		# earth (Thornmarch, 2026-12-21): Grows +growPer a wave standing, Ripen +ripePer a wave held; Thorns hurt thornDps a second per stack
+		# earth: Grows +growPer a wave standing, Ripen +ripePer a wave held; Thorns hurt thornDps a second per stack
 		# while an enemy strikes; Seeded leaves a thorn patch (radius patchR, at most patchMax, patchWaves waves); Mire (Thorns + Soak) stuns
 		# mireStun stacks of Stun at most every mireEvery s; Briarfire (Thorns + Burn) at most every briarEvery s; Burrowing: burrowChance of
 		# Thornmarch mobs dig under burrowLen of road from burrowFrom; taunting turrets draw threatTaunt
 		"growPer": 0.1,
 		"growTaper": 5.0,
-		# new spells (spell review, 2026-12-21): a spell like Squall lasts fieldWaves; a hedge you raise stands at hedgeY with the health of hedgeOwn × towerHp0;
+		# spells: a spell like Squall lasts fieldWaves; a hedge you raise stands at hedgeY with the health of hedgeOwn × towerHp0;
 		# Burn Line burns lineWide map units either side; a turret counts as hot from hotAt Heat; reflexCrowd enemies set off Counterweight
 		"fieldWaves": 3.0,
 		"hedgeY": 14.0,
@@ -221,7 +220,7 @@ static func mobs_in(w: float) -> float:
 
 
 ## Level n costs lvlCost0 × lvlGrowth^n, and past level N.lateFrom each level costs another ×N.lateGrowth more (
-##  levels come fast early, but the first reincarnation should take multiple days).
+## levels come fast early, but the first reincarnation takes days).
 static func level_cost(lvl: float) -> float:
 	return J.rnd(((N.lvlCost0 * J.pw(N.lvlGrowth, lvl)) * J.pw(N.lateGrowth, maxf(0.0, (lvl - N.lateFrom)))))
 

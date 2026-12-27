@@ -292,21 +292,18 @@ static func boot() -> void:
 
 ## One rank's edits as [old, new] pairs; '' as old adds a sentence at the end.
 static func edits_of(line: String) -> Array:
-	return (J.split(line, " | ").map(func(e: String):
-		if e.begins_with("+ "):
-			return ["", J.sslice(e, 2.0)]
-		var k: float = e.find(" => ")
-		return [J.sslice(e, 0.0, k), J.sslice(e, (k + 4.0))]
-	) if line else [])
+	var out := []
+	for e in line.split(" | ", false):
+		out.append(["", e.substr(2)] if e.begins_with("+ ") else Array(e.split(" => ")))
+	return out
 
 
 ## A card's text with the edits up to `rank` made.
 static func ranked_text(name: String, text: String, rank: float) -> String:
-	for r in range(int(2.0), int(floorf(rank)) + 1):
-		for it1_ in edits_of(J.nn(J.at(RANK_EDITS.get(name), (r - 2.0)), "")):
-			var a = J.at(it1_, 0)
-			var b = J.at(it1_, 1)
-			text = J.replace1(text, a, func(): return b) if a else (text + " " + b)
-	return J.rx_replace(J.replace1(text, " , ", ", "), r" \.|\s+$", func(m: String): return ("." if (m == " .") else ""), true)
+	var lines: Array = RANK_EDITS.get(name, [])
+	for line in lines.slice(0, maxi(0, int(rank) - 1)):
+		for edit in edits_of(line):
+			text = J.replace1(text, edit[0], edit[1]) if edit[0] else text + " " + edit[1]
+	return J.rx_replace(J.replace1(text, " , ", ", "), r" \.|\s+$", func(m: String): return "." if m == " ." else "", true)
 
 

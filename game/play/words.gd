@@ -157,7 +157,7 @@ static func tempers(s: Dictionary, name: String) -> Array:
 static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if c: return Imbue.read(c, func(): return chips(s, name, pad))
 	var fx = Siege.fx_of(s, name)
-	if fx == null: return []
+	if fx.is_empty(): return []
 	if fx.k == "turret" or fx.k == "fort":
 		var built = J.g(J.g(J.nn(J.at(s.slots, pad), J.at(s.back, pad)), "card"), "name") if pad >= 0.0 else null
 		var n = Siege.pad_numbers(s, pad) if built == name else Siege.card_numbers(s, name)
