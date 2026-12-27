@@ -276,8 +276,7 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 		if s.hedge.hp <= 0.0: s.hedge = null
 		s.fx.append({ "e": "shot", "slot": i, "x": target.x, "y": s.hedge.y if s.hedge != null else target.y, "big": false })
 		return
-	# an area turret that pierces (Fused Glass) hits its line without a shot to see
-	if not arcs: _show_fire(s, i, shot, target)
+	_show_fire(s, i, shot, target)
 	_fire(s, shot, target, foes)
 
 

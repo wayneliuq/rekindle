@@ -197,8 +197,17 @@ static func trap_reach_of(s: Dictionary, f: Dictionary) -> float:
 	return (own + f.get("wide", 0.0) + gear_of(s, f).reach * Num.N.rangeUnit) * (Imbue.WIDE if Imbue.on_has(s, f, "broad") else 1.0)
 
 
-## The circle drawn around a tapped turret or Trap, in map units: a turret's range, or how far a Trap finds enemies or
-## Neighbours; 0 for a Trap that works everywhere (Mana Well).
+## The circle drawn around what stands on a pad, in map units, with its equips and what it was imbued with.
+static func circle_at(s: Dictionary, pad: int) -> float:
+	if s.slots[pad] != null: return reach_at(s, pad)
+	var f: Dictionary = s.back[pad]
+	if Fx.is_monument(s, f.card.name): return circle_of(s, f.card.name)
+	var fx := Fx.of(s, f.card.name)
+	return trap_reach_of(s, f) + (fx.get("evoReach", 0.0) * Num.N.rangeUnit if fx.get("mimic") else 0.0)
+
+
+## The circle a card would have: a turret's range, or how far a Trap finds enemies or Neighbours; 0 for a Trap that works
+## everywhere (Mana Well).
 static func circle_of(s: Dictionary, name: String) -> float:
 	var own: float = reach_of(s, name)
 	if own and Imbue.has(Imbue.now(name), "far"): own += Imbue.FAR * Num.N.rangeUnit
@@ -206,7 +215,7 @@ static func circle_of(s: Dictionary, name: String) -> float:
 	var fx = Fx.of(s, name)
 	if own or fx.get("k") != "fort":
 		return own
-	if fx.get("cairnR"): return (fx.cairnR + fx.get("evoReach", 0.0)) * Num.N.rangeUnit
+	if fx.get("cairnR"): return fx.cairnR * Num.N.rangeUnit
 	if fx.get("barrow") or fx.get("mimic") or fx.get("zone"): return Num.N.trapReach + fx.get("evoReach", 0.0) * Num.N.rangeUnit
 	if Fx.is_wall(name): return Num.N.rubbleReach
 	if Fx.bursts(fx): return Num.N.trapReach

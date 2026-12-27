@@ -317,9 +317,7 @@ func _draw_floor() -> void:
 	for m in effects.marks:
 		if m.kind == "spell" and m.piece.get("flat"): effects.cast(under, m)
 	if picked >= 0:
-		var on = J.nn(J.at(s.slots, picked), J.at(s.back, picked))
-		var trap: bool = on and s.slots[picked] == null and not Fx.is_monument(s, on.card.name)
-		if on: _range(pad_art(picked), Reach.trap_reach_of(s, on) if trap else Reach.circle_of(s, on.card.name))
+		if s.slots[picked] != null or s.back[picked] != null: _range(pad_art(picked), Reach.circle_at(s, picked))
 	if aim and (aim.pad >= 0 or aim.site >= 0):
 		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), aimed(func(): return Reach.circle_of(s, aim.name)))
 	pads.draw_signs()

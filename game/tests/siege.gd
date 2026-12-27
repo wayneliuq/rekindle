@@ -20,6 +20,8 @@ func go() -> void:
 	left_behind()
 	moved_on()
 	fused()
+	drawn()
+	older()
 	skipped()
 	gifts()
 	discounts()
@@ -475,6 +477,47 @@ func gifts() -> void:
 	ok("a Seed grew", s.slots[0].card.name != "Bramble Seed")
 	Board.clear_tower(s, 0)
 	ok("a Seed that was cheaper for the siege still is when it comes back", s.discard[-1].name == "Bramble Seed" and s.discard[-1].get("pdisc") == 1.0)
+
+
+## Nobody is hit by a turret without a shot to see, and the circle around a pad is what the thing on it reaches.
+func drawn() -> void:
+	for gun in ["Catapult", "Trebuchet", "Archer Loft"]:
+		var s := bench()
+		var at := put_best(s, gun)
+		give(s, "Fused Glass", at)
+		var foe: Dictionary = standing(s, Lane.pad_at(s, at).y)[0]
+		var seen := false
+		for tick in 300:
+			var from: int = s.fx.size()
+			var hp: float = foe.hp
+			Turrets.run(s, Num.N.tick)
+			s.t += Num.N.tick
+			if foe.hp == hp: continue
+			seen = true
+			ok("%s with Fused Glass: the shot is drawn" % gun, s.fx.slice(from).any(func(ev): return ev.e in ["shot", "lob"]))
+			break
+		ok("%s with Fused Glass hits" % gun, seen)
+	var s := bench()
+	var at := put(s, "Archer Loft")
+	var bare := Reach.circle_at(s, at)
+	give(s, "Miner's Lamp", at)
+	ok("the circle grows with Miner's Lamp", Reach.circle_at(s, at) == bare + Num.N.rangeUnit and Reach.circle_at(s, at) == Reach.reach_at(s, at))
+	for fort in Cards.CARD.keys().filter(func(n): return Fx.of(s, n).get("k") == "fort"):
+		var pad := put(s, fort)
+		if pad < 0: continue
+		ok("%s has the circle standing that was shown while dragging" % fort, Reach.circle_at(s, pad) == Reach.circle_of(s, fort))
+		Board.clear_fort(s, pad)
+	var trap := put(s, "Linchpin")
+	Evo.as_form(s, trap, 1, func():
+		ok("the Hand of the Architect reaches 2 further", Reach.circle_at(s, trap) == Num.N.trapReach + 2.0 * Num.N.rangeUnit))
+
+
+## TestFlight build 40 takes no siege with a Trap without health.
+func older() -> void:
+	var s := bench()
+	var trap := put(s, "Spike Pit")
+	var saved: Dictionary = J.parse(SiegeSave.write(s))
+	ok("an older version can read the Traps", saved.back[trap].hp is float and saved.back[trap].max is float and not s.back[trap].has("hp"))
 
 
 ## Lock Keeper's Discount is for so many cards, the dearest first.
