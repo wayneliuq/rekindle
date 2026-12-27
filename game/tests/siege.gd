@@ -17,6 +17,8 @@ func go() -> void:
 	echoes()
 	circles()
 	free_casts()
+	left_behind()
+	moved_on()
 	skipped()
 	gifts()
 	discounts()
@@ -293,6 +295,96 @@ func free_casts() -> void:
 		else: CardPlay.play(s, 0)
 		return s.fort.shield
 	ok("a Reflex has the strength of the card (%d, %d)" % [shield.call(true), shield.call(false)], shield.call(true) == shield.call(false) and shield.call(true) > 0.0)
+
+
+# ---------- cards that leave ----------
+
+## However a card leaves the hand or the map, it keeps what is its own for the siege and nothing of how it was held or played.
+func left_behind() -> void:
+	var own := { "pdisc": 1.0, "fpow": 1.5 }
+	var passing := { "disc": 2.0, "rip": 3.0, "blaze": true, "boost": 1.5, "held": 4.0, "pow": 9.0, "stoke": 3.0, "x": 5.0 }
+	var from_map := func(how: Callable) -> Callable:
+		return func(s: Dictionary):
+			s.slots[0] = Board.mk_tower(s, s.hand.pop_front(), 3.0)
+			how.call(s)
+	var ways := {
+		"discarded": func(s): CardPlay.salvage(s, 0),
+		"shuffled in by Fresh Orders": func(s):
+			s.sk["Fresh Orders"] = 1.0
+			CardPlay.fresh_orders(s),
+		"replaced by Clean Slate": func(s): Omens.slate(s),
+		"put aside by Fallow Field": func(s): Spells._cast_on_hand(s, { "fallow": 1.0 }),
+		"put aside by Shift Change": func(s): Frost.cast(s, {}, { "shift": true }, []),
+		"dropped after a draw": func(s): Spells._cast_draws(s, { "draw": 0.0, "discardAfter": 1.0 }),
+		"used as Spare Parts": func(s): Spells._spare(s, { "name": "" }, { "spare": { "draw": 0.0 } }),
+		"fused": func(s):
+			s.hand.append(Fx.inst(s, "Catapult"))
+			Hurt.source(s, "other", "", 0.0, { "pick": { "parts": [{ "hand": 0.0 }, { "hand": 1.0 }] } })
+			Fusion.fuse(s, Fx.inst(s, "Welding Rig"), { "fuse": { "el": "mixed", "spends": "card" } }),
+		"replaced on the map": from_map.call(func(s): give(s, "Catapult", 0)),
+		"fallen": from_map.call(func(s): Board.fall_pad(s, 0)),
+		"blown back by the Heat Wave": from_map.call(func(s): Enemies.heat_wave(s)) }
+	for way in ways:
+		var s := bench({ "deck": ["Firebolt"] })
+		var c: Dictionary = J.mix([Fx.inst(s, "Lock Keeper"), own, passing])
+		s.hand = [c]
+		s.deck = [Fx.inst(s, "Catapult")]
+		s.discard = []
+		ways[way].call(s)
+		var now = J.find(s.hand + s.deck + s.discard, func(x): return x.uid == c.uid)
+		if not ok("%s: the card is still in the siege" % way, now != null): continue
+		ok("%s: it keeps what is its own" % way, now.get("pdisc") == 1.0 and now.get("fpow") == 1.5)
+		ok("%s: and nothing else %s" % [way, now], now.disc == 0.0 and Piles.PASSING.all(func(k): return not now.has(k)))
+	# a card made of two that is not used up comes back once
+	var s := bench()
+	var name := Fusion.learn_fusion(s, "Lock Keeper + Catapult · Smelt")
+	s.slots[0] = Board.mk_tower(s, Fx.inst(s, name), 3.0)
+	s.hand = []
+	Enemies.heat_wave(s)
+	ok("the Heat Wave gives a fused turret back once", s.hand.size() == 1)
+
+
+## Equips and Traps that make room, and what they gave.
+func moved_on() -> void:
+	# a wall that another Trap replaces
+	var s := bench()
+	var bare: float = s.fort.max
+	var i := trap(s, "Stone Wall")
+	give(s, "Spike Pit", i)
+	ok("a wall that another Trap replaces takes its health with it", s.fort.max == bare and s.back[i].card.name == "Spike Pit")
+	# equips that move: the health they give moves with them, and a fused one stays one
+	for equip in ["Tide Lens", "Tide Lens + Reinforced Mount · Welding Rig"]:
+		s = bench()
+		if Fusion.is_fused(equip): Fusion.learn_fusion(s, equip)
+		give(s, "Archer Loft", 0)
+		give(s, "Oak Seed", 1)
+		give(s, "Archer Loft", 2)
+		s.slots[0].lvl = 2.0
+		Board.rehp(s, s.slots[0])
+		var plain := [s.slots[0].max, s.slots[2].max]
+		give(s, equip, 2)
+		var worn: int = s.slots[2].equips.size()
+		Spells.tinker(s)
+		ok("Tinker's Bench moves %s whole" % equip, s.slots[0].equips.size() == worn and s.slots[2].equips.is_empty())
+		ok("  with the health it gives", s.slots[2].max == plain[1] and s.slots[0].max > plain[0] and s.slots[2].hp <= s.slots[2].max)
+	for rank in [1.0, 3.0]:
+		s = bench({ "ranks": _ranks(rank) })
+		give(s, "Trebuchet", 0)
+		give(s, "Archer Loft", 1)
+		for q in ["Graft", "Tide Lens + Reinforced Mount · Welding Rig", "Tide Lens"]:
+			if Fusion.is_fused(q): Fusion.learn_fusion(s, q)
+			give(s, q, 1)
+		s.slots[1].grow = 4.0
+		var all: float = s.slots[1].equips.size() if rank == 3.0 else 1.0
+		Board.fall_pad(s, 1)
+		ok("a Graft moves on, rank %d" % rank, s.slots[0].equips.size() == all and s.slots[0].get("grow", 0.0) == 4.0)
+	# Vent looks for a turret
+	s = bench()
+	give(s, "Oak Seed", 0)
+	give(s, "Archer Loft", 1)
+	Hurt.source(s, "other", "", 0.0, { "aim": Lane.pad_at(s, 0) })
+	Spells._vent(s, Fx.inst(s, "Vent"), { "vent": 2.0 }, 1.0)
+	ok("Vent aimed at a Seed heats the turret nearest to it", s.slots[1].get("heat") == 1.0 and not s.slots[0].get("heat"))
 
 
 # ---------- the start ----------

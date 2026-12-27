@@ -196,13 +196,7 @@ static func slate(s: Dictionary) -> void:
 	var gone := old.slice(0, s.hand.size())
 	s.hand.append_array(old.slice(gone.size()))
 	s.hand.append_array(keep)
-	for c in gone:
-		c.disc = 0.0
-		c.blaze = false
-		c.rip = 0.0
-		c.held = 0.0
-		c.erase("boost")
-	s.discard.append_array(Piles.home(gone))
+	Piles.to_pile(gone, s.discard)
 	if gone: s.fx.append({ "e": "slate", "n": float(gone.size()) })
 
 

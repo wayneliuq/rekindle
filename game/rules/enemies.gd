@@ -369,16 +369,8 @@ static func heat_wave(s: Dictionary) -> void:
 	if best < 0:
 		return
 	var t: Dictionary = s.slots[best]
-	s.slots[best] = null
-	if s.back[best] != null and s.back[best].get("under"):
-		Board.clear_fort(s, best)
-	var cards: Array = Piles.home([t.card] + t.copies + t.equips)
-	if Fusion.is_fused(t.card.name) and not t.card.get("twin"): cards.append(Piles.as_seed(t.card))
-	for c in cards:
-		c.disc = 0.0
-		c.pow = 1.0
-		c.erase("stoke")
-		s.hand.append(c)
+	Piles.to_pile(Board.lift(s, best), s.hand)
+	if Fusion.is_fused(t.card.name) and t.card.get("vanish") and not t.card.get("twin"): s.hand.append(Piles.clean(t.card))
 	s.fx.append({ "e": "say", "title": "Heat Wave", "text": t.card.name + " and its equips are back in your hand." })
 
 

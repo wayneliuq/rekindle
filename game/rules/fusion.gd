@@ -260,24 +260,13 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	var a: Dictionary = pair[0]
 	var b: Dictionary = pair[1]
 	var name: String = learn_fusion(s, fusion_name(a.name, b.name, c.name))
-	var stays: Callable = func(c): return how.spends != "parts" or (c.uid != a.card.uid and c.uid != b.card.uid)
-	var to_discard: Callable = func(cs): s.discard.append_array(Piles.home(cs).filter(stays).map(Piles.fresh))
+	var rips: float = a.card.get("rip", 0.0) + b.card.get("rip", 0.0)
 	for p in pair:
-		if p.at.get("pad") != null:
-			var i: float = p.at.pad
-			var t = s.slots[i]
-			var f = s.back[i]
-			if t != null:
-				to_discard.call([t.card] + t.copies + t.equips)
-				s.slots[i] = null
-				for e in s.enemies:
-					if e.get("tgt") == i:
-						e.tgt = null
-			elif f != null:
-				Board.unwall(s, f)
-				to_discard.call([f.card] + f.copies + f.get("gear", []))
-				s.back[i] = null
-				Mana.forts_changed(s)
+		for k in ["lv0", "grow0", "grows0"]: p.card.erase(k)  # the fused card has them now
+		if how.spends == "parts": p.card.vanish = true
+		if p.at.get("pad") == null: continue
+		if s.slots[p.at.pad] != null: Board.clear_tower(s, p.at.pad)
+		else: Board.clear_fort(s, p.at.pad)
 	var used: Array = s.hand.filter(func(h): return is_same(h, a.card) or is_same(h, b.card))
 	s.hand = s.hand.filter(func(h): return not J.has(used, h))
 	var out: Dictionary = Fx.inst(s, name)
@@ -292,8 +281,8 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		out.grows0 = true
 		out.grow0 = a.grow + b.grow + how.grown
 		out.ripen = true
-		out.rip = a.card.get("rip", 0.0) + b.card.get("rip", 0.0)
-	to_discard.call(used)
+		out.rip = rips
+	Piles.to_pile(used, s.discard)
 	s.hand.append(out)
 	Ledger.note(s.led, "fuse")
 	s.fx.append({ "e": "say", "title": c.name, "text": a.name + " and " + b.name + " are fused into this card." })

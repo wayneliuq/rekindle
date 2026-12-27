@@ -141,7 +141,8 @@ static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: flo
 ## A new turret takes the pad; the cards of what stood there go to the discard pile.
 static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, old) -> void:
 	var keep := Board.kept_equips(s, old)
-	if old != null: s.discard.append_array(Piles.home([old.card] + old.equips.filter(func(q): return not J.has(keep, q)) + old.copies))
+	if old != null: old.equips = old.equips.filter(func(q): return not J.has(keep, q))
+	Board.clear_tower(s, pad)
 	Board.clear_fort(s, pad)
 	var twin := Omens.double(s, c)
 	var t := Board.mk_tower(s, c, paid)
@@ -165,13 +166,13 @@ static func _attach(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, pa
 
 
 static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float) -> void:
-	if s.back[pad] != null and s.back[pad].get("under"): Board.clear_tower(s, pad)  # the Trap under a fused turret goes with the turret
+	if J.g(s.back[pad], "under"): Board.clear_tower(s, pad)  # it goes with the turret that is fused to it
 	var old = s.back[pad]
 	if Evo.same(old, c.name):
 		Board.level_up(s, old, c, 0.0)
 		Board.note_merge(s, old.lvl, false)
 	else:
-		if old != null: s.discard.append_array(Piles.home([old.card] + old.copies + old.get("gear", [])))
+		Board.clear_fort(s, pad)
 		Board.clear_tower(s, pad)
 		var f := Board.mk_fort(s, c, Piles.building_ahead(s))
 		s.back[pad] = f
@@ -200,10 +201,10 @@ static func _devour(s: Dictionary, target: float, name: String, fx: Dictionary) 
 		var t = s.slots[i]
 		if t == null or i == onto: continue
 		if fx.get("devourEquips"):
-			meal.equips.append_array(t.equips.filter(func(q): return not q.get("built")))
-			t.equips = t.equips.filter(func(q): return q.get("built"))
+			var go := Board.loose(t.equips)
+			meal.equips.append_array(go)
+			t.equips = t.equips.filter(func(q): return not J.has(go, q))
 		Board.clear_tower(s, i)
-		for e in s.enemies: if e.get("tgt") == i: e.tgt = null
 	return meal
 
 
@@ -232,11 +233,7 @@ static func salvage(s: Dictionary, hand_ix: float) -> bool:
 	if c == null or s.over:
 		return false
 	s.hand.remove_at(int(hand_ix))
-	c.disc = 0.0
-	c.blaze = false
-	c.rip = 0.0
-	c.erase("boost")
-	s.discard.append_array(Piles.home([c]))
+	Piles.to_pile([c], s.discard)
 	Landless.discarded(s, c)
 	Ledger.note(s.led, "salv")
 	# Salvager: the first salvage each wave gives +2
@@ -274,7 +271,7 @@ static func fresh_orders(s: Dictionary) -> bool:
 		return false
 	s.freshWave = s.wave
 	var n: float = s.hand.size()
-	s.deck = Piles.shuffle(s, s.deck + s.hand.map(func(c): return J.mix([c, { "disc": 0.0 }])))
+	s.deck = Piles.shuffle(s, s.deck + s.hand.map(Piles.clean))
 	s.hand = []
 	for i in ceili(n):
 		Piles.draw_one(s)

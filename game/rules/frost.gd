@@ -463,7 +463,7 @@ static func comes_back(s: Dictionary, t: Dictionary) -> void:
 	for c in t.equips.filter(func(q): return Fx.of(s, q.name).get("comeback")):
 		if s.hand.size() >= s.handMax: return
 		t.equips.erase(c)
-		s.hand.append_array(Piles.home([J.mix([c, { "disc": 0.0, "pow": 1.0 }])]))
+		Piles.to_pile([c], s.hand)
 
 
 # ---------------- spells ----------------
@@ -472,7 +472,7 @@ static func cast(s: Dictionary, c: Dictionary, fx: Dictionary, targets: Array) -
 	if fx.get("ice"): for e in targets: freeze(s, e, fx.ice, true)
 	if fx.get("shift"):
 		var n: float = s.hand.size() + fx.get("shiftMore", 0.0)
-		s.discard.append_array(Piles.home(s.hand).map(func(h): return J.mix([h, { "rip": 0.0, "disc": 0.0 }])))
+		Piles.to_pile(s.hand, s.discard)
 		s.hand = []
 		for k in int(n):
 			var d = Piles.draw_one(s)

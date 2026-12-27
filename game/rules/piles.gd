@@ -74,7 +74,7 @@ static func draw_one(s: Dictionary):
 		if not s.discard or s.shuffleWave == s.wave:
 			return null
 		s.shuffleWave = s.wave
-		s.deck = shuffle(s, s.discard.map(func(c): return J.mix([c, { "disc": 0.0, "pow": 1.0 }])))
+		s.deck = shuffle(s, s.discard.map(clean))
 		s.discard = []
 		if Fx.has_line(s, "Second Sight"):
 			s.mana = maxf(0.0, s.mana - 2.0)  # Second Sight: reshuffling costs 2 mana
@@ -93,21 +93,26 @@ static func take(s: Dictionary, from: Array, i: float):
 	return c
 
 
-## Cards going back to the deck, hand or discard pile: a sprouted turret turns back into its Seed; Seed Vault's own Seeds leave.
-static func home(cs: Array) -> Array:
-	return cs.filter(func(c): return not c.get("vanish")).map(as_seed)
-
-
 ## A sprouted turret's card is its Seed again.
 static func as_seed(c: Dictionary) -> Dictionary:
 	return J.lay([c, { "name": c.sprout, "sprout": null }]) if c.get("sprout") else c
 
 
-## A card on its way to the discard pile, with nothing left of how it was last played.
-static func fresh(c: Dictionary) -> Dictionary:
-	var out := { "uid": c.uid, "name": c.name, "disc": 0.0 }
-	for k in ["pdisc", "grown", "fpow", "deep", "imb"]: if c.get(k): out[k] = c[k]
-	return out
+## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "stoke", "x"]
+
+
+## A card as it leaves the hand or the map.
+static func clean(c: Dictionary) -> Dictionary:
+	c = as_seed(c)
+	c.disc = 0.0
+	for k in PASSING: c.erase(k)
+	return c
+
+
+## The one way for cards from the hand or the map into a pile, or back into the hand.
+static func to_pile(cards: Array, pile: Array) -> void:
+	for c in cards: if not c.get("vanish"): pile.append(clean(c))
 
 
 ## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).

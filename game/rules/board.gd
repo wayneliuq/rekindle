@@ -61,6 +61,32 @@ static func half_of(s: Dictionary, c: Dictionary, name: String, mul := 1.0) -> D
 	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0, "vanish": true, "built": true, "pow": Fx.card_pow(s, name) * Fx.extra(s, c) * mul }
 
 
+## Is this equip only the other half of a fused one? It goes where that one goes.
+static func _is_half(q: Dictionary) -> bool:
+	return q.get("vanish") and q.get("built") == false
+
+
+## The equips that can move to another turret: neither what is built into a fused one nor the halves, which attach() makes anew.
+static func loose(equips: Array) -> Array:
+	return equips.filter(func(q): return not q.get("built") and not _is_half(q))
+
+
+## These equips, and the halves that go with them, are taken out of a list.
+static func _take_off(s: Dictionary, equips: Array, gone: Array) -> Array:
+	var left := equips.filter(func(q): return not J.has(gone, q))
+	for q in gone:
+		var also = Fx.of(s, q.name).get("also")
+		if also: left.erase(J.find(left, func(x): return x.name == also and _is_half(x)))
+	return left
+
+
+## Moves an equip from one turret to another.
+static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictionary) -> void:
+	from.equips = _take_off(s, from.equips, [q])
+	rehp(s, from)
+	attach(s, to, q, 0.0)
+
+
 # What a play does to the pad it lands on, shared by play() and the drop preview, so the preview is the pad after the drop.
 ## The same card merged on: one level up, the stronger power kept, full health; a fort is rebuilt to its merged duration.
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
@@ -227,57 +253,56 @@ static func kept_equips(s: Dictionary, old) -> Array:
 	return old.equips.duplicate() if old != null and Fx.equip_has(s, old.equips, "keepEquips") else []
 
 
-## Takes the Graft out of a list of equips, rank 2 all the others with it.
-static func _grafted(s: Dictionary, equips: Array, graft: float) -> Array:
-	return J.splice(equips, 0.0, equips.size(), []) if Fx.of(s, equips[graft].name).get("graftEquips") else J.splice(equips, graft, 1.0, [])
+## A Graft leaves a pad: it goes to the nearest turret (or Trap, with `traps`) with the growth, at rank 2 with the other equips.
+## Gives the equips that stay behind.
+static func _graft(s: Dictionary, i: float, worn: Array, grow: float, traps: bool) -> Array:
+	var graft = J.find(worn, func(q): return Fx.of(s, q.name).get("graft"))
+	if graft == null: return worn
+	var takes := func(j: int) -> bool:
+		if s.slots[j] != null: return s.slots[j].get("sowAt") == null
+		return traps and s.back[j] != null and equip_fits(s, graft.name, j)
+	var to: float = Lane.nearest_pad(s, i, takes)
+	if to < 0.0: return worn
+	var t = s.slots[to]
+	var go := loose(worn) if Fx.of(s, graft.name).get("graftEquips") else [graft]
+	if t == null: go = go.filter(func(q): return equip_fits(s, q.name, to))
+	for q in go:
+		if t != null: attach(s, t, q, 0.0)
+		else: attach_trap(s, s.back[to], q)
+	if t != null: grow_tower(s, t, grow)
+	else: s.back[to].grow = s.back[to].get("grow", 0.0) + grow
+	return _take_off(s, worn, go)
 
 
-## A Trap crumbles: its equips come back to your hand (the discard pile takes what doesn't fit); a Graft instead goes to the nearest
-## turret or Trap with the growth (rank 2: and the other equips).
+## A Trap crumbles: its equips come back to your hand (the discard pile takes what doesn't fit), but a Graft moves on.
 static func gear_back(s: Dictionary, f: Dictionary, i: float) -> void:
 	var gear: Array = f.get("gear", [])
 	f.gear = []
-	if not gear:
-		return
+	if not gear: return
 	Frost.lost(s, gear)
-	var graft: float = J.find_ix(gear, func(q): return Fx.of(s, q.name).get("graft"))
-	var to: float = -1.0
-	if graft >= 0.0:
-		to = Lane.nearest_pad(s, i, func(j: int): return s.slots[j].get("sowAt") == null if s.slots[j] != null else s.back[j] != null and equip_fits(s, gear[graft].name, j))
-	if to >= 0.0:
-		var t = s.slots[to]
-		for q in _grafted(s, gear, graft):
-			if t != null: attach(s, t, q, 0.0)
-			elif equip_fits(s, q.name, to): attach_trap(s, s.back[to], q)
-			else: gear.append(q)
-		if t != null: grow_tower(s, t, f.get("grow", 0.0))
-		else: s.back[to].grow = s.back[to].get("grow", 0.0) + f.get("grow", 0.0)
-	for c in Piles.home(gear):
-		c.disc = 0.0
-		c.pow = 1.0
-		c.erase("stoke")
-		(s.hand if s.hand.size() < s.handMax else s.discard).append(c)
+	for c in _graft(s, i, gear, f.get("grow", 0.0), true): Piles.to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
+
+
+## Pad i has no turret any more, nor the Trap that is fused under it. Gives the cards that lay there.
+static func lift(s: Dictionary, i: float) -> Array:
+	var t = J.at(s.slots, i)
+	if t == null: return []
+	s.slots[i] = null
+	for e in s.enemies: if e.get("tgt") == i: e.tgt = null
+	if J.g(J.at(s.back, i), "under"): clear_fort(s, i)
+	return [t.card] + t.copies + t.equips
 
 
 static func clear_tower(s: Dictionary, i: float) -> void:
-	var t = J.at(s.slots, i)
-	if t == null:
-		return
-	s.slots[i] = null
-	s.discard.append_array(Piles.home([t.card] + t.copies + t.equips))
-	if J.g(J.at(s.back, i), "under"):
-		clear_fort(s, i)
+	Piles.to_pile(lift(s, i), s.discard)
 
 
 static func clear_fort(s: Dictionary, i: float) -> void:
 	var f = J.at(s.back, i)
-	if f == null:
-		return
+	if f == null: return
 	s.back[i] = null
 	unwall(s, f)
-	var cards := Piles.home([f.card] + f.copies + f.get("gear", []))
-	for c in cards: c.erase("stoke")
-	s.discard.append_array(cards)
+	Piles.to_pile([f.card] + f.copies + f.get("gear", []), s.discard)
 	Mana.forts_changed(s)
 
 
@@ -290,23 +315,12 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	if Landless.falls(s, int(i)): return
 	lost = J.at(s.slots, i)
 	var fort = J.at(s.back, i)
-	for on in [lost, fort]:
-		if on == null: continue
-		for c in [on.card] + on.copies + on.get("equips", []):
-			c.disc = 0.0
-			c.pow = 1.0
-			c.erase("stoke")
 	if lost != null:
 		lost.card.lost = true
 		Ledger.note(s.led, "tfall")
 		Frost.lost(s, lost.equips)
 		s.lastLost = lost.card.sprout if lost.card.get("sprout") else lost.card.name
-		# Graft: the growth (rank 2: and the other equips) passes to the nearest turret, and the Graft goes with it
-		var graft: float = J.find_ix(lost.equips, func(q): return Fx.of(s, q.name).get("graft"))
-		var to: float = Lane.nearest_pad(s, i, func(j: int): return s.slots[j] != null and s.slots[j].get("sowAt") == null) if graft >= 0.0 else -1.0
-		if to >= 0.0:
-			for q in _grafted(s, lost.equips, graft): attach(s, s.slots[to], q, 0.0)
-			grow_tower(s, s.slots[to], lost.get("grow", 0.0))
+		lost.equips = _graft(s, i, lost.equips, lost.get("grow", 0.0), false)
 		var patch = Fx.of(s, lost.card.name).get("fallPatch")
 		if patch: Lane.add_patch(s, Lane.pad_at(s, i), patch)  # Thornback rank 3
 		Frost.comes_back(s, lost)
@@ -316,9 +330,6 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	if lost != null:
 		var vault = J.find(Lane.forts(s), func(p): return Fx.trap_on(p[0]) and Fx.of(s, p[0].card.name).get("seedVault"))
 		if vault != null: vault_sow(s, Fx.of(s, vault[0].card.name).seedVault, vault[0].lvl)
-	for e in s.enemies:
-		if e.get("tgt") == i:
-			e.tgt = null
 	s.fx.append({ "e": "lost", "pad": i, "name": (lost if lost != null else fort).card.name if lost != null or fort != null else "" })
 
 

@@ -116,7 +116,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	s.fx.append({ "e": "spell", "name": c.name })
 	if s.kills > kills: Mana.gain_mana(s, Num.N.spellKillMana)
 	if not fx.get("spent") and fx.get("fuse", {}).get("spends") != "fuse" and not c.get("vanish"):
-		(s.hand if Imbue.again(s, c) else s.discard).append(c)
+		Piles.to_pile([c], s.hand if Imbue.again(s, c) else s.discard)
 	s.spellsCast += 1.0
 	s.recent.append(c.name)
 	if s.recent.size() > 12: s.recent.pop_front()
@@ -405,7 +405,7 @@ static func _cast_on_hand(s: Dictionary, fx: Dictionary) -> void:
 			h.rip = h.get("rip", 0.0) + fx.ripenHand
 	if fx.get("fallow"):  # Fallow Field
 		s.fallow = s.hand.size() + fx.fallow
-		s.discard.append_array(Piles.home(s.hand).map(func(h): return J.mix([h, { "rip": 0.0, "disc": 0.0 }])))
+		Piles.to_pile(s.hand, s.discard)
 		s.hand = []
 
 
@@ -458,7 +458,7 @@ static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:
 		if not s.hand: break
 		var cheapest := 0
 		for j in s.hand.size(): if Piles.cost_of(s, s.hand[j]) < Piles.cost_of(s, s.hand[cheapest]): cheapest = j
-		s.discard.append_array(Piles.home(J.splice(s.hand, cheapest, 1.0, [])))
+		Piles.to_pile([s.hand.pop_at(cheapest)], s.discard)
 
 
 ## Shuffles copies of the dearest card in hand into the deck.
@@ -562,7 +562,7 @@ static func _vent(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> 
 	if pad < 0.0 and s.cast.aim != null:
 		var least := 1e9
 		for j in s.slots.size():
-			if s.slots[j] == null: continue
+			if s.slots[j] == null or s.slots[j].get("sowAt") != null: continue
 			var d: float = RealmMap.gap(Lane.pad_at(s, j), s.cast.aim, Num.N.laneWidth)
 			if d < least:
 				least = d
@@ -620,26 +620,22 @@ static func _spare(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	if best < 0: return
 	s.onceW[c.name] = s.wave
 	var d: Dictionary = s.hand.pop_at(best)
-	d.disc = 0.0
-	d.rip = 0.0
-	s.discard.append_array(Piles.home([d]))
+	Piles.to_pile([d], s.discard)
 	if fx.spare.get("mana"): Mana.gain_mana(s, fx.spare.mana)
 	for k in ceili(fx.spare.draw): Piles.draw_one(s)
 
 
 ## Tinker's Bench: move an equip from the weakest equipped turret to the strongest turret.
 static func tinker(s: Dictionary) -> void:
-	var ts: Array = s.slots.filter(func(t): return t != null)
+	var ts: Array = s.slots.filter(func(t): return t != null and t.get("sowAt") == null)
 	if ts.size() < 2: return
 	var strength := func(t):
 		var fx := Fx.of(s, t.card.name)
 		return (fx.dmg * fx.sps + fx.get("allIn", 0.0) * t.card.get("x", 0.0)) * Fx.lvl_mult(s, t.lvl) * t.card.get("pow", 1.0) if fx.get("k") == "turret" else 0.0
 	J.sort(ts, func(a, b): return strength.call(b) - strength.call(a))
 	for k in range(ts.size() - 1, 0, -1):
-		var loose: int = ts[k].equips.rfind_custom(func(q): return not q.get("built"))
-		if loose < 0: continue
-		ts[0].equips.append(ts[k].equips.pop_at(loose))
-		return
+		var loose := Board.loose(ts[k].equips)
+		if loose: return Board.hand_over(s, ts[k], ts[0], loose[-1])
 
 
 ## Phoenix Rite rank 3: once a siege, when the fortress would fall, it casts itself from the deck or discard pile.
