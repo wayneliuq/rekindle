@@ -41,7 +41,7 @@ const NAMES := {
 	"locket": ["Burning", "Locket"], "cup": ["Brimming", "Cup"], "thorns": ["Thorny", "Crown"], "glassheart": ["Fragile", "Heart"],
 	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"] }
 
-static var shown: Dictionary = {}  ## the card whose numbers are being read; every number of a card with its name is then its own
+static var shown: Dictionary = {}  ## the imbued or stronger fused card whose numbers are being read; every number of a card with its name is then its own
 
 
 # ---------------- what a skip gives ----------------
@@ -313,7 +313,7 @@ static func wake(s: Dictionary) -> void:
 ## Reads numbers as this very card has them: its strength, levels and range.
 static func read(c: Dictionary, what: Callable) -> Variant:
 	var was := shown
-	shown = c if c.get("imb") else {}
+	shown = c if c.get("imb") or c.get("fpow") else {}
 	var out = what.call()
 	shown = was
 	return out

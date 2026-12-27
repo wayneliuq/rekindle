@@ -55,7 +55,7 @@ func happen(ev: Dictionary) -> void:
 		"cast": f.shots.strike(ev, Arms.LANDS.get(ev.name, 4) / Field.FPS)
 		"burst":
 			f.shots.strike(ev, SPRUNG / Field.FPS)
-			var trap = s.back[ev.pad]
+			var trap = Lane.trap_at(s, ev.pad)
 			if trap != null: f.pads.traps.get_or_add(trap.uid, { "on": true, "t": 0.0, "at": -9.0 }).at = f.now
 		"hit": f.foes.hurt(ev)
 		"kill": _falls(ev)
@@ -180,7 +180,7 @@ func _building(ev: Dictionary) -> void:
 			var at := f.pad_art(ev.pad)
 			for i in 24: _dust(at + Vector2(randf_range(-12, 12), randf_range(-24, 4)),
 				Vector2(randf_range(-30, 30), randf_range(-40, 0)), Vector2(0.5, 1.1), Vector2(5, 11))
-			word(at, ev.name + " is destroyed", Look.CORAL)
+			word(at, Cards.shown(ev.name) + " is destroyed", Look.CORAL)
 			shake(0.7)
 		"evolve":
 			var at := f.pad_art(ev.pad)

@@ -441,14 +441,14 @@ static func next(s: Dictionary) -> String:
 		"chairs":
 			var two := chairs(s)
 			if two.is_empty(): return "With fewer than two turrets, nothing moves."
-			return "%s and %s swap %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _when(calls_to(s, CHAIRS_EVERY))]
+			return "%s and %s swap %s" % [Cards.shown(s.slots[two[0]].card.name), Cards.shown(s.slots[two[1]].card.name), _when(calls_to(s, CHAIRS_EVERY))]
 		"sneak":
 			var w: float = s.wave + fposmod(EARLY - s.wave - 1.0, 10.0) + 1.0
 			return "%s strolls past in wave %s" % [Lane.boss_at(s.realm, w + EARLY).name, J.s(w)]
 		"giants": return "Wave %s: %s" % [J.s(s.wave + 1.0), "giants" if giants(s.wave + 1.0) else "mice"]
 		"toy":
 			var i := toy(s)
-			return "Now: %s" % s.slots[i].card.name if i >= 0 else ""
+			return "Now: %s" % Cards.shown(s.slots[i].card.name) if i >= 0 else ""
 		"variety": return "Your last card: %s" % s.om.kind if s.om.get("kind") else ""
 	return ""
 

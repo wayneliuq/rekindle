@@ -70,9 +70,14 @@ static func placed(s: Dictionary, i: float) -> bool:
 
 ## Can this card stand here? A Trap stands on the path, and so does a fused card with a Trap in it; a Monument beside it.
 static func fits(s: Dictionary, name: String, pad: float) -> bool:
+	return suits(s, name, on_path(s, pad))
+
+
+## The same for any place on the path, or beside it.
+static func suits(s: Dictionary, name: String, path: bool) -> bool:
 	if Fx.target_kind(name) not in ["slot", "back"]: return true
-	if Fx.has_trap(s, name): return on_path(s, pad)
-	return not (Fx.is_monument(s, name) and on_path(s, pad))
+	if Fx.has_trap(s, name): return path
+	return not (Fx.is_monument(s, name) and path)
 
 
 ## The first empty pad (pads are listed best first).
@@ -115,6 +120,11 @@ static func nearest_pad(s: Dictionary, i: float, ok: Callable) -> float:
 ## The turret on this pad, or the guest there, or null.
 static func turret_at(s: Dictionary, i: float) -> Variant:
 	return J.g(J.at(s.guests, i - GUEST), "turret") if i >= GUEST else J.at(s.slots, i)
+
+
+## The Trap or Monument on this pad, or the guest there, or null.
+static func trap_at(s: Dictionary, i: float) -> Variant:
+	return J.g(J.at(s.guests, i - GUEST), "trap") if i >= GUEST else J.at(s.back, i)
 
 
 ## Every turret that works with its pad, guests included; no Seeds.

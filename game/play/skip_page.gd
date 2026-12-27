@@ -134,7 +134,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(v)
-	var name_ := Look.label("Imbued " + name, 58, Look.GOLD, Look.title)
+	var name_ := Look.label("Imbued " + Cards.shown(name), 58, Look.GOLD, Look.title)
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(name_)
 	var was := Words.chips(s, name)

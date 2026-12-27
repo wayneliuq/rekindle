@@ -79,7 +79,7 @@ func shoot(ev: Dictionary, flight: float) -> void:
 	var to := _landing(ev) if lob else f.foes.spot_of(ev) - Vector2(0, 8)
 	if ev.slot == -2.0: return f.hero.clock_fires(ev, to)
 	if ev.slot < 0.0: return _throw(ev, to)
-	var t = J.at(s.slots, ev.slot)
+	var t = Lane.turret_at(s, ev.slot)
 	if t == null: return
 	var name := Art.art_name(t.card.name)
 	var from: Vector2 = f.pads.fire(int(ev.slot), name, to)

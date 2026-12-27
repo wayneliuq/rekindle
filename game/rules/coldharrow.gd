@@ -78,7 +78,7 @@ static func skills(s: Dictionary) -> void:
 				if i < 0: continue
 				e.skillT = s.t + BURY
 				s.slots[i].snowed = s.t + SNOW_S
-				s.fx.append({ "e": "say", "title": "The Drift", "text": "Snow buries " + s.slots[i].card.name + "." })
+				s.fx.append({ "e": "say", "title": "The Drift", "text": "Snow buries " + Cards.shown(s.slots[i].card.name) + "." })
 			"The Pitreeve":
 				e.skillT = s.t + BELL
 				_let_off(s, e, 5 if e.hp < e.max * 0.5 else 3, func(_k): return clampf(e.y - 6.0 - s.r.next() * 26.0, 14.0, 90.0), PASSENGER)

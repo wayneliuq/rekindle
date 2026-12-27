@@ -129,6 +129,21 @@ static func card(name: String) -> Texture2D:
 	return tex("realm%d/cards/%s.webp" % [home + 1, slug(shown)])
 
 
+## The Essence of a fused card, in a round window on the card's picture.
+static func essence(on: CanvasItem, name: String, at: Vector2, r: float, shade := Color.WHITE) -> void:
+	var parts = J.g(Cards.CARD.get(name), "fused")
+	if not parts: return
+	var rim := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for i in 40:
+		var way := Vector2.from_angle(TAU * i / 40.0)
+		rim.append(at + way * r)
+		uv.append(Vector2(0.5, 0.5) + way * Vector2(0.45, 0.5))
+	on.draw_circle(at, r * 1.18, Look.INK, true, -1, true)
+	on.draw_circle(at, r * 1.1, Look.ESSENCE * shade, true, -1, true)
+	on.draw_colored_polygon(rim, shade, uv, card(parts[1]))
+
+
 static func turret(name: String) -> Dictionary:
 	return man.turrets.get(art_name(name), {})
 

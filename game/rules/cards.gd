@@ -701,6 +701,11 @@ static func is_water(name: String) -> bool:
 	return has_el(name, "Water")
 
 
+## What the player reads as this card's name.
+static func shown(name: String) -> String:
+	return CARD.get(name, {}).get("title", name)
+
+
 static func element_of(name: String) -> String:
 	return CARD.get(name, {}).get("element", "Neutral")
 

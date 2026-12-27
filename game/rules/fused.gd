@@ -76,13 +76,15 @@ static func _essence(a: Dictionary, b: Dictionary, fx: Dictionary, ranks: Dictio
 		return "For this wave, %s stands %s." % [_an(b.name), "there" if Cards.area_n(a.fx) or a.fx.get("toughest") else "on the path"]
 	if b.fx.k == "spell":
 		if a.fx.k == "spell":
+			if a.name == b.name: return "Cast twice."
+			if short: return "Also casts %s." % b.name
 			if Cards.area_n(a.fx) or a.fx.get("toughest"): text = _unaimed(text)
 			return text.replace(" Once a wave.", "") if _printed(a.name, ranks).contains("Once a wave.") else text
 		if short: return "Once a wave: casts %s." % b.name
 		return "Once a wave: " + _low(_unaimed(text).replace(" Once a wave.", "").replace(" (once a wave)", "").replace(", once a wave", ""))
-	if b.fx.k == "equip" and not fx.get("gives"): return text
-	var lead := "Turrets in range wear %s" % b.name if b.fx.k == "equip" else "Also %s" % _an(b.name)
-	return lead + ("." if short or not text else ": " + _low(text))
+	if b.fx.k == "equip" and not fx.get("gives"): return "Wears %s." % b.name if short else text
+	var lead := "Turrets in range wear %s." % b.name if b.fx.k == "equip" else "Also %s." % _an(b.name)
+	return lead if short or not text else lead + " " + text
 
 
 ## Where the Base is aimed the Essence lands too, and what is cast by itself is not aimed.

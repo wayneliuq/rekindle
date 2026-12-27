@@ -64,19 +64,23 @@ static func auto_parts(s: Dictionary, c: Dictionary, fx: Dictionary):
 	return best
 
 
-## The places of the cards that can go into the empty slot, when `base` and `essence` are the places of the cards in the two slots or null.
-## With both empty: every card that can be the Base or the Essence of some pair.
-static func options(s: Dictionary, c: Dictionary, base: Variant, essence: Variant) -> Array:
+## Which slot the card at a place would go into, 0 for the Base and 1 for the Essence, or -1 when it can't be used now. `parts` are the
+## places of the cards in the two slots, null for an empty one. An empty slot is filled first; else the card takes another's place.
+static func slot_for(s: Dictionary, c: Dictionary, parts: Array, at: Dictionary) -> int:
 	var el: String = Fx.of(s, c.name).fuse.el
 	var all := part_list(s, c)
-	var a = _part_at(all, base) if base != null else null
-	var b = _part_at(all, essence) if essence != null else null
-	var ok := func(x: Dictionary, y: Dictionary) -> bool: return not is_same(x, y) and pair_ok(s, el, x.name, y.name)
-	var can := func(x: Dictionary) -> bool:
-		if a != null: return ok.call(a, x)
-		if b != null: return ok.call(x, b)
-		return all.any(func(y): return ok.call(x, y) or ok.call(y, x))
-	return all.filter(can).map(func(x): return x.at)
+	var x = _part_at(all, at)
+	if x == null: return -1
+	var ok := func(slot: int, y: Variant) -> bool:
+		if y == null or is_same(x, y): return false
+		return pair_ok(s, el, x.name, y.name) if slot == 0 else pair_ok(s, el, y.name, x.name)
+	var held := parts.map(func(p): return _part_at(all, p) if p != null else null)
+	for slot in [0, 1]:
+		if held[slot] != null: continue
+		if ok.call(slot, held[1 - slot]) if held[1 - slot] != null else all.any(func(y): return ok.call(slot, y)): return slot
+	if null in held: return -1
+	for slot in [1, 0]: if ok.call(slot, held[1 - slot]): return slot
+	return -1
 
 
 ## What the bot thinks of a pair. A spell belongs in what stands or is worn, and an equip in a turret; cards that are placed last longer
@@ -97,16 +101,10 @@ static func fuse_worth(s: Dictionary, a: Dictionary, b: Dictionary) -> float:
 	return w + (0.5 if x.k == y.k else 0.0) + (0.1 if Fx.cost_n(s, a.name) > Fx.cost_n(s, b.name) else 0.0)
 
 
-## Two cards become one, in the hand. Both are spent; the equips and merged copies of one that stood on the map go to the discard pile.
-static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
-	var pair = valid_parts(s, c, fx, s.cast.pick.parts) if s.cast.pick.get("parts") != null else auto_parts(s, c, fx)
-	var how: Dictionary = fx.fuse
-	if pair == null:
-		return
-	var a: Dictionary = pair[0]
-	var b: Dictionary = pair[1]
-	var out: Dictionary = Fx.inst(s, Fused.joined(a.name, b.name, c.name))
-	out.lv0 = maxf(a.lvl, b.lvl)
+## The card that a Fuse spell makes of these two parts, still without its number.
+static func made(s: Dictionary, c: Dictionary, how: Dictionary, a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := { "name": Fused.joined(a.name, b.name, c.name), "disc": 0.0, "lv0": maxf(a.lvl, b.lvl) }
+	Fx.of(s, out.name)  # the card is known from now on
 	var less: float = how.get("disc", 0.0) + maxf(0.0, a.card.get("pdisc", 0.0))
 	if less: out.pdisc = less
 	if how.get("pow"): out.fpow = how.pow
@@ -117,12 +115,20 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		out.grow0 = a.grow + b.grow + how.grown
 		out.ripen = true
 		out.rip = a.card.get("rip", 0.0) + b.card.get("rip", 0.0)
+	return out
+
+
+## Two cards become one, in the hand. Both are spent; the equips and merged copies of one that stood on the map go to the discard pile.
+static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
+	var pair = valid_parts(s, c, fx, s.cast.pick.parts) if s.cast.pick.get("parts") != null else auto_parts(s, c, fx)
+	if pair == null: return
+	var out := made(s, c, fx.fuse, pair[0], pair[1])
+	out.merge(Fx.inst(s, out.name), true)
 	s.fx.append({ "e": "fuse", "parts": pair.map(func(p): return { "uid": p.card.uid, "name": p.name, "pad": p.at.get("pad", -1) }), "into": out.uid })
 	for p in pair: _spend(s, p)
 	s.hand.append(out)
 	Ledger.note(s.led, "fuse")
-	for k in ceili(how.get("draw", 0.0)):
-		Piles.draw_one(s)
+	for k in ceili(fx.fuse.get("draw", 0.0)): Piles.draw_one(s)
 
 
 static func _spend(s: Dictionary, p: Dictionary) -> void:

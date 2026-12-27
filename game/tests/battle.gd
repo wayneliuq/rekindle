@@ -39,6 +39,16 @@ func words() -> void:
 			least = mini(least, fit.size)
 			if fit.has("over"): over.append(name)
 	ok("every card's text fits on it (smallest letters %d) %s" % [least, over], over.is_empty() and least >= 25)
+	s.ranks = {}
+	over = []
+	var all: Array = Cards.CARD.keys().filter(func(n): return not Evo.is_form(n) and Fusion._can(s, n))
+	for i in all.size():
+		for k in range(i % 31, all.size(), 31):
+			if not Fused.fits(Fx.of(s, all[i]), Fx.of(s, all[k])): continue
+			var name := Fused.joined(all[i], all[k], "Welding Rig")
+			Fx.of(s, name)
+			if CardFace.words_fit(Words.now_text(s, name), 900.0 / CardFace.WHOLE.x).has("over"): over.append(Cards.shown(name))
+	ok("and so does a fused card's %s" % [over], over.is_empty())
 
 
 ## Every map has a height picture that fits it, so what stands on a road is hidden by the bank in front of it.
@@ -681,11 +691,22 @@ func card_moves() -> void:
 	s.hand.append(s.discard.pop_back())
 	m.look(s)
 	ok("a card brought back comes out of the discard pile", play.hand.dealt[s.hand[-1].uid].at.call() == play.hud.counter("pile"))
+	s.ash = []
+	s.hand = [Fx.inst(s, "Kindling")]
+	m.start(s)
+	m.put_down(s.hand[0].uid, Vector2(400, 1000))
+	CardPlay.play(s, 0)
+	ok("a card with one use burns where it was let go", ways.call().is_empty() and m._fires.size() == 1 and m._fires[0].from == Vector2(400, 1000))
+	m._process(CardBurn.BURN * 0.5)
+	ok("the sign of the spent cards counts the card once the ember is there", m._fires.size() == 1 and play.hud.coming.spent == 1)
+	m._process(CardBurn.ALL)
+	ok("and then does", m._fires.is_empty() and play.hud.coming.spent == 0)
 	Prefs.v.calm = true
-	s.hand = [Fx.inst(s, "Undertow")]
+	s.hand = [Fx.inst(s, "Undertow"), Fx.inst(s, "Kindling")]
 	m.start(s)
 	CardPlay.salvage(s, 0)
-	ok("with less motion nothing flies", ways.call().is_empty())
+	CardPlay.play(s, 0)
+	ok("with less motion nothing flies or burns", ways.call().is_empty() and m._fires.is_empty())
 	Prefs.v.calm = calm
 	play.paused = false
 

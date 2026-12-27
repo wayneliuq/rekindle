@@ -241,7 +241,7 @@ static func reflex(s: Dictionary, on: String, pad := -1.0) -> bool:
 	Ledger.note(s.led, "reflex")
 	noteplay(s, c.name, "spell", 0.0)
 	var was := Hurt.source(s, "other")
-	s.fx.append({ "e": "say", "title": c.name, "text": "Cast for free" })
+	s.fx.append({ "e": "say", "title": Cards.shown(c.name), "text": "Cast for free" })
 	c.disc = 0.0
 	resolve_spell(s, c, fx, 0.0, play_pow(s, c), null, {}, pad)
 	Mana.affinity_for(s, c.name)
@@ -670,7 +670,7 @@ static func rise(s: Dictionary) -> bool:
 		s.risen = true
 		s.fort.hp = 0.0
 		c.disc = 0.0
-		s.fx.append({ "e": "say", "title": c.name, "text": "The fortress rises again!" })
+		s.fx.append({ "e": "say", "title": Cards.shown(c.name), "text": "The fortress rises again!" })
 		noteplay(s, c.name, "spell", 0.0)
 		resolve_spell(s, c, Fx.of(s, c.name), 0.0, play_pow(s, c), null)
 		return s.fort.hp > 0.0

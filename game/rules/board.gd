@@ -444,7 +444,8 @@ static func traps_age(s: Dictionary) -> void:
 		f.left -= 1.0
 		if f.left > 0.0: continue
 		f.card.lost = true
-		s.fx.append({ "e": "say", "title": "Monument" if Fx.is_monument(s, f.card.name) else "Trap", "text": f.card.name + " ran out and is now in your discard pile." })
+		s.fx.append({ "e": "say", "title": "Monument" if Fx.is_monument(s, f.card.name) else "Trap", 
+			"text": Cards.shown(f.card.name) + " ran out and is now in your discard pile." })
 		gear_back(s, f, i)
 		clear_fort(s, i)
 		if not Fx.is_monument(s, f.card.name): HeroFights.leftovers(s, i)

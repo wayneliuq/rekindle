@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws four of the icons in game/art/realm1/icons: level (Lv), lock (what belongs to the full game), temper (hammer and anvil) and remove (a red
-disc with a minus).
+"""Draws five of the icons in game/art/realm1/icons: level (Lv), lock (what belongs to the full game), spent (a card that burns away), temper
+(hammer and anvil) and remove (a red disc with a minus).
 
     python3 tools/make_icons.py [folder to write to instead]"""
 import sys
@@ -45,6 +45,14 @@ def lock(pen):
     pen.polygon(big([(54, 28), (54, 54), (49, 59), (15, 59), (17, 52), (47, 52), (47, 34)]), fill=SHADE)
     pen.ellipse(box(27.5, 37, 36.5, 46), fill=DARK)
     pen.polygon(big([(30.5, 43), (33.5, 43), (35, 51), (29, 51)]), fill=DARK)
+
+
+def spent(pen):
+    burnt = [(34, 6.5), (31.5, 16), (38, 19), (35.5, 26), (43, 29), (41, 34.5), (53.5, 38.5)]
+    pen.polygon(big([(11.5, 6.5), *burnt, (53.5, 57.5), (11.5, 57.5)]), fill="#f6f1e6")
+    pen.polygon(big([(19, 16), (27.5, 16), (27, 20), (32, 23), (29.5, 29), (37.5, 32), (36, 38), (46, 42.5), (46, 50), (19, 50)]), fill="#2a394b")
+    for color, wide in (("#ee7a35", 5.5), ("#ffd06a", 2.2)): pen.line(big(burnt), fill=color, width=round(wide * K), joint="curve")
+    for x, y, r in ((43, 8, 2.4), (47, 17, 3.4), (53, 26, 2.5)): pen.ellipse(box(x - r, y - r, x + r, y + r), fill="#ffb54f")
 
 
 INK = (17, 19, 24, 255)
@@ -105,4 +113,4 @@ def draw(rows):
 
 if __name__ == "__main__":
     to = Path(sys.argv[1]) if sys.argv[1:] else Path(__file__).resolve().parents[1] / "game/art/realm1/icons"
-    for name, im in ({"level": gold(level), "lock": gold(lock)} | {n: draw(rows) for n, rows in PICTURES.items()}).items(): im.save(to / f"{name}.png")
+    for name, im in ({"level": gold(level), "lock": gold(lock), "spent": gold(spent)} | {n: draw(rows) for n, rows in PICTURES.items()}).items(): im.save(to / f"{name}.png")

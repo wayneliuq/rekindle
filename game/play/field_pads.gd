@@ -3,6 +3,7 @@ extends FieldPart
 ## The buildings: how they aim, shoot and stand, and what is written on them.
 
 const GLIDE := 0.9  ## seconds in which two turrets swap places
+const GUEST := 0.72  ## how large a guest is drawn
 const KICK := 0.2  ## seconds in which a gun jumps back from its shot
 
 var turns := {}  ## per turret that aims: the way it faces (row of its sheet) and where it is turning to
@@ -30,15 +31,18 @@ func count(dt: float) -> void:
 
 ## The turret on this pad fires at a place. Gives where the shot leaves it.
 func fire(i: int, name: String, to: Vector2) -> Vector2:
-	var t: Dictionary = s.slots[i]
+	var t: Dictionary = Lane.turret_at(s, i)
 	var piece := Art.turret(name)
 	if f.now - fired.get(t.uid, -9.0) > piece.get("fire", 24.0) / 57.0: fired[t.uid] = f.now  # a long motion is not cut short as often
 	var sheet = piece.get("turn")
-	if not sheet: return f.pad_art(i) + Arms.muzzle(name, piece)
+	if not sheet: return f.pad_art(i) + Arms.muzzle(name, piece) * _size(i)
 	var row := Field.facing(to - f.pad_art(i))  # it shoots the way it faces
 	turns[t.uid] = { "row": row, "want": row }
 	fired[t.uid] = minf(fired[t.uid], f.now - sheet.frames[sheet.shot] / Field.FPS)  # the shot leaves now, so the wind-up is over
-	return f.pad_art(i) + Field.muzzle(sheet, row)
+	return f.pad_art(i) + Field.muzzle(sheet, row) * _size(i)
+
+
+static func _size(i: int) -> float: return GUEST if i >= Lane.GUEST else 1.0
 
 
 func recoil(t: Dictionary, by: Vector2) -> void:
@@ -58,9 +62,10 @@ func landed(pad: int) -> void:
 ## Turrets with something that aims keep it on the enemy they will shoot next, and turn there step by step.
 func aim(dt: float) -> void:
 	var foes := Lane.live(s)
-	for i in s.slots.size():
-		var t = s.slots[i]
-		if t == null or not Art.turret(t.card.name).has("turn"): continue
+	for on in Lane.turrets(s):
+		var t: Dictionary = on[0]
+		var i: int = on[1]
+		if not Art.turret(t.card.name).has("turn"): continue
 		var turn: Dictionary = turns.get_or_add(t.uid, { "row": 0.0, "want": 0.0 })
 		var me: Dictionary = Lane.pad_at(s, i)
 		var reach := Reach.reach_t(s, t)
@@ -93,11 +98,11 @@ static func turned(piece: Dictionary, row: float, column: int) -> int:
 
 func draw(i: int, at: Vector2) -> void:
 	_draw_building(i, at)
-	if s.slots[i].get("snowed", -1.0) > s.t: f.foes.mark("snow", at, 1.0)  # The Drift buried it
+	if Lane.turret_at(s, i).get("snowed", -1.0) > s.t: f.foes.mark("snow", at, 1.0)  # The Drift buried it
 
 
 func _draw_building(i: int, at: Vector2) -> void:
-	var t: Dictionary = s.slots[i]
+	var t: Dictionary = Lane.turret_at(s, i)
 	var piece := Art.turret(t.card.name)
 	if piece.is_empty(): return f.token(t.card.name, at)
 	var since: float = (f.now - fired.get(t.uid, -9.0)) * Field.FPS
@@ -111,7 +116,7 @@ func _draw_building(i: int, at: Vector2) -> void:
 		piece = piece.clips["a" if since < 24.0 else "i"]
 		frame = int(since if since < 24.0 else f.now * Field.FPS + t.uid * 5.0) % 24
 	else: frame = int(piece.idle) + int(since) if since < piece.fire else (int(f.now * Field.FPS) + int(t.uid) * 5) % int(piece.idle)
-	f.stand(f.units, piece, frame, at, 1.0, dim(i))
+	f.stand(f.units, piece, frame, at, _size(i), dim(i))
 
 
 ## Where a turret is drawn: on its pad, or on the way there while two swap places.
@@ -137,6 +142,7 @@ func ghost(name: String, at: Vector2) -> void:
 
 func dim(pad: int) -> Color:
 	var lit := f.focus if f.focus else ups()
+	if pad >= Lane.GUEST: pad = int(s.guests[pad - Lane.GUEST].pad)  # with the one it belongs to
 	return Color(0.45, 0.45, 0.5) if lit and not lit.has(pad) else Color.WHITE
 
 
@@ -147,7 +153,7 @@ func ups() -> Array:
 
 
 func draw_fort(i: int, at: Vector2) -> void:
-	var name := Art.art_name(s.back[i].card.name)
+	var name := Art.art_name(Lane.trap_at(s, i).card.name)
 	var piece := Art.prop(name)
 	if piece.is_empty(): f.token(name, at)
 	elif not piece.get("flat"): trap(f.units, name, i, at)
@@ -155,18 +161,19 @@ func draw_fort(i: int, at: Vector2) -> void:
 
 ## A Trap or Monument: it works when its timer runs out, and stands still in between. Walls turn with the road.
 func trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
-	var b: Dictionary = s.back[i]
+	var b: Dictionary = Lane.trap_at(s, i)
 	var clips: Dictionary = Art.prop(name).clips
 	var on := Fx.trap_on(b)
 	var m: Dictionary = traps.get_or_add(b.uid, { "on": on, "t": b.get("t", 0.0), "at": -9.0 })
 	if on and (not m.on or b.get("t", 0.0) < m.t and not Cards.bursts(Fx.of(s, b.card.name))): m.at = f.now  # a Burst tells itself
 	m.on = on
 	m.t = b.get("t", 0.0)
-	var way := f.way(int(s.padIds[i])) if clips.has("i1") else ""
+	var pad: int = i if i < Lane.GUEST else int(s.guests[i - Lane.GUEST].pad)
+	var way := f.way(int(s.padIds[pad])) if clips.has("i1") and pad >= 0 else ""
 	var since: float = (f.now - m.at) * Field.FPS
 	var works := on and since < 24.0
 	for clip in ["i" + way, "a" + way]: Art.tex_soon(clips[clip].file)
-	f.stand(c, clips[("a" if works else "i") + way], int(since if works else f.now * Field.FPS + b.uid * 5.0) % 24, at, 1.0, dim(i))
+	f.stand(c, clips[("a" if works else "i") + way], int(since if works else f.now * Field.FPS + b.uid * 5.0) % 24, at, _size(i), dim(i))
 
 
 ## A level's number. An evolved building's is gold and has wings.
@@ -221,7 +228,7 @@ func _hint(i: int, on: Dictionary) -> void:
 	if p == null: return
 	var same: bool = p.nowIn == p.afterIn
 	var does := "Attach"
-	if p.replace: does = "Replaces %s" % on.card.name
+	if p.replace: does = "Replaces %s" % Cards.shown(on.card.name)
 	elif Evo.same(on, f.aim.name): does = "Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up"
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
 	f.text(y, does, 40, Look.GOLD)

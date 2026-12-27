@@ -26,6 +26,7 @@ func pull(card: float, at: Vector2) -> void:
 	play.field.picked = -1
 	ghost.set_width(230)
 	ghost.show_card(Hand.shown(play.s.hand[i], play.s, false))
+	ghost.burn(0.0)
 	ghost.visible = true
 	move(at)
 
@@ -38,6 +39,8 @@ func move(at: Vector2) -> void:
 	var near: Dictionary = { "pad": -1, "site": -1 } if free else play.field.target(at, name)
 	play.field.aim = { "name": name, "card": play.s.hand[i], "pad": near.pad, "site": near.site, "at": at }
 	var over_map: bool = at.y < play.hud.dock_y()
+	if not Prefs.v.calm and Fx.of(play.s, name).get("spent"):  # one use: the card catches fire on its way out of the hand
+		ghost.burn(CardBurn.SMOULDER * clampf((play.hud.dock_y() - at.y) / 260.0, 0.0, 1.0))
 	# over the map the card gets out of the way: small, above and beside the finger
 	ghost.scale = Vector2.ONE * (0.62 if over_map else 1.0)
 	ghost.modulate.a = 0.85 if over_map else 1.0
@@ -53,6 +56,7 @@ func cancel() -> void:
 
 func drop(at: Vector2) -> void:
 	var i: int = play._index(uid)
+	var seen: Vector2 = ghost.get_global_transform() * (ghost.size * 0.5)
 	cancel()
 	if i < 0 or play.ended or play.covered() or at.y >= play.hud.dock_y(): return
 	var c: Dictionary = play.s.hand[i]
@@ -61,7 +65,7 @@ func drop(at: Vector2) -> void:
 		play.flash("Not enough mana", "Discard a card or call the next wave", Look.CORAL)
 		return
 	var ok := false
-	if Fx.target_kind(c.name) == "none": ok = _cast(i, c, at)
+	if Fx.target_kind(c.name) == "none": ok = _cast(i, c, at, seen)
 	elif _finds_its_own(c.name): ok = _equip(i, at)
 	else: ok = _build(i, c, at)
 	if ok:
@@ -70,16 +74,16 @@ func drop(at: Vector2) -> void:
 	play.refresh()
 
 
-func _cast(i: int, c: Dictionary, at: Vector2) -> bool:
+func _cast(i: int, c: Dictionary, at: Vector2, seen: Vector2) -> bool:
 	var spot = play.field.spot(at)
 	if spot == null: return false
 	var fx = Fx.of(play.s, c.name)
 	if fx.k == "spell" and (fx.get("choose") or fx.get("fuse")):
-		play._ask = { "uid": c.uid, "at": spot, "px": at, "parts": [] }
+		play._ask = { "uid": c.uid, "at": spot, "px": at, "parts": [null, null] }
 		ChoicePage.show(play)
 		return false
 	var ok: bool = CardPlay.play(play.s, i, -1.0, spot)
-	if ok: play.moves.put_down(c.uid, at)
+	if ok: play.moves.put_down(c.uid, seen if fx.get("spent") else at)
 	else: play.flash("You can't cast that now", why_not(play.s, c), Look.CORAL)
 	return ok
 

@@ -18,10 +18,10 @@ static func show(play: Control) -> void:
 
 static func _words(s: Dictionary, o: Dictionary) -> Dictionary:
 	match o.t:
-		"card": return { "pill": "Borrowed", "name": o.name, "kind": Words.type_line(s, o.name), "text": Words.rules(Words.now_text(s, o.name), 35) }
-		"temper": return { "pill": "Tempered", "name": o.name, "kind": "All your copies, 1.5× stronger", "text": Words.rules(Words.now_text(s, o.name), 35),
+		"card": return { "pill": "Borrowed", "name": Cards.shown(o.name), "kind": Words.type_line(s, o.name), "text": Words.rules(Words.now_text(s, o.name), 35) }
+		"temper": return { "pill": "Tempered", "name": Cards.shown(o.name), "kind": "All your copies, 1.5× stronger", "text": Words.rules(Words.now_text(s, o.name), 35),
 			"chips": Words.tempers(s, o.name) }
-		"burn": return { "pill": "Remove", "name": o.name if o.name else "A card you choose",
+		"burn": return { "pill": "Remove", "name": Cards.shown(o.name) if o.name else "A card you choose",
 			"text": "Take one copy out, so you draw your best cards more often." }
 		"heir": return { "pill": "Relic", "name": Spoils.HEIR[o.id].name, "text": Words.relic(o.id, 35) }
 	return { "pill": "Flask", "name": Spoils.FLASK[o.id].name, "text": Words.rules(Spoils.FLASK[o.id].text, 35) }
@@ -39,6 +39,6 @@ static func remove(play: Control, offer: int) -> void:
 		var many := {}
 		for c in p[1]: many.get_or_add(c.name, []).append(c.uid)
 		for n in Look.in_order(many.keys()):
-			var title: String = n + (" ×%d" % many[n].size() if many[n].size() > 1 else "")
+			var title: String = Cards.shown(n) + (" ×%d" % many[n].size() if many[n].size() > 1 else "")
 			sheet.offer(SpoilFace.of(s, { "t": "card", "name": n }), title, Words.type_line(s, n), "", [], play._take.bind(offer, { "uid": many[n][0] }))
 	sheet.act(Look.button("Back", play._show_bonus))

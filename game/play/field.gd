@@ -100,7 +100,17 @@ func px(at: Vector2) -> Vector2:
 
 
 func pad_art(i: int) -> Vector2:
+	if i >= Lane.GUEST: return _guest_art(i - Lane.GUEST)
 	return site_art(s.padIds[i])
+
+
+## A guest stands beside what brought it, to the right, the next one to the left; one that a spell brought stands on the road.
+func _guest_art(n: int) -> Vector2:
+	var g = J.at(s.guests, n)
+	if g == null: return Vector2(-99, -99)  # already gone again
+	if g.pad < 0.0: return placed(g)
+	var before: int = s.guests.slice(0, n).filter(func(x): return x.pad == g.pad).size()
+	return site_art(s.padIds[int(g.pad)]) + Vector2((12.0 + floorf(before / 2.0) * 5.0) * (1.0 if before % 2 == 0 else -1.0), 4.0 + before)
 
 
 func site_art(site: Variant) -> Vector2:
@@ -157,7 +167,7 @@ func target(at: Vector2, name: String) -> Dictionary:
 	var best := 46.0 * k * 0.72
 	for i in s.slots.size():
 		if kind == "turret" and not Board.equip_fits(s, name, i): continue
-		if kind == "back" and not Lane.fits(s, name, i): continue
+		if not Lane.fits(s, name, i): continue
 		var d := pad_px(i).distance_to(at)
 		if d < best:
 			best = d
@@ -165,7 +175,7 @@ func target(at: Vector2, name: String) -> Dictionary:
 	if kind == "slot" or kind == "back":
 		for site in Lane.candidates(s):
 			var st: Dictionary = RealmMap.map_of(s.realm).sites[site]
-			if kind == "back" and st.on == Fx.is_monument(s, name): continue
+			if not Lane.suits(s, name, st.on): continue
 			var d := px(site_art(site)).distance_to(at)
 			if d < best:
 				best = d
@@ -297,7 +307,7 @@ func _draw_floor() -> void:
 	for i in s.slots.size():
 		if s.slots[i] != null or s.back[i] != null: continue
 		var at := pad_art(i)
-		var fits: bool = kind == "slot" or (kind == "back" and Lane.fits(s, aim.name, i))
+		var fits: bool = kind in ["slot", "back"] and Lane.fits(s, aim.name, i)
 		if fits:
 			oval(under, at, Vector2(18, 12), Color(Look.GOLD, 0.22 + 0.2 * light))
 			_glyph(at, 1.0)
@@ -315,6 +325,9 @@ func _draw_floor() -> void:
 		var at := pad_art(i)
 		if not Fx.trap_on(b): pads.trap(under, "Face-down", i, at)
 		elif Art.prop(name).get("flat"): pads.trap(under, name, i, at)
+	for i in s.guests.size():
+		var g: Dictionary = s.guests[i]
+		if g.get("trap") and Art.prop(Art.art_name(g.name)).get("flat"): pads.trap(under, Art.art_name(g.name), Lane.GUEST + i, pad_art(Lane.GUEST + i))
 	for p in s.patches: _patch(p)
 	for m in effects.marks:
 		if m.kind == "spell" and m.piece.get("flat"): effects.cast(under, m)
@@ -374,6 +387,9 @@ func _draw_units() -> void:
 		var at := pads.where(i)
 		if s.slots[i] != null: all.append([at.y + 4.0, pads.draw.bind(i, at)])
 		elif s.back[i] != null and Fx.trap_on(s.back[i]): all.append([at.y + 2.0, pads.draw_fort.bind(i, at)])
+	for i in range(Lane.GUEST, Lane.GUEST + s.guests.size()):
+		var at := pad_art(i)
+		all.append([at.y + 4.0, (pads.draw if s.guests[i - Lane.GUEST].get("turret") else pads.draw_fort).bind(i, at)])
 	for e in foes.standing():
 		var m = foes.seen.get(e.id)
 		if m and not foes.hidden(m): all.append([m.at.y, foes.draw.bind(e, m)])

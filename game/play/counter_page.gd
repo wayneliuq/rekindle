@@ -30,6 +30,7 @@ static func show(play: Control, what: String) -> void:
 		"relics": _relics(play)
 		"deck": list(play, "Your deck", s.deck)
 		"pile": list(play, "Discard pile", s.discard)
+		"spent": list(play, "Spent", s.ash, false, "Out of this siege. They are back for the next one.")
 		"sight": list(play, "Next cards", Piles.peek(s, Hud.SIGHT), true)
 		"fresh": _fresh(play)
 
@@ -95,16 +96,17 @@ static func _fresh(play: Control) -> void:
 
 
 ## Cards as a list to read and compare. A tap opens the card. `as_dealt` keeps their order, one line for each card.
-static func list(play: Control, title: String, cards: Array, as_dealt := false) -> void:
+static func list(play: Control, title: String, cards: Array, as_dealt := false, note := "") -> void:
 	var s: Dictionary = play.s
 	play.sheet.page()
 	play.sheet.head("%s (%d)" % [title, cards.size()] if not as_dealt else title, 76)
+	if note: play.sheet.say(note, 38, Look.DIM)
 	var many := {}
 	for c in cards: many[c.name] = many.get(c.name, 0) + 1
 	var names: Array = cards.map(func(c): return c.name) if as_dealt else Look.in_order(many.keys())
 	for n in names:
 		var chips := [{ "icon": "mana", "t": J.s(Cards.CARD[n].cost) }] + Words.chips(s, n)
-		play.sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 and not as_dealt else ""), Words.type_line(s, n),
+		play.sheet.offer(Art.card(n), Cards.shown(n) + (" ×%d" % many[n] if many[n] > 1 and not as_dealt else ""), Words.type_line(s, n),
 			Words.icons(Words.now_text(s, n), 35), chips, play._show_card.bind(n, -1.0, names), play.keyword, false, Words.spoiled(s, n))
 
 

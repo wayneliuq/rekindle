@@ -49,6 +49,19 @@ func show_card(next: Dictionary) -> void:
 	queue_redraw()
 
 
+## How far the card has burnt away, from 0 (whole) to 1 (gone).
+func burn(part: float) -> void:
+	if _foil: _foil.visible = part <= 0.0
+	if part <= 0.0:
+		material = null
+		return
+	if material == null:
+		material = ShaderMaterial.new()
+		material.shader = preload("res://play/burn.gdshader")
+	material.set_shader_parameter("burnt", part)
+	material.set_shader_parameter("room", size)
+
+
 func _draw() -> void:
 	var u := size.x / SMALL.x
 	var card: Dictionary = Cards.CARD.get(data.name, {})
@@ -61,6 +74,7 @@ func _draw() -> void:
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	draw_texture_rect(Art.card(data.name), Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
+	Art.essence(self, data.name, Vector2(206, 180) * u, 30 * u, shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
 	_chips(Vector2(12, 314) * u, u, shade)
 	# the cost gem and the element, cut from the card frame, both where a card stays in sight when others lie on it
@@ -77,7 +91,7 @@ func _draw() -> void:
 
 func _name(r: Rect2, u: float, shade: Color) -> void:
 	var fs := int(30 * u)
-	var words: String = ("Imbued " if data.get("imbued") else "") + data.name
+	var words: String = ("Imbued " if data.get("imbued") else "") + Cards.shown(data.name)
 	var lines := PackedStringArray([words])
 	if Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x:
 		var best := INF
@@ -155,6 +169,10 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	root.add_child(Look.picture(Art.frame(Cards.look(name)), WHOLE * u, TextureRect.STRETCH_SCALE))
 	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
 	if foil: root.add_child(foil)
+	var over := Control.new()  # above the frame
+	over.mouse_filter = MOUSE_FILTER_IGNORE
+	over.draw.connect(func(): Art.essence(over, name, Vector2(768, 690) * u, 92 * u))
+	root.add_child(over)
 	var put := func(l: Label, r: Rect2) -> void:
 		Look.fit(l, r.size.x * u)
 		l.position = r.position * u
@@ -163,7 +181,7 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		root.add_child(l)
 	put.call(Look.label(cost, int(118 * u), Color("2a1706"), Look.bold), Rect2(30, 60, 200, 140))
-	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
+	put.call(Look.label(("Imbued " if own.get("imb") else "") + Cards.shown(name), int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
 	var line := Words.type_line(s, name)
 	var color: Color = Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE)
 	if tapped.is_valid() and Words.meaning(card.get("type", "")):  # a Trap or a Monument explains itself
