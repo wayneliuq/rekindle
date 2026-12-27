@@ -1,67 +1,34 @@
-extends SceneTree
-## Checks what the menus remember and forget: undo, filters, scrolling, a card in the hand of the player, and what changes by itself.
-## It replaces the save, so give it an empty data folder:
-##   XDG_DATA_HOME=/tmp/rekindle godot --headless --path game --resolution 1179x2556 -s tests/menus.gd
+extends "res://tests/kit_app.gd"
+## What the menus remember and forget: undo, filters, scrolling, a card in the hand of the player, and what changes by itself.
 
-var play: Control
 var c: Castle
 var p: DeckPage
-var bad := 0
 
 
-func _initialize() -> void:
-	change_scene_to_file("res://play/play.tscn")
-	_run()
-
-
-func ok(what: String, yes: bool) -> void:
-	print("ok   " if yes else "WRONG ", what)
-	if not yes: bad += 1
-
-
-func wait(n := 6) -> void:
-	for i in n: await process_frame
-
-
-func finger(at: Vector2, down: bool) -> void:
-	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = down
-	e.position = at
-	e.global_position = at
-	root.push_input(e, true)
-
-
-func slide(from: Vector2, to: Vector2) -> void:
-	for i in 8:
-		var e := InputEventMouseMotion.new()
-		e.button_mask = MOUSE_BUTTON_MASK_LEFT
-		e.position = from.lerp(to, (i + 1) / 8.0)
-		e.global_position = e.position
-		e.relative = (to - from) / 8.0
-		root.push_input(e, true)
-		await process_frame
-
-
-func press(words: String) -> bool:
-	for l in play.find_children("*", "", true, false):
-		if not (l is Label or l is Button) or l.text != words or not l.is_visible_in_tree(): continue
-		var n: Node = l
-		while n and not n is Button: n = n.get_parent()
-		if n == null: continue
-		var at: Vector2 = n.get_global_transform() * (n.size * 0.5)
-		finger(at, true)
-		await process_frame
-		finger(at, false)
-		await wait()
-		return true
-	return false
+func go() -> void:
+	await start()
+	Prefs.v.calm = true
+	rich()
+	c = castle
+	p = c.pages.deck
+	c.open("deck")
+	await wait()
+	await _filters()
+	await _undo()
+	await _scrolling()
+	await _drag()
+	await _by_itself()
+	await _learning()
 
 
 func rich() -> void:
-	var d: Dictionary = play.d
 	Dynasty.skip_lessons(d)
-	d.level = 24.0; d.sieges = 6.0; d.meta.realms = 4.0; d.embers = 90000.0; d.meta.emberEarned = 90000.0; d.meta.shards = 500.0
+	d.level = 24.0
+	d.sieges = 6.0
+	d.embers = 90000.0
+	d.meta.realms = 4.0
+	d.meta.emberEarned = 90000.0
+	d.meta.shards = 500.0
 	for x in Meta.pool(d.meta): d.meta.owned[x.name] = 3.0
 
 
@@ -73,25 +40,6 @@ func toast_shows() -> bool:
 	return p.toast != null and is_instance_valid(p.toast) and not p.toast.is_queued_for_deletion()
 
 
-func _run() -> void:
-	await wait(10)
-	play = current_scene
-	Prefs.v.calm = true
-	rich()
-	c = play.castle
-	p = c.pages.deck
-	c.open("deck")
-	await wait()
-	await _filters()
-	await _undo()
-	await _scrolling()
-	await _drag()
-	await _by_itself()
-	await _learning()
-	print("menus: %d WRONG" % bad)
-	quit(1 if bad else 0)
-
-
 func _filters() -> void:
 	p.elements = ["Fire"]
 	p.spread = true
@@ -99,8 +47,9 @@ func _filters() -> void:
 	var with := p.partners(c, "Spray Tower")
 	c.show_card("Spray Tower")
 	await wait()
-	ok("a card says what goes with it", await press("Goes with this"))
-	ok("and shows all of those, whatever was filtered before (%d of %d)" % [p.seen.size(), with.size()], p.hand.visible and with.all(func(n): return p.seen.has(n)))
+	await press("Goes with this")
+	ok("and shows all of those, whatever was filtered before (%d of %d)" % [p.seen.size(), with.size()],
+		p.hand.visible and with.all(func(n): return p.seen.has(n)))
 	p._clear()
 	p.again()
 
@@ -111,8 +60,7 @@ func _other() -> String:
 
 
 func _undo() -> void:
-	var d: Dictionary = play.d
-	var cards := func() -> Array: return Decks.open(play.d).cards
+	var cards := func() -> Array: return Decks.open(d).cards
 	Decks.open(d).cards = cards.call().slice(0, 20)
 	p.draw()
 	p.add_all("Firebolt")
@@ -150,7 +98,7 @@ func _undo() -> void:
 	c.close()
 	play.erase()
 	await wait()
-	Dynasty.skip_lessons(play.d)
+	Dynasty.skip_lessons(d)
 	c.open("deck")
 	await wait()
 	p.undo()
@@ -184,13 +132,15 @@ func _drag() -> void:
 	for how in ["the page is drawn again", "the castle closes", "another tab opens"]:
 		c.open("deck")
 		await wait()
-		Decks.open(play.d).cards = Decks.open(play.d).cards.slice(0, 20)
+		Decks.open(d).cards = Decks.open(d).cards.slice(0, 20)
 		c.refresh()
 		await wait()
 		var from: Vector2 = p.hand.get_global_transform() * (p.hand.spot(0) + p.hand.card_size() * Vector2(0.4, 0.75))
 		var to: Vector2 = p.felt.get_global_rect().get_center()
 		finger(from, true)
-		await slide(from, to)
+		for i in 8:
+			glide(from.lerp(to, i / 8.0), from.lerp(to, (i + 1) / 8.0))
+			await process_frame
 		ok("a card is picked up", held_card())
 		match how:
 			"the page is drawn again": c.refresh()
@@ -203,13 +153,12 @@ func _drag() -> void:
 
 
 func _by_itself() -> void:
-	var d: Dictionary = play.d
 	c.open("book:missions")
 	await wait()
 	d.missions.daily[0].done = Missions.day(J.now()) - 1.0
 	d.missions.daily[0].paid = true
 	c.refresh()
-	await create_timer(0.6).timeout
+	await seconds(0.6)
 	ok("new missions come at midnight, also while the page is open", d.missions.daily[0].done < 0.0)
 
 	Meta.start_research(d.meta, "Quick Study", J.now(), func(_p): return true)
@@ -219,22 +168,23 @@ func _by_itself() -> void:
 	var at := Vector2(40, 1200)
 	finger(at, true)
 	d.meta.job = null
-	await create_timer(0.6).timeout
+	await seconds(0.6)
 	ok("nothing is swapped under a finger", is_instance_valid(first) and not first.is_queued_for_deletion() and first.is_inside_tree())
 	finger(at, false)
-	await create_timer(0.6).timeout
+	await seconds(0.6)
 	ok("the page follows once the finger is up", not is_instance_valid(first) or not first.is_inside_tree())
 
 
 ## A learned skill changes the page in place; what is then on screen is what a page made from nothing shows.
 func _learning() -> void:
-	var d: Dictionary = play.d
 	d.level = 40.0
 	d.meta.skills = {}
 	c.go("lab:skills")
 	await wait()
 	var says := func() -> Array:
-		return (c.bar.find_children("*", "", true, false) + c._page.find_children("*", "", true, false)).filter(func(n): return n is Label or n is RichTextLabel).map(func(n): return [n.text, n.modulate, n.get_parent().modulate, n.get_theme_color("font_color")])
+		var words := []
+		for place in [c.bar, c._page]: words += place.find_children("*", "Label", true, false) + place.find_children("*", "RichTextLabel", true, false)
+		return words.map(func(n): return [n.text, n.modulate, n.get_parent().modulate, n.get_theme_color("font_color")])
 	var same := true
 	for t in Meta.TIERS: for sk in t.skills:
 		if Meta.can_learn(d.meta, d.level, sk.name) != null: continue
