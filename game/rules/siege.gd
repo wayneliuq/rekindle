@@ -665,29 +665,50 @@ static func enemy_at(s: Dictionary, at: Dictionary):
 	return best
 
 
-## Play the card at handIx. `target` is a slot index for turrets, equips and fortifications; `aim` is where a spell
-## was dropped on the map (leave it out and the spell aims itself, as the bot and autoplay do).
+## Plays a card from the hand on a pad (or, for a spell, at `aim`). False when that is not possible: then nothing has changed.
 static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick := {}) -> bool:
 	var c = J.at(s.hand, hand_ix)
 	if c == null or s.over:
 		return false
-	var fx = fx_of(s, c.name)
-	if fx.is_empty():
+	var fx := fx_of(s, c.name)
+	if fx.is_empty() or not can_afford(s, c) or (fx.k == "spell" and not castable(s, c, fx, pick)):
 		return false
-	if not can_afford(s, c) or (fx.k == "spell" and not castable(s, c, fx, pick)):
+	var kind := target_kind(c.name)
+	if (kind == "slot" or kind == "back") and (target < 0.0 or target >= s.slots.size()):
 		return false
-	var tk: String = target_kind(c.name)
-	if (tk == "slot" or tk == "back") and not (target >= 0.0 and target < s.slots.size()):
-		return false
-	if tk == "turret" and Omens.on(s, "smith"):
+	if kind == "turret" and Omens.on(s, "smith"):
 		target = Omens.smith(s, c.name)
 		if target < 0.0: return false
 		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
-	if tk == "back" and not fits(s, c.name, target):
-		return false  # Traps on the path, Monuments beside it
-	if tk == "turret" and not equip_fits(s, c.name, target):
+	if (kind == "back" and not fits(s, c.name, target)) or (kind == "turret" and not equip_fits(s, c.name, target)):
 		return false
-	# pay
+	var paid := _pay(s, c, fx)
+	var pow_ := _charge(s, c, paid)
+	_use_up(s, c, fx)
+	noteplay(s, c.name, fx.k, paid)
+	if fx.k == "turret" and fx.get("grow"):  # Leviathan Ballista: every play adds a copy that costs 1 more, for this siege only
+		var copy := inst(s, c.name)
+		copy.pdisc = c.get("pdisc", 0.0) - 1.0
+		copy.grown = true
+		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
+	if pick.get("parts") != null: pick = pick.merged({ "parts": pick.parts.map(func(q): return _moved_up(q, hand_ix)) }, true)
+	s.hand.remove_at(int(hand_ix))
+	c.disc = 0.0
+	c.erase("back")
+	s.plays += 1.0
+	if s.omen: Omens.played(s, c.name)
+	match fx.k:
+		"turret": _play_turret(s, c, fx, target, paid, pow_)
+		"equip": _play_equip(s, c, fx, target, paid)
+		"fort": _play_fort(s, c, fx, target)
+		_: resolve_spell(s, c, fx, paid, pow_, aim, pick)
+	affinity_for(s, c.name)
+	if building_ahead(s) and s.ahead.draws > 0.0: _draw_to_build(s)
+	return true
+
+
+## Takes the card's price from the mana, and returns it.
+static func _pay(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 	var paid: float = x_paid(s) if is_x(c) else cost_of(s, c)
 	if is_x(c):
 		s.mana = maxf(s.mana - paid, minf(paid, fx.get("leaveMana", 0.0)))
@@ -696,33 +717,35 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		s.mana = maxf(0.0, s.mana - paid)
 	Heroes.played(s, paid)
 	Landless.played(s, c.name)
-	# the effect multiplier: Stoke ×3 (stokeX), Blaze ×1.5; a Stoked All-in card counts half its mana
+	return paid
+
+
+## The power a card is played with: its own, times Stoke, Blaze, the waves it ripened and what an imbue gave. A Stoked All-in card
+## counts half its mana.
+static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 	var stoked: bool = s.stoke > 0.0
-	var blazed: bool = s.blaze > 0.0 or c.get("blaze")
-	# Ripen (earth): +N.ripePer for each wave the card waited in hand
+	var stoke: float = stoke_x(s) if stoked else 1.0
+	var blaze: float = 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0
 	var ripe: float = 1.0 + Num.N.ripePer * c.get("rip", 0.0) if ripens(s, c) else 1.0
 	c.rip = 0.0
-	var stoke_f: float = stoke_x(s) if stoked else 1.0
-	var pow_: float = card_pow(s, c.name) * stoke_f * (1.5 if blazed else 1.0) * ripe * c.get("boost", 1.0) * c.get("fpow", 1.0) * Frost.deep(s, c)
-	if not c.get("vanish"):
-		c.erase("boost")
-	c.pow = pow_
-	if stoked:
-		c.stoke = stoke_f
-	else:
-		c.erase("stoke")
-	s.sp.freeNext = false
+	c.pow = card_pow(s, c.name) * stoke * blaze * ripe * c.get("boost", 1.0) * c.get("fpow", 1.0) * Frost.deep(s, c)
+	if not c.get("vanish"): c.erase("boost")
+	if stoked: c.stoke = stoke
+	else: c.erase("stoke")
 	c.x = (paid / 2.0 if stoked else paid) if is_x(c) else 0.0
-	if stoked:
+	return c.pow
+
+
+## What waited for the next card is used up, and what this one leaves for the card after it starts to wait.
+static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
+	s.sp.freeNext = false
+	if s.stoke > 0.0:
 		s.stoke = 0.0
 		s.fx.append({ "e": "stoke" })
-		if s.sk.get("Stoker's Rhythm"):
-			draw_one(s)
-	if s.blaze > 0.0:
-		s.blaze -= 1.0
+		if s.sk.get("Stoker's Rhythm"): draw_one(s)
+	if s.blaze > 0.0: s.blaze -= 1.0
 	c.blaze = false
-	if s.quick > 0.0:
-		s.quick -= 1.0
+	if s.quick > 0.0: s.quick -= 1.0
 	if s.nextDiscLeft > 1.0:
 		s.nextDiscLeft -= 1.0
 	else:
@@ -731,117 +754,89 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	if fx.k == "turret":
 		s.nextTurretDisc = 0.0
 		s.sp.towerWave = s.wave
-	# Two Banners: a turret after a spell, or a spell after a turret, makes the next card 1 cheaper
-	var kind: String = fx.k if fx.k == "turret" or fx.k == "spell" else ""
-	if s.sk.get("Two Banners") and kind and s.lastKind and kind != s.lastKind:
-		s.nextDisc += 1.0
-	if kind:
-		s.lastKind = kind
-	if fx.k == "spell" and s.eff.firstSpellFree:
-		s.spell0 = true
-	noteplay(s, c.name, fx.k, paid)
-	# Leviathan Ballista: every play adds a copy that costs 1 more, for this siege only
-	if fx.k == "turret" and fx.get("grow"):
-		var cp: Dictionary = inst(s, c.name)
-		cp.pdisc = c.get("pdisc", 0.0) - 1.0
-		cp.grown = true
-		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), cp)
-	# the card leaves the hand: the parts of a Fuse to the right of it move one place
-	var moved: Callable = func(q): return { "hand": q.hand - 1.0 } if q.get("hand") != null and q.hand > hand_ix else q
-	if pick.get("parts") != null:
-		pick = J.mix([pick, { "parts": [moved.call(pick.parts[0]), moved.call(pick.parts[1])] }])
-	s.hand.remove_at(int(hand_ix))
-	c.disc = 0.0
-	c.erase("back")
-	s.plays += 1.0
-	if s.omen: Omens.played(s, c.name)
-	# resolve
-	if fx.k == "turret":
-		var meal := _devour(s, target, c.name, fx) if fx.get("devour") else {}
-		if fx.get("delve"): meal = { "lvl": Frost.delved(s, fx).get("lvl", 0.0), "equips": [] }
-		var old = J.at(s.slots, target)
-		if Evo.same(old, c.name):
-			level_up(s, old, c, paid)
-			Omens.both_up(s, old, c, paid)
-			note_merge(s, old.lvl, true)
-			if s.eff.mergeRefund:
-				gain_mana(s, s.eff.mergeRefund)
-		else:
-			var keep: Array = kept_equips(s, old)
-			if old != null:
-				s.discard.append_array(home([old.card] + old.equips.filter(func(q): return not J.has(keep, q)) + old.copies))
-			clear_fort(s, target)  # a tower built on a fort's pad replaces it
-			var twin := Omens.double(s, c)
-			s.slots[target] = mk_tower(s, c, paid)
-			if building_ahead(s):
-				s.slots[target].lvl += Num.N.aheadLevel
-				rehp(s, s.slots[target])
-				s.slots[target].hp = s.slots[target].max
-			s.slots[target].equips.append_array(keep)
-			if keep:
-				rehp(s, s.slots[target])
-				s.slots[target].hp = s.slots[target].max
-			plant(s, target)
-			Omens.bring_twin(s, int(target), twin, paid)
-			Ledger.note(s.led, "tb")
-			Ledger.note(s.led, "tb:on" if on_path(s, target) else "tb:off")
-		if meal: _fed(s, s.slots[target], meal)
-		note_full(s)
-		if fx.get("onPlay") == "discountMax":
-			for k in ceili(fx.get("discountMaxN", 1.0)):
-				discount_max(s, k)
-		if fx.get("onPlayMana"):
-			gain_mana(s, J.rnd(fx.onPlayMana * pow_))
-	elif fx.k == "equip":
-		var tw = J.at(s.slots, target)
-		var tr = s.back[target]
-		if tw != null:
-			attach(s, tw, c, paid)
-		else:
-			attach_trap(s, tr, c)
-		Ledger.note(s.led, "eq")
-		Ledger.top(s.led, "mx:eq", tw.equips.size() if tw != null else tr.gear.size())
-		# Root Anchor: grows at once
-		if fx.get("growNow"):
-			if tw != null:
-				grow_tower(s, tw, fx.growNow)
-			else:
-				tr.grow = tr.get("grow", 0.0) + fx.growNow
-		if fx.get("discountRand"):
-			for k in ceili(fx.get("discountN", 1.0)):
-				discount_rand(s)
-	elif fx.k == "fort":
-		if J.g(J.at(s.back, target), "under"):
-			clear_tower(s, target)  # the Trap under a fused turret goes with the turret
-		var old = J.at(s.back, target)
-		if Evo.same(old, c.name):
-			un_fort(s, old)
-			level_up(s, old, c, 0.0)
-			if trap_on(old):
-				wall_up(s, old)
-			note_merge(s, old.lvl, false)
-		else:
-			if old != null:
-				s.discard.append_array(home([old.card] + old.copies + old.get("gear", [])))
-			clear_tower(s, target)  # a fort built on a tower's pad replaces it
-			s.back[target] = mk_fort(s, c, building_ahead(s))
-			if not trap_on(s.back[target]) and not fx.get("monument") and Heroes.short_fuse(s, int(target)):
-				s.back[target].armAt -= 1.0
-				if s.back[target].armAt <= s.wave: activate(s, s.back[target], target, "armed")
-			if fx.get("armNow") or fx.get("monument"):
-				activate(s, s.back[target], target, "armed")
-			start_fresh(s, s.back[target])
-			Ledger.note(s.led, "fb")
-			if not trap_on(s.back[target]):
-				Ledger.note(s.led, "trap:set")
-		Imbue.wake(s)
-		note_full(s)
-		forts_changed(s)
+	if fx.k == "spell" and s.eff.firstSpellFree: s.spell0 = true
+	if fx.k != "turret" and fx.k != "spell": return
+	if s.sk.get("Two Banners") and s.lastKind and fx.k != s.lastKind: s.nextDisc += 1.0
+	s.lastKind = fx.k
+
+
+## A part of a Fuse to the right of a card that leaves the hand moves one place.
+static func _moved_up(part: Dictionary, hand_ix: float) -> Dictionary:
+	return { "hand": part.hand - 1.0 } if part.get("hand") != null and part.hand > hand_ix else part
+
+
+static func _play_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float, pow_: float) -> void:
+	var meal := _devour(s, pad, c.name, fx) if fx.get("devour") else {}
+	if fx.get("delve"): meal = { "lvl": Frost.delved(s, fx).get("lvl", 0.0), "equips": [] }
+	var old = s.slots[pad]
+	if Evo.same(old, c.name):
+		level_up(s, old, c, paid)
+		Omens.both_up(s, old, c, paid)
+		note_merge(s, old.lvl, true)
+		if s.eff.mergeRefund: gain_mana(s, s.eff.mergeRefund)
 	else:
-		resolve_spell(s, c, fx, paid, pow_, aim, pick)
-	affinity_for(s, c.name)
-	if building_ahead(s) and s.ahead.draws > 0.0: _draw_to_build(s)
-	return true
+		_build(s, c, pad, paid, old)
+	if meal: _fed(s, s.slots[pad], meal)
+	note_full(s)
+	if fx.get("onPlay") == "discountMax": for k in ceili(fx.get("discountMaxN", 1.0)): discount_max(s, k)
+	if fx.get("onPlayMana"): gain_mana(s, J.rnd(fx.onPlayMana * pow_))
+
+
+## A new turret takes the pad; the cards of what stood there go to the discard pile.
+static func _build(s: Dictionary, c: Dictionary, pad: float, paid: float, old) -> void:
+	var keep := kept_equips(s, old)
+	if old != null: s.discard.append_array(home([old.card] + old.equips.filter(func(q): return not J.has(keep, q)) + old.copies))
+	clear_fort(s, pad)
+	var twin := Omens.double(s, c)
+	var t := mk_tower(s, c, paid)
+	s.slots[pad] = t
+	if building_ahead(s): t.lvl += Num.N.aheadLevel
+	t.equips.append_array(keep)
+	if building_ahead(s) or keep:
+		rehp(s, t)
+		t.hp = t.max
+	plant(s, pad)
+	Omens.bring_twin(s, int(pad), twin, paid)
+	Ledger.note(s.led, "tb")
+	Ledger.note(s.led, "tb:on" if on_path(s, pad) else "tb:off")
+
+
+static func _play_equip(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
+	var t = s.slots[pad]
+	var f = s.back[pad]
+	if t != null: attach(s, t, c, paid)
+	else: attach_trap(s, f, c)
+	Ledger.note(s.led, "eq")
+	Ledger.top(s.led, "mx:eq", t.equips.size() if t != null else f.gear.size())
+	if fx.get("growNow"):  # Root Anchor
+		if t != null: grow_tower(s, t, fx.growNow)
+		else: f.grow = f.get("grow", 0.0) + fx.growNow
+	if fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): discount_rand(s)
+
+
+static func _play_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float) -> void:
+	if s.back[pad] != null and s.back[pad].get("under"): clear_tower(s, pad)  # the Trap under a fused turret goes with the turret
+	var old = s.back[pad]
+	if Evo.same(old, c.name):
+		un_fort(s, old)
+		level_up(s, old, c, 0.0)
+		if trap_on(old): wall_up(s, old)
+		note_merge(s, old.lvl, false)
+	else:
+		if old != null: s.discard.append_array(home([old.card] + old.copies + old.get("gear", [])))
+		clear_tower(s, pad)
+		var f := mk_fort(s, c, building_ahead(s))
+		s.back[pad] = f
+		if not trap_on(f) and not fx.get("monument") and Heroes.short_fuse(s, int(pad)):
+			f.armAt -= 1.0
+			if f.armAt <= s.wave: activate(s, f, pad, "armed")
+		if fx.get("armNow") or fx.get("monument"): activate(s, f, pad, "armed")
+		start_fresh(s, f)
+		Ledger.note(s.led, "fb")
+		if not trap_on(f): Ledger.note(s.led, "trap:set")
+	Imbue.wake(s)
+	note_full(s)
+	forts_changed(s)
 
 
 ## Playing an element's card: +1 Affinity (a card of two elements counts as the one you are on, so it never wipes Affinity).
@@ -852,34 +847,21 @@ static func affinity_for(s: Dictionary, name: String) -> void:
 		gain_affinity(s, 1.0)
 
 
-## A spell leaves the hand and is cast: the Chain, the echoes, the spell base rules (first and linked spell draw, a kill refunds) and
+## A spell leaves the hand and is cast: with its echoes, the draws of the first and the linked spell, the mana a kill gives back, and
 ## where the card goes.
 static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, pick := {}) -> void:
-	var el: String = Cards.element_of(c.name)
 	var first: bool = s.firstSpellW != s.wave
-	var broken: bool = s.chain > 0.0 and chain_for(s, c.name) == 0.0
-	if not (broken and Heroes.keeps_chain(s)): s.chain = chain_for(s, c.name)  # an unrelated spell breaks the chain (other cards don't)
+	var breaks: bool = s.chain > 0.0 and chain_for(s, c.name) == 0.0
+	if not (breaks and Heroes.keeps_chain(s)): s.chain = chain_for(s, c.name)  # an unrelated spell breaks the Chain (other cards don't)
 	var linked: bool = s.chain >= 1.0
-	var k0: float = s.kills
+	var kills: float = s.kills
 	cur_pick = pick
+	cur_aim = aim
 	s.src = "spell:" + c.name
 	s.srcCard = c.name
-	cur_aim = aim
 	if fx.get("delve"): fx = Frost.delved(s, fx, aim)
 	cast_spell(s, c, fx, paid, pow_)
-	# Spell Echo: the first spell each wave is cast twice
-	if s.sk.get("Spell Echo") and s.echoWave != s.wave:
-		s.echoWave = s.wave
-		cast_spell(s, c, fx, paid, pow_)
-	# Echoing Conch (heirloom): the first spell each wave again at half power
-	if s.eff.echoHalf and s.sp.echoWave != s.wave:
-		s.sp.echoWave = s.wave
-		cast_spell(s, c, fx, paid, pow_ * s.eff.echoHalf)
-	if Imbue.has(c, "echo"): cast_spell(s, c, fx, paid, pow_ * Imbue.ECHO)
-	# Clockwork Relay: the first spell each wave again at half power
-	var relay: float = last_sum(s, "relay") if first and fx.get("field") == null and fx.get("next") == null else 0.0
-	if relay:
-		mini_(s, c.name, relay * (pow_ / card_pow(s, c.name)), c.uid, true, aim, paid)
+	_cast_again(s, c, fx, paid, pow_, aim, first)
 	Heroes.spell(s, c.name, pow_)
 	_rung(s, c, fx, pow_, aim)
 	s.src = "other"
@@ -887,34 +869,39 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	c.held = 0.0
 	cur_aim = null
 	cur_pick = {}
-	# spell base rule: the second related spell in a row draws a card (once a wave): combos extend themselves
-	if linked and s.chainDrawW != s.wave:
+	if linked and s.chainDrawW != s.wave:  # once a wave
 		s.chainDrawW = s.wave
 		draw_one(s)
-	# spell base rule: the first spell cast each wave draws a card
 	if first:
 		s.firstSpellW = s.wave
-		for k in ceili(Num.N.firstSpellDraw):
-			draw_one(s)
+		for k in ceili(Num.N.firstSpellDraw): draw_one(s)
 	if Imbue.has(c, "draw"): draw_one(s)
-	# Pressure Gauge
-	if linked and s.gauge != null and s.gauge.w == s.wave and s.gauge.left > 0.0:
+	if linked and s.gauge != null and s.gauge.w == s.wave and s.gauge.left > 0.0:  # Pressure Gauge
 		s.gauge.left -= 1.0
 		gain_mana(s, 1.0)
 	s.chain += 2.0 if fx.get("both") != null else 1.0
-	s.chainEl = s.chainEl if el == "Neutral" and s.chainEl else el
+	var el := Cards.element_of(c.name)
+	if el != "Neutral" or not s.chainEl: s.chainEl = el
 	s.fx.append({ "e": "spell", "name": c.name })
-	if s.kills > k0:
-		gain_mana(s, Num.N.spellKillMana)
+	if s.kills > kills: gain_mana(s, Num.N.spellKillMana)
 	if not fx.get("spent") and fx.get("fuse", {}).get("spends") != "fuse" and not c.get("vanish"):
-		if Imbue.again(s, c):
-			s.hand.append(c)
-		else:
-			s.discard.append(c)
+		(s.hand if Imbue.again(s, c) else s.discard).append(c)
 	s.spellsCast += 1.0
 	s.recent.append(c.name)
-	if s.recent.size() > 12:
-		s.recent.pop_front()
+	if s.recent.size() > 12: s.recent.pop_front()
+
+
+## Spell Echo, Echoing Conch and Clockwork Relay cast the first spell of each wave again.
+static func _cast_again(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, first: bool) -> void:
+	if s.sk.get("Spell Echo") and s.echoWave != s.wave:
+		s.echoWave = s.wave
+		cast_spell(s, c, fx, paid, pow_)
+	if s.eff.echoHalf and s.sp.echoWave != s.wave:
+		s.sp.echoWave = s.wave
+		cast_spell(s, c, fx, paid, pow_ * s.eff.echoHalf)
+	if Imbue.has(c, "echo"): cast_spell(s, c, fx, paid, pow_ * Imbue.ECHO)
+	var relay: float = last_sum(s, "relay") if first and fx.get("field") == null and fx.get("next") == null else 0.0
+	if relay: mini_(s, c.name, relay * (pow_ / card_pow(s, c.name)), c.uid, true, aim, paid)
 
 
 ## What casting a spell sets off: a Long Echo that waits for an aimed one, Full Circle, and Bell Ropes.
@@ -3878,456 +3865,498 @@ static func near(s: Dictionary, e: Dictionary, r: float) -> bool:
 
 
 # ---------------- the tick ----------------
-static func step(s: Dictionary, dt = null) -> void:
-	if dt == null: dt = Num.N.tick
+## One tick of the battle. The order of its parts is part of the rules: they share one generator, so a change of order changes
+## every battle after it. Waves only come when the player calls them.
+static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	if s.over:
 		return
 	s.t += dt
-	# waves are only ever called by the player: nothing here calls one
-	if s.sp.get("owed") and s.sp.picks.is_empty():  # from saves of when a skip gave its spoils one after another
-		var won: Array = s.sp.owed.pop_front()
-		var p = Spoils.offer_spoils(s, won[0], won[1])
-		if p != null: p.early = true
-	if s.wg:
-		for k in J.keys(s.wg):
-			var w: float = J.num(k)
-			if not s.enemies.any(func(e): return not e.dead and e.wave == w) and not s.queue.any(func(e): return e.wave == w):
-				var g = s.wg.get(J.k(w))
-				s.wg.erase(J.k(w))
-				for won in s.sp.get("won", []):
-					if won[1] == w and Spoils.offer_spoils(s, won[0], w) != null: g.spoil = true
-				if s.sp.get("won"): s.sp.won = s.sp.won.filter(func(x): return x[1] != w)
-				var more := pay_ahead(s)
-				g.xp += more.xp
-				g.sparks += more.sparks
-				s.fx.append(J.mix([{ "e": "cleared", "wave": w }, g]))
-	# spawn
-	if s.queue:
-		var due: Array = s.queue.filter(func(q): return q.spawnAt <= s.t)
-		if due:
-			s.queue = s.queue.filter(func(q): return q.spawnAt > s.t)
-			for q in due:
-				var e: Dictionary = J.mix([q, { "id": J.post(s, "eid", 1.0), "foe": Ledger.foe_id(s.realm, q) }])
-				e.x = 0.1 + 0.8 * fmod(e.id * 0.618034, 1.0)  # those who follow each other walk in different lanes, so a group fills the road
-				s.enemies.append(e)
-				if e.get("boss"):
-					for k in J.keys(s.eff.bossEnter):
-						apply(s, e, k, s.eff.bossEnter.get(k), -20.0)
-				walk_in(s, e)
-	var l_: Array = alive(s)
-	# forts that work around their pad, every copy of each: Watch Fires (Swift enemies near one slow down), Moats and Fire
-	# Trenches (zones: an enemy passing close gets Dragged and Soaked, or Burned), walls (rubble)
-	var around: Array = J.flat(at_work(s).map(func(p): return [{ "f": p[0], "fx": fx_of(s, p[0].card.name), "p": pad_at(s, p[1]), "g": gear_of(s, p[0]) }] if trap_on(p[0]) else []))
-	var watches: Array = around.filter(func(a): return a.fx.get("watchFire"))
-	var moats: Array = around.filter(func(a): return a.fx.get("moat") or a.fx.get("bank") or a.fx.get("barrow") or a.fx.get("zone") or a.fx.get("cairn"))
-	var trenches: Array = around.filter(func(a): return a.fx.get("trench"))
-	var pulls: Array = forts(s).filter(func(p): return trap_on(p[0]) and Imbue.on_has(s, p[0], "drag")).map(func(p): return [p[0], pad_at(s, p[1])])
-	var walls: Array = around.filter(func(a): return WALLS.has(a.f.card.name)).map(func(a): return J.mix([a, { "crowd": sign_of(s, a.f.card.name) == "crowd" and l_.filter(func(e): return RealmMap.gap(ep(s, e), a.p, Num.N.laneWidth) <= Num.N.rubbleReach).size() >= Num.N.crowdAt }]))
-	var pads: Array = range(s.slots.size()).map(func(i): return pad_at(s, i))
-	var hero_up: bool = s.hero.on and s.hero.homeUntil < s.t and Heroes.HOLDS.has(s.heroId)
-	var hold: float = Heroes.holds(s)
+	_owed_spoils(s)
+	_pay_cleared(s)
+	_arrive(s)
+	var road := _survey(s)
 	Omens.tick(s, dt)
-	var cold := Omens.cold(s)
+	road.cold = Omens.cold(s)
 	boss_skills(s)
 	status_ticks(s, dt)
 	Frost.tick(s, dt)
-	var ice: Array = Frost.walls(s)
+	road.ice = Frost.walls(s)
 	road_spells(s)
-	# Lookout Post: Burrowing enemies within its range come up
-	for a in around:
-		if a.fx.get("lookout"):
-			for e in l_:
-				if under(s, e) and RealmMap.gap(ep(s, e), a.p, Num.N.laneWidth) <= look_reach(a.fx):
-					surface(s, e)
-	# Coulter the Ploughman's furrow: enemies just behind him walk faster
-	var coulter = J.find(l_, func(e): return e.get("boss") == "Coulter the Ploughman")
-	# move
-	var held: float = 0.0
-	for e in J.sort(l_, func(a, b): return a.y - b.y):
-		if e.dead:
-			continue  # Burn or a boss skill killed it this tick
-		var pe: Dictionary = ep(s, e)
-		# Burrowing: under the road it only walks (nothing on the road touches it)
-		if Omens.down(s, e): continue
-		if e.get("gone"):
-			e.y -= Num.N.enemySpeed * Omens.RUNS * dt
-			if e.y <= 0.0: Omens.walked_past(s, e)
-			continue
-		if under(s, e):
-			if cold:
-				Omens.back_off(s, e, dt)
-				continue
-			e.blocked = false
-			e.tgt = null
-			if e.get("down") != null: continue
-			e.y = maxf(0.0, e.y - Num.N.enemySpeed * drag_slow(stacks(s, e, "drag")) * gait(e) * dt)
-			continue
-		# thorn patches: Drag 1, Thorns and damage while an enemy walks through (they grow each wave); the Gleaners eat them, and Seeds
-		if e.get("boss") == "The Gleaners":
-			var n: float = s.patches.size()
-			s.patches = s.patches.filter(func(p): return RealmMap.gap(pe, p, Num.N.laneWidth) > Num.N.patchR)
-			if s.patches.size() < n:
-				Ledger.note(s.led, "f:glean")
-			for i in s.slots.size():
-				var t = s.slots[i]
-				if t != null and t.get("sowAt") != null and RealmMap.gap(pe, pads[i], Num.N.laneWidth) <= Num.N.bossContact * 2.0:
-					Ledger.note(s.led, "f:glean")
-					fall_pad(s, i)
-		for p in s.patches:
-			if RealmMap.gap(pe, p, Num.N.laneWidth) <= Num.N.patchR:
-				apply_on(s, e, { "drag": 1.0, "thorns": maxf(1.0, J.rnd(gm(p.grow))) }, p.uid, 1.0)
-				var was: String = s.src
-				s.src = "fort"
-				damage(s, e, Num.N.patchDps * gm(p.grow) * dt)
-				s.src = was
-		if e.dead:
-			continue
-		for it39_ in moats:
-			var moat = it39_.get("f")
-			var moat_fx = it39_.get("fx")
-			var moat_p = it39_.get("p")
-			var g = it39_.get("g")
-			if RealmMap.gap(pe, moat_p, Num.N.laneWidth) <= trap_reach_of(s, moat):
-				var h: Dictionary = fort_hits(s, moat)
-				zone_under(s, moat, e, g)
-				# Swift: Drag ×2 (Trap bonus)
-				apply_on(s, e, J.mix([h.on, { "drag": h.on.drag * Num.N.trapBonus }]) if e.swift and h.on.get("drag") else h.on, moat.uid, 1.5)
-				if not e.moated and moat_fx.get("moatUndertow") and moat.t == 0.0:
-					moat.t = 1.0
-					apply(s, e, "undertow", 1.0, moat.uid)
-				# the moat drowns a little
-				var was: String = s.src
-				s.src = "fort"
-				damage(s, e, h.dps * dt, gear_vs(s, e, g))
-				s.src = was
-				e.moated = true
-		for it in pulls:
-			if RealmMap.gap(pe, it[1], Num.N.laneWidth) <= trap_reach_of(s, it[0]): apply(s, e, "drag", 1.0, it[0].uid + 0.5, 1.5)
-		# walls are rubble across the road: enemies climbing over are Dragged and take damage, but always get through
-		for it40_ in walls:
-			var wl = it40_.get("f")
-			var wall_p = it40_.get("p")
-			var crowd = it40_.get("crowd")
-			var g = it40_.get("g")
-			if RealmMap.gap(pe, wall_p, Num.N.laneWidth) <= trap_reach_of(s, wl):
-				var h: Dictionary = fort_hits(s, wl)
-				zone_under(s, wl, e, g)
-				# Sinking Sand: Drag ×2 in a crowd
-				apply_on(s, e, J.mix([h.on, { "drag": h.on.drag * Num.N.trapBonus }]) if crowd and h.on.get("drag") else h.on, wl.uid, 1.0)
-				var was: String = s.src
-				s.src = "fort"
-				damage(s, e, h.dps * dt, gear_vs(s, e, g))
-				s.src = was
-		for it41_ in trenches:
-			var trench = it41_.get("f")
-			var trench_p = it41_.get("p")
-			var g = it41_.get("g")
-			if RealmMap.gap(pe, trench_p, Num.N.laneWidth) <= trap_reach_of(s, trench):
-				var h: Dictionary = fort_hits(s, trench).on
-				var burn: float = h.burn * (Num.N.trapBonus if e.swift else 1.0)
-				if stacks(s, e, "burn") < burn:
-					apply(s, e, "burn", burn, trench.uid)
-				for k in J.keys(h):
-					if k != "burn":
-						apply(s, e, k, h.get(k), trench.uid)
-				zone_under(s, trench, e, g)
-		if e.dead:
-			continue  # the moat or the rubble killed it: it neither walks nor strikes
-		if Frost.frozen(s, e):
-			strike(s, e, dt)  # Thorns go on hurting
-			continue
-		if cold:
-			Omens.back_off(s, e, dt)
-			continue
-		if hero_up and held < hold and not e.get("stroll") and near(s, e, Num.N.heroHold) and e.y > 0.0:
-			e.blocked = true
-			held += 1.0
-		elif not e.get("stroll") and Omens.held(s, e): e.blocked = true
-		else:
-			e.blocked = false
-		if e.blocked:
-			s.hero.hp -= Frost.might(s, e) * dt
-			strike(s, e, dt)
-			continue
-		if stacks(s, e, "stun") > 0.0:
-			continue
-		# your own hedge (Hedge Laying): nothing on foot passes it until it breaks
-		if not e.get("stroll") and s.ownHedge != null and e.y <= s.ownHedge.y + 1.0 and e.y >= s.ownHedge.y - 3.0:
-			var h: Dictionary = s.ownHedge
-			e.tgt = null
-			h.hp -= Frost.might(s, e) * Num.N.towerAtk * dt
-			strike(s, e, dt)
-			if h.thorns:
-				apply(s, e, "thorns", h.thorns, h.uid)
-			if h.hp <= 0.0:
-				s.ownHedge = null
-			continue
-		if not e.get("stroll") and Heroes.hedged(s, e, dt): continue
-		# ranged enemies stop to shoot the highest-Threat tower within N.rangedReach (on or off the path),
-		# and stop N.rangedWallY from the walls to shoot them
-		if e.get("ranged") and Omens.shot_at(s, e, dt): continue
-		if e.get("ranged") and not e.get("boss"):
-			var best: float = -1.0
-			var bt: float = 0.0
-			var bd: float = 1e9
-			# lock-on: a ranged enemy keeps shooting the tower it started on until one of them falls
-			var locked: float = e.lock if e.get("lock") != null and J.g(J.at(s.slots, e.lock), "uid") == e.get("lockUid") else -1.0
-			if locked >= 0.0:
-				best = locked
-			else:
-				for i in pads.size():
-					var th: float = threat_of(s, i)
-					if not th:
-						continue
-					var d: float = RealmMap.gap(pe, pads[i], Num.N.laneWidth)
-					if d > Num.N.rangedReach:
-						continue
-					if th > bt or (th == bt and d < bd):
-						best = i
-						bt = th
-						bd = d
-			var shoot: Callable = func(x: float, y: float):
-				if s.t >= e.get("shotT", 0.0):
-					e.shotT = s.t + 1.0
-					s.fx.append({ "e": "eshot", "id": e.id, "x": pe.x, "y": pe.y, "x2": x, "y2": y })
-			if best >= 0.0 and (Omens.star(s) or not stands(s, e)): best = -1.0
-			if best >= 0.0:
-				var p = s.slots[best]
-				e.lock = best
-				e.lockUid = p.uid
-				hurt_turret(s, p, Frost.might(s, e) * Num.N.towerAtk * Num.N.rangedAtk * dt * guard_at(s, best, true))
-				strike(s, e, dt, p)
-				shoot.call(pads[best].x, pads[best].y)
-				if p.hp <= 0.0:
-					fall_pad(s, best)
-				continue
-			if e.y <= Num.N.rangedWallY:
-				var hit: float = Frost.might(s, e) * Num.N.rangedAtk * dt * s.eff.fortTaken
-				if s.fort.shield > 0.0:
-					var a: float = minf(s.fort.shield, hit)
-					s.fort.shield -= a
-					hit -= a
-				s.fort.hp -= hit
-				if hit > 0.0 and not s.led.get("f:dmg"):
-					s.led["f:dmg"] = s.wave
-				strike(s, e, dt)
-				shoot.call(pe.x, 0.0)
-				continue
-		# aggro: an enemy stops to attack the highest-Threat tower it is up against (nearest on a tie). Swift enemies run past towers.
-		# Forts are never attacked and never block: they only slow and hurt.
-		if (not e.swift or e.get("boss")) and s.t >= e.get("goOn", 0.0) and not e.get("stroll") and not Omens.star(s):
-			var best: float = -1.0
-			var bt: float = 0.0
-			var bd: float = 1e9
-			# enemies attack a tower only once they walk up against it
-			var reach: float = Num.N.bossContact if e.get("boss") else Num.N.contact
-			for i in pads.size():
-				var th: float = threat_of(s, i)
-				if not th:
-					continue
-				var d: float = RealmMap.gap(pe, pads[i], Num.N.laneWidth)
-				if d > reach:
-					continue
-				if th > bt or (th == bt and d < bd):
-					best = i
-					bt = th
-					bd = d
-			e.tgt = best if best >= 0.0 else null
-		else:
-			e.tgt = null
-		if e.get("tgt") != null:
-			var p = J.at(s.slots, e.get("tgt"))
-			if p == null:
-				e.tgt = null
-				continue
-			var pad_: float = e.tgt  # its own blow may knock it down, and then it has no target
-			hurt_turret(s, p, Frost.might(s, e) * Num.N.towerAtk * dt * guard_at(s, pad_))
-			strike(s, e, dt, p)
-			if p.hp <= 0.0:
-				fall_pad(s, pad_)
-			continue
-		var swift: bool = e.swift and not watches.any(func(w): return RealmMap.gap(ep(s, e), w.p, Num.N.laneWidth) < w.fx.get("watchReach", Num.N.monReach) + 5.0) and not ((e.get("boss") == "Drownmother" or e.get("boss") == "Solmara") and e.hp < e.max * 0.66)
-		var furrow: float = 1.3 if coulter != null and not is_same(coulter, e) and e.y > coulter.y and e.y - coulter.y < 20.0 else 1.0
-		var sp: float = Num.N.enemySpeed * (Num.N.swiftMult if swift else 1.0) * drag_slow(stacks(s, e, "drag")) * furrow * gait(e)
-		var was_2: float = e.y
-		var to: float = maxf(0.0, e.y - sp * dt)
-		e.y = Frost.held_at(s, e, to, ice) if ice else to
-		if e.y <= 0.0 and e.get("stroll"):
-			Omens.walked_past(s, e)
-			continue
-		if e.y <= 0.0:
-			var hit: float = Frost.might(s, e) * dt * s.eff.fortTaken
-			if s.fort.shield > 0.0:
-				var a: float = minf(s.fort.shield, hit)
-				s.fort.shield -= a
-				hit -= a
-				if s.fort.shield <= 0.0:
-					var bastion = J.find(forts(s).map(func(p): return p[0]), func(f): return trap_on(f) and fx_of(s, f.card.name).get("bastion"))
-					if bastion != null:
-						for x in front(s, 6.0):
-							apply(s, x, "undertow", 1.0, bastion.uid)
-			s.fort.hp -= hit
-			if hit > 0.0 and not s.led.get("f:dmg"):
-				s.led["f:dmg"] = s.wave
-			strike(s, e, dt)
-	# hero
-	s.src = "hero"
-	if s.hero.on:
-		var from: int = s.fx.size()
-		Heroes.tick(s, dt)
-		lands(s, from)
-	s.src = "fort"
-	# traps fire once per wave, when enemies come close to their pad
-	if s.trapsArmed:
-		for pair in at_work(s):
-			var f = pair[0]
-			var i = pair[1]
-			if not f.get("armed") or not trap_on(f):
-				continue
-			var fx = fx_of(s, f.card.name)
-			if fx.get("k") != "fort" or not bursts(fx):
-				continue
-			if fx.get("caldera") and not f.get("heap"): continue  # nothing collected yet
-			var bx: float = fx.get("burrowX", 0.0)
-			var pp: Dictionary = pad_at(s, i)
-			var at_walls: Array = J.sort((alive(s) if bx else live(s)).filter(func(e): return not Omens.away(s, e) and RealmMap.gap(ep(s, e), pp, Num.N.laneWidth) <= trap_reach_of(s, f)), func(a, b): return a.y - b.y)
-			if not at_walls or f.get("hot", 0.0) > 0.0:
-				continue
-			var dug: Array = at_walls.filter(func(e): return under(s, e))
-			for e in dug:
-				surface(s, e)
-			f.armed = false
-			f.t = 0.0
-			var from: int = s.fx.size()
-			s.fx.append({ "e": "burst", "pad": i, "ids": at_walls.map(func(e): return e.id) })
-			var h: Dictionary = fort_hits(s, f)
-			var sg = sign_of(s, f.card.name)
-			var g: Dictionary = gear_of(s, f)
-			f.shots = f.get("shots", 0.0) + 1.0
-			# Iron Sights: every 4th Burst (damage() doubles a Crit)
-			var crit: bool = not (not g.critEvery) and fmod(f.get("shots"), g.critEvery) == 0.0
-			var times := 3.0 if f.get("triple") else 1.0  # Last Fuse
-			f.erase("triple")
-			var x: Callable = func(e): return gear_vs(s, e, g) * (g.critMult / 2.0 if crit else 1.0) * times
-			# Trap bonuses: Crowd Traps ×2 with N.crowdAt+ enemies within range; the rest ×2 on enemies with their sign
-			var crowd_x: float = Num.N.trapBonus if sg == "crowd" and at_walls.size() >= Num.N.crowdAt else 1.0
-			var vs: Callable = func(e): return Num.N.trapBonus if sg and sg != "crowd" and has_sign(e, sg) else 1.0
-			if fx.get("floodgate"):
-				for e in at_walls:
-					damage(s, e, h.dmg * crowd_x, x.call(e), crit)
-					apply_on(s, e, h.on, f.uid)
-			_bite(s, f.get("gear", []), at_walls)
-			if fx.get("caldera"):
-				for e in at_walls:
-					damage(s, e, h.dmg * f.heap, x.call(e), crit)
-					apply_on(s, e, pow_on(fx.get("burstOn", {}), f_mult(s, f)), f.uid)
-					apply_on(s, e, h.on, f.uid)
-				f.heap = floorf(f.heap * fx.get("heapKeep", 0.0))
-			if fx.get("cinderTrap"):
-				for e in at_walls:
-					apply_on(s, e, pow_on(h.on, crowd_x) if crowd_x > 1.0 else h.on, f.uid)
-			# Harpoon Pit / Kiln Pit: one Burst on the toughest enemy near it
-			var hit: Array = J.slice(J.sort(J.copy(at_walls), func(a, b): return b.hp - a.hp), 0.0, 1.0) if fx.get("single") else at_walls
-			if fx.get("spikes"):
-				for e in hit:
-					damage(s, e, h.dmg * (1.0 + fx.get("perOther", 0.0) * (hit.size() - 1.0)) * vs.call(e) * (fx.get("spikesBoss", 1.0) if e.get("boss") else 1.0) * (bx if J.has(dug, e) else 1.0), x.call(e), crit)
-					if fx.get("burstOn") != null:
-						apply_on(s, e, pow_on(fx.crowdOn if fx.get("crowdOn") and hit.size() >= Num.N.crowdAt else fx.burstOn, f_mult(s, f)), f.uid)
-					apply_on(s, e, fx.get("evoOn", {}), f.uid)
-					apply_on(s, e, g.on, f.uid)
-				if fx.get("pump"):  # Twin Pump: once more at once, for its price
-					f.armed = not f.get("again") and Frost.delve(s, fx.pump)
-					f.again = f.armed
-			if f.get("gear"):
-				for q in f.gear:
-					var nth = fx_of(s, q.name).get("nth")
-					if nth and fmod(f.shots, nth.every) == 0.0: for e in hit: apply_on(s, e, nth.on, f.uid)
-				var lens = Frost.lens(s, f.gear)
-				if lens: Frost.through(s, lens, J.copy(hit), f.shots, func(e): damage(s, e, h.dmg, x.call(e), crit))
-			for e in J.slice(hit if fx.get("single") else at_walls, 0.0, g.under):
-				apply(s, e, "undertow", 1.0, f.uid)  # Harpoon Rig
-			lands(s, from)
-	# forts with timers
-	var heat: Dictionary = heat_of(s)
-	for pair in at_work(s):
-		var f = pair[0]
-		if not trap_on(f):
-			continue
-		var fx = fx_of(s, f.card.name)
-		if fx.get("k") != "fort":
-			continue
-		# traps re-arm every few seconds (and when a wave is called)
-		var gr = gear_of(s, f) if f.get("gear") and bursts(fx) else null
-		var hr: float = heat_rate(s, f, dt, heat.heatGain, heat.overheat, gr, func(): return false) if J.g(gr, "heat") else 1.0
-		if bursts(fx) and not f.get("armed"):
-			f.t += dt * J.nn(J.g(gr, "rate"), 1.0) * hr
-			if f.t >= fx.get("burstEvery", Num.N.trapEvery) and (not fx.get("caldera") or f.get("heap")):
-				f.armed = true
-				f.t = 0.0
-				s.trapsArmed = true
-		if f.has("of"): continue  # a Linchpin copies only what a Trap does to enemies
-		if fx.get("manaWell"):
-			f.t += dt
-			var every: float = fx.get("wellEvery", 20.0) / f_mult(s, f)
-			if f.t >= every:
-				f.t -= every
-				if s.nextDisc < 1.0:
-					s.nextDisc = 1.0
-		if fx.get("regen"):
-			repair(s, fx.regen * dt)
-		# Signal Pyre: every 20 s your next card gets Blaze; Ember Hearth: every 20 s +1 mana, even past max (ranks: sooner, more)
-		if fx.get("signalPyre") or fx.get("hearth") or fx.get("sunAltar"):
-			f.t += dt * f_mult(s, f)
-			var every: float = fx.get("every", 20.0)
-			if f.t >= every:
-				f.t -= every
-				if fx.get("signalPyre"):
-					s.blaze = maxf(s.blaze, 1.0)
-				if fx.get("sunAltar"):
-					s.stoke = maxf(s.stoke, 1.0)
-					Fire.stoke(s)
-				if fx.get("hearth"):
-					s.mana = maxf(s.mana, minf(s.manaMax + 5.0, s.mana + fx.get("hearthMana", 1.0)))
-	# turrets
+	_look_out(s, road)
+	_move_all(s, road, dt)
+	_hero_acts(s, dt)
+	if s.trapsArmed: for pair in at_work(s): _spring(s, pair[0], pair[1])
+	_run_forts(s, dt)
 	s.src = "turret"
 	_watch_walk(s, dt)
 	turrets(s, dt)
 	land_lobs(s)
 	s.srcCard = ""
 	src_uid = 0.0
-	# Monsoon rain
-	s.rains = s.rains.filter(func(r): return r.until > s.t)
-	for r in s.rains:
-		var ts: Array = (in_area(s, r.at, r.get("r", 20.0)) if r.get("at") != null else front(s, r.front)) if r.get("front") else live(s)
-		var focus: float = maxf(1.0, r.front - ts.size() + 1.0) if r.get("front") and ts else 1.0
-		for e in ts:
-			s.src = "spell:" + r.name
-			damage(s, e, r.dps * dt * r.pow * (focus if is_same(e, J.at(ts, 0)) else 1.0))
-			if r.get("soak"):
-				apply(s, e, "soak", 1.0, -2.0)
+	_rain(s, dt)
 	s.src = "other"
 	_echoes(s)
 	_alarm(s)
 	fused_casts(s)
 	triggers(s)
-	# autoplay: the oldest affordable card, slowly
 	if s.autoplay:
 		s.autoT += dt
 		if s.autoT >= Num.N.autoplayEvery / s.eff.autoRate:
 			s.autoT = 0.0
 			auto_play(s)
-	for e in s.enemies:
-		if not e.dead and not e.hp > 0.0:
-			kill(s, e)  # anything at 0 (or not a number) falls
-	for i in s.slots.size():
-		var t = s.slots[i]
-		if t != null and t.hp <= 0.0:
-			fall_pad(s, i)
-	s.enemies = s.enemies.filter(func(e): return not e.dead)
+	_bury(s)
 	Spoils.spoils_tick(s)
-	if s.cantFall: s.fort.hp = maxf(1.0, s.fort.hp)  # testers only
+	if s.cantFall: s.fort.hp = maxf(1.0, s.fort.hp)
 	if s.fort.hp <= 0.0 and not rise(s) and not Heroes.last_tide(s):
 		fall(s)
+
+
+## Older saves may owe the spoils of a skip, one after another.
+static func _owed_spoils(s: Dictionary) -> void:
+	if not s.sp.get("owed") or not s.sp.picks.is_empty(): return
+	var won: Array = s.sp.owed.pop_front()
+	var p = Spoils.offer_spoils(s, won[0], won[1])
+	if p != null: p.early = true
+
+
+## A wave with nobody left pays: its spoils, and some of the waves that a head start left out.
+static func _pay_cleared(s: Dictionary) -> void:
+	for key in J.keys(s.wg):
+		var w := float(key)
+		if s.enemies.any(func(e): return not e.dead and e.wave == w) or s.queue.any(func(e): return e.wave == w):
+			continue
+		var gains: Dictionary = s.wg[key]
+		s.wg.erase(key)
+		for won in s.sp.get("won", []):
+			if won[1] == w and Spoils.offer_spoils(s, won[0], w) != null: gains.spoil = true
+		if s.sp.get("won"): s.sp.won = s.sp.won.filter(func(x): return x[1] != w)
+		var more := pay_ahead(s)
+		gains.xp += more.xp
+		gains.sparks += more.sparks
+		s.fx.append({ "e": "cleared", "wave": w }.merged(gains))
+
+
+## Enemies whose time has come walk in.
+static func _arrive(s: Dictionary) -> void:
+	var due: Array = s.queue.filter(func(q): return q.spawnAt <= s.t)
+	if not due:
+		return
+	s.queue = s.queue.filter(func(q): return q.spawnAt > s.t)
+	for q in due:
+		var e: Dictionary = q.merged({ "id": J.post(s, "eid", 1.0), "foe": Ledger.foe_id(s.realm, q) }, true)
+		e.x = 0.1 + 0.8 * fmod(e.id * 0.618034, 1.0)  # those who follow each other walk in different lanes, so a group fills the road
+		s.enemies.append(e)
+		if e.get("boss"):
+			for k in s.eff.bossEnter: apply(s, e, k, s.eff.bossEnter[k], -20.0)
+		walk_in(s, e)
+
+
+## What this tick's walk looks up again and again. "foes" are those on the road now: whoever dies later in the tick stays in it.
+static func _survey(s: Dictionary) -> Dictionary:
+	var foes := alive(s)
+	var road := { "foes": foes, "lookouts": [], "watches": [], "zones": [], "walls": [], "trenches": [], "pulls": [], "held": 0.0 }
+	for pair in at_work(s):
+		var f: Dictionary = pair[0]
+		if not trap_on(f): continue
+		var fx := fx_of(s, f.card.name)
+		var on := { "f": f, "fx": fx, "p": pad_at(s, pair[1]), "g": gear_of(s, f), "r": trap_reach_of(s, f) }
+		if fx.get("lookout"): road.lookouts.append(on)
+		if fx.get("watchFire"): road.watches.append(on)
+		if ["moat", "bank", "barrow", "zone", "cairn"].any(func(k): return fx.get(k)): road.zones.append(on)
+		if fx.get("trench"): road.trenches.append(on)
+		if WALLS.has(f.card.name):
+			var near_by := func(e): return RealmMap.gap(ep(s, e), on.p, Num.N.laneWidth) <= Num.N.rubbleReach
+			on.crowd = fx.get("sign") == "crowd" and foes.filter(near_by).size() >= Num.N.crowdAt
+			road.walls.append(on)
+	for pair in forts(s):
+		if trap_on(pair[0]) and Imbue.on_has(s, pair[0], "drag"):
+			road.pulls.append({ "f": pair[0], "p": pad_at(s, pair[1]), "r": trap_reach_of(s, pair[0]) })
+	road.pads = range(s.slots.size()).map(func(i): return pad_at(s, i))
+	road.hold = Heroes.holds(s) if s.hero.on and s.hero.homeUntil < s.t and Heroes.HOLDS.has(s.heroId) else 0.0  # enemies the hero can stop
+	return road
+
+
+## Lookout Post: Burrowing enemies within its range come up.
+static func _look_out(s: Dictionary, road: Dictionary) -> void:
+	for on in road.lookouts:
+		for e in road.foes:
+			if under(s, e) and RealmMap.gap(ep(s, e), on.p, Num.N.laneWidth) <= look_reach(on.fx):
+				surface(s, e)
+
+
+static func _move_all(s: Dictionary, road: Dictionary, dt: float) -> void:
+	road.coulter = J.find(road.foes, func(e): return e.get("boss") == "Coulter the Ploughman")
+	for e in J.sort(road.foes, func(a, b): return a.y - b.y):
+		if not e.dead: _move(s, road, e, dt)
+
+
+## One enemy's tick: what it walks through, who stops it, whom it hits; and if nobody does, it walks on.
+static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> void:
+	var at := ep(s, e)
+	if Omens.down(s, e): return
+	if e.get("gone"):
+		e.y -= Num.N.enemySpeed * Omens.RUNS * dt
+		if e.y <= 0.0: Omens.walked_past(s, e)
+		return
+	if under(s, e):
+		_dig_on(s, road, e, dt)
+		return
+	if e.get("boss") == "The Gleaners": _glean(s, road, at)
+	_walk_patches(s, e, at, dt)
+	if e.dead: return
+	_walk_zones(s, road, e, at, dt)
+	if e.dead: return
+	if Frost.frozen(s, e):
+		strike(s, e, dt)  # Thorns go on hurting
+		return
+	if road.cold:
+		Omens.back_off(s, e, dt)
+		return
+	var stroll: bool = e.get("stroll", false)
+	e.blocked = _blocked(s, road, e, stroll)
+	if e.blocked:
+		s.hero.hp -= Frost.might(s, e) * dt
+		strike(s, e, dt)
+		return
+	if stacks(s, e, "stun") > 0.0: return
+	if not stroll and (_at_hedge(s, e, dt) or Heroes.hedged(s, e, dt)): return
+	if e.get("ranged"):
+		if Omens.shot_at(s, e, dt): return
+		if not e.get("boss") and _shoots(s, road, e, at, dt): return
+	if _fights(s, road, e, at, stroll, dt): return
+	_walk(s, road, e, stroll, dt)
+
+
+## Under the road an enemy only walks: nothing there touches it.
+static func _dig_on(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> void:
+	if road.cold:
+		Omens.back_off(s, e, dt)
+		return
+	e.blocked = false
+	e.tgt = null
+	if e.get("down") != null: return
+	e.y = maxf(0.0, e.y - Num.N.enemySpeed * drag_slow(stacks(s, e, "drag")) * gait(e) * dt)
+
+
+## The Gleaners eat thorn patches, and Seeds.
+static func _glean(s: Dictionary, road: Dictionary, at: Dictionary) -> void:
+	var left: Array = s.patches.filter(func(p): return RealmMap.gap(at, p, Num.N.laneWidth) > Num.N.patchR)
+	if left.size() < s.patches.size(): Ledger.note(s.led, "f:glean")
+	s.patches = left
+	for i in s.slots.size():
+		var t = s.slots[i]
+		if t != null and t.get("sowAt") != null and RealmMap.gap(at, road.pads[i], Num.N.laneWidth) <= Num.N.bossContact * 2.0:
+			Ledger.note(s.led, "f:glean")
+			fall_pad(s, i)
+
+
+## Thorn patches: Drag 1, Thorns and damage while an enemy walks through (they grow each wave).
+static func _walk_patches(s: Dictionary, e: Dictionary, at: Dictionary, dt: float) -> void:
+	for p in s.patches:
+		if RealmMap.gap(at, p, Num.N.laneWidth) <= Num.N.patchR:
+			apply_on(s, e, { "drag": 1.0, "thorns": maxf(1.0, J.rnd(gm(p.grow))) }, p.uid, 1.0)
+			_fort_damage(s, e, Num.N.patchDps * gm(p.grow) * dt)
+
+
+## Damage that counts for the fortress, whoever's turn it is.
+static func _fort_damage(s: Dictionary, e: Dictionary, base: float, x := 1.0) -> void:
+	var was: String = s.src
+	s.src = "fort"
+	damage(s, e, base, x)
+	s.src = was
+
+
+## Moats, zones, walls and trenches: an enemy that passes close gets their statuses and damage.
+static func _walk_zones(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictionary, dt: float) -> void:
+	for on in road.zones:
+		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
+		var h := fort_hits(s, on.f)
+		zone_under(s, on.f, e, on.g)
+		apply_on(s, e, _twice_drag(h.on) if e.swift else h.on, on.f.uid, 1.5)
+		if not e.moated and on.fx.get("moatUndertow") and on.f.t == 0.0:
+			on.f.t = 1.0
+			apply(s, e, "undertow", 1.0, on.f.uid)
+		_fort_damage(s, e, h.dps * dt, gear_vs(s, e, on.g))
+		e.moated = true
+	for on in road.pulls:
+		if RealmMap.gap(at, on.p, Num.N.laneWidth) <= on.r: apply(s, e, "drag", 1.0, on.f.uid + 0.5, 1.5)
+	for on in road.walls:
+		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
+		var h := fort_hits(s, on.f)
+		zone_under(s, on.f, e, on.g)
+		apply_on(s, e, _twice_drag(h.on) if on.crowd else h.on, on.f.uid, 1.0)
+		_fort_damage(s, e, h.dps * dt, gear_vs(s, e, on.g))
+	for on in road.trenches:
+		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
+		var h: Dictionary = fort_hits(s, on.f).on
+		var burn: float = h.burn * (Num.N.trapBonus if e.swift else 1.0)
+		if stacks(s, e, "burn") < burn: apply(s, e, "burn", burn, on.f.uid)
+		for k in h: if k != "burn": apply(s, e, k, h[k], on.f.uid)
+		zone_under(s, on.f, e, on.g)
+
+
+## The Trap bonus of moats and walls doubles their Drag.
+static func _twice_drag(on: Dictionary) -> Dictionary:
+	return on.merged({ "drag": on.drag * Num.N.trapBonus }, true) if on.get("drag") else on
+
+
+## Does the hero hold this enemy, or an Omen?
+static func _blocked(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool) -> bool:
+	if stroll: return false
+	if road.held < road.hold and near(s, e, Num.N.heroHold) and e.y > 0.0:
+		road.held += 1.0
+		return true
+	return Omens.held(s, e)
+
+
+## Your own hedge (Hedge Laying): nothing on foot passes it until it breaks.
+static func _at_hedge(s: Dictionary, e: Dictionary, dt: float) -> bool:
+	var h = s.ownHedge
+	if h == null or e.y > h.y + 1.0 or e.y < h.y - 3.0:
+		return false
+	e.tgt = null
+	h.hp -= Frost.might(s, e) * Num.N.towerAtk * dt
+	strike(s, e, dt)
+	if h.thorns: apply(s, e, "thorns", h.thorns, h.uid)
+	if h.hp <= 0.0: s.ownHedge = null
+	return true
+
+
+## The turret with the highest Threat within `reach` of a spot (the nearest on a tie), -1 for none.
+static func _prey(s: Dictionary, road: Dictionary, at: Dictionary, reach: float) -> float:
+	var best := -1.0
+	var most := 0.0
+	var least := 1e9
+	for i in road.pads.size():
+		var d := RealmMap.gap(at, road.pads[i], Num.N.laneWidth)
+		if d > reach: continue
+		var threat := threat_of(s, i)
+		if threat > most or (threat and threat == most and d < least):
+			best = i
+			most = threat
+			least = d
+	return best
+
+
+## A ranged enemy stops to shoot a turret, and in front of the walls to shoot those. It keeps to the turret it started on until one of
+## them falls.
+static func _shoots(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictionary, dt: float) -> bool:
+	var pad: float = e.lock if e.get("lock") != null else -1.0
+	if pad < 0.0 or s.slots[pad] == null or s.slots[pad].uid != e.get("lockUid"): pad = _prey(s, road, at, Num.N.rangedReach)
+	if pad >= 0.0 and not Omens.star(s) and stands(s, e):
+		var t: Dictionary = s.slots[pad]
+		e.lock = pad
+		e.lockUid = t.uid
+		hurt_turret(s, t, Frost.might(s, e) * Num.N.towerAtk * Num.N.rangedAtk * dt * guard_at(s, pad, true))
+		strike(s, e, dt, t)
+		_show_shot(s, e, at, road.pads[pad])
+		if t.hp <= 0.0: fall_pad(s, pad)
+		return true
+	if e.y > Num.N.rangedWallY:
+		return false
+	_hit_fort(s, Frost.might(s, e) * Num.N.rangedAtk * dt * s.eff.fortTaken, false)
+	strike(s, e, dt)
+	_show_shot(s, e, at, { "x": at.x, "y": 0.0 })
+	return true
+
+
+static func _show_shot(s: Dictionary, e: Dictionary, at: Dictionary, to: Dictionary) -> void:
+	if s.t < e.get("shotT", 0.0): return
+	e.shotT = s.t + 1.0
+	s.fx.append({ "e": "eshot", "id": e.id, "x": at.x, "y": at.y, "x2": to.x, "y2": to.y })
+
+
+## An enemy stops to attack the turret it walks up against. Swift ones run past. Traps are never attacked and never block.
+static func _fights(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictionary, stroll: bool, dt: float) -> bool:
+	e.tgt = null
+	if (e.swift and not e.get("boss")) or s.t < e.get("goOn", 0.0) or stroll or Omens.star(s):
+		return false
+	var pad := _prey(s, road, at, Num.N.bossContact if e.get("boss") else Num.N.contact)
+	if pad < 0.0:
+		return false
+	e.tgt = pad
+	var t: Dictionary = s.slots[pad]
+	hurt_turret(s, t, Frost.might(s, e) * Num.N.towerAtk * dt * guard_at(s, pad))
+	strike(s, e, dt, t)
+	if t.hp <= 0.0: fall_pad(s, pad)
+	return true
+
+
+static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, dt: float) -> void:
+	var speed: float = Num.N.enemySpeed * (Num.N.swiftMult if e.swift and not _slowed(s, road, e) else 1.0) * drag_slow(stacks(s, e, "drag"))
+	# Coulter's furrow: enemies just behind him walk faster
+	var ahead_of = road.coulter
+	if ahead_of != null and not is_same(ahead_of, e) and e.y > ahead_of.y and e.y - ahead_of.y < 20.0: speed *= 1.3
+	speed *= gait(e)
+	var to: float = maxf(0.0, e.y - speed * dt)
+	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
+	if e.y > 0.0:
+		return
+	if stroll:
+		Omens.walked_past(s, e)
+		return
+	_hit_fort(s, Frost.might(s, e) * dt * s.eff.fortTaken, true)
+	strike(s, e, dt)
+
+
+## Swift enemies walk like others near a Watch Fire; two bosses are swift only until they are hurt.
+static func _slowed(s: Dictionary, road: Dictionary, e: Dictionary) -> bool:
+	if e.get("boss") in ["Drownmother", "Solmara"] and e.hp < e.max * 0.66: return true
+	return road.watches.any(func(on): return RealmMap.gap(ep(s, e), on.p, Num.N.laneWidth) < on.fx.get("watchReach", Num.N.monReach) + 5.0)
+
+
+## The shield takes damage first. Drowned Bastion throws the front enemies back when a blow at the walls breaks it.
+static func _hit_fort(s: Dictionary, hit: float, close: bool) -> void:
+	if s.fort.shield > 0.0:
+		var kept: float = minf(s.fort.shield, hit)
+		s.fort.shield -= kept
+		hit -= kept
+		if close and s.fort.shield <= 0.0:
+			var bastion = J.find(forts(s), func(p): return trap_on(p[0]) and fx_of(s, p[0].card.name).get("bastion"))
+			if bastion != null: for e in front(s, 6.0): apply(s, e, "undertow", 1.0, bastion[0].uid)
+	s.fort.hp -= hit
+	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.wave
+
+
+static func _hero_acts(s: Dictionary, dt: float) -> void:
+	s.src = "hero"
+	if s.hero.on:
+		var from: int = s.fx.size()
+		Heroes.tick(s, dt)
+		lands(s, from)
+	s.src = "fort"
+
+
+## An armed Trap goes off when enemies come close to its pad.
+static func _spring(s: Dictionary, f: Dictionary, pad: float) -> void:
+	if not f.get("armed") or not trap_on(f) or f.get("hot", 0.0) > 0.0: return
+	var fx := fx_of(s, f.card.name)
+	if fx.get("k") != "fort" or not bursts(fx) or (fx.get("caldera") and not f.get("heap")): return
+	var at := pad_at(s, pad)
+	var reach := trap_reach_of(s, f)
+	var foes: Array = alive(s) if fx.get("burrowX") else live(s)
+	var hit: Array = foes.filter(func(e): return not Omens.away(s, e) and RealmMap.gap(ep(s, e), at, Num.N.laneWidth) <= reach)
+	if hit: _burst(s, f, fx, pad, J.sort(hit, func(a, b): return a.y - b.y))
+
+
+static func _burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit: Array) -> void:
+	var dug: Array = hit.filter(func(e): return under(s, e))
+	for e in dug: surface(s, e)
+	f.armed = false
+	f.t = 0.0
+	var from: int = s.fx.size()
+	s.fx.append({ "e": "burst", "pad": int(pad), "ids": hit.map(func(e): return e.id) })
+	var h := fort_hits(s, f)
+	var g := gear_of(s, f)
+	f.shots = f.get("shots", 0.0) + 1.0
+	var crit: bool = g.critEvery and fmod(f.shots, g.critEvery) == 0.0  # damage() doubles a crit
+	var times: float = 3.0 if f.get("triple") else 1.0  # Last Fuse
+	f.erase("triple")
+	var strikes := func(e: Dictionary, dmg: float) -> void: damage(s, e, dmg, gear_vs(s, e, g) * (g.critMult / 2.0 if crit else 1.0) * times, crit)
+	# the Trap bonus: against a crowd, or against enemies with the Trap's own sign
+	var sign_ = fx.get("sign")
+	var crowd_x: float = Num.N.trapBonus if sign_ == "crowd" and hit.size() >= Num.N.crowdAt else 1.0
+	if fx.get("floodgate"):
+		for e in hit:
+			strikes.call(e, h.dmg * crowd_x)
+			apply_on(s, e, h.on, f.uid)
+	_bite(s, f.get("gear", []), hit)
+	if fx.get("caldera"):
+		for e in hit:
+			strikes.call(e, h.dmg * f.heap)
+			apply_on(s, e, pow_on(fx.get("burstOn", {}), f_mult(s, f)), f.uid)
+			apply_on(s, e, h.on, f.uid)
+		f.heap = floorf(f.heap * fx.get("heapKeep", 0.0))
+	if fx.get("cinderTrap"):
+		for e in hit: apply_on(s, e, pow_on(h.on, crowd_x), f.uid)
+	if fx.get("single"): hit = J.sort(hit.duplicate(), func(a, b): return b.hp - a.hp).slice(0, 1)  # the toughest one
+	if fx.get("spikes"):
+		var crowd: float = 1.0 + fx.get("perOther", 0.0) * (hit.size() - 1.0)
+		var burst_on = fx.get("crowdOn") if fx.get("crowdOn") and hit.size() >= Num.N.crowdAt else fx.get("burstOn")
+		for e in hit:
+			var own: float = Num.N.trapBonus if sign_ and sign_ != "crowd" and has_sign(e, sign_) else 1.0
+			strikes.call(e, h.dmg * crowd * own * (fx.get("spikesBoss", 1.0) if e.get("boss") else 1.0) * (fx.get("burrowX", 0.0) if J.has(dug, e) else 1.0))
+			if fx.get("burstOn") != null: apply_on(s, e, pow_on(burst_on, f_mult(s, f)), f.uid)
+			apply_on(s, e, fx.get("evoOn", {}), f.uid)
+			apply_on(s, e, g.on, f.uid)
+		if fx.get("pump"):  # Twin Pump: once more at once, for its price
+			f.armed = not f.get("again") and Frost.delve(s, fx.pump)
+			f.again = f.armed
+	for q in f.get("gear", []):
+		var nth = fx_of(s, q.name).get("nth")
+		if nth and fmod(f.shots, nth.every) == 0.0: for e in hit: apply_on(s, e, nth.on, f.uid)
+	var lens = Frost.lens(s, f.get("gear", []))
+	if lens: Frost.through(s, lens, hit.duplicate(), f.shots, func(e): strikes.call(e, h.dmg))
+	for e in hit.slice(0, int(g.under)): apply(s, e, "undertow", 1.0, f.uid)  # Harpoon Rig
+	lands(s, from)
+
+
+## Traps arm again some seconds after they went off, and Monuments give what they give.
+static func _run_forts(s: Dictionary, dt: float) -> void:
+	var heat := heat_of(s)
+	for pair in at_work(s):
+		var f: Dictionary = pair[0]
+		if not trap_on(f): continue
+		var fx := fx_of(s, f.card.name)
+		if fx.get("k") != "fort": continue
+		if bursts(fx): _re_arm(s, f, fx, heat, dt)
+		if not f.has("of"): _monument(s, f, fx, dt)  # a Linchpin copies only what a Trap does to enemies
+
+
+static func _re_arm(s: Dictionary, f: Dictionary, fx: Dictionary, heat: Dictionary, dt: float) -> void:
+	var g := gear_of(s, f)
+	var hot: float = heat_rate(s, f, dt, heat.heatGain, heat.overheat, g, func(): return false) if g.heat else 1.0
+	if f.get("armed"): return
+	f.t += dt * g.rate * hot
+	if f.t >= fx.get("burstEvery", Num.N.trapEvery) and (not fx.get("caldera") or f.get("heap")):
+		f.armed = true
+		f.t = 0.0
+		s.trapsArmed = true
+
+
+static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -> void:
+	if fx.get("manaWell"):
+		f.t += dt
+		var every: float = fx.get("wellEvery", 20.0) / f_mult(s, f)
+		if f.t >= every:
+			f.t -= every
+			if s.nextDisc < 1.0: s.nextDisc = 1.0
+	if fx.get("regen"):
+		repair(s, fx.regen * dt)
+	if fx.get("signalPyre") or fx.get("hearth") or fx.get("sunAltar"):
+		f.t += dt * f_mult(s, f)
+		var every: float = fx.get("every", 20.0)
+		if f.t < every: return
+		f.t -= every
+		if fx.get("signalPyre"): s.blaze = maxf(s.blaze, 1.0)
+		if fx.get("sunAltar"):
+			s.stoke = maxf(s.stoke, 1.0)
+			Fire.stoke(s)
+		if fx.get("hearth"): s.mana = maxf(s.mana, minf(s.manaMax + 5.0, s.mana + fx.get("hearthMana", 1.0)))  # even past the most
+
+
+## Spells that rain for some seconds.
+static func _rain(s: Dictionary, dt: float) -> void:
+	s.rains = s.rains.filter(func(r): return r.until > s.t)
+	for r in s.rains:
+		var hit := live(s)
+		var focus := 1.0  # fewer enemies than drops: the first one gets the rest
+		if r.get("front"):
+			hit = in_area(s, r.at, r.get("r", 20.0)) if r.get("at") != null else front(s, r.front)
+			focus = maxf(1.0, r.front - hit.size() + 1.0)
+		for i in hit.size():
+			s.src = "spell:" + r.name
+			damage(s, hit[i], r.dps * dt * r.pow * (focus if i == 0 else 1.0))
+			if r.get("soak"): apply(s, hit[i], "soak", 1.0, -2.0)
+
+
+## Who has no health left falls, and leaves the road.
+static func _bury(s: Dictionary) -> void:
+	for e in s.enemies:
+		if not e.dead and not e.hp > 0.0: kill(s, e)  # a health that is not a number falls too
+	for i in s.slots.size():
+		if s.slots[i] != null and s.slots[i].hp <= 0.0: fall_pad(s, i)
+	s.enemies = s.enemies.filter(func(e): return not e.dead)
 
 
 ## Phoenix Rite rank 3: once a siege, when the fortress would fall, it casts itself from the deck or discard pile.
@@ -4591,41 +4620,47 @@ static func heat_of(s: Dictionary) -> Dictionary:
 		"overheat": Num.N.overheatS * (1.0 / 3.0 if s.sk.get("Quick Fuse") else 1.0) * bellows }
 
 
+## What all turrets share this tick.
 static func tower_ctx(s: Dictionary) -> Dictionary:
-	var names: Dictionary = J.set_of(s.slots.filter(func(t): return t != null).map(func(t): return Evo.base(t.card.name)))
-	var equip_names: Dictionary = J.set_of(J.flat(s.slots.map(func(t): return t.equips.map(func(q): return q.name) if t != null else [])))
-	var banner: float = J.reduce(forts(s), 0.0, func(a: float, p1_):
-		var f = p1_[0]
-		if not trap_on(f):
-			return a
-		var fx: Dictionary = fx_of(s, f.card.name)
-		return a + fort_hits(s, f).banner * (names.size() + (equip_names.size() if fx.get("bannerEquips") else 0.0))
-	)
-	# Mother Oak: more damage for each wave of growth
-	var rich: float = J.reduce(forts(s), 0.0, func(a: float, p): return a + (fx_of(s, p[0].card.name).get("rich", 0.0) * f_mult(s, p[0]) if trap_on(p[0]) else 0.0))
-	# Watch Fire: its Neighbours (towers within its range) deal more; rank 3 has a longer range
-	var watch_at: Callable = func(i: float):
-		return (0.0 if not placed(s, i) else J.reduce(forts(s), 0.0, func(a: float, p1_):
-			var f = p1_[0]
-			var j = p1_[1]
-			if not trap_on(f):
-				return a
-			var q: Dictionary = fx_of(s, f.card.name)
-			var lk = q.get("lookout")
-			if lk and RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= look_reach(q):
-				a += lk * f_mult(s, f)  # Lookout Post
-			return a + q.get("watchPct", Num.N.watchPct) * f_mult(s, f) if q.get("watchFire") and RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= q.get("watchReach", Num.N.monReach) else a
-		))
+	var names := {}
+	var equips := {}
+	for t in s.slots:
+		if t == null: continue
+		names[Evo.base(t.card.name)] = true
+		for q in t.equips: equips[q.name] = true
+	var banner := 0.0
+	var rich := 0.0  # Mother Oak: damage for each wave of growth
+	for pair in forts(s):
+		var f: Dictionary = pair[0]
+		if not trap_on(f): continue
+		var fx := fx_of(s, f.card.name)
+		banner += fort_hits(s, f).banner * (names.size() + (equips.size() if fx.get("bannerEquips") else 0))
+		rich += fx.get("rich", 0.0) * f_mult(s, f)
+	var heat := heat_of(s)
 	var alarm: float = 1.0 + (last_sum(s, "alarm") if s.alarmUntil > s.t else 0.0)
-	var horn: float = Landless.beat(s) * alarm * (s.hornRate if s.hornUntil > s.t else 1.0)
-	# skills: Iron Discipline and Deep Current (faster turrets), Tidecaller's Oath (weaker turrets); research: Siege Engines
-	var skill_rate: float = s.eff.towerRate * (1.5 if s.sk.get("Deep Current") and s.aff >= 20.0 else 1.0) * (1.5 if has_line(s, "Last Stand") and s.fort.hp < s.fort.max * 0.25 else 1.0)
-	var t48_ = heat_of(s)
-	var heat_gain = t48_.get("heatGain")
-	var overheat = t48_.get("overheat")
-	var skill_dmg: float = s.eff.towerDmg
-	var bells: Array = s.slots.map(func(t): return fx_of(s, t.card.name) if t != null else null)
-	return { "banner": banner, "rich": rich, "watchAt": watch_at, "horn": horn, "skillRate": skill_rate, "skillDmg": skill_dmg, "heatGain": heat_gain, "overheat": overheat, "bells": bells, "moored": Heroes.moored(s), "strong": Frost.strong(s) }
+	var rush: float = 1.5 if s.sk.get("Deep Current") and s.aff >= 20.0 else 1.0
+	var stand: float = 1.5 if has_line(s, "Last Stand") and s.fort.hp < s.fort.max * 0.25 else 1.0
+	return {
+		"banner": banner, "rich": rich, "heatGain": heat.heatGain, "overheat": heat.overheat,
+		"horn": Landless.beat(s) * alarm * (s.hornRate if s.hornUntil > s.t else 1.0),
+		"skillRate": s.eff.towerRate * rush * stand,
+		"moored": Heroes.moored(s), "strong": Frost.strong(s),
+	}
+
+
+## How much more a turret deals beside a Watch Fire or a Lookout Post.
+static func watch_x(s: Dictionary, pad: float) -> float:
+	if not placed(s, pad): return 0.0
+	var x := 0.0
+	for pair in forts(s):
+		var f: Dictionary = pair[0]
+		if not trap_on(f): continue
+		var fx := fx_of(s, f.card.name)
+		if not fx.get("lookout") and not fx.get("watchFire"): continue
+		var d := RealmMap.gap(pad_at(s, pad), pad_at(s, pair[1]), Num.N.laneWidth)
+		if fx.get("lookout") and d <= look_reach(fx): x += fx.lookout * f_mult(s, f)
+		if fx.get("watchFire") and d <= fx.get("watchReach", Num.N.monReach): x += fx.get("watchPct", Num.N.watchPct) * f_mult(s, f)
+	return x
 
 
 ## `x` with what a turret or a lob deals more to an enemy with certain statuses.
@@ -4651,129 +4686,113 @@ static func equip_adds(q: Dictionary, qp: float, stoke = null) -> Dictionary:
 	return { "dmg": dmg, "rate": (q.rate - 1.0) * qp if q.get("rate") else 0.0, "on": on }
 
 
-## A built tower's final numbers before the enemy it hits: shot damage, fire rate, statuses, equips and Neighbours.
+## A built turret's numbers before the enemy it hits: damage of a shot, shots a second, statuses, equips and Neighbours. Null where no
+## turret stands. `c` is tower_ctx(), for whoever asks for many.
 static func tower_calc(s: Dictionary, i: float, c = null):
-	if c == null: c = tower_ctx(s)
 	var tu = J.at(s.slots, i)
-	if tu == null:
-		return null
-	var fx = fx_of(s, tu.card.name)
-	if fx.get("k") != "turret":
-		return null
-	var horn = c.get("horn")
-	var skill_rate = c.get("skillRate")
-	var skill_dmg = c.get("skillDmg")
-	var bells = c.get("bells")
-	var rate: float = fx.sps * horn * skill_rate
-	var pierce: float = fx.get("pierce", 1.0) if fx.hit == "pierce" else 0.0
-	var vs_drag: float = 0.0
-	var vs_soak: float = 0.0
-	var crit_every: float = 0.0
-	var crit_mult: float = 2.0
-	var undertow_first: float = 0.0
-	var extra_dmg: float = 1.0
-	var eq_mult: float = 1.0 if tu.equips else s.eff.bareTowerDmg
-	var eq_add: float = 0.0
-	var rate_add: float = 0.0
-	var no_overheat: bool = false
-	var heat_fast: float = 1.0
-	var heat_top: float = 1.0
-	var vs_burn: float = 0.0
-	var vs_thorn: float = fx.get("vsThorned", 0.0)
-	var on: Dictionary = pow_on(J.mix([fx.get("on", {})]), tu.card.get("pow", 1.0))
-	for eq in equips_of(s, i):
-		var q = fx_of(s, eq.name)
-		if q.get("k") != "equip":
-			continue
-		var x2: float = 2.0 if eq.get("built") else eq.get("part", 1.0)  # built into a fused turret: double strength; a part of one, through a Crown Gear
-		var part: float = minf(1.0, x2)
-		var a: Dictionary = equip_adds(q, eq.get("pow", 1.0), eq.get("stoke"))  # equips add up
-		eq_add += a.dmg + eq.get("bite", 0.0) * x2  # Abyssal Harpoon: what it has gained so far
-		if q.get("noOverheat"):
-			no_overheat = true
-		if q.get("heatFast"):
-			heat_fast *= 1.0 + (q.heatFast - 1.0) * part
-		if q.get("heatTop"):
-			heat_top = maxf(heat_top, 1.0 + (q.heatTop - 1.0) * part)
-		if q.get("vsBurn"):
-			vs_burn += q.vsBurn * x2
-		rate_add += a.rate + Frost.valve(s, q) * x2
-		if q.get("pierce"):
-			pierce = maxf(pierce, ceilf(q.pierce * x2))
-		if q.get("vsDragged"):
-			vs_drag += q.vsDragged * x2
-		if q.get("vsSoaked"):
-			vs_soak += q.vsSoaked * x2
-		if q.get("vsThorned"):
-			vs_thorn += q.vsThorned * x2
-		if q.get("crit4"):
-			var nth: float = ceilf(q.get("critEvery", 4.0) / part)
-			crit_every = minf(crit_every, nth) if crit_every else nth
-			crit_mult = maxf(crit_mult, q.get("critMult", 2.0))
-		if q.get("undertowFirst"):
-			undertow_first = maxf(undertow_first, 1.0 if q.undertowFirst is bool else q.undertowFirst)
-		for k in J.keys(a.on):
-			on[k] = on.get(k, 0.0) + a.on[k]  # statuses add up, no cap
-	eq_mult *= 1.0 + eq_add
-	rate *= 1.0 + rate_add
-	if Cards.has_el(tu.card.name, "Water"):
-		# High Water
-		for l in s.lasting:
-			var wet = J.g(fx_of(s, l.name).get("field"), "waterOn")
-			if wet != null:
-				for k in J.keys(wet):
-					on[k] = on.get(k, 0.0) + wet[k]
-	# Neighbours: the towers within a card's own range. Tide Bell gives +25% vs Dragged to towers in its
-	# range (rank 3: every turret); Undercurrent gives its bonus to towers in its host's range
-	if placed(s, i):
-		for j in s.slots.size():
-			var nb = s.slots[j]
-			if nb == null or j == i:
-				continue
-			var b = bells[j]
-			var nfx = fx_of(s, nb.card.name)
-			var d: float = RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth)
-			var adj: bool = nfx.get("k") == "turret" and d <= reach_t(s, nb)
-			if adj and Imbue.on_has(s, nb, "rally"): rate *= 1.0 + Imbue.RALLY
-			if b.get("bell") and (adj or b.get("bellAll")):
-				vs_drag += b.get("bellBonus", 0.25)
-			if adj:
-				for eq in nb.equips:
-					var q = fx_of(s, eq.name)
-					if q.get("k") == "equip" and q.get("vsDragged"):
-						vs_drag += q.get("vsDragged")
-	if placed(s, i):
-		# Undercurrent on a Trap
-		for j in s.back.size():
-			var f = s.back[j]
-			if J.g(f, "gear") and trap_on(f) and RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= trap_reach_of(s, f):
-				vs_drag += gear_of(s, f).vsDrag
+	if tu == null: return null
+	var fx := fx_of(s, tu.card.name)
+	if fx.get("k") != "turret": return null
+	if c == null: c = tower_ctx(s)
+	var k := {
+		"tu": tu, "fx": fx,
+		"rate": fx.sps * c.horn * c.skillRate,
+		"pierce": fx.get("pierce", 1.0) if fx.hit == "pierce" else 0.0,
+		"on": pow_on(fx.get("on", {}), tu.card.get("pow", 1.0)).duplicate(),
+		"vsDrag": 0.0, "vsSoak": 0.0, "vsThorn": fx.get("vsThorned", 0.0), "vsBurn": 0.0,
+		"critEvery": 0.0, "critMult": 2.0, "undertowFirst": 0.0,
+		"noOverheat": false, "heatFast": 1.0, "heatTop": 1.0,
+	}
+	var worn: float = (1.0 if tu.equips else s.eff.bareTowerDmg) * (1.0 + _wear(s, i, k))
+	if Cards.has_el(tu.card.name, "Water"): _high_water(s, k)
+	if placed(s, i): _neighbours(s, i, k)
+	var own := _turret_x(s, i, k, c)
 	# Reef Turret rank 3: keeps half its bonus after Affinity is spent
 	var aff: float = maxf(s.aff, s.affMax / 2.0) if fx.get("keepHalf") else s.aff
-	# +N DPS per Affinity; All-in: DPS per mana paid
 	var base: float = fx.dmg + fx.get("perAff", 0.0) * aff / fx.sps + fx.get("allIn", 0.0) * tu.card.get("x", 0.0) / fx.sps
-	# Leviathan Tooth (heirloom): the highest-cost tower fires twice as fast, the others deal less; Rally Wine (flask)
-	if s.eff.topTowerRate != 1.0 or s.eff.otherTowers != 1.0:
-		if top_tower(s) == i:
-			rate *= s.eff.topTowerRate
-		else:
-			extra_dmg *= s.eff.otherTowers
-	if s.sp.rallyUntil > s.t:
-		extra_dmg *= 1.5
-	if s.omen: extra_dmg *= Omens.strength(s, int(i), tu)
-	if c.get("moored", -1) == i: rate *= Heroes.MOORED
-	if s.lasting:
-		rate *= 1.0 + last_sum(s, "turretRate") + (last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
-	if tu.get("snowed", -1.0) > s.t: rate *= Coldharrow.SNOWED
-	if c.get("strong"): extra_dmg *= 1.0 + c.strong
-	if fx.get("lode"): extra_dmg *= 1.0 + fx.lode * tu.get("lode", 0.0)
-	if c.get("rich"): extra_dmg *= 1.0 + c.rich * tu.get("grow", 0.0)
-	# merged levels; Grows
-	var power: float = extra_dmg * Num.N.turretMult * skill_dmg * eq_mult * tu.card.get("pow", 1.0) * (1.0 + (s.surge if s.surgeWave == s.wave else 0.0)) * (1.0 + Num.N.mergeBonus * (tu.lvl - 1.0)) * gm(tu.get("grow", 0.0))
-	var shot_dmg: float = power * base
+	var strong: float = own * Num.N.turretMult * s.eff.towerDmg * worn * tu.card.get("pow", 1.0)
+	k.power = (strong * (1.0 + (s.surge if s.surgeWave == s.wave else 0.0)) * (1.0 + Num.N.mergeBonus * (tu.lvl - 1.0)) * gm(tu.get("grow", 0.0)))
+	k.shotDmg = k.power * base
 	# Pyre Engine: +DPS per Burn stack on its target
-	var per_burn: float = extra_dmg * fx.perBurn * Num.N.turretMult * skill_dmg * eq_mult * tu.card.get("pow", 1.0) * lvl_mult(s, tu.lvl) / fx.sps if fx.get("perBurn") else 0.0
-	return { "tu": tu, "fx": fx, "rate": rate, "pierce": pierce, "vsDrag": vs_drag, "vsSoak": vs_soak, "vsThorn": vs_thorn, "critEvery": crit_every, "critMult": crit_mult, "undertowFirst": undertow_first, "noOverheat": no_overheat, "heatFast": heat_fast, "heatTop": heat_top, "vsBurn": vs_burn, "on": on, "power": power, "shotDmg": shot_dmg, "perBurn": per_burn, "mul": (1.0 + c.banner) * (1.0 + c.watchAt.call(i)) }
+	k.perBurn = 0.0
+	if fx.get("perBurn"):
+		k.perBurn = own * fx.perBurn * Num.N.turretMult * s.eff.towerDmg * worn * tu.card.get("pow", 1.0) * lvl_mult(s, tu.lvl) / fx.sps
+	k.mul = (1.0 + c.banner) * (1.0 + watch_x(s, i))
+	return k
+
+
+## Adds up what a turret's equips give it. Returns their damage share.
+static func _wear(s: Dictionary, i: float, k: Dictionary) -> float:
+	var dmg := 0.0
+	var rate := 0.0
+	for eq in equips_of(s, i):
+		var q := fx_of(s, eq.name)
+		if q.get("k") != "equip": continue
+		var x: float = 2.0 if eq.get("built") else eq.get("part", 1.0)  # built into a fused turret: double strength; a part of one, through a Crown Gear
+		var part: float = minf(1.0, x)
+		var a := equip_adds(q, eq.get("pow", 1.0), eq.get("stoke"))
+		dmg += a.dmg + eq.get("bite", 0.0) * x  # Abyssal Harpoon: what it has gained so far
+		rate += a.rate + Frost.valve(s, q) * x
+		for st in a.on: k.on[st] = k.on.get(st, 0.0) + a.on[st]
+		if q.get("noOverheat"): k.noOverheat = true
+		if q.get("heatFast"): k.heatFast *= 1.0 + (q.heatFast - 1.0) * part
+		if q.get("heatTop"): k.heatTop = maxf(k.heatTop, 1.0 + (q.heatTop - 1.0) * part)
+		if q.get("pierce"): k.pierce = maxf(k.pierce, ceilf(q.pierce * x))
+		k.vsBurn += q.get("vsBurn", 0.0) * x
+		k.vsDrag += q.get("vsDragged", 0.0) * x
+		k.vsSoak += q.get("vsSoaked", 0.0) * x
+		k.vsThorn += q.get("vsThorned", 0.0) * x
+		if q.get("crit4"):
+			var nth: float = ceilf(q.get("critEvery", 4.0) / part)
+			k.critEvery = minf(k.critEvery, nth) if k.critEvery else nth
+			k.critMult = maxf(k.critMult, q.get("critMult", 2.0))
+		if q.get("undertowFirst"): k.undertowFirst = maxf(k.undertowFirst, 1.0 if q.undertowFirst is bool else q.undertowFirst)
+	k.rate *= 1.0 + rate
+	return dmg
+
+
+static func _high_water(s: Dictionary, k: Dictionary) -> void:
+	for l in s.lasting:
+		var wet: Dictionary = fx_of(s, l.name).get("field", {}).get("waterOn", {})
+		for st in wet: k.on[st] = k.on.get(st, 0.0) + wet[st]
+
+
+## Neighbours: turrets within a card's own range. Tide Bell and Undercurrent make them stronger against Dragged enemies.
+static func _neighbours(s: Dictionary, i: float, k: Dictionary) -> void:
+	for j in s.slots.size():
+		var nb = s.slots[j]
+		if nb == null or j == i: continue
+		var fx := fx_of(s, nb.card.name)
+		var close: bool = fx.get("k") == "turret" and RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= reach_t(s, nb)
+		if close and Imbue.on_has(s, nb, "rally"): k.rate *= 1.0 + Imbue.RALLY
+		if fx.get("bell") and (close or fx.get("bellAll")): k.vsDrag += fx.get("bellBonus", 0.25)
+		if not close: continue
+		for eq in nb.equips:
+			var q := fx_of(s, eq.name)
+			if q.get("k") == "equip" and q.get("vsDragged"): k.vsDrag += q.vsDragged
+	for j in s.back.size():
+		var f = s.back[j]
+		if f != null and f.get("gear") and trap_on(f) and RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= trap_reach_of(s, f):
+			k.vsDrag += gear_of(s, f).vsDrag
+
+
+## What makes one turret hit harder than its numbers say; its rate changes along the way.
+static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> float:
+	var x := 1.0
+	var tu: Dictionary = k.tu
+	# Leviathan Tooth (heirloom): the highest-cost turret fires twice as fast, the others deal less
+	if s.eff.topTowerRate != 1.0 or s.eff.otherTowers != 1.0:
+		if top_tower(s) == i: k.rate *= s.eff.topTowerRate
+		else: x *= s.eff.otherTowers
+	if s.sp.rallyUntil > s.t: x *= 1.5  # Rally Wine (flask)
+	if s.omen: x *= Omens.strength(s, int(i), tu)
+	if c.moored == i: k.rate *= Heroes.MOORED
+	if s.lasting: k.rate *= 1.0 + last_sum(s, "turretRate") + (last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
+	if tu.get("snowed", -1.0) > s.t: k.rate *= Coldharrow.SNOWED
+	if c.strong: x *= 1.0 + c.strong
+	if k.fx.get("lode"): x *= 1.0 + k.fx.lode * tu.get("lode", 0.0)
+	if c.rich: x *= 1.0 + c.rich * tu.get("grow", 0.0)
+	return x
 
 
 ## The tower with the highest printed cost (Leviathan Tooth).
@@ -4960,187 +4979,174 @@ static func spell_on(s: Dictionary, name: String) -> Dictionary:
 
 
 static func turrets(s: Dictionary, dt: float) -> void:
-	var c: Dictionary = tower_ctx(s)
-	var heat_gain = c.get("heatGain")
-	var overheat = c.get("overheat")
-	var banner = c.get("banner")
+	var c := tower_ctx(s)
 	var from: int = s.fx.size()
 	for i in s.slots.size():
 		lands(s, from)  # what the turret before this one did
 		from = s.fx.size()
 		var k = tower_calc(s, i, c)
-		if k == null:
-			continue
-		var tu = k.get("tu")
-		var fx = k.get("fx")
-		var pierce = k.get("pierce")
-		var vs_drag = k.get("vsDrag")
-		var vs_soak = k.get("vsSoak")
-		var vs_thorn = k.get("vsThorn")
-		var crit_every = k.get("critEvery")
-		var crit_mult = k.get("critMult")
-		var undertow_first = k.get("undertowFirst")
-		var no_overheat = k.get("noOverheat")
-		var heat_fast = k.get("heatFast")
-		var vs_burn = k.get("vsBurn")
-		var on = k.get("on")
-		var shot_dmg = k.get("shotDmg")
-		var per_burn = k.get("perBurn")
-		var rate = k.get("rate")
-		# Tide Bell's own pulse
-		if fx.get("bell"):
-			var every: float = fx.get("bellEvery", 4.0)
-			var k_2: float = floorf((s.t - tu.builtAt) / every)
-			var k_prev: float = floorf((s.t - dt - tu.builtAt) / every)
-			if k_2 > k_prev:
-				for e in live(s):
-					if RealmMap.gap(ep(s, e), pad_at(s, i), Num.N.laneWidth) <= reach_t(s, tu):
-						apply(s, e, "drag", 2.0, tu.uid)
-						if fx.get("bellOn") != null:
-							apply_on(s, e, fx.bellOn, tu.uid)
-		if shot_dmg <= 0.0 and not fx.get("perBurn"):
-			continue
-		if tu.get("restUntil", 0.0) > s.t: continue  # Musical Chairs
-		# Heat: fires up to twice as fast over 8 s of firing, then Overheats for 3 s (Heat Sink: never)
-		# Heat: its own, or given by Bellows Pipe or Heat Sink
-		if fx.get("heat") or no_overheat or heat_fast > 1.0 or tu.get("heats") or last_sum(s, "heat"):
-			var x: float = heat_rate(s, tu, dt, heat_gain, overheat, k, func(): return tu.get("coolW") == s.wave or reflex(s, "heat", i))
-			if not x:
-				continue
-			rate *= x
-		tu.cd -= dt
-		if tu.cd > 0.0:
-			continue
-		tu.cd += 1.0 / rate
+		if k != null: _turret_acts(s, i, k, c, dt)
+	lands(s, from)
+
+
+## One turret's tick: it warms up, and fires at what is in range when its next shot is due.
+static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt: float) -> void:
+	var tu: Dictionary = k.tu
+	var fx: Dictionary = k.fx
+	if fx.get("bell"): _ring(s, i, tu, fx, dt)
+	if k.shotDmg <= 0.0 and not fx.get("perBurn"): return
+	if tu.get("restUntil", 0.0) > s.t: return  # Musical Chairs
+	var rate: float = k.rate
+	if fx.get("heat") or k.noOverheat or k.heatFast > 1.0 or tu.get("heats") or last_sum(s, "heat"):
+		var hot := heat_rate(s, tu, dt, c.heatGain, c.overheat, k, func(): return tu.get("coolW") == s.wave or reflex(s, "heat", i))
+		if not hot: return
+		rate *= hot
+	tu.cd -= dt
+	if tu.cd > 0.0: return
+	tu.cd += 1.0 / rate
+	s.srcCard = tu.card.name
+	src_uid = tu.uid
+	var me := pad_at(s, i)
+	var reach := reach_at(s, i)
+	var close := func(e): return RealmMap.gap(ep(s, e), me, Num.N.laneWidth) <= reach
+	if fx.get("unburrow"):  # Harrow Engine rank 3
+		for e in alive(s): if under(s, e) and close.call(e): surface(s, e)
+	var foes: Array = live(s).filter(close)
+	if not foes:
+		tu.cd = maxf(tu.cd, 0.0)
+		return
+	if foes.size() >= 3: tu.crowdW = true  # Scythe Wheel grows twice as fast after a wave with a crowd in range
+	J.sort(foes, func(a, b): return a.y - b.y)
+	if Omens.on(s, "sneak"): foes = foes.filter(func(e): return not e.get("stroll")) + foes.filter(func(e): return e.get("stroll"))  # who harms nobody can wait
+	_shoot(s, i, k, foes, c)
+
+
+## Tide Bell's own pulse.
+static func _ring(s: Dictionary, i: int, tu: Dictionary, fx: Dictionary, dt: float) -> void:
+	var every: float = fx.get("bellEvery", 4.0)
+	if floorf((s.t - tu.builtAt) / every) <= floorf((s.t - dt - tu.builtAt) / every): return
+	for e in live(s):
+		if RealmMap.gap(ep(s, e), pad_at(s, i), Num.N.laneWidth) > reach_t(s, tu): continue
+		apply(s, e, "drag", 2.0, tu.uid)
+		if fx.get("bellOn") != null: apply_on(s, e, fx.bellOn, tu.uid)
+
+
+## A turret shoots: at the enemy nearest the walls, unless something makes it choose another.
+static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Dictionary) -> void:
+	var tu: Dictionary = k.tu
+	var fx: Dictionary = k.fx
+	var target: Dictionary = foes[0]
+	if k.critEvery:
+		var swift = J.find(foes, func(e): return e.swift)
+		if swift != null: target = swift
+	if equip_has(s, tu.equips, "crowdAim"): target = Frost.crowded(s, foes)
+	tu.shots += 1.0
+	var shot := k.duplicate()
+	if fx.get("nth") and fmod(tu.shots, fx.nth.every) == 0.0: shot.on = J.mix([shot.on, fx.nth.on])
+	for q in tu.equips:
+		var nth = fx_of(s, q.name).get("nth")
+		if nth and fmod(tu.shots, nth.every) == 0.0: shot.on = J.mix([shot.on, Fusion.add_on(shot.on, nth.on)])
+	# Glasshouse
+	var glass = J.find(s.lasting, func(l): return fx_of(s, l.name).get("field", {}).get("hotOn") != null) if tu.get("heat", 0.0) >= Num.N.hotAt else null
+	shot.hotOn = pow_on(fx_of(s, glass.name).field.hotOn, glass.pow) if glass != null else null
+	if _shot_casts(s, tu, target): return
+	shot.crit = k.critEvery and fmod(tu.shots, k.critEvery) == 0.0
+	# a timed pulse (rank 3 tricks): this shot Splashes or hits several targets, with extra statuses
+	shot.pulse = {}
+	if fx.get("pulse") != null and floorf((s.t - tu.builtAt) / fx.pulse.every) > tu.get("pulses", 0.0):
+		shot.pulse = fx.pulse
+		tu.pulses = tu.get("pulses", 0.0) + 1.0
+	shot.watch = watch_x(s, i)
+	shot.x = (1.0 + c.banner) * (1.0 + shot.watch)
+	shot.hits = 0.0
+	shot.bit = false
+	shot.many = maxf(shot.pulse.get("multi", 0.0), fx.get("multi", 0.0))
+	shot.area = "splash" if shot.pulse.get("splash") and fx.hit == "single" else fx.hit
+	var arcs: bool = shot.area == "splash" or shot.area == "bigsplash"
+	if arcs and not shot.many and shot.pierce <= 0.0:
+		_lob(s, i, shot, target, shot.area == "bigsplash")
+		return
+	# the Hayward's hedge: straight shots at enemies behind it hit the hedge
+	if not arcs and s.hedge != null and target.y > s.hedge.y:
+		s.hedge.hp -= k.shotDmg * (1.0 + c.banner) * (1.0 + shot.watch) * s.mult
+		if s.hedge.hp <= 0.0: s.hedge = null
+		s.fx.append({ "e": "shot", "slot": i, "x": target.x, "y": s.hedge.y if s.hedge != null else target.y, "big": false })
+		return
+	# an area turret that pierces (Fused Glass) hits its line without a shot to see
+	if not arcs: _show_fire(s, i, shot, target)
+	_fire(s, shot, target, foes)
+
+
+## A fused equip casts its spell every few shots. True when that killed the target.
+static func _shot_casts(s: Dictionary, tu: Dictionary, target: Dictionary) -> bool:
+	for q in tu.equips:
+		var cast = fx_of(s, q.name).get("shotCast")
+		if cast == null or fmod(tu.shots, cast.every) != 0.0: continue
+		var first: bool = tu.get("shotW") != s.wave
+		tu.shotW = s.wave
+		var spell := fx_of(s, cast.name)
+		var hurts: bool = spell.get("k") == "spell" and (spell.get("dmg") or spell.get("on") != null or spell.get("rain") != null)
+		mini_(s, cast.name, cast.pow * extra(s, q), q.uid, first and not hurts, ep(s, target))
+		s.src = "turret"
 		s.srcCard = tu.card.name
 		src_uid = tu.uid
-		# towers shoot what is in range, the enemy nearest the walls first
-		var me: Dictionary = pad_at(s, i)
-		var reach: float = reach_at(s, i)
-		if fx.get("unburrow"):
-			for e in alive(s):
-				if under(s, e) and RealmMap.gap(ep(s, e), me, Num.N.laneWidth) <= reach:
-					surface(s, e)  # Harrow Engine rank 3
-		var l_: Array = live(s).filter(func(e): return RealmMap.gap(ep(s, e), me, Num.N.laneWidth) <= reach)
-		if not l_:
-			tu.cd = maxf(tu.cd, 0.0)
-			continue
-		if l_.size() >= 3:
-			tu.crowdW = true  # Scythe Wheel grows twice as fast after a wave with a crowd in range
-		J.sort(l_, func(a, b): return a.y - b.y)
-		if Omens.on(s, "sneak"): l_ = l_.filter(func(e): return not e.get("stroll")) + l_.filter(func(e): return e.get("stroll"))  # who harms nobody can wait
-		var target = l_[0]
-		if crit_every:
-			var sw = J.find(l_, func(e): return e.swift)
-			if sw != null:
-				target = sw
-		if equip_has(s, tu.equips, "crowdAim"): target = Frost.crowded(s, l_)
-		tu.shots += 1.0
-		if fx.get("nth") and fmod(tu.shots, fx.nth.every) == 0.0: on = J.mix([on, fx.nth.on])
-		for q in tu.equips:
-			var nth = fx_of(s, q.name).get("nth")
-			if nth and fmod(tu.shots, nth.every) == 0.0: on = J.mix([on, Fusion.add_on(on, nth.on)])
-		var lens = Frost.lens(s, tu.equips)
-		# Glasshouse
-		var glass = J.find(s.lasting, func(l): return J.g(fx_of(s, l.name).get("field"), "hotOn") != null) if tu.get("heat", 0.0) >= Num.N.hotAt else null
-		var hot_on = pow_on(fx_of(s, glass.name).field.get("hotOn"), glass.pow) if glass != null else null
-		var gone: bool = false
-		for q in tu.equips:
-			var sc = fx_of(s, q.name).get("shotCast")  # a fused equip
-			if sc != null and fmod(tu.shots, sc.every) == 0.0:
-				var first: bool = tu.get("shotW") != s.wave
-				tu.shotW = s.wave
-				var sp0 = fx_of(s, sc.name)
-				mini_(s, sc.name, sc.pow * extra(s, q), q.uid, first and not (J.g(sp0, "k") == "spell" and (sp0.get("dmg") or sp0.get("on") != null or sp0.get("rain") != null)), ep(s, target))
-				s.src = "turret"
-				s.srcCard = tu.card.name
-				src_uid = tu.uid
-				if target.dead:
-					gone = true
-					break
-		if gone:
-			continue
-		var crit: bool = not (not crit_every) and fmod(tu.shots, crit_every) == 0.0
-		# a timed pulse (rank 3 tricks): this shot Splashes or hits several targets, with extra statuses
-		var pulse = fx.pulse if fx.get("pulse") != null and floorf((s.t - tu.builtAt) / fx.pulse.every) > tu.get("pulses", 0.0) else null
-		if pulse != null:
-			tu.pulses = tu.get("pulses", 0.0) + 1.0
-		var wf: float = c.watchAt.call(i)
-		var dry: float = last_sum(s, "vsBurning")
-		var mods: Callable = func(e): return (1.0 + banner) * (1.0 + wf) * (1.0 + vs_drag if stacks(s, e, "drag") > 0.0 else 1.0) * (1.0 + vs_soak if stacks(s, e, "soak") > 0.0 else 1.0) * (1.0 + vs_thorn if vs_thorn and stacks(s, e, "thorns") > 0.0 else 1.0) * burn_x(s, e, vs_burn) * (1.0 + dry if dry and stacks(s, e, "burn") > 0.0 else 1.0) * (crit_mult / 2.0 if crit else 1.0)
-		var firsts: Dictionary = { "n": 0.0, "bit": false }
-		var hit_one: Callable = func(e, ratio: float):
-			if not firsts.bit: firsts.bit = _bite(s, tu.equips, [e])
-			damage(s, e, (shot_dmg + per_burn * stacks(s, e, "burn")) * ratio, mods.call(e) * Frost.vs(s, e, fx), crit)
-			apply_on(s, e, on, tu.uid)
-			if hot_on != null:
-				apply_on(s, e, hot_on, -30.0)
-			if J.g(pulse, "on") != null:
-				apply_on(s, e, pulse.get("on"), tu.uid)
-			if firsts.n < undertow_first:
-				firsts.n += 1.0
-				apply(s, e, "undertow", 1.0, tu.uid)
-		var area: String = "splash" if J.g(pulse, "splash") and fx.hit == "single" else fx.hit
-		# the Hayward's hedge: straight shots at enemies behind it hit the hedge (lobs arc over it)
-		if s.hedge != null and target.y > s.hedge.y and area != "splash" and area != "bigsplash":
-			s.hedge.hp -= shot_dmg * (1.0 + banner) * (1.0 + wf) * s.mult
-			if s.hedge.hp <= 0.0:
-				s.hedge = null
-			s.fx.append({ "e": "shot", "slot": i, "x": target.x, "y": J.nn(J.g(s.hedge, "y"), target.y), "big": false })
-			continue
-		if area != "splash" and area != "bigsplash":
-			var tp: Dictionary = ep(s, target)
-			s.fx.append({ "e": "shot", "slot": i, "x": tp.x, "y": tp.y, "id": target.id, "way": "many" if J.g(pulse, "multi") or fx.get("multi") else "line" if pierce > 0.0 else "one", "big": fx.hit != "single" or shot_dmg >= 40.0 or pulse != null })
-		if J.g(pulse, "multi") or fx.get("multi"):
-			var many: Array = J.slice(l_, 0.0, maxf(J.nn(J.g(pulse, "multi"), 0.0), fx.get("multi", 0.0)))
-			for e in many:
-				hit_one.call(e, 1.0)
-			if lens: Frost.through(s, lens, many, tu.shots, func(e): hit_one.call(e, 1.0))
-		elif pierce > 0.0:
-			# the bolt carries on down the path
-			var line: Array = J.slice(l_.filter(func(e): return e.y >= target.y and e.y - target.y < 24.0), 0.0, pierce)
-			for e in line:
-				hit_one.call(e, 1.0)
-				if e.armoured and not fx.get("pierceArmour") and not Fire.melts(s, e):
-					break
-			if lens: Frost.through(s, lens, line, tu.shots, func(e): hit_one.call(e, 1.0))
-		else:
-			# Twin Quivers (heirloom)
-			if area == "splash" or area == "bigsplash":
-				# area shots arc to the spot the target is on now and splash whatever is there when they land
-				var tp: Dictionary = ep(s, target)
-				var flight: float = minf(1.2, 0.35 + RealmMap.gap(me, tp, Num.N.laneWidth) / 60.0)
-				var there := ahead(target, flight)  # the shot goes where the target will be
-				tp = ep(s, there)
-				var wide: float = (Num.N.bigSplash if area == "bigsplash" else Num.N.splash) * fx.get("splashX", 1.0)
-				s.lobs.append({
-					"at": s.t + flight,
-					"x": tp.x,
-					"y": tp.y,
-					"r": wide,
-					"dmg": shot_dmg,
-					"perBurn": per_burn,
-					"mul": (1.0 + banner) * (1.0 + wf),
-					"vsDrag": vs_drag,
-					"vsSoak": vs_soak,
-					"vsThorn": vs_thorn,
-					"vsBurn": vs_burn,
-					"crit": crit,
-					"critMult": crit_mult,
-					"on": J.mix([on, { "burn": on.get("burn", 0.0) + hot_on.burn } if hot_on != null else {}, J.nn(J.g(pulse, "on"), {})]),
-					"uid": tu.uid,
-					"card": tu.card.name,
-					"undertow": undertow_first,
-					"patch": fx.get("patch"),
-					"shots": tu.shots,
-				})
-				s.fx.append({ "e": "lob", "slot": i, "x": tp.x, "y": tp.y, "flight": flight, "r": wide, "path": target.get("path", 0.0), "left": there.y, "side": target.x, "at": s.t + flight, "big": area == "bigsplash" or shot_dmg >= 40.0 })
-			else:
-				hit_one.call(target, 1.0)
-				if s.eff.volleyEvery and fx.hit == "single" and fmod(tu.shots, s.eff.volleyEvery) == 0.0:
-					hit_one.call(target, 1.0)
-				if lens: Frost.through(s, lens, [target], tu.shots, func(e): hit_one.call(e, 1.0))
-	lands(s, from)
+		if target.dead: return true
+	return false
+
+
+static func _show_fire(s: Dictionary, i: int, shot: Dictionary, target: Dictionary) -> void:
+	var at := ep(s, target)
+	s.fx.append({ "e": "shot", "slot": i, "x": at.x, "y": at.y, "id": target.id, "way": "many" if shot.many else "line" if shot.pierce > 0.0 else "one",
+		"big": shot.fx.hit != "single" or shot.shotDmg >= 40.0 or not shot.pulse.is_empty() })
+
+
+## A straight shot: at one enemy, at several, or on down the road through a line of them.
+static func _fire(s: Dictionary, shot: Dictionary, target: Dictionary, foes: Array) -> void:
+	var fx: Dictionary = shot.fx
+	var many: float = shot.many
+	var hit: Array = [target]
+	if many: hit = foes.slice(0, int(many))
+	elif shot.pierce > 0.0: hit = foes.filter(func(e): return e.y >= target.y and e.y - target.y < 24.0).slice(0, int(shot.pierce))
+	for e in hit:
+		_hit(s, shot, e)
+		if not many and shot.pierce > 0.0 and e.armoured and not fx.get("pierceArmour") and not Fire.melts(s, e): break
+	# Twin Quivers (heirloom)
+	if not many and shot.pierce <= 0.0 and s.eff.volleyEvery and fx.hit == "single" and fmod(shot.tu.shots, s.eff.volleyEvery) == 0.0: _hit(s, shot, target)
+	var lens = Frost.lens(s, shot.tu.equips)
+	if lens: Frost.through(s, lens, hit, shot.tu.shots, func(e): _hit(s, shot, e))
+
+
+static func _hit(s: Dictionary, shot: Dictionary, e: Dictionary) -> void:
+	var tu: Dictionary = shot.tu
+	if not shot.bit: shot.bit = _bite(s, tu.equips, [e])
+	var x: float = vs_statuses(s, e, shot.x, shot) * (shot.critMult / 2.0 if shot.crit else 1.0)
+	damage(s, e, shot.shotDmg + shot.perBurn * stacks(s, e, "burn"), x * Frost.vs(s, e, shot.fx), shot.crit)
+	apply_on(s, e, shot.on, tu.uid)
+	if shot.hotOn != null: apply_on(s, e, shot.hotOn, -30.0)
+	if shot.pulse.get("on") != null: apply_on(s, e, shot.pulse.on, tu.uid)
+	if shot.hits < shot.undertowFirst:
+		shot.hits += 1.0
+		apply(s, e, "undertow", 1.0, tu.uid)
+
+
+## An area shot arcs to where its target will be, and splashes whoever is there when it lands.
+static func _lob(s: Dictionary, i: int, shot: Dictionary, target: Dictionary, big: bool) -> void:
+	var tu: Dictionary = shot.tu
+	var flight: float = minf(1.2, 0.35 + RealmMap.gap(pad_at(s, i), ep(s, target), Num.N.laneWidth) / 60.0)
+	var there := ahead(target, flight)
+	var at := ep(s, there)
+	var wide: float = (Num.N.bigSplash if big else Num.N.splash) * shot.fx.get("splashX", 1.0)
+	var on: Dictionary = shot.on.duplicate()
+	if shot.hotOn != null: on.burn = on.get("burn", 0.0) + shot.hotOn.burn
+	on.merge(shot.pulse.get("on", {}), true)
+	s.lobs.append({
+		"at": s.t + flight, "x": at.x, "y": at.y, "r": wide,
+		"dmg": shot.shotDmg, "perBurn": shot.perBurn, "mul": shot.x, "crit": shot.crit, "critMult": shot.critMult,
+		"vsDrag": shot.vsDrag, "vsSoak": shot.vsSoak, "vsThorn": shot.vsThorn, "vsBurn": shot.vsBurn, "on": on, "undertow": shot.undertowFirst,
+		"uid": tu.uid, "card": tu.card.name, "patch": shot.fx.get("patch"), "shots": tu.shots,
+	})
+	s.fx.append({ "e": "lob", "slot": i, "x": at.x, "y": at.y, "flight": flight, "r": wide, "path": target.get("path", 0.0), "left": there.y,
+		"side": target.x, "at": s.t + flight, "big": big or shot.shotDmg >= 40.0 })
 
 
 # ---------------- autoplay ----------------
