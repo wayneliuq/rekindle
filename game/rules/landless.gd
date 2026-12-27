@@ -87,7 +87,7 @@ static func _boss_comes(s: Dictionary, boss: Dictionary, foes: Array, g: Diction
 		"linnet":
 			if not Lane.near(s, boss, FLASK_FAR): return false
 			s.fx.append(J.mix([_shot(s, boss, true), { "flask": "burn" }]))
-			for k in GIVES.values(): Hurt.apply(s, boss, k, 5.0, -8.0)
+			for k in ["soak", "burn", "thorns"]: Hurt.apply(s, boss, k, 5.0, -8.0)  # no Chill: ice would put out the Burn
 			s.fx.append({ "e": "say", "title": "Kill or Cure", "text": "The boss gets Soak, Burn and Thorns 5" })
 		"wren":
 			if boss.y > 80.0: return false
