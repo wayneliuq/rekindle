@@ -26,7 +26,6 @@ var sheet := Sheet.new()
 var pill := PanelContainer.new()
 var _word := Look.label("Test", 34, Look.PAPER, Look.bold)
 var _held := false
-var _touched := false  ## the player's castle was played since its last copy to iCloud
 
 
 func _ready() -> void:
@@ -86,9 +85,8 @@ func _input(ev: InputEvent) -> void:
 func begin(from := "") -> void:
 	if not allowed: return
 	if not on:
-		play.save()
+		play.write()
 		play._to_cloud()
-		_touched = Cloud.touched
 	var castle := J.json(play.d) if from == "copy" else ""
 	var s: Dictionary = play.s
 	var siege := Siege.save_siege(s) if from == "copy" and play.ended.is_empty() and not s.over else ""
@@ -104,10 +102,9 @@ func begin(from := "") -> void:
 ## Back to the player's own castle, as it was left.
 func leave() -> void:
 	if not on: return
-	play.save()
+	play.write()
 	_use(false)
 	_switch()
-	Cloud.touched = _touched
 	flash_("Your castle", "Testing is over")
 
 
@@ -122,7 +119,7 @@ func _switch() -> void:
 	play._load()
 	play.start_siege(true)
 	play._income()
-	play.save()
+	play.write()
 
 
 func flash_(big: String, small := "") -> void:
@@ -205,7 +202,7 @@ func _then(act: Callable) -> Callable:
 		var c: Castle = play.castle
 		play.check_research()
 		play.refresh()
-		play.save()
+		play.write()
 		if c.visible:
 			c.renew()
 			c.refresh()

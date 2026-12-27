@@ -405,6 +405,7 @@ func evolves() -> void:
 	var play: Control = current_scene
 	var was: Dictionary = play.s
 	var s := siege()
+	s.sp.picks.clear()  # a spoil would be asked about after the form
 	play.s = s
 	play.field.s = s
 	var pad := put(s, "Spray Tower")

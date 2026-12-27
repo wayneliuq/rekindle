@@ -62,7 +62,8 @@ func _gui_input(ev: InputEvent) -> void:
 		if z[0].has_point(ev.position): hit = z[1]
 	if ev.pressed: _held = hit if hit else "-"
 	else:
-		if hit and hit == _held: tapped.emit(hit)
+		if ev.canceled: pass
+		elif hit and hit == _held: tapped.emit(hit)
 		elif not hit and _held == "-" and ev.position.y < dock_y(): missed.emit(ev.position)
 		_held = ""
 	accept_event()

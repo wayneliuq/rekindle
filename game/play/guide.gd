@@ -100,7 +100,7 @@ func _learn(l: String, then := []) -> void:
 			if i >= 0: deck.append(deck.pop_at(i))
 	for t in then: _d().tut["try-" + t] = true
 	if MENU.has(l): _d().tut.menu = _d().tut.get("menu", []) + [l]
-	play.save()
+	play.write()
 
 
 ## Lessons that open something do so as soon as they are due. How it is shown comes when the move can be made.
@@ -163,7 +163,7 @@ func _tried(what: String) -> void:
 ## Called whenever something may have changed.
 func refresh() -> void:
 	if play.ended.is_empty(): _due()
-	var free: bool = not play.tip.visible and not play.tester.sheet.visible and (not play.castle.pop.visible if play.castle.visible else not play.sheet.visible and play.ended.is_empty() and not play.paused)
+	var free: bool = not play.castle.pop.visible if play.front() == play.castle else not play.covered() and play.ended.is_empty() and not play.paused
 	var next := {}
 	var name_ := ""
 	if free and step:
@@ -327,13 +327,13 @@ func _middle(list: Array) -> Vector2:
 # ---------------- on screen ----------------
 func _process(dt: float) -> void:
 	_rest = maxf(0.0, _rest - dt)
-	if not play.castle.visible and not play.sheet.visible and not play.paused and play.ended.is_empty() and _age < 20.0:  # someone who puts the phone away misses nothing
+	if not play.covered() and not play.paused and play.ended.is_empty() and _age < 20.0:  # someone who puts the phone away misses nothing
 		_d().tut.clock = minf(LONGEST, _d().tut.get("clock", 0.0) + dt)
 	if not visible: return
 	_age += dt
 	if step == "menu" and not play.castle.visible and _age > SOFT:
 		_menu_done()
-		play.save()
+		play.write()
 		return refresh()
 	modulate.a = minf(1.0, _age * 5.0)
 	var dragging: bool = play._drag >= 0.0
@@ -418,5 +418,5 @@ func _input(ev: InputEvent) -> void:
 	if ev.pressed or _age < 0.5: return
 	if step == "next": _tried("next")
 	else: _learn(step)
-	play.save()
+	play.write()
 	refresh()

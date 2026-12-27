@@ -146,6 +146,7 @@ func start(siege: Dictionary) -> void:
 	_moves.clear()
 	_shots.clear()
 	_marks.clear()
+	loose = Vector2.INF
 	_nums_at = -9.0
 
 

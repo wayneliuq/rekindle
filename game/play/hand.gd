@@ -118,8 +118,8 @@ func _gui_input(ev: InputEvent) -> void:
 		else:
 			var was := _mode
 			_mode = ""
-			if was == "drag": dropped.emit(get_global_transform() * ev.position)
-			elif was == "down" and front >= 0.0: tapped.emit(front)
+			if was == "drag": dropped.emit(get_global_transform() * (Vector2.ZERO if ev.canceled else ev.position))  # taken back: it falls into the hand
+			elif was == "down" and front >= 0.0 and not ev.canceled: tapped.emit(front)
 			front = -1.0
 			out = -1.0
 		accept_event()

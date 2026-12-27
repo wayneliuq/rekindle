@@ -5,6 +5,7 @@ extends Control
 signal closed
 
 var shut := true  ## a tap beside the panel closes it
+var about := ""  ## what the open page is about, where somebody has to know
 var _dim := ColorRect.new()
 var _scroll := ScrollContainer.new()
 var _panel := PanelContainer.new()
@@ -24,7 +25,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	visible = false
 	_dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_dim.gui_input.connect(func(ev): if shut and ev is InputEventMouseButton and not ev.pressed: close())
+	_dim.gui_input.connect(func(ev): if shut and Look.let_go(ev): close())
 	add_child(_dim)
 	add_child(_scroll)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -41,6 +42,12 @@ func _ready() -> void:
 	_x.size = Vector2(110, 110)
 	_x.custom_minimum_size = _x.size
 	add_child(_x)
+	add_to_group("sheets")
+
+
+## Is this the panel in front? What comes later in the tree lies on top.
+func _in_front() -> bool:
+	return get_tree().get_nodes_in_group("sheets").filter(func(n): return n.is_visible_in_tree()).back() == self
 
 
 ## Starts an empty page and returns its column. `bare` leaves the panel's box out (for a card that floats). `cross` is the X in the
@@ -50,6 +57,7 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	_drop_fan.call_deferred()
 	Look.clear(_box)
 	shut = can_shut
+	about = ""
 	_cross = can_shut and cross
 	_dim.color = Color(0.02, 0.04, 0.07, dark)
 	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if bare else Look.box(Color(Look.PANEL, 0.98), Color.TRANSPARENT, 0, 36, 44))
@@ -106,7 +114,7 @@ func _drop_fan(always := false) -> void:
 
 ## A finger that moves to the side slides the cards; a tap on one beside the front card brings it to the front.
 func _input(ev: InputEvent) -> void:
-	if _fan == null or not _fan.is_inside_tree() or not is_visible_in_tree(): return
+	if _fan == null or not _fan.is_inside_tree() or not is_visible_in_tree() or not _in_front(): return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed:
 			_from = ev.position
@@ -136,6 +144,7 @@ func _input(ev: InputEvent) -> void:
 func close() -> void:
 	_from = Vector2.INF
 	_sliding = false
+	about = ""
 	if not visible: return
 	visible = false
 	_drop_fan(true)

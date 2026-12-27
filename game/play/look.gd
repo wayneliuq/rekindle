@@ -188,6 +188,11 @@ static func icon(name: String, size := 48.0) -> TextureRect:
 	return t
 
 
+## A finger or the mouse button was lifted on purpose: a touch that iOS takes back (a swipe from the edge) is none.
+static func let_go(ev: InputEvent) -> bool:
+	return ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not ev.canceled
+
+
 ## 950, 12.3k, 4.1M: numbers that fit on a card or a counter.
 static func short(n: float) -> String:
 	var a := absf(n)

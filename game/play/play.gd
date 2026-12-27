@@ -25,6 +25,7 @@ var _line_t := 0.0
 var place := []  ## the name and year of the castle that just fell
 var _after: Array = []  ## what the player hears of once the last enemy has fallen on the map too
 var _bonus_seen := 0  ## bonus picks that have already opened by themselves
+var _evolving := -1  ## the pad whose building just became ready to evolve
 var _banner_until := 0.0
 var _news: Array = []  ## deeds just done, waiting for their line on screen
 var _news_t := 0.0
@@ -77,16 +78,17 @@ func _ready() -> void:
 	banner.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.92), Color.TRANSPARENT, 0, 30, 28))
 	line.visible = false
-	line.gui_input.connect(func(ev): if ev is InputEventMouseButton and not ev.pressed: _hush())
+	line.gui_input.connect(func(ev): if Look.let_go(ev): _hush())
 	news.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.95), Look.GOLD, 3, 22, 18))
 	news.mouse_filter = MOUSE_FILTER_IGNORE
 	news.modulate.a = 0.0
-	hud.tapped.connect(_on_hud)
-	hud.missed.connect(_on_map)
-	hand.tapped.connect(_on_card)
+	# a page can open while a finger is down: what that finger then lets go of means nothing any more
+	hud.tapped.connect(func(what): if not covered(): _on_hud(what))
+	hud.missed.connect(func(at): if not covered(): _on_map(at))
+	hand.tapped.connect(func(uid): if not covered(): _on_card(uid))
 	hand.pulled.connect(_on_pull)
 	hand.dragged.connect(_on_drag)
-	hand.dropped.connect(_on_drop)
+	hand.dropped.connect(func(at): if covered(): _drop_drag() else: _on_drop(at))
 	sheet.closed.connect(_on_closed)
 	hero.closed.connect(_pick_hero.bind(false))
 	hero.freed.connect(func(): Heroes.roam(s); refresh())
@@ -100,6 +102,7 @@ func _ready() -> void:
 	_load()
 	start_siege(true)
 	_fit()
+	_from_cloud()
 	_income()
 
 
@@ -122,14 +125,20 @@ func _fit() -> void:
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT] and d:
-		d.lastSeen = J.now()
-		save()
+		Dynasty.accrue(d, J.now())
+		write()
 		_to_cloud()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and d: _income()
 
 
 # ---------------- a siege's life ----------------
+## After everything the player did. What only time did goes through write(): another device's castle has that too.
 func save() -> void:
+	Cloud.played()
+	write()
+
+
+func write() -> void:
 	Dynasty.save_dynasty(d)
 	if s and not ended and not s.over: J.save_text(SIEGE_KEY, Siege.save_siege(s))
 
@@ -138,28 +147,33 @@ func _to_cloud(always := false) -> void:
 	Cloud.give(d, Siege.save_siege(s) if s and not ended and not s.over else null, always)
 
 
-func _input(ev: InputEvent) -> void:
-	if ev is InputEventMouseButton and not Cloud.waiting: Cloud.touched = true
-
-
 ## A castle that was played on another device.
 func _from_cloud() -> void:
 	match Cloud.look(d, s.wave):
 		"take": _take_cloud()
-		"ask":
-			var c := Cloud.waiting
-			sheet.page(false)
-			sheet.head("Which castle do you keep?")
-			sheet.say("You also played on another device. The other castle is deleted.", 38, Look.DIM)
-			var h := sheet.row([])
-			for it in [["This device", d.level, d.sieges], ["iCloud", c.level, c.sieges]]:
-				var v := VBoxContainer.new()
-				v.size_flags_horizontal = SIZE_EXPAND_FILL
-				for l in [Look.label(it[0], 42, Look.GOLD, Look.bold), Look.label("Level %s" % J.s(it[1]), 60, Look.PAPER, Look.bold), Look.label("Castle %s" % J.s(it[2] + 1.0), 36, Look.DIM)]:
-					l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-					v.add_child(l)
-				h.add_child(v)
-			sheet.row([Look.button("Keep this", func(): Cloud.keep(); sheet.close(); save(); _to_cloud()), Look.button("Use iCloud", _take_cloud)])
+		"ask": _show_cloud()
+
+
+func _show_cloud() -> void:
+	sheet.page(false)
+	sheet.head("Which castle do you keep?")
+	sheet.say("You also played on another device. The other castle is deleted.", 38, Look.DIM)
+	var h := sheet.row([])
+	for it in [["This device", d.level, d.sieges], ["iCloud", Cloud.waiting.level, Cloud.waiting.sieges]]:
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = SIZE_EXPAND_FILL
+		for l in [Look.label(it[0], 42, Look.GOLD, Look.bold), Look.label("Level %s" % J.s(it[1]), 60, Look.PAPER, Look.bold), Look.label("Castle %s" % J.s(it[2] + 1.0), 36, Look.DIM)]:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_child(l)
+		h.add_child(v)
+	sheet.row([Look.button("Keep this", _keep_mine), Look.button("Use iCloud", _take_cloud)])
+
+
+func _keep_mine() -> void:
+	Cloud.keep()
+	sheet.close()
+	write()
+	_to_cloud()
 
 
 func _take_cloud() -> void:
@@ -170,12 +184,12 @@ func _take_cloud() -> void:
 	start_siege(true)
 	flash("Castle updated", "From your iCloud", Look.GOLD)
 	_income()
-	save()
+	write()
 
 
 func start_siege(resume := false, omen := "", ask := true) -> void:
 	ended = {}
-	_drag = -1.0
+	_drop_drag()
 	_ask = {}
 	_told.clear()
 	_hush()
@@ -193,6 +207,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(Words.titled(s.heroId), _hero().lines.arrive)
 	if Tester.on: s.cantFall = Tester.safe
 	_bonus_seen = 0
+	_evolving = -1
 	_fort = s.fort.hp
 	_after.clear()
 	field.start(s)
@@ -279,7 +294,7 @@ func finish_siege(moved := false) -> void:
 	if d.sieges >= 1.0: for l in ["shop", "deck"]: Dynasty.learn(d, l)
 	Dynasty.save_dynasty(d)
 	J.erase_text(SIEGE_KEY)
-	Cloud.touched = true
+	Cloud.played()
 	_to_cloud()
 	paused = false
 	_told.clear()
@@ -317,7 +332,7 @@ func _afterwards(end: Dictionary) -> void:
 	var offer: bool = end.get("behind", false)
 	if not offer and not Store.review_due(d, end): return
 	await get_tree().create_timer(2.2).timeout
-	if not is_same(end, ended) or not sheet.visible or castle.visible or tip.visible or tester.sheet.visible: return
+	if not is_same(end, ended) or front() != sheet: return
 	if offer: UnlockPage.open(self)
 	else: Store.review()
 
@@ -328,9 +343,13 @@ func _store(real: float) -> void:
 	if _store_t < 0.5: return
 	_store_t = 0.0
 	var was := Dynasty.full
+	var price := Store.price()
 	var how := Store.look()
 	if Dynasty.full != was: gate()
 	if how: UnlockPage.heard(self, how)
+	elif UnlockPage.shown(self) and not price:
+		if Store.price(): UnlockPage.open(self)
+		else: Store.ask_price()
 
 
 ## The full game opened or closed: the realms, packs, heroes and Omens follow at once.
@@ -339,7 +358,7 @@ func gate() -> void:
 	if not Dynasty.heroes_open(d).has(d.hero): d.hero = "tallow"
 	Decks.restore(d)
 	castle.pages.packs.part = ""
-	save()
+	write()
 	if castle.visible:
 		castle.renew()
 		castle.go(castle.tab)
@@ -348,18 +367,48 @@ func gate() -> void:
 	elif UnlockPage.shown(self): tip.close()
 
 
+# ---------------- what is open, and what is asked ----------------
+## The page in front of the battle, or null.
+func front() -> Control:
+	for page in [tester.sheet, tip, castle, sheet]: if page.visible: return page
+	return null
+
+
+func covered() -> bool:
+	return front() != null
+
+
+## The one place where questions open by themselves, the most urgent first. Each stays due until it is answered, so none is lost
+## and none opens over another.
+func _ask_next() -> void:
+	if not _can_ask(): return
+	if Cloud.waiting: return _show_cloud()
+	if d.away: return _show_away()
+	if _evolving >= 0:
+		_show_evolve(_evolving)
+		_evolving = -1
+		return
+	if field.dying() or Time.get_ticks_msec() <= _banner_until: return
+	var n: int = s.sp.picks.size()
+	if s.get("askOmen"): OmenPage.show(self)
+	elif s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0: SkipPage.start(self)
+	elif Imbue.waiting(s): SkipPage.show(self)
+	elif n > _bonus_seen: _show_bonus()
+	_bonus_seen = mini(_bonus_seen, n)
+
+
+func _can_ask() -> bool:
+	return not covered() and ended.is_empty() and _drag < 0.0
+
+
 # ---------------- time ----------------
 func held() -> bool:
-	return paused or discarding or sheet.visible or castle.visible or tip.visible or tester.sheet.visible or guide.holds() or not ended.is_empty()
+	return paused or discarding or covered() or guide.holds() or not ended.is_empty()
 
 
-	var price := Store.price()
 func _process(real: float) -> void:
 	real = minf(real, 0.25)
 	Foil.tick(real)
-	elif UnlockPage.shown(self) and not price:
-		if Store.price(): UnlockPage.open(self)
-		else: Store.ask_price()
 	var slow := _drag >= 0.0
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
@@ -399,13 +448,12 @@ func _process(real: float) -> void:
 	if _pass_t > 1.0:
 		_pass_t = 0.0
 		check_research()
-		if not sheet.visible and not castle.visible:
-			if not ended: _from_cloud()
-			_income()
+		if _can_ask(): _from_cloud()
+		_income()
 	_save_t += real
 	if _save_t > 8.0:
 		_save_t = 0.0
-		save()
+		write()
 
 
 func _eat(ev: Dictionary) -> void:
@@ -431,7 +479,7 @@ func _eat(ev: Dictionary) -> void:
 			flash(ev.name, ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"][s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 			Prefs.buzz(60)
 		"cleared":
-			Cloud.touched = true
+			Cloud.played()
 			var gain := []
 			if ev.xp >= 1.0: gain.append("+%s XP" % Look.short(ev.xp))
 			if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))
@@ -446,17 +494,29 @@ func _eat(ev: Dictionary) -> void:
 				Sound.play("learn")
 
 
+## Adds what was earned since the last look. A longer absence waits for Collect.
 func _income() -> void:
+	var had: float = d.away.embers if d.away else 0.0
 	var a: Dictionary = Dynasty.accrue(d, J.now())
-	if d.away and not sheet.visible and not ended:
-		var away: Dictionary = d.away
-		sheet.page(false)
-		sheet.head("While you were away")
-		sheet.say(Parts.plural(snappedf(away.mins / 60.0, 0.1), "hour") if away.mins >= 60.0 else Parts.plural(roundf(away.mins), "minute"), 40, Look.DIM)
-		sheet.totals([["+" + Look.short(away.embers), "Sparks", "embers"], ["+" + Look.short(away.xp), "XP", "xp"]])
-		if away.research: sheet.say("Research finished: %s." % ", ".join(away.research), 38, Look.SEA)
-		sheet._box.add_child(Look.button("Collect", func(): Dynasty.collect_away(d); save(); sheet.close(), true))
-	elif a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
+	if sheet.about == "away" and d.away and d.away.embers != had: _show_away()
+	elif not d.away and a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
+
+
+func _show_away() -> void:
+	var away: Dictionary = d.away
+	sheet.page(false)
+	sheet.about = "away"
+	sheet.head("While you were away")
+	sheet.say(Parts.plural(snappedf(away.mins / 60.0, 0.1), "hour") if away.mins >= 60.0 else Parts.plural(roundf(away.mins), "minute"), 40, Look.DIM)
+	sheet.totals([["+" + Look.short(away.embers), "Sparks", "embers"], ["+" + Look.short(away.xp), "XP", "xp"]])
+	if away.research: sheet.say("Research finished: %s." % ", ".join(away.research), 38, Look.SEA)
+	sheet._box.add_child(Look.button("Collect", _collect, true))
+
+
+func _collect() -> void:
+	Dynasty.collect_away(d)
+	write()
+	sheet.close()
 
 
 ## What was learned, researched or ranked up works at once in the siege being fought.
@@ -506,12 +566,12 @@ func _tell_news(real: float) -> void:
 func refresh() -> void:
 	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
-	if not sheet.visible and not castle.visible: moves.look(s)  # what changes behind a panel is seen once that closes
-	hand.set_cards(_hand_view())
+	if not covered():  # what changes behind a page is seen once that closes
+		moves.look(s)  # finds the cards that left where they still lie in the hand
+		hand.set_cards(_hand_view())
 	if field.chosen and (ended or discarding): _pick_hero(false)
 	elif field.chosen: hero.show_hero(s)
-	if not ended:
-		_bonus_check()
+	_ask_next()
 	guide.refresh()
 
 
@@ -813,7 +873,7 @@ func _index(uid: float) -> int:
 
 func _on_pull(uid: float, at: Vector2) -> void:
 	var i := _index(uid)
-	if i < 0 or ended or discarding or sheet.visible:
+	if i < 0 or ended or discarding or covered():
 		hand.cancel()
 		return
 	_drag = uid
@@ -884,7 +944,7 @@ func _on_drop(at: Vector2) -> void:
 		if ok:
 			field.landed(int(pad))
 			Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
-			if Evo.ready(J.nn(s.slots[pad], s.back[pad])): _show_evolve.call_deferred(int(pad))
+			if Evo.ready(J.nn(s.slots[pad], s.back[pad])): _evolving = int(pad)
 		else: flash("That can't go there", "", Look.CORAL)
 	if ok:
 		Prefs.buzz(15)
@@ -996,11 +1056,6 @@ func _evolve(i: int, which: int) -> void:
 	refresh()
 
 
-## A castle that isn't the first may skip the waves that are too easy for it. Asked once, before anything else.
-func _show_ahead() -> void:
-	SkipPage.start(self)
-
-
 func _start_at(wave: float) -> void:
 	s.aheadTo = 1.0
 	Siege.skip_ahead(s, wave)
@@ -1009,26 +1064,9 @@ func _start_at(wave: float) -> void:
 	refresh()
 
 
-func _bonus_check() -> void:
-	if field.dying(): return
-	if s.get("askOmen"):
-		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible and not tip.visible: OmenPage.show(self)
-		return
-	if s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0:
-		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: _show_ahead()
-		return
-	if Imbue.waiting(s):
-		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible: SkipPage.show(self)
-		return
-	var n: int = s.sp.picks.size()
-	if n > _bonus_seen and Time.get_ticks_msec() > _banner_until and not sheet.visible and _drag < 0.0:
-		_bonus_seen = n
-		_show_bonus()
-	elif n < _bonus_seen: _bonus_seen = n
-
-
 func _show_bonus() -> void:
 	if s.sp.picks.is_empty(): return
+	_bonus_seen = s.sp.picks.size()
 	var p: Dictionary = s.sp.picks[0]
 	sheet.page(false)
 	sheet.head(p.label)
@@ -1139,7 +1177,7 @@ func _show_ask() -> void:
 			if p.has("pad"): face.show_card(J.mix([face.data, { "wait": "On the map" }]))
 			face.mouse_filter = MOUSE_FILTER_PASS
 			face.gui_input.connect(func(ev):
-				if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed): return
+				if not Look.let_go(ev): return
 				if p in parts: parts.erase(p)
 				else: ask.parts = parts.slice(0, 1) + [p]
 				_show_ask.call_deferred())
