@@ -121,6 +121,7 @@ jobs:
           xcrun simctl spawn "$id" launchctl list > build/running.txt
           grep rekindle build/running.txt  # still running
           grep "iCloud saves started" build/shots/log.txt
+          grep "Rekindle: store started" build/shots/log.txt
           grep "Rekindle: .*age range" build/shots/log.txt || {  # say why before failing
             xcrun simctl list runtimes
             xcrun simctl spawn "$id" log show --last 6m --style compact --predicate 'eventMessage CONTAINS[c] "age range" OR subsystem CONTAINS[c] "agerange" OR eventMessage CONTAINS "Rekindle:"' | tail -40

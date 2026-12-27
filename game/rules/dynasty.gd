@@ -16,6 +16,13 @@ static var KEY: String
 static var OLD_LINE: Dictionary
 static var ORD: Array
 
+## The full game, one purchase (play/store.gd sets this). Without it these stay open for good: the first realms with their packs,
+## one hero from no realm, and these Omens. What was earned before is kept, and a purchase never makes anyone stronger or faster.
+static var full := true
+const FREE_REALMS := 2.0
+const FREE_HEROES := 1
+const FREE_OMENS := ["payday", "giants", "toy", "feet"]
+
 static var _ready := false
 ## Fills the tables above. J.boot() calls each file once, in order.
 static func boot() -> void:
@@ -192,10 +199,15 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	var gem_for = t1_.get("gemFor")
 	# beating a realm boss opens the next realm (its cards, packs, research and hero), selected by default
 	var realm_opened: String = ""
+	var behind := false  # the next realm belongs to the full game
 	var arr2_ = Siege.REALM_BOSS
 	for i in arr2_.size():
 		var b = arr2_[i]
 		if (s.bossKills.has(b) and (d.meta.realms < (i + 2.0))) and ((i + 1.0) < Cards.REALMS.size()):
+			if not full and i + 2.0 > FREE_REALMS:
+				behind = behind or J.nn(d.meta.get("reached"), 1.0) < i + 2.0
+				d.meta.reached = maxf(J.nn(d.meta.get("reached"), 1.0), i + 2.0)
+				continue
 			d.meta.realms = i + 2.0
 			d.realm = i + 1.0
 			realm_opened = Cards.REALMS[(i + 1.0)]
@@ -220,7 +232,21 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	Missions.refresh(d)
 	var end := { "line": line, "levelsGained": levels_gained, "xp": xp, "embers": embers, "wave": s.wave, "newBest": new_best, "realmOpened": realm_opened, "gems": gems, "gemFor": gem_for, "deeds": deeds, "shards": shards }
 	if not Siege.one_pace: end.packs = boss_packs(d)
+	if behind: end.behind = true
 	return end
+
+
+## Opens the realms that were reached, or without the full game the free ones among them. True when a realm opened that was closed.
+static func gate(d: Dictionary) -> bool:
+	var m: Dictionary = d.meta
+	var was: float = m.realms
+	var got: float = maxf(J.nn(m.get("reached"), 1.0), was)
+	m.realms = got if full else minf(got, FREE_REALMS)
+	if got > m.realms or m.has("reached"): m.reached = got
+	if d.realm >= m.realms:
+		d.realm = m.realms - 1.0
+		d.castleIx = 0.0
+	return m.realms > was
 
 
 ## Gems a siege earns: the first kill of each mini-boss 5, of each realm boss 25, plus 25 for clearing the realm the
@@ -437,6 +463,7 @@ static func load_dynasty(from_slot = null) -> Dictionary:
 			out.erase("decrees")
 			rename_old(out)
 			boss_packs(out)  # saves from before realm bosses gave packs
+			gate(out)
 			Decks.restore(out)
 			return out
 	return new_dynasty()

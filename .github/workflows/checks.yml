@@ -66,6 +66,7 @@ jobs:
           - missions.gd
           - pace.gd
           - cloud.gd
+          - store.gd
           - saves.gd
           - tester.gd
           - soak.gd -- 60000 1
