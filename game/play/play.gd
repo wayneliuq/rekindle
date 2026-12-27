@@ -651,6 +651,8 @@ func _on_hud(what: String) -> void:
 				tip.beside(face, "[b]%s[/b]\n%s" % [Imbue.relic_name(ids), "\n".join(ids.map(SkipPage.says))], 38)
 		"deck": _show_list("Your deck", s.deck.map(func(c): return c.name), "")
 		"pile": _show_list("Discard pile", s.discard.map(func(c): return c.name), "")
+		"sight": _show_next()
+		"fresh": _show_fresh()
 		"omen":
 			explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([Omens.next(s) + "."] if Omens.next(s) else []))
 			if s.om.has("from"): tip.add(OmenPage.marks(d, s.omen, s.om.from, OmenPage.prize_page.bind(self)))
@@ -1078,10 +1080,33 @@ func _show_list(title: String, names: Array, note: String) -> void:
 	var many := {}
 	for n in names: many[n] = many.get(n, 0) + 1
 	var list := _in_order(many.keys())
-	for n in list:
-		var press := func() -> void:
-			_show_card(n, -1.0, list)
-		sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 else ""), Words.type_line(s, n), Words.icons(Words.now_text(s, n), 35), _with_cost(n), press, keyword, false, Words.spoiled(s, n))
+	for n in list: _list_card(n, many[n], list)
+
+
+func _list_card(n: String, many: int, list: Array) -> void:
+	sheet.offer(Art.card(n), n + (" ×%d" % many if many > 1 else ""), Words.type_line(s, n), Words.icons(Words.now_text(s, n), 35), _with_cost(n), func(): _show_card(n, -1.0, list), keyword, false, Words.spoiled(s, n))
+
+
+## Second Sight: the next cards of the deck, in the order they are drawn.
+func _show_next() -> void:
+	var names := Siege.peek(s, Hud.SIGHT).map(func(c): return c.name)
+	sheet.page()
+	sheet.head("Next cards", 76)
+	for n in names: _list_card(n, 1, names)
+
+
+## Fresh Orders: what the power does, and the button to use it.
+func _show_fresh() -> void:
+	explain("Fresh Orders", [Meta.SKILL["Fresh Orders"].text])
+	if Hud.fresh_ready(s) and not discarding: tip.act(Look.button("Use", _use_fresh))
+	elif s.freshWave == s.wave: tip.say("Ready again next wave", 36, Look.DIM)
+
+
+func _use_fresh() -> void:
+	Siege.fresh_orders(s)
+	tip.close()
+	save()
+	refresh()
 
 
 ## A card's number chips with its cost in front.
