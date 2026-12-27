@@ -2,7 +2,7 @@ extends Control
 ## The game: one siege after another. This file owns the dynasty and the running siege, passes time, turns touches into
 ## plays and opens the panels. All rules are in rules/, all drawing is in field.gd, hand.gd, hud.gd and card.gd.
 
-const SIEGE_KEY := "rekindle-siege-v1"
+static var SIEGE_KEY := "rekindle-siege-v1"
 const TUNE := ["coast", "glass", "hedge", "fells"]  ## each realm's music
 const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss", "trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }  ## what happened -> its sound
 
@@ -41,6 +41,7 @@ var banner := VBoxContainer.new()
 var line := PanelContainer.new()  ## what a hero says
 var guide := Guide.new()
 var news := PanelContainer.new()
+var tester := Tester.new()  ## test builds only
 
 
 func _ready() -> void:
@@ -55,7 +56,8 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Look.INK)
 	castle.play = self
 	guide.play = self
-	for n in [field, hud, hand, hero, banner, line, news, guide, moves, ghost, sheet, castle, tip]: add_child(n)
+	tester.play = self
+	for n in [field, hud, hand, hero, banner, line, news, guide, moves, ghost, sheet, castle, tip, tester]: add_child(n)
 	for n in [field, hud, moves]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	moves.hud = hud
 	moves.hand = hand
@@ -66,6 +68,7 @@ func _ready() -> void:
 	sheet.z_index = 60
 	castle.z_index = 65
 	tip.z_index = 70
+	tester.z_index = 75
 	ghost.visible = false
 	banner.mouse_filter = MOUSE_FILTER_IGNORE
 	banner.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -88,6 +91,7 @@ func _ready() -> void:
 	hero.opened.connect(func(): explain_hero(s.heroId))
 	hero.visible = false
 	resized.connect(_fit)
+	tester.boot()
 	Cloud.boot()
 	_load()
 	start_siege(true)
@@ -183,6 +187,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 		s = new_siege(J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen)
 		if ask and Prizes.due(d): s.askOmen = true
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: speak(Words.titled(s.heroId), _hero().lines.arrive)
+	if Tester.on: s.cantFall = Tester.safe
 	_bonus_seen = 0
 	_fort = s.fort.hp
 	field.start(s)
@@ -291,7 +296,7 @@ func _show_fall(beaten: bool, moved := false) -> void:
 
 # ---------------- time ----------------
 func held() -> bool:
-	return paused or discarding or sheet.visible or castle.visible or tip.visible or guide.holds() or not ended.is_empty()
+	return paused or discarding or sheet.visible or castle.visible or tip.visible or tester.sheet.visible or guide.holds() or not ended.is_empty()
 
 
 func _process(real: float) -> void:

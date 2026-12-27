@@ -157,7 +157,7 @@ func _tried(what: String) -> void:
 ## Called whenever something may have changed.
 func refresh() -> void:
 	if play.ended.is_empty(): _due()
-	var free: bool = not play.tip.visible and (not play.castle.pop.visible if play.castle.visible else not play.sheet.visible and play.ended.is_empty() and not play.paused)
+	var free: bool = not play.tip.visible and not play.tester.sheet.visible and (not play.castle.pop.visible if play.castle.visible else not play.sheet.visible and play.ended.is_empty() and not play.paused)
 	var next := {}
 	var name_ := ""
 	if free and step:

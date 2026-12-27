@@ -185,7 +185,7 @@ func settings(c: Castle) -> void:
 	var tutorial := Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()) if first else Look.button("Replay tutorial", func(): c.close(); c.play.replay_lessons())
 	c.pop.row([tutorial, Look.button("Credits", _credits.bind(c))])
 	c.pop.row([Look.button("Privacy", OS.shell_open.bind(PAGES + "privacy.md")), Look.button("Support", OS.shell_open.bind(PAGES + "support.md")), Look.button("Flashing lights", _flashes.bind(c))])
-	c.pop.act(erase)
+	if not Tester.on: c.pop.act(erase)  # that would also be the castle being tested; the tester menu starts over
 
 
 ## France asks for these words with every video game, and they are good to have anywhere.

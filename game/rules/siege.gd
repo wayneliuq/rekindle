@@ -4728,6 +4728,7 @@ static func step(s: Dictionary, dt = null) -> void:
 			fall_pad(s, i)
 	s.enemies = s.enemies.filter(func(e): return (not e.dead))
 	Spoils.spoils_tick(s)
+	if s.get("cantFall"): s.fort.hp = maxf(1.0, s.fort.hp)  # testers only
 	if (s.fort.hp <= 0.0) and (not rise(s)) and (not Heroes.last_tide(s)):
 		fall(s)
 
