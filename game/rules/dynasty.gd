@@ -160,7 +160,7 @@ static func was_paid(d: Dictionary, s: Dictionary) -> bool:
 ## This dynasty as it would be if the siege ended now. Nothing changes.
 static func after_siege(d: Dictionary, s: Dictionary) -> Dictionary:
 	var copy := d.duplicate(true)
-	end_siege(copy, Siege.load_siege(Siege.save_siege(s)), s.r.seed)
+	end_siege(copy, s.duplicate(true), s.r.seed)
 	return copy
 
 
