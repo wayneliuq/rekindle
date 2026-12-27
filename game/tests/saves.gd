@@ -30,6 +30,13 @@ func loads(what: String, dynasty: String, siege: String, secs := 6.0) -> void:
 	ears.heard.clear()
 
 
+func sorted(name: String) -> Array:
+	var fused = Fused.parts_of(name)
+	var parts: Array = [fused.a, fused.b] if fused != null else [name]
+	parts.sort()
+	return parts
+
+
 func _put(key: String, text: String) -> void:
 	var f := FileAccess.open(J.SAVE_DIR + key + ".json", FileAccess.WRITE)
 	f.store_string(text)
@@ -77,7 +84,8 @@ func go() -> void:
 		await loads(file.get_file(), dynasty if of_siege else old, old if of_siege else siege)
 		var o: Dictionary = J.parse(old)
 		if of_siege:
-			var names := func(row: Array) -> Array: return row.map(func(t): return t.card.name if t != null else "")
+			# which of two fused cards is the Base was not told yet in those builds
+			var names := func(row: Array) -> Array: return row.map(func(t): return sorted(t.card.name) if t != null else [])
 			ok("the same castle stands", names.call(play.s.slots) == names.call(o.slots) and names.call(play.s.back) == names.call(o.back))
 		else: ok("the same dynasty", d.sieges == o.sieges and d.level >= o.level and d.meta.owned == o.meta.owned and d.meta.ranks == o.meta.ranks)
 

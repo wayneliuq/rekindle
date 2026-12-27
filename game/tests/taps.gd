@@ -200,7 +200,8 @@ func fuses() -> void:
 		and says("Fused Water Spell", play.sheet) and not button("Fuse", play.sheet).disabled)
 	var swap: Control = card.call("Undertow").get_parent().get_parent().get_child(1)
 	await tap(swap)
-	ok("the arrows change their places", parts.call() == ["Spray Tower", "Undertow"] and says("Undertow Spray Tower", play.sheet) and says("Fused Water Turret", play.sheet))
+	ok("the arrows change their places", parts.call() == ["Spray Tower", "Undertow"] 
+		and says("Undertow Spray Tower", play.sheet) and says("Fused Water Turret", play.sheet))
 	await reach(card.call("Water Cannon"))
 	ok("another card takes the Essence's place, also from the map", parts.call() == ["Spray Tower", "Water Cannon"])
 	await reach(card.call("Undertow"))
@@ -208,7 +209,7 @@ func fuses() -> void:
 	ok("a tap on a slot empties it", parts.call() == ["", "Undertow"])
 	await reach(card.call("Spray Tower"))
 	await press("Fuse", play.sheet)
-	var names := s.hand.map(func(c): return Cards.shown(c.name))
+	var names: Array = s.hand.map(func(c): return Cards.shown(c.name))
 	ok("the fused card is in the hand %s" % [names], not play.sheet.visible and names.slice(0, 2) == ["Kindling", "Undertow Spray Tower"])
 	ok("the turret on the map is still there", s.slots[on_map] != null)
 	await wait()

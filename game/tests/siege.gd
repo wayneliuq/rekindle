@@ -67,7 +67,8 @@ func walls() -> void:
 				ok("%s, %s: it gives more than before, and both halves are level 2" % [card, way], s.fort.max > bare + gave
 					and s.back[i].lvl == 2.0 and (s.back[i].get("also") == null or s.back[i].also.lvl == 2.0))
 			Board.clear_fort(s, i)
-			ok("%s, %s: gone, it leaves the fortress as it was (%d, now %d)" % [card, way, bare, s.fort.max], near(s.fort.max, bare, 0.0) and s.fort.hp <= s.fort.max)
+			ok("%s, %s: gone, it leaves the fortress as it was (%d, now %d)" % [card, way, bare, s.fort.max],
+				near(s.fort.max, bare, 0.0) and s.fort.hp <= s.fort.max)
 	var s := bench()
 	var at := put(s, "Spike Pit")
 	s.hand = [J.mix([Fx.inst(s, "Spike Pit"), { "lv0": 3.0 }])]
@@ -424,18 +425,22 @@ func left_behind() -> void:
 		"replaced on the map": from_map.call(func(s): give(s, "Catapult", 0)),
 		"fallen": from_map.call(func(s): Board.fall_pad(s, 0)),
 		"blown back by the Heat Wave": from_map.call(func(s): Enemies.heat_wave(s)) }
-	for way in ways:
+	for try in ways.size() * 2:
+		var way: String = ways.keys()[try % ways.size()]
+		var card := "Lock Keeper" if try < ways.size() else "Lock Keeper + Undertow · Smelt"  # what is fused stays in the siege like any card
+		if way == "fused" and Fused.is_fused(card): continue
 		var s := bench({ "deck": ["Firebolt"] })
-		var c: Dictionary = J.mix([Fx.inst(s, "Lock Keeper"), own, passing])
+		var c: Dictionary = J.mix([Fx.inst(s, card), own, passing])
+		var what := "%s, %s" % [card, way]
 		s.hand = [c]
 		s.deck = [Fx.inst(s, "Catapult")]
 		s.discard = []
 		ways[way].call(s)
 		var now = J.find(s.hand + s.deck + s.discard + s.ash, func(x): return x.uid == c.uid)
-		if not ok("%s: the card is still in the siege" % way, now != null): continue
-		ok("%s: it keeps what is its own" % way, now.get("pdisc") == 1.0 and now.get("fpow") == 1.5)
-		ok("%s: and nothing else %s" % [way, now], now.disc == 0.0 and Piles.PASSING.all(func(k): return not now.has(k)))
-	# a card made of two that is not used up comes back once
+		if not ok("%s: the card is still in the siege" % what, now != null): continue
+		ok("%s: it keeps what is its own" % what, now.get("pdisc") == 1.0 and now.get("fpow") == 1.5)
+		ok("%s: and nothing else %s" % [what, now], now.disc == 0.0 and Piles.PASSING.all(func(k): return not now.has(k)))
+	# a card made of two comes back once
 	var s := bench()
 	var name := "Lock Keeper + Catapult · Smelt"
 	s.slots[0] = Board.mk_tower(s, Fx.inst(s, name), 3.0)
@@ -499,7 +504,8 @@ func fused() -> void:
 	var text := SiegeSave.write(s)
 	for n in Cards.CARD.keys(): if Fused.is_fused(n): Cards.CARD.erase(n)
 	s = SiegeSave.read(text)
-	ok("after a restart every fused card in the save is known", [name, grown, s.lastLost, s.later[0].name].all(func(n): return Cards.CARD.has(n) and Fx.of(s, n)))
+	ok("after a restart every fused card in the save is known",
+		[name, grown, s.lastLost, s.later[0].name].all(func(n): return Cards.CARD.has(n) and Fx.of(s, n)))
 	standing(s, 40.0, 3)
 	Lasting.echoes(s)
 	Board.fall_pad(s, 0)
@@ -514,7 +520,8 @@ func fused() -> void:
 		Siege.study(s, {}, {}, _ranks(3.0), {})
 		var fresh := _reloaded(s)
 		ok("%s: a better rank of a part counts at once" % n, Fx.of(s, n) == Fused.define(n, _ranks(3.0)) and Fx.of(s, n) != Fused.define(n, {}))
-		ok("  and is the same after a restart", J.json(Fx.of(s, n)) == J.json(Fx.of(fresh, n)) and Piles.cost_of(s, s.hand[0]) == Piles.cost_of(fresh, fresh.hand[0]))
+		ok("  and is the same after a restart",
+			J.json(Fx.of(s, n)) == J.json(Fx.of(fresh, n)) and Piles.cost_of(s, s.hand[0]) == Piles.cost_of(fresh, fresh.hand[0]))
 
 
 # ---------- the start ----------
