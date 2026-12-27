@@ -14,7 +14,6 @@ var at := 0.0  ## how far the hand was slid
 var speed := 0.0
 var face := Callable()  ## makes the face of a card
 var count := Callable()  ## copies left of a card
-var fresh := ""  ## the card that hops
 var _cards := {}
 var _size := Vector2.ZERO
 
@@ -132,11 +131,6 @@ func place() -> void:
 		c.position = p + Vector2(0, bend * bend * 20.0)
 		c.rotation = deg_to_rad(bend * 2.6)
 	if made: for n in names: if _cards.has(n): move_child(_cards[n], -1)  # each card lies on the one before
-	if fresh and _cards.has(fresh) and not Prefs.v.calm:
-		var c: Card = _cards[fresh]
-		c.scale = Vector2(0.86, 0.86)
-		create_tween().tween_property(c, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	fresh = ""
 
 
 ## The place in `names` of the card under a point of the hand, or -1.
@@ -152,10 +146,6 @@ func on_plus(i: int, p: Vector2) -> bool:
 	var s := card_size()
 	var o := spot(i)
 	return Rect2(o.x + s.x - PLUS + 26.0, o.y - 40.0, PLUS, PLUS).has_point(p)
-
-
-func card(n: String) -> Control:
-	return _cards.get(n)
 
 
 func slide(by: float) -> void:

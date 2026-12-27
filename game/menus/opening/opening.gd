@@ -133,14 +133,14 @@ func _finish() -> void:
 func _lay() -> void:
 	var many: int = int(_cards.size() / Meta.PACK_SIZE)
 	var room := minf(size.x, 1300.0) - 2.0 * Look.EDGE
-	var rows := []
-	if many == 1: rows.append([_cards, minf(230.0, (room - 16.0 * (_cards.size() - 1)) / _cards.size())])
+	var rows := []  # [cards, width of a card, gap between two, how many fill the row: a last row that is not full starts at the left]
+	if many == 1: rows.append([_cards, minf(230.0, (room - 16.0 * (_cards.size() - 1)) / _cards.size()), 16.0, _cards.size()])
 	else:
 		var rare := _cards.filter(func(x): return x.rarity == "Rare")
 		var rest := _cards.filter(func(x): return x.rarity != "Rare")
-		if rare: rows.append([rare, minf(210.0, (room - 16.0 * (rare.size() - 1)) / rare.size())])
+		if rare: rows.append([rare, minf(210.0, (room - 16.0 * (rare.size() - 1)) / rare.size()), 16.0, rare.size()])
 		var columns := 7
-		for i in range(0, rest.size(), columns): rows.append([rest.slice(i, i + columns), (room - 12.0 * (columns - 1)) / columns])
+		for i in range(0, rest.size(), columns): rows.append([rest.slice(i, i + columns), (room - 12.0 * (columns - 1)) / columns, 12.0, columns])
 	var ratio := CardFace.SMALL.y / CardFace.SMALL.x
 	var tall := -16.0
 	for r in rows: tall += r[1] * ratio + 16.0
@@ -148,12 +148,11 @@ func _lay() -> void:
 	var y := (size.y - tall) * 0.5 if many > 1 else minf(size.y - tall - 290.0, size.y * 0.5 + 640.0)
 	for r in rows:
 		var w: float = r[1]
-		var full: float = 7.0 if many > 1 and r[0][0].rarity != "Rare" else float(r[0].size())  # a last row that is not full starts at the left
-		var x := (size.x - (full * w + (full - 1.0) * (12.0 if full == 7.0 else 16.0))) * 0.5
+		var x: float = (size.x - (r[3] * w + (r[3] - 1) * r[2])) * 0.5
 		for card in r[0]:
 			card.w = w
 			card.at = Vector2(x + w * 0.5, y + w * ratio * 0.5)
-			x += w + (12.0 if full == 7.0 else 16.0)
+			x += w + r[2]
 			_tile(card)
 		y += w * ratio + 16.0 + (50.0 if many > 1 and r[0][0].rarity == "Rare" else 0.0)
 
