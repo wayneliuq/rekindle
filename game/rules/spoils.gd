@@ -312,7 +312,7 @@ static func add_heir(s: Dictionary, id: String) -> void:
 	Ledger.note(s.led, "sp:heir")
 	Ledger.note(s.led, "hl:" + id)
 	var cursed: int = s.sp.heirs.filter(func(h): return HEIR.get(h, {}).get("down")).size()
-	if s.led.get("mx:curse", 0.0) < cursed: s.led["mx:curse"] = cursed
+	Ledger.top(s.led, "mx:curse", cursed)
 	match id:  # the ones that change the board right away
 		"hungry":
 			s.manaBase += 1.0
