@@ -4,9 +4,12 @@ class_name SiegeSave
 
 ## A siege as plain JSON, to resume after a reload (the generator's position included; effects to draw are dropped).
 static func write(s: Dictionary) -> String:
-	# another device may have an older version, that takes no siege with a Trap without health
-	var traps: Array = s.back.map(func(f): return J.mix([{ "hp": 1.0, "max": 1.0 }, f]) if f != null else null)
-	return J.json(J.mix([s, { "back": traps, "r": { "seed": s.r.seed, "state": s.r.state() }, "fx": [] }]))
+	var o: Dictionary = J.mix([s, { "r": { "seed": s.r.seed, "state": s.r.state() }, "fx": [] }])
+	# what TestFlight build 40 looks for: a siege may move to a device that still has it
+	o.back = s.back.map(func(f): return J.mix([{ "hp": 1.0, "max": 1.0 }, f]) if f != null else null)
+	o.batch = J.mix([{ "start": s.t, "size": 1.0, "killed": 0.0, "boss": false }, s.batch])
+	if s.ahead == null: o.erase("ahead")
+	return J.json(o)
 
 
 static func read(json: String):

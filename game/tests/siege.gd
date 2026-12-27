@@ -512,12 +512,13 @@ func drawn() -> void:
 		ok("the Hand of the Architect reaches 2 further", Reach.circle_at(s, trap) == Num.N.trapReach + 2.0 * Num.N.rangeUnit))
 
 
-## TestFlight build 40 takes no siege with a Trap without health.
+## TestFlight build 40 takes no siege with a Trap without health, counts the wave's dead and has no head start unless there is one.
 func older() -> void:
 	var s := bench()
 	var trap := put(s, "Spike Pit")
 	var saved: Dictionary = J.parse(SiegeSave.write(s))
 	ok("an older version can read the Traps", saved.back[trap].hp is float and saved.back[trap].max is float and not s.back[trap].has("hp"))
+	ok("  and count a wave", ["start", "size", "total", "killed"].all(func(k): return saved.batch.get(k) is float) and not saved.has("ahead"))
 
 
 ## Lock Keeper's Discount is for so many cards, the dearest first.
