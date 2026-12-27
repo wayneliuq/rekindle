@@ -15,7 +15,7 @@ var _from: Dictionary  ## the siege they go with
 
 static func open(castle: Castle, hero: String) -> void:
 	shut(castle)
-	var p := HeroPage.new()
+	var p := new()
 	p.name = "HeroPage"
 	p.c = castle
 	castle.add_child(p)

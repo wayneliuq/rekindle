@@ -74,7 +74,7 @@ static func reach(d: Dictionary, s: Dictionary) -> Array:
 	var id: String = s.omen
 	if not id or not s.om.has("from"): return []
 	var got := []
-	while not finished(d, id) and Siege.cleared_wave(s) >= wave(marks(d, id), s.om.from):
+	while not finished(d, id) and Lane.cleared_wave(s) >= wave(marks(d, id), s.om.from):
 		var m: Dictionary = MARKS[marks(d, id)]
 		d.omens.marks[id] = marks(d, id) + 1.0
 		d.meta.shards += m.get("shards", 0.0)

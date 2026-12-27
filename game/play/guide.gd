@@ -92,7 +92,7 @@ func _learn(l: String, then := []) -> void:
 	if not Dynasty.learn(_d(), l): return
 	var kinds := TYPE_LESSON.keys().filter(func(k): return TYPE_LESSON[k] == l)
 	if kinds:
-		Siege.shuffle_in(_s(), late)
+		Piles.shuffle_in(_s(), late)
 		var deck: Array = _s().deck
 		kinds.reverse()
 		for k in kinds:  # one of each kind comes with the next waves, so its move is shown soon
@@ -138,7 +138,7 @@ func _count() -> Dictionary:
 	var s := _s()
 	var out := { "place": s.plays, "call": s.wave, "cast": s.spellsCast, "trap": 0.0, "monument": 0.0, "equip": 0.0 }
 	for f in s.back:
-		if f != null: out["monument" if Siege.is_monument(s, f.card.name) else "trap"] += 1.0
+		if f != null: out["monument" if Fx.is_monument(s, f.card.name) else "trap"] += 1.0
 	for on in s.slots + s.back:
 		if on != null: out.equip += J.arr(J.nn(on.get("equips"), on.get("gear"))).size()
 	return out
@@ -210,7 +210,7 @@ func _view(name_: String) -> Dictionary:
 	var d := _d()
 	var s := _s()
 	if play.castle.visible and name_ != "menu": return {}
-	var clear_ := Siege.field_clear(s)
+	var clear_ := Lane.field_clear(s)
 	match name_:
 		"place":
 			if d.tut.get("try-place") or (d.sieges == 0.0 and s.plays == 0.0 and not Dynasty.learned(d, "draw")): return _drag_to("Turret", "Drag a turret onto a glowing circle")
@@ -221,12 +221,12 @@ func _view(name_: String) -> Dictionary:
 		"more":
 			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"): return _drag_to("Turret", "Build a second turret")
 		"salvage":
-			if Dynasty.learned(d, "draw") and not Dynasty.learned(d, "salvage") and Siege.over_hand(s) > 0.0:
+			if Dynasty.learned(d, "draw") and not Dynasty.learned(d, "salvage") and Piles.over_hand(s) > 0.0:
 				if not play.discarding: return _point("Your hand is full. Tap Discard", play.hud.zone("call"), 26.0, true)
 				return _point("Tap a card to discard for mana", Rect2(20, play.hand.position.y + 20, size.x - 40, 400), 40.0, true)
 		"sites":
 			if s.padPicks > 0.0 and not Dynasty.learned(d, "sites"):
-				var best := _middle(Siege.candidates(s).map(func(x): return play.field.px(play.field.site_art(x))))
+				var best := _middle(Lane.candidates(s).map(func(x): return play.field.px(play.field.site_art(x))))
 				if best != Vector2.INF: return _point("Tap a plus to open a new pad there", _round(best), 999.0, true)
 		"cast": if d.tut.get("try-cast"): return _drag_to("Spell", "")
 		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this Trap onto the path. Traps work after a few waves")
@@ -240,7 +240,7 @@ func _view(name_: String) -> Dictionary:
 					if e.get("ranged") and not e.dead and e.spawnAt <= s.t and e.y < 90.0: return _note("Ranged enemies shoot your turrets from a distance", _round(play.field.px(play.field.foes.place_of(e)) - Vector2(0, 40)), 999.0)
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
-				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Siege.perk_every(s)), play.hud.zone("aff"))
+				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Mana.perk_every(s)), play.hud.zone("aff"))
 		"menu":
 			var due: Array = d.tut.get("menu", [])
 			if due.is_empty(): return {}
@@ -279,15 +279,15 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 	var s := _s()
 	var field: Field = play.field
 	var cards: Array = play.hand.cards.duplicate()
-	if kind == "Spell": cards = cards.filter(func(c): return Siege.spell_aim(c.name) != "map") + cards.filter(func(c): return Siege.spell_aim(c.name) == "map")
+	if kind == "Spell": cards = cards.filter(func(c): return Aim.spell_aim(c.name) != "map") + cards.filter(func(c): return Aim.spell_aim(c.name) == "map")
 	for shown in cards:
 		var c = J.find(s.hand, func(x): return x.uid == shown.uid)
-		if c == null or Cards.CARD[c.name].type != kind or not Siege.can_afford(s, c): continue
+		if c == null or Cards.CARD[c.name].type != kind or not Piles.can_afford(s, c): continue
 		var at := Vector2.INF
 		var say := words
 		if kind == "Spell":
-			if not Siege.castable(s, c) or Cards.FX[c.name].get("choose") or Cards.FX[c.name].get("fuse"): continue
-			var aim := Siege.spell_aim(c.name)
+			if not Spells.castable(s, c) or Cards.FX[c.name].get("choose") or Cards.FX[c.name].get("fuse"): continue
+			var aim := Aim.spell_aim(c.name)
 			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < 88.0 and e.y > 8.0)
 			if foes.is_empty(): return {}
 			foes.sort_custom(func(a, b): return a.y < b.y)
@@ -295,7 +295,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast"
 		else:
 			var pads: Array = _empty() if kind != "Equip" else range(s.slots.size()).filter(func(i): return s.slots[i] != null)
-			if kind in ["Trap", "Monument"]: pads = pads.filter(func(i): return Siege.fits(s, c.name, i))
+			if kind in ["Trap", "Monument"]: pads = pads.filter(func(i): return Lane.fits(s, c.name, i))
 			at = _middle(pads.map(func(i): return field.pad_px(i)))
 		if at == Vector2.INF: continue
 		var card: Rect2 = play.hand.rect(c.uid)

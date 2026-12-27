@@ -6,7 +6,7 @@ const REACH := 26.0  ## how far beside the pill a finger still counts
 
 
 static func of(word: String, press: Callable) -> Tag:
-	var t := Tag.new()
+	var t := new()
 	t.text = word
 	t.focus_mode = FOCUS_NONE
 	t.size_flags_vertical = SIZE_SHRINK_CENTER

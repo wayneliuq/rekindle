@@ -130,16 +130,16 @@ static func listed(s: Dictionary) -> Array:
 
 # ---------------- the card ----------------
 static func kind(s: Dictionary, name: String) -> String:
-	return Siege.fx_of(s, name).get("k", "")
+	return Fx.of(s, name).get("k", "")
 
 
 ## Cards that are worth the strength: those Temper changes, but no Seeds, Monuments and fused cards, and no spell that leaves the deck,
 ## lasts for waves or works once a wave.
 static func good(s: Dictionary, name: String) -> bool:
-	var fx = Siege.fx_of(s, name)
+	var fx = Fx.of(s, name)
 	if fx.is_empty() or Fusion.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or Words.tempers(s, name).is_empty(): return false
 	if fx.k == "turret": return not fx.get("sow")
-	if fx.k == "fort": return not Siege.is_monument(s, name)
+	if fx.k == "fort": return not Fx.is_monument(s, name)
 	return not ["fuse", "spent", "once", "field", "next"].any(func(k): return fx.get(k))
 
 
@@ -149,9 +149,9 @@ static func fits(s: Dictionary, name: String, id: String) -> bool:
 	if of_ and of_ != kind(s, name): return false
 	match id:
 		"cheap":
-			var cost = Cards.ranked_cost(name, Siege.rank_in(s, name))
+			var cost = Cards.ranked_cost(name, Fx.rank_in(s, name))
 			return cost is float and cost >= 2.0
-		"wide": return Siege.spell_aim(name) == "area"
+		"wide": return Aim.spell_aim(name) == "area"
 	return true
 
 
@@ -159,7 +159,7 @@ static func fits(s: Dictionary, name: String, id: String) -> bool:
 static func roll(s: Dictionary, to: float, not_ := []) -> Array:
 	var all: Array = J.once((s.deck + s.discard + s.hand).map(func(c): return c.name)).filter(func(n): return good(s, n))
 	all.sort()  # the same cards come whatever order the deck has
-	all = Siege.shuffle(s, all)
+	all = Piles.shuffle(s, all)
 	all = all.filter(func(n): return not n in not_) + all.filter(func(n): return n in not_)
 	var out: Array = []
 	for k in ["turret", "spell", "fort"]:
@@ -167,7 +167,7 @@ static func roll(s: Dictionary, to: float, not_ := []) -> Array:
 		if one != null: out.append(one)
 	for n in all: if out.size() < 3 and not n in out: out.append(n)
 	return out.map(func(n):
-		var ids: Array = Siege.shuffle(s, POWER.keys().filter(func(id): return fits(s, n, id)))
+		var ids: Array = Piles.shuffle(s, POWER.keys().filter(func(id): return fits(s, n, id)))
 		return { "name": n, "powers": ids.slice(0, 2 if to < FUSE[2][0] else 4) })
 
 
@@ -208,7 +208,7 @@ static func imbue(s: Dictionary, at: int, powers: Array) -> bool:
 				c = x
 				pile.erase(x)
 				break
-	if c == null: c = Siege.inst(s, o.name)
+	if c == null: c = Fx.inst(s, o.name)
 	c = J.mix([c, made(s, o.name, powers), { "uid": c.uid }])
 	s.sp.imbued = true
 	_hand(s, c)
@@ -305,7 +305,7 @@ static func wake(s: Dictionary) -> void:
 	if not s.sp.get("imbued"): return
 	for i in s.back.size():
 		var f = s.back[i]
-		if f != null and not Siege.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Siege.activate(s, f, i, "armed")
+		if f != null and not Fx.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Board.activate(s, f, i, "armed")
 
 
 ## Reads numbers as this very card has them: its strength, levels and range.

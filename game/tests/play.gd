@@ -34,11 +34,11 @@ func save_files() -> void:
 	var d := Dynasty.new_dynasty()
 	d.level = 9.0
 	ok("an older castle save keeps its hero", Dynasty.load_dynasty(J.json(d)).hero == "tallow")
-	var old = Siege.load_siege(Siege.save_siege(begin(0)))
+	var old = SiegeSave.read(SiegeSave.write(begin(0)))
 	ok("an older siege save keeps its hero", old != null and old.heroId == "tallow")
 	ok("one hero is called Tallis", J.data("heroes.json").filter(func(h): return h.id == "tallow" and h.name == "Tallis").size() == 1)
 	for junk in ["{", "null", "[]", "{}", "{\"wave\":3}"]:
-		ok("no siege comes from " + junk, Siege.load_siege(junk) == null)
+		ok("no siege comes from " + junk, SiegeSave.read(junk) == null)
 
 
 func begin(realm: int) -> Dictionary:
@@ -57,16 +57,16 @@ func begin(realm: int) -> Dictionary:
 func hands(s: Dictionary) -> void:
 	for i in s.hand.size():
 		var c: Dictionary = s.hand[i]
-		var kind = Siege.target_kind(c.name)
-		if kind == "none" or not Siege.can_afford(s, c): continue
+		var kind = Fx.target_kind(c.name)
+		if kind == "none" or not Piles.can_afford(s, c): continue
 		var done := false
 		for pad in s.slots.size():
-			if (kind != "slot" or s.slots[pad] == null and s.back[pad] == null) and Siege.play(s, i, float(pad)):
+			if (kind != "slot" or s.slots[pad] == null and s.back[pad] == null) and CardPlay.play(s, i, float(pad)):
 				done = true
 				break
 		if done: break
-	if s.padPicks > 0.0 and Siege.candidates(s): Siege.open_pad(s, Siege.candidates(s)[0])
-	while Siege.over_hand(s) > 0.0: Siege.salvage(s, 0)
+	if s.padPicks > 0.0 and Lane.candidates(s): Lane.open_pad(s, Lane.candidates(s)[0])
+	while Piles.over_hand(s) > 0.0: CardPlay.salvage(s, 0)
 
 
 func play(realm: int) -> void:
@@ -81,16 +81,16 @@ func play(realm: int) -> void:
 		s.fort.hp = s.fort.max
 		if s.sp.picks: Spoils.take_pick(s, 0.0, 0.0)
 		if moves % 10 == 0: hands(s)
-		if Siege.live(s).size() < 3 and s.queue.is_empty(): Siege.call_wave(s)
+		if Lane.live(s).size() < 3 and s.queue.is_empty(): Waves.call_wave(s)
 		if s.wave >= check:
 			check += 10.0
-			var text := Siege.save_siege(s)
+			var text := SiegeSave.write(s)
 			ok("realm %d, wave %d: every number is a decimal %s" % [realm + 1, s.wave, whole(s)], whole(s).is_empty())
-			var again = Siege.load_siege(text)
-			ok("realm %d, wave %d: a save loads the same values" % [realm + 1, s.wave], again != null and sorted(Siege.save_siege(again)) == sorted(text))
+			var again = SiegeSave.read(text)
+			ok("realm %d, wave %d: a save loads the same values" % [realm + 1, s.wave], again != null and sorted(SiegeSave.write(again)) == sorted(text))
 	counted.merge(s.led)
 	ok("realm %d: not stuck or over (wave %d in %d moves)" % [realm + 1, s.wave, moves], s.wave >= LAST)
-	ok("realm %d: %s is beaten" % [realm + 1, Siege.REALM_BOSS[realm]], s.bossKills.has(Siege.REALM_BOSS[realm]))
+	ok("realm %d: %s is beaten" % [realm + 1, Lane.REALM_BOSS[realm]], s.bossKills.has(Lane.REALM_BOSS[realm]))
 
 
 ## Where a whole number hides. A save would bring it back as a decimal, and then 5 / 2 is no longer 2.

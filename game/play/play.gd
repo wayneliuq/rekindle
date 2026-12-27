@@ -125,11 +125,11 @@ func save() -> void:
 
 func write() -> void:
 	Dynasty.save_dynasty(d)
-	if s and not ended and not s.over: J.save_text(SIEGE_KEY, Siege.save_siege(s))
+	if s and not ended and not s.over: J.save_text(SIEGE_KEY, SiegeSave.write(s))
 
 
 func _to_cloud(always := false) -> void:
-	Cloud.give(d, Siege.save_siege(s) if s and not ended and not s.over else null, always)
+	Cloud.give(d, SiegeSave.write(s) if s and not ended and not s.over else null, always)
 
 
 ## A castle that was played on another device.
@@ -164,7 +164,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	crier.hush()
 	discarding = false
 	var saved = J.load_text(SIEGE_KEY) if resume else null
-	var old = Siege.load_siege(saved) if saved else null
+	var old = SiegeSave.read(saved) if saved else null
 	if old:
 		s = old
 		s.autoplay = d.autoplay
@@ -380,7 +380,7 @@ func _process(real: float) -> void:
 	var slow := drag.on()
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
-	if discarding and Siege.over_hand(s) == 0.0: discarding = false  # a spoil can take the card that was too many
+	if discarding and Piles.over_hand(s) == 0.0: discarding = false  # a spoil can take the card that was too many
 	var run := not held()
 	field.running = run
 	if run:
@@ -403,7 +403,7 @@ func _process(real: float) -> void:
 	if _hud_t > 0.1:
 		_hud_t = 0.0
 		if not ended:
-			Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
+			Dynasty.note_cleared(d, Lane.cleared_wave(s), s.bossKills.has(Lane.REALM_BOSS[s.realm]))
 			for m in Prizes.reach(d, s): flash(OmenPage.title(m), "Won under %s" % Omens.NAME[s.omen], Look.GOLD)
 		_looks = (_looks + 1) % 10
 		if _looks and covered():  # behind a page the counters are looked at once a second
@@ -482,18 +482,18 @@ func refresh() -> void:
 
 
 func _call_view() -> Dictionary:
-	var boss := Siege.boss_alive(s)
-	var out := { "kind": "go", "pulse": Siege.field_clear(s) and not s.over, "big": "", "early": false }
+	var boss := Lane.boss_alive(s)
+	var out := { "kind": "go", "pulse": Lane.field_clear(s) and not s.over, "big": "", "early": false }
 	if ended or s.over: return { "kind": "off", "early": false, "pulse": false, "big": "Fallen" }
 	if boss: return { "kind": "off", "early": false, "pulse": false, "big": "Boss!" }
-	var over := Siege.over_hand(s)
+	var over := Piles.over_hand(s)
 	if over > 0.0: return { "kind": "discard", "early": false, "pulse": false,
 		"big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
-	out.early = s.wave > 0.0 and not Siege.field_clear(s)
+	out.early = s.wave > 0.0 and not Lane.field_clear(s)
 	var w: float = s.wave + 1.0
 	if fmod(w, 10.0) == 0.0:
 		out.kind = "boss"
-		out.big = Siege.boss_at(s.realm, w).name
+		out.big = Lane.boss_at(s.realm, w).name
 	else: out.big = "Wave " + J.s(w)
 	return out
 
@@ -509,7 +509,7 @@ func replay_lessons() -> void:
 func skip_lessons() -> void:
 	var late := held_back()
 	Dynasty.skip_lessons(d)
-	Siege.shuffle_in(s, late)
+	Piles.shuffle_in(s, late)
 	guide.forget()
 	guide.clear()
 	flash("Tutorial skipped", "Every kind of card is in your deck")
@@ -575,9 +575,9 @@ func _on_map(at: Vector2) -> void:
 	if ended or _on_hero(at): return
 	var site := field.site_near(at)
 	if site >= 0:
-		var i := Siege.open_pad(s, site)
+		var i := Lane.open_pad(s, site)
 		if i >= 0.0:
-			flash("Pad opened", "On the path: for turrets and Traps" if Siege.on_path(s, i) else "Beside the path: for turrets and Monuments")
+			flash("Pad opened", "On the path: for turrets and Traps" if Lane.on_path(s, i) else "Beside the path: for turrets and Monuments")
 			save()
 		return
 	var pad := field.pad_near(at)
@@ -616,11 +616,11 @@ func _explain_power(name_: String) -> void:
 
 func _call() -> void:
 	if ended: return
-	if Siege.over_hand(s) > 0.0:
+	if Piles.over_hand(s) > 0.0:
 		discarding = not discarding
 		Sound.play("tap")
 		return
-	if Siege.call_wave(s):
+	if Waves.call_wave(s):
 		if s.hero.on and Dynasty.learn(d, "hero"): flash("Tap " + _hero().name, "Then tap the road to choose where to fight")
 		_check_deeds()
 		Prefs.buzz(20)
@@ -633,7 +633,7 @@ func _on_card(uid: float) -> void:
 	if i < 0 or ended: return
 	if discarding:
 		Sound.play("discard")
-		if Siege.salvage(s, i) and Siege.over_hand(s) == 0.0:
+		if CardPlay.salvage(s, i) and Piles.over_hand(s) == 0.0:
 			discarding = false
 			_call()
 		refresh()
@@ -686,7 +686,7 @@ func _evolve(i: int, which: int) -> void:
 
 func _start_at(wave: float) -> void:
 	s.aheadTo = 1.0
-	Siege.skip_ahead(s, wave)
+	HeadStart.skip_ahead(s, wave)
 	sheet.close()
 	save()
 	refresh()
@@ -710,7 +710,7 @@ func _play_ask(pick: Dictionary) -> void:
 	var uid: float = _ask.uid
 	var px: Vector2 = _ask.px
 	sheet.close()
-	if i >= 0 and Siege.play(s, i, -1.0, at, pick):
+	if i >= 0 and CardPlay.play(s, i, -1.0, at, pick):
 		moves.put_down(uid, px)
 		save()
 	refresh()

@@ -88,7 +88,7 @@ func _perk(title: String, perk: Dictionary) -> void:
 
 
 func _boss(ev: Dictionary) -> void:
-	var b: Dictionary = Siege.boss_at(play.s.realm, play.s.wave)
+	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.wave)
 	flash(ev.name, RISES[play.s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 	Prefs.buzz(60)
 

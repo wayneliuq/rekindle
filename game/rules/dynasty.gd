@@ -134,7 +134,7 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	var end := _pay(d, s)
 	end.newBest = s.wave > d.best
 	_records(d, s)
-	end.gemFor = first_kills(d, s).map(func(b): return b + " (realm cleared)" if Siege.REALM_BOSS.has(b) else b)
+	end.gemFor = first_kills(d, s).map(func(b): return b + " (realm cleared)" if Lane.REALM_BOSS.has(b) else b)
 	end.merge(_open_realms(d, s))
 	end.levelsGained = apply_levels(d)
 	_count_siege(d, s)
@@ -194,7 +194,7 @@ static func _open_realms(d: Dictionary, s: Dictionary) -> Dictionary:
 	var out := { "realmOpened": "" }
 	for i in Cards.REALMS.size() - 1:
 		var to := i + 2.0  # realms open once this boss is beaten
-		if not s.bossKills.has(Siege.REALM_BOSS[i]) or d.meta.realms >= to: continue
+		if not s.bossKills.has(Lane.REALM_BOSS[i]) or d.meta.realms >= to: continue
 		if not full and to > FREE_REALMS:
 			if d.meta.reached < to: out.behind = true
 			d.meta.reached = maxf(d.meta.reached, to)
@@ -229,7 +229,7 @@ static func first_kills(d: Dictionary, s: Dictionary) -> Array:
 ## a boss never pays twice, not even after reincarnating.
 static func boss_packs(d: Dictionary) -> float:
 	var won := 0.0
-	for b in Siege.REALM_BOSS:
+	for b in Lane.REALM_BOSS:
 		if not d.bosses.has(b) or d.packsPaid.has(b): continue
 		d.packsPaid.append(b)
 		won += Meta.BOSS_PACKS

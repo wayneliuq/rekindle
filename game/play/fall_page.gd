@@ -4,7 +4,7 @@ class_name FallPage
 static func show(play: Control, beaten: bool, moved: bool) -> void:
 	var end: Dictionary = play.ended
 	var d: Dictionary = play.d
-	var boss: String = Siege.REALM_BOSS[play.s.realm]
+	var boss: String = Lane.REALM_BOSS[play.s.realm]
 	var sheet: Sheet = play.sheet
 	sheet.page(false)
 	var first_win: bool = beaten or end.gemFor.has(boss + " (realm cleared)")  # the last realm opens no other

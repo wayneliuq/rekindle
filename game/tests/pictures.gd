@@ -50,10 +50,10 @@ func pieces() -> void:
 	var gone := []
 	for realm in Cards.REALMS.size():
 		for w in range(10, 101, 10):
-			var b: String = Siege.boss_at(float(realm), float(w)).name
+			var b: String = Lane.boss_at(float(realm), float(w)).name
 			if not Art.man.foes.has(Art.BOSSES.get(b, b)): gone.append(b)
 		for kind in Art.FOES[realm]:
-			if not Siege.GAIT.has("%s:%s" % [Ledger.REALM_IDS[realm], "roped" if kind == "rope" else kind]): gone.append("speed of " + Art.FOES[realm][kind])
+			if not Lane.GAIT.has("%s:%s" % [Ledger.REALM_IDS[realm], "roped" if kind == "rope" else kind]): gone.append("speed of " + Art.FOES[realm][kind])
 	for c in Cards.CARDS:
 		if c.get("fused"): continue
 		if Art.card(c.name) == null: gone.append("card " + c.name)

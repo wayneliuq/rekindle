@@ -12,16 +12,16 @@ static func show(play: Control) -> void:
 	play.sheet.page(true, false, 0.5)
 	play._ask = ask
 	play.sheet.head(c.name)
-	var fx: Dictionary = Siege.fx_of(play.s, c.name)
+	var fx: Dictionary = Fx.of(play.s, c.name)
 	if fx.get("choose"): _effects(play, c, fx)
-	elif Siege.castable(play.s, c): _pair(play, c, fx)
-	else: play.sheet.say(CardDrag.why_not(play.s, c) if Siege.once_used(play.s, c.name) else "You don't have two cards to fuse.", 40)
+	elif Spells.castable(play.s, c): _pair(play, c, fx)
+	else: play.sheet.say(CardDrag.why_not(play.s, c) if Fx.once_used(play.s, c.name) else "You don't have two cards to fuse.", 40)
 
 
 static func _effects(play: Control, c: Dictionary, fx: Dictionary) -> void:
 	for m in fx.choose.size():
 		var mode: Dictionary = fx.choose[m]
-		var r = Siege.try_pick(play.s, c.uid, { "mode": float(m) })
+		var r = Show.try_pick(play.s, c.uid, { "mode": float(m) })
 		var got = J.at(J.g(r, "got"), 0.0) if mode.get("seek") else null
 		var text := "Take [b]%s[/b] from your deck." % got.name if got else "Your deck has none left."
 		if mode.get("dmg"):
@@ -35,7 +35,7 @@ static func _pair(play: Control, c: Dictionary, fx: Dictionary) -> void:
 	var s: Dictionary = play.s
 	var sheet: Sheet = play.sheet
 	var parts: Array = play._ask.parts
-	var open: Array = Siege.fuse_options(s, c, J.at(parts, 0.0))
+	var open: Array = Fusion.fuse_options(s, c, J.at(parts, 0.0))
 	play.field.focus = open.filter(func(p): return p.has("pad")).map(func(p): return int(p.pad))
 	sheet.say("Tap two cards to fuse. Cards on the map can be fused too.", 38, Look.DIM)
 	var grid := HFlowContainer.new()
@@ -46,12 +46,12 @@ static func _pair(play: Control, c: Dictionary, fx: Dictionary) -> void:
 	sheet.add(grid)
 	if parts.size() < 2:
 		sheet.act(Look.button("Pick the best pair", func():
-			var best = Siege.auto_parts(s, c, fx)
+			var best = Fusion.auto_parts(s, c, fx)
 			if best: play._ask.parts = best.map(func(x): return x.at)
 			show(play)))
 		return
 	var fuse := play._play_ask.bind({ "parts": parts }) as Callable
-	var r = Siege.try_pick(s, c.uid, { "parts": parts })
+	var r = Show.try_pick(s, c.uid, { "parts": parts })
 	var made = J.find(J.nn(J.g(r, "got"), []), func(x): return Cards.CARD.has(x.name) and Cards.CARD[x.name].get("fused"))
 	if made: sheet.offer(Art.card(made.name), made.name, Cards.CARD[made.name].type, Words.rules(Words.now_text(s, made.name), 35),
 		[{ "icon": "mana", "t": J.s(made.cost) }], fuse, play.keyword)

@@ -89,7 +89,7 @@ func begin(from := "") -> void:
 		play._to_cloud()
 	var castle := J.json(play.d) if from == "copy" else ""
 	var s: Dictionary = play.s
-	var siege := Siege.save_siege(s) if from == "copy" and play.ended.is_empty() and not s.over else ""
+	var siege := SiegeSave.write(s) if from == "copy" and play.ended.is_empty() and not s.over else ""
 	_use(true)
 	if from:
 		for k in TEST: J.erase_text(k)
@@ -159,7 +159,7 @@ func _tools() -> void:
 		_step("Next wave", s.wave + 1.0, func(n: float): jump(s, s.wave + 1.0 + n))
 		var boss: float = floorf((s.wave + 1.0) / 10.0) * 10.0 + 10.0
 		_row([["Boss %s" % J.s(boss), func(): jump(s, boss)], ["Boss 100", func(): jump(s, 100.0)], ["Win wave", func(): win(s)], ["Fall", func(): sheet.close(); Siege.fall(s)]])
-		_row([["@mana", "Full", func(): s.mana = maxf(s.mana, s.manaMax)], ["@cards", "+1", func(): Siege.draw_one(s)], ["@spoils", "Spoil", func(): spoil(d, s, false)], ["Relic", func(): spoil(d, s, true)]])
+		_row([["@mana", "Full", func(): s.mana = maxf(s.mana, s.manaMax)], ["@cards", "+1", func(): Piles.draw_one(s)], ["@spoils", "Spoil", func(): spoil(d, s, false)], ["Relic", func(): spoil(d, s, true)]])
 	sheet.add(Parts.switch_("The castle can't fall", safe, _then(func():
 		safe = not safe
 		s.cantFall = safe
@@ -251,7 +251,7 @@ static func jump(s: Dictionary, to: float) -> void:
 	s.askOmen = false
 	s.plans = []
 	s.plan = null
-	Siege.refill_plans(s)
+	Waves.refill_plans(s)
 
 
 static func _move(on_: Dictionary, keys: Array, by: float) -> void:
@@ -275,7 +275,7 @@ static func win(s: Dictionary) -> void:
 		for e in list: if not e.has("id"): e.merge({ "id": J.post(s, "eid", 1.0), "foe": Ledger.foe_id(s.realm, e) })  # not on the road yet
 		s.enemies = list
 		s.queue = []
-		for e in list: if not e.dead: Siege.kill(s, e)
+		for e in list: if not e.dead: Hurt.kill(s, e)
 	for e in s.enemies: e.dead = true
 
 
@@ -296,18 +296,18 @@ static func power(d: Dictionary, s: Dictionary, level: float, rebirths: float) -
 	d.xp = 0.0
 	if Meta.points_free(d.meta, d.level) < 0.0: d.meta.skills = {}
 	if s.over: return
-	var was := Siege.hp_scale(s)
-	var walls := Siege._walls(s)
+	var was := Fx.hp_scale(s)
+	var walls := Board.walls(s)
 	s.mult *= Num.dmg_mult(d.level) / Num.dmg_mult(s.level) * J.pw(Num.heritage_dmg(), more)
 	s.fortMult *= J.pw(Num.heritage_hp(), more)
 	s.level = d.level
 	s.xpMult = d.bloodXp
-	var by := Siege.hp_scale(s) / was
+	var by := Fx.hp_scale(s) / was
 	var part: float = s.fort.hp / s.fort.max
-	s.fort.max = J.rnd((s.fort.max - walls) * by) + Siege._walls(s)
+	s.fort.max = J.rnd((s.fort.max - walls) * by) + Board.walls(s)
 	s.fort.hp = s.fort.max * part
 	for k in ["hp", "max"]: s.hero[k] *= by
-	Siege.retower(s, by)
+	Board.retower(s, by)
 
 
 ## A new castle in this realm. The one left behind pays nothing.

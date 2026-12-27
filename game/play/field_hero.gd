@@ -64,7 +64,7 @@ func draw_ways() -> void:
 			Color(Look.GOLD, 0.55 + 0.35 * sin(f.now * 4.0 - l * 0.5)))
 	if Heroes.here(s): f.oval(f.under, place(), Vector2(15, 9.5), Color(Look.GOLD, 0.95), 1.4)
 	if s.hero.get("order"): f.oval(f.under, _order_at(), Vector2(8, 5), Color(Look.GOLD, 0.6 + 0.4 * beat), 1.6)
-	var moor := Heroes.moored(s)
+	var moor := HeroFights.moored(s)
 	if moor >= 0: f.oval(f.under, f.pad_art(moor), Vector2(22, 14.5), Color(Field.AIM, 0.6 + 0.4 * beat), 1.4, true)
 
 
@@ -167,7 +167,7 @@ func draw_healing() -> void:
 ## Where the enemy closest to the hero is.
 func _next_foe() -> Variant:
 	var best = null
-	for e in Siege.live(s):
+	for e in Lane.live(s):
 		var m = f.foes.seen.get(e.id)
 		if m and (best == null or m.at.distance_to(state.at) < best.distance_to(state.at)): best = m.at
 	return best

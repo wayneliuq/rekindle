@@ -33,7 +33,7 @@ static func names(d: Dictionary, realm: float) -> Array:
 	if HomePage.can_research(d): out.append("papers")
 	for g in TROPHY:
 		if finished(d, g) >= TROPHY[g]: out.append("trophy-" + g.to_lower())
-	if d.bosses.has(Siege.REALM_BOSS[int(realm)]): out.append("trophy-boss")
+	if d.bosses.has(Lane.REALM_BOSS[int(realm)]): out.append("trophy-boss")
 	return out
 
 

@@ -116,19 +116,19 @@ func bench(more := {}) -> Dictionary:
 	s.mult = 1.0
 	s.mana = 99.0
 	s.padPicks = 20.0
-	for k in RealmMap.map_of(s.realm).sites.size(): Siege.open_pad(s, k)
+	for k in RealmMap.map_of(s.realm).sites.size(): Lane.open_pad(s, k)
 	return s
 
 
 ## Plays this card on a pad, a spell on the first enemy, anything else on nothing.
 func give(s: Dictionary, card: String, pad := -1) -> bool:
-	s.hand = [Siege.inst(s, card)]
+	s.hand = [Fx.inst(s, card)]
 	s.mana = 99.0
-	var fx: Dictionary = Siege.fx_of(s, card)
+	var fx: Dictionary = Fx.of(s, card)
 	var aim: Variant = null
-	if fx.get("aim"): aim = Siege.ep(s, s.enemies[0])
-	if fx.k == "spell": return Siege.play(s, 0, -1.0, aim)
-	return Siege.play(s, 0, float(pad)) if pad >= 0 else Siege.play(s, 0)
+	if fx.get("aim"): aim = Lane.ep(s, s.enemies[0])
+	if fx.k == "spell": return CardPlay.play(s, 0, -1.0, aim)
+	return CardPlay.play(s, 0, float(pad)) if pad >= 0 else CardPlay.play(s, 0)
 
 
 func empty_pads(s: Dictionary) -> Array:
@@ -144,7 +144,7 @@ func put(s: Dictionary, card: String) -> int:
 ## Builds a card on the empty pad that is best for it. Gives the pad, or -1.
 func put_best(s: Dictionary, card: String) -> int:
 	var best := -1
-	for i in empty_pads(s): if best < 0 or Siege.pad_score(s, i, card) > Siege.pad_score(s, best, card): best = i
+	for i in empty_pads(s): if best < 0 or Bot.pad_score(s, i, card) > Bot.pad_score(s, best, card): best = i
 	return best if best >= 0 and give(s, card, best) else -1
 
 
@@ -152,14 +152,14 @@ func put_best(s: Dictionary, card: String) -> int:
 func trap(s: Dictionary, card: String) -> int:
 	var i := put_best(s, card)
 	if not ok("%s can be built" % card, i >= 0): return i
-	if not Siege.trap_on(s.back[i]): Siege.activate(s, s.back[i], i, "armed")
+	if not Fx.trap_on(s.back[i]): Board.activate(s, s.back[i], i, "armed")
 	s.back[i].erase("fresh")
 	return i
 
 
 ## Only these enemies, one for each entry, made from one the game itself sends. With "stay" run() holds an enemy in its place.
 func foes(s: Dictionary, each: Array, all := {}) -> Array:
-	Siege.call_wave(s)
+	Waves.call_wave(s)
 	while s.enemies.is_empty(): Siege.step(s)
 	var one: Dictionary = s.enemies[0]
 	one.erase("rope")
@@ -192,7 +192,7 @@ func walking(s: Dictionary, y: float, n := 1, more := {}) -> Array:
 
 ## Where the road comes closest to this pad.
 func beside(s: Dictionary, pad: int) -> float:
-	var gap := func(y: float) -> float: return RealmMap.gap(Siege.ep(s, { "path": 0.0, "y": y, "x": 0.0, "lat": 0.0 }), Siege.pad_at(s, pad), Num.N.laneWidth)
+	var gap := func(y: float) -> float: return RealmMap.gap(Lane.ep(s, { "path": 0.0, "y": y, "x": 0.0, "lat": 0.0 }), Lane.pad_at(s, pad), Num.N.laneWidth)
 	var best := 50.0
 	for y in range(5, 90): if gap.call(y) < gap.call(best): best = y
 	return best

@@ -125,4 +125,4 @@ static func _relic(play: Control) -> void:
 	play.sheet.say("The relic comes along into every siege until you reincarnate.", 38, Look.DIM)
 	for id in Prizes.relic_offer(play.d):
 		var h: Dictionary = Spoils.HEIR[id]
-		play.sheet.offer(Art.spoil("relic", id), h.name, "", Words.relic(id, 38, false), [], func(): Prizes.take_relic(play.d, id); play.save(); OmenPage.show(play))
+		play.sheet.offer(Art.spoil("relic", id), h.name, "", Words.relic(id, 38, false), [], func(): Prizes.take_relic(play.d, id); play.save(); show(play))

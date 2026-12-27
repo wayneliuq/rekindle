@@ -24,7 +24,7 @@ func dps(s: Dictionary, e: Dictionary) -> float:
 	return hurt / 0.5
 
 
-func burn(s: Dictionary, e: Dictionary, n := 2.0, secs := 999.0) -> void: Siege.apply(s, e, "burn", n, 1.0, secs)
+func burn(s: Dictionary, e: Dictionary, n := 2.0, secs := 999.0) -> void: Hurt.apply(s, e, "burn", n, 1.0, secs)
 
 
 func go() -> void:
@@ -67,15 +67,15 @@ func catches() -> void:
 	var e: Array = s.enemies
 	burn(s, e[0], 3.0)
 	run(s, 0.9)
-	ok("nothing catches in the first second", Siege.stacks(s, e[1], "burn") == 0.0)
+	ok("nothing catches in the first second", Hurt.stacks(s, e[1], "burn") == 0.0)
 	run(s, 0.2)
-	ok("then the nearest one burns with the same Burn", Siege.stacks(s, e[1], "burn") == 3.0 and Siege.stacks(s, e[2], "burn") == 0.0)
+	ok("then the nearest one burns with the same Burn", Hurt.stacks(s, e[1], "burn") == 3.0 and Hurt.stacks(s, e[2], "burn") == 0.0)
 	ok("its fire starts small", Fire.heat(s, e[1]) < 1.2)
 	run(s, 1.1)
-	ok("then the next one", Siege.stacks(s, e[2], "burn") == 3.0)
+	ok("then the next one", Hurt.stacks(s, e[2], "burn") == 3.0)
 	run(s, 12.0)
-	ok("no fire adds to one that burns already", Siege.stacks(s, e[0], "burn") == 3.0)
-	ok("one far away stays cold", Siege.stacks(s, e[3], "burn") == 0.0)
+	ok("no fire adds to one that burns already", Hurt.stacks(s, e[0], "burn") == 3.0)
+	ok("one far away stays cold", Hurt.stacks(s, e[3], "burn") == 0.0)
 	s = fires([50.0, 52.0])
 	Frost.freeze(s, s.enemies[1], 5.0, true)
 	burn(s, s.enemies[0])
@@ -88,13 +88,13 @@ func stokes() -> void:
 		var s := fires([50.0, 95.0])
 		burn(s, s.enemies[0])
 		run(s, 0.5)
-		s.hand = [Siege.inst(s, card)]
+		s.hand = [Fx.inst(s, card)]
 		s.mana = 99.0
-		ok("%s is played" % card, Siege.play(s, 0, -1.0, null, { "mode": 0.0 }) if card == "Stoker's Choice" else Siege.play(s, 0))
+		ok("%s is played" % card, CardPlay.play(s, 0, -1.0, null, { "mode": 0.0 }) if card == "Stoker's Choice" else CardPlay.play(s, 0))
 		ok("%s: every fire at its hottest" % card, s.stoke > 0.0 and Fire.heat(s, s.enemies[0]) == 5.0)
 		run(s, 0.1)
 		ok("%s: and stays so" % card, Fire.heat(s, s.enemies[0]) == 5.0)
-		ok("%s: lights nobody new" % card, Siege.stacks(s, s.enemies[1], "burn") == 0.0)
+		ok("%s: lights nobody new" % card, Hurt.stacks(s, s.enemies[1], "burn") == 0.0)
 
 
 ## The Burn these cards inflict is the Burn their texts promise.
@@ -103,9 +103,9 @@ func scorched() -> void:
 	for name in Fire.NOW:
 		for r in [1.0, 2.0, 3.0]:
 			s.ranks = { name: r }
-			var fx: Dictionary = Siege.fx_of(s, name)
-			var on: Dictionary = Siege.card_hits(s, { "lvl": 1.0,
-				"card": { "name": name, "pow": Siege.card_pow(s, name) } }).on if fx.k == "fort" else fx.get("line", fx.get("on", {}))
+			var fx: Dictionary = Fx.of(s, name)
+			var on: Dictionary = Reach.card_hits(s, { "lvl": 1.0,
+				"card": { "name": name, "pow": Fx.card_pow(s, name) } }).on if fx.k == "fort" else fx.get("line", fx.get("on", {}))
 			var says := RegEx.create_from_string("Burn (\\d+)").search(RankText.ranked_text(name, Cards.CARD[name].text, r))
 			ok("%s, rank %d: Burn %s as written" % [name, r, on.get("burn")], says and float(says.get_string(1)) == on.get("burn") and not on.has("scorch"))
 	for form in Evo.FORMS.values().reduce(func(a, b): return a + b, []):
@@ -123,9 +123,9 @@ func pierces() -> void:
 ## Breakwater and Counterweight both answer in the same wave, each once.
 func free_casts() -> void:
 	var s := fires([20.0])
-	s.hand = [Siege.inst(s, "Breakwater"), Siege.inst(s, "Counterweight"), Siege.inst(s, "Breakwater")]
-	ok("one card answers", Siege.reflex(s, "walls"))
-	ok("another card in the same wave too", Siege.reflex(s, "big"))
-	ok("the same card not twice", not Siege.reflex(s, "walls"))
+	s.hand = [Fx.inst(s, "Breakwater"), Fx.inst(s, "Counterweight"), Fx.inst(s, "Breakwater")]
+	ok("one card answers", Spells.reflex(s, "walls"))
+	ok("another card in the same wave too", Spells.reflex(s, "big"))
+	ok("the same card not twice", not Spells.reflex(s, "walls"))
 	s.wave += 1.0
-	ok("but again next wave", Siege.reflex(s, "walls"))
+	ok("but again next wave", Spells.reflex(s, "walls"))

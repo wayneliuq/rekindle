@@ -49,7 +49,7 @@ func _first_castle(deal: float) -> void:
 		elif t >= own:  # between the steps the player plays on, one move every two seconds
 			own = t + 2.0
 			if play.discarding: play._on_card(_spare(s))
-			elif not _plays(s) and Siege.field_clear(s): await tap(play.hud.zone("call").get_center())
+			elif not _plays(s) and Lane.field_clear(s): await tap(play.hud.zone("call").get_center())
 	print("     %d steps, %d s on the screen, the last one ended at %d s, wave %d" % [lessons.size(), taught, last, s.wave])
 	for step_ in ["place", "call", "draw", "cast", "trap", "next", "equip"]: ok("%s is shown" % step_, lessons.has(step_))
 	ok("a second turret is asked for, or already built", lessons.has("more") or Dynasty.learned(d, "spells"))
@@ -69,6 +69,6 @@ func _spare(s: Dictionary) -> float:
 func _plays(s: Dictionary) -> bool:
 	for i in s.hand.size():
 		var kind: String = Cards.CARD[s.hand[i].name].type
-		if kind != "Turret" or not Siege.can_afford(s, s.hand[i]): continue
-		for pad in s.slots.size(): if s.slots[pad] == null and s.back[pad] == null and Siege.play(s, i, float(pad)): return true
+		if kind != "Turret" or not Piles.can_afford(s, s.hand[i]): continue
+		for pad in s.slots.size(): if s.slots[pad] == null and s.back[pad] == null and CardPlay.play(s, i, float(pad)): return true
 	return false

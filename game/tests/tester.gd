@@ -47,7 +47,7 @@ func go() -> void:
 	d.sieges = 5.0
 	play.start_siege(false, "", false)
 	play.s.aheadTo = 1.0
-	Siege.call_wave(play.s)
+	Waves.call_wave(play.s)
 	play.save()
 	play._to_cloud(true)
 	var was := real()
@@ -70,14 +70,14 @@ func go() -> void:
 	ok("one down", play.s.wave == 10.0)
 	await push("Boss 20")
 	ok("to the boss", play.s.wave == 19.0 and play._call_view().kind == "boss")
-	var trap := Siege.mk_fort(play.s, Siege.inst(play.s, "Tripwire"), false)
+	var trap := Board.mk_fort(play.s, Fx.inst(play.s, "Tripwire"), false)
 	trap.armAt = play.s.wave + 2.0
 	play.s.back[0] = trap
 	await push("−10")
 	ok("ten down, and a Trap still needs as long", play.s.wave == 9.0 and trap.armAt == 11.0)
 	for i in 12: await push("−10")
 	ok("never below the first wave", play.s.wave == 0.0)
-	Siege.clear_fort(play.s, 0.0)
+	Board.clear_fort(play.s, 0.0)
 
 	# level and reincarnations, in the siege being fought
 	var s: Dictionary = play.s
@@ -129,8 +129,8 @@ func go() -> void:
 	play.sheet.close()
 	Tester.power(d, s, 0.0, 0.0)
 	Tester.jump(s, 95.0)
-	while Siege.over_hand(s) > 0.0: Siege.salvage(s, 0)
-	Siege.call_wave(s)
+	while Piles.over_hand(s) > 0.0: CardPlay.salvage(s, 0)
+	Waves.call_wave(s)
 	fight(90.0)
 	ok("wave 95 breaks every wall and the castle stands %s" % [[s.fort.hp, s.fort.max, s.wave, s.over]],
 		not s.over and s.fort.hp >= 1.0 and s.fort.hp < s.fort.max)
@@ -147,12 +147,12 @@ func go() -> void:
 		var beaten := true
 		for w in range(10, 101, 10):
 			Tester.jump(s, float(w))
-			while Siege.over_hand(s) > 0.0: Siege.salvage(s, 0)
-			if not Siege.call_wave(s): beaten = false
+			while Piles.over_hand(s) > 0.0: CardPlay.salvage(s, 0)
+			if not Waves.call_wave(s): beaten = false
 			fight(2.0)
 			Tester.win(s)
 			fight(0.5)
-			if not s.bossKills.has(Siege.boss_at(s.realm, float(w)).name) or not Siege.field_clear(s): beaten = false
+			if not s.bossKills.has(Lane.boss_at(s.realm, float(w)).name) or not Lane.field_clear(s): beaten = false
 			s.sp.picks.clear()
 		ok("each boss of realm %d comes and is beaten" % (r + 1), beaten)
 	s.cantFall = false

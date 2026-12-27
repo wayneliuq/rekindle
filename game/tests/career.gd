@@ -131,10 +131,10 @@ func fall() -> void:
 		d.meta.realms = 1.0
 		d.realmBest = [50.0]
 		var s := siege(d, 50.0)
-		if boss: s.bossKills.append(Siege.REALM_BOSS[0])
-		var before := [J.json(d), Siege.save_siege(s)]
+		if boss: s.bossKills.append(Lane.REALM_BOSS[0])
+		var before := [J.json(d), SiegeSave.write(s)]
 		var said := Dynasty.after_siege(d, s)
-		ok("looking ahead changes nothing", J.json(d) == before[0] and Siege.save_siege(s) == before[1])
+		ok("looking ahead changes nothing", J.json(d) == before[0] and SiegeSave.write(s) == before[1])
 		Dynasty.end_siege(d, s, s.r.seed)
 		ok("the page before leaving is right%s" % (", with the realm boss beaten" if boss else ""), J.json(said) == J.json(d))
 		ok("the next castle's first wave", Dynasty.ahead_wave(d) == 1.0 if boss else Dynasty.ahead_wave(d) > 20.0)
@@ -146,7 +146,7 @@ func new_life() -> void:
 	d.meta.realms = 1.0
 	d.away = { "xp": 1e7, "embers": 70.0, "mins": 60.0, "research": [] }
 	var s := siege(d, 50.0)
-	s.bossKills.append(Siege.REALM_BOSS[0])
+	s.bossKills.append(Lane.REALM_BOSS[0])
 	s.sp.shards = 9.0
 	var had: Array = [d.embers, d.meta.shards]
 	var said := Dynasty.after_siege(d, s)
@@ -164,10 +164,10 @@ func paid_once() -> void:
 	var d := rich()
 	var s := siege(d)
 	Dynasty.number(d, s)
-	var file := Siege.save_siege(s)
+	var file := SiegeSave.write(s)
 	Dynasty.end_siege(d, s, 1.0)
 	var before := J.json(d)
-	var again: Dictionary = Siege.load_siege(file)
+	var again: Dictionary = SiegeSave.read(file)
 	ok("a siege that was paid is known", Dynasty.was_paid(d, again))
 	var end := Dynasty.end_siege(d, again, 1.0)
 	ok("and pays nothing more", J.json(d) == before and end.xp == 0.0)
@@ -190,8 +190,8 @@ func decks() -> void:
 
 
 func deeds() -> void:
-	for b in Siege.REALM_BOSS: ok("the first win over %s pays 20 Shards" % b, Deeds.pays("foe:%s#1" % b).shards == 20.0)
-	ok("other bosses 5", Deeds.FOES.filter(func(f): return f.boss and not Siege.REALM_BOSS.has(f.id)).all(func(f): return Deeds.pays("foe:%s#1" % f.id).shards == 5.0))
+	for b in Lane.REALM_BOSS: ok("the first win over %s pays 20 Shards" % b, Deeds.pays("foe:%s#1" % b).shards == 20.0)
+	ok("other bosses 5", Deeds.FOES.filter(func(f): return f.boss and not Lane.REALM_BOSS.has(f.id)).all(func(f): return Deeds.pays("foe:%s#1" % f.id).shards == 5.0))
 	var d := rich()
 	d.claim = ["line#1", "of-tomorrow#2"]
 	ok("a deed of a newer version isn't offered", Deeds.waiting(d) == ["line#1"] and Deeds.claim_deed(d, "of-tomorrow#2") == null)
@@ -228,7 +228,7 @@ func birds() -> void:
 	var s := siege(d)
 	s.sp.cfg.birds = true
 	s.sp.bird = { "at": s.t, "y": 40.0 }
-	s = Siege.load_siege(Siege.save_siege(s))
+	s = SiegeSave.read(SiegeSave.write(s))
 	for i in 400: Siege.step(s, 0.1)
 	ok("an old siege with a bird on its way goes on", s.t > 30.0 or s.over)
 

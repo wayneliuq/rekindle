@@ -15,7 +15,7 @@ static func start(play: Control) -> void:
 	var many := Imbue.relics(s, to)
 	var gets := [["up to %s×" % J.s(Imbue.strength(to)), "a card", "temper"]] if Imbue.is_open(s) else []
 	if many: gets.push_front([str(many), "relic" if many == 1 else "relics to fuse", "spoils"])
-	sheet.totals(gets + [[J.s(Siege.ahead_mana(to)), "mana", "mana"], [J.s(Siege.ahead_draws(to)), "new cards", "cards"]])
+	sheet.totals(gets + [[J.s(HeadStart.ahead_mana(to)), "mana", "mana"], [J.s(HeadStart.ahead_draws(to)), "new cards", "cards"]])
 	if gets: sheet.add(_steps(to))
 	sheet.row([Look.button("Wave 1", play._start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), play._start_at.bind(to), true)])
 
@@ -111,7 +111,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	var h := _row(sheet, 34)
 	for k in w.cards.size():
 		var n: String = w.cards[k].name
-		h.add_child(_pick(CardFace.small(n, J.s(Cards.ranked_cost(n, Siege.rank_in(s, n))), Words.chips(s, n), 230), Vector2(250, 337), k == at,
+		h.add_child(_pick(CardFace.small(n, J.s(Cards.ranked_cost(n, Fx.rank_in(s, n))), Words.chips(s, n), 230), Vector2(250, 337), k == at,
 			func(): _card(play, k, _first(w, k))))
 	sheet.say("Choose [b]%d[/b] %s" % [many, "power" if many == 1 else "powers"], 42, Look.GOLD)
 	var g := GridContainer.new()

@@ -25,7 +25,7 @@ func count(dt: float) -> void:
 	_nums_at = f.now
 	_nums.clear()
 	for i in s.slots.size():
-		if s.slots[i] != null: _nums[i] = Look.short(Siege.tower_dps(s, i))
+		if s.slots[i] != null: _nums[i] = Look.short(Turrets.tower_dps(s, i))
 
 
 ## The turret on this pad fires at a place. Gives where the shot leaves it.
@@ -57,16 +57,16 @@ func landed(pad: int) -> void:
 
 ## Turrets with something that aims keep it on the enemy they will shoot next, and turn there step by step.
 func aim(dt: float) -> void:
-	var foes := Siege.live(s)
+	var foes := Lane.live(s)
 	for i in s.slots.size():
 		var t = s.slots[i]
 		if t == null or not Art.turret(t.card.name).has("turn"): continue
 		var turn: Dictionary = turns.get_or_add(t.uid, { "row": 0.0, "want": 0.0 })
-		var me: Dictionary = Siege.pad_at(s, i)
-		var reach := Siege.reach_t(s, t)
+		var me: Dictionary = Lane.pad_at(s, i)
+		var reach := Reach.reach_t(s, t)
 		var first = null
 		for e in foes:
-			if (first == null or e.y < first.y) and RealmMap.gap(Siege.ep(s, e), me, Num.N.laneWidth) <= reach: first = e
+			if (first == null or e.y < first.y) and RealmMap.gap(Lane.ep(s, e), me, Num.N.laneWidth) <= reach: first = e
 		if first != null: turn.want = Field.facing(f.foes.place_of(first) - f.pad_art(i))
 		var by := fposmod(turn.want - turn.row + 4.0, 8.0) - 4.0
 		turn.row = fposmod(turn.row + clampf(by * (1.0 - exp(-dt * 16.0)), -dt * 14.0, dt * 14.0), 8.0)
@@ -142,7 +142,7 @@ func dim(pad: int) -> Color:
 ## The pads where the card being dragged levels up what stands there.
 func ups() -> Array:
 	if not f.aim: return []
-	return range(s.slots.size()).filter(func(i): return Siege.levels_up(s, f.aim.name, i))
+	return range(s.slots.size()).filter(func(i): return CardPlay.levels_up(s, f.aim.name, i))
 
 
 func draw_fort(i: int, at: Vector2) -> void:
@@ -156,9 +156,9 @@ func draw_fort(i: int, at: Vector2) -> void:
 func trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
 	var b: Dictionary = s.back[i]
 	var clips: Dictionary = Art.prop(name).clips
-	var on := Siege.trap_on(b)
+	var on := Fx.trap_on(b)
 	var m: Dictionary = traps.get_or_add(b.uid, { "on": on, "t": b.get("t", 0.0), "at": -9.0 })
-	if on and (not m.on or b.get("t", 0.0) < m.t and not Siege.bursts(Siege.fx_of(s, b.card.name))): m.at = f.now  # a Burst tells itself
+	if on and (not m.on or b.get("t", 0.0) < m.t and not Fx.bursts(Fx.of(s, b.card.name))): m.at = f.now  # a Burst tells itself
 	m.on = on
 	m.t = b.get("t", 0.0)
 	var way := f.way(int(s.padIds[i])) if clips.has("i1") else ""
@@ -202,8 +202,8 @@ func draw_over(i: int) -> void:
 	var parts := []
 	if t and t.get("restUntil", 0.0) > s.t: parts = [["asleep", "%ds" % ceili(t.restUntil - s.t)]]
 	elif t: parts = [["damage", _nums.get(i, ""), Look.GOLD if Omens.toy(s) == i else Look.PAPER]]
-	elif Siege.trap_on(b): parts = [["timer", Words.waves(b.left)]]
-	else: parts = [["asleep", J.s(Siege.waves_to_go(s, b))], ["timer", Words.waves(b.left)]]
+	elif Fx.trap_on(b): parts = [["timer", Words.waves(b.left)]]
+	else: parts = [["asleep", J.s(Board.waves_to_go(s, b))], ["timer", Words.waves(b.left)]]
 	var gear: Array = t.equips if t else J.arr(b.get("gear"))
 	if gear: parts.append(["equip", str(gear.size())])
 	f.row(f.pad_px(i) + Vector2(0, 13 * f.k), parts)
@@ -216,7 +216,7 @@ func draw_over(i: int) -> void:
 
 ## What the card being dragged would do here.
 func _hint(i: int, on: Dictionary) -> void:
-	var p = f.aimed(func(): return Siege.drop_preview(s, i, f.aim.name))
+	var p = f.aimed(func(): return Show.drop_preview(s, i, f.aim.name))
 	if p == null: return
 	var same: bool = p.nowIn == p.afterIn
 	var does := "Attach"
@@ -235,7 +235,7 @@ func draw_signs() -> void:
 	if toy >= 0: f.oval(f.under, f.pad_art(toy), Vector2(22, 14.5), Color(Look.GOLD, 0.28))
 	if f.picked >= 0 and s.slots[f.picked] != null and Omens.other(s, s.slots[f.picked]) >= 0: f.oval(f.under, f.pad_art(Omens.other(s, s.slots[f.picked])),
 		Vector2(22, 14.5), Color(Look.GOLD, 0.85), 1.2, true)
-	if f.aim and Omens.on(s, "smith") and Siege.target_kind(f.aim.name) == "turret":
+	if f.aim and Omens.on(s, "smith") and Fx.target_kind(f.aim.name) == "turret":
 		for i in Omens.anvils(s, f.aim.name): f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Look.GOLD, 0.35 + 0.4 * beat), 1.4, true)
 	for i in ups():
 		f.oval(f.under, f.pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.25 + 0.2 * beat))

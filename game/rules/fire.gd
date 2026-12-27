@@ -35,12 +35,12 @@ static func boot() -> void:
 
 ## Fire strips armour: Pierce shots pass through an Armoured enemy that burns.
 static func melts(s: Dictionary, e: Dictionary) -> bool:
-	return Siege.stacks(s, e, "scorch") > 0.0 or Siege.stacks(s, e, "burn") > 0.0
+	return Hurt.stacks(s, e, "scorch") > 0.0 or Hurt.stacks(s, e, "burn") > 0.0
 
 
 ## How many times stronger Burn is on this enemy now: 1 when lit, 5 after SECS seconds.
 static func heat(s: Dictionary, e: Dictionary) -> float:
-	if Siege.stacks(s, e, "burn") <= 0.0: return 1.0
+	if Hurt.stacks(s, e, "burn") <= 0.0: return 1.0
 	return 1.0 + BUILD * minf(SECS, e.get("lit", 0.0))
 
 
@@ -61,21 +61,21 @@ static func burns(s: Dictionary, e: Dictionary, dt: float) -> void:
 static func _catch(s: Dictionary, e: Dictionary) -> void:
 	var next = null
 	var far := REACH
-	for x in Siege.live(s):
-		if Siege.stacks(s, x, "burn") > 0.0 or Frost.frozen(s, x): continue
-		var d := Siege.dist(s, x, e)
+	for x in Lane.live(s):
+		if Hurt.stacks(s, x, "burn") > 0.0 or Frost.frozen(s, x): continue
+		var d := Lane.dist(s, x, e)
 		if d < far:
 			far = d
 			next = x
-	if next != null: Siege.apply(s, next, "burn", Siege.stacks(s, e, "burn"), CAUGHT)
+	if next != null: Hurt.apply(s, next, "burn", Hurt.stacks(s, e, "burn"), CAUGHT)
 
 
 ## Stoke: every fire on the road is at its hottest at once.
 static func stoke(s: Dictionary) -> void:
-	for e in Siege.live(s):
-		if Siege.stacks(s, e, "burn") <= 0.0: continue
+	for e in Lane.live(s):
+		if Hurt.stacks(s, e, "burn") <= 0.0: continue
 		if s.t - e.get("litAt", -9.0) > Num.N.tick * 1.5: e.lights = 0.0
 		e.lit = SECS
 		e.litAt = s.t
-		var p := Siege.ep(s, e)
+		var p := Lane.ep(s, e)
 		s.fx.append({ "e": "flare", "x": p.x, "y": p.y, "id": e.id })

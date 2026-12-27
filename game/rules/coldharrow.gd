@@ -41,7 +41,7 @@ static func rope_up(s: Dictionary, m: Dictionary, rope: Dictionary) -> Dictionar
 
 
 static func _mates(s: Dictionary, e: Dictionary) -> Array:
-	return s.enemies.filter(func(x): return not x.dead and x.get("rope") == e.rope and x.spawnAt <= s.t and not Siege.under(s, x))
+	return s.enemies.filter(func(x): return not x.dead and x.get("rope") == e.rope and x.spawnAt <= s.t and not Lane.under(s, x))
 
 
 ## Damage to one of them is split between all who are left on the rope.
@@ -50,7 +50,7 @@ static func split(s: Dictionary, e: Dictionary, base: float, extra: float, crit:
 	if not all.has(e): all = [e]
 	var sum := 0.0
 	sharing = true
-	for x in all: sum += Siege.damage(s, x, base / all.size(), extra, crit)
+	for x in all: sum += Hurt.damage(s, x, base / all.size(), extra, crit)
 	sharing = false
 	return sum
 
@@ -65,7 +65,7 @@ static func share(s: Dictionary, e: Dictionary, give: Callable) -> void:
 static func skills(s: Dictionary) -> void:
 	for e in s.enemies:
 		if e.get("down") != null and s.t - e.down >= PULLED: _pulled_up(s, e)
-	for e in Siege.alive(s):
+	for e in Lane.alive(s):
 		if not e.get("boss") or Frost.frozen(s, e) or s.t < e.get("skillT", 0.0): continue
 		match e.boss:
 			"The Cage":
@@ -88,7 +88,7 @@ static func skills(s: Dictionary) -> void:
 ## Enemies who join the wave on the road, with a part of its health.
 static func _let_off(s: Dictionary, e: Dictionary, n: int, where: Callable, part: float) -> void:
 	for k in n:
-		var m := Siege.mob(s, e.wave, s.t)
+		var m := Lane.mob(s, e.wave, s.t)
 		m.max *= part
 		m.hp = m.max
 		m.y = where.call(k)
@@ -103,8 +103,8 @@ static func _nearest_turret(s: Dictionary, e: Dictionary) -> int:
 	var far := INF
 	for i in s.slots.size():
 		var t = s.slots[i]
-		if t == null or t.get("sowAt") != null or Siege.anchored(s, t) or t.get("snowed", -1.0) > s.t: continue
-		var gap := RealmMap.gap(Siege.ep(s, e), Siege.pad_at(s, i), Num.N.laneWidth)
+		if t == null or t.get("sowAt") != null or Board.anchored(s, t) or t.get("snowed", -1.0) > s.t: continue
+		var gap := RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, i), Num.N.laneWidth)
 		if gap < far:
 			far = gap
 			best = i
@@ -116,7 +116,7 @@ static func drills(s: Dictionary, e: Dictionary, w: Dictionary) -> bool:
 	var ice = J.find(s.enemies, func(x): return x.id == w.id)
 	if ice == null: return false
 	Frost._thaw(s, ice)
-	Siege.apply(s, e, "stun", JAM, -44.0)
+	Hurt.apply(s, e, "stun", JAM, -44.0)
 	e.jammed = s.t + JAM * 0.5
 	Ledger.note(s.led, "f:drill")
 	s.fx.append({ "e": "say", "title": "Auger", "text": "The drill breaks the ice and jams." })
@@ -139,7 +139,7 @@ static func goes_down(s: Dictionary, e: Dictionary) -> bool:
 		x.erase("down")
 		x.let_go = true
 		x.hp = 0.0
-		Siege.kill(s, x)
+		Hurt.kill(s, x)
 	return false
 
 
@@ -168,30 +168,30 @@ static func beaten(s: Dictionary, e: Dictionary) -> void:
 static func halla(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	if s.t >= h.get("cutAt", 0.0):
-		var e = J.find(Siege.front(s, INF), func(x): return x.y < 92.0 and Siege.near(s, x, REACH) and Frost.can(s, x))
+		var e = J.find(Lane.front(s, INF), func(x): return x.y < 92.0 and Lane.near(s, x, REACH) and Frost.can(s, x))
 		if e != null and Frost.freeze(s, e):
 			h.cutAt = s.t + CUT
 			s.fx.append({ "e": "hero", "what": "ice", "id": e.id })
 	if s.t >= h.get("breakAt", 0.0):
-		var e = J.find(foes, func(x): return Frost.frozen(s, x) and x.iceUntil - s.t <= LAST and (x.get("deep") or Siege.near(s, x, REACH)))
+		var e = J.find(foes, func(x): return Frost.frozen(s, x) and x.iceUntil - s.t <= LAST and (x.get("deep") or Lane.near(s, x, REACH)))
 		if e != null: _shatter(s, e)
 	if h.swing < Heroes.SWING.halla: return
-	var near := foes.filter(func(e): return not e.dead and Siege.near(s, e, 34.0))
+	var near := foes.filter(func(e): return not e.dead and Lane.near(s, e, 34.0))
 	if near.is_empty(): return
 	var first: Dictionary = near.reduce(func(a, b): return b if b.y < a.y else a)
 	h.swing = 0.0
 	h.sweeps += 1.0
-	var hit: Array = [first] + Heroes._behind(s, near, first, g)
+	var hit: Array = [first] + Heroes.behind(s, near, first, g)
 	s.fx.append(J.mix([Landless._shot(s, first), { "chip": true }]))
-	Heroes._swung(s, hit, g)
-	for e in hit: Heroes._hit(s, e, Heroes.DAMAGE.halla, g)
+	Heroes.swung(s, hit, g)
+	for e in hit: Heroes.hit(s, e, Heroes.DAMAGE.halla, g)
 
 
 static func _shatter(s: Dictionary, e: Dictionary) -> void:
 	s.hero.breakAt = s.t + BREATH
 	if Heroes.has(s, "halla", 4): Frost.heave(s, e, SHOVE)  # Heave
 	var held := Frost.pile(s, e)
-	var p := Siege.ep(s, e)
+	var p := Lane.ep(s, e)
 	s.fx.append({ "e": "shatter", "id": e.id, "x": p.x, "y": p.y })
 	Heroes.did(s, "halla")
 	Ledger.note(s.led, "shatter")
@@ -199,13 +199,13 @@ static func _shatter(s: Dictionary, e: Dictionary) -> void:
 		var part: float = DEEP if e.get("deep") else CHIP
 		e.deep = false
 		Frost._thaw(s, e)
-		Siege.damage(s, e, e.max * part / s.mult)
+		Hurt.damage(s, e, e.max * part / s.mult)
 	else:
 		Frost._thaw(s, e)  # it may get up again (Second Helping), and then without the ice
 		e.hp = 0.0
-		Siege.kill(s, e)
-	if Heroes.has(s, "halla", 1): for x in held: Siege.apply(s, x, "chill", 2.0, -8.5, Num.N.spellStatusS)  # Splinters
-	if Heroes.has(s, "halla", 2): Siege.gain_affinity(s, 1.0)  # Clean Cut
+		Hurt.kill(s, e)
+	if Heroes.has(s, "halla", 1): for x in held: Hurt.apply(s, x, "chill", 2.0, -8.5, Num.N.spellStatusS)  # Splinters
+	if Heroes.has(s, "halla", 2): Mana.gain_affinity(s, 1.0)  # Clean Cut
 
 
 ## Deep Winter: the first boss who reaches the middle of the road. True once it has happened.
@@ -219,9 +219,9 @@ static func deep_winter(s: Dictionary, boss: Dictionary) -> bool:
 
 
 static func _more(s: Dictionary, e: Dictionary) -> float:
-	return Siege.last_sum(s, "iceLonger") + thick(s, e)
+	return Fx.last_sum(s, "iceLonger") + thick(s, e)
 
 
 ## Thick Ice: seconds more for an enemy that freezes close to Halla.
 static func thick(s: Dictionary, e: Dictionary) -> float:
-	return THICK if Heroes.has(s, "halla", 3) and Heroes.here(s) and Siege.near(s, e, NEAR) else 0.0
+	return THICK if Heroes.has(s, "halla", 3) and Heroes.here(s) and Lane.near(s, e, NEAR) else 0.0

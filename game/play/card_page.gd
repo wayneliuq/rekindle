@@ -17,15 +17,15 @@ static func show(play: Control, name: String, uid: float, among: Array) -> void:
 	var own: Dictionary = card.call(all.find(this))
 	sheet.tags(Words.spoiled(s, name, own), play.keyword)
 	if not held: return
-	if not Siege.can_afford(s, own):
+	if not Piles.can_afford(s, own):
 		sheet.say("Not enough mana: this card costs %s %s" % [Hand.cost(s, own), Words.icons("◆", 38)], 38, Look.CORAL)
-	sheet.act(Look.deal(["Discard for +" + J.s(Siege.salvage_mana(s)), "@mana"], _discard.bind(play, uid)))
+	sheet.act(Look.deal(["Discard for +" + J.s(CardPlay.salvage_mana(s)), "@mana"], _discard.bind(play, uid)))
 
 
 static func _discard(play: Control, uid: float) -> void:
 	var at: int = play._index(uid)
 	play.sheet.close()
-	if at >= 0 and Siege.salvage(play.s, at):
+	if at >= 0 and CardPlay.salvage(play.s, at):
 		Sound.play("discard")
 		play.save()
 	play.refresh()

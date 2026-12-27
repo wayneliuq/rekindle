@@ -20,18 +20,18 @@ func under(omen := "", more := {}) -> Dictionary:
 
 ## Plays a card that wasn't in the deck. Gives whether it could be played.
 func cast(s: Dictionary, card: String, pad := -1.0, mana := 99.0) -> bool:
-	s.hand.append(Siege.inst(s, card))
+	s.hand.append(Fx.inst(s, card))
 	s.mana = mana
-	return Siege.play(s, s.hand.size() - 1.0, pad)
+	return CardPlay.play(s, s.hand.size() - 1.0, pad)
 
 
 func room(s: Dictionary, road := false) -> float:
-	return J.find_ixi(s.slots, func(t, i): return t == null and s.back[i] == null and (not road or Siege.on_path(s, i)))
+	return J.find_ixi(s.slots, func(t, i): return t == null and s.back[i] == null and (not road or Lane.on_path(s, i)))
 
 
 ## One enemy that does nothing special, alone on the road.
 func foe(s: Dictionary, more := {}) -> Dictionary:
-	var e := Siege.mob(s, maxf(1.0, s.wave), s.t)
+	var e := Lane.mob(s, maxf(1.0, s.wave), s.t)
 	e.merge({ "id": J.post(s, "eid", 1.0), "foe": "vae:mob", "x": 0.5, "path": 0.0 }, true)
 	e.merge(more, true)
 	s.enemies.append(e)
@@ -43,7 +43,7 @@ func call_(s: Dictionary, n := 1) -> void:
 		s.hand = s.hand.slice(0, 4)
 		s.enemies = []
 		s.queue = []
-		if not Siege.call_wave(s): ok("a wave can be called", false)
+		if not Waves.call_wave(s): ok("a wave can be called", false)
 		s.sp.picks = []
 
 
@@ -72,15 +72,15 @@ func payday() -> void:
 		got.append(s.mana)
 		s.mana = 0.0
 	ok("Payday: nothing, nothing, three waves' worth and 1 more", got == [0.0, 0.0, 7.0, 0.0, 0.0, 7.0])
-	Siege.salvage(s, 0)
-	ok("Payday: a discard pays at once", s.mana == Siege.salvage_mana(s))
-	Siege.gain_mana(s, 50.0)
+	CardPlay.salvage(s, 0)
+	ok("Payday: a discard pays at once", s.mana == CardPlay.salvage_mana(s))
+	Mana.gain_mana(s, 50.0)
 	ok("Payday: past the limit it is Affinity", s.mana == s.manaMax and s.aff > 30.0)
-	var pad := J.find_ixi(s.slots, func(_t, i): return Siege.fits(s, "Ember Vault", i))
+	var pad := J.find_ixi(s.slots, func(_t, i): return Lane.fits(s, "Ember Vault", i))
 	if ok("Payday: a Vault has a place", pad >= 0.0):
 		cast(s, "Ember Vault", pad)
 		for f in s.back: if f != null: f.on = true
-		Siege.forts_changed(s)
+		Mana.forts_changed(s)
 		ok("Payday: a Vault's room is doubled too (%s)" % s.manaMax, s.manaMax > Num.N.manaMax * 2.0 and fmod(s.manaMax, 2.0) == 0.0)
 	ok("Payday: a flying start isn't doubled",
 		under("payday", { "skills": { "Kindled Start": 1.0 } }).mana == under("", { "skills": { "Kindled Start": 1.0 } }).mana)
@@ -91,33 +91,33 @@ func helping() -> void:
 	call_(s)
 	s.queue = []
 	var e := foe(s, { "y": 60.0, "wave": 1.0, "carry": true, "shatter": 2.0, "again": true })
-	Siege.apply(s, e, "soak", 3.0, -9.0)
+	Hurt.apply(s, e, "soak", 3.0, -9.0)
 	var xp: float = s.xp
-	Siege.damage(s, e, 1e9)
+	Hurt.damage(s, e, 1e9)
 	ok("Second Helping: it lies down and pays nothing yet", not e.dead and s.kills == 0.0 and s.xp == xp and e.carry and s.queue.is_empty())
 	ok("Second Helping: a tenth of its health", is_equal_approx(e.hp, e.max * Omens.REST_HP))
-	ok("Second Helping: nothing hits it while it lies there", Siege.damage(s, e, 1e9) == 0.0 and Siege.live(s).is_empty() and Siege.alive(s).size() == 1)
-	Siege.surface(s, e)
-	ok("Second Helping: it can't be dug out", Siege.under(s, e))
+	ok("Second Helping: nothing hits it while it lies there", Hurt.damage(s, e, 1e9) == 0.0 and Lane.live(s).is_empty() and Lane.alive(s).size() == 1)
+	Lane.surface(s, e)
+	ok("Second Helping: it can't be dug out", Lane.under(s, e))
 	var y: float = e.y
 	run(s, 0.5)
 	ok("Second Helping: it doesn't walk", e.y == y)
 	run(s, 1.0)
-	ok("Second Helping: then it walks on, still Soaked", e.y < y and Siege.stacks(s, e, "soak") > 0.0)
-	Siege.damage(s, e, 1e9)
+	ok("Second Helping: then it walks on, still Soaked", e.y < y and Hurt.stacks(s, e, "soak") > 0.0)
+	Hurt.damage(s, e, 1e9)
 	ok("Second Helping: the second time it is dead and pays once", e.dead and s.kills == 1.0 and s.xp > xp and s.queue.size() == 2)
 	ok("Second Helping: of the two that come out, one gets up", s.queue.filter(func(x): return x.get("again")).size() == 1)
 	var plain_foe := foe(s, { "y": 50.0, "again": false })
-	Siege.damage(s, plain_foe, 1e9)
+	Hurt.damage(s, plain_foe, 1e9)
 	ok("Second Helping: every other enemy stays down", plain_foe.dead)
 	s.bossKills = []
-	var all := range(10).map(func(_i): return Siege.mob(s, 5.0, s.t))
+	var all := range(10).map(func(_i): return Lane.mob(s, 5.0, s.t))
 	ok("Second Helping: it is every other one", range(1, 10).all(func(i): return all[i].again != all[i - 1].again))
 	var b := foe(s, { "boss": "Skerrow", "y": 50.0, "wave": 10.0 })
-	Siege.damage(s, b, 1e9)
-	ok("Second Helping: a boss gets up, and is still there for the call button", not b.dead and Siege.boss_alive(s) and s.bossKills.is_empty())
+	Hurt.damage(s, b, 1e9)
+	ok("Second Helping: a boss gets up, and is still there for the call button", not b.dead and Lane.boss_alive(s) and s.bossKills.is_empty())
 	run(s, 1.1)
-	Siege.damage(s, b, 1e9)
+	Hurt.damage(s, b, 1e9)
 	ok("Second Helping: and is beaten once", s.bossKills == ["Skerrow"])
 	# Thorns knock it down with the very blow that takes the turret
 	s = under("helping")
@@ -125,18 +125,18 @@ func helping() -> void:
 	e = foe(s, { "hp": 0.001, "atk": 1e12, "again": true })
 	for up in range(5, 95):
 		e.y = float(up)
-		if RealmMap.gap(Siege.ep(s, e), Siege.pad_at(s, 0), Num.N.laneWidth) < Num.N.contact * 0.5: break
-	Siege.apply(s, e, "thorns", 50.0, 9.0)
+		if RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, 0), Num.N.laneWidth) < Num.N.contact * 0.5: break
+	Hurt.apply(s, e, "thorns", 50.0, 9.0)
 	s.slots[0].hp = 0.001
 	s.slots[0].cd = 1e9
 	run(s, 0.3)
 	ok("Second Helping: its last blow still counts", s.slots[0] == null and e.get("risen") and not e.dead)
 	s = under("helping")
 	e = foe(s, { "y": 60.0, "again": true })
-	s.road = { "1": Siege.road_left(s) }
-	var was := Siege.road_done(s)
-	Siege.damage(s, e, 1e9)
-	ok("Second Helping: the wave bar never goes back", was == 0.0 and is_equal_approx(Siege.road_done(s), 1.0 / (1.0 + Omens.REST_HP)))
+	s.road = { "1": Lane.road_left(s) }
+	var was := Lane.road_done(s)
+	Hurt.damage(s, e, 1e9)
+	ok("Second Helping: the wave bar never goes back", was == 0.0 and is_equal_approx(Lane.road_done(s), 1.0 / (1.0 + Omens.REST_HP)))
 
 
 func chairs() -> void:
@@ -189,7 +189,7 @@ func chairs() -> void:
 	s = under("chairs")
 	cast(s, "Archer Loft", 0.0)
 	cast(s, "Spray Tower", 1.0)
-	s.back[0] = Siege.new_fort(s, Siege.inst(s, "Spike Pit"), true)
+	s.back[0] = Board.new_fort(s, Fx.inst(s, "Spike Pit"), true)
 	s.back[0].under = true
 	Omens.swap(s, 0, 1)
 	ok("Musical Chairs: the Trap of a fused turret goes with it", s.back[0] == null and s.back[1].under and s.slots[1].card.name == "Archer Loft")
@@ -205,7 +205,7 @@ func slate() -> void:
 	s.hand[0].rip = 3.0
 	var old: Array = s.hand.duplicate()
 	var n: float = s.deck.size()
-	Siege.call_wave(s)
+	Waves.call_wave(s)
 	ok("Clean Slate: as many new cards as you held, and the one of the wave",
 		s.hand.size() == 6 and not s.hand.any(func(c): return old.any(func(o): return o.uid == c.uid)))
 	ok("Clean Slate: the old ones lie in the discard pile, plain again",
@@ -215,21 +215,21 @@ func slate() -> void:
 	s.deck = s.deck.slice(0, 2)
 	s.discard = []
 	old = s.hand.duplicate()
-	Siege.call_wave(s)
+	Waves.call_wave(s)
 	ok("Clean Slate: with 2 cards left, 2 are swapped and the rest stay",
 		s.hand.size() == 5 + 1 and s.hand.filter(func(c): return old.any(func(o): return o.uid == c.uid)).size() >= 3)
 	var one := under("slate")
 	one.hand[0].vanish = true
 	var id: float = one.hand[0].uid
-	Siege.call_wave(one)
+	Waves.call_wave(one)
 	ok("Clean Slate: a card that isn't part of your deck stays", one.hand.any(func(c): return c.uid == id) and one.hand.size() == 6)
 	s = under("slate")
 	s.hand = []
-	Siege.call_wave(s)
+	Waves.call_wave(s)
 	ok("Clean Slate: an empty hand gets the card of the wave", s.hand.size() == 1)
 	s = under("slate")
-	while s.hand.size() < s.handMax - Siege.call_draws(s): Siege.draw_one(s)
-	Siege.call_wave(s)
+	while s.hand.size() < s.handMax - Piles.call_draws(s): Piles.draw_one(s)
+	Waves.call_wave(s)
 	ok("Clean Slate: a full hand stays full", s.hand.size() == s.handMax)
 
 
@@ -237,7 +237,7 @@ func giants() -> void:
 	var s := under("giants")
 	var plain_ := under()
 	for w in 12:
-		var p := Siege.preview_wave(s)
+		var p := Show.preview_wave(s)
 		ok("Giants and Mice: wave %d's preview is right" % (w + 1), p.get("giants", false) == (w % 2 == 0) and p.crowd == (w % 2 == 1))
 		s.enemies = []
 		s.queue = []
@@ -245,7 +245,7 @@ func giants() -> void:
 		plain_.queue = []
 		for x in [s, plain_]:
 			x.hand = []
-			Siege.call_wave(x)
+			Waves.call_wave(x)
 			x.sp.picks = []
 		var small: Array = s.queue.filter(func(e): return not e.get("boss") and not e.get("elite"))
 		var norm := Num.mob_hp(s.wave)
@@ -256,7 +256,7 @@ func giants() -> void:
 		ok("Giants and Mice: and worth as much", is_equal_approx(small.reduce(func(a, e): return a + e.pay, 0.0), Num.mobs_in(s.wave) * part))
 		if s.wave == 10.0: ok("Giants and Mice: a boss is as under any Omen",
 			is_equal_approx(s.queue.filter(func(e): return e.get("boss"))[0].max, plain_.queue.filter(func(e): return e.get("boss"))[0].max * Omens.TOUGH))
-	ok("Giants and Mice: a head start pays the same", Siege.ahead_mana(20.0) == 40.0)
+	ok("Giants and Mice: a head start pays the same", HeadStart.ahead_mana(20.0) == 40.0)
 
 
 func toy() -> void:
@@ -264,20 +264,20 @@ func toy() -> void:
 	cast(s, "Archer Loft", 0.0)
 	cast(s, "Spray Tower", 1.0)
 	ok("New Toy: the last one built", Omens.toy(s) == 1)
-	var now := Siege.tower_dps(s, 1)
+	var now := Turrets.tower_dps(s, 1)
 	cast(s, "Water Cannon", 2.0)
-	ok("New Toy: more damage for one, less for the others", is_equal_approx(now * Omens.SULK, Siege.tower_dps(s, 1) * Omens.TOY) and Omens.toy(s) == 2)
-	var shown = Siege.drop_preview(s, 0.0, "Archer Loft")
+	ok("New Toy: more damage for one, less for the others", is_equal_approx(now * Omens.SULK, Turrets.tower_dps(s, 1) * Omens.TOY) and Omens.toy(s) == 2)
+	var shown = Show.drop_preview(s, 0.0, "Archer Loft")
 	cast(s, "Archer Loft", 0.0)
 	ok("New Toy: leveling up counts as building", Omens.toy(s) == 0)
-	ok("New Toy: the drag shows the number it will have", is_equal_approx(shown.after, Siege.tower_dps(s, 0)))
-	var fresh = Siege.card_numbers(s, "Water Cannon")
+	ok("New Toy: the drag shows the number it will have", is_equal_approx(shown.after, Turrets.tower_dps(s, 0)))
+	var fresh = Show.card_numbers(s, "Water Cannon")
 	ok("New Toy: a card in hand shows the damage it will have, and showing changes nothing", fresh.dps > 0.0 and Omens.toy(s) == 0)
-	Siege.fall_pad(s, 0.0)
+	Board.fall_pad(s, 0.0)
 	ok("New Toy: if it falls, the one before it is the toy", Omens.toy(s) == 2)
 	cast(s, "Oak Seed", 3.0)
 	ok("New Toy: a Seed is none until it is a turret", s.slots[3].get("sowAt") != null and Omens.toy(s) == 2)
-	Siege.sprout(s, 3)
+	Board.sprout(s, 3)
 	ok("New Toy: then it is", Omens.toy(s) == 3)
 	cast(s, "Tide Lens", 1.0)
 	ok("New Toy: an Equip builds nothing", Omens.toy(s) == 3)
@@ -288,17 +288,17 @@ func toy() -> void:
 func sneak() -> void:
 	var s := under("sneak")
 	call_(s, 4)
-	ok("Sneak Preview: the preview shows it", Siege.preview_wave(s).get("stroll") == Siege.boss_at(0.0, 10.0).name and Siege.preview_wave(s).boss == "")
+	ok("Sneak Preview: the preview shows it", Show.preview_wave(s).get("stroll") == Lane.boss_at(0.0, 10.0).name and Show.preview_wave(s).boss == "")
 	call_(s)
 	var e: Dictionary = s.queue.filter(func(x): return x.get("stroll"))[0]
 	s.queue = []
 	e.merge({ "id": 900.0, "foe": "vae:mob", "spawnAt": s.t, "y": 60.0 }, true)
 	s.enemies = [e]
-	ok("Sneak Preview: it is no boss yet, so the next wave can be called", not Siege.boss_alive(s))
+	ok("Sneak Preview: it is no boss yet, so the next wave can be called", not Lane.boss_alive(s))
 	cast(s, "Archer Loft", 0.0)
 	var hp: float = s.slots[0].hp
 	var fort: float = s.fort.hp
-	Siege.damage(s, e, e.max * 0.2 / s.mult)
+	Hurt.damage(s, e, e.max * 0.2 / s.mult)
 	var left: float = e.hp / e.max
 	for t in s.slots: if t != null: t.cd = 1e9
 	run(s, 90.0)
@@ -308,7 +308,7 @@ func sneak() -> void:
 	s.hand = []
 	s.enemies = []
 	s.queue = []
-	Siege.call_wave(s)
+	Waves.call_wave(s)
 	var b: Dictionary = s.queue.filter(func(x): return x.get("boss"))[0]
 	ok("Sneak Preview: the damage stays (%.2f, %.2f)" % [left, b.hp / b.max], left < 0.85 and is_equal_approx(b.hp / b.max, left))
 	# more than enough
@@ -318,9 +318,9 @@ func sneak() -> void:
 	s.queue = []
 	e.merge({ "id": 900.0, "foe": "vae:mob", "spawnAt": s.t, "y": 60.0 }, true)
 	s.enemies = [e]
-	Siege.damage(s, e, 1e9)
-	ok("Sneak Preview: it can't be beaten early, it runs", not e.dead and e.gone and e.hp == e.max * Omens.HAD_ENOUGH and Siege.damage(s, e, 1e9) == 0.0)
-	var again = Siege.load_siege(Siege.save_siege(s))
+	Hurt.damage(s, e, 1e9)
+	ok("Sneak Preview: it can't be beaten early, it runs", not e.dead and e.gone and e.hp == e.max * Omens.HAD_ENOUGH and Hurt.damage(s, e, 1e9) == 0.0)
+	var again = SiegeSave.read(SiegeSave.write(s))
 	ok("Sneak Preview: a save keeps it", again.enemies[0].gone and again.omen == "sneak")
 	run(s, 30.0)
 	ok("Sneak Preview: and is gone", s.enemies.is_empty() and is_equal_approx(Omens.hurt_before(s, 10.0, 0), 1.0 - Omens.HAD_ENOUGH))
@@ -330,7 +330,7 @@ func sneak() -> void:
 	var at := 0.0
 	for y in range(10, 95):
 		at = float(y)
-		if RealmMap.gap(Siege.ep(s, foe(s, { "y": at, "dead": true })), Siege.pad_at(s, 0), Num.N.laneWidth) < 5.0: break
+		if RealmMap.gap(Lane.ep(s, foe(s, { "y": at, "dead": true })), Lane.pad_at(s, 0), Num.N.laneWidth) < 5.0: break
 	s.enemies = []
 	var big := foe(s, { "y": at - 2.0, "stroll": "Skerrow", "ox": 0.0, "hp": 1e9, "max": 1e9 })
 	var small := foe(s, { "y": at + 2.0, "hp": 1e9, "max": 1e9 })
@@ -364,9 +364,9 @@ func feet() -> void:
 	s.om.clock = 18.0
 	var dug := foe(s, { "y": 40.0, "burrowAt": 60.0, "burrowTo": 41.0 })
 	run(s, 1.0)
-	ok("Cold Feet: who came up out of the ground stays up", dug.y > 41.0 and not Siege.under(s, dug))
+	ok("Cold Feet: who came up out of the ground stays up", dug.y > 41.0 and not Lane.under(s, dug))
 	var still := foe(s, { "y": 50.0 })
-	Siege.apply(s, still, "stun", 20.0, -9.0)
+	Hurt.apply(s, still, "stun", 20.0, -9.0)
 	s.om.clock = 17.5
 	run(s, 1.0)
 	ok("Cold Feet: a Stunned one stands", still.y == 50.0)
@@ -374,30 +374,30 @@ func feet() -> void:
 
 func variety() -> void:
 	var s := under("variety")
-	var of := func(name: String) -> float: return Siege.cost_of(s, Siege.inst(s, name))
+	var of := func(name: String) -> float: return Piles.cost_of(s, Fx.inst(s, name))
 	var loft: float = of.call("Archer Loft")
 	var pit: float = of.call("Spike Pit")
 	ok("Variety Show: the first card costs what it says", loft == Cards.CARD["Archer Loft"].cost)
 	s.mana = 5.0
-	s.hand = [Siege.inst(s, "Archer Loft")]
-	Siege.play(s, 0.0, 0.0)
+	s.hand = [Fx.inst(s, "Archer Loft")]
+	CardPlay.play(s, 0.0, 0.0)
 	ok("Variety Show: the same type costs more", of.call("Spray Tower") == Cards.CARD["Spray Tower"].cost + Omens.SAME)
 	ok("Variety Show: another costs 1 less, never under 1", of.call("Spike Pit") == maxf(1.0, pit - 1.0))
 	cast(s, "Tide Lens", 0.0)
 	ok("Variety Show: it goes by the last card", of.call("Archer Loft") == maxf(1.0, loft - 1.0))
-	Siege.salvage(s, 0.0)
+	CardPlay.salvage(s, 0.0)
 	ok("Variety Show: a discard is no card played", s.om.kind == "Equip")
 	call_(s)
 	ok("Variety Show: a new wave forgets nothing", s.om.kind == "Equip")
 	s.sp.freeNext = true
 	ok("Variety Show: a free card stays free", of.call("Tide Lens") == 0.0)
 	s.sp.freeNext = false
-	s.hand = [Siege.inst(s, "Glass Obelisk")]
+	s.hand = [Fx.inst(s, "Glass Obelisk")]
 	s.mana = 4.0
-	Siege.play(s, 0.0, 1.0)
+	CardPlay.play(s, 0.0, 1.0)
 	s = under("variety", { "seed": 9.0 })
 	var plain_ := under("", { "seed": 9.0 })
-	var alone := range(1, 5).map(func(w): return Siege.roll_plan(plain_, float(w)).signs)
+	var alone := range(1, 5).map(func(w): return Waves.roll_plan(plain_, float(w)).signs)
 	ok("Variety Show: the first waves have a sign each %s" % [s.plans.map(func(p): return p.signs)],
 		alone.all(func(x): return x.is_empty()) and s.plans[0].signs.size() == 1)
 	for w in range(1, 41):
@@ -405,9 +405,9 @@ func variety() -> void:
 		if p.signs.size() != 3 or J.set_of(p.signs).size() != 3: ok("Variety Show: always one more, never the same twice", false)
 	s.plan = null
 	s = under("variety")
-	s.hand = [Siege.inst(s, "Glass Obelisk")]
+	s.hand = [Fx.inst(s, "Glass Obelisk")]
 	s.mana = 4.0
-	Siege.play(s, 0.0, 1.0)
+	CardPlay.play(s, 0.0, 1.0)
 	ok("Variety Show: a card for all your mana takes all your mana", s.mana == 0.0 and s.om.kind == "Turret")
 
 
@@ -422,28 +422,28 @@ func twins() -> void:
 	ok("Two for One: the twin stands where the drag showed it",
 		spot > 0 and u.card.name == "Archer Loft" and s.slots.filter(func(x): return x != null).size() == 2)
 	ok("Two for One: both have half the health", absf(t.max - plain_.slots[0].max * 0.5) <= 1.0 and u.max == t.max and u.hp == u.max)
-	ok("Two for One: and their share of the damage", is_equal_approx(Siege.tower_dps(s, 0), Siege.tower_dps(plain_, 0) * Omens.SHARED))
+	ok("Two for One: and their share of the damage", is_equal_approx(Turrets.tower_dps(s, 0), Turrets.tower_dps(plain_, 0) * Omens.SHARED))
 	cast(s, "Archer Loft", spot)
 	ok("Two for One: a card on either levels up both",
 		t.lvl == 2.0 and u.lvl == 2.0 and u.hp == u.max and s.slots.filter(func(x): return x != null).size() == 2)
 	cast(s, "Tide Lens", 0.0)
 	ok("Two for One: an Equip goes on one", t.equips.size() == 1 and u.equips.is_empty())
 	var n: float = s.discard.size()
-	Siege.fall_pad(s, spot)
+	Board.fall_pad(s, spot)
 	ok("Two for One: a level given to the twin is your card, the twin isn't (%d)" % (s.discard.size() - n), s.discard.size() - n == 1.0)
 	cast(s, "Archer Loft", 0.0)
 	ok("Two for One: alone it still levels up, and brings no new twin", t.lvl == 3.0 and s.slots.filter(func(x): return x != null).size() == 1)
 	n = s.discard.size()
-	Siege.fall_pad(s, 0.0)
+	Board.fall_pad(s, 0.0)
 	ok("Two for One: the turret goes to the discard pile with its own cards", s.discard.size() - n == 3.0)
 	# no room
 	s = under("twins")
-	for i in s.slots.size(): if i > 0: s.back[i] = Siege.new_fort(s, Siege.inst(s, "Spike Pit"), true)
+	for i in s.slots.size(): if i > 0: s.back[i] = Board.new_fort(s, Fx.inst(s, "Spike Pit"), true)
 	ok("Two for One: with no free place the drag shows no twin", Omens.twin_spot(s, "Archer Loft", 0) == -1)
 	cast(s, "Archer Loft", 0.0)
 	ok("Two for One: then it is built alone, and no Trap is pushed out",
 		s.slots.filter(func(x): return x != null).size() == 1 and s.back.filter(func(x): return x != null).size() == s.back.size() - 1)
-	Siege.clear_fort(s, 3.0)
+	Board.clear_fort(s, 3.0)
 	cast(s, "Archer Loft", 0.0)
 	ok("Two for One: a level up brings none later either", s.slots[3] == null)
 	cast(s, "Water Cannon", 0.0)
@@ -463,9 +463,9 @@ func twins_more() -> void:
 	cast(s, "Oak Seed", 0.0)
 	j = Omens.other(s, s.slots[0])
 	ok("Two for One: a Seed brings a Seed", j > 0 and s.slots[j].card.name == "Oak Seed" and s.slots[j].sowAt == s.slots[0].sowAt)
-	for i in [0, j]: Siege.sprout(s, i)
+	for i in [0, j]: Board.sprout(s, i)
 	ok("Two for One: both grow, and are still twins", s.slots[j].card.name == s.slots[0].card.name and Omens.other(s, s.slots[j]) == 0)
-	Siege.fall_pad(s, j)
+	Board.fall_pad(s, j)
 	ok("Two for One: a grown twin leaves no card", s.discard.is_empty())
 	# different forms still level together
 	s = under("twins")
@@ -479,7 +479,7 @@ func twins_more() -> void:
 		s.slots[0].card.name != s.slots[j].card.name and s.slots[0].lvl == 4.0 and s.slots[j].lvl == 4.0)
 	# built while a head start is spent, and what a skill puts there
 	s = under("twins", { "ahead": 20.0 })
-	Siege.skip_ahead(s, 20.0)
+	HeadStart.skip_ahead(s, 20.0)
 	cast(s, "Archer Loft", 0.0)
 	j = Omens.other(s, s.slots[0])
 	ok("Two for One: a head start's level is for both", s.slots[0].lvl == 2.0 and s.slots[j].lvl == 2.0)
@@ -491,11 +491,11 @@ func twins_more() -> void:
 	j = Omens.other(s, s.slots[0])
 	s.hand = []
 	s.slots[0].paid = 0.0
-	Siege.heat_wave(s)
+	Enemies.heat_wave(s)
 	ok("Two for One: Heat Wave can't put a twin in your hand", s.slots[j] == null and s.hand.is_empty())
 	# the spot on a place that is still shut
 	s = under("twins", { "skills": { "Wide Walls": 1.0 } })
-	var shut := Siege.candidates(s)
+	var shut := Lane.candidates(s)
 	ok("Two for One: a new building place shows its twin too", not shut.is_empty() and Omens.twin_spot(s, "Archer Loft", -1, shut[0]) >= 0)
 	# The Warwolf stands alone, as its card says
 	s = under("twins")
@@ -508,21 +508,21 @@ func twins_more() -> void:
 func smith() -> void:
 	var s := under("smith")
 	ok("Clumsy Smith: Equips cost 0",
-		Siege.cost_of(s, Siege.inst(s, "Tide Lens")) == 0.0
-		and Siege.cost_of(s, Siege.inst(s, "Archer Loft")) == Cards.CARD["Archer Loft"].cost)
+		Piles.cost_of(s, Fx.inst(s, "Tide Lens")) == 0.0
+		and Piles.cost_of(s, Fx.inst(s, "Archer Loft")) == Cards.CARD["Archer Loft"].cost)
 	s.stoke = 1.0
-	ok("Clumsy Smith: a Stoked one too", Siege.cost_of(s, Siege.inst(s, "Tide Lens")) == 0.0)
+	ok("Clumsy Smith: a Stoked one too", Piles.cost_of(s, Fx.inst(s, "Tide Lens")) == 0.0)
 	s.stoke = 0.0
 	ok("Clumsy Smith: not without something to put it on", not cast(s, "Tide Lens", 0.0, 0.0) and s.hand[-1].name == "Tide Lens")
 	for i in 3: cast(s, ["Archer Loft", "Spray Tower", "Water Cannon"][i], float(i))
 	var trap := room(s, true)
 	cast(s, "Spike Pit", trap)
-	ok("Clumsy Smith: the drag promises no number", Siege.drop_preview(s, 0.0, "Tide Lens") == null)
+	ok("Clumsy Smith: the drag promises no number", Show.drop_preview(s, 0.0, "Tide Lens") == null)
 	for i in 60: cast(s, "Tide Lens", 0.0, 0.0)
 	var many: Array = range(3).map(func(i): return s.slots[i].equips.size())
 	ok("Clumsy Smith: any turret, as likely as another %s" % [many], many.min() >= 10 and many[0] + many[1] + many[2] == 60)
 	ok("Clumsy Smith: a Trap only when no turret stands", J.arr(s.back[trap].get("gear")).size() == 0)
-	for i in 3: Siege.clear_tower(s, i)
+	for i in 3: Board.clear_tower(s, i)
 	cast(s, "Tide Lens", 0.0, 0.0)
 	ok("Clumsy Smith: then it is the Trap", J.arr(s.back[trap].get("gear")).size() == 1)
 	ok("Clumsy Smith: the screen hears where it landed", s.fx.filter(func(f): return f.e == "smith")[-1].pad == trap)
@@ -543,10 +543,10 @@ func star() -> void:
 		ok("Main Character: a Swift one stops at %s" % id, e.blocked and s.hero.hp < hp)
 		e.dead = true
 		var r := foe(s, { "ranged": true, "hp": 1e12, "max": 1e12 })
-		var at: Dictionary = Siege.pad_at(s, 0)
+		var at: Dictionary = Lane.pad_at(s, 0)
 		for y in range(5, 95):
 			r.y = float(y)
-			if RealmMap.gap(Siege.ep(s, r), at, Num.N.laneWidth) < 20.0: break
+			if RealmMap.gap(Lane.ep(s, r), at, Num.N.laneWidth) < 20.0: break
 		hp = s.slots[0].hp
 		for t in 20: Siege.step(s)
 		ok("Main Character: ranged ones leave the turrets alone (%s)" % id, s.slots[0].hp == hp)
@@ -600,9 +600,9 @@ func prizes() -> void:
 	for id in ["", "toy"]:
 		var one := under(id)
 		var e := foe(one, { "y": 50.0, "wave": 5.0 })
-		Siege.damage(one, e, 1e9)
+		Hurt.damage(one, e, 1e9)
 		xp.append(one.xp)
-		xp.append(Siege.kill_xp(one, 5.0, false))
+		xp.append(Hurt.kill_xp(one, 5.0, false))
 	ok("Prizes: a kill under an Omen gives more XP", is_equal_approx(xp[2], xp[0] * Omens.LEARNED) and xp[0] > 0.0 and xp[1] == xp[3])
 	# marks
 	d = Dynasty.new_dynasty()
@@ -614,7 +614,7 @@ func prizes() -> void:
 	s.wave = 50.0
 	ok("Prizes: 20 waves past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
 	ok("Prizes: once", Prizes.reach(d, s).is_empty())
-	s = Siege.load_siege(Siege.save_siege(s))
+	s = SiegeSave.read(SiegeSave.write(s))
 	s.wave = 200.0
 	ok("Prizes: the others all at once, if need be",
 		Prizes.reach(d, s).size() == 4 and Prizes.finished(d, "toy") and d.meta.wonPacks == 2.0 and d.meta.rarePacks == 1.0
@@ -686,14 +686,14 @@ func whole(id: String) -> void:
 			for x in ([s, again] if again else [s]):
 				Siege.step(x)
 				if s.t >= next:
-					Siege.bot_think(x)
-					if Siege.field_clear(x):
-						Siege.trim_hand(x)
-						Siege.call_wave(x)
+					Bot.think(x)
+					if Lane.field_clear(x):
+						CardPlay.trim_hand(x)
+						Waves.call_wave(x)
 				x.fx = []
 			if s.t >= next:
 				next = s.t + 1.5
-				if not again and s.t > 150.0: again = Siege.load_siege(Siege.save_siege(s))
+				if not again and s.t > 150.0: again = SiegeSave.read(SiegeSave.write(s))
 				if s.hand.size() > s.handMax: wrong = "more cards in hand than fit"
 				elif s.slots.size() != s.padIds.size() or s.back.size() != s.padIds.size(): wrong = "a pad is lost"
 				elif not is_finite(s.mana) or s.mana < 0.0: wrong = "mana %s" % s.mana

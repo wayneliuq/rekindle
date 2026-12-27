@@ -1,6 +1,6 @@
 class_name Sound
 extends Node
-## Plays the sounds and the music in sound/, which tools/make_sound.py makes. Any script can call Sound.play("build").
+## Plays the sounds and the music in sound/, which tools/make_sound.py makes. Any script can call play("build").
 
 const DIR := "res://sound/"
 const VOICES := 14

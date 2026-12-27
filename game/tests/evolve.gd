@@ -56,27 +56,27 @@ func form(base: String, which: int) -> void:
 	for i in 2: give(s, base, pad)
 	var on := at(s, pad)
 	ok("%s waits at level 3" % base, on.lvl == 3.0 and Evo.ready(on) and Evo.waiting(s) == [pad])
-	var saved = Siege.load_siege(Siege.save_siege(s))
+	var saved = SiegeSave.read(SiegeSave.write(s))
 	ok("%s still waits after a save" % base, Evo.waiting(saved) == [pad])
 	var shown = Evo.as_form(s, pad, which, func(): return Words.chips(s, name, pad))
 	ok("looking at %s changes nothing" % name, at(s, pad) == on and on.card.name == base)
 	ok("%s evolves once" % name, Evo.evolve(s, pad, which) and not Evo.evolve(s, pad, which) and on.card.name == name)
 	ok("%s was shown with the numbers it has" % name, str(shown) == str(Words.chips(s, name, pad)))
-	ok("%s keeps its rank" % name, Siege.fx_of(s, name) == Cards.RANKED[name][1])
+	ok("%s keeps its rank" % name, Fx.of(s, name) == Cards.RANKED[name][1])
 	give(s, base, pad)
-	ok("%s goes on levelling" % name, on.lvl == 4.0 and on.card.name == name and Siege.levels_up(s, base, pad))
+	ok("%s goes on levelling" % name, on.lvl == 4.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
 	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Evo.forms(base)[which].say))
 	for i in 6:
-		Siege.call_wave(s)
+		Waves.call_wave(s)
 		for t in 60: Siege.step(s)
 	if J.nn(s.slots[pad], s.back[pad]) != on: return  # it fell or crumbled by itself
 	stood += 1
-	saved = Siege.load_siege(Siege.save_siege(s))
+	saved = SiegeSave.read(SiegeSave.write(s))
 	ok("%s is itself after a save" % name, at(saved, pad).card.name == name and str(Words.chips(saved, name, pad)) == str(Words.chips(s, name, pad)))
 	s.discard = []
 	s.hand = []
-	if s.slots[pad] != null: Siege.clear_tower(s, pad)
-	else: Siege.clear_fort(s, pad)
+	if s.slots[pad] != null: Board.clear_tower(s, pad)
+	else: Board.clear_fort(s, pad)
 	var back := piles(s).filter(func(n): return n == base).size()
 	ok("%s goes back as 4 %s (%d)" % [name, base, back], back == 4 and not piles(s).has(name))
 
@@ -87,7 +87,7 @@ func seeds() -> void:
 		var s := bare()
 		var pad := put(s, seed_name)
 		s.wave += 9.0
-		Siege.sprout(s, pad)
+		Board.sprout(s, pad)
 		var grown: String = at(s, pad).card.name
 		for i in 2: give(s, seed_name, pad)
 		ok("%s levels its %s" % [seed_name, grown], at(s, pad).lvl == 3.0 and at(s, pad).card.name == grown)
@@ -95,7 +95,7 @@ func seeds() -> void:
 		give(s, seed_name, pad)
 		ok("%s levels the form too" % seed_name, at(s, pad).lvl == 4.0)
 		s.hand = []
-		Siege.clear_tower(s, pad)
+		Board.clear_tower(s, pad)
 		ok("%s goes back as Seeds" % grown, piles(s).count(seed_name) == 4)
 
 
@@ -106,12 +106,12 @@ func walls() -> void:
 			var s := bare()
 			var whole: float = s.fort["max"]
 			var pad := put(s, base)
-			Siege.activate(s, s.back[pad], pad, "armed")
+			Board.activate(s, s.back[pad], pad, "armed")
 			for i in 2: give(s, base, pad)
 			Evo.evolve(s, pad, which)
 			ok("%s: the fortress is not hurt" % at(s, pad).card.name, s.fort.hp == s.fort["max"] and s.fort["max"] >= whole)
 			give(s, base, pad)
-			Siege.clear_fort(s, pad)
+			Board.clear_fort(s, pad)
 			ok("%s leaves the fortress as it was" % base, is_equal_approx(s.fort["max"], whole))
 
 

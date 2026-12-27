@@ -59,7 +59,7 @@ static func _made(t: int, picture: String, art: Texture2D, size_: Vector2, windo
 	if not _names: _names = JSON.parse_string(FileAccess.get_file_as_string(Art.ROOT + "foil.json"))
 	var i := _names.find(picture)
 	if i < 0: return null
-	var f := Foil.new()
+	var f := new()
 	var sheet: Texture2D = Art.tex("realm1/ui/foil.webp")
 	var cell := Vector2(1.0 / COLUMNS, 1.0 / ceilf(_names.size() / float(COLUMNS)))
 	var m := ShaderMaterial.new()

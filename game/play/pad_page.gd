@@ -20,11 +20,11 @@ static func show(play: Control, i: int) -> void:
 
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 	if s.slots[i] != null:
-		var n = Siege.pad_numbers(s, i)
+		var n = Show.pad_numbers(s, i)
 		return [[Look.short(n.dps), "damage a second", "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
 			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
-	if Siege.trap_on(on): return [[Words.waves(on.left), "waves left", "timer"]]
-	return [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]
+	if Fx.trap_on(on): return [[Words.waves(on.left), "waves left", "timer"]]
+	return [[J.s(Board.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]
 
 
 ## The cards that lie on this building, one pile for each name. A tap shows the card whole, and closing that comes back here.

@@ -205,7 +205,7 @@ func order() -> void:
 	Tester._open_spoils(play.d)
 	s.sp.cfg = Spoils.spoil_cfg(play.d)
 	var pad := range(s.slots.size()).filter(func(i): return s.slots[i] == null and s.back[i] == null)[0] as int
-	s.hand = [1, 2, 3].map(func(_i): return Siege.inst(s, "Archer Loft"))
+	s.hand = [1, 2, 3].map(func(_i): return Fx.inst(s, "Archer Loft"))
 	for i in 3:
 		if i == 2: Spoils.offer_spoils(s, "boss", 10.0)
 		s.mana = 20.0
@@ -258,9 +258,9 @@ func reading() -> void:
 	var s: Dictionary = play.s
 	s.mana = 50.0
 	for i in 40:
-		if i % 10 == 0: Siege.call_wave(s)
+		if i % 10 == 0: Waves.call_wave(s)
 		for k in s.hand.size():
-			if Siege.target_kind(s.hand[k].name) == "slot" and range(s.slots.size()).any(func(pad): return s.slots[pad] == null and s.back[pad] == null and Siege.play(s, k, float(pad))): break
+			if Fx.target_kind(s.hand[k].name) == "slot" and range(s.slots.size()).any(func(pad): return s.slots[pad] == null and s.back[pad] == null and CardPlay.play(s, k, float(pad))): break
 		await process_frame
 	s.aff = 3.0
 	s.affEl = "Fire"

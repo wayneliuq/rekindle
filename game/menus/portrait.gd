@@ -9,7 +9,7 @@ var _met := false
 
 
 static func of(foe: Dictionary, met: bool) -> Portrait:
-	var p := Portrait.new()
+	var p := new()
 	p._piece = Art.foe_by_id(foe.id)
 	p._met = met
 	p.custom_minimum_size = Vector2(WIDE, WIDE)

@@ -40,7 +40,7 @@ static func frozen(s: Dictionary, e: Dictionary) -> bool:
 ## What an enemy hits with now: Chill makes it weaker.
 static func might(s: Dictionary, e: Dictionary) -> float:
 	if not e.st.get("chill"): return e.atk
-	return e.atk * (1.0 - WEAK * minf(CHILL, Siege.stacks(s, e, "chill")))
+	return e.atk * (1.0 - WEAK * minf(CHILL, Hurt.stacks(s, e, "chill")))
 
 
 static func _road(s: Dictionary, e: Dictionary) -> Dictionary:
@@ -49,7 +49,7 @@ static func _road(s: Dictionary, e: Dictionary) -> Dictionary:
 
 ## Can this enemy freeze now? A freeze that was paid for with Affinity doesn't wait for the road.
 static func can(s: Dictionary, e: Dictionary, paid := false) -> bool:
-	if e.dead or Siege.under(s, e) or s.t < e.get("iceFree", 0.0): return false
+	if e.dead or Lane.under(s, e) or s.t < e.get("iceFree", 0.0): return false
 	if paid: return true
 	var road := _road(s, e)
 	return s.t >= road.open and (road.from == null or s.t - road.from < CLOSED)
@@ -57,20 +57,20 @@ static func can(s: Dictionary, e: Dictionary, paid := false) -> bool:
 
 ## The Chill it takes to freeze this enemy where it stands.
 static func needs(s: Dictionary, e: Dictionary) -> float:
-	var n := CHILL_SOAKED if Siege.stacks(s, e, "soak") > 0.0 else CHILL
-	for p in Siege.forts(s):
-		var fx = Siege.fx_of(s, p[0].card.name)
-		if fx.get("cairn") and Siege.trap_on(p[0]) and _in_reach(s, p, e): return maxf(1.0, n - fx.cairn)
+	var n := CHILL_SOAKED if Hurt.stacks(s, e, "soak") > 0.0 else CHILL
+	for p in Lane.forts(s):
+		var fx = Fx.of(s, p[0].card.name)
+		if fx.get("cairn") and Fx.trap_on(p[0]) and _in_reach(s, p, e): return maxf(1.0, n - fx.cairn)
 	return n
 
 
 static func _in_reach(s: Dictionary, p: Array, e: Dictionary) -> bool:
-	return RealmMap.gap(Siege.ep(s, e), Siege.pad_at(s, p[1]), Num.N.laneWidth) <= Siege.trap_reach_of(s, p[0])
+	return RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, p[1]), Num.N.laneWidth) <= Reach.trap_reach_of(s, p[0])
 
 
 ## Chill or Soak landed on an enemy: enough of it freezes the enemy.
 static func check(s: Dictionary, e: Dictionary) -> void:
-	var n := Siege.stacks(s, e, "chill")
+	var n := Hurt.stacks(s, e, "chill")
 	if n > 0.0 and n >= CHILL_SOAKED - 1.0 and can(s, e) and n >= needs(s, e): freeze(s, e)
 
 
@@ -79,7 +79,7 @@ static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) ->
 	if e.get("rope") and not Coldharrow.sharing:
 		Coldharrow.share(s, e, func(x): freeze(s, x, secs, paid))
 		return frozen(s, e)
-	secs += Siege.last_sum(s, "iceLonger") + Coldharrow.thick(s, e)
+	secs += Fx.last_sum(s, "iceLonger") + Coldharrow.thick(s, e)
 	if e.get("boss"): secs *= BOSS
 	e.iceFrom = s.t
 	e.iceUntil = s.t + secs
@@ -88,7 +88,7 @@ static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) ->
 	e.blocked = false
 	e.tgt = null
 	e.st.chill = []
-	Siege._collect(s, Siege.stacks(s, e, "burn"))  # the ice puts out its Burn
+	Hurt.collect(s, Hurt.stacks(s, e, "burn"))  # the ice puts out its Burn
 	e.st.burn = []
 	var road := _road(s, e)
 	if road.from == null: road.from = s.t
@@ -100,29 +100,29 @@ static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) ->
 
 ## What Traps do when an enemy freezes near them.
 static func _on_ice(s: Dictionary, e: Dictionary) -> void:
-	var was: Array = [s.src, Siege.src_uid]
+	var was: Array = [s.src, Hurt.src_uid]
 	s.src = "fort"
-	for p in Siege.at_work(s):
+	for p in Traps.at_work(s):
 		if e.dead: break
 		var f: Dictionary = p[0]
-		var fx = Siege.fx_of(s, f.card.name)
-		if not (fx.get("powder") or fx.get("shaft")) or not Siege.trap_on(f) or not _in_reach(s, p, e): continue
-		var h: Dictionary = Siege.fort_hits(s, f)
-		var g: Dictionary = Siege.gear_of(s, f)
+		var fx = Fx.of(s, f.card.name)
+		if not (fx.get("powder") or fx.get("shaft")) or not Fx.trap_on(f) or not _in_reach(s, p, e): continue
+		var h: Dictionary = Reach.fort_hits(s, f)
+		var g: Dictionary = Reach.gear_of(s, f)
 		f.t -= 1.0  # seen at work
 		if fx.get("powder"):
-			var at: Dictionary = Siege.pad_at(s, p[1])
-			s.fx.append({ "e": "blast", "x": at.x, "y": at.y, "r": Siege.trap_reach_of(s, f) })
-			for x in Siege.live(s): if _in_reach(s, p, x): Siege.damage(s, x, h.dmg, Siege.gear_vs(s, x, g))
-		elif e.get("boss"): Siege.damage(s, e, h.dmg, Siege.gear_vs(s, e, g))
+			var at: Dictionary = Lane.pad_at(s, p[1])
+			s.fx.append({ "e": "blast", "x": at.x, "y": at.y, "r": Reach.trap_reach_of(s, f) })
+			for x in Lane.live(s): if _in_reach(s, p, x): Hurt.damage(s, x, h.dmg, Traps.gear_vs(s, x, g))
+		elif e.get("boss"): Hurt.damage(s, e, h.dmg, Traps.gear_vs(s, e, g))
 		elif not e.get("fell"): _fall(s, e, fx)
 	s.src = was[0]
-	Siege.src_uid = was[1]
+	Hurt.src_uid = was[1]
 
 
 ## Open Shaft: the enemy drops out of the road and starts again at the top. Each enemy falls only once.
 static func _fall(s: Dictionary, e: Dictionary, fx: Dictionary) -> void:
-	var p: Dictionary = Siege.ep(s, e)
+	var p: Dictionary = Lane.ep(s, e)
 	s.fx.append({ "e": "fell", "id": e.id, "x": p.x, "y": p.y })
 	Ledger.note(s.led, "fell")
 	e.fell = true
@@ -131,7 +131,7 @@ static func _fall(s: Dictionary, e: Dictionary, fx: Dictionary) -> void:
 	e.y = Num.N.lane
 	e.hp = minf(e.hp, e.max * fx.get("fallHp", 0.5))
 	e.wasY = e.y
-	if fx.get("fallOn"): Siege.apply_on(s, e, fx.fallOn, -41.0, 60.0)
+	if fx.get("fallOn"): Hurt.apply_on(s, e, fx.fallOn, -41.0, 60.0)
 
 
 ## Burn landed on a frozen enemy: the ice is gone at once, and everyone piled up behind it is Soaked.
@@ -139,7 +139,7 @@ static func melt(s: Dictionary, e: Dictionary) -> void:
 	var held := pile(s, e)
 	_thaw(s, e)
 	Ledger.note(s.led, "rx:melt")
-	for x in held: Siege.apply_on(s, x, MELT, -42.0, Num.N.spellStatusS)
+	for x in held: Hurt.apply_on(s, x, MELT, -42.0, Num.N.spellStatusS)
 
 
 static func _thaw(s: Dictionary, e: Dictionary) -> void:
@@ -154,26 +154,26 @@ static func _break(s: Dictionary, e: Dictionary) -> void:
 	if e.get("iceHeld") == null: return
 	var dmg: float = e.iceHeld * BREAK
 	e.erase("iceHeld")
-	var near := Siege.live(s).filter(func(x): return not is_same(x, e) and (stuck(s, x) and x.stuck == e.id or Siege.dist(s, x, e) <= BREAK_FAR))
+	var near := Lane.live(s).filter(func(x): return not is_same(x, e) and (stuck(s, x) and x.stuck == e.id or Lane.dist(s, x, e) <= BREAK_FAR))
 	if near.is_empty(): return
-	var p: Dictionary = Siege.ep(s, e)
+	var p: Dictionary = Lane.ep(s, e)
 	Ledger.note(s.led, "broken")
 	s.fx.append({ "e": "icebreak", "x": p.x, "y": p.y, "r": BREAK_FAR, "dmg": dmg })
-	var was: Array = [s.src, Siege.src_uid, s.srcCard]
+	var was: Array = [s.src, Hurt.src_uid, s.srcCard]
 	s.src = "ice"
-	Siege.src_uid = 0.0
+	Hurt.src_uid = 0.0
 	s.srcCard = ""
 	for x in near:
-		if dmg > 0.0: Siege.damage(s, x, dmg / s.mult)
-		if not x.dead: Siege.apply_on(s, x, BREAK_ON, -44.0)
+		if dmg > 0.0: Hurt.damage(s, x, dmg / s.mult)
+		if not x.dead: Hurt.apply_on(s, x, BREAK_ON, -44.0)
 	s.src = was[0]
-	Siege.src_uid = was[1]
+	Hurt.src_uid = was[1]
 	s.srcCard = was[2]
 
 
 ## The enemies on the road that are held up behind this frozen one.
 static func pile(s: Dictionary, e: Dictionary) -> Array:
-	return Siege.live(s).filter(func(x): return not is_same(x, e) and stuck(s, x) and x.stuck == e.id)
+	return Lane.live(s).filter(func(x): return not is_same(x, e) and stuck(s, x) and x.stuck == e.id)
 
 
 static func stuck(s: Dictionary, e: Dictionary) -> bool:
@@ -217,7 +217,7 @@ static func heave(s: Dictionary, e: Dictionary, by: float) -> void:
 
 ## The front enemy that can freeze, on the road already.
 static func _front(s: Dictionary) -> Variant:
-	return J.find(Siege.front(s, INF), func(e): return can(s, e) and e.y < Num.N.lane - 4.0)
+	return J.find(Lane.front(s, INF), func(e): return can(s, e) and e.y < Num.N.lane - 4.0)
 
 
 ## Cold Snap: what spending water Affinity brings. The freeze waits for an enemy that can freeze.
@@ -242,7 +242,7 @@ static func spend(s: Dictionary, n: float) -> void:
 	s.spentAt = s.t
 	s.spends.append({ "n": n, "t": s.t })
 	for t in s.slots:
-		if t != null and Siege.fx_of(s, t.card.name).get("lode"): t.lode = t.get("lode", 0.0) + n
+		if t != null and Fx.of(s, t.card.name).get("lode"): t.lode = t.get("lode", 0.0) + n
 	Ledger.note(s.led, "spent", n)
 	s.fx.append({ "e": "spend", "n": n })
 	if s.affEl == "Water": for k in int(floorf(s.spent / SNAP_EVERY) - floorf((s.spent - n) / SNAP_EVERY)): snap(s)
@@ -254,7 +254,7 @@ static func can_hold(s: Dictionary) -> bool:
 	var all: Array = s.hand + s.deck + s.discard
 	for t in s.slots: if t != null: all = all + [t.card] + t.equips
 	for f in s.back: if f != null: all = all + [f.card] + f.get("gear", [])
-	return all.any(func(c): return c.get("deep") or SPENDS.any(func(k): return J.t(Siege.fx_of(s, c.name).get(k))))
+	return all.any(func(c): return c.get("deep") or SPENDS.any(func(k): return J.t(Fx.of(s, c.name).get(k))))
 
 
 ## Delve: spends n Affinity if you have it and don't hold it.
@@ -274,13 +274,13 @@ static func delved(s: Dictionary, fx: Dictionary, aim = null) -> Dictionary:
 
 
 static func _ice_target(s: Dictionary, fx: Dictionary, aim) -> bool:
-	if fx.get("all"): return Siege.live(s).any(func(e): return can(s, e, true))
+	if fx.get("all"): return Lane.live(s).any(func(e): return can(s, e, true))
 	var e = _toughest(s, aim)
 	return e != null and can(s, e, true)
 
 
 static func _toughest(s: Dictionary, aim) -> Variant:
-	return Siege.enemy_at(s, aim) if aim != null else J.at(J.sort(Siege.live(s), func(a, b): return b.hp - a.hp), 0)
+	return Lane.enemy_at(s, aim) if aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
 
 
 ## Cold Weld: what the fused card's own Delve makes it stronger by.
@@ -299,9 +299,9 @@ static func stocked(s: Dictionary, fx: Dictionary) -> Dictionary:
 ## Ice House: the share of your Affinity that stays when you play another element.
 static func kept(s: Dictionary) -> float:
 	var best := 0.0
-	for p in Siege.forts(s):
-		var loss = Siege.fx_of(s, p[0].card.name).get("loss")
-		if loss and Siege.trap_on(p[0]): best = maxf(best, 1.0 - loss / Siege.lvl_mult(s, p[0].lvl))
+	for p in Lane.forts(s):
+		var loss = Fx.of(s, p[0].card.name).get("loss")
+		if loss and Fx.trap_on(p[0]): best = maxf(best, 1.0 - loss / Fx.lvl_mult(s, p[0].lvl))
 	return best
 
 
@@ -309,9 +309,9 @@ static func kept(s: Dictionary) -> float:
 static func store(s: Dictionary) -> float:
 	if s.hold: return 0.0
 	var best := 0.0
-	for p in Siege.forts(s):
-		var rate = Siege.fx_of(s, p[0].card.name).get("store")
-		if rate and Siege.trap_on(p[0]): best = minf(best, rate) if best else rate
+	for p in Lane.forts(s):
+		var rate = Fx.of(s, p[0].card.name).get("store")
+		if rate and Fx.trap_on(p[0]): best = minf(best, rate) if best else rate
 	return best
 
 
@@ -327,12 +327,12 @@ static func shortfall(s: Dictionary, cost: float) -> float:
 ## Strongroom: the bonus of all turrets for the Affinity you hold (rank 3: and what you spent a moment ago).
 static func strong(s: Dictionary) -> float:
 	var sum := 0.0
-	for p in Siege.forts(s):
-		var fx = Siege.fx_of(s, p[0].card.name)
-		if not fx.get("strong") or not Siege.trap_on(p[0]): continue
+	for p in Lane.forts(s):
+		var fx = Fx.of(s, p[0].card.name)
+		if not fx.get("strong") or not Fx.trap_on(p[0]): continue
 		var aff: float = s.aff
 		if fx.get("strongS"): for x in s.spends: if s.t - x.t < fx.strongS: aff += x.n
-		sum += fx.strong * aff * Siege.f_mult(s, p[0])
+		sum += fx.strong * aff * Fx.f_mult(s, p[0])
 	return sum
 
 
@@ -354,7 +354,7 @@ static func vs(s: Dictionary, e: Dictionary, fx: Dictionary) -> float:
 static func crowded(s: Dictionary, l_: Array) -> Dictionary:
 	var best: Dictionary = l_[0]
 	var most := -1
-	var at: Array = l_.map(func(e): return Siege.ep(s, e))
+	var at: Array = l_.map(func(e): return Lane.ep(s, e))
 	for i in l_.size():
 		var n := 0
 		for p in at: if RealmMap.gap(at[i], p, Num.N.laneWidth) <= Num.N.splash: n += 1
@@ -367,7 +367,7 @@ static func crowded(s: Dictionary, l_: Array) -> Dictionary:
 ## The Ice Lens among these equips, as its effect.
 static func lens(s: Dictionary, equips: Array) -> Variant:
 	for q in equips:
-		var fx = Siege.fx_of(s, q.name)
+		var fx = Fx.of(s, q.name)
 		if fx.get("lens"): return fx
 	return null
 
@@ -380,7 +380,7 @@ static func through(s: Dictionary, q: Dictionary, hit: Array, shots: float, agai
 			if hit.any(func(h): return is_same(h, x)): continue
 			hit.append(x)
 			again.call(x)
-			if q.get("lensOn"): Siege.apply_on(s, x, q.lensOn, -43.0)
+			if q.get("lensOn"): Hurt.apply_on(s, x, q.lensOn, -43.0)
 	if fmod(shots, q.iceEvery) == 0.0 and not hit.is_empty() and not hit[0].dead: freeze(s, hit[0])
 
 
@@ -396,12 +396,12 @@ static func tick(s: Dictionary, dt: float) -> void:
 			road.from = null
 			road.open = s.t + OPEN
 	if s.spends: s.spends = s.spends.filter(func(x): return s.t - x.t < 20.0)
-	var foes := Siege.live(s)
+	var foes := Lane.live(s)
 	if foes.is_empty(): return
 	if s.snaps > 0.0 and not foes.any(func(e): return frozen(s, e)):
 		var e = _front(s)
 		if e != null and freeze(s, e, SNAP): s.snaps -= 1.0
-	if s.midIce != s.wave and Siege.last_sum(s, "midIce"):
+	if s.midIce != s.wave and Fx.last_sum(s, "midIce"):
 		for e in foes:
 			if e.y <= Num.N.lane / 2.0 and e.wave == s.wave and freeze(s, e):
 				s.midIce = s.wave
@@ -410,26 +410,26 @@ static func tick(s: Dictionary, dt: float) -> void:
 	for i in s.slots.size():
 		var t = s.slots[i]
 		if t == null or t.get("sowAt") != null: continue
-		var fx = Siege.fx_of(s, t.card.name)
+		var fx = Fx.of(s, t.card.name)
 		if fx.get("winch"):
 			t.clock = t.get("clock", 0.0) + dt
 			if t.clock >= fx.winch.every and s.aff >= fx.winch.n and delve(s, fx.winch.n):
 				t.clock = 0.0
-				var e: Dictionary = Siege.front(s, 1.0)[0]
-				Siege.apply_on(s, e, fx.winchOn, t.uid)
+				var e: Dictionary = Lane.front(s, 1.0)[0]
+				Hurt.apply_on(s, e, fx.winchOn, t.uid)
 				s.fx.append({ "e": "winch", "slot": i, "id": e.id })
 		if fx.get("donkey"):
 			t.clock = t.get("clock", 0.0) + dt
 			if t.clock >= fx.donkey:
 				t.clock -= fx.donkey
-				Siege.gain_affinity(s, fx.get("donkeyN", 1.0))
+				Mana.gain_affinity(s, fx.get("donkeyN", 1.0))
 		_valves(s, t.equips, dt)
-	for f in s.back: if f != null and Siege.trap_on(f): _valves(s, f.get("gear", []), dt)
+	for f in s.back: if f != null and Fx.trap_on(f): _valves(s, f.get("gear", []), dt)
 
 
 static func _valves(s: Dictionary, equips: Array, dt: float) -> void:
 	for c in equips:
-		var q = Siege.fx_of(s, c.name)
+		var q = Fx.of(s, c.name)
 		if not q.get("valve"): continue
 		c.clock = c.get("clock", 0.0) + dt
 		if c.clock >= q.valveEvery and delve(s, 1.0): c.clock = 0.0
@@ -438,16 +438,16 @@ static func _valves(s: Dictionary, equips: Array, dt: float) -> void:
 ## A new wave: Motherlodes dig.
 static func on_wave(s: Dictionary) -> void:
 	for t in s.slots:
-		if t != null and Siege.fx_of(s, t.card.name).get("lode"): delve(s, 3.0)
+		if t != null and Fx.of(s, t.card.name).get("lode"): delve(s, 3.0)
 
 
 # ---------------- Traps ----------------
 ## An enemy died: its ice breaks, and a Toll Gate in range takes its toll.
 static func died(s: Dictionary, e: Dictionary) -> void:
 	_break(s, e)
-	for p in Siege.forts(s):
-		var gate = Siege.fx_of(s, p[0].card.name).get("gate")
-		if not gate or not Siege.trap_on(p[0]) or not _in_reach(s, p, e): continue
+	for p in Lane.forts(s):
+		var gate = Fx.of(s, p[0].card.name).get("gate")
+		if not gate or not Fx.trap_on(p[0]) or not _in_reach(s, p, e): continue
 		var f: Dictionary = p[0]
 		if f.get("gateW") != s.wave:
 			f.gateW = s.wave
@@ -455,22 +455,22 @@ static func died(s: Dictionary, e: Dictionary) -> void:
 		if f.gateN >= gate: continue
 		f.gateN += 1.0
 		f.t -= 0.01
-		Siege.gain_affinity(s, 1.0)
+		Mana.gain_affinity(s, 1.0)
 
 
 ## Cold Storage: its turret was destroyed or its Trap ran out.
 static func lost(s: Dictionary, equips: Array) -> void:
 	for c in equips:
-		var bank = Siege.fx_of(s, c.name).get("bank")
-		if bank: Siege.gain_affinity(s, bank)
+		var bank = Fx.of(s, c.name).get("bank")
+		if bank: Mana.gain_affinity(s, bank)
 
 
 ## Rank 3: Cold Storage comes back to your hand when its turret is destroyed.
 static func comes_back(s: Dictionary, t: Dictionary) -> void:
-	for c in t.equips.filter(func(q): return Siege.fx_of(s, q.name).get("comeback")):
+	for c in t.equips.filter(func(q): return Fx.of(s, q.name).get("comeback")):
 		if s.hand.size() >= s.handMax: return
 		t.equips.erase(c)
-		s.hand.append_array(Siege.home([J.mix([c, { "disc": 0.0, "pow": 1.0 }])]))
+		s.hand.append_array(Piles.home([J.mix([c, { "disc": 0.0, "pow": 1.0 }])]))
 
 
 # ---------------- spells ----------------
@@ -479,19 +479,19 @@ static func cast(s: Dictionary, c: Dictionary, fx: Dictionary, targets: Array) -
 	if fx.get("ice"): for e in targets: freeze(s, e, fx.ice, true)
 	if fx.get("shift"):
 		var n: float = s.hand.size() + fx.get("shiftMore", 0.0)
-		s.discard.append_array(Siege.home(s.hand).map(func(h): return J.mix([h, { "rip": 0.0, "disc": 0.0 }])))
+		s.discard.append_array(Piles.home(s.hand).map(func(h): return J.mix([h, { "rip": 0.0, "disc": 0.0 }])))
 		s.hand = []
 		for k in int(n):
-			var d = Siege.draw_one(s)
+			var d = Piles.draw_one(s)
 			if k == 0 and d != null and fx.get("shiftDisc"): d.disc += fx.shiftDisc
-	if fx.get("hazard"): Siege.gain_mana(s, minf(fx.hazard, floorf(Siege.live(s).size() / 3.0)))
+	if fx.get("hazard"): Mana.gain_mana(s, minf(fx.hazard, floorf(Lane.live(s).size() / 3.0)))
 	if fx.get("mark"): s.onceW[c.name] = s.wave
 
 
 ## Is now a good time for Auto to cast this one?
 static func bot_wants(s: Dictionary, fx: Dictionary) -> bool:
-	var foes := Siege.live(s)
-	if fx.get("shift"): return s.hand.size() >= 4 and not s.hand.any(func(h): return Siege.can_afford(s, h) and not Siege.fx_of(s, h.name).get("shift"))
+	var foes := Lane.live(s)
+	if fx.get("shift"): return s.hand.size() >= 4 and not s.hand.any(func(h): return Piles.can_afford(s, h) and not Fx.of(s, h.name).get("shift"))
 	if fx.get("hazard"): return foes.size() >= 3.0 * minf(2.0, fx.hazard)
 	if fx.get("mark") and fx.get("draw"): return s.hand.size() <= 6
 	if fx.get("all") and fx.get("on", {}).get("chill"): return foes.size() >= 5 or foes.any(func(e): return e.get("boss"))

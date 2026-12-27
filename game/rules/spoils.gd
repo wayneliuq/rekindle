@@ -124,10 +124,10 @@ static func works(s: Dictionary, id: String) -> bool:
 	match id:
 		"lamp": return s.hero.on
 		"cup": return s.sp.cfg.get("flasks", false)
-		"plumb", "oathstone": return own.any(func(n): return Siege.fx_of(s, n).get("k") == "fort")
+		"plumb", "oathstone": return own.any(func(n): return Fx.of(s, n).get("k") == "fort")
 		"locket": return own.any(func(n): return Words.now_text(s, n).contains("Burn"))
 		"chain": return own.any(func(n): return Words.now_text(s, n).contains("Drag"))
-		"conch", "glassheart": return own.any(func(n): return Siege.fx_of(s, n).get("k") == "spell")
+		"conch", "glassheart": return own.any(func(n): return Fx.of(s, n).get("k") == "spell")
 	return true
 
 
@@ -159,7 +159,7 @@ static func burnable(s: Dictionary) -> Array:
 static func burn_choice(s: Dictionary) -> String:
 	var names := burnable(s)
 	var score := func(n: String) -> float:
-		var kind: float = { "turret": 3.0, "fort": 2.0, "equip": 1.5 }.get(Siege.fx_of(s, n).get("k"), 1.0)
+		var kind: float = { "turret": 3.0, "fort": 2.0, "equip": 1.5 }.get(Fx.of(s, n).get("k"), 1.0)
 		return kind + J.num(Cards.CARD.get(n, {}).get("cost", 2.0)) * 0.5 + (5.0 if s.sp.tempered.has(n) else 0.0)
 	J.sort(names, func(a: String, b: String): return score.call(a) - score.call(b))
 	return names[0] if names else ""
@@ -221,7 +221,7 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn = "") -> bool:
 	Ledger.note(s.led, "sp")
 	match o.t:
 		"card":
-			var c := Siege.inst(s, o.name)
+			var c := Fx.inst(s, o.name)
 			s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), c)
 			s.fx.append({ "e": "todeck", "name": o.name })
 			if o.borrowed: s.sp.borrowed.append(o.name)
@@ -287,13 +287,13 @@ static func remove_card(s: Dictionary, uid: float) -> void:
 		var f = s.back[i]
 		if t != null and t.equips.any(is_it):
 			t.equips = t.equips.filter(func(c): return c.uid != uid)
-			Siege.rehp(s, t)
+			Board.rehp(s, t)
 		elif t != null and (is_it.call(t.card) or t.copies.any(is_it)):
-			Siege.clear_tower(s, i)
+			Board.clear_tower(s, i)
 			for e in s.enemies:
 				if e.get("tgt") == i: e.tgt = null
 		elif f != null and f.get("gear", []).any(is_it): f.gear = f.gear.filter(func(c): return c.uid != uid)
-		elif f != null and (is_it.call(f.card) or f.copies.any(is_it)): Siege.clear_fort(s, i)
+		elif f != null and (is_it.call(f.card) or f.copies.any(is_it)): Board.clear_fort(s, i)
 	for pile in ["deck", "discard", "hand"]: s[pile] = s[pile].filter(func(c): return c.uid != uid)
 	s.sp.burned += 1.0
 	Ledger.note(s.led, "sp:burn")
@@ -316,9 +316,9 @@ static func add_heir(s: Dictionary, id: String) -> void:
 	match id:  # the ones that change the board right away
 		"hungry":
 			s.manaBase += 1.0
-			Siege.forts_changed(s)
+			Mana.forts_changed(s)
 		"barnacle":
-			Siege.retower(s, 1.3)
+			Board.retower(s, 1.3)
 		"pin":
 			s.padPicks += 1.0
 		"plumb":
@@ -374,9 +374,9 @@ static func use_flask(s: Dictionary, i: float) -> bool:
 	Ledger.note(s.led, "flaskUsed")
 	match id:
 		"tide": s.mana = maxf(s.mana, s.manaMax)
-		"ink": for k in 3: Siege.draw_one(s)
-		"mortar": Siege.repair(s, 0.3)
-		"storm": Siege.freeze_all(s, 2.0)
+		"ink": for k in 3: Piles.draw_one(s)
+		"mortar": Hurt.repair(s, 0.3)
+		"storm": Hurt.freeze_all(s, 2.0)
 		"lime": s.sp.freeNext = true
 		"wine": s.sp.rallyUntil = s.t + 15.0
 		"oil":
@@ -428,7 +428,7 @@ static func offer_score(s: Dictionary, o: Dictionary) -> float:
 		"temper": return 5.5 + (1.0 if o.name == most_played(s) else 0.0)
 		"burn": return 4.5
 		"flask": return 4.0
-	var kind = Siege.fx_of(s, o.name).get("k")
+	var kind = Fx.of(s, o.name).get("k")
 	var few: bool = s.slots.filter(func(t): return t != null).size() < 4
 	var fits := 0.3 if kind == "turret" and few or kind == "spell" and not few else 0.0
 	return 3.0 + RSCORE.get(Cards.CARD.get(o.name, {}).get("rarity", "Common"), 1.0) + (0.5 if s.affEl and Cards.element_of(o.name) == s.affEl else 0.0) + fits
@@ -460,12 +460,12 @@ static func auto_pick(s: Dictionary) -> bool:
 
 ## Uses the first flask that helps now.
 static func auto_flask(s: Dictionary) -> bool:
-	var foes := Siege.live(s)
+	var foes := Lane.live(s)
 	for i in s.sp.flasks.size():
 		var want := false
 		match s.sp.flasks[i]:
 			"mortar": want = s.fort.hp < s.fort.max * 0.4
-			"tide": want = s.mana == 0.0 and s.hand.any(func(c): return Siege.cost_of(s, c) >= 3.0)
+			"tide": want = s.mana == 0.0 and s.hand.any(func(c): return Piles.cost_of(s, c) >= 3.0)
 			"storm": want = foes.filter(func(e): return e.y < 30.0).size() >= 5
 			"oil": want = s.hero.on and s.hero.out > 0.0
 			"ink": want = s.hand.size() <= 1

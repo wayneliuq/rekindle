@@ -152,20 +152,20 @@ func spot(at: Vector2) -> Variant:
 
 ## The pad or hidden site a card would land on, near a touch.
 func target(at: Vector2, name: String) -> Dictionary:
-	var kind := Siege.target_kind(name)
+	var kind := Fx.target_kind(name)
 	var out := { "pad": -1, "site": -1 }
 	var best := 46.0 * k * 0.72
 	for i in s.slots.size():
-		if kind == "turret" and not Siege.equip_fits(s, name, i): continue
-		if kind == "back" and not Siege.fits(s, name, i): continue
+		if kind == "turret" and not Board.equip_fits(s, name, i): continue
+		if kind == "back" and not Lane.fits(s, name, i): continue
 		var d := pad_px(i).distance_to(at)
 		if d < best:
 			best = d
 			out = { "pad": i, "site": -1 }
 	if kind == "slot" or kind == "back":
-		for site in Siege.candidates(s):
+		for site in Lane.candidates(s):
 			var st: Dictionary = RealmMap.map_of(s.realm).sites[site]
-			if kind == "back" and st.on == Siege.is_monument(s, name): continue
+			if kind == "back" and st.on == Fx.is_monument(s, name): continue
 			var d := px(site_art(site)).distance_to(at)
 			if d < best:
 				best = d
@@ -185,12 +185,12 @@ func pad_near(at: Vector2) -> int:
 
 
 func site_near(at: Vector2) -> int:
-	for site in Siege.candidates(s):
+	for site in Lane.candidates(s):
 		if px(site_art(site)).distance_to(at) < 28.0 * k: return int(site)
 	return -1
 
 
-## The rules settle a blow at once; here it takes its time. What came of a blow that is still on its way ("by", Siege.lands) goes
+## The rules settle a blow at once; here it takes its time. What came of a blow that is still on its way ("by", Hurt.lands) goes
 ## along with it and happens when it gets there. Who was killed stands and walks until everything on its way to them has landed.
 func eat(ev: Dictionary) -> void:
 	var m = foes.seen.get(ev.get("id"))
@@ -289,18 +289,18 @@ func _draw_floor() -> void:
 			under.draw_polygon(PackedVector2Array([Vector2(edge, 0), Vector2(inner, 0), Vector2(inner, MAP.y), Vector2(edge, MAP.y)]),
 				PackedColorArray([Look.INK, clear, clear, Look.INK]))
 	if s.is_empty(): return
-	var kind := Siege.target_kind(aim.name) if aim else "none"
+	var kind := Fx.target_kind(aim.name) if aim else "none"
 	var light := beat()
 	var painted: Array = RealmMap.map_of(s.realm).start
 	for i in s.slots.size():
 		if s.slots[i] != null or s.back[i] != null: continue
 		var at := pad_art(i)
-		var fits: bool = kind == "slot" or (kind == "back" and Siege.fits(s, aim.name, i))
+		var fits: bool = kind == "slot" or (kind == "back" and Lane.fits(s, aim.name, i))
 		if fits:
 			oval(under, at, Vector2(18, 12), Color(Look.GOLD, 0.22 + 0.2 * light))
 			_glyph(at, 1.0)
 		elif s.realm > 0.0 or not painted.has(s.padIds[i]): _glyph(at, 0.65)  # realm 1's map has its first pads painted on
-	for site in Siege.candidates(s):
+	for site in Lane.candidates(s):
 		var at := site_art(site)
 		_glyph(at, 0.25 + 0.35 * light)
 		under.draw_line(at - Vector2(3, 0), at + Vector2(3, 0), Color(Look.GOLD, 0.9), 1.2, true)
@@ -311,17 +311,17 @@ func _draw_floor() -> void:
 		if b == null or s.slots[i] != null: continue
 		var name := Art.art_name(b.card.name)
 		var at := pad_art(i)
-		if not Siege.trap_on(b): pads.trap(under, "Face-down", i, at)
+		if not Fx.trap_on(b): pads.trap(under, "Face-down", i, at)
 		elif Art.prop(name).get("flat"): pads.trap(under, name, i, at)
 	for p in s.patches: _patch(p)
 	for m in effects.marks:
 		if m.kind == "spell" and m.piece.get("flat"): effects.cast(under, m)
 	if picked >= 0:
 		var on = J.nn(J.at(s.slots, picked), J.at(s.back, picked))
-		var trap: bool = on and s.slots[picked] == null and not Siege.is_monument(s, on.card.name)
-		if on: _range(pad_art(picked), Siege.trap_reach_of(s, on) if trap else Siege.circle_of(s, on.card.name))
+		var trap: bool = on and s.slots[picked] == null and not Fx.is_monument(s, on.card.name)
+		if on: _range(pad_art(picked), Reach.trap_reach_of(s, on) if trap else Reach.circle_of(s, on.card.name))
 	if aim and (aim.pad >= 0 or aim.site >= 0):
-		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), aimed(func(): return Siege.circle_of(s, aim.name)))
+		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), aimed(func(): return Reach.circle_of(s, aim.name)))
 	pads.draw_signs()
 	if chosen: hero.draw_ways()
 	for i in focus: oval(under, pad_art(i), Vector2(20, 13), Color(AIM, 0.3 + 0.3 * light))
@@ -373,7 +373,7 @@ func _draw_units() -> void:
 	for i in s.slots.size():
 		var at := pads.where(i)
 		if s.slots[i] != null: all.append([at.y + 4.0, pads.draw.bind(i, at)])
-		elif s.back[i] != null and Siege.trap_on(s.back[i]): all.append([at.y + 2.0, pads.draw_fort.bind(i, at)])
+		elif s.back[i] != null and Fx.trap_on(s.back[i]): all.append([at.y + 2.0, pads.draw_fort.bind(i, at)])
 	for e in foes.standing():
 		var m = foes.seen.get(e.id)
 		if m and not foes.hidden(m): all.append([m.at.y, foes.draw.bind(e, m)])
@@ -401,7 +401,7 @@ func _on_the_road() -> Array:
 	if s.hedge:  # the Hayward's
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
 		for way in across(s.hedge.y): all.append([way[0].y, stand.bind(units, clips["i" + way[1]], int(now * FPS) % 24, way[0])])
-	for h in Heroes.hedges(s):
+	for h in HeroFights.hedges(s):
 		var at := Road.of(s.realm).at(int(h.path), h.at)
 		var by := Road.of(s.realm).at(int(h.path), h.at - 1.0, 0.0) - Road.of(s.realm).at(int(h.path), h.at + 1.0, 0.0)
 		all.append([at.y, stand.bind(units, Art.prop("Thorn Hedge").clips["i" + bend(by)], int(now * FPS) % 24, at, minf(1.15, 0.7 + 0.05 * h.grow))])
@@ -476,7 +476,7 @@ func _draw_air() -> void:
 	effects.draw_rains()
 	shots.draw()
 	effects.draw()
-	if aim and Siege.target_kind(aim.name) == "none": _draw_aim()
+	if aim and Fx.target_kind(aim.name) == "none": _draw_aim()
 
 
 ## A number of the very card that is being dragged.
@@ -488,17 +488,17 @@ func _draw_aim() -> void:
 	var at = spot(aim.at)
 	if at == null: return
 	var hit: Array = []
-	match Siege.spell_aim(aim.name):
+	match Aim.spell_aim(aim.name):
 		"area":
-			var r: float = aimed(func(): return Siege.aim_radius(s, aim.name))
+			var r: float = aimed(func(): return Aim.aim_radius(s, aim.name))
 			oval(air, placed(at), reach(r), Color(AIM, 0.14))
 			oval(air, placed(at), reach(r), AIM, 0.9, true)
-			hit = Siege.in_area(s, at, r)
+			hit = Lane.in_area(s, at, r)
 		"enemy":
-			var e = Siege.enemy_at(s, at)
+			var e = Lane.enemy_at(s, at)
 			if e: hit = [e]
 		_: air.draw_rect(Rect2(2, 2, 256, 330), Color(AIM, 0.55), false, 1.6)
-	aim.count = hit.size() if Siege.spell_aim(aim.name) != "map" else Siege.live(s).size()
+	aim.count = hit.size() if Aim.spell_aim(aim.name) != "map" else Lane.live(s).size()
 	for e in hit:
 		var m = foes.seen.get(e.id)
 		if m: oval(air, m.at, Vector2(12, 7.4), AIM, 1.0)
@@ -516,7 +516,7 @@ func _draw_over() -> void:
 		var high := 36.0 * (Omens.TALL if Omens.on(s, "star") else 1.0)
 		bar(px(hero.place() - Vector2(0, high)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	effects.draw_words()
-	if aim and aim.get("count", -1) >= 0 and Siege.target_kind(aim.name) == "none" and spot(aim.at) != null:
+	if aim and aim.get("count", -1) >= 0 and Fx.target_kind(aim.name) == "none" and spot(aim.at) != null:
 		var chip: Array = Words.chips(s, aim.name, -1.0, aim.get("card", {})).filter(func(c): return c.icon == "spell")
 		if chip: text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)
 

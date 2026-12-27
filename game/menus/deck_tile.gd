@@ -20,7 +20,7 @@ var chosen := false  ## the card whose partners are shown
 
 
 static func of(name: String, cost_: String, n: int, room: Vector2) -> DeckTile:
-	var t := DeckTile.new()
+	var t := new()
 	t.id = name
 	t.cost = cost_
 	t.copies = n

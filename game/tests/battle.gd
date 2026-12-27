@@ -69,7 +69,7 @@ func thrown() -> void:
 		f.s = s
 		f.foes.seen.clear()
 		f.tick(0.05, 0.05)
-		if by > 0.0: Siege.apply(s, foe, "undertow", by / Num.N.undertowPer, 0.0)
+		if by > 0.0: Hurt.apply(s, foe, "undertow", by / Num.N.undertowPer, 0.0)
 		else: foe.y += by
 		var most := 0.0
 		var far := 0.0
@@ -101,11 +101,11 @@ func hall() -> void:
 		last = piles
 	ok("finished research piles up", grows and last == 2)
 	for x in Deeds.DEEDS: d.deeds[x.id] = float(x.tiers.size())
-	d.bosses = [Siege.REALM_BOSS[1]]
+	d.bosses = [Lane.REALM_BOSS[1]]
 	ok("a boss's crown hangs only in its own realm", Hall.names(d, 1.0).has("trophy-boss") and not Hall.names(d, 0.0).has("trophy-boss"))
 	ok("every kind of deed has a trophy", Deeds.GROUPS.all(func(g): return Hall.names(d, 0.0).has("trophy-" + g.to_lower())))
 	d.meta.realms = 3.0
-	d.bosses = Siege.REALM_BOSS.duplicate()
+	d.bosses = Lane.REALM_BOSS.duplicate()
 	var h := Hall.new()
 	root.add_child(h)
 	h.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -147,7 +147,7 @@ func evolves() -> void:
 	play.field.s = s
 	var pad := put(s, "Spray Tower")
 	give(s, "Spray Tower", pad)
-	s.hand = [Siege.inst(s, "Spray Tower")]
+	s.hand = [Fx.inst(s, "Spray Tower")]
 	s.mana = 20.0
 	play.sheet.close()
 	play.drag.uid = s.hand[0].uid
@@ -188,23 +188,23 @@ func road_bar() -> void:
 	for realm in Cards.REALMS.size():
 		var s := siege({ "realm": float(realm) })
 		play.s = s
-		ok("realm %d: nothing done before the first wave" % (realm + 1), Siege.road_done(s) == 0.0 and not play._call_view().early)
+		ok("realm %d: nothing done before the first wave" % (realm + 1), Lane.road_done(s) == 0.0 and not play._call_view().early)
 		s.hand = []
-		Siege.call_wave(s)
+		Waves.call_wave(s)
 		s.hand = []
-		ok("  a called wave starts empty", is_zero_approx(Siege.road_done(s)))
+		ok("  a called wave starts empty", is_zero_approx(Lane.road_done(s)))
 		ok("  and the button tells that enemies are left", play._call_view().early)
 		var half: int = s.queue.size() / 2
 		for i in half: s.queue.pop_back()
-		var one := Siege.road_done(s)
+		var one := Lane.road_done(s)
 		ok("  half the enemies gone, half full (%.2f)" % one, absf(one - 0.5) < 0.2)
-		Siege.call_wave(s)
-		ok("  a second wave joins the count", s.road.size() == 2 and Siege.road_done(s) < one and Siege.road_done(s) > 0.0)
+		Waves.call_wave(s)
+		ok("  a second wave joins the count", s.road.size() == 2 and Lane.road_done(s) < one and Lane.road_done(s) > 0.0)
 		s.queue.clear()
-		ok("  a clear road is full", Siege.road_done(s) == 1.0 and not play._call_view().early)
+		ok("  a clear road is full", Lane.road_done(s) == 1.0 and not play._call_view().early)
 		s.hand = []
-		Siege.call_wave(s)
-		ok("  the next wave starts over", s.road.size() == 1 and is_zero_approx(Siege.road_done(s)))
+		Waves.call_wave(s)
+		ok("  the next wave starts over", s.road.size() == 1 and is_zero_approx(Lane.road_done(s)))
 	play.s = was
 
 
@@ -223,11 +223,11 @@ func firing() -> void:
 			f.effects.marks.clear()
 			f.pads.fired.clear()
 			f.pads.kicks.clear()
-			var pad := range(s.slots.size()).filter(func(i): return Siege.on_path(s, i))[2] as int
+			var pad := range(s.slots.size()).filter(func(i): return Lane.on_path(s, i))[2] as int
 			for n in 3: give(s, card.name, pad)
 			if which >= 0: Evo.evolve(s, pad, which)
 			s.hand = []
-			Siege.call_wave(s)
+			Waves.call_wave(s)
 			var shot := {}
 			for n in 900:
 				s.fx.clear()
@@ -285,14 +285,14 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 	var kind: String = "Hero" if which == -2 else Cards.CARD[name].type
 	var pad := -1
 	if kind in ["Turret", "Trap"]:
-		pad = range(s.slots.size()).filter(func(i): return Siege.on_path(s, i))[0] as int
+		pad = range(s.slots.size()).filter(func(i): return Lane.on_path(s, i))[0] as int
 		for n in (3 if kind == "Turret" else 1): give(s, name, pad)
 		if which >= 0: Evo.evolve(s, pad, which)
-		if s.back[pad] != null: Siege.activate(s, s.back[pad], pad, "armed")
+		if s.back[pad] != null: Board.activate(s, s.back[pad], pad, "armed")
 	if kind == "Hero": steps(s, 200)
 	f.start(s)
 	s.fx.clear()
-	var y: float = Siege.pad_at(s, pad).y if pad >= 0 else s.hero.at + 8.0 if kind == "Hero" else 45.0
+	var y: float = Lane.pad_at(s, pad).y if pad >= 0 else s.hero.at + 8.0 if kind == "Hero" else 45.0
 	var foes: Array = []
 	for i in 6: foes.append({ "y": y + i * 1.5 + 2.0, "x": 0.4 + i * 0.04, "hp": 60.0 if i % 2 else 1e6, "max": 60.0 if i % 2 else 1e6,
 		"path": s.hero.path if kind == "Hero" else 0.0 })
@@ -301,11 +301,11 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 	s.hand = []
 	f.tick(0.016, 0.016)
 	if kind == "Spell":
-		s.hand = [Siege.inst(s, name)]
+		s.hand = [Fx.inst(s, name)]
 		s.mana = 20.0
 		var aim: Variant = null
-		if Siege.spell_aim(name) != "map": aim = Siege.ep(s, foes[2])
-		Siege.play(s, 0, -1.0, aim)
+		if Aim.spell_aim(name) != "map": aim = Lane.ep(s, foes[2])
+		CardPlay.play(s, 0, -1.0, aim)
 	var gone := {}
 	var hurt := {}
 	var lobs_ := false
@@ -341,7 +341,7 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 			tally.falls += 1
 			gone.erase(id)
 	if hits and hurt.is_empty() and not lobs_ and name != "garrow" and (kind in ["Turret", "Hero"]
-		or Siege.fx_of(s, name).has("dmg" if kind == "Spell" else "spikes")): early.append(name + ": its hits wait for nothing")
+		or Fx.of(s, name).has("dmg" if kind == "Spell" else "spikes")): early.append(name + ": its hits wait for nothing")
 	for e in foes:
 		var m = f.foes.seen.get(e.id)
 		if m and absf(m.owed) > 1e-3 and not f.shots.list.any(func(x): return FieldShots.bound(x, e.id)): early.append("%s: %.1f damage never shown" % [name, m.owed])
@@ -425,7 +425,7 @@ func heals_at_home() -> void:
 		Siege.step(s)
 		var waves := int(s.hero.out)
 		ok("%s knocked out counts waves" % id, Heroes.healing(s).left == ("Next wave" if waves == 1 else "%d waves" % waves) and not Heroes.here(s))
-		for i in waves: Siege.call_wave(s)
+		for i in waves: Waves.call_wave(s)
 		ok("%s is back after %d" % [id, waves], Heroes.here(s) and Heroes.healing(s).is_empty())
 
 
@@ -449,7 +449,7 @@ func hero_throws() -> void:
 		var moved := false
 		for n in 400:
 			steps(s, 1)
-			if n == 50 and want == "dace": Siege.salvage(s, 0)
+			if n == 50 and want == "dace": CardPlay.salvage(s, 0)
 			var told := false
 			for ev in s.fx:
 				if ev.e in ["shot", "falcon"]: told = true
@@ -616,24 +616,24 @@ func card_moves() -> void:
 	land.call()
 	ok("nothing flies while nothing moves", ways.call().is_empty())
 	var hand_size: int = s.hand.size()
-	Siege.salvage(s, 0)
+	CardPlay.salvage(s, 0)
 	ok("a discarded card flies to the discard pile", ways.call() == { "pile": 1 })
 	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
 	land.call()
 	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
-	while s.hand: Siege.salvage(s, 0)
+	while s.hand: CardPlay.salvage(s, 0)
 	ok("a whole hand flies, card by card", ways.call() == { "pile": hand_size - 1 } and m._air.size() == hand_size - 1)
 	land.call()
 	var pad := put(s, "Water Cannon")
 	m.start(s)
-	Siege.clear_tower(s, float(pad))
+	Board.clear_tower(s, float(pad))
 	ok("a turret that falls flies to the discard pile", ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
 	land.call()
-	s.hand = [Siege.inst(s, "Undertow")]
+	s.hand = [Fx.inst(s, "Undertow")]
 	s.mana = 99.0
 	m.start(s)
 	m.put_down(s.hand[0].uid, Vector2(300, 900))
-	Siege.play(s, 0, -1.0, { "x": 0.5, "y": 50.0 })
+	CardPlay.play(s, 0, -1.0, { "x": 0.5, "y": 50.0 })
 	ok("a spell flies from where it was cast", ways.call().get("pile") == 1 and m._air.any(func(f): return f.from == Vector2(300, 900)))
 	land.call()
 	s.sp.picks = [{ "label": "", "offers": [{ "t": "card", "name": "Undertow", "borrowed": false }] }]
@@ -646,7 +646,7 @@ func card_moves() -> void:
 	s.shuffleWave = -1.0
 	m.start(s)
 	var many: int = s.discard.size()
-	Siege.draw_one(s)
+	Piles.draw_one(s)
 	ok("a reshuffle streams from the pile to the deck",
 		ways.call() == { "deck": many - 1 } and m._air.size() == CardMoves.BACKS and m._air[0].from == play.hud.counter("pile"))
 	land.call()
@@ -655,8 +655,8 @@ func card_moves() -> void:
 	s.shuffleWave = -1.0
 	m.start(s)
 	var gone: float = s.hand[0].uid
-	Siege.salvage(s, 0)
-	Siege.draw_one(s)
+	CardPlay.salvage(s, 0)
+	Piles.draw_one(s)
 	if s.hand[0].uid == gone:  # drawn again at once: it would just stay in the hand
 		s.deck.append(s.hand.pop_back())
 		s.hand.append(s.deck.pop_front())
@@ -667,21 +667,21 @@ func card_moves() -> void:
 	m.start(s)
 	play.refresh()
 	var drawn: float = s.deck[-1].uid
-	Siege.draw_one(s)
+	Piles.draw_one(s)
 	play.refresh()
 	var face: CardFace = play.hand.face(drawn)
 	ok("a drawn card waits in the deck", not face.visible)
 	play.hand._process(0.001)
 	ok("and comes out of its sign", face.visible and (face.position + face.pivot_offset + play.hand.position).distance_to(play.hud.counter("deck")) < 30.0)
-	s.discard = [Siege.inst(s, "Undertow")]
+	s.discard = [Fx.inst(s, "Undertow")]
 	m.start(s)
 	s.hand.append(s.discard.pop_back())
 	m.look(s)
 	ok("a card brought back comes out of the discard pile", play.hand.dealt[s.hand[-1].uid].at.call() == play.hud.counter("pile"))
 	Prefs.v.calm = true
-	s.hand = [Siege.inst(s, "Undertow")]
+	s.hand = [Fx.inst(s, "Undertow")]
 	m.start(s)
-	Siege.salvage(s, 0)
+	CardPlay.salvage(s, 0)
 	ok("with less motion nothing flies", ways.call().is_empty())
 	Prefs.v.calm = calm
 	play.paused = false

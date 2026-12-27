@@ -294,7 +294,7 @@ static func boot() -> void:
 			Cards.RANKED[form.name] = Fire.cards.get(b, Cards.RANKED[b]).map(func(fx): return _changed(fx, form))
 			Cards.FX[form.name] = Cards.RANKED[form.name][0]
 			if Cards.RANK_COST.has(b): Cards.RANK_COST[form.name] = Cards.RANK_COST[b]
-			for kind in [Siege.WALLS, Siege.LOW]: if kind.has(b): kind[form.name] = true
+			for kind in [Fx.WALLS, Fx.LOW]: if kind.has(b): kind[form.name] = true
 			var card: Dictionary = Cards.CARD[b].duplicate(true)
 			card.merge({ "name": form.name, "token": true, "starter": false, "form": b, "say": form.say }, true)
 			Cards.CARD[form.name] = card
@@ -351,16 +351,16 @@ static func evolve(s: Dictionary, pad: int, which: int) -> bool:
 	if s.over or not ready(on): return false
 	var form: Dictionary = FORMS[on.card.name][which]
 	var trap: bool = s.slots[pad] == null
-	var up: bool = trap and Siege.trap_on(on)
-	if up: Siege.un_fort(s, on)  # the fortress health it gives is taken back at the old strength and given at the new one
+	var up: bool = trap and Fx.trap_on(on)
+	if up: Board.un_fort(s, on)  # the fortress health it gives is taken back at the old strength and given at the new one
 	if not on.card.get("sprout"): on.card.sprout = on.card.name
 	on.card.name = form.name
 	on.card.pow = on.card.get("pow", 1.0) * Cards.FX[form.name].get("evoPow", 1.0)
 	if trap:
-		if up: Siege.wall_up(s, on)
-		Siege.forts_changed(s)
+		if up: Board.wall_up(s, on)
+		Mana.forts_changed(s)
 	else:
-		Siege.rehp(s, on)
+		Board.rehp(s, on)
 		on.hp = on.max
 	Ledger.note(s.led, "evolve")
 	s.fx.append({ "e": "evolve", "pad": pad, "name": form.name })

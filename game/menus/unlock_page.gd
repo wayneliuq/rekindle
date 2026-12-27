@@ -92,7 +92,7 @@ static func thanks(play: Control) -> void:
 	play.tip.head("The full game is open", 84)
 	_faces(play, box)
 	var next := Words.realm(Dynasty.FREE_REALMS).name as String
-	var boss: String = Siege.REALM_BOSS[int(Dynasty.FREE_REALMS) - 1]
+	var boss: String = Lane.REALM_BOSS[int(Dynasty.FREE_REALMS) - 1]
 	play.tip.say("Thank you for supporting Rekindle. " + ("%s is ready for your next castle." % next if play.d.meta.realms > Dynasty.FREE_REALMS else "Defeat %s to reach %s." % [boss, next]), 42)
 	play.tip.act(Look.button("Close", play.tip.close))
 

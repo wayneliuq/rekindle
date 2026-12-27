@@ -47,7 +47,7 @@ var _calm := 0.0  ## seconds without a touch while one is wanted
 
 static func open(castle: Castle, id: String, tint: Color, drawn: Array) -> void:
 	shut(castle)
-	var o := PackOpening.new()
+	var o := new()
 	o.name = "PackOpening"
 	o.c = castle
 	o._theme = J.find(Meta.THEMES, func(t): return t.id == id)

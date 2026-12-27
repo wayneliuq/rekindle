@@ -19,7 +19,7 @@ func start() -> void:
 func tick(dt: float) -> void:
 	_bosses()
 	var here := {}
-	for e in Siege.alive(s): here[e.id] = _move(e, dt)
+	for e in Lane.alive(s): here[e.id] = _move(e, dt)
 	for id in seen:  # killed, but the shot is still on its way
 		var m: Dictionary = seen[id]
 		if not m.has("kill") or here.has(id): continue
@@ -91,8 +91,8 @@ func _turn(e: Dictionary, m: Dictionary, move: Vector2, dt: float) -> void:
 
 ## Where an enemy stands: in its lane of the road. At the back of the wall they stop and spread out a little along it.
 func place_of(e: Dictionary, y: float = e.y) -> Vector2:
-	var id := 0 if Siege.big(e) else int(e.id)
-	return f.by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), y, 0.0 if Siege.big(e) else lane(e.x)), id)
+	var id := 0 if Lane.big(e) else int(e.id)
+	return f.by_wall(Road.of(s.realm).at(int(J.nn(e.get("path"), 0.0)), y, 0.0 if Lane.big(e) else lane(e.x)), id)
 
 
 ## An enemy's place across the road, from its place in the rules: -1 and 1 are the lines a big one could still walk on.
@@ -102,7 +102,7 @@ static func lane(x: float) -> float:
 
 ## How big an enemy is drawn.
 static func scale_of(e: Dictionary) -> float:
-	return 1.0 if Siege.big(e) else SMALL * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
+	return 1.0 if Lane.big(e) else SMALL * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
 
 
 ## Where something happened: at the enemy it is about, else at its place in the rules (where two roads meet, that place alone
@@ -126,7 +126,7 @@ func health(e: Dictionary) -> float:
 
 ## Every enemy that stands on the map.
 func standing() -> Array:
-	return Siege.alive(s) + seen.values().filter(func(m): return m.has("kill")).map(func(m): return m.e)
+	return Lane.alive(s) + seen.values().filter(func(m): return m.has("kill")).map(func(m): return m.e)
 
 
 ## The damage that came in over a moment, as one number.
@@ -140,7 +140,7 @@ func _tell_sum(e: Dictionary, m: Dictionary) -> void:
 ## What an enemy has on it, as it is drawn. The rules put it there when the shot leaves; it shows when the shot is there.
 func _states(e: Dictionary, m: Dictionary) -> void:
 	var now := { "ice": Frost.frozen(s, e), "beaten": e.get("down") != null, "lies": Omens.down(s, e) }
-	for st in Words.STATUS: now[st] = e.st.has(st) and Siege.stacks(s, e, st) > 0.0
+	for st in Words.STATUS: now[st] = e.st.has(st) and Hurt.stacks(s, e, st) > 0.0
 	for st in now:
 		if now[st] and not m.on.get(st, false):
 			if f.shots.lands_later(m.held.get_or_add(st, f.shots.coming(e.id)), e.id):
@@ -172,7 +172,7 @@ func _stride(e: Dictionary, m: Dictionary, at: Vector2, dt: float) -> void:
 	m.last = at
 	var went := Vector2(by.x, by.y / sin(Field.TILT)).length()
 	m.still = 0.0 if went > 0.0 else m.still + dt
-	var stunned := Siege.stacks(s, e, "stun") > 0.0 or Frost.frozen(s, e) or e.get("down") != null
+	var stunned := Hurt.stacks(s, e, "stun") > 0.0 or Frost.frozen(s, e) or e.get("down") != null
 	var hits: bool = not stunned and (m.still > 0.2 or e.get("shotT", 0.0) > s.t)
 	if hits != m.get("hits", false): m.step = 0.0
 	m.hits = hits
@@ -214,12 +214,12 @@ func _splash_at(at: Vector2, n: int) -> void:
 ## Boss pictures load two waves ahead and go when the boss is gone.
 func _bosses() -> void:
 	var keep := []
-	for m in seen.values(): if m.has("kill") and Siege.big(m.e): keep.append(Siege.big(m.e))
+	for m in seen.values(): if m.has("kill") and Lane.big(m.e): keep.append(Lane.big(m.e))
 	var w: float = ceilf(s.wave / 10.0) * 10.0
-	if w > 0.0 and w - s.wave <= 2.0: keep.append(Siege.boss_at(s.realm, w).name)
+	if w > 0.0 and w - s.wave <= 2.0: keep.append(Lane.boss_at(s.realm, w).name)
 	for e in s.enemies:
-		if Siege.big(e) and not e.dead: keep.append(Siege.big(e))
-	for p in J.arr(s.get("plans")): if Omens.strolls(s, p.w) and p.w - s.wave <= 2.0: keep.append(Siege.boss_at(s.realm, p.w + Omens.EARLY).name)
+		if Lane.big(e) and not e.dead: keep.append(Lane.big(e))
+	for p in J.arr(s.get("plans")): if Omens.strolls(s, p.w) and p.w - s.wave <= 2.0: keep.append(Lane.boss_at(s.realm, p.w + Omens.EARLY).name)
 	for name in keep.duplicate(): keep.append_array([name + " II", name + " III"])
 	if keep == _boss_art: return
 	_boss_art = keep
@@ -228,7 +228,7 @@ func _bosses() -> void:
 
 
 func draw(e: Dictionary, m: Dictionary) -> void:
-	var deep := Siege.under(s, e) and not Omens.away(s, e)
+	var deep := Lane.under(s, e) and not Omens.away(s, e)
 	var piece: Dictionary = Art.man.foes["Burrow"] if deep and e.get("down") == null else Art.foe(e, s.realm)
 	var frame := int(f.now * 6.0 + e.id) % int(piece.frames)
 	var tall: float = piece.tall
@@ -256,7 +256,7 @@ func draw(e: Dictionary, m: Dictionary) -> void:
 	if e.get("elite"): f.oval(f.units, m.at, Vector2(13, 8), Color(Look.GOLD, 0.22))
 	if m.on.drag: f.oval(f.units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
 	var on: Dictionary = m.on
-	var size: float = clampf(tall / 22.0, 1.2, 3.0) if Siege.big(e) else big * 0.6 if e.get("shard") else big
+	var size: float = clampf(tall / 22.0, 1.2, 3.0) if Lane.big(e) else big * 0.6 if e.get("shard") else big
 	if not deep and on.thorns and on.soak and on.stun: mark("mire", m.at, size)  # it stands in the mud
 	if e.get("rope"): _rope(e, m)
 	if on.beaten:  # beaten, until the others pull him up
@@ -265,7 +265,7 @@ func draw(e: Dictionary, m: Dictionary) -> void:
 		return
 	if m.push and not m.push.by and not deep:
 		var t: float = m.push.t / m.push.life
-		var heavy := 0.35 if Siege.big(e) else 1.0
+		var heavy := 0.35 if Lane.big(e) else 1.0
 		var hop: float = sin(PI * minf(1.0, t * 1.25)) * clampf(3.0 + m.push.far * 0.3, 4.0, 9.0) * heavy if t < 0.8 else 0.0
 		var lean: float = (clampf((m.at.x - m.push.at.x) * 0.05, -0.5, 0.5) + 0.22 * m.push.side) * (1.0 - t) * heavy * (1.0 if m.push.back else 0.4)
 		f.oval(f.units, m.at, Vector2(9, 5) * big, Color(0, 0, 0, 0.35))
@@ -297,7 +297,7 @@ func _draw_states(e: Dictionary, m: Dictionary, whole: float, size: float) -> vo
 ## The rope between three miners: from each to the next one on it.
 func _rope(e: Dictionary, m: Dictionary) -> void:
 	var next = null
-	for x in Siege.alive(s): if x.get("rope") == e.rope and x.id > e.id and seen.has(x.id) and (next == null or x.id < next.id): next = x
+	for x in Lane.alive(s): if x.get("rope") == e.rope and x.id > e.id and seen.has(x.id) and (next == null or x.id < next.id): next = x
 	if next == null: return
 	var a: Vector2 = m.at - Vector2(0, 7)
 	var b: Vector2 = seen[next.id].at - Vector2(0, 7)
@@ -317,8 +317,8 @@ func mark(name: String, at: Vector2, size: float) -> void:
 func draw_over() -> void:
 	for e in standing():
 		var m = seen.get(e.id)
-		if m == null or hidden(m) or Siege.big(e) or Siege.under(s, e) and (m.on.lies or not Omens.down(s, e)): continue
-		var tall: float = Art.foe(e, s.realm).tall * FieldFoes.scale_of(e)
+		if m == null or hidden(m) or Lane.big(e) or Lane.under(s, e) and (m.on.lies or not Omens.down(s, e)): continue
+		var tall: float = Art.foe(e, s.realm).tall * scale_of(e)
 		var at := f.px(m.at - Vector2(0, tall + 3.0))
 		var wide := 92.0 if e.get("elite") else 62.0
 		if health(e) < 1.0: f.bar(at, wide, 9.0, health(e), Look.GOLD if e.get("elite") else Look.CORAL)

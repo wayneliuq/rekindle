@@ -9,7 +9,7 @@ static func show(play: Control, what: String) -> void:
 			"You also earn %.1f Sparks a minute, even with the game closed." % Dynasty.passive_rate(play.d).embers])
 		"mana": play.explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.",
 			("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday") else "Each wave you call gives +%s mana." % J.s(Num.N.manaPerWave + s.eff.manaPerWave))
-				+ " Discarding a card gives +%s." % J.s(Siege.salvage_mana(s)),
+				+ " Discarding a card gives +%s." % J.s(CardPlay.salvage_mana(s)),
 			"When your mana is full, you gain Affinity instead."])
 		"health": play.explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."]
 			+ (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
@@ -27,7 +27,7 @@ static func show(play: Control, what: String) -> void:
 		"relics": _relics(play)
 		"deck": list(play, "Your deck", s.deck)
 		"pile": list(play, "Discard pile", s.discard)
-		"sight": list(play, "Next cards", Siege.peek(s, Hud.SIGHT), true)
+		"sight": list(play, "Next cards", Piles.peek(s, Hud.SIGHT), true)
 		"fresh": _fresh(play)
 
 
@@ -45,7 +45,7 @@ static func _level(play: Control) -> void:
 
 static func _affinity(play: Control) -> void:
 	var s: Dictionary = play.s
-	var every := Siege.perk_every(s)
+	var every := Mana.perk_every(s)
 	var el: String = s.affEl if s.affEl else "Water"
 	var perk: Dictionary = Words.PERKS.get(el, Words.PERKS.Water)
 	var lines := ["Every %s %s Affinity: [b]%s[/b], %s." % [J.s(every), el, perk.name, perk.what],
@@ -82,7 +82,7 @@ static func flask(play: Control, at: int) -> void:
 static func _fresh(play: Control) -> void:
 	play.explain("Fresh Orders", [Meta.SKILL["Fresh Orders"].text])
 	if Hud.fresh_ready(play.s) and not play.discarding: play.tip.act(Look.button("Use", func():
-		Siege.fresh_orders(play.s)
+		CardPlay.fresh_orders(play.s)
 		play.tip.close()
 		play.save()
 		play.refresh()))

@@ -20,7 +20,7 @@ func loads(what: String, dynasty: String, siege: String, secs := 6.0) -> void:
 	for i in int(secs * 10):
 		if play.s.over: break
 		Siege.step(play.s, 0.1)
-	Siege.save_siege(play.s)
+	SiegeSave.write(play.s)
 	for page in ["home", "deck", "packs:", "lab:skills", "lab:research", "book:missions", "book:deeds"]: play.castle.open(page)
 	play.castle.close()
 	play.refresh()
@@ -55,12 +55,12 @@ func go() -> void:
 		s.fort.hp = s.fort.max
 		for i in s.hand.size():
 			for pad in s.slots.size():
-				if Siege.play(s, 0.0, float(pad)): break
+				if CardPlay.play(s, 0.0, float(pad)): break
 		for i in 220: Siege.step(s, 0.1)
 		s.fort.hp = s.fort.max
 	play.save()
 	var dynasty: String = J.json(was)
-	var siege: String = Siege.save_siege(s)
+	var siege: String = SiegeSave.write(s)
 	print("wave %d, %d turrets, %d enemies; dynasty %d KB, siege %d KB" % [s.wave, s.slots.filter(func(x): return x != null).size(), s.enemies.size(),
 		dynasty.length() / 1024.0, siege.length() / 1024.0])
 

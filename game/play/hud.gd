@@ -48,7 +48,7 @@ func _process(dt: float) -> void:
 	_time += dt
 	if s.is_empty() or not is_visible_in_tree(): return
 	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
-	_done = lerpf(_done, Siege.road_done(s), minf(1.0, dt * 8.0))
+	_done = lerpf(_done, Lane.road_done(s), minf(1.0, dt * 8.0))
 	queue_redraw()
 
 
@@ -136,9 +136,9 @@ func _top() -> void:
 	_t(Vector2(Look.EDGE, y + 6), view.place[0], fs, Look.PAPER, Look.title)
 	# a living boss has its health across the top
 	for e in field.foes.standing():
-		if Siege.big(e):
+		if Lane.big(e):
 			var r := Rect2(170, 300, size.x - 340, 26)
-			_t(Vector2(size.x * 0.5, 288), Siege.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
+			_t(Vector2(size.x * 0.5, 288), Lane.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
 			draw_style_box(Look.flat(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
 			draw_style_box(Look.flat(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * field.foes.health(e)), r.size.y)))
 			break
@@ -192,11 +192,11 @@ func _side() -> void:
 		_put(r.grow(8), "fresh")
 		y += 116.0
 	if s.lines.has("Second Sight") and s.deck:
-		var next := Siege.peek(s, SIGHT)
+		var next := Piles.peek(s, SIGHT)
 		_tile(y, next[0].name, Look.GOLD, "cards", str(next.size()), "sight")
 		y += 116.0
 	for l in s.lasting:
-		_tile(y, l.name, Look.SEA, "timer", J.s(Siege.waves_left(s, l)), "lasting:" + l.name)
+		_tile(y, l.name, Look.SEA, "timer", J.s(Lane.waves_left(s, l)), "lasting:" + l.name)
 		y += 116.0
 
 
@@ -248,11 +248,11 @@ func _dock() -> void:
 func _next_waves() -> Array:
 	var have := {}
 	for f in s.back:
-		if f != null: have[Siege.sign_of(s, f.card.name)] = true
-	for c in s.hand: have[Siege.sign_of(s, c.name)] = true
+		if f != null: have[Fx.sign_of(s, f.card.name)] = true
+	for c in s.hand: have[Fx.sign_of(s, c.name)] = true
 	var out := []
 	for n in int(Num.N.previewWaves):
-		var p: Dictionary = Siege.preview_wave(s, n)
+		var p: Dictionary = Show.preview_wave(s, n)
 		var bits := []
 		if p.boss: bits.append([p.boss if n == 0 else "Boss", have.has("elite"), true])
 		if p.get("stroll"): bits.append([p.stroll + " strolls past" if n == 0 else "Stroll", false, false])
@@ -317,7 +317,7 @@ func _mana(at: Vector2) -> void:
 	var x := at.x
 	var y := at.y + 76
 	if s.affEl or s.aff > 0.0:
-		var every := Siege.perk_every(s)
+		var every := Mana.perk_every(s)
 		var part := fmod(Frost.earned(s), every) / every
 		var c := Vector2(x + 34, y + 32)
 		var perk: Dictionary = Words.PERKS.get(s.affEl, Words.PERKS.Water)
@@ -368,7 +368,7 @@ func _call(r: Rect2) -> void:
 		box = Look.box(Look.PANEL, Color(Look.BRONZE, 0.4), 4, 26)
 	elif c.pulse: box.shadow_size = int(20 + 14 * sin(_time * 4.0))
 	draw_style_box(box, r)
-	if s.wave > 0.0 and not view.over and not Siege.field_clear(s): _border(r, _done)
+	if s.wave > 0.0 and not view.over and not Lane.field_clear(s): _border(r, _done)
 	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" or c.early else Color("2a1a08"))
 	var fs := 68
 	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2

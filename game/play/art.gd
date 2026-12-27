@@ -149,7 +149,7 @@ static func foe_by_id(id: String) -> Dictionary:
 
 
 static func foe(e: Dictionary, realm: float) -> Dictionary:
-	var boss := Siege.big(e)
+	var boss := Lane.big(e)
 	if boss:
 		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
 		return man.foes[boss + shape] if shape and man.foes.has(boss + shape) else foe_by_id(boss)

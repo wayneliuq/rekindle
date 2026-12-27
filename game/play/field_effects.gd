@@ -59,7 +59,7 @@ func happen(ev: Dictionary) -> void:
 			if trap != null: f.pads.traps.get_or_add(trap.uid, { "on": true, "t": 0.0, "at": -9.0 }).at = f.now
 		"hit": f.foes.hurt(ev)
 		"kill": _falls(ev)
-		"spell": if Siege.target_kind(ev.name) == "none" and Siege.spell_aim(ev.name) == "map": _everywhere(ev.name)
+		"spell": if Fx.target_kind(ev.name) == "none" and Aim.spell_aim(ev.name) == "map": _everywhere(ev.name)
 		"aim": _comes_down(ev)
 		"swell": marks.append({ "kind": "swell", "t": 0.0, "life": 1.1 })
 		"hero": _hero_does(ev)
@@ -129,7 +129,7 @@ func _hero_does(ev: Dictionary) -> void:
 		"sweep":
 			f.hero.hits(ev.get("id", -1.0))
 			f.shots.strike(ev, FieldHero.WIND_UP / Field.FPS)
-			if s.heroId == "vesper": ring(at, f.reach(Heroes.TOLL), 0.9, Color(Look.GOLD, 0.55))
+			if s.heroId == "vesper": ring(at, f.reach(HeroFights.TOLL), 0.9, Color(Look.GOLD, 0.55))
 		"cast":
 			ring(at, Vector2(22, 14), 0.6, Look.GOLD)
 			word(at - Vector2(0, 18), ev.name, Look.GOLD)
@@ -165,7 +165,7 @@ func _ice(ev: Dictionary) -> void:
 ## A Powder Store tells how far it reaches; one of Garrow's charges does not.
 func _blast(ev: Dictionary) -> void:
 	var piece := Art.prop("spell:Slow Match")
-	var r := f.reach(ev.get("r", Heroes.BLAST))
+	var r := f.reach(ev.get("r", HeroFights.BLAST))
 	marks.append({ "kind": "spell", "piece": piece, "at": f.placed(ev), "t": KEG / float(piece.fps), "life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
 	Sound.play("fire-spell")
 	shake(0.3 if ev.has("r") else 0.15)
@@ -260,7 +260,7 @@ func _fit(piece: Dictionary, r: Vector2) -> float:
 func _everywhere(name: String) -> void:
 	if name == "Hedge Laying" or not Art.prop("spell:" + name): return  # the hedge itself grows with what stands on the road
 	var spots: Array[Vector2] = []
-	var all := Siege.live(s)
+	var all := Lane.live(s)
 	all.sort_custom(func(a, b): return a.y < b.y)
 	for e in all:
 		var at := f.foes.place_of(e)

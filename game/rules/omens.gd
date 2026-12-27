@@ -132,7 +132,7 @@ static func gets_up(s: Dictionary, e: Dictionary) -> bool:
 	e.downUntil = s.t + LIE
 	e.blocked = false
 	e.tgt = null
-	var p := Siege.ep(s, e)
+	var p := Lane.ep(s, e)
 	s.fx.append({ "e": "down", "id": e.id, "x": p.x, "y": p.y })
 	return true
 
@@ -157,7 +157,7 @@ static func left(s: Dictionary, e: Dictionary) -> float:
 ## changes when one of the two is gone or a new one draws an earlier place. A Seed waits, and Root Anchor holds its turret.
 static func chairs(s: Dictionary) -> Array:
 	var turn := floorf(s.sp.calls / CHAIRS_EVERY)
-	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and not Siege.anchored(s, s.slots[i]))
+	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and not Board.anchored(s, s.slots[i]))
 	if all.size() < 2: return []
 	var place := func(i): return fposmod(s.slots[i].uid * 0.618034 + turn * 0.414214, 1.0)
 	all.sort_custom(func(a, b): return place.call(a) < place.call(b))
@@ -192,7 +192,7 @@ static func slate(s: Dictionary) -> void:
 	var keep: Array = s.hand.filter(func(c): return c.get("vanish"))
 	var old: Array = s.hand.filter(func(c): return not c.get("vanish"))
 	s.hand = []
-	for i in old.size(): if Siege.draw_one(s) == null: break
+	for i in old.size(): if Piles.draw_one(s) == null: break
 	var gone := old.slice(0, s.hand.size())
 	s.hand.append_array(old.slice(gone.size()))
 	s.hand.append_array(keep)
@@ -202,7 +202,7 @@ static func slate(s: Dictionary) -> void:
 		c.rip = 0.0
 		c.held = 0.0
 		c.erase("boost")
-	s.discard.append_array(Siege.home(gone))
+	s.discard.append_array(Piles.home(gone))
 	if gone: s.fx.append({ "e": "slate", "n": float(gone.size()) })
 
 
@@ -301,9 +301,9 @@ static func turns_in(s: Dictionary) -> float:
 static func back_off(s: Dictionary, e: Dictionary, dt: float) -> void:
 	e.blocked = false
 	e.tgt = null
-	if Siege.stacks(s, e, "stun") > 0.0: return
+	if Hurt.stacks(s, e, "stun") > 0.0: return
 	if e.get("burrowTo") != null and e.y <= e.burrowTo: e.up = true
-	e.y = minf(Num.N.lane, e.y + Num.N.enemySpeed * (Num.N.swiftMult if e.swift else 1.0) * Siege.drag_slow(Siege.stacks(s, e, "drag")) * Siege.gait(e) * dt)
+	e.y = minf(Num.N.lane, e.y + Num.N.enemySpeed * (Num.N.swiftMult if e.swift else 1.0) * Hurt.drag_slow(Hurt.stacks(s, e, "drag")) * Lane.gait(e) * dt)
 
 
 # ---------------- Variety Show ----------------
@@ -324,7 +324,7 @@ static func twin_pad(s: Dictionary, at: Dictionary, but := -1) -> int:
 	var far := INF
 	for i in s.slots.size():
 		if i == but or s.slots[i] != null or s.back[i] != null: continue
-		var d := RealmMap.gap(Siege.pad_at(s, i), at, Num.N.laneWidth)
+		var d := RealmMap.gap(Lane.pad_at(s, i), at, Num.N.laneWidth)
 		if d < far:
 			far = d
 			best = i
@@ -332,14 +332,14 @@ static func twin_pad(s: Dictionary, at: Dictionary, but := -1) -> int:
 
 
 static func _twinned(s: Dictionary, name: String) -> bool:
-	return on(s, "twins") and not Siege.fx_of(s, name).get("devour")
+	return on(s, "twins") and not Fx.of(s, name).get("devour")
 
 
 ## Before a card is dropped on pad i, or on a building place that is still shut: where the twin would stand, or -1.
 static func twin_spot(s: Dictionary, name: String, i: int, site := -1) -> int:
-	if not _twinned(s, name) or Siege.target_kind(name) != "slot" or (i < 0 and site < 0): return -1
-	if i >= 0 and Siege.levels_up(s, name, i): return -1
-	return twin_pad(s, RealmMap.map_of(s.realm).sites[site].pt if i < 0 else Siege.pad_at(s, i), i)
+	if not _twinned(s, name) or Fx.target_kind(name) != "slot" or (i < 0 and site < 0): return -1
+	if i >= 0 and CardPlay.levels_up(s, name, i): return -1
+	return twin_pad(s, RealmMap.map_of(s.realm).sites[site].pt if i < 0 else Lane.pad_at(s, i), i)
 
 
 ## The card of the twin, taken before the first turret uses up what the card carries.
@@ -349,17 +349,17 @@ static func double(s: Dictionary, c: Dictionary) -> Dictionary:
 
 static func bring_twin(s: Dictionary, i: int, c: Dictionary, paid: float) -> void:
 	if not c: return
-	var j := twin_pad(s, Siege.pad_at(s, i), i)
+	var j := twin_pad(s, Lane.pad_at(s, i), i)
 	if j < 0: return
-	var t := Siege.mk_tower(s, c, paid)
-	if Siege.building_ahead(s):
+	var t := Board.mk_tower(s, c, paid)
+	if Piles.building_ahead(s):
 		t.lvl += Num.N.aheadLevel
-		Siege.rehp(s, t)
+		Board.rehp(s, t)
 		t.hp = t.max
 	t.twin = s.slots[i].uid
 	s.slots[i].twin = t.uid
 	s.slots[j] = t
-	Siege.plant(s, j)
+	Board.plant(s, j)
 	s.fx.append({ "e": "twin", "pad": float(j), "from": float(i) })
 
 
@@ -374,7 +374,7 @@ static func other(s: Dictionary, t: Dictionary) -> int:
 static func both_up(s: Dictionary, t: Dictionary, c: Dictionary, paid: float) -> void:
 	var j := other(s, t)
 	if j < 0: return
-	Siege.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]), paid)
+	Board.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]), paid)
 	s.fx.append({ "e": "twin", "pad": float(j), "from": float(s.slots.find(t)) })
 
 
@@ -382,7 +382,7 @@ static func both_up(s: Dictionary, t: Dictionary, c: Dictionary, paid: float) ->
 ## Any turret, as likely as any other, wherever you drop the card. Only without a turret it is a Trap that can use it.
 static func anvils(s: Dictionary, name: String) -> Array:
 	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null)
-	return all if all else range(s.back.size()).filter(func(i): return s.back[i] != null and Siege.equip_fits(s, name, i))
+	return all if all else range(s.back.size()).filter(func(i): return s.back[i] != null and Board.equip_fits(s, name, i))
 
 
 static func smith(s: Dictionary, name: String) -> float:
@@ -399,16 +399,16 @@ static func star(s: Dictionary) -> bool:
 
 
 static func held(s: Dictionary, e: Dictionary) -> bool:
-	return star(s) and Siege.near(s, e, Num.N.heroHold * STAR_REACH) and Siege.stands(s, e)
+	return star(s) and Lane.near(s, e, Num.N.heroHold * STAR_REACH) and Enemies.stands(s, e)
 
 
 ## A ranged enemy with the hero in reach shoots. True if it did.
 static func shot_at(s: Dictionary, e: Dictionary, dt: float) -> bool:
-	if not star(s) or not Siege.near(s, e, Num.N.rangedReach) or not Siege.stands(s, e): return false
+	if not star(s) or not Lane.near(s, e, Num.N.rangedReach) or not Enemies.stands(s, e): return false
 	s.hero.hp -= e.atk * Num.N.rangedAtk * dt
-	Siege.strike(s, e, dt)
+	Enemies.strike(s, e, dt)
 	if s.t >= e.get("shotT", 0.0):
-		var p := Siege.ep(s, e)
+		var p := Lane.ep(s, e)
 		e.shotT = s.t + 1.0
 		s.fx.append({ "e": "eshot", "x": p.x, "y": p.y, "x2": s.hero.x, "y2": s.hero.y })
 	return true
@@ -451,7 +451,7 @@ static func next(s: Dictionary) -> String:
 			return "%s and %s swap %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _when(calls_to(s, CHAIRS_EVERY))]
 		"sneak":
 			var w: float = s.wave + fposmod(EARLY - s.wave - 1.0, 10.0) + 1.0
-			return "%s strolls past in wave %s" % [Siege.boss_at(s.realm, w + EARLY).name, J.s(w)]
+			return "%s strolls past in wave %s" % [Lane.boss_at(s.realm, w + EARLY).name, J.s(w)]
 		"giants": return "Wave %s: %s" % [J.s(s.wave + 1.0), "giants" if giants(s.wave + 1.0) else "mice"]
 		"toy":
 			var i := toy(s)

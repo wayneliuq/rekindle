@@ -7,7 +7,7 @@ const SIGN := { "temper": "temper", "burn": "remove" }
 
 
 static func of(s: Dictionary, o: Dictionary, width := 190.0) -> Control:
-	var f := SpoilFace.new()
+	var f := new()
 	f.mouse_filter = MOUSE_FILTER_IGNORE
 	f.custom_minimum_size = CardFace.SMALL * width / CardFace.SMALL.x
 	f.size = f.custom_minimum_size

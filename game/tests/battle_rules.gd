@@ -22,7 +22,7 @@ func go() -> void:
 
 func speeds() -> void:
 	for realm in Ledger.REALM_IDS:
-		var kinds := Siege.GAIT.keys().filter(func(k): return k.begins_with(realm)).map(func(k): return Siege.GAIT[k])
+		var kinds := Lane.GAIT.keys().filter(func(k): return k.begins_with(realm)).map(func(k): return Lane.GAIT[k])
 		ok("%s: no two kinds of enemy walk at one speed" % realm, kinds.size() == J.set_of(kinds).size())
 
 
@@ -31,7 +31,7 @@ func around() -> void:
 	var e := crowd(s, [{ "y": 50.0, "x": 0.5}, { "y": 60.0, "x": 0.5 }, { "y": 64.0, "x": 0.5 }])
 	var aside := [9.0, 9.0]
 	for i in 600:
-		Siege.apply(s, e[0], "stun", 1.0, -20.0)
+		Hurt.apply(s, e[0], "stun", 1.0, -20.0)
 		Siege.step(s)
 		for k in 2: if absf(e[k + 1].y - e[0].y) < 1.0: aside[k] = minf(aside[k], absf(e[k + 1].x - e[0].x))
 	ok("an enemy that stands holds up nobody", e[1].y < 45.0 and e[2].y < 45.0 and e[0].y > 45.0)
@@ -83,7 +83,7 @@ func lobs() -> void:
 			Siege.step(s)
 			for l in due:
 				landed += 1
-				off = maxf(off, RealmMap.gap(Siege.ep(s, e[0]), l, Num.N.laneWidth))
+				off = maxf(off, RealmMap.gap(Lane.ep(s, e[0]), l, Num.N.laneWidth))
 			if e[0].y <= 2.0: break
 		ok("%s: %d shots land on a Swift enemy that walks (at most %.1f off)" % [card, landed, off], landed > 0 and off < Num.N.splash * 0.6)
 		ok("%s: the zone shown is the zone hit" % card, same)
@@ -92,11 +92,11 @@ func lobs() -> void:
 func spoils() -> void:
 	var s := siege({ "spoils": played() })
 	var e := crowd(s, [{ "y": 60.0, "carry": true, "hp": 1.0 }, { "y": 90.0 }])
-	Siege.damage(s, e[0], 100.0, 1.0)
+	Hurt.damage(s, e[0], 100.0, 1.0)
 	Siege.step(s)
 	ok("a spoil waits while its wave lives", e[0].dead and s.sp.picks.is_empty())
 	e[1].hp = 1.0
-	Siege.damage(s, e[1], 100.0, 1.0)
+	Hurt.damage(s, e[1], 100.0, 1.0)
 	Siege.step(s)
 	ok("and opens when the wave is cleared", s.sp.picks.size() == 1)
 
@@ -150,16 +150,16 @@ func study() -> void:
 	Siege.study(s, sk, rs, { "Archer Loft": 3.0 }, {})
 	var fresh := siege({ "ranks": { "Archer Loft": 3.0 }, "skills": sk, "research": rs, "eff": s.effBase })
 	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.padPicks == fresh.padPicks)
-	ok("  and the same fortress", absf(s.fort["max"] - Siege._walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)
+	ok("  and the same fortress", absf(s.fort["max"] - Board.walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)
 	ok("  a standing turret gets stronger", s.slots[at]["max"] > before.slots[at]["max"])
 	ok("  mana and a turret come at once", s.mana >= s.manaMax + 3.0 and s.slots.filter(func(t): return t != null).size() == 2)
 	s.mana = 0.0
-	Siege.open_pad(s, Siege.candidates(s)[0])
+	Lane.open_pad(s, Lane.candidates(s)[0])
 	Siege.study(s, {}, {}, {}, {})
 	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.padPicks == 0.0)
 	Siege.study(s, sk, rs, {}, {})
 	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.padPicks == 0.0 and s.slots.filter(func(t): return t != null).size() == 2)
-	ok("a siege saved in between keeps it", J.json(Siege.load_siege(Siege.save_siege(s)).eff) == J.json(s.eff))
+	ok("a siege saved in between keeps it", J.json(SiegeSave.read(SiegeSave.write(s)).eff) == J.json(s.eff))
 
 
 ## The skip a new castle may start with.
@@ -177,8 +177,8 @@ func ahead() -> void:
 	s.hand = s.hand.slice(0, 4)
 	var mana: float = s.mana
 	var due: float = s.sp.eliteDue
-	ok("the skip works before the first wave", Siege.skip_ahead(s, 24.0) and s.wave == 23.0 and s.mana > mana)
-	ok("and only then", not Siege.skip_ahead(s, 30.0))
+	ok("the skip works before the first wave", HeadStart.skip_ahead(s, 24.0) and s.wave == 23.0 and s.mana > mana)
+	ok("and only then", not HeadStart.skip_ahead(s, 30.0))
 	ok("no row of spoils waits, only the relics and a card (tests/imbue.gd)",
 		not s.sp.has("owed") and s.sp.picks.is_empty() and Imbue.waiting(s).cards.size() == 3)
 	ok("the next spoil of a wave is as far away as after fighting there", s.sp.eliteDue > due)
@@ -187,8 +187,8 @@ func ahead() -> void:
 	put(s, "Ballista")
 	ok("a card played while building is replaced by a new one", s.hand.size() == 1)
 	var paid := 0.0
-	for i in 20: paid += Siege.pay_ahead(s).xp
-	ok("cleared waves pay for the skipped ones, once", paid > 0.0 and Siege.pay_ahead(s).xp == 0.0)
+	for i in 20: paid += HeadStart.pay_ahead(s).xp
+	ok("cleared waves pay for the skipped ones, once", paid > 0.0 and HeadStart.pay_ahead(s).xp == 0.0)
 	d = Dynasty.new_dynasty()
 	s = siege({ "spoils": played() })
 	ok("a castle that never fought pays no Shards", Dynasty.end_siege(d, s, 5.0).shards == 0.0)
@@ -241,7 +241,7 @@ func heroes() -> void:
 	for i in 80:
 		steps(s, 1)
 		most = maxi(most, foes.filter(func(e): return e.blocked).size())
-	ok("Breakwater holds six, Dragged", most == 6 and foes.any(func(e): return Siege.stacks(s, e, "drag") >= 2.0))
+	ok("Breakwater holds six, Dragged", most == 6 and foes.any(func(e): return Hurt.stacks(s, e, "drag") >= 2.0))
 	var far: float = foes[0].y
 	for i in 60:
 		steps(s, 1)
@@ -249,11 +249,11 @@ func heroes() -> void:
 	ok("Riptide Hook throws them back", far > foes[0].wasY + 1.0)
 	s = led("tallow", 0.0, 2)
 	var pad := put(s, "Archer Loft")
-	var plain: float = Siege.tower_calc(s, pad).rate
+	var plain: float = Turrets.tower_calc(s, pad).rate
 	Heroes.send(s, 0.0, RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at)
 	ok("sent to a turret, a hero stands beside it", absf(s.hero.order.at - RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at) >= Heroes.STEP - 0.01)
 	steps(s, 200)
-	ok("Moorings: the turret beside Tallis fires faster", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * Heroes.MOORED))
+	ok("Moorings: the turret beside Tallis fires faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * HeroFights.MOORED))
 	s = led("tallow")
 	foes = crowd(s, [{ "y": 1.0 }, { "y": 30.0 }])
 	s.fort.hp = 0.0
@@ -282,7 +282,7 @@ func heroes() -> void:
 		burst += s.fx.filter(func(e): return e.e == "shard").size()
 		s.fx.clear()
 	ok("Glass Rain bursts on those around the target", burst == 2)
-	ok("Spotter marks Brask's target", Heroes.spotted(s, foes[0]) and not Heroes.spotted(s, foes[1]))
+	ok("Spotter marks Brask's target", HeroFights.spotted(s, foes[0]) and not HeroFights.spotted(s, foes[1]))
 	s = led("brask", 1.0, 1)
 	put(s, "Archer Loft")
 	foes = crowd(s, [{ "y": 60.0, "hp": 5e6, "max": 5e6, "path": 0.0 }, { "y": 60.0, "hp": 5e6 + 10.0, "max": 5e6, "path": 1.0 }])
@@ -302,12 +302,12 @@ func heroes() -> void:
 	ok("Annealing heats the next lob", s.hero.glass == 2.0)
 	foes = crowd(s, [{ "y": 30.0, "boss": "The Tideworn", "hp": 4e8 }])
 	steps(s, 2)
-	ok("Molten Core burns a boss at half health", Siege.stacks(s, foes[0], "burn") >= 10.0)
+	ok("Molten Core burns a boss at half health", Hurt.stacks(s, foes[0], "burn") >= 10.0)
 	for id in Heroes.RANKS:
 		s = led(id)
 		Heroes.send(s, 0.0, 30.0)
 		steps(s, 20)
-		var again: Dictionary = Siege.load_siege(Siege.save_siege(s))
+		var again: Dictionary = SiegeSave.read(SiegeSave.write(s))
 		ok("%s: place, order and rank are in the save" % id,
 			is_equal_approx(Heroes.at(again), Heroes.at(s)) and again.hero.order.at == 30.0 and Heroes.rank(again) == 5)
 
@@ -317,35 +317,35 @@ func bought_heroes() -> void:
 	var s := led("garrow", 0.0, 1)
 	put(s, "Archer Loft")
 	steps(s, 500)
-	ok("Garrow lays 5 charges and no more", Heroes.charges(s).size() == Heroes.CHARGES)
-	var again: Dictionary = Siege.load_siege(Siege.save_siege(s))
-	ok("charges are in the save", Heroes.charges(again).size() == Heroes.CHARGES)
-	var foe: Dictionary = crowd(s, [{ "y": Heroes.charges(s)[0].at, "x": 0.5 }])[0]
+	ok("Garrow lays 5 charges and no more", HeroFights.charges(s).size() == HeroFights.CHARGES)
+	var again: Dictionary = SiegeSave.read(SiegeSave.write(s))
+	ok("charges are in the save", HeroFights.charges(again).size() == HeroFights.CHARGES)
+	var foe: Dictionary = crowd(s, [{ "y": HeroFights.charges(s)[0].at, "x": 0.5 }])[0]
 	var was: float = foe.hp
 	steps(s, 1)
-	ok("an enemy who steps on a charge sets it off", foe.hp < was and Heroes.charges(s).size() < Heroes.CHARGES and s.hero.done > 0.0)
+	ok("an enemy who steps on a charge sets it off", foe.hp < was and HeroFights.charges(s).size() < HeroFights.CHARGES and s.hero.done > 0.0)
 	for r in [3, 4]:
 		s = led("garrow", 0.0, r)
 		foe = crowd(s, [{ "y": 30.0, "x": 0.5 }])[0]
-		for i in 3: Heroes.lay(s, 0.0, 30.0 + i * 4.0)
+		for i in 3: HeroFights.lay(s, 0.0, 30.0 + i * 4.0)
 		steps(s, 1)
-		ok("rank %d: charges go off %s" % [r, "together" if r == 4 else "one at a time"], Heroes.charges(s).size() == (0 if r == 4 else 2))
+		ok("rank %d: charges go off %s" % [r, "together" if r == 4 else "one at a time"], HeroFights.charges(s).size() == (0 if r == 4 else 2))
 	s = led("garrow")
-	for i in 4: Heroes.lay(s, 0.0, 20.0 + i * 5.0)
+	for i in 4: HeroFights.lay(s, 0.0, 20.0 + i * 5.0)
 	crowd(s, [{ "y": 49.0, "boss": "The Tideworn", "hp": 4e8 }])
 	steps(s, 1)
-	ok("Last Fuse sets off every charge, once", Heroes.charges(s).is_empty() and s.hero.fuse)
+	ok("Last Fuse sets off every charge, once", HeroFights.charges(s).is_empty() and s.hero.fuse)
 
 	s = led("vesper", 0.0, 3)
 	put(s, "Archer Loft")
 	var foes := crowd(s, [{ "y": 32.0 }, { "y": 33.0 }])
 	steps(s, 70)
-	ok("the bell reaches all around and gives Drag", foes.all(func(e): return Siege.stacks(s, e, "drag") > 0.0))
+	ok("the bell reaches all around and gives Drag", foes.all(func(e): return Hurt.stacks(s, e, "drag") > 0.0))
 	was = foes[0].hp
-	Siege.cur_aim = { "x": 0.5, "y": 95.0 }
-	Heroes.spell(s, "Riptide", 1.0)
+	Aim.cur_aim = { "x": 0.5, "y": 95.0 }
+	HeroFights.spell(s, "Riptide", 1.0)
 	ok("an aimed spell lands around Vesper too", foes[0].hp < was and s.hero.done == 1.0)
-	ok("Resonance keeps the Chain once a wave", Heroes.keeps_chain(s) and not Heroes.keeps_chain(s))
+	ok("Resonance keeps the Chain once a wave", HeroFights.keeps_chain(s) and not HeroFights.keeps_chain(s))
 
 	s = led("pell", 0.0, 4)
 	foes = crowd(s, [{ "y": 11.0, "hp": 1e6, "max": 1e6 }])
@@ -355,12 +355,12 @@ func bought_heroes() -> void:
 	s.hero.hp = 0.0
 	Siege.step(s)
 	ok("a fall costs 4% of the fortress and gives mana", s.fort.hp < fort and s.mana >= 1.0 and not Heroes.here(s))
-	ok("Grudge: who knocked Pell down", Heroes.grudge(s, foes[0]))
+	ok("Grudge: who knocked Pell down", HeroFights.grudge(s, foes[0]))
 	foes[0].y = 90.0
-	for i in int(Heroes.UP_AGAIN / Num.N.tick) + 3: Siege.step(s)
+	for i in int(HeroFights.UP_AGAIN / Num.N.tick) + 3: Siege.step(s)
 	ok("Pell gets up by themselves, stronger", Heroes.here(s) and s.hero.risen == 1.0 and s.hero.hp > s.hero.max * 0.9)
 	s.hero.risen = 5.0
-	Heroes.wave(s)
+	HeroFights.wave(s)
 	ok("Long Memory keeps half", s.hero.risen == 2.0)
 	s.fort.hp = 1.0
 	s.hero.hp = 0.0
@@ -379,24 +379,24 @@ func bought_heroes() -> void:
 		put(s, "Archer Loft")
 		foes = crowd(s, [{ "y": 95.0 }])
 		steps(s, 400)
-		ok("realm %d: Nye raises a hedge" % (realm + 1), Heroes.hedges(s).size() == 1)
+		ok("realm %d: Nye raises a hedge" % (realm + 1), HeroFights.hedges(s).size() == 1)
 		foes = crowd(s, [{ "y": s.hero.hedge.at + 0.5, "path": s.hero.hedge.path, "burrowAt": -1.0, "burrowTo": -1.0 }])
 		var stood: float = foes[0].y
 		steps(s, 10)
-		ok("realm %d: the hedge stops an enemy and pricks" % (realm + 1), foes[0].y >= stood - 1.5 and Siege.stacks(s, foes[0], "thorns") > 0.0)
+		ok("realm %d: the hedge stops an enemy and pricks" % (realm + 1), foes[0].y >= stood - 1.5 and Hurt.stacks(s, foes[0], "thorns") > 0.0)
 	s.enemies.clear()
 	var size: float = s.hero.hedge.max
-	Heroes.wave(s)
+	HeroFights.wave(s)
 	ok("the hedge grows with a wave", s.hero.hedge.max > size)
 	Heroes.send(s, s.hero.hedge.path, 15.0)
 	ok("Cuttings: the old hedge stays", s.hero.cuttings.size() == 1 and s.hero.hedge == null)
-	for i in 3: Heroes.wave(s)
+	for i in 3: HeroFights.wave(s)
 	ok("for 3 waves", s.hero.cuttings.is_empty())
 	s = led("nye", 0.0, 1)
 	crowd(s, [{ "y": 95.0 }])
 	steps(s, 400)
 	s.hero.hedge.grow = 6.0
-	Heroes._breaks(s, s.hero.hedge)
+	HeroFights._breaks(s, s.hero.hedge)
 	ok("Deep Roots keeps half of the growth", s.hero.kept == 3.0 and s.hero.hedge == null)
 
 
@@ -436,25 +436,25 @@ func later_heroes() -> void:
 	for i in 600: if t.hp < t.max: steps(s, 1)
 	ok("Buttress: full health and more of it", t.max > most * 1.1 and t.hp == t.max and s.hero.done == 1.0)
 	s.mana = 0.0
-	Siege.fall_pad(s, pad)
+	Board.fall_pad(s, pad)
 	ok("Salvaged Stone gives mana", s.slots[pad] == null and s.mana >= 3.0)
 	s = led("marl")
 	pad = put(s, "Archer Loft")
 	s.slots[pad].hp = 0.0
-	Siege.fall_pad(s, pad)
+	Board.fall_pad(s, pad)
 	ok("Not Today: the turret stands", s.slots[pad] != null and s.slots[pad].hp == s.slots[pad].max)
-	Siege.fall_pad(s, pad)
+	Board.fall_pad(s, pad)
 	ok("once", s.slots[pad] == null)
 	s = led("marl", 0.0, 3)
 	pad = put(s, "Spike Pit")
-	Siege.activate(s, s.back[pad], pad, "armed")
-	s.hero.merge(Siege.pad_at(s, pad), true)
+	Board.activate(s, s.back[pad], pad, "armed")
+	s.hero.merge(Lane.pad_at(s, pad), true)
 	var left: float = s.back[pad].left
 	s.wave = 4.0
-	Siege.traps_age(s)
+	Board.traps_age(s)
 	ok("Good Foundations: no wave lost on an even one", s.back[pad].left == left)
 	s.wave = 5.0
-	Siege.traps_age(s)
+	Board.traps_age(s)
 	ok("but on an odd one", s.back[pad].left == left - 1.0)
 
 	s = led("dace")
@@ -463,20 +463,20 @@ func later_heroes() -> void:
 	s.hero.swing = -99.0
 	s.hand = [J.mix([s.deck[0], { "name": "Water Cannon", "uid": 9700.0 }]), J.mix([s.deck[0], { "name": "Undertow", "uid": 9701.0 }])]
 	was = foes[2].hp
-	Siege.salvage(s, 0)
+	CardPlay.salvage(s, 0)
 	ok("Dace throws a discarded card at the toughest", foes[2].hp < was and s.hero.done == 1.0)
 	ok("and keeps the first one", s.hero.coat.name == "Water Cannon" and not s.discard.any(func(c): return c.uid == 9700.0))
-	Siege.salvage(s, 0)
+	CardPlay.salvage(s, 0)
 	ok("only the first one", s.discard.any(func(c): return c.uid == 9701.0))
-	var again: Dictionary = Siege.load_siege(Siege.save_siege(s))
+	var again: Dictionary = SiegeSave.read(SiegeSave.write(s))
 	ok("the pocket is in the save", again.hero.coat.name == "Water Cannon")
 	s.hand = []
-	Heroes.wave(s)
+	HeroFights.wave(s)
 	ok("which comes back, 1 cheaper", s.hand.size() == 1 and s.hand[0].name == "Water Cannon" and s.hand[0].disc >= 1.0 and s.hero.coat == null)
 	s.hero.coat = s.hand[0].duplicate()
 	while s.hand.size() < s.handMax: s.hand.append(s.hand[0].duplicate())
 	var piled: int = s.discard.size()
-	Heroes.wave(s)
+	HeroFights.wave(s)
 	ok("or goes to the discard pile when the hand is full", s.hero.coat == null and s.discard.size() == piled + 1 and s.hand.size() == s.handMax)
 	foes = crowd(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
 	var pile: int = s.discard.size()
@@ -492,12 +492,12 @@ func later_heroes() -> void:
 	s.slots[pad].hp = s.slots[pad].max * 0.5
 	var hurt: float = s.slots[pad].hp
 	steps(s, 200)
-	ok("flasks give the status and heal a turret", Siege.stacks(s, foes[0], "burn") > 0.0 and s.slots[pad].hp > hurt and s.hero.done > 0.0)
+	ok("flasks give the status and heal a turret", Hurt.stacks(s, foes[0], "burn") > 0.0 and s.slots[pad].hp > hurt and s.hero.done > 0.0)
 	s = led("linnet")
 	put(s, "Archer Loft")
 	foes = crowd(s, [{ "y": 30.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
 	for i in 100: if not s.hero.get("last"): steps(s, 1)
-	ok("Kill or Cure", J.t(s.hero.get("last")) and Siege.stacks(s, foes[0], "thorns") > 0.0 and Siege.stacks(s, foes[0], "soak") > 0.0)
+	ok("Kill or Cure", J.t(s.hero.get("last")) and Hurt.stacks(s, foes[0], "thorns") > 0.0 and Hurt.stacks(s, foes[0], "soak") > 0.0)
 
 	s = led("wren")
 	foes = crowd(s, [{ "y": 40.0 }, { "y": 80.0, "swift": true }, { "y": 85.0, "ranged": true }])
@@ -514,12 +514,12 @@ func later_heroes() -> void:
 	s = led("edda", 0.0, 3)
 	pad = put(s, "Archer Loft")
 	crowd(s, [{ "y": 90.0 }])
-	var plain: float = Siege.tower_calc(s, pad).rate
+	var plain: float = Turrets.tower_calc(s, pad).rate
 	s.slots[pad].cd = 9.0
 	s.hand = []
-	Siege.call_wave(s)
+	Waves.call_wave(s)
 	ok("an early wave: turrets 8% faster, and they attack at once",
-		is_equal_approx(Siege.tower_calc(s, pad).rate, plain * 1.08) and s.slots[pad].cd <= 0.0 and s.hero.done == 1.0)
+		is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.08) and s.slots[pad].cd <= 0.0 and s.hero.done == 1.0)
 	for i in 9: Landless.called(s, true)
 	ok("up to 40%", is_equal_approx(Landless.beat(s), 1.4))
 	Landless.called(s, false)
@@ -535,12 +535,12 @@ func later_heroes() -> void:
 
 	s = led("tallow", 0.0, 1)
 	pad = put(s, "Archer Loft")
-	plain = Siege.tower_calc(s, pad).rate
+	plain = Turrets.tower_calc(s, pad).rate
 	for card in ["Marching Song", "Master Movement"]:
 		s.hand = [J.mix([s.deck[0], { "name": card, "uid": J.post(s, "uid", 1.0) + 9000.0 }])]
 		s.mana = 99.0
-		Siege.play(s, 0)
-	ok("Marching Song and Master Movement add up", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * 1.65))
+		CardPlay.play(s, 0)
+	ok("Marching Song and Master Movement add up", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.65))
 
 
 ## The cards that come with a bought hero and do what no other card does.
@@ -551,7 +551,7 @@ func hero_cards() -> void:
 	var cast := func(card: String) -> bool:
 		s.hand = [J.mix([s.deck[0], { "name": card, "uid": J.post(s, "uid", 1.0) + 9000.0 }])]
 		s.mana = 99.0
-		return Siege.play(s, 0)
+		return CardPlay.play(s, 0)
 	ok("Long Echo is played", cast.call("Long Echo") and s.echoNext == 1.0)
 	cast.call("Caltrops")
 	var was: float = foes[0].hp
@@ -567,33 +567,33 @@ func hero_cards() -> void:
 	s.slots[pad].cd = 5.0
 	cast.call("Caltrops")
 	ok("Bell Rope: the turret attacks at once", s.slots[pad].cd <= 0.0)
-	var plain: float = Siege.tower_calc(s, pad).rate
+	var plain: float = Turrets.tower_calc(s, pad).rate
 	cast.call("Standing Order")
-	ok("Standing Order waits for damage", is_equal_approx(Siege.tower_calc(s, pad).rate, plain))
+	ok("Standing Order waits for damage", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain))
 	Siege.step(s)
 	s.fort.hp -= 50.0
 	Siege.step(s)
-	ok("and then turrets fire 25% faster", is_equal_approx(Siege.tower_calc(s, pad).rate, plain * 1.25))
+	ok("and then turrets fire 25% faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.25))
 	s.fort.hp = 10.0
 	s.hero.hp = 1.0
 	s.hand = [J.mix([s.deck[0], { "name": "Paid in Full", "uid": 9800.0 }])]
 	s.mana = 0.0
-	Siege.play(s, 0)
+	CardPlay.play(s, 0)
 	ok("Paid in Full never ends the castle and heals the hero", s.fort.hp >= 1.0 and s.hero.hp == s.hero.max and s.mana == 3.0)
 	s = led("tallow", 0.0, 1)
 	pad = put(s, "Moat")
-	ok("a Trap is set", pad >= 0 and s.back[pad] != null and not Siege.trap_on(s.back[pad]))
+	ok("a Trap is set", pad >= 0 and s.back[pad] != null and not Fx.trap_on(s.back[pad]))
 	var left: float = s.back[pad].armAt
 	s.hand = [J.mix([s.deck[0], { "name": "False Floor", "uid": 9900.0 }])]
 	s.mana = 99.0
-	Siege.play(s, 0)
-	ok("False Floor: a Trap activates sooner", Siege.trap_on(s.back[pad]) or s.back[pad].armAt < left)
+	CardPlay.play(s, 0)
+	ok("False Floor: a Trap activates sooner", Fx.trap_on(s.back[pad]) or s.back[pad].armAt < left)
 	s = led("tallow", 0.0, 1)
 	pad = put(s, "Spike Pit")
 	s.hand = [J.mix([s.deck[0], { "name": "Tripwire", "uid": 9901.0 }])]
 	s.mana = 99.0
-	ok("Tripwire goes on a Trap", Siege.play(s, 0, float(pad)))
-	ok("and it activates at once", Siege.trap_on(s.back[pad]))
+	ok("Tripwire goes on a Trap", CardPlay.play(s, 0, float(pad)))
+	ok("and it activates at once", Fx.trap_on(s.back[pad]))
 
 
 ## What a hero carries: spells are cast with the hero's own mana, equips work for the hero.

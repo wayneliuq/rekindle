@@ -15,7 +15,7 @@ static var _tag := RegEx.create_from_string("\\[[^\\]]*\\]")
 
 
 static func small(name: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
-	var c := CardFace.new()
+	var c := new()
 	c.set_width(width)
 	c.show_card({ "name": name, "cost": cost, "chips": chips, "imbued": imbued })
 	return c

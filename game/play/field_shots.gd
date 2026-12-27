@@ -90,7 +90,7 @@ func shoot(ev: Dictionary, flight: float) -> void:
 	Sound.play(own.get("sound", kind))
 	if kind in ["ring", "blade"]:  # all around the turret
 		var at := f.pad_art(ev.slot)
-		var r := f.reach(Siege.reach_t(s, t))
+		var r := f.reach(Reach.reach_t(s, t))
 		launch(ev, { "kind": kind, "from": at, "to": to, "life": r.x / pace, "pace": pace, "way": "around", "r": r })
 		f.effects.marks.append({ "kind": "ring", "grows": true, "at": at, "r": r, "t": 0.0, "life": r.x / pace, "c": own.get("hue", Look.PAPER) })
 	else:

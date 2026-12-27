@@ -17,7 +17,7 @@ var _foil: Foil
 
 
 static func small(id_: String, rank_: int, width := 250.0, down_ := false) -> HeroCard:
-	var c := HeroCard.new()
+	var c := new()
 	c.id = id_
 	c.rank = rank_
 	c.down = down_

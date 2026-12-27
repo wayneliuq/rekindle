@@ -56,7 +56,7 @@ static func rank_line(s: Dictionary, name: String, rank: float) -> String:
 
 
 static func rank_of(s: Dictionary, name: String) -> float:
-	return Siege.rank_in(s, name)
+	return Fx.rank_in(s, name)
 
 
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
@@ -65,13 +65,13 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 	if not _number: boot()
 	var fx = Cards.FX.get(name)
 	var trap: bool = J.g(fx, "k") == "fort"
-	var k: float = 1.0 if trap else Siege.text_scale(s, name, pad)
+	var k: float = 1.0 if trap else Show.text_scale(s, name, pad)
 	var out := ""
 	var at := 0
 	for m in _number.search_all(text):
 		var n := float(m.get_string(1).replace(",", ""))
 		var v: float
-		if trap: v = Siege.trap_damage(s, name, pad)
+		if trap: v = Show.trap_damage(s, name, pad)
 		elif n == Num.N.fountainDmg and J.g(fx, "fountain"): v = n * s.mult
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))
@@ -155,39 +155,39 @@ static func tempers(s: Dictionary, name: String) -> Array:
 ## The numbers a card shows, as they land now, from the same rules the battle uses. `c` is the card itself where there is one: an imbued card has numbers of its own.
 static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if c: return Imbue.read(c, func(): return chips(s, name, pad))
-	var fx = Siege.fx_of(s, name)
+	var fx = Fx.of(s, name)
 	if fx.is_empty(): return []
 	if fx.k == "turret" or fx.k == "fort":
 		var built = J.g(J.g(J.nn(J.at(s.slots, pad), J.at(s.back, pad)), "card"), "name") if pad >= 0.0 else null
-		var n = Siege.pad_numbers(s, pad) if built == name else Siege.card_numbers(s, name)
+		var n = Show.pad_numbers(s, pad) if built == name else Show.card_numbers(s, name)
 		if n == null: return []
 		if n.k == "turret": return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
-		if not Siege.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Siege.arm_of(s, name))))
+		if not Fx.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Board.arm_of(s, name))))
 		out.append(_chip("timer", waves(n.dur)))
 		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * s.mult)))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
-	var pow_: float = Siege.card_pow(s, name) * Siege.shown_x(name)
+	var pow_: float = Fx.card_pow(s, name) * Show.shown_x(name)
 	if fx.k == "equip":
-		var a: Dictionary = Siege.equip_adds(fx, pow_)
+		var a: Dictionary = Reach.equip_adds(fx, pow_)
 		var out := []
 		if J.t(a.get("dmg")): out.append(_chip("damage", "×%s" % snappedf(1.0 + a.dmg, 0.01)))
 		if J.t(a.get("rate")): out.append(_chip("call-wave", "+%d%%" % roundi(a.rate * 100.0)))
 		if J.t(fx.get("pierce")): out.append(_chip("pierce", J.s(fx.pierce)))
 		return out.slice(0, 2) + _statuses(a.get("on"))
 	var out := []
-	var hit := func(base: float) -> String: return Look.short(Siege.spell_hit(s, name, base))
+	var hit := func(base: float) -> String: return Look.short(Show.spell_hit(s, name, base))
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
-	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Siege.mustered(s)))))
+	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Spells.mustered(s)))))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
 	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn) + "×"))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
 	if fx.get("field"): out.append(_chip("timer", J.s(J.nn(fx.get("fieldW"), Num.N.fieldWaves))))
-	if Siege.spell_aim(name) == "area": out.append(_chip("range", "%.1f" % (Siege.aim_radius(s, name) / Num.N.rangeUnit)))
-	return out.slice(0, 2) + _statuses(Siege.spell_on(s, name))
+	if Aim.spell_aim(name) == "area": out.append(_chip("range", "%.1f" % (Aim.aim_radius(s, name) / Num.N.rangeUnit)))
+	return out.slice(0, 2) + _statuses(Show.spell_on(s, name))
 
 
 ## How many waves something lasts.

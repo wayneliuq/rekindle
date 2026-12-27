@@ -13,7 +13,7 @@ func ahead(to := 45.0, more := {}) -> Dictionary:
 ## A siege that skipped, with this very card imbued. `powers` need not be among those it was offered.
 func with(name: String, powers: Array, to := 45.0) -> Dictionary:
 	var s := ahead(to)
-	Siege.skip_ahead(s, to)
+	HeadStart.skip_ahead(s, to)
 	Imbue.fuse(s, s.sp.skip.relics.slice(0, s.sp.skip.take))
 	s.eff = Effects.fill_eff({})  # no relic changes what is measured
 	s.sp.heirs = []
@@ -27,11 +27,11 @@ func with(name: String, powers: Array, to := 45.0) -> Dictionary:
 
 
 func pads(s: Dictionary, name: String) -> Array:
-	return range(s.slots.size()).filter(func(i): return s.slots[i] == null and s.back[i] == null and Siege.fits(s, name, i))
+	return range(s.slots.size()).filter(func(i): return s.slots[i] == null and s.back[i] == null and Lane.fits(s, name, i))
 
 
 func add(s: Dictionary, name: String) -> int:
-	s.hand.append(Siege.inst(s, name))
+	s.hand.append(Fx.inst(s, name))
 	return s.hand.size() - 1
 
 
@@ -42,7 +42,7 @@ func next_wave(s: Dictionary) -> void:
 	s.queue.clear()
 	s.enemies.clear()
 	s.hand = s.hand.slice(-3)
-	Siege.call_wave(s)
+	Waves.call_wave(s)
 
 
 func go() -> void:
@@ -66,7 +66,7 @@ func choices() -> void:
 		var s := ahead(row[0])
 		ok("wave %d: the siege opens with a relic to choose" % row[0], s.sp.picks.size() == 1)
 		var said := Imbue.relics(s, row[0])
-		Siege.skip_ahead(s, row[0])
+		HeadStart.skip_ahead(s, row[0])
 		var w := Imbue.waiting(s)
 		ok("wave %d: %d relics become one, %d powers, three different cards" % [row[0], row[1], row[2]],
 			w.take == row[1] and said == row[1] and w.pick == row[2] and w.cards.size() == 3
@@ -90,7 +90,7 @@ func choices() -> void:
 		ok("it comes from the deck, and a second copy is one more", s.hand.size() + s.deck.size() + s.discard.size() == all + int("copy" in got))
 		ok("nothing else waits", not Imbue.waiting(s))
 	var plain := ahead(45.0, { "spoils": null })
-	ok("a castle that knows no spoils skips without them", Siege.skip_ahead(plain, 45.0) and not Imbue.waiting(plain) and Siege.call_wave(plain))
+	ok("a castle that knows no spoils skips without them", HeadStart.skip_ahead(plain, 45.0) and not Imbue.waiting(plain) and Waves.call_wave(plain))
 	# every card that may come up can use what it is offered
 	for realm in Cards.REALMS.size():
 		var names: Array = Cards.cards_in(realm + 1.0).map(func(c): return c.name)
@@ -113,55 +113,55 @@ func turrets() -> void:
 	var s := with("Archer Loft", ["level"])
 	var at: int = pads(s, "Archer Loft")[0]
 	var says: Array = Words.chips(s, "Archer Loft", -1.0, s.hand[0])
-	Siege.play(s, 0, at)
+	CardPlay.play(s, 0, at)
 	ok("2 levels higher, on top of the skip's own", s.slots[at].lvl == 3.0 + Num.N.aheadLevel)
 	s.slots[at].lvl = 3.0
 	ok("the numbers on the card are those on the map (%s)" % says[0].t, says[0].t == Words.chips(s, "Archer Loft", at)[0].t)
 	s = with("Archer Loft", ["far"])
-	var before: float = Siege.reach_of(s, "Archer Loft")
+	var before: float = Reach.reach_of(s, "Archer Loft")
 	says = Words.chips(s, "Archer Loft", -1.0, s.hand[0])
-	Siege.play(s, 0, at)
-	ok("3 more range, also on the card", Siege.reach_at(s, at) == before + 3.0 * Num.N.rangeUnit and says[1].t == Words.chips(s, "Archer Loft", at)[1].t)
+	CardPlay.play(s, 0, at)
+	ok("3 more range, also on the card", Reach.reach_at(s, at) == before + 3.0 * Num.N.rangeUnit and says[1].t == Words.chips(s, "Archer Loft", at)[1].t)
 	s = with("Archer Loft", ["rally"])
-	Siege.play(s, 0, at)
+	CardPlay.play(s, 0, at)
 	var by: Array = pads(s, "Archer Loft")
-	var far := func(pad): return RealmMap.gap(Siege.pad_at(s, pad), Siege.pad_at(s, at), Num.N.laneWidth)
+	var far := func(pad): return RealmMap.gap(Lane.pad_at(s, pad), Lane.pad_at(s, at), Num.N.laneWidth)
 	by.sort_custom(func(a, b): return far.call(a) < far.call(b))
-	Siege.play(s, add(s, "Archer Loft"), by[0])
-	var fast: float = Siege.tower_calc(s, by[0]).rate
-	var own: float = Siege.tower_calc(s, at).rate
+	CardPlay.play(s, add(s, "Archer Loft"), by[0])
+	var fast: float = Turrets.tower_calc(s, by[0]).rate
+	var own: float = Turrets.tower_calc(s, at).rate
 	s.slots[at].card.imb.p = ["copy"]
-	ok("a turret in range attacks 20%% faster (%s, %s)" % [fast, Siege.tower_calc(s, by[0]).rate], absf(fast / Siege.tower_calc(s, by[0]).rate - 1.2) < 0.001)
-	ok("not the turret itself", own == Siege.tower_calc(s, at).rate)
+	ok("a turret in range attacks 20%% faster (%s, %s)" % [fast, Turrets.tower_calc(s, by[0]).rate], absf(fast / Turrets.tower_calc(s, by[0]).rate - 1.2) < 0.001)
+	ok("not the turret itself", own == Turrets.tower_calc(s, at).rate)
 	s = with("Archer Loft", ["back"])
-	Siege.play(s, 0, at)
-	Siege.play(s, add(s, "Archer Loft"), at)
-	Siege.play(s, add(s, "Archer Loft"), at)
+	CardPlay.play(s, 0, at)
+	CardPlay.play(s, add(s, "Archer Loft"), at)
+	CardPlay.play(s, add(s, "Archer Loft"), at)
 	var lvl: float = s.slots[at].lvl
 	var uid: float = s.slots[at].card.uid
 	few(s)
-	Siege.fall_pad(s, at)
+	Board.fall_pad(s, at)
 	ok("a fallen turret is gone until the next wave", s.slots[at] == null and not s.hand.any(func(c): return c.uid == uid))
 	next_wave(s)
 	var i := int(J.find_ix(s.hand, func(c): return c.uid == uid))
 	ok("then it is back in the hand", i >= 0)
 	s.mana = 99.0
-	Siege.play(s, i, at)
+	CardPlay.play(s, i, at)
 	ok("at the same level (%s)" % lvl, s.slots[at].lvl == lvl)
-	Siege.clear_tower(s, at)
+	Board.clear_tower(s, at)
 	next_wave(s)
 	ok("replaced, it does not come back", not s.hand.any(func(c): return c.uid == uid))
 	s = with("Archer Loft", ["copy"])
 	ok("two copies, both as strong", s.hand.size() == 2 and s.hand[0].uid != s.hand[1].uid and s.hand.all(func(c): return c.fpow == 2.0 and c.imb))
-	Siege.play(s, 0, at)
-	var one: float = Siege.tower_dps(s, at)
+	CardPlay.play(s, 0, at)
+	var one: float = Turrets.tower_dps(s, at)
 	s.slots[at].card.pow = 1.0
-	ok("twice as strong", absf(one / Siege.tower_dps(s, at) - 2.0) < 0.001)
+	ok("twice as strong", absf(one / Turrets.tower_dps(s, at) - 2.0) < 0.001)
 	# onto a turret that stands
 	s = with("Archer Loft", ["level"])
-	Siege.play(s, add(s, "Archer Loft"), at)
+	CardPlay.play(s, add(s, "Archer Loft"), at)
 	var was: float = s.slots[at].lvl
-	Siege.play(s, 0, at)
+	CardPlay.play(s, 0, at)
 	ok("on a turret that stands: 3 levels, its strength and its powers",
 		s.slots[at].lvl == was + 3.0 and s.slots[at].card.pow == 2.0 and Imbue.on(s.slots[at]) != null)
 	Evo.evolve(s, at, 0)
@@ -174,7 +174,7 @@ func spells() -> void:
 	var c: Dictionary = s.hand[0]
 	ok("two casts a wave after this skip", c.imb.n == 2.0)
 	var e: Dictionary = few(s, 1)[0]
-	var p := Siege.ep(s, e)
+	var p := Lane.ep(s, e)
 	var hit := func(card: Dictionary) -> float:
 		s.hand = [card]
 		s.mana = 9.0
@@ -183,9 +183,9 @@ func spells() -> void:
 		s.firstSpellW = s.wave
 		s.chainDrawW = s.wave
 		var hp: float = e.hp
-		Siege.play(s, 0, -1.0, p)
+		CardPlay.play(s, 0, -1.0, p)
 		return hp - e.hp
-	var plain: float = hit.call(Siege.inst(s, "Riptide"))
+	var plain: float = hit.call(Fx.inst(s, "Riptide"))
 	e.hp = 1e12
 	var mine: float = hit.call(c)
 	ok("cast again at half strength: 2x, then 1x (%.2f)" % (mine / plain), absf(mine / plain - 3.0) < 0.2)
@@ -198,19 +198,19 @@ func spells() -> void:
 	few(s, 1)
 	s.hand = [c]
 	s.mana = 9.0
-	Siege.play(s, 0, -1.0, Siege.ep(s, s.enemies[0]))
+	CardPlay.play(s, 0, -1.0, Lane.ep(s, s.enemies[0]))
 	ok("with two casts again", s.hand.has(c))
 	s = with("Tidal Volley", ["cheap", "wide"])
 	c = s.hand[0]
-	ok("costs 1", Siege.cost_of(s, c) == 1.0)
+	ok("costs 1", Piles.cost_of(s, c) == 1.0)
 	c = J.mix([c, { "imb": { "p": ["cheap"], "n": 1.0 } }])
-	var r: float = Siege.aim_radius(s, "Tidal Volley")
-	ok("half as much range again, on the map and on the card", Imbue.read(s.hand[0], func(): return Siege.aim_radius(s, "Tidal Volley")) == r * 1.5)
+	var r: float = Aim.aim_radius(s, "Tidal Volley")
+	ok("half as much range again, on the map and on the card", Imbue.read(s.hand[0], func(): return Aim.aim_radius(s, "Tidal Volley")) == r * 1.5)
 	few(s, 1)
 	s.fx = []
 	s.hand = [J.mix([c, { "imb": { "p": ["wide"], "n": 1.0 } }])]
 	s.mana = 9.0
-	Siege.play(s, 0, -1.0, Siege.ep(s, s.enemies[0]))
+	CardPlay.play(s, 0, -1.0, Lane.ep(s, s.enemies[0]))
 	var circle = J.find(s.fx, func(f): return f.e == "aim")
 	ok("and where it lands", circle != null and absf(circle.r - r * 1.5) < 0.01)
 	# no endless loop: as many spells as can be, all mana in the world
@@ -220,7 +220,7 @@ func spells() -> void:
 	for k in 500:
 		s.mana = 99.0
 		var i := int(J.find_ix(s.hand, func(x): return x.get("imb")))
-		if i < 0 or not Siege.play(s, i, -1.0, Siege.ep(s, s.enemies[0])): break
+		if i < 0 or not CardPlay.play(s, i, -1.0, Lane.ep(s, s.enemies[0])): break
 		casts += 1
 	ok("no endless loop: %d casts with all the mana in the world" % casts, casts == 6)
 
@@ -230,55 +230,55 @@ func traps() -> void:
 	var s := with("Spike Pit", ["broad", "drag"])
 	var at: int = pads(s, "Spike Pit")[0]
 	ok("the card says it lasts", Words.chips(s, "Spike Pit", -1.0, s.hand[0]).any(func(c): return c.t == "∞"))
-	Siege.play(s, 0, at)
+	CardPlay.play(s, 0, at)
 	var f: Dictionary = s.back[at]
-	ok("half as much range again", Siege.trap_reach_of(s, f) == Num.N.trapReach * 1.5)
-	for k in 40: Siege.traps_age(s)
+	ok("half as much range again", Reach.trap_reach_of(s, f) == Num.N.trapReach * 1.5)
+	for k in 40: Board.traps_age(s)
 	ok("still there after 40 waves", s.back[at] != null and Imbue.lasts(s.back[at]))
 	var e: Dictionary = few(s, 1)[0]
-	var road := Siege.pad_at(s, at)
+	var road := Lane.pad_at(s, at)
 	e.y = 90.0
 	for k in 900:
 		e.y -= 0.1
-		if RealmMap.gap(Siege.ep(s, e), road, Num.N.laneWidth) < 5.0: break
+		if RealmMap.gap(Lane.ep(s, e), road, Num.N.laneWidth) < 5.0: break
 	Siege.step(s)
-	ok("an enemy in range has Drag (%s)" % Siege.stacks(s, e, "drag"), Siege.stacks(s, e, "drag") >= 1.0)
-	Siege.play(s, add(s, "Spike Pit"), at)
+	ok("an enemy in range has Drag (%s)" % Hurt.stacks(s, e, "drag"), Hurt.stacks(s, e, "drag") >= 1.0)
+	CardPlay.play(s, add(s, "Spike Pit"), at)
 	ok("a level more does not end it", Imbue.lasts(s.back[at]))
 	s = with("Spike Pit", ["soon"])
 	at = pads(s, "Spike Pit")[0]
 	few(s, 1)
 	s.mana = 99.0
 	var to: int = pads(s, "Harpoon Pit")[1]
-	Siege.play(s, add(s, "Harpoon Pit"), to)
-	var wait: float = Siege.waves_to_go(s, s.back[to])
-	Siege.play(s, J.find_ix(s.hand, func(c): return c.get("imb")), at)
-	ok("other Traps activate a wave sooner (%s, then %s)" % [wait, Siege.waves_to_go(s, s.back[to])], Siege.waves_to_go(s, s.back[to]) == wait - 1.0)
-	ok("not the Trap itself", Siege.waves_to_go(s, s.back[at]) == Siege.arm_of(s, "Spike Pit"))
+	CardPlay.play(s, add(s, "Harpoon Pit"), to)
+	var wait: float = Board.waves_to_go(s, s.back[to])
+	CardPlay.play(s, J.find_ix(s.hand, func(c): return c.get("imb")), at)
+	ok("other Traps activate a wave sooner (%s, then %s)" % [wait, Board.waves_to_go(s, s.back[to])], Board.waves_to_go(s, s.back[to]) == wait - 1.0)
+	ok("not the Trap itself", Board.waves_to_go(s, s.back[at]) == Board.arm_of(s, "Spike Pit"))
 	for k in int(wait) - 2: next_wave(s)
-	ok("not at once", not Siege.trap_on(s.back[to]))
+	ok("not at once", not Fx.trap_on(s.back[to]))
 	next_wave(s)
-	ok("and really do", Siege.trap_on(s.back[to]))
+	ok("and really do", Fx.trap_on(s.back[to]))
 
 
 # ---------------- saves and bots ----------------
 func saved() -> void:
 	var s := ahead(88.0)
-	Siege.skip_ahead(s, 88.0)
-	var again = Siege.load_siege(Siege.save_siege(s))
+	HeadStart.skip_ahead(s, 88.0)
+	var again = SiegeSave.read(SiegeSave.write(s))
 	ok("a save keeps what waits",
 		Imbue.waiting(again).keys().all(func(k): return str(Imbue.waiting(again)[k]).replace(".0", "") == str(Imbue.waiting(s)[k]).replace(".0", "")))
 	Imbue.fuse(again, Imbue.waiting(again).relics.slice(0, 3))
-	again = Siege.load_siege(Siege.save_siege(again))
+	again = SiegeSave.read(SiegeSave.write(again))
 	var w := Imbue.waiting(again)
 	ok("also between the relics and the card",
 		w.relics.is_empty() and Imbue.listed(again).size() == 1 and Imbue.imbue(again, 0, w.cards[0].powers.slice(0, w.pick)))
-	again = Siege.load_siege(Siege.save_siege(again))
+	again = SiegeSave.read(SiegeSave.write(again))
 	var c: Dictionary = J.find(again.hand, func(x): return x.get("imb"))
 	ok("and the imbued card", c != null and c.imb.p.size() == 3 and c.fpow == Imbue.strength(88.0) and again.sp.imbued)
 	s = ahead(45.0)
-	Siege.skip_ahead(s, 45.0)
-	ok("a wave called without choosing chooses", Siege.call_wave(s) or Siege.over_hand(s) > 0.0)
+	HeadStart.skip_ahead(s, 45.0)
+	ok("a wave called without choosing chooses", Waves.call_wave(s) or Piles.over_hand(s) > 0.0)
 	ok("so nothing is lost", s.sp.imbued and s.sp.heirs.size() == 2)
 
 
@@ -286,18 +286,18 @@ func bots() -> void:
 	for k in 12:
 		var to: float = [12.0, 28.0, 45.0, 88.0][k % 4]
 		var s := ahead(to, { "seed": 40.0 + k, "level": to * 0.6, "hero": true, "autoplay": true, "deck": Cards.STARTER_DECK })
-		Siege.skip_ahead(s, to)
+		HeadStart.skip_ahead(s, to)
 		if k % 2: Imbue.refresh(s)
-		if k % 3 == 0: s = Siege.load_siege(Siege.save_siege(s))
+		if k % 3 == 0: s = SiegeSave.read(SiegeSave.write(s))
 		var t := 0.0
 		while not s.over and s.t < 400.0:
 			Siege.step(s)
 			if s.t < t: continue
 			t = s.t + 1.5
-			Siege.bot_think(s)
-			Siege.trim_hand(s)
+			Bot.think(s)
+			CardPlay.trim_hand(s)
 			while J.at(s.sp.picks, 0) != null: if not Spoils.auto_pick(s): Spoils.take_pick(s, 0.0, -1.0)
-			if Siege.field_clear(s): Siege.call_wave(s)
+			if Lane.field_clear(s): Waves.call_wave(s)
 			s.fx.clear()
 		var uids: Array = J.cat([s.hand, s.deck, s.discard]).map(func(c): return c.uid)
 		ok("a siege from wave %d plays on (wave %d), no card twice" % [to, s.wave],
