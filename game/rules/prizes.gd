@@ -14,8 +14,8 @@ const MARKS := [
 ]
 const CARRY := 3  ## relics that come along at once
 const FIRST := 8  ## relics that can be won before any are open in Spoils
-## No use from the first wave on: without a new card each wave a siege ends far sooner, and with the Crown no easy wave could be skipped.
-const NEVER := ["hungry", "sunken"]
+## No use from the first wave on: without a new card each wave a siege ends far sooner.
+const NEVER := ["hungry"]
 
 
 static func fresh() -> Dictionary:

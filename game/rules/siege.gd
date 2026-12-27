@@ -326,6 +326,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	_hero_acts(s, dt)
 	if s.trapsArmed: for pair in Traps.at_work(s): Traps.spring(s, pair[0], pair[1])
 	Traps.run(s, dt)
+	Board.raise_walls(s)
 	Hurt.source(s, "turret")
 	Enemies.watch_walk(s, dt)
 	Turrets.run(s, dt)

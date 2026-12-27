@@ -72,8 +72,6 @@ static func new_dynasty() -> Dictionary:
 		"perks": [],
 		"titles": [],
 		"title": "",
-		"looks": [],
-		"look": "",
 		"foeSense": [],
 		"missions": Missions.fresh(),
 		"houses": [],

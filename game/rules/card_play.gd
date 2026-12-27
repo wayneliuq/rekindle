@@ -72,7 +72,10 @@ static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 
 ## What waited for the next card is used up, and what this one leaves for the card after it starts to wait.
 static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
-	s.sp.freeNext = false
+	if not Fx.is_x(c):  # an All-in card spends all mana whatever it costs, so what makes a card free waits for the next one
+		s.sp.freeNext = false
+		s.sp.cardWave = s.wave
+		if fx.k == "spell" and s.eff.firstSpellFree: s.spell0 = true
 	if s.stoke > 0.0:
 		s.stoke = 0.0
 		s.fx.append({ "e": "stoke" })
@@ -88,7 +91,6 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	if fx.k == "turret":
 		s.nextTurretDisc = 0.0
 		s.sp.towerWave = s.wave
-	if fx.k == "spell" and s.eff.firstSpellFree: s.spell0 = true
 	if fx.k != "turret" and fx.k != "spell": return
 	if s.sk.get("Two Banners") and s.lastKind and fx.k != s.lastKind: s.nextDisc += 1.0
 	s.lastKind = fx.k
