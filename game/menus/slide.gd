@@ -4,12 +4,12 @@ extends Control
 
 signal moved(to: float)
 
-var steps := 3.0
-var at := 0.0
+var steps: float
+var at: float
 var _down := false
 
 
-func _init(now := 0.0, most := 3.0) -> void:
+func _init(now: float, most: float) -> void:
 	at = now
 	steps = most
 	custom_minimum_size = Vector2(480, 96)

@@ -95,6 +95,10 @@ func card_texts() -> Dictionary:
 	return out
 
 
+## Sentences a keyword needs more than once, because each belongs to another part of the explanation.
+const SAID_AGAIN := { "Reaction": ["At most once every 6s"] }
+
+
 func keywords() -> void:
 	Words.boot()
 	var on := {}
@@ -119,6 +123,11 @@ func keywords() -> void:
 	var count := 0
 	var about := {}
 	for k in J.data("keywords.json"):
+		var said := {}
+		for part in (k.meaning + (Words.STACKS if k.get("stacks") else "")).split(". ", false):
+			var line: String = part.trim_suffix(".").strip_edges()
+			ok("%s says twice: %s" % [k.word, line], not said.has(line) or line in SAID_AGAIN.get(k.word, []))
+			said[line] = true
 		if k.get("trait") or k.get("type"): continue
 		count += 1
 		ok("%s is on %d cards, %d is the least" % [k.word, on.get(k.word, 0), LEAST], k.get("system") or on.get(k.word, 0) >= LEAST)

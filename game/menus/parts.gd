@@ -33,6 +33,35 @@ static func middle(c: Control) -> Control:
 	return c
 
 
+## A row that slides sideways, `tall` high.
+static func strip(tall: float) -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	s.scroll_deadzone = 16
+	s.custom_minimum_size.y = tall
+	return s
+
+
+## Puts `inside` over the whole of a button that has its own content, with room left at the sides.
+static func inside(b: Button, content: Control, left := 0.0, right := left) -> Button:
+	b.add_child(content)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.offset_left = left
+	content.offset_right = -right
+	return b
+
+
+## A question with one way back and one way on.
+static func ask(pop: Sheet, title_: String, words: String, yes: String, act: Callable, size := 80, color := Look.GOLD) -> void:
+	pop.page(true, false, 0.72, false)
+	pop.head(title_, size, color)
+	pop.say(words, 40)
+	pop.row([Look.button("Not now", pop.close), Look.button(yes, func():
+		pop.close()
+		act.call())])
+
+
 ## A framed box around `inside`.
 static func plate(inside: Control, edge := Color.TRANSPARENT, fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()

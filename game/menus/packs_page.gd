@@ -1,12 +1,11 @@
 class_name PacksPage
-extends RefCounted
+extends CastlePage
 ## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a tap on its cards
-## shows every card a pack can hold with its chance per draw.
+## shows every card a pack can hold with its chance per draw. `part` is the pack or the hero that is open.
 
 const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c"), "deep-seam": Color("a9d3f2") }
 const RARITY := { "Rare": Color("f1c56c"), "Uncommon": Color("9db4ff"), "Common": Color("cfd8dc") }
 
-var part := ""  ## the open pack
 var _drawn := []  ## what was just drawn
 var _count := 0
 var _from_shelf := false  ## bought without looking inside, so Done goes back to the shelf
@@ -19,7 +18,7 @@ func enter(_c: Castle) -> void:
 
 func tick(c: Castle) -> void:
 	if is_instance_valid(_left): _left.text = _next_offer()
-	if part == "" and Meta.day_key(J.now()) != J.g(c.d.meta.offer, "day"): c.refresh()
+	if part == "" and J.day(J.now()) != J.g(c.d.meta.offer, "day"): c.refresh()
 
 
 func build(c: Castle, box: VBoxContainer) -> void:
@@ -30,7 +29,7 @@ func build(c: Castle, box: VBoxContainer) -> void:
 
 
 static func _have(c: Castle, name: String) -> float:
-	return J.nn(c.d.meta.owned.get(name), 0.0)
+	return Meta.owned(c.d.meta, name)
 
 
 static func _pct(x: float, digits := 0) -> String:
@@ -43,33 +42,41 @@ func _shelf(c: Castle, box: VBoxContainer) -> void:
 	var packs: Array = Meta.themes_for(m)
 	packs.reverse()
 	var shelf := Parts.line([], 20)
-	for t in packs:
-		var pool: Array = Meta.theme_pool(t.id, m.realms)
-		var found := pool.filter(func(x): return _have(c, x.name) > 0.0).size()
-		var b := PanelContainer.new()
-		b.add_theme_stylebox_override("panel", Look.box(Color(COLOR[t.id].darkened(0.78), 0.96), Color.TRANSPARENT, 0, 28, 20))
-		var v := Parts.column(14)
-		v.add_child(_best(c, pool, t.id))
-		var name := Look.label(t.name, 50, COLOR[t.id], Look.title)
-		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		name.custom_minimum_size.y = 150
-		var count := Look.label("%d/%d" % [found, pool.size()], 36, Look.DIM, Look.bold)
-		for l in [name, count]:
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(l)
-		for buy in _prices(c, t.id): v.add_child(buy)
-		b.add_child(v)
-		shelf.add_child(Parts.grow(b))
+	for t in packs: shelf.add_child(Parts.grow(_wrapper(c, t)))
 	box.add_child(shelf)
 	if UnlockPage.shows(c.d):
 		var more := Parts.line([], 20)
 		for t in Meta.THEMES: if t.realm > Dynasty.FREE_REALMS: more.add_child(Parts.grow(UnlockPage.lock(t.name, c.play, COLOR[t.id])))
 		box.add_child(more)
 	if Dynasty.hero_arrived(c.d): _company(c, box)
+	_today(c, box)
+
+
+## One pack on the shelf: its best cards, how many of them are owned, and the prices.
+func _wrapper(c: Castle, t: Dictionary) -> Control:
+	var pool: Array = Meta.theme_pool(t.id, c.d.meta.realms)
+	var found := pool.filter(func(x): return _have(c, x.name) > 0.0).size()
+	var b := PanelContainer.new()
+	b.add_theme_stylebox_override("panel", Look.box(Color(COLOR[t.id].darkened(0.78), 0.96), Color.TRANSPARENT, 0, 28, 20))
+	var v := Parts.column(14)
+	v.add_child(_best(c, pool, t.id))
+	var name := Look.label(t.name, 50, COLOR[t.id], Look.title)
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name.custom_minimum_size.y = 150
+	var count := Look.label("%d/%d" % [found, pool.size()], 36, Look.DIM, Look.bold)
+	for l in [name, count]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	for buy in _prices(c, t.id): v.add_child(buy)
+	b.add_child(v)
+	return b
+
+
+func _today(c: Castle, box: VBoxContainer) -> void:
 	_left = Look.label(_next_offer(), 34, Look.DIM)
 	box.add_child(Parts.line([Parts.grow(Look.label("Today's offer", 56, Look.GOLD, Look.title)), Parts.middle(Look.icon("timer", 38)), Parts.middle(_left)], 10))
-	var offer: Dictionary = Meta.refresh_offer(m, J.now())
+	var offer: Dictionary = Meta.refresh_offer(c.d.meta, J.now())
 	var grid := Parts.grid()
 	for i in offer.cards.size():
 		var o: Dictionary = offer.cards[i]
@@ -105,17 +112,13 @@ func _hire(c: Castle, id: String, size: int) -> Button:
 		return shut
 	var words := [("Buy  " if not joined else "+8 cards  ") if size > 36 else "", J.loc(price), "@embers"].filter(func(w): return w != "")
 	var hire := func():
-		if not c.pay(price): return
-		Meta.buy_hero(m, id)
+		if not Meta.hire(c.d, id): return
 		Prefs.buzz(25)
 		Sound.play("rare")
 		c.changed()
 	# without the full game only one can join, so that choice is asked about once more
-	var b := Look.deal(words, hire if joined or Dynasty.full else func():
-		c.pop.page(true, false, 0.72, false)
-		c.pop.head("Choose %s?" % Words.hero(id).name, 80)
-		c.pop.say("One of these heroes can join you in the free game, for good. The full game opens all of them.", 40)
-		c.pop.row([Look.button("Not now", c.pop.close), Look.button("Choose", func(): c.pop.close(); hire.call())]), true, size)
+	var ask := Parts.ask.bind(c.pop, "Choose %s?" % Words.hero(id).name, "One of these heroes can join you in the free game, for good. The full game opens all of them.", "Choose", hire)
+	var b := Look.deal(words, hire if joined or Dynasty.full else ask, true, size)
 	b.custom_minimum_size.y = 92 if size == 36 else 130
 	return Look.off(b, c.d.embers < price)
 
@@ -188,10 +191,7 @@ func _face(c: Castle, name: String) -> CardFace:
 
 
 func _buy(c: Castle, i: int) -> void:
-	var o: Dictionary = c.d.meta.offer.cards[i]
-	if o.sold or not c.pay(o.price): return
-	o.sold = true
-	Meta.add_card(c.d.meta, o.name)
+	if not Meta.buy_offer(c.d, i): return
 	Prefs.buzz(20)
 	Sound.play("coins")
 	c.changed()
@@ -272,24 +272,13 @@ func _title(c: Castle, words: String, right: String, back: Callable) -> Control:
 
 
 func _open(c: Castle, n: int, id: String) -> void:
-	var m: Dictionary = c.d.meta
-	var first: bool = m.freePack
-	var paid: bool = not first and not m.wonPacks
-	if first: n = 1
-	elif m.wonPacks: m.wonPacks -= n
-	elif not c.pay(Meta.pack_price(m, float(n))): return
-	m.freePack = false
-	_drawn = []
+	var drawn := Meta.open_packs(c.d, id, n, J.now())
+	if not drawn: return
+	_drawn = drawn
+	_count = int(drawn.size() / Meta.PACK_SIZE)
 	_from_shelf = part == ""
 	part = id
-	for i in n:
-		if m.rarePacks and not first and not paid:  # a pack from an Omen holds a sure Rare
-			m.rarePacks -= 1.0
-			m.dry[part] = Meta.pity_rare(m)
-		_drawn += Meta.open_pack(m, part, J.u32(J.xor(J.now(), m.packs * 2654435761.0)), first)
-	_count = n
-	c.changed()
-	c._scroll.set_deferred("scroll_vertical", 0)
+	c.changed(0)
 	if Prefs.v.calm: Sound.play("rare" if _drawn.any(func(x): return Cards.CARD[x.name].rarity == "Rare") else "flip")
 	else: PackOpening.open(c, part, COLOR[part], _drawn)
 

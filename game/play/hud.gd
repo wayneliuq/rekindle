@@ -7,6 +7,7 @@ signal tapped(what: String)
 signal missed(at: Vector2)  ## a tap on the map
 
 const DOCK := 790.0  ## height of the part below the map
+const SIGHT := 3.0  ## cards of the deck that Second Sight shows
 
 var s: Dictionary
 var d: Dictionary
@@ -149,7 +150,7 @@ func _missions(at: Vector2) -> void:
 	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "missions")
 
 
-## Speed, autoplay and pause, over the sea where nothing happens. Spells that last sit on the other side.
+## Speed, autoplay and pause, over the sea where nothing happens. The Omen, powers to use and spells that last sit on the other side.
 func _side() -> void:
 	var x := size.x - 118.0
 	var y := 640.0
@@ -172,16 +173,39 @@ func _side() -> void:
 		if n: _t(r.position + Vector2(82, 60), n.trim_suffix("s"), 40, Look.GOLD if n in ["1", "0s"] else Look.PAPER, null, 1)
 		_put(r.grow(8), "omen")
 		y += 116.0
-	for l in s.lasting:
+	if s.sk.get("Fresh Orders"):
+		var ready := fresh_ready(s)
 		var r := Rect2(24, y, 104, 94)
-		var pic := Art.card(l.name)
-		draw_style_box(Look.box(Look.INK, Look.SEA, 3, 14), r.grow(3))
-		if pic: draw_texture_rect(pic, r, false)
-		draw_style_box(Look.box(Color(Look.INK, 0.85), Color.TRANSPARENT, 0, 10), Rect2(r.position + Vector2(26, 56), Vector2(78, 38)))
-		_i("timer", r.position + Vector2(30, 60), 30)
-		_t(r.position + Vector2(66, 87), J.s(Siege.waves_left(s, l)), 32)
-		_put(r.grow(8), "lasting:" + l.name)
+		draw_style_box(Look.box(Look.INK, Look.GOLD if ready else Look.SLATE, 3, 14), r.grow(3))
+		var shade := Color(1, 1, 1, 1.0 if ready else 0.35)
+		_i("rewind", r.position + Vector2(8, 3), 88, shade)
+		_i("cards", r.position + Vector2(33, 28), 38, shade)
+		_put(r.grow(8), "fresh")
 		y += 116.0
+	if s.lines.has("Second Sight") and s.deck:
+		var next := Siege.peek(s, SIGHT)
+		_tile(y, next[0].name, Look.GOLD, "cards", str(next.size()), "sight")
+		y += 116.0
+	for l in s.lasting:
+		_tile(y, l.name, Look.SEA, "timer", J.s(Siege.waves_left(s, l)), "lasting:" + l.name)
+		y += 116.0
+
+
+## A card's picture with a number in its corner.
+func _tile(y: float, card: String, rim: Color, icon: String, n: String, what: String) -> void:
+	var r := Rect2(24, y, 104, 94)
+	var pic := Art.card(card)
+	draw_style_box(Look.box(Look.INK, rim, 3, 14), r.grow(3))
+	if pic: draw_texture_rect(pic, r, false)
+	draw_style_box(Look.box(Color(Look.INK, 0.85), Color.TRANSPARENT, 0, 10), Rect2(r.position + Vector2(26, 56), Vector2(78, 38)))
+	_i(icon, r.position + Vector2(30, 60), 30)
+	_t(r.position + Vector2(66, 87), n, 32)
+	_put(r.grow(8), what)
+
+
+## Fresh Orders can be used once a wave, with cards in the hand.
+static func fresh_ready(s: Dictionary) -> bool:
+	return s.freshWave != s.wave and not s.over and not s.hand.is_empty()
 
 
 # ---------------- the dock: what you use each turn ----------------

@@ -9,6 +9,8 @@ var c: Castle
 var id := ""
 var fold := -1  ## the rank that is open, 0 = how the hero fights, -1 = none
 var _strip: ScrollContainer
+var _known := {}  ## the numbers of each hero that was looked at
+var _from: Dictionary  ## the siege they go with
 
 
 static func open(castle: Castle, hero: String) -> void:
@@ -47,8 +49,17 @@ func _here(hero: String) -> bool:
 	return Dynasty.heroes_open(c.d).has(hero)
 
 
-## Health, damage and the rest as they are now in a castle.
+## Health, damage and the rest as they are now in a castle. They only change with the castle's own numbers, and folding a rank open
+## builds the page again.
 func _numbers() -> Dictionary:
+	if not is_same(_from, c.next):
+		_from = c.next
+		_known = {}
+	if not _known.has(id): _known[id] = _count()
+	return _known[id]
+
+
+func _count() -> Dictionary:
 	var was: String = c.d.hero
 	c.d.hero = id
 	var s: Dictionary = c.play.new_siege()
@@ -66,16 +77,7 @@ func _build(r: int) -> void:
 	add_child(ground)
 	ground.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var high := clampf(size.y * 0.42, 700.0, 1150.0)
-	var pic := Control.new()
-	pic.size = Vector2(size.x, high)
-	pic.draw.connect(func():
-		var t := HeroCard.portrait(id)
-		var room := pic.size
-		pic.draw_texture_rect_region(t, Rect2(Vector2.ZERO, room), DeckTile.part(t, room, 0.1), Color.WHITE if here else Color(0.62, 0.62, 0.7))
-		var clear := Color(Look.INK, 0.0)
-		pic.draw_polygon([Vector2(0, room.y * 0.5), Vector2(room.x, room.y * 0.5), room, Vector2(0, room.y)], [clear, clear, Look.INK, Look.INK]))
-	pic.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(pic)
+	add_child(_picture(Vector2(size.x, high), here))
 	var all := Parts.column(22)
 	add_child(all)
 	all.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -96,20 +98,7 @@ func _build(r: int) -> void:
 	var box := Parts.column(22)
 	box.mouse_filter = MOUSE_FILTER_PASS
 	scroll.add_child(box)
-	var n := _numbers()
-	var stats := Parts.line([], 12)
-	var list := [["health", n.health, "Health"], ["mana", "1 in %ss" % J.s(n.mana), "Mana"]]
-	if n.damage != "0": list = [list[0], ["damage", n.damage, "Damage"], ["timer", "%ss" % J.s(n.every), "Per attack"], list[1]]
-	for x in list:
-		var v := Parts.column(0)
-		var top := Parts.line([Look.icon(x[0], 46), Look.label(x[1], 46, Look.PAPER, Look.bold)], 8)
-		top.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.add_child(top)
-		var l := Look.label(x[2], 32, Look.DIM)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(l)
-		stats.add_child(Parts.grow(v))
-	box.add_child(Parts.plate(stats))
+	box.add_child(_stats())
 	if here: box.add_child(_task(h, r))
 	else: box.add_child(Look.rich("[center]%s[/center]" % ("" if h.get("pack") else h.unlock), 38, Look.DIM))
 	var folds := Parts.column(10)
@@ -123,12 +112,46 @@ func _build(r: int) -> void:
 		act.size_flags_horizontal = SIZE_SHRINK_CENTER
 		act.custom_minimum_size.x = maxf(480.0, act.custom_minimum_size.x)
 		all.add_child(act)
+	add_child(_back())
+
+
+## The hero, fading into the page.
+func _picture(room: Vector2, here: bool) -> Control:
+	var pic := Control.new()
+	pic.size = room
+	pic.draw.connect(func():
+		var t := HeroCard.portrait(id)
+		pic.draw_texture_rect_region(t, Rect2(Vector2.ZERO, room), DeckTile.part(t, room, 0.1), Color.WHITE if here else Color(0.62, 0.62, 0.7))
+		var clear := Color(Look.INK, 0.0)
+		pic.draw_polygon([Vector2(0, room.y * 0.5), Vector2(room.x, room.y * 0.5), room, Vector2(0, room.y)], [clear, clear, Look.INK, Look.INK]))
+	pic.mouse_filter = MOUSE_FILTER_IGNORE
+	return pic
+
+
+func _stats() -> Control:
+	var n := _numbers()
+	var stats := Parts.line([], 12)
+	var list := [["health", n.health, "Health"], ["mana", "1 in %ss" % J.s(n.mana), "Mana"]]
+	if n.damage != "0": list = [list[0], ["damage", n.damage, "Damage"], ["timer", "%ss" % J.s(n.every), "Per attack"], list[1]]
+	for x in list:
+		var v := Parts.column(0)
+		var top := Parts.line([Look.icon(x[0], 46), Look.label(x[1], 46, Look.PAPER, Look.bold)], 8)
+		top.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(top)
+		var l := Look.label(x[2], 32, Look.DIM)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+		stats.add_child(Parts.grow(v))
+	return Parts.plate(stats)
+
+
+func _back() -> Button:
 	var back := Look.fill(Look.button("", leave), Color(Look.INK, 0.72), 30)
 	back.name = "Back"
 	back.position = Vector2(Look.EDGE, 120)
 	back.size = Vector2(110, 110)
 	back.draw.connect(func(): back.draw_polyline([Vector2(64, 32), Vector2(41, 55), Vector2(64, 78)], Look.PAPER, 8.0, true))
-	add_child(back)
+	return back
 
 
 ## What brings the next rank, and a daily mission that counts the same thing.
@@ -162,11 +185,7 @@ func _row(box: VBoxContainer, key: int, words: String, bright: bool, inside: Cal
 	if key: l.add_child(Look.label(str(key), 42, Look.GOLD if bright else Look.DIM, Look.bold))
 	l.add_child(Parts.grow(Look.label(words, 42, color, Look.bold)))
 	l.add_child(Look.label("−" if on else "+", 48, Look.DIM, Look.bold))
-	b.add_child(l)
-	l.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	l.offset_left = 28
-	l.offset_right = -28
-	box.add_child(b)
+	box.add_child(Parts.inside(b, l, 28))
 	if not on: return
 	for t in inside.call():
 		var m := MarginContainer.new()
@@ -178,10 +197,7 @@ func _row(box: VBoxContainer, key: int, words: String, bright: bool, inside: Cal
 
 ## All heroes: who joined first, then who can come. One a realm brings lies face down until then, and turns over once.
 func _others(slid: int) -> Control:
-	_strip = ScrollContainer.new()
-	_strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_strip.scroll_deadzone = 16
+	_strip = Parts.strip(264)
 	var row := Parts.line([], 18)
 	var here := Dynasty.heroes_open(c.d)
 	var rest: Array = J.data("heroes.json").map(func(h): return h.id).filter(func(x): return not here.has(x))
@@ -198,7 +214,6 @@ func _others(slid: int) -> Control:
 	for side in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + side, 10)
 	m.add_child(row)
 	_strip.add_child(m)
-	_strip.custom_minimum_size.y = 264
 	_to.call_deferred(slid, (here + rest).find(id))
 	return _strip
 

@@ -8,7 +8,6 @@
   "rarity": "Common",
   "starter": true,
   "stats": "8 dmg × 4/s = 32 DPS",
-  "role": "extender",
   "text": "Shots inflict Soak 1.",
   "lore": "Saltmarrow's old fire pump, from back when fire was the worst thing that came to the door.",
   "ranks": [
@@ -24,7 +23,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "14 dmg × 1/s = 14 DPS",
-  "role": "extender",
   "text": "Every 4s, enemies in range get Drag 2. Turrets and Traps in range deal +25% damage to Dragged enemies.",
   "lore": "It rang the fishing fleet home for two hundred years. In 982 the fleet finally answered.",
   "ranks": [
@@ -41,7 +39,6 @@
   "rarity": "Common",
   "starter": true,
   "stats": "16 dmg × 1.5/s = 24 DPS",
-  "role": "extender",
   "text": "Shots Splash and inflict Soak 1.",
   "lore": "Pulled off a harbour tug whose crew never came back for it. Nobody has asked where they went.",
   "ranks": [
@@ -58,7 +55,6 @@
   "rarity": "Common",
   "starter": true,
   "stats": "19 dmg × 1/s = 19 DPS",
-  "role": "reducer",
   "text": "When played: the most expensive card in your hand costs 1 less.",
   "lore": "Because of the complex mathematics needed, former professors run this tower from the inside.",
   "ranks": [
@@ -74,7 +70,6 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "15 DPS + 2 per water affinity",
-  "role": "scaler",
   "text": "+{2} damage/second for each Affinity.",
   "lore": "Built on the hull of an Alliance supply ship that never reached Mirac. The coral got there first.",
   "ranks": [
@@ -90,7 +85,6 @@
   "cost": 3,
   "rarity": "Rare",
   "stats": "24 dmg × 0.5/s = 12 DPS",
-  "role": "finisher",
   "text": "Shots Pierce all and inflict Soak 1. When played: a copy that costs 1 more is added to your deck. This siege only.",
   "lore": "Pleomane's first apprentice built it to hunt kindled whales for their oil. The whales are gone; the apprentice's work is not.",
   "ranks": [
@@ -106,7 +100,6 @@
   "cost": 5,
   "rarity": "Rare",
   "stats": "4 DPS per water affinity",
-  "role": "finisher",
   "text": "+{4} damage/second for each Affinity. Each Water Surge: every enemy takes {20} damage for each Affinity.",
   "lore": "A wedding gift from the Kings of Mirac to Vaelbrine in 931. The water still tastes faintly of copper.",
   "ranks": [
@@ -122,7 +115,6 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Aim. Every enemy in range takes {200} damage and gets Soak 1.",
   "lore": "The sea was never on anyone's side. For one wave, it is on yours.",
   "ranks": [
@@ -138,7 +130,6 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Aim. Every enemy in range takes {80} damage and is pulled back 15% of the path.",
   "lore": "Mothers on the Sunken Coast once warned their children off the rip. Now they point at it.",
   "ranks": [
@@ -154,7 +145,6 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "role": "reducer",
   "text": "Aim. Every enemy in range takes {90} damage and gets Drag 2. A random card in your hand that costs 2 or more costs 1 less.",
   "lore": "The tide goes out, and for once something else goes out with it.",
   "ranks": [
@@ -170,7 +160,6 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "role": "reducer",
   "text": "Every enemy takes {60} damage and gets Soak 1. Your next card costs 1 less.",
   "lore": "Saltmarrow paints over its old flood marks every spring. This year the painter needed a longer ladder.",
   "ranks": [
@@ -186,7 +175,6 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "role": "payoff",
   "text": "Aim. Every enemy in range takes {60} damage. Soaked enemies take triple.",
   "lore": "The drowned remember swimming. They don't remember how.",
   "ranks": [
@@ -202,7 +190,6 @@
   "cost": 3,
   "rarity": "Common",
   "starter": true,
-  "role": "payoff",
   "text": "Aim. Every enemy in range takes {50} damage, plus {70} for each Drag stack.",
   "lore": "Most of them have drowned before. It still seems to surprise them.",
   "ranks": [
@@ -218,7 +205,6 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Your fortress and turrets heal 8%, plus 2% for each Dragged enemy.",
   "lore": "The masons mix seawater into the mortar now. Fresh water is for drinking, and there isn't much.",
   "ranks": [
@@ -233,7 +219,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "reducer",
   "text": "Draw 2. Each Water card you draw costs 1 less.",
   "lore": "Children sent to comb the pools after a wave bring back coins, buttons, and once a wedding ring with a name inside.",
   "ranks": [
@@ -248,7 +233,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "consistency",
   "text": "Add a copy of the most expensive Water card in your hand to your deck. The copy lasts this siege. One use per siege.",
   "lore": "The holds share their springs by beacon code. Nobody shares the good ones.",
   "ranks": [
@@ -263,7 +247,6 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Aim. Every enemy in range takes {25} damage for each Affinity. Spends all your Affinity.",
   "lore": "Admiral Coyle's last beacon from Mirac, in 981, said only: 'Give them to the sea.' The sea took his fleet first.",
   "ranks": [
@@ -278,7 +261,6 @@
   "type": "Spell",
   "cost": "X",
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Spends all your ◆. Aim. Every enemy in range takes {35} damage/second and gets Soak 1. Lasts 5s for each ◆ spent.",
   "lore": "Pleomane learned to call storm clouds for their lightning. His last apprentice learned to keep the rain.",
   "ranks": [
@@ -294,7 +276,6 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Hits inflict Soak 1.",
   "lore": "Ground from bottle glass by a lens-maker who went blind doing it. He says he sees fine now.",
   "ranks": [
@@ -309,7 +290,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Pierce 3. The first enemy hit is pulled back 15% of the path.",
   "lore": "Whalers' gear from before the Long Siege, when the worst thing in the water was a whale.",
   "ranks": [
@@ -324,7 +304,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "reducer",
   "text": "Attacks 10% faster. When played: a random card in your hand that costs 2 or more costs 1 less. Fits turrets and Burst Traps.",
   "lore": "Salvaged from a mill that ran on kindled hands until the First Demand. The new crew has to be paid.",
   "ranks": [
@@ -339,7 +318,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "+30% damage to Dragged enemies, for this turret or Trap and all others in range.",
   "lore": "The drainage guild laid pipes under every road in Vaelbrine. Its ledgers call them sewers, for tax reasons.",
   "ranks": [
@@ -355,7 +333,6 @@
   "cost": 3,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 9 waves. Zone: enemies in range get Drag 3 and Soak 3, and take {42} damage/second. Swift enemies get double Drag.",
   "lore": "Saltmarrow's children used to swim in it. Nobody swims in it now.",
   "ranks": [
@@ -371,7 +348,6 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "role": "reducer",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,250} damage and is pulled back 15% of the path. With 6 or more enemies in range, deals double damage. When the Trap activates: your next turret costs 1 less.",
   "lore": "Built to save the low town from storms. In 983 the low town was given up to save the gate.",
   "ranks": [
@@ -386,7 +362,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "reducer",
   "text": "Lasts 12 waves. Each Surge: +2 ◆ (+1 ◆ for each extra level).",
   "lore": "Every hold kept rain for a dry year. After 981 they kept it for a long one.",
   "ranks": [
@@ -401,7 +376,6 @@
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Activates in 3 waves. Lasts 14 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health for each Affinity. When enemies break the Shield, the 6 closest enemies are pulled back 15% of the path.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
@@ -418,7 +392,6 @@
   "rarity": "Common",
   "starter": true,
   "stats": "11 dmg × 4/s = 44 DPS",
-  "role": "extender",
   "text": "Fires 4 arrows/second.",
   "lore": "The militia drills on the cliffs every dawn. Attendance has never been better.",
   "ranks": [
@@ -434,7 +407,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "24 dmg × 1/s = 24 DPS",
-  "role": "extender",
   "text": "Shots Pierce 3.",
   "lore": "The masons swear they built it for whales. The whales stopped coming in 982, and so did the questions.",
   "ranks": [
@@ -450,7 +422,6 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "36 dmg × 0.75/s = 27 DPS",
-  "role": "extender",
   "text": "Shots Splash.",
   "lore": "Throws whatever the masons leave lying around, which since 983 includes most of the old town.",
   "ranks": [
@@ -466,7 +437,6 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "80 dmg × 0.5/s = 40 DPS",
-  "role": "extender",
   "text": "Shots have a 60% bigger Splash.",
   "lore": "Built for the Alliance's march on Mirac and left behind as too slow. It has had three years to catch up.",
   "ranks": [
@@ -482,7 +452,6 @@
   "cost": 3,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Aim. For 10s, every enemy in range takes {30} damage/second.",
   "lore": "Every household owes the walls twelve arrows a week. Saltmarrow's fletchers have not slept since 983.",
   "ranks": [
@@ -497,7 +466,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Your fortress and turrets heal 15%.",
   "lore": "Mortar, stone and a lot of shouting. The shouting is the only part not rationed.",
   "ranks": [
@@ -512,7 +480,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "consistency",
   "text": "Draw 2, then discard the cheapest card in your hand.",
   "lore": "Most of it is useful. The rest is about gulls, and lately the gulls are worth hearing about.",
   "ranks": [
@@ -527,7 +494,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "consistency",
   "text": "Add a copy of the most expensive card in your hand to your deck. The copy lasts this siege. One use per siege.",
   "lore": "He kept the Alliance's books in the war, and a second set for himself. Both have come in useful.",
   "ranks": [
@@ -542,7 +508,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "All turrets fire 50% faster for 30s.",
   "lore": "Blown at Hollin Ford, they say. The man who sold it swore it never sounded right afterwards.",
   "ranks": [
@@ -558,7 +523,6 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Every 4th hit deals double damage. A turret also aims at Swift enemies first. Fits turrets and Burst Traps.",
   "lore": "A notch, a bead and a steady hand. The steady hand is the hardest part to find.",
   "ranks": [
@@ -573,7 +537,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Attacks 20% faster. Quakes can't knock out this turret. Fits turrets and Burst Traps.",
   "lore": "Bolted down by a gunner who lost his first tower to a shrug from something very large.",
   "ranks": [
@@ -589,7 +552,6 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 9 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Your fortress has +250% max health while the Trap is active.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
@@ -604,7 +566,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {2,750} damage. Armoured enemies take double.",
   "lore": "Covered with sailcloth from the fleet that came home. Nobody wanted those sails back up.",
   "ranks": [
@@ -619,7 +580,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Lasts 7 waves. Turrets and Traps in range deal +200% damage. Enemies in range lose Swift.",
   "lore": "One link in the beacon chain, the only road left between holds. If it goes dark, the next hold assumes the worst.",
   "ranks": [
@@ -634,7 +594,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "reducer",
   "text": "Lasts 14 waves. Every 5s, your next card costs 1 less. Doesn't stack.",
   "lore": "Dug by Pleomane's apprentices in the trade years to drive kindled pumps. It still hums when you stand on the lid.",
   "ranks": [
@@ -649,7 +608,6 @@
   "type": "Monument",
   "cost": 4,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Lasts 14 waves. All turrets deal +30% damage for each different turret you have.",
   "lore": "The King of Mirac's own colours, carried out of the beacon line in 977 by a refugee who would never say how she got them.",
   "ranks": [
@@ -664,7 +622,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,750} damage and gets Soak 2. Armoured enemies take double damage.",
   "lore": "Coral grown sharp around old hulls. The hulls still have their names painted on.",
   "ranks": [
@@ -679,7 +636,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Lasts 9 waves. Turrets in range take 50% less damage, or 75% less from ranged enemies.",
   "lore": "Wet hides on a wheeled frame. Saltmarrow's tanners are the only guild that has never been busier.",
   "ranks": [
@@ -694,7 +650,6 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 7 waves. Burst: every 4s, the enemy in range with the most health takes {6,500} damage. Elites and bosses take double.",
   "lore": "Dug for the larger things that came ashore after 982. The first one cost the whole whaling crew.",
   "ranks": [
@@ -709,7 +664,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 1 wave. Lasts 7 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. With 6 or more enemies in range, they get double Drag.",
   "lore": "Saltmarrow's children were warned about the soft patch for generations. The Kindled were not.",
   "ranks": [
@@ -725,7 +679,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "5 dmg × 3/s = 15 DPS",
-  "role": "extender",
   "text": "Shots inflict Burn 1.",
   "lore": "Every gate in Vulkrave keeps a brazier lit in case the forest grows back. It won't. Something else might.",
   "ranks": [
@@ -741,7 +694,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "40 dmg × 0.8/s = 32 DPS",
-  "role": "extender",
   "text": "Shots Splash and inflict Burn 1.",
   "lore": "Lobs the forge's slag over the walls. The smiths say it is the first time slag has paid its way.",
   "ranks": [
@@ -757,7 +709,6 @@
   "cost": 4,
   "rarity": "Common",
   "stats": "12 dmg × 4/s = 48 DPS",
-  "role": "extender",
   "text": "Heat: fires faster and faster, then Overheats.",
   "lore": "Glassblowers built it to light the sun temples. Now it lights whatever walks up the road.",
   "ranks": [
@@ -773,7 +724,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "10 dmg × 1/s = 10 DPS",
-  "role": "ramp",
   "text": "When played: +3 ◆.",
   "lore": "The smith who works these was a court harpist before 981. He still keeps perfect time.",
   "ranks": [
@@ -789,7 +739,6 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "45 dmg × 0.7/s = 32 DPS",
-  "role": "extender",
   "text": "Shots Pierce 3 and inflict Burn 1.",
   "lore": "Heated in the same forges that made Vulkrave's pikes for the Alliance. Fewer pikes came back than went.",
   "ranks": [
@@ -805,7 +754,6 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "20 DPS",
-  "role": "scaler",
   "text": "+{12} damage/second for each Burn stack on the target.",
   "lore": "Built in 981 to burn Vulkrave's dead before anything else could get them up. The waiting list was long.",
   "ranks": [
@@ -821,7 +769,6 @@
   "cost": 6,
   "rarity": "Rare",
   "stats": "50 dmg × 1/s = 50 DPS",
-  "role": "finisher",
   "text": "Shots Splash and inflict Burn 2. Heat: fires faster and faster, then Overheats.",
   "lore": "Kindled by Pleomane's first apprentice to quarry temple glass, and bound to whoever holds its Spark. Now that is you.",
   "ranks": [
@@ -837,7 +784,6 @@
   "cost": "X",
   "rarity": "Rare",
   "stats": "22 DPS per mana",
-  "role": "finisher",
   "text": "Spends all your ◆: +{28} damage/second for each ◆ spent. Shots inflict Burn 1.",
   "lore": "Made in Pleomane's workshop as a jar for lightning. It held one bolt for fifty years before anyone tried to empty it.",
   "ranks": [
@@ -853,7 +799,6 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "12 dmg × 2/s × 3 targets = 72 max",
-  "role": "extender",
   "text": "Each shot hits 3 enemies.",
   "lore": "Three crossbows on one swivel, designed by an Alliance engineer with three sons in the pike line. One came home to crew it.",
   "ranks": [
@@ -869,7 +814,6 @@
   "cost": 5,
   "rarity": "Common",
   "stats": "100 dmg × 0.5/s = 50 DPS",
-  "role": "extender",
   "text": "Shots have a 60% bigger Splash.",
   "lore": "Built to crack the walls of Mirac. Now it is aimed the other way.",
   "ranks": [
@@ -884,7 +828,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Hits inflict Burn 1.",
   "lore": "Copper is rationed now, so every coil used to be somebody's kettle.",
   "ranks": [
@@ -899,7 +842,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "+15% damage. Gains Heat, but never Overheats.",
   "lore": "Black glass from the burned forests. It never cools completely, and the glassblowers prefer not to discuss why.",
   "ranks": [
@@ -914,7 +856,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Pierce 2. Hits inflict Burn 1.",
   "lore": "Melted sand from the firebreak of 981, where the forests burned hot enough to glaze the ground.",
   "ranks": [
@@ -929,7 +870,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Gains Heat, which builds twice as fast but doesn't Overheat any sooner. Fits turrets and Burst Traps.",
   "lore": "The smiths' guild voted it in by a show of hands in 982. It was the last vote they ever held.",
   "ranks": [
@@ -944,7 +884,6 @@
   "type": "Equip",
   "cost": 3,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "+50% damage, or +150% with Stoke 3×.",
   "lore": "Cut from the altar of Solmara's temple by its last priest, who carried it out of the firebreak and told no one what it cost.",
   "ranks": [
@@ -959,7 +898,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Aim at an enemy: {150} damage and Burn 2.",
   "lore": "Aimed at whoever looks the most trouble. In Vulkrave, that has never been hard to judge.",
   "ranks": [
@@ -974,7 +912,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "stoker",
   "text": "Stoke 3× your next card.",
   "lore": "A little more air and the fire does something drastic. Vulkrave learned this the hard way in 981.",
   "ranks": [
@@ -989,7 +926,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "role": "extender",
   "text": "Aim. Every enemy in range takes {130} damage and gets Burn 1.",
   "lore": "A rolling wall of fire down the road. The road was cleared of trees first, and then of everything else.",
   "ranks": [
@@ -1004,7 +940,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Common",
-  "role": "ramp",
   "text": "+2 ◆, up to 10 past your maximum. One use per siege.",
   "lore": "Dry sticks and a spark. The holds no longer say the word aloud, but nobody has found another.",
   "ranks": [
@@ -1019,7 +954,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Every enemy gets Burn 2.",
   "lore": "The road shimmers and smells of hot iron. The Kindled don't sweat. Perhaps they should.",
   "ranks": [
@@ -1034,7 +968,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "synergy",
   "text": "Aim. Every enemy in range gets Soak 1 and Burn 1. Reaction: a burst hits the enemies around.",
   "lore": "Water and fire scald worse together. Vulkrave's bathhouse keepers found this out by accident.",
   "ranks": [
@@ -1049,7 +982,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Enemies that are Burning take {90} damage. Then every enemy gets Burn 2.",
   "lore": "The sun temples once held a festival on the hottest day of the year. Now every day is the festival.",
   "ranks": [
@@ -1064,7 +996,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "role": "ramp",
   "text": "The next Fire card you discard for ◆ gives 1 extra ◆.",
   "lore": "Nothing in the forge is wasted. Since 981 that has included old doors, old chairs and old grudges.",
   "ranks": [
@@ -1079,7 +1010,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Every Burning enemy gets Burn 1. When these enemies die, their Burn spreads to 4 enemies around.",
   "lore": "The firebreak of 981 was meant to burn for a week. It burned until spring, and the Kindled walked out of the ash.",
   "ranks": [
@@ -1094,7 +1024,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "stoker",
   "text": "Stoke 3× your next card. Draw 1, and Stoke 1.5× the card you draw.",
   "lore": "Vulkrave's forges made pikes for the Alliance day and night for three years. Nobody has let them go cold since.",
   "ranks": [
@@ -1109,7 +1038,6 @@
   "type": "Spell",
   "cost": "X",
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Spends all your ◆. Aim. Every enemy in range takes {80} damage for each ◆ spent and gets Burn 1.",
   "lore": "Vulkrave's king lit the firebreak with his own torch, then rode north into it. The fire took the forests. Something took him.",
   "ranks": [
@@ -1124,7 +1052,6 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Your fortress and turrets heal 30%. Enemies on the last quarter of the path take {200} damage and get Burn 2.",
   "lore": "The sun priests' rite for a king's return, sung for the last time over the old king's empty tomb.",
   "ranks": [
@@ -1139,7 +1066,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Aim. Every enemy in range takes {30} damage. Shardlings hit die at once.",
   "lore": "Shards of the ridge itself, hurled down the road. Three years ago the ridge was a forest.",
   "ranks": [
@@ -1154,7 +1080,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "consistency",
   "text": "Move an equip from your weakest turret to your strongest turret. Draw 1.",
   "lore": "Left at Vulkrave's gate in 982 with no tinker beside it. The tools were still warm.",
   "ranks": [
@@ -1169,7 +1094,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 9 waves. Zone: enemies in range get Burn 3. Swift enemies get double Burn.",
   "lore": "A ditch of lamp oil set alight. The holds have chosen the dark.",
   "ranks": [
@@ -1184,7 +1108,6 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range gets Burn 7. With 6 or more enemies in range, they get double.",
   "lore": "The potters sign the bottom of every pot, so you know whom to thank.",
   "ranks": [
@@ -1199,7 +1122,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "role": "stoker",
   "text": "Lasts 12 waves. Every 20s, Stoke 1.5× your next card.",
   "lore": "One fire in the chain from Vulkrave to the coast. It sends only one message: still here.",
   "ranks": [
@@ -1214,7 +1136,6 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "ramp",
   "text": "Lasts 14 waves. +1 to your maximum ◆.",
   "lore": "Coals banked by the forge guild before the firebreak. Every hold has a secret like it, and a guard on it.",
   "ranks": [
@@ -1229,7 +1150,6 @@
   "type": "Monument",
   "cost": 5,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Lasts 14 waves. Every 20s, Stoke 3× your next card. Stoke 3× makes cards cost 50% more, not double.",
   "lore": "Solmara's high altar, dragged out of the burning temple by twelve priests. Three made it out. They say it was worth it.",
   "ranks": [
@@ -1244,7 +1164,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "ramp",
   "text": "Lasts 12 waves. Every 20s, +1 ◆, even past your maximum.",
   "lore": "It has not gone out since the trade years, when it warmed a kindled household that never needed warming.",
   "ranks": [
@@ -1259,7 +1178,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 9 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health.",
   "lore": "Cut from the temple quarries. The masons left the carvings on, facing in.",
   "ranks": [
@@ -1274,7 +1192,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,750} damage and gets Burn 3. Armoured enemies take double damage.",
   "lore": "Molten waste, crusted over just enough to stand on. Once.",
   "ranks": [
@@ -1289,7 +1206,6 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 7 waves. Burst: every 4s, the enemy in range with the most health takes {6,500} damage and gets Burn 4. Elites and bosses take double damage.",
   "lore": "The potters melted down their own kilns to build this one, and kept the recipe.",
   "ranks": [
@@ -1305,7 +1221,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "7 dmg × 4/s = 28 DPS",
-  "role": "starter",
   "text": "Grows. Shots inflict Thorns 1.",
   "lore": "Every hedge in Thornmarch has a post in it now. The posts were the farmers’ idea; the thorns grew on their own.",
   "ranks": [
@@ -1321,7 +1236,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "16 dmg × 1/s = 16 DPS",
-  "role": "extender",
   "text": "Grows. 3× health. Enemies attack this turret first. Enemies that attack this turret get Thorns 2.",
   "lore": "A hedge you can wheel into place, if you have six oxen and no fear.",
   "ranks": [
@@ -1337,7 +1251,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "30 dmg × 1/s, Splash",
-  "role": "extender",
   "text": "Grows, also in your hand. Shots Splash.",
   "lore": "The field stones were always in the way. Now they go back where they came from, at speed.",
   "ranks": [
@@ -1353,7 +1266,6 @@
   "cost": 2,
   "rarity": "Common",
   "stats": "Sow 2",
-  "role": "starter",
   "text": "In 2 waves: becomes a Bramble Post. Enemies ignore Seeds.",
   "lore": "Thornmarch children are paid a penny a seed. It is the only paid work left.",
   "ranks": [
@@ -1369,7 +1281,6 @@
   "cost": 2,
   "rarity": "Common",
   "stats": "Sow 1",
-  "role": "starter",
   "text": "In 1 wave: becomes a Thistle Spitter. Range 4, Grows, enemies hit leave a thorn patch when they die. Enemies ignore Seeds.",
   "lore": "Thistles were a weed once. Weeds were a problem once.",
   "ranks": [
@@ -1385,7 +1296,6 @@
   "cost": 2,
   "rarity": "Uncommon",
   "stats": "Sow 4",
-  "role": "finisher",
   "text": "In 5 waves: becomes a Warden Oak. Range 4, 3× health, Grows, shots Splash. Enemies that attack the oak get Thorns 2. Enemies ignore Seeds.",
   "lore": "Planting an oak used to be for your grandchildren. Now it has to be up by Thursday.",
   "ranks": [
@@ -1401,7 +1311,6 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "40 DPS, Pierce 4",
-  "role": "extender",
   "text": "Grows, also in your hand. Shots Pierce 3 and inflict Drag 1 and Thorns 1.",
   "lore": "A steam plough turned on its side. It still drags a furrow through whatever it hits.",
   "ranks": [
@@ -1417,7 +1326,6 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "15 dmg × 2/s, every enemy in range",
-  "role": "extender",
   "text": "Grows. Each shot hits every enemy in range. Grows twice as fast while 3 or more enemies are in range.",
   "lore": "Harvest week used to mean a dance. The wheel still turns at the same speed.",
   "ranks": [
@@ -1433,7 +1341,6 @@
   "cost": 4,
   "rarity": "Rare",
   "stats": "20 dmg × 1/s = 20 DPS",
-  "role": "finisher",
   "text": "4× health. Enemies attack this turret first. Enemies that attack this turret get Thorns 3. Only Grows while attacked: once every 10s.",
   "lore": "The Hayward laid this hedge in his first year. He kindled it in his last, so it would outlive him. It did.",
   "ranks": [
@@ -1449,7 +1356,6 @@
   "cost": 5,
   "rarity": "Rare",
   "stats": "80 dmg every 2 s, large Splash",
-  "role": "finisher",
   "text": "Grows. Shots have a 60% bigger Splash and leave a thorn patch where they land, for 1 wave.",
   "lore": "Pleomane’s first apprentice built it to clear fields. It clears them of everything but thorns.",
   "ranks": [
@@ -1464,7 +1370,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Grows. A turret gets +50% health. A Trap lasts 3 more waves. Grows twice as fast above half health or waves.",
   "lore": "Oak bark, three fingers thick, nailed on wet so it shrinks tight.",
   "ranks": [
@@ -1479,7 +1384,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Hits inflict Thorns 1.",
   "lore": "Blackthorn tips, soaked in something the herbwife won’t name.",
   "ranks": [
@@ -1494,7 +1398,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Grows, and gets 1 wave of growth at once. Boss skills can't move this turret or remove its growth.",
   "lore": "The roots go down further than the turret is tall. Nobody has dug far enough to find the end.",
   "ranks": [
@@ -1509,7 +1412,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Grows. When its turret is destroyed or its Trap runs out, the growth and the Graft move to the closest turret or Trap.",
   "lore": "The orchard men grafted everything in the trade years: apples to pears, kindled to living. Only the trees took.",
   "ranks": [
@@ -1524,7 +1426,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "starter",
   "text": "Grows in your hand. Aim. Every enemy in range takes {60} damage and gets Thorns 2.",
   "lore": "A sack of thorns and a lit fuse: the old way to clear a hedge, the new way to clear a lane.",
   "ranks": [
@@ -1539,7 +1440,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "starter",
   "text": "Aim. Every enemy in range takes {40} damage and leaves a thorn patch on death.",
   "lore": "Thornmarch sows its fields with the dead now. The harvest is very good.",
   "ranks": [
@@ -1554,7 +1454,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Grows in your hand. Aim. Every enemy in range takes {50} damage, plus {60} for each Thorns stack.",
   "lore": "Hedge-laying is cutting a stem almost through and bending it down. It works on more than hazel.",
   "ranks": [
@@ -1569,7 +1468,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "role": "extender",
   "text": "Grows in your hand. Every enemy takes {120} damage and gets Drag 2.",
   "lore": "The holloways were cut by a thousand years of carts. One good rain fills them back in.",
   "ranks": [
@@ -1584,7 +1482,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "starter",
   "text": "All your turrets heal 20%, gain Grows and get 1 wave of growth.",
   "lore": "Every hold keeps a hedger. It is the one job nobody argues with.",
   "ranks": [
@@ -1599,7 +1496,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Aim. Every enemy in range gets Soak 1 and Thorns 1. Reaction: these enemies stop for 2s.",
   "lore": "Flood a thorn field and you get a mire. Thornmarch learned that by accident and kept doing it on purpose.",
   "ranks": [
@@ -1614,7 +1510,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Aim. Every enemy in range gets Burn 1 and Thorns 1. Reaction: the Burn spreads to every enemy with Thorns.",
   "lore": "Vulkrave’s refugees brought the torches. Thornmarch had the briars.",
   "ranks": [
@@ -1629,7 +1524,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "finisher",
   "text": "Grows in your hand. All your turrets and Traps gain Grows and get 2 waves of growth.",
   "lore": "A tonic the herbwives brewed for slow crops. One spoonful too many and the barn grows a hedge.",
   "ranks": [
@@ -1644,7 +1538,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "role": "starter",
   "text": "Every card in your hand now Grows there, and gets 1 wave of growth at once. One use per siege.",
   "lore": "The oldest farming advice there is. Still the hardest.",
   "ranks": [
@@ -1659,7 +1552,6 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Aim. Every enemy in range takes {30} damage for each wave the cards in your hand have grown there. Those cards lose that growth.",
   "lore": "The Hayward’s tithe was always late and always whole. He brought it all at once.",
   "ranks": [
@@ -1674,7 +1566,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Discard your hand. When you call the next wave, draw that many cards plus 2. Each one has already grown 2 waves in your hand.",
   "lore": "One year in seven the field rests. The year after, it feeds the whole march.",
   "ranks": [
@@ -1689,7 +1580,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "starter",
   "text": "Activates in 2 waves. Lasts 9 waves. Grows. Rubble: climbing enemies get Drag 2 and Thorns 2, and take {300} damage/second.",
   "lore": "Laid across the holloway at dusk, chest-high by dawn.",
   "ranks": [
@@ -1704,7 +1594,6 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "role": "starter",
   "text": "Activates in 1 wave. Lasts 5 waves. Grows. Burst: every 4s, every enemy in range takes {1,500} damage and gets Thorns 2. Burrowing enemies come up and take double damage.",
   "lore": "Dug where the ploughmen surface. They always surface in the same places.",
   "ranks": [
@@ -1719,7 +1608,6 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 9 waves. Grows. Zone: enemies in range get Drag 2 and Thorns 1, and take {70} damage/second. Enemies that die in range leave a thorn patch.",
   "lore": "Banks of bramble were boundaries once. Now they are the only thing anybody respects.",
   "ranks": [
@@ -1734,7 +1622,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Lasts 12 waves. Each wave, +1 Affinity for each of your turrets and Traps that Grows (+50% for each extra level).",
   "lore": "The church took a tenth of every harvest. The barn still takes it, from whoever is left.",
   "ranks": [
@@ -1749,7 +1636,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Activates in 1 wave. Lasts 5 waves. Grows. Burst: every 4s, every enemy in range takes {2,250} damage. Armoured enemies take double damage. Burrowing enemies come up and take 3× damage.",
   "lore": "A steam boiler buried under the furrow, valve rusted open. The ploughmen dig right into it.",
   "ranks": [
@@ -1764,7 +1650,6 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Lasts 12 waves. When built, and each time one of your turrets is destroyed: plants a Seed on an empty pad. In 2 waves, the Seed becomes the last turret you lost, at this Monument's level.",
   "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
   "ranks": [
@@ -1780,7 +1665,6 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "12 dmg × 2/s = 24 DPS",
-  "role": "extender",
   "text": "Every 3 waves: Draw 1.",
   "lore": "Built to grind grain, refitted to grind everything else. The sails still turn when there is no wind.",
   "ranks": [
@@ -1795,7 +1679,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Attacks 10% faster. Grows, and every 3 waves gets 1 extra wave of growth. Fits turrets and Burst Traps.",
   "lore": "Clockwork from the trade years, wound by a kindled hand that never tires.",
   "ranks": [
@@ -1810,7 +1693,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "starter",
   "text": "Aim. Every enemy in range takes {70} damage. Burrowing enemies in range come up first.",
   "lore": "Alliance signal rockets, still crated. Nobody is left to signal.",
   "ranks": [
@@ -1825,7 +1707,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Draw 2. One use per siege.",
   "lore": "The almanac for 981 predicted a mild spring. It was right.",
   "ranks": [
@@ -1840,7 +1721,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Lasts 9 waves. Burrowing enemies in range come up. Turrets in range deal +15% damage.",
   "lore": "Somebody has to watch the ground. The ground has started watching back.",
   "ranks": [
@@ -1857,7 +1737,6 @@
   "rarity": "Common",
   "token": true,
   "stats": "10 dmg × 3/s = 30 DPS",
-  "role": "token",
   "text": "Comes from a Thistle Seed. Grows. Enemies hit leave a thorn patch when they die.",
   "lore": "It spits its own seeds. Every kill plants the next hedge.",
   "ranks": [
@@ -1874,7 +1753,6 @@
   "rarity": "Common",
   "token": true,
   "stats": "50 dmg × 1/s = 50 DPS, Splash",
-  "role": "token",
   "text": "Comes from an Oak Seed. Grows. 3× health. Shots Splash. Enemies that attack this turret get Thorns 2.",
   "lore": "Planted at the first wave, standing by the fifth.",
   "ranks": [
@@ -1889,7 +1767,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "starter",
   "text": "Lasts 3 waves. Enemies walk in with Soak 1.",
   "lore": "The lookouts used to curse this weather. Now they write down when it comes.",
   "ranks": [
@@ -1904,7 +1781,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Aim. Every enemy in range takes {120} damage and is pulled back 15% of the path. Take the last other Water spell you cast from your discard pile, once a wave.",
   "lore": "What the sea takes out, it brings back, though not always to the same people.",
   "ranks": [
@@ -1919,7 +1795,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "reducer",
   "text": "Look at the top 3 cards of your deck. The most expensive one goes to your hand and costs 1 less. The rest go to the bottom of your deck.",
   "lore": "She still dives. There are no buyers left, but the pearls are easier to find than bread.",
   "ranks": [
@@ -1934,7 +1809,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "starter",
   "text": "Every enemy of the next wave walks in with Soak 2 and Drag 2.",
   "lore": "Twice a month the road floods to the knee. The holds plan funerals around it.",
   "ranks": [
@@ -1949,7 +1823,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Your fortress gets a Shield of 15% of its health. Enemies on the last quarter of the path get Drag 3 and are pulled back 15% of the path. Cast for free from your hand when an enemy reaches your fortress, once a wave.",
   "lore": "Built from the harbour the town no longer needed.",
   "ranks": [
@@ -1964,7 +1837,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "consistency",
   "text": "Choose one: take a Water turret or a Water spell from your deck (once a wave), or every Soaked enemy takes {80} damage.",
   "lore": "Three bells hang in the tower. The old hands never say what the third is for.",
   "ranks": [
@@ -1979,7 +1851,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Your inactive Traps activate 1 wave sooner. Your active Burst Traps burst again at once.",
   "lore": "A slip of wet paper, one word, no signature. The gate crews never ask.",
   "ranks": [
@@ -1994,7 +1865,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "role": "synergy",
   "text": "Fuse two Water cards. The fused card costs 1 less and has one use per siege. Once a wave.",
   "lore": "Where the two rivers meet, the mill had to be built twice.",
   "ranks": [
@@ -2009,7 +1879,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "role": "synergy",
   "text": "Lasts 3 waves. Your Water turrets get +1 range and inflict Soak 1. The first Soaked enemy to die each wave gives +1 ◆.",
   "lore": "The line on the chapel wall was cut as a warning. This year it was used as a target.",
   "ranks": [
@@ -2024,7 +1893,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "finisher",
   "text": "Aim. Goes off when 3 enemies or a boss are in range. They take {150} damage, plus {100} for each wave the spell waited.",
   "lore": "The fuse crews were paid by the hour, which explains the fuses.",
   "ranks": [
@@ -2039,7 +1907,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "scaler",
   "text": "Aim. Every enemy in range takes {60} damage and gets Burn 1. +{8} damage for each spell you have already cast in this siege.",
   "lore": "A child counts the sparks each night. The number has stopped going down.",
   "ranks": [
@@ -2054,7 +1921,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "consistency",
   "text": "Choose one: Stoke 3× your next card, or take a Fire turret from your deck (once a wave), or every Burning enemy takes {60} damage.",
   "lore": "More coal, fresh hands, or open the doors and stand back.",
   "ranks": [
@@ -2069,7 +1935,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "synergy",
   "text": "Lasts 3 waves. Burn never runs out. Turrets deal +25% damage to Burning enemies.",
   "lore": "The wells went first. After that the fires had no one to argue with.",
   "ranks": [
@@ -2084,7 +1949,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "A turret goes to full Heat and can't Overheat this wave. Enemies in its range get Burn 2. Cast for free from your hand when a turret would Overheat, once a wave.",
   "lore": "Every stoker knows not to open that door. Every siege, one of them does.",
   "ranks": [
@@ -2099,7 +1963,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Take your most expensive other Fire spell from your discard pile. Its next cast is 1.5× stronger. Once a wave.",
   "lore": "The holds use this word for one thing only, and lower their voices.",
   "ranks": [
@@ -2114,7 +1977,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "role": "synergy",
   "text": "Fuse two Fire cards. Both leave your deck for this siege. The fused card is 1.5× stronger and stays in your deck. Once a wave.",
   "lore": "Two broken swords went in. Nobody remembers asking for what came out.",
   "ranks": [
@@ -2129,7 +1991,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "role": "synergy",
   "text": "Lasts 3 waves. Every turret gains Heat. Turrets at half Heat or more inflict Burn 1.",
   "lore": "It grew lemons once. The panes still hold, and so does the heat.",
   "ranks": [
@@ -2144,7 +2005,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Aim a line across the path. For this wave, enemies that cross the line get Burn 4. When they die, their Burn spreads to 4 enemies around.",
   "lore": "The foresters taught it as a way to stop a fire. It works on most things that walk.",
   "ranks": [
@@ -2159,7 +2019,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Common",
-  "role": "consistency",
   "text": "Take a Seed from your deck. The Seed gets 1 wave of growth in your hand. Once a wave.",
   "lore": "It plants in straight lines whether or not there is a field.",
   "ranks": [
@@ -2174,7 +2033,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "consistency",
   "text": "Choose one: take a Trap from your deck (once a wave), or raise a hedge across the path. The hedge blocks enemies and gives them Thorns 2, until broken or the wave ends.",
   "lore": "You cut the stem most of the way through and lay it down. It lives. That is the trick.",
   "ranks": [
@@ -2189,7 +2047,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "ramp",
   "text": "Discard one of your active Traps. Gain 1 ◆ for each wave left, up to 3 ◆. Once a wave.",
   "lore": "Nothing is wasted on a farm. The men who say so are usually thin.",
   "ranks": [
@@ -2204,7 +2061,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "scaler",
   "text": "Lasts 3 waves. All your turrets gain Grows and get 1 extra wave of growth each wave. Seeds become turrets 1 wave sooner.",
   "lore": "Eleven weeks of it. The wheat drowned, and the hedges reached the eaves.",
   "ranks": [
@@ -2219,7 +2075,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "synergy",
   "text": "Lasts 3 waves. Enemies can't Burrow, and they walk in with Thorns 1.",
   "lore": "They stuffed it with the coat of a man the ploughmen used to know.",
   "ranks": [
@@ -2234,7 +2089,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Cast for free from your hand when a turret would be destroyed: the turret stays at half health and keeps its growth. You can't cast this card yourself. One use per siege.",
   "lore": "They felled it twice. The third time they sent someone to apologise.",
   "ranks": [
@@ -2249,7 +2103,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "role": "synergy",
   "text": "Fuse two Earth cards. The fused card Grows, also in your hand, keeps the growth of both cards, and stays in your deck. One use per siege.",
   "lore": "Two trees, one cut, a strip of cloth. By spring neither can say which it was.",
   "ranks": [
@@ -2264,7 +2117,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Take your most expensive turret or Trap that was destroyed or ran out from your discard pile. The card Grows and starts with 1 wave of growth. Once a wave.",
   "lore": "Everything goes on the heap in the end. The heap has never been so high.",
   "ranks": [
@@ -2279,7 +2131,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Aim. Every enemy in range takes {15} damage for each wave of growth on all your turrets together.",
   "lore": "Light enough to work all night. Nobody has asked what they are bringing in.",
   "ranks": [
@@ -2295,7 +2146,6 @@
   "cost": 0,
   "rarity": "Common",
   "shared": true,
-  "role": "consistency",
   "text": "Discard the cheapest turret or equip in your hand: Draw 2. Once a wave.",
   "lore": "The crate is labelled MISCELLANEOUS, in the handwriting of four different engineers.",
   "ranks": [
@@ -2311,7 +2161,6 @@
   "cost": 1,
   "rarity": "Common",
   "shared": true,
-  "role": "consistency",
   "text": "Choose one: take a turret, a Trap or a spell from your deck. Once a wave.",
   "lore": "Signed in triplicate. Two of the signatures belong to the dead, which speeds things up.",
   "ranks": [
@@ -2327,7 +2176,6 @@
   "cost": 1,
   "rarity": "Common",
   "shared": true,
-  "role": "starter",
   "text": "Every enemy gets Drag 3 and 1 stack of your element's status (Soak, Burn or Thorns). Cast for free from your hand when a boss or an elite appears, or 6 enemies are on the map, once a wave.",
   "lore": "A tonne of iron on a rope. It has only two settings.",
   "ranks": [
@@ -2343,7 +2191,6 @@
   "cost": 1,
   "rarity": "Uncommon",
   "shared": true,
-  "role": "ramp",
   "text": "This wave, each spell that continues a Chain gives +1 ◆, up to 3 ◆. Once a wave.",
   "lore": "The red part of the dial was painted over to improve morale.",
   "ranks": [
@@ -2359,7 +2206,6 @@
   "cost": 0,
   "rarity": "Uncommon",
   "shared": true,
-  "role": "synergy",
   "text": "Fuse two cards of different elements. The fused card counts as both elements, keeps your Affinity and has one use per siege. Once a wave.",
   "lore": "It will join anything to anything. The guild asked them to stop proving it.",
   "ranks": [
@@ -2375,7 +2221,6 @@
   "cost": 2,
   "rarity": "Rare",
   "shared": true,
-  "role": "extender",
   "text": "Lasts 3 waves. The first spell you cast each wave is cast again at half strength.",
   "lore": "It repeats whatever it hears. During the long sieges the men stopped talking near it.",
   "ranks": [
@@ -2391,7 +2236,6 @@
   "cost": 4,
   "rarity": "Rare",
   "since": "Rekindle",
-  "role": "scaler",
   "text": "Each attack that hits a Dragged enemy: +1% damage for the rest of the siege. No limit. This card keeps the bonus if the turret falls. Fits turrets and Burst Traps.",
   "lore": "The line has never gone slack. Whatever took the first one is still pulling.",
   "ranks": [
@@ -2407,7 +2251,6 @@
   "cost": 5,
   "rarity": "Rare",
   "since": "Rekindle",
-  "role": "extender",
   "text": "Lasts 14 waves. A Water Surge comes every 8 Affinity instead of 10. Each extra level: 1 Affinity sooner, down to 5. Cisterns still pay once every 10.",
   "lore": "The tide tables stopped being right in 981. The keepers built this to find out who was turning the moon.",
   "ranks": [
@@ -2424,7 +2267,6 @@
   "rarity": "Rare",
   "shared": true,
   "since": "Rekindle",
-  "role": "finisher",
   "text": "Every enemy takes {60} damage for each different card you have played in this siege. One use per siege.",
   "lore": "Every name on the roll was called. Every name answered, even the ones the clerk had crossed out.",
   "ranks": [
@@ -2440,7 +2282,6 @@
   "cost": 5,
   "rarity": "Rare",
   "since": "Rekindle",
-  "role": "finisher",
   "text": "Activates in 2 waves. Lasts 12 waves. Collects every Burn stack that ends, anywhere on the map: run out, used up by a Reaction or lost with a dead enemy. Burst: every 6s, every enemy in range takes {500} damage for each stack collected.",
   "lore": "The desert is glass because of one afternoon. This is where the afternoon went.",
   "ranks": [
@@ -2457,7 +2298,6 @@
   "rarity": "Rare",
   "shared": true,
   "since": "Rekindle",
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 12 waves. Does to enemies in range what each of your other active Traps does, at 50% strength.",
   "lore": "The engineers drew the whole road as one machine. Then they drew the part you must never pull out.",
   "ranks": [
@@ -2475,7 +2315,6 @@
   "shared": true,
   "since": "Rekindle",
   "stats": "200 dmg × 0.4/s = 80 DPS",
-  "role": "finisher",
   "text": "Shots have a 60% bigger Splash. When played: takes down all your other turrets and gains their levels. Those cards go to your discard pile.",
   "lore": "It took thirty wagons to carry and five towers to feed. Nobody who saw it finished asked for the towers back.",
   "ranks": [
@@ -2491,7 +2330,6 @@
   "cost": 5,
   "rarity": "Rare",
   "since": "Rekindle",
-  "role": "scaler",
   "text": "Activates in 2 waves. Lasts 5 waves. Grows. Zone: enemies in range take {500} damage/second, +5% for each wave of growth. No limit. Each enemy that dies in range is 1 more wave of growth. Each wave, spends 4 waves of growth instead of 1 of its waves.",
   "lore": "Older than the hedges and older than the fields. The plough goes round it, and nobody has to be told.",
   "ranks": [
@@ -2507,7 +2345,6 @@
   "cost": 5,
   "rarity": "Rare",
   "since": "Rekindle",
-  "role": "extender",
   "text": "Lasts 12 waves. Your turrets deal +3% damage for each wave of growth they have. Each wave, all your turrets also get as much growth as the turret that grew most since the last wave, and at least 2 waves of growth.",
   "lore": "Every oak in the March was an acorn from this one. In a hard winter they still lean toward her.",
   "ranks": [
@@ -2524,7 +2361,6 @@
   "rarity": "Rare",
   "shared": true,
   "since": "Rekindle",
-  "role": "finisher",
   "text": "This turret also gets half of every equip on your other turrets. Fits turrets only.",
   "lore": "Every smaller wheel in the March turns because this one does. Or the other way round; the smiths still argue.",
   "ranks": [
@@ -2540,7 +2376,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "8 dmg × 4/s = 32 DPS",
-  "role": "extender",
   "text": "Shots inflict Chill 1.",
   "lore": "It was built to keep the dust down. The dust is no longer the problem.",
   "ranks": [
@@ -2556,7 +2391,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "30 dmg × 0.75/s = 22 DPS",
-  "role": "extender",
   "text": "Shots Splash and inflict Chill 1.",
   "lore": "The shell is only packed snow. Nobody has ever stood under a second one.",
   "ranks": [
@@ -2572,7 +2406,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "10 dmg × 5.6/s = 56 DPS",
-  "role": "payoff",
   "text": "With 10 Affinity: fires 40% faster.",
   "lore": "Paid by the pick. He has never once missed a payday.",
   "ranks": [
@@ -2588,7 +2421,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "24 dmg × 1.5/s = 36 DPS",
-  "role": "payoff",
   "text": "When played, spend 5 Affinity: starts at level 2.",
   "lore": "They weigh the ore, then they weigh you.",
   "ranks": [
@@ -2604,7 +2436,6 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "26 dmg × 1/s = 26 DPS",
-  "role": "payoff",
   "text": "Every 12s, spend 2 Affinity: the enemy furthest along is pulled back 15% of the path.",
   "lore": "It has lowered nine thousand men into the dark. It can raise a few back up.",
   "ranks": [
@@ -2620,7 +2451,6 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "44 dmg × 0.8/s = 35 DPS",
-  "role": "payoff",
   "text": "Shots Pierce 2, inflict Chill 1 and deal double damage to frozen enemies.",
   "lore": "The first shot makes the target. The second one breaks it.",
   "ranks": [
@@ -2636,7 +2466,6 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "68 dmg × 0.6/s = 41 DPS",
-  "role": "payoff",
   "text": "Shots Splash. +10% damage for each enemy hit by the same shot.",
   "lore": "Four men, one fuse, and an argument about who lit it.",
   "ranks": [
@@ -2652,7 +2481,6 @@
   "cost": 6,
   "rarity": "Rare",
   "stats": "120 dmg × 0.8/s = 96 DPS",
-  "role": "finisher",
   "text": "Shots Pierce 3. +1% damage for each Affinity you spend while this turret stands, with no limit. Each wave, spend 3 Affinity.",
   "lore": "They stopped digging when the seam began to glow. The seam did not stop.",
   "ranks": [
@@ -2668,7 +2496,6 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "20 dmg × 1.5/s = 30 DPS",
-  "role": "ramp",
   "text": "Every 15s while enemies are on the road: +1 Affinity.",
   "lore": "Eats coal, works all night, kicks.",
   "ranks": [
@@ -2683,7 +2510,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Hits inflict Chill 1.",
   "lore": "Screw it on, stand back, do not lick it.",
   "ranks": [
@@ -2698,7 +2524,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "role": "payoff",
   "text": "+15% damage. With 10 Affinity: +35% instead.",
   "lore": "Good grip is mostly a matter of what you have saved up.",
   "ranks": [
@@ -2713,7 +2538,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "payoff",
   "text": "Whenever you spend Affinity, attacks 50% faster for 5s. Every 12s, spend 1 Affinity.",
   "lore": "The needle has been in the red since the day it was fitted.",
   "ranks": [
@@ -2728,7 +2552,6 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "ramp",
   "text": "+10% damage. When this turret is destroyed or this Trap runs out: +5 Affinity.",
   "lore": "Label everything. You will want to know whose this was.",
   "ranks": [
@@ -2743,7 +2566,6 @@
   "type": "Equip",
   "cost": 3,
   "rarity": "Rare",
-  "role": "payoff",
   "text": "Shots at a frozen enemy also hit everyone stuck behind that enemy. Every 8th hit freezes the target.",
   "lore": "Ground from the oldest ice in the Fells. Look through it and you see the queue.",
   "ranks": [
@@ -2758,7 +2580,6 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "+1 range. Aims at the biggest crowd first.",
   "lore": "It only shows you what is already coming.",
   "ranks": [
@@ -2773,7 +2594,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "starter",
   "text": "Aim. Every enemy in range takes {80} damage and gets Chill 2.",
   "lore": "The bell on the ridge rings itself. That is how you know.",
   "ranks": [
@@ -2788,7 +2608,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "starter",
   "text": "Aim at an enemy: {150} damage and Chill 2. Spend 5 Affinity: the enemy freezes at once.",
   "lore": "There is a stone in it. There is always a stone in it.",
   "ranks": [
@@ -2803,7 +2622,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "ramp",
   "text": "+3 Affinity. Once a wave.",
   "lore": "The first rule of the Fells: be under something when the weather starts.",
   "ranks": [
@@ -2818,7 +2636,6 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "role": "payoff",
   "text": "Aim. Every enemy in range takes {130} damage. Spend 5 Affinity: triple damage.",
   "lore": "The mountain has been waiting for somebody to ask.",
   "ranks": [
@@ -2833,7 +2650,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Every enemy gets Chill 1. Spend 5 Affinity: Chill 3 instead.",
   "lore": "On a bright day the dead walk with their hands out in front of them.",
   "ranks": [
@@ -2848,7 +2664,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "starter",
   "text": "Your fortress and turrets heal 10%. Spend 5 Affinity: 25% instead.",
   "lore": "Medicinal. The doctor has two.",
   "ranks": [
@@ -2863,7 +2678,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "payoff",
   "text": "Aim. Every enemy in range takes {90} damage, plus {30} for each other enemy in range.",
   "lore": "It does not hate you. It is simply on its way down.",
   "ranks": [
@@ -2878,7 +2692,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "consistency",
   "text": "Draw 1. Spend 5 Affinity: Draw 3 instead. Once a wave.",
   "lore": "Nobody was ever late for it.",
   "ranks": [
@@ -2893,7 +2706,6 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "extender",
   "text": "Lasts 3 waves. Frozen enemies stay frozen 2s longer. Each wave, the first enemy to reach the middle of the road freezes.",
   "lore": "The almanac has a page for spring. It has never been cut.",
   "ranks": [
@@ -2908,7 +2720,6 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "role": "synergy",
   "text": "Fuse two Water cards. The fused card gains \"spend 5 Affinity: 1.5× stronger\". One use per siege.",
   "lore": "Hold the two halves together and wait. Up here you will not wait long.",
   "ranks": [
@@ -2923,7 +2734,6 @@
   "type": "Spell",
   "cost": 5,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Every enemy gets Chill 2. Spend 20 Affinity: everyone on the road freezes for 5s instead.",
   "lore": "When it lifted there were footprints leading in, and that was all.",
   "ranks": [
@@ -2938,7 +2748,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "role": "consistency",
   "text": "Discard your hand, then draw as many cards. Once a wave.",
   "lore": "The whistle goes. Everyone who can still stand goes with it.",
   "ranks": [
@@ -2953,7 +2762,6 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "role": "ramp",
   "text": "+1 ◆ for every 3 enemies on the road, up to 3 ◆. Once a wave.",
   "lore": "Read the small print. The small print is most of it.",
   "ranks": [
@@ -2968,7 +2776,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 2 waves. Lasts 9 waves. Zone: enemies in range get Chill 2 and take {42} damage/second.",
   "lore": "The road crew salts everything except this.",
   "ranks": [
@@ -2983,7 +2790,6 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "role": "extender",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {1,250} damage and gets Chill 1. With 6 or more enemies in range: Chill 3.",
   "lore": "Dug in an afternoon. It has been getting deeper by itself.",
   "ranks": [
@@ -2998,7 +2804,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "payoff",
   "text": "Activates in 2 waves. Lasts 9 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. With 10 Affinity: double damage.",
   "lore": "Every stone up there has somewhere to be.",
   "ranks": [
@@ -3013,7 +2818,6 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "payoff",
   "text": "Activates in 2 waves. Lasts 7 waves. Enemies in range get Chill 1. Whenever an enemy freezes in range, everyone in range takes {5,000} damage.",
   "lore": "No lamps past this point. No boots with nails. No sudden cold.",
   "ranks": [
@@ -3028,7 +2832,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "role": "ramp",
   "text": "Activates in 1 wave. Lasts 7 waves. Burst: every 4s, every enemy in range takes {1,500} damage. An enemy that dies in range gives +1 Affinity, up to 4 a wave.",
   "lore": "Everybody pays on the way in. Nobody has asked about the way out.",
   "ranks": [
@@ -3043,7 +2846,6 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "payoff",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 4s, every enemy in range takes {2,250} damage. On each Burst, spend 2 Affinity: another Burst at once.",
   "lore": "One pump for the water. Nobody will say what the other one is for.",
   "ranks": [
@@ -3058,7 +2860,6 @@
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Activates in 3 waves. Lasts 9 waves. Enemies in range get Chill 2. An enemy that freezes in range falls, and starts the road again at half health. Each enemy falls only once. Bosses take {6,500} damage instead.",
   "lore": "They dropped a stone to hear how deep it was. That was in spring.",
   "ranks": [
@@ -3073,7 +2874,6 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "role": "payoff",
   "text": "Activates in 1 wave. Lasts 5 waves. Burst: every 8s, every enemy in range takes {1,500} damage, plus a third of that for each other enemy in range.",
   "lore": "The brake was next on the list.",
   "ranks": [
@@ -3088,7 +2888,6 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "role": "extender",
   "text": "Lasts 12 waves. Enemies in range get Chill 1, and freeze at 1 Chill fewer.",
   "lore": "Add a stone when you pass. Do not count them.",
   "ranks": [
@@ -3103,7 +2902,6 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
-  "role": "synergy",
   "text": "Lasts 12 waves. Playing a card of another element costs you only half your Affinity, not everything.",
   "lore": "Pack it in sawdust and it keeps until August. There has been no August.",
   "ranks": [
@@ -3118,7 +2916,6 @@
   "type": "Monument",
   "cost": 5,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Lasts 14 waves. Each Affinity you hold also gives all your turrets +2% damage.",
   "lore": "The door is as thick as a man is tall. They measured with a man.",
   "ranks": [
@@ -3133,7 +2930,6 @@
   "type": "Monument",
   "cost": 4,
   "rarity": "Rare",
-  "role": "finisher",
   "text": "Lasts 14 waves. When you are short of ◆, 2 Affinity pay for each ◆ you’re missing.",
   "lore": "Everything a miner needs, on credit, at a price, for life.",
   "ranks": [

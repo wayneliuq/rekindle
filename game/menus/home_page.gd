@@ -1,18 +1,9 @@
 class_name HomePage
-extends RefCounted
+extends CastlePage
 ## The castle: its name, what the player can do right now, each one tap away, the realm for the next castle after a fall,
 ## and the way back to the battle.
 
 const PAGES := "https://github.com/wayneliuq/rekindle/blob/main/docs/"  ## what anyone can read about the game
-
-var part := ""
-
-
-func enter(_c: Castle) -> void: pass
-
-
-func tick(_c: Castle) -> void: pass
-
 
 func build(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
@@ -53,21 +44,19 @@ func build(c: Castle, box: VBoxContainer) -> void:
 func move_on(c: Castle) -> void:
 	var d := c.d
 	var s: Dictionary = c.play.s
-	var up: Dictionary = Dynasty.level_preview(d, d.xp + s.xp)
-	var after := { "realm": d.realm, "level": d.level + up.gain, "lastFall": { J.k(d.realm): { "wave": s.wave, "level": s.level } }, "realmBest": d.realmBest.duplicate() }
-	while after.realmBest.size() <= d.realm: after.realmBest.append(0.0)
-	after.realmBest[d.realm] = maxf(after.realmBest[d.realm], s.wave)
+	var after := Dynasty.after_siege(d, s)
+	var gain: float = after.level - d.level
+	var next_level: Dictionary = Dynasty.level_preview(after, after.xp)
 	c.pop.page(true, false, 0.72, false)
 	c.pop.head("Take your experience to the next castle", 72)
-	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if up.gain else J.s(d.level), "Level", "level"],
-		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, up.gain) - 1.0) * 100.0)), "Damage", "damage"],
+	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if gain else J.s(d.level), "Level", "level"],
+		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, gain) - 1.0) * 100.0)), "Damage", "damage"],
 		[J.s(Dynasty.ahead_wave(after)), "First wave", "call-wave"]])
-	if not up.gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(up.need - up.into), 38, Look.CORAL)
+	if not gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(next_level.need - next_level.into), 38, Look.CORAL)
 	c.pop.say("Everything on the map disappears, and so do your spoils. You keep your cards, Sparks, Shards and research.", 38, Look.DIM)
 	c.pop.row([Look.button("Keep fighting", c.pop.close), Look.deal(["Move on"], func(): c.pop.close(); c.close(); c.play.finish_siege(true), true)])
 
 
-## Your level and how far the next one is. A tap says more.
 ## What waits for the player now, most useful first. Nothing shows that can't be done at once.
 static func waiting(c: Castle) -> Array:
 	var d := c.d
@@ -80,7 +69,8 @@ static func waiting(c: Castle) -> Array:
 	if can_research(d): out.append(["research", "Research is idle", "Start", c.go.bind("lab:research")])
 	var done := Missions.waiting(d)
 	if done: out.append(["chronicle", "Mission done" if done.size() == 1 else "%d missions done" % done.size(), "Claim", func(): c.pages.book._claim_missions(c, done)])
-	if d.claim: out.append(["chronicle", "Deed done" if d.claim.size() == 1 else "%d deeds done" % d.claim.size(), "Claim", func(): c.pages.book._claim(c, d.claim.duplicate())])
+	var deeds := Deeds.waiting(d)
+	if deeds: out.append(["chronicle", "Deed done" if deeds.size() == 1 else "%d deeds done" % deeds.size(), "Claim", func(): c.pages.book._claim(c, deeds)])
 	if Castle.tab_open(d, "deck"):
 		var up: Array = m.owned.keys().filter(func(n):
 			var cost = Meta.rank_cost(n, Meta.rank_of(m, n) + 1.0)
@@ -89,11 +79,11 @@ static func waiting(c: Castle) -> Array:
 	return out
 
 
-## Is a research table free, with a project that can be paid for?
+## Is no project running, and is there one that can be paid for?
 static func can_research(d: Dictionary) -> bool:
 	var m: Dictionary = d.meta
-	if not Castle.part_open(d, "research") or m.emberEarned < Meta.RESEARCH_UNLOCK or Meta.free_job_slot(m) == null: return false
-	return Meta.projects_for(m).any(func(p): return Meta.research_price(m, p.name) <= d.embers and not LabPage._running(m, p.name))
+	if not Castle.part_open(d, "research") or m.emberEarned < Meta.RESEARCH_UNLOCK or m.job != null: return false
+	return Meta.projects_for(m).any(func(p): return Meta.research_price(m, p.name) <= d.embers)
 
 
 func _now(c: Castle, box: VBoxContainer) -> void:
@@ -103,16 +93,14 @@ func _now(c: Castle, box: VBoxContainer) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 128
 		var h := Parts.line([Look.icon(w[0], 62), Parts.grow(Look.fit(Look.label(w[1], 40, Look.PAPER, Look.bold), 250.0)), Parts.pill([w[2]])], 16)
-		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		h.offset_left = 22
-		h.offset_right = -20
-		b.add_child(h)
+		Parts.inside(b, h, 22, 20)
 		if row == null or row.get_child_count() == 2:  # two to a row; an odd one gets the whole row
 			row = Parts.line([], 20)
 			box.add_child(row)
 		row.add_child(b)
 
 
+## Your level and how far the next one is. A tap says more.
 func _level(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var now: Dictionary = Dynasty.level_preview(d, d.xp + (0.0 if c.play.ended else c.play.s.xp))
@@ -120,10 +108,7 @@ func _level(c: Castle, box: VBoxContainer) -> void:
 	var h := Parts.line([Look.icon("level", 54), Look.label(J.s(d.level), 46, Look.PAPER, Look.bold)], 20)
 	if now.gain: h.add_child(Look.label("+" + J.s(now.gain), 46, Look.GREEN, Look.bold))
 	h.add_child(Parts.middle(Parts.bar(1.0 if now.capped else now.into / now.need)))
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 28
-	h.offset_right = -28
-	b.add_child(h)
+	Parts.inside(b, h, 28)
 	if not Dynasty.can_reincarnate(d):
 		box.add_child(b)
 		return
@@ -165,13 +150,6 @@ func _realms(c: Castle, v: VBoxContainer) -> void:
 	v.add_child(words)
 
 
-func _ask(c: Castle, title: String, words: String, yes: String, act: Callable, color := Look.GOLD) -> void:
-	c.pop.page(true, false, 0.72, false)
-	c.pop.head(title, 80, color)
-	c.pop.say(words, 40)
-	c.pop.row([Look.button("Not now", c.pop.close), Look.button(yes, func(): c.pop.close(); act.call())])
-
-
 func settings(c: Castle) -> void:
 	c.pop.page()
 	c.pop.head("Settings")
@@ -183,7 +161,8 @@ func settings(c: Castle) -> void:
 	for it in [["buzz", "Vibration"], ["numbers", "Damage numbers"], ["calm", "Reduce motion"], ["saver", "Battery saver"]]:
 		box.add_child(Parts.switch_(it[1], Prefs.v[it[0]], func(): Prefs.put(it[0], not Prefs.v[it[0]]); settings(c)))
 	if Cloud.on: c.pop.say("Your castle is saved to iCloud when this device is signed in.", 32, Look.DIM)
-	var erase := Look.button("Erase everything", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good, on this device and in iCloud.", "Erase", func(): c.close(); c.play.erase(), Look.CORAL))
+	var gone := "Your level, cards, Sparks, Shards, research and deeds are deleted for good, on this device and in iCloud."
+	var erase := Look.button("Erase everything", func(): Parts.ask(c.pop, "Erase everything?", gone, "Erase", func(): c.close(); c.play.erase(), 80, Look.CORAL))
 	erase.add_theme_color_override("font_color", Look.CORAL)
 	var first: bool = c.d.sieges == 0.0 and not Dynasty.LESSONS.all(func(l): return Dynasty.learned(c.d, l))
 	var tutorial := Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()) if first else Look.button("Replay tutorial", func(): c.close(); c.play.replay_lessons())
@@ -237,7 +216,9 @@ func _rebirth(c: Castle) -> void:
 	if d.lineOffer == null:
 		d.lineOffer = Dynasty.offer_lines(d, J.u32(J.xor(J.now(), d.meta.rebirths * 2654435761.0)))
 		c.play.save()
-	var b: Dictionary = Dynasty.rebirth_boost(d)
+	var after := d.duplicate(true) if c.play.ended else Dynasty.after_siege(d, c.play.s)
+	Dynasty.settle(after)
+	var b: Dictionary = Dynasty.rebirth_boost(after)
 	c.pop.page()
 	c.pop.head("Reincarnate")
 	c.pop.say("Start again from level 0 and keep these for good:", 38)
@@ -246,5 +227,11 @@ func _rebirth(c: Castle) -> void:
 	c.pop.head("Choose a mutation", 60)
 	for name in d.lineOffer:
 		var line: Dictionary = J.find(Dynasty.BLOODLINES, func(x): return x.name == name)
-		c.pop.offer(null, name, "", Words.icons(line.boon, 35) + ("  [color=#f0785a]%s[/color]" % Words.icons(line.cost, 35) if line.get("cost") else ""), [], func(): c.close(); c.play.reborn(name))
-	c.pop.act(Look.button("No mutation", func(): c.close(); c.play.reborn(null)))
+		c.pop.offer(null, name, "", Words.icons(line.boon, 35) + ("  [color=#f0785a]%s[/color]" % Words.icons(line.cost, 35) if line.get("cost") else ""), [], func(): _begin_life(c, name))
+	c.pop.act(Look.button("No mutation", func(): _begin_life(c, null)))
+
+
+func _begin_life(c: Castle, mutation: Variant) -> void:
+	c.close()
+	Dynasty.settle(c.d, null if c.play.ended else c.play.s)
+	c.play.reborn(mutation)
