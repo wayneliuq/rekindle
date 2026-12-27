@@ -10,6 +10,8 @@ const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything o
 var data := {}  ## name, cost, look (cheap, dear or ""), chips, poor, wait, mark
 var _sig := ""
 var _foil: Foil
+static var _picture := RegEx.create_from_string("\\[img[^\\]]*\\][^\\[]*\\[/img\\]")
+static var _tag := RegEx.create_from_string("\\[[^\\]]*\\]")
 
 
 static func small(name: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
@@ -53,10 +55,10 @@ func _draw() -> void:
 	var kind: String = card.get("type", "Spell")
 	var edge: Color = Look.TYPE_COLOR.get(kind, Look.BRONZE)
 	var shade := Color(0.5, 0.52, 0.58) if data.get("poor") else Color.WHITE
-	if data.get("imbued"): draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, int(23 * u)), Rect2(Vector2.ZERO, size).grow(5 * u))
-	if data.get("mark"): draw_style_box(Look.box(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
+	if data.get("imbued"): draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(23 * u)), Rect2(Vector2.ZERO, size).grow(5 * u))
+	if data.get("mark"): draw_style_box(Look.flat(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
 	var rim := edge.darkened(0.6) if Foil.tier(data.name) > Foil.METAL else edge  # a foil has its own colours there; the bar under the picture keeps the type's
-	draw_style_box(Look.box(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
+	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	var pic := Art.card(data.name)
 	if pic: draw_texture_rect(pic, Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
@@ -70,7 +72,7 @@ func _draw() -> void:
 	elif data.get("look") == "dear": color = Color("9c1d0c")
 	_center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), color)
 	if data.get("wait"):
-		draw_style_box(Look.box(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(226, 40) * u))
+		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(226, 40) * u))
 		_center(Look.text, data.wait, Vector2(125, 192) * u, int(26 * u), Look.PAPER)
 
 
@@ -97,7 +99,7 @@ func _chips(at: Vector2, u: float, shade: Color) -> void:
 	for c in list:
 		var tw := Look.bold.get_string_size(c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * fit)).x
 		var r := Rect2(x, at.y - 19 * u, 34 * u * fit + tw + 8 * u * fit, 38 * u)
-		draw_style_box(Look.box(c.c * shade, Color.TRANSPARENT, 0, int(8 * u)), r)
+		draw_style_box(Look.flat(c.c * shade, Color.TRANSPARENT, 0, int(8 * u)), r)
 		draw_texture_rect(Art.icon(c.icon), Rect2(x + 3 * u * fit, at.y - 14 * u * fit, 28 * u * fit, 28 * u * fit), false, shade)
 		draw_string(Look.bold, Vector2(x + 33 * u * fit, at.y + 10 * u * fit), c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * fit), Color.WHITE * shade)
 		x += r.size.x + 5 * u * fit
@@ -110,11 +112,8 @@ func _left(words: String, at: Vector2, fs: int, color: Color, most: float) -> vo
 	draw_string(Look.bold, at + Vector2(0, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
-func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, most := 9999.0) -> void:
+func _center(font: Font, words: String, at: Vector2, fs: int, color: Color) -> void:
 	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	if w > most:
-		fs = int(fs * most / w)
-		w = most
 	draw_string(font, at + Vector2(-w * 0.5, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
@@ -149,20 +148,10 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	var root := Control.new()
 	root.custom_minimum_size = WHOLE * u
 	root.mouse_filter = MOUSE_FILTER_IGNORE
-	var pic := TextureRect.new()
-	pic.texture = Art.card(name)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var pic := Look.picture(Art.card(name), Vector2(752, 676) * u, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 	pic.position = Vector2(110, 110) * u
-	pic.size = Vector2(752, 676) * u
-	pic.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(pic)
-	var frame := TextureRect.new()
-	frame.texture = Art.frame(Cards.look(name))
-	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.size = WHOLE * u
-	frame.mouse_filter = MOUSE_FILTER_IGNORE
-	root.add_child(frame)
+	root.add_child(Look.picture(Art.frame(Cards.look(name)), WHOLE * u, TextureRect.STRETCH_SCALE))
 	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
 	if foil: root.add_child(foil)
 	var put := func(l: Label, r: Rect2) -> void:
@@ -194,8 +183,8 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 
 ## The largest letters at which a rules text stays inside the card, and the box it goes in. `size` 0 would mean that none fits.
 static func words_fit(text: String, u: float) -> Dictionary:
-	var plain := RegEx.create_from_string("\\[img[^\\]]*\\][^\\[]*\\[/img\\]").sub(Words.rules(text, 40), "WW", true)
-	plain = RegEx.create_from_string("\\[[^\\]]*\\]").sub(plain, "", true)
+	var plain := _picture.sub(Words.rules(text, 40), "WW", true)
+	plain = _tag.sub(plain, "", true)
 	for fs in range(48, 23, -1):
 		for box in [WORDS, WORDS_LOW]:
 			var p := TextParagraph.new()

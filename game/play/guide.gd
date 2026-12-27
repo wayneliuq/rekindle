@@ -88,10 +88,11 @@ func clear() -> void:
 
 # ---------------- what the player learns when ----------------
 func _learn(l: String, then := []) -> void:
+	var late: Array = play.held_back(l)
 	if not Dynasty.learn(_d(), l): return
 	var kinds := TYPE_LESSON.keys().filter(func(k): return TYPE_LESSON[k] == l)
 	if kinds:
-		Siege.shuffle_in(_s(), Cards.STARTER_DECK.filter(func(n): return kinds.has(Cards.CARD[n].type)))
+		Siege.shuffle_in(_s(), late)
 		var deck: Array = _s().deck
 		kinds.reverse()
 		for k in kinds:  # one of each kind comes with the next waves, so its move is shown soon
@@ -99,7 +100,7 @@ func _learn(l: String, then := []) -> void:
 			if i >= 0: deck.append(deck.pop_at(i))
 	for t in then: _d().tut["try-" + t] = true
 	if MENU.has(l): _d().tut.menu = _d().tut.get("menu", []) + [l]
-	play.save()
+	play.write()
 
 
 ## Lessons that open something do so as soon as they are due. How it is shown comes when the move can be made.
@@ -143,6 +144,11 @@ func _count() -> Dictionary:
 	return out
 
 
+## The moves still to be shown are not shown any more.
+func forget() -> void:
+	for k in _d().tut.keys(): if k in ["menu", "clock"] or k.begins_with("try-"): _d().tut.erase(k)
+
+
 ## Shows the moves again, each when it can be made. Nothing the player has is taken away.
 func replay() -> void:
 	for l in ["draw", "salvage", "sites", "ranged", "affinity", "clock"]: _d().tut.erase(l)
@@ -157,14 +163,14 @@ func _tried(what: String) -> void:
 ## Called whenever something may have changed.
 func refresh() -> void:
 	if play.ended.is_empty(): _due()
-	var free: bool = not play.tip.visible and not play.tester.sheet.visible and (not play.castle.pop.visible if play.castle.visible else not play.sheet.visible and play.ended.is_empty() and not play.paused)
+	var free: bool = not play.castle.pop.visible if play.front() == play.castle else not play.covered() and play.ended.is_empty() and not play.paused
 	var next := {}
 	var name_ := ""
 	if free and step:
 		next = _view(step)
 		name_ = step
 		if next.is_empty() and _look_away(): return
-	if free and next.is_empty() and _rest <= 0.0 and play._drag < 0.0 and Time.get_ticks_msec() > play._banner_until:
+	if free and next.is_empty() and _rest <= 0.0 and not play.drag.on() and not play.crier.busy():
 		for n in STEPS:
 			next = _view(n)
 			name_ = n
@@ -185,7 +191,7 @@ func refresh() -> void:
 
 ## While a card is in the player's hand the step stays, whatever the card.
 func _look_away() -> bool:
-	return play._drag >= 0.0 and not view.is_empty()
+	return play.drag.on() and not view.is_empty()
 
 
 func _dress() -> void:
@@ -231,7 +237,7 @@ func _view(name_: String) -> Dictionary:
 		"ranged":
 			if not Dynasty.learned(d, "ranged"):
 				for e in s.enemies:
-					if e.get("ranged") and not e.dead and e.spawnAt <= s.t and e.y < 90.0: return _note("Ranged enemies shoot your turrets from a distance", _round(play.field.px(play.field._foe_at(e)) - Vector2(0, 40)), 999.0)
+					if e.get("ranged") and not e.dead and e.spawnAt <= s.t and e.y < 90.0: return _note("Ranged enemies shoot your turrets from a distance", _round(play.field.px(play.field.foes.place_of(e)) - Vector2(0, 40)), 999.0)
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
 				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Siege.perk_every(s)), play.hud.zone("aff"))
@@ -285,7 +291,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < 88.0 and e.y > 8.0)
 			if foes.is_empty(): return {}
 			foes.sort_custom(func(a, b): return a.y < b.y)
-			at = field.px(field._foe_at(foes[foes.size() / 2]))
+			at = field.px(field.foes.place_of(foes[foes.size() / 2]))
 			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast"
 		else:
 			var pads: Array = _empty() if kind != "Equip" else range(s.slots.size()).filter(func(i): return s.slots[i] != null)
@@ -321,16 +327,16 @@ func _middle(list: Array) -> Vector2:
 # ---------------- on screen ----------------
 func _process(dt: float) -> void:
 	_rest = maxf(0.0, _rest - dt)
-	if not play.castle.visible and not play.sheet.visible and not play.paused and play.ended.is_empty() and _age < 20.0:  # someone who puts the phone away misses nothing
+	if not play.covered() and not play.paused and play.ended.is_empty() and _age < 20.0:  # someone who puts the phone away misses nothing
 		_d().tut.clock = minf(LONGEST, _d().tut.get("clock", 0.0) + dt)
 	if not visible: return
 	_age += dt
 	if step == "menu" and not play.castle.visible and _age > SOFT:
 		_menu_done()
-		play.save()
+		play.write()
 		return refresh()
 	modulate.a = minf(1.0, _age * 5.0)
-	var dragging: bool = play._drag >= 0.0
+	var dragging: bool = play.drag.on()
 	var holes := _holes()
 	_shade.visible = view.hold
 	if view.hold:
@@ -359,7 +365,7 @@ func _process(dt: float) -> void:
 
 ## What stays bright: without the card's place in the hand once the card has left it.
 func _holes() -> Array:
-	return view.holes.slice(0, 1) if view.has("card") and play._drag >= 0.0 else view.holes
+	return view.holes.slice(0, 1) if view.has("card") and play.drag.on() else view.holes
 
 
 ## The finger takes the card to its place, or presses what is to be pressed.
@@ -412,5 +418,5 @@ func _input(ev: InputEvent) -> void:
 	if ev.pressed or _age < 0.5: return
 	if step == "next": _tried("next")
 	else: _learn(step)
-	play.save()
+	play.write()
 	refresh()

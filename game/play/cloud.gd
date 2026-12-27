@@ -10,21 +10,42 @@ const ASIDE := "rekindle-before-cloud"  ## the castle that was last replaced her
 
 static var HERE := OS.has_feature("ios")  ## this device has iCloud
 static var on := HERE  ## off while a test castle is played (tester.gd)
-static var touched := false  ## played here since the last copy
-static var waiting := {}  ## a copy the player has to decide about; nothing goes up until then
-static var _me := { "device": "", "seen": "", "done": "" }  ## `seen` is the copy this castle comes from, `done` the last one from another device that was decided about
+static var waiting := {}  ## a copy the player has to decide about
+static var _me := {}  ## see _nobody
+static var _text := ""  ## what IN held at the last look, and the copy in it
+static var _copy := {}
+
+## Played here since the last copy: iCloud's castle no longer simply follows from this one. Kept in the file, so that a crash
+## can't make this device give up what was played before it.
+static var touched: bool:
+	get: return _me.get("touched", false)
+	set(yes):
+		if yes == touched: return
+		_me.touched = yes
+		_keep_me()
 
 
 static func boot() -> void:
-	touched = false
 	waiting = {}
-	_me = { "device": "", "seen": "", "done": "" }
+	_text = ""
+	_copy = {}
+	_me = _nobody()
 	var text = J.load_text(KEY)
 	if text: _me.merge(J.parse(text), true)
 	if not _me.device:
 		var chance := RandomNumberGenerator.new()
 		chance.randomize()
 		_me.device = "%08x%08x" % [chance.randi(), chance.randi()]
+
+
+## `seen` is the copy this castle comes from, `done` the last one from another device that was decided about.
+static func _nobody() -> Dictionary:
+	return { "device": "", "seen": "", "done": "", "touched": false }
+
+
+## The player did something that another device doesn't know of.
+static func played() -> void:
+	if on: touched = true
 
 
 ## Leaves a copy for iCloud. A castle that has not fallen once has little to lose, and could hide a real one that is still on its way.
@@ -37,9 +58,10 @@ static func give(d: Dictionary, siege: Variant, always := false) -> void:
 
 
 ## Looks for a copy from another device. "" when there is nothing to do, "take" when it follows from the castle here or this one is
-## new, "ask" when both were played.
+## new, "ask" when both were played, until the player has decided.
 static func look(d: Dictionary, wave: float) -> String:
-	if not on or waiting: return ""
+	if not on: return ""
+	if waiting: return "ask"
 	waiting = _news()
 	if not waiting: return ""
 	if not _me.seen and d.sieges < 1.0 and wave <= 5.0: return "take"
@@ -48,11 +70,18 @@ static func look(d: Dictionary, wave: float) -> String:
 
 ## The copy from another device that nothing was decided about yet; empty when there is none.
 static func _news() -> Dictionary:
+	var raw := FileAccess.get_file_as_string(J._path(IN)) if FileAccess.file_exists(J._path(IN)) else ""
+	if raw != _text:  # asked every second, and a copy holds a whole castle
+		_text = raw
+		_copy = _read()
+	return {} if _copy.is_empty() or _copy.id in [_me.seen, _me.done] or _copy.id.begins_with(_me.device + "-") else _copy
+
+
+static func _read() -> Dictionary:
 	var text = J.load_text(IN)
 	if not text: return {}
 	var c: Dictionary = J.parse(text)
-	if c.get("v") != 1.0 or not c.get("id") is String or c.id in [_me.seen, _me.done] or c.id.begins_with(_me.device + "-"): return {}
-	var castle = J.parse(c.castle) if c.get("castle") is String else null
+	var castle = J.parse(c.castle) if c.get("v") == 1.0 and c.get("id") is String and c.get("castle") is String else null
 	return c if castle is Dictionary and castle.get("v") == 1.0 else {}
 
 
@@ -86,5 +115,9 @@ static func _decided() -> void:
 
 static func _see(id: String) -> void:
 	_me.seen = id
-	touched = false
+	_me.touched = false
+	_keep_me()
+
+
+static func _keep_me() -> void:
 	J.save_text(KEY, J.json(_me))

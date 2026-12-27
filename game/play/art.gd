@@ -15,6 +15,8 @@ const BOSSES := { "Coulter": "Coulter the Ploughman" }  ## drawn under a longer 
 
 static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of all realms
 static var _kept := {}
+static var _not_plain := RegEx.create_from_string("[^a-z0-9]+")
+static var _slugs := {}
 
 
 static func boot() -> void:
@@ -80,8 +82,9 @@ static func forget_bosses(keep: Array) -> void:
 			for c in man.foes[name].clips.values(): _kept.erase(c.file)
 
 
-## Turret pictures are large; the ones a castle does not use are let go when the next one starts.
-static func forget_turrets(keep: Array) -> void:
+## Turret pictures are large; the ones a castle does not use are let go when the next one starts. `cards` are all of its cards.
+static func forget_turrets(cards: Array) -> void:
+	var keep := J.once(cards.map(art_name))
 	for name in man.turrets:
 		if not keep.has(name):
 			for file in _files(man.turrets[name]): _kept.erase(file)
@@ -96,8 +99,8 @@ static func _files(piece: Dictionary) -> Array:
 
 
 static func slug(name: String) -> String:
-	var r := RegEx.create_from_string("[^a-z0-9]+")
-	return r.sub(name.to_lower(), "-", true)
+	if not _slugs.has(name): _slugs[name] = _not_plain.sub(name.to_lower(), "-", true)
+	return _slugs[name]
 
 
 ## A fused card looks like the part that leads it, and an evolved one like its base card.

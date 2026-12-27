@@ -1,0 +1,75 @@
+class_name PadPage
+## The pages of a building on the map: what it does, the cards on it, and the form it takes at level 3. `play` is play.gd.
+
+static func show(play: Control, i: int) -> void:
+	var s: Dictionary = play.s
+	var sheet: Sheet = play.sheet
+	play.field.picked = i
+	var on: Dictionary = J.nn(s.slots[i], s.back[i])
+	var imbued = Imbue.on(on)
+	var name: String = on.card.name
+	sheet.page(true, false, 0.35)
+	sheet.head(("Imbued " if imbued != null else "") + name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
+	sheet.totals(_facts(s, i, on))
+	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(imbued, {})), 40), 40, Look.PAPER, play.keyword)
+	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)
+	sheet.add(_cards(play, on))
+	if Evo.ready(on): sheet.act(Look.button("Evolve", evolve.bind(play, i), true))
+	else: sheet.say("Play another %s here for level %s." % [J.orr(on.card.get("sprout"), name), J.s(on.lvl + 1.0)], 34, Look.DIM)
+
+
+static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
+	if s.slots[i] != null:
+		var n = Siege.pad_numbers(s, i)
+		return [[Look.short(n.dps), "damage a second", "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
+			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
+	if Siege.trap_on(on): return [[Words.waves(on.left), "waves left", "timer"]]
+	return [[J.s(Siege.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]
+
+
+## The cards that lie on this building, one pile for each name. A tap shows the card whole, and closing that comes back here.
+static func _cards(play: Control, on: Dictionary) -> HFlowContainer:
+	var cards := []  # one of each kind, and how many
+	var count := []
+	for c in J.cat([[on.card], on.copies, J.nn(on.get("equips"), J.arr(on.get("gear")))]):
+		var one := J.mix([{ "name": J.orr(c.get("sprout"), c.name) }, { "imb": c.imb, "fpow": c.fpow } if c.get("imb") else {}])
+		if cards.has(one): count[cards.find(one)] += 1
+		else:
+			cards.append(one)
+			count.append(1)
+	var piles := HFlowContainer.new()
+	piles.alignment = FlowContainer.ALIGNMENT_CENTER
+	piles.add_theme_constant_override("h_separation", 48)
+	piles.add_theme_constant_override("v_separation", 16)
+	piles.mouse_filter = Control.MOUSE_FILTER_PASS
+	for i in cards.size():
+		var c: Dictionary = cards[i]
+		piles.add_child(CardFace.pile(c.name, J.s(Cards.CARD[c.name].cost), Words.chips(play.s, c.name, -1.0, c), count[i], card.bind(play, cards, i), 176.0,
+			c.has("imb")))
+	return piles
+
+
+## One card whole, over the page that is open. `cards` are names, or cards where a card may be imbued.
+static func card(play: Control, cards: Array, at: int) -> void:
+	var one := func(i: int) -> Dictionary: return cards[i] if cards[i] is Dictionary else { "name": cards[i] }
+	var named := func(i: int) -> String: return one.call(i).name
+	play.tip.page(true, true, 0.8)
+	CardFace.page(play.tip, play.s, cards, at, named, func(i: int) -> String: return J.s(Cards.CARD[named.call(i)].cost), play.keyword,
+		func(to: int): card(play, cards, to), one)
+
+
+## A building at level 3 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.
+static func evolve(play: Control, i: int) -> void:
+	var s: Dictionary = play.s
+	var on = J.nn(s.slots[i], s.back[i])
+	if not Evo.ready(on): return
+	var name: String = on.card.name
+	var sheet: Sheet = play.sheet
+	play.field.picked = i
+	sheet.page(false, false, 0.45)
+	sheet.head("%s evolves" % name)
+	var forms := Evo.forms(name)
+	for k in 2:
+		var chips = Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i))
+		sheet.offer(Art.card(name), forms[k].name, "", Words.rules(forms[k].say, 35), chips, play._evolve.bind(i, k), play.keyword)
+	sheet.row([Look.button("Later", sheet.close)])

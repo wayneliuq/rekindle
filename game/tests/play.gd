@@ -39,11 +39,15 @@ func pictures() -> void:
 		if Art.card(c.name) == null: wrong("no card picture of " + c.name)
 		if c.type == "Turret" and Art.turret(c.name).is_empty(): wrong("no turret picture of " + c.name)
 		if c.type in ["Trap", "Monument"] and Art.prop(c.name).is_empty(): wrong("no picture on the map of " + c.name)
-	for kind in Field.LAUNCH.values() + Field.THROWS.values():
-		for made in [Field.SHOT, Field.HIT]:
-			if made.has(kind) and Art.prop(made[kind]).is_empty(): wrong("no picture of " + made[kind])
+	for shot in Arms.SHOT.values():
+		for part in ["art", "hit"]: if shot.has(part) and Art.prop(shot[part]).is_empty(): wrong("no picture of " + shot[part])
+	for name in Arms.TURRET:
+		if Art.turret(name).is_empty(): wrong("no turret called " + name)
+		if not Arms.SHOT.has(Arms.TURRET[name].get("shot", "bolt")): wrong("no such shot: " + name)
+	var source := ""
+	for file in DirAccess.get_files_at("res://play/"): if file.ends_with(".gd"): source += FileAccess.get_file_as_string("res://play/" + file)
 	var marks := RegEx.create_from_string("(?:_mark\\(\"|\"mark:)(\\w+)\"")  # the names Field asks for
-	for m in marks.search_all((Field as GDScript).source_code):
+	for m in marks.search_all(source):
 		if Art.prop("mark:" + m.get_string(1)).is_empty(): wrong("no picture of the mark " + m.get_string(1))
 	for id in Heroes.POST:
 		if Art.prop("hero:" + id).is_empty(): wrong("no picture on the map of " + id)
@@ -56,10 +60,10 @@ func pictures() -> void:
 		if not ResourceLoader.exists(Art.DIR + "icons/%s.png" % name): wrong("no sign called " + name)
 	for tune in Cards.REALMS.size():
 		if not ResourceLoader.exists("res://sound/music-%s.ogg" % preload("res://play/play.gd").TUNE[tune]): wrong("no music for realm %d" % (tune + 1))
-	for file in ["res://play/play.gd", "res://play/field.gd"]:
-		for line in FileAccess.get_file_as_string(file).split("\n"):
-			if line.contains("Sound.play("): for m in RegEx.create_from_string("\"([a-z]+(?:-[a-z]+)*)\"[,\\])}]").search_all(line.get_slice("Sound.play(", 1)):
-				if not ResourceLoader.exists("res://sound/%s.ogg" % m.get_string(1)) and not line.contains("get(\"" + m.get_string(1)): print("     maybe no sound called ", m.get_string(1), ": ", line.strip_edges().left(120))
+	for line in source.split("\n"):
+		if line.contains("Sound.play("): for m in RegEx.create_from_string("\"([a-z]+(?:-[a-z]+)*)\"[,\\])}]").search_all(line.get_slice("Sound.play(", 1)):
+			if not ResourceLoader.exists("res://sound/%s.ogg" % m.get_string(1)) and not line.contains("get(\"" + m.get_string(1)): print("     maybe no sound called ", m.get_string(1), ": ", line.strip_edges().left(120))
+	for name in Crier.NOISE.values(): if not ResourceLoader.exists("res://sound/%s.ogg" % name): wrong("no sound called " + name)
 	for realm in Cards.REALMS.size():
 		for file in ["map.webp", "hall.webp", "height.png"]:
 			if not ResourceLoader.exists("res://art/realm%d/%s" % [realm + 1, file]): wrong("realm %d has no %s" % [realm + 1, file])

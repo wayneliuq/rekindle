@@ -139,8 +139,12 @@ func _run() -> void:
 	UnlockPage.open(play)
 	await wait()
 	ok("without the App Store there is no price to press", says("can't be reached", play.tip))
-	apple({ "price": "$2.99" })
+	Store._asked = 0.0
 	await heard()
+	ok("the open page asks for the price again", wish() == "look" and Store.busy == "")
+	apple({ "price": "$2.99" }, "")
+	await heard()
+	ok("and the button comes with the price", find("Unlock for $2.99", play.tip) != null)
 
 	# ---- buying ----
 	for how in [["", ""], ["waiting", "Waiting for approval"], ["failed", "did not go through"], ["offline", "can't be reached"]]:
@@ -160,6 +164,15 @@ func _run() -> void:
 	Store._since -= 200000.0
 	await heard()
 	ok("a wish nobody picks up ends", Store.busy == "" and says("did not go through", play.tip))
+	Store.ask("review")
+	await press("Unlock for $2.99", play.tip)
+	J.erase_text(Store.ASK)
+	Store._since -= 200000.0
+	await heard()
+	ok("Apple's page may stay open for long", Store.busy == "buy")
+	Store._since -= 500000.0
+	await heard()
+	ok("but a wish that never gets an answer ends too", Store.busy == "" and find("Unlock for $2.99", play.tip) != null)
 	play.tip.close()
 	c.close()
 

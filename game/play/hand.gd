@@ -21,6 +21,34 @@ var _from := Vector2.ZERO
 var _mode := ""  ## "", down, slide, drag
 
 
+## The cards of the hand in their order, as set_cards() takes them.
+static func faces(s: Dictionary, discarding: bool) -> Array:
+	var at := {}
+	for c in s.hand: at[c.uid] = Look.order(c.name, Siege.printed_cost(s, c)) + [c.uid]
+	var list: Array = s.hand.duplicate()
+	list.sort_custom(func(a, b): return at[a.uid] < at[b.uid])
+	return list.map(shown.bind(s, discarding))
+
+
+static func shown(c: Dictionary, s: Dictionary, discarding: bool) -> Dictionary:
+	var chips := Words.chips(s, c.name, -1.0, c)
+	var out := { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": _cost_look(s, c), "chips": chips.slice(0, 3) if Siege.arm_of(s, c.name) else chips,
+		"imbued": c.has("imb"), "poor": not Siege.can_afford(s, c) and not discarding, "wait": "" }
+	if discarding: out.mark = Color(Look.CORAL, 0.8)
+	return out
+
+
+static func cost(s: Dictionary, c: Dictionary) -> String:
+	return "X" if Siege.is_x(c) else J.s(Siege.cost_of(s, c))
+
+
+static func _cost_look(s: Dictionary, c: Dictionary) -> String:
+	if Siege.is_x(c): return ""
+	var now := Siege.cost_of(s, c)
+	var was: float = Siege.printed_cost(s, c)
+	return "cheap" if now < was else ("dear" if now > was else "")
+
+
 func set_cards(list: Array) -> void:
 	cards = list
 	var here := {}
@@ -118,8 +146,8 @@ func _gui_input(ev: InputEvent) -> void:
 		else:
 			var was := _mode
 			_mode = ""
-			if was == "drag": dropped.emit(get_global_transform() * ev.position)
-			elif was == "down" and front >= 0.0: tapped.emit(front)
+			if was == "drag": dropped.emit(get_global_transform() * (Vector2.ZERO if ev.canceled else ev.position))  # taken back: it falls into the hand
+			elif was == "down" and front >= 0.0 and not ev.canceled: tapped.emit(front)
 			front = -1.0
 			out = -1.0
 		accept_event()

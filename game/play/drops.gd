@@ -1,12 +1,12 @@
 class_name Drops
 extends MultiMeshInstance2D
-## Drops, clouds and impact rings of water, fire, earth or snow, drawn together in one call.
+## Drops and clouds of water, fire, earth or snow, drawn together in one call.
 
+enum { WATER, FIRE, EARTH, SNOW }  ## what they are made of
 const MAX := 1400
 var _p: Array[PackedFloat32Array] = []  ## each: x, y, vx, vy, left, life, size, grow, gravity, stretch, shape, paint
-const PAINTS := { "Water": 0, "Fire": 1, "Earth": 2, "Frost": 3 }
+const PAINTS := { "Water": WATER, "Fire": FIRE, "Earth": EARTH, "Frost": SNOW }
 var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26), Color(0.62, 0.52, 0.38), Color(0.93, 0.97, 1.0), Color(0.80, 0.89, 0.98)]  ## drop and cloud of each paint
-var paint := 0  ## what is added next is made of this
 
 
 func _ready() -> void:
@@ -18,31 +18,21 @@ func _ready() -> void:
 	multimesh.mesh = quad
 	multimesh.instance_count = MAX
 	material = ShaderMaterial.new()
-	material.shader = preload("res://battle/drops.gdshader")
+	material.shader = preload("res://play/drops.gdshader")
 
 
-func count() -> int:
-	return _p.size()
+## A random step at most this far to the side and up or down.
+static func about(wide: float, high: float) -> Vector2:
+	return Vector2(randf_range(-wide, wide), randf_range(-high, high))
 
 
-func add(at: Vector2, v: Vector2, life: float, size: float, shape := 0, grow := 0.0, gravity := 0.0, stretch := 1.0) -> void:
-	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, grow, gravity, stretch, shape, paint]))
+func drop(at: Vector2, v: Vector2, life: float, size: float, gravity := 0.0, stretch := 1.0, paint := WATER) -> void:
+	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, 0.0, gravity, stretch, 0, paint]))
 
 
-func splash(at: Vector2) -> void:
-	for i in 34:
-		var a := randf() * TAU
-		var s := randf_range(15, 75)
-		add(at + Vector2(0, 3), Vector2(cos(a) * s, sin(a) * s * 0.55 - randf_range(35, 130)), randf_range(0.3, 0.65), randf_range(0.6, 1.6), 0, 0.0, 330.0, 2.0)
-	for i in 9:
-		var a := randf() * TAU
-		add(at + Vector2(cos(a) * 3, 4), Vector2(cos(a) * 26, sin(a) * 14 - 8), randf_range(0.35, 0.7), randf_range(3, 6), 1, 12.0)
-	add(at + Vector2(0, 8), Vector2.ZERO, 0.5, 5, 2, 36.0)
-
-
-func jet(at: Vector2, angle: float) -> void:
-	for i in 26:
-		add(at, Vector2.from_angle(angle + randf_range(-0.42, 0.42)) * randf_range(60, 240), randf_range(0.18, 0.42), randf_range(0.7, 1.7), 0, 0.0, 260.0, 2.4)
+## A soft round cloud; `grow` is how fast it gets larger.
+func cloud(at: Vector2, v: Vector2, life: float, size: float, grow: float, paint := WATER) -> void:
+	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, grow, 0.0, 1.0, 1, paint]))
 
 
 func _process(dt: float) -> void:
@@ -60,7 +50,7 @@ func _process(dt: float) -> void:
 		var shape := int(p[10])
 		var size := p[6] * (0.35 + 0.65 * sqrt(k) if shape == 0 else 1.0)
 		var turn := atan2(p[3], p[2]) if shape == 0 else 0.0
-		var tall := size * (0.62 if shape == 0 else 1.0 if shape == 1 else 0.6)
+		var tall := size * (0.62 if shape == 0 else 1.0)
 		multimesh.set_instance_transform_2d(n, Transform2D(turn, Vector2(size * p[9], tall), 0.0, Vector2(p[0], p[1])))
 		var c: Color = colors[int(p[11]) * 2 + (0 if shape == 0 else 1)]
 		c.a = minf(1.0, k * 3.0) if shape == 0 else k * 0.5

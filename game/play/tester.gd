@@ -1,7 +1,7 @@
 class_name Tester
 extends Control
-## The tester menu: any wave, level, realm, card and purse at a tap. It is in the builds made for testing and never in the App
-## Store's: those are made without the feature "tester" (.github/workflows/testflight.yml), and Apple takes no test build there.
+## The tester menu: any wave, level, realm, card and purse at a tap. Only builds with the feature "tester" have it
+## (.github/workflows/testflight.yml checks which do).
 ## Testing happens on a castle of its own, in files of its own. The player's castle and its copy in iCloud are not touched, and
 ## "Your castle" goes back to them.
 
@@ -26,7 +26,6 @@ var sheet := Sheet.new()
 var pill := PanelContainer.new()
 var _word := Look.label("Test", 34, Look.PAPER, Look.bold)
 var _held := false
-var _touched := false  ## the player's castle was played since its last copy to iCloud
 
 
 func _ready() -> void:
@@ -86,9 +85,8 @@ func _input(ev: InputEvent) -> void:
 func begin(from := "") -> void:
 	if not allowed: return
 	if not on:
-		play.save()
+		play.write()
 		play._to_cloud()
-		_touched = Cloud.touched
 	var castle := J.json(play.d) if from == "copy" else ""
 	var s: Dictionary = play.s
 	var siege := Siege.save_siege(s) if from == "copy" and play.ended.is_empty() and not s.over else ""
@@ -104,10 +102,9 @@ func begin(from := "") -> void:
 ## Back to the player's own castle, as it was left.
 func leave() -> void:
 	if not on: return
-	play.save()
+	play.write()
 	_use(false)
 	_switch()
-	Cloud.touched = _touched
 	flash_("Your castle", "Testing is over")
 
 
@@ -116,13 +113,13 @@ func _switch() -> void:
 	sheet.close()
 	for m in [play.sheet, play.tip]: m.close()
 	if play.castle.visible: play.castle.close()
-	play._drop_drag()
-	play._news.clear()
+	play.drag.cancel()
+	play.crier.forget_news()
 	play.paused = false
 	play._load()
 	play.start_siege(true)
 	play._income()
-	play.save()
+	play.write()
 
 
 func flash_(big: String, small := "") -> void:
@@ -133,18 +130,18 @@ func flash_(big: String, small := "") -> void:
 func open() -> void:
 	if not allowed: return
 	Sound.play("tap")
-	play._drop_drag()
+	play.drag.cancel()
 	_draw_page()
 	play.refresh()  # a tutorial step makes room
 
 
 func _draw_page() -> void:
-	var at: int = sheet._scroll.scroll_vertical if sheet.visible else 0
+	var at: int = sheet.scrolled()
 	sheet.page()
 	if on: _tools()
 	else: _start()
 	await get_tree().process_frame
-	sheet._scroll.scroll_vertical = at
+	sheet.scroll_to(at)
 
 
 func _start() -> void:
@@ -205,7 +202,7 @@ func _then(act: Callable) -> Callable:
 		var c: Castle = play.castle
 		play.check_research()
 		play.refresh()
-		play.save()
+		play.write()
 		if c.visible:
 			c.renew()
 			c.refresh()

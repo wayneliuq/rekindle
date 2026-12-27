@@ -135,7 +135,6 @@ static func _statuses(on: Variant) -> Array:
 	return out
 
 
-## The numbers a card shows, as they land now. Every one comes from the same model the battle uses.
 ## What Temper would change on this card: its numbers now and after, or nothing.
 static func tempers(s: Dictionary, name: String) -> Array:
 	var had: Array = s.sp.tempered
@@ -153,7 +152,7 @@ static func tempers(s: Dictionary, name: String) -> Array:
 	return out
 
 
-## `c` is the card itself where there is one: an imbued card has numbers of its own.
+## The numbers a card shows, as they land now, from the same rules the battle uses. `c` is the card itself where there is one: an imbued card has numbers of its own.
 static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if c: return Imbue.read(c, func(): return chips(s, name, pad))
 	var fx = Siege.fx_of(s, name)
@@ -194,6 +193,12 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 ## How many waves something lasts.
 static func waves(n: float) -> String:
 	return "∞" if n > Imbue.FOREVER * 0.5 else J.s(n)
+
+
+## What a relic does, its cost in red. `links` makes its keywords stand out.
+static func relic(id: String, size := 38, links := true) -> String:
+	var h: Dictionary = Spoils.HEIR[id]
+	return (rules(h.text, size) if links else icons(h.text, size)) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else "")
 
 
 ## The pills a card carries in this siege: what spoils did to it.

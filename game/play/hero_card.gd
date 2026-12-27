@@ -70,11 +70,11 @@ func _shown(pic: Texture2D, high: float) -> float:
 func _draw() -> void:
 	var u := size.x / CardFace.SMALL.x
 	var all := Rect2(Vector2.ZERO, size)
-	if mark.a: draw_style_box(Look.box(mark, Color.TRANSPARENT, 0, int(26 * u)), all.grow(9 * u))
+	if mark.a: draw_style_box(Look.flat(mark, Color.TRANSPARENT, 0, int(26 * u)), all.grow(9 * u))
 	if down:
 		draw_texture_rect(Art.tex("ui/hero-back.webp"), all.grow_individual(4 * u, 6 * u, 4 * u, 6 * u), false)
 		return
-	draw_style_box(Look.box(Look.HERO_DARK, Look.HERO, int(5 * u), int(18 * u)), all)
+	draw_style_box(Look.flat(Look.HERO_DARK, Look.HERO, int(5 * u), int(18 * u)), all)
 	var titled := size.x >= NAMED
 	var high := _high()
 	var pic := portrait(id)
