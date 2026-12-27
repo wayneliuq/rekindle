@@ -13,6 +13,7 @@ import base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urll
 from pathlib import Path
 
 BUNDLE, NAME = "io.github.wayneliuq.rekindle", "Rekindle"
+AGE = "DECLARED_AGE_RANGE"
 API = "https://api.appstoreconnect.apple.com/v1/"
 
 
@@ -98,6 +99,8 @@ def prepare(to: Path):
     if "ICLOUD" not in has:
         call("POST", "bundleIdCapabilities", {"type": "bundleIdCapabilities", "relationships": {"bundleId": link("bundleIds", app["id"])},
              "attributes": {"capabilityType": "ICLOUD", "settings": [{"key": "ICLOUD_VERSION", "options": [{"key": "XCODE_6"}]}]}})
+    if AGE not in has:  # the name is a guess: Apple has no list. If it is wrong, the capability is switched on by hand, once, at developer.apple.com
+        call("POST", "bundleIdCapabilities", {"type": "bundleIdCapabilities", "relationships": {"bundleId": link("bundleIds", app["id"])}, "attributes": {"capabilityType": AGE}}, may_fail=True)
     subprocess.run(["openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", to / "key.pem", "-out", to / "ask.csr", "-subj", f"/CN={NAME}"], check=True, capture_output=True)
     cert = call("POST", "certificates", {"type": "certificates", "attributes": {"certificateType": "DISTRIBUTION", "csrContent": (to / "ask.csr").read_text()}})["data"]
     (to / "certificate-id").write_text(cert["id"])
@@ -109,8 +112,10 @@ def prepare(to: Path):
     name = f"{NAME} build {os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     profile = call("POST", "profiles", {"type": "profiles", "attributes": {"name": name, "profileType": "IOS_APP_STORE"},
                    "relationships": {"bundleId": link("bundleIds", app["id"]), "certificates": {"data": [{"type": "certificates", "id": cert["id"]}]}}})["data"]["attributes"]
-    (to / "app.mobileprovision").write_bytes(base64.b64decode(profile["profileContent"]))
-    (to / "names").write_text(f"TEAM={app['attributes']['seedId']}\nPROFILE={name}\nPROFILE_ID={profile['uuid']}\n")
+    content = base64.b64decode(profile["profileContent"])
+    (to / "app.mobileprovision").write_bytes(content)
+    age = "yes" if b"com.apple.developer.declared-age-range" in content else "no"
+    (to / "names").write_text(f"TEAM={app['attributes']['seedId']}\nPROFILE={name}\nPROFILE_ID={profile['uuid']}\nAGE={age}\n")
     if not call("GET", f"apps?filter[bundleId]={BUNDLE}")["data"]: print("::warning::App Store Connect has no app with this identifier yet, so the build can't be sent.")
 
 
@@ -137,7 +142,7 @@ def status():
     test = {x["id"]: x["attributes"] for x in builds.get("included", [])}
     for b in builds["data"]:
         a, t = b["attributes"], test.get((b["relationships"]["buildBetaDetail"].get("data") or {}).get("id"), {})
-        print(f"::notice title=Build {a['version']}::{a['processingState']}, testers: {t.get('internalBuildState')}, sent {a['uploadedDate']}")
+        print(f"::notice title=Build {a['version']}::{a['processingState']}, testers: {t.get('internalBuildState')}, sent {a['uploadedDate']}, for {a.get('buildAudienceType')}")
     if not builds["data"]: print("::notice::Apple lists no builds yet.")
     for g in call("GET", f"apps/{app}/betaGroups")["data"]:
         who = call("GET", f"betaGroups/{g['id']}/betaTesters")["data"]

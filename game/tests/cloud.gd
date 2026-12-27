@@ -11,7 +11,7 @@ var shelf := { "a": {}, "b": {} }
 
 
 func _initialize() -> void:
-	Cloud.on = true
+	Cloud.HERE = true
 	change_scene_to_file("res://play/play.tscn")
 	_run()
 
@@ -105,6 +105,7 @@ func _run() -> void:
 	ok("the replaced castle is put aside", J.parse(J.load_text(Cloud.ASIDE)).level == 30.0)
 	play.erase()
 	await wait()
+	ok("erasing leaves no castle from before", [Cloud.ASIDE, Cloud.IN].all(func(k): return J.load_text(k) == null) and J.parse(J.load_text(Cloud.OUT)).level == 0.0)
 	await pick_up("a")
 	await up("b")
 	ok("an erased castle does not erase the other device without asking", play.d.level == 31.0 and find("Keep this") != null)
