@@ -163,7 +163,7 @@ static func was_paid(d: Dictionary, s: Dictionary) -> bool:
 ## This dynasty as it would be if the siege ended now. Nothing changes.
 static func after_siege(d: Dictionary, s: Dictionary) -> Dictionary:
 	var copy := d.duplicate(true)
-	end_siege(copy, s.duplicate(true), s.r.seed)
+	end_siege(copy, s.duplicate(true), s.r.start)
 	return copy
 
 
@@ -322,7 +322,7 @@ static func offer_lines(d: Dictionary, seed_: float) -> Array:
 
 ## What comes before a new life: the siege being fought ends and pays, and what was earned while away is added.
 static func settle(d: Dictionary, s: Variant = null) -> void:
-	if s != null: end_siege(d, s, s.r.seed)
+	if s != null: end_siege(d, s, s.r.start)
 	collect_away(d)
 
 

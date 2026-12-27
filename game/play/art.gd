@@ -192,8 +192,8 @@ static func _pieced(piece: Dictionary, i: int, size: Vector2) -> Array:
 	for j in many:
 		var n: int = all.index.decode_u16((i * many + j) * 2) - 1
 		if n < 0: continue
-		var from: Vector2 = Vector2(j % wide, j / wide) * how.tile
-		var on: Vector2 = Vector2(n % int(how.across), n / int(how.across)) * (how.tile + 2.0 * how.rim) + Vector2.ONE * how.rim
+		var from: Vector2 = Vector2(j % wide, floori(j / float(wide))) * how.tile
+		var on: Vector2 = Vector2(n % int(how.across), floori(n / float(how.across))) * (how.tile + 2.0 * how.rim) + Vector2.ONE * how.rim
 		var a := pts.size()
 		for q in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
 			pts.append(from + q * how.tile)
@@ -218,7 +218,7 @@ static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 
 			PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 		return
 	var box := Rect2(at - Vector2(piece.ax, piece.ay) * unit, cell * unit)
-	var part := Rect2(Vector2(i % int(piece.cols), i / int(piece.cols)) * cell, cell)
+	var part := Rect2(Vector2(i % int(piece.cols), floori(i / float(piece.cols))) * cell, cell)
 	if thrown == Vector2.ZERO:
 		c.draw_texture_rect_region(t, box, part, tint)
 		return

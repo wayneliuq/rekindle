@@ -123,7 +123,7 @@ func fall() -> void:
 		var before := [J.json(d), SiegeSave.write(s)]
 		var said := Dynasty.after_siege(d, s)
 		ok("looking ahead changes nothing", J.json(d) == before[0] and SiegeSave.write(s) == before[1])
-		Dynasty.end_siege(d, s, s.r.seed)
+		Dynasty.end_siege(d, s, s.r.start)
 		ok("the page before leaving is right%s" % (", with the realm boss beaten" if boss else ""), J.json(said) == J.json(d))
 		ok("the next castle's first wave", Dynasty.ahead_wave(d) == 1.0 if boss else Dynasty.ahead_wave(d) > 20.0)
 

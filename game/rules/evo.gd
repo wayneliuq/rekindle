@@ -294,7 +294,7 @@ static func boot() -> void:
 			if Cards.RANK_COST.has(b): Cards.RANK_COST[form.name] = Cards.RANK_COST[b]
 			for kind in [Fx.WALLS, Fx.LOW]: if kind.has(b): kind[form.name] = true
 			var card: Dictionary = Cards.CARD[b].duplicate(true)
-			card.merge({ "name": form.name, "token": true, "starter": false, "form": b, "say": form.say }, true)
+			card.merge({ "name": form.name, "token": true, "starter": false, "say": form.say }, true)
 			Cards.CARD[form.name] = card
 
 

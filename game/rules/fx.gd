@@ -99,7 +99,7 @@ static func once_used(s: Dictionary, name: String) -> bool:
 
 
 ## A merged level's strength: Lv 1 = 1, each level +merge (50%).
-static func lvl_mult(s: Dictionary, lvl: float) -> float:
+static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 	return 1.0 + Num.N.mergeBonus * (lvl - 1.0)
 
 

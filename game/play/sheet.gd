@@ -60,7 +60,9 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	about = ""
 	_cross = can_shut and cross
 	_dim.color = Color(0.02, 0.04, 0.07, dark)
-	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if bare else Look.box(Color(Look.PANEL, 0.98), Color.TRANSPARENT, 0, 36, 44))
+	var frame: StyleBox = StyleBoxEmpty.new()
+	if not bare: frame = Look.box(Color(Look.PANEL, 0.98), Color.TRANSPARENT, 0, 36, 44)
+	_panel.add_theme_stylebox_override("panel", frame)
 	if not visible:
 		visible = true
 		modulate.a = 0.0

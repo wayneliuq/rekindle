@@ -48,9 +48,9 @@ static func offer(d: Dictionary, deck: Array, hero: bool) -> Array:
 	var r := Rng.new(J.u32(J.xor(d.year * 7919.0, d.sieges * 2654435761.0 + d.meta.rebirths)))
 	var rest := can.filter(func(id): return not again.has(id) and not o.offer.has(id))
 	for kind in [func(id): return not o.marks.has(id), func(id): return not finished(d, id), func(_id): return true]:
-		var pool := rest.filter(kind)
-		while o.offer.size() < NEW and pool:
-			var id: String = pool.pop_at(int(r.pick(pool.size())))
+		var left := rest.filter(kind)
+		while o.offer.size() < NEW and left:
+			var id: String = left.pop_at(int(r.pick(left.size())))
 			o.offer.append(id)
 			rest.erase(id)
 	return again + o.offer

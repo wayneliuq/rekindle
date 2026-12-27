@@ -32,10 +32,10 @@ static func faces(s: Dictionary, discarding: bool) -> Array:
 
 static func shown(c: Dictionary, s: Dictionary, discarding: bool) -> Dictionary:
 	var chips := Words.chips(s, c.name, -1.0, c)
-	var out := { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": _cost_look(s, c), "chips": chips.slice(0, 3) if Board.arm_of(s, c.name) else chips,
+	var its := { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": _cost_look(s, c), "chips": chips.slice(0, 3) if Board.arm_of(s, c.name) else chips,
 		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c) and not discarding, "wait": "" }
-	if discarding: out.mark = Color(Look.CORAL, 0.8)
-	return out
+	if discarding: its.mark = Color(Look.CORAL, 0.8)
+	return its
 
 
 static func cost(s: Dictionary, c: Dictionary) -> String:

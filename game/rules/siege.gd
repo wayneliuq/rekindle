@@ -69,8 +69,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"risen": false,  ## Phoenix Rite has saved it
 		"hero": { "on": o.hero, "hp": hero_hp, "max": hero_hp, "swing": 0.0, "homeUntil": -1.0, "out": 0.0, "soaks": 0.0, "sweeps": 0.0, "x": 0.5,
 			"y": Num.N.heroAt },
-		"heroBoost": 1.0,
-		"heroBoostUntil": -1.0,
 		"heroFocus": { "id": -1.0, "n": 0.0, "lobs": 0.0 },  ## Brask's target
 		# cards
 		"hand": [],
@@ -123,8 +121,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"echoWave": -1.0,
 		"echoNext": 0.0,  ## Long Echo: how often the next aimed spell lands again
 		"later": [],  ## echoes on their way
-		"surge": 0.0,
-		"surgeWave": -1.0,
 		"hornUntil": -1.0,
 		"hornRate": 1.5,
 		"gauge": null,

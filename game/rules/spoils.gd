@@ -72,6 +72,7 @@ static func spoil_cfg(d: Dictionary) -> Variant:
 		return null
 	return {
 		"cards": true,
+		"birds": false,  # TestFlight build 40 asks for it, and may get this siege through iCloud
 		"heirs": heir_pool(d),
 		"dare": Unlocks.is_open(d, "dare"),
 		"flasks": Unlocks.is_open(d, "dare"),
@@ -121,15 +122,18 @@ static func _offered(s: Dictionary, kind: String, key: String) -> Array:
 ## A Temper for a card that gains from one, or a Burn: that removes any card the player chooses (name "" = the player's choice).
 static func roll_temper_burn(s: Dictionary) -> Variant:
 	if s.r.next() < Num.N.burnShare:
-		return { "t": "burn", "name": "" } if s.deck.size() + s.discard.size() + s.hand.size() > 1 else null
+		if s.deck.size() + s.discard.size() + s.hand.size() <= 1: return null
+		return { "t": "burn", "name": "" }
 	var had: Array = s.sp.tempered + _offered(s, "temper", "name")
 	var names: Array = siege_names(s).filter(func(n: String): return not had.has(n) and gains(s, n))
-	return { "t": "temper", "name": names[s.r.pick(names.size())] } if names else null
+	if not names: return null
+	return { "t": "temper", "name": names[s.r.pick(names.size())] }
 
 
 static func roll_flask(s: Dictionary) -> Variant:
 	var fl: Array = FLASKS.filter(func(f): return f.get("realm", 0.0) <= s.realm)
-	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id } if fl else null
+	if not fl: return null
+	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id }
 
 
 static func _has_word(fx: Variant, word: String) -> bool:
@@ -218,7 +222,8 @@ static func offer_spoils(s: Dictionary, from: String, wave: float = s.wave) -> V
 		offers = roll_heirs(s)
 		from = "hoard"
 	if from == "dare":
-		offers = [roll_card(s, []), roll_temper_burn(s), roll_flask(s) if cfg.flasks else null]
+		offers = [roll_card(s, []), roll_temper_burn(s)]
+		if cfg.flasks: offers.append(roll_flask(s))
 		label = "Dare won: choose a spoil"
 	elif not offers:
 		var first = roll_card(s, [])

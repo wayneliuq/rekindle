@@ -20,7 +20,7 @@ func _process(_dt: float) -> bool:
 	var s: Dictionary = play.s
 	s.queue.clear()
 	for on in ON:
-		var m := Siege.mob(s, 5.0, s.t)
+		var m := Lane.mob(s, 5.0, s.t)
 		m.id = 5000.0 + s.enemies.size()
 		m.y = on[1]
 		m.max = 1e7

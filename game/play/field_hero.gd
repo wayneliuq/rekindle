@@ -189,11 +189,11 @@ func draw(at: Vector2) -> void:
 		var last := mini(int(d.cols) - 1, Field.column(d, minf(d.length - 1.0, (f.now - state.fell) * Field.FPS)))
 		f.stand(f.units, d, roundi(state.row * d.rows / 8.0) % int(d.rows) * int(d.cols) + last, at, big)
 		return
-	var hits: bool = since < HIT_FOR or (since < 1.0 and state.walk <= 0.0)
-	var motion := "h" if hits else "w" if state.walk > 0.0 else "i"
-	var frame: float = since * Field.FPS if hits else state.step if motion == "w" else f.now * Field.FPS
+	var strikes: bool = since < HIT_FOR or (since < 1.0 and state.walk <= 0.0)
+	var motion := "h" if strikes else "w" if state.walk > 0.0 else "i"
+	var frame: float = since * Field.FPS if strikes else state.step if motion == "w" else f.now * Field.FPS
 	var sheet = piece.get("turn", {}).get(motion)
-	if sheet and hits: frame += maxf(0.0, sheet.frames[sheet.shot] - WIND_UP)  # the last of the swing; then it hits
+	if sheet and strikes: frame += maxf(0.0, sheet.frames[sheet.shot] - WIND_UP)  # the last of the swing; then it hits
 	if sheet: return f.stand(f.units, sheet, roundi(state.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + Field.column(sheet, frame), at, big)
 	f.stand(f.units, piece.clips[state.clip if motion == "w" else motion], int(frame) % 24, at, big)
 

@@ -11,7 +11,7 @@ const TEST := ["rekindle-test-v1", "rekindle-test-siege-v1"]
 const LAST := 999.0  ## the highest wave to go to
 ## What remembers a wave by its number. A jump moves these along, so a Trap that needs two more waves still needs two.
 const WAVES := {
-	"siege": ["start", "salvWave", "freshWave", "echoWave", "surgeWave", "reflexW", "firstSpellW", "chainDrawW", "shuffleWave", "midIce"],
+	"siege": ["start", "salvWave", "freshWave", "echoWave", "reflexW", "firstSpellW", "chainDrawW", "shuffleWave", "midIce"],
 	"spoils": ["dareNext", "towerWave", "echoWave", "spoilWave"],
 	"pad": ["armAt", "sowAt", "builtW", "coolW", "castW", "shotW", "gateW", "buttW"],
 	"list": ["from", "until", "w", "to"],

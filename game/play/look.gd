@@ -67,9 +67,9 @@ static func theme() -> Theme:
 	return t
 
 
-static func box(fill: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20, pad := 0) -> StyleBoxFlat:
+static func box(color: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20, pad := 0) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
-	b.bg_color = fill
+	b.bg_color = color
 	b.border_color = edge
 	b.set_border_width_all(width)
 	b.set_corner_radius_all(round_)
@@ -79,11 +79,11 @@ static func box(fill: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20
 
 
 ## The same for drawing with draw_style_box: made once for each look, and shared, so never change it.
-static func flat(fill: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20) -> StyleBoxFlat:
-	var key := [fill, edge, width, round_]
+static func flat(color: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20) -> StyleBoxFlat:
+	var key := [color, edge, width, round_]
 	if not _flat.has(key):
 		if _flat.size() > 300: _flat.clear()  # looks that glide from one to another
-		_flat[key] = box(fill, edge, width, round_)
+		_flat[key] = box(color, edge, width, round_)
 	return _flat[key]
 
 
@@ -161,12 +161,14 @@ static func deal(words: Array, press: Callable, gold := false, size := 40) -> Bu
 	h.add_theme_constant_override("separation", 8)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for w in words: h.add_child(icon(w.substr(1), size + 4.0) if w.begins_with("@") else label(w, size, ink, bold))
+	for w in words:
+		if w.begins_with("@"): h.add_child(icon(w.substr(1), size + 4.0))
+		else: h.add_child(label(w, size, ink, bold))
 	b.add_child(h)
 	# a button does not grow with what is inside it, so it is told how wide that is
-	var fit := func() -> void: b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, h.get_combined_minimum_size().x + 44.0)
-	h.minimum_size_changed.connect(fit)
-	h.ready.connect(fit)
+	var widen := func() -> void: b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, h.get_combined_minimum_size().x + 44.0)
+	h.minimum_size_changed.connect(widen)
+	h.ready.connect(widen)
 	return b
 
 

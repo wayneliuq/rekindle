@@ -40,7 +40,7 @@ func names() -> void:
 	for file in DirAccess.get_files_at("res://data"): if file.ends_with(".json"): data += FileAccess.get_file_as_string("res://data/" + file)
 	for name in Cards.CARD:
 		var c: Dictionary = Cards.CARD[name]
-		if c.get("form") or Cards.FX[name].get("sow") or c.type in ["Spell", "Equip"]: continue
+		if Evo.base(name) != name or Cards.FX[name].get("sow") or c.type in ["Spell", "Equip"]: continue
 		ok("%s has two forms" % name, Evo.forms(name).size() == 2)
 	ok("two names for each, all different", Evo._base.size() == Evo.FORMS.size() * 2)
 	for name in Evo._base: ok("%s is no other thing's name" % name, not data.contains('"%s"' % name))

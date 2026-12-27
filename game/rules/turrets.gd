@@ -70,7 +70,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 	var aff: float = maxf(s.aff, s.affMax / 2.0) if fx.get("keepHalf") else s.aff
 	var base: float = fx.dmg + fx.get("perAff", 0.0) * aff / fx.sps + fx.get("allIn", 0.0) * tu.card.get("x", 0.0) / fx.sps
 	var strong: float = own * Num.N.turretMult * s.eff.towerDmg * worn * tu.card.get("pow", 1.0)
-	k.power = (strong * (1.0 + (s.surge if s.surgeWave == s.wave else 0.0)) * (1.0 + Num.N.mergeBonus * (tu.lvl - 1.0)) * Fx.gm(tu.get("grow", 0.0)))
+	k.power = (strong * (1.0 + Num.N.mergeBonus * (tu.lvl - 1.0)) * Fx.gm(tu.get("grow", 0.0)))
 	k.shotDmg = k.power * base
 	# Pyre Engine: +DPS per Burn stack on its target
 	k.perBurn = 0.0
@@ -252,7 +252,8 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 		if nth and fmod(tu.shots, nth.every) == 0.0: shot.on = J.higher(shot.on, nth.on)
 	# Glasshouse
 	var glass = J.find(s.lasting, func(l): return Fx.of(s, l.name).get("field", {}).get("hotOn") != null) if tu.get("heat", 0.0) >= Num.N.hotAt else null
-	shot.hotOn = Fx.pow_on(Fx.of(s, glass.name).field.hotOn, glass.pow) if glass != null else null
+	shot.hotOn = null
+	if glass != null: shot.hotOn = Fx.pow_on(Fx.of(s, glass.name).field.hotOn, glass.pow)
 	if _shot_casts(s, tu, target): return
 	shot.crit = k.critEvery and fmod(tu.shots, k.critEvery) == 0.0
 	# a timed pulse (rank 3 tricks): this shot Splashes or hits several targets, with extra statuses

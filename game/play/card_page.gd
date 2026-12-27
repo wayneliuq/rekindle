@@ -6,7 +6,8 @@ static func show(play: Control, name: String, uid: float, among: Array) -> void:
 	var s: Dictionary = play.s
 	var sheet: Sheet = play.sheet
 	var held: bool = play._index(uid) >= 0
-	var this: Variant = uid if held else name
+	var this: Variant = name
+	if held: this = uid
 	var all := J.once(among) if among.has(this) else [this]
 	var card := func(at: int) -> Dictionary: return s.hand[play._index(all[at])] if held else {}
 	var named := func(at: int) -> String: return card.call(at).name if held else all[at]

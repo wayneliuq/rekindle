@@ -27,7 +27,7 @@ func _init() -> void:
 	_dot.height = 128
 
 
-func _add(at: Vector2, v: Vector2, color: Color, wide: float, life: float, fall := 0.0, drag := 1.0, to = null) -> void:
+func _add(at: Vector2, v: Vector2, color: Color, wide: float, life: float, fall := 0.0, drag := 1.0, to: Variant = null) -> void:
 	if _all.size() < MOST: _all.append({ "at": at, "from": at, "v": v, "c": color, "w": wide, "t": 0.0, "life": life, "fall": fall, "drag": drag, "to": to })
 
 
@@ -36,17 +36,23 @@ func burst(at: Vector2, n: int, color: Color, speed := 1500.0, room := Vector2.Z
 	for i in n:
 		var way := Vector2.from_angle(randf() * TAU)
 		var hot := color.lerp(Color.WHITE, randf() * 0.6)
-		_add(at + way * room * 0.5 * randf_range(0.7, 1.0), way * speed * (0.15 + 0.85 * randf() * randf()), hot, randf_range(14.0, 44.0), randf_range(0.6, 1.5), 700.0, 2.6)
+		var from := at + way * room * 0.5 * randf_range(0.7, 1.0)
+		_add(from, way * speed * (0.15 + 0.85 * randf() * randf()), hot, randf_range(14.0, 44.0), randf_range(0.6, 1.5), 700.0, 2.6)
 
 
 ## Drawn in towards a point, over `time` seconds.
 func gather(at: Vector2, n: int, color: Color, reach: float, time: float) -> void:
-	for i in n: _add(at + Vector2.from_angle(randf() * TAU) * reach * randf_range(0.7, 1.25), Vector2.ZERO, color.lerp(Color.WHITE, randf() * 0.4), randf_range(14.0, 34.0), time * randf_range(0.55, 1.0), 0.0, 0.0, at)
+	for i in n:
+		var from := at + Vector2.from_angle(randf() * TAU) * reach * randf_range(0.7, 1.25)
+		var hot := color.lerp(Color.WHITE, randf() * 0.4)
+		_add(from, Vector2.ZERO, hot, randf_range(14.0, 34.0), time * randf_range(0.55, 1.0), 0.0, 0.0, at)
 
 
 ## One slow ember that rises.
 func ember(color: Color) -> void:
-	_add(Vector2(randf() * size.x, size.y * randf_range(0.35, 1.05)), Vector2(randf_range(-40, 40), randf_range(-150, -60)), Color(color, 0.5), randf_range(8.0, 20.0), randf_range(2.0, 4.0), 0.0, 0.0)
+	var from := Vector2(randf() * size.x, size.y * randf_range(0.35, 1.05))
+	var up := Vector2(randf_range(-40, 40), randf_range(-150, -60))
+	_add(from, up, Color(color, 0.5), randf_range(8.0, 20.0), randf_range(2.0, 4.0), 0.0, 0.0)
 
 
 func ring(at: Vector2, color: Color, reach: float, life := 0.7, late := 0.0) -> void:

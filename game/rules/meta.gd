@@ -53,10 +53,10 @@ static func boot() -> void:
 
 
 static func new_meta() -> Dictionary:
-	var owned := {}
-	for n in Cards.STARTER_DECK: owned[n] = owned.get(n, 0.0) + 1.0
+	var cards := {}
+	for n in Cards.STARTER_DECK: cards[n] = cards.get(n, 0.0) + 1.0
 	return {
-		"owned": owned,
+		"owned": cards,
 		"ranks": {},
 		"shards": 0.0,
 		"dry": {},
@@ -175,26 +175,26 @@ static func open_packs(d: Dictionary, theme: String, n: float, now: float) -> Ar
 ## `sure_rare`: a pack won under an Omen.
 static func open_pack(m: Dictionary, theme: String, seed_: float, all_new := false, sure_rare := false) -> Array:
 	var r := Rng.new(seed_)
-	var pool := theme_pool(theme, m.realms)
-	var picks := _draw(pool, r)
-	var rares := pool.filter(func(c): return c.rarity == "Rare")
+	var among := theme_pool(theme, m.realms)
+	var picks := _draw(among, r)
+	var rares := among.filter(func(c): return c.rarity == "Rare")
 	var is_rare := func(n: String) -> bool: return Cards.CARD[n].rarity == "Rare"
 	if (sure_rare or m.dry.get(theme, 0.0) + 1.0 >= pity_rare(m)) and rares and not picks.any(is_rare):
 		picks[-1] = rares[r.pick(rares.size())].name
-	var missing := _missing(m, pool, picks)
+	var missing := _missing(m, among, picks)
 	if missing and picks.all(func(n): return owned(m, n) > 0.0):
 		var slot := picks.find_custom(func(n): return not is_rare.call(n))
 		picks[maxi(0, slot)] = missing[r.pick(missing.size())].name
-	if all_new: _swap_owned(m, pool, picks, r)
+	if all_new: _swap_owned(m, among, picks, r)
 	m.dry[theme] = 0.0 if picks.any(is_rare) else m.dry.get(theme, 0.0) + 1.0
 	m.packs += 1.0
 	return picks.map(func(name): return { "name": name, "result": add_card(m, name) })
 
 
 ## Four cards by the odds alone.
-static func _draw(pool: Array, r: Rng) -> Array:
+static func _draw(among: Array, r: Rng) -> Array:
 	var by := {}
-	for o in ODDS: by[o[0]] = pool.filter(func(c): return c.rarity == o[0])
+	for o in ODDS: by[o[0]] = among.filter(func(c): return c.rarity == o[0])
 	var picks := []
 	for i in int(PACK_SIZE):
 		var x := r.next()
@@ -209,15 +209,15 @@ static func _draw(pool: Array, r: Rng) -> Array:
 	return picks
 
 
-static func _missing(m: Dictionary, pool: Array, picks: Array) -> Array:
-	return pool.filter(func(c): return owned(m, c.name) == 0.0 and not picks.has(c.name))
+static func _missing(m: Dictionary, among: Array, picks: Array) -> Array:
+	return among.filter(func(c): return owned(m, c.name) == 0.0 and not picks.has(c.name))
 
 
 ## Puts a card that isn't owned in the place of each that is, or that was drawn twice; of the same rarity while there is one.
-static func _swap_owned(m: Dictionary, pool: Array, picks: Array, r: Rng) -> void:
+static func _swap_owned(m: Dictionary, among: Array, picks: Array, r: Rng) -> void:
 	for i in picks.size():
 		if owned(m, picks[i]) == 0.0 and picks.find(picks[i]) == i: continue
-		var fresh := _missing(m, pool, picks)
+		var fresh := _missing(m, among, picks)
 		var same := fresh.filter(func(c): return c.rarity == Cards.CARD[picks[i]].rarity)
 		var from := same if same else fresh
 		if from: picks[i] = from[r.pick(from.size())].name
@@ -226,12 +226,12 @@ static func _swap_owned(m: Dictionary, pool: Array, picks: Array, r: Rng) -> voi
 ## Each card's chance on one draw, and how those chances split between new cards, more copies and Shards. What a pack
 ## guarantees comes on top.
 static func draw_odds(m: Dictionary, theme: String) -> Dictionary:
-	var pool := theme_pool(theme, m.realms)
+	var among := theme_pool(theme, m.realms)
 	var out := { "per": {}, "fresh": 0.0, "copy": 0.0, "shards": 0.0 }
 	for o in ODDS:
-		var kind := pool.filter(func(c): return c.rarity == o[0])
+		var kind := among.filter(func(c): return c.rarity == o[0])
 		for c in kind: out.per[c.name] = o[1] / kind.size()
-	for c in pool:
+	for c in among:
 		var n := owned(m, c.name)
 		out["shards" if n >= Num.N.maxCopies else "copy" if n else "fresh"] += out.per[c.name]
 	return out
@@ -250,9 +250,9 @@ static func refresh_offer(m: Dictionary, now: float) -> Dictionary:
 		while list and out.size() < n: out.append(list.pop_at(int(r.pick(list.size()))))
 		return out
 	var bargain := has_line(m, "Hard Bargainer")
-	var pool := Cards.cards_in(m.realms)
-	var fresh: Array = pick.call(pool.filter(func(c): return owned(m, c.name) == 0.0), OFFER_FRESH)
-	var have: Array = pick.call(pool.filter(func(c): return owned(m, c.name) > 0.0), OFFER_SIZE + (1.0 if bargain else 0.0) - fresh.size())
+	var among := Cards.cards_in(m.realms)
+	var fresh: Array = pick.call(among.filter(func(c): return owned(m, c.name) == 0.0), OFFER_FRESH)
+	var have: Array = pick.call(among.filter(func(c): return owned(m, c.name) > 0.0), OFFER_SIZE + (1.0 if bargain else 0.0) - fresh.size())
 	var at := func(price: Dictionary, c: Dictionary) -> Dictionary:
 		return { "name": c.name, "price": J.rnd(price[c.rarity] * (0.8 if bargain else 1.0)), "sold": false }
 	m.offer = { "day": day, "cards": have.map(func(c): return at.call(BUY_OWNED, c)) + fresh.map(func(c): return at.call(BUY_NEW, c)) }
@@ -470,11 +470,11 @@ static func rush_price(m: Dictionary) -> float:
 	return J.rnd(maxf(50.0, m.job.price) * (2.0 if has_line(m, "Pleomane's Notes") else 1.0)) if m.job != null else 0.0
 
 
-## Starts a project, paying its price with `pay`. The job keeps the list price, so rushing even the free first project costs what that
+## Starts a project, paying its price with `take`. The job keeps the list price, so rushing even the free first project costs what that
 ## level is worth.
-static func start_research(m: Dictionary, name: String, now: float, pay: Callable) -> bool:
+static func start_research(m: Dictionary, name: String, now: float, take: Callable) -> bool:
 	if m.job != null or m.emberEarned < RESEARCH_UNLOCK: return false
-	if not pay.call(research_price(m, name)): return false
+	if not take.call(research_price(m, name)): return false
 	var time := research_time(m, name)
 	m.job = { "name": name, "ends": now + time, "time": time, "price": list_price(m, name) }
 	return true

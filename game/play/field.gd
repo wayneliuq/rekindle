@@ -104,8 +104,8 @@ func pad_art(i: int) -> Vector2:
 
 
 func site_art(site: Variant) -> Vector2:
-	var place: Dictionary = RealmMap.map_of(s.realm).sites[site]
-	return MOVED[int(s.realm)].get(float(site), placed(place.pt) if place.on else Road.art(place.pt))
+	var its: Dictionary = RealmMap.map_of(s.realm).sites[site]
+	return MOVED[int(s.realm)].get(float(site), placed(its.pt) if its.on else Road.art(its.pt))
 
 
 func by_wall(at: Vector2, id := 0) -> Vector2:
@@ -237,9 +237,9 @@ static func toward(v: Vector2) -> float:
 
 
 ## Where a shot leaves, from the foot: `sheet` has one place for each of its rows, measured upwards.
-static func muzzle(sheet: Dictionary, row: float) -> Vector2:
+static func muzzle(sheet: Dictionary, turn: float) -> Vector2:
 	var n: int = sheet.muzzle.size()
-	var at: Array = sheet.muzzle[roundi(row * n / 8.0) % n]
+	var at: Array = sheet.muzzle[roundi(turn * n / 8.0) % n]
 	return Vector2(at[0], -at[1])
 
 
@@ -395,12 +395,12 @@ func _on_the_road() -> Array:
 	if s.ownHedge:
 		if _hedge.x != s.ownHedge.uid: _hedge = Vector2(s.ownHedge.uid, now)
 		var piece := Art.prop("spell:Hedge Laying")
-		for way in range(RealmMap.map_of(s.realm).paths.size()).map(_run.bind(s.ownHedge.y)):
-			all.append([way[0].y, stand.bind(units, piece, mini(HEDGE, int((now - _hedge.y) * FPS)), way[0], 0.6)])
+		for on in range(RealmMap.map_of(s.realm).paths.size()).map(_run.bind(s.ownHedge.y)):
+			all.append([on[0].y, stand.bind(units, piece, mini(HEDGE, int((now - _hedge.y) * FPS)), on[0], 0.6)])
 	else: _hedge.x = -1.0
 	if s.hedge:  # the Hayward's
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
-		for way in across(s.hedge.y): all.append([way[0].y, stand.bind(units, clips["i" + way[1]], int(now * FPS) % 24, way[0])])
+		for on in across(s.hedge.y): all.append([on[0].y, stand.bind(units, clips["i" + on[1]], int(now * FPS) % 24, on[0])])
 	for h in HeroFights.hedges(s):
 		var at := Road.of(s.realm).at(int(h.path), h.at)
 		var by := Road.of(s.realm).at(int(h.path), h.at - 1.0, 0.0) - Road.of(s.realm).at(int(h.path), h.at + 1.0, 0.0)
@@ -414,7 +414,7 @@ func _on_the_road() -> Array:
 		all.append([at.y, stand.bind(units, fuse, int(now * 6.0) % 3, at)])
 	var fire := Art.prop("spell:Burn Line")
 	for flame in s.fires:
-		for way in across(flame.y): all.append([way[0].y, stand.bind(units, fire, int(now * FPS) % int(fire.frames), way[0])])
+		for on in across(flame.y): all.append([on[0].y, stand.bind(units, fire, int(now * FPS) % int(fire.frames), on[0])])
 	return all
 
 
@@ -433,9 +433,9 @@ func way(site: int) -> String:
 
 
 ## Where a road is with this much of it left, and which way it runs there.
-func _run(path: int, left: float) -> Array:
+func _run(path: int, far: float) -> Array:
 	var road := Road.of(s.realm)
-	return [road.at(path, left), bend(road.at(path, maxf(0.0, left - 2.0)) - road.at(path, left + 2.0))]
+	return [road.at(path, far), bend(road.at(path, maxf(0.0, far - 2.0)) - road.at(path, far + 2.0))]
 
 
 static func bend(run: Vector2) -> String:

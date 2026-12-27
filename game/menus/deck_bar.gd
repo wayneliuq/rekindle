@@ -45,4 +45,5 @@ func _draw() -> void:
 		elif DeckPage.ELEMENTS.has(words): Art.element_sign(self, words, r.get_center(), 60.0)
 		else:
 			var fs := mini(40, int(40.0 * (w - 10.0) / Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x))
-			draw_string(Look.bold, Vector2(r.position.x, size.y * 0.5 + fs * 0.33), words, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Look.PAPER if g == _on else Look.DIM)
+			var ink := Look.PAPER if g == _on else Look.DIM
+			draw_string(Look.bold, Vector2(r.position.x, size.y * 0.5 + fs * 0.33), words, HORIZONTAL_ALIGNMENT_CENTER, w, fs, ink)

@@ -26,7 +26,7 @@ static func lay(list: Array) -> Dictionary:
 static func higher(a: Variant, b: Variant) -> Dictionary:
 	var out: Dictionary = a.duplicate() if a != null else {}
 	if b != null:
-		for k in b: out[k] = maxf(out.get(k, 0.0), b[k])
+		for key in b: out[key] = maxf(out.get(key, 0.0), b[key])
 	return out
 
 

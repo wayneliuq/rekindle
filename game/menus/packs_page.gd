@@ -75,14 +75,15 @@ func _wrapper(c: Castle, t: Dictionary) -> Control:
 
 func _today(c: Castle, box: VBoxContainer) -> void:
 	_left = Look.label(_next_offer(), 34, Look.DIM)
-	box.add_child(Parts.line([Parts.grow(Look.label("Today's offer", 56, Look.GOLD, Look.title)), Parts.middle(Look.icon("timer", 38)), Parts.middle(_left)], 10))
+	var title := Look.label("Today's offer", 56, Look.GOLD, Look.title)
+	box.add_child(Parts.line([Parts.grow(title), Parts.middle(Look.icon("timer", 38)), Parts.middle(_left)], 10))
 	var offer: Dictionary = Meta.refresh_offer(c.d.meta, J.now())
 	var grid := Parts.grid()
 	for i in offer.cards.size():
 		var o: Dictionary = offer.cards[i]
 		var own := _have(c, o.name)
 		var v := Parts.column(8)
-		var have := Parts.line([Look.label("New", 32, Look.GOLD, Look.bold) if not own else Parts.dots(own)])
+		var have := Parts.line([_owned(own, 32)])
 		have.custom_minimum_size.y = 42
 		v.add_child(have)
 		var buy := Look.deal(["Bought"] if o.sold else [J.loc(o.price), "@embers"], func(): _buy(c, i), not o.sold, 36)
@@ -97,7 +98,9 @@ func _today(c: Castle, box: VBoxContainer) -> void:
 func _company(c: Castle, box: VBoxContainer) -> void:
 	box.add_child(Parts.title("Heroes"))
 	var grid := Parts.grid()
-	for h in Meta.for_sale(): grid.add_child(Parts.tile(HeroCard.small(h.id, Heroes.rank_at(h.id, c.play.hero_deeds(h.id))), func(): c.go("packs:" + h.id), _hire(c, h.id, 36)))
+	for h in Meta.for_sale():
+		var face := HeroCard.small(h.id, Heroes.rank_at(h.id, c.play.hero_deeds(h.id)))
+		grid.add_child(Parts.tile(face, c.go.bind("packs:" + h.id), _hire(c, h.id, 36)))
 	box.add_child(grid)
 
 
@@ -117,7 +120,8 @@ func _hire(c: Castle, id: String, size: int) -> Button:
 		Sound.play("rare")
 		c.changed()
 	# without the full game only one can join, so that choice is asked about once more
-	var ask := Parts.ask.bind(c.pop, "Choose %s?" % Words.hero(id).name, "One of these heroes can join you in the free game, for good. The full game opens all of them.", "Choose", hire)
+	var why := "One of these heroes can join you in the free game, for good. The full game opens all of them."
+	var ask := Parts.ask.bind(c.pop, "Choose %s?" % Words.hero(id).name, why, "Choose", hire)
 	var b := Look.deal(words, hire if joined or Dynasty.full else ask, true, size)
 	b.custom_minimum_size.y = 92 if size == 36 else 130
 	return Look.off(b, c.d.embers < price)
@@ -127,7 +131,7 @@ func _hire(c: Castle, id: String, size: int) -> Button:
 func _hero(c: Castle, box: VBoxContainer) -> void:
 	var h := Words.hero(part)
 	var id := part
-	c.bar.add_child(_title(c, h.pack, "", func(): c.go("packs:")))
+	c.bar.add_child(_title(h.pack, "", func(): c.go("packs:")))
 	var words := Parts.column(14)
 	var name := Look.label(h.name + ", " + h.tag, 46, Look.GOLD, Look.title)
 	Look.fit(name, 660)
@@ -141,7 +145,9 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 	for x in list: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, names), Parts.dots(_have(c, x.name))))
 	box.add_child(grid)
 	var foot := Parts.column(14)
-	if not Meta.has_hero(c.d.meta, id): foot.add_child(Parts.note("[center]%s joins you, with 1 of each card. More copies cost %s Sparks a set.[/center]" % [h.name, J.loc(Meta.SET_PRICE)]))
+	if not Meta.has_hero(c.d.meta, id):
+		var joins := "%s joins you, with 1 of each card. More copies cost %s Sparks a set." % [h.name, J.loc(Meta.SET_PRICE)]
+		foot.add_child(Parts.note("[center]%s[/center]" % joins))
 	foot.add_child(_hire(c, id, 44))
 	c.foot.add_child(foot)
 
@@ -151,12 +157,8 @@ func _best(c: Castle, pool: Array, id: String) -> Control:
 	var rare := pool.filter(func(x): return x.rarity == "Rare")
 	rare.sort_custom(func(a, b): return [_have(c, a.name), not not a.get("shared"), a.name] < [_have(c, b.name), not not b.get("shared"), b.name])
 	var names := rare.map(func(x): return x.name)
-	var room := Look.fill(Button.new())
-	room.flat = true
-	room.focus_mode = Control.FOCUS_NONE
-	for look in ["normal", "hover", "pressed"]: room.add_theme_stylebox_override(look, StyleBoxEmpty.new())
+	var room := Parts.bare(c.go.bind("packs:" + id))
 	room.custom_minimum_size.y = 312
-	room.pressed.connect(func(): c.go("packs:" + id))
 	for i in [2, 1, 0]:
 		if i >= names.size(): continue
 		var f := _face(c, names[i])
@@ -204,12 +206,13 @@ func _pack(c: Castle, box: VBoxContainer) -> void:
 	var pool: Array = Meta.theme_pool(part, m.realms)
 	var odds: Dictionary = Meta.draw_odds(m, part)
 	var found := pool.filter(func(x): return _have(c, x.name) > 0.0).size()
-	c.bar.add_child(_title(c, t.name, "%d/%d" % [found, pool.size()], func(): c.go("packs:")))
+	c.bar.add_child(_title(t.name, "%d/%d" % [found, pool.size()], func(): c.go("packs:")))
 
 	# the chance of each kind, for every card in the pack
 	var chance := Parts.line([], 40)
 	chance.alignment = BoxContainer.ALIGNMENT_CENTER
-	for k in [["fresh", Look.GOLD, "new card"], ["copy", Look.PAPER, "another copy"], ["shards", Look.PAPER, "Shards"]]: chance.add_child(Parts.line([Look.label(_pct(odds[k[0]]), 38, k[1], Look.bold), Look.label(k[2], 36, Look.DIM)], 10))
+	for k in [["fresh", Look.GOLD, "new card"], ["copy", Look.PAPER, "another copy"], ["shards", Look.PAPER, "Shards"]]:
+		chance.add_child(Parts.line([Look.label(_pct(odds[k[0]]), 38, k[1], Look.bold), Look.label(k[2], 36, Look.DIM)], 10))
 	c.bar.add_child(chance)
 
 	for r in ["Rare", "Uncommon", "Common"]:
@@ -221,21 +224,25 @@ func _pack(c: Castle, box: VBoxContainer) -> void:
 		box.add_child(h)
 		var grid := Parts.grid()
 		for x in list:
-			var own := _have(c, x.name)
-			grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, list.map(func(y): return y.name)), Parts.line([Parts.grow(Look.label(_pct(odds.per[x.name], 1), 34, Look.PAPER, Look.bold)), Parts.dots(own) if own else Look.label("New", 34, Look.GOLD, Look.bold)])))
+			var under := Parts.line([_odds(odds, x.name), _owned(_have(c, x.name), 34)])
+			grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, list.map(func(y): return y.name)), under))
 		box.add_child(grid)
 
 	var three := pool.filter(func(x): return _have(c, x.name) >= Num.N.maxCopies)
 	if three:
 		box.add_child(Parts.title("Complete"))
 		var grid := Parts.grid()
-		for x in three: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, three.map(func(y): return y.name)), Parts.line([Parts.grow(Look.label(_pct(odds.per[x.name], 1), 34, Look.PAPER, Look.bold)), Look.icon("shards", 34), Look.label("+" + J.s(Meta.shards_for(m, x.name)), 34)], 6)))
+		for x in three:
+			var under := Parts.line([_odds(odds, x.name), Look.icon("shards", 34), Look.label("+" + J.s(Meta.shards_for(m, x.name)), 34)], 6)
+			grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, three.map(func(y): return y.name)), under))
 		box.add_child(grid)
 
 	# what a pack holds, and the buttons that buy it
 	var left: float = 1.0 if m.rarePacks and not m.freePack else Meta.pity_rare(m) - J.nn(m.dry.get(part), 0.0)
 	var foot := Parts.column(14)
-	foot.add_child(Parts.note("[center]%s cards%s. %s.[/center]" % [J.s(Meta.PACK_SIZE), "" if Meta.theme_complete(m, part) else ", at least 1 new", "Rare within %s packs" % J.s(left) if left > 1.0 else "This one has a Rare"]))
+	var fresh := "" if Meta.theme_complete(m, part) else ", at least 1 new"
+	var rare := "Rare within %s packs" % J.s(left) if left > 1.0 else "This one has a Rare"
+	foot.add_child(Parts.note("[center]%s cards%s. %s.[/center]" % [J.s(Meta.PACK_SIZE), fresh, rare]))
 	var row := Parts.line([])
 	for buy in _prices(c, part): row.add_child(Parts.grow(buy))
 	for b in row.get_children(): b.custom_minimum_size.y = 130
@@ -264,7 +271,17 @@ static func _price(words: Array, press: Callable) -> Button:
 	return b
 
 
-func _title(c: Castle, words: String, right: String, back: Callable) -> Control:
+## The chance of a card in a pack.
+func _odds(odds: Dictionary, name: String) -> Control: return Parts.grow(Look.label(_pct(odds.per[name], 1), 34, Look.PAPER, Look.bold))
+
+
+## How many copies you have; "New" for none.
+func _owned(n: float, size: int) -> Control:
+	if n: return Parts.dots(n)
+	return Look.label("New", size, Look.GOLD, Look.bold)
+
+
+func _title(words: String, right: String, back: Callable) -> Control:
 	var b := Look.fill(Look.button("‹", back))
 	b.custom_minimum_size = Vector2(110, 100)
 	var l := Look.label(words, 66, COLOR.get(part, Look.GOLD), Look.title)
@@ -316,11 +333,11 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 func _haul(c: Castle, box: VBoxContainer, all: Array) -> void:
 	var got := {}
 	for x in all:
-		if not got.has(x.name): got[x.name] = { "n": 0, "fresh": false, "shards": 0.0, "rarity": x.rarity }
+		if not got.has(x.name): got[x.name] = { "n": 0, "fresh": false, "extra": 0.0, "rarity": x.rarity }
 		if x.result is String:
 			got[x.name].n += 1
 			got[x.name].fresh = got[x.name].fresh or x.result == "new"
-		else: got[x.name].shards += x.result
+		else: got[x.name].extra += x.result
 	for r in ["Rare", "Uncommon", "Common"]:
 		var names := got.keys().filter(func(n): return got[n].rarity == r)
 		if not names: continue
@@ -335,8 +352,8 @@ func _haul(c: Castle, box: VBoxContainer, all: Array) -> void:
 			if r == "Rare": face.set_width(341)
 			var under := Parts.line([], 6)
 			if its.n: under.add_child(Look.label("New" if its.fresh else "+%d" % its.n, 34, Look.GOLD if its.fresh else Look.SEA, Look.bold))
-			if its.shards:
-				under.add_child(Look.label("+" + J.s(its.shards), 34, Look.PAPER, Look.bold))
+			if its.extra:
+				under.add_child(Look.label("+" + J.s(its.extra), 34, Look.PAPER, Look.bold))
 				under.add_child(Look.icon("shards", 34))
 			under.add_child(Parts.grow(Control.new()))
 			under.add_child(Parts.dots(_have(c, n)))

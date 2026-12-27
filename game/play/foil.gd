@@ -67,7 +67,7 @@ static func _made(t: int, picture: String, art: Texture2D, size_: Vector2, windo
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://play/foil.gdshader")
 	its.merge({ "tier": t, "whole": whole, "art": art, "clear": sheet, "window": _four(window),
-		"cell": _four(Rect2(Vector2(i % COLUMNS, i / COLUMNS) * cell, cell)) })
+		"cell": _four(Rect2(Vector2(i % COLUMNS, floori(i / float(COLUMNS))) * cell, cell)) })
 	if plate: its.plate = plate
 	for k in its: m.set_shader_parameter(k, its[k])
 	f.material = m

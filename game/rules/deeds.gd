@@ -48,7 +48,7 @@ static func foe_deed(f: Dictionary, last: Dictionary) -> Dictionary:
 		"cond": { "key": "k:" + f.id },
 		"tiers": FOE_TIERS.boss if f.boss else FOE_TIERS.mob,
 		"flavour": f.tag,
-		"needs": "realm:" + J.s(f.realm + 1.0) if f.realm else null,
+		"needs": "realm:" + J.s(f.realm + 1.0) if f.realm else "",
 		"reward": [{ "shards": first }, { "shards": 5.0 }, { "shards": 10.0 }, { "shards": 20.0 }, { "shards": 30.0, "foeSense": f.id }],
 	}
 

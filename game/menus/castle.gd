@@ -5,7 +5,8 @@ extends Control
 
 signal left  ## back to what is underneath
 
-const TABS := [["home", "Castle", "house"], ["deck", "Deck", "cards"], ["packs", "Packs", "spoils"], ["lab", "Laboratory", "research"], ["book", "Chronicle", "chronicle"]]
+const TABS := [["home", "Castle", "house"], ["deck", "Deck", "cards"], ["packs", "Packs", "spoils"], ["lab", "Laboratory", "research"],
+	["book", "Chronicle", "chronicle"]]
 
 var play: Control  ## play.gd: the running game, for what reaches past the menus (saving, the next castle, lines on screen)
 var d: Dictionary
@@ -209,9 +210,9 @@ func tab_button(id: String) -> Control:
 
 func _draw_tabs() -> void:
 	Look.clear(_tabs)
-	var open := TABS.filter(func(t): return tab_open(d, t[0]))
-	_tabbar.visible = open.size() > 1
-	for t in open:
+	var there := TABS.filter(func(t): return tab_open(d, t[0]))
+	_tabbar.visible = there.size() > 1
+	for t in there:
 		var b := Look.button("", go.bind(t[0]))
 		b.custom_minimum_size.y = 140
 		var v := Parts.column(4)
@@ -272,10 +273,12 @@ func show_card(name: String, among := []) -> void:
 				box.add_child(r)
 		var cost = Meta.rank_cost(name, rank + 1.0)
 		if cost:
-			var up := Look.deal(["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"], func(): _rank_up(name, among), true)
+			var words := ["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"]
+			var up := Look.deal(words, _rank_up.bind(name, among), true)
 			if m.shards < cost.shards or d.embers < cost.embers:
 				pop.act(Look.off(up))
-				var have := Parts.line([Look.label("You have " + J.loc(floorf(m.shards)), 34, Look.DIM), Look.icon("shards", 36), Look.label(J.loc(floorf(d.embers)), 34, Look.DIM), Look.icon("embers", 36)], 10)
+				var have := Parts.line([Look.label("You have " + J.loc(floorf(m.shards)), 34, Look.DIM), Look.icon("shards", 36),
+					Look.label(J.loc(floorf(d.embers)), 34, Look.DIM), Look.icon("embers", 36)], 10)
 				have.alignment = BoxContainer.ALIGNMENT_CENTER
 				box.add_child(have)
 			else: pop.act(up)

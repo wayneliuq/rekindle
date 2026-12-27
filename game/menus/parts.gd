@@ -62,19 +62,19 @@ static func ask(pop: Sheet, title_: String, words: String, yes: String, act: Cal
 		act.call())])
 
 
-## A framed box around `inside`.
-static func plate(inside: Control, edge := Color.TRANSPARENT, fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
+## A framed box around something.
+static func plate(what: Control, edge := Color.TRANSPARENT, fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Look.box(fill, edge, 3 if edge.a else 0, 24, 28))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(inside)
+	p.add_child(what)
 	return p
 
 
-static func title(words: String, note := "") -> HBoxContainer:
+static func title(words: String, more := "") -> HBoxContainer:
 	var h := line([Look.label(words, 56, Look.GOLD, Look.title)])
-	if note:
-		var n := Look.label(note, 34, Look.DIM)
+	if more:
+		var n := Look.label(more, 34, Look.DIM)
 		n.size_flags_vertical = Control.SIZE_SHRINK_END
 		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		h.add_child(grow(n))
@@ -140,7 +140,11 @@ static func pill(words: Array, on := true) -> PanelContainer:
 	p.add_theme_stylebox_override("panel", s)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(line(words.map(func(w): return Look.icon(w.substr(1), 38) if w.begins_with("@") else Look.label(w, 34, Color("2a1a08") if on else Look.DIM, Look.bold)), 6))
+	var row := line([], 6)
+	for w in words:
+		if w.begins_with("@"): row.add_child(Look.icon(w.substr(1), 38))
+		else: row.add_child(Look.label(w, 34, Color("2a1a08") if on else Look.DIM, Look.bold))
+	p.add_child(row)
 	return p
 
 
@@ -199,15 +203,21 @@ static func badge(c: Control, words: String) -> void:
 	p.offset_top = -12
 
 
-## A small card that can be tapped, with something under it.
-static func tile(face: Control, press: Callable, foot: Control = null) -> VBoxContainer:
+## A button that shows nothing of its own, to lay pictures on.
+static func bare(press: Callable) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
-	b.custom_minimum_size = face.size
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.add_child(face)
 	b.pressed.connect(press)
+	return b
+
+
+## A small card that can be tapped, with something under it.
+static func tile(face: Control, press: Callable, foot: Control = null) -> VBoxContainer:
+	var b := bare(press)
+	b.custom_minimum_size = face.size
+	b.add_child(face)
 	var v := column(8)
 	v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(b)
@@ -239,8 +249,8 @@ static func dots(n: float) -> HBoxContainer:
 
 ## 4:05, or 1h 20m.
 static func clock(ms: float) -> String:
-	var t := int(ceilf(maxf(0.0, ms) / 1000.0))
-	return "%dh %02dm" % [t / 3600, t % 3600 / 60] if t >= 3600 else "%d:%02d" % [t / 60, t % 60]
+	var t := ceilf(maxf(0.0, ms) / 1000.0)
+	return "%dh %02dm" % [t / 3600.0, fmod(t, 3600.0) / 60.0] if t >= 3600.0 else "%d:%02d" % [t / 60.0, fmod(t, 60.0)]
 
 
 static func plural(n: float, word: String) -> String:

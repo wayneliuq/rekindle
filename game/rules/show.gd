@@ -83,7 +83,7 @@ const SHARED := ["eff", "effBase", "sk", "rs", "ranks", "hero", "queue", "plan",
 ## The siege as it would be with this card built on pad `pad` (one past the last is a pad off the map), and nobody on the road: the one
 ## gateway for the numbers of what does not stand yet.
 static func after(s: Dictionary, name: String, pad: float) -> Dictionary:
-	var out := s.merged({ "enemies": [], "fx": [], "led": {}, "r": Rng.new(s.r.seed, s.r.state()) }, true)
+	var out := s.merged({ "enemies": [], "fx": [], "led": {}, "r": Rng.new(s.r.start, s.r.state()) }, true)
 	for k in out: if (out[k] is Dictionary or out[k] is Array) and k not in SHARED: out[k] = out[k].duplicate(k not in ["deck", "hand", "discard"])
 	if pad >= out.slots.size():
 		out.slots.append(null)

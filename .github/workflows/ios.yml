@@ -6,7 +6,7 @@ on:
     - cron: '17 4 * * *'
   push:
     branches: [main]
-    paths: &phone [.github/workflows/ios.yml, '.github/actions/**', 'game/ios/**', game/export_presets.cfg, game/project.godot]
+    paths: &phone [.github/workflows/ios.yml, '.github/actions/**', 'game/ios/**', tools/gallery/stage.gd, game/export_presets.cfg, game/project.godot]
   pull_request:
     paths: *phone
 permissions:

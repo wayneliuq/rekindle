@@ -199,7 +199,8 @@ func _project(c: Castle, name: String) -> void:
 		var rush := Meta.rush_price(m)
 		c.pop.act(Look.off(Look.deal(["Finish now", J.loc(rush), "@embers"], func(): c.pop.close(); _rush(c), true), c.d.embers < rush))
 		return
-	c.pop.say("Takes %s, also while the game is closed. The effect starts as soon as the research is done." % Parts.clock(Meta.research_time(m, name)), 36, Look.DIM)
+	var time := Parts.clock(Meta.research_time(m, name))
+	c.pop.say("Takes %s, also while the game is closed. The effect starts as soon as the research is done." % time, 36, Look.DIM)
 	if m.emberEarned < Meta.RESEARCH_UNLOCK: return
 	if m.job != null: c.pop.say("Another project is running.", 36, Look.CORAL)
 	else:

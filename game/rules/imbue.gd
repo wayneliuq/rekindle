@@ -184,8 +184,8 @@ static func refresh(s: Dictionary) -> bool:
 static func can_refresh(s: Dictionary) -> bool:
 	var w := waiting(s)
 	if not w or not w.fresh: return false
-	var now: Array = w.cards.map(func(c): return c.name)
-	return (s.deck + s.discard + s.hand).any(func(c): return not c.name in now and good(s, c.name))
+	var names: Array = w.cards.map(func(c): return c.name)
+	return (s.deck + s.discard + s.hand).any(func(c): return not c.name in names and good(s, c.name))
 
 
 ## The card as it will be, from the one in the deck.
