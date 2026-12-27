@@ -22,12 +22,10 @@ static func tallis(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	if Heroes.has(s, "tallow", 4):  # Breakwater
 		for e in foes: if e.blocked: Hurt.apply(s, e, "drag", 2.0, -6.0)
-	if h.swing < Num.N.heroSwing: return
-	var hit := foes.filter(func(e): return Lane.near(s, e, Num.N.heroReach + g.reach * Heroes.WIDER))
+	var hit := Heroes.strike(s, foes, Num.N.heroReach + g.reach * Heroes.WIDER)
 	if hit.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	var first: Dictionary = hit.reduce(func(a, b): return b if RealmMap.gap(Lane.ep(s, b), h, Num.N.laneWidth) < RealmMap.gap(Lane.ep(s, a), h, Num.N.laneWidth) else a)
+	var far := func(e: Dictionary) -> float: return RealmMap.gap(Lane.ep(s, e), h, Num.N.laneWidth)
+	var first: Dictionary = hit.reduce(func(a, b): return b if far.call(b) < far.call(a) else a)
 	s.fx.append({ "e": "hero", "what": "sweep", "id": first.id })
 	Heroes.swung(s, hit, g)
 	for e in hit:
@@ -57,16 +55,14 @@ static func moored(s: Dictionary) -> int:
 ## Brask: lobs molten glass at the toughest enemy he can reach, harder with each hit in a row on the same one.
 static func brask(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
+	Heroes.pressed(s, foes, dt)
 	for e in foes:
-		if Lane.near(s, e, 5.0) and not e.blocked: h.hp -= e.atk * dt
 		if e.get("boss") and e.hp < e.max * 0.5 and not h.get("core") and Heroes.has(s, "brask", 5):  # Molten Core
 			h.core = true
 			Hurt.apply(s, e, "burn", 10.0, -7.0)
 	h.rain = h.get("rain", 0.0) + dt
-	if h.swing < Num.N.braskSwing: return
-	var near := foes.filter(func(e): return e.y < 97.0 and Lane.near(s, e, LOB))
+	var near := Heroes.strike(s, foes.filter(func(e): return e.y < 97.0), LOB)
 	if near.is_empty(): return
-	h.swing = 0.0
 	var prey = J.find(near, func(e): return e.id == h.get("prey", -1.0))
 	var target: Dictionary = prey if prey != null else Heroes.toughest(near)
 	var f: Dictionary = s.heroFocus
@@ -85,7 +81,6 @@ static func brask(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	for e in Heroes.behind(s, foes, target, g): Heroes.hit(s, e, lob * 0.5, g)
 	Hurt.apply(s, target, "burn", 1.0, -4.0)
 	if s.eff.heroSoak: Hurt.apply(s, target, "soak", s.eff.heroSoak, -5.0)  # Keeper's Lamp
-	h.sweeps += 1.0
 	if Heroes.has(s, "brask", 2) and h.rain >= 15.0:  # Glass Rain
 		var by := foes.filter(func(e): return not e.dead and e.id != target.id and RealmMap.gap(Lane.ep(s, e), p, Num.N.laneWidth) <= SHARD_R)
 		if by.is_empty(): return
@@ -139,9 +134,10 @@ static func lay(s: Dictionary, path: float, left: float) -> void:
 
 
 ## Charges lie on the road also while Garrow is away. One goes off when an enemy steps on it.
-static func fuses(s: Dictionary, foes: Array) -> void:
+static func fuses(s: Dictionary) -> void:
 	var all := charges(s)
 	if all.is_empty(): return
+	var foes := Lane.live(s)
 	var g := Heroes.gear(s)
 	var i := 0
 	while i < all.size():
@@ -179,8 +175,10 @@ static func _powder(s: Dictionary, c: Dictionary) -> Dictionary:
 
 
 ## Last Fuse: once a castle, when a boss comes to the middle of the road.
-static func last_fuse(s: Dictionary, foes: Array) -> void:
-	if s.hero.get("fuse") or not Heroes.has(s, "garrow", 5) or not foes.any(func(e): return e.get("boss") and e.y <= 50.0): return
+static func last_fuse(s: Dictionary) -> void:
+	if s.hero.get("fuse") or not Heroes.has(s, "garrow", 5): return
+	var foes := Lane.live(s)
+	if not foes.any(func(e): return e.get("boss") and e.y <= 50.0): return
 	s.hero.fuse = true
 	var g := Heroes.gear(s)
 	for c in charges(s).duplicate():
@@ -216,16 +214,7 @@ static func vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void
 			h.ninth = true
 			for it in h.last.duplicate(): _ring(s, it[0], it[1], true)
 			s.fx.append({ "e": "say", "title": "The Ninth Bell", "text": "Your last 3 aimed spells land around Vesper" })
-	if h.swing < Heroes.SWING.vesper: return
-	var hit := foes.filter(func(e): return Lane.near(s, e, TOLL + g.reach * Heroes.WIDER))
-	if hit.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
-	Heroes.swung(s, hit, g)
-	for e in hit:
-		Heroes.hit(s, e, Heroes.DAMAGE.vesper, g)
-		if Heroes.has(s, "vesper", 2): Hurt.apply(s, e, "drag", 1.0, -6.0)  # Low Bell
+	Heroes.sweep(s, foes, TOLL, g, { "drag": 1.0 } if Heroes.has(s, "vesper", 2) else {})  # Low Bell
 
 
 ## You cast a spell: Vesper counts it, and an aimed one lands around Vesper too.
@@ -275,14 +264,10 @@ static func risen(s: Dictionary) -> float:
 
 
 static func pell(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var h: Dictionary = s.hero
-	if h.swing < Heroes.SWING.pell: return
-	var near := foes.filter(func(e): return Lane.near(s, e, Num.N.heroReach))
+	var near := Heroes.strike(s, foes, Num.N.heroReach)
 	if near.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
 	var now = J.find(near, func(e): return e.blocked)
-	var foe: Dictionary = now if now != null else near.reduce(func(a, b): return b if b.y < a.y else a)
+	var foe: Dictionary = now if now != null else Heroes.closest(near)
 	s.fx.append({ "e": "hero", "what": "sweep", "id": foe.id })
 	Heroes.swung(s, [foe], g)
 	for e in [foe] + Heroes.behind(s, foes, foe, g):
@@ -356,14 +341,7 @@ static func nye(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 			h.hedge = _raise(s, Heroes.way(s), Heroes.at(s) + 4.0, h.get("kept", 0.0))
 			h.kept = 0.0
 			s.fx.append({ "e": "hero", "what": "lay" })
-	if h.swing < Heroes.SWING.nye: return
-	var hit := foes.filter(func(e): return Lane.near(s, e, Num.N.heroReach + g.reach * Heroes.WIDER))
-	if hit.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
-	Heroes.swung(s, hit, g)
-	for e in hit: Heroes.hit(s, e, Heroes.DAMAGE.nye, g)
+	Heroes.sweep(s, foes, Num.N.heroReach, g)
 
 
 static func _raise(s: Dictionary, path: float, left: float, grow: float) -> Dictionary:

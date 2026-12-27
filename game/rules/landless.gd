@@ -53,7 +53,7 @@ static func goal(s: Dictionary, foes: Array) -> Dictionary:
 			var i := worst_turret(s)
 			if i >= 0: return beside(s, i)
 	if foes.is_empty(): return post
-	var next: Dictionary = foes.reduce(func(a, b): return b if b.y < a.y else a)
+	var next := Heroes.closest(foes)
 	var path: float = next.get("path", 0.0)
 	return { "path": path, "at": Heroes.beside(s, path, clampf(minf(Heroes.front(s) - 4.0, next.y - Heroes.AWAY), Heroes.POST[s.heroId], Heroes.LIMIT)) }
 
@@ -64,12 +64,12 @@ static func tick(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	if boss != null and not s.hero.get("last") and Heroes.has(s, s.heroId, 5) and s.heroId != "marl":
 		s.hero.last = _boss_comes(s, boss, foes, g)
 	match s.heroId:
-		"odile": _odile(s, foes, dt)
-		"marl": _marl(s, dt)
+		"odile": _odile(s, foes, dt, g)
+		"marl": _marl(s, dt, g)
 		"dace": _dace(s, foes, g)
 		"linnet": _linnet(s, foes, g)
 		"wren": _wren(s, foes, g)
-		"edda": _edda(s, foes, g)
+		"edda": Heroes.sweep(s, foes, DRUM, g)
 		"halla": Coldharrow.halla(s, foes, g)
 
 
@@ -111,9 +111,12 @@ static func _shot(s: Dictionary, e: Dictionary, big := false) -> Dictionary:
 # ---------------- Odile ----------------
 ## The turrets that fight, highest level first; of two alike, the one that hits hardest.
 static func ranked(s: Dictionary) -> Array:
-	var out := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and Fx.of(s, s.slots[i].card.name).k == "turret")
-	out.sort_custom(func(a, b): return s.slots[a].lvl > s.slots[b].lvl if s.slots[a].lvl != s.slots[b].lvl else s.slots[a].paid > s.slots[b].paid if s.slots[a].paid != s.slots[b].paid else a < b)
-	return out
+	var at := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and Fx.of(s, s.slots[i].card.name).k == "turret")
+	at.sort_custom(func(a, b):
+		var x: Dictionary = s.slots[a]
+		var y: Dictionary = s.slots[b]
+		return x.lvl > y.lvl if x.lvl != y.lvl else x.paid > y.paid if x.paid != y.paid else a < b)
+	return at
 
 
 static func best_turret(s: Dictionary) -> int:
@@ -122,7 +125,7 @@ static func best_turret(s: Dictionary) -> int:
 
 
 ## The clockwork stands where Odile stands still, and moves along when Odile does.
-static func _odile(s: Dictionary, foes: Array, dt: float) -> void:
+static func _odile(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	var all := ranked(s)
 	if all.is_empty(): h.clock = null
@@ -140,11 +143,11 @@ static func _odile(s: Dictionary, foes: Array, dt: float) -> void:
 	h.lvlOf = all[0]
 	var full: bool = h.get("midnight", -1.0) > s.t
 	var part := 1.0 if full else TIGHT if Heroes.has(s, "odile", 2) else COPY
-	_clockwork(s, foes, dt, 0, all[0], part)
-	if all.size() > 1 and Heroes.has(s, "odile", 4): _clockwork(s, foes, dt, 1, all[1], part * 0.5)  # Twin Movement
+	_clockwork(s, foes, dt, g, 0, all[0], part)
+	if all.size() > 1 and Heroes.has(s, "odile", 4): _clockwork(s, foes, dt, g, 1, all[1], part * 0.5)  # Twin Movement
 
 
-static func _clockwork(s: Dictionary, foes: Array, dt: float, n: int, i: int, part: float) -> void:
+static func _clockwork(s: Dictionary, foes: Array, dt: float, g: Dictionary, n: int, i: int, part: float) -> void:
 	var clock: Dictionary = s.hero.clock
 	clock.cd[n] -= dt
 	if clock.cd[n] > 0.0: return
@@ -166,13 +169,9 @@ static func _clockwork(s: Dictionary, foes: Array, dt: float, n: int, i: int, pa
 	var p := Lane.ep(s, first)
 	s.fx.append({ "e": "shot", "slot": -2.0, "x": p.x, "y": p.y, "id": first.id, "way": "line" if k.pierce else "one", "big": crit })
 	for e in hit:
-		Hurt.damage(s, e, k.shotDmg * k.mul * part * gear_x(s, e), k.critMult * 0.5 if crit else 1.0, crit)
+		Hurt.damage(s, e, k.shotDmg * k.mul * part * (Heroes.power(s, e) * Heroes.worth(s, e, g)), k.critMult * 0.5 if crit else 1.0, crit)
 		for st in k.on: Hurt.apply(s, e, st, k.on[st], -8.0)
 	Heroes.did(s, "odile")
-
-
-static func gear_x(s: Dictionary, e: Dictionary) -> float:
-	return Heroes.power(s, e) * Heroes.worth(s, e, Heroes.gear(s))
 
 
 # ---------------- Marl ----------------
@@ -190,7 +189,7 @@ static func worst_turret(s: Dictionary) -> int:
 	return at
 
 
-static func _marl(s: Dictionary, dt: float) -> void:
+static func _marl(s: Dictionary, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	var i := worst_turret(s)
 	if i != h.get("job", -1): h.job = i
@@ -198,7 +197,7 @@ static func _marl(s: Dictionary, dt: float) -> void:
 	if i < 0 or RealmMap.gap(Lane.pad_at(s, i), h, Num.N.laneWidth) > NEAR: return
 	h.works = true
 	var t: Dictionary = s.slots[i]
-	t.hp += t.max * MEND * dt * (Omens.STAR if Omens.on(s, "star") else 1.0) * Heroes.gear(s).rate * Heroes.gear(s).dmg * Fx.gm(h.get("grow", 0.0))
+	t.hp += t.max * MEND * dt * (Omens.STAR if Omens.on(s, "star") else 1.0) * g.rate * g.dmg * Fx.gm(h.get("grow", 0.0))
 	if h.swing >= Heroes.SWING.marl:
 		h.swing = 0.0
 		h.sweeps += 1.0
@@ -239,13 +238,9 @@ static func falls(s: Dictionary, i: int) -> bool:
 
 # ---------------- Dace ----------------
 static func _dace(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var h: Dictionary = s.hero
-	if h.swing < Heroes.SWING.dace: return
-	var near := foes.filter(func(e): return Lane.near(s, e, HeroFights.LOB))
+	var near := Heroes.strike(s, foes, HeroFights.LOB)
 	if near.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	var foe: Dictionary = near.reduce(func(a, b): return b if b.y < a.y else a)
+	var foe := Heroes.closest(near)
 	s.fx.append(_shot(s, foe))
 	Heroes.swung(s, [foe], g)
 	for e in [foe] + Heroes.behind(s, foes, foe, g): Heroes.hit(s, e, Heroes.DAMAGE.dace, g)
@@ -317,13 +312,9 @@ static func in_flask(s: Dictionary) -> Dictionary:
 
 
 static func _linnet(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var h: Dictionary = s.hero
-	if h.swing < Heroes.SWING.linnet: return
-	var near := foes.filter(func(e): return Lane.near(s, e, FLASK_FAR))
+	var near := Heroes.strike(s, foes, FLASK_FAR)
 	if near.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	var foe: Dictionary = near.reduce(func(a, b): return b if b.y < a.y else a)
+	var foe := Heroes.closest(near)
 	var at := Lane.ep(s, foe)
 	var on := in_flask(s)
 	var hit := foes.filter(func(e): return not e.dead and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= FLASK + g.reach * Heroes.WIDER)
@@ -382,18 +373,6 @@ static func marked(s: Dictionary, e: Dictionary) -> bool:
 
 
 # ---------------- Edda ----------------
-static func _edda(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var h: Dictionary = s.hero
-	if h.swing < Heroes.SWING.edda: return
-	var hit := foes.filter(func(e): return Lane.near(s, e, DRUM + g.reach * Heroes.WIDER))
-	if hit.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
-	Heroes.swung(s, hit, g)
-	for e in hit: Heroes.hit(s, e, Heroes.DAMAGE.edda, g)
-
-
 static func loudest(s: Dictionary) -> float:
 	return LOUDER if Heroes.has(s, "edda", 2) else LOUD
 
