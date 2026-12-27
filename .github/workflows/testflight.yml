@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: Send a new build for testers (with the tester menu, never for the App Store), send one for the App Store (without), or only ask Apple about the last ones or about what testers wrote
+        description: Send a new build for testers (with the tester menu, never for the App Store), send one for the App Store (without), only ask Apple about the last ones or about what testers wrote, or make the full game purchase
         type: choice
-        options: [send, store, status, feedback]
+        options: [send, store, status, feedback, purchase]
       reader:
         description: For feedback, the public key that locks it (a PEM file in base64)
 permissions:
@@ -103,15 +103,15 @@ jobs:
       - name: Make the Xcode project
         run: |
           sed -i '' -e "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" -e "s/^application\/version=.*/application\/version=\"$GITHUB_RUN_NUMBER\"/" game/export_presets.cfg
+          if [ "$AGE" != yes ]; then  # Apple would refuse the signature
+            echo "::warning::This build can't ask for the age range: switch on Declared Age Range for the app at developer.apple.com, under Identifiers."
+            perl -0pi -e 's/\n<key>com\.apple\.developer\.declared-age-range<\/key>\n<true\/>//' game/export_presets.cfg
+          fi
           if [ "$TESTER" = true ]; then  # this feature opens the tester menu (game/play/tester.gd)
             sed -i '' 's/^custom_features=""$/custom_features="tester"/' game/export_presets.cfg
             grep -q '^custom_features="tester"$' game/export_presets.cfg
           else
             grep -q '^custom_features=""$' game/export_presets.cfg
-          fi
-          if [ "$AGE" != yes ]; then  # Apple would refuse the signature
-            echo "::warning::This build can't ask for the age range: switch on Declared Age Range for the app at developer.apple.com, under Identifiers."
-            perl -0pi -e 's/\n<key>com\.apple\.developer\.declared-age-range<\/key>\n<true\/>//' game/export_presets.cfg
           fi
           mkdir -p build/device
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-release iOS "$PWD/build/device/Rekindle.xcodeproj"

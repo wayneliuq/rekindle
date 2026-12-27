@@ -6,6 +6,7 @@
     apple.py clean <folder>     revokes that certificate; builds that were sent keep working
     apple.py testers            makes sure the team's own test group gets every build
     apple.py status             the latest builds: is Apple done with them, and can they be tested
+    apple.py purchase           makes the one purchase, the full game, or whatever part of it is still missing, and says how it stands
     apple.py feedback           what testers wrote, sent and crashed on, locked with the public key in READER (one line of base64)
 
 ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 come from the environment."""
@@ -14,6 +15,7 @@ from pathlib import Path
 
 BUNDLE, NAME = "io.github.wayneliuq.rekindle", "Rekindle"
 AGE = "DECLARED_AGE_RANGE"
+FULL, PRICE = BUNDLE + ".full", "2.99"  # game/ios/plugins/store/store.swift asks for this product
 API = "https://api.appstoreconnect.apple.com/v1/"
 
 
@@ -74,8 +76,8 @@ def token() -> str:
     return f"{text}.{b64(raw(der))}"
 
 
-def call(way: str, path: str, body=None, may_fail=False) -> dict:
-    ask = urllib.request.Request(API + path, method=way, data=json.dumps({"data": body}).encode() if body else None,
+def call(way: str, path: str, body=None, may_fail=False, included=None) -> dict:
+    ask = urllib.request.Request((API.removesuffix("v1/") if path.startswith("v2/") else API) + path, method=way, data=json.dumps({"data": body} | ({"included": included} if included else {})).encode() if body else None,
                                  headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(ask, timeout=60) as got: return json.loads(got.read() or b"{}")
@@ -152,6 +154,36 @@ def status():
         print(f"Upload {a.get('cfBundleVersion')}: {json.dumps(a.get('state'))}")
 
 
+def purchase():
+    """Never puts anything on sale or up for review. The product's identifier and Family Sharing can't be changed afterwards."""
+    app = call("GET", f"apps?filter[bundleId]={BUNDLE}")["data"][0]["id"]
+    def find(): return [x for x in call("GET", f"apps/{app}/inAppPurchasesV2?limit=200")["data"] if x["attributes"]["productId"] == FULL]
+    if not find():
+        call("POST", "v2/inAppPurchases", {"type": "inAppPurchases", "relationships": {"app": link("apps", app)},
+             "attributes": {"name": "Full game", "productId": FULL, "inAppPurchaseType": "NON_CONSUMABLE", "familySharable": True,
+                            "reviewNote": "Unlocks the realms after the second one, their card packs, all heroes and all Omens. The offer opens after the boss of the second realm, and from the menu under Settings, Full game."}})
+    id = find()[0]["id"]
+    mine = link("inAppPurchases", id)
+    versions = call("GET", f"v2/inAppPurchases/{id}/versions", may_fail=True)["data"] or [call("POST", "inAppPurchaseVersions", {"type": "inAppPurchaseVersions", "relationships": {"inAppPurchase": mine}})["data"]]
+    if not call("GET", f"inAppPurchaseVersions/{versions[0]['id']}/localizations")["data"]:
+        call("POST", "v2/inAppPurchaseLocalizations", {"type": "inAppPurchaseLocalizations", "relationships": {"version": link("inAppPurchaseVersions", versions[0]["id"])},
+             "attributes": {"locale": "en-US", "name": "The full game", "description": "All realms, packs, heroes and Omens"}})
+    def prices():
+        got = call("GET", f"inAppPurchasePriceSchedules/{id}/manualPrices?filter[territory]=USA&include=inAppPurchasePricePoint", may_fail=True)
+        return [x["attributes"]["customerPrice"] for x in got.get("included", []) if x["type"] == "inAppPurchasePricePoints"]
+    if not prices():
+        point = next(x["id"] for x in call("GET", f"v2/inAppPurchases/{id}/pricePoints?filter[territory]=USA&limit=8000")["data"] if float(x["attributes"]["customerPrice"]) == float(PRICE))
+        call("POST", "inAppPurchasePriceSchedules", {"type": "inAppPurchasePriceSchedules", "relationships": {"inAppPurchase": mine, "baseTerritory": link("territories", "USA"),
+             "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": "${price}"}]}}}, included=[{"type": "inAppPurchasePrices", "id": "${price}", "attributes": {"startDate": None},
+             "relationships": {"inAppPurchaseV2": mine, "inAppPurchasePricePoint": link("inAppPurchasePricePoints", point)}}])
+    if not call("GET", f"v2/inAppPurchases/{id}/inAppPurchaseAvailability", may_fail=True)["data"]:  # where the app itself is sold decides in the end
+        lands = [{"type": "territories", "id": x["id"]} for x in call("GET", "territories?limit=200")["data"]]
+        call("POST", "inAppPurchaseAvailabilities", {"type": "inAppPurchaseAvailabilities", "attributes": {"availableInNewTerritories": True},
+             "relationships": {"inAppPurchase": mine, "availableTerritories": {"data": lands}}})
+    a = find()[0]["attributes"]
+    print(f"::notice title=The full game::{a['productId']}, {a['inAppPurchaseType']}, Family Sharing: {a['familySharable']}, state: {a['state']}, price in US dollars: {prices()}")
+
+
 def feedback():
     """The logs of a public repository are public, and feedback is not: it is printed so that only the holder of the private key can read it."""
     reader = base64.b64decode(os.environ["READER"])
@@ -189,6 +221,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "testers": testers()
     elif sys.argv[1] == "check": check()
     elif sys.argv[1] == "status": status()
+    elif sys.argv[1] == "purchase": purchase()
     elif sys.argv[1] == "feedback": feedback()
     elif sys.argv[1] == "key": Path(sys.argv[2]).write_text(key())
     else: {"prepare": prepare, "clean": clean}[sys.argv[1]](Path(sys.argv[2]))
