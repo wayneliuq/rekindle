@@ -45,15 +45,15 @@ class Card extends Control:
 		if left < 1: return
 		var k := size.x / 290.0
 		var r := Rect2(size.x - 74 * k, -14 * k, 82 * k, 82 * k)
-		marks.draw_style_box(Look.box(Look.INK, Color.TRANSPARENT, 0, int(26 * k)), r.grow(6 * k))
-		marks.draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, int(24 * k)), r)
+		marks.draw_style_box(Look.flat(Look.INK, Color.TRANSPARENT, 0, int(26 * k)), r.grow(6 * k))
+		marks.draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(24 * k)), r)
 		for v in [Vector2(20, 0), Vector2(0, 20)]: marks.draw_line(r.get_center() - v * k, r.get_center() + v * k, Color("1a1006"), 8 * k)
 		if left < 2: return
 		var words := "×%d" % left
 		var fs := int(40 * k)
 		var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 24 * k
 		var p := Rect2(12 * k, 196 * k, w, 48 * k)
-		marks.draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, int(18 * k)), p)
+		marks.draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(18 * k)), p)
 		marks.draw_string(Look.bold, Vector2(p.position.x + 12 * k, p.get_center().y + fs * 0.33), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("1a1006"))
 
 

@@ -120,7 +120,7 @@ static func switch_(name: String, on: bool, press: Callable) -> Button:
 	b.custom_minimum_size.y = 96
 	b.draw.connect(func():
 		var r := Rect2(b.size.x - 124.0, b.size.y * 0.5 - 34.0, 124, 68)
-		b.draw_style_box(Look.box(Look.GOLD if on else Look.SLATE, Color.TRANSPARENT, 0, 34), r)
+		b.draw_style_box(Look.flat(Look.GOLD if on else Look.SLATE, Color.TRANSPARENT, 0, 34), r)
 		b.draw_circle(r.position + Vector2(90.0 if on else 34.0, 34), 26.0, Look.INK if on else Look.DIM, true, -1, true))
 	var l := Look.label(name, 42, Look.PAPER, Look.bold)
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
