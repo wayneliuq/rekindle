@@ -13,7 +13,8 @@ static func show(play: Control, beaten: bool, moved: bool) -> void:
 	if end.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - end.levelsGained), J.s(d.level)], 90, Look.PAPER)
 		sheet.say("%.2f× damage" % pow(Num.N.dmgPerLevel, end.levelsGained), 40, Look.GREEN)
-	var got := [[J.s(end.wave), "Best wave yet" if end.newBest else "Wave", "call-wave"], ["+" + Look.short(end.xp), "XP", "xp"], ["+" + Look.short(end.embers), "Sparks", "embers"]]
+	var got := [[J.s(end.wave), "Best wave yet" if end.newBest else "Wave", "call-wave"], ["+" + Look.short(end.xp), "XP", "xp"],
+		["+" + Look.short(end.embers), "Sparks", "embers"]]
 	if end.shards: got.append(["+" + J.s(end.shards), "Shards", "shards"])
 	sheet.totals(got)
 	if play.s.get("omen"): sheet.add(OmenPage.marks(d, play.s.omen, play.s.om.from, OmenPage.prize_page.bind(play)))

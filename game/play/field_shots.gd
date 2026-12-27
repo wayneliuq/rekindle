@@ -43,12 +43,14 @@ func carrier(ev: Dictionary) -> Dictionary:
 
 ## Is this blow still on its way to this enemy?
 static func bound(x: Dictionary, id: float) -> bool:
-	return x.has("cargo") and not x.get("landed") and (x.id == id or x.get("ids", []).has(id) or x.cargo.any(func(c): return c.get("id") == id) or x.stops.any(func(stop): return stop.id == id))
+	if not x.has("cargo") or x.get("landed"): return false
+	return x.id == id or x.get("ids", []).has(id) or x.cargo.any(func(c): return c.get("id") == id) or x.stops.any(func(stop): return stop.id == id)
 
 
 ## A blow with nothing that flies: a spell coming down, a Trap springing, a hero's swing.
 func strike(ev: Dictionary, life: float) -> void:
-	if ev.has("n"): list.append({ "kind": "blow", "n": ev.n, "id": ev.get("id", -1.0), "ids": ev.get("ids", []), "cargo": [], "stops": [], "from": Vector2.ZERO, "to": Vector2.ZERO, "t": 0.0, "life": life, "big": false, "lob": false })
+	if ev.has("n"): list.append({ "kind": "blow", "n": ev.n, "id": ev.get("id", -1.0), "ids": ev.get("ids", []), "cargo": [], "stops": [],
+		"from": Vector2.ZERO, "to": Vector2.ZERO, "t": 0.0, "life": life, "big": false, "lob": false })
 
 
 static func flight_time(from: Vector2, to: Vector2, pace: float) -> float:
@@ -57,7 +59,8 @@ static func flight_time(from: Vector2, to: Vector2, pace: float) -> float:
 
 ## Every shot carries what it does, and may have more enemies to go to.
 func launch(ev: Dictionary, x: Dictionary) -> void:
-	list.append(J.mix([{ "n": ev.get("n", -1.0), "id": ev.get("id", -1.0), "way": ev.get("way", "one"), "cargo": [], "stops": [], "t": 0.0, "big": J.t(ev.get("big")), "lob": false, "r": Vector2.ZERO }, x]))
+	list.append(J.mix([{ "n": ev.get("n", -1.0), "id": ev.get("id", -1.0), "way": ev.get("way", "one"), "cargo": [], "stops": [], "t": 0.0,
+		"big": J.t(ev.get("big")), "lob": false, "r": Vector2.ZERO }, x]))
 
 
 ## The blow with this number is there: what it did is seen now, but for what waits for a blow that starts here.
@@ -99,7 +102,8 @@ func shoot(ev: Dictionary, flight: float) -> void:
 	f.pads.recoil(t, (from - to).normalized() * Vector2(1.0, sin(Field.TILT)) * (4.0 if strong else 2.4))
 	if kind == "water":
 		var turn := (to - from).angle()
-		for i in 7: f.drops.drop(from, Vector2.from_angle(turn + randf_range(-0.4, 0.4)) * randf_range(50, 170), randf_range(0.15, 0.32), randf_range(0.7, 1.5), 200.0, 2.3)
+		for i in 7: f.drops.drop(from, Vector2.from_angle(turn + randf_range(-0.4, 0.4)) * randf_range(50, 170), randf_range(0.15, 0.32), randf_range(0.7, 1.5),
+			200.0, 2.3)
 
 
 ## The hero throws something.
@@ -141,9 +145,11 @@ func _fly(x: Dictionary, dt: float) -> void:
 	x.p = _path(x, minf(1.0, x.t / x.life))
 	if x.kind == "water" and dt > 0.0 and not x.get("twin"):
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.05)) - x.p).normalized()
-		for i in (7 if x.get("big") else 4): f.drops.drop(x.p + Vector2(randf_range(-1.6, 1.6), randf_range(-1.6, 1.6)), dir * randf_range(30, 90), randf_range(0.1, 0.26), randf_range(1.0, 2.4 if x.get("big") else 1.8), 60.0, 2.6)
+		for i in (7 if x.get("big") else 4): f.drops.drop(x.p + Drops.about(1.6, 1.6), dir * randf_range(30, 90), randf_range(0.1, 0.26),
+			randf_range(1.0, 2.4 if x.get("big") else 1.8), 60.0, 2.6)
 	if x.kind in ["ember", "slag"] and dt > 0.0:
-		for i in 2: f.drops.drop(x.p + Vector2(randf_range(-1, 1), randf_range(-1, 1)), Vector2(randf_range(-10, 10), randf_range(-18, 4)), randf_range(0.15, 0.35), randf_range(0.8, 1.7), 0.0, 1.0, Drops.FIRE)
+		for i in 2: f.drops.drop(x.p + Drops.about(1, 1), Vector2(randf_range(-10, 10), randf_range(-18, 4)), randf_range(0.15, 0.35), randf_range(0.8, 1.7),
+			0.0, 1.0, Drops.FIRE)
 	if x.t < x.life: return
 	_shows_hit(x)
 	if x.has("cargo"): _land(x)
@@ -182,17 +188,20 @@ func _shows_hit(x: Dictionary) -> void:
 		f.effects.marks.append({ "kind": "falcon", "at": x.to, "t": 0.0, "life": f.hero.flight(x.to) * 1.5 })
 		for i in 6: f.drops.cloud(x.to, Vector2(randf_range(-22, 22), randf_range(-30, 6)), randf_range(0.3, 0.6), randf_range(1.2, 2.4), 8.0)
 	if x.kind == "flask": _shatter(x)
-	if hit: f.effects.marks.append({ "kind": "spell", "piece": hit, "at": x.to + Vector2(0, 6), "t": 0.0, "life": hit.frames / 24.0, "low": true, "k": 1.4 if x.get("big") else 1.0 })
+	if hit: f.effects.marks.append({ "kind": "spell", "piece": hit, "at": x.to + Vector2(0, 6), "t": 0.0, "life": hit.frames / 24.0, "low": true,
+		"k": 1.4 if x.get("big") else 1.0 })
 	match x.kind:
 		"ember", "thorn", "acorn":
 			if not x.big: return
 			for i in 18:
 				var a := randf() * TAU
-				f.drops.drop(x.to + Vector2(0, 3), Vector2(cos(a) * randf_range(8, 45), sin(a) * 16 - randf_range(15, 70)), randf_range(0.2, 0.45), randf_range(0.7, 1.6), 200.0, 1.8, Arms.SHOT[x.kind].paint)
+				f.drops.drop(x.to + Vector2(0, 3), Vector2(cos(a) * randf_range(8, 45), sin(a) * 16 - randf_range(15, 70)), randf_range(0.2, 0.45),
+					randf_range(0.7, 1.6), 200.0, 1.8, Arms.SHOT[x.kind].paint)
 		"water":
 			for i in (22 if x.big else 8):
 				var a := randf() * TAU
-				f.drops.drop(x.to + Vector2(0, 3), Vector2(cos(a) * randf_range(10, 60), sin(a) * 20 - randf_range(25, 100)), randf_range(0.25, 0.5), randf_range(0.6, 1.5), 330.0, 2.0)
+				f.drops.drop(x.to + Vector2(0, 3), Vector2(cos(a) * randf_range(10, 60), sin(a) * 20 - randf_range(25, 100)), randf_range(0.25, 0.5),
+					randf_range(0.6, 1.5), 330.0, 2.0)
 		"stone", "slag", "bomb":
 			for i in 12:
 				var a := randf() * TAU
@@ -205,7 +214,8 @@ func _shatter(x: Dictionary) -> void:
 	var paint: int = { "burn": Drops.FIRE, "thorns": Drops.EARTH }.get(x.what, Drops.WATER)
 	for i in 22:
 		var a := randf() * TAU
-		f.drops.drop(x.to + Vector2(0, 3), Vector2(cos(a) * randf_range(10, 55), sin(a) * 18 - randf_range(20, 80)), randf_range(0.25, 0.5), randf_range(0.7, 1.7), 260.0, 1.9, paint)
+		f.drops.drop(x.to + Vector2(0, 3), Vector2(cos(a) * randf_range(10, 55), sin(a) * 18 - randf_range(20, 80)), randf_range(0.25, 0.5),
+			randf_range(0.7, 1.7), 260.0, 1.9, paint)
 
 
 ## A lob comes down: everything it shows fills the circle in which it hits, no more and no less.

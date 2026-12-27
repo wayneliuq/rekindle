@@ -176,10 +176,12 @@ func _level(at: Vector2, words: String, evolved: bool) -> void:
 		f.text(at + Vector2(0, 13), words, 36, Look.GOLD)
 		return
 	for side in [-1.0, 1.0]:
-		f.over.draw_colored_polygon(PackedVector2Array([Vector2(20, -20), Vector2(50, -26), Vector2(38, 0), Vector2(50, 22), Vector2(20, 20)].map(func(p): return at + p * Vector2(side, 1.0))), Look.GOLD)
+		f.over.draw_colored_polygon(PackedVector2Array([Vector2(20, -20), Vector2(50, -26), Vector2(38, 0), Vector2(50, 22),
+			Vector2(20, 20)].map(func(p): return at + p * Vector2(side, 1.0))), Look.GOLD)
 	f.over.draw_circle(at, 34, Look.INK, true, -1.0, true)
 	f.over.draw_circle(at, 30, Look.GOLD, true, -1.0, true)
-	f.over.draw_string(Look.bold, at + Vector2(-Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x * 0.5, 13), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Look.INK)
+	f.over.draw_string(Look.bold, at + Vector2(-Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x * 0.5, 13), words,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Look.INK)
 
 
 ## Two arrows, over turrets that swap places with the next wave.
@@ -231,7 +233,8 @@ func draw_signs() -> void:
 	for i in Omens.marked(s): f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Field.AIM, 0.6 + 0.4 * beat), 1.6, true)
 	var toy := Omens.toy(s)
 	if toy >= 0: f.oval(f.under, f.pad_art(toy), Vector2(22, 14.5), Color(Look.GOLD, 0.28))
-	if f.picked >= 0 and s.slots[f.picked] != null and Omens.other(s, s.slots[f.picked]) >= 0: f.oval(f.under, f.pad_art(Omens.other(s, s.slots[f.picked])), Vector2(22, 14.5), Color(Look.GOLD, 0.85), 1.2, true)
+	if f.picked >= 0 and s.slots[f.picked] != null and Omens.other(s, s.slots[f.picked]) >= 0: f.oval(f.under, f.pad_art(Omens.other(s, s.slots[f.picked])),
+		Vector2(22, 14.5), Color(Look.GOLD, 0.85), 1.2, true)
 	if f.aim and Omens.on(s, "smith") and Siege.target_kind(f.aim.name) == "turret":
 		for i in Omens.anvils(s, f.aim.name): f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Look.GOLD, 0.35 + 0.4 * beat), 1.4, true)
 	for i in ups():

@@ -286,7 +286,8 @@ func _draw_floor() -> void:
 		for edge in [0.0, MAP.x]:
 			var inner := absf(edge - 14.0)
 			var clear := Color(Look.INK, 0.0)
-			under.draw_polygon(PackedVector2Array([Vector2(edge, 0), Vector2(inner, 0), Vector2(inner, MAP.y), Vector2(edge, MAP.y)]), PackedColorArray([Look.INK, clear, clear, Look.INK]))
+			under.draw_polygon(PackedVector2Array([Vector2(edge, 0), Vector2(inner, 0), Vector2(inner, MAP.y), Vector2(edge, MAP.y)]),
+				PackedColorArray([Look.INK, clear, clear, Look.INK]))
 	if s.is_empty(): return
 	var kind := Siege.target_kind(aim.name) if aim else "none"
 	var light := beat()
@@ -317,7 +318,8 @@ func _draw_floor() -> void:
 		if m.kind == "spell" and m.piece.get("flat"): effects.cast(under, m)
 	if picked >= 0:
 		var on = J.nn(J.at(s.slots, picked), J.at(s.back, picked))
-		if on: _range(pad_art(picked), Siege.trap_reach_of(s, on) if s.slots[picked] == null and not Siege.is_monument(s, on.card.name) else Siege.circle_of(s, on.card.name))
+		var trap: bool = on and s.slots[picked] == null and not Siege.is_monument(s, on.card.name)
+		if on: _range(pad_art(picked), Siege.trap_reach_of(s, on) if trap else Siege.circle_of(s, on.card.name))
 	if aim and (aim.pad >= 0 or aim.site >= 0):
 		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), aimed(func(): return Siege.circle_of(s, aim.name)))
 	pads.draw_signs()
@@ -510,7 +512,9 @@ func _draw_over() -> void:
 	for i in Omens.marked(s): pads.swaps(pad_px(i) - Vector2(0, bob()))
 	for i in pads.ups(): if aim.pad != i: arrow(pad_px(i) - Vector2(0, bob()), Look.GREEN)
 	hero.draw_healing()
-	if Heroes.here(s) and not hero.flies() and s.hero.hp < s.hero.max: bar(px(hero.place() - Vector2(0, 36.0 * (Omens.TALL if Omens.on(s, "star") else 1.0))), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
+	if Heroes.here(s) and not hero.flies() and s.hero.hp < s.hero.max:
+		var high := 36.0 * (Omens.TALL if Omens.on(s, "star") else 1.0)
+		bar(px(hero.place() - Vector2(0, high)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	effects.draw_words()
 	if aim and aim.get("count", -1) >= 0 and Siege.target_kind(aim.name) == "none" and spot(aim.at) != null:
 		var chip: Array = Words.chips(s, aim.name, -1.0, aim.get("card", {})).filter(func(c): return c.icon == "spell")

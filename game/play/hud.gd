@@ -152,7 +152,8 @@ func _missions(at: Vector2) -> void:
 		draw_style_box(Look.flat(Color(Look.INK, 0.8), Color(Look.BRONZE, 0.8 if m else 0.3), 2, 7), r)
 		if not m: continue
 		var part: float = _goals[i]
-		if part > 0.0: draw_style_box(Look.flat(Look.GREEN if m.done >= 0.0 else Look.GOLD, Color.TRANSPARENT, 0, 5), Rect2(r.position + Vector2(3, 3), Vector2(maxf(10.0, 46.0 * part), 8)))
+		if part > 0.0: draw_style_box(Look.flat(Look.GREEN if m.done >= 0.0 else Look.GOLD, Color.TRANSPARENT, 0, 5),
+			Rect2(r.position + Vector2(3, 3), Vector2(maxf(10.0, 46.0 * part), 8)))
 	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "missions")
 
 
@@ -165,7 +166,8 @@ func _side() -> void:
 		draw_style_box(Look.flat(Color(Look.INK, 0.72), Look.GOLD if b[2] else Color.TRANSPARENT, 4 if b[2] else 0, 47), r)
 		var c := Look.GOLD if b[2] else Look.PAPER
 		if b[0] != "pause": _t(r.get_center() + Vector2(0, 12), b[1], 38 if b[0] == "speed" else 30, c, null, 1)
-		elif view.paused: draw_colored_polygon(PackedVector2Array([r.get_center() + Vector2(-12, -20), r.get_center() + Vector2(22, 0), r.get_center() + Vector2(-12, 20)]), c)
+		elif view.paused: draw_colored_polygon(PackedVector2Array([r.get_center() + Vector2(-12, -20), r.get_center() + Vector2(22, 0),
+			r.get_center() + Vector2(-12, 20)]), c)
 		else:
 			for i in 2: draw_rect(Rect2(r.get_center() + Vector2(-16 + i * 20, -18), Vector2(11, 36)), c)
 		_put(r.grow(8), b[0])
@@ -203,8 +205,10 @@ func _dock() -> void:
 	_i("health", Vector2(Look.EDGE, y + 24), 50)
 	draw_style_box(Look.flat(Color("0a1016"), Color(Look.BRONZE, 0.8), 3, 14), r.grow(4))
 	var part := clampf(s.fort.hp / s.fort.max, 0.0, 1.0)
-	if part > 0.0: draw_style_box(Look.flat(Color("4fae78") if part > 0.35 else Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
-	if s.fort.shield > 0.0: draw_style_box(Look.flat(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
+	if part > 0.0: draw_style_box(Look.flat(Color("4fae78") if part > 0.35 else Look.CORAL, Color.TRANSPARENT, 0, 11),
+		Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
+	if s.fort.shield > 0.0: draw_style_box(Look.flat(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11),
+		Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
 	_t(r.get_center() + Vector2(0, 13), "%s / %s" % [Look.short(s.fort.hp), Look.short(s.fort.max)], 36, Color.WHITE, null, 1)
 	_put(Rect2(0, y + 10, size.x, 76), "health")
 	var right := size.x - Look.EDGE
@@ -354,7 +358,8 @@ func _border(r: Rect2, part: float) -> void:
 	var in_ := r.grow(-WIDE * 0.5)
 	var round_ := 26.0 - WIDE * 0.5
 	var line := PackedVector2Array([Vector2(in_.get_center().x, in_.position.y)])
-	var corners := [Vector2(in_.end.x - round_, in_.position.y + round_), in_.end - Vector2(round_, round_), Vector2(in_.position.x + round_, in_.end.y - round_), in_.position + Vector2(round_, round_)]
+	var corners := [Vector2(in_.end.x - round_, in_.position.y + round_), in_.end - Vector2(round_, round_),
+		Vector2(in_.position.x + round_, in_.end.y - round_), in_.position + Vector2(round_, round_)]
 	for i in 4:
 		for k in 9: line.append(corners[i] + Vector2.from_angle(-PI / 2 + PI / 2 * (i + k / 8.0)) * round_)
 	line.append(line[0])

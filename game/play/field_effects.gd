@@ -18,7 +18,7 @@ func start() -> void:
 ## How far the map is off its place while the ground shakes.
 func quake(real: float) -> Vector2:
 	_shake = maxf(0.0, _shake - real * 2.2)
-	return Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * _shake * 14.0
+	return Drops.about(1, 1) * _shake * _shake * 14.0
 
 
 func tick(dt: float, real: float) -> void:
@@ -31,7 +31,7 @@ func tick(dt: float, real: float) -> void:
 		var reach := f.reach(J.nn(r.get("r"), 40.0))
 		if Art.prop("spell:" + r.name).has("fps"): continue  # it has a picture of its own: draw()
 		for i in 6:
-			var p := c + Vector2(randf_range(-1, 1), randf_range(-1, 1)).limit_length(1.0) * reach
+			var p := c + Drops.about(1, 1).limit_length(1.0) * reach
 			f.drops.drop(p + Vector2(14, -70), Vector2(-52, 260), 0.27, randf_range(0.9, 1.4), 0.0, 5.0)
 	for l in s.lasting: _lingers(Drops.PAINTS.get(Cards.look(l.name), Drops.WATER))
 
@@ -81,7 +81,8 @@ func happen(ev: Dictionary) -> void:
 		"steam": for i in 8: f.drops.cloud(f.foes.spot_of(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 12.0)
 		"lost", "evolve", "swap", "twin", "smith": _building(ev)
 		"hedge":  # one of Nye's breaks
-			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)), Vector2(0.5, 1.0), Vector2(4, 9))
+			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)),
+				Vector2(0.5, 1.0), Vector2(4, 9))
 			shake(0.3)
 		"fell": puff(f.placed(ev), 14)
 		"down": puff(f.foes.spot_of(ev), 4)
@@ -93,7 +94,8 @@ func happen(ev: Dictionary) -> void:
 func _shot_back(ev: Dictionary) -> void:
 	var from := f.foes.spot_of(ev) - Vector2(0, 12)
 	var to := f.placed({ "x": ev.x2, "y": maxf(ev.y2, 1.0) }) - Vector2(0, 10)
-	f.shots.list.append({ "kind": ["harpoon", "slag", "stone", "bomb"][int(s.realm)], "from": from, "to": to, "t": 0.0, "life": 0.28, "id": -1.0, "lob": false, "big": false })
+	f.shots.list.append({ "kind": ["harpoon", "slag", "stone", "bomb"][int(s.realm)], "from": from, "to": to, "t": 0.0, "life": 0.28, "id": -1.0,
+		"lob": false, "big": false })
 
 
 func _falls(ev: Dictionary) -> void:
@@ -101,7 +103,8 @@ func _falls(ev: Dictionary) -> void:
 	var at := f.foes.spot_of(ev)
 	for i in (26 if ev.boss else 7):
 		var a := randf() * TAU
-		f.drops.cloud(at + Vector2(cos(a) * 3, -randf_range(2, 14)), Vector2(cos(a) * 22, sin(a) * 9 - 14), randf_range(0.4, 0.9), randf_range(3, 7) * (2.0 if ev.boss else 1.0), 10.0)
+		f.drops.cloud(at + Vector2(cos(a) * 3, -randf_range(2, 14)), Vector2(cos(a) * 22, sin(a) * 9 - 14), randf_range(0.4, 0.9),
+			randf_range(3, 7) * (2.0 if ev.boss else 1.0), 10.0)
 	if ev.boss: shake(1.0)
 
 
@@ -178,7 +181,8 @@ func _building(ev: Dictionary) -> void:
 		"evolve":
 			var at := f.pad_art(ev.pad)
 			ring(at, Vector2(28, 18), 0.8, Look.GOLD)
-			for i in 24: _dust(at + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), Vector2(0.6, 1.1), Vector2(4, 8))
+			for i in 24: _dust(at + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), Vector2(0.6, 1.1),
+				Vector2(4, 8))
 			word(at, ev.name, Look.GOLD)
 		"swap":
 			f.pads.moves[int(ev.a)] = { "from": int(ev.b), "t": f.now }
@@ -188,7 +192,8 @@ func _building(ev: Dictionary) -> void:
 		"smith":
 			var to := f.pad_art(int(ev.pad))
 			var from: Vector2 = (f.loose - Vector2(f.left, f.top)) / f.k if f.loose != Vector2.INF else to - Vector2(0, 60)
-			f.shots.list.append({ "kind": "card", "what": ev.name, "from": from, "to": to - Vector2(0, 12), "t": 0.0, "life": 0.45, "big": true, "lob": false, "arc": 30.0, "id": -1.0 })
+			f.shots.list.append({ "kind": "card", "what": ev.name, "from": from, "to": to - Vector2(0, 12), "t": 0.0, "life": 0.45, "big": true, "lob": false,
+				"arc": 30.0, "id": -1.0 })
 			f.pads.landed(int(ev.pad))
 
 
@@ -201,12 +206,15 @@ func _dust(at: Vector2, v: Vector2, life: Vector2, size: Vector2) -> void:
 func _snow(at: Vector2, n: int) -> void:
 	for i in n:
 		var a := randf() * TAU
-		f.drops.drop(at + Vector2(randf_range(-6, 6), randf_range(-10, 4)), Vector2(cos(a) * 46, sin(a) * 26 - 30), randf_range(0.3, 0.6), randf_range(0.8, 2.0), 220.0, 1.6, Drops.SNOW)
-	for i in ceili(n / 4.0): f.drops.cloud(at + Vector2(randf_range(-8, 8), randf_range(-4, 4)), Vector2(randf_range(-14, 14), randf_range(-12, -2)), randf_range(0.5, 0.9), randf_range(5, 9), 10.0, Drops.SNOW)
+		f.drops.drop(at + Vector2(randf_range(-6, 6), randf_range(-10, 4)), Vector2(cos(a) * 46, sin(a) * 26 - 30), randf_range(0.3, 0.6), randf_range(0.8, 2.0),
+			220.0, 1.6, Drops.SNOW)
+	for i in ceili(n / 4.0): f.drops.cloud(at + Drops.about(8, 4), Vector2(randf_range(-14, 14), randf_range(-12, -2)), randf_range(0.5, 0.9),
+		randf_range(5, 9), 10.0, Drops.SNOW)
 
 
 func puff(at: Vector2, n: int) -> void:
-	for i in n: f.drops.cloud(at + Vector2(randf_range(-9, 9), randf_range(-4, 2)), Vector2(randf_range(-22, 22), randf_range(-14, -2)), randf_range(0.4, 0.8), randf_range(4, 8), 10.0)
+	for i in n: f.drops.cloud(at + Vector2(randf_range(-9, 9), randf_range(-4, 2)), Vector2(randf_range(-22, 22), randf_range(-14, -2)),
+		randf_range(0.4, 0.8), randf_range(4, 8), 10.0)
 
 
 func word(at: Vector2, text: String, color: Color) -> void:
@@ -230,15 +238,16 @@ func _burst(name: String, at: Vector2, r: Vector2) -> void:
 	var piece := Art.prop("spell:" + name)
 	if piece.has("fps"):
 		if not s.rains.any(func(x): return x.name == name):
-			marks.append({ "kind": "spell", "piece": piece, "at": at, "t": KEG / float(piece.fps) if name == "Slow Match" else 0.0, "life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
+			marks.append({ "kind": "spell", "piece": piece, "at": at, "t": KEG / float(piece.fps) if name == "Slow Match" else 0.0,
+				"life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
 		return
 	if piece: marks.append({ "kind": "spell", "piece": piece, "at": at, "t": 0.0, "life": piece.frames * 0.11 })
 	var paint: int = Drops.PAINTS.get(element, Drops.WATER)
 	for i in (90 if not piece else 34):
-		var p := at + Vector2(randf_range(-1, 1), randf_range(-1, 1)).limit_length(1.0) * r
+		var p := at + Drops.about(1, 1).limit_length(1.0) * r
 		f.drops.drop(p + Vector2(0, -2), Vector2(randf_range(-12, 12), randf_range(-190, -70)), randf_range(0.4, 0.8), randf_range(0.9, 2.2), 360.0, 2.6, paint)
 	for i in 14:
-		var p := at + Vector2(randf_range(-1, 1), randf_range(-1, 1)).limit_length(1.0) * r
+		var p := at + Drops.about(1, 1).limit_length(1.0) * r
 		f.drops.cloud(p, Vector2(0, -12), randf_range(0.5, 0.9), randf_range(6, 12), 14.0, paint)
 
 
@@ -260,7 +269,8 @@ func _everywhere(name: String) -> void:
 
 
 func cast(c: CanvasItem, m: Dictionary) -> void:
-	f.stand(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0), Color(1, 1, 1, 0.85 * minf(1.0, 3.0 * (1.0 - m.t / m.life)) if m.get("low") else 1.0))
+	f.stand(c, m.piece, mini(int(m.piece.frames) - 1, int(m.t / m.life * m.piece.frames)), m.at, m.get("k", 1.0),
+		Color(1, 1, 1, 0.85 * minf(1.0, 3.0 * (1.0 - m.t / m.life)) if m.get("low") else 1.0))
 
 
 func ring(at: Vector2, r: Vector2, life: float, color: Color) -> void:

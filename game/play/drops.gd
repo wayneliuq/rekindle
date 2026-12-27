@@ -21,6 +21,11 @@ func _ready() -> void:
 	material.shader = preload("res://play/drops.gdshader")
 
 
+## A random step at most this far to the side and up or down.
+static func about(wide: float, high: float) -> Vector2:
+	return Vector2(randf_range(-wide, wide), randf_range(-high, high))
+
+
 func drop(at: Vector2, v: Vector2, life: float, size: float, gravity := 0.0, stretch := 1.0, paint := WATER) -> void:
 	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, 0.0, gravity, stretch, 0, paint]))
 

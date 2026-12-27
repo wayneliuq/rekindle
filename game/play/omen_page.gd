@@ -17,7 +17,8 @@ static func _choose(play: Control, on: String) -> void:
 	play.sheet.head("Choose an Omen", 80)
 	play.sheet.say(Omens.ALWAYS, 38, Look.DIM)
 	for id in ids:
-		var b: Button = play.sheet.offer(null, Omens.NAME[id], "Not finished yet" if d.omens.marks.has(id) and not Prizes.finished(d, id) else "", Omens.SAY[id], [], _choose.bind(play, id))
+		var b: Button = play.sheet.offer(null, Omens.NAME[id], "Not finished yet" if d.omens.marks.has(id) and not Prizes.finished(d, id) else "", Omens.SAY[id],
+			[], _choose.bind(play, id))
 		var h: HBoxContainer = b.get_child(0).get_child(0)
 		h.add_child(Look.icon("omen-" + id, 130))
 		h.move_child(h.get_child(-1), 0)

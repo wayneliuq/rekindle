@@ -193,8 +193,11 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
 func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen := "") -> Dictionary:
 	var m: Dictionary = d.meta
-	return Siege.new_siege({ "seed": seed_, "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
-		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d), "omen": omen, "relics": d.omens.carry })
+	return Siege.new_siege({ "seed": seed_, "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "autoplay": d.autoplay,
+		"deck": _deck(), "ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "omen": omen, "relics": d.omens.carry,
+		"hero": Dynasty.hero_arrived(d), "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero),
+		"kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines,
+		"xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
 ## The siege begins under this Omen, or under none.
@@ -467,7 +470,8 @@ func _check_deeds() -> void:
 
 # ---------------- what is on screen ----------------
 func refresh() -> void:
-	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
+	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused,
+		"call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
 	if not covered():  # what changes behind a page is seen once that closes
 		moves.deal(s, Hand.faces(s, discarding))
@@ -483,7 +487,8 @@ func _call_view() -> Dictionary:
 	if ended or s.over: return { "kind": "off", "early": false, "pulse": false, "big": "Fallen" }
 	if boss: return { "kind": "off", "early": false, "pulse": false, "big": "Boss!" }
 	var over := Siege.over_hand(s)
-	if over > 0.0: return { "kind": "discard", "early": false, "pulse": false, "big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
+	if over > 0.0: return { "kind": "discard", "early": false, "pulse": false,
+		"big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
 	out.early = s.wave > 0.0 and not Siege.field_clear(s)
 	var many := Siege.next_call_size(s)
 	var w: float = s.wave + many
@@ -529,7 +534,8 @@ func _on_hud(what: String) -> void:
 		"missions": castle.open("book:missions")
 		"bonus": _show_bonus()
 		"dare":
-			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off", "Next wave, enemies have double health and one trait. Clear that wave to choose a spoil." if s.sp.dareOn else "")
+			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off",
+				"Next wave, enemies have double health and one trait. Clear that wave to choose a spoil." if s.sp.dareOn else "")
 			else: CounterPage.show(self, what)
 		"flask": CounterPage.flask(self, int(arg))
 		"aff":

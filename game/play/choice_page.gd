@@ -23,7 +23,8 @@ static func _effects(play: Control, c: Dictionary, fx: Dictionary) -> void:
 		var got = J.at(J.g(r, "got"), 0.0) if mode.get("seek") else null
 		var text := "Take [b]%s[/b] from your deck." % got.name if got else "Your deck has none left."
 		if mode.get("dmg"):
-			text = "%s damage to each. %d %s Soaked now." % [Look.short(r.dmg), int(r.hits), "is" if r.hits == 1.0 else "are"] if r and r.hits else "No enemy is Soaked right now."
+			text = "%s damage to each. %d %s Soaked now." % [Look.short(r.dmg), int(r.hits),
+				"is" if r.hits == 1.0 else "are"] if r and r.hits else "No enemy is Soaked right now."
 		play.sheet.offer(Art.card(got.name) if got else Art.icon("soak"), "Hit every Soaked enemy" if mode.get("dmg") else mode.label, "", text, [],
 			play._play_ask.bind({ "mode": float(m) }), Callable(), r == null)
 
@@ -50,7 +51,8 @@ static func _pair(play: Control, c: Dictionary, fx: Dictionary) -> void:
 	var fuse := play._play_ask.bind({ "parts": parts }) as Callable
 	var r = Siege.try_pick(s, c.uid, { "parts": parts })
 	var made = J.find(J.nn(J.g(r, "got"), []), func(x): return Cards.CARD.has(x.name) and Cards.CARD[x.name].get("fused"))
-	if made: sheet.offer(Art.card(made.name), made.name, Cards.CARD[made.name].type, Words.rules(Words.now_text(s, made.name), 35), [{ "icon": "mana", "t": J.s(made.cost) }], fuse, play.keyword)
+	if made: sheet.offer(Art.card(made.name), made.name, Cards.CARD[made.name].type, Words.rules(Words.now_text(s, made.name), 35),
+		[{ "icon": "mana", "t": J.s(made.cost) }], fuse, play.keyword)
 	sheet.add(Look.button("Fuse", fuse, true))
 
 

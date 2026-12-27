@@ -44,7 +44,8 @@ static func _cards(play: Control, on: Dictionary) -> HFlowContainer:
 	piles.mouse_filter = Control.MOUSE_FILTER_PASS
 	for i in cards.size():
 		var c: Dictionary = cards[i]
-		piles.add_child(CardFace.pile(c.name, J.s(Cards.CARD[c.name].cost), Words.chips(play.s, c.name, -1.0, c), count[i], card.bind(play, cards, i), 176.0, c.has("imb")))
+		piles.add_child(CardFace.pile(c.name, J.s(Cards.CARD[c.name].cost), Words.chips(play.s, c.name, -1.0, c), count[i], card.bind(play, cards, i), 176.0,
+			c.has("imb")))
 	return piles
 
 
@@ -53,7 +54,8 @@ static func card(play: Control, cards: Array, at: int) -> void:
 	var one := func(i: int) -> Dictionary: return cards[i] if cards[i] is Dictionary else { "name": cards[i] }
 	var named := func(i: int) -> String: return one.call(i).name
 	play.tip.page(true, true, 0.8)
-	CardFace.page(play.tip, play.s, cards, at, named, func(i: int) -> String: return J.s(Cards.CARD[named.call(i)].cost), play.keyword, func(to: int): card(play, cards, to), one)
+	CardFace.page(play.tip, play.s, cards, at, named, func(i: int) -> String: return J.s(Cards.CARD[named.call(i)].cost), play.keyword,
+		func(to: int): card(play, cards, to), one)
 
 
 ## A building at level 3 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.

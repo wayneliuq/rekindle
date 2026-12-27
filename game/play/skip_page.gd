@@ -111,7 +111,8 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	var h := _row(sheet, 34)
 	for k in w.cards.size():
 		var n: String = w.cards[k].name
-		h.add_child(_pick(CardFace.small(n, J.s(Cards.ranked_cost(n, Siege.rank_in(s, n))), Words.chips(s, n), 230), Vector2(250, 337), k == at, func(): _card(play, k, _first(w, k))))
+		h.add_child(_pick(CardFace.small(n, J.s(Cards.ranked_cost(n, Siege.rank_in(s, n))), Words.chips(s, n), 230), Vector2(250, 337), k == at,
+			func(): _card(play, k, _first(w, k))))
 	sheet.say("Choose [b]%d[/b] %s" % [many, "power" if many == 1 else "powers"], 42, Look.GOLD)
 	var g := GridContainer.new()
 	g.columns = 2
@@ -139,7 +140,8 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	var changed := []
 	for x in now:
 		var old = J.find(was, func(y): return y.icon == x.icon)
-		if old != null and old.t != x.t and x.icon in ["damage", "spell", "range", "health", "cards"]: changed.append(Parts.line([Look.icon(x.icon, 46), Look.label("%s → %s" % [old.t, x.t], 44, Look.PAPER, Look.bold)], 12))
+		if old != null and old.t != x.t and x.icon in ["damage", "spell", "range", "health", "cards"]:
+			changed.append(Parts.line([Look.icon(x.icon, 46), Look.label("%s → %s" % [old.t, x.t], 44, Look.PAPER, Look.bold)], 12))
 	if changed: v.add_child(Parts.line(changed.slice(0, 2), 30))
 	v.add_child(Look.rich(J.orr(Imbue.always(s, c), "Starts in your hand."), 38))
 	var go := Look.button("Imbue", func():
@@ -194,7 +196,8 @@ static func _pick(f: Control, room: Vector2, on: bool, press: Callable) -> Butto
 static func _tile(on: bool, press: Callable) -> Button:
 	var b := Look.button("", press)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
-	for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.GOLD, 0.2) if on else Color(Look.SLATE, 0.9), Look.GOLD if on else Color.TRANSPARENT, 5 if on else 0, 24, 24))
+	for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state,
+		Look.box(Color(Look.GOLD, 0.2) if on else Color(Look.SLATE, 0.9), Look.GOLD if on else Color.TRANSPARENT, 5 if on else 0, 24, 24))
 	return b
 
 

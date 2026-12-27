@@ -18,7 +18,8 @@ static func show(play: Control, what: String) -> void:
 			"The border of the wave button fills as the waves on the road are beaten. A blue button calls the next wave early.",
 			"Your best cleared wave: %s." % J.s(play.d.bestCleared)])
 		"aff": _affinity(play)
-		"dare": play.explain("Dare", ["Makes the next wave elite. Clear that wave to choose a spoil.", "You can Dare again at wave %s." % J.s(maxf(s.sp.dareNext, s.wave + 1.0))])
+		"dare": play.explain("Dare", ["Makes the next wave elite. Clear that wave to choose a spoil.",
+			"You can Dare again at wave %s." % J.s(maxf(s.sp.dareNext, s.wave + 1.0))])
 		"omen":
 			var next: String = Omens.next(s)
 			play.explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([next + "."] if next else []))
@@ -35,7 +36,8 @@ static func _level(play: Control) -> void:
 	var lines := ["Each level makes your turrets, Traps and spells stronger."]
 	if p.gain: lines.append("[b]+%s[/b] earned so far, added when you start your next castle." % J.s(p.gain))
 	lines.append("This is the highest level until you reincarnate." if p.capped else "%s / %s XP to the next level." % [Look.short(p.into), Look.short(p.need)])
-	if away.embers > 0.0: lines.append("While you're away you earn %.1f XP and %.1f Sparks a minute, for up to %s hours." % [away.xp, away.embers, J.s(Meta.away_cap_h(d.meta))])
+	if away.embers > 0.0: lines.append("While you're away you earn %.1f XP and %.1f Sparks a minute, for up to %s hours." % [away.xp, away.embers,
+		J.s(Meta.away_cap_h(d.meta))])
 	play.explain("Level " + J.s(d.level), lines)
 
 
@@ -91,7 +93,8 @@ static func list(play: Control, title: String, cards: Array) -> void:
 ## What the purse of a castle page holds.
 static func wallet(play: Control, what: String) -> void:
 	if what == "shards":
-		play.explain("%s Shards" % J.loc(floorf(play.d.meta.shards)), ["Shards rank your cards up.", "You get them from deeds and weekly missions, and from any copy of a card past the third."])
+		play.explain("%s Shards" % J.loc(floorf(play.d.meta.shards)), ["Shards rank your cards up.",
+			"You get them from deeds and weekly missions, and from any copy of a card past the third."])
 		return
 	var lines := ["Sparks buy card packs, ranks and research. You earn them by killing enemies, from missions and while you're away."]
 	if not play.ended and play.s.embers >= 1.0: lines.append("[b]+%s[/b] more when this siege ends." % Look.short(floorf(play.s.embers)))

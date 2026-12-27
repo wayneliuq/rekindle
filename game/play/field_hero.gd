@@ -60,7 +60,8 @@ func _order_at() -> Vector2:
 func draw_ways() -> void:
 	var beat := 0.5 + 0.5 * sin(f.now * 5.0)
 	for path in RealmMap.map_of(s.realm).paths.size():
-		for l in range(4, int(Heroes.LIMIT) + 1, 2): f.oval(f.under, Road.of(s.realm).at(path, l), Vector2(2.4, 1.6), Color(Look.GOLD, 0.55 + 0.35 * sin(f.now * 4.0 - l * 0.5)))
+		for l in range(4, int(Heroes.LIMIT) + 1, 2): f.oval(f.under, Road.of(s.realm).at(path, l), Vector2(2.4, 1.6),
+			Color(Look.GOLD, 0.55 + 0.35 * sin(f.now * 4.0 - l * 0.5)))
 	if Heroes.here(s): f.oval(f.under, place(), Vector2(15, 9.5), Color(Look.GOLD, 0.95), 1.4)
 	if s.hero.get("order"): f.oval(f.under, _order_at(), Vector2(8, 5), Color(Look.GOLD, 0.6 + 0.4 * beat), 1.6)
 	var moor := Heroes.moored(s)
@@ -184,7 +185,9 @@ func draw(at: Vector2) -> void:
 	var piece := figure(s.heroId)
 	if s.hero.get("fell"):  # Pell, until they get up
 		var d = piece.get("turn", {}).get("d")
-		if d: f.stand(f.units, d, roundi(state.row * d.rows / 8.0) % int(d.rows) * int(d.cols) + mini(int(d.cols) - 1, Field.column(d, minf(d.length - 1.0, (f.now - state.fell) * Field.FPS))), at, big)
+		if not d: return
+		var last := mini(int(d.cols) - 1, Field.column(d, minf(d.length - 1.0, (f.now - state.fell) * Field.FPS)))
+		f.stand(f.units, d, roundi(state.row * d.rows / 8.0) % int(d.rows) * int(d.cols) + last, at, big)
 		return
 	var hits: bool = since < HIT_FOR or (since < 1.0 and state.walk <= 0.0)
 	var motion := "h" if hits else "w" if state.walk > 0.0 else "i"
@@ -209,4 +212,5 @@ func draw_clock(at: Vector2) -> void:
 	if not turn: return
 	var since: float = f.now - _clock.hit
 	var sheet: Dictionary = turn.h if since < 0.5 else turn.i
-	f.stand(f.units, sheet, roundi(_clock.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + Field.column(sheet, since * Field.FPS if since < 0.5 else f.now * Field.FPS), at)
+	f.stand(f.units, sheet, roundi(_clock.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + Field.column(sheet,
+		since * Field.FPS if since < 0.5 else f.now * Field.FPS), at)

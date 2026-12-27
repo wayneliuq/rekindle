@@ -131,7 +131,8 @@ func standing() -> Array:
 
 ## The damage that came in over a moment, as one number.
 func _tell_sum(e: Dictionary, m: Dictionary) -> void:
-	if Prefs.v.numbers and m.sum >= maxf(1.0, e.max * 0.02): f.effects.marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36), "text": Look.short(m.sum), "c": Look.GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.8 })
+	if Prefs.v.numbers and m.sum >= maxf(1.0, e.max * 0.02): f.effects.marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36),
+		"text": Look.short(m.sum), "c": Look.GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.8 })
 	m.sum = 0.0
 	m.crit = false
 
@@ -186,7 +187,8 @@ func _slide(e: Dictionary, m: Dictionary, dt: float) -> float:
 	m.now = float(e.y)
 	if (by > BACK and not Omens.cold(s)) or by < -maxf(DASH, dt * Num.N.enemySpeed * 4.0):
 		var far := absf(e.y - m.y)
-		m.push = { "from": m.y, "t": 0.0, "life": clampf(0.32 + far * 0.022, 0.36, 0.85), "far": far, "back": e.y > m.y, "at": m.at, "side": 1.0 if int(e.id) % 2 else -1.0, "by": f.shots.coming(e.id) if by > 0.0 else 0.0 }
+		m.push = { "from": m.y, "t": 0.0, "life": clampf(0.32 + far * 0.022, 0.36, 0.85), "far": far, "back": e.y > m.y, "at": m.at,
+			"side": 1.0 if int(e.id) % 2 else -1.0, "by": f.shots.coming(e.id) if by > 0.0 else 0.0 }
 	if m.push:
 		if m.push.by:  # what throws it back isn't there yet
 			if f.shots.lands_later(m.push.by, e.id): return m.y
@@ -206,7 +208,7 @@ func _slide(e: Dictionary, m: Dictionary, dt: float) -> float:
 
 ## Water thrown up around the feet of an enemy that slides.
 func _splash_at(at: Vector2, n: int) -> void:
-	for i in n: f.drops.drop(at + Vector2(randf_range(-6, 6), randf_range(-2, 2)), Vector2(randf_range(-26, 26), randf_range(-58, -22)), randf_range(0.25, 0.45), randf_range(0.7, 1.5), 240.0, 2.0)
+	for i in n: f.drops.drop(at + Drops.about(6, 2), Vector2(randf_range(-26, 26), randf_range(-58, -22)), randf_range(0.25, 0.45), randf_range(0.7, 1.5), 240.0, 2.0)
 
 
 ## Boss pictures load two waves ahead and go when the boss is gone.
