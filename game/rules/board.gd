@@ -345,8 +345,8 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 ## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n waves; it leaves the siege when it falls).
 static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	var name = s.lastLost
-	var pad: float = Lane.free_pad(s)
-	if not name or pad < 0.0:
+	var pad: float = Lane.free_pad(s, name) if name else -1.0
+	if pad < 0.0:
 		return
 	var c: Dictionary = Fx.inst(s, name)
 	c.vanish = true
@@ -358,7 +358,7 @@ static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 		rehp(s, t)
 		t.hp = t.max
 	s.slots[pad] = t
-	s.fx.append({ "e": "say", "title": "Seed Vault", "text": "Seed Vault planted a Seed of " + name + "." })
+	s.fx.append({ "e": "say", "title": "Seed Vault", "text": "Seed Vault planted a Seed of " + Cards.shown(name) + "." })
 
 
 ## A Trap's waves once face-up: the one owner of Trap duration (card, rank, heirlooms and perks; a merge rebuilds it longer).

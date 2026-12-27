@@ -15,6 +15,7 @@ func go() -> void:
 	repeats()
 	for_a_wave()
 	older()
+	vault()
 	duds()
 
 
@@ -201,6 +202,15 @@ func for_a_wave() -> void:
 		Waves.call_wave(s)
 		run(s, 0.5)
 		ok("%s in a spell is gone in the next" % essence, not here.call() and near(s.fort.max, wall))
+
+
+## A Seed Vault plants a fused turret with a Trap in it on the road only.
+func vault() -> void:
+	var s := bench()
+	s.lastLost = _known(s, "Spray Tower", "Spike Pit")
+	Board.vault_sow(s, 2.0, 1.0)
+	var at: float = J.find_ix(s.slots, func(t): return t != null)
+	ok("the Seed Vault plants a turret with a Trap on the road (place %d)" % at, at >= 0.0 and Lane.on_path(s, at))
 
 
 ## Fused cards of TestFlight build 40, and today's for a device that still has that build.

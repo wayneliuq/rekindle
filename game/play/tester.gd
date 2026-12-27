@@ -13,7 +13,8 @@ const LAST := 999.0  ## the highest wave to go to
 const WAVES := {
 	"siege": ["start", "salvWave", "freshWave", "echoWave", "reflexW", "firstSpellW", "chainDrawW", "shuffleWave", "midIce"],
 	"spoils": ["dareNext", "towerWave", "echoWave", "spoilWave"],
-	"pad": ["armAt", "sowAt", "builtW", "coolW", "castW", "shotW", "gateW", "buttW"],
+	"pad": ["armAt", "sowAt", "builtW", "coolW", "shotW", "gateW", "buttW"],
+	"card": ["castW", "until"],
 	"list": ["from", "until", "w", "to"],
 }
 
@@ -247,8 +248,11 @@ static func jump(s: Dictionary, to: float) -> void:
 	clear_road(s)
 	_move(s, WAVES.siege, by)
 	_move(s.sp, WAVES.spoils, by)
-	for on_ in s.slots + s.back: while on_ != null:
+	var guests: Array = s.guests.map(func(g): return g.get("turret") if g.get("turret") != null else g.get("trap"))
+	for g in s.guests: _move(g, WAVES.card, by)
+	for on_ in s.slots + s.back + guests: while on_ != null:
 		_move(on_, WAVES.pad, by)
+		for c in [on_.card] + on_.get("equips", []) + on_.get("gear", []): _move(c, WAVES.card, by)
 		on_ = on_.get("also")
 	for list in [s.lasting, s.matches, s.fires, s.walk]: for l in list: _move(l, WAVES.list, by)
 	for k in s.onceW: s.onceW[k] += by

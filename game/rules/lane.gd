@@ -80,9 +80,9 @@ static func suits(s: Dictionary, name: String, path: bool) -> bool:
 	return not (Fx.is_monument(s, name) and path)
 
 
-## The first empty pad (pads are listed best first).
-static func free_pad(s: Dictionary) -> float:
-	return J.find_ixi(s.slots, func(t, i: float): return t == null and J.at(s.back, i) == null)
+## The first empty pad (pads are listed best first), for this card if there is one.
+static func free_pad(s: Dictionary, name := "") -> float:
+	return J.find_ixi(s.slots, func(t, i: float): return t == null and J.at(s.back, i) == null and (not name or fits(s, name, i)))
 
 
 ## Sites the player may open now (none while there is no pad unlock to spend: locked sites stay hidden).
