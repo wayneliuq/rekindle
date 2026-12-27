@@ -38,7 +38,7 @@ const FORMS := {
 		{ "name": "Dragonslayer", "say": "3.5× damage, but shots hit one enemy.", "set": { "hit": "single" }, "mul": { "dmg": 3.5 } },
 		{ "name": "Conqueror", "say": "+2 range. Shots Pierce all.", "set": { "pierce": 99.0 }, "add": { "range": 2.0 } }],
 	"Catapult": [
-		{ "name": "Earthshaker", "say": "Shots have a 60% bigger Splash.", "set": { "hit": "bigsplash" } },
+		{ "name": "Earthshaker", "say": "Shots have a 70% bigger Splash.", "set": { "hit": "bigsplash" } },
 		{ "name": "Stonestorm", "say": "Fires twice as fast, for 30% less damage.", "mul": { "sps": 2.0, "dmg": 0.7 } }],
 	"Trebuchet": [
 		{ "name": "Worldbreaker", "say": "50% more damage.", "mul": { "dmg": 1.5 } },
@@ -75,7 +75,7 @@ const FORMS := {
 		{ "name": "Cremator", "say": "Double damage from Burn stacks.", "mul": { "perBurn": 2.0 } },
 		{ "name": "Corpsefire", "say": "Shots Splash and inflict Burn 2.", "set": { "hit": "splash" }, "plus": { "on": { "burn": 2.0 } } }],
 	"Sun Colossus": [
-		{ "name": "Armageddon", "say": "Shots have a 60% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
+		{ "name": "Armageddon", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
 		{ "name": "Ashen Emperor", "say": "Double health. Enemies attack this turret first, and get Burn 6 when they do.", "set": { "taunt": true, "strikeOn": { "burn": 6.0 } }, "mul": { "hpMult": 2.0 } }],
 	"Glass Obelisk": [
 		{ "name": "Total Eclipse", "say": "Shots Splash, for 20% more damage.", "set": { "hit": "splash" }, "mul": { "allIn": 1.2 } },
@@ -88,7 +88,7 @@ const FORMS := {
 		{ "name": "Iron Maiden", "say": "Enemies that attack this turret get 6 more Thorns.", "plus": { "strikeOn": { "thorns": 6.0 } } },
 		{ "name": "The Undying", "say": "25% more health. Each wave, heals 2% of its health for each wave of growth.", "set": { "repairPerGrow": 0.02 }, "mul": { "hpMult": 1.25 } }],
 	"Stone Sling": [
-		{ "name": "Goliath", "say": "Shots have a 60% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
+		{ "name": "Goliath", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
 		{ "name": "Skullcracker", "say": "Shots also inflict Stun 0.5s.", "plus": { "on": { "stun": 1.0 } } }],
 	"Harrow Engine": [
 		{ "name": "Warplough", "say": "Shots Pierce 2 more enemies and inflict 1 more Drag.", "add": { "pierce": 2.0 }, "plus": { "on": { "drag": 1.0 } } },
@@ -107,7 +107,7 @@ const FORMS := {
 		{ "name": "Needlestorm", "say": "Each shot hits 3 enemies, for 25% less damage.", "set": { "hit": "multi", "multi": 3.0 }, "mul": { "dmg": 0.75 } }],
 	"Warden Oak": [
 		{ "name": "Yggdrasil", "say": "Double health. Enemies attack this turret first, and get 2 more Thorns.", "set": { "taunt": true }, "mul": { "hpMult": 2.0 }, "plus": { "strikeOn": { "thorns": 2.0 } } },
-		{ "name": "Wrath of the Wild", "say": "Shots have a 60% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } }],
+		{ "name": "Wrath of the Wild", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } }],
 	# ---------------- Traps ----------------
 	"Moat": [
 		{ "name": "The Devourer", "say": "Its damage, Drag and Soak are 50% stronger.", "set": { "evoPow": 1.5 } },

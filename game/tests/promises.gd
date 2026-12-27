@@ -19,6 +19,7 @@ func go() -> void:
 	relics()
 	flasks()
 	numbers()
+	changes()
 	bot_burns()
 
 
@@ -242,3 +243,38 @@ func numbers() -> void:
 
 func _says(texts: Dictionary, parts: Dictionary) -> void:
 	for id in parts: for part in parts[id]: ok("%s: \"%s\"" % [id, part], texts[id].contains(part))
+
+
+## Every number a relic or an evolved card names is one it changes: as it is, as a share, as a change by a share, in half seconds of Stun, or
+## times the power of Traps. "1" is left out: words like "+1 more" say no number of the rules.
+func changes() -> void:
+	var number := RegEx.create_from_string("\\d+(\\.\\d+)?")
+	var wrong := func(text: String, now: Array) -> Array:
+		return number.search_all(text).map(func(m): return m.get_string().to_float()).filter(func(n):
+			return n != 0.0 and n != 1.0 and not now.any(func(v): return [v, v / 2.0, v * 100.0, absf(v - 1.0) * 100.0, v * Num.N.fortPow * 100.0].any(near.bind(n, 0.005))))
+	var no := Effects.no_eff()
+	for h in Spoils.HEIRLOOMS:
+		var e := Effects.no_eff()
+		Spoils.put_on(e, h.id)
+		var now := [Num.N.swellEvery]  # the Affinity between two Surges is no relic's own
+		for k in e: if e[k] is float and e[k] != no[k]: now.append(e[k])
+		var off: Array = wrong.call(h.text + " " + J.nn(h.get("down"), ""), now)
+		ok("%s names its own numbers %s" % [h.name, off], off.is_empty())
+	var forms := []
+	for name in Evo.FORMS:
+		for form in Evo.FORMS[name]:
+			var now := [Num.N.undertowPer]
+			if form.get("set", {}).get("hit") == "bigsplash": now.append(snappedf(Num.N.bigSplash / Num.N.splash, 0.1))
+			_floats([form.get("set"), form.get("mul"), form.get("add"), form.get("plus")], now)
+			if form.get("set", {}).has("evoOn") and form.set.evoOn.has("stun"): now.append(form.set.evoOn.stun / 2.0)
+			if form.get("set", {}).has("signalPyre"): now.append(1.5)  # half a Stoke, in Mana
+			if form.get("set", {}).has("fallOn"): now.append(60.0)  # seconds, in Hurt
+			var off: Array = wrong.call(form.say, now)
+			if off: forms.append("%s %s" % [form.name, off])
+	ok("evolved cards name their own numbers %s" % [forms], forms.is_empty())
+
+
+func _floats(x: Variant, into: Array) -> void:
+	if x is float: into.append(x)
+	elif x is Dictionary: for v in x.values(): _floats(v, into)
+	elif x is Array: for v in x: _floats(v, into)
