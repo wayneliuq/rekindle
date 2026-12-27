@@ -142,7 +142,7 @@ def status():
     test = {x["id"]: x["attributes"] for x in builds.get("included", [])}
     for b in builds["data"]:
         a, t = b["attributes"], test.get((b["relationships"]["buildBetaDetail"].get("data") or {}).get("id"), {})
-        print(f"::notice title=Build {a['version']}::{a['processingState']}, testers: {t.get('internalBuildState')}, sent {a['uploadedDate']}")
+        print(f"::notice title=Build {a['version']}::{a['processingState']}, testers: {t.get('internalBuildState')}, sent {a['uploadedDate']}, for {a.get('buildAudienceType')}")
     if not builds["data"]: print("::notice::Apple lists no builds yet.")
     for g in call("GET", f"apps/{app}/betaGroups")["data"]:
         who = call("GET", f"betaGroups/{g['id']}/betaTesters")["data"]

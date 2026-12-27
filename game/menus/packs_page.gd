@@ -3,7 +3,7 @@ extends RefCounted
 ## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a tap on its cards
 ## shows every card a pack can hold with its chance per draw.
 
-const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c"), "deep-seam": Color("8fd0ff") }
+const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c"), "deep-seam": Color("a9d3f2") }
 const RARITY := { "Rare": Color("f1c56c"), "Uncommon": Color("9db4ff"), "Common": Color("cfd8dc") }
 
 var part := ""  ## the open pack

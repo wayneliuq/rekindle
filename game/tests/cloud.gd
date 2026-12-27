@@ -11,7 +11,7 @@ var shelf := { "a": {}, "b": {} }
 
 
 func _initialize() -> void:
-	Cloud.on = true
+	Cloud.HERE = true
 	change_scene_to_file("res://play/play.tscn")
 	_run()
 
