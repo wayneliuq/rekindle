@@ -13,10 +13,14 @@ func uids() -> Array:
 func picture(name: String) -> void:
 	if OS.get_cmdline_user_args().is_empty(): return
 	await seconds(1.0)
+	RenderingServer.render_loop_enabled = true
+	await wait()
 	await photo(OS.get_cmdline_user_args()[0].path_join(name + ".png"))
+	RenderingServer.render_loop_enabled = false
 
 
 func go() -> void:
+	RenderingServer.render_loop_enabled = false  # only what is photographed is drawn
 	await start()
 	Dynasty.skip_lessons(d)
 	play.start_siege(false, "", false)
