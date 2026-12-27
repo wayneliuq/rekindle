@@ -2,11 +2,11 @@ class_name Drops
 extends MultiMeshInstance2D
 ## Drops and clouds of water, fire, earth or snow, drawn together in one call.
 
+enum { WATER, FIRE, EARTH, SNOW }  ## what they are made of
 const MAX := 1400
 var _p: Array[PackedFloat32Array] = []  ## each: x, y, vx, vy, left, life, size, grow, gravity, stretch, shape, paint
-const PAINTS := { "Water": 0, "Fire": 1, "Earth": 2, "Frost": 3 }
+const PAINTS := { "Water": WATER, "Fire": FIRE, "Earth": EARTH, "Frost": SNOW }
 var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26), Color(0.62, 0.52, 0.38), Color(0.93, 0.97, 1.0), Color(0.80, 0.89, 0.98)]  ## drop and cloud of each paint
-var paint := 0  ## what is added next is made of this
 
 
 func _ready() -> void:
@@ -21,8 +21,13 @@ func _ready() -> void:
 	material.shader = preload("res://play/drops.gdshader")
 
 
-func add(at: Vector2, v: Vector2, life: float, size: float, shape := 0, grow := 0.0, gravity := 0.0, stretch := 1.0) -> void:
-	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, grow, gravity, stretch, shape, paint]))
+func drop(at: Vector2, v: Vector2, life: float, size: float, gravity := 0.0, stretch := 1.0, paint := WATER) -> void:
+	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, 0.0, gravity, stretch, 0, paint]))
+
+
+## A soft round cloud; `grow` is how fast it gets larger.
+func cloud(at: Vector2, v: Vector2, life: float, size: float, grow: float, paint := WATER) -> void:
+	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, grow, 0.0, 1.0, 1, paint]))
 
 
 func _process(dt: float) -> void:

@@ -128,12 +128,12 @@ func _top() -> void:
 	while Look.title.get_string_size(view.place[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > x - Look.EDGE: fs -= 2
 	_t(Vector2(Look.EDGE, y + 6), view.place[0], fs, Look.PAPER, Look.title)
 	# a living boss has its health across the top
-	for e in field.standing():
+	for e in field.foes.standing():
 		if Siege.big(e):
 			var r := Rect2(170, 300, size.x - 340, 26)
 			_t(Vector2(size.x * 0.5, 288), Siege.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
 			draw_style_box(Look.box(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
-			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * field.health(e)), r.size.y)))
+			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * field.foes.health(e)), r.size.y)))
 			break
 
 

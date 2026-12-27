@@ -39,9 +39,11 @@ func pictures() -> void:
 		if Art.card(c.name) == null: wrong("no card picture of " + c.name)
 		if c.type == "Turret" and Art.turret(c.name).is_empty(): wrong("no turret picture of " + c.name)
 		if c.type in ["Trap", "Monument"] and Art.prop(c.name).is_empty(): wrong("no picture on the map of " + c.name)
-	for kind in Field.LAUNCH.values() + Field.THROWS.values():
-		for made in [Field.SHOT, Field.HIT]:
-			if made.has(kind) and Art.prop(made[kind]).is_empty(): wrong("no picture of " + made[kind])
+	for shot in Arms.SHOT.values():
+		for part in ["art", "hit"]: if shot.has(part) and Art.prop(shot[part]).is_empty(): wrong("no picture of " + shot[part])
+	for name in Arms.TURRET:
+		if Art.turret(name).is_empty(): wrong("no turret called " + name)
+		if not Arms.SHOT.has(Arms.TURRET[name].get("shot", "bolt")): wrong("no such shot: " + name)
 	var source := ""
 	for file in DirAccess.get_files_at("res://play/"): if file.ends_with(".gd"): source += FileAccess.get_file_as_string("res://play/" + file)
 	var marks := RegEx.create_from_string("(?:_mark\\(\"|\"mark:)(\\w+)\"")  # the names Field asks for

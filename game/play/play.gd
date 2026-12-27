@@ -334,7 +334,7 @@ func _ask_next() -> void:
 		PadPage.evolve(self, _evolving)
 		_evolving = -1
 		return
-	if field.dying() or crier.busy(): return
+	if field.foes.dying() or crier.busy(): return
 	var n: int = s.sp.picks.size()
 	if s.get("askOmen"): OmenPage.show(self)
 	elif s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0: SkipPage.start(self)
@@ -376,11 +376,11 @@ func _process(real: float) -> void:
 	var events: Array = s.fx.duplicate()
 	s.fx.clear()
 	for ev in events:
-		if ev.e == "cleared" and field.dying(): _after.append(ev)
+		if ev.e == "cleared" and field.foes.dying(): _after.append(ev)
 		else: _eat(ev)
 	if s.over and not ended: finish_siege()
 	field.tick(real * _rate if run else 0.0, real)
-	if _after and not field.dying():
+	if _after and not field.foes.dying():
 		for ev in _after: _eat(ev)
 		_after.clear()
 	_hud_t += real
@@ -574,7 +574,7 @@ func _on_hero(at: Vector2) -> bool:
 	var to := field.way_near(at)
 	if to:
 		Heroes.send(s, to.path, to.at)
-		field.sent()
+		field.hero.sent()
 		Sound.play("lift")
 		refresh()
 	else: _pick_hero(false)

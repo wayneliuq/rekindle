@@ -259,9 +259,9 @@ func turning() -> void:
 	ok("every picture named in a manifest is there %s" % [gone], gone.is_empty())
 	var fine := { "cols": 12.0, "rows": 16.0, "turn": { "between": true } }
 	var steps_ := []
-	for i in 32: steps_.append(Field._turned(fine, i / 4.0, 0))
-	ok("at rest a turret has 32 directions, in their order", range(16).all(func(i): return steps_[i * 2] == i * 12 and steps_[i * 2 + 1] == 16 * 12 + i) and Field._turned(fine, 7.99, 0) == 0)
-	ok("and shoots in 16", Field._turned(fine, 1.5, 2) == 3 * 12 + 2 and Field._turned(fine, 7.9, 2) == 2)
+	for i in 32: steps_.append(FieldPads.turned(fine, i / 4.0, 0))
+	ok("at rest a turret has 32 directions, in their order", range(16).all(func(i): return steps_[i * 2] == i * 12 and steps_[i * 2 + 1] == 16 * 12 + i) and FieldPads.turned(fine, 7.99, 0) == 0)
+	ok("and shoots in 16", FieldPads.turned(fine, 1.5, 2) == 3 * 12 + 2 and FieldPads.turned(fine, 7.9, 2) == 2)
 	for t in Art.man.turrets:
 		var turns: bool = Art.turret(t).has("turn")
 		if NO_AIM.has(t): continue
@@ -287,7 +287,7 @@ func grounds() -> void:
 			if at.y < Field.WALL - 10.0 and tall > 8.0: wrong.append([i, "tall", roundf(tall), at])
 			if on_road != (low < -3.0): wrong.append([i, roundf(low)])
 		ok("realm %d: the road is sunken and the grass is not, at every building place %s" % [realm + 1, wrong], wrong.is_empty())
-	ok("the map hides what stands behind it", play.field._units.material is ShaderMaterial and play.field._floor.material is ShaderMaterial)
+	ok("the map hides what stands behind it", play.field.units.material is ShaderMaterial and play.field.under.material is ShaderMaterial)
 
 
 ## The skip a new castle may start with.
@@ -330,24 +330,24 @@ func thrown() -> void:
 		s.wave = 5.0
 		var foe: Dictionary = with_foes(s, [{ "y": 35.0, "x": 0.5 }])[0]
 		f.s = s
-		f._seen.clear()
+		f.foes.seen.clear()
 		f.tick(0.05, 0.05)
 		if by > 0.0: Siege.apply(s, foe, "undertow", by / Num.N.undertowPer, 0.0)
 		else: foe.y += by
 		var most := 0.0
 		var far := 0.0
-		var at: Vector2 = f._seen[foe.id].at
-		var goal := f._foe_at(foe)
+		var at: Vector2 = f.foes.seen[foe.id].at
+		var goal := f.foes.place_of(foe)
 		var whole := at.distance_to(goal)
 		for i in 60:
 			f.tick(1.0 / 60.0, 1.0 / 60.0)
-			var to: Vector2 = f._seen[foe.id].at
+			var to: Vector2 = f.foes.seen[foe.id].at
 			most = maxf(most, to.distance_to(at))
 			far = maxf(far, f._off_road(to))
 			at = to
 		ok("an enemy moved by %d slides there (at most %.1f of %.0f a frame), along the road" % [by, most, whole], most < whole * 0.2 and far < 17.0 and at.distance_to(goal) < 0.5)
 	f.s = was
-	f._seen.clear()
+	f.foes.seen.clear()
 
 
 ## The hall fills with what was earned, and with nothing else.
@@ -392,11 +392,11 @@ func lifts() -> void:
 	var b := put(s, "Archer Loft")
 	play.field.s = s
 	play.field.aim = { "name": "Spray Tower", "pad": -1, "site": -1, "at": Vector2.ZERO }
-	ok("a dragged card lights the turret it levels up, and no other", play.field.ups() == [a] and play.field._dim(b) != Color.WHITE)
+	ok("a dragged card lights the turret it levels up, and no other", play.field.pads.ups() == [a] and play.field.pads.dim(b) != Color.WHITE)
 	s.slots[a].lvl = 12.0
-	ok("there is no highest level", play.field.ups() == [a])
+	ok("there is no highest level", play.field.pads.ups() == [a])
 	play.field.aim = {}
-	ok("nothing is lit without a card", play.field.ups() == [] and play.field._dim(b) == Color.WHITE)
+	ok("nothing is lit without a card", play.field.pads.ups() == [] and play.field.pads.dim(b) == Color.WHITE)
 	play.field.s = was
 
 
@@ -485,10 +485,10 @@ func firing() -> void:
 			var s := siege(maxf(0.0, Cards.REALMS.find(card.collection)))
 			play.s = s
 			f.s = s
-			f._shots.clear()
-			f._marks.clear()
-			f._towers.clear()
-			f._kicks.clear()
+			f.shots.list.clear()
+			f.effects.marks.clear()
+			f.pads.fired.clear()
+			f.pads.kicks.clear()
 			var pad := range(s.slots.size()).filter(func(i): return Siege.on_path(s, i))[2] as int
 			for n in 3: put_on(s, card.name, pad)
 			if which >= 0: Evo.evolve(s, pad, which)
@@ -506,23 +506,23 @@ func firing() -> void:
 			if shot.is_empty():
 				dull.append(name + ": never fires")
 				continue
-			f._marks.clear()
+			f.effects.marks.clear()
 			f.eat(shot)
 			seen += 1
-			var x: Dictionary = f._shots[-1] if f._shots else {}
+			var x: Dictionary = f.shots.list[-1] if f.shots.list else {}
 			var uid: float = s.slots[pad].uid
-			if x.is_empty() or not f._towers.has(uid): dull.append(name + ": no shot or no motion")
+			if x.is_empty() or not f.pads.fired.has(uid): dull.append(name + ": no shot or no motion")
 			elif x.kind in ["ring", "blade"]:
-				if not f._marks.any(func(m): return m.kind == "ring"): dull.append(name + ": no ring")
+				if not f.effects.marks.any(func(m): return m.kind == "ring"): dull.append(name + ": no ring")
 			else:
-				var piece := Art.prop(Field.SHOT.get(x.kind, ""))
-				var wide: float = Art.tex(piece.file).get_width() / float(piece.cols) / piece.unit * Field.shot_size(x) * f.k if piece else 0.0
+				var piece := Art.prop(Arms.SHOT[x.kind].get("art", ""))
+				var wide: float = Art.tex(piece.file).get_width() / float(piece.cols) / piece.unit * Arms.size(x) * f.k if piece else 0.0
 				if wide < 60.0: dull.append("%s: its shot is %d pixels" % [name, wide])
-				if not f._marks.any(func(m): return m.kind == "flash"): dull.append(name + ": no flash")
-			if Art.turret(name).has("turn") and not f._kicks.has(uid): dull.append(name + ": no recoil")
+				if not f.effects.marks.any(func(m): return m.kind == "flash"): dull.append(name + ": no flash")
+			if Art.turret(name).has("turn") and not f.pads.kicks.has(uid): dull.append(name + ": no recoil")
 	ok("every turret and form shows that it fires (%d) %s" % [seen, dull], dull.is_empty() and seen > 90)
-	f._shots.clear()
-	f._marks.clear()
+	f.shots.list.clear()
+	f.effects.marks.clear()
 	play.s = was
 	f.s = was
 
@@ -587,17 +587,17 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 			if ev.e == "kill": gone[ev.id] = frame
 			f.eat(ev)
 		s.fx.clear()
-		var before := f._shots.filter(func(x): return x.has("cargo") and not x.get("landed"))
-		var stood: Array = f._seen.keys()
+		var before := f.shots.list.filter(func(x): return x.has("cargo") and not x.get("landed"))
+		var stood: Array = f.foes.seen.keys()
 		f.tick(1.0 / 60.0, 1.0 / 60.0)
 		for id in gone.keys():
-			if f._seen.has(id):
+			if f.foes.seen.has(id):
 				if frame - gone[id] > 50: early.append("%s: stands %d frames after death" % [name, frame - gone[id]])
 				continue
 			if not stood.has(id): early.append(name + ": gone before it was drawn dying")
 			if hurt.has(id):
 				if frame > gone[id]: tally.waited += 1
-				if f._shots.any(func(x): return Field._bound(x, id)): early.append(name + ": falls while a shot flies to it")
+				if f.shots.list.any(func(x): return FieldShots.bound(x, id)): early.append(name + ": falls while a shot flies to it")
 				# a shot that flies is at the enemy in the frame in which it falls
 				for x in before:
 					if x.id == id and x.get("landed") and x.has("p") and x.p.distance_to(x.to) > 1.0: early.append(name + ": its shot is still on the way")
@@ -605,8 +605,8 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 			gone.erase(id)
 	if hits and hurt.is_empty() and not lobs_ and name != "garrow" and (kind in ["Turret", "Hero"] or Siege.fx_of(s, name).has("dmg" if kind == "Spell" else "spikes")): early.append(name + ": its hits wait for nothing")
 	for e in foes:
-		var m = f._seen.get(e.id)
-		if m and absf(m.owed) > 1e-3 and not f._shots.any(func(x): return Field._bound(x, e.id)): early.append("%s: %.1f damage never shown" % [name, m.owed])
+		var m = f.foes.seen.get(e.id)
+		if m and absf(m.owed) > 1e-3 and not f.shots.list.any(func(x): return FieldShots.bound(x, e.id)): early.append("%s: %.1f damage never shown" % [name, m.owed])
 
 
 func put_on(s: Dictionary, card: String, pad: int) -> void:
@@ -694,7 +694,7 @@ func heals_at_home() -> void:
 		var health: Array = foes.map(func(e): return e.hp)
 		var low: float = s.hero.hp
 		var part := -1.0
-		var good: bool = field._wisp.home and not Heroes.here(s)
+		var good: bool = field.hero.wisp.home and not Heroes.here(s)
 		var n := 0
 		while Heroes.healing(s) and n < 600:
 			var how := Heroes.healing(s)
@@ -706,7 +706,7 @@ func heals_at_home() -> void:
 			Siege.step(s)
 			field.tick(Num.N.tick, Num.N.tick)
 			n += 1
-		ok("%s heals as a light, safe, in %.1fs" % [id, n * Num.N.tick], good and n * Num.N.tick < 12.0 and part > 0.9 and not field._wisp.home)
+		ok("%s heals as a light, safe, in %.1fs" % [id, n * Num.N.tick], good and n * Num.N.tick < 12.0 and part > 0.9 and not field.hero.wisp.home)
 		if s.slots.all(func(t): return t == null): ok("%s hurts nobody from there" % id, range(foes.size()).all(func(i): return foes[i].hp == health[i] or n == 0))
 		s.hero.hp = 0.0
 		Siege.step(s)
@@ -1192,8 +1192,8 @@ func hero_throws() -> void:
 				elif ev.e == "hit" and not told and s.fx.any(func(x): return x.e in ["shot", "falcon"]): late += 1
 				field.eat(ev)
 			s.fx.clear()
-			for x in field._shots: seen[x.kind] = true
-			if field._now - field._hero.hit < 0.1: moved = true
+			for x in field.shots.list: seen[x.kind] = true
+			if field.now - field.hero.state.hit < 0.1: moved = true
 			field.tick(Num.N.tick, Num.N.tick)
 		ok("%s: seen on the map: %s" % [want, seen.keys()], kinds.all(func(k): return seen.has(k)) and late == 0 and moved)
 	field.start(led("tallow"))
@@ -1218,15 +1218,15 @@ func hero_turns() -> void:
 						for ev in s.fx: field.eat(ev)
 						s.fx.clear()
 						field.tick(dt, dt)
-						way.append(field._hero.at)
+						way.append(field.hero.state.at)
 						if way.size() < 12: continue
 						way = way.slice(-12)
 						var went: Array = range(11).map(func(j): return way[j + 1] - way[j])
-						if went.any(func(v): return v.length() < 3.0 * dt or v.angle_to(went[-1]) > 0.2) or field._now - field._hero.hit < 1.2: continue
+						if went.any(func(v): return v.length() < 3.0 * dt or v.angle_to(went[-1]) > 0.2) or field.now - field.hero.state.hit < 1.2: continue
 						var by: Vector2 = went[-1]
 						by.y /= sin(Field.TILT)
-						var off: float = absf(angle_difference(atan2(-by.x, by.y), field._hero.row * PI / 4.0))
-						seen[roundi(field._hero.row) % 8] = true
+						var off: float = absf(angle_difference(atan2(-by.x, by.y), field.hero.state.row * PI / 4.0))
+						seen[roundi(field.hero.state.row) % 8] = true
 						if off > PI / 4.0: wrong += 1
 				Heroes.send(s, path, Heroes.LIMIT)
 				turn.call(200)
@@ -1243,7 +1243,7 @@ func hero_turns() -> void:
 					while tries < 60 and not good:
 						tries += 1
 						turn.call(1)
-						good = field._now - field._hero.hit < 0.4 and field._hero.foe == foe.id and absf(fposmod(field._hero.row + Field._angle(field._seen[foe.id].at - field._hero.at) / (PI / 4.0) + 4.0, 8.0) - 4.0) < 0.5
+						good = field.now - field.hero.state.hit < 0.4 and field.hero.state.foe == foe.id and absf(fposmod(field.hero.state.row + Field.angle(field.foes.seen[foe.id].at - field.hero.state.at) / (PI / 4.0) + 4.0, 8.0) - 4.0) < 0.5
 					ok("%s, realm %d, road %d: looks at the enemy they hit" % [id, realm + 1, path + 1], good)
 					s.enemies.clear()
 	field.start(led("tallow"))
@@ -1261,12 +1261,12 @@ func at_the_wall() -> void:
 			var foe: Dictionary = with_foes(s, [{ "y": 45.0, "x": 0.5, "path": float(path), "swift": false, "ranged": false }])[0]
 			var wrong := 0
 			var least := INF
-			var was: Vector2 = field._foe_at(foe)
+			var was: Vector2 = field.foes.place_of(foe)
 			var hurt := 0
 			for i in 400:
 				steps(s, 1)  # it starts with a whole fortress
 				field.tick(Num.N.tick, Num.N.tick)
-				var at: Vector2 = field._foe_at(foe)
+				var at: Vector2 = field.foes.place_of(foe)
 				if foe.y > 0.0: least = minf(least, at.distance_to(was))
 				if (Road.of(realm).at(path, foe.y).y >= Field.WALL - 0.01) != (s.fort.hp < s.fort.max): wrong += 1
 				if s.fort.hp < s.fort.max: hurt += 1
@@ -1283,7 +1283,7 @@ func at_the_wall() -> void:
 	for i in 60:
 		steps(s, 1)
 		field.tick(Num.N.tick, Num.N.tick)
-	ok("an enemy the hero stops stands before the wall (%.0f)" % field._seen[foe.id].at.y, foe.blocked and s.fort.hp == s.fort.max and field._seen[foe.id].at.y < Field.WALL - 5.0)
+	ok("an enemy the hero stops stands before the wall (%.0f)" % field.foes.seen[foe.id].at.y, foe.blocked and s.fort.hp == s.fort.max and field.foes.seen[foe.id].at.y < Field.WALL - 5.0)
 	s = siege()
 	field.start(s)
 	s.padIds[0] = 5.0  # the building place on the road nearest to the wall
@@ -1292,8 +1292,8 @@ func at_the_wall() -> void:
 	for i in 100:
 		steps(s, 1)
 		field.tick(Num.N.tick, Num.N.tick)
-	var m: Dictionary = field._seen[foe.id]
-	ok("and one that hits a turret looks at the turret", pad == 0 and foe.get("tgt") == 0.0 and absf(angle_difference(m.heading, clampf(Field._angle(field.pad_art(0) - m.at), -1.3, 1.3))) < 0.2 and s.fort.hp == s.fort.max)
+	var m: Dictionary = field.foes.seen[foe.id]
+	ok("and one that hits a turret looks at the turret", pad == 0 and foe.get("tgt") == 0.0 and absf(angle_difference(m.heading, clampf(Field.angle(field.pad_art(0) - m.at), -1.3, 1.3))) < 0.2 and s.fort.hp == s.fort.max)
 	field.start(led("tallow"))
 
 
@@ -1315,13 +1315,13 @@ func foes_turn() -> void:
 	for i in 400:
 		steps(s, 1)
 		field.tick(Num.N.tick, Num.N.tick)
-		if not field._seen.has(foe.id): continue
-		var m: Dictionary = field._seen[foe.id]
+		if not field.foes.seen.has(foe.id): continue
+		var m: Dictionary = field.foes.seen[foe.id]
 		if i > 20: most = maxf(most, absf(angle_difference(was, m.heading)))
 		was = m.heading
 	ok("an enemy never turns more than 20 degrees at once (%d)" % rad_to_deg(most), most < deg_to_rad(20.0))
-	var m: Dictionary = field._seen[foe.id]
-	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field._angle(field._hero_at() - m.at))) < 0.3)
+	var m: Dictionary = field.foes.seen[foe.id]
+	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field.angle(field.hero.place() - m.at))) < 0.3)
 	field.start(led("tallow"))
 
 
@@ -1424,7 +1424,7 @@ func picks_hero() -> void:
 	play.field.start(s)
 	play.hud.s = s
 	steps(s, 3)
-	play._on_map(play.field.px(play.field._hero_at()))
+	play._on_map(play.field.px(play.field.hero.place()))
 	play.refresh()
 	ok("a tap on the hero opens the panel in place of the hand", play.hero.visible and not play.hand.visible)
 	play._on_map(play.field.px(Road.of(0.0).at(0, 40.0)))

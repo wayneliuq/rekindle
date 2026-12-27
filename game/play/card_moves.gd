@@ -110,7 +110,7 @@ func _send(uid: float, name: String, from: String, to: String, wait: float, many
 func _spot(uid: float, from: String) -> Vector2:
 	if _from.has(uid): return _from[uid]
 	if from in ["deck", "pile"]: return hud.counter(from)
-	if from == "hero": return field.px(field._hero_at())
+	if from == "hero": return field.px(field.hero.place())
 	if from.begins_with("pad:"): return field.pad_px(int(from.substr(4))) - Vector2(0, 60)
 	if from == "hand":
 		var face := hand.face(uid)

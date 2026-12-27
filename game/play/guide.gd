@@ -237,7 +237,7 @@ func _view(name_: String) -> Dictionary:
 		"ranged":
 			if not Dynasty.learned(d, "ranged"):
 				for e in s.enemies:
-					if e.get("ranged") and not e.dead and e.spawnAt <= s.t and e.y < 90.0: return _note("Ranged enemies shoot your turrets from a distance", _round(play.field.px(play.field._foe_at(e)) - Vector2(0, 40)), 999.0)
+					if e.get("ranged") and not e.dead and e.spawnAt <= s.t and e.y < 90.0: return _note("Ranged enemies shoot your turrets from a distance", _round(play.field.px(play.field.foes.place_of(e)) - Vector2(0, 40)), 999.0)
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
 				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Siege.perk_every(s)), play.hud.zone("aff"))
@@ -291,7 +291,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < 88.0 and e.y > 8.0)
 			if foes.is_empty(): return {}
 			foes.sort_custom(func(a, b): return a.y < b.y)
-			at = field.px(field._foe_at(foes[foes.size() / 2]))
+			at = field.px(field.foes.place_of(foes[foes.size() / 2]))
 			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast"
 		else:
 			var pads: Array = _empty() if kind != "Equip" else range(s.slots.size()).filter(func(i): return s.slots[i] != null)
