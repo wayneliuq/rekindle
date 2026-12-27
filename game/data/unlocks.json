@@ -63,6 +63,7 @@
  },
  {
   "id": "birds",
+  "later": true,
   "name": "Omen birds",
   "blurb": "A raven sometimes crosses the map while you play. Tap the raven to choose a small spoil.",
   "when": {
