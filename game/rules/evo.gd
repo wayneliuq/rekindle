@@ -203,7 +203,7 @@ const FORMS := {
 		{ "name": "Dragonhoard", "say": "+1 more to your maximum ◆ for each level.", "add": { "vault": 1.0 } },
 		{ "name": "Treasury of the Damned", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Sun Altar": [
-		{ "name": "Altar of Sacrifice", "say": "Stoke 4.5× instead of 3×.", "set": { "stokeX": 4.5 } },
+		{ "name": "Altar of Sacrifice", "say": "Stoke 4.5×.", "set": { "stokeX": 4.5 } },
 		{ "name": "Bloodfire Shrine", "say": "Works twice as often.", "set": { "every": 10.0 } }],
 	"Ember Hearth": [
 		{ "name": "Anvil of Heroes", "say": "Each time, also Stoke 1.5× your next card.", "set": { "signalPyre": true } },
