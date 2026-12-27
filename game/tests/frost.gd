@@ -16,7 +16,7 @@ func near(a: float, b: float, by := 0.02) -> bool: return absf(a - b) <= maxf(0.
 
 
 func siege(ranks := {}, realm := 0.0, hero := "") -> Dictionary:
-	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "startWave": 1.0, "deck": ["Archer Loft"], "hero": hero != "", "heroId": hero if hero else null, "autoplay": false, "ranks": ranks,
+	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "deck": ["Archer Loft"], "hero": hero != "", "heroId": hero if hero else null, "autoplay": false, "ranks": ranks,
 		"realm": realm, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
 	s.mult = 1.0  # damage as written on the cards
 	s.mana = 99.0
@@ -42,7 +42,7 @@ func put(s: Dictionary, card: String) -> int:
 
 func trap(s: Dictionary, card: String) -> int:
 	var i := put(s, card)
-	if i >= 0 and not Siege.trap_on(s.back[i]): Siege.activate_pad(s, i)
+	if i >= 0 and not Siege.trap_on(s.back[i]): Siege.activate(s, s.back[i], i, "armed")
 	if i >= 0: s.back[i].erase("fresh")
 	return i
 
@@ -585,7 +585,7 @@ func roped() -> void:
 		s.queue.clear()
 		s.enemies.clear()
 		s.wave = w + 1.0
-		Siege.spawn_batch(s, 1.0)
+		Siege.spawn_wave(s)
 		var ropes := {}
 		for e in s.queue: if e.get("rope"): ropes[e.rope] = ropes.get(e.rope, 0) + 1
 		n += ropes.values().filter(func(k): return k == 3).size()
@@ -707,14 +707,20 @@ func places() -> void:
 
 
 func siege_plain() -> Dictionary:
-	return Siege.new_siege({ "seed": 5.0, "level": 1.0, "startWave": 1.0, "deck": Cards.STARTER_DECK, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
+	return Siege.new_siege({ "seed": 5.0, "level": 1.0, "deck": Cards.STARTER_DECK, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
 
 
 ## Auto plays a frost deck in Coldharrow, past the first bosses.
 func castles() -> void:
 	var deck: Array = []
 	for c in Cards.CARDS: if c.collection == "coldharrow" and not c.get("hero"): deck.append(c.name)
-	var s := Siege.new_siege({ "seed": 7.0, "level": 30.0, "startWave": 1.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
-	Siege.run_bot(s)
+	var s := Siege.new_siege({ "seed": 7.0, "level": 30.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
+	while not s.over and s.t < 3600.0:
+		for i in 30: if not s.over: Siege.step(s)  # 1.5 seconds between two thoughts of the bot
+		Siege.bot_think(s)
+		if Siege.field_clear(s):
+			Siege.trim_hand(s)
+			Siege.call_wave(s)
+		s.fx.clear()
 	print("     Auto with one of each card: wave %.0f" % s.wave)
 	ok("and it gets past the first boss, with a frost deck of single cards", s.wave > 10.0)

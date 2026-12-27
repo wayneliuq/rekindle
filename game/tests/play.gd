@@ -112,7 +112,7 @@ func begin(realm: int) -> Dictionary:
 	var own := Cards.CARDS.filter(func(c): return c.collection == Cards.REALMS[realm] and not c.get("token") and Cards.FX.has(c.name))
 	var turrets := own.filter(func(c): return c.type == "Turret").slice(0, 9)
 	var rest := own.filter(func(c): return c.type != "Turret").slice(0, 21)
-	return Siege.new_siege({ "seed": 77.0, "level": 60.0, "startWave": 1.0, "deck": (turrets + rest).map(func(c): return c.name), "hero": true, "autoplay": true,
+	return Siege.new_siege({ "seed": 77.0, "level": 60.0, "deck": (turrets + rest).map(func(c): return c.name), "hero": true, "autoplay": true,
 		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": float(realm), "heroId": "tallow", "rebirths": 0.0, "bloodlines": m.bloodlines, "xpMult": 1.0, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 

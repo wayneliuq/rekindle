@@ -31,7 +31,7 @@ func siege(realm := 0.0, deck: Array = Cards.STARTER_DECK) -> Dictionary:
 	var d := Dynasty.new_dynasty()
 	d.sieges = 5.0
 	var m: Dictionary = d.meta
-	var s := Siege.new_siege({ "seed": 5.0, "level": 20.0, "startWave": 1.0, "deck": deck, "hero": false, "autoplay": false, "ranks": m.ranks, "skills": m.skills, "research": m.research,
+	var s := Siege.new_siege({ "seed": 5.0, "level": 20.0, "deck": deck, "hero": false, "autoplay": false, "ranks": m.ranks, "skills": m.skills, "research": m.research,
 		"realm": realm, "heroId": "tallow", "rebirths": 0.0, "bloodlines": m.bloodlines, "xpMult": 1.0, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 	return s
 
@@ -234,7 +234,7 @@ func study() -> void:
 	for p in Meta.PROJECTS: rs[p.name] = 3.0
 	var sk := { "Deep Coffers": 1.0, "Wide Walls": 1.0, "Kindled Start": 1.0, "Wellspring": 1.0, "Iron Discipline": 1.0, "Firm Foundations": 1.0 }
 	Siege.study(s, sk, rs, { "Archer Loft": 3.0 }, {})
-	var fresh := Siege.new_siege({ "seed": 5.0, "level": 20.0, "startWave": 1.0, "deck": Cards.STARTER_DECK, "hero": false, "autoplay": false, "ranks": { "Archer Loft": 3.0 }, "skills": sk, "research": rs, "realm": 0.0,
+	var fresh := Siege.new_siege({ "seed": 5.0, "level": 20.0, "deck": Cards.STARTER_DECK, "hero": false, "autoplay": false, "ranks": { "Archer Loft": 3.0 }, "skills": sk, "research": rs, "realm": 0.0,
 		"heroId": "tallow", "rebirths": 0.0, "bloodlines": [], "xpMult": 1.0, "eff": s.effBase })
 	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.padPicks == fresh.padPicks)
 	ok("  and the same fortress", absf(s.fort["max"] - Siege._walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)

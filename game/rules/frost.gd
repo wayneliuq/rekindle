@@ -1,7 +1,6 @@
 class_name Frost
 ## Coldharrow's rules: Chill and ice, Affinity that is spent (Delve) or kept (Stockpile), and what its cards and enemies do.
 ## A frozen enemy is a wall: nobody behind it on the same road gets past until the ice melts or the enemy dies.
-## Nothing here runs for the recordings of the web game (Siege.one_pace).
 
 ## Chill stacks that freeze an enemy, and how many it takes on a Soaked one.
 const CHILL := 5.0
@@ -231,7 +230,7 @@ static func snap(s: Dictionary) -> void:
 # ---------------- Affinity ----------------
 ## Affinity earned since you began on this element: what you hold and what you spent. The element's bonus counts this.
 static func earned(s: Dictionary) -> float:
-	return s.aff + (0.0 if Siege.one_pace else s.get("spent", 0.0))
+	return s.aff + s.get("spent", 0.0)
 
 
 ## Spends Affinity, whatever it is for.
@@ -239,7 +238,6 @@ static func spend(s: Dictionary, n: float) -> void:
 	n = minf(n, s.aff)
 	if n <= 0.0: return
 	s.aff -= n
-	if Siege.one_pace: return
 	s.spent = s.get("spent", 0.0) + n
 	s.spentAt = s.t
 	J.dflt(s, "spends", []).append({ "n": n, "t": s.t })
@@ -309,7 +307,7 @@ static func kept(s: Dictionary) -> float:
 
 ## Company Store: the Affinity that pays for one missing mana, or 0 without a store.
 static func store(s: Dictionary) -> float:
-	if Siege.one_pace or s.get("hold"): return 0.0
+	if s.get("hold"): return 0.0
 	var best := 0.0
 	for p in Siege.forts(s):
 		var rate = J.g(Siege.fx_of(s, p[0].card.name), "store")

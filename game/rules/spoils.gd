@@ -12,7 +12,6 @@ static var HEIR_FX: Dictionary
 static var QUEUE_MAX: float
 static var AUTO_PICK_S: float
 static var DARE_EVERY: float
-static var BIRD_S: float
 static var FLASK_SLOTS: float
 # ---------------- offers ----------------
 static var RAR: Array
@@ -70,45 +69,18 @@ static func boot() -> void:
 	,
 		"sunken": func(e):
 			e.freeEvery = 10.0
-			e.noSkip = true
 	,
 	}
 	QUEUE_MAX = 3.0
 	AUTO_PICK_S = 30.0
 	DARE_EVERY = 5.0
-	BIRD_S = 6.0
 	FLASK_SLOTS = 2.0
 	RAR = ["Common", "Uncommon", "Rare"]
 	TEMPER = 1.5
 	RSCORE = { "Common": 1.0, "Uncommon": 2.0, "Rare": 3.0 }
 
 
-# type Heirloom = { id: string; name: string; icon: string; text: string; down?: string };
-
-# type Flask = { id: string; name: string; icon: string; text: string; realm?: number };
-
-# export type Offer =
-#   | { t: 'card'; name: string; borrowed: boolean }
-#   | { t: 'temper'; name: string }
-#   | { t: 'burn'; name: string }
-#   | { t: 'heir'; id: string }
-#   | { t: 'flask'; id: string };
-
-# type Source = 'boss' | 'hoard' | 'dare' | 'bird' | 'wave';
-
-# type Pick = { from: Source; label: string; offers: Offer[]; at: number };
-
-# What the dynasty has opened (the siege gets a copy at the start).
-# export type SpoilCfg = { cards: boolean; heirs: string[]; dare: boolean; flasks: boolean; birds: boolean; pool: string[]; owned: Record<string, number>; /** a player's very first siege opens without a pick (too much at once) */ noDraft?: boolean };
-
-# export type SpoilState = {
-#   cfg: SpoilCfg | null; picks: Pick[]; heirs: string[]; flasks: string[]; tempered: string[]; borrowed: string[]; burned: number; taken: number;
-#   dareOn: boolean; dareWave: number; dareNext: number; bird: { at: number; y: number } | null; birdNext: number; lastInput: number;
-#   spoilWave: number; /** the wave fought (counted from the siege's start) whose elite carries the next bonus */ eliteDue: number; shards: number; calls: number; towerWave: number; echoWave: number; rallyUntil: number; freeNext: boolean;
-# };
-
 static func new_sp(cfg = null) -> Dictionary:
-	if cfg == null: cfg = null
 	return {
 		"cfg": cfg,
 		"picks": [],
@@ -121,9 +93,6 @@ static func new_sp(cfg = null) -> Dictionary:
 		"dareOn": false,
 		"dareWave": 0.0,
 		"dareNext": 0.0,
-		"bird": null,
-		"birdNext": 300.0,
-		"lastInput": -1000000000.0,
 		"spoilWave": -1.0,
 		"eliteDue": Num.N.spoilEvery,
 		"shards": 0.0,
@@ -156,7 +125,6 @@ static func spoil_cfg(d: Dictionary):
 		"heirs": heir_pool(d),
 		"dare": Unlocks.is_open(d, "dare"),
 		"flasks": Unlocks.is_open(d, "dare"),
-		"birds": Unlocks.is_open(d, "birds"),
 		"pool": Cards.cards_in(d.meta.realms).map(func(c): return c.name),
 		"owned": J.mix([d.meta.owned]),
 		"noDraft": ((d.sieges == 0.0) and (d.meta.rebirths == 0.0)),
@@ -193,13 +161,13 @@ static func siege_names(s: Dictionary) -> Array:
 	for f in s.back:
 		if f != null:
 			all.append_array(J.cat([[f.card], f.copies]))
-	return J.copy(J.set_of(all.map(func(c): return c.name if Siege.one_pace else J.orr(c.get("sprout"), c.name))).keys())
+	return J.copy(J.set_of(all.map(func(c): return J.orr(c.get("sprout"), c.name))).keys())
 
 
 static func roll_temper_burn(s: Dictionary):
 	# Burn: about 1 pick in 6 offers it, and it removes ANY card the player chooses (name '' = your choice)
 	if s.r.next() >= Num.N.burnShare:
-		var names: Array = siege_names(s).filter(func(n: String): return (not s.sp.tempered.has(n)) and (Siege.one_pace or not Words.tempers(s, n).is_empty()))
+		var names: Array = siege_names(s).filter(func(n: String): return (not s.sp.tempered.has(n)) and not Words.tempers(s, n).is_empty())
 		if not names.size():
 			return null
 		return { "t": "temper", "name": names[s.r.pick(names.size())] }
@@ -225,7 +193,7 @@ static func works(s: Dictionary, id: String) -> bool:
 
 
 static func roll_heirs(s: Dictionary) -> Array:
-	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return (not s.sp.heirs.has(id)) and (Siege.one_pace or works(s, id)))
+	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return (not s.sp.heirs.has(id)) and works(s, id))
 	var out: Array = []
 	var downs: float = 0.0
 	while (out.size() < 3.0) and pool.size():
@@ -283,9 +251,6 @@ static func offer_spoils(s: Dictionary, from: String, wave = null, boss = null):
 	if from == "dare":
 		offers = [roll_card(s, []), roll_temper_burn(s), (roll_flask(s) if cfg.flasks else null)].filter(func(x): return (x != null))
 		label = "Dare won: choose a spoil"
-	if from == "bird":
-		offers = [(roll_flask(s) if cfg.flasks else null), roll_card(s, [])].filter(func(x): return (x != null))
-		label = "Omen bird: choose a spoil"
 	if not offers.size():
 		return null
 	if s.sp.picks.size() >= QUEUE_MAX:
@@ -323,7 +288,7 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
 	s.sp.taken += 1.0
 	Ledger.note(s.led, "sp")
 	if o_2.t == "card":
-		var c: Dictionary = Siege.new_card(s, o_2.name)
+		var c: Dictionary = Siege.inst(s, o_2.name)
 		J.splice(s.deck, s.r.pick((s.deck.size() + 1.0)), 0.0, [c])
 		s.fx.append({ "e": "todeck", "name": o_2.name })  # into the draw deck
 		if o_2.borrowed:
@@ -442,8 +407,6 @@ static func add_heir(s: Dictionary, id: String) -> void:
 		for f in s.back:
 			if f != null:
 				f.left = J.rnd(f.left * 1.3)
-	if id == "sunken":
-		s.skip = 1.0
 
 
 # ---------------- flasks ----------------
@@ -458,9 +421,9 @@ static func use_flask(s: Dictionary, i: float) -> bool:
 		s.mana = maxf(s.mana, s.manaMax)
 	elif sw1_ == "ink":
 		for k in int(ceilf(3.0)):
-			Siege.draw_card(s)
+			Siege.draw_one(s)
 	elif sw1_ == "mortar":
-		Siege.repair_fort(s, 0.3)
+		Siege.repair(s, 0.3)
 	elif sw1_ == "storm":
 		Siege.freeze_all(s, 2.0)
 	elif sw1_ == "lime":
@@ -480,7 +443,7 @@ static func use_flask(s: Dictionary, i: float) -> bool:
 	return true
 
 
-# ---------------- the Dare and the birds ----------------
+# ---------------- the Dare ----------------
 ## Can the next call be Dared? Once every 5 waves, never onto a boss wave.
 static func can_dare(s: Dictionary) -> bool:
 	return (((not (not J.g(s.sp.cfg, "dare"))) and (s.wave >= s.sp.dareNext)) and ((fmod((s.wave + 1.0), 10.0)) != 0.0)) and (not s.sp.dareWave)
@@ -493,21 +456,7 @@ static func toggle_dare(s: Dictionary) -> bool:
 	return true
 
 
-static func catch_bird(s: Dictionary) -> bool:
-	if (not (s.sp.bird != null)) or s.over:
-		return false
-	s.sp.bird = null
-	Ledger.note(s.led, "bird")
-	offer_spoils(s, "bird")
-	return true
-
-
-## Where the raven is (0..1 across the field), or null.
-static func bird_x(s: Dictionary):
-	return ((s.t - s.sp.bird.at) / float(BIRD_S)) if s.sp.bird != null else null
-
-
-## Every tick: Dare cleared, birds, autoplay picks and flasks.
+## Every tick: Dare cleared, autoplay picks and flasks.
 static func spoils_tick(s: Dictionary) -> void:
 	var sp: Dictionary = s.sp
 	if not (sp.cfg != null):
@@ -516,12 +465,6 @@ static func spoils_tick(s: Dictionary) -> void:
 		sp.dareWave = 0.0
 		Ledger.note(s.led, "dare")
 		offer_spoils(s, "dare")
-	if (sp.bird != null) and ((s.t - sp.bird.at) > BIRD_S):
-		sp.bird = null
-	# birds come only while someone is playing (a tap in the last 60 s), every 6 to 10 minutes of that
-	if ((sp.cfg.birds and (not (sp.bird != null))) and ((s.t - sp.lastInput) <= 60.0)) and (s.t >= sp.birdNext):
-		sp.bird = { "at": s.t, "y": (30.0 + (s.r.next() * 50.0)) }
-		sp.birdNext = (s.t + 360.0) + (s.r.next() * 240.0)
 	if s.autoplay:
 		if Imbue.waiting(s) and s.t >= AUTO_PICK_S: Imbue.auto(s)
 		if (J.at(sp.picks, 0.0) != null) and ((s.t - J.at(sp.picks, 0.0).at) >= AUTO_PICK_S):

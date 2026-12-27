@@ -177,11 +177,11 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	d.sieges += 1.0
 	d.meta.emberEarned += embers
 	var shards: float = J.rnd(J.nn(J.g(s.sp, "shards"), 0.0))
-	if not Siege.one_pace:  # spoils won but not taken yet pay what skipping them pays
-		for p in s.sp.picks: shards += Spoils.worth(p)
-		shards += 3.0 * s.sp.get("won", []).size()
-		if s.sp.calls == 0.0: shards = 0.0  # a castle that never fought
-		Heroes.bank(d, s)
+	# spoils won but not taken yet pay what skipping them pays
+	for p in s.sp.picks: shards += Spoils.worth(p)
+	shards += 3.0 * s.sp.get("won", []).size()
+	if s.sp.calls == 0.0: shards = 0.0  # a castle that never fought
+	Heroes.bank(d, s)
 	d.meta.shards += shards  # Spoils left untaken turn into Shards
 	if d.sieges == 1.0:
 		d.meta.freePack = true  # the first fall gives one free pack
@@ -231,7 +231,7 @@ static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
 	Missions.check(d, s)
 	Missions.refresh(d)
 	var end := { "line": line, "levelsGained": levels_gained, "xp": xp, "embers": embers, "wave": s.wave, "newBest": new_best, "realmOpened": realm_opened, "gems": gems, "gemFor": gem_for, "deeds": deeds, "shards": shards }
-	if not Siege.one_pace: end.packs = boss_packs(d)
+	end.packs = boss_packs(d)
 	if behind: end.behind = true
 	return end
 

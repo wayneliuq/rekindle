@@ -72,7 +72,7 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 		var n := float(m.get_string(1).replace(",", ""))
 		var v: float
 		if trap: v = Siege.trap_damage(s, name, pad)
-		elif n == Num.N.fountainDmg and J.g(fx, "fountain"): v = n * Siege.turret_mult(s)
+		elif n == Num.N.fountainDmg and J.g(fx, "fountain"): v = n * s.mult
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))
 		at = m.get_end()

@@ -4,26 +4,20 @@ class_name Cards
 # and 4 (Coldharrow: Deep Seam).
 
 static var FX: Dictionary
-## Seeds' turrets (tokens): what each costs for its health.
-static var SPROUT_COST: Dictionary
 ## Realms in order; a card's collection is the realm it comes with.
 static var REALMS: Array
 static var CARDS: Array
 static var CARD: Dictionary
-## Card lore lines stay in the data and the design gallery but are hidden in the game until they have been edited.
-static var CARD_LORE_IN_GAME: bool
 ## The starter deck (30 cards, Appendix A ★): 17 commons, two copies each, except: three of Spray Tower, Water Cannon
 ##  and Tide Lens; one of Lock Keeper, Floodgate, Stone Wall, Iron Sights, Tidewash, Undertow and Rain of Arrows.
 ##  That makes 9 turrets, 4 forts, 4 equips, 13 spells, with two setup + payoff pairs (Soak → Riptide, Drag → Drowning Pull).
 static var STARTER_COPIES: Dictionary
 static var STARTER_DECK: Array
-## Every Vaelbrine card, up to the 30-card limit: for the sandbox mode.
-static var ALL_DECK: Array
 ## The element whose cards build Affinity (Neutral never does).
 static var AFF_ELEMENTS: Array
 static var RANK_FX: Dictionary
 static var RANK_COST: Dictionary
-## Every card at ranks 1 to 3 (sim/fusion.ts adds fused cards).
+## Every card at ranks 1 to 3 (Fusion adds the fused ones).
 static var RANKED: Dictionary
 
 static var _ready := false
@@ -322,14 +316,11 @@ static func boot() -> void:
 		"Strongroom": { "k": "fort", "monument": true, "last": 14.0, "strong": 0.02 },
 		"Company Store": { "k": "fort", "monument": true, "last": 14.0, "store": 2.0 },
 	}
-	SPROUT_COST = { "Thistle Spitter": 2.0, "Warden Oak": 5.0 }
 	REALMS = ["vaelbrine", "vulkrave", "thornmarch", "coldharrow"]
 	CARDS = J.data("cards.json").filter(func(c): return REALMS.has(c.collection) or c.get("hero"))
 	CARD = J.from_entries(CARDS.map(func(c): return [c.name, c]))
-	CARD_LORE_IN_GAME = false
 	STARTER_COPIES = { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Lock Keeper": 1.0, "Floodgate": 1.0, "Stone Wall": 1.0, "Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }
 	STARTER_DECK = J.flat(CARDS.filter(func(c): return c.get("starter") and (c.collection == "vaelbrine")).map(func(c): return J.fill(J.blank((STARTER_COPIES.get(c.name) if STARTER_COPIES.get(c.name) != null else 2.0)), c.name)))
-	ALL_DECK = CARDS.filter(func(c): return (c.collection == "vaelbrine")).map(func(c): return c.name)
 	AFF_ELEMENTS = ["Water", "Fire", "Earth"]
 	RANK_FX = {
 		"Spray Tower": [{ "range": 3.0, "dmg": 10.0 }, { "pulse": { "every": 5.0, "splash": true, "on": { "soak": 1.0, "drag": 2.0 } } }],
@@ -666,93 +657,6 @@ static func boot() -> void:
 		RANKED[name] = [base, r2, r3]
 
 
-# type CardType = 'Turret' | 'Equip' | 'Spell' | 'Trap' | 'Monument';
-
-# A wave sign: a trait a wave can carry (the preview shows it). A Trap with a sign is stronger against it (2026-12-20).
-# export type Sign = 'swift' | 'armour' | 'ranged' | 'elite' | 'crowd';
-
-# export type CardData = {
-#   name: string; collection: string; element: string; type: CardType; cost: number | 'X';
-#   rarity: string; starter?: boolean; stats?: string; role?: string; text: string; lore?: string; ranks?: string[];
-#   /** a token (a sprouted Seed's turret): never in packs, decks or the offer */ token?: boolean;
-#   /** in every collection's pack (the neutral machines) */ shared?: boolean; /** a fused card's second element, and its two parts */ element2?: string; fused?: [string, string];
-# };
-
-# export type Status = 'soak' | 'drag' | 'undertow' | 'stun' | 'burn' | 'scorch' | 'cinder' | 'thorns' | 'seeded';
-
-# export type On = Partial<Record<Status, number>>;
-
-# What a spell that lasts several waves does while it is active: statuses enemies walk in with; Water turrets' extra range and
-#  Soak, and mana from the first Soaked enemies to die each wave; Burn that never runs out and turret damage to Burning enemies; Heat
-#  for every turret and Burn from hot ones; extra growth and quicker Seeds; no Burrowing; the first spell each wave cast again.
-# export type FieldFx = { walkOn?: On; waterReach?: number; waterOn?: On; soakMana?: number; burnStays?: true; vsBurning?: number; heat?: true; hotOn?: On; growMore?: number; seedSooner?: number; noBurrow?: true; relay?: number };
-
-# What Seek takes from the deck.
-# export type Seek = { k: 'turret' | 'fort' | 'spell' | 'seed'; el?: string };
-
-# What a Fuse spell uses up: the fused card, its two parts, or the Fuse spell itself (it differs by card).
-# export type Spends = 'card' | 'parts' | 'fuse';
-
-# export type SpellFx = Extract<Fx, { k: 'spell' }>;
-
-# type Hit = 'single' | 'splash' | 'bigsplash' | 'pierce' | 'multi';
-
-# export type Fx =
-#   | { k: 'turret'; dmg: number; sps: number; hit: Hit; /** range in whole units (1 shortest, 8 about the whole map); default by hit type */ range?: number; /** rank health multiplier */ hpMult?: number; pierce?: number; on?: On; perAff?: number; bell?: true; fountain?: true; /** when played, a copy that costs 1 more is shuffled into the deck */ grow?: true; onPlay?: 'discountMax';
-#       /** rank tricks */ discountMaxN?: number; pulse?: { every: number; on?: On; splash?: true; multi?: number }; bellEvery?: number; bellBonus?: number; bellOn?: On; bellAll?: true;
-#       keepHalf?: true; fountainOn?: On; pierceArmour?: true;
-#       /** fire */ heat?: true; allIn?: number; onPlayMana?: number; perBurn?: number; multi?: number;
-#       /** earth (2026-12-21): Grows each wave; Ripen in hand; a Seed (Sow n waves into a turret); taunt (attacked first); statuses on enemies
-#        *  that strike it; Elder Hedge grows every hitGrow hits taken instead; Scythe Wheel grows double with a crowd; patches from shells;
-#        *  Burrowing enemies in range come up; ×(1+vsThorned) to Thorned enemies; draws every N waves standing (Windmill Battery) */
-#       grows?: true; ripen?: true; sow?: { into: string; n: number; grown?: number; lvl?: number; pow?: number }; taunt?: true; strikeOn?: On; hitGrow?: number; growCrowd?: true;
-#       patch?: number; fallPatch?: number; unburrow?: true; vsThorned?: number; drawEvery?: number; repairPerGrow?: number;
-#       /** fused (sim/fusion.ts): casts a spell once a wave; a Trap that works under it; an equip built in at double strength */
-#       cast?: { name: string; pow: number }; under?: string; built?: string }
-#   | { k: 'equip'; rate?: number; mult?: number; on?: On; pierce?: number; undertowFirst?: true | number; vsDragged?: number; crit4?: true; discountRand?: true;
-#       /** rank tricks */ vsSoaked?: number; critEvery?: number; critMult?: number; discountN?: number; keepEquips?: true; heroVsDrag?: true;
-#       /** fire: ×(1 + vsBurn per Burn stack on the target, up to 5 stacks); full Heat adds heatTop × the fire rate (default 1); each wave starts at full Heat */ stokedMult?: number; noOverheat?: true; heatFast?: number; vsBurn?: number; heatTop?: number; heatStart?: true;
-#       /** earth: gives Grows; grows twice as fast above half health; extra health; grows n at once; boss skills can't touch it; growth
-#        *  passes on when the turret falls; grows 1 extra every 3 waves; statuses on enemies that strike it; ×(1+vsThorned) to Thorned */
-#       giveGrow?: true; growFast?: true; hpAdd?: number; growNow?: number; anchor?: true; graft?: true; graftEquips?: true; growEvery3?: true; strikeOn?: On; vsThorned?: number;
-#       /** fused: a second equip in the same card; every nth shot casts a spell */ also?: string; shotCast?: { name: string; pow: number; every: number } }
-#   | { k: 'spell'; front?: number; all?: true; nearest?: number; dmg?: number; on?: On; perAff?: number; spendAff?: true; rain?: { dps: number; s: number; perMana?: true; front?: number; soak?: true };
-#       nextDisc?: number; discountRand?: true; repair?: number; repairPerDrag?: number; draw?: number; discardAfter?: number;
-#       waterDrawDisc?: true; copy?: 'water' | 'any'; spent?: boolean; horn?: number;
-#       /** payoffs: × damage against Soaked enemies; + damage per stack of a status */ vsSoaked?: number; perStack?: { st: Status; dmg: number };
-#       /** rank tricks */ drawIfHits?: number; discountN?: number; nextDiscCards?: number; heroHeal?: true; copyN?: number; leaveAff?: number; swellOnPlay?: true; repairShield?: true; copyDisc?: number; hornRate?: number;
-#       /** fire */ toughest?: true; stoke?: true; mana?: number; burningOnly?: true; vsBurning?: number; fuelPyre?: true; blazeDraw?: true; allIn?: number; nearWalls?: true; shardKill?: true; tinker?: true;
-#       /** fire, rank 3: enemies outside the circle are hit too (without Focus); the 2 toughest; an All-in card leaves up to this much mana; Fuel
-#        *  the Pyre's mana and discards; statuses for enemies that arrive in the next s seconds; saves the fortress once a siege */
-#       everyone?: true; twoToughest?: true; leaveMana?: number; fuelMana?: number; fuelN?: number; arrive?: { on: On; s: number }; phoenix?: true;
-#       /** earth: Ripen; damage per Ripen stack in hand (spends them, keepRip keeps that share); Burrowing enemies hit come up; turrets
-#        *  repair and grow; every turret and Trap grows n; hand Ripens n (Patience); Fallow Field (discard hand, draw that many + n next wave) */
-#       ripen?: true; perRip?: number; keepRip?: number; unburrow?: true; towerRepair?: number; growAll?: number; ripenHand?: number; fallow?: number; ripFirst?: true;
-#       /** new words (spell review, 2026-12-21). field: works for fieldW waves (3); different ones work together. Seek and Recall: once a wave per card.
-#        *  Reflex: casts itself free from the hand on its trigger, one Reflex a wave. Countdown: `next` waits for the coming waves, `match`
-#        *  for enemies in its circle. Fuse: two cards become one. choose: one of these is cast */
-#       field?: FieldFx; fieldW?: number; seek?: Seek; seekDisc?: number; seekRip?: number; recall?: 'lastWater' | 'fire' | 'lost'; recallDisc?: number; recallPow?: number; recallGrow?: number;
-#       reflex?: 'walls' | 'big' | 'heat' | 'fall'; next?: { on: On; waves: number }; match?: { dmg: number; per: number; at: number }; line?: On;
-#       /** Fuse: spends says what leaves for the rest of the siege (the rest goes to the discard pile) */ fuse?: { el: string; spends: Spends; disc?: number; pow?: number; grown?: number; draw?: number }; choose?: (Omit<Partial<SpellFx>, 'k' | 'choose'> & { label: string })[]; /** once a wave, whole card */ once?: true;
-#       /** keeps 1 of the top `dig` cards of the deck, at a Discount */ dig?: number; digDisc?: number; shield?: number; soakedOnly?: true; perCast?: number; perGrow?: number;
-#       armSooner?: number; reburst?: true; vent?: number; hedge?: { hp: number; thorns: number }; rot?: number; revive?: { hp: number; grow: number };
-#       spare?: { draw: number; mana?: number }; elOn?: number; gauge?: number; /** fused: both spells in one cast */ both?: [string, string];
-#       /** test-card fields (design/skill-gap.ts) */ search?: 'waterDamage'; lookKeep?: number; perHeld?: number; chainStart?: number; chainFinisher?: { at: number; mult: number }; surge?: number; heroBoost?: [number, number]; gainAff?: number }
-#   | { k: 'fort'; /** a Monument (the support Traps): off the path only, face-up, works at once, takes no equips */ monument?: true; /** Trap bonus: stronger against enemies with this wave sign */ sign?: Sign; /** waves before it arms (never the wave it is set) */ arm?: number; /** waves it works once armed */ last?: number; /** Burst statuses */ burstOn?: On; /** Burst hits only the toughest enemy near it */ single?: true; /** towers near it take this share less damage */ mantlet?: number; moat?: true; floodgate?: true; cistern?: true; bastion?: true; wall?: number; spikes?: number; watchFire?: true; manaWell?: true; banner?: number;
-#       /** rank tricks */ moatAt?: number; moatUndertow?: true; floodN?: number; floodDisc?: number; cisternMana?: number; cisternDraw?: true; bastionPct?: number; regen?: number;
-#       spikesN?: number; spikesBoss?: number; watchPct?: number; watchReach?: number; wellEvery?: number; bannerEquips?: true;
-#       /** fire */ trench?: true; cinderTrap?: true; signalPyre?: true; vault?: number; sunAltar?: true; hearth?: true; quarry?: number;
-#       /** seconds between Signal Pyre / Sun Altar / Ember Hearth pulses (default 20); Hearth's mana; Sun Altar's Stoke effect; Quarry Wall adds
-#        *  unbroken Shield to the next one, up to this share of health; statuses a zone or Burst adds that power doesn't scale */
-#       every?: number; hearthMana?: number; stokeX?: number; shieldKeep?: number; plusOn?: On;
-#       /** earth: Grows (even face-down); a zone that Seeds enemies dying in it; ×burrowX on Burrowing enemies (they come up); Affinity per
-#        *  growing card each wave; Seed Vault (sow n); Lookout Post (Burrowing come up in range, turrets in range +lookout) */
-#       grows?: true; bank?: true; burrowX?: number; tithe?: number; seedVault?: number; lookout?: number; lookR?: number; wallOn?: On; seedCross?: true;
-#       /** fused: armed at once; casts a spell once a wave; a second Trap on the same pad; an equip for every turret beside it */
-#       armNow?: true; cast?: { name: string; pow: number }; also?: string; gives?: string };
-
-# type Modes = NonNullable<SpellFx['choose']>;
-
 static func tide_choice(dmg: float, seek_disc = null) -> Array:
 	return [{ "label": "Take a Water turret from your deck", "seek": { "k": "turret", "el": "Water" }, "seekDisc": seek_disc }, { "label": "Take a Water spell from your deck", "seek": { "k": "spell", "el": "Water" }, "seekDisc": seek_disc }, { "label": ("Every Soaked enemy: " + J.s(dmg) + " damage"), "all": true, "soakedOnly": true, "dmg": dmg }]
 
@@ -769,17 +673,9 @@ static func req_choice(seek_disc: float) -> Array:
 	return [{ "label": "Take a turret from your deck", "seek": { "k": "turret" }, "seekDisc": seek_disc }, { "label": "Take a Trap from your deck", "seek": { "k": "fort" }, "seekDisc": seek_disc }, { "label": "Take a spell from your deck", "seek": { "k": "spell" }, "seekDisc": seek_disc }]
 
 
-# a rank's effect multiplier (Traps that work at ×1.5 or ×2)
-# type RankPow = { rp?: number };
-
 ## The cards of the first n realms (packs, the offer and the deck only show realms you've reached).
 static func cards_in(realms: float) -> Array:
-	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (not (Siege.one_pace and newer(c))) and (REALMS.find(c.collection) < realms)))
-
-
-## Cards the web game never had: its recordings know nothing of them.
-static func newer(c: Dictionary) -> bool:
-	return J.t(c.get("since")) or c.collection == "coldharrow"
+	return CARDS.filter(func(c): return ((not c.get("token")) and (not c.get("hero")) and (REALMS.find(c.collection) < realms)))
 
 
 ## The cards that come with a hero who is bought.
@@ -812,13 +708,10 @@ static func deals_damage(f) -> bool:
 
 
 # ---------------- ranks (SPEC Appendix C) ----------------
-# What changes at rank 2 and rank 3, as patches over the rank 1 numbers (rank 3 builds on rank 2), plus cost changes.
-# type Patch = Record<string, unknown>;
-
 ## A card's behaviour at a rank (1 to 3).
 static func ranked_fx(name: String, rank = null):
 	if rank == null: rank = 1.0
-	return J.nnf(J.at(RANKED.get(name) if Siege.one_pace or not Fire.cards.has(name) else Fire.cards[name], (maxf(1.0, minf(3.0, rank)) - 1.0)), func(): return FX.get(name))
+	return J.nnf(J.at(Fire.cards[name] if Fire.cards.has(name) else RANKED.get(name), (maxf(1.0, minf(3.0, rank)) - 1.0)), func(): return FX.get(name))
 
 
 ## A card's printed cost at a rank.

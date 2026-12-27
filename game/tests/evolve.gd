@@ -21,14 +21,13 @@ func _init() -> void:
 			form(base, which)
 	seeds()
 	walls()
-	recordings()
 	ok("most stand to the end (%d)" % stood, stood > 100)
 	print("evolve: %d forms, %d WRONG" % [Evo._base.size(), bad])
 	quit(1 if bad else 0)
 
 
 func siege(ranks := {}) -> Dictionary:
-	var s := Siege.new_siege({ "seed": 5.0, "level": 20.0, "startWave": 1.0, "deck": Cards.STARTER_DECK, "hero": false, "autoplay": false, "ranks": ranks, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
+	var s := Siege.new_siege({ "seed": 5.0, "level": 20.0, "deck": Cards.STARTER_DECK, "hero": false, "autoplay": false, "ranks": ranks, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
 	s.hand = []
 	s.deck = []
 	return s
@@ -125,22 +124,10 @@ func walls() -> void:
 			var s := siege()
 			var whole: float = s.fort["max"]
 			var pad := put(s, base)
-			Siege.activate_pad(s, pad)
+			Siege.activate(s, s.back[pad], pad, "armed")
 			for i in 2: put(s, base, pad)
 			Evo.evolve(s, pad, which)
 			ok("%s: the fortress is not hurt" % at(s, pad).card.name, s.fort.hp == s.fort["max"] and s.fort["max"] >= whole)
 			put(s, base, pad)
 			Siege.clear_fort(s, pad)
 			ok("%s leaves the fortress as it was" % base, is_equal_approx(s.fort["max"], whole))
-
-
-## The recordings of the web game have neither forms nor levels past 4.
-func recordings() -> void:
-	var s := siege()
-	var pad := put(s, "Spray Tower")
-	Siege.one_pace = true
-	for i in 5: put(s, "Spray Tower", pad)
-	ok("a recording stops at level 4", at(s, pad).lvl == 4.0 and Evo.waiting(s).is_empty())
-	Siege.one_pace = false
-	for i in 5: put(s, "Spray Tower", pad)
-	ok("the game does not", at(s, pad).lvl == 9.0)

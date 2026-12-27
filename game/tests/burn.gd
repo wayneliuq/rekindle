@@ -17,7 +17,7 @@ func near(a: float, b: float, by := 0.02) -> bool: return absf(a - b) <= maxf(0.
 
 ## Enemies that stand still at these places on the road and cannot die.
 func siege(places: Array, skills := {}) -> Dictionary:
-	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "startWave": 1.0, "deck": ["Fan the Flames", "Archer Loft"], "hero": false, "autoplay": false, "skills": skills,
+	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "deck": ["Fan the Flames", "Archer Loft"], "hero": false, "autoplay": false, "skills": skills,
 		"realm": 0.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
 	s.mult = 1.0
 	s.mana = 99.0
@@ -58,7 +58,6 @@ func _init() -> void:
 	scorched()
 	pierces()
 	free_casts()
-	recorded()
 	print("burn: %d WRONG" % bad)
 	quit(1 if bad else 0)
 
@@ -155,13 +154,3 @@ func free_casts() -> void:
 	ok("the same card not twice", not Siege.reflex(s, "walls"))
 	s.wave += 1.0
 	ok("but again next wave", Siege.reflex(s, "walls"))
-
-
-func recorded() -> void:
-	Siege.one_pace = true
-	var s := siege([50.0, 52.0])
-	burn(s, s.enemies[0])
-	run(s, 5.0)
-	ok("the recordings keep Scorch", Cards.ranked_fx("Scorchbolt").on == { "scorch": 1.0 })
-	ok("the recordings keep the old Burn", Fire.heat(s, s.enemies[0]) == 1.0 and Siege.stacks(s, s.enemies[1], "burn") == 0.0)
-	Siege.one_pace = false

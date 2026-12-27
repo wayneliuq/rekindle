@@ -249,7 +249,6 @@ static func jump(s: Dictionary, to: float) -> void:
 	for list in [s.lasting, s.matches, s.fires, s.walk]: for l in list: _move(l, WAVES.list, by)
 	for k in s.onceW: s.onceW[k] += by
 	s.wave = to - 1.0
-	s.best = maxf(s.best, s.wave)
 	s.aheadTo = 1.0  # neither the question where to start nor the one about Omens comes any more
 	for k in ["ahead", "askOmen"]: s.erase(k)
 	s.plans = []
@@ -267,9 +266,7 @@ static func clear_road(s: Dictionary) -> void:
 	for k in ["wg", "road"]: s[k] = {}
 	s.sp.won = []
 	s.sp.dareWave = 0.0
-	s.batch = { "start": s.t, "size": 1.0, "spawned": 0.0, "total": 0.0, "killed": 0.0, "half": null, "boss": false }
-	s.skipHurt = false
-	s.clearT = 0.0
+	s.batch = { "total": 0.0 }
 
 
 ## Kills everything on the road the way a turret would, so the wave pays and its spoils come.

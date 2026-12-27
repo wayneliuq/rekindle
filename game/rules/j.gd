@@ -1,6 +1,5 @@
 class_name J
-## Helpers the rules lean on where GDScript's own behaviour differs from the web game's:
-## missing values, number keys, stable sorting, rounding, text formatting.
+## Small helpers of the rules: missing values, number keys, stable sorting, rounding, text formatting.
 
 const DATA_DIR := "res://data/"
 const SAVE_DIR := "user://"
@@ -46,10 +45,6 @@ static func orr(a: Variant, b: Variant) -> Variant:
 	return a if t(a) else b
 
 
-static func orf(a: Variant, b: Callable) -> Variant:
-	return a if t(a) else b.call()
-
-
 ## Same kind and same value (a whole number equals its decimal twin).
 static func eq(a: Variant, b: Variant) -> bool:
 	var x := typeof(a)
@@ -85,10 +80,6 @@ static func g(o: Variant, key: Variant) -> Variant:
 static func at(o: Variant, i: float) -> Variant:
 	if o == null or i < 0.0 or i >= (o.length() if o is String else o.size()): return null
 	return o[int(i)]
-
-
-static func at_neg(o: Array, i: float) -> Variant:
-	return at(o, i + o.size() if i < 0.0 else i)
 
 
 static func size(o: Variant) -> Variant:
@@ -141,7 +132,7 @@ static func oid(o: Variant) -> Variant:
 	return hash(o)
 
 
-## Keys in the web game's order: whole numbers first and ascending, then the rest as added.
+## Keys in a fixed order: whole numbers first and ascending, then the rest as added.
 static func keys(o: Variant) -> Array:
 	if o == null: return []
 	var ks: Array = o.keys()
@@ -227,11 +218,6 @@ static func find(a: Array, f: Callable) -> Variant:
 	return null
 
 
-static func findi(a: Array, f: Callable) -> Variant:
-	for i in a.size(): if f.call(a[i], float(i)): return a[i]
-	return null
-
-
 static func find_ix(a: Array, f: Callable) -> float:
 	for i in a.size(): if f.call(a[i]): return float(i)
 	return -1.0
@@ -252,10 +238,6 @@ static func mapi(a: Array, f: Callable) -> Array:
 	var o: Array = []
 	for i in a.size(): o.append(f.call(a[i], float(i)))
 	return o
-
-
-static func anyi(a: Array, f: Callable) -> bool:
-	return find_ixi(a, f) >= 0.0
 
 
 static func alli(a: Array, f: Callable) -> bool:
@@ -288,8 +270,7 @@ static func reducei(a: Array, start: Variant, f: Callable) -> Variant:
 
 
 ## Sorts in place and keeps equal items in their order (Godot's own sort does not). f gives below 0 when a goes first.
-## Short lists take the same steps as the web game's sort, because a few rules compare cards that have no plain cost and
-## then the steps decide the winner.
+## Keep the steps as they are: a few rules compare cards that have no plain cost, and then the order of the steps decides.
 static func sort(a: Array, f: Callable) -> Array:
 	var n := a.size()
 	if n < 2: return a
@@ -325,10 +306,6 @@ static func sort(a: Array, f: Callable) -> Array:
 		for i in range(at_, lo, -1): a[i] = a[i - 1]
 		a[lo] = x
 	return a
-
-
-static func sort_plain(a: Array) -> Array:
-	return sort(a, func(x, y): return -1.0 if s(x) < s(y) else 1.0 if s(x) > s(y) else 0.0)
 
 
 static func _bound(i: float, n: int) -> int:
@@ -372,10 +349,6 @@ static func num(v: Variant) -> float:
 	return float(v)
 
 
-static func is_int(v: Variant) -> bool:
-	return v is int or v is float and is_finite(v) and v == floorf(v)
-
-
 ## Rounds halves up, also below zero (-2.5 gives -2).
 static func rnd(x: float) -> float:
 	var f := floorf(x)
@@ -386,7 +359,7 @@ static func pw(a: float, b: float) -> float:
 	return pow(a, b)
 
 
-## Length of (x, y), summed the way the web game's browser does it, so results match to the last digit.
+## Length of (x, y). Not Vector2.length(), which keeps fewer digits: a replay has to match to the last one.
 static func hypot(x: float, y: float) -> float:
 	x = absf(x)
 	y = absf(y)
@@ -406,12 +379,6 @@ static func hypot(x: float, y: float) -> float:
 static func maxa(a: Array) -> float:
 	var m := -INF
 	for x in a: m = maxf(m, x)
-	return m
-
-
-static func mina(a: Array) -> float:
-	var m := INF
-	for x in a: m = minf(m, x)
 	return m
 
 
@@ -449,10 +416,6 @@ static func s(v: Variant) -> String:
 	return str(v)
 
 
-static func s0(v: Variant) -> String:
-	return s(v) if v != null else ""
-
-
 static func fixed(v: float, digits: float) -> String:
 	return ("%." + str(int(digits)) + "f") % v
 
@@ -477,15 +440,6 @@ static func sslice(text: String, from: float, to: float = INF) -> String:
 	var a := _bound(from, text.length())
 	var b := _bound(to, text.length())
 	return text.substr(a, b - a) if b > a else ""
-
-
-static func pad(text: String, n: float, with := " ") -> String:
-	return text.lpad(int(n), with)
-
-
-static func cmp(a: String, b: String) -> float:
-	var c := a.nocasecmp_to(b)
-	return float(c if c != 0 else b.casecmp_to(a))
 
 
 static func replace1(text: String, what: String, with: Variant) -> String:

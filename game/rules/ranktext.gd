@@ -3,7 +3,7 @@ class_name RankText
 # What a ranked card does now, in one text (a card in battle shows its current effect, never its rank lines).
 # Each card has the edits rank 2 and rank 3 make to its text in cards.json, in order: "old => new" swaps words, "+ text" adds a
 # sentence, "" changes no words (the change shows in a number: cost, damage, range, health, or a {live} number in the text).
-# ranktext.test.ts checks that every card is here and every "old" is still in its text.
+# tests/words.gd checks that every "old" is still in its text.
 static var RANK_EDITS: Dictionary
 
 static var _ready := false

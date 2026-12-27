@@ -329,12 +329,12 @@ static func forms(name: String) -> Array:
 ## Is what stands there this card, whatever form it took or Seed it grew from?
 static func same(on, name: String) -> bool:
 	if on == null: return false
-	return on.card.name == name or (not Siege.one_pace and (base(on.card.name) == name or on.card.get("sprout") == name))
+	return on.card.name == name or base(on.card.name) == name or on.card.get("sprout") == name
 
 
 ## Can this building choose a form now?
 static func ready(on) -> bool:
-	return on != null and not Siege.one_pace and on.lvl >= at and on.get("sowAt") == null and FORMS.has(on.card.name)
+	return on != null and on.lvl >= at and on.get("sowAt") == null and FORMS.has(on.card.name)
 
 
 ## The pads where a form waits to be chosen.

@@ -12,7 +12,7 @@ func ok(what: String, yes: bool) -> void:
 
 func siege(to := 45.0, more := {}) -> Dictionary:
 	var deck: Array = more.get("deck", Cards.STARTER_DECK)
-	var s := Siege.new_siege(J.mix([{ "seed": 5.0, "level": 20.0, "startWave": 1.0, "ahead": to, "deck": deck, "hero": false, "spoils": { "cards": true, "heirs": Spoils.HEIR.keys(), "dare": false, "flasks": false, "birds": false, "pool": Cards.cards_in(1.0).map(func(c): return c.name), "owned": {}, "noDraft": false } }, more]))
+	var s := Siege.new_siege(J.mix([{ "seed": 5.0, "level": 20.0, "ahead": to, "deck": deck, "hero": false, "spoils": { "cards": true, "heirs": Spoils.HEIR.keys(), "dare": false, "flasks": false, "birds": false, "pool": Cards.cards_in(1.0).map(func(c): return c.name), "owned": {}, "noDraft": false } }, more]))
 	return s
 
 
@@ -37,7 +37,7 @@ func pads(s: Dictionary, name: String) -> Array:
 
 
 func add(s: Dictionary, name: String) -> int:
-	s.hand.append(Siege.new_card(s, name))
+	s.hand.append(Siege.inst(s, name))
 	return s.hand.size() - 1
 
 
@@ -197,7 +197,7 @@ func spells() -> void:
 		var hp: float = e.hp
 		Siege.play(s, 0, -1.0, p)
 		return hp - e.hp
-	var plain: float = hit.call(Siege.new_card(s, "Riptide"))
+	var plain: float = hit.call(Siege.inst(s, "Riptide"))
 	e.hp = 1e12
 	var mine: float = hit.call(c)
 	ok("cast again at half strength: 2x, then 1x (%.2f)" % (mine / plain), absf(mine / plain - 3.0) < 0.2)

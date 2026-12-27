@@ -1,6 +1,6 @@
 class_name Rng
 extends RefCounted
-## Small seeded random numbers (mulberry32), so a siege can be replayed exactly. Same sequence as the web game's.
+## Small seeded random numbers (mulberry32), so a siege can be replayed exactly.
 
 var seed: float
 var _a: int

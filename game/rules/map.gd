@@ -1,4 +1,8 @@
 class_name RealmMap
+# Each realm has its own road(s) and build sites: 6 open at the start, more that pad unlocks let the player pick. Map space:
+# x 0..1 across the field, y 0..100 from the walls (0) to the top (100). An enemy's `y` is the path left to walk, 0..100;
+# its place on the map comes from its path. padAt, lockedAt and offAt name a path and how much of it is still to walk there.
+# A site on the path holds towers or forts, one beside it towers only: melee enemies can't reach that, ranged ones still shoot it.
 
 ## The path is this wide in map units (the field is 60 wide); pads sit in it and walls fill it.
 static var PATH_WIDTH: float
@@ -56,22 +60,6 @@ static func boot() -> void:
 	)
 	stop_memo = {}
 
-
-# Realm maps (towers redesign): each realm has its own enemy path(s) and build sites: 6 open at
-# the start, more that pad unlocks (skills, bloodlines) let the player pick (on- and off-path sites). Map space: x 0..1 across the field, y 0..100 from the
-# walls (0) to the top (100). An enemy's `y` stays "path left to walk, 0..100", so everything that thinks in
-# "distance to the walls" still works; its place on the map comes from its path.
-# export type Pt = { x: number; y: number };
-
-# A pad sits on the path: `at` is how much of path `path` is still to walk there (0..100).
-# type PadSpec = { path: number; at: number };
-
-# A build site: on the path (towers or forts; enemies walk up against it) or off the path, beside it
-#  (towers only; melee enemies can't reach it, ranged ones still shoot it).
-# type Site = { pt: Pt; on: boolean };
-
-# type MapDef = { name: string; paths: Pt[][]; padAt: PadSpec[]; lockedAt: PadSpec[]; offAt: (PadSpec & { side: number })[]; start: number[];
-#   pads: Pt[]; locked: Pt[]; sites: Site[] };
 
 static func map_of(realm: float) -> Dictionary:
 	return J.at(MAPS, realm) if J.at(MAPS, realm) != null else MAPS[0.0]

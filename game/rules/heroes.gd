@@ -57,7 +57,7 @@ static func rank_at(id: String, deeds: float) -> int:
 
 ## The rank in this siege. It counts what was done before and what is being done now.
 static func rank(s: Dictionary) -> int:
-	return 1 if Siege.one_pace else rank_at(s.heroId, deeds(s))
+	return rank_at(s.heroId, deeds(s))
 
 
 static func deeds(s: Dictionary) -> float:
@@ -77,7 +77,7 @@ static func bank(d: Dictionary, s: Dictionary) -> void:
 
 
 static func did(s: Dictionary, id: String) -> void:
-	if Siege.one_pace or not s.hero.on or s.heroId != id: return
+	if not s.hero.on or s.heroId != id: return
 	var was := rank(s)
 	s.hero.done = s.hero.get("done", 0.0) + 1.0
 	if rank(s) > was: s.fx.append({ "e": "hero", "what": "rank", "n": rank(s) })
@@ -101,7 +101,7 @@ static func _base(id: String) -> float:
 
 
 static func has(s: Dictionary, id: String, at: int) -> bool:
-	return s.hero.on and s.heroId == id and not Siege.one_pace and rank(s) >= at
+	return s.hero.on and s.heroId == id and rank(s) >= at
 
 
 # ---------------- where they go ----------------
@@ -604,7 +604,7 @@ static func _vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> voi
 
 ## You cast a spell: Vesper counts it, and an aimed one lands around Vesper too.
 static func spell(s: Dictionary, name: String, pow_: float) -> void:
-	if Siege.one_pace or not s.hero.on: return
+	if not s.hero.on: return
 	did(s, "vesper")
 	if s.heroId != "vesper": return
 	var h: Dictionary = s.hero
@@ -773,7 +773,7 @@ static func _breaks(s: Dictionary, h: Dictionary) -> void:
 ## A new wave: what grows, and what a hero starts over with.
 static func wave(s: Dictionary) -> void:
 	var h: Dictionary = s.hero
-	if not h.on or Siege.one_pace: return
+	if not h.on: return
 	if h.get("gear") and here(s) and h.gear.any(func(q): return J.t(Siege.fx_of(s, q.name).get("giveGrow"))): h.grow = h.get("grow", 0.0) + 1.0
 	if s.heroId == "pell":
 		h.falls = 0.0

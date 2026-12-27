@@ -116,7 +116,6 @@ static func no_eff() -> Dictionary:
 		"otherTowers": 1.0,
 		"fortsForever": false,
 		"freeEvery": 0.0,
-		"noSkip": false,
 	}
 
 

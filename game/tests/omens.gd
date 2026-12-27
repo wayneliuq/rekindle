@@ -68,10 +68,6 @@ func names(a: Array) -> Array:
 func plain() -> void:
 	var s := siege()
 	ok("no Omen: the siege knows nothing of them", not s.has("omen") and not s.has("om"))
-	Siege.one_pace = true
-	s = siege("payday")
-	Siege.one_pace = false
-	ok("the replays of the web game have no Omens", not s.has("omen"))
 	ok("an unknown Omen is none", not siege("nothing").has("omen"))
 	for id in Omens.ORDER: ok("%s has a name and a rule" % id, Omens.NAME.has(id) and Omens.SAY.has(id))
 	ok("no hero, no Main Character", Omens.why_not("star", Cards.STARTER_DECK, false) != "" and Omens.why_not("star", Cards.STARTER_DECK, true) == "")

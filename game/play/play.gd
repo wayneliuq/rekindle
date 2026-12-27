@@ -208,7 +208,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
 func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen := "") -> Dictionary:
 	var m: Dictionary = d.meta
-	return Siege.new_siege({ "seed": seed_, "level": d.level, "startWave": 1.0, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
+	return Siege.new_siege({ "seed": seed_, "level": d.level, "ahead": Dynasty.ahead_wave(d), "deck": _deck(), "hero": Dynasty.hero_arrived(d), "autoplay": d.autoplay,
 		"ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero), "kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines, "xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d), "omen": omen, "relics": d.omens.carry })
 
 
@@ -509,12 +509,10 @@ func _call_view() -> Dictionary:
 	var over := Siege.over_hand(s)
 	if over > 0.0: return { "kind": "discard", "early": false, "pulse": false, "big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
 	out.early = s.wave > 0.0 and not Siege.field_clear(s)
-	var many := Siege.next_call_size(s)
-	var w: float = s.wave + many
+	var w: float = s.wave + 1.0
 	if fmod(w, 10.0) == 0.0:
 		out.kind = "boss"
 		out.big = Siege.boss_at(s.realm, w).name
-	elif many > 1.0: out.big = "Waves %s–%s" % [J.s(s.wave + 1.0), J.s(w)]
 	else: out.big = "Wave " + J.s(w)
 	return out
 

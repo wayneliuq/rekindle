@@ -21,7 +21,7 @@ func near(a: float, b: float, by := 0.01) -> bool: return absf(a - b) <= maxf(0.
 
 
 func siege(ranks := {}, realm := 0.0) -> Dictionary:
-	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "startWave": 1.0, "deck": ["Archer Loft"], "hero": false, "autoplay": false, "ranks": ranks,
+	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "deck": ["Archer Loft"], "hero": false, "autoplay": false, "ranks": ranks,
 		"realm": realm, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
 	s.mult = 1.0  # damage as written on the cards
 	s.mana = 99.0
@@ -47,7 +47,7 @@ func put(s: Dictionary, card: String) -> int:
 
 func trap(s: Dictionary, card: String) -> int:
 	var i := put(s, card)
-	if not Siege.trap_on(s.back[i]): Siege.activate_pad(s, i)
+	if not Siege.trap_on(s.back[i]): Siege.activate(s, s.back[i], i, "armed")
 	s.back[i].erase("fresh")
 	return i
 
@@ -215,7 +215,7 @@ func linchpin() -> void:
 			if s.slots[i] == null and s.back[i] == null and (far < 0 or Siege.pad_at(s, i).y < Siege.pad_at(s, far).y): far = i
 		if with:
 			give(s, "Spike Pit", far)
-			if not Siege.trap_on(s.back[far]): Siege.activate_pad(s, far)
+			if not Siege.trap_on(s.back[far]): Siege.activate(s, s.back[far], far, "armed")
 		var e := foes(s, pin)
 		run(s, 12.0)
 		worth.append(e[0].max - e[0].hp)
@@ -235,7 +235,7 @@ func linchpin() -> void:
 		var pin := trap(s, "Linchpin")
 		var pad := put(s, name)
 		if pad < 0: continue
-		if not Siege.trap_on(s.back[pad]): Siege.activate_pad(s, pad)
+		if not Siege.trap_on(s.back[pad]): Siege.activate(s, s.back[pad], pad, "armed")
 		foes(s, pin, 2)
 		run(s, 6.0)
 		ok("copies %s" % name, not Siege.trap_on(s.back[pad]) or s.back[pin].mimics.size() == 1)
@@ -364,9 +364,6 @@ func places() -> void:
 		var c: Dictionary = Cards.CARD[n]
 		var r := float(Cards.REALMS.find(c.collection))
 		ok("%s is in the %s pack" % [n, c.collection], Cards.cards_in(r + 1.0).any(func(x): return x.name == n) and not Cards.cards_in(r).any(func(x): return x.name == n))
-		Siege.one_pace = true
-		ok("%s is not in the recordings" % n, not Cards.cards_in(r + 1.0).any(func(x): return x.name == n))
-		Siege.one_pace = false
 
 
 ## A siege with all of them, played twice from the middle, goes on the same.

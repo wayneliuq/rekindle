@@ -90,7 +90,7 @@ func middle() -> Vector2: return guide.view.holes[0][0].get_center()
 ## Gives the player a card of a type and the mana for it.
 func give(kind: String) -> void:
 	var name_: String = J.find(Cards.STARTER_DECK + Cards.CARDS.map(func(c): return c.name), func(n): return Cards.FX.has(n) and Cards.CARD[n].type == kind and not Cards.FX[n].get("choose") and not Cards.FX[n].get("fuse"))
-	play.s.hand = play.s.hand.slice(0, 4) + [Siege.new_card(play.s, name_)]
+	play.s.hand = play.s.hand.slice(0, 4) + [Siege.inst(play.s, name_)]
 	play.s.mana = play.s.manaMax
 
 
@@ -135,13 +135,13 @@ func _run() -> void:
 		await tap(middle())
 		ok("a pad opened", s.padPicks == 0.0 and Dynasty.learned(play.d, "sites"))
 	give("Turret")
-	while s.hand.size() < s.handMax + 1.0: s.hand.append(Siege.new_card(s, "Archer Loft"))
+	while s.hand.size() < s.handMax + 1.0: s.hand.append(Siege.inst(s, "Archer Loft"))
 	if await comes("salvage"):
 		await tap(middle())
 		await comes("salvage")
 		while Siege.over_hand(s) > 0.0 and play.discarding: await tap(Vector2(600, play.size.y - 200))
 		ok("the hand fits again", Dynasty.learned(play.d, "salvage"))
-	while Siege.over_hand(s) == 0.0: s.hand.append(Siege.new_card(s, "Archer Loft"))
+	while Siege.over_hand(s) == 0.0: s.hand.append(Siege.inst(s, "Archer Loft"))
 	play.discarding = false
 	play._call()
 	ok("the battle waits for a discard", play.held())

@@ -1,6 +1,6 @@
 class_name Omens
 ## An Omen bends one rule for a whole siege. Everything an Omen does is in this file; siege.gd asks here at the places an Omen
-## touches. A siege without one has no "omen" and plays as it always did, and so do the replays of the web game.
+## touches. A siege without one has no "omen" and plays as it always did.
 ##
 ## What each does in the odd cases is written beside it, and tests/omens.gd holds it to that.
 

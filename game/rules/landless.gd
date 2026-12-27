@@ -253,7 +253,7 @@ static func _dace(s: Dictionary, foes: Array, g: Dictionary) -> void:
 
 ## You discarded a card for mana: Dace throws it, and slips the first one of each wave into a pocket.
 static func discarded(s: Dictionary, c: Dictionary) -> void:
-	if s.heroId != "dace" or not Heroes.here(s) or Siege.one_pace: return
+	if s.heroId != "dace" or not Heroes.here(s): return
 	var h: Dictionary = s.hero
 	if h.get("coatW") != s.wave and not h.get("coat"):
 		h.coatW = s.wave
@@ -299,7 +299,7 @@ static func _pocket(s: Dictionary) -> void:
 # ---------------- Linnet ----------------
 ## You played a card: its element is in the next flasks (Chill for one of ice).
 static func played(s: Dictionary, name: String) -> void:
-	if s.heroId != "linnet" or Siege.one_pace: return
+	if s.heroId != "linnet": return
 	var h: Dictionary = s.hero
 	var el: String = Cards.look(name)
 	if el != h.get("el", ""):
@@ -400,13 +400,13 @@ static func loudest(s: Dictionary) -> float:
 
 ## The beat all turrets fire to: 1 without Edda.
 static func beat(s: Dictionary) -> float:
-	if s.heroId != "edda" or Siege.one_pace or not Heroes.here(s): return 1.0
+	if s.heroId != "edda" or not Heroes.here(s): return 1.0
 	return (1.0 + s.hero.get("beat", 0.0)) * (2.0 if s.hero.get("roll", -1.0) > s.t else 1.0)
 
 
 ## A wave is called: early, and the beat gets faster; onto a clear road, and it has ended.
 static func called(s: Dictionary, early: bool) -> void:
-	if s.heroId != "edda" or not s.hero.on or Siege.one_pace: return
+	if s.heroId != "edda" or not s.hero.on: return
 	var h: Dictionary = s.hero
 	if not early:
 		h.beat = h.get("beat", 0.0) * 0.5 if Heroes.has(s, "edda", 4) else 0.0  # Hold the Beat

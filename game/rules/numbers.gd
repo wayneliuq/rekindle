@@ -1,6 +1,6 @@
 class_name Num
 
-# The game's tunable numbers. They come from the web game Heirfall, so balance notes below may use its name.
+# The game's tunable numbers.
 static var N: Dictionary
 
 static var _ready := false
@@ -21,7 +21,6 @@ static func boot() -> void:
 		"dragPer": 0.25,
 		"undertowPer": 15.0,
 		"nearWalls": 25.0,
-		"moatAt": 30.0,
 		"splashRatio": 0.6,
 		"splash": 7.0,  # the circle a Splash shot hits, in map units; the picture is drawn this big
 		"bigSplash": 12.0,
@@ -40,7 +39,6 @@ static func boot() -> void:
 		# player
 		"fountainDmg": 20.0,
 		"gearWaves": 6.0,
-		"botTrapGear": 0.0,
 		"manaOver": 10.0,
 		"startMana": 3.0,
 		"manaMax": 5.0,
@@ -50,7 +48,6 @@ static func boot() -> void:
 		"mergeMaxLvl": 4.0,
 		"maxCopies": 3.0,
 		# towers: towers and forts stand on the map's build pads, have health, and enemies attack the highest Threat in sight
-		"pads": 6.0,
 		"towerHp0": 40.0,
 		"equipHp": 0.25,
 		"towerAtk": 0.5,
@@ -70,15 +67,10 @@ static func boot() -> void:
 		"floodDmg": 500.0,
 		"moatSoak": 1.0,
 		"watchPct": 2.0,
-		"floodExtra": 3.0,
-		"spikesExtra": 1.0,
 		"auraReach": 20.0,
 		"nbReach": 30.0,
 		"monReach": 40.0,
 		"fortPow": 2.5,
-		"skipFast": 14.0,
-		"skipSlow": 24.0,
-		"skipMax": 8.0,
 		"aimR0": 8.0,
 		"aimPer": 1.5,
 		"rangedFrom": 6.0,
@@ -86,7 +78,6 @@ static func boot() -> void:
 		"rangedReach": 30.0,
 		"rangedWallY": 10.0,
 		"rangedAtk": 0.6,
-		"rangedWalk": 0.5,
 		"rangedStand": 12.0,
 		"rangedUnhit": 5.0,
 		"rangedGoOn": 3.0,
@@ -101,7 +92,6 @@ static func boot() -> void:
 		"levelsPerPoint": 3.0,
 		"swellEvery": 10.0,
 		"affDmg": 0.03,
-		"affSpellsOnly": 1.0,
 		"turretMult": 0.9,
 		"chain": 1.0,
 		# hero Tallis
@@ -109,7 +99,6 @@ static func boot() -> void:
 		"heroDmg": 22.0,
 		"heroSwing": 1.5,
 		"heroReach": 10.0,
-		"heroBlock": 3.0,
 		"heroOutWaves": 1.0,
 		# hero Brask: fragile ranged boss hunter by the walls
 		"braskHp": 0.6,
@@ -117,10 +106,7 @@ static func boot() -> void:
 		"braskOutWaves": 2.0,
 		"braskSwing": 1.2,
 		"braskDmg": 40.0,
-		"braskRange": 85.0,
 		"heroAt": 10.0,
-		"heroSpeed": 5.0,
-		"heroZone": 45.0,
 		"heroHold": 4.0,
 		"laneWidth": 60.0,
 		# rewards
@@ -153,7 +139,6 @@ static func boot() -> void:
 		"overheatS": 3.0,
 		"shatterChance": 0.25,
 		"shardlingHp": 0.3,
-		"trenchAt": 50.0,
 		# passive income per minute (proposal; ~20% of active play at the same wave)
 		"passiveXp": 0.45,
 		"passiveEmbers": 0.7,
@@ -161,11 +146,6 @@ static func boot() -> void:
 		"passiveCapH": 12.0,
 		# autoplay: one card every 120 s at first
 		"autoplayEvery": 120.0,
-		# rebalance v1 (sim design/targets.ts): draw 1 a wave, 16 s spawn spread (waves 15 s+), forts ×0.7,
-		# tower health 40, every 2nd mob ranged from wave 6, mob health ×1.05 a wave (was ×1.095), no late level surcharge,
-		# level cost ×1.175, Sparks ×1.004 a wave and no ×2 per realm, Heritage = 13 levels (was 30), passive XP 0.45 a minute.
-		# rebalance (balance doc "Heirfall balance baseline and feel metrics"): a rewind lasts about 30 min,
-		# waves 15 s or more, picks from hard waves, a start wave set by the power gained since the last heir (Muster)
 		# Traps (like Yu-Gi-Oh): set face-down, never working in the wave they are set; they arm after their card's
 		# waves, then last their card's waves (N.trapLast if it names none). A Trap with a sign is ×trapBonus against it (Crowd: with
 		# N.crowdAt+ enemies within range); Mantlet ×mantletRanged against ranged. The preview shows N.previewWaves. Signs from wave N.signsFrom;
@@ -190,7 +170,6 @@ static func boot() -> void:
 		"musterMargin": 5.0,
 		"spoilEvery": 5.0,
 		"burnShare": (1.0 / 6.0),
-		"rangedLock": 1.0,
 		"realmEmbers": 1.0,
 		# earth (Thornmarch, 2026-12-21): Grows +growPer a wave standing, Ripen +ripePer a wave held; Thorns hurt thornDps a second per stack
 		# while an enemy strikes; Seeded leaves a thorn patch (radius patchR, at most patchMax, patchWaves waves); Mire (Thorns + Soak) stuns
@@ -207,13 +186,9 @@ static func boot() -> void:
 		"hotAt": 0.5,
 		"reflexCrowd": 6.0,
 		# tuning (off at 0): least a turret costs, and least a Seed costs
-		"turretMin": 0.0,
-		"seedMin": 0.0,
 		"linger": 0.3,
 		"lingerS": 6.0,
 		"spellKillMana": 1.0,
-		"spellEcho": 0.0,
-		"chainDraw": 1.0,
 		"firstSpellDraw": 1.0,
 		"ripePer": 0.15,
 		"thornDps": 8.0,

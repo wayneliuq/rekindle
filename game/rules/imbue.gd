@@ -208,7 +208,7 @@ static func imbue(s: Dictionary, at: int, powers: Array) -> bool:
 				c = x
 				pile.erase(x)
 				break
-	if c == null: c = Siege.new_card(s, o.name)
+	if c == null: c = Siege.inst(s, o.name)
 	c = J.mix([c, made(s, o.name, powers), { "uid": c.uid }])
 	s.sp.imbued = true
 	_hand(s, c)
@@ -306,11 +306,6 @@ static func wake(s: Dictionary) -> void:
 	for i in s.back.size():
 		var f = s.back[i]
 		if f != null and not Siege.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Siege.activate(s, f, i, "armed")
-
-
-# ---------------- how it is shown ----------------
-static func title(c: Dictionary) -> String:
-	return ("Imbued " if c.get("imb") else "") + c.name
 
 
 ## Reads numbers as this very card has them: its strength, levels and range.

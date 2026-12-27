@@ -21,10 +21,6 @@ static func boot() -> void:
 	HIT = ["single", "pierce", "multi", "splash", "bigsplash"]
 
 
-# type TurretFx = Extract<Fx, { k: 'turret' }>;
-
-# type Rp = { rp?: number };
-
 static func is_fused(name: String) -> bool:
 	return name.contains(BY) and name.contains(JOIN)
 
