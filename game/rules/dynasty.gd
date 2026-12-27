@@ -128,13 +128,14 @@ static func _write(d: Dictionary, text: String) -> void:
 # ---------------- a siege ends ----------------
 ## The castle falls: pays what the siege earned, opens realms and names the next castle. Returns what the page of the fall shows.
 static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
-	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "gemFor": [], "realmOpened": "", "levelsGained": 0.0, "packs": 0.0 }
+	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "firsts": [], "realmOpened": "",
+		 "levelsGained": 0.0, "packs": 0.0 }
 	Siege.fall(s)
 	var line := "Year %s: %s fell at wave %s." % [J.s(d.year), castle_name(d), J.s(s.wave)]
 	var end := _pay(d, s)
 	end.newBest = s.wave > d.best
 	_records(d, s)
-	end.gemFor = first_kills(d, s).map(func(b): return b + " (realm cleared)" if Lane.REALM_BOSS.has(b) else b)
+	end.firsts = first_kills(d, s)
 	end.merge(_open_realms(d, s))
 	end.levelsGained = apply_levels(d)
 	_count_siege(d, s)

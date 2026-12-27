@@ -7,7 +7,7 @@ static func show(play: Control, beaten: bool, moved: bool) -> void:
 	var boss: String = Lane.REALM_BOSS[play.s.realm]
 	var sheet: Sheet = play.sheet
 	sheet.page(false)
-	var first_win: bool = beaten or end.gemFor.has(boss + " (realm cleared)")  # the last realm opens no other
+	var first_win: bool = beaten or end.firsts.has(boss)  # the last realm opens no other
 	sheet.head(boss + " is beaten" if first_win else "You move on" if moved else "The castle has fallen", 96)
 	sheet.add(HomePage.prepare_button(d, play.castle.open))
 	if end.levelsGained:
