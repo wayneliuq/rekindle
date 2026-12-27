@@ -96,6 +96,7 @@ func _run() -> void:
 	await order()
 	await lessons()
 	pictures()
+	await reading()
 	ok("a million is a million", Look.short(999950.0) == "1.0M" and Look.short(999.6) == "1.0k" and Look.short(999.4) == "999" and Look.short(12345.0) == "12k")
 	print("questions: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -247,3 +248,50 @@ func pictures() -> void:
 			var piece := Art.turret(c.name)
 			if piece: for file in Art._files(piece): if not Art._kept.has(file) and ResourceLoader.load_threaded_get_status(Art.ROOT + file) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE: cold.append(c.name)
 	ok("every turret's picture is loading or loaded %s" % [J.once(cold)], cold.is_empty())
+
+
+## Reading changes nothing: drawing a battle, and every page about it, leaves the siege as it was. Every counter opens a page.
+func reading() -> void:
+	play.next_castle()
+	shut()
+	var s: Dictionary = play.s
+	s.mana = 50.0
+	for i in 40:
+		if i % 10 == 0: Siege.call_wave(s)
+		for k in s.hand.size():
+			if Siege.target_kind(s.hand[k].name) == "slot" and range(s.slots.size()).any(func(pad): return s.slots[pad] == null and s.back[pad] == null and Siege.play(s, k, float(pad))): break
+		await process_frame
+	s.aff = 3.0
+	s.affEl = "Fire"
+	s.sp.picks.clear()
+	s.sp.flasks = [Spoils.FLASK.keys()[0]]
+	play.paused = true
+	shut()
+	await wait()
+	var was := J.json(J.mix([s, { "r": s.r.state(), "fx": [] }]))
+	for i in 5:
+		play.field.tick(0.0, 0.05)
+		await process_frame
+	var none := []
+	for z in play.hud._zones.duplicate():
+		var what: String = z[1]
+		if what in ["", "call", "speed", "auto", "pause", "menu", "missions", "bonus", "dare"] or what == "aff" and Frost.can_hold(s): continue
+		play._on_hud(what)
+		if not play.covered(): none.append(what)
+		shut()
+	for pad in s.slots.size():
+		if J.nn(s.slots[pad], s.back[pad]) == null: continue
+		play._show_pad(pad)
+		shut()
+	for c in s.hand + s.deck:
+		play._show_card(c.name)
+		play.sheet.close()
+	ok("every counter opens a page %s" % [none], none.is_empty())
+	ok("reading changes nothing in the siege", J.json(J.mix([s, { "r": s.r.state(), "fx": [] }])) == was)
+	play.paused = false
+
+
+## Closes whatever is open.
+func shut() -> void:
+	play.s.erase("askOmen")
+	for m in [play.sheet, play.tip]: m.close()

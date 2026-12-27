@@ -1,7 +1,7 @@
 class_name CardMoves
 extends Control
-## Cards on their way to the draw deck, the discard pile or the hand. Nobody tells it that a card moved: it looks at where every card of the siege is
-## and was, so whatever puts a card there, a rule of today or a new one, the card is seen flying there.
+## Cards on their way to the draw deck, the discard pile or the hand. Nobody tells it that a card moved: it looks at where every card
+## of the siege is and was, so whatever rule puts a card there, the card is seen flying there.
 
 const FLY := 0.36  ## seconds from where a card was to its counter
 const NEXT := 0.035  ## seconds between two cards that leave together
@@ -49,7 +49,13 @@ static func places(s: Dictionary) -> Dictionary:
 	return out
 
 
-## Sends off every card that came to the deck or the pile since the last look. Call it before the hand lets go of its cards.
+## Sends off the cards that left, from where they still lie in the hand; then the hand shows `faces`.
+func deal(s: Dictionary, faces: Array) -> void:
+	look(s)
+	hand.set_cards(faces)
+
+
+## Sends off every card that came to the deck or the pile since the last look.
 func look(s: Dictionary) -> void:
 	var now := places(s)
 	var mixed: bool = s.get("shuffleWave") != _mixed

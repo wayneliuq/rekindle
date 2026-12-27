@@ -1,7 +1,7 @@
 class_name Tester
 extends Control
-## The tester menu: any wave, level, realm, card and purse at a tap. It is in the builds made for testing and never in the App
-## Store's: those are made without the feature "tester" (.github/workflows/testflight.yml), and Apple takes no test build there.
+## The tester menu: any wave, level, realm, card and purse at a tap. Only builds with the feature "tester" have it
+## (.github/workflows/testflight.yml checks which do).
 ## Testing happens on a castle of its own, in files of its own. The player's castle and its copy in iCloud are not touched, and
 ## "Your castle" goes back to them.
 

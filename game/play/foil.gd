@@ -1,7 +1,8 @@
 class_name Foil
 extends Control
 ## The shine on a card, by its rarity: Uncommons a soft metal sheen, Rares a rainbow foil, and Rares that cost 5 or more, or all your
-## mana, a gold sunburst. Every hero has a hologram in splinters. It follows the tilt of the phone and drifts slowly; reduced motion and the battery saver hold it still.
+## mana, a gold sunburst. Every hero has a hologram in splinters. It follows the tilt of the phone and drifts slowly; reduced motion and
+## the battery saver hold it still.
 
 enum { NONE, METAL, RAINBOW, SUNBURST, HOLOGRAM }
 const DRIFT := 0.045  ## bands of light a second
@@ -21,7 +22,7 @@ static func tier(name: String) -> int:
 	return NONE
 
 
-## Moves the light. Called once a frame for all cards.
+## Moves the light, for all cards at once.
 static func tick(dt: float) -> void:
 	if Prefs.v.calm or Prefs.v.saver: return
 	var g := Input.get_gravity() / 9.8

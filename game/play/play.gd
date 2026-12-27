@@ -453,8 +453,7 @@ func refresh() -> void:
 	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused, "call": _call_view(), "waits": Castle.anything_waits(d) }
 	hud.refresh()
 	if not covered():  # what changes behind a page is seen once that closes
-		moves.look(s)  # finds the cards that left where they still lie in the hand
-		hand.set_cards(Hand.faces(s, discarding))
+		moves.deal(s, Hand.faces(s, discarding))
 	if field.chosen and (ended or discarding): _pick_hero(false)
 	elif field.chosen: hero.show_hero(s)
 	_ask_next()
