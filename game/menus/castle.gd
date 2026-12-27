@@ -9,7 +9,10 @@ const TABS := [["home", "Castle", "house"], ["deck", "Deck", "cards"], ["packs",
 
 var play: Control  ## play.gd: the running game, for what reaches past the menus (saving, the next castle, lines on screen)
 var d: Dictionary
-var next: Dictionary  ## a siege as the next castle would start it, so cards show the numbers they will have
+var next: Dictionary:  ## a siege as the next castle would start it, so cards show the numbers they will have
+	get:
+		if next.is_empty(): next = play.new_siege()
+		return next
 var tab := "home"
 var pages := {}
 var pop := Sheet.new()
@@ -24,6 +27,7 @@ var _all := VBoxContainer.new()
 var _view := TextureRect.new()
 var earned := Hall.new()  ## what stands and hangs in the hall
 var _tick := 0.0
+var _touched := false  ## a finger is down
 
 
 func _ready() -> void:
@@ -81,6 +85,7 @@ func close() -> void:
 	pop.close()
 	HeroPage.shut(self)
 	PackOpening.shut(self)
+	pages[tab].leave()
 	visible = false
 	left.emit()
 
@@ -89,17 +94,15 @@ func close() -> void:
 func go(where: String) -> void:
 	HeroPage.shut(self)
 	PackOpening.shut(self)
-	pages.deck._hush()
+	pages[tab].leave()
 	tab = where.get_slice(":", 0)
 	if where.contains(":"): pages[tab].part = where.get_slice(":", 1)
 	pages[tab].enter(self)
-	refresh()
-	_scroll.scroll_vertical = 0
+	refresh(0)
 
 
-## Draws the open page again and stays where it was scrolled to.
-func refresh() -> void:
-	var at := _scroll.scroll_vertical
+## Draws the open page again. It stays where it was scrolled to unless `at` says otherwise.
+func refresh(at := _scroll.scroll_vertical) -> void:
 	for n in [_page, bar, foot]: Look.clear(n)
 	_view.modulate = Color.WHITE if tab == "home" else Color(0.16, 0.19, 0.24)
 	_head()
@@ -114,22 +117,22 @@ func refresh() -> void:
 
 ## After anything that changes cards, skills or research: save, count deeds, and work out the numbers again. Skills, research and
 ## ranks work at once in the siege being fought; a changed deck comes with the next castle.
-func changed() -> void:
+func changed(at := _scroll.scroll_vertical) -> void:
 	Deeds.check_deeds(d)
 	Missions.check(d, null if play.ended else play.s)
 	play.study()
 	play.save()
 	renew()
-	refresh()
+	if not pages[tab].update(self):
+		refresh(at)
+		return
+	_head()
+	_draw_tabs()
 
 
+## The numbers of the next castle may have changed. They are worked out again when something shows them.
 func renew() -> void:
-	next = play.new_siege()
-
-
-func scroll_to(n: Control) -> void:
-	await get_tree().process_frame
-	_scroll.ensure_control_visible(n)
+	next = {}
 
 
 # ---------------- what is open, and what waits there ----------------
@@ -173,8 +176,7 @@ static func anything_waits(dy: Dictionary) -> bool:
 # ---------------- the frame around every page ----------------
 func _head() -> void:
 	Look.clear(_top)
-	if pages[tab].has_method("head"):  # a page with a line of its own at the top
-		pages[tab].head(self, _top)
+	if pages[tab].head(self, _top):
 		_top.add_child(_cross())
 		return
 	if tab == "home": _top.add_child(Parts.middle(Look.gear(pages.home.settings.bind(self))))
@@ -214,36 +216,41 @@ func _draw_tabs() -> void:
 		b.custom_minimum_size.y = 140
 		var v := Parts.column(4)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		var i := Look.icon(t[2], 62)
 		i.size_flags_horizontal = SIZE_SHRINK_CENTER
 		v.add_child(i)
 		var l := Look.label(t[1], 30, Look.GOLD if t[0] == tab else Look.PAPER, Look.bold)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
-		b.add_child(v)
+		Parts.inside(b, v)
 		Look.fill(b, Color(Parts.ON, 0.6) if t[0] == tab else Color.TRANSPARENT, 18)
 		var w := waits(d, t[0])
 		if w: Parts.badge(b, w)
 		_tabs.add_child(Parts.grow(b))
 
 
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT: _touched = ev.pressed
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]: _touched = false  # a call can swallow the end of a touch
+
+
 func _process(dt: float) -> void:
 	if not visible: return
-	if pages[tab].has_method("frame"): pages[tab].frame(dt)
 	_tick += dt
-	if _tick < 0.25: return
+	if _tick < 0.25 or _touched: return  # a button is never swapped under a finger
 	_tick = 0.0
 	pages[tab].tick(self)
 
 
 # ---------------- one card, whole ----------------
-## A card with its ranks, how many are in the deck, and Rank up.
-## One card whole. `among` are the names a swipe goes through.
+## A card with its ranks, how many are in the deck, and Rank up. `among` are the names a swipe goes through.
 func show_card(name: String, among := []) -> void:
 	var m: Dictionary = d.meta
 	var rank := Meta.rank_of(m, name)
-	var own: float = J.nn(m.owned.get(name), 0.0)
+	var own := Meta.owned(m, name)
 	var box := pop.page(true, true, 0.86)
 	var all := J.once(among) if among.has(name) else [name]
 	var cost_of := func(at: int) -> String: return J.s(Cards.ranked_cost(all[at], Meta.rank_of(m, all[at])))
@@ -258,7 +265,7 @@ func show_card(name: String, among := []) -> void:
 			var with: Array = pages.deck.partners(self, name)
 			if with: rows.append(Look.deal(["Goes with this", str(with.size())], func():
 				pop.close()
-				pages.deck.mate = name
+				pages.deck.show_partners(name)
 				go("deck")))
 			for r in rows:
 				r.size_flags_horizontal = SIZE_SHRINK_CENTER

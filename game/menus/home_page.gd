@@ -1,18 +1,9 @@
 class_name HomePage
-extends RefCounted
+extends CastlePage
 ## The castle: its name, what the player can do right now, each one tap away, the realm for the next castle after a fall,
 ## and the way back to the battle.
 
 const PAGES := "https://github.com/wayneliuq/rekindle/blob/main/docs/"  ## what anyone can read about the game
-
-var part := ""
-
-
-func enter(_c: Castle) -> void: pass
-
-
-func tick(_c: Castle) -> void: pass
-
 
 func build(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
@@ -102,10 +93,7 @@ func _now(c: Castle, box: VBoxContainer) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 128
 		var h := Parts.line([Look.icon(w[0], 62), Parts.grow(Look.fit(Look.label(w[1], 40, Look.PAPER, Look.bold), 250.0)), Parts.pill([w[2]])], 16)
-		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		h.offset_left = 22
-		h.offset_right = -20
-		b.add_child(h)
+		Parts.inside(b, h, 22, 20)
 		if row == null or row.get_child_count() == 2:  # two to a row; an odd one gets the whole row
 			row = Parts.line([], 20)
 			box.add_child(row)
@@ -120,10 +108,7 @@ func _level(c: Castle, box: VBoxContainer) -> void:
 	var h := Parts.line([Look.icon("level", 54), Look.label(J.s(d.level), 46, Look.PAPER, Look.bold)], 20)
 	if now.gain: h.add_child(Look.label("+" + J.s(now.gain), 46, Look.GREEN, Look.bold))
 	h.add_child(Parts.middle(Parts.bar(1.0 if now.capped else now.into / now.need)))
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 28
-	h.offset_right = -28
-	b.add_child(h)
+	Parts.inside(b, h, 28)
 	if not Dynasty.can_reincarnate(d):
 		box.add_child(b)
 		return
@@ -165,13 +150,6 @@ func _realms(c: Castle, v: VBoxContainer) -> void:
 	v.add_child(words)
 
 
-func _ask(c: Castle, title: String, words: String, yes: String, act: Callable, color := Look.GOLD) -> void:
-	c.pop.page(true, false, 0.72, false)
-	c.pop.head(title, 80, color)
-	c.pop.say(words, 40)
-	c.pop.row([Look.button("Not now", c.pop.close), Look.button(yes, func(): c.pop.close(); act.call())])
-
-
 func settings(c: Castle) -> void:
 	c.pop.page()
 	c.pop.head("Settings")
@@ -183,7 +161,8 @@ func settings(c: Castle) -> void:
 	for it in [["buzz", "Vibration"], ["numbers", "Damage numbers"], ["calm", "Reduce motion"], ["saver", "Battery saver"]]:
 		box.add_child(Parts.switch_(it[1], Prefs.v[it[0]], func(): Prefs.put(it[0], not Prefs.v[it[0]]); settings(c)))
 	if Cloud.on: c.pop.say("Your castle is saved to iCloud when this device is signed in.", 32, Look.DIM)
-	var erase := Look.button("Erase everything", func(): _ask(c, "Erase everything?", "Your level, cards, Sparks, Shards, research and deeds are deleted for good, on this device and in iCloud.", "Erase", func(): c.close(); c.play.erase(), Look.CORAL))
+	var gone := "Your level, cards, Sparks, Shards, research and deeds are deleted for good, on this device and in iCloud."
+	var erase := Look.button("Erase everything", func(): Parts.ask(c.pop, "Erase everything?", gone, "Erase", func(): c.close(); c.play.erase(), 80, Look.CORAL))
 	erase.add_theme_color_override("font_color", Look.CORAL)
 	var first: bool = c.d.sieges == 0.0 and not Dynasty.LESSONS.all(func(l): return Dynasty.learned(c.d, l))
 	var tutorial := Look.button("Skip tutorial", func(): c.pop.close(); c.play.skip_lessons(); c.renew(); c.refresh()) if first else Look.button("Replay tutorial", func(): c.close(); c.play.replay_lessons())

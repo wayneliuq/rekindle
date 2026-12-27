@@ -1,11 +1,14 @@
 class_name BookPage
-extends RefCounted
+extends CastlePage
 ## The Chronicle: missions, deeds and their rewards, the enemies met, and the story so far.
 
 const GROUP := { "Foes": "Enemies" }
 
-var part := "missions"
 var _open := { "Siege": true }
+
+
+func _init() -> void:
+	part = "missions"
 
 
 func enter(c: Castle) -> void:
@@ -16,7 +19,12 @@ func enter(c: Castle) -> void:
 	for k in Deeds.waiting(c.d): _open[Deeds.DEED[Deeds.parse_key(k).id].group] = true
 
 
-func tick(_c: Castle) -> void: pass
+## New missions come at midnight, also while the page is open.
+func tick(c: Castle) -> void:
+	if part != "missions": return
+	var were := J.json(c.d.missions)
+	Missions.refresh(c.d, _siege(c))
+	if J.json(c.d.missions) != were: c.refresh()
 
 
 func build(c: Castle, box: VBoxContainer) -> void:
