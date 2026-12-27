@@ -15,6 +15,8 @@ const BOSSES := { "Coulter": "Coulter the Ploughman" }  ## drawn under a longer 
 
 static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of all realms
 static var _kept := {}
+static var _not_plain := RegEx.create_from_string("[^a-z0-9]+")
+static var _slugs := {}
 
 
 static func boot() -> void:
@@ -97,8 +99,8 @@ static func _files(piece: Dictionary) -> Array:
 
 
 static func slug(name: String) -> String:
-	var r := RegEx.create_from_string("[^a-z0-9]+")
-	return r.sub(name.to_lower(), "-", true)
+	if not _slugs.has(name): _slugs[name] = _not_plain.sub(name.to_lower(), "-", true)
+	return _slugs[name]
 
 
 ## A fused card looks like the part that leads it, and an evolved one like its base card.

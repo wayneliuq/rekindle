@@ -11,10 +11,13 @@ const DOCK := 790.0  ## height of the part below the map
 var s: Dictionary
 var d: Dictionary
 var field: Field
-var view := {}  ## what play.gd adds: speed, paused, call (big, kind), slow
+var view := {}  ## what play.gd adds: speed, paused, over, place, waits, call (kind, big, pulse, early)
 var _zones: Array = []
 var coming := { "deck": 0, "pile": 0 }  ## cards still flying to these counters (card_moves.gd)
 var _held := ""
+var _xp := {}  ## Dynasty.level_preview with what this siege has earned
+var _goals := []  ## how far each daily mission is, from 0 to 1
+var _next := []  ## the next waves, in words
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
 var _time := 0.0
@@ -29,16 +32,20 @@ func glow(what: String) -> void:
 	_lit[what] = 1.0
 
 
+## Everything here that takes some working out: ten times a second is enough for it.
 func refresh() -> void:
 	for key in ["mana", "aff"]:
 		if _was.get(key, s[key]) < s[key]: glow(key)
 		_was[key] = s[key]
+	_xp = Dynasty.level_preview(d, d.xp + (0.0 if view.over else s.xp))
+	_goals = d.missions.daily.map(func(m): return Missions.have(d, m, s) / Missions.MISSION[m.id].n if m else 0.0) if Missions.is_open(d) else []
+	_next = _next_waves()
 	queue_redraw()
 
 
 func _process(dt: float) -> void:
 	_time += dt
-	if s.is_empty(): return
+	if s.is_empty() or not is_visible_in_tree(): return
 	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
 	_done = lerpf(_done, Siege.road_done(s), minf(1.0, dt * 8.0))
 	queue_redraw()
@@ -112,8 +119,7 @@ func _top() -> void:
 	_missions(Vector2(Look.EDGE, y + 38))
 	x -= 24.0
 	var live := 0.0 if view.over else 1.0  # once the castle falls, its gains are already in the dynasty
-	var xp: Dictionary = Dynasty.level_preview(d, d.xp + s.xp * live)
-	var level := J.s(d.level) + (" +" + J.s(xp.gain) if xp.gain else "")
+	var level := J.s(d.level) + (" +" + J.s(_xp.gain) if _xp.gain else "")
 	for c in [["sparks", "embers", Look.short(d.embers + s.embers * live)], ["level", "level", level]]:
 		var w := 60.0 + Look.bold.get_string_size(c[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
 		x -= w
@@ -121,7 +127,7 @@ func _top() -> void:
 		_t(Vector2(x + 52, y + 4), c[2], 42)
 		if c[0] == "level":
 			draw_rect(Rect2(x, y + 20, w - 10, 7), Color(Look.SLATE, 0.9))
-			draw_rect(Rect2(x, y + 20, (w - 10) * (1.0 if xp.capped else clampf(xp.into / xp.need, 0, 1)), 7), Look.GREEN)
+			draw_rect(Rect2(x, y + 20, (w - 10) * (1.0 if _xp.capped else clampf(_xp.into / _xp.need, 0, 1)), 7), Look.GREEN)
 		_put(Rect2(x - 12, y - 66, w + 20, 116), c[0])
 		x -= 26.0
 	var fs := 58
@@ -132,21 +138,21 @@ func _top() -> void:
 		if Siege.big(e):
 			var r := Rect2(170, 300, size.x - 340, 26)
 			_t(Vector2(size.x * 0.5, 288), Siege.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
-			draw_style_box(Look.box(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
-			draw_style_box(Look.box(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * field.foes.health(e)), r.size.y)))
+			draw_style_box(Look.flat(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
+			draw_style_box(Look.flat(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * field.foes.health(e)), r.size.y)))
 			break
 
 
 ## How far the three daily missions are. Green = done.
 func _missions(at: Vector2) -> void:
-	if not Missions.is_open(d): return
+	if _goals.is_empty(): return
 	for i in 3:
 		var m = d.missions.daily[i]
 		var r := Rect2(at + Vector2(i * 62, 0), Vector2(52, 14))
-		draw_style_box(Look.box(Color(Look.INK, 0.8), Color(Look.BRONZE, 0.8 if m else 0.3), 2, 7), r)
+		draw_style_box(Look.flat(Color(Look.INK, 0.8), Color(Look.BRONZE, 0.8 if m else 0.3), 2, 7), r)
 		if not m: continue
-		var part: float = Missions.have(d, m, s) / Missions.MISSION[m.id].n
-		if part > 0.0: draw_style_box(Look.box(Look.GREEN if m.done >= 0.0 else Look.GOLD, Color.TRANSPARENT, 0, 5), Rect2(r.position + Vector2(3, 3), Vector2(maxf(10.0, 46.0 * part), 8)))
+		var part: float = _goals[i]
+		if part > 0.0: draw_style_box(Look.flat(Look.GREEN if m.done >= 0.0 else Look.GOLD, Color.TRANSPARENT, 0, 5), Rect2(r.position + Vector2(3, 3), Vector2(maxf(10.0, 46.0 * part), 8)))
 	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "missions")
 
 
@@ -156,7 +162,7 @@ func _side() -> void:
 	var y := 640.0
 	for b in [["speed", "×" + str(view.speed), view.speed > 1], ["auto", "Auto", d.autoplay], ["pause", "", view.paused]]:
 		var r := Rect2(x, y, 94, 94)
-		draw_style_box(Look.box(Color(Look.INK, 0.72), Look.GOLD if b[2] else Color.TRANSPARENT, 4 if b[2] else 0, 47), r)
+		draw_style_box(Look.flat(Color(Look.INK, 0.72), Look.GOLD if b[2] else Color.TRANSPARENT, 4 if b[2] else 0, 47), r)
 		var c := Look.GOLD if b[2] else Look.PAPER
 		if b[0] != "pause": _t(r.get_center() + Vector2(0, 12), b[1], 38 if b[0] == "speed" else 30, c, null, 1)
 		elif view.paused: draw_colored_polygon(PackedVector2Array([r.get_center() + Vector2(-12, -20), r.get_center() + Vector2(22, 0), r.get_center() + Vector2(-12, 20)]), c)
@@ -168,7 +174,7 @@ func _side() -> void:
 	if s.get("omen"):
 		var r := Rect2(24, y, 104, 94)
 		var n := Omens.count(s)
-		draw_style_box(Look.box(Look.INK, Look.GOLD, 4 if n in ["1", "0s"] else 3, 14), r.grow(3))
+		draw_style_box(Look.flat(Look.INK, Look.GOLD, 4 if n in ["1", "0s"] else 3, 14), r.grow(3))
 		_i("omen-" + s.omen, r.position + Vector2(20 if n == "" else 4, 14), 64)
 		if n: _t(r.position + Vector2(82, 60), n.trim_suffix("s"), 40, Look.GOLD if n in ["1", "0s"] else Look.PAPER, null, 1)
 		_put(r.grow(8), "omen")
@@ -176,9 +182,9 @@ func _side() -> void:
 	for l in s.lasting:
 		var r := Rect2(24, y, 104, 94)
 		var pic := Art.card(l.name)
-		draw_style_box(Look.box(Look.INK, Look.SEA, 3, 14), r.grow(3))
+		draw_style_box(Look.flat(Look.INK, Look.SEA, 3, 14), r.grow(3))
 		if pic: draw_texture_rect(pic, r, false)
-		draw_style_box(Look.box(Color(Look.INK, 0.85), Color.TRANSPARENT, 0, 10), Rect2(r.position + Vector2(26, 56), Vector2(78, 38)))
+		draw_style_box(Look.flat(Color(Look.INK, 0.85), Color.TRANSPARENT, 0, 10), Rect2(r.position + Vector2(26, 56), Vector2(78, 38)))
 		_i("timer", r.position + Vector2(30, 60), 30)
 		_t(r.position + Vector2(66, 87), J.s(Siege.waves_left(s, l)), 32)
 		_put(r.grow(8), "lasting:" + l.name)
@@ -195,10 +201,10 @@ func _dock() -> void:
 	# health
 	var r := Rect2(Look.EDGE + 58, y + 26, size.x - Look.EDGE * 2 - 58, 46)
 	_i("health", Vector2(Look.EDGE, y + 24), 50)
-	draw_style_box(Look.box(Color("0a1016"), Color(Look.BRONZE, 0.8), 3, 14), r.grow(4))
+	draw_style_box(Look.flat(Color("0a1016"), Color(Look.BRONZE, 0.8), 3, 14), r.grow(4))
 	var part := clampf(s.fort.hp / s.fort.max, 0.0, 1.0)
-	if part > 0.0: draw_style_box(Look.box(Color("4fae78") if part > 0.35 else Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
-	if s.fort.shield > 0.0: draw_style_box(Look.box(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
+	if part > 0.0: draw_style_box(Look.flat(Color("4fae78") if part > 0.35 else Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
+	if s.fort.shield > 0.0: draw_style_box(Look.flat(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
 	_t(r.get_center() + Vector2(0, 13), "%s / %s" % [Look.short(s.fort.hp), Look.short(s.fort.max)], 36, Color.WHITE, null, 1)
 	_put(Rect2(0, y + 10, size.x, 76), "health")
 	var right := size.x - Look.EDGE
@@ -209,13 +215,14 @@ func _dock() -> void:
 	_call(Rect2(size.x - Look.EDGE - 470, y + 190, 470, 142))
 
 
-## The next waves: what is special about each. Orange means one of your Traps is strong against it.
-func _waves(y: float, right: float) -> void:
+## What is special about each of the next waves: its number, the words, and their colour. Orange means one of your Traps is strong
+## against it.
+func _next_waves() -> Array:
 	var have := {}
 	for f in s.back:
 		if f != null: have[Siege.sign_of(s, f.card.name)] = true
 	for c in s.hand: have[Siege.sign_of(s, c.name)] = true
-	var x := Look.EDGE
+	var out := []
 	for n in int(Num.N.previewWaves):
 		var p: Dictionary = Siege.preview_wave(s, n)
 		var bits := []
@@ -231,12 +238,21 @@ func _waves(y: float, right: float) -> void:
 		var color := Look.PAPER if n == 0 else Look.DIM
 		if bits.any(func(b): return b[1]): color = Color("ffa24a")
 		elif p.boss: color = Look.CORAL
-		var lead := J.s(p.w)
+		out.append([J.s(p.w), words, color, n == 0])
+	return out
+
+
+func _waves(y: float, right: float) -> void:
+	var x := Look.EDGE
+	for wave in _next:
+		var lead: String = wave[0]
+		var words: String = wave[1]
+		var now: bool = wave[3]
 		var w := Look.bold.get_string_size(lead, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + Look.text.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 44
 		if x + w > right: break
-		draw_style_box(Look.box(Color(Look.SLATE, 0.75 if n == 0 else 0.4), Color.TRANSPARENT, 0, 14), Rect2(x, y, w, 54))
-		var lw := _t(Vector2(x + 14, y + 38), lead, 30, Look.GOLD if n == 0 else Look.DIM)
-		_t(Vector2(x + 28 + lw, y + 38), words, 30, color, Look.text)
+		draw_style_box(Look.flat(Color(Look.SLATE, 0.75 if now else 0.4), Color.TRANSPARENT, 0, 14), Rect2(x, y, w, 54))
+		var lw := _t(Vector2(x + 14, y + 38), lead, 30, Look.GOLD if now else Look.DIM)
+		_t(Vector2(x + 28 + lw, y + 38), words, 30, wave[2], Look.text)
 		x += w + 12
 	_put(Rect2(0, y - 16, right, 82), "next")
 
@@ -248,7 +264,7 @@ func _dare(r: Rect2) -> void:
 	var fill := Color("c8553c") if on else Look.SLATE
 	if not can: fill = Color(Look.SLATE, 0.35)
 	elif _held == "dare": fill = fill.darkened(0.18)
-	draw_style_box(Look.box(fill, Look.GOLD if on else Color.TRANSPARENT, 4 if on else 0, 22), r)
+	draw_style_box(Look.flat(fill, Look.GOLD if on else Color.TRANSPARENT, 4 if on else 0, 22), r)
 	var words := "Dared" if on else "Dare"
 	var wide := 58.0 + Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
 	var at := r.get_center() - Vector2(wide * 0.5, 0)
@@ -306,7 +322,7 @@ func _mana(at: Vector2) -> void:
 		_put(Rect2(x - 8, y - 8, 96, 84), "relics")
 		x += 96
 	if s.sp.picks:
-		draw_style_box(Look.box(Color(Look.GOLD, 0.25 + 0.15 * sin(_time * 4.0)), Look.GOLD, 3, 16), Rect2(x - 6, y - 2, 68, 68))
+		draw_style_box(Look.flat(Color(Look.GOLD, 0.25 + 0.15 * sin(_time * 4.0)), Look.GOLD, 3, 16), Rect2(x - 6, y - 2, 68, 68))
 		_i("spoils", Vector2(x, y + 4), 56)
 		_put(Rect2(x - 8, y - 8, 76, 84), "bonus")
 

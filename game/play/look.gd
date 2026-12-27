@@ -21,6 +21,7 @@ const TYPE_COLOR := { "Turret": Color("e8b65a"), "Equip": Color("d99a66"), "Trap
 static var title: Font
 static var text: Font
 static var bold: Font
+static var _flat := {}
 static var _word_at := -1  ## the frame in which a keyword was tapped
 
 
@@ -75,6 +76,15 @@ static func box(fill: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20
 	b.set_content_margin_all(pad)
 	b.anti_aliasing_size = 1.5
 	return b
+
+
+## The same for drawing with draw_style_box: made once for each look, and shared, so never change it.
+static func flat(fill: Color, edge := Color.TRANSPARENT, width := 0, round_ := 20) -> StyleBoxFlat:
+	var key := [fill, edge, width, round_]
+	if not _flat.has(key):
+		if _flat.size() > 300: _flat.clear()  # looks that glide from one to another
+		_flat[key] = box(fill, edge, width, round_)
+	return _flat[key]
 
 
 static func label(words: String, size := 38, color := PAPER, font: Font = null) -> Label:

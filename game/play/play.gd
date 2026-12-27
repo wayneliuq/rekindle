@@ -14,6 +14,7 @@ var discarding := false
 var _rate := 1.0
 var _acc := 0.0
 var _hud_t := 0.0
+var _looks := 0
 var _save_t := 0.0
 var _pass_t := 0.0
 var _store_t := 0.0
@@ -73,6 +74,7 @@ func _ready() -> void:
 	hand.dragged.connect(drag.move)
 	hand.dropped.connect(drag.drop)
 	sheet.closed.connect(_on_closed)
+	castle.visibility_changed.connect(_curtain)
 	hero.closed.connect(_pick_hero.bind(false))
 	hero.freed.connect(func(): Heroes.roam(s); refresh())
 	hero.asked.connect(_explain_power)
@@ -320,6 +322,16 @@ func front() -> Control:
 	return null
 
 
+## Nothing of the battle is drawn while the castle's menus hide all of it.
+func _curtain() -> void:
+	var open := not castle.visible or castle.modulate.a < 1.0
+	if field.visible == open: return
+	field.visible = open
+	hud.visible = open
+	hand.visible = open and not field.chosen
+	if open: _hud_t = 1.0  # the counters tell at once what changed meanwhile
+
+
 func covered() -> bool:
 	return front() != null
 
@@ -361,6 +373,7 @@ func _eat(ev: Dictionary) -> void:
 func _process(real: float) -> void:
 	real = minf(real, 0.25)
 	Foil.tick(real)
+	_curtain()
 	var slow := drag.on()
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
@@ -389,7 +402,11 @@ func _process(real: float) -> void:
 		if not ended:
 			Dynasty.note_cleared(d, Siege.cleared_wave(s), s.bossKills.has(Siege.REALM_BOSS[s.realm]))
 			for m in Prizes.reach(d, s): flash(OmenPage.title(m), "Won under %s" % Omens.NAME[s.omen], Look.GOLD)
-		refresh()
+		_looks = (_looks + 1) % 10
+		if _looks and covered():  # behind a page the counters are looked at once a second
+			_ask_next()
+			guide.refresh()
+		else: refresh()
 	if s.fort.hp < _fort: Sound.play("hurt")
 	_fort = s.fort.hp
 	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else TUNE[s.realm])
@@ -583,7 +600,7 @@ func _on_hero(at: Vector2) -> bool:
 func _pick_hero(on: bool) -> void:
 	field.chosen = on
 	field.picked = -1
-	hand.visible = not on
+	hand.visible = field.visible and not on
 	if on: Dynasty.learn(d, "hero")
 	hero.show_hero(s if on else {})
 	if on: Sound.play("tap")

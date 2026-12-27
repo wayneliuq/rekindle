@@ -47,7 +47,6 @@ var _sea: ShaderMaterial  ## moves the water of realm 1's map
 var _high: Image  ## how high the ground is at each point of the map
 var _hedge := Vector2(-1, 0)  ## your hedge, and since when it grows
 static var _light: GradientTexture2D
-static var _strip_box: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -541,18 +540,13 @@ func row(at: Vector2, parts: Array) -> void:
 	var w := 14.0
 	for p in parts: w += 36.0 + Look.bold.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 12.0
 	var x := at.x - w * 0.5
-	over.draw_style_box(_strip(), Rect2(x, at.y - 21, w, 42))
+	over.draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.78), Color.TRANSPARENT, 0, 12), Rect2(x, at.y - 21, w, 42))
 	x += 9.0
 	for p in parts:
 		over.draw_texture_rect(Art.icon(p[0]), Rect2(x, at.y - 16, 32, 32), false)
 		x += 36.0
 		over.draw_string(Look.bold, Vector2(x, at.y + 11), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, p[2] if p.size() > 2 else Look.PAPER)
 		x += Look.bold.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 12.0
-
-
-static func _strip() -> StyleBoxFlat:
-	if _strip_box == null: _strip_box = Look.box(Color(0.04, 0.08, 0.12, 0.78), Color.TRANSPARENT, 0, 12)
-	return _strip_box
 
 
 func text(at: Vector2, words: String, size_: int, color: Color) -> void:
