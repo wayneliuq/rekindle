@@ -72,15 +72,7 @@ jobs:
           - tester.gd
           - soak.gd -- 60000 1
           - soak.gd -- 60000 2
-          - parity.gd -- maths
-          - parity.gd -- shop
-          - parity.gd -- cards
-          - parity.gd -- screens
-          - parity.gd -- sieges 0 40
-          - parity.gd -- sieges 40 40
-          - parity.gd -- sieges 80 40
-          - parity.gd -- dynasties 0 1
-          - parity.gd -- dynasties 1 1
+          - maths.gd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - *imported

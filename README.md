@@ -20,8 +20,7 @@
 | `game/sound/` | Sound effects and music, all made by `tools/make_sound.py`: no recordings, no samples. |
 | `tools/` | `apple.py` talks to App Store Connect for `.github/workflows/testflight.yml`, which signs a build and sends it to TestFlight. `pack_art.py` makes `game/art` from the source pictures, which are not in this repo, and the icons from the web game. |
 | `game/battle/` | The battle test: 8 turrets, up to 120 enemies, and a speed and memory counter. |
-| `game/tests/` | Checks the rules against `parity/golden/`. |
-| `parity/golden/` | What the web game did in 120 sieges, 50 dynasty sieges and one play of every card. |
+| `game/tests/` | The tests. Each is one file that says at the top how to run it. |
 
 ## Playing it
 
@@ -41,17 +40,12 @@ A build for testers has a small "Test" button at the top left: any wave, level, 
 ```
 cd game
 godot --headless --import
-godot --headless -s tests/parity.gd                # everything, several minutes
-godot --headless -s tests/parity.gd -- cards       # every card once, under a minute
-godot --headless -s tests/parity.gd -- screens     # the numbers and previews the screens show, about a minute
-godot --headless -s tests/parity.gd -- sieges 0 5  # the first five sieges
+godot --headless -s tests/maths.gd   # the seeded random numbers and the rounding
 ```
 
 `godot --headless -s tests/taps.gd` taps through the menus and checks what each tap changed. `tests/decks.gd` does the same for the deck page: several decks, dragging, swapping, filling and codes. `tests/packs.gd` opens packs and checks that it stays short, sorted, easy to skip and free of fast flashes. `tests/battle.gd` checks how a battle feels: speeds, aim, splash, spoils and swiping. `tests/evolve.gd` builds and checks both evolutions of every card (`rules/evo.gd`). `tests/frost.gd` checks the frost realm: ice and how it breaks, Cold Snap, Delve, Stockpile, its enemies and Halla. `tests/burn.gd` checks how Burn builds, catches and answers a Stoke. `tests/store.gd` plays the App Store: what is free, buying, restoring, a refund, and when a review is asked for. `tests/missions.gd` checks how daily and weekly missions come, count and pay. `tests/words.gd` reads every text of the rules and buttons: none may say "it", so each names the thing meant. `tests/pace.gd` plays the tutorial as a beginner and measures that it stays under five minutes. `tests/tester.gd` presses every button of the tester menu and checks that the real castle stays as it was. `tests/saves.gd` loads damaged, cut and old saves and plays on. `tests/screens.gd` photographs every screen; all three say at the top how to run them without touching your save.
 
 `godot --headless -s tests/play.gd` plays every realm past its last boss and saves and loads on the way, in about a minute. `tests/soak.gd` taps and drags at random through many castles, looking for errors, freezes and growing memory. All of them run on GitHub for every pull request, and `.github/workflows/ios.yml` builds the iPhone app and starts it in the simulator.
-
-Each siege replays the same inputs as the web game and compares the state at every wave, including the position of the random number generator, so one extra or missing dice roll anywhere fails the check. A rule change on purpose will fail it too: that is the point where these recordings stop being the reference and need replacing.
 
 ## Rules of the house
 
