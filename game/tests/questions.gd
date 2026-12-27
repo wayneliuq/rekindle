@@ -97,6 +97,7 @@ func _run() -> void:
 	await lessons()
 	pictures()
 	await reading()
+	hanging()
 	ok("a million is a million", Look.short(999950.0) == "1.0M" and Look.short(999.6) == "1.0k" and Look.short(999.4) == "999" and Look.short(12345.0) == "12k")
 	print("questions: %d WRONG" % bad)
 	quit(1 if bad else 0)
@@ -295,3 +296,20 @@ func reading() -> void:
 func shut() -> void:
 	play.s.erase("askOmen")
 	for m in [play.sheet, play.tip]: m.close()
+
+
+## GDScript gives an `else` to the last `if` of the line above, however far to the left it stands: `if a: if b: x`, then `else`, is never
+## what was meant.
+func hanging() -> void:
+	var two := RegEx.create_from_string("^(\\t*)(?:if|elif|else)\\b[^#]*: if [^#]*: ")
+	var other := RegEx.create_from_string("^(\\t*)(?:elif|else)\\b")
+	var found := []
+	for folder in ["rules", "play", "menus", "menus/opening"]:
+		for file in DirAccess.get_files_at("res://" + folder):
+			if not file.ends_with(".gd"): continue
+			var lines := FileAccess.get_file_as_string("res://%s/%s" % [folder, file]).split("\n")
+			for i in lines.size() - 1:
+				var a := two.search(lines[i])
+				var b := other.search(lines[i + 1])
+				if a and b and a.get_string(1) == b.get_string(1): found.append("%s:%d" % [file, i + 1])
+	ok("no else hangs on the wrong if %s" % [found], found.is_empty())
