@@ -196,6 +196,12 @@ static func waves(n: float) -> String:
 	return "∞" if n > Imbue.FOREVER * 0.5 else J.s(n)
 
 
+## What a relic does, its cost in red. `links` makes its keywords stand out.
+static func relic(id: String, size := 38, links := true) -> String:
+	var h: Dictionary = Spoils.HEIR[id]
+	return (rules(h.text, size) if links else icons(h.text, size)) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else "")
+
+
 ## The pills a card carries in this siege: what spoils did to it.
 static func spoiled(s: Dictionary, name: String, c := {}) -> Array:
 	return (["Imbued"] if c.get("imb") else []) + (["Borrowed"] if s.sp.borrowed.has(name) else []) + (["Tempered"] if s.sp.tempered.has(name) else [])

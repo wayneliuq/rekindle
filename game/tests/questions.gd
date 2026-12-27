@@ -77,7 +77,7 @@ func quiet() -> void:
 	play.s.aheadTo = 1.0
 	play.s.sp.picks.clear()
 	for m in [play.sheet, play.tip]: m.close()
-	play._banner_until = 0.0
+	play.crier._until = 0.0
 
 
 func _run() -> void:
@@ -207,8 +207,8 @@ func order() -> void:
 	for i in 3:
 		if i == 2: Spoils.offer_spoils(s, "boss", 10.0, "Skerrow")
 		s.mana = 20.0
-		play._drag = s.hand[0].uid
-		play._on_drop(play.field.pad_px(pad))
+		play.drag.uid = s.hand[0].uid
+		play.drag.drop(play.field.pad_px(pad))
 	await wait()
 	ok("two questions at once: how to evolve comes first", shows("Archer Loft evolves"))
 	play.sheet.close()

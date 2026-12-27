@@ -113,8 +113,8 @@ func _switch() -> void:
 	sheet.close()
 	for m in [play.sheet, play.tip]: m.close()
 	if play.castle.visible: play.castle.close()
-	play._drop_drag()
-	play._news.clear()
+	play.drag.cancel()
+	play.crier.forget_news()
 	play.paused = false
 	play._load()
 	play.start_siege(true)
@@ -130,18 +130,18 @@ func flash_(big: String, small := "") -> void:
 func open() -> void:
 	if not allowed: return
 	Sound.play("tap")
-	play._drop_drag()
+	play.drag.cancel()
 	_draw_page()
 	play.refresh()  # a tutorial step makes room
 
 
 func _draw_page() -> void:
-	var at: int = sheet._scroll.scroll_vertical if sheet.visible else 0
+	var at: int = sheet.scrolled()
 	sheet.page()
 	if on: _tools()
 	else: _start()
 	await get_tree().process_frame
-	sheet._scroll.scroll_vertical = at
+	sheet.scroll_to(at)
 
 
 func _start() -> void:

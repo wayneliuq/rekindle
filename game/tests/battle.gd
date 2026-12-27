@@ -413,8 +413,8 @@ func evolves() -> void:
 	s.hand = [Siege.inst(s, "Spray Tower")]
 	s.mana = 20.0
 	play.sheet.close()
-	play._drag = s.hand[0].uid
-	play._on_drop(play.field.pad_px(pad))
+	play.drag.uid = s.hand[0].uid
+	play.drag.drop(play.field.pad_px(pad))
 	await process_frame
 	var offers := func() -> Array: return play.sheet.find_children("*", "Label", true, false).map(func(l): return l.text)
 	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Maelstrom") and offers.call().has("Kraken's Grasp"))

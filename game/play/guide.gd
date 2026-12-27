@@ -170,7 +170,7 @@ func refresh() -> void:
 		next = _view(step)
 		name_ = step
 		if next.is_empty() and _look_away(): return
-	if free and next.is_empty() and _rest <= 0.0 and play._drag < 0.0 and Time.get_ticks_msec() > play._banner_until:
+	if free and next.is_empty() and _rest <= 0.0 and not play.drag.on() and not play.crier.busy():
 		for n in STEPS:
 			next = _view(n)
 			name_ = n
@@ -191,7 +191,7 @@ func refresh() -> void:
 
 ## While a card is in the player's hand the step stays, whatever the card.
 func _look_away() -> bool:
-	return play._drag >= 0.0 and not view.is_empty()
+	return play.drag.on() and not view.is_empty()
 
 
 func _dress() -> void:
@@ -336,7 +336,7 @@ func _process(dt: float) -> void:
 		play.write()
 		return refresh()
 	modulate.a = minf(1.0, _age * 5.0)
-	var dragging: bool = play._drag >= 0.0
+	var dragging: bool = play.drag.on()
 	var holes := _holes()
 	_shade.visible = view.hold
 	if view.hold:
@@ -365,7 +365,7 @@ func _process(dt: float) -> void:
 
 ## What stays bright: without the card's place in the hand once the card has left it.
 func _holes() -> Array:
-	return view.holes.slice(0, 1) if view.has("card") and play._drag >= 0.0 else view.holes
+	return view.holes.slice(0, 1) if view.has("card") and play.drag.on() else view.holes
 
 
 ## The finger takes the card to its place, or presses what is to be pressed.

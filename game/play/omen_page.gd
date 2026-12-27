@@ -11,7 +11,7 @@ static func show(play: Control) -> void:
 # ---------------- which Omen ----------------
 static func _choose(play: Control, on: String) -> void:
 	var d: Dictionary = play.d
-	var at: float = play.sheet._scroll.scroll_vertical if play.sheet.visible else 0.0
+	var at: int = play.sheet.scrolled()
 	var ids := Prizes.offer(d, play._deck(), Dynasty.hero_arrived(d))
 	var box: VBoxContainer = play.sheet.page(false)
 	play.sheet.head("Choose an Omen", 80)
@@ -33,7 +33,7 @@ static func _choose(play: Control, on: String) -> void:
 	var go := Look.button("Begin", play.begin.bind(on), true)
 	play.sheet.row([Look.button("Change deck", play.castle.open.bind("deck")), Look.button("No Omen", play.begin.bind(""))])
 	play.sheet.act(Look.off(go, on == ""))
-	play.sheet._scroll.set_deferred("scroll_vertical", at)
+	play.sheet.scroll_to(at)
 
 
 ## The five marks of an Omen: the wave to clear and what it wins. Those that are won glow.
@@ -110,16 +110,12 @@ static func _look(play: Control, id: String, on: String) -> void:
 	play.tip.page()
 	play.tip.pic(Art.spoil("relic", id), 260)
 	play.tip.head(h.name, 72)
-	play.tip.say(_text(h), 40)
+	play.tip.say(Words.relic(id, 38, false), 40)
 	if d.omens.relics.size() <= Prizes.CARRY: return
 	if d.omens.carry.has(id): play.tip.say("Comes along into the next siege.", 38, Look.DIM)
 	else:
 		play.tip.say("%s stays at home then." % Spoils.HEIR[d.omens.carry[0]].name, 38, Look.DIM)
 		play.tip.act(Look.button("Take along", func(): Prizes.swap(d, id); play.tip.close(); _choose(play, on)))
-
-
-static func _text(h: Dictionary) -> String:
-	return Words.icons(h.text, 38) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else "")
 
 
 static func _relic(play: Control) -> void:
@@ -128,4 +124,4 @@ static func _relic(play: Control) -> void:
 	play.sheet.say("The relic comes along into every siege until you reincarnate.", 38, Look.DIM)
 	for id in Prizes.relic_offer(play.d):
 		var h: Dictionary = Spoils.HEIR[id]
-		play.sheet.offer(Art.spoil("relic", id), h.name, "", _text(h), [], func(): Prizes.take_relic(play.d, id); play.save(); OmenPage.show(play))
+		play.sheet.offer(Art.spoil("relic", id), h.name, "", Words.relic(id, 38, false), [], func(): Prizes.take_relic(play.d, id); play.save(); OmenPage.show(play))

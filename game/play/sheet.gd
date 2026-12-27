@@ -70,6 +70,15 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	return _box
 
 
+## How far the open page is scrolled. A page that is built again after a tap goes back there with scroll_to().
+func scrolled() -> int:
+	return _scroll.scroll_vertical if visible else 0
+
+
+func scroll_to(y: int) -> void:
+	_scroll.set_deferred("scroll_vertical", y)
+
+
 func _process(_dt: float) -> void:
 	if visible: _fit()
 
@@ -204,13 +213,8 @@ func beside(face: Variant, bb: String, size_ := 38, n := 150.0) -> void:
 
 
 static func _picture(t: Texture2D, room: Vector2) -> TextureRect:
-	var r := TextureRect.new()
-	r.texture = t
-	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	r.custom_minimum_size = room
+	var r := Look.picture(t, room)
 	r.size_flags_vertical = SIZE_SHRINK_CENTER
-	r.mouse_filter = MOUSE_FILTER_IGNORE
 	return r
 
 
@@ -252,8 +256,7 @@ func tags(list: Array, tapped: Callable) -> void:
 
 ## A choice that shows its whole effect: picture (or any piece of the screen, such as a small card), name, pills that say what it is, its kind, numbers and text.
 func offer(face: Variant, name_: String, kind: String, bb: String, chips: Array, press: Callable, tapped := Callable(), off := false, tags_ := []) -> Button:
-	var word := [-1]  # when a keyword was tapped: that tap also reaches the button, and must not choose
-	var b := Look.button("", func(): if word[0] != Engine.get_process_frames(): press.call())
+	var b := Look.button("", Look.not_on_word(press))
 	b.disabled = off
 	b.mouse_filter = MOUSE_FILTER_PASS
 	var m := MarginContainer.new()
@@ -293,7 +296,6 @@ func offer(face: Variant, name_: String, kind: String, bb: String, chips: Array,
 			c.add_child(one)
 		v.add_child(c)
 	var says := Look.rich(bb, 35, Color(Look.PAPER, 0.92), tapped)
-	says.meta_clicked.connect(func(_w): word[0] = Engine.get_process_frames())
 	v.add_child(says)
 	# a button does not grow with what is inside it, so it is told how tall that is
 	var fit := func() -> void: b.custom_minimum_size.y = maxf(150.0, h.get_combined_minimum_size().y + 48.0)

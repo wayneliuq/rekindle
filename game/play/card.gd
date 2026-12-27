@@ -146,20 +146,10 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	var root := Control.new()
 	root.custom_minimum_size = WHOLE * u
 	root.mouse_filter = MOUSE_FILTER_IGNORE
-	var pic := TextureRect.new()
-	pic.texture = Art.card(name)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var pic := Look.picture(Art.card(name), Vector2(752, 676) * u, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 	pic.position = Vector2(110, 110) * u
-	pic.size = Vector2(752, 676) * u
-	pic.mouse_filter = MOUSE_FILTER_IGNORE
 	root.add_child(pic)
-	var frame := TextureRect.new()
-	frame.texture = Art.frame(Cards.look(name))
-	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.size = WHOLE * u
-	frame.mouse_filter = MOUSE_FILTER_IGNORE
-	root.add_child(frame)
+	root.add_child(Look.picture(Art.frame(Cards.look(name)), WHOLE * u, TextureRect.STRETCH_SCALE))
 	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
 	if foil: root.add_child(foil)
 	var put := func(l: Label, r: Rect2) -> void:

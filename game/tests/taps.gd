@@ -167,9 +167,9 @@ func skip() -> void:
 	d.lastFall = { "0": { "wave": 80.0, "level": 24.0 } }
 	play.sheet.close()
 	play.start_siege()
-	play._news.clear()
+	play.crier.forget_news()
 	if play.s.get("askOmen"): play.begin("")
-	play._banner_until = 0
+	play.crier._until = 0
 	play.s.sp.cfg.heirs = Spoils.HEIR.keys()  # every relic is open
 	play.s.sp.picks.clear()
 	var to: float = play.s.aheadTo
@@ -208,7 +208,7 @@ func skip() -> void:
 	if before[2] == null: d.erase("lastFall")
 	else: d.lastFall = before[2]
 	play.start_siege()
-	play._news.clear()
+	play.crier.forget_news()
 	await wait()
 
 

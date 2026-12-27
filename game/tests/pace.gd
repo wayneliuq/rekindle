@@ -36,7 +36,7 @@ func _castle(deal: float) -> void:
 		await process_frame
 		var t := (Engine.get_process_frames() - start) / FPS
 		if t > MOST + 60.0 or play.ended: break
-		play._banner_until = 0  # banners go by the clock on the wall, and this runs faster
+		play.crier._until = 0  # banners go by the clock on the wall, and this runs faster
 		s.fort.hp = s.fort.max  # this player is no good, and the lessons are what is tested, not the castle
 		if play.sheet.visible: play.sheet.close(); s.sp.picks.clear()
 		if play.castle.visible: play.castle.close()

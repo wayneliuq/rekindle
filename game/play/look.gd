@@ -21,6 +21,17 @@ const TYPE_COLOR := { "Turret": Color("e8b65a"), "Equip": Color("d99a66"), "Trap
 static var title: Font
 static var text: Font
 static var bold: Font
+static var _word_at := -1  ## the frame in which a keyword was tapped
+
+
+## By type, cost and name: the order of the hand and of every list of cards.
+static func order(name: String, cost: Variant) -> Array:
+	return [TYPE_ORDER.get(Cards.CARD[name].type, 9), float(cost) if cost is float or cost is int else 99.0, name]
+
+
+static func in_order(names: Array) -> Array:
+	names.sort_custom(func(a, b): return order(a, Cards.CARD[a].cost) < order(b, Cards.CARD[b].cost))
+	return names
 
 
 static func boot() -> void:
@@ -88,9 +99,16 @@ static func rich(bb: String, size := 36, color := PAPER, tapped := Callable()) -
 	r.add_theme_color_override("default_color", color)
 	r.meta_underlined = true
 	r.mouse_filter = Control.MOUSE_FILTER_PASS if tapped.is_valid() else Control.MOUSE_FILTER_IGNORE
-	if tapped.is_valid(): r.meta_clicked.connect(tapped)
+	if tapped.is_valid():
+		r.meta_clicked.connect(func(_word): _word_at = Engine.get_process_frames())
+		r.meta_clicked.connect(tapped)
 	r.text = bb
 	return r
+
+
+## For a button with keywords in its text: a tap on one of them reaches the button too, and must not press it.
+static func not_on_word(press: Callable) -> Callable:
+	return func(): if _word_at != Engine.get_process_frames(): press.call()
 
 
 ## Makes the letters of a label smaller until it fits this width.
@@ -179,13 +197,19 @@ static func gold_box(light := 1.0) -> StyleBoxFlat:
 
 
 static func icon(name: String, size := 48.0) -> TextureRect:
-	var t := TextureRect.new()
-	t.texture = Art.icon(name)
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.custom_minimum_size = Vector2(size, size)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return t
+	return picture(Art.icon(name), Vector2(size, size))
+
+
+## A picture as large as its room.
+static func picture(t: Texture2D, room: Vector2, stretch := TextureRect.STRETCH_KEEP_ASPECT_CENTERED) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = t
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = stretch
+	r.custom_minimum_size = room
+	r.size = room
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
 
 
 ## A finger or the mouse button was lifted on purpose: a touch that iOS takes back (a swipe from the edge) is none.

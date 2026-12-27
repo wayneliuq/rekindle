@@ -58,7 +58,7 @@ static func _relics(play: Control, on: Array) -> void:
 	sheet.say("This siege only.", 40, Look.DIM)
 	var h := _row(sheet, 14)
 	for id in w.relics:
-		h.add_child(_pick(Sheet._picture(Art.spoil("relic", id), Vector2(170, 170)), Vector2(190, 190), id in on, func(): _relics(play, _with(on, id, w.take))))
+		h.add_child(_pick(Look.picture(Art.spoil("relic", id), Vector2(170, 170)), Vector2(190, 190), id in on, func(): _relics(play, _with(on, id, w.take))))
 	var v := Parts.column(18)
 	sheet.add(Parts.plate(v, Color.TRANSPARENT, Color(Look.SLATE, 0.55)))
 	v.add_child(together(on, 330.0))
@@ -66,7 +66,7 @@ static func _relics(play: Control, on: Array) -> void:
 	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(name_)
-	for id in on: v.add_child(Look.rich("[center]%s[/center]" % says(id), 38, Look.PAPER, play.keyword))
+	for id in on: v.add_child(Look.rich("[center]%s[/center]" % Words.relic(id), 38, Look.PAPER, play.keyword))
 	sheet.act(Look.button("Take" if w.take == 1 else "Fuse", func():
 		Imbue.fuse(play.s, on)
 		_done(play), true))
@@ -76,11 +76,6 @@ static func _relics(play: Control, on: Array) -> void:
 static func _with(on: Array, id: Variant, most: int) -> Array:
 	if id in on: return on
 	return (on + [id]).slice(-most)
-
-
-static func says(id: String) -> String:
-	var h: Dictionary = Spoils.HEIR[id]
-	return Words.rules(h.text, 38) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else "")
 
 
 ## Relics as one: their pictures in one glow.
@@ -109,7 +104,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	var sheet: Sheet = play.sheet
 	var name: String = w.cards[at].name
 	var many: int = mini(w.pick, w.cards[at].powers.size())
-	var up: float = sheet._scroll.scroll_vertical if sheet.visible else 0.0
+	var up := sheet.scrolled()
 	sheet.page(false)
 	sheet.head("Imbue a card")
 	sheet.say("This siege only.", 40, Look.DIM)
@@ -128,10 +123,10 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	h = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 34)
 	sheet.add(Parts.plate(h, Color.TRANSPARENT, Color(Look.SLATE, 0.55)))
-	var face := CardFace.small(name, _cost(s, c), Words.chips(s, name, -1.0, c), 250, true)
+	var face := CardFace.small(name, Hand.cost(s, c), Words.chips(s, name, -1.0, c), 250, true)
 	h.add_child(_pick(face, Vector2(262, 357), false, func():
 		play.tip.page(true, true, 0.8)
-		CardFace.page(play.tip, s, [name], 0, func(_i): return name, func(_i): return _cost(s, c), play.keyword, Callable(), func(_i): return c)))
+		CardFace.page(play.tip, s, [name], 0, func(_i): return name, func(_i): return Hand.cost(s, c), play.keyword, Callable(), func(_i): return c)))
 	var v := Parts.column(16)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -158,11 +153,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 		Parts.badge(again, "1 left")
 		sheet.row([again, go])
 	else: sheet.act(go)
-	sheet._scroll.set_deferred("scroll_vertical", up)
-
-
-static func _cost(s: Dictionary, c: Dictionary) -> String:
-	return "X" if Siege.is_x(c) else J.s(Siege.cost_of(s, c))
+	sheet.scroll_to(up)
 
 
 static func _done(play: Control) -> void:
@@ -209,8 +200,7 @@ static func _tile(on: bool, press: Callable) -> Button:
 
 ## One power. A tap on its keyword explains, and chooses nothing.
 static func _power(play: Control, id: String, on: bool, press: Callable) -> Button:
-	var word := [-1]
-	var b := _tile(on, func(): if word[0] != Engine.get_process_frames(): press.call())
+	var b := _tile(on, Look.not_on_word(press))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var h := HBoxContainer.new()
@@ -219,7 +209,6 @@ static func _power(play: Control, id: String, on: bool, press: Callable) -> Butt
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(Look.icon(Imbue.POWER[id][1], 72))
 	var l := Look.rich("[b]%s[/b]" % Words.rules(Imbue.POWER[id][2], 38), 38, Look.PAPER, play.keyword)
-	l.meta_clicked.connect(func(_w): word[0] = Engine.get_process_frames())
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(l)
