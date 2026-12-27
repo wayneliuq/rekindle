@@ -164,7 +164,7 @@ static func _break(s: Dictionary, e: Dictionary) -> void:
 	Hurt.src_uid = 0.0
 	s.srcCard = ""
 	for x in near:
-		if dmg > 0.0: Hurt.damage(s, x, dmg / s.mult)
+		if dmg > 0.0: Hurt.damage(s, x, dmg / Hurt.all_x(s))
 		if not x.dead: Hurt.apply_on(s, x, BREAK_ON, -44.0)
 	s.src = was[0]
 	Hurt.src_uid = was[1]

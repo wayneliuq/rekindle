@@ -72,7 +72,7 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 		var n := float(m.get_string(1).replace(",", ""))
 		var v: float
 		if trap: v = Show.trap_damage(s, name, pad)
-		elif n == Num.N.fountainDmg and J.g(fx, "fountain"): v = n * s.mult
+		elif n == Num.N.fountainDmg and J.g(fx, "fountain"): v = n * Hurt.all_x(s)
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))
 		at = m.get_end()
@@ -165,7 +165,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 		var out := []
 		if not Fx.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Board.arm_of(s, name))))
 		out.append(_chip("timer", waves(n.dur)))
-		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * s.mult)))
+		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * Hurt.all_x(s))))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
 	var pow_: float = Fx.card_pow(s, name) * Show.shown_x(name)

@@ -176,7 +176,7 @@ static func crit_avg(k: Dictionary) -> float:
 
 ## What a tower deals per second to a plain enemy (no statuses, no armour), with everything that scales it.
 static func dps_of(s: Dictionary, k) -> float:
-	return k.shotDmg * k.rate * k.mul * crit_avg(k) * s.mult if k != null else 0.0
+	return k.shotDmg * k.rate * k.mul * crit_avg(k) * Hurt.all_x(s) if k != null else 0.0
 
 
 static func tower_dps(s: Dictionary, i: float) -> float:

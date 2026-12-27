@@ -30,6 +30,7 @@ static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
 	Omens.stamp(s, t)
 	t.lvl += Imbue.levels(c)
 	fit_tower(s, t, c)
+	if Piles.building_ahead(s): t.lvl += Num.N.aheadLevel
 	rehp(s, t)
 	t.hp = t.max
 	return t

@@ -34,11 +34,12 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	c.erase("back")
 	s.plays += 1.0
 	if s.omen: Omens.played(s, c.name)
-	match fx.k:
-		"turret": _play_turret(s, c, fx, target, paid, pow_)
-		"equip": _play_equip(s, c, fx, target, paid)
-		"fort": _play_fort(s, c, fx, target)
-		_: Spells.resolve_spell(s, c, fx, paid, pow_, aim, pick)
+	if kind == "none":
+		Spells.resolve_spell(s, c, fx, paid, pow_, aim, pick)
+	else:
+		var merges := levels_up(s, c.name, target)
+		build(s, c, fx, target, paid)
+		_built(s, fx, target, merges, pow_)
 	Mana.affinity_for(s, c.name)
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
@@ -102,7 +103,33 @@ static func _moved_up(part: Dictionary, hand_ix: float) -> Dictionary:
 	return { "hand": part.hand - 1.0 } if part.get("hand") != null and part.hand > hand_ix else part
 
 
-static func _play_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float, pow_: float) -> void:
+## What a turret, an equip or a Trap makes of the pad it is played on: a level more, or a new building. The previews (Show.after) do
+## the same to a copy, so what they show is what a play does.
+static func build(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
+	match fx.k:
+		"turret": _build_turret(s, c, fx, pad, paid)
+		"equip": _attach(s, c, fx, pad, paid)
+		"fort": _build_fort(s, c, fx, pad)
+
+
+## What the player gets besides the building.
+static func _built(s: Dictionary, fx: Dictionary, pad: float, merges: bool, pow_: float) -> void:
+	if fx.k == "turret":
+		if merges and s.eff.mergeRefund: Mana.gain_mana(s, s.eff.mergeRefund)
+		if not merges:
+			Ledger.note(s.led, "tb")
+			Ledger.note(s.led, "tb:on" if Lane.on_path(s, pad) else "tb:off")
+		if fx.get("onPlay") == "discountMax": for k in ceili(fx.get("discountMaxN", 1.0)): Piles.discount_max(s, k)
+		if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
+	elif fx.k == "equip":
+		Ledger.note(s.led, "eq")
+		Ledger.top(s.led, "mx:eq", s.slots[pad].equips.size() if s.slots[pad] != null else s.back[pad].gear.size())
+		if fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): Piles.discount_rand(s)
+		return
+	Board.note_full(s)
+
+
+static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
 	var meal := _devour(s, pad, c.name, fx) if fx.get("devour") else {}
 	if fx.get("delve"): meal = { "lvl": Frost.delved(s, fx).get("lvl", 0.0), "equips": [] }
 	var old = s.slots[pad]
@@ -110,48 +137,38 @@ static func _play_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: floa
 		Board.level_up(s, old, c, paid)
 		Omens.both_up(s, old, c, paid)
 		Board.note_merge(s, old.lvl, true)
-		if s.eff.mergeRefund: Mana.gain_mana(s, s.eff.mergeRefund)
 	else:
-		_build(s, c, pad, paid, old)
+		_new_turret(s, c, pad, paid, old)
 	if meal: _fed(s, s.slots[pad], meal)
-	Board.note_full(s)
-	if fx.get("onPlay") == "discountMax": for k in ceili(fx.get("discountMaxN", 1.0)): Piles.discount_max(s, k)
-	if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
 
 
 ## A new turret takes the pad; the cards of what stood there go to the discard pile.
-static func _build(s: Dictionary, c: Dictionary, pad: float, paid: float, old) -> void:
+static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, old) -> void:
 	var keep := Board.kept_equips(s, old)
 	if old != null: s.discard.append_array(Piles.home([old.card] + old.equips.filter(func(q): return not J.has(keep, q)) + old.copies))
 	Board.clear_fort(s, pad)
 	var twin := Omens.double(s, c)
 	var t := Board.mk_tower(s, c, paid)
 	s.slots[pad] = t
-	if Piles.building_ahead(s): t.lvl += Num.N.aheadLevel
-	t.equips.append_array(keep)
-	if Piles.building_ahead(s) or keep:
+	if keep:
+		t.equips.append_array(keep)
 		Board.rehp(s, t)
 		t.hp = t.max
 	Board.plant(s, pad)
 	Omens.bring_twin(s, int(pad), twin, paid)
-	Ledger.note(s.led, "tb")
-	Ledger.note(s.led, "tb:on" if Lane.on_path(s, pad) else "tb:off")
 
 
-static func _play_equip(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
+static func _attach(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
 	var t = s.slots[pad]
 	var f = s.back[pad]
 	if t != null: Board.attach(s, t, c, paid)
 	else: Board.attach_trap(s, f, c)
-	Ledger.note(s.led, "eq")
-	Ledger.top(s.led, "mx:eq", t.equips.size() if t != null else f.gear.size())
-	if fx.get("growNow"):  # Root Anchor
-		if t != null: Board.grow_tower(s, t, fx.growNow)
-		else: f.grow = f.get("grow", 0.0) + fx.growNow
-	if fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): Piles.discount_rand(s)
+	if not fx.get("growNow"): return  # Root Anchor
+	if t != null: Board.grow_tower(s, t, fx.growNow)
+	else: f.grow = f.get("grow", 0.0) + fx.growNow
 
 
-static func _play_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float) -> void:
+static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float) -> void:
 	if s.back[pad] != null and s.back[pad].get("under"): Board.clear_tower(s, pad)  # the Trap under a fused turret goes with the turret
 	var old = s.back[pad]
 	if Evo.same(old, c.name):
@@ -170,7 +187,6 @@ static func _play_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float)
 		Ledger.note(s.led, "fb")
 		if not Fx.trap_on(f): Ledger.note(s.led, "trap:set")
 	Imbue.wake(s)
-	Board.note_full(s)
 	Mana.forts_changed(s)
 
 

@@ -352,10 +352,6 @@ static func bring_twin(s: Dictionary, i: int, c: Dictionary, paid: float) -> voi
 	var j := twin_pad(s, Lane.pad_at(s, i), i)
 	if j < 0: return
 	var t := Board.mk_tower(s, c, paid)
-	if Piles.building_ahead(s):
-		t.lvl += Num.N.aheadLevel
-		Board.rehp(s, t)
-		t.hp = t.max
 	t.twin = s.slots[i].uid
 	s.slots[i].twin = t.uid
 	s.slots[j] = t

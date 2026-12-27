@@ -84,6 +84,11 @@ static func freeze_all(s: Dictionary, secs: float) -> void:
 		apply(s, e, "stun", J.rnd(secs / 0.5), -30.0)
 
 
+## What all damage is multiplied by, whoever deals it: the level, and Crown of Thorns (heirloom).
+static func all_x(s: Dictionary) -> float:
+	return s.mult * s.eff.dmgAll
+
+
 ## Hurts an enemy: `extra` multiplies the hit. Returns the damage dealt.
 static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit := false) -> float:
 	if e.get("rope") and not Coldharrow.sharing: return Coldharrow.split(s, e, base, extra, crit)
@@ -97,7 +102,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 		return 0.0
 	var spell: bool = s.src.begins_with("spell:")
 	extra = _hit_mult(s, e, extra)
-	var d: float = base * s.mult * (1.0 + Num.N.affDmg * s.aff if spell else 1.0) * extra
+	var d: float = base * all_x(s) * (1.0 + Num.N.affDmg * s.aff if spell else 1.0) * extra
 	d *= 1.0 + Num.N.soakPer * s.eff.statusPow * stacks(s, e, "soak")
 	if crit: d *= 2.0
 	if not is_finite(d) or d <= 0.0:
@@ -128,7 +133,6 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 static func _hit_mult(s: Dictionary, e: Dictionary, extra: float) -> float:
 	if e.get("foe") and s.eff.dmgVsFoe.get(e.foe): extra *= s.eff.dmgVsFoe[e.foe]  # Foe-sense (Chronicle)
 	if e.swift and s.eff.vsSwift != 1.0: extra *= s.eff.vsSwift  # Gull Feather (heirloom)
-	if s.eff.dmgAll != 1.0: extra *= s.eff.dmgAll  # Crown of Thorns (heirloom)
 	# realms resist an element, mainly on bosses
 	if e.get("boss") and s.srcCard and Cards.element_of(s.srcCard) == J.at(Fx.RESIST, s.realm): extra *= Num.N.realmResist
 	if s.src == "turret" and HeroFights.spotted(s, e): extra *= HeroFights.SPOT

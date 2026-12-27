@@ -151,7 +151,7 @@ static func next_words(id: String, done: float) -> String:
 
 ## The damage of one hit, before anything about the enemy.
 static func attack(s: Dictionary) -> float:
-	return _base(s.heroId) * s.mult * s.eff.heroDmg * (s.heroBoost if s.heroBoostUntil > s.t else 1.0) * gear(s).dmg * Fx.gm(s.hero.get("grow", 0.0)) * (HeroFights.risen(s) if s.heroId == "pell" else 1.0)
+	return _base(s.heroId) * Hurt.all_x(s) * s.eff.heroDmg * (s.heroBoost if s.heroBoostUntil > s.t else 1.0) * gear(s).dmg * Fx.gm(s.hero.get("grow", 0.0)) * (HeroFights.risen(s) if s.heroId == "pell" else 1.0)
 
 
 static func _base(id: String) -> float:
