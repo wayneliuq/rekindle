@@ -1,6 +1,6 @@
 extends "res://tests/kit_app.gd"
 ## Photographs every screen in the states a player meets, and lists each text on it. Needs a window:
-##   godot --path game --resolution 1179x2556 -s "$PWD/tools/gallery/screens.gd" -- /tmp/screens [name...]
+##   godot --path game --resolution 1179x2556 --fixed-fps 60 -s "$PWD/tools/gallery/screens.gd" -- /tmp/screens [name...]
 ## Writes <name>.png per screen and texts.txt.
 
 var to := "/tmp/screens"
@@ -13,6 +13,7 @@ func go() -> void:
 	if args: to = args[0]
 	only = Array(args.slice(1))
 	limit = 3600.0
+	RenderingServer.render_loop_enabled = false  # only what is photographed is drawn: without a graphics chip each picture takes long
 	DirAccess.make_dir_recursive_absolute(to)
 	await start()
 	Prefs.v.calm = true
@@ -286,9 +287,11 @@ func page(what: String, where: String) -> void:
 
 func shot(what: String, top: Node = null) -> void:
 	if only and not what in only: return
+	RenderingServer.render_loop_enabled = true
 	await wait()
 	await seconds(0.2)
 	await photo("%s/%s.png" % [to, what])
+	RenderingServer.render_loop_enabled = false
 	texts += "\n== %s ==\n" % what
 	_read(top if top else play)
 	print(what)
