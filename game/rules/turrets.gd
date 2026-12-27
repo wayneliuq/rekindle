@@ -45,10 +45,10 @@ static func watch_x(s: Dictionary, pad: float) -> float:
 	return x
 
 
-## A built turret's numbers before the enemy it hits: damage of a shot, shots a second, statuses, equips and Neighbours. Null where no
+## A turret's numbers before the enemy it hits: damage of a shot, shots a second, statuses, equips and Neighbours. Null where no
 ## turret stands. `c` is tower_ctx(), for whoever asks for many.
 static func tower_calc(s: Dictionary, i: float, c = null):
-	var tu = J.at(s.slots, i)
+	var tu = Lane.turret_at(s, i)
 	if tu == null: return null
 	var fx := Fx.of(s, tu.card.name)
 	if fx.get("k") != "turret": return null
@@ -87,7 +87,7 @@ static func _wear(s: Dictionary, i: float, k: Dictionary) -> float:
 	for eq in Reach.equips_of(s, i):
 		var q := Fx.of(s, eq.name)
 		if q.get("k") != "equip": continue
-		var x: float = 2.0 if eq.get("built") else eq.get("part", 1.0)  # built into a fused turret: double strength; a part of one, through a Crown Gear
+		var x: float = eq.get("part", 1.0)  # a part of one, through a Crown Gear
 		var part: float = minf(1.0, x)
 		var a := Reach.equip_adds(q, eq.get("pow", 1.0), eq.get("stoke"))
 		dmg += a.dmg + eq.get("bite", 0.0) * x  # Abyssal Harpoon: what it has gained so far
@@ -186,11 +186,10 @@ static func tower_dps(s: Dictionary, i: float) -> float:
 static func run(s: Dictionary, dt: float) -> void:
 	var c := tower_ctx(s)
 	var from: int = s.fx.size()
-	for i in s.slots.size():
+	for on in Lane.turrets(s):
 		Hurt.lands(s, from)  # what the turret before this one did
 		from = s.fx.size()
-		var k = tower_calc(s, i, c)
-		if k != null: _turret_acts(s, i, k, c, dt)
+		_turret_acts(s, on[1], tower_calc(s, on[1], c), c, dt)
 	Hurt.lands(s, from)
 
 
@@ -254,7 +253,6 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 	var glass = J.find(s.lasting, func(l): return Fx.of(s, l.name).get("field", {}).get("hotOn") != null) if tu.get("heat", 0.0) >= Num.N.hotAt else null
 	shot.hotOn = null
 	if glass != null: shot.hotOn = Fx.pow_on(Fx.of(s, glass.name).field.hotOn, glass.pow)
-	if _shot_casts(s, tu, target): return
 	shot.crit = k.critEvery and fmod(tu.shots, k.critEvery) == 0.0
 	# a timed pulse (rank 3 tricks): this shot Splashes or hits several targets, with extra statuses
 	shot.pulse = {}
@@ -279,20 +277,6 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 		return
 	_show_fire(s, i, shot, target)
 	_fire(s, shot, target, foes)
-
-
-## A fused equip casts its spell every few shots. True when that killed the target.
-static func _shot_casts(s: Dictionary, tu: Dictionary, target: Dictionary) -> bool:
-	for q in tu.equips:
-		var cast = Fx.of(s, q.name).get("shotCast")
-		if cast == null or fmod(tu.shots, cast.every) != 0.0: continue
-		var first: bool = tu.get("shotW") != s.wave
-		tu.shotW = s.wave
-		var spell := Fx.of(s, cast.name)
-		var hurts: bool = spell.get("k") == "spell" and (spell.get("dmg") or spell.get("on") != null or spell.get("rain") != null)
-		Spells.small_cast(s, cast.name, cast.pow * Fx.extra(s, q), q.uid, first and not hurts, Lane.ep(s, target))
-		if target.dead: return true
-	return false
 
 
 static func _show_fire(s: Dictionary, i: int, shot: Dictionary, target: Dictionary) -> void:

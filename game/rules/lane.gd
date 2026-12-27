@@ -49,8 +49,13 @@ static func _site(s: Dictionary, i: float) -> Dictionary:
 	return site if site != null else { "pt": { "x": 0.5, "y": 50.0 }, "on": true }
 
 
+## From here on a pad is no pad but one of `s.guests` (Guests).
+const GUEST := 1000
+
+
 static func pad_at(s: Dictionary, i: float) -> Dictionary:
-	return _site(s, i).pt
+	var g = J.at(s.guests, i - GUEST) if i >= GUEST else null
+	return { "x": g.x, "y": g.y } if g != null else _site(s, i).pt
 
 
 ## Is pad i on the path (towers or forts) or beside it (towers only, out of melee reach)?
@@ -63,8 +68,11 @@ static func placed(s: Dictionary, i: float) -> bool:
 	return i >= 0.0 and i < s.padIds.size()
 
 
+## Can this card stand here? A Trap stands on the path, and so does a fused card with a Trap in it; a Monument beside it.
 static func fits(s: Dictionary, name: String, pad: float) -> bool:
-	return Fx.target_kind(name) != "back" or on_path(s, pad) != Fx.is_monument(s, name)
+	if Fx.target_kind(name) not in ["slot", "back"]: return true
+	if Fx.has_trap(s, name): return on_path(s, pad)
+	return not (Fx.is_monument(s, name) and on_path(s, pad))
 
 
 ## The first empty pad (pads are listed best first).
@@ -104,7 +112,20 @@ static func nearest_pad(s: Dictionary, i: float, ok: Callable) -> float:
 	return best
 
 
-## Every Trap on the board with its pad, a fused Trap's second one included.
+## The turret on this pad, or the guest there, or null.
+static func turret_at(s: Dictionary, i: float) -> Variant:
+	return J.g(J.at(s.guests, i - GUEST), "turret") if i >= GUEST else J.at(s.slots, i)
+
+
+## Every turret that works with its pad, guests included; no Seeds.
+static func turrets(s: Dictionary) -> Array:
+	var out := []
+	for i in s.slots.size(): if s.slots[i] != null and s.slots[i].get("sowAt") == null: out.append([s.slots[i], i])
+	for k in s.guests.size(): if s.guests[k].get("turret") != null: out.append([s.guests[k].turret, GUEST + k])
+	return out
+
+
+## Every Trap on the board with its pad, a fused Trap's second one and guests included.
 static func forts(s: Dictionary) -> Array:
 	var out: Array = []
 	for i in s.back.size():
@@ -112,6 +133,7 @@ static func forts(s: Dictionary) -> Array:
 		if f == null: continue
 		out.append([f, i])
 		if f.get("also") != null: out.append([f.also, i])
+	for k in s.guests.size(): if s.guests[k].get("trap") != null: out.append([s.guests[k].trap, GUEST + k])
 	return out
 
 

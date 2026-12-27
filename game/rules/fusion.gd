@@ -2,12 +2,10 @@ class_name Fusion
 ## Fuse spells: which two cards of the hand and the map they take, and what becomes of them. What a fused card is: Fused.
 
 
-## Every card that can be fused now: hand and board, but never an X-cost card, a Fuse spell, a fused card or a Leviathan copy.
+## Every card that can be fused now: hand and board, but no X-cost card, no Fuse spell, no one-use card, nothing fused or imbued, and no
+## copy that isn't part of the deck.
 static func part_list(s: Dictionary, self_: Dictionary) -> Array:
-	var ok: Callable = func(c):
-		var f = Fx.of(s, c.name)
-		if f.is_empty() or is_same(c, self_) or c.get("vanish") or Fused.is_fused(c.name) or Fx.is_x(c): return false
-		return not (f.k == "spell" and (f.get("fuse") != null or f.get("revive") != null))
+	var ok: Callable = func(c): return not is_same(c, self_) and not c.get("vanish") and not c.get("imb") and _can(s, c.name)
 	var out: Array = []
 	for i in s.hand.size():
 		var c = s.hand[i]
@@ -25,31 +23,40 @@ static func part_list(s: Dictionary, self_: Dictionary) -> Array:
 	return out
 
 
-static func pair_ok(el: String, a: String, b: String) -> bool:
-	return Cards.element_of(a) != Cards.element_of(b) if el == "mixed" else Cards.has_el(a, el) and Cards.has_el(b, el)
+static func _can(s: Dictionary, name: String) -> bool:
+	var fx := Fx.of(s, name)
+	return not fx.is_empty() and not Fused.is_fused(name) and not Fx.costs_x(name) and not ["fuse", "spent", "revive"].any(func(k): return fx.get(k))
 
 
+## Can this Fuse spell make a card of these two, `a` as the Base and `b` as the Essence?
+static func pair_ok(s: Dictionary, el: String, a: String, b: String) -> bool:
+	var kin: bool = Cards.element_of(a) != Cards.element_of(b) if el == "mixed" else Cards.has_el(a, el) and Cards.has_el(b, el)
+	return kin and Fused.fits(Fx.of(s, a), Fx.of(s, b))
+
+
+## The cards at two places, or null when they can't be fused in this order.
 static func valid_parts(s: Dictionary, c: Dictionary, fx: Dictionary, picked: Array):
 	var all := part_list(s, c)
-	var part := func(at: Dictionary): return J.find(all, func(x): return x.at.get("hand") == at.hand if at.get("hand") != null else x.at.get("pad") == at.get("pad"))
-	var a = part.call(picked[0])
-	var b = part.call(picked[1])
-	if a == null or b == null or is_same(a, b) or not pair_ok(fx.fuse.el, a.name, b.name): return null
+	var a = _part_at(all, picked[0])
+	var b = _part_at(all, picked[1])
+	if a == null or b == null or is_same(a, b) or not pair_ok(s, fx.fuse.el, a.name, b.name): return null
 	return [a, b]
 
 
-## The two cards worth fusing most: the mana saved (you pay for the dearer half only), less what a healthy card on the board would have
-## gone on giving, plus a little for pairs that keep working (a spell or equip built into a turret or Trap).
+static func _part_at(all: Array, at: Dictionary) -> Variant:
+	var where := "hand" if at.get("hand") != null else "pad"
+	return J.find(all, func(x): return x.at.get(where) != null and x.at[where] == at[where])
+
+
+## The Base and the Essence worth fusing most: the mana saved (you pay for the dearer half only), less what a healthy card on the board
+## would have gone on giving, plus a little for pairs that keep working (a spell or equip in a turret or Trap).
 static func auto_parts(s: Dictionary, c: Dictionary, fx: Dictionary):
 	var all := part_list(s, c)
 	var best = null
 	var v: float = -INF
-	for i in all.size():
-		for j in range(i + 1, all.size()):
-			var a: Dictionary = all[i]
-			var b: Dictionary = all[j]
-			if not pair_ok(fx.fuse.el, a.name, b.name):
-				continue
+	for a in all:
+		for b in all:
+			if is_same(a, b) or not pair_ok(s, fx.fuse.el, a.name, b.name): continue
 			var w: float = fuse_worth(s, a, b)
 			if w > v:
 				v = w
@@ -57,38 +64,40 @@ static func auto_parts(s: Dictionary, c: Dictionary, fx: Dictionary):
 	return best
 
 
-## The cards a Fuse spell can take now: with none tapped, every card that has a partner; with one tapped, the partners it has.
-static func fuse_options(s: Dictionary, c: Dictionary, first = null) -> Array:
-	var fx: Dictionary = Fx.of(s, c.name)
+## The places of the cards that can go into the empty slot, when `base` and `essence` are the places of the cards in the two slots or null.
+## With both empty: every card that can be the Base or the Essence of some pair.
+static func options(s: Dictionary, c: Dictionary, base: Variant, essence: Variant) -> Array:
+	var el: String = Fx.of(s, c.name).fuse.el
 	var all := part_list(s, c)
-	var ok := func(a, b): return not is_same(a, b) and pair_ok(fx.fuse.el, a.name, b.name)
-	var with := all
-	if first != null: with = all.filter(func(x): return x.at.get("hand") == first.get("hand") and x.at.get("pad") == first.get("pad"))
-	return all.filter(func(a): return with.any(func(b): return ok.call(a, b))).map(func(a): return a.at)
+	var a = _part_at(all, base) if base != null else null
+	var b = _part_at(all, essence) if essence != null else null
+	var ok := func(x: Dictionary, y: Dictionary) -> bool: return not is_same(x, y) and pair_ok(s, el, x.name, y.name)
+	var can := func(x: Dictionary) -> bool:
+		if a != null: return ok.call(a, x)
+		if b != null: return ok.call(x, b)
+		return all.any(func(y): return ok.call(x, y) or ok.call(y, x))
+	return all.filter(can).map(func(x): return x.at)
 
 
+## What the bot thinks of a pair. A spell belongs in what stands or is worn, and an equip in a turret; cards that are placed last longer
+## than a spell.
 static func fuse_worth(s: Dictionary, a: Dictionary, b: Dictionary) -> float:
-	var both: Array = [a, b].map(func(p): return Fx.of(s, p.name))
-	var kinds: Array = both.map(func(f): return f.k)
-	var spell = J.find(both, func(f): return f.k == "spell")
-	var hits: bool = spell != null and (Cards.deals_damage(spell) or spell.get("on") != null)
+	var x := Fx.of(s, a.name)
+	var y := Fx.of(s, b.name)
 	var w: float = minf(Fx.cost_n(s, a.name), Fx.cost_n(s, b.name))
 	for p in [a, b]:
 		if p.at.get("pad") != null:
 			w -= Fx.cost_n(s, p.name) * p.left * p.lvl
-	if (kinds.has("turret") or kinds.has("fort")) and spell != null:
-		w += 2.0 if hits else -1.0
-	elif kinds.has("equip") and spell != null:
-		w += 0.5 if hits else -3.0
-	elif kinds.has("turret") and kinds.has("equip"):
-		w += 1.0
-	elif kinds[0] == kinds[1]:
-		w += 0.5
-	return w
+	var stands: bool = x.k == "turret" or x.k == "fort"
+	if x.k == "spell" and y.k != "spell": return w - 3.0
+	if y.k == "spell" and x.k != "spell":
+		var hits: bool = Cards.deals_damage(y) or y.get("on") != null
+		return w + ((2.0 if stands else 1.0) if hits or y.get("draw") or y.get("mana") or y.get("repair") else -1.0)
+	if x.k == "turret" and y.k == "equip": return w + 1.0
+	return w + (0.5 if x.k == y.k else 0.0) + (0.1 if Fx.cost_n(s, a.name) > Fx.cost_n(s, b.name) else 0.0)
 
 
-## Two cards become one (in hand). One of three things is spent for the siege, by the Fuse spell: the fused card, its
-## two parts, or the spell itself. The rest goes to the discard pile, with a board part's equips and merged copies.
+## Two cards become one, in the hand. Both are spent; the equips and merged copies of one that stood on the map go to the discard pile.
 static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	var pair = valid_parts(s, c, fx, s.cast.pick.parts) if s.cast.pick.get("parts") != null else auto_parts(s, c, fx)
 	var how: Dictionary = fx.fuse
@@ -96,21 +105,10 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		return
 	var a: Dictionary = pair[0]
 	var b: Dictionary = pair[1]
-	var name := Fused.joined(a.name, b.name, c.name)
-	var rips: float = a.card.get("rip", 0.0) + b.card.get("rip", 0.0)
-	for p in pair:
-		for k in ["lv0", "grow0", "grows0"]: p.card.erase(k)  # the fused card has them now
-		if how.spends == "parts": p.card.vanish = true
-		if p.at.get("pad") == null: continue
-		if s.slots[p.at.pad] != null: Board.clear_tower(s, p.at.pad)
-		else: Board.clear_fort(s, p.at.pad)
-	var used: Array = s.hand.filter(func(h): return is_same(h, a.card) or is_same(h, b.card))
-	s.hand = s.hand.filter(func(h): return not J.has(used, h))
-	var out: Dictionary = Fx.inst(s, name)
-	if how.spends == "card":
-		out.vanish = true
+	var out: Dictionary = Fx.inst(s, Fused.joined(a.name, b.name, c.name))
 	out.lv0 = maxf(a.lvl, b.lvl)
-	if how.get("disc"): out.pdisc = how.disc
+	var less: float = how.get("disc", 0.0) + maxf(0.0, a.card.get("pdisc", 0.0))
+	if less: out.pdisc = less
 	if how.get("pow"): out.fpow = how.pow
 	if how.get("deep"): out.deep = how.deep.duplicate()
 	# Graftwork
@@ -118,10 +116,21 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		out.grows0 = true
 		out.grow0 = a.grow + b.grow + how.grown
 		out.ripen = true
-		out.rip = rips
-	Piles.to_pile(used, s.discard)
+		out.rip = a.card.get("rip", 0.0) + b.card.get("rip", 0.0)
+	s.fx.append({ "e": "fuse", "parts": pair.map(func(p): return { "uid": p.card.uid, "name": p.name, "pad": p.at.get("pad", -1) }), "into": out.uid })
+	for p in pair: _spend(s, p)
 	s.hand.append(out)
 	Ledger.note(s.led, "fuse")
-	s.fx.append({ "e": "say", "title": c.name, "text": a.name + " and " + b.name + " are fused into this card." })
 	for k in ceili(how.get("draw", 0.0)):
 		Piles.draw_one(s)
+
+
+static func _spend(s: Dictionary, p: Dictionary) -> void:
+	for k in ["lv0", "grow0", "grows0"]: p.card.erase(k)  # the fused card has them now
+	if p.at.get("pad") == null: s.hand = s.hand.filter(func(h): return not is_same(h, p.card))
+	else:
+		p.card.vanish = true  # so that no pile takes the card with the rest of its pad
+		if s.slots[p.at.pad] != null: Board.clear_tower(s, p.at.pad)
+		else: Board.clear_fort(s, p.at.pad)
+		p.card.erase("vanish")
+	Piles.burn(s, p.card)

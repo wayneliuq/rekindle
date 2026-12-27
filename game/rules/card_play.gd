@@ -17,7 +17,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		target = Omens.smith(s, c.name)
 		if target < 0.0: return false
 		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
-	if (kind == "back" and not Lane.fits(s, c.name, target)) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
+	if not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
 		return false
 	var paid := _pay(s, c, fx)
 	var pow_ := _charge(s, c, paid)
@@ -39,7 +39,8 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	else:
 		var merges := levels_up(s, c.name, target)
 		build(s, c, fx, target, paid)
-		_built(s, fx, target, merges, pow_)
+		_built(s, fx, target, merges)
+	_on_play(s, c.name, pow_)
 	Mana.affinity_for(s, c.name)
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
@@ -104,25 +105,31 @@ static func _moved_up(part: Dictionary, hand_ix: float) -> Dictionary:
 static func build(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
 	match fx.k:
 		"turret": _build_turret(s, c, fx, pad, paid)
-		"equip": _attach(s, c, fx, pad, paid)
+		"equip": _attach(s, c, pad, paid)
 		"fort": _build_fort(s, c, fx, pad)
 
 
 ## What the player gets besides the building.
-static func _built(s: Dictionary, fx: Dictionary, pad: float, merges: bool, pow_: float) -> void:
+static func _built(s: Dictionary, fx: Dictionary, pad: float, merges: bool) -> void:
 	if fx.k == "turret":
 		if merges and s.eff.mergeRefund: Mana.gain_mana(s, s.eff.mergeRefund)
 		if not merges:
 			Ledger.note(s.led, "tb")
 			Ledger.note(s.led, "tb:on" if Lane.on_path(s, pad) else "tb:off")
-		if fx.get("onPlay") == "discountMax": Piles.discount_max(s, fx.get("discountMaxN", 1.0))
-		if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
 	elif fx.k == "equip":
 		Ledger.note(s.led, "eq")
 		Ledger.top(s.led, "mx:eq", s.slots[pad].equips.size() if s.slots[pad] != null else s.back[pad].gear.size())
-		if fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): Piles.discount_rand(s)
 		return
 	Board.note_full(s)
+
+
+## "When played" of a turret or an equip. A fused card does it for both its parts.
+static func _on_play(s: Dictionary, name: String, pow_: float) -> void:
+	for n in Cards.CARD[name].get("fused", [name]):
+		var fx := Fx.of(s, n)
+		if fx.get("onPlay") == "discountMax": Piles.discount_max(s, fx.get("discountMaxN", 1.0))
+		if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
+		if fx.k == "equip" and fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): Piles.discount_rand(s)
 
 
 static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
@@ -155,14 +162,11 @@ static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, o
 	Omens.bring_twin(s, int(pad), twin, paid)
 
 
-static func _attach(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
+static func _attach(s: Dictionary, c: Dictionary, pad: float, paid: float) -> void:
 	var t = s.slots[pad]
-	var f = s.back[pad]
 	if t != null: Board.attach(s, t, c, paid)
-	else: Board.attach_trap(s, f, c)
-	if not fx.get("growNow"): return  # Root Anchor
-	if t != null: Board.grow_tower(s, t, fx.growNow)
-	else: f.grow = f.get("grow", 0.0) + fx.growNow
+	else: Board.attach_trap(s, s.back[pad], c)
+	Board.on_worn(s, t if t != null else s.back[pad], c)
 
 
 static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float) -> void:
@@ -179,7 +183,11 @@ static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float
 		if not Fx.trap_on(f) and not fx.get("monument") and HeroFights.short_fuse(s, int(pad)):
 			f.armAt -= 1.0
 			if f.armAt <= s.wave: Board.activate(s, f, pad, "armed")
-		if fx.get("armNow") or fx.get("monument"): Board.activate(s, f, pad, "armed")
+		if fx.get("monument"): Board.activate(s, f, pad, "armed")
+		if fx.get("built"):  # fused with an equip
+			var worn := Board.half_of(s, c, fx.built)
+			Board.attach_trap(s, f, worn)
+			Board.on_worn(s, f, worn)
 		Board.start_fresh(s, f)
 		Ledger.note(s.led, "fb")
 		if not Fx.trap_on(f): Ledger.note(s.led, "trap:set")

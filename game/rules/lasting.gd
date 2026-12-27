@@ -66,24 +66,25 @@ static func echoes(s: Dictionary) -> void:
 		Spells.again(s, { "fx": Fx.of(s, it.name) }.merged(it, true), -0.8, it.at)
 
 
-## Fused turrets and Traps cast their spell once a wave, when there is a crowd or a boss to hit (or the last of the wave).
+## Cards with a spell fused into them cast it once a wave, when there is a crowd or a boss to hit (or the last of the wave): what stands
+## or is worn. `mul` is the strength of what an equip lies on.
 static func fused_casts(s: Dictionary) -> void:
 	var foes: Array = Lane.live(s)
 	if not foes or not (foes.size() >= 4 or not s.queue or foes.any(func(e): return e.get("boss"))):
 		return
-	var go: Callable = func(on):
-		var cast = Fx.of(s, on.card.name).get("cast")
-		if cast == null or on.get("castW") == s.wave:
-			return
-		on.castW = s.wave
-		Spells.small_cast(s, cast.name, cast.pow * Fx.extra(s, on.card) * Fx.lvl_mult(s, on.lvl), on.uid)
+	var go := func(c: Dictionary, mul: float) -> void:
+		var spell = Fx.of(s, c.name).get("cast")
+		if spell == null or c.get("castW") == s.wave: return
+		c.castW = s.wave
+		Spells.cast_within(s, spell, mul * Fx.extra(s, c), c.uid)
 	for t in s.slots:
-		if t != null and t.get("sowAt") == null:
-			go.call(t)
-	for pair in Lane.forts(s):
-		var f = pair[0]
-		if Fx.trap_on(f):
-			go.call(f)
+		if t == null or t.get("sowAt") != null: continue
+		go.call(t.card, Fx.lvl_mult(s, t.lvl))
+		for q in t.equips: go.call(q, 1.0)
+	for f in s.back:
+		if not Fx.trap_on(f): continue
+		go.call(f.card, Fx.lvl_mult(s, f.lvl))
+		for q in f.get("gear", []): go.call(q, 1.0)
 
 
 ## Reflex triggers looked for once a tick: an enemy at the walls; a boss or Elite on the road, or N.reflexCrowd enemies.

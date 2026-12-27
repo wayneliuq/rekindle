@@ -150,10 +150,10 @@ static func swell(s: Dictionary) -> void:
 		var wash = Fx.of(s, f[0].card.name).get("swellOn")
 		if wash and Fx.trap_on(f[0]): for e in Lane.live(s): Hurt.apply_on(s, e, wash, f[0].uid)
 		if Fx.of(s, f[0].card.name).get("moon"): f[0].t -= 1.0  # seen at work
-	for tu in s.slots:
-		if tu == null: continue
+	for p in Lane.turrets(s):
+		var tu: Dictionary = p[0]
 		var fx := Fx.of(s, tu.card.name)
 		if not fx.get("fountain"): continue
 		for e in Lane.live(s):
-			Hurt.damage(s, e, Num.N.fountainDmg * s.aff)
+			Hurt.damage(s, e, Num.N.fountainDmg * s.aff * fx.get("fountainN", 1.0))
 			if fx.get("fountainOn") != null: Hurt.apply_on(s, e, fx.fountainOn, tu.uid)

@@ -314,7 +314,8 @@ static func earth_wave(s: Dictionary) -> void:
 		if fx.get("repairPerGrow") and t.get("grow"):
 			t.hp = minf(t.max, t.hp + t.max * fx.repairPerGrow * t.grow)
 		if fx.get("drawEvery") and age > 0.0 and fmod(age, fx.drawEvery) == 0.0:
-			Piles.draw_one(s)
+			for k in int(fx.get("drawN", 1.0)): Piles.draw_one(s)
+	Guests.wave(s)
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
 		if not Fx.grows_f(s, f): continue

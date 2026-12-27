@@ -115,6 +115,11 @@ static func to_pile(cards: Array, pile: Array) -> void:
 	for c in cards: if not c.get("vanish"): pile.append(clean(c))
 
 
+## A card is spent: it is gone until the next siege, and can be seen in the Spent pile. A copy that was never part of the deck is not.
+static func burn(s: Dictionary, c: Dictionary) -> void:
+	if not c.get("vanish"): s.ash.append(clean(c))
+
+
 ## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).
 static func ripens(s: Dictionary, c: Dictionary) -> bool:
 	return c.get("ripen") or Fx.of(s, c.name).get("ripen")

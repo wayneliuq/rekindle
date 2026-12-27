@@ -1865,7 +1865,7 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Water cards. The fused card costs 1 less and has one use per siege. Once a wave.",
+  "text": "Fuse two Water cards. The fused card costs 1 less. Once a wave.",
   "lore": "Where the two rivers meet, the mill had to be built twice.",
   "ranks": [
    "The fused card costs 2 less.",
@@ -1977,7 +1977,7 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Fire cards. Both leave your deck for this siege. The fused card is 1.5× stronger and stays in your deck. Once a wave.",
+  "text": "Fuse two Fire cards. The fused card is 1.5× stronger. Once a wave.",
   "lore": "Two broken swords went in. Nobody remembers asking for what came out.",
   "ranks": [
    "1.75× stronger.",
@@ -2103,7 +2103,7 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Earth cards. The fused card Grows, also in your hand, keeps the growth of both cards, and stays in your deck. One use per siege.",
+  "text": "Fuse two Earth cards. The fused card Grows, also in your hand, and keeps the growth of both cards. Once a wave.",
   "lore": "Two trees, one cut, a strip of cloth. By spring neither can say which it was.",
   "ranks": [
    "The fused card starts with 2 more waves of growth.",
@@ -2206,7 +2206,7 @@
   "cost": 0,
   "rarity": "Uncommon",
   "shared": true,
-  "text": "Fuse two cards of different elements. The fused card counts as both elements, keeps your Affinity and has one use per siege. Once a wave.",
+  "text": "Fuse two cards of different elements. The fused card counts as both elements and keeps your Affinity. Once a wave.",
   "lore": "It will join anything to anything. The guild asked them to stop proving it.",
   "ranks": [
    "The fused card is 1.25× stronger.",
@@ -2720,7 +2720,7 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Water cards. The fused card gains \"spend 5 Affinity: 1.5× stronger\". One use per siege.",
+  "text": "Fuse two Water cards. The fused card gains \"spend 5 Affinity: 1.5× stronger\". Once a wave.",
   "lore": "Hold the two halves together and wait. Up here you will not wait long.",
   "ranks": [
    "1.75× stronger.",

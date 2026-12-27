@@ -48,6 +48,7 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `mana.gd` | Mana and Affinity |
 | `board.gd` | Puts things on pads, changes them and takes them away |
 | `turrets.gd` | How strong a turret is, and its shots |
+| `guests.gd` | Fused cards at work beside another: a turret in a Trap, or what a spell brings for a wave |
 | `traps.gd` | Traps and Monuments at work |
 | `enemies.gd` | What enemies and bosses do in a step |
 | `aim.gd` | What a spell is aimed at |

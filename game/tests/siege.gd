@@ -324,7 +324,7 @@ func left_behind() -> void:
 		"fused": func(s):
 			s.hand.append(Fx.inst(s, "Catapult"))
 			Hurt.source(s, "other", "", 0.0, { "pick": { "parts": [{ "hand": 0.0 }, { "hand": 1.0 }] } })
-			Fusion.fuse(s, Fx.inst(s, "Welding Rig"), { "fuse": { "el": "mixed", "spends": "card" } }),
+			Fusion.fuse(s, Fx.inst(s, "Welding Rig"), { "fuse": { "el": "mixed" } }),
 		"replaced on the map": from_map.call(func(s): give(s, "Catapult", 0)),
 		"fallen": from_map.call(func(s): Board.fall_pad(s, 0)),
 		"blown back by the Heat Wave": from_map.call(func(s): Enemies.heat_wave(s)) }
@@ -335,7 +335,7 @@ func left_behind() -> void:
 		s.deck = [Fx.inst(s, "Catapult")]
 		s.discard = []
 		ways[way].call(s)
-		var now = J.find(s.hand + s.deck + s.discard, func(x): return x.uid == c.uid)
+		var now = J.find(s.hand + s.deck + s.discard + s.ash, func(x): return x.uid == c.uid)
 		if not ok("%s: the card is still in the siege" % way, now != null): continue
 		ok("%s: it keeps what is its own" % way, now.get("pdisc") == 1.0 and now.get("fpow") == 1.5)
 		ok("%s: and nothing else %s" % [way, now], now.disc == 0.0 and Piles.PASSING.all(func(k): return not now.has(k)))

@@ -106,7 +106,7 @@ static func garrow_goal(s: Dictionary, foes: Array) -> Dictionary:
 			path = e.get("path", 0.0)
 	var spot := clampf(Heroes.front(s), 20.0, Heroes.LIMIT)
 	for f in Lane.forts(s):
-		if Fx.is_monument(s, f[0].card.name): continue
+		if f[1] >= Lane.GUEST or Fx.is_monument(s, f[0].card.name): continue
 		for stop in RealmMap.pad_stops(RealmMap.map_of(s.realm))[s.padIds[f[1]]]:
 			if stop.path == path and stop.at < next - Heroes.AWAY: spot = clampf(stop.at, 12.0, Heroes.LIMIT)
 	return { "path": path, "at": clampf(minf(spot, next - Heroes.AWAY), Heroes.POST.garrow, Heroes.LIMIT) }
@@ -185,7 +185,7 @@ static func last_fuse(s: Dictionary) -> void:
 		charges(s).erase(c)
 		blast(s, foes, c, g, 3.0)
 	for f in Lane.forts(s):
-		if Fx.trap_on(f[0]) and Fx.bursts(Fx.of(s, f[0].card.name)):
+		if Fx.trap_on(f[0]) and Cards.bursts(Fx.of(s, f[0].card.name)):
 			f[0].armed = true
 			f[0].triple = true
 	s.trapsArmed = true
@@ -243,7 +243,7 @@ static func _ring(s: Dictionary, what: Dictionary, x: float, statuses: bool) -> 
 
 ## Of a spell, what lands in its circle.
 static func _around(fx: Dictionary, statuses: bool) -> Dictionary:
-	if fx.get("both") == null and not Aim.area_n(fx): return { "k": "spell" }
+	if fx.get("both") == null and not Cards.area_n(fx): return { "k": "spell" }
 	var out := J.lay([fx, { "everyone": null, "unburrow": null, "match": null, "line": null, "repair": null }])
 	if statuses: return out
 	out.erase("on")

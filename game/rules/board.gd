@@ -42,7 +42,7 @@ static func fit_tower(s: Dictionary, t: Dictionary, c: Dictionary) -> void:
 	if fx.get("sow") != null:
 		return  # a Seed keeps them for the turret it becomes
 	if fx.get("built"):
-		t.equips.append(half_of(s, t.card, fx.built, 2.0))
+		t.equips.append(half_of(s, t.card, fx.built))
 	if c.get("lv0"):
 		t.lvl = maxf(t.lvl, c.lv0)
 	if c.get("grows0"):
@@ -57,8 +57,8 @@ static func fit_tower(s: Dictionary, t: Dictionary, c: Dictionary) -> void:
 
 
 ## A fused card's other half as a card of its own on the board (it leaves with the fused card).
-static func half_of(s: Dictionary, c: Dictionary, name: String, mul := 1.0) -> Dictionary:
-	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0, "vanish": true, "built": true, "pow": Fx.card_pow(s, name) * Fx.extra(s, c) * mul }
+static func half_of(s: Dictionary, c: Dictionary, name: String) -> Dictionary:
+	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0, "vanish": true, "built": true, "pow": Fx.card_pow(s, name) * Fx.extra(s, c) }
 
 
 ## Is this equip only the other half of a fused one? It goes where that one goes.
@@ -80,10 +80,14 @@ static func _take_off(s: Dictionary, equips: Array, gone: Array) -> Array:
 	return left
 
 
+static func take_off(s: Dictionary, t: Dictionary, gone: Array) -> void:
+	t.equips = _take_off(s, t.equips, gone)
+	rehp(s, t)
+
+
 ## Moves an equip from one turret to another.
 static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictionary) -> void:
-	from.equips = _take_off(s, from.equips, [q])
-	rehp(s, from)
+	take_off(s, from, [q])
 	attach(s, to, q, 0.0)
 
 
@@ -207,19 +211,16 @@ static func bite(s: Dictionary, equips: Array, hit: Array) -> bool:
 
 
 ## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any; a Trap that isn't
-## under a turret takes any too, except that the ones that only make things faster (and Crits) need a Trap that Bursts.
+## under a turret takes those that Fused.wears() names. A fused equip needs a place where both its parts work.
 static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
+	var q := Fx.of(s, name)
+	if Fx.has_trap(s, name) and not Lane.on_path(s, i): return false
 	if J.at(s.slots, i) != null:
 		return true
 	var f = J.at(s.back, i)
-	var q := Fx.of(s, name)
 	if f == null or f.get("under") or q.get("k") != "equip" or Fx.is_monument(s, f.card.name):
 		return false
-	if q.get("crown"): return false
-	if q.get("bite"): return Fx.bursts(Fx.of(s, f.card.name))
-	if Fx.of(s, f.card.name).get("mimic") or Fx.bursts(Fx.of(s, f.card.name)): return true  # what a Linchpin wears works on every Trap it copies
-	var faster_only: bool = (q.get("rate") or q.get("crit4") or q.get("heatFast")) and q.get("on") == null and not q.get("pierce") and not q.get("mult")
-	return not faster_only
+	return [name, q.get("also", name)].all(func(n): return Fused.wears(Fx.of(s, f.card.name), Fx.of(s, n)))
 
 
 ## An equip attached: each one +25% tower health, the new health added to what it has.
@@ -233,6 +234,14 @@ static func attach(s: Dictionary, tw: Dictionary, c: Dictionary, paid: float) ->
 	rehp(s, tw)
 	tw.hp += tw.max - was
 	preheat(s, tw)
+
+
+## What an equip gives once, as it is put on: Root Anchor's growth.
+static func on_worn(s: Dictionary, on: Dictionary, q: Dictionary) -> void:
+	var n: float = Fx.of(s, q.name).get("growNow", 0.0)
+	if not n: return
+	if on.has("equips"): grow_tower(s, on, n)
+	else: on.grow = on.get("grow", 0.0) + n
 
 
 ## An equip on a Trap. Bark Plating's extra health is extra waves; Heat Sink rank 3 starts it at full Heat.

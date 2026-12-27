@@ -76,6 +76,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"handMax": Num.N.handMax,
 		"deck": [],  ## the top is its end
 		"discard": [],
+		"ash": [],  ## the cards that were spent: they are back for the next siege
 		"shuffleWave": -1.0,  ## the wave in which the discard pile was last shuffled in
 		"salvWave": -1.0,
 		"freshWave": -1.0,  ## Fresh Orders
@@ -137,6 +138,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"roads": {},  ## ice, by path
 		"midIce": -1.0,
 		# the board
+		"guests": [],  ## what works without a pad of its own (Guests)
 		"padIds": [],  ## the site of each pad
 		"padPicks": 0.0,  ## sites the player may still open
 		"slots": [],  ## the turret on each pad, or null
@@ -310,6 +312,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	if s.over:
 		return
 	s.t += dt
+	Guests.tick(s)
 	_owed_spoils(s)
 	_pay_cleared(s)
 	_arrive(s)

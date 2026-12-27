@@ -233,8 +233,7 @@ static func spend(s: Dictionary, n: float) -> void:
 	s.spent += n
 	s.spentAt = s.t
 	s.spends.append({ "n": n, "t": s.t })
-	for t in s.slots:
-		if t != null and Fx.of(s, t.card.name).get("lode"): t.lode = t.get("lode", 0.0) + n
+	for p in Lane.turrets(s): if Fx.of(s, p[0].card.name).get("lode"): p[0].lode = p[0].get("lode", 0.0) + n
 	Ledger.note(s.led, "spent", n)
 	s.fx.append({ "e": "spend", "n": n })
 	if s.affEl == "Water": for k in int(floorf(s.spent / SNAP_EVERY) - floorf((s.spent - n) / SNAP_EVERY)): snap(s)
@@ -399,9 +398,8 @@ static func tick(s: Dictionary, dt: float) -> void:
 				s.midIce = s.wave
 				break
 	# buildings that work by the clock do so while there are enemies on the road
-	for i in s.slots.size():
-		var t = s.slots[i]
-		if t == null or t.get("sowAt") != null: continue
+	for p in Lane.turrets(s):
+		var t: Dictionary = p[0]
 		var fx = Fx.of(s, t.card.name)
 		if fx.get("winch"):
 			t.clock = t.get("clock", 0.0) + dt
@@ -410,7 +408,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 				t.clock = 0.0
 				var e: Dictionary = pull[0]
 				Hurt.apply_on(s, e, fx.winchOn, t.uid)
-				s.fx.append({ "e": "winch", "slot": i, "id": e.id })
+				s.fx.append({ "e": "winch", "slot": p[1], "id": e.id })
 		if fx.get("donkey"):
 			t.clock = t.get("clock", 0.0) + dt
 			if t.clock >= fx.donkey:
@@ -430,8 +428,7 @@ static func _valves(s: Dictionary, equips: Array, dt: float) -> void:
 
 ## A new wave: Motherlodes dig.
 static func on_wave(s: Dictionary) -> void:
-	for t in s.slots:
-		if t != null and Fx.of(s, t.card.name).get("lode"): delve(s, 3.0)
+	for p in Lane.turrets(s): if Fx.of(s, p[0].card.name).get("lode"): delve(s, 3.0)
 
 
 # ---------------- Traps ----------------

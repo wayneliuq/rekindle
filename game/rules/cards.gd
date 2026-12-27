@@ -143,7 +143,7 @@ static var FX := {
 	"Breakwater": { "k": "spell", "nearWalls": true, "shield": 0.15, "on": { "drag": 3.0, "undertow": 1.0 }, "reflex": "walls" },
 	"Tidecaller's Choice": { "k": "spell", "choose": tide_choice(80.0) },
 	"Sluice Order": { "k": "spell", "armSooner": 1.0, "reburst": true },
-	"Water Fusion": { "k": "spell", "fuse": { "el": "Water", "spends": "card", "disc": 1.0 }, "once": true },
+	"Water Fusion": { "k": "spell", "fuse": { "el": "Water", "disc": 1.0 }, "once": true },
 	"High Water": { "k": "spell", "field": { "waterReach": 1.0, "waterOn": { "soak": 1.0 }, "soakMana": 1.0 } },
 	# Firebreak
 	"Slow Match": { "k": "spell", "front": 5.0, "match": { "dmg": 150.0, "per": 100.0, "at": 3.0 } },
@@ -152,7 +152,7 @@ static var FX := {
 	"Drought": { "k": "spell", "field": { "burnStays": true, "vsBurning": 0.25 } },
 	"Backdraft": { "k": "spell", "vent": 2.0, "reflex": "heat" },
 	"Rekindle": { "k": "spell", "recall": "fire", "recallPow": 1.5, "once": true },
-	"Smelt": { "k": "spell", "fuse": { "el": "Fire", "spends": "parts", "pow": 1.5 }, "once": true },
+	"Smelt": { "k": "spell", "fuse": { "el": "Fire", "pow": 1.5 }, "once": true },
 	"Glasshouse": { "k": "spell", "field": { "heat": true, "hotOn": { "burn": 1.0 } } },
 	"Burn Line": { "k": "spell", "front": 5.0, "line": { "burn": 3.0, "scorch": 1.0, "cinder": 1.0 } },
 	# The Long Furrow
@@ -162,7 +162,7 @@ static var FX := {
 	"Long Rain": { "k": "spell", "field": { "growMore": 1.0, "seedSooner": 1.0 } },
 	"Scarecrow": { "k": "spell", "field": { "noBurrow": true, "walkOn": { "thorns": 1.0 } } },
 	"Root and Branch": { "k": "spell", "reflex": "fall", "revive": { "hp": 0.5, "grow": 0.0 }, "spent": true },
-	"Graftwork": { "k": "spell", "fuse": { "el": "Earth", "spends": "fuse", "grown": 0.0 }, "once": true },
+	"Graftwork": { "k": "spell", "fuse": { "el": "Earth", "grown": 0.0 }, "once": true },
 	"Compost": { "k": "spell", "recall": "lost", "recallGrow": 1.0, "once": true },
 	"Harvest Moon": { "k": "spell", "front": 8.0, "perGrow": 15.0 },
 	# machines (neutral, in every pack)
@@ -170,7 +170,7 @@ static var FX := {
 	"Requisition": { "k": "spell", "choose": req_choice(0.0) },
 	"Counterweight": { "k": "spell", "all": true, "on": { "drag": 3.0 }, "elOn": 1.0, "reflex": "big" },
 	"Pressure Gauge": { "k": "spell", "gauge": 3.0, "once": true },
-	"Welding Rig": { "k": "spell", "fuse": { "el": "mixed", "spends": "card" }, "once": true },
+	"Welding Rig": { "k": "spell", "fuse": { "el": "mixed" }, "once": true },
 	"Clockwork Relay": { "k": "spell", "field": { "relay": 0.5 } },
 	"Thorn Hedge": { "k": "fort", "sign": "ranged", "arm": 2.0, "last": 9.0, "grows": true, "wallOn": { "thorns": 2.0 } },
 	"Snare Pit": { "k": "fort", "sign": "crowd", "arm": 1.0, "last": 5.0, "grows": true, "spikes": 600.0, "burstOn": { "thorns": 2.0 }, "burrowX": 2.0 },
@@ -287,7 +287,7 @@ static var FX := {
 	"Avalanche": { "k": "spell", "nearest": 8.0, "dmg": 90.0, "perOther": 30.0 },
 	"Payday": { "k": "spell", "draw": 1.0, "once": true, "mark": true, "delve": [{ "n": 5.0, "draw": 3.0 }] },
 	"Long Winter": { "k": "spell", "field": { "iceLonger": 2.0, "midIce": 1.0 } },
-	"Cold Weld": { "k": "spell", "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.5 } }, "once": true },
+	"Cold Weld": { "k": "spell", "fuse": { "el": "Water", "deep": { "n": 5.0, "x": 1.5 } }, "once": true },
 	"White Silence": { "k": "spell", "all": true, "on": { "chill": 2.0 }, "delve": [{ "n": 20.0, "ice": 5.0 }] },
 	"Shift Change": { "k": "spell", "shift": true, "once": true, "mark": true },
 	"Hazard Pay": { "k": "spell", "hazard": 3.0, "once": true, "mark": true },
@@ -438,7 +438,7 @@ static var RANK_FX := {
 	"Breakwater": [{ "shield": 0.25 }, { "on": { "drag": 3.0, "undertow": 1.0, "soak": 2.0 } }],
 	"Tidecaller's Choice": [{ "choose": tide_choice(120.0) }, { "choose": tide_choice(120.0, 1.0) }],
 	"Sluice Order": [{ "armSooner": 2.0 }, {}],
-	"Water Fusion": [{ "fuse": { "el": "Water", "spends": "card", "disc": 2.0 } }, { "fuse": { "el": "Water", "spends": "card", "disc": 2.0, "draw": 1.0 } }],
+	"Water Fusion": [{ "fuse": { "el": "Water", "disc": 2.0 } }, { "fuse": { "el": "Water", "disc": 2.0, "draw": 1.0 } }],
 	"High Water": [{ "field": { "waterReach": 1.0, "waterOn": { "soak": 1.0 }, "soakMana": 2.0 } }, {}],
 	"Slow Match": [{ "match": { "dmg": 200.0, "per": 100.0, "at": 3.0 } }, { "match": { "dmg": 200.0, "per": 150.0, "at": 3.0 } }],
 	"Ember Count": [{ "perCast": 11.0 }, { "on": { "burn": 2.0 } }],
@@ -446,7 +446,7 @@ static var RANK_FX := {
 	"Drought": [{ "field": { "burnStays": true, "vsBurning": 0.4 } }, { "fieldW": 4.0 }],
 	"Backdraft": [{ "vent": 3.0 }, {}],
 	"Rekindle": [{ "recallPow": 2.0 }, {}],
-	"Smelt": [{ "fuse": { "el": "Fire", "spends": "parts", "pow": 1.75 } }, { "fuse": { "el": "Fire", "spends": "parts", "pow": 2.0 } }],
+	"Smelt": [{ "fuse": { "el": "Fire", "pow": 1.75 } }, { "fuse": { "el": "Fire", "pow": 2.0 } }],
 	"Glasshouse": [{ "field": { "heat": true, "hotOn": { "burn": 2.0 } } }, { "fieldW": 4.0 }],
 	"Burn Line": [{ "line": { "burn": 4.0, "scorch": 1.0, "cinder": 1.0 } }, {}],
 	"Seed Drill": [{ "seekRip": 2.0 }, { "draw": 1.0 }],
@@ -455,14 +455,14 @@ static var RANK_FX := {
 	"Long Rain": [{ "field": { "growMore": 2.0, "seedSooner": 1.0 } }, { "fieldW": 4.0 }],
 	"Scarecrow": [{ "field": { "noBurrow": true, "walkOn": { "thorns": 2.0 } } }, { "field": { "noBurrow": true, "walkOn": { "thorns": 2.0, "drag": 1.0 } } }],
 	"Root and Branch": [{ "revive": { "hp": 0.75, "grow": 0.0 } }, { "revive": { "hp": 0.75, "grow": 2.0 } }],
-	"Graftwork": [{ "fuse": { "el": "Earth", "spends": "fuse", "grown": 2.0 } }, { "fuse": { "el": "Earth", "spends": "fuse", "grown": 4.0 } }],
+	"Graftwork": [{ "fuse": { "el": "Earth", "grown": 2.0 } }, { "fuse": { "el": "Earth", "grown": 4.0 } }],
 	"Compost": [{ "recallGrow": 2.0 }, {}],
 	"Harvest Moon": [{ "perGrow": 20.0 }, {}],
 	"Spare Parts": [{ "spare": { "draw": 3.0 } }, { "spare": { "draw": 3.0, "mana": 1.0 } }],
 	"Requisition": [{ "choose": req_choice(1.0) }, {}],
 	"Counterweight": [{ "on": { "drag": 4.0 } }, { "elOn": 2.0 }],
 	"Pressure Gauge": [{ "gauge": 4.0 }, {}],
-	"Welding Rig": [{ "fuse": { "el": "mixed", "spends": "card", "pow": 1.25 } }, { "fuse": { "el": "mixed", "spends": "card", "pow": 1.5 } }],
+	"Welding Rig": [{ "fuse": { "el": "mixed", "pow": 1.25 } }, { "fuse": { "el": "mixed", "pow": 1.5 } }],
 	"Clockwork Relay": [{ "field": { "relay": 0.75 } }, { "fieldW": 4.0 }],
 	# powerhouses
 	"Abyssal Harpoon": [{ "bite": 0.015 }, { "on": { "drag": 1.0 } }],
@@ -572,7 +572,7 @@ static var RANK_FX := {
 	"Avalanche": [{ "dmg": 126.0, "perOther": 42.0 }, { "on": { "chill": 2.0 } }],
 	"Payday": [{}, { "delve": [{ "n": 4.0, "draw": 3.0 }] }],
 	"Long Winter": [{ "fieldW": 4.0 }, { "field": { "iceLonger": 3.0, "midIce": 1.0 } }],
-	"Cold Weld": [{ "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.75 } } }, { "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 2.0 } } }],
+	"Cold Weld": [{ "fuse": { "el": "Water", "deep": { "n": 5.0, "x": 1.75 } } }, { "fuse": { "el": "Water", "deep": { "n": 5.0, "x": 2.0 } } }],
 	"White Silence": [{ "delve": [{ "n": 20.0, "ice": 6.0 }] }, { "delve": [{ "n": 15.0, "ice": 6.0 }] }],
 	"Shift Change": [{ "shiftMore": 1.0 }, { "shiftDisc": 1.0 }],
 	"Hazard Pay": [{ "hazard": 4.0 }, {}],
@@ -708,6 +708,16 @@ static func element_of(name: String) -> String:
 ## A damage spell: it hits for damage itself, over time (rain) or per Affinity (what Standing Orders holds back).
 static func deals_damage(fx: Dictionary) -> bool:
 	return fx.get("k") == "spell" and (fx.get("dmg") or fx.get("rain") or fx.get("perAff") or fx.get("muster"))
+
+
+## How many enemies an area spell hits at most.
+static func area_n(fx: Dictionary) -> float:
+	return fx.get("front", fx.get("nearest", fx.get("rain", {}).get("front", 0.0)))
+
+
+## Does this Trap go off (instead of working on whoever stands on it)?
+static func bursts(fx: Dictionary) -> bool:
+	return fx.get("floodgate") or fx.get("cinderTrap") or fx.get("spikes") or fx.get("caldera")
 
 
 # ---------------- ranks ----------------

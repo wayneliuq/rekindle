@@ -78,6 +78,11 @@ static func is_monument(s: Dictionary, name: String) -> bool:
 	return of(s, name).get("monument", false)
 
 
+## Is there a Trap in this card? A fused one has two parts to look at.
+static func has_trap(s: Dictionary, name: String) -> bool:
+	return Cards.CARD[name].get("fused", [name]).any(func(n): return of(s, n).k == "fort" and not is_monument(s, n))
+
+
 static func is_part(s: Dictionary, c: Dictionary) -> bool:
 	return of(s, c.name).get("k") in ["turret", "equip"]
 
@@ -143,11 +148,6 @@ static func is_low(name: String) -> bool:
 	if not Fused.led_by(name, LOW): return false
 	var parts = Cards.CARD[name].get("fused")
 	return parts == null or LOW.has(parts[1]) or Cards.CARD[name].type != "Turret" or Cards.CARD[parts[1]].type != "Turret"
-
-
-## Does this Trap go off (instead of working on whoever stands on it)?
-static func bursts(fx: Dictionary) -> bool:
-	return fx.get("floodgate") or fx.get("cinderTrap") or fx.get("spikes") or fx.get("caldera")
 
 
 ## A Trap is working (face-up; old saves always are).

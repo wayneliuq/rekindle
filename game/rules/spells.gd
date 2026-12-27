@@ -115,12 +115,19 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	if el != "Neutral" or not s.chainEl: s.chainEl = el
 	s.fx.append({ "e": "spell", "name": c.name })
 	if s.kills > kills: Mana.gain_mana(s, Num.N.spellKillMana)
-	if not fx.get("spent") and fx.get("fuse", {}).get("spends") != "fuse" and not c.get("vanish"):
-		Piles.to_pile([c], s.hand if Imbue.again(s, c) else s.discard)
+	if fx.get("guest"): Guests.invite(s, c, fx.guest, aim if aim != null else _landed(s, fx))
+	if fx.get("spent"): Piles.burn(s, c)
+	else: Piles.to_pile([c], s.hand if Imbue.again(s, c) else s.discard)
 	s.spellsCast += 1.0
 	s.recent.append(c.name)
 	if s.recent.size() > 12: s.recent.pop_front()
 	s.cast = was
+
+
+## Where a spell comes down that nobody aimed: among the enemies, or on the stretch that your turrets cover.
+static func _landed(s: Dictionary, fx: Dictionary) -> Dictionary:
+	var at = Aim.auto_aim(s, Aim.radius(Cards.area_n(fx), false)) if Cards.area_n(fx) else null
+	return at if at != null else Aim.road_spot(s)
 
 
 ## What a spell does with the Affinity it spends now; a fused one for each of its halves.
@@ -163,7 +170,20 @@ static func _rung(s: Dictionary, what: Dictionary, aim) -> void:
 	if Fx.equip_has(s, s.hero.get("gear", []), "ring"): s.hero.swing = maxf(s.hero.swing, 5.0)
 
 
-## Cast a card's spell as a side effect (a fused turret, Trap or equip, Clockwork Relay): its own Chain, no Affinity, draws and mana
+## The spell in a fused turret, Trap or equip is cast, with all that its card says, but outside the Chain.
+static func cast_within(s: Dictionary, name: String, mul: float, uid: float) -> void:
+	var c := { "uid": uid, "name": name, "disc": 0.0, "vanish": true }
+	var chain: float = s.chain
+	var was := Hurt.source(s, "spell:" + name, name)
+	var fx := Frost.delved(s, chosen(s, c, Fx.of(s, name)))
+	s.chain = 0.0
+	cast_spell(s, c, fx, Fx.cost_n(s, name), Fx.card_pow(s, name) * mul)
+	if fx.get("echoNext"): s.echoNext = fx.echoNext
+	s.chain = chain
+	s.cast = was
+
+
+## Cast a card's spell as a side effect (Clockwork Relay): its own Chain, no Affinity, draws and mana
 ## rounded down. Without `util` it only lands (see again()).
 static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util := true, aim = null, paid = null) -> void:
 	var f0 := Fx.of(s, name)
@@ -250,7 +270,7 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, lands := false) -> void:
 	if fx.get("both") != null: return _cast_both(s, c, fx, paid, pow_, lands)
 	fx = _as_cast(s, c, fx)
-	var n: float = Aim.area_n(fx)
+	var n: float = Cards.area_n(fx)
 	var r: float = s.cast.get("r", Aim.radius(n, Imbue.has(c, "wide")))
 	var at = null
 	if n:
@@ -289,10 +309,12 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 ## A fused spell casts its halves, one after the other, on the same circle.
 static func _cast_both(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, lands: bool) -> void:
 	var whole: Dictionary = s.cast
-	var r := Aim.radius(Aim.area_n(fx), Imbue.has(c, "wide"))
+	var pick: Dictionary = whole.pick
+	var r := Aim.radius(Cards.area_n(fx), Imbue.has(c, "wide"))
 	for name in fx.both:
 		var from: int = s.fx.size()
-		s.cast = s.cast.merged({ "src": "spell:" + name, "card": name, "r": r }, true)
+		s.cast = s.cast.merged({ "src": "spell:" + name, "card": name, "r": r, "pick": pick }, true)
+		pick = {}  # what the player chose is for the Base
 		_cast_spell(s, J.mix([c, { "name": name }]), fx.get("halves", {}).get(name, Fx.of(s, name)), paid, pow_ / Fx.card_pow(s, c.name) * Fx.card_pow(s, name), lands)
 		Hurt.lands(s, from)
 	whole.rips = s.cast.get("rips", 0.0)
@@ -302,7 +324,7 @@ static func _cast_both(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 ## What stays where a spell landed: a match or a line of fire that waits, and what rains on.
 static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float) -> void:
 	var oath := Fx.oath(s)
-	var n := Aim.area_n(fx)
+	var n := Cards.area_n(fx)
 	if fx.get("match") != null and at != null:
 		var lit: Dictionary = fx["match"]
 		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": s.wave, "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
@@ -341,7 +363,7 @@ static func _as_cast(s: Dictionary, c: Dictionary, fx: Dictionary) -> Dictionary
 static func _spell_hits(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float, one, lands: bool) -> Array:
 	var targets := []
 	if fx.get("all"): targets = Lane.live(s)
-	elif Aim.area_n(fx) and fx.get("rain") == null: targets = Lane.in_area(s, at, r) if at != null else []
+	elif Cards.area_n(fx) and fx.get("rain") == null: targets = Lane.in_area(s, at, r) if at != null else []
 	elif one != null: targets = [one]
 	elif fx.get("nearWalls"): targets = Lane.live(s).filter(func(e): return e.y < Num.N.nearWalls)
 	if at != null and fx.get("rain") == null: s.fx.append({ "e": "aim", "x": at.x, "y": at.y, "r": r, "name": c.name })
