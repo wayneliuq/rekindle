@@ -87,7 +87,7 @@ func go() -> void:
 	await shot("credits", c.pop)
 	c.pages.home._titles(c)
 	await shot("titles", c.pop)
-	play.s.bossKills.append(Siege.REALM_BOSS[play.s.realm])
+	play.s.bossKills.append(Lane.REALM_BOSS[play.s.realm])
 	await fall("fall-boss", 100.0)
 	d.meta.wonPacks = 0.0
 	play.sheet.close()
@@ -207,7 +207,7 @@ func battle(wave: float) -> void:
 	for i in s.slots.size():
 		s.mana = 99.0
 		for h in s.hand.size():
-			if Siege.play(s, h, float(i)): break
+			if CardPlay.play(s, h, float(i)): break
 		if s.hand.size() < 4:
 			for n in 3:
 				if s.deck: s.hand.append(s.deck.pop_back())
@@ -223,7 +223,7 @@ func battle(wave: float) -> void:
 	s.sp.picks.clear()
 	play.sheet.close()
 	for y in [70.0, 52.0, 44.0, 20.0]:
-		var e := Siege.mob(s, 5.0, s.t)
+		var e := Lane.mob(s, 5.0, s.t)
 		e.id = 5000.0 + y
 		e.y = y
 		s.enemies.append(e)
@@ -235,29 +235,29 @@ func omen(id: String) -> void:
 	var s: Dictionary = play.s
 	battle(14.0)
 	s.sp.calls = 14.0
-	Siege.refill_plans(s)
+	Waves.refill_plans(s)
 	if id in ["variety", "toy"]: for n in ["Archer Loft", "Archer Loft"]:
-		s.hand.append(Siege.inst(s, n))
+		s.hand.append(Fx.inst(s, n))
 		s.mana = 9.0
-		Siege.play(s, s.hand.size() - 1.0, 1.0)
-	if id == "helping": for e in s.enemies.slice(-2): Siege.damage(s, e, 1e9)
+		CardPlay.play(s, s.hand.size() - 1.0, 1.0)
+	if id == "helping": for e in s.enemies.slice(-2): Hurt.damage(s, e, 1e9)
 	if id == "helping": s.t += 0.4
 	if id == "feet": s.om.clock = 18.0
 	if id == "giants":
 		s.enemies.clear()
 		for i in 7:
-			var e := Siege.mob(s, 15.0, s.t)
+			var e := Lane.mob(s, 15.0, s.t)
 			e.merge({ "id": 6000.0 + i, "y": 30.0 + 9.0 * i, "size": 0.65 if i % 3 else 1.5, "foe": "vae:mob" }, true)
 			s.enemies.append(e)
 	if id == "sneak":
-		var e := Siege._big(s, 20.0, 0, Siege.boss_at(s.realm, 20.0))
-		e.merge({ "id": 7000.0, "y": 50.0, "stroll": Siege.boss_at(s.realm, 20.0).name, "ox": 0.0, "atk": 0.0, "spawnAt": s.t }, true)
+		var e := Waves._big(s, 20.0, 0, Lane.boss_at(s.realm, 20.0))
+		e.merge({ "id": 7000.0, "y": 50.0, "stroll": Lane.boss_at(s.realm, 20.0).name, "ox": 0.0, "atk": 0.0, "spawnAt": s.t }, true)
 		s.enemies.append(e)
 	if id in ["twins", "smith"]:
-		Siege.clear_tower(s, 0.0)
-		Siege.clear_fort(s, 0.0)
-		Siege.clear_tower(s, 3.0)
-		Siege.clear_fort(s, 3.0)
+		Board.clear_tower(s, 0.0)
+		Board.clear_fort(s, 0.0)
+		Board.clear_tower(s, 3.0)
+		Board.clear_fort(s, 3.0)
 		var name := "Water Cannon" if id == "twins" else "Tide Lens"
 		play.field.aim = { "name": name, "pad": 0 if id == "twins" else -1, "site": -1, "at": play.field.pad_px(0) }
 	await shot("omen-" + id)
