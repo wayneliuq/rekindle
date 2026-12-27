@@ -413,9 +413,10 @@ static func tick(s: Dictionary, dt: float) -> void:
 		var fx = Fx.of(s, t.card.name)
 		if fx.get("winch"):
 			t.clock = t.get("clock", 0.0) + dt
-			if t.clock >= fx.winch.every and s.aff >= fx.winch.n and delve(s, fx.winch.n):
+			var pull := Lane.front(s, 1.0)  # the ice of this tick may have killed the last enemy
+			if pull and t.clock >= fx.winch.every and s.aff >= fx.winch.n and delve(s, fx.winch.n):
 				t.clock = 0.0
-				var e: Dictionary = Lane.front(s, 1.0)[0]
+				var e: Dictionary = pull[0]
 				Hurt.apply_on(s, e, fx.winchOn, t.uid)
 				s.fx.append({ "e": "winch", "slot": i, "id": e.id })
 		if fx.get("donkey"):
