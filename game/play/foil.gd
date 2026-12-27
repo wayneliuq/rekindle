@@ -10,6 +10,7 @@ const COLUMNS := 9  ## on the sheet of cleared backgrounds
 static var _names := []
 static var _rest := Vector3.ZERO  ## how the phone is being held
 static var _light := Vector3(0.0, 0.0, 0.1)
+static var hand := Vector2.ZERO  ## a finger that leans a card adds to the tilt of the phone
 
 
 static func tier(name: String) -> int:
@@ -26,7 +27,7 @@ static func tick(dt: float) -> void:
 	var g := Input.get_gravity() / 9.8
 	if _rest == Vector3.ZERO: _rest = g
 	_rest = _rest.lerp(g, 1.0 - exp(-dt * 0.6))
-	var to := (g - _rest).limit_length(0.8)
+	var to := (g - _rest).limit_length(0.8) + Vector3(hand.x, hand.y, 0.0)
 	var ease_ := 1.0 - exp(-dt * 10.0)
 	_light = Vector3(lerpf(_light.x, to.x, ease_), lerpf(_light.y, to.y - to.z, ease_), fposmod(_light.z + dt * DRIFT, 10.0))
 	RenderingServer.global_shader_parameter_set("foil_light", _light)

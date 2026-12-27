@@ -51,6 +51,7 @@ jobs:
         run:
           - play.gd
           - taps.gd
+          - packs.gd
           - decks.gd
           - guide.gd
           - battle.gd
