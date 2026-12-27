@@ -49,7 +49,7 @@ static func pad_numbers(s: Dictionary, pad: float):
 		var k = Turrets.tower_calc(s, pad)
 		if k == null:
 			return null
-		return { "k": "turret", "dps": Turrets.dps_of(s, k), "reach": Reach.reach_at(s, pad), "pierce": k.pierce, "on": k.on, "hp": t.max, "threat": Enemies.threat_of(s, pad),
+		return { "k": "turret", "dps": Turrets.dps_of(s, k), "fastest": Turrets.pace(k) < k.rate, "reach": Reach.reach_at(s, pad), "pierce": k.pierce, "on": k.on, "hp": t.max, "threat": Enemies.threat_of(s, pad),
 			"dur": 0.0, "left": 0.0, "dmg": 0.0, "banner": 0.0 }
 	if f != null:
 		var h := Reach.fort_hits(s, f)
@@ -162,7 +162,7 @@ static func part_scale(s: Dictionary, whole: String, name: String, pad := -1.0) 
 
 static func _turret_scale(s: Dictionary, pad: float) -> float:
 	var k = Turrets.tower_calc(s, pad)
-	return k.power * k.rate / k.fx.sps * k.mul * Hurt.all_x(s) if k != null else 1.0
+	return k.power * Turrets.pace(k) / k.fx.sps * k.mul * Hurt.all_x(s) if k != null else 1.0
 
 
 ## The damage a Trap's text names, as it lands now: each Burst's, or a second's on a Zone or Rubble (the Trap built on pad `pad`,

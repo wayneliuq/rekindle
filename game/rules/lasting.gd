@@ -47,7 +47,7 @@ static func road_spells(s: Dictionary) -> void:
 static func rain(s: Dictionary, dt: float) -> void:
 	s.rains = s.rains.filter(func(r): return r.until > s.t)
 	for r in s.rains:
-		Hurt.source(s, "spell:" + r.name, r.name)
+		Hurt.source(s, "spell:" + r.name, r.name, 0.0, { "rain": true })
 		var hit := Lane.live(s)
 		var focus := 1.0  # fewer enemies than drops: the first one gets the rest
 		if r.get("front"):

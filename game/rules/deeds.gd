@@ -146,11 +146,11 @@ static func claim_deed(d: Dictionary, key: String) -> Variant:
 	var r := pays(key)
 	d.meta.shards += r.shards
 	d.claims += 1.0
-	for gift in [["perk", d.perks], ["title", d.titles], ["look", d.looks], ["foeSense", d.foeSense]]:
+	for gift in [["perk", d.perks], ["title", d.titles], ["foeSense", d.foeSense]]:
 		var it = r.get(gift[0])
 		if it and not gift[1].has(it): gift[1].append(it)
 	return { "key": key, "name": tier_name(DEED[k.id], k.tier), "shards": r.shards, "perk": r.get("perk"), "title": r.get("title"),
-		"look": r.get("look"), "foeSense": r.get("foeSense") }
+		"foeSense": r.get("foeSense") }
 
 
 ## What the Chronicle gives the next siege: perks of deeds and Foe-sense.

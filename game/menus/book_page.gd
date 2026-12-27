@@ -198,7 +198,7 @@ func _claim_parts(c: Castle, keys: Array) -> Array:
 	return [_reward(keys), b]
 
 
-## What these tiers pay together. Card and banner looks are earned too, but nothing shows them yet, so they are not promised here.
+## What these tiers pay together.
 func _reward(keys: Array) -> Control:
 	var h := Parts.line([], 8)
 	var all := keys.map(func(k): return Deeds.pays(k))

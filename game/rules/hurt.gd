@@ -102,8 +102,8 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if e.dead or base <= 0.0 or Lane.under(s, e):
 		return 0.0
 	var spell: bool = s.cast.src.begins_with("spell:")
-	# Vitrex's Mirror Shield: every 20 s it swallows the first spell that hits it
-	if e.get("boss") == "Vitrex" and spell and s.t >= e.get("skillT", 0.0):
+	# Vitrex's Mirror Shield: every 20 s it swallows the first spell that hits it (rain runs off)
+	if e.get("boss") == "Vitrex" and spell and not s.cast.get("rain") and s.t >= e.get("skillT", 0.0):
 		e.skillT = s.t + 20.0
 		Ledger.note(s.led, "f:mirror")
 		Ledger.top(s.led, "mx:mirror", s.led["f:mirror"])

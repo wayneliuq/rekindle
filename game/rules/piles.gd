@@ -19,6 +19,7 @@ static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var fashion := Omens.fashion(s, c.name)
 	less -= minf(0.0, fashion)
 	var tax: float = maxf(0.0, fashion) + (s.eff.tax.get(fx.k) if fx else 0.0) + (1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
+	if s.sp.cardWave != s.wave: tax += s.eff.firstCardTax  # Sunken Crown
 	# Common Cause: Neutral cards 1 cheaper with no Affinity
 	var common := 0.0
 	if s.sk.get("Common Cause") and s.aff == 0.0 and Cards.element_of(c.name) == "Neutral": common = 1.0

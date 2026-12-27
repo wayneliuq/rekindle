@@ -174,9 +174,14 @@ static func crit_avg(k: Dictionary) -> float:
 	return 1.0 + (k.critMult - 1.0) / k.critEvery if k.critEvery else 1.0
 
 
+## Shots a second: one a tick at most.
+static func pace(k: Dictionary) -> float:
+	return minf(k.rate, 1.0 / Num.N.tick)
+
+
 ## What a tower deals per second to a plain enemy (no statuses, no armour), with everything that scales it.
 static func dps_of(s: Dictionary, k) -> float:
-	return k.shotDmg * k.rate * k.mul * crit_avg(k) * Hurt.all_x(s) if k != null else 0.0
+	return k.shotDmg * pace(k) * k.mul * crit_avg(k) * Hurt.all_x(s) if k != null else 0.0
 
 
 static func tower_dps(s: Dictionary, i: float) -> float:
