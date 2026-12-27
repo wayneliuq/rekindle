@@ -291,7 +291,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < 88.0 and e.y > 8.0)
 			if foes.is_empty(): return {}
 			foes.sort_custom(func(a, b): return a.y < b.y)
-			at = field.px(field.foes.place_of(foes[foes.size() / 2]))
+			at = field.px(field.foes.place_of(foes[int(foes.size() / 2.0)]))
 			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast"
 		else:
 			var pads: Array = _empty() if kind != "Equip" else range(s.slots.size()).filter(func(i): return s.slots[i] != null)

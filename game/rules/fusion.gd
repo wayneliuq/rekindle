@@ -206,7 +206,8 @@ static func valid_parts(s: Dictionary, c: Dictionary, fx: Dictionary, picked: Ar
 	var part := func(at: Dictionary): return J.find(all, func(x): return x.at.get("hand") == at.hand if at.get("hand") != null else x.at.get("pad") == at.get("pad"))
 	var a = part.call(picked[0])
 	var b = part.call(picked[1])
-	return [a, b] if a != null and b != null and not is_same(a, b) and pair_ok(fx.fuse.el, a.name, b.name) else null
+	if a == null or b == null or is_same(a, b) or not pair_ok(fx.fuse.el, a.name, b.name): return null
+	return [a, b]
 
 
 ## The two cards worth fusing most: the mana saved (you pay for the dearer half only), less what a healthy card on the board would have

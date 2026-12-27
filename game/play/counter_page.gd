@@ -62,7 +62,9 @@ static func _relics(play: Control) -> void:
 	play.tip.page()
 	play.tip.head("Relics", 72)
 	for ids in Imbue.listed(play.s):
-		var face: Variant = Art.spoil("relic", ids[0]) if ids.size() == 1 else SkipPage.together(ids, 150.0)
+		var face: Variant = null
+		if ids.size() == 1: face = Art.spoil("relic", ids[0])
+		else: face = SkipPage.together(ids, 150.0)
 		play.tip.beside(face, "[b]%s[/b]\n%s" % [Imbue.relic_name(ids), "\n".join(ids.map(func(id): return Words.relic(id)))], 38)
 
 

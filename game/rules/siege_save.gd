@@ -4,7 +4,7 @@ class_name SiegeSave
 
 ## A siege as plain JSON, to resume after a reload (the generator's position included; effects to draw are dropped).
 static func write(s: Dictionary) -> String:
-	return J.json(J.mix([s, { "r": { "seed": s.r.seed, "state": s.r.state() }, "fx": [] }]))
+	return J.json(J.mix([s, { "r": { "seed": s.r.start, "state": s.r.state() }, "fx": [] }]))
 
 
 static func read(json: String):

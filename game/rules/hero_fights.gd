@@ -121,7 +121,7 @@ static func charges(s: Dictionary) -> Array:
 	return J.dflt(s.hero, "charges", [])
 
 
-static func garrow(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
+static func garrow(s: Dictionary, foes: Array, dt: float, _g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	Heroes.pressed(s, foes, dt)
 	if h.swing >= Heroes.SWING.garrow and charges(s).size() < CHARGES and not foes.any(func(e): return Lane.near(s, e, Heroes.AWAY * 0.7)):

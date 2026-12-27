@@ -253,7 +253,8 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 		if nth and fmod(tu.shots, nth.every) == 0.0: shot.on = J.mix([shot.on, Fusion.add_on(shot.on, nth.on)])
 	# Glasshouse
 	var glass = J.find(s.lasting, func(l): return Fx.of(s, l.name).get("field", {}).get("hotOn") != null) if tu.get("heat", 0.0) >= Num.N.hotAt else null
-	shot.hotOn = Fx.pow_on(Fx.of(s, glass.name).field.hotOn, glass.pow) if glass != null else null
+	shot.hotOn = null
+	if glass != null: shot.hotOn = Fx.pow_on(Fx.of(s, glass.name).field.hotOn, glass.pow)
 	if _shot_casts(s, tu, target): return
 	shot.crit = k.critEvery and fmod(tu.shots, k.critEvery) == 0.0
 	# a timed pulse (rank 3 tricks): this shot Splashes or hits several targets, with extra statuses

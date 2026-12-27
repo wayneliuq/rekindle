@@ -129,7 +129,9 @@ func write() -> void:
 
 
 func _to_cloud(always := false) -> void:
-	Cloud.give(d, SiegeSave.write(s) if s and not ended and not s.over else null, always)
+	var siege = null
+	if s and not ended and not s.over: siege = SiegeSave.write(s)
+	Cloud.give(d, siege, always)
 
 
 ## A castle that was played on another device.
@@ -261,7 +263,7 @@ func finish_siege(moved := false) -> void:
 	if castle.visible: castle.close()
 	drag.cancel()
 	place = [Dynasty.castle_name(d), d.year]
-	ended = Dynasty.end_siege(d, s, s.r.seed)
+	ended = Dynasty.end_siege(d, s, s.r.start)
 	var beaten: bool = ended.realmOpened != ""
 	if d.sieges >= 1.0: for l in ["shop", "deck"]: Dynasty.learn(d, l)
 	Dynasty.save_dynasty(d)

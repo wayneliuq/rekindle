@@ -213,8 +213,8 @@ func _tile(y: float, card: String, rim: Color, icon: String, n: String, what: St
 
 
 ## Fresh Orders can be used once a wave, with cards in the hand.
-static func fresh_ready(s: Dictionary) -> bool:
-	return s.freshWave != s.wave and not s.over and not s.hand.is_empty()
+static func fresh_ready(siege: Dictionary) -> bool:
+	return siege.freshWave != siege.wave and not siege.over and not siege.hand.is_empty()
 
 
 # ---------------- the dock: what you use each turn ----------------

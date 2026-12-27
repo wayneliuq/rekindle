@@ -292,9 +292,13 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + Num.N.lingerS * oath, "dps": fx.dmg * Num.N.linger, "front": n, "at": at, "r": r })
 	if fx.get("rain") != null:
 		var rain: Dictionary = fx.rain
-		var on = (at if at != null else { "x": 0.5, "y": 30.0 }) if rain.get("front") else null
+		var on = null
+		var wide = null
+		if rain.get("front"):
+			on = at if at != null else { "x": 0.5, "y": 30.0 }
+			wide = r
 		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + rain.s * oath * (paid if rain.get("perMana") else 1.0),
-			"dps": rain.dps, "front": rain.get("front"), "soak": rain.get("soak"), "at": on, "r": r if on != null else null })
+			"dps": rain.dps, "front": rain.get("front"), "soak": rain.get("soak"), "at": on, "r": wide })
 
 
 ## The card's effect with the numbers it has at this moment: the Chosen one, damage that counts something, the element's status.

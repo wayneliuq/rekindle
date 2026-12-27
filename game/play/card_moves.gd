@@ -134,7 +134,7 @@ func _send_pile(from: String, to: String, many: int, wait: float) -> void:
 		c.pivot_offset = c.size * 0.5
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 		c.add_theme_stylebox_override("panel", Look.box(Look.SLATE, Look.GOLD, 4, 8))
-		_launch(c, hud.counter(from), 1.0, 0.0, to, wait + i * NEXT, many * (i + 1) / n - many * i / n)
+		_launch(c, hud.counter(from), 1.0, 0.0, to, wait + i * NEXT, floori(many * (i + 1.0) / n) - floori(many * float(i) / n))
 
 
 func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wait: float, many: int) -> void:

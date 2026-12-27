@@ -168,8 +168,8 @@ static func heat_rate(s: Dictionary, h: Dictionary, dt: float, gain: float, over
 static func bite(s: Dictionary, equips: Array, hit: Array) -> bool:
 	if not Fx.equip_has(s, equips, "bite") or not hit.any(func(e): return Hurt.stacks(s, e, "drag") > 0.0): return false
 	for q in equips:
-		var bite = Fx.of(s, q.name).get("bite")
-		if bite: q.bite = q.get("bite", 0.0) + bite * q.get("pow", 1.0)
+		var gain = Fx.of(s, q.name).get("bite")
+		if gain: q.bite = q.get("bite", 0.0) + gain * q.get("pow", 1.0)
 	return true
 
 

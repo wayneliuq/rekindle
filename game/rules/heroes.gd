@@ -38,8 +38,8 @@ static var _forks := {}
 ## Pierce, for a hero who hits one enemy: the ones beside it.
 static func behind(s: Dictionary, foes: Array, first: Dictionary, g: Dictionary) -> Array:
 	if not g.reach: return []
-	var at := Lane.ep(s, first)
-	return foes.filter(func(e): return not e.dead and e.id != first.id and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= 8.0).slice(0, int(g.reach) * 2)
+	var spot := Lane.ep(s, first)
+	return foes.filter(func(e): return not e.dead and e.id != first.id and RealmMap.gap(Lane.ep(s, e), spot, Num.N.laneWidth) <= 8.0).slice(0, int(g.reach) * 2)
 
 
 ## Not where a turret stands on the road, but next to it: on the side the enemies come from, or behind it.
@@ -100,17 +100,17 @@ static func pressed(s: Dictionary, foes: Array, dt: float) -> void:
 
 
 ## Counts an attack, and drags back the first enemies it hits.
-static func swung(s: Dictionary, hit: Array, g: Dictionary) -> void:
+static func swung(s: Dictionary, struck: Array, g: Dictionary) -> void:
 	s.hero.hits = s.hero.get("hits", 0.0) + 1.0
-	for e in hit.slice(0, int(g.under)): Hurt.apply(s, e, "undertow", 1.0, -8.0)
+	for e in struck.slice(0, int(g.under)): Hurt.apply(s, e, "undertow", 1.0, -8.0)
 
 
 static func worth(s: Dictionary, e: Dictionary, g: Dictionary) -> float:
 	return g.dmg * Traps.gear_vs(s, e, g) * Fx.gm(s.hero.get("grow", 0.0))
 
 
-static func rank_at(id: String, deeds: float) -> int:
-	return RANKS[id].filter(func(n): return deeds >= n).size()
+static func rank_at(id: String, done: float) -> int:
+	return RANKS[id].filter(func(n): return done >= n).size()
 
 
 ## The rank in this siege. It counts what was done before and what is being done now.
@@ -158,8 +158,8 @@ static func _base(id: String) -> float:
 	return DAMAGE[id] if DAMAGE.has(id) else Num.N.braskDmg if id == "brask" else Num.N.heroDmg
 
 
-static func has(s: Dictionary, id: String, at: int) -> bool:
-	return s.hero.on and s.heroId == id and rank(s) >= at
+static func has(s: Dictionary, id: String, least: int) -> bool:
+	return s.hero.on and s.heroId == id and rank(s) >= least
 
 
 ## On the map. A hero who rests or is knocked out is a light inside the fortress: nothing reaches them there, and they reach nothing.
@@ -232,8 +232,8 @@ static func _walk(s: Dictionary, to: Dictionary, far: float) -> void:
 	var shared := fork(s.realm)
 	var now := at(s)
 	if way(s) != to.path and now <= shared: h.path = to.path
-	var goal: float = to.at if way(s) == to.path else shared
-	h.at = move_toward(now, goal, far)
+	var there: float = to.at if way(s) == to.path else shared
+	h.at = move_toward(now, there, far)
 	h.path = way(s)
 	h.merge(point(s, h.path, h.at), true)
 
@@ -370,15 +370,15 @@ static func _cast(s: Dictionary, foes: Array, dt: float) -> void:
 	h.mana = minf(PURSE, h.get("mana", 0.0) + dt / MANA[s.heroId])
 	if h.mana < 1.0 or foes.all(func(e): return e.y > 88.0): return
 	for i in h.book.size():
-		var at := int(fposmod(h.get("turn", 0.0) + i, h.book.size()))
-		var name: String = h.book[at]
+		var next := int(fposmod(h.get("turn", 0.0) + i, h.book.size()))
+		var name: String = h.book[next]
 		if not _worthwhile(s, name): continue
 		var cost := maxf(1.0, Fx.cost_n(s, name))
 		if h.mana < cost: return  # saves up for this one
 		h.mana -= cost
-		h.turn = fmod(at + 1.0, h.book.size())
+		h.turn = fmod(next + 1.0, h.book.size())
 		s.fx.append({ "e": "hero", "what": "cast", "name": name })
-		Spells.small_cast(s, name, 1.0, -0.1 * (at + 1.0))
+		Spells.small_cast(s, name, 1.0, -0.1 * (next + 1.0))
 		s.src = "hero"
 		return
 

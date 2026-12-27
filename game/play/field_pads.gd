@@ -86,7 +86,8 @@ static func turned(piece: Dictionary, row: float, column: int) -> int:
 	var rows := int(piece.rows)
 	if column == 0 and piece.turn.get("between"):
 		var half := roundi(row * rows / 4.0) % (rows * 2)
-		return half / 2 * int(piece.cols) if half % 2 == 0 else rows * int(piece.cols) + half / 2
+		var whole := floori(half / 2.0)
+		return whole * int(piece.cols) if half % 2 == 0 else rows * int(piece.cols) + whole
 	return roundi(row * rows / 8.0) % rows * int(piece.cols) + column
 
 
