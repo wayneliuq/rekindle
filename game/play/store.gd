@@ -35,8 +35,9 @@ static func boot() -> void:
 
 
 static func _open() -> void:
+	# until Apple has answered once nobody knows, and a castle read as locked would lose its hero and realm to a player who paid
 	# a test build stays open until App Store Connect knows the purchase, or testers would stand before a door nobody can open
-	Dynasty.full = pretend if pretend is bool else not HERE or says.get("full") == true or Tester.allowed and price() == ""
+	Dynasty.full = pretend if pretend is bool else not HERE or says.is_empty() or says.get("full") == true or Tester.allowed and price() == ""
 
 
 static func _read() -> void:

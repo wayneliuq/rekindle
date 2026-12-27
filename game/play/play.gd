@@ -346,7 +346,7 @@ func covered() -> bool:
 ## and none opens over another.
 func _ask_next() -> void:
 	if not _can_ask(): return
-	if Cloud.waiting: return BackPage.cloud(self)
+	if Cloud.on and Cloud.waiting: return BackPage.cloud(self)
 	if d.away: return BackPage.away(self)
 	if _evolving >= 0:
 		PadPage.evolve(self, _evolving)

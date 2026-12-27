@@ -22,21 +22,21 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       with:
         path: game/.godot
-        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**') }}
         lookup-only: true
     - name: Get the imported pictures
       if: inputs.pictures == 'true' && inputs.save == 'true' && steps.known.outputs.cache-hit != 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       with:
         path: game/.godot
-        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**') }}
         restore-keys: imported-${{ inputs.version }}-
     - name: Get the imported pictures, without keeping new ones
       if: inputs.pictures == 'true' && inputs.save != 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       with:
         path: game/.godot
-        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**') }}
         restore-keys: imported-${{ inputs.version }}-
     - name: Look for Godot
       if: inputs.save == 'true' && steps.known.outputs.cache-hit != 'true'

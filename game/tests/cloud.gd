@@ -91,8 +91,8 @@ func go() -> void:
 	await pick_up("a")
 	await up("b")
 	ok("an erased castle does not erase the other device without asking", d.level == 31.0 and button("Keep this", play.sheet) != null)
+	await two_in_a_row()
 	J.save_text(Cloud.IN, J.json({ "v": 1.0, "id": "x-1", "sieges": 9.0, "level": 9.0, "castle": "broken" }))
-	Cloud.keep()
 	ok("a broken copy is left alone", Cloud.look(d, 1.0) == "")
 	J.save_text(Cloud.IN, J.json({ "v": 1.0, "id": "x-2", "sieges": 9.0, "level": 9.0, "castle": J.json({ "v": 2.0 }) }))
 	J.erase_text(Cloud.OUT)
@@ -102,3 +102,25 @@ func go() -> void:
 	Cloud.forget()
 	Cloud.give(d, null, true)
 	ok("only erasing everything replaces it", J.load_text(Cloud.OUT) != null)
+
+
+## iCloud keeps the last copy only, so a device often sees one made from a copy that never came by.
+func two_in_a_row() -> void:
+	await press("Use iCloud", play.sheet)
+	Cloud.touched = true; reached(6.0, 40.0)
+	await pick_up("b")
+	await up("a")
+	for level in [41.0, 42.0]:
+		Cloud.touched = true; reached(6.0, level)
+		play.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+		await seconds(0.01)
+	await pick_up("a")
+	await up("b")
+	ok("the second of two copies is taken too", d.level == 42.0 and not Cloud.waiting)
+	Cloud.touched = true; reached(6.0, 43.0)
+	await pick_up("b")
+	Cloud.touched = true; reached(6.0, 50.0)
+	await pick_up("a")
+	await up("b")
+	ok("what was sent from here but never seen there is not given up unasked", d.level == 43.0 and not Cloud.waiting.is_empty())
+	await press("Keep this", play.sheet)

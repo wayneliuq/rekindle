@@ -78,7 +78,7 @@ func look(s: Dictionary) -> void:
 		if way[0] in ["deck", "pile"] and ways[way].size() > 1:
 			_send_pile(way[0], way[1], ways[way].size(), 0.0)
 			continue
-		for uid in ways[way]:
+		for uid in ways[way].filter(func(id): return id in names):  # some went on to a turret at once
 			_send(uid, names[uid], way[0], way[1], wait, 0 if back.has(uid) else 1)
 			wait += NEXT
 	var next := wait + FLY * 2.0 if back else 0.0  # drawn cards come after the reshuffle

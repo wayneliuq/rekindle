@@ -56,7 +56,7 @@ jobs:
   simulator:
     needs: build
     runs-on: macos-26-intel  # Godot's simulator library is for Intel only
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: ./.github/actions/godot
@@ -74,16 +74,16 @@ jobs:
           "$GODOT" --headless --path game --export-debug iOS "$PWD/build/sim/Rekindle.xcodeproj"
           xcodebuild -project build/sim/Rekindle.xcodeproj -scheme Rekindle -configuration Debug -sdk iphonesimulator ARCHS=x86_64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dds CODE_SIGNING_ALLOWED=NO build | tail -40
       - name: Start the simulator
-        timeout-minutes: 15
+        timeout-minutes: 35  # its first start alone can take over 5 on this old Mac
         run: |
           id=$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+ Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
           echo "PHONE=$id" >> "$GITHUB_ENV"
           within() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }  # seconds, then the command: a Mac has no timeout
-          boot() { within 60 xcrun simctl boot "$id" && within 300 xcrun simctl bootstatus "$id" -b; }
+          boot() { within 180 xcrun simctl boot "$id" && within 780 xcrun simctl bootstatus "$id" -b; }
           boot || {
             echo "::warning::The simulator did not start; once more, from a clean one"
-            within 60 xcrun simctl shutdown "$id" || true
-            within 60 xcrun simctl erase "$id"
+            within 180 xcrun simctl shutdown "$id" || true
+            within 180 xcrun simctl erase "$id"
             boot
           }
       - name: Play in the simulator

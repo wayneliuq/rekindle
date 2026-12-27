@@ -50,14 +50,17 @@ func go() -> void:
 	Dynasty.apply_levels(was)
 	play.start_siege()
 	var s: Dictionary = play.s
-	for w in 14:
-		play._call()
-		s.fort.hp = s.fort.max
-		for i in s.hand.size():
-			for pad in s.slots.size():
-				if CardPlay.play(s, 0.0, float(pad)): break
-		for i in 220: Siege.step(s, 0.1)
-		s.fort.hp = s.fort.max
+	s.padPicks = 20.0
+	for k in RealmMap.map_of(s.realm).sites.size(): Lane.open_pad(s, k)
+	for card in ["Archer Loft", "Spike Pit", "Thistle Seed", Fused.joined("Spray Tower", "Undertow", "Water Fusion")]: ok("%s stands" % card, put(s, card) >= 0)
+	for w in 3:
+		Waves.call_wave(s)
+		for i in 100:
+			s.fort.hp = s.fort.max
+			Siege.step(s)
+	Waves.call_wave(s)
+	while s.enemies.is_empty(): Siege.step(s)
+	ok("the save has buildings and enemies", s.slots.any(func(t): return t != null) and s.back.any(func(f): return f != null))
 	play.save()
 	var dynasty: String = J.json(was)
 	var siege: String = SiegeSave.write(s)
@@ -67,6 +70,16 @@ func go() -> void:
 	await loads("the untouched save", dynasty, siege)
 	ok("the siege comes back", play.s.wave >= s.wave)
 	ok("the dynasty comes back", d.level == was.level)
+
+	for file in files("res://tests/data/build40", ".json"):  # written by TestFlight build 40
+		var old: String = FileAccess.get_file_as_string(file)
+		var of_siege: bool = "siege" in file.get_file()
+		await loads(file.get_file(), dynasty if of_siege else old, old if of_siege else siege)
+		var o: Dictionary = J.parse(old)
+		if of_siege:
+			var names := func(row: Array) -> Array: return row.map(func(t): return t.card.name if t != null else "")
+			ok("the same castle stands", names.call(play.s.slots) == names.call(o.slots) and names.call(play.s.back) == names.call(o.back))
+		else: ok("the same dynasty", d.sieges == o.sieges and d.level >= o.level and d.meta.owned == o.meta.owned and d.meta.ranks == o.meta.ranks)
 
 	for k in J.parse(dynasty):
 		await loads("dynasty without %s" % k, _without(dynasty, k), siege)

@@ -6,6 +6,7 @@ class_name Cloud
 const OUT := "rekindle-cloud-out"
 const IN := "rekindle-cloud-in"
 const KEY := "rekindle-cloud-v1"
+const LINE := 200  ## how many copies back a castle knows where it comes from
 const ASIDE := "rekindle-before-cloud"  ## the castle that was last replaced here, in case somebody needs it back
 
 static var HERE := OS.has_feature("ios")  ## this device has iCloud
@@ -39,9 +40,10 @@ static func boot() -> void:
 		_me.device = "%08x%08x" % [chance.randi(), chance.randi()]
 
 
-## `seen` is the copy this castle comes from, `done` the last one from another device that was decided about.
+## `seen` is the copy this castle comes from, `line` the ones that one comes from, `done` the last one from another device that was
+## decided about.
 static func _nobody() -> Dictionary:
-	return { "device": "", "seen": "", "done": "", "touched": false }
+	return { "device": "", "seen": "", "done": "", "line": [], "touched": false }
 
 
 ## The player did something that another device doesn't know of.
@@ -54,7 +56,7 @@ static func give(d: Dictionary, siege: Variant, always := false) -> void:
 	if not on or waiting or _news() or _newer or (d.sieges < 1.0 and not always and not _me.seen): return
 	if _me.seen and not touched and not always: return
 	var id := "%s-%d" % [_me.device, int(J.now())]
-	J.save_text(OUT, J.json({ "v": 1.0, "id": id, "from": _me.seen, "time": J.now(), "level": d.level, "sieges": d.sieges,
+	J.save_text(OUT, J.json({ "v": 1.0, "id": id, "from": _me.seen, "line": _me.line, "time": J.now(), "level": d.level, "sieges": d.sieges,
 		"castle": J.json(d), "siege": siege }))
 	_see(id)
 
@@ -67,7 +69,15 @@ static func look(d: Dictionary, wave: float) -> String:
 	waiting = _news()
 	if not waiting: return ""
 	if not _me.seen and d.sieges < 1.0 and wave <= 5.0: return "take"
-	return "take" if waiting.get("from") == _me.seen and _me.seen and not touched and waiting.sieges >= d.sieges else "ask"
+	return "take" if _follows() and not touched and waiting.sieges >= d.sieges else "ask"
+
+
+## Is nothing here that the waiting copy lacks? So it is when it was made from the last copy of this castle, however many copies
+## ago, and when this castle came from another device itself.
+static func _follows() -> bool:
+	if not _me.seen: return false
+	var line: Array = waiting.get("line", []) + [waiting.get("from")]
+	return _me.seen in line or not _me.seen.begins_with(_me.device + "-")
 
 
 ## The copy from another device that nothing was decided about yet; empty when there is none.
@@ -108,17 +118,20 @@ static func keep() -> void:
 
 ## The player erases everything: no older castle stays behind on this device. The new castle then replaces the one in iCloud.
 static func forget() -> void:
+	if not on: return
 	waiting = {}
 	for key in [ASIDE, IN, OUT]: J.erase_text(key)
 
 
 static func _decided() -> void:
 	_me.done = waiting.id
+	_me.line = (_me.line + waiting.get("line", [])).slice(-LINE)
 	_see(waiting.id)
 	waiting = {}
 
 
 static func _see(id: String) -> void:
+	if _me.seen: _me.line = (_me.line + [_me.seen]).slice(-LINE)
 	_me.seen = id
 	_me.touched = false
 	_keep_me()

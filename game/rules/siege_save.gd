@@ -8,7 +8,7 @@ static func write(s: Dictionary) -> String:
 	# what TestFlight build 40 looks for: a siege may move to a device that still has it
 	o.back = s.back.map(_as_before)
 	o.batch = J.mix([{ "start": s.t, "size": 1.0, "killed": 0.0, "boss": false }, s.batch])
-	if s.ahead == null: o.erase("ahead")
+	for k in ["ahead", "gave"]: if s[k] == null: o.erase(k)
 	return J.json(o)
 
 

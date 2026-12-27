@@ -331,7 +331,6 @@ func _mana(at: Vector2) -> void:
 		Art.element_sign(self, s.affEl if s.affEl else "Water", c, 50)
 		if s.get("hold"):  # held: nothing spends it
 			draw_arc(c, 39, 0, TAU, 40, Look.GOLD, 5, true)
-			_i("hold", c + Vector2(12, 8), 34.0, Color.WHITE)
 		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, Look.GOLD if s.get("hold") else blue)
 		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
 		x += 160

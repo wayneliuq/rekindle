@@ -8,6 +8,8 @@ on:
         description: Send a new build for testers (with the tester menu, never for the App Store), send one for the App Store (without), only ask Apple about the last ones or about what testers wrote, or make the full game purchase
         type: choice
         options: [send, store, status, feedback, purchase]
+      version:
+        description: For the App Store, the version players see, such as 1.0
       reader:
         description: For feedback, the public key that locks it (a PEM file in base64)
 permissions:
@@ -37,6 +39,12 @@ jobs:
     permissions:
       actions: read
     steps:
+      - if: inputs.what == 'store'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::The App Store build is made from main only"; exit 1; }
+          [[ $VERSION =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Say which version players see, such as 1.0"; exit 1; }
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -90,7 +98,10 @@ jobs:
           done
           cat "$sign/names" >> "$GITHUB_ENV"
       - name: Make the Xcode project
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
+          [ -z "$VERSION" ] || sed -i '' "s/^application\/short_version=.*/application\/short_version=\"$VERSION\"/" game/export_presets.cfg
           sed -i '' -e "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" -e "s/^application\/version=.*/application\/version=\"$GITHUB_RUN_NUMBER\"/" game/export_presets.cfg
           if [ "$AGE" != yes ]; then  # Apple would refuse the signature
             echo "::warning::This build can't ask for the age range: switch on Declared Age Range for the app at developer.apple.com, under Identifiers."
