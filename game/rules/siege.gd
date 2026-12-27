@@ -253,7 +253,9 @@ static func _old_habit(s: Dictionary) -> void:
 static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks: Dictionary, chronicle: Dictionary) -> void:
 	if s.over or (s.sk == skills and s.rs == research and s.ranks == ranks): return
 	var was: Dictionary = s.eff
-	var walls := Board.walls(s)
+	var fort: Dictionary = s.fort.duplicate()
+	var bare: float = fort.max - Board.walls(s)
+	var walls := Board.worths(s, s.back)
 	if s.gave == null: s.gave = J.mix([s.sk])
 	if not s.has("effBase"): s.effBase = Effects.fill_eff(chronicle)
 	s.sk = J.mix([skills])
@@ -270,9 +272,9 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	s.padPicks = clampf(s.eff.padPicks - (s.padIds.size() - map0.start.size()), 0.0, map0.sites.size() - s.padIds.size())
 	var more: float = s.eff.fortHp / was.fortHp
 	s.fortMult *= more
-	var top: float = J.rnd((s.fort.max - walls) * more) + Board.walls(s)
-	s.fort.hp = clampf(s.fort.hp + maxf(0.0, top - s.fort.max), minf(1.0, s.fort.hp), top)
-	s.fort.max = top
+	Board.rewall(s, walls)
+	s.fort.max = J.rnd(bare * more) + Board.walls(s)
+	s.fort.hp = clampf(fort.hp + maxf(0.0, s.fort.max - fort.max), minf(1.0, fort.hp), s.fort.max)
 	for k in ["max", "hp"]: s.hero[k] *= s.eff.heroHp / was.heroHp
 	for t in s.slots:
 		if t == null: continue

@@ -282,7 +282,7 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 					if e.get("tgt") == i:
 						e.tgt = null
 			elif f != null:
-				Board.un_fort(s, f)
+				Board.unwall(s, f)
 				to_discard.call([f.card] + f.copies + f.get("gear", []))
 				s.back[i] = null
 				Mana.forts_changed(s)

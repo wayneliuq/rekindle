@@ -75,9 +75,15 @@ static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) 
 		rehp(s, on)
 		on.hp = on.max
 		return
-	on.lvl += 1.0
+	var walls_were := worths(s, [on])
+	on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + 1.0
+	c.erase("lv0")
 	on.copies.append(c)
 	on.card.pow = pow_
+	if on.get("also") != null:
+		on.also.lvl = on.lvl
+		on.also.card.pow = Fx.card_pow(s, on.also.card.name) * Fx.extra(s, on.card)
+	rewall(s, walls_were)
 	on.left = Imbue.FOREVER if Imbue.on(on) != null else fort_dur(s, on.card.name, true)
 	start_fresh(s, on)
 
@@ -267,7 +273,7 @@ static func clear_fort(s: Dictionary, i: float) -> void:
 	if f == null:
 		return
 	s.back[i] = null
-	un_fort(s, f)
+	unwall(s, f)
 	var cards := Piles.home([f.card] + f.copies + f.get("gear", []))
 	for c in cards: c.erase("stoke")
 	s.discard.append_array(cards)
@@ -360,15 +366,13 @@ static func new_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionar
 	var also = Fx.of(s, c.name).get("also")
 	if also:
 		f.also = new_fort(s, half_of(s, c, also), active)
+		f.also.lvl = f.lvl
 	return f
 
 
 static func mk_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary:
 	var f: Dictionary = new_fort(s, c, active)
-	if Fx.trap_on(f):
-		wall_up(s, f)
-		if f.get("also") != null:
-			wall_up(s, f.also)
+	for half in _halves(f): _set_wall(s, half, wall_add(s, half), 0.0)
 	c.erase("lv0")
 	c.erase("grow0")
 	if not Fusion.is_fused(c.name):
@@ -437,7 +441,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 	f.t = 0.0
 	f.armed = true
 	s.trapsArmed = true
-	wall_up(s, f)
+	_set_wall(s, f, wall_add(s, f), 0.0)
 	Mana.forts_changed(s)
 	Ledger.note(s.led, "trap:on")
 	s.fx.append({ "e": "trap", "pad": i, "name": f.card.name, "why": why })
@@ -458,36 +462,51 @@ static func feasts(s: Dictionary, f: Dictionary) -> bool:
 	return true
 
 
+## The fortress health this wall is worth at its strength now.
 static func wall_add(s: Dictionary, f: Dictionary) -> float:
 	var fx = Fx.of(s, f.card.name)
 	return J.rnd(Num.fort_max(s.level) * s.fortMult * fx.wall * Fx.f_pow(s, f)) if fx.get("k") == "fort" and fx.get("wall") else 0.0
 
 
-## Stone Wall adds fortress health while it stands.
-static func wall_up(s: Dictionary, f: Dictionary) -> void:
-	var add: float = wall_add(s, f)
-	s.fort.max += add
-	s.fort.hp += add
+## A Trap and its fused other half, those of them that work.
+static func _halves(f: Dictionary) -> Array:
+	return ([f] + ([f.also] if f.get("also") != null else [])).filter(Fx.trap_on)
 
 
-static func un_fort(s: Dictionary, f: Dictionary) -> void:
-	if f.get("also") != null:
-		un_fort(s, f.also)
-	if not Fx.trap_on(f):
-		return
-	var add: float = wall_add(s, f)
-	if add:
-		s.fort.max -= add
-		s.fort.hp = minf(s.fort.hp, s.fort.max)
+## The fortress health this wall added. It is kept, because a wall that grows or is tempered while it stands adds no more.
+static func _gave(s: Dictionary, f: Dictionary) -> float:
+	return f.wall if f.has("wall") else wall_add(s, f)
+
+
+## The one owner of the fortress health that walls give: this wall gives `want` from now on, all of it whole.
+static func _set_wall(s: Dictionary, f: Dictionary, want: float, had: float) -> void:
+	f.wall = want
+	s.fort.hp = minf(s.fort.hp, s.fort.max - had) + want
+	s.fort.max += want - had
+
+
+static func unwall(s: Dictionary, f: Dictionary) -> void:
+	for half in _halves(f): _set_wall(s, half, 0.0, _gave(s, half))
+
+
+## Every wall of these Traps with its worth, to be read before something changes how strong they are.
+static func worths(s: Dictionary, traps: Array) -> Array:
+	var out := []
+	for f in traps: if f != null: out.append_array(_halves(f).map(func(half): return [half, wall_add(s, half)]))
+	return out
+
+
+## Those walls have changed (level, form, rank): what each one gives changes by as much as its worth.
+static func rewall(s: Dictionary, was: Array) -> void:
+	for w in was:
+		var had: float = w[0].get("wall", w[1])
+		_set_wall(s, w[0], maxf(0.0, had + wall_add(s, w[0]) - w[1]), had)
 
 
 ## The fortress health that walls give now.
 static func walls(s: Dictionary) -> float:
 	var sum := 0.0
-	for f in s.back:
-		while f != null:
-			if Fx.trap_on(f): sum += wall_add(s, f)
-			f = f.get("also")
+	for f in s.back: if f != null: for half in _halves(f): sum += _gave(s, half)
 	return sum
 
 

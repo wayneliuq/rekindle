@@ -297,14 +297,16 @@ static func power(d: Dictionary, s: Dictionary, level: float, rebirths: float) -
 	if Meta.points_free(d.meta, d.level) < 0.0: d.meta.skills = {}
 	if s.over: return
 	var was := Fx.hp_scale(s)
-	var walls := Board.walls(s)
+	var part: float = s.fort.hp / s.fort.max
+	var bare: float = s.fort.max - Board.walls(s)
+	var walls := Board.worths(s, s.back)
 	s.mult *= Num.dmg_mult(d.level) / Num.dmg_mult(s.level) * J.pw(Num.heritage_dmg(), more)
 	s.fortMult *= J.pw(Num.heritage_hp(), more)
 	s.level = d.level
 	s.xpMult = d.bloodXp
 	var by := Fx.hp_scale(s) / was
-	var part: float = s.fort.hp / s.fort.max
-	s.fort.max = J.rnd((s.fort.max - walls) * by) + Board.walls(s)
+	Board.rewall(s, walls)
+	s.fort.max = J.rnd(bare * by) + Board.walls(s)
 	s.fort.hp = s.fort.max * part
 	for k in ["hp", "max"]: s.hero[k] *= by
 	Board.retower(s, by)

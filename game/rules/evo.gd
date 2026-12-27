@@ -351,13 +351,12 @@ static func evolve(s: Dictionary, pad: int, which: int) -> bool:
 	if s.over or not ready(on): return false
 	var form: Dictionary = FORMS[on.card.name][which]
 	var trap: bool = s.slots[pad] == null
-	var up: bool = trap and Fx.trap_on(on)
-	if up: Board.un_fort(s, on)  # the fortress health it gives is taken back at the old strength and given at the new one
+	var walls := Board.worths(s, [on]) if trap else []
 	if not on.card.get("sprout"): on.card.sprout = on.card.name
 	on.card.name = form.name
 	on.card.pow = on.card.get("pow", 1.0) * Cards.FX[form.name].get("evoPow", 1.0)
 	if trap:
-		if up: Board.wall_up(s, on)
+		Board.rewall(s, walls)
 		Mana.forts_changed(s)
 	else:
 		Board.rehp(s, on)

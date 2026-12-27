@@ -155,9 +155,7 @@ static func _play_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float)
 	if s.back[pad] != null and s.back[pad].get("under"): Board.clear_tower(s, pad)  # the Trap under a fused turret goes with the turret
 	var old = s.back[pad]
 	if Evo.same(old, c.name):
-		Board.un_fort(s, old)
 		Board.level_up(s, old, c, 0.0)
-		if Fx.trap_on(old): Board.wall_up(s, old)
 		Board.note_merge(s, old.lvl, false)
 	else:
 		if old != null: s.discard.append_array(Piles.home([old.card] + old.copies + old.get("gear", [])))
