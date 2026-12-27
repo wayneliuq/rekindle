@@ -32,7 +32,8 @@ func go() -> void:
 
 ## Every Trap that adds fortress health, and two fused ones.
 func _walls() -> Array:
-	return Cards.CARD.keys().filter(func(n): return Fx.of(siege(), n).get("wall")) + [Fused.joined("Spike Pit", "Stone Wall", "Welding Rig"), Fused.joined("Stone Wall", "Quarry Wall", "Welding Rig")]
+	return Cards.CARD.keys().filter(func(n): return Fx.of(siege(), n).get("wall")) + [
+		Fused.joined("Spike Pit", "Stone Wall", "Welding Rig"), Fused.joined("Stone Wall", "Quarry Wall", "Welding Rig")]
 
 
 ## However strong a wall got while it stood, the fortress is as strong without it as it was before.
@@ -256,7 +257,8 @@ func echoes() -> void:
 			foes = s.enemies
 			s.later[0].t = s.t
 			Lasting.echoes(s)
-			ok("%s, rank %d: again %d damage, first %d" % [card, rank, hits.call(s), first], near(hits.call(s), first, 0.02) or hits.call(s) > first and Fx.of(s, card).get("perCast"))
+			ok("%s, rank %d: again %d damage, first %d" % [card, rank, hits.call(s), first],
+				near(hits.call(s), first, 0.02) or hits.call(s) > first and Fx.of(s, card).get("perCast"))
 			ok("  and as much stays on the ground", [s.rains.size(), s.matches.size(), s.fires.size()] == stays)
 			ok("  and the hand, the mana and the deck are left alone", [s.hand.size(), s.mana, s.deck.size()] == had.slice(0, 3) and s.later.is_empty())
 
@@ -295,7 +297,8 @@ func free_casts() -> void:
 		if free: Spells.reflex(s, "walls")
 		else: CardPlay.play(s, 0)
 		return s.fort.shield
-	ok("a Reflex has the strength of the card (%d, %d)" % [shield.call(true), shield.call(false)], shield.call(true) == shield.call(false) and shield.call(true) > 0.0)
+	ok("a Reflex has the strength of the card (%d, %d)" % [shield.call(true), shield.call(false)],
+		shield.call(true) == shield.call(false) and shield.call(true) > 0.0)
 
 
 # ---------- cards that leave ----------
