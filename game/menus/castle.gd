@@ -132,12 +132,6 @@ func scroll_to(n: Control) -> void:
 	_scroll.ensure_control_visible(n)
 
 
-func pay(sparks: float) -> bool:
-	if d.embers + 1e-9 < sparks: return false
-	d.embers -= sparks
-	return true
-
-
 # ---------------- what is open, and what waits there ----------------
 static func tab_open(dy: Dictionary, id: String) -> bool:
 	match id:
@@ -161,7 +155,7 @@ static func waits(dy: Dictionary, id: String) -> String:
 		"deck": return Parts.DOT if DeckPage.met(dy) else ""
 		"lab":
 			return Parts.DOT if part_waits(dy, "skills") or part_waits(dy, "research") else ""
-		"book": return Parts.DOT if dy.claim or Missions.waiting(dy) else ""
+		"book": return Parts.DOT if Deeds.waiting(dy) or Missions.waiting(dy) else ""
 		"home": return Parts.DOT if Dynasty.can_reincarnate(dy) else ""
 	return ""
 
@@ -281,12 +275,7 @@ func show_card(name: String, among := []) -> void:
 
 
 func _rank_up(name: String, among: Array) -> void:
-	var m: Dictionary = d.meta
-	var to := Meta.rank_of(m, name) + 1.0
-	var cost = Meta.rank_cost(name, to)
-	if cost == null or m.shards < cost.shards or not pay(cost.embers): return
-	m.shards -= cost.shards
-	m.ranks[name] = to
+	if not Meta.rank_up(d, name): return
 	Prefs.buzz(25)
 	Sound.play("learn")
 	changed()

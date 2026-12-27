@@ -4,7 +4,7 @@ extends RefCounted
 ## also in the siege being fought.
 
 var part := "skills"
-var _running := []  ## the running project on screen: [bar, time left, how long it takes]
+var _running := []  ## the running project on screen: [bar, time left]
 
 
 func enter(c: Castle) -> void:
@@ -20,7 +20,7 @@ func tick(c: Castle) -> void:
 		c.refresh()
 		return
 	if not is_instance_valid(_running[0]): return
-	_running[0].value = 1.0 - (job.ends - J.now()) / _running[2]
+	_running[0].value = 1.0 - (job.ends - J.now()) / Meta.job_time(c.d.meta)
 	_running[1].text = Parts.clock(job.ends - J.now())
 
 
@@ -81,21 +81,11 @@ func _learn(c: Castle, name: String) -> void:
 func _reset(c: Castle, price: float) -> void:
 	c.pop.page(true, false, 0.72, false)
 	c.pop.head("Reset your skills?", 76)
-	c.pop.say("You get all your points back%s. The next reset costs %s Sparks." % [" for %s Sparks" % J.loc(price) if price else ", free this time", J.loc(_after(c, price))], 40)
+	var words := " for %s Sparks" % J.loc(price) if price else ", free this time"
+	c.pop.say("You get all your points back%s. The next reset costs %s Sparks." % [words, J.loc(Meta.later_respec_price(c.d.meta))], 40)
 	c.pop.row([Look.button("Not now", c.pop.close), Look.button("Reset", func():
 		c.pop.close()
-		var m: Dictionary = c.d.meta
-		if not c.pay(price): return
-		if price: m.paidRespecs += 1.0
-		else: m.freeRespec = false
-		m.skills = {}
-		c.changed())])
-
-
-## What the reset after this one costs.
-static func _after(c: Castle, price: float) -> float:
-	var m := { "freeRespec": false, "paidRespecs": c.d.meta.paidRespecs + (1.0 if price else 0.0), "bloodlines": c.d.meta.bloodlines }
-	return Meta.respec_price(m)
+		if Meta.respec(c.d): c.changed())])
 
 
 func _research(c: Castle, box: VBoxContainer) -> void:
@@ -111,7 +101,7 @@ func _research(c: Castle, box: VBoxContainer) -> void:
 			var bar := Parts.bar(0.0, Look.SEA, 18)
 			var left := Look.label("", 34, Look.SEA, Look.bold)
 			grid.add_child(Parts.entry(p.name, _gain(m, p.name), [Parts.middle(bar), left, _spend(c, [J.loc(Meta.rush_price(m)), "@embers"], _rush.bind(c), d.embers >= Meta.rush_price(m))], press))
-			_running = [bar, left, time]
+			_running = [bar, left]
 		else:
 			var price := Meta.research_price(m, p.name)
 			var ready: bool = m.emberEarned >= Meta.RESEARCH_UNLOCK and m.job == null and d.embers >= price
@@ -151,12 +141,10 @@ func _project(c: Castle, name: String) -> void:
 
 
 func _start(c: Castle, name: String) -> void:
-	if Meta.start_research(c.d.meta, name, J.now(), c.pay): c.changed()
+	if Meta.start_research(c.d.meta, name, J.now(), func(price): return Meta.pay(c.d, price)): c.changed()
 
 
 func _rush(c: Castle) -> void:
-	var job = c.d.meta.job
-	if job == null or not c.pay(Meta.rush_price(c.d.meta)): return
-	job.ends = J.now()
+	if not Meta.rush(c.d, J.now()): return
 	c.play.check_research()
 	c.changed()

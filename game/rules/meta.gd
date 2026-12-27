@@ -65,6 +65,12 @@ static func new_meta() -> Dictionary:
 		"wonPacks": 0.0,
 		"rarePacks": 0.0,
 		"deck": Cards.STARTER_DECK.duplicate(),
+		"decks": [],
+		"deckAt": 0.0,
+		"deckGo": 0.0,
+		"kits": {},
+		"heroes": {},
+		"joined": [],
 		"offer": null,
 		"skills": {},
 		"paidRespecs": 0.0,
@@ -74,6 +80,7 @@ static func new_meta() -> Dictionary:
 		"job2": null,
 		"emberEarned": 0.0,
 		"realms": 1.0,
+		"reached": 1.0,
 		"rebirths": 0.0,
 		"bloodlines": [],
 	}
@@ -85,6 +92,13 @@ static func has_line(m: Dictionary, name: String) -> bool:
 
 static func owned(m: Dictionary, name: String) -> float:
 	return m.owned.get(name, 0.0)
+
+
+## Takes the price from the player's Sparks, or nothing when there are too few. Only purchases call this.
+static func pay(d: Dictionary, sparks: float) -> bool:
+	if d.embers + 1e-9 < sparks: return false
+	d.embers -= sparks
+	return true
 
 
 # ---------------- packs ----------------
@@ -134,15 +148,38 @@ static func add_card(m: Dictionary, name: String) -> Variant:
 	return "copy" if have else "new"
 
 
+## Opens up to `n` packs at once: the gift of the first castle by itself, then those that were won, then paid ones. Returns the cards
+## in the order drawn, none when the pack isn't on sale or can't be paid.
+static func open_packs(d: Dictionary, theme: String, n: float, now: float) -> Array:
+	var m: Dictionary = d.meta
+	if n < 1.0 or not themes_for(m).any(func(t): return t.id == theme): return []
+	var gift: bool = m.freePack
+	var won: bool = not gift and m.wonPacks > 0.0
+	if gift:
+		n = 1.0
+		m.freePack = false
+	elif won:
+		n = minf(n, m.wonPacks)
+		m.wonPacks -= n
+	elif not pay(d, pack_price(m, n)): return []
+	var out := []
+	for i in int(n):
+		var sure: bool = won and m.rarePacks > 0.0
+		if sure: m.rarePacks -= 1.0
+		out += open_pack(m, theme, J.u32(J.xor(now, m.packs * 2654435761.0)), gift, sure)
+	return out
+
+
 ## Opens one pack. Until all of its cards are owned every pack holds a new one, and a Rare comes in time (pity_rare).
 ## `all_new`: the free first pack swaps every card you own for one you don't, so it never starts with Shards.
-static func open_pack(m: Dictionary, theme: String, seed_: float, all_new := false) -> Array:
+## `sure_rare`: a pack won under an Omen.
+static func open_pack(m: Dictionary, theme: String, seed_: float, all_new := false, sure_rare := false) -> Array:
 	var r := Rng.new(seed_)
 	var pool := theme_pool(theme, m.realms)
 	var picks := _draw(pool, r)
 	var rares := pool.filter(func(c): return c.rarity == "Rare")
 	var is_rare := func(n: String) -> bool: return Cards.CARD[n].rarity == "Rare"
-	if m.dry.get(theme, 0.0) + 1.0 >= pity_rare(m) and rares and not picks.any(is_rare):
+	if (sure_rare or m.dry.get(theme, 0.0) + 1.0 >= pity_rare(m)) and rares and not picks.any(is_rare):
 		picks[-1] = rares[r.pick(rares.size())].name
 	var missing := _missing(m, pool, picks)
 	if missing and picks.all(func(n): return owned(m, n) > 0.0):
@@ -222,6 +259,15 @@ static func refresh_offer(m: Dictionary, now: float) -> Dictionary:
 	return m.offer
 
 
+## Buys one card of today's offer.
+static func buy_offer(d: Dictionary, i: int) -> bool:
+	var it: Dictionary = d.meta.offer.cards[i]
+	if it.sold or not pay(d, it.price): return false
+	it.sold = true
+	add_card(d.meta, it.name)
+	return true
+
+
 # ---------------- ranks and decks ----------------
 ## What rank `to` of a card costs, or null when there is no such rank.
 static func rank_cost(name: String, to: float) -> Variant:
@@ -232,6 +278,17 @@ static func rank_cost(name: String, to: float) -> Variant:
 
 static func rank_of(m: Dictionary, name: String) -> float:
 	return m.ranks.get(name, 1.0)
+
+
+## The next rank of a card, for Shards and Sparks.
+static func rank_up(d: Dictionary, name: String) -> bool:
+	var m: Dictionary = d.meta
+	var to := rank_of(m, name) + 1.0
+	var cost = rank_cost(name, to)
+	if cost == null or owned(m, name) < 1.0 or m.shards < cost.shards or not pay(d, cost.embers): return false
+	m.shards -= cost.shards
+	m.ranks[name] = to
+	return true
 
 
 ## Why a siege can't start with this deck, or null.
@@ -250,7 +307,7 @@ static func for_sale() -> Array:
 
 
 static func has_hero(m: Dictionary, id: String) -> bool:
-	return m.get("joined", []).has(id)
+	return m.joined.has(id)
 
 
 ## What the next thing in a hero's pack costs: the hero, then a second and a third set of the cards; 0 when there is nothing left.
@@ -261,12 +318,20 @@ static func hero_price(m: Dictionary, id: String) -> float:
 
 ## Without the full game one hero from no realm can join, whom the player picks. The others wait.
 static func hero_waits(m: Dictionary, id: String) -> bool:
-	return not Dynasty.full and not has_hero(m, id) and m.get("joined", []).size() >= Dynasty.FREE_HEROES
+	return not Dynasty.full and not has_hero(m, id) and m.joined.size() >= Dynasty.FREE_HEROES
+
+
+## Buys the next thing in a hero's pack.
+static func hire(d: Dictionary, id: String) -> bool:
+	var price := hero_price(d.meta, id)
+	if price <= 0.0 or hero_waits(d.meta, id) or not pay(d, price): return false
+	buy_hero(d.meta, id)
+	return true
 
 
 ## The hero joins (the first time) and one of each card is added.
 static func buy_hero(m: Dictionary, id: String) -> void:
-	if not has_hero(m, id): J.dflt(m, "joined", []).append(id)
+	if not has_hero(m, id): m.joined.append(id)
 	for c in Cards.of_hero(id): m.owned[c.name] = minf(Num.N.maxCopies, owned(m, c.name) + 1.0)
 
 
@@ -279,7 +344,7 @@ static func pool(m: Dictionary) -> Array:
 
 ## The spells and equips a hero takes along: one of each per rank, and no copy that the deck already uses.
 static func kit(m: Dictionary, id: String, rank: int, deck: Array) -> Array:
-	return fit_kit(m, J.nn(J.g(m.get("kits"), id), []), rank, deck)
+	return fit_kit(m, m.kits.get(id, []), rank, deck)
 
 
 static func fit_kit(m: Dictionary, names: Array, rank: int, deck: Array) -> Array:
@@ -333,6 +398,21 @@ static func learn(m: Dictionary, level: float, name: String) -> bool:
 ## The first reset of each life is free.
 static func respec_price(m: Dictionary) -> float:
 	return 0.0 if m.freeRespec else _paid_respec(m, m.paidRespecs)
+
+
+## What the reset after the next one will cost.
+static func later_respec_price(m: Dictionary) -> float:
+	return _paid_respec(m, m.paidRespecs + (0.0 if m.freeRespec else 1.0))
+
+
+## Forgets all skills, so their points can be spent again.
+static func respec(d: Dictionary) -> bool:
+	var m: Dictionary = d.meta
+	if m.skills.is_empty() or not pay(d, respec_price(m)): return false
+	if m.freeRespec: m.freeRespec = false
+	else: m.paidRespecs += 1.0
+	m.skills = {}
+	return true
 
 
 static func _paid_respec(m: Dictionary, paid: float) -> float:
@@ -395,13 +475,29 @@ static func rush_price(m: Dictionary) -> float:
 static func start_research(m: Dictionary, name: String, now: float, pay: Callable) -> bool:
 	if m.job != null or m.emberEarned < RESEARCH_UNLOCK: return false
 	if not pay.call(research_price(m, name)): return false
-	m.job = { "name": name, "ends": now + research_time(m, name), "price": list_price(m, name) }
+	var time := research_time(m, name)
+	m.job = { "name": name, "ends": now + time, "time": time, "price": list_price(m, name) }
 	return true
 
 
-## Finishes the running project once its time is up. Returns its name, or null.
+## How long the running project takes in all. Projects that were started before the save knew are worked out again.
+static func job_time(m: Dictionary) -> float:
+	return m.job.get("time", research_time(m, m.job.name))
+
+
+## Finishes the running project now, for its price. tick_research then gives the level.
+static func rush(d: Dictionary, now: float) -> bool:
+	if d.meta.job == null or not pay(d, rush_price(d.meta)): return false
+	d.meta.job.ends = now
+	return true
+
+
+## Finishes the running project once its time is up. Returns its name, or null. A clock that was ahead when the project started and
+## was then set right doesn't make the project longer.
 static func tick_research(m: Dictionary, now: float) -> Variant:
-	if m.job == null or now < m.job.ends: return null
+	if m.job == null: return null
+	m.job.ends = minf(m.job.ends, now + job_time(m))
+	if now < m.job.ends: return null
 	var name: String = m.job.name
 	m.research[name] = lv(m, name) + 1.0
 	m.job = null

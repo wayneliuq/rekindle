@@ -105,8 +105,7 @@ func _hire(c: Castle, id: String, size: int) -> Button:
 		return shut
 	var words := [("Buy  " if not joined else "+8 cards  ") if size > 36 else "", J.loc(price), "@embers"].filter(func(w): return w != "")
 	var hire := func():
-		if not c.pay(price): return
-		Meta.buy_hero(m, id)
+		if not Meta.hire(c.d, id): return
 		Prefs.buzz(25)
 		Sound.play("rare")
 		c.changed()
@@ -188,10 +187,7 @@ func _face(c: Castle, name: String) -> CardFace:
 
 
 func _buy(c: Castle, i: int) -> void:
-	var o: Dictionary = c.d.meta.offer.cards[i]
-	if o.sold or not c.pay(o.price): return
-	o.sold = true
-	Meta.add_card(c.d.meta, o.name)
+	if not Meta.buy_offer(c.d, i): return
 	Prefs.buzz(20)
 	Sound.play("coins")
 	c.changed()
@@ -272,22 +268,12 @@ func _title(c: Castle, words: String, right: String, back: Callable) -> Control:
 
 
 func _open(c: Castle, n: int, id: String) -> void:
-	var m: Dictionary = c.d.meta
-	var first: bool = m.freePack
-	var paid: bool = not first and not m.wonPacks
-	if first: n = 1
-	elif m.wonPacks: m.wonPacks -= n
-	elif not c.pay(Meta.pack_price(m, float(n))): return
-	m.freePack = false
-	_drawn = []
+	var drawn := Meta.open_packs(c.d, id, n, J.now())
+	if not drawn: return
+	_drawn = drawn
+	_count = int(drawn.size() / Meta.PACK_SIZE)
 	_from_shelf = part == ""
 	part = id
-	for i in n:
-		if m.rarePacks and not first and not paid:  # a pack from an Omen holds a sure Rare
-			m.rarePacks -= 1.0
-			m.dry[part] = Meta.pity_rare(m)
-		_drawn += Meta.open_pack(m, part, J.u32(J.xor(J.now(), m.packs * 2654435761.0)), first)
-	_count = n
 	c.changed()
 	c._scroll.set_deferred("scroll_vertical", 0)
 	if Prefs.v.calm: Sound.play("rare" if _drawn.any(func(x): return Cards.CARD[x.name].rarity == "Rare") else "flip")
