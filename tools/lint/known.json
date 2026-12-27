@@ -1,0 +1,82 @@
+{
+	"rules stay off the screen": 8,
+	"modules only use those before them": 2,
+	"dice come from the siege": 0,
+	"sorting keeps equals in order": 6,
+	"one file does each of these": 6,
+	"only the player calls a wave": 1,
+	"pages don't pay out": 4,
+	"buttons come from Look": 3,
+	"the later price stays hidden": 0,
+	"sounds are there": 0,
+	"comments say how things are": 93,
+	"lines fit": 538,
+	"functions say their types": 122,
+	"functions stay short": {
+		"_build": [
+			73
+		],
+		"_cast_spell": [
+			213
+		],
+		"_happen": [
+			123
+		],
+		"_rail": [
+			61
+		],
+		"auto_play": [
+			92
+		],
+		"boot": [
+			636,
+			280,
+			226
+		],
+		"call_wave": [
+			98
+		],
+		"define_fusion": [
+			73
+		],
+		"end_siege": [
+			69
+		],
+		"kill": [
+			94
+		],
+		"load_siege": [
+			76
+		],
+		"new_siege": [
+			184
+		],
+		"play": [
+			187
+		],
+		"resolve_spell": [
+			65
+		],
+		"spawn_batch": [
+			79
+		],
+		"step": [
+			516
+		],
+		"summary": [
+			69
+		],
+		"tick": [
+			81
+		],
+		"tower_calc": [
+			124
+		],
+		"turrets": [
+			185
+		],
+		"words": [
+			159
+		]
+	}
+}
