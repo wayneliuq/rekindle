@@ -54,10 +54,9 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 	var mine = J.find(list, func(x): return x.src == src)
 	var grew := n
 	if mine != null:
-		# Deep Wounds (skill): a card can push its statuses 1 (rank 2: 2) stacks past its own number
-		var past: float = s.sk.get("Deep Wounds", 0.0)
 		var was: float = mine.n
-		mine.n = minf(n + past, maxf(was + 1.0, n)) if past else maxf(was, n)
+		# Deep Wounds (skill): a card can push its statuses 1 (rank 2: 2) stacks past its own number, one more with each hit
+		mine.n = maxf(was, minf(n + s.sk.get("Deep Wounds", 0.0), maxf(was + 1.0, n)))
 		mine.until = maxf(mine.until, s.t + dur)
 		grew = mine.n - was
 	else:
@@ -372,13 +371,13 @@ static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
 	Ledger.note(s.led, "twear", hit / maxf(1.0, p.max) * (worth if worth else 2.0))
 
 
-## The shield takes damage first. Drowned Bastion throws the front enemies back when a blow at the walls breaks it.
-static func hit_fort(s: Dictionary, hit: float, close: bool) -> void:
+## Enemies hit the walls. The shield takes damage first; Drowned Bastion throws the front enemies back when it breaks.
+static func hit_fort(s: Dictionary, hit: float) -> void:
 	if s.fort.shield > 0.0:
 		var kept: float = minf(s.fort.shield, hit)
 		s.fort.shield -= kept
 		hit -= kept
-		if close and s.fort.shield <= 0.0:
+		if s.fort.shield <= 0.0:
 			var bastion = J.find(Lane.forts(s), func(p): return Fx.trap_on(p[0]) and Fx.of(s, p[0].card.name).get("bastion"))
 			if bastion != null: for e in Lane.front(s, 6.0): apply(s, e, "undertow", 1.0, bastion[0].uid)
 	s.fort.hp -= hit

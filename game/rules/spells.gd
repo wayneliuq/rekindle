@@ -293,7 +293,7 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 	if fx.get("rain") != null:
 		var rain: Dictionary = fx.rain
 		var on = (at if at != null else { "x": 0.5, "y": 30.0 }) if rain.get("front") else null
-		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + rain.s * oath * (paid if rain.get("perMana") else 1.0),
+		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + rain.s * oath * (c.get("x", paid) if rain.get("perMana") else 1.0),
 			"dps": rain.dps, "front": rain.get("front"), "soak": rain.get("soak"), "at": on, "r": r if on != null else null })
 
 

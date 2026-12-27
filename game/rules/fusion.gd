@@ -29,14 +29,6 @@ static func fused_is_spent(by: String) -> bool:
 	return f.get("k") != "spell" or f.get("fuse") == null or f.fuse.spends == "card"
 
 
-## Both lists of statuses in one, the higher stack of each.
-static func add_on(a, b) -> Dictionary:
-	var out: Dictionary = a.duplicate() if a != null else {}
-	if b != null:
-		for k in b: out[k] = maxf(out.get(k, 0.0), b[k])
-	return out
-
-
 ## Turret + turret: both damages (per second, so a slow and a fast one add up), both shot effects, the longer range, both healths.
 static func merge_turrets(a: Dictionary, b: Dictionary, ca: float, cb: float) -> Dictionary:
 	var ra: float = a.get("rp", 1.0)
@@ -53,9 +45,9 @@ static func merge_turrets(a: Dictionary, b: Dictionary, ca: float, cb: float) ->
 		if a.get(k) or b.get(k): out[k] = maxf(a.get(k, 0.0), b.get(k, 0.0))
 	for k in ["perAff", "perBurn"]:
 		if a.get(k) or b.get(k): out[k] = a.get(k, 0.0) * ra + b.get(k, 0.0) * rb
-	var on := add_on(a.get("on"), b.get("on"))
+	var on := Fx.add_on(a.get("on"), b.get("on"))
 	if on: out.on = on
-	if a.get("strikeOn") != null or b.get("strikeOn") != null: out.strikeOn = add_on(a.get("strikeOn"), b.get("strikeOn"))
+	if a.get("strikeOn") != null or b.get("strikeOn") != null: out.strikeOn = Fx.add_on(a.get("strikeOn"), b.get("strikeOn"))
 	out.erase("grow")
 	out.erase("hitGrow")
 	if a.get("hitGrow") or b.get("hitGrow"): out.grows = true
@@ -141,7 +133,7 @@ static func _both_spells(a: Dictionary, b: Dictionary, once: bool) -> Dictionary
 	elif a.fx.get("toughest") or b.fx.get("toughest"): fx.toughest = true
 	var dmg: float = a.fx.get("dmg", 0.0) + b.fx.get("dmg", 0.0)
 	if dmg: fx.dmg = dmg
-	if a.fx.get("on") != null or b.fx.get("on") != null: fx.on = add_on(a.fx.get("on"), b.fx.get("on"))
+	if a.fx.get("on") != null or b.fx.get("on") != null: fx.on = Fx.add_on(a.fx.get("on"), b.fx.get("on"))
 	return fx
 
 

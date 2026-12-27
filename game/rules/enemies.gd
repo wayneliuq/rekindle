@@ -223,7 +223,7 @@ static func _shoots(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictiona
 		return true
 	if e.y > Num.N.rangedWallY:
 		return false
-	Hurt.hit_fort(s, Frost.might(s, e) * Num.N.rangedAtk * dt * s.eff.fortTaken, false)
+	Hurt.hit_fort(s, Frost.might(s, e) * Num.N.rangedAtk * dt * s.eff.fortTaken)
 	strike(s, e, dt)
 	_show_shot(s, e, at, { "x": at.x, "y": 0.0 })
 	return true
@@ -288,7 +288,7 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	if stroll:
 		Omens.walked_past(s, e)
 		return
-	Hurt.hit_fort(s, Frost.might(s, e) * dt * s.eff.fortTaken, true)
+	Hurt.hit_fort(s, Frost.might(s, e) * dt * s.eff.fortTaken)
 	strike(s, e, dt)
 
 

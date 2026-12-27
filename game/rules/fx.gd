@@ -126,6 +126,14 @@ static func pow_on(on: Dictionary, pow_: float) -> Dictionary:
 	return out
 
 
+## Both lists of statuses in one, the higher stack of each.
+static func add_on(a, b) -> Dictionary:
+	var out: Dictionary = a.duplicate() if a != null else {}
+	if b != null:
+		for k in b: out[k] = maxf(out.get(k, 0.0), b[k])
+	return out
+
+
 ## Does this Trap go off (instead of working on whoever stands on it)?
 static func bursts(fx: Dictionary) -> bool:
 	return fx.get("floodgate") or fx.get("cinderTrap") or fx.get("spikes") or fx.get("caldera")
