@@ -124,7 +124,9 @@ func go() -> void:
 	await page("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1, "rising-tide")
 	await shot("pack-opened")
+	d.embers = 99999.0
 	c.pages.packs._open(c, 10, "rising-tide")
+	d.embers = 1300.0
 	await shot("packs-opened")
 	await page("skills", "lab:skills")
 	await page("research", "lab:research")
