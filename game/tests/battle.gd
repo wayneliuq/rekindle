@@ -84,6 +84,7 @@ func _run() -> void:
 	road_bar()
 	firing()
 	thrown()
+	landing()
 	hero_turns()
 	hero_throws()
 	foes_turn()
@@ -523,6 +524,88 @@ func firing() -> void:
 	f._marks.clear()
 	play.s = was
 	f.s = was
+
+
+## Nobody is hurt, changed or dead on the map before what did it is there: every turret and form, spell, Trap and hero.
+func landing() -> void:
+	var cases := []
+	for card in Cards.CARDS:
+		if card.type == "Turret": for which in ([-1, 0, 1] if Evo.forms(card.name) else [-1]): cases.append([card.name, which])
+		elif card.type in ["Spell", "Trap"]: cases.append([card.name, -1])
+	for id in Heroes.RANKS: cases.append([id, -2])
+	var was: Dictionary = current_scene.s
+	var early := []
+	var tally := { "hits": 0, "falls": 0, "waited": 0 }
+	for case in cases: _land_case(case[0], case[1], early, tally)
+	ok("nobody falls before the shot is there (%s) %s" % [tally, early.slice(0, 12)], early.is_empty() and tally.waited > 200)
+	current_scene.s = was
+	current_scene.field.start(was)
+
+
+func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> void:
+	var f: Field = current_scene.field
+	var realm := 0.0 if which == -2 else maxf(0.0, Cards.REALMS.find(Cards.CARD[name].collection))
+	var s := led(name, realm) if which == -2 else siege(realm)
+	current_scene.s = s
+	var kind: String = "Hero" if which == -2 else Cards.CARD[name].type
+	var pad := -1
+	if kind in ["Turret", "Trap"]:
+		pad = range(s.slots.size()).filter(func(i): return Siege.on_path(s, i))[0] as int
+		for n in (3 if kind == "Turret" else 1): put_on(s, name, pad)
+		if which >= 0: Evo.evolve(s, pad, which)
+		if s.back[pad] != null: Siege.activate(s, s.back[pad], pad, "armed")
+	if kind == "Hero": steps(s, 200)
+	f.start(s)
+	s.fx.clear()
+	var y: float = Siege.pad_at(s, pad).y if pad >= 0 else s.hero.at + 8.0 if kind == "Hero" else 45.0
+	var foes: Array = []
+	for i in 6: foes.append({ "y": y + i * 1.5 + 2.0, "x": 0.4 + i * 0.04, "hp": 60.0 if i % 2 else 1e6, "max": 60.0 if i % 2 else 1e6, "path": s.hero.path if kind == "Hero" else 0.0 })
+	foes = with_foes(s, foes)
+	s.fx.clear()
+	s.hand = []
+	f.tick(0.016, 0.016)
+	if kind == "Spell":
+		s.hand = [Siege.inst(s, name)]
+		s.mana = 20.0
+		Siege.play(s, 0, -1.0, Siege.ep(s, foes[2]) if Siege.spell_aim(name) != "map" else null)
+	var gone := {}
+	var hurt := {}
+	var lobs_ := false
+	var hits := 0
+	for frame in 260:
+		if frame % 3 == 0: Siege.step(s)
+		var straight := false
+		for ev in s.fx:
+			if ev.e in ["shot", "falcon", "burst"]: straight = true
+			if ev.e == "lob": lobs_ = true
+			if ev.e == "hit":
+				tally.hits += 1
+				hits += 1
+				if ev.has("by"): hurt[ev.id] = true
+				elif straight and kind == "Hero": early.append(name + ": a hit without its shot")
+			if ev.e == "kill": gone[ev.id] = frame
+			f.eat(ev)
+		s.fx.clear()
+		var before := f._shots.filter(func(x): return x.has("cargo") and not x.get("landed"))
+		var stood: Array = f._seen.keys()
+		f.tick(1.0 / 60.0, 1.0 / 60.0)
+		for id in gone.keys():
+			if f._seen.has(id):
+				if frame - gone[id] > 50: early.append("%s: stands %d frames after death" % [name, frame - gone[id]])
+				continue
+			if not stood.has(id): early.append(name + ": gone before it was drawn dying")
+			if hurt.has(id):
+				if frame > gone[id]: tally.waited += 1
+				if f._shots.any(func(x): return Field._bound(x, id)): early.append(name + ": falls while a shot flies to it")
+				# a shot that flies is at the enemy in the frame in which it falls
+				for x in before:
+					if x.id == id and x.get("landed") and x.has("p") and x.p.distance_to(x.to) > 1.0: early.append(name + ": its shot is still on the way")
+			tally.falls += 1
+			gone.erase(id)
+	if hits and hurt.is_empty() and not lobs_ and name != "garrow" and (kind in ["Turret", "Hero"] or Siege.fx_of(s, name).has("dmg" if kind == "Spell" else "spikes")): early.append(name + ": its hits wait for nothing")
+	for e in foes:
+		var m = f._seen.get(e.id)
+		if m and absf(m.owed) > 1e-3 and not f._shots.any(func(x): return Field._bound(x, e.id)): early.append("%s: %.1f damage never shown" % [name, m.owed])
 
 
 func put_on(s: Dictionary, card: String, pad: int) -> void:

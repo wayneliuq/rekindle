@@ -23,6 +23,7 @@ var _ask := {}  ## a card that asks: uid, at (on the map), px (on the screen), p
 var _told: Array = []  ## lines a hero still has to say
 var _line_t := 0.0
 var place := []  ## the name and year of the castle that just fell
+var _after: Array = []  ## what the player hears of once the last enemy has fallen on the map too
 var _bonus_seen := 0  ## bonus picks that have already opened by themselves
 var _banner_until := 0.0
 var _news: Array = []  ## deeds just done, waiting for their line on screen
@@ -61,6 +62,7 @@ func _ready() -> void:
 	for n in [field, hud, hand, hero, banner, line, news, guide, moves, ghost, sheet, castle, tip, tester]: add_child(n)
 	for n in [field, hud, moves]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	moves.hud = hud
+	hud.field = field
 	moves.hand = hand
 	hand.deck = hud.counter.bind("deck")
 	moves.field = field
@@ -192,6 +194,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	if Tester.on: s.cantFall = Tester.safe
 	_bonus_seen = 0
 	_fort = s.fort.hp
+	_after.clear()
 	field.start(s)
 	_pick_hero(false)
 	hud.s = s
@@ -356,9 +359,14 @@ func _process(real: float) -> void:
 			if s.over: break
 	var events: Array = s.fx.duplicate()
 	s.fx.clear()
-	for ev in events: _eat(ev)
+	for ev in events:
+		if ev.e == "cleared" and field.dying(): _after.append(ev)
+		else: _eat(ev)
 	if s.over and not ended: finish_siege()
 	field.tick(real * _rate if run else 0.0, real)
+	if _after and not field.dying():
+		for ev in _after: _eat(ev)
+		_after.clear()
 	_hud_t += real
 	if _hud_t > 0.1:
 		_hud_t = 0.0
@@ -988,6 +996,7 @@ func _start_at(wave: float) -> void:
 
 
 func _bonus_check() -> void:
+	if field.dying(): return
 	if s.get("askOmen"):
 		if Time.get_ticks_msec() > _banner_until and not sheet.visible and not castle.visible and not tip.visible: OmenPage.show(self)
 		return
