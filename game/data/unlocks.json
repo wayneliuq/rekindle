@@ -60,16 +60,5 @@
   },
   "kind": "feature",
   "hint": "Take 3 relics"
- },
- {
-  "id": "birds",
-  "name": "Omen birds",
-  "blurb": "A raven sometimes crosses the map while you play. Tap the raven to choose a small spoil.",
-  "when": {
-   "derived": "realms",
-   "n": 2
-  },
-  "kind": "feature",
-  "hint": "Open your second realm"
  }
 ]

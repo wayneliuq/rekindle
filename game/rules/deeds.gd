@@ -1,124 +1,104 @@
 class_name Deeds
-# Deeds and Foes (Chronicle spec §4-§5): conditions over the Ledger and the save, checked often,
-# each tier done once, paid when the player presses Claim. Pure: no DOM.
+## Deeds and foes of the Chronicle: goals over the counters and the save. Each tier is done once and paid when the player claims it.
+
+const GROUPS := ["Siege", "Board", "Cards", "Elements", "Foes", "Kindling", "Secret"]
+const FOE_TIERS := { "mob": [100.0, 1000.0, 10000.0, 100000.0, 1000000.0], "boss": [1.0, 5.0, 25.0, 100.0, 500.0] }
+const ROMAN := ["", "I", "II", "III", "IV", "V", "VI"]
 
 static var FOES: Array
-static var REALM_BOSSES: Dictionary
-## Kill tiers I-V: mobs 100 / 1k / 10k / 100k / 1M, bosses 1 / 5 / 25 / 100 / 500.
-static var FOE_TIERS: Dictionary
 static var DEEDS: Array
-static var FOE_DEEDS: Array
-static var ALL_DEEDS: Array
+static var ALL_DEEDS: Array  ## DEEDS and one for each foe
 static var DEED: Dictionary
-static var GROUPS: Array
-## Live checks for deeds about one siege (read while it runs and when it ends).
-static var CHECKS: Dictionary
-static var ROMAN: Array
+## Deeds of one siege, looked at while it runs and when it ends.
+static var CHECKS := {
+	"untouched": func(s): return Lane.fought(s) >= 30.0 and not (s.led.get("f:dmg") and s.led["f:dmg"] - s.wave + Lane.fought(s) <= 30.0),
+	"pureWater": func(s): return _only(s, "water"),
+	"pureFire": func(s): return _only(s, "fire"),
+	"noSpell": func(s): return Lane.fought(s) >= 60.0 and not s.led.get("p:s"),
+	"noTower": func(s): return Lane.fought(s) >= 40.0 and not s.led.get("tb"),
+	"cursed": func(s): return s.wave >= 100.0 and Lane.fought(s) > 0.0 and s.led.get("mx:curse", 0.0) >= 2.0,
+}
 
 static var _ready := false
-## Fills the tables above. J.boot() calls each file once, in order.
+
+
 static func boot() -> void:
 	if _ready: return
 	_ready = true
 	FOES = J.data("foes.json")
-	REALM_BOSSES = J.set_of(["Drownmother", "Solmara"])
-	FOE_TIERS = { "mob": [100.0, 1000.0, 10000.0, 100000.0, 1000000.0], "boss": [1.0, 5.0, 25.0, 100.0, 500.0] }
 	DEEDS = J.data("deeds.json")
-	FOE_DEEDS = FOES.map(foe_deed)
-	ALL_DEEDS = J.cat([DEEDS, FOE_DEEDS])
-	DEED = J.from_entries(ALL_DEEDS.map(func(x): return [x.id, x]))
-	GROUPS = ["Siege", "Board", "Cards", "Elements", "Foes", "Kindling", "Secret"]
-	CHECKS = {
-		"untouched": func(s): return ((s.wave >= 30.0) and (not (s.led.get("f:dmg") and (s.led.get("f:dmg") <= 30.0)))),
-		"pureWater": func(s): return (((s.wave >= 50.0) and ((s.led.get("p") if s.led.get("p") != null else 0.0) > 0.0)) and (s.led.get("p:water") == s.led.get("p"))),
-		"pureFire": func(s): return (((s.wave >= 50.0) and ((s.led.get("p") if s.led.get("p") != null else 0.0) > 0.0)) and (s.led.get("p:fire") == s.led.get("p"))),
-		"noSpell": func(s): return ((s.wave >= 60.0) and (not s.led.get("p:s"))),
-		"noTower": func(s): return ((s.wave >= 40.0) and (not s.led.get("tb"))),
-		"cursed": func(s): return ((s.wave >= 100.0) and ((s.led.get("mx:curse") if s.led.get("mx:curse") != null else 0.0) >= 2.0)),
-	}
-	ROMAN = ["", "I", "II", "III", "IV", "V", "VI"]
+	var last := {}  # the boss at the end of each realm
+	for f in FOES: if f.boss: last[f.realm] = f.id
+	ALL_DEEDS = DEEDS + FOES.map(foe_deed.bind(last))
+	for x in ALL_DEEDS: DEED[x.id] = x
 
 
-# type Reward = { shards?: number; perk?: string; title?: string; look?: string; foeSense?: string };
+static func _only(s: Dictionary, element: String) -> bool:
+	return Lane.fought(s) >= 50.0 and s.led.get("p", 0.0) > 0.0 and s.led.get("p:" + element) == s.led.p
 
-# type Cond = { key?: string; derived?: string; check?: string };
 
-# export type Deed = { id: string; group: string; name: string; text: string; cond: Cond; tiers: number[]; reward: Reward[]; flavour: string; secret?: boolean; hint?: string; needs?: string };
-
-# type Foe = { id: string; realm: number; name: string; tag: string; trait: string; boss: boolean; lore: string[] };
-
-static func foe_deed(f: Dictionary) -> Dictionary:
+static func foe_deed(f: Dictionary, last: Dictionary) -> Dictionary:
+	var first := 3.0
+	if f.boss: first = 20.0 if last.get(f.realm) == f.id else 5.0
 	return {
-		"id": ("foe:" + f.id),
+		"id": "foe:" + f.id,
 		"group": "Foes",
 		"name": f.name,
-		"text": ("Defeat " + f.name + " {n} times."),
-		"cond": { "key": ("k:" + f.id) },
-		"tiers": (FOE_TIERS.boss if f.boss else FOE_TIERS.mob),
+		"text": "Defeat " + f.name + " {n} times.",
+		"cond": { "key": "k:" + f.id },
+		"tiers": FOE_TIERS.boss if f.boss else FOE_TIERS.mob,
 		"flavour": f.tag,
-		"needs": (("realm:" + J.s(f.realm + 1.0)) if f.realm else null),
-		"reward": [{ "shards": ((20.0 if REALM_BOSSES.has(f.id) else 5.0) if f.boss else 3.0) }, { "shards": 5.0 }, { "shards": 10.0 }, { "shards": 20.0 }, { "shards": 30.0, "foeSense": f.id }],
+		"needs": "realm:" + J.s(f.realm + 1.0) if f.realm else "",
+		"reward": [{ "shards": first }, { "shards": 5.0 }, { "shards": 10.0 }, { "shards": 20.0 }, { "shards": 30.0, "foeSense": f.id }],
 	}
 
 
-static func sum(o: Dictionary) -> float:
-	return J.reduce(J.vals(o), 0.0, func(a: float, b: float): return (a + b))
+## The running siege's counters. They join the save's once the siege is over, so after that they no longer count on top.
+static func running_led(s: Variant = null) -> Variant:
+	return s.led if s != null and not s.over else null
 
 
-## The running siege's counters, still to be added on top of the lifetime's. Once a siege is over, endSiege has merged
-##  them into the dynasty (it is the only way a siege ends), so nothing reads them on top again: the one owner of
-##  "count this siege once". The end-of-siege checks (CHECKS) still read the siege itself.
-static func running_led(s = null):
-	return s.led if (s != null) and (not s.over) else null
-
-
-## The number a deed's tiers are measured against.
-static func deed_value(d: Dictionary, x: Dictionary, s = null) -> float:
+## What a deed's tiers are measured against.
+static func deed_value(d: Dictionary, x: Dictionary, s: Variant = null) -> float:
 	var c: Dictionary = x.cond
 	var m: Dictionary = d.meta
-	if c.get("key"):
-		return Ledger.read(d.led.life, c.get("key"), running_led(s))
-	if c.get("check"):
-		return 1.0 if (s != null) and CHECKS.get(c.get("check")).call(s) else 0.0
-	var sw1_ = c.get("derived")
-	if sw1_ == "owned":
-		return J.vals(m.owned).filter(func(n: float): return (n > 0.0)).size()
-	elif sw1_ == "rank3":
-		return J.vals(m.ranks).filter(func(r: float): return (r >= 3.0)).size()
-	elif sw1_ == "packs":
-		return m.packs
-	elif sw1_ == "heirs":
-		return d.sieges
-	elif sw1_ == "rebirths":
-		return m.rebirths
-	elif sw1_ == "year":
-		return d.year
-	elif sw1_ == "research":
-		return sum(m.research)
-	elif sw1_ == "realms":
-		return m.realms
-	elif sw1_ == "heirlooms":
-		return J.set_of(J.cat([J.keys(d.led.life), J.keys(J.nn(running_led(s), {}))]).filter(func(k: String): return k.begins_with("hl:"))).size()
+	if c.get("key"): return Ledger.read(d.led.life, c.key, running_led(s))
+	if c.get("check"): return 1.0 if s != null and CHECKS[c.check].call(s) else 0.0
+	match c.get("derived"):
+		"owned": return m.owned.values().filter(func(n): return n > 0.0).size()
+		"rank3": return m.ranks.values().filter(func(r): return r >= 3.0).size()
+		"packs": return m.packs
+		"heirs": return d.sieges
+		"rebirths": return m.rebirths
+		"year": return d.year
+		"research": return m.research.values().reduce(func(sum, n): return sum + n, 0.0)
+		"realms": return m.realms
+		"heirlooms": return J.once(d.led.life.keys() + J.nn(running_led(s), {}).keys()).filter(func(k): return k.begins_with("hl:")).size()
 	return 0.0
 
 
-## A deed shows once its realm (or system) exists.
+## A deed shows once its realm is open, or what it is about. One marked `later` stays hidden: nothing in the game counts for it yet.
 static func deed_visible(d: Dictionary, x: Dictionary) -> bool:
-	return (not x.get("needs")) or ((d.meta.realms >= (J.num(J.sslice(x.get("needs"), 6.0)))) if x.get("needs").begins_with("realm:") else (Unlocks.is_open(d, J.sslice(x.get("needs"), 5.0)) if x.get("needs").begins_with("open:") else true))
+	if x.get("later"): return false
+	var needs: String = J.nn(x.get("needs"), "")
+	if needs.begins_with("realm:"): return d.meta.realms >= needs.substr(6).to_float()
+	if needs.begins_with("open:"): return Unlocks.is_open(d, needs.substr(5))
+	return true
 
 
 static func tier_done(d: Dictionary, id: String) -> float:
-	return d.deeds.get(id) if d.deeds.get(id) != null else 0.0
+	return d.deeds.get(id, 0.0)
 
 
-## "Master Mason II" (single-tier deeds have no numeral).
+## "Master Mason II". A deed with one tier has no numeral.
 static func tier_name(x: Dictionary, tier: float) -> String:
-	return (x.name + " " + J.s(J.at(ROMAN, tier))) if (x.tiers.size() > 1.0) else x.name
+	return "%s %s" % [x.name, ROMAN[int(tier)]] if x.tiers.size() > 1 else x.name
 
 
 static func deed_text(x: Dictionary, tier: float) -> String:
-	var n: float = J.nnf(J.at(x.tiers, (minf(tier, x.tiers.size()) - 1.0)), func(): return x.tiers[0.0])
-	return J.rx_replace(J.replace1(x.text, "{n}", (J.s(n) if (x.cond.get("derived") == "year") else J.loc(n))), r"\b1 (card|turret|castle|realm)s\b", "1 $1", false)
+	var n: float = x.tiers[int(clampf(tier, 1.0, x.tiers.size())) - 1]
+	var text: String = x.text.replace("{n}", J.s(n) if x.cond.get("derived") == "year" else J.loc(n))
+	return J.rx_replace(text, r"\b1 (card|turret|castle|realm)s\b", "1 $1", false)
 
 
 static func key_of(id: String, tier: float) -> String:
@@ -126,73 +106,54 @@ static func key_of(id: String, tier: float) -> String:
 
 
 static func parse_key(k: String) -> Dictionary:
-	var i: float = k.rfind("#")
-	return { "id": J.sslice(k, 0.0, i), "tier": J.num(J.sslice(k, (i + 1.0))) }
+	var i := k.rfind("#")
+	return { "id": k.left(i), "tier": k.substr(i + 1).to_float() }
 
 
-## Mark every newly reached tier done and waiting for Claim; returns their keys (id#tier). Idempotent.
-static func check_deeds(d: Dictionary, s = null) -> Array:
-	var out: Array = []
+## Marks every tier reached since the last look as done and waiting for Claim. Returns their keys (id#tier).
+static func check_deeds(d: Dictionary, s: Variant = null) -> Array:
+	var out := []
 	for x in ALL_DEEDS:
-		if not deed_visible(d, x):
-			continue
-		var cur: float = tier_done(d, x.id)
-		if cur >= x.tiers.size():
-			continue
-		var v: float = deed_value(d, x, s)
-		while (cur < x.tiers.size()) and (v >= x.tiers[cur]):
-			cur += 1.0
-			var k: String = key_of(x.id, cur)
-			out.append(k)
-			d.claim.append(k)
-		d.deeds[x.id] = cur
+		var done := tier_done(d, x.id)
+		if done >= x.tiers.size() or not deed_visible(d, x): continue
+		var v := deed_value(d, x, s)
+		while done < x.tiers.size() and v >= x.tiers[int(done)]:
+			done += 1.0
+			out.append(key_of(x.id, done))
+		d.deeds[x.id] = done
+	d.claim.append_array(out)
 	return out
 
 
-# export type Paid = { key: string; name: string; shards: number; perk?: string; title?: string; look?: string; foeSense?: string };
+## The keys that can be claimed. A deed that only a newer version of the game knows keeps waiting in the save.
+static func waiting(d: Dictionary) -> Array:
+	return d.claim.filter(func(k): return DEED.has(parse_key(k).id))
+
 
 ## All that claiming a tier pays. Screens show this and claim_deed pays this, so the two agree.
 static func pays(key: String) -> Dictionary:
-	var k: Dictionary = parse_key(key)
-	var r: Dictionary = J.nn(J.at(J.g(DEED.get(k.id), "reward"), (k.tier - 1.0)), {}).duplicate()
+	var k := parse_key(key)
+	var r: Dictionary = J.nn(J.at(J.g(DEED.get(k.id), "reward"), k.tier - 1.0), {}).duplicate()
 	r.shards = J.nn(r.get("shards"), 0.0)
 	return r
 
 
-## Pay one claimable tier.
-static func claim_deed(d: Dictionary, key: String):
-	var i: float = d.claim.find(key)
-	if i < 0.0:
-		return null
-	J.splice(d.claim, i, 1.0, [])
-	var t2_ = parse_key(key)
-	var id = t2_.get("id")
-	var tier = t2_.get("tier")
-	var x = DEED.get(id)
-	if not (x != null):
-		return null
-	var r: Dictionary = pays(key)
-	var shards: float = r.shards
-	d.meta.shards += shards
+## Pays one tier that waits. Returns what it paid with its name, or null.
+static func claim_deed(d: Dictionary, key: String) -> Variant:
+	if not waiting(d).has(key): return null
+	d.claim.erase(key)
+	var k := parse_key(key)
+	var r := pays(key)
+	d.meta.shards += r.shards
 	d.claims += 1.0
-	if r.get("perk") and (not d.perks.has(r.get("perk"))):
-		d.perks.append(r.get("perk"))
-	if r.get("title") and (not d.titles.has(r.get("title"))):
-		d.titles.append(r.get("title"))
-	if r.get("look") and (not d.looks.has(r.get("look"))):
-		d.looks.append(r.get("look"))
-	if r.get("foeSense") and (not d.foeSense.has(r.get("foeSense"))):
-		d.foeSense.append(r.get("foeSense"))
-	d.deedLog.push_front(("Year " + J.s(d.year) + ": " + tier_name(x, tier)))
-	J.resize(d.deedLog, minf(d.deedLog.size(), 40.0))
-	return { "key": key, "name": tier_name(x, tier), "shards": shards, "perk": r.get("perk"), "title": r.get("title"), "look": r.get("look"), "foeSense": r.get("foeSense") }
+	for gift in [["perk", d.perks], ["title", d.titles], ["look", d.looks], ["foeSense", d.foeSense]]:
+		var it = r.get(gift[0])
+		if it and not gift[1].has(it): gift[1].append(it)
+	return { "key": key, "name": tier_name(DEED[k.id], k.tier), "shards": r.shards, "perk": r.get("perk"), "title": r.get("title"),
+		"look": r.get("look"), "foeSense": r.get("foeSense") }
 
 
-static func claim_all(d: Dictionary) -> Array:
-	return J.slice(d.claim).map(func(k: String): return claim_deed(d, k)).filter(func(p): return (p != null))
-
-
-## Everything the Chronicle gives the next siege (deed perks + Foe-sense).
+## What the Chronicle gives the next siege: perks of deeds and Foe-sense.
 static func chronicle_effects(d: Dictionary) -> Dictionary:
 	return Effects.effects_of(d.perks, d.foeSense)
 
@@ -201,11 +162,8 @@ static func perk_name(id: String) -> String:
 	return J.nn(J.g(Effects.PERKS.get(id), "name"), id)
 
 
-## Progress toward a deed's next tier, for the book.
-static func progress(d: Dictionary, x: Dictionary, s = null) -> Dictionary:
-	var tier: float = tier_done(d, x.id)
-	var next: float = x.tiers[minf(tier, (x.tiers.size() - 1.0))]
-	var v: float = deed_value(d, x, s)
-	return { "tier": tier, "of": x.tiers.size(), "v": minf(v, next), "next": next, "done": (tier >= x.tiers.size()) }
-
-
+## How far a deed's next tier is, for the book.
+static func progress(d: Dictionary, x: Dictionary, s: Variant = null) -> Dictionary:
+	var tier := tier_done(d, x.id)
+	var next: float = x.tiers[int(minf(tier, x.tiers.size() - 1.0))]
+	return { "tier": tier, "of": x.tiers.size(), "v": minf(deed_value(d, x, s), next), "next": next, "done": tier >= x.tiers.size() }

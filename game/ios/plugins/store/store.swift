@@ -6,7 +6,7 @@ import UIKit
 
 private let full = "io.github.wayneliuq.rekindle.full"
 
-@MainActor private var says: [String: Any] = ["v": 1, "full": false, "can": true, "price": "", "amount": 0, "currency": "", "answer": 0, "end": ""]
+@MainActor private var says: [String: Any] = ["full": false, "can": true, "price": "", "amount": 0, "currency": "", "answer": 0, "end": ""]
 @MainActor private var product: Product?
 @MainActor private var busy = false
 @MainActor private var timer: Timer?
@@ -76,7 +76,8 @@ public func begin() {
 		case "buy": end = await buy()
 		case "restore": end = await restore()
 		case "review": if let on = scene() { AppStore.requestReview(in: on) }
-		default: await look()
+		case "look": await look()  // the price is missing
+		default: break
 		}
 		says["answer"] = ask["n"] ?? 0
 		says["end"] = end

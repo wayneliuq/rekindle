@@ -34,8 +34,11 @@ static func adds() -> Array:
 	var cards := Cards.cards_in(float(Cards.REALMS.size())).size() - Cards.cards_in(free).size()
 	var realms := range(int(free), Cards.REALMS.size()).map(func(r): return Words.realm(r).name)
 	var heroes: int = J.data("heroes.json").size() - int(free) - Dynasty.FREE_HEROES
-	return [["house", "%d more realms: %s" % [realms.size(), " and ".join(realms)]], ["cards", "%d more cards, in %d new packs" % [cards, realms.size()]],
-		["skills", "%d more heroes, with cards of their own" % heroes], ["dare", "%d more Omens, more skills and research to come" % (Omens.ORDER.size() - Dynasty.FREE_OMENS.size())],
+	var omens := Omens.ORDER.size() - Dynasty.FREE_OMENS.size()
+	return [["house", "%d more realms: %s" % [realms.size(), " and ".join(realms)]],
+		["cards", "%d more cards, in %d new packs" % [cards, realms.size()]],
+		["skills", "%d more heroes, with cards of their own" % heroes],
+		["dare", "%d more Omens, more skills and research to come" % omens],
 		["spoils", "More content coming, all included"]]
 
 
@@ -92,8 +95,9 @@ static func thanks(play: Control) -> void:
 	play.tip.head("The full game is open", 84)
 	_faces(play, box)
 	var next := Words.realm(Dynasty.FREE_REALMS).name as String
-	var boss: String = Siege.REALM_BOSS[int(Dynasty.FREE_REALMS) - 1]
-	play.tip.say("Thank you for supporting Rekindle. " + ("%s is ready for your next castle." % next if play.d.meta.realms > Dynasty.FREE_REALMS else "Defeat %s to reach %s." % [boss, next]), 42)
+	var boss: String = Lane.REALM_BOSS[int(Dynasty.FREE_REALMS) - 1]
+	var then := "%s is ready for your next castle." % next if play.d.meta.realms > Dynasty.FREE_REALMS else "Defeat %s to reach %s." % [boss, next]
+	play.tip.say("Thank you for supporting Rekindle. " + then, 42)
 	play.tip.act(Look.button("Close", play.tip.close))
 
 
@@ -112,5 +116,7 @@ static func _faces(play: Control, box: VBoxContainer) -> void:
 
 static func _list(box: VBoxContainer) -> void:
 	var v := Parts.column(16)
-	for x in adds(): v.add_child(Parts.line([Parts.middle(Look.icon(x[0], 58)), Parts.grow(Parts.middle(Look.fit(Look.label(x[1], 42, Look.PAPER, Look.bold), 860.0)))], 22))
+	for x in adds():
+		var words := Look.fit(Look.label(x[1], 42, Look.PAPER, Look.bold), 860.0)
+		v.add_child(Parts.line([Parts.middle(Look.icon(x[0], 58)), Parts.grow(Parts.middle(words))], 22))
 	box.add_child(Parts.plate(v))

@@ -1,6 +1,5 @@
 class_name J
-## Helpers the rules lean on where GDScript's own behaviour differs from the web game's:
-## missing values, number keys, stable sorting, rounding, text formatting.
+## Small helpers of the rules: missing values, number keys, stable sorting, rounding, text formatting.
 
 const DATA_DIR := "res://data/"
 const SAVE_DIR := "user://"
@@ -11,8 +10,24 @@ static var _next_id := 1
 
 ## Fills every table of the rules, in the order they depend on each other. Call once at start.
 static func boot() -> void:
-	for m in [Num, RealmMap, Cards, Ledger, Unlocks, Effects, Fusion, Meta, Deeds, Missions, Spoils, Dynasty, Siege, RankText, Fire, Evo]:
+	for m in [Num, RealmMap, Cards, Ledger, Unlocks, Effects, Meta, Deeds, Missions, Spoils, Dynasty, RankText, Fire, Evo]:
 		m.boot()
+
+
+## The dictionaries laid over each other in a new one; a null takes a field away.
+static func lay(list: Array) -> Dictionary:
+	var out := mix(list)
+	for key in out.keys():
+		if out[key] == null: out.erase(key)
+	return out
+
+
+## Both lists of numbers in one, the higher one of each.
+static func higher(a: Variant, b: Variant) -> Dictionary:
+	var out: Dictionary = a.duplicate() if a != null else {}
+	if b != null:
+		for key in b: out[key] = maxf(out.get(key, 0.0), b[key])
+	return out
 
 
 ## The same list with every entry only once.
@@ -46,10 +61,6 @@ static func orr(a: Variant, b: Variant) -> Variant:
 	return a if t(a) else b
 
 
-static func orf(a: Variant, b: Callable) -> Variant:
-	return a if t(a) else b.call()
-
-
 ## Same kind and same value (a whole number equals its decimal twin).
 static func eq(a: Variant, b: Variant) -> bool:
 	var x := typeof(a)
@@ -58,16 +69,6 @@ static func eq(a: Variant, b: Variant) -> bool:
 	if y == TYPE_INT: y = TYPE_FLOAT
 	if x != y: return false
 	return is_same(a, b) if x == TYPE_DICTIONARY or x == TYPE_ARRAY else a == b
-
-
-static func is_type(v: Variant, type: String) -> bool:
-	match type:
-		"number": return v is float or v is int
-		"string": return v is String
-		"boolean": return v is bool
-		"undefined": return v == null
-		"function": return v is Callable
-	return v is Dictionary or v is Array
 
 
 static func call_if(f: Variant, args: Array) -> Variant:
@@ -87,29 +88,9 @@ static func at(o: Variant, i: float) -> Variant:
 	return o[int(i)]
 
 
-static func at_neg(o: Array, i: float) -> Variant:
-	return at(o, i + o.size() if i < 0.0 else i)
-
-
-static func size(o: Variant) -> Variant:
-	if o == null: return null
-	return o.length() if o is String else o.size()
-
-
-static func setx(o: Variant, key: Variant, v: Variant) -> Variant:
-	o[key] = v
-	return v
-
-
 ## Reads o[key], filling it with v first when it is missing.
 static func dflt(o: Dictionary, key: Variant, v: Variant) -> Variant:
 	if o.get(key) == null: o[key] = v
-	return o[key]
-
-
-## Adds, then returns the new value.
-static func pre(o: Dictionary, key: String, by: float) -> float:
-	o[key] += by
 	return o[key]
 
 
@@ -118,11 +99,6 @@ static func post(o: Dictionary, key: String, by: float) -> float:
 	var v: float = o[key]
 	o[key] = v + by
 	return v
-
-
-static func put(o: Dictionary, key: Variant, v: Variant) -> Dictionary:
-	o[key] = v
-	return o
 
 
 ## A number as a dictionary key ("3").
@@ -141,7 +117,7 @@ static func oid(o: Variant) -> Variant:
 	return hash(o)
 
 
-## Keys in the web game's order: whole numbers first and ascending, then the rest as added.
+## Keys in a fixed order: whole numbers first and ascending, then the rest as added.
 static func keys(o: Variant) -> Array:
 	if o == null: return []
 	var ks: Array = o.keys()
@@ -198,17 +174,6 @@ static func cat(list: Array) -> Array:
 	return o
 
 
-static func blank(n: float) -> Array:
-	var o: Array = []
-	o.resize(int(n))
-	return o
-
-
-static func fill(a: Array, v: Variant) -> Array:
-	a.fill(v)
-	return a
-
-
 static func resize(a: Array, n: float) -> void:
 	a.resize(int(n))
 
@@ -227,11 +192,6 @@ static func find(a: Array, f: Callable) -> Variant:
 	return null
 
 
-static func findi(a: Array, f: Callable) -> Variant:
-	for i in a.size(): if f.call(a[i], float(i)): return a[i]
-	return null
-
-
 static func find_ix(a: Array, f: Callable) -> float:
 	for i in a.size(): if f.call(a[i]): return float(i)
 	return -1.0
@@ -240,31 +200,6 @@ static func find_ix(a: Array, f: Callable) -> float:
 static func find_ixi(a: Array, f: Callable) -> float:
 	for i in a.size(): if f.call(a[i], float(i)): return float(i)
 	return -1.0
-
-
-static func filteri(a: Array, f: Callable) -> Array:
-	var o: Array = []
-	for i in a.size(): if f.call(a[i], float(i)): o.append(a[i])
-	return o
-
-
-static func mapi(a: Array, f: Callable) -> Array:
-	var o: Array = []
-	for i in a.size(): o.append(f.call(a[i], float(i)))
-	return o
-
-
-static func anyi(a: Array, f: Callable) -> bool:
-	return find_ixi(a, f) >= 0.0
-
-
-static func alli(a: Array, f: Callable) -> bool:
-	for i in a.size(): if not f.call(a[i], float(i)): return false
-	return true
-
-
-static func truthy(a: Array) -> Array:
-	return a.filter(func(x): return t(x))
 
 
 static func flat(a: Array) -> Array:
@@ -281,15 +216,8 @@ static func reduce(a: Array, start: Variant, f: Callable) -> Variant:
 	return v
 
 
-static func reducei(a: Array, start: Variant, f: Callable) -> Variant:
-	var v: Variant = start
-	for i in a.size(): v = f.call(v, a[i], float(i))
-	return v
-
-
 ## Sorts in place and keeps equal items in their order (Godot's own sort does not). f gives below 0 when a goes first.
-## Short lists take the same steps as the web game's sort, because a few rules compare cards that have no plain cost and
-## then the steps decide the winner.
+## Keep the steps as they are: a few rules compare cards that have no plain cost, and then the order of the steps decides.
 static func sort(a: Array, f: Callable) -> Array:
 	var n := a.size()
 	if n < 2: return a
@@ -327,10 +255,6 @@ static func sort(a: Array, f: Callable) -> Array:
 	return a
 
 
-static func sort_plain(a: Array) -> Array:
-	return sort(a, func(x, y): return -1.0 if s(x) < s(y) else 1.0 if s(x) > s(y) else 0.0)
-
-
 static func _bound(i: float, n: int) -> int:
 	return maxi(0, n + int(i)) if i < 0.0 else int(minf(i, n))
 
@@ -349,19 +273,6 @@ static func splice(a: Array, from: float, count: float, add: Array) -> Array:
 	return out
 
 
-static func unshift(a: Array, add: Array) -> void:
-	for i in add.size(): a.insert(i, add[i])
-
-
-static func reversed_in_place(a: Array) -> Array:
-	a.reverse()
-	return a
-
-
-static func join(a: Array, sep: String) -> String:
-	return sep.join(PackedStringArray(a.map(func(x): return s(x) if x != null else "")))
-
-
 # ---------- numbers ----------
 static func num(v: Variant) -> float:
 	if v == null: return NAN
@@ -370,10 +281,6 @@ static func num(v: Variant) -> float:
 		var x: String = v.strip_edges()
 		return 0.0 if x == "" else x.to_float() if x.is_valid_float() else NAN
 	return float(v)
-
-
-static func is_int(v: Variant) -> bool:
-	return v is int or v is float and is_finite(v) and v == floorf(v)
 
 
 ## Rounds halves up, also below zero (-2.5 gives -2).
@@ -386,7 +293,7 @@ static func pw(a: float, b: float) -> float:
 	return pow(a, b)
 
 
-## Length of (x, y), summed the way the web game's browser does it, so results match to the last digit.
+## Length of (x, y). Not Vector2.length(), which keeps fewer digits: a replay has to match to the last one.
 static func hypot(x: float, y: float) -> float:
 	x = absf(x)
 	y = absf(y)
@@ -403,18 +310,6 @@ static func hypot(x: float, y: float) -> float:
 	return sqrt(sum) * m
 
 
-static func maxa(a: Array) -> float:
-	var m := -INF
-	for x in a: m = maxf(m, x)
-	return m
-
-
-static func mina(a: Array) -> float:
-	var m := INF
-	for x in a: m = minf(m, x)
-	return m
-
-
 static func xor(a: float, b: float) -> float:
 	var v := (int(a) ^ int(b)) & 0xffffffff
 	return float(v - 0x100000000 if v >= 0x80000000 else v)
@@ -428,10 +323,14 @@ static func now() -> float:
 	return floorf(Time.get_unix_time_from_system() * 1000.0)
 
 
+## Milliseconds the player's clock is ahead of the world's.
+static func zone() -> float:
+	return Time.get_time_zone_from_system().bias * 60000.0
+
+
 ## The date where the player is, for the daily offer ("2026-12-22", no leading zeros).
 static func day(ms: float) -> String:
-	var bias: float = Time.get_time_zone_from_system().bias * 60.0
-	var d := Time.get_date_dict_from_unix_time(int(ms / 1000.0 + bias))
+	var d := Time.get_date_dict_from_unix_time(int((ms + zone()) / 1000.0))
 	return "%d-%d-%d" % [d.year, d.month, d.day]
 
 
@@ -447,10 +346,6 @@ static func s(v: Variant) -> String:
 		return String.num(v, 17)
 	if v == null: return "undefined"
 	return str(v)
-
-
-static func s0(v: Variant) -> String:
-	return s(v) if v != null else ""
 
 
 static func fixed(v: float, digits: float) -> String:
@@ -469,23 +364,21 @@ static func loc(v: float) -> String:
 	return ("-" if v < 0.0 and x > 0.0 else "") + whole + out + rest
 
 
-static func split(text: String, sep: String) -> Array:
-	return Array(text.split(sep))
+## 950, 12.3k, 4.1M: numbers that fit on a card or a counter.
+static func short(n: float) -> String:
+	var a := absf(n)
+	if roundf(a) < 1000.0: return str(int(roundf(n)))
+	for unit in [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]]:
+		if a >= unit[0] * 0.9995:  # rounded up, 999,950 is a million
+			var v: float = n / unit[0]
+			return (("%.1f" if absf(v) < 10.0 else "%.0f") % v) + unit[1]
+	return ""
 
 
 static func sslice(text: String, from: float, to: float = INF) -> String:
 	var a := _bound(from, text.length())
 	var b := _bound(to, text.length())
 	return text.substr(a, b - a) if b > a else ""
-
-
-static func pad(text: String, n: float, with := " ") -> String:
-	return text.lpad(int(n), with)
-
-
-static func cmp(a: String, b: String) -> float:
-	var c := a.nocasecmp_to(b)
-	return float(c if c != 0 else b.casecmp_to(a))
 
 
 static func replace1(text: String, what: String, with: Variant) -> String:

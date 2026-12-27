@@ -1,0 +1,219 @@
+class_name Piles
+## The hand, the deck and the discard pile: what cards cost, and how they are drawn, found and put back.
+
+
+static func cost_of(s: Dictionary, c: Dictionary) -> float:
+	var printed = printed_cost(s, c)
+	if printed is String:
+		return 0.0
+	var base: float = J.nn(printed, 0.0)
+	var fx := Fx.of(s, c.name)
+	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0:
+		return 0.0  # First Words (deed perk)
+	if Omens.on(s, "smith") and fx.get("k") == "equip":
+		return 0.0
+	if s.sp.freeNext:
+		return 0.0  # Quicklime (flask)
+	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0)
+	if fx.get("k") == "turret": less += s.nextTurretDisc + (s.eff.firstTowerDisc if s.sp.towerWave != s.wave else 0.0)
+	var fashion := Omens.fashion(s, c.name)
+	less -= minf(0.0, fashion)
+	var tax: float = maxf(0.0, fashion) + (s.eff.tax.get(fx.k) if fx else 0.0) + (1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
+	# Common Cause: Neutral cards 1 cheaper with no Affinity
+	var common := 0.0
+	if s.sk.get("Common Cause") and s.aff == 0.0 and Cards.element_of(c.name) == "Neutral": common = 1.0
+	# discounts never take a card below 1 mana (printed 0s stay 0), so no loop is free; Bone Dice and Sunken Crown (heirlooms) do
+	var least: float = 0.0 if c.disc >= 99.0 else minf(1.0, base)
+	var cost: float = maxf(least, base + tax - c.disc - less - common)
+	# Stoke: the next card costs double (Sun Altar: +50%)
+	return ceilf(cost * (1.5 if sun_altars(s) else 2.0)) if s.stoke > 0.0 else cost
+
+
+## The printed cost (rank included), for showing when a card got cheaper.
+static func printed_cost(s: Dictionary, c: Dictionary):
+	return Cards.ranked_cost(c.name, Fx.rank_in(s, c.name))
+
+
+## The mana an All-in (X) card spends if played now: all of it (Last Coin keeps 1).
+static func x_paid(s: Dictionary) -> float:
+	return s.mana - (1.0 if s.sk.get("Last Coin") and s.mana > 1.0 else 0.0)
+
+
+static func can_afford(s: Dictionary, c: Dictionary) -> bool:
+	return s.mana >= 1.0 if Fx.is_x(c) else s.mana >= cost_of(s, c) or Frost.shortfall(s, cost_of(s, c)) >= 0.0
+
+
+## The Sun Altars working now.
+static func sun_altars(s: Dictionary) -> Array:
+	return Lane.forts(s).filter(func(p): return Fx.trap_on(p[0])).map(func(p): return Fx.of(s, p[0].card.name)).filter(func(q): return q.get("sunAltar"))
+
+
+## What a Stoke multiplies the next card by: ×3, Sunforged ×4, a rank 3 Sun Altar ×3.5 (the best of them).
+static func stoke_x(s: Dictionary) -> float:
+	return ([4.0 if s.sk.get("Sunforged") else 3.0] + sun_altars(s).map(func(q): return q.get("stokeX", 0.0))).max()
+
+
+## The n dearest cards in hand cost 1 less.
+static func discount_max(s: Dictionary, n: float) -> void:
+	var list: Array = J.sort(s.hand.filter(func(h): return not Fx.is_x(h)), func(a, b): return cost_of(s, b) - cost_of(s, a))
+	for c in list.slice(0, int(n)): c.disc += 1.0
+
+
+## A random card in hand that the Discount can still lower (cost 2 or more: no card gets cheaper than 1).
+static func discount_rand(s: Dictionary) -> void:
+	var pick: Array = s.hand.filter(func(h): return not Fx.is_x(h) and cost_of(s, h) > 1.0)
+	if pick:
+		pick[s.r.pick(pick.size())].disc += 1.0
+
+
+static func draw_one(s: Dictionary):
+	if s.hand.size() >= s.handMax:
+		return null
+	if not s.deck:
+		# the discard pile reshuffles once a wave: a draw engine can run through the deck, not around it forever
+		if not s.discard or s.shuffleWave == s.wave:
+			return null
+		s.shuffleWave = s.wave
+		s.deck = shuffle(s, s.discard.map(clean))
+		s.discard = []
+		if Fx.has_line(s, "Second Sight"):
+			s.mana = maxf(0.0, s.mana - 2.0)  # Second Sight: reshuffling costs 2 mana
+	var c: Dictionary = s.deck.pop_back()
+	s.hand.append(c)
+	return c
+
+
+## Take a card to the hand (Seek, Recall, Pearl Diver); with a full hand it stays where it was.
+static func take(s: Dictionary, from: Array, i: float):
+	if i < 0.0 or s.hand.size() >= s.handMax:
+		return null
+	var c = from.pop_at(int(i))
+	c.disc = 0.0
+	s.hand.append(c)
+	return c
+
+
+## A sprouted turret's card is its Seed again.
+static func as_seed(c: Dictionary) -> Dictionary:
+	return J.lay([c, { "name": c.sprout, "sprout": null }]) if c.get("sprout") else c
+
+
+## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "stoke", "x"]
+
+
+## A card as it leaves the hand or the map.
+static func clean(c: Dictionary) -> Dictionary:
+	c = as_seed(c)
+	c.disc = 0.0
+	for k in PASSING: c.erase(k)
+	return c
+
+
+## The one way for cards from the hand or the map into a pile, or back into the hand.
+static func to_pile(cards: Array, pile: Array) -> void:
+	for c in cards: if not c.get("vanish"): pile.append(clean(c))
+
+
+## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).
+static func ripens(s: Dictionary, c: Dictionary) -> bool:
+	return c.get("ripen") or Fx.of(s, c.name).get("ripen")
+
+
+## The best card in the deck for a Seek: the dearest you could play with full mana (never the card that is seeking).
+static func seek_ix(s: Dictionary, q: Dictionary, self_: String) -> float:
+	var best: float = -1.0
+	var v: float = -1.0
+	for i in s.deck.size():
+		var d = s.deck[i]
+		var fx = Fx.of(s, d.name)
+		if fx.is_empty() or d.name == self_:
+			continue
+		if q.k == "fort" and Fx.is_monument(s, d.name):
+			continue  # "Take a Trap"
+		var wanted: bool = fx.k == "turret" and fx.get("sow") != null if q.k == "seed" else fx.k == q.k
+		if not wanted:
+			continue
+		if q.get("el") and not Cards.has_el(d.name, q.el):
+			continue
+		var c: float = cost_of(s, d)
+		var w: float = (c if c <= s.manaMax else 0.0) + (0.5 if fx.k == "spell" and Cards.deals_damage(fx) else 0.0)
+		if w > v:
+			v = w
+			best = i
+	return best
+
+
+## What a Recall takes from the discard pile: your last other Water spell; the dearest Fire spell; the dearest turret or Trap you lost. Never another Recall card.
+static func recall_ix(s: Dictionary, what: String, self_: String) -> float:
+	var ok: Callable = func(d):
+		var fx = Fx.of(s, d.name)
+		return d.name != self_ and not (fx.get("k") == "spell" and fx.get("recall"))
+	if what == "lastWater":
+		for k in range(s.recent.size() - 1, -1, -1):
+			var n: String = s.recent[k]
+			if not Cards.has_el(n, "Water"):
+				continue
+			var i: float = J.find_ix(s.discard, func(d): return d.name == n and ok.call(d))
+			if i >= 0.0:
+				return i
+		return -1.0
+	var best: float = -1.0
+	var v: float = -1.0
+	for i in s.discard.size():
+		var d = s.discard[i]
+		var fx = Fx.of(s, d.name)
+		if not ok.call(d) or (fx.get("k") != "spell" or not Cards.has_el(d.name, "Fire") if what == "fire" else not d.get("lost")):
+			continue
+		var c: float = Fx.cost_n(s, d.name)
+		if c > v:
+			v = c
+			best = i
+	return best
+
+
+static func shuffle(s: Dictionary, a: Array) -> Array:
+	for i in range(a.size() - 1, 0, -1):
+		var j: float = s.r.pick(i + 1.0)
+		var held = a[i]
+		a[i] = a[j]
+		a[j] = held
+	return a
+
+
+## A first-hour lesson adds cards mid-siege: they are shuffled into the deck.
+static func shuffle_in(s: Dictionary, names: Array) -> void:
+	for n in names:
+		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), Fx.inst(s, n))
+
+
+## The next few cards of the deck, top first (Second Sight).
+static func peek(s: Dictionary, n: float) -> Array:
+	var top: Array = J.slice(s.deck, -n)
+	top.reverse()
+	return top
+
+
+## Cards the next call draws (Bell Rope included).
+static func call_draws(s: Dictionary) -> float:
+	return Num.N.drawPerWave + s.eff.drawPerWave + (1.0 if s.eff.drawEvery and fmod(s.sp.calls + 1.0, s.eff.drawEvery) == 0.0 else 0.0)
+
+
+## Hand limit: how many cards must be discarded (salvaged, for the usual mana) before the next wave can be called.
+static func over_hand(s: Dictionary) -> float:
+	return maxf(0.0, s.hand.size() + call_draws(s) - s.handMax)
+
+
+## A castle that skipped waves is still building: its Traps are ready at once.
+static func building_ahead(s: Dictionary) -> bool:
+	return s.ahead != null and s.sp.calls == 0.0
+
+
+## While it builds, each card played brings the next one from the deck that is not a spell: there is nothing to cast at yet.
+static func draw_to_build(s: Dictionary) -> void:
+	if s.sp.imbued and s.hand.size() + call_draws(s) >= s.handMax: return  # the imbued card takes a place
+	for i in range(s.deck.size() - 1, -1, -1):
+		if Cards.CARD.get(s.deck[i].name, {}).get("type") == "Spell" or s.hand.size() >= s.handMax: continue
+		s.hand.append(s.deck.pop_at(i))
+		s.ahead.draws -= 1.0
+		return

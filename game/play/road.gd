@@ -30,7 +30,7 @@ var _out: Array = []  ## per path: from the middle to the edge of what can be wa
 
 
 static func of(realm: float) -> Road:
-	if not _known.has(realm): _known[realm] = Road.new(realm)
+	if not _known.has(realm): _known[realm] = new(realm)
 	return _known[realm]
 
 

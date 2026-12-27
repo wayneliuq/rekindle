@@ -24,7 +24,7 @@ var _count := Look.label("", 36, Look.DIM, Look.bold)
 
 
 static func of(count: int, at: int, make: Callable) -> CardFan:
-	var f := CardFan.new()
+	var f := new()
 	f.many = count
 	f.shown = at
 	f._at = at

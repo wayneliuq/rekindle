@@ -47,7 +47,7 @@ var _calm := 0.0  ## seconds without a touch while one is wanted
 
 static func open(castle: Castle, id: String, tint: Color, drawn: Array) -> void:
 	shut(castle)
-	var o := PackOpening.new()
+	var o := new()
 	o.name = "PackOpening"
 	o.c = castle
 	o._theme = J.find(Meta.THEMES, func(t): return t.id == id)
@@ -76,13 +76,13 @@ static func sorted(drawn: Array) -> Array:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	size = c.size
 	for n in [_world, _words]: add_child(n)
 	for n in [_stage, _table, _front, _bags, _sparks]: _world.add_child(n)
 	for n in [_world, _words, _stage, _table, _front, _bags, _sparks]:
 		n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		n.mouse_filter = MOUSE_FILTER_IGNORE
-	for side in [[SIDE_LEFT, -60.0], [SIDE_TOP, -60.0], [SIDE_RIGHT, 60.0], [SIDE_BOTTOM, 60.0]]: _stage.set_offset(side[0], side[1])  # nothing shows at the edge when it shakes
+	# larger than the screen, so nothing shows at the edge when it shakes
+	for side in [[SIDE_LEFT, -60.0], [SIDE_TOP, -60.0], [SIDE_RIGHT, 60.0], [SIDE_BOTTOM, 60.0]]: _stage.set_offset(side[0], side[1])
 	_stage.material = ShaderMaterial.new()
 	_stage.material.shader = preload("res://menus/opening/stage.gdshader")
 	_shade("size", size + Vector2(120, 120))
@@ -133,14 +133,14 @@ func _finish() -> void:
 func _lay() -> void:
 	var many: int = int(_cards.size() / Meta.PACK_SIZE)
 	var room := minf(size.x, 1300.0) - 2.0 * Look.EDGE
-	var rows := []
-	if many == 1: rows.append([_cards, minf(230.0, (room - 16.0 * (_cards.size() - 1)) / _cards.size())])
+	var rows := []  # [cards, width of a card, gap between two, how many fill the row: a last row that is not full starts at the left]
+	if many == 1: rows.append([_cards, minf(230.0, (room - 16.0 * (_cards.size() - 1)) / _cards.size()), 16.0, _cards.size()])
 	else:
 		var rare := _cards.filter(func(x): return x.rarity == "Rare")
 		var rest := _cards.filter(func(x): return x.rarity != "Rare")
-		if rare: rows.append([rare, minf(210.0, (room - 16.0 * (rare.size() - 1)) / rare.size())])
+		if rare: rows.append([rare, minf(210.0, (room - 16.0 * (rare.size() - 1)) / rare.size()), 16.0, rare.size()])
 		var columns := 7
-		for i in range(0, rest.size(), columns): rows.append([rest.slice(i, i + columns), (room - 12.0 * (columns - 1)) / columns])
+		for i in range(0, rest.size(), columns): rows.append([rest.slice(i, i + columns), (room - 12.0 * (columns - 1)) / columns, 12.0, columns])
 	var ratio := CardFace.SMALL.y / CardFace.SMALL.x
 	var tall := -16.0
 	for r in rows: tall += r[1] * ratio + 16.0
@@ -148,12 +148,11 @@ func _lay() -> void:
 	var y := (size.y - tall) * 0.5 if many > 1 else minf(size.y - tall - 290.0, size.y * 0.5 + 640.0)
 	for r in rows:
 		var w: float = r[1]
-		var full: float = 7.0 if many > 1 and r[0][0].rarity != "Rare" else float(r[0].size())  # a last row that is not full starts at the left
-		var x := (size.x - (full * w + (full - 1.0) * (12.0 if full == 7.0 else 16.0))) * 0.5
+		var x: float = (size.x - (r[3] * w + (r[3] - 1) * r[2])) * 0.5
 		for card in r[0]:
 			card.w = w
 			card.at = Vector2(x + w * 0.5, y + w * ratio * 0.5)
-			x += w + (12.0 if full == 7.0 else 16.0)
+			x += w + r[2]
 			_tile(card)
 		y += w * ratio + 16.0 + (50.0 if many > 1 and r[0][0].rarity == "Rare" else 0.0)
 
@@ -189,13 +188,14 @@ func _tile(card: Dictionary) -> void:
 
 # ---------------- the packs ----------------
 func _arrive() -> void:
-	var n: int = _cards.size() / int(Meta.PACK_SIZE)
+	var n := int(_cards.size() / Meta.PACK_SIZE)
 	var mid := size * Vector2(0.5, 0.47)
 	for i in n:
 		var bag := PackBag.new(_theme, _tint, 760.0 if n == 1 else 400.0, i * 3.7).face(_theme.id)
 		var off := i - (n - 1) * 0.5
 		var its := { "bag": bag, "at": mid + Vector2(off * 80.0, off * off * 7.0), "turn": off * 0.052, "done": false, "land": 0.0, "power": 1.0 }
-		bag.light = LIGHT[_cards.filter(func(x): return x.pack == i).map(func(x): return x.rarity).reduce(func(a, b): return a if ORDER.find(a) < ORDER.find(b) else b)]
+		var inside := _cards.filter(func(x): return x.pack == i).map(func(x): return x.rarity)
+		bag.light = LIGHT[inside.reduce(func(a, b): return a if ORDER.find(a) < ORDER.find(b) else b)]
 		_bags.add_child(bag)
 		bag.put(Vector2(mid.x, -bag.size.y))
 		_packs.append(its)
@@ -306,7 +306,8 @@ func _deal() -> void:
 	for i in _cards.size():
 		var tile: Control = _cards[i].tile
 		var t := _tw().set_parallel()
-		t.tween_property(tile, "position", pile + Vector2(randf_range(-5, 5), -i * 1.6), 0.38).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC).set_delay(i * 0.004)
+		var move := t.tween_property(tile, "position", pile + Vector2(randf_range(-5, 5), -i * 1.6), 0.38)
+		move.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC).set_delay(i * 0.004)
 		t.tween_property(tile, "rotation", randf_range(-0.05, 0.05), 0.38)
 	await _wait(0.60)
 	# from the pile to the table, the common ones first

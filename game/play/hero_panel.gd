@@ -7,8 +7,6 @@ signal asked(power: String)
 signal freed
 signal opened
 
-const TALL := 440.0
-
 var _s: Dictionary
 var _made := ""  ## what the panel was built for; numbers change without building it again
 var _life: ProgressBar

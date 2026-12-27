@@ -5,9 +5,17 @@ class_name Prizes
 
 const FROM := 2.0  ## sieges behind you when the first Omens are offered
 const NEW := 3
-const MARKS := [{ "at": 20.0, "shards": 10.0 }, { "at": 45.0, "pack": 1.0 }, { "at": 80.0, "relic": 1.0 }, { "at": 120.0, "pack": 1.0, "rare": 1.0 }, { "at": 160.0, "relic": 1.0 }]
+const MARKS := [
+	{ "at": 20.0, "shards": 10.0 },
+	{ "at": 45.0, "pack": 1.0 },
+	{ "at": 80.0, "relic": 1.0 },
+	{ "at": 120.0, "pack": 1.0, "rare": 1.0 },
+	{ "at": 160.0, "relic": 1.0 },
+]
 const CARRY := 3  ## relics that come along at once
 const FIRST := 8  ## relics that can be won before any are open in Spoils
+## No use from the first wave on: without a new card each wave a siege ends far sooner, and with the Crown no easy wave could be skipped.
+const NEVER := ["hungry", "sunken"]
 
 
 static func fresh() -> Dictionary:
@@ -40,9 +48,9 @@ static func offer(d: Dictionary, deck: Array, hero: bool) -> Array:
 	var r := Rng.new(J.u32(J.xor(d.year * 7919.0, d.sieges * 2654435761.0 + d.meta.rebirths)))
 	var rest := can.filter(func(id): return not again.has(id) and not o.offer.has(id))
 	for kind in [func(id): return not o.marks.has(id), func(id): return not finished(d, id), func(_id): return true]:
-		var pool := rest.filter(kind)
-		while o.offer.size() < NEW and pool:
-			var id: String = pool.pop_at(int(r.pick(pool.size())))
+		var left := rest.filter(kind)
+		while o.offer.size() < NEW and left:
+			var id: String = left.pop_at(int(r.pick(left.size())))
 			o.offer.append(id)
 			rest.erase(id)
 	return again + o.offer
@@ -63,10 +71,10 @@ static func wave(i: int, from: float) -> float:
 
 ## Pays the marks this siege has reached and the Omen hasn't paid in this life. Gives them.
 static func reach(d: Dictionary, s: Dictionary) -> Array:
-	var id: String = s.get("omen", "")
+	var id: String = s.omen
 	if not id or not s.om.has("from"): return []
 	var got := []
-	while not finished(d, id) and Siege.cleared_wave(s) >= wave(marks(d, id), s.om.from):
+	while not finished(d, id) and Lane.cleared_wave(s) >= wave(marks(d, id), s.om.from):
 		var m: Dictionary = MARKS[marks(d, id)]
 		d.omens.marks[id] = marks(d, id) + 1.0
 		d.meta.shards += m.get("shards", 0.0)
@@ -83,10 +91,6 @@ static func pool(d: Dictionary) -> Array:
 	var open := Spoils.heir_pool(d)
 	if open.is_empty(): open = Spoils.HEIRLOOMS.slice(0, FIRST).map(func(h): return h.id)
 	return open.filter(func(id): return not NEVER.has(id) and not d.omens.relics.has(id))
-
-
-## Not worth carrying from the first wave on: without a new card each wave a siege ends far sooner, and with the Crown easy waves could never be skipped again.
-const NEVER := ["hungry", "sunken"]
 
 
 static func _win_relic(d: Dictionary) -> void:
@@ -122,7 +126,6 @@ static func swap(d: Dictionary, id: String) -> void:
 ## A new siege starts with them, as if each had been found before the first wave.
 static func bring(s: Dictionary, ids: Array) -> void:
 	for id in ids:
-		if not Spoils.HEIR_FX.has(id) or s.sp.heirs.has(id): continue
+		if not Spoils.HEIR.has(id) or s.sp.heirs.has(id): continue
 		s.sp.heirs.append(id)
-		Spoils.HEIR_FX[id].call(s.eff)
-		if id == "sunken": s.skip = 1.0
+		Spoils.put_on(s.eff, id)

@@ -1,114 +1,35 @@
 class_name Spoils
-# Spoils (systems/02-spoils.md): bosses, Dares and Omen birds offer picks during a siege. Everything is for this siege
-# only. The Choice prompt (s.sp.picks) is generic: an offer list waiting beside Call wave, taken by the player or, when
-# idle, by autoplay after 30 s. Pure and seeded from the siege's generator, so bot runs stay deterministic.
+## Bosses, waves and Dares offer picks during a siege, for this siege only. They wait in s.sp.picks for the player, or for autoplay. The
+## siege's own generator rolls them, so a replay finds the same.
+
+const QUEUE_MAX := 3.0  ## picks that wait at most
+const AUTO_PICK_S := 30.0  ## autoplay takes a pick after this long
+const FLASK_SLOTS := 2.0
+const TEMPER := 1.5  ## a Tempered card's power
+const RSCORE := { "Common": 1.0, "Uncommon": 2.0, "Rare": 3.0 }  ## what autoplay thinks of a card's rarity
+## Words of card effects (Cards.WORDS) that give a status without naming it.
+const GIVES_AS := { "burn": ["vent", "elOn"], "drag": ["bell"] }
+## Words of spells that a Temper makes stronger.
+const SPELL_GAINS := ["dmg", "on", "rain", "muster", "match", "allIn", "perAff", "perRip", "perGrow"]
 
 static var HEIRLOOMS: Array
 static var FLASKS: Array
-static var HEIR: Dictionary
-static var FLASK: Dictionary
-## What each heirloom changes (one Effects field or two each).
-static var HEIR_FX: Dictionary
-static var QUEUE_MAX: float
-static var AUTO_PICK_S: float
-static var DARE_EVERY: float
-static var BIRD_S: float
-static var FLASK_SLOTS: float
-# ---------------- offers ----------------
-static var RAR: Array
-static var TEMPER: float
-# ---------------- autoplay's choices (spec §B6) ----------------
-static var RSCORE: Dictionary
+static var HEIR := {}  ## heirlooms by id
+static var FLASK := {}  ## flasks by id
 
 static var _ready := false
-## Fills the tables above. J.boot() calls each file once, in order.
+
+
 static func boot() -> void:
 	if _ready: return
 	_ready = true
 	HEIRLOOMS = J.data("spoils.json").heirlooms
 	FLASKS = J.data("spoils.json").flasks
-	HEIR = J.from_entries(HEIRLOOMS.map(func(h): return [h.id, h]))
-	FLASK = J.from_entries(FLASKS.map(func(f): return [f.id, f]))
-	HEIR_FX = {
-		"lantern": func(e): e.firstTowerDisc += 1.0,
-		"coin": func(e): e.salvMana += 1.0,
-		"bellrope": func(e): e.drawEvery = 3.0,
-		"spyglass": func(e): e.rangeAdd += 1.0,
-		"plumb": func(e): e.fortDur *= 1.3,
-		"feather": func(e): e.vsSwift *= 1.3,
-		"barnacle": func(e): e.towerHp *= 1.3,
-		"lamp": func(e): e.heroSoak += 1.0,
-		"quivers": func(e): e.volleyEvery = 4.0,
-		"conch": func(e): e.echoHalf = 0.5,
-		"signet": func(e): e.mergeRefund += 1.0,
-		"stormglass": func(e): e.affDraw += 1.0,
-		"chain": func(e): e.dragDps += 10.0,
-		"drum": func(e): e.earlyMana += 1.0,
-		"pin": func(e): e.padPicks += 1.0,
-		"dice": func(e): e.randFree = true,
-		"locket": func(e): e.burnPass += 1.0,
-		"cup": func(e): e.flaskSlots += 1.0,
-		"thorns": func(e):
-			e.dmgAll *= 1.5
-			e.fortTaken *= 1.5
-	,
-		"glassheart": func(e):
-			e.spellDmg *= 2.0
-			e.towerDmg *= 0.75
-	,
-		"tooth": func(e):
-			e.topTowerRate *= 2.0
-			e.otherTowers *= 0.8
-	,
-		"hungry": func(e):
-			e.manaMax += 1.0
-			e.drawPerWave -= 1.0
-	,
-		"oathstone": func(e):
-			e.fortsForever = true
-			e.tax.fort += 1.0
-	,
-		"sunken": func(e):
-			e.freeEvery = 10.0
-			e.noSkip = true
-	,
-	}
-	QUEUE_MAX = 3.0
-	AUTO_PICK_S = 30.0
-	DARE_EVERY = 5.0
-	BIRD_S = 6.0
-	FLASK_SLOTS = 2.0
-	RAR = ["Common", "Uncommon", "Rare"]
-	TEMPER = 1.5
-	RSCORE = { "Common": 1.0, "Uncommon": 2.0, "Rare": 3.0 }
+	for h in HEIRLOOMS: HEIR[h.id] = h
+	for f in FLASKS: FLASK[f.id] = f
 
 
-# type Heirloom = { id: string; name: string; icon: string; text: string; down?: string };
-
-# type Flask = { id: string; name: string; icon: string; text: string; realm?: number };
-
-# export type Offer =
-#   | { t: 'card'; name: string; borrowed: boolean }
-#   | { t: 'temper'; name: string }
-#   | { t: 'burn'; name: string }
-#   | { t: 'heir'; id: string }
-#   | { t: 'flask'; id: string };
-
-# type Source = 'boss' | 'hoard' | 'dare' | 'bird' | 'wave';
-
-# type Pick = { from: Source; label: string; offers: Offer[]; at: number };
-
-# What the dynasty has opened (the siege gets a copy at the start).
-# export type SpoilCfg = { cards: boolean; heirs: string[]; dare: boolean; flasks: boolean; birds: boolean; pool: string[]; owned: Record<string, number>; /** a player's very first siege opens without a pick (too much at once) */ noDraft?: boolean };
-
-# export type SpoilState = {
-#   cfg: SpoilCfg | null; picks: Pick[]; heirs: string[]; flasks: string[]; tempered: string[]; borrowed: string[]; burned: number; taken: number;
-#   dareOn: boolean; dareWave: number; dareNext: number; bird: { at: number; y: number } | null; birdNext: number; lastInput: number;
-#   spoilWave: number; /** the wave fought (counted from the siege's start) whose elite carries the next bonus */ eliteDue: number; shards: number; calls: number; towerWave: number; echoWave: number; rallyUntil: number; freeNext: boolean;
-# };
-
-static func new_sp(cfg = null) -> Dictionary:
-	if cfg == null: cfg = null
+static func new_sp(cfg: Variant = null) -> Dictionary:
 	return {
 		"cfg": cfg,
 		"picks": [],
@@ -121,9 +42,6 @@ static func new_sp(cfg = null) -> Dictionary:
 		"dareOn": false,
 		"dareWave": 0.0,
 		"dareNext": 0.0,
-		"bird": null,
-		"birdNext": 300.0,
-		"lastInput": -1000000000.0,
 		"spoilWave": -1.0,
 		"eliteDue": Num.N.spoilEvery,
 		"shards": 0.0,
@@ -132,6 +50,11 @@ static func new_sp(cfg = null) -> Dictionary:
 		"echoWave": -1.0,
 		"rallyUntil": -1.0,
 		"freeNext": false,
+		"won": [],  # what the fight has won and the next cleared wave offers: [what gave it, wave, boss]
+		"skip": {},  # what a head start still asks for (Imbue)
+		"fused": [],  # the relics that a head start fused into one
+		"imbued": false,  # there is an imbued card
+		"owed": [],  # spoils that older saves still wait for
 	}
 
 
@@ -144,71 +67,105 @@ static func flask_slots(s: Dictionary) -> float:
 static func heir_pool(d: Dictionary) -> Array:
 	if not Unlocks.is_open(d, "heirlooms"):
 		return []
-	var bosses: float = J.keys(d.led.life).filter(func(k: String): return k.begins_with("b:")).size()
-	return J.slice(HEIRLOOMS, 0.0, minf(HEIRLOOMS.size(), (8.0 + (2.0 * maxf(0.0, (bosses - 3.0)))))).map(func(h): return h.id)
+	var bosses: int = d.led.life.keys().filter(func(k: String): return k.begins_with("b:")).size()
+	return HEIRLOOMS.slice(0, 8 + 2 * maxi(0, bosses - 3)).map(func(h): return h.id)
 
 
-static func spoil_cfg(d: Dictionary):
+## What a siege of this dynasty can win, or null before Spoils open.
+static func spoil_cfg(d: Dictionary) -> Variant:
 	if not Unlocks.is_open(d, "spoils"):
 		return null
 	return {
 		"cards": true,
+		"birds": false,  # TestFlight build 40 asks for it, and may get this siege through iCloud
 		"heirs": heir_pool(d),
 		"dare": Unlocks.is_open(d, "dare"),
 		"flasks": Unlocks.is_open(d, "dare"),
-		"birds": Unlocks.is_open(d, "birds"),
 		"pool": Cards.cards_in(d.meta.realms).map(func(c): return c.name),
-		"owned": J.mix([d.meta.owned]),
-		"noDraft": ((d.sieges == 0.0) and (d.meta.rebirths == 0.0)),
+		"owned": d.meta.owned.duplicate(),
+		"noDraft": d.sieges == 0.0 and d.meta.rebirths == 0.0,
 	}
 
 
-static func roll_card(s: Dictionary, not_: Array):
+static func roll_card(s: Dictionary, not_: Array) -> Variant:
 	var cfg = s.sp.cfg
 	var roll: float = s.r.next()
-	var rar: String = "Common" if (roll < 0.6) else ("Uncommon" if (roll < 0.9) else "Rare")
-	var pool: Array = cfg.pool.filter(func(n): return (Cards.CARD.get(n) != null) and (not not_.has(n)))
-	if s.affEl and (s.r.next() < 0.5):
-		var el: Array = pool.filter(func(n: String): return (Cards.element_of(n) == s.affEl))
-		if el.size():
+	var rar: String = "Common" if roll < 0.6 else ("Uncommon" if roll < 0.9 else "Rare")
+	var pool: Array = cfg.pool.filter(func(n): return Cards.CARD.get(n) != null and not not_.has(n))
+	if s.affEl and s.r.next() < 0.5:
+		var el: Array = pool.filter(func(n: String): return Cards.element_of(n) == s.affEl)
+		if el:
 			pool = el
-	var same: Array = pool.filter(func(n: String): return (Cards.CARD.get(n).rarity == rar))
-	if same.size():
+	var same: Array = pool.filter(func(n: String): return Cards.CARD[n].rarity == rar)
+	if same:
 		pool = same
-	if not pool.size():
+	if not pool:
 		return null
 	var name: String = pool[s.r.pick(pool.size())]
-	return { "t": "card", "name": name, "borrowed": (not (cfg.owned.get(name) if cfg.owned.get(name) != null else 0.0)) }
+	return { "t": "card", "name": name, "borrowed": not cfg.owned.get(name, 0.0) }
 
 
 ## Every card name this siege holds (deck, discard, hand, board).
 static func siege_names(s: Dictionary) -> Array:
-	var all: Array = J.cat([s.deck, s.discard, s.hand])
+	var all: Array = s.deck + s.discard + s.hand
 	for t in s.slots:
-		if t != null:
-			all.append_array(J.cat([[t.card], t.copies, t.equips]))
+		if t != null: all += [t.card] + t.copies + t.equips
 	for f in s.back:
-		if J.g(f, "gear") != null:
-			all.append_array(f.get("gear"))
+		if f != null: all += f.get("gear", [])
 	for f in s.back:
-		if f != null:
-			all.append_array(J.cat([[f.card], f.copies]))
-	return J.copy(J.set_of(all.map(func(c): return c.name if Siege.one_pace else J.orr(c.get("sprout"), c.name))).keys())
+		if f != null: all += [f.card] + f.copies
+	return J.once(all.map(func(c): return c.sprout if c.get("sprout") else c.name))
 
 
-static func roll_temper_burn(s: Dictionary):
-	# Burn: about 1 pick in 6 offers it, and it removes ANY card the player chooses (name '' = your choice)
-	if s.r.next() >= Num.N.burnShare:
-		var names: Array = siege_names(s).filter(func(n: String): return (not s.sp.tempered.has(n)) and (Siege.one_pace or not Words.tempers(s, n).is_empty()))
-		if not names.size():
-			return null
-		return { "t": "temper", "name": names[s.r.pick(names.size())] }
-	return { "t": "burn", "name": "" } if (J.cat([s.deck, s.discard, s.hand]).size() > 1.0) else null
+## What the picks that wait already offer of this kind ("heir", "temper"): taken twice, the second would do nothing.
+static func _offered(s: Dictionary, kind: String, key: String) -> Array:
+	var out := []
+	for p in s.sp.picks: for o in p.offers: if o.t == kind: out.append(o[key])
+	return out
 
 
-static func roll_flask(s: Dictionary):
-	var fl: Array = FLASKS.filter(func(f): return ((f.get("realm") if f.get("realm") != null else 0.0) <= s.realm))
-	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id } if fl.size() else null
+## A Temper for a card that gains from one, or a Burn: that removes any card the player chooses (name "" = the player's choice).
+static func roll_temper_burn(s: Dictionary) -> Variant:
+	if s.r.next() < Num.N.burnShare:
+		if s.deck.size() + s.discard.size() + s.hand.size() <= 1: return null
+		return { "t": "burn", "name": "" }
+	var had: Array = s.sp.tempered + _offered(s, "temper", "name")
+	var names: Array = siege_names(s).filter(func(n: String): return not had.has(n) and gains(s, n))
+	if not names: return null
+	return { "t": "temper", "name": names[s.r.pick(names.size())] }
+
+
+static func roll_flask(s: Dictionary) -> Variant:
+	var fl: Array = FLASKS.filter(func(f): return f.get("realm", 0.0) <= s.realm)
+	if not fl: return null
+	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id }
+
+
+static func _has_word(fx: Variant, word: String) -> bool:
+	if fx is Dictionary: return fx.has(word) or fx.values().any(_has_word.bind(word))
+	return fx is Array and fx.any(_has_word.bind(word))
+
+
+## Does this card give enemies the status? One that only gains from enemies who have the status doesn't.
+static func gives(s: Dictionary, name: String, status: String) -> bool:
+	var fx := Fx.of(s, name)
+	if fx.get("k") == "fort" and Reach.fort_hits(s, Board.new_fort(s, Show.probe(s, name))).on.has(status): return true
+	return ([status] + GIVES_AS.get(status, [])).any(func(word: String): return _has_word(fx, word))
+
+
+## Does 1.5x power change what this card does to enemies, turrets or the fortress? Seeds, draws and the like stay as they are.
+static func gains(s: Dictionary, name: String) -> bool:
+	var fx := Fx.of(s, name)
+	match fx.get("k"):
+		"turret": return not fx.has("sow") or fx.sow.n == 0.0
+		"fort":
+			var hits := Reach.fort_hits(s, Board.new_fort(s, Show.probe(s, name)))
+			return not hits.on.is_empty() or hits.dmg > 0.0 or hits.dps > 0.0 or hits.banner > 0.0
+		"equip":
+			var adds := Reach.equip_adds(fx, 1.0)
+			return adds.dmg != 0.0 or adds.rate != 0.0 or not adds.on.is_empty()
+		"spell": return SPELL_GAINS.any(func(word: String): return J.t(fx.get(word))) or J.t(fx.get("repair")) and not fx.get("draw")
+	return false
 
 
 ## Whether a relic can do anything in this siege.
@@ -216,83 +173,76 @@ static func works(s: Dictionary, id: String) -> bool:
 	var own := siege_names(s)
 	match id:
 		"lamp": return s.hero.on
-		"cup": return J.t(s.sp.cfg.get("flasks"))
-		"plumb", "oathstone": return own.any(func(n): return J.g(Siege.fx_of(s, n), "k") == "fort")
-		"locket": return own.any(func(n): return Words.now_text(s, n).contains("Burn"))
-		"chain": return own.any(func(n): return Words.now_text(s, n).contains("Drag"))
-		"conch", "glassheart": return own.any(func(n): return J.g(Siege.fx_of(s, n), "k") == "spell")
+		"cup": return s.sp.cfg.get("flasks", false)
+		"plumb", "oathstone": return own.any(func(n): return Fx.of(s, n).get("k") == "fort")
+		"locket": return own.any(func(n): return gives(s, n, "burn"))
+		"chain": return own.any(func(n): return gives(s, n, "drag"))
+		"conch", "glassheart": return own.any(func(n): return Fx.of(s, n).get("k") == "spell")
 	return true
 
 
 static func roll_heirs(s: Dictionary) -> Array:
-	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return (not s.sp.heirs.has(id)) and (Siege.one_pace or works(s, id)))
-	var out: Array = []
-	var downs: float = 0.0
-	while (out.size() < 3.0) and pool.size():
-		var id: String = J.splice(pool, s.r.pick(pool.size()), 1.0, [])[0.0]
-		if J.g(HEIR.get(id), "down"):
-			if downs:
-				continue
-			downs += 1.0
+	var had: Array = s.sp.heirs + _offered(s, "heir", "id")
+	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return not had.has(id) and works(s, id))
+	var out := []
+	var cursed := false  # one with a downside at most
+	while out.size() < 3 and pool:
+		var id: String = pool.pop_at(int(s.r.pick(pool.size())))
+		if HEIR.get(id, {}).get("down"):
+			if cursed: continue
+			cursed = true
 		out.append({ "t": "heir", "id": id })
 	return out
 
 
 ## The opening draft (Muster): the siege's first and biggest pick.
 static func opening_draft(s: Dictionary) -> void:
-	if (s.sp.cfg != null) and (not s.sp.cfg.get("noDraft")):
+	if s.sp.cfg != null and not s.sp.cfg.get("noDraft"):
 		offer_spoils(s, "hoard")
 
 
 ## Card names a Burn can remove (in the deck, the discard pile or the hand).
 static func burnable(s: Dictionary) -> Array:
-	return J.copy(J.set_of(J.cat([s.deck, s.discard, s.hand]).map(func(c): return c.name)).keys())
+	return J.once((s.deck + s.discard + s.hand).map(func(c): return c.name))
 
 
 ## The card a bot burns: the weakest by a simple score (cheap cards that deal no damage and build nothing go first).
 static func burn_choice(s: Dictionary) -> String:
-	var score: Callable = func(n: String):
-		var fx = Siege.fx_of(s, n)
-		var c: float = J.num(J.nn(J.g(Cards.CARD.get(n), "cost"), 2.0))
-		return ((3.0 if (J.g(fx, "k") == "turret") else (2.0 if (J.g(fx, "k") == "fort") else (1.5 if (J.g(fx, "k") == "equip") else 1.0))) + (c * 0.5)) + (5.0 if s.sp.tempered.has(n) else 0.0)
-	
-	return J.nn(J.at(J.sort(burnable(s), func(a: String, b: String): return (score.call(a) - score.call(b))), 0.0), "")
+	var names := burnable(s)
+	var score := func(n: String) -> float:
+		var kind: float = { "turret": 3.0, "fort": 2.0, "equip": 1.5 }.get(Fx.of(s, n).get("k"), 1.0)
+		return kind + Fx.cost_n(s, n) * 0.5 + (5.0 if s.sp.tempered.has(n) else 0.0)
+	J.sort(names, func(a: String, b: String): return score.call(a) - score.call(b))
+	return names[0] if names else ""
 
 
 ## Make an offer and queue it (up to 3 wait; past that each turns into Shards).
-static func offer_spoils(s: Dictionary, from: String, wave = null, boss = null):
-	if wave == null: wave = s.wave
-	if boss == null: boss = ""
+static func offer_spoils(s: Dictionary, from: String, wave: float = s.wave) -> Variant:
 	var cfg = s.sp.cfg
-	if not (cfg != null):
+	if cfg == null:
 		return null
-	var heir_wave: bool = ((fmod(wave, 30.0)) == 0.0) or ((fmod(wave, 100.0)) == 0.0)
-	var offers: Array = []
-	var label: String = ""
-	if (((from == "boss") and heir_wave) or (from == "hoard")) and cfg.heirs.size():
+	var offers := []
+	var label := "Choose a spoil"
+	if cfg.heirs and (from == "hoard" or from == "boss" and (fmod(wave, 30.0) == 0.0 or fmod(wave, 100.0) == 0.0)):
 		offers = roll_heirs(s)
-		label = "Choose a spoil"
 		from = "hoard"
-	if (not offers.size()) and (((from == "boss") or (from == "hoard")) or (from == "wave")):
-		var a = roll_card(s, [])
-		var b = roll_card(s, ([a.name] if (a != null) and (a.t == "card") else []))
-		var c = roll_temper_burn(s)
-		offers = [a, b, c].filter(func(x): return (x != null))
-		label = "Choose a spoil"
-		from = "boss"
 	if from == "dare":
-		offers = [roll_card(s, []), roll_temper_burn(s), (roll_flask(s) if cfg.flasks else null)].filter(func(x): return (x != null))
+		offers = [roll_card(s, []), roll_temper_burn(s)]
+		if cfg.flasks: offers.append(roll_flask(s))
 		label = "Dare won: choose a spoil"
-	if from == "bird":
-		offers = [(roll_flask(s) if cfg.flasks else null), roll_card(s, [])].filter(func(x): return (x != null))
-		label = "Omen bird: choose a spoil"
-	if not offers.size():
+	elif not offers:
+		var first = roll_card(s, [])
+		var second = roll_card(s, [first.name] if first != null else [])
+		offers = [first, second, roll_temper_burn(s)]
+		from = "boss"
+	offers = offers.filter(func(x): return x != null)
+	if not offers:
 		return null
 	if s.sp.picks.size() >= QUEUE_MAX:
-		s.sp.shards += 10.0 if (from == "hoard") else 3.0
+		s.sp.shards += 10.0 if from == "hoard" else 3.0
 		Ledger.note(s.led, "sp:skip")
 		return null
-	var p: Dictionary = { "from": from, "label": label, "offers": offers, "at": s.t }
+	var p := { "from": from, "label": label, "offers": offers, "at": s.t }
 	s.sp.picks.append(p)
 	return p
 
@@ -303,79 +253,69 @@ static func worth(p: Dictionary) -> float:
 
 
 # ---------------- taking a pick ----------------
-## Take offer `oi` of pick `pi` (oi = -1 skips it for Shards). A Burn needs `burn`, the card the player chose.
-static func take_pick(s: Dictionary, pi: float, oi: float, burn = null) -> bool:
-	if burn == null: burn = ""
+## Take offer `oi` of pick `pi` (oi = -1 skips it for Shards). A Burn needs `burn`: the card the player chose, or a name.
+static func take_pick(s: Dictionary, pi: float, oi: float, burn: Variant = "") -> bool:
 	var p = J.at(s.sp.picks, pi)
-	if (not (p != null)) or s.over:
+	if p == null or s.over:
 		return false
 	var o = J.at(p.offers, oi)
-	if ((J.g(o, "t") == "burn") and (not o.name)) and (not (find_card(s, burn.uid) if burn is Dictionary else burnable(s).has(burn))):
+	if o != null and o.t == "burn" and not o.name and not (find_card(s, burn.uid) if burn is Dictionary else burnable(s).has(burn)):
 		return false
-	J.splice(s.sp.picks, pi, 1.0, [])
+	s.sp.picks.remove_at(int(pi))
 	if oi < 0.0:
 		s.sp.shards += worth(p)
 		Ledger.note(s.led, "sp:skip")
 		return true
-	var o_2 = J.at(p.offers, oi)
-	if not (o_2 != null):
+	if o == null:
 		return false
 	s.sp.taken += 1.0
 	Ledger.note(s.led, "sp")
-	if o_2.t == "card":
-		var c: Dictionary = Siege.new_card(s, o_2.name)
-		J.splice(s.deck, s.r.pick((s.deck.size() + 1.0)), 0.0, [c])
-		s.fx.append({ "e": "todeck", "name": o_2.name })  # into the draw deck
-		if o_2.borrowed:
-			s.sp.borrowed.append(o_2.name)
-		Ledger.note(s.led, "sp:card")
-	elif o_2.t == "temper":
-		temper(s, o_2.name)
-	elif o_2.t == "burn":
-		if burn is Dictionary:
-			remove_card(s, burn.uid)
-		else:
-			burn_card(s, (o_2.name if o_2.name else burn))
-	elif o_2.t == "heir":
-		add_heir(s, o_2.id)
-	elif o_2.t == "flask":
-		if s.sp.flasks.size() >= flask_slots(s):
-			s.sp.flasks.pop_front()
-		s.sp.flasks.append(o_2.id)
-		Ledger.note(s.led, "sp:flask")
+	match o.t:
+		"card":
+			var c := Fx.inst(s, o.name)
+			s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), c)
+			s.fx.append({ "e": "todeck", "name": o.name })
+			if o.borrowed: s.sp.borrowed.append(o.name)
+			Ledger.note(s.led, "sp:card")
+		"temper":
+			temper(s, o.name)
+		"burn":
+			if burn is Dictionary: remove_card(s, burn.uid)
+			else: burn_card(s, o.name if o.name else burn)
+		"heir":
+			add_heir(s, o.id)
+		"flask":
+			if s.sp.flasks.size() >= flask_slots(s): s.sp.flasks.pop_front()
+			s.sp.flasks.append(o.id)
+			Ledger.note(s.led, "sp:flask")
 	return true
 
 
+## Tempers every card of this name: those on the board now, the rest when they are played.
 static func temper(s: Dictionary, name: String) -> void:
 	if s.sp.tempered.has(name):
 		return
 	s.sp.tempered.append(name)
 	Ledger.note(s.led, "sp:temper")
-	# cards already on the board get stronger now; the rest when they are played
-	for t in s.slots:
-		if t != null:
-			if Evo.same(t, name):
-				t.card["pow"] = (t.card.get("pow") if t.card.get("pow") != null else 1.0) * TEMPER
-			for q in t.equips:
-				if q.name == name:
-					q["pow"] = (q.get("pow") if q.get("pow") != null else 1.0) * TEMPER
-	for f in s.back:
-		for q in J.nn(J.g(f, "gear"), []):
-			if q.name == name:
-				q["pow"] = (q.get("pow") if q.get("pow") != null else 1.0) * TEMPER
-	for f in s.back:
-		if Evo.same(f, name):
-			f.card["pow"] = (f.card.get("pow") if f.card.get("pow") != null else 1.0) * TEMPER
+	for x in s.slots + s.back:
+		if x == null: continue
+		if Evo.same(x, name): x.card.pow = x.card.get("pow", 1.0) * TEMPER
+		for q in x.get("equips", x.get("gear", [])):
+			if q.name == name: q.pow = q.get("pow", 1.0) * TEMPER
+
+
+static func _burned(s: Dictionary) -> void:
+	s.sp.burned += 1.0
+	Ledger.note(s.led, "sp:burn")
+	Ledger.top(s.led, "mx:burned", s.sp.burned)
 
 
 static func burn_card(s: Dictionary, name: String) -> void:
 	for pile in [s.deck, s.discard, s.hand]:
-		var i: float = J.find_ix(pile, func(c): return (c.name == name))
+		var i: float = J.find_ix(pile, func(c): return c.name == name)
 		if i >= 0.0:
-			J.splice(pile, i, 1.0, [])
-			s.sp.burned += 1.0
-			Ledger.note(s.led, "sp:burn")
-			top(s)
+			pile.remove_at(int(i))
+			_burned(s)
 			return
 
 
@@ -385,8 +325,9 @@ static func places(s: Dictionary) -> Array:
 	for t in s.slots:
 		if t != null: on_map.append_array(J.cat([[t.card], t.copies, t.equips]))
 	for f in s.back:
-		if f != null: on_map.append_array(J.cat([[f.card], f.copies, J.nn(f.get("gear"), [])]))
-	return [["In your hand", s.hand], ["On the map", on_map.filter(func(c): return c.get("built") != false)], ["Draw deck", s.deck], ["Discard pile", s.discard]]
+		if f != null: on_map.append_array(J.cat([[f.card], f.copies, f.get("gear", [])]))
+	on_map = on_map.filter(func(c): return c.get("built") != false)
+	return [["In your hand", s.hand], ["On the map", on_map], ["Draw deck", s.deck], ["Discard pile", s.discard]]
 
 
 static func find_card(s: Dictionary, uid: float) -> bool:
@@ -402,178 +343,183 @@ static func remove_card(s: Dictionary, uid: float) -> void:
 		var f = s.back[i]
 		if t != null and t.equips.any(is_it):
 			t.equips = t.equips.filter(func(c): return c.uid != uid)
-			Siege.rehp(s, t)
+			Board.rehp(s, t)
 		elif t != null and (is_it.call(t.card) or t.copies.any(is_it)):
-			Siege.clear_tower(s, i)
+			Board.clear_tower(s, i)
 			for e in s.enemies:
 				if e.get("tgt") == i: e.tgt = null
-		elif f != null and J.nn(f.get("gear"), []).any(is_it): f.gear = f.gear.filter(func(c): return c.uid != uid)
-		elif f != null and (is_it.call(f.card) or f.copies.any(is_it)): Siege.clear_fort(s, i)
+		elif f != null and f.get("gear", []).any(is_it): f.gear = f.gear.filter(func(c): return c.uid != uid)
+		elif f != null and (is_it.call(f.card) or f.copies.any(is_it)): Board.clear_fort(s, i)
 	for pile in ["deck", "discard", "hand"]: s[pile] = s[pile].filter(func(c): return c.uid != uid)
-	s.sp.burned += 1.0
-	Ledger.note(s.led, "sp:burn")
-	top(s)
-
-
-static func top(s: Dictionary) -> void:
-	if (s.led.get("mx:burned") if s.led.get("mx:burned") != null else 0.0) < s.sp.burned:
-		s.led["mx:burned"] = s.sp.burned
+	_burned(s)
 
 
 static func add_heir(s: Dictionary, id: String) -> void:
-	var fx = HEIR_FX.get(id)
-	if (not (fx != null)) or s.sp.heirs.has(id):
+	if not HEIR.has(id) or s.sp.heirs.has(id):
 		return
 	s.sp.heirs.append(id)
-	fx.call(s.eff)
+	put_on(s.eff, id)
 	Ledger.note(s.led, "sp:heir")
-	Ledger.note(s.led, ("hl:" + id))
-	if (s.led.get("mx:curse") if s.led.get("mx:curse") != null else 0.0) < s.sp.heirs.filter(func(h): return J.t(J.g(HEIR.get(h), "down"))).size():
-		s.led["mx:curse"] = s.sp.heirs.filter(func(h): return J.t(J.g(HEIR.get(h), "down"))).size()
-	# the ones that change the board right away
-	if id == "hungry":
-		s.manaBase += 1.0
-		Siege.forts_changed(s)
-	if id == "barnacle":
-		Siege.retower(s, 1.3)
-	if id == "pin":
-		s.padPicks += 1.0
-	if id == "plumb":
-		for f in s.back:
-			if f != null:
-				f.left = J.rnd(f.left * 1.3)
-	if id == "sunken":
-		s.skip = 1.0
+	Ledger.note(s.led, "hl:" + id)
+	var cursed: int = s.sp.heirs.filter(func(h): return HEIR.get(h, {}).get("down")).size()
+	Ledger.top(s.led, "mx:curse", cursed)
+	match id:  # the ones that change the board right away
+		"hungry":
+			s.manaBase += 1.0
+			Mana.forts_changed(s)
+		"barnacle":
+			Board.retower(s, 1.3)
+		"pin":
+			s.padPicks += 1.0
+		"plumb":
+			for f in s.back:
+				if f != null: f.left = J.rnd(f.left * 1.3)
+
+
+## What an heirloom changes in a siege's effects (or a relic, which is an heirloom brought along).
+static func put_on(e: Dictionary, id: String) -> void:
+	match id:
+		"lantern": e.firstTowerDisc += 1.0
+		"coin": e.salvMana += 1.0
+		"bellrope": e.drawEvery = 3.0
+		"spyglass": e.rangeAdd += 1.0
+		"plumb": e.fortDur *= 1.3
+		"feather": e.vsSwift *= 1.3
+		"barnacle": e.towerHp *= 1.3
+		"lamp": e.heroSoak += 1.0
+		"quivers": e.volleyEvery = 4.0
+		"conch": e.echoHalf = 0.5
+		"signet": e.mergeRefund += 1.0
+		"stormglass": e.affDraw += 1.0
+		"chain": e.dragDps += 10.0
+		"drum": e.earlyMana += 1.0
+		"pin": e.padPicks += 1.0
+		"dice": e.randFree = true
+		"locket": e.burnPass += 1.0
+		"cup": e.flaskSlots += 1.0
+		"thorns":
+			e.dmgAll *= 1.5
+			e.fortTaken *= 1.5
+		"glassheart":
+			e.spellDmg *= 2.0
+			e.towerDmg *= 0.75
+		"tooth":
+			e.topTowerRate *= 2.0
+			e.otherTowers *= 0.8
+		"hungry":
+			e.manaMax += 1.0
+			e.drawPerWave -= 1.0
+		"oathstone":
+			e.fortsForever = true
+			e.tax.fort += 1.0
+		"sunken": e.freeEvery = 10.0
 
 
 # ---------------- flasks ----------------
 static func use_flask(s: Dictionary, i: float) -> bool:
 	var id = J.at(s.sp.flasks, i)
-	if (not id) or s.over:
+	if not id or s.over:
 		return false
-	J.splice(s.sp.flasks, i, 1.0, [])
+	s.sp.flasks.remove_at(int(i))
 	Ledger.note(s.led, "flaskUsed")
-	var sw1_ = id
-	if sw1_ == "tide":
-		s.mana = maxf(s.mana, s.manaMax)
-	elif sw1_ == "ink":
-		for k in int(ceilf(3.0)):
-			Siege.draw_card(s)
-	elif sw1_ == "mortar":
-		Siege.repair_fort(s, 0.3)
-	elif sw1_ == "storm":
-		Siege.freeze_all(s, 2.0)
-	elif sw1_ == "lime":
-		s.sp.freeNext = true
-	elif sw1_ == "wine":
-		s.sp.rallyUntil = s.t + 15.0
-	elif sw1_ == "oil":
-		if s.hero.on:
-			s.hero.hp = s.hero["max"]
-			if s.hero.out > 0.0:
-				s.hero.out = 0.0
-				s.hero.homeUntil = -1.0
-				s.fx.append({ "e": "hero", "what": "back" })
-	elif sw1_ == "spirit":
-		s.stoke = maxf(s.stoke, 1.0)
-		s.sp.freeNext = true
+	match id:
+		"tide": s.mana = maxf(s.mana, s.manaMax)
+		"ink": for k in 3: Piles.draw_one(s)
+		"mortar": Hurt.repair(s, 0.3)
+		"storm": Hurt.freeze_all(s, 2.0)
+		"lime": s.sp.freeNext = true
+		"wine": s.sp.rallyUntil = s.t + 15.0
+		"oil":
+			if s.hero.on:
+				s.hero.hp = s.hero.max
+				if s.hero.out > 0.0:
+					s.hero.out = 0.0
+					s.hero.homeUntil = -1.0
+					s.fx.append({ "e": "hero", "what": "back" })
+		"spirit":
+			s.stoke = maxf(s.stoke, 1.0)
+			s.sp.freeNext = true
 	return true
 
 
-# ---------------- the Dare and the birds ----------------
+# ---------------- the Dare ----------------
 ## Can the next call be Dared? Once every 5 waves, never onto a boss wave.
 static func can_dare(s: Dictionary) -> bool:
-	return (((not (not J.g(s.sp.cfg, "dare"))) and (s.wave >= s.sp.dareNext)) and ((fmod((s.wave + 1.0), 10.0)) != 0.0)) and (not s.sp.dareWave)
+	return s.sp.cfg != null and s.sp.cfg.get("dare", false) and s.wave >= s.sp.dareNext and fmod(s.wave + 1.0, 10.0) != 0.0 and not s.sp.dareWave
 
 
 static func toggle_dare(s: Dictionary) -> bool:
-	if (not can_dare(s)) and (not s.sp.dareOn):
+	if not can_dare(s) and not s.sp.dareOn:
 		return false
 	s.sp.dareOn = not s.sp.dareOn
 	return true
 
 
-static func catch_bird(s: Dictionary) -> bool:
-	if (not (s.sp.bird != null)) or s.over:
-		return false
-	s.sp.bird = null
-	Ledger.note(s.led, "bird")
-	offer_spoils(s, "bird")
-	return true
-
-
-## Where the raven is (0..1 across the field), or null.
-static func bird_x(s: Dictionary):
-	return ((s.t - s.sp.bird.at) / float(BIRD_S)) if s.sp.bird != null else null
-
-
-## Every tick: Dare cleared, birds, autoplay picks and flasks.
+## Every tick: Dare cleared, autoplay picks and flasks.
 static func spoils_tick(s: Dictionary) -> void:
 	var sp: Dictionary = s.sp
-	if not (sp.cfg != null):
+	if sp.cfg == null:
 		return
-	if (sp.dareWave and (not s.enemies.any(func(e): return ((not e.dead) and (e.wave <= sp.dareWave))))) and (not s.queue.any(func(e): return (e.wave <= sp.dareWave))):
+	if sp.dareWave and not s.enemies.any(func(e): return not e.dead and e.wave <= sp.dareWave) and not s.queue.any(func(e): return e.wave <= sp.dareWave):
 		sp.dareWave = 0.0
 		Ledger.note(s.led, "dare")
 		offer_spoils(s, "dare")
-	if (sp.bird != null) and ((s.t - sp.bird.at) > BIRD_S):
-		sp.bird = null
-	# birds come only while someone is playing (a tap in the last 60 s), every 6 to 10 minutes of that
-	if ((sp.cfg.birds and (not (sp.bird != null))) and ((s.t - sp.lastInput) <= 60.0)) and (s.t >= sp.birdNext):
-		sp.bird = { "at": s.t, "y": (30.0 + (s.r.next() * 50.0)) }
-		sp.birdNext = (s.t + 360.0) + (s.r.next() * 240.0)
 	if s.autoplay:
 		if Imbue.waiting(s) and s.t >= AUTO_PICK_S: Imbue.auto(s)
-		if (J.at(sp.picks, 0.0) != null) and ((s.t - J.at(sp.picks, 0.0).at) >= AUTO_PICK_S):
+		if sp.picks and s.t - sp.picks[0].at >= AUTO_PICK_S:
 			auto_pick(s)
 		auto_flask(s)
 
 
+## How much autoplay wants an offer.
 static func offer_score(s: Dictionary, o: Dictionary) -> float:
-	if o.t == "heir":
-		return 1.0 if J.g(HEIR.get(o.id), "down") else 10.0
-	if o.t == "card":
-		var fx = Siege.fx_of(s, o.name)
-		var towers: float = J.truthy(s.slots).size()
-		return ((3.0 + (J.nn(RSCORE.get(J.nn(J.g(Cards.CARD.get(o.name), "rarity"), "Common")), 1.0))) + (0.5 if s.affEl and (Cards.element_of(o.name) == s.affEl) else 0.0)) + ((0.3 if (towers < 4.0) else 0.0) if (J.g(fx, "k") == "turret") else (0.3 if (J.g(fx, "k") == "spell") and (towers >= 4.0) else 0.0))
-	if o.t == "temper":
-		return 5.5 + (1.0 if (o.name == most_played(s)) else 0.0)
-	if o.t == "flask":
-		return 4.0
-	return 4.5  # burn (the bot removes its weakest card)
+	match o.t:
+		"heir": return 1.0 if HEIR.get(o.id, {}).get("down") else 10.0
+		"temper": return 5.5 + (1.0 if o.name == most_played(s) else 0.0)
+		"burn": return 4.5
+		"flask": return 4.0
+	var kind = Fx.of(s, o.name).get("k")
+	var few: bool = s.slots.filter(func(t): return t != null).size() < 4
+	var fits := 0.3 if kind == "turret" and few or kind == "spell" and not few else 0.0
+	return 3.0 + RSCORE.get(Cards.CARD.get(o.name, {}).get("rarity", "Common"), 1.0) + (0.5 if s.affEl and Cards.element_of(o.name) == s.affEl else 0.0) + fits
 
 
 static func most_played(s: Dictionary) -> String:
-	var best: String = ""
-	var n: float = 0.0
-	for k in J.keys(s.led):
-		if k.begins_with("pc:") and (s.led.get(k) > n):
-			n = s.led.get(k)
-			best = J.sslice(k, 3.0)
+	var best := ""
+	var most := 0.0
+	for k in s.led:
+		if k.begins_with("pc:") and s.led[k] > most:
+			most = s.led[k]
+			best = k.substr(3)
 	return best
 
 
 static func auto_pick(s: Dictionary) -> bool:
-	var p = J.at(s.sp.picks, 0.0)
-	if not (p != null):
+	if not s.sp.picks:
 		return false
-	var bi: float = 0.0
-	var bv: float = -1.0
-	var arr2_ = p.offers
-	for i in arr2_.size():
-		var o = arr2_[i]
-		var v: float = offer_score(s, o)
-		if v > bv:
-			bv = v
-			bi = i
-	return take_pick(s, 0.0, bi, burn_choice(s))
+	var offers: Array = s.sp.picks[0].offers
+	var best := 0.0
+	var most := -1.0
+	for i in offers.size():
+		var v := offer_score(s, offers[i])
+		if v > most:
+			most = v
+			best = i
+	return take_pick(s, 0.0, best, burn_choice(s))
 
 
+## Uses the first flask that helps now.
 static func auto_flask(s: Dictionary) -> bool:
-	var l_: Array = Siege.live(s)
+	var foes := Lane.live(s)
 	for i in s.sp.flasks.size():
-		var id: String = s.sp.flasks[i]
-		var want: bool = (s.fort.hp < (s.fort["max"] * 0.4)) if (id == "mortar") else (((s.mana == 0.0) and s.hand.any(func(c): return (Siege.cost_of(s, c) >= 3.0))) if (id == "tide") else ((l_.filter(func(e): return (e.y < 30.0)).size() >= 5.0) if (id == "storm") else ((s.hero.on and (s.hero.out > 0.0)) if (id == "oil") else ((s.hand.size() <= 1.0) if (id == "ink") else (l_.any(func(e): return J.t(e.get("boss"))) if ((id == "wine") or (id == "lime")) or (id == "spirit") else false)))))
+		var want := false
+		match s.sp.flasks[i]:
+			"mortar": want = s.fort.hp < s.fort.max * 0.4
+			"tide": want = s.mana == 0.0 and s.hand.any(func(c): return Piles.cost_of(s, c) >= 3.0)
+			"storm": want = foes.filter(func(e): return e.y < 30.0).size() >= 5
+			"oil": want = s.hero.on and s.hero.out > 0.0
+			"ink": want = s.hand.size() <= 1
+			"wine", "lime", "spirit": want = foes.any(func(e): return e.get("boss"))
 		if want:
 			return use_flask(s, i)
 	return false

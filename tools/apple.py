@@ -76,14 +76,19 @@ def token() -> str:
     return f"{text}.{b64(raw(der))}"
 
 
+def reasons(body: bytes) -> str:
+    """Without the details, which can name people. An outage answers with a web page."""
+    try: return "; ".join(f"{x.get('code')}: {x.get('title')}" for x in json.loads(body).get("errors", []))
+    except (ValueError, AttributeError): return "no reason given"
+
+
 def call(way: str, path: str, body=None, may_fail=False, included=None) -> dict:
     ask = urllib.request.Request((API.removesuffix("v1/") if path.startswith("v2/") else API) + path, method=way, data=json.dumps({"data": body} | ({"included": included} if included else {})).encode() if body else None,
                                  headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(ask, timeout=60) as got: return json.loads(got.read() or b"{}")
     except urllib.error.HTTPError as e:
-        why = [f"{x.get('code')}: {x.get('title')}" for x in json.loads(e.read() or b"{}").get("errors", [])]  # not the details, which can name people
-        said = f"Apple refused {way} {path.split('?')[0]} ({e.code}): {'; '.join(why)}"
+        said = f"Apple refused {way} {path.split('?')[0]} ({e.code}): {reasons(e.read())}"
         if not may_fail: sys.exit(said)
         print(said)
         return {"data": []}

@@ -1,6 +1,6 @@
 class_name Art
 ## Finds the picture for everything the rules can name. Each realm's manifest.json says which file each piece uses, its frames and its
-## foot point, so new art goes in by changing files and that list. Pieces without a picture get a plain one, never an error.
+## foot point, so new art goes in by changing files and that list. A name without a picture is an error: tests/pictures.gd asks for all.
 
 const ROOT := "res://art/"
 const DIR := ROOT + "realm1/"  ## also holds what every realm shares: icons and the card frame
@@ -15,6 +15,8 @@ const BOSSES := { "Coulter": "Coulter the Ploughman" }  ## drawn under a longer 
 
 static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of all realms
 static var _kept := {}
+static var _not_plain := RegEx.create_from_string("[^a-z0-9]+")
+static var _slugs := {}
 
 
 static func boot() -> void:
@@ -34,7 +36,7 @@ static func boot() -> void:
 static func tex(file: String) -> Texture2D:
 	if not _kept.has(file):
 		var path := (ROOT if file.begins_with("realm") or file.begins_with("relics/") else DIR) + file
-		_kept[file] = load(path) if ResourceLoader.exists(path) else null
+		_kept[file] = load(path)
 	return _kept[file]
 
 
@@ -80,8 +82,9 @@ static func forget_bosses(keep: Array) -> void:
 			for c in man.foes[name].clips.values(): _kept.erase(c.file)
 
 
-## Turret pictures are large; the ones a castle does not use are let go when the next one starts.
-static func forget_turrets(keep: Array) -> void:
+## Turret pictures are large; the ones a castle does not use are let go when the next one starts. `cards` are all of its cards.
+static func forget_turrets(cards: Array) -> void:
+	var keep := J.once(cards.map(art_name))
 	for name in man.turrets:
 		if not keep.has(name):
 			for file in _files(man.turrets[name]): _kept.erase(file)
@@ -96,8 +99,8 @@ static func _files(piece: Dictionary) -> Array:
 
 
 static func slug(name: String) -> String:
-	var r := RegEx.create_from_string("[^a-z0-9]+")
-	return r.sub(name.to_lower(), "-", true)
+	if not _slugs.has(name): _slugs[name] = _not_plain.sub(name.to_lower(), "-", true)
+	return _slugs[name]
 
 
 ## A fused card looks like the part that leads it, and an evolved one like its base card.
@@ -110,24 +113,20 @@ static func icon(name: String) -> Texture2D:
 	return tex("icons/%s.png" % name)
 
 
-## The picture of one relic or flask, by its id; the general sign if it has none.
+## The picture of one relic or flask, by its id.
 static func spoil(kind: String, id: String) -> Texture2D:
-	var own := tex("relics/%s-%s.webp" % [kind, id])
-	return own if own else icon("flask" if kind == "flask" else "spoils")
+	return tex("relics/%s-%s.webp" % [kind, id])
 
 
 ## The hall inside a realm's castle, behind the menus.
 static func hall(realm: float) -> Texture2D:
-	var own := tex("realm%d/hall.webp" % (int(realm) + 1))
-	return own if own else tex("realm1/hall.webp")
+	return tex("realm%d/hall.webp" % (int(realm) + 1))
 
 
 static func card(name: String) -> Texture2D:
-	var file := "cards/%s.webp" % slug(art_name(name))
-	for r in REALMS:
-		var t := tex("realm%d/%s" % [r + 1, file])
-		if t: return t
-	return null
+	var shown := art_name(name)
+	var home := maxi(0, Cards.REALMS.find(Cards.CARD[shown].collection))  # the cards of no realm are with the first one's
+	return tex("realm%d/cards/%s.webp" % [home + 1, slug(shown)])
 
 
 static func turret(name: String) -> Dictionary:
@@ -146,7 +145,7 @@ static func foe_by_id(id: String) -> Dictionary:
 
 
 static func foe(e: Dictionary, realm: float) -> Dictionary:
-	var boss := Siege.big(e)
+	var boss := Lane.big(e)
 	if boss:
 		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
 		return man.foes[boss + shape] if shape and man.foes.has(boss + shape) else foe_by_id(boss)
@@ -193,8 +192,8 @@ static func _pieced(piece: Dictionary, i: int, size: Vector2) -> Array:
 	for j in many:
 		var n: int = all.index.decode_u16((i * many + j) * 2) - 1
 		if n < 0: continue
-		var from: Vector2 = Vector2(j % wide, j / wide) * how.tile
-		var on: Vector2 = Vector2(n % int(how.across), n / int(how.across)) * (how.tile + 2.0 * how.rim) + Vector2.ONE * how.rim
+		var from: Vector2 = Vector2(j % wide, floori(j / float(wide))) * how.tile
+		var on: Vector2 = Vector2(n % int(how.across), floori(n / float(how.across))) * (how.tile + 2.0 * how.rim) + Vector2.ONE * how.rim
 		var a := pts.size()
 		for q in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
 			pts.append(from + q * how.tile)
@@ -215,10 +214,11 @@ static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 
 	if piece.has("tiles"):
 		var part_ := _pieced(piece, i, t.get_size())
 		var pts_: PackedVector2Array = Transform2D(0.0, Vector2.ONE * unit, 0.0, at - Vector2(piece.ax, piece.ay) * unit) * part_[0]
-		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), part_[2], pts_, PackedColorArray([tint]), part_[1], PackedInt32Array(), PackedFloat32Array(), t.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), part_[2], pts_, PackedColorArray([tint]), part_[1],
+			PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 		return
 	var box := Rect2(at - Vector2(piece.ax, piece.ay) * unit, cell * unit)
-	var part := Rect2(Vector2(i % int(piece.cols), i / int(piece.cols)) * cell, cell)
+	var part := Rect2(Vector2(i % int(piece.cols), floori(i / float(piece.cols))) * cell, cell)
 	if thrown == Vector2.ZERO:
 		c.draw_texture_rect_region(t, box, part, tint)
 		return

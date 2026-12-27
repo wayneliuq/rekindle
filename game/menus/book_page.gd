@@ -1,11 +1,14 @@
 class_name BookPage
-extends RefCounted
+extends CastlePage
 ## The Chronicle: missions, deeds and their rewards, the enemies met, and the story so far.
 
 const GROUP := { "Foes": "Enemies" }
 
-var part := "missions"
 var _open := { "Siege": true }
+
+
+func _init() -> void:
+	part = "missions"
 
 
 func enter(c: Castle) -> void:
@@ -13,18 +16,25 @@ func enter(c: Castle) -> void:
 	Missions.check(c.d, _siege(c))
 	Missions.refresh(c.d, _siege(c))
 	if part == "missions" and not Missions.is_open(c.d): part = "deeds"
-	for k in c.d.claim: _open[Deeds.DEED[Deeds.parse_key(k).id].group] = true
+	for k in Deeds.waiting(c.d): _open[Deeds.DEED[Deeds.parse_key(k).id].group] = true
 
 
-func tick(_c: Castle) -> void: pass
+## New missions come at midnight, also while the page is open.
+func tick(c: Castle) -> void:
+	if part != "missions": return
+	var were := J.json(c.d.missions)
+	Missions.refresh(c.d, _siege(c))
+	if J.json(c.d.missions) != were: c.refresh()
 
 
 func build(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
-	var foes := d.claim.filter(func(k): return k.begins_with("foe:")).size() as int
-	var deeds: int = d.claim.size() - foes
+	var all := Deeds.waiting(d)
+	var foes := all.filter(func(k): return k.begins_with("foe:")).size()
+	var deeds := all.size() - foes
 	var first := [["missions", "Missions", "", Parts.DOT if Missions.waiting(d) else ""]] if Missions.is_open(d) else []
-	c.bar.add_child(Parts.choices(first + [["deeds", "Deeds", "", Parts.DOT if deeds else ""], ["foes", "Enemies", "", Parts.DOT if foes else ""], ["story", "Story", "", ""]], part, func(id): c.go("book:" + id)))
+	var more := [["deeds", "Deeds", "", Parts.DOT if deeds else ""], ["foes", "Enemies", "", Parts.DOT if foes else ""], ["story", "Story", "", ""]]
+	c.bar.add_child(Parts.choices(first + more, part, func(id): c.go("book:" + id)))
 	match part:
 		"missions": _missions(c, box)
 		"deeds": _deeds(c, box)
@@ -70,7 +80,8 @@ func _mission(c: Castle, list: String, i: int) -> Control:
 			b.custom_minimum_size.y = 76
 			top.add_child(Parts.middle(b))
 		var have: float = floorf(Missions.have(d, m, _siege(c)))
-		v.add_child(Parts.line([Parts.middle(Parts.bar(have / x.n, Look.GOLD)), Look.label("%s / %s" % [J.loc(have), J.loc(x.n)], 36, Look.DIM, Look.bold), _pay(list)], 24))
+		var far := Look.label("%s / %s" % [J.loc(have), J.loc(x.n)], 36, Look.DIM, Look.bold)
+		v.add_child(Parts.line([Parts.middle(Parts.bar(have / x.n, Look.GOLD)), far, _pay(list)], 24))
 	var pic := Look.icon(x.icon, 84)
 	if m.paid: pic.modulate.a = 0.45
 	return Parts.plate(Parts.line([Parts.middle(pic), v], 28))
@@ -79,7 +90,8 @@ func _mission(c: Castle, list: String, i: int) -> Control:
 func _pay(list: String) -> Control:
 	var h := Parts.line([], 20)
 	for w in [["sparks", "embers"], ["shards", "shards"]]:
-		if Missions.PAY[list][w[0]]: h.add_child(Parts.line([Look.label("+" + J.s(Missions.PAY[list][w[0]]), 38, Look.PAPER, Look.bold), Look.icon(w[1], 40)], 6))
+		var pays: float = Missions.PAY[list][w[0]]
+		if pays: h.add_child(Parts.line([Look.label("+" + J.s(pays), 38, Look.PAPER, Look.bold), Look.icon(w[1], 40)], 6))
 	return h
 
 
@@ -93,7 +105,9 @@ func _claim_missions(c: Castle, which: Array) -> void:
 	var sum := func(what: String) -> float: return paid.reduce(func(n, p): return n + p[what], 0.0)
 	c.pop.page()
 	c.pop.head("Mission done" if paid.size() == 1 else "%d missions done" % paid.size(), 76)
-	c.pop.totals([["+" + J.loc(sum.call("sparks")), "Sparks", "embers"]] + ([["+" + J.s(sum.call("shards")), "Shards", "shards"]] if sum.call("shards") else []))
+	var totals := [["+" + J.loc(sum.call("sparks")), "Sparks", "embers"]]
+	if sum.call("shards"): totals.append(["+" + J.s(sum.call("shards")), "Shards", "shards"])
+	c.pop.totals(totals)
 
 
 # ---------------- deeds ----------------
@@ -101,15 +115,18 @@ func _deeds(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var soon = Unlocks.next_unlock(d)
 	var top := Parts.line([], 20)
-	if soon and not J.g(soon.when, "derived") == "realms": top.add_child(Parts.grow(Parts.middle(Parts.note("[b]%s[/b]  %s%s" % [soon.name, soon.hint, " (%s/%s)" % [J.s(minf(soon.have, soon.need)), J.s(soon.need)] if soon.need > 1.0 else ""], 36))))
+	if soon:
+		var far := " (%s/%s)" % [J.s(minf(soon.have, soon.need)), J.s(soon.need)] if soon.need > 1.0 else ""
+		top.add_child(Parts.grow(Parts.middle(Parts.note("[b]%s[/b]  %s%s" % [soon.name, soon.hint, far], 36))))
 	else: top.add_child(Parts.grow(Control.new()))
-	if d.claim: top.add_child(Look.deal(["Claim all"], func(): _claim(c, d.claim.duplicate()), true))
-	if d.claim or soon: box.add_child(top)
+	var keys := Deeds.waiting(d)
+	if keys: top.add_child(Look.deal(["Claim all"], func(): _claim(c, keys), true))
+	if keys or soon: box.add_child(top)
 	if d.perks or d.foeSense:
 		box.add_child(_fold("rewards", "Your deed rewards", str(d.perks.size() + d.foeSense.size()), c))
 		if _open.get("rewards"):
-			for p in d.perks: box.add_child(Parts.note("[b]%s[/b]  %s" % [Deeds.perk_name(p), Effects.PERKS[p].text], 36, Look.PAPER))
-			for f in d.foeSense: box.add_child(Parts.note("[b]Foe-sense[/b]  +10%% damage to %s" % J.find(Deeds.FOES, func(x): return x.id == f).name, 36, Look.PAPER))
+			for p in d.perks: if Effects.PERKS.has(p): box.add_child(Parts.note("[b]%s[/b]  %s" % [Deeds.perk_name(p), Effects.PERKS[p].text], 36, Look.PAPER))
+			for f in Deeds.FOES: if d.foeSense.has(f.id): box.add_child(Parts.note("[b]Foe-sense[/b]  +10%% damage to %s" % f.name, 36, Look.PAPER))
 	for g in Deeds.GROUPS:
 		if g == "Foes": continue
 		var list: Array = Deeds.DEEDS.filter(func(x): return x.group == g and Deeds.deed_visible(d, x))
@@ -134,7 +151,8 @@ func _fold(id: String, words: String, count: String, c: Castle) -> Button:
 	var b := Look.button("", func(): _open[id] = not _open.get(id, false); c.refresh())
 	Look.fill(b)
 	b.custom_minimum_size.y = 92
-	var h := Parts.line([Parts.grow(Look.label(words, 52, Look.GOLD, Look.title)), Look.label(count, 36, Look.DIM), Look.label("▴" if _open.get(id) else "▾", 44, Look.GOLD)], 24)
+	var sign_ := Look.label("▴" if _open.get(id) else "▾", 44, Look.GOLD)
+	var h := Parts.line([Parts.grow(Look.label(words, 52, Look.GOLD, Look.title)), Look.label(count, 36, Look.DIM), sign_], 24)
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for l in h.get_children(): l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_child(h)
@@ -170,7 +188,7 @@ static func _goal(words: String, count: String) -> Control:
 
 ## The tiers of a deed whose reward waits for Claim, lowest first.
 static func _waiting(d: Dictionary, id: String) -> Array:
-	return d.claim.filter(func(k): return Deeds.parse_key(k).id == id)
+	return Deeds.waiting(d).filter(func(k): return Deeds.parse_key(k).id == id)
 
 
 ## The rewards that wait on one deed, and the button that claims exactly those.
@@ -247,7 +265,8 @@ func _story(c: Castle, box: VBoxContainer) -> void:
 	for h in [Dynasty.house_sum(d)] + d.houses:
 		var v := Parts.column(10)
 		v.add_child(Parts.line([Parts.grow(Look.label(h.name, 46, Look.PAPER, Look.bold)), Look.label("Year %s" % J.s(h.from), 34, Look.DIM)]))
-		v.add_child(Parts.note("Best wave %s, level %s, %s%s" % [J.s(h.best), J.s(h.level), Parts.plural(h.heirs, "castle"), ", mutation: " + h.line if h.line else ""]))
+		var mutation: String = ", mutation: " + h.line if h.line else ""
+		v.add_child(Parts.note("Best wave %s, level %s, %s%s" % [J.s(h.best), J.s(h.level), Parts.plural(h.heirs, "castle"), mutation]))
 		for l in h.chron: v.add_child(Parts.note(l, 34, Look.PAPER))
 		if not h.chron: v.add_child(Parts.note("No castle has fallen yet."))
 		box.add_child(Parts.plate(v))
@@ -255,5 +274,7 @@ func _story(c: Castle, box: VBoxContainer) -> void:
 		var info: Dictionary = Words.realm(r)
 		box.add_child(Parts.title(info.name, info.tag))
 		for h in J.data("heroes.json").filter(func(x): return x.collection == info.id):
-			if Dynasty.heroes_open(d).has(h.id) and (h.id != "tallow" or Dynasty.hero_arrived(d)): box.add_child(Parts.note("[b]%s.[/b]  “%s”" % [Words.titled(h.id), h.lines.arrive], 36, Look.PAPER))
-		for f in Deeds.FOES.filter(func(x): return x.realm == r and x.boss and d.led.life.get("b:" + x.id)): box.add_child(Parts.note("[b]%s, %s.[/b]  %s" % [f.name, f.tag, f.lore[0]], 36, Look.PAPER))
+			if Dynasty.heroes_open(d).has(h.id) and (h.id != "tallow" or Dynasty.hero_arrived(d)):
+				box.add_child(Parts.note("[b]%s.[/b]  “%s”" % [Words.titled(h.id), h.lines.arrive], 36, Look.PAPER))
+		for f in Deeds.FOES.filter(func(x): return x.realm == r and x.boss and d.led.life.get("b:" + x.id)):
+			box.add_child(Parts.note("[b]%s, %s.[/b]  %s" % [f.name, f.tag, f.lore[0]], 36, Look.PAPER))

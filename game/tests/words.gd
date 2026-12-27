@@ -1,10 +1,9 @@
-extends SceneTree
-## Checks the words a player reads: a rule or a button names the thing meant and never says "it", and every edit a rank makes
-## to a card's text finds its words. Keywords stay few: see KEYWORDS. A Trap activates: before that a text calls it inactive, never face-down or armed. The story (lore, flavour, what heroes say) is free.
-##   godot --headless --path game -s tests/words.gd
+extends "res://tests/kit.gd"
+## Reads every text of the data and the code. A text names the thing meant and never says "it", and joins nothing with a dot. A Trap
+## activates: before that a text calls it inactive, never face-down or armed. The story is free. Every edit a rank makes to a card's
+## text finds its words, and keywords stay few.
 
-const STORY := ["lore", "flavour", "lines", "blurb"]
-const CODE := ["res://rules", "res://play", "res://menus", "res://ui", "res://battle"]
+const STORY := ["lore", "flavour", "lines", "blurb"]  ## and what heroes say
 
 ## KEYWORDS. An effect on a card is one thing it changes ("about" in keywords.json) plus how much, how long, who, when, only if and at what
 ## cost. Only a new thing can be a new keyword; the rest is written out with its number ("costs 1 less", "Stun 1s"). So:
@@ -15,39 +14,34 @@ const BUDGET := 20
 const LEAST := 5
 const MOST := 4
 ## What was a keyword once, or a second name for one. Plain words with a number took their place.
-const GONE := "\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neighbours?|Scorch|Cinder|Blaze|All-in|Ripen(s|ed)?|Sow|Sown|Seeded|Mire|Briarfire|Early Harvest|Seeks?|Recalls?|Reflex|Countdown|Multi-shots?|Delves?|Stockpile|Cold Snap)\\b"
+const GONE := ("\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neighbours?|Scorch|Cinder|Blaze|All-in|Ripen(s|ed)?|Sow|Sown|Seeded|"
+	+ "Mire|Briarfire|Early Harvest|Seeks?|Recalls?|Reflex|Countdown|Multi-shots?|Delves?|Stockpile|Cold Snap)\\b")
 
-var bad := 0
 var read := 0
 var _it := RegEx.create_from_string("(?i)\\b(it|itself|it['’]s)\\b")
 var _trap := RegEx.create_from_string("(?i)\\bface[- ]?down\\b|(?<!-)\\b(un)?arm(s|ed|ing)\\b")
 
 
-func ok(what: String, yes: bool) -> void:
-	if not yes:
-		bad += 1
-		print("WRONG ", what)
-
-
-func _init() -> void:
-	J.boot()
+func go() -> void:
+	quiet = true
 	ok("the check finds the word", _it.search("Tap it.") != null and _it.search("Its health, a pit, 12 items") == null)
-	ok("the check finds a Trap's old words", _trap.search("Your face-down Traps") != null and _trap.search("Arms in 2 waves") != null and _trap.search("Armoured, the Over-Armed") == null)
-	for file in DirAccess.get_files_at("res://data"):
-		if file.ends_with(".json"): look(JSON.parse_string(FileAccess.get_file_as_string("res://data/" + file)), file)
-	for dir in CODE:
-		for file in DirAccess.get_files_at(dir): if file.ends_with(".gd"): code(dir + "/" + file)
+	ok("the check finds a Trap's old words",
+		_trap.search("Your face-down Traps") != null and _trap.search("Arms in 2 waves") != null
+		and _trap.search("Armoured, the Over-Armed") == null)
+	for file in files("res://data", ".json").filter(func(f): return not f.ends_with("effect_words.json")):  # that one no player reads
+		look(JSON.parse_string(FileAccess.get_file_as_string(file)), file)
+	for folder in ["res://rules", "res://play", "res://menus"]: for file in files(folder, ".gd"): code(file)
+	hanging()
 	ranks()
 	keywords()
 	ok("there was something to read (%d)" % read, read > 3000)
-	print("words: %d texts, %d WRONG" % [read, bad])
-	quit(1 if bad else 0)
 
 
 func say(text: String, where: String) -> void:
 	read += 1
 	ok("%s says \"it\": %s" % [where, text], _it.search(text) == null)
 	if " " in text: ok("%s: a Trap is \"active\" or \"inactive\": %s" % [where, text], _trap.search(text) == null)  # one word alone is a name in the code
+	ok("%s joins words with a dot: %s" % [where, text], not text.contains("·") or text == Fused.BY)  # that one joins the names of fused cards in a save
 
 
 func look(x: Variant, where: String) -> void:
@@ -76,6 +70,23 @@ func code(path: String) -> void:
 			i += 1
 
 
+## GDScript gives an `else` to the last `if` of the line above, however far to the left it stands: `if a: if b: x`, then `else`, is never
+## what was meant.
+func hanging() -> void:
+	var two := RegEx.create_from_string("^(\\t*)(?:if|elif|else)\\b[^#]*: if [^#]*: ")
+	var other := RegEx.create_from_string("^(\\t*)(?:elif|else)\\b")
+	ok("the check finds a hanging else", two.search("\tif a: if b: x()") != null and other.search("\telif c: y()") != null)
+	var found := []
+	for folder in ["res://rules", "res://play", "res://menus"]:
+		for file in files(folder, ".gd"):
+			var lines := FileAccess.get_file_as_string(file).split("\n")
+			for i in lines.size() - 1:
+				var a := two.search(lines[i])
+				var b := other.search(lines[i + 1])
+				if a and b and a.get_string(1) == b.get_string(1): found.append("%s:%d" % [file, i + 1])
+	ok("no else hangs on the wrong if %s" % [found], found.is_empty())
+
+
 func ranks() -> void:
 	for name in RankText.RANK_EDITS:
 		if not Cards.CARD.has(name): continue
@@ -93,6 +104,10 @@ func card_texts() -> Dictionary:
 		out[c.name] = [1.0, 2.0, 3.0].map(func(r): return RankText.ranked_text(c.name, c.text, r)) + J.arr(c.get("ranks")).filter(func(l): return l)
 	for b in Evo.FORMS: for form in Evo.FORMS[b]: out[form.name] = [form.say]
 	return out
+
+
+## Sentences a keyword needs more than once, because each belongs to another part of the explanation.
+const SAID_AGAIN := { "Reaction": ["At most once every 6s"] }
 
 
 func keywords() -> void:
@@ -119,14 +134,21 @@ func keywords() -> void:
 	var count := 0
 	var about := {}
 	for k in J.data("keywords.json"):
+		var said := {}
+		for part in (k.meaning + (Words.STACKS if k.get("stacks") else "")).split(". ", false):
+			var line: String = part.trim_suffix(".").strip_edges()
+			ok("%s says twice: %s" % [k.word, line], not said.has(line) or line in SAID_AGAIN.get(k.word, []))
+			said[line] = true
 		if k.get("trait") or k.get("type"): continue
 		count += 1
 		ok("%s is on %d cards, %d is the least" % [k.word, on.get(k.word, 0), LEAST], k.get("system") or on.get(k.word, 0) >= LEAST)
 		ok("%s says what it changes" % k.word, k.get("about", "") != "")
-		if about.has(k.about): ok("%s and %s both change %s: one of them says why" % [about[k.about].word, k.word, k.about], k.has("why") or about[k.about].has("why"))
+		if about.has(k.about): ok("%s and %s both change %s: one of them says why" % [about[k.about].word, k.word, k.about],
+			k.has("why") or about[k.about].has("why"))
 		else: about[k.about] = k
 	ok("%d keywords, %d is the most" % [count, BUDGET], count <= BUDGET)
-	for type in ["Trap", "Monument"]: ok("a tap on %s explains the type, the word in a text does not" % type, Words.meaning(type) != "" and Words._finder.search("a %s here" % type) == null)
+	for type in ["Trap", "Monument"]: ok("a tap on %s explains the type, the word in a text does not" % type,
+		Words.meaning(type) != "" and Words._finder.search("a %s here" % type) == null)
 	print("keywords: %d of %d, %s" % [count, BUDGET, on])
 
 
