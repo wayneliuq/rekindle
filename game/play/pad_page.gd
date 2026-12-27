@@ -21,7 +21,8 @@ static func show(play: Control, i: int) -> void:
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 	if s.slots[i] != null:
 		var n = Show.pad_numbers(s, i)
-		return [[Look.short(n.dps), "damage a second", "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
+		var does := "damage at max speed" if n.fastest else "damage a second"
+		return [[Look.short(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
 			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
 	if Fx.trap_on(on): return [[Words.waves(on.left), "waves left", "timer"]]
 	return [[J.s(Board.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]

@@ -70,6 +70,7 @@ static func no_eff() -> Dictionary:
 		"topTowerRate": 1.0,  # fire rate × of the turret that cost most
 		"otherTowers": 1.0,  # damage × of all other turrets
 		"fortsForever": false,
+		"firstCardTax": 0.0,  # what a wave's first card costs more
 		"freeEvery": 0.0,  # every nth wave all cards in hand cost 0 (0 = off)
 	}
 

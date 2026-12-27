@@ -50,6 +50,7 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"echoWave": -1.0,
 		"rallyUntil": -1.0,
 		"freeNext": false,
+		"cardWave": -1.0,  # the wave of the last card played
 		"won": [],  # what the fight has won and the next cleared wave offers: [what gave it, wave, boss]
 		"skip": {},  # what a head start still asks for (Imbue)
 		"fused": [],  # the relics that a head start fused into one
@@ -412,7 +413,9 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"oathstone":
 			e.fortsForever = true
 			e.tax.fort += 1.0
-		"sunken": e.freeEvery = 10.0
+		"sunken":
+			e.freeEvery = 10.0
+			e.firstCardTax += 1.0
 
 
 # ---------------- flasks ----------------

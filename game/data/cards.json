@@ -290,7 +290,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Pierce 3. The first enemy hit is pulled back 15% of the path.",
+  "text": "Pierce 3. Turns Splash into a line. The first enemy hit is pulled back 15% of the path.",
   "lore": "Whalers' gear from before the Long Siege, when the worst thing in the water was a whale.",
   "ranks": [
    "Pierce 5.",
@@ -856,7 +856,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Pierce 2. Hits inflict Burn 1.",
+  "text": "Pierce 2. Turns Splash into a line. Hits inflict Burn 1.",
   "lore": "Melted sand from the firebreak of 981, where the forests burned hot enough to glaze the ground.",
   "ranks": [
    "Pierce 4.",
@@ -1164,7 +1164,7 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Lasts 12 waves. Every 20s, +1 ◆, even past your maximum.",
+  "text": "Lasts 12 waves. Every 20s, +1 ◆, up to 5 past your maximum.",
   "lore": "It has not gone out since the trade years, when it warmed a kindled household that never needed warming.",
   "ranks": [
    "Every 15s.",
@@ -3024,7 +3024,7 @@
   "lore": "For pulling props out of tunnels. Preferably somebody else's.",
   "ranks": [
    "Drag 2.",
-   "+15% damage to Dragged enemies."
+   "+15% damage to Dragged enemies, for this turret or Trap and all others in range."
   ]
  },
  {
@@ -3155,7 +3155,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "Pierce 3. Attacks 10% faster. Fits turrets and Burst Traps.",
+  "text": "Pierce 3. Turns Splash into a line. Attacks 10% faster. Fits turrets and Burst Traps.",
   "lore": "The tongue of the great bell. They took it out so it couldn't tell.",
   "ranks": [
    "Pierce 5.",
@@ -3635,7 +3635,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "+20% damage. +30% damage to Dragged enemies. Fits turrets and Burst Traps.",
+  "text": "+20% damage. +30% damage to Dragged enemies, for this turret or Trap and all others in range. Fits turrets and Burst Traps.",
   "lore": "Slow pockets are easy pockets.",
   "ranks": [
    "+35% damage.",
@@ -3845,7 +3845,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "Pierce 4. Fits turrets and Burst Traps.",
+  "text": "Pierce 4. Turns Splash into a line. Fits turrets and Burst Traps.",
   "lore": "Light enough to fly. Not light enough to stop.",
   "ranks": [
    "Pierce 6.",
@@ -3920,7 +3920,7 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Pierce 2. Attacks 10% faster. Fits turrets and Burst Traps.",
+  "text": "Pierce 2. Turns Splash into a line. Attacks 10% faster. Fits turrets and Burst Traps.",
   "lore": "Hickory. The other one went to somebody's helmet.",
   "ranks": [
    "Pierce 4.",

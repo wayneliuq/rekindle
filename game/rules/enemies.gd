@@ -216,10 +216,11 @@ static func _prey(s: Dictionary, road: Dictionary, at: Dictionary, reach: float)
 
 
 ## A ranged enemy stops to shoot a turret, and in front of the walls to shoot those. It keeps to the turret it started on until one of
-## them falls.
+## them falls or it is moved out of reach.
 static func _shoots(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictionary, dt: float) -> bool:
 	var pad: float = e.lock if e.get("lock") != null else -1.0
-	if pad < 0.0 or s.slots[pad] == null or s.slots[pad].uid != e.get("lockUid"): pad = _prey(s, road, at, Num.N.rangedReach)
+	if pad < 0.0 or s.slots[pad] == null or s.slots[pad].uid != e.get("lockUid") or RealmMap.gap(at, road.pads[pad], Num.N.laneWidth) > Num.N.rangedReach:
+		pad = _prey(s, road, at, Num.N.rangedReach)
 	if pad >= 0.0 and not Omens.star(s) and stands(s, e):
 		var t: Dictionary = s.slots[pad]
 		e.lock = pad

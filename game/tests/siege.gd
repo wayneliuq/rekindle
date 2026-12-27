@@ -6,6 +6,12 @@ extends "res://tests/kit.gd"
 func go() -> void:
 	quiet = true
 	walls()
+	raised()
+	all_in()
+	crowned()
+	mirrored()
+	out_of_reach()
+	fastest()
 	previews()
 	built_fresh()
 	crown()
@@ -67,6 +73,96 @@ func walls() -> void:
 	s.hand = [J.mix([Fx.inst(s, "Spike Pit"), { "lv0": 3.0 }])]
 	CardPlay.play(s, 0, at)
 	ok("a card with levels of its own brings them to a Trap as to a turret", s.back[at].lvl == 4.0)
+
+
+## A wall that grows or is Tempered while it stands gives what one built that strong gives, whatever the fortress lost before.
+func raised() -> void:
+	for how in ["grown", "Tempered"]:
+		var s := bench()
+		var i := put(s, "Stone Wall")
+		if not Fx.trap_on(s.back[i]): Board.activate(s, s.back[i], i, "armed")
+		var gave := Board.walls(s)
+		s.fort.hp -= 50.0
+		var hurt: float = s.fort.max - s.fort.hp
+		var bare: float = s.fort.max - gave
+		if how == "grown": s.back[i].grow = 9.0
+		else: Spoils.temper(s, "Stone Wall")
+		Siege.step(s)
+		ok("a standing wall that is %s gives more (%d, was %d)" % [how, Board.walls(s), gave],
+			Board.walls(s) > gave and near(Board.walls(s), Board.wall_add(s, s.back[i]), 0.0) and near(s.fort.max, bare + Board.walls(s), 0.0))
+		ok("and heals nothing else", near(s.fort.max - s.fort.hp, hurt, 0.0))
+		Board.clear_fort(s, i)
+		ok("gone, it takes all of that back", near(s.fort.max, bare, 0.0))
+
+
+## What makes the next card free is not wasted on a card that spends all mana anyway.
+func all_in() -> void:
+	var s := bench()
+	s.eff.firstSpellFree = true
+	s.sp.freeNext = true
+	s.hand = [Fx.inst(s, "Inferno"), Fx.inst(s, "Undertow"), Fx.inst(s, "Undertow")]
+	s.mana = 5.0
+	standing(s, 40.0)
+	CardPlay.play(s, 0.0)
+	ok("All-in leaves Quicklime and First Words to the next card", s.hand.size() == 2 and s.sp.freeNext and not s.spell0 and Piles.cost_of(s, s.hand[0]) == 0.0)
+	CardPlay.play(s, 0.0)
+	ok("which uses them up", s.hand.size() == 1 and not s.sp.freeNext and s.spell0 and Piles.cost_of(s, s.hand[0]) > 0.0)
+
+
+## Sunken Crown: a wave's first card costs 1 more, and a tenth wave's cards nothing.
+func crowned() -> void:
+	var s := bench()
+	s.hand = [Fx.inst(s, "Archer Loft"), Fx.inst(s, "Archer Loft"), Fx.inst(s, "Archer Loft")]
+	var plain := Piles.cost_of(s, s.hand[0])
+	Spoils.add_heir(s, "sunken")
+	ok("Sunken Crown: the first card costs 1 more", Piles.cost_of(s, s.hand[0]) == plain + 1.0)
+	s.mana = 9.0
+	ok("which is paid", CardPlay.play(s, 0.0, empty_pads(s)[0]) and s.mana == 9.0 - plain - 1.0)
+	ok("the second one doesn't", Piles.cost_of(s, s.hand[0]) == plain)
+	s.wave = 9.0
+	Waves.call_wave(s)
+	ok("in a tenth wave every card is free, the first too", s.wave == 10.0 and s.hand.all(func(c): return Piles.cost_of(s, c) == 0.0))
+
+
+## Vitrex's mirror swallows a spell that hits, not a drop of rain.
+func mirrored() -> void:
+	var s := bench()
+	var e: Dictionary = foes(s, [{ "y": 40.0, "boss": "Vitrex" }], { "hp": 1e9, "max": 1e9, "skillT": 0.0 })[0]
+	s.rains = [{ "name": "Monsoon", "until": s.t + 9.0, "dps": 10.0, "pow": 1.0, "front": 1.0, "at": null }]
+	Lasting.rain(s, 0.05)
+	ok("rain hurts Vitrex and leaves the mirror whole", e.hp < 1e9 and e.skillT == 0.0)
+	var was: float = e.hp
+	Hurt.source(s, "spell:Inferno", "Inferno")
+	Hurt.damage(s, e, 100.0)
+	ok("a spell's hit is swallowed", e.hp == was and e.skillT > s.t)
+
+
+## A ranged enemy that is pushed away from its turret walks back before it shoots again.
+func out_of_reach() -> void:
+	var s := bench()
+	var at := put(s, "Archer Loft")
+	var e: Dictionary = crowd(s, [{ "y": 70.0, "x": 0.5, "ranged": true }])[0]
+	for i in 1200:
+		s.slots[at].hp = 1e9
+		e.hp -= 1.0
+		Siege.step(s)
+		if e.get("lock") != null: break
+	ok("it shoots", e.get("lock") == float(at))
+	e.y = 99.0
+	s.fx.clear()
+	s.slots[at].hp = 1e9
+	Siege.step(s)
+	ok("out of reach it walks and shoots nothing", s.slots[at].hp == 1e9 and e.y < 99.0)
+
+
+## The damage a second on a pad counts no shots that are never fired.
+func fastest() -> void:
+	var s := bench()
+	var at := put(s, "Archer Loft")
+	s.eff.towerRate = 100.0
+	var n: Dictionary = Show.pad_numbers(s, at)
+	s.eff.towerRate = 200.0
+	ok("a turret at its fastest says so, and faster is no more", n.fastest and n.dps > 0.0 and Show.pad_numbers(s, at).dps == n.dps)
 
 
 # ---------- numbers ----------

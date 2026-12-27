@@ -485,7 +485,7 @@ static func _halves(f: Dictionary) -> Array:
 	return ([f] + ([f.also] if f.get("also") != null else [])).filter(Fx.trap_on)
 
 
-## The fortress health this wall added. It is kept, because a wall that grows or is tempered while it stands adds no more.
+## The fortress health this wall added. Known from the wall itself, so it is taken back whole however the wall changed.
 static func _gave(s: Dictionary, f: Dictionary) -> float:
 	return f.wall if f.has("wall") else wall_add(s, f)
 
@@ -495,6 +495,19 @@ static func _set_wall(s: Dictionary, f: Dictionary, want: float, had: float) -> 
 	f.wall = want
 	s.fort.hp = minf(s.fort.hp, s.fort.max - had) + want
 	s.fort.max += want - had
+
+
+## A wall that got stronger while it stands (growth, Temper) gives more, and never less than it gave.
+static func raise_walls(s: Dictionary) -> void:
+	for f in s.back:
+		if f == null: continue
+		for half in _halves(f):
+			var had := _gave(s, half)
+			var more := wall_add(s, half) - had
+			if more <= 0.0: continue
+			half.wall = had + more
+			s.fort.max += more
+			s.fort.hp += more
 
 
 static func unwall(s: Dictionary, f: Dictionary) -> void:

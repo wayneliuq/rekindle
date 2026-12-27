@@ -148,7 +148,7 @@
    "name": "Sunken Crown",
    "icon": "♛",
    "text": "Every 10th wave, every card in your hand costs 0.",
-   "down": "You can't skip waves in this siege."
+   "down": "The first card you play each wave costs 1 more."
   }
  ],
  "flasks": [

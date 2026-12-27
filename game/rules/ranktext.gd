@@ -179,7 +179,7 @@ static func boot() -> void:
 		"Powder Pouch": ["+25% => +40%", "+ Every 4th hit deals double damage."],
 		"Blasting Charge": ["", ""],
 		"Caltrops": ["Drag 2 => Drag 3", ""],
-		"Sapper's Hook": ["Drag 1 => Drag 2", "+ +15% damage to Dragged enemies."],
+		"Sapper's Hook": ["Drag 1 => Drag 2", "+ +15% damage to Dragged enemies, for this turret or Trap and all others in range."],
 		"Undermine": ["", "Stun 1s => Stun 1s and Drag 2"],
 		"Long Fuse": ["", ""],
 		"Long Echo": ["", "lands again on the same spot 5s later => lands again on the same spot 5s later, and once more after 10s"],
