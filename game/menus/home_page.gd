@@ -92,8 +92,8 @@ static func waiting(c: Castle) -> Array:
 ## Is a research table free, with a project that can be paid for?
 static func can_research(d: Dictionary) -> bool:
 	var m: Dictionary = d.meta
-	if not Castle.part_open(d, "research") or m.emberEarned < Meta.RESEARCH_UNLOCK or Meta.free_job_slot(m) == null: return false
-	return Meta.projects_for(m).any(func(p): return Meta.research_price(m, p.name) <= d.embers and not LabPage._running(m, p.name))
+	if not Castle.part_open(d, "research") or m.emberEarned < Meta.RESEARCH_UNLOCK or m.job != null: return false
+	return Meta.projects_for(m).any(func(p): return Meta.research_price(m, p.name) <= d.embers)
 
 
 func _now(c: Castle, box: VBoxContainer) -> void:

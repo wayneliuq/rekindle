@@ -19,7 +19,7 @@ func enter(_c: Castle) -> void:
 
 func tick(c: Castle) -> void:
 	if is_instance_valid(_left): _left.text = _next_offer()
-	if part == "" and Meta.day_key(J.now()) != J.g(c.d.meta.offer, "day"): c.refresh()
+	if part == "" and J.day(J.now()) != J.g(c.d.meta.offer, "day"): c.refresh()
 
 
 func build(c: Castle, box: VBoxContainer) -> void:

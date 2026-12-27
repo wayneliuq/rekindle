@@ -11,12 +11,13 @@ static var ALL: Array
 static var MISSION: Dictionary
 
 static var _ready := false
-## Fills the tables above. J.boot() calls each file once, in order.
+
+
 static func boot() -> void:
 	if _ready: return
 	_ready = true
 	ALL = J.data("missions.json")
-	MISSION = J.from_entries(ALL.map(func(x): return [x.id, x]))
+	for x in ALL: MISSION[x.id] = x
 
 
 ## A slot holds { id, have, seen, done, paid }: how far it is, the counter when it was last looked at, the day (or week) it was
@@ -81,8 +82,12 @@ static func fits(d: Dictionary, x: Dictionary) -> bool:
 	var need = x.get("needs")
 	if need == null: return true
 	if need.has("open"): return Unlocks.is_open(d, need.open)
-	if need.has("owned"): return J.keys(d.meta.owned).reduce(func(sum, n): return sum + (d.meta.owned[n] if Cards.CARD.has(n) and Cards.element_of(n) == need.owned else 0.0), 0.0) >= need.n
-	return _deck(d).filter(func(n): return need.type.has(Cards.CARD[n].type) if need.has("type") else Cards.element_of(n) == need.element).size() >= need.n
+	if need.has("owned"):
+		var copies := 0.0
+		for n in d.meta.owned: if Cards.CARD.has(n) and Cards.element_of(n) == need.owned: copies += d.meta.owned[n]
+		return copies >= need.n
+	var fit := func(n): return need.type.has(Cards.CARD[n].type) if need.has("type") else Cards.element_of(n) == need.element
+	return _deck(d).filter(fit).size() >= need.n
 
 
 static func _choices(d: Dictionary, list: String, i: int) -> Array:

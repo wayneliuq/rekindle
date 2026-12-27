@@ -5,9 +5,17 @@ class_name Prizes
 
 const FROM := 2.0  ## sieges behind you when the first Omens are offered
 const NEW := 3
-const MARKS := [{ "at": 20.0, "shards": 10.0 }, { "at": 45.0, "pack": 1.0 }, { "at": 80.0, "relic": 1.0 }, { "at": 120.0, "pack": 1.0, "rare": 1.0 }, { "at": 160.0, "relic": 1.0 }]
+const MARKS := [
+	{ "at": 20.0, "shards": 10.0 },
+	{ "at": 45.0, "pack": 1.0 },
+	{ "at": 80.0, "relic": 1.0 },
+	{ "at": 120.0, "pack": 1.0, "rare": 1.0 },
+	{ "at": 160.0, "relic": 1.0 },
+]
 const CARRY := 3  ## relics that come along at once
 const FIRST := 8  ## relics that can be won before any are open in Spoils
+## No use from the first wave on: without a new card each wave a siege ends far sooner, and with the Crown no easy wave could be skipped.
+const NEVER := ["hungry", "sunken"]
 
 
 static func fresh() -> Dictionary:
@@ -83,10 +91,6 @@ static func pool(d: Dictionary) -> Array:
 	var open := Spoils.heir_pool(d)
 	if open.is_empty(): open = Spoils.HEIRLOOMS.slice(0, FIRST).map(func(h): return h.id)
 	return open.filter(func(id): return not NEVER.has(id) and not d.omens.relics.has(id))
-
-
-## Not worth carrying from the first wave on: without a new card each wave a siege ends far sooner, and with the Crown easy waves could never be skipped again.
-const NEVER := ["hungry", "sunken"]
 
 
 static func _win_relic(d: Dictionary) -> void:
