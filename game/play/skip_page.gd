@@ -35,7 +35,8 @@ static func _steps(wave: float) -> Control:
 		for i in STEPS.size():
 			var on: bool = wave >= STEPS[i][0]
 			c.draw_circle(Vector2(x.call(i), 40), 24.0, Look.GOLD if on else Look.SLATE, true, -1, true)
-			for l in [[J.s(STEPS[i][0]), 42, Look.PAPER if on else Look.DIM, 106.0, Look.bold], [STEPS[i][1], 32, Look.GOLD if on else Look.DIM, 146.0, Look.text]]:
+			for l in [[J.s(STEPS[i][0]), 42, Look.PAPER if on else Look.DIM, 106.0, Look.bold],
+				[STEPS[i][1], 32, Look.GOLD if on else Look.DIM, 146.0, Look.text]]:
 				var wide: float = l[4].get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1]).x
 				c.draw_string(l[4], Vector2(x.call(i) - wide * 0.5, l[3]), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], l[2]))
 	return c
@@ -87,7 +88,8 @@ static func together(ids: Array, n: float) -> Control:
 	c.draw.connect(func():
 		var m := c.size * 0.5
 		if ids.size() > 1: for i in 12: c.draw_circle(m, n * (0.52 - i * 0.03), Color(1.0, 0.72, 0.3, 0.035), true, -1, true)
-		var at: Array = [[Vector2.ZERO], [Vector2(0.17, 0.04), Vector2(-0.2, -0.05)], [Vector2(0, -0.17), Vector2(0.27, 0.12), Vector2(-0.27, 0.12)]][ids.size() - 1]
+		var at: Array = [[Vector2.ZERO], [Vector2(0.17, 0.04), Vector2(-0.2, -0.05)],
+			[Vector2(0, -0.17), Vector2(0.27, 0.12), Vector2(-0.27, 0.12)]][ids.size() - 1]
 		var w: float = n * [0.95, 0.8, 0.64][ids.size() - 1]
 		for i in ids.size(): c.draw_texture_rect(Art.spoil("relic", ids[ids.size() - 1 - i]), Rect2(m + at[i] * n - Vector2(w, w) * 0.5, Vector2(w, w)), false))
 	return c

@@ -164,13 +164,14 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	discarding = false
 	var saved = J.load_text(Dynasty.SIEGE_KEY) if resume else null
 	var old = SiegeSave.read(saved) if saved else null
-	if old:
+	if old and not Dynasty.was_paid(d, old):
 		s = old
 		s.autoplay = d.autoplay
 	else:
 		J.erase_text(Dynasty.SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
-		s = new_siege(J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen)
+		s = new_siege(omen)
+		Dynasty.number(d, s)
 		if ask and Prizes.due(d): s.askOmen = true
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: crier.speak(Words.titled(s.heroId), _hero().lines.arrive)
 	if Tester.on: s.cantFall = Tester.safe
@@ -190,12 +191,13 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 
 
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
-func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen := "") -> Dictionary:
+func new_siege(omen := "", with: String = d.hero, seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0))) -> Dictionary:
 	var m: Dictionary = d.meta
+	var deeds := Heroes.known(d, with)
 	return Siege.new_siege({ "seed": seed_, "level": d.level, "ahead": Dynasty.ahead_wave(d), "autoplay": d.autoplay,
 		"deck": _deck(), "ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "omen": omen, "relics": d.omens.carry,
-		"hero": Dynasty.hero_arrived(d), "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero),
-		"kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines,
+		"hero": Dynasty.hero_arrived(d), "heroId": with, "heroDeeds": deeds,
+		"kit": Meta.kit(m, with, Heroes.rank_at(with, deeds), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines,
 		"xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
@@ -411,7 +413,8 @@ func _process(real: float) -> void:
 		else: refresh()
 	if s.fort.hp < _fort: Sound.play("hurt")
 	_fort = s.fort.hp
-	Sound.music("hall" if castle.visible or ended else "boss" if s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t) else TUNE[s.realm])
+	var boss: bool = s.enemies.any(func(e): return e.get("boss") and not e.dead and e.spawnAt <= s.t)
+	Sound.music("hall" if castle.visible or ended else "boss" if boss else TUNE[s.realm])
 	crier.tick(real)
 	_store(real)
 	_pass_t += real
@@ -447,14 +450,12 @@ func study() -> void:
 
 ## Finishes research whose time is up. It works at once.
 func check_research() -> void:
+	var done = Meta.tick_research(d.meta, J.now())
 	study()
-	for i in 2:
-		var done = Meta.tick_research(d.meta, J.now())
-		if done == null: continue
-		if d.away: d.away.research.append(done)
-		else: crier.report("research", "%s is now level %s" % [done, J.s(Meta.lv(d.meta, done))])
-		study()
-		Dynasty.save_dynasty(d)
+	if done == null: return
+	if d.away: d.away.research.append(done)
+	else: crier.report("research", "%s is now level %s" % [done, J.s(Meta.lv(d.meta, done))])
+	Dynasty.save_dynasty(d)
 
 
 ## Deeds and missions reached in this siege, looked at whenever a wave is called.
@@ -525,7 +526,8 @@ func _on_hud(what: String) -> void:
 		"auto":
 			d.autoplay = not d.autoplay
 			s.autoplay = d.autoplay
-			flash("Autoplay on" if d.autoplay else "Autoplay off", "Plays a card every %d seconds" % roundi(Num.N.autoplayEvery / s.eff.autoRate) if d.autoplay else "")
+			flash("Autoplay on" if d.autoplay else "Autoplay off",
+				"Plays a card every %d seconds" % roundi(Num.N.autoplayEvery / s.eff.autoRate) if d.autoplay else "")
 		"pause": paused = not paused
 		"menu": castle.open()
 		"missions": castle.open("book:missions")
@@ -691,7 +693,7 @@ func _start_at(wave: float) -> void:
 	refresh()
 
 
-func _take(oi: int, burn = null) -> void:
+func _take(oi: int, burn: Variant = null) -> void:
 	var o = J.at(s.sp.picks[0].offers, oi)
 	if o and o.t == "burn" and not o.name and not burn:
 		SpoilPage.remove(self, oi)

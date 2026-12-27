@@ -76,7 +76,6 @@ static func sorted(drawn: Array) -> Array:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	size = c.size
 	for n in [_world, _words]: add_child(n)
 	for n in [_stage, _table, _front, _bags, _sparks]: _world.add_child(n)
 	for n in [_world, _words, _stage, _table, _front, _bags, _sparks]:

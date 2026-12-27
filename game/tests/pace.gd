@@ -17,7 +17,7 @@ func go() -> void:
 
 func _first_castle(deal: float) -> void:
 	play.erase()
-	var s: Dictionary = play.new_siege(deal)
+	var s: Dictionary = play.new_siege("", play.d.hero, deal)
 	play.s = s
 	play.field.start(s)
 	play.hud.s = s

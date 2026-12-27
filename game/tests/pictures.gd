@@ -13,6 +13,7 @@ const NO_AIM := {
 
 func go() -> void:
 	compiles()
+	exported()
 	Art.boot()
 	manifests()
 	pieces()
@@ -26,6 +27,21 @@ func go() -> void:
 func compiles() -> void:
 	var all := files("res://", ".gd")
 	none("every script compiles", all.filter(func(f): return not (load(f) as GDScript).can_instantiate()), all.size())
+
+
+## The app has every file these tests load: only they stay out of it, and files the code reads as text are named in the export.
+func exported() -> void:
+	var preset := ConfigFile.new()
+	preset.load("res://export_presets.cfg")
+	ok("only the tests stay out of the app", preset.get_value("preset.0", "export_filter") == "all_resources"
+		and preset.get_value("preset.0", "exclude_filter") == "tests/*")
+	var with: PackedStringArray = preset.get_value("preset.0", "include_filter").split(", ")
+	var find := RegEx.create_from_string("get_file_as_string\\([^#\\n]*\"[^\"\\n]*(\\.\\w+)\"")
+	var read := []
+	for folder in ["res://rules", "res://play", "res://menus"]:
+		for file in files(folder, ".gd"):
+			for m in find.search_all(FileAccess.get_file_as_string(file)): read.append(m.get_string(1))
+	none("every kind of file the code reads as text is in the app", read.filter(func(kind): return not with.has("*" + kind)), read.size())
 
 
 ## Says which of these are missing.
@@ -64,7 +80,7 @@ func pieces() -> void:
 	for name in Arms.TURRET:
 		if Art.turret(name).is_empty(): gone.append("turret %s of the table" % name)
 		if not Arms.SHOT.has(Arms.TURRET[name].get("shot", "bolt")): gone.append("the shot of " + name)
-	for id in Heroes.POST: if Art.prop("hero:" + id).is_empty(): gone.append(id)
+	for id in Heroes.POST: if Art.prop("hero:" + id).is_empty() or HeroCard.portrait(id) == null: gone.append(id)
 	none("every boss, card, form, shot and hero has a picture", gone, Cards.CARDS.size())
 
 
@@ -73,9 +89,9 @@ func signs() -> void:
 	none("every sign asked for is there", asked.filter(func(x): return not ResourceLoader.exists(Art.DIR + "icons/%s.png" % x)), asked.size())
 	var marks := named("(?:_mark\\(\"|\"mark:)(\\w+)\"")
 	none("every mark on an enemy is there", marks.filter(func(x): return Art.prop("mark:" + x).is_empty()), marks.size())
-	var plain := Spoils.HEIRLOOMS.filter(func(h): return Art.spoil("relic", h.id) == Art.icon("spoils"))
-	plain += Spoils.FLASKS.filter(func(f): return Art.spoil("flask", f.id) == Art.icon("flask"))
-	none("every relic and flask has its own picture", plain.map(func(x): return x.id), Spoils.HEIRLOOMS.size())
+	var plain := Spoils.HEIRLOOMS.filter(func(h): return Art.spoil("relic", h.id) == null)
+	plain += Spoils.FLASKS.filter(func(f): return Art.spoil("flask", f.id) == null)
+	none("every relic and flask has its picture", plain.map(func(x): return x.id), Spoils.HEIRLOOMS.size())
 
 
 func sounds() -> void:

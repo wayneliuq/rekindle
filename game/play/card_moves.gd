@@ -187,7 +187,8 @@ func _draw() -> void:
 		if f.t <= 0.0: continue
 		var t: float = f.t / FLY
 		for i in 5:
-			draw_line(_path(f, t - i * 0.035), _path(f, t - (i + 1) * 0.035), Color(Look.GOLD, 0.55 * (1.0 - i / 5.0) * minf(1.0, t * 2.0)), 14.0 - i * 2.4, true)
+			var glow := Color(Look.GOLD, 0.55 * (1.0 - i / 5.0) * minf(1.0, t * 2.0))
+			draw_line(_path(f, t - i * 0.035), _path(f, t - (i + 1) * 0.035), glow, 14.0 - i * 2.4, true)
 
 
 ## The counters count a card once it has arrived.

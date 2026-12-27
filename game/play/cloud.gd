@@ -14,6 +14,7 @@ static var waiting := {}  ## a copy the player has to decide about
 static var _me := {}  ## see _nobody
 static var _text := ""  ## what IN held at the last look, and the copy in it
 static var _copy := {}
+static var _newer := false  ## that copy comes from a newer version of the game: it can't be read here, and stays
 
 ## Played here since the last copy: iCloud's castle no longer simply follows from this one. Kept in the file, so that a crash
 ## can't make this device give up what was played before it.
@@ -50,10 +51,11 @@ static func played() -> void:
 
 ## Leaves a copy for iCloud. A castle that has not fallen once has little to lose, and could hide a real one that is still on its way.
 static func give(d: Dictionary, siege: Variant, always := false) -> void:
-	if not on or waiting or _news() or (d.sieges < 1.0 and not always and not _me.seen): return
+	if not on or waiting or _news() or _newer or (d.sieges < 1.0 and not always and not _me.seen): return
 	if _me.seen and not touched and not always: return
 	var id := "%s-%d" % [_me.device, int(J.now())]
-	J.save_text(OUT, J.json({ "v": 1.0, "id": id, "from": _me.seen, "time": J.now(), "level": d.level, "sieges": d.sieges, "castle": J.json(d), "siege": siege }))
+	J.save_text(OUT, J.json({ "v": 1.0, "id": id, "from": _me.seen, "time": J.now(), "level": d.level, "sieges": d.sieges,
+		"castle": J.json(d), "siege": siege }))
 	_see(id)
 
 
@@ -78,11 +80,14 @@ static func _news() -> Dictionary:
 
 
 static func _read() -> Dictionary:
-	var text = J.load_text(IN)
-	if not text: return {}
-	var c: Dictionary = J.parse(text)
-	var castle = J.parse(c.castle) if c.get("v") == 1.0 and c.get("id") is String and c.get("castle") is String else null
-	return c if castle is Dictionary and castle.get("v") == 1.0 else {}
+	_newer = false
+	var c = J.parse(J.nn(J.load_text(IN), ""))
+	if not c is Dictionary or not c.get("id") is String or not c.get("castle") is String: return {}
+	var castle = J.parse(c.castle)
+	if not castle is Dictionary: return {}
+	var versions := [c.get("v"), castle.get("v")]
+	_newer = versions.any(func(v): return v is float and v > 1.0)
+	return c if versions == [1.0, 1.0] else {}
 
 
 ## Puts the waiting copy in the save. The game then loads it as it does at the start.

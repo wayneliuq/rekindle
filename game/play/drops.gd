@@ -6,7 +6,9 @@ enum { WATER, FIRE, EARTH, SNOW }  ## what they are made of
 const MAX := 1400
 var _p: Array[PackedFloat32Array] = []  ## each: x, y, vx, vy, left, life, size, grow, gravity, stretch, shape, paint
 const PAINTS := { "Water": WATER, "Fire": FIRE, "Earth": EARTH, "Frost": SNOW }
-var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26), Color(0.62, 0.52, 0.38), Color(0.93, 0.97, 1.0), Color(0.80, 0.89, 0.98)]  ## drop and cloud of each paint
+## The colour of drops and of clouds, for each paint.
+var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26),
+	Color(0.62, 0.52, 0.38), Color(0.93, 0.97, 1.0), Color(0.80, 0.89, 0.98)]
 
 
 func _ready() -> void:

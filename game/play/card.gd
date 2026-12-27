@@ -59,8 +59,7 @@ func _draw() -> void:
 	if data.get("mark"): draw_style_box(Look.flat(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
 	var rim := edge.darkened(0.6) if Foil.tier(data.name) > Foil.METAL else edge  # a foil has its own colours there; the bar under the picture keeps the type's
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
-	var pic := Art.card(data.name)
-	if pic: draw_texture_rect(pic, Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
+	draw_texture_rect(Art.card(data.name), Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
 	_chips(Vector2(12, 314) * u, u, shade)
@@ -86,7 +85,9 @@ func _name(r: Rect2, u: float, shade: Color) -> void:
 			if words[i] == " " and absf(i - words.length() * 0.5) < best:
 				best = absf(i - words.length() * 0.5)
 				lines = PackedStringArray([words.left(i), words.substr(i + 1)])
-	for i in lines.size(): _left(lines[i], Vector2(r.position.x + 4 * u, r.position.y + r.size.y * (i + 0.5 if lines.size() > 1 else 0.5) / lines.size()), fs, Look.PAPER * shade, r.size.x)
+	for i in lines.size():
+		var middle := r.position.y + r.size.y * (i + 0.5) / lines.size()
+		_left(lines[i], Vector2(r.position.x + 4 * u, middle), fs, Look.PAPER * shade, r.size.x)
 
 
 func _chips(at: Vector2, u: float, shade: Color) -> void:
@@ -201,7 +202,8 @@ static func words_fit(text: String, u: float) -> Dictionary:
 
 ## One card's page: the whole cards of `among` to slide through, then the numbers and ranks of the one in front. `cost` gives the cost
 ## of the card at a place, `named` its name, `go` opens the page of another place.
-static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Callable, cost: Callable, tapped: Callable, go: Callable, own := Callable()) -> void:
+static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Callable, cost: Callable, tapped: Callable, go: Callable,
+		own := Callable()) -> void:
 	sheet.cards(among, at, func(i: int) -> Control: return whole(s, named.call(i), cost.call(i), CardFan.WIDE, tapped, own.call(i) if own else {}), go)
 	var card: Dictionary = own.call(at) if own else {}
 	var name: String = named.call(at)

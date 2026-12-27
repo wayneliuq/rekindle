@@ -225,7 +225,8 @@ func tick(dt: float, real: float) -> void:
 
 
 # ---------------- directions ----------------
-## The direction along `v` on the map in eighths of a full turn, clockwise from down the screen, for the rows of a turret's sheet: those are even steps on the screen.
+## The direction along `v` on the map in eighths of a full turn, clockwise from down the screen, for the rows of a turret's sheet: those
+## are even steps on the screen.
 static func facing(v: Vector2) -> float:
 	return fposmod(atan2(-v.x, v.y) / (PI / 4.0), 8.0)
 
@@ -278,7 +279,8 @@ static func beat() -> float:
 func _glyph(at: Vector2, light: float) -> void:
 	var c := Color(Look.GOLD, light)
 	for r in [14.0, 11.4]: oval(under, at, Vector2(r, r * 0.68), c, 0.7)
-	under.draw_polyline(PackedVector2Array([at + Vector2(-4, 0), at + Vector2(0, -2.7), at + Vector2(4, 0), at + Vector2(0, 2.7), at + Vector2(-4, 0)]), c, 0.7, true)
+	var rim := [Vector2(-4, 0), Vector2(0, -2.7), Vector2(4, 0), Vector2(0, 2.7), Vector2(-4, 0)].map(func(p): return at + p)
+	under.draw_polyline(PackedVector2Array(rim), c, 0.7, true)
 
 
 func _draw_floor() -> void:
@@ -455,8 +457,7 @@ func across(y: float) -> Array:
 ## Something with no picture of its own on the map: its card's picture on a bronze disc.
 func token(name: String, at: Vector2) -> void:
 	oval(units, at, Vector2(15, 10), Look.INK)
-	var t := Art.card(name)
-	if t: units.draw_texture_rect(t, Rect2(at + Vector2(-13, -26), Vector2(26, 23.4)), false)
+	units.draw_texture_rect(Art.card(name), Rect2(at + Vector2(-13, -26), Vector2(26, 23.4)), false)
 	units.draw_rect(Rect2(at + Vector2(-13, -26), Vector2(26, 23.4)), Look.BRONZE, false, 1.0)
 
 

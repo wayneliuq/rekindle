@@ -436,7 +436,7 @@ func _deck_button(face: Control, name: String, on: bool, press: Callable) -> But
 		face = Control.new()
 		face.custom_minimum_size = Vector2(146, 146)
 		face.draw.connect(func():
-			face.draw_style_box(Look.box(Color(Look.PANEL, 0.94), Look.SLATE, 4, 18), Rect2(Vector2.ZERO, face.size))
+			face.draw_style_box(Look.flat(Color(Look.PANEL, 0.94), Look.SLATE, 4, 18), Rect2(Vector2.ZERO, face.size))
 			if name == "New": for w in [Vector2(26, 0), Vector2(0, 26)]: face.draw_line(face.size * 0.5 - w, face.size * 0.5 + w, Look.PAPER, 8.0)
 			else: face.draw_texture_rect(Art.icon("cards"), Rect2(face.size * 0.5 - Vector2(40, 40), Vector2(80, 80)), false))
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -574,7 +574,7 @@ func _base() -> void:
 		for i in 6:
 			var h := maxf(5.0, 62.0 * by[i] / maxf(8.0, by.max()))
 			var x := i * (w + 14.0)
-			curve.draw_style_box(Look.box(Look.BRONZE, Color.TRANSPARENT, 0, 6), Rect2(x, 66 - h, w, h))
+			curve.draw_style_box(Look.flat(Look.BRONZE, Color.TRANSPARENT, 0, 6), Rect2(x, 66 - h, w, h))
 			curve.draw_string(Look.bold, Vector2(x, 99), "5+" if i == 5 else str(i), HORIZONTAL_ALIGNMENT_CENTER, w, 34, Color("d8cba9")))
 	base.add_child(Parts.grow(curve))
 	if deck.cards and not Decks.full(deck) and deck.cards.size() < int(Meta.DECK_SIZE): base.add_child(Look.deal(["Fill my deck"], fill, true))

@@ -4,8 +4,6 @@ extends "res://tests/kit.gd"
 ## text finds its words, and keywords stay few.
 
 const STORY := ["lore", "flavour", "lines", "blurb"]  ## and what heroes say
-## Texts in the code that still join with a dot. Take one out when it goes; none may be added.
-const JOINED := [" · Health ", " · Enemies attack this turret last", " · Zone range ", " · Rubble range ", " · Trap range ", " · Range "]
 
 ## KEYWORDS. An effect on a card is one thing it changes ("about" in keywords.json) plus how much, how long, who, when, only if and at what
 ## cost. Only a new thing can be a new keyword; the rest is written out with its number ("costs 1 less", "Stun 1s"). So:
@@ -20,7 +18,6 @@ const GONE := ("\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neig
 	+ "Mire|Briarfire|Early Harvest|Seeks?|Recalls?|Reflex|Countdown|Multi-shots?|Delves?|Stockpile|Cold Snap)\\b")
 
 var read := 0
-var _joined := {}
 var _it := RegEx.create_from_string("(?i)\\b(it|itself|it['’]s)\\b")
 var _trap := RegEx.create_from_string("(?i)\\bface[- ]?down\\b|(?<!-)\\b(un)?arm(s|ed|ing)\\b")
 
@@ -34,7 +31,7 @@ func go() -> void:
 	for file in files("res://data", ".json").filter(func(f): return not f.ends_with("effect_words.json")):  # that one no player reads
 		look(JSON.parse_string(FileAccess.get_file_as_string(file)), file)
 	for folder in ["res://rules", "res://play", "res://menus"]: for file in files(folder, ".gd"): code(file)
-	for text in JOINED: ok("no longer in the code, so take it off the list: %s" % text, _joined.has(text))
+	hanging()
 	ranks()
 	keywords()
 	ok("there was something to read (%d)" % read, read > 3000)
@@ -44,9 +41,7 @@ func say(text: String, where: String) -> void:
 	read += 1
 	ok("%s says \"it\": %s" % [where, text], _it.search(text) == null)
 	if " " in text: ok("%s: a Trap is \"active\" or \"inactive\": %s" % [where, text], _trap.search(text) == null)  # one word alone is a name in the code
-	if text.contains("·") and text != Fused.BY:  # that one joins the names of fused cards in a save
-		_joined[text] = true
-		ok("%s joins words with a dot: %s" % [where, text], text in JOINED)
+	ok("%s joins words with a dot: %s" % [where, text], not text.contains("·") or text == Fused.BY)  # that one joins the names of fused cards in a save
 
 
 func look(x: Variant, where: String) -> void:
@@ -73,6 +68,23 @@ func code(path: String) -> void:
 				say(line.substr(open + 1, i - open - 1), "%s:%d" % [path, n])
 				open = -1
 			i += 1
+
+
+## GDScript gives an `else` to the last `if` of the line above, however far to the left it stands: `if a: if b: x`, then `else`, is never
+## what was meant.
+func hanging() -> void:
+	var two := RegEx.create_from_string("^(\\t*)(?:if|elif|else)\\b[^#]*: if [^#]*: ")
+	var other := RegEx.create_from_string("^(\\t*)(?:elif|else)\\b")
+	ok("the check finds a hanging else", two.search("\tif a: if b: x()") != null and other.search("\telif c: y()") != null)
+	var found := []
+	for folder in ["res://rules", "res://play", "res://menus"]:
+		for file in files(folder, ".gd"):
+			var lines := FileAccess.get_file_as_string(file).split("\n")
+			for i in lines.size() - 1:
+				var a := two.search(lines[i])
+				var b := other.search(lines[i + 1])
+				if a and b and a.get_string(1) == b.get_string(1): found.append("%s:%d" % [file, i + 1])
+	ok("no else hangs on the wrong if %s" % [found], found.is_empty())
 
 
 func ranks() -> void:

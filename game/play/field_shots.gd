@@ -115,7 +115,8 @@ func _throw(ev: Dictionary, to: Vector2) -> void:
 		hand = f.hero.state.at + Field.muzzle(sheet, Field.toward(to - f.hero.state.at))
 	var what: String = "card" if ev.get("card") else "flask" if ev.get("flask") else Arms.THROWS.get(s.heroId, "slag")
 	var pace: float = Arms.SHOT[what].pace
-	launch(ev, { "kind": what, "what": ev.get("card", ev.get("flask", "")), "from": hand, "to": to, "life": flight_time(hand, to, pace), "pace": pace, "arc": 14.0 })
+	launch(ev, { "kind": what, "what": ev.get("card", ev.get("flask", "")), "from": hand, "to": to,
+		"life": flight_time(hand, to, pace), "pace": pace, "arc": 14.0 })
 
 
 ## Where a lob comes down: in the lane of the enemy it was meant for, as far along the road as the rules say.
@@ -231,7 +232,8 @@ func _splash(x: Dictionary, hit: Dictionary) -> void:
 		var a := randf() * TAU
 		var out := Vector2(cos(a), sin(a)) * sqrt(randf())
 		if solid: f.drops.cloud(x.to + out * r * 0.8, out * r * 0.5 - Vector2(0, 12), randf_range(0.3, 0.6), randf_range(3, 7), 12.0, paint)
-		else: f.drops.drop(x.to + out * r * 0.35, out * r * 2.2 - Vector2(0, randf_range(30, 95)), randf_range(0.28, 0.45), randf_range(0.7, 1.7), 330.0, 2.0, paint)
+		else: f.drops.drop(x.to + out * r * 0.35, out * r * 2.2 - Vector2(0, randf_range(30, 95)),
+			randf_range(0.28, 0.45), randf_range(0.7, 1.7), 330.0, 2.0, paint)
 
 
 func _path(x: Dictionary, t: float) -> Vector2:

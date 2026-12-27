@@ -78,7 +78,9 @@ func happen(ev: Dictionary) -> void:
 			for i in 6:
 				var at := f.foes.spot_of(ev) - Vector2(randf_range(-5, 5), 6)
 				f.drops.drop(at, Vector2(randf_range(-12, 12), randf_range(-60, -30)), randf_range(0.3, 0.6), randf_range(2, 4), 0.0, 1.0, Drops.FIRE)
-		"steam": for i in 8: f.drops.cloud(f.foes.spot_of(ev) - Vector2(0, 8), Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 12.0)
+		"steam":
+			var at := f.foes.spot_of(ev) - Vector2(0, 8)
+			for i in 8: f.drops.cloud(at, Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 12.0)
 		"lost", "evolve", "swap", "twin", "smith": _building(ev)
 		"hedge":  # one of Nye's breaks
 			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)),
@@ -166,7 +168,8 @@ func _ice(ev: Dictionary) -> void:
 func _blast(ev: Dictionary) -> void:
 	var piece := Art.prop("spell:Slow Match")
 	var r := f.reach(ev.get("r", HeroFights.BLAST))
-	marks.append({ "kind": "spell", "piece": piece, "at": f.placed(ev), "t": KEG / float(piece.fps), "life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
+	marks.append({ "kind": "spell", "piece": piece, "at": f.placed(ev), "t": KEG / float(piece.fps),
+		"life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
 	Sound.play("fire-spell")
 	shake(0.3 if ev.has("r") else 0.15)
 
@@ -175,7 +178,8 @@ func _building(ev: Dictionary) -> void:
 	match ev.e:
 		"lost":
 			var at := f.pad_art(ev.pad)
-			for i in 24: _dust(at + Vector2(randf_range(-12, 12), randf_range(-24, 4)), Vector2(randf_range(-30, 30), randf_range(-40, 0)), Vector2(0.5, 1.1), Vector2(5, 11))
+			for i in 24: _dust(at + Vector2(randf_range(-12, 12), randf_range(-24, 4)),
+				Vector2(randf_range(-30, 30), randf_range(-40, 0)), Vector2(0.5, 1.1), Vector2(5, 11))
 			word(at, ev.name + " is destroyed", Look.CORAL)
 			shake(0.7)
 		"evolve":
@@ -206,8 +210,8 @@ func _dust(at: Vector2, v: Vector2, life: Vector2, size: Vector2) -> void:
 func _snow(at: Vector2, n: int) -> void:
 	for i in n:
 		var a := randf() * TAU
-		f.drops.drop(at + Vector2(randf_range(-6, 6), randf_range(-10, 4)), Vector2(cos(a) * 46, sin(a) * 26 - 30), randf_range(0.3, 0.6), randf_range(0.8, 2.0),
-			220.0, 1.6, Drops.SNOW)
+		f.drops.drop(at + Vector2(randf_range(-6, 6), randf_range(-10, 4)), Vector2(cos(a) * 46, sin(a) * 26 - 30), randf_range(0.3, 0.6),
+			randf_range(0.8, 2.0), 220.0, 1.6, Drops.SNOW)
 	for i in ceili(n / 4.0): f.drops.cloud(at + Drops.about(8, 4), Vector2(randf_range(-14, 14), randf_range(-12, -2)), randf_range(0.5, 0.9),
 		randf_range(5, 9), 10.0, Drops.SNOW)
 

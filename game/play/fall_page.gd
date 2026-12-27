@@ -7,7 +7,7 @@ static func show(play: Control, beaten: bool, moved: bool) -> void:
 	var boss: String = Lane.REALM_BOSS[play.s.realm]
 	var sheet: Sheet = play.sheet
 	sheet.page(false)
-	var first_win: bool = beaten or end.gemFor.has(boss + " (realm cleared)")  # the last realm opens no other
+	var first_win: bool = beaten or end.firsts.has(boss)  # the last realm opens no other
 	sheet.head(boss + " is beaten" if first_win else "You move on" if moved else "The castle has fallen", 96)
 	sheet.add(HomePage.prepare_button(d, play.castle.open))
 	if end.levelsGained:
@@ -29,7 +29,8 @@ static func _next(d: Dictionary, end: Dictionary, beaten: bool, first_win: bool)
 	if d.sieges == 1.0: out.append(Words.titled("tallow") + ", has seen the fires. He joins you at your next castle.")
 	if beaten:
 		var info := Words.realm(d.realm)
-		out.append("%s is open: %s. Its cards are in Packs." % [info.name, info.tag] + (" %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""))
+		var joins := " %s, can now join you." % Words.titled("brask") if d.realm == 1.0 else ""
+		out.append("%s is open: %s. Its cards are in Packs.%s" % [info.name, info.tag, joins])
 	elif first_win and not end.get("behind"): out.append("Every realm is cleared.")
 	if end.get("behind"): out.append("Both free realms are cleared. %s comes next, with the full game." % Words.realm(Dynasty.FREE_REALMS).name)
 	return out

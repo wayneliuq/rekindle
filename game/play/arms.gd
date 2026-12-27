@@ -56,12 +56,16 @@ const SHOT := {
 	"ice": { "art": "shot:ice", "size": 1.3, "pace": 430.0, "hue": Color("bfe4ff"), "hit": "hit:ice", "splash": Color("bfe4ff"), "sound": "arrow" },
 	"water": { "art": "shot:water", "size": 1.55, "pace": 330.0, "hue": Field.AIM, "hit": "hit:water", "splash": Field.AIM },
 	"ember": { "art": "shot:fire", "size": 1.25, "pace": 300.0, "hue": Color("ff9a4a"), "hit": "hit:fire", "splash": Color("ff9a4a"), "paint": Drops.FIRE },
-	"slag": { "art": "shot:slag", "size": 1.3, "pace": 270.0, "hue": Color("ff9a4a"), "hit": "hit:fire", "splash": Color("ff9a4a"), "paint": Drops.FIRE, "sound": "ember" },
+	"slag": { "art": "shot:slag", "size": 1.3, "pace": 270.0, "hue": Color("ff9a4a"),
+		"hit": "hit:fire", "splash": Color("ff9a4a"), "paint": Drops.FIRE, "sound": "ember" },
 	"pick": { "art": "shot:pick", "size": 1.4, "pace": 260.0, "hue": Color("bfe4ff"), "hit": "hit:stone", "sound": "arrow" },
-	"seed": { "art": "shot:seed", "size": 1.5, "pace": 280.0, "hue": Color("c4e07c"), "hit": "hit:seed", "splash": Color("a8c66c"), "paint": Drops.EARTH, "sound": "thorn" },
-	"acorn": { "art": "shot:acorn", "size": 1.5, "pace": 270.0, "hue": Color("c4e07c"), "hit": "hit:thorn", "splash": Color("a8c66c"), "paint": Drops.EARTH, "sound": "stone" },
+	"seed": { "art": "shot:seed", "size": 1.5, "pace": 280.0, "hue": Color("c4e07c"),
+		"hit": "hit:seed", "splash": Color("a8c66c"), "paint": Drops.EARTH, "sound": "thorn" },
+	"acorn": { "art": "shot:acorn", "size": 1.5, "pace": 270.0, "hue": Color("c4e07c"),
+		"hit": "hit:thorn", "splash": Color("a8c66c"), "paint": Drops.EARTH, "sound": "stone" },
 	"stone": { "art": "shot:boulder", "size": 1.25, "pace": 260.0, "hit": "hit:stone" },
-	"bomb": { "art": "shot:bomb", "size": 1.5, "pace": 250.0, "hue": Color("ffc27a"), "hit": "hit:fire", "splash": Color("ff9a4a"), "paint": Drops.FIRE, "sound": "stone" },
+	"bomb": { "art": "shot:bomb", "size": 1.5, "pace": 250.0, "hue": Color("ffc27a"),
+		"hit": "hit:fire", "splash": Color("ff9a4a"), "paint": Drops.FIRE, "sound": "stone" },
 	"snow": { "art": "shot:snow", "size": 1.6, "pace": 250.0, "hue": Color("e2f0fc"), "hit": "hit:snow", "splash": Color("bfe4ff"), "sound": "stone" },
 	"ring": { "pace": 170.0, "hue": Field.AIM, "sound": "water" },
 	"blade": { "pace": 260.0, "sound": "arrow" },
@@ -70,12 +74,13 @@ const SHOT := {
 	"falcon": { "pace": 420.0 },
 }
 const THROWS := { "dace": "glass" }  ## what a hero throws, where that isn't slag
-const FLASK := { "soak": Field.AIM, "burn": Color("ff7a3a"), "thorns": Color("a8dc6c"), "drag": Color("b9a2e8"), "chill": Color("bfe4ff") }  ## the colour of what is in Linnet's flask
+## The colour of what is in Linnet's flask.
+const FLASK := { "soak": Field.AIM, "burn": Color("ff7a3a"), "thorns": Color("a8dc6c"), "drag": Color("b9a2e8"), "chill": Color("bfe4ff") }
 const ELEMENT := { "Water": Field.AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c"), "Frost": Color("bfe4ff") }
 const FLIGHT := Vector2(0.07, 0.5)  ## no shot is quicker or slower than this, in seconds
 ## The picture of a spell in which it comes down on the enemies; the others are there in the 4th.
-const LANDS := { "Tidal Volley": 10, "Firebolt": 8, "Snowball": 10, "Flare Rocket": 9, "Ember Count": 8, "Glass Volley": 8, "Rain of Arrows": 8, "Rockfall": 10, "Landslide": 8,
-	"Avalanche": 7, "Thornburst": 7, "Scatter Seed": 12, "Briar Torch": 6, "Breaker": 7, "Slow Match": 0 }
+const LANDS := { "Tidal Volley": 10, "Firebolt": 8, "Snowball": 10, "Flare Rocket": 9, "Ember Count": 8, "Glass Volley": 8,
+	"Rain of Arrows": 8, "Rockfall": 10, "Landslide": 8, "Avalanche": 7, "Thornburst": 7, "Scatter Seed": 12, "Briar Torch": 6, "Breaker": 7, "Slow Match": 0 }
 
 
 ## What a turret shoots. One that has no entry goes by its element.

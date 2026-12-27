@@ -208,7 +208,8 @@ func _slide(e: Dictionary, m: Dictionary, dt: float) -> float:
 
 ## Water thrown up around the feet of an enemy that slides.
 func _splash_at(at: Vector2, n: int) -> void:
-	for i in n: f.drops.drop(at + Drops.about(6, 2), Vector2(randf_range(-26, 26), randf_range(-58, -22)), randf_range(0.25, 0.45), randf_range(0.7, 1.5), 240.0, 2.0)
+	for i in n: f.drops.drop(at + Drops.about(6, 2), Vector2(randf_range(-26, 26), randf_range(-58, -22)),
+		randf_range(0.25, 0.45), randf_range(0.7, 1.5), 240.0, 2.0)
 
 
 ## Boss pictures load two waves ahead and go when the boss is gone.

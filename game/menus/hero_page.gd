@@ -60,10 +60,7 @@ func _numbers() -> Dictionary:
 
 
 func _count() -> Dictionary:
-	var was: String = c.d.hero
-	c.d.hero = id
-	var s: Dictionary = c.play.new_siege()
-	c.d.hero = was
+	var s: Dictionary = c.play.new_siege("", id)
 	return { "health": Look.short(s.hero.max), "damage": Look.short(Heroes.attack(s)), "every": Heroes.every(id), "mana": Heroes.MANA[id] }
 
 

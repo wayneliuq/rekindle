@@ -3,7 +3,8 @@ class_name Words
 
 const DAMAGE := ["dmg", "dps", "per", "perAff", "perBurn", "allIn", "vsBurning", "perRip", "perCast", "perGrow", "muster", "perOther"]
 const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "health", "⏳": "timer", "◆": "mana", "✦": "spell", "⛨": "fort" }
-const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e"), "chill": Color("2f6f96") }
+const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"),
+	"scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e"), "chill": Color("2f6f96") }
 ## What each element's Affinity gives.
 const PERKS := {
 	"Water": { "name": "Water Surge", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
@@ -23,7 +24,8 @@ const SPOIL := {
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
 ## What is true of every status that stacks.
-const STACKS := " Different cards add up, but one card can't stack past its own number. Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over."
+const STACKS := (" Different cards add up, but one card can't stack past its own number."
+	+ " Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over.")
 
 static var _words := {}
 static var _finder: RegEx
@@ -47,7 +49,8 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
-	return _fill(s, name, RankText.ranked_text(Evo.base(name), J.nn(J.g(Cards.CARD.get(name), "text"), ""), rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
+	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
+	return _fill(s, name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
 
 
 ## The line for rank 2 or 3.
@@ -131,7 +134,11 @@ static func _chip(icon: String, t: String, color := Color("33291f")) -> Dictiona
 static func _statuses(on: Variant) -> Array:
 	var out := []
 	for k in (on if on is Dictionary else {}):
-		if on[k] > 0.0: out.append(_chip(k, "%ss" % J.s(on[k] * 0.5) if k == "stun" else "%d%%" % roundi(on[k] * Num.N.undertowPer) if k == "undertow" else J.s(on[k]), STATUS.get(k, Look.SLATE)))
+		if on[k] <= 0.0: continue
+		var much := J.s(on[k])
+		if k == "stun": much = J.s(on[k] * 0.5) + "s"
+		elif k == "undertow": much = "%d%%" % roundi(on[k] * Num.N.undertowPer)
+		out.append(_chip(k, much, STATUS.get(k, Look.SLATE)))
 	return out
 
 
@@ -152,7 +159,8 @@ static func tempers(s: Dictionary, name: String) -> Array:
 	return out
 
 
-## The numbers a card shows, as they land now, from the same rules the battle uses. `c` is the card itself where there is one: an imbued card has numbers of its own.
+## The numbers a card shows, as they land now, from the same rules the battle uses. `c` is the card itself where there is
+## one: an imbued card has numbers of its own.
 static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if c: return Imbue.read(c, func(): return chips(s, name, pad))
 	var fx = Fx.of(s, name)
@@ -161,7 +169,8 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 		var built = J.g(J.g(J.nn(J.at(s.slots, pad), J.at(s.back, pad)), "card"), "name") if pad >= 0.0 else null
 		var n = Show.pad_numbers(s, pad) if built == name else Show.card_numbers(s, name)
 		if n == null: return []
-		if n.k == "turret": return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
+		if n.k == "turret":
+			return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
 		if not Fx.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Board.arm_of(s, name))))
 		out.append(_chip("timer", waves(n.dur)))
@@ -209,7 +218,8 @@ static func spoiled(s: Dictionary, name: String, c := {}) -> Array:
 static func type_line(s: Dictionary, name: String) -> String:
 	var c: Dictionary = Cards.CARD.get(name, {})
 	var rank := rank_of(s, name)
-	return (c.element + " " if c.get("element", "Neutral") != "Neutral" else "") + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not c.get("fused") else "")
+	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
+	return element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not c.get("fused") else "")
 
 
 static func realm(i: float) -> Dictionary:

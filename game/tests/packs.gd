@@ -45,6 +45,24 @@ func done() -> bool:
 	return button("Done", c.foot) != null
 
 
+## The chance a pack's page gives for a card is how often it is drawn.
+func odds() -> void:
+	const PACKS := 20000
+	for theme in Meta.THEMES:
+		var said: Dictionary = Meta.draw_odds(d.meta, theme.id)
+		var pool := Meta.theme_pool(theme.id, d.meta.realms)
+		var r := Rng.new(3.0)
+		var drawn := {}
+		for i in PACKS: for name in Meta._draw(pool, r): drawn[name] = drawn.get(name, 0.0) + 1.0
+		var all := PACKS * Meta.PACK_SIZE
+		var off := []
+		for name in said.per:  # five times the spread that chance itself has
+			var p: float = said.per[name]
+			if absf(drawn.get(name, 0.0) - p * all) > 5.0 * sqrt(p * all): off.append(name)
+		ok("%s: every card comes as often as the page says %s" % [theme.id, off], off.is_empty() and drawn.size() == said.per.size())
+		ok("%s: the chances add up" % theme.id, near(said.fresh + said.copy + said.shards, 1.0, 0.0001))
+
+
 func go() -> void:
 	await start_calm()
 	Prefs.v.calm = false
@@ -58,6 +76,7 @@ func go() -> void:
 	ok("every pack has a colour and a picture",
 		Meta.THEMES.all(func(t): return PacksPage.COLOR.has(t.id) and PackBag.FACE.has(t.id) and Art.card(PackBag.FACE[t.id]) != null))
 	ok("the picture is a card of that pack", Meta.THEMES.all(func(t): return Meta.theme_pool(t.id, 4.0).any(func(x): return x.name == PackBag.FACE[t.id])))
+	odds()
 
 	for n in [1, 10]:
 		var had: float = d.meta.packs

@@ -346,7 +346,8 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 		or Fx.of(s, name).has("dmg" if kind == "Spell" else "spikes")): early.append(name + ": its hits wait for nothing")
 	for e in foes:
 		var m = f.foes.seen.get(e.id)
-		if m and absf(m.owed) > 1e-3 and not f.shots.list.any(func(x): return FieldShots.bound(x, e.id)): early.append("%s: %.1f damage never shown" % [name, m.owed])
+		if m and absf(m.owed) > 1e-3 and not f.shots.list.any(func(x): return FieldShots.bound(x, e.id)):
+			early.append("%s: %.1f damage never shown" % [name, m.owed])
 
 
 func slide(by: float) -> void:

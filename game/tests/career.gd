@@ -1,16 +1,21 @@
-extends SceneTree
-## Checks what lasts from castle to castle: purchases, the end of a siege, a new life, and saves that are damaged or come from a newer
-## version. It replaces the save, so give it an empty data folder.
-##   godot --headless --path game -s tests/career.gd
+extends "res://tests/kit.gd"
+## What lasts from castle to castle: purchases, the end of a siege, a new life, and saves that are damaged or come from a newer version.
 
 const HOUR := 3600000.0
 const NOW := 1.8e12
-var bad := 0
 
 
-func ok(what: String, yes: bool) -> void:
-	print("ok   " if yes else "WRONG ", what)
-	if not yes: bad += 1
+func go() -> void:
+	purchases()
+	packs()
+	research()
+	fall()
+	new_life()
+	paid_once()
+	decks()
+	deeds()
+	birds()
+	saves()
 
 
 func rich() -> Dictionary:
@@ -26,29 +31,14 @@ func rich() -> Dictionary:
 	return d
 
 
-func siege(d: Dictionary, wave := 12.0) -> Dictionary:
-	var s := Siege.new_siege({ "seed": 7.0, "level": d.level, "deck": Cards.STARTER_DECK.duplicate(), "hero": true, "realm": d.realm, "spoils": Spoils.spoil_cfg(d) })
+## A siege of this castle that has already earned something.
+func fought(d: Dictionary, wave := 12.0) -> Dictionary:
+	var s := siege({ "seed": 7.0, "level": d.level, "hero": true, "realm": d.realm, "spoils": Spoils.spoil_cfg(d) })
 	s.wave = wave
 	s.xp = 5000.0
 	s.embers = 400.0
 	s.sp.calls = 5.0
 	return s
-
-
-func _init() -> void:
-	J.boot()
-	purchases()
-	packs()
-	research()
-	fall()
-	new_life()
-	paid_once()
-	decks()
-	deeds()
-	birds()
-	saves()
-	print("career: %d WRONG" % bad)
-	quit(1 if bad else 0)
 
 
 ## Every purchase takes its whole price and gives the whole thing, or changes nothing at all.
@@ -128,7 +118,7 @@ func fall() -> void:
 		var d := rich()
 		d.meta.realms = 1.0
 		d.realmBest = [50.0]
-		var s := siege(d, 50.0)
+		var s := fought(d, 50.0)
 		if boss: s.bossKills.append(Lane.REALM_BOSS[0])
 		var before := [J.json(d), SiegeSave.write(s)]
 		var said := Dynasty.after_siege(d, s)
@@ -143,7 +133,7 @@ func new_life() -> void:
 	d.level = Meta.level_cap(d.meta)
 	d.meta.realms = 1.0
 	d.away = { "xp": 1e7, "embers": 70.0, "mins": 60.0, "research": [] }
-	var s := siege(d, 50.0)
+	var s := fought(d, 50.0)
 	s.bossKills.append(Lane.REALM_BOSS[0])
 	s.sp.shards = 9.0
 	var had: Array = [d.embers, d.meta.shards]
@@ -160,7 +150,7 @@ func new_life() -> void:
 
 func paid_once() -> void:
 	var d := rich()
-	var s := siege(d)
+	var s := fought(d)
 	Dynasty.number(d, s)
 	var file := SiegeSave.write(s)
 	Dynasty.end_siege(d, s, 1.0)
@@ -169,7 +159,7 @@ func paid_once() -> void:
 	ok("a siege that was paid is known", Dynasty.was_paid(d, again))
 	var end := Dynasty.end_siege(d, again, 1.0)
 	ok("and pays nothing more", J.json(d) == before and end.xp == 0.0)
-	ok("a siege from before they had numbers pays", Dynasty.end_siege(d, siege(d), 1.0).xp > 0.0)
+	ok("a siege from before they had numbers pays", Dynasty.end_siege(d, fought(d), 1.0).xp > 0.0)
 
 
 func decks() -> void:
@@ -215,7 +205,8 @@ func birds() -> void:
 	var d := rich()
 	d.meta.realms = 4.0
 	var deed: Dictionary = Deeds.DEED.birdwatch
-	ok("no Omen birds", not Unlocks.is_open(d, "birds") and not Unlocks.UNLOCKS.any(func(u): return u.id == "birds"))
+	ok("no Omen birds", not Unlocks.is_open(d, "birds") and not Spoils.spoil_cfg(d).get("birds")
+		and not Unlocks.UNLOCKS.any(func(u): return u.id == "birds"))
 	ok("no Birdwatcher", not Deeds.deed_visible(d, deed))
 	d.led.life.bird = 40.0
 	d.deeds.birdwatch = 1.0
@@ -223,7 +214,7 @@ func birds() -> void:
 	d = Dynasty.load_dynasty(J.json(d))
 	ok("an old save with progress on the deed goes on", Deeds.check_deeds(d).all(func(k): return not k.begins_with("birdwatch")) and d.deeds.birdwatch == 1.0)
 	ok("and what it had won is paid", Deeds.claim_deed(d, "birdwatch#1").shards > 0.0)
-	var s := siege(d)
+	var s := fought(d)
 	s.sp.cfg.birds = true
 	s.sp.bird = { "at": s.t, "y": 40.0 }
 	s = SiegeSave.read(SiegeSave.write(s))

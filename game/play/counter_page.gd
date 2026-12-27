@@ -5,15 +5,18 @@ static func show(play: Control, what: String) -> void:
 	var s: Dictionary = play.s
 	match what:
 		"level": _level(play)
-		"sparks": play.explain("%s Sparks" % Look.short(play.d.embers + s.embers), ["You get Sparks from enemies you kill. They buy card packs, ranks and research.",
+		"sparks": play.explain("%s Sparks" % Look.short(play.d.embers + s.embers), [
+			"You get Sparks from enemies you kill. They buy card packs, ranks and research.",
 			"You also earn %.1f Sparks a minute, even with the game closed." % Dynasty.passive_rate(play.d).embers])
 		"mana": play.explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.",
-			("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday") else "Each wave you call gives +%s mana." % J.s(Num.N.manaPerWave + s.eff.manaPerWave))
+			("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday")
+				else "Each wave you call gives +%s mana." % J.s(Num.N.manaPerWave + s.eff.manaPerWave))
 				+ " Discarding a card gives +%s." % J.s(CardPlay.salvage_mana(s)),
 			"When your mana is full, you gain Affinity instead."])
 		"health": play.explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."]
 			+ (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"next": play.explain("Next waves", ["What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.",
+		"next": play.explain("Next waves", [
+			"What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.",
 			"Orange means a Trap on the map or in your hand is strong against that trait.",
 			"The border of the wave button fills as the waves on the road are beaten. A blue button calls the next wave early.",
 			"Your best cleared wave: %s." % J.s(play.d.bestCleared)])
