@@ -80,6 +80,7 @@ func open(where := "home") -> void:
 func close() -> void:
 	pop.close()
 	HeroPage.shut(self)
+	PackOpening.shut(self)
 	visible = false
 	left.emit()
 
@@ -87,6 +88,7 @@ func close() -> void:
 ## Goes to a tab, or to a part of one ("lab:research").
 func go(where: String) -> void:
 	HeroPage.shut(self)
+	PackOpening.shut(self)
 	pages.deck._hush()
 	tab = where.get_slice(":", 0)
 	if where.contains(":"): pages[tab].part = where.get_slice(":", 1)

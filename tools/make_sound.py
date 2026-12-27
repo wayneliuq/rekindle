@@ -131,6 +131,40 @@ SOUNDS = {
 }
 
 
+# ---------------- opening packs ----------------
+def tearing(d, n):
+    """Foil that rips: a hiss that gets brighter, full of small snaps."""
+    x = band(noise(d), 1500, 9000) * np.linspace(0.35, 1, int(d * SR)) ** 1.5
+    return swell(mix((x, 0, 0.55), *[(band(noise(0.012), 2500, 11000) * fall(0.012, 260), t, rng.uniform(0.5, 1.4)) for t in np.sort(rng.uniform(0, d - 0.02, n))]), 0.01, 0.05)
+def riser(d):
+    """Light that gathers: a note that climbs an octave and a fifth, a shimmer over it and a drum that beats faster."""
+    k = T(d) / d
+    hum = sum(tone(hz * 2 ** (k ** 1.6 * 1.585), d, [1, .5, .35, .2]) for hz in (110.0, 110.7, 165.0)) * k ** 1.4
+    air = band(noise(d), 900, 7000) * k ** 3 * 2.4
+    beats = np.cumsum([0.30, 0.22, 0.16, 0.12, 0.09]) * d
+    return swell(mix((hum, 0, 0.5), (air, 0, 0.5), *[(thud(52, 0.2, 18), t, 0.5 + 0.12 * i) for i, t in enumerate(beats)]), 0.05, 0.015)
+def triumph(notes, d, deep):
+    """The hit when a Rare lands: a deep drum, a chord of horns and bells, and glitter that falls."""
+    parts = [(thud(deep, 1.1, 4), 0, 1.5), (band(noise(0.5), 200, 5000) * fall(0.5, 9), 0, 0.8)]
+    parts += [(horn(n / 2, d, 0.03) * fall(d, 1.6), 0.02, 0.34) for n in notes[:3]]
+    parts += [(bell(n, d, 2.4), 0.03 + 0.045 * i, 0.36) for i, n in enumerate(notes)]
+    parts += [(bell(rng.choice(notes) * rng.choice([2, 4]), 0.5, 9), rng.uniform(0.15, d * 0.7), 0.09) for _ in range(int(18 * d))]
+    return room(mix(*parts), 1.8, 0.35, 5000)
+
+
+SOUNDS |= {
+    "whoosh": lambda: swell(band(noise(0.34), 350, 3200) * np.sin(np.linspace(0, np.pi, int(0.34 * SR))) ** 2, 0.02, 0.1),
+    "pack": lambda: mix((thud(72, 0.3, 14), 0), (band(noise(0.09), 1200, 6000) * fall(0.09, 45), 0, 0.45)),
+    "rip": lambda: tearing(0.24, 16),
+    "open": lambda: room(mix((tearing(0.22, 20), 0, 0.5), (thud(55, 0.6, 7), 0.06, 1.0), (swell(band(noise(0.8), 500, 6000) * fall(0.8, 4), 0.03, 0.2), 0.05, 0.6), *[(bell(n, 0.9, 4), 0.08 + 0.05 * i, 0.16) for i, n in enumerate((587.3, 880.0, 1174.7))]), 1.2, 0.35),
+    "glint": lambda: chime([1174.7, 1760.0], 0.06, 0.6),
+    "riser": lambda: riser(0.80),
+    "riser-long": lambda: riser(1.13),
+    "rare-turn": lambda: triumph([587.3, 740.0, 880.0, 1174.7, 1480.0], 1.3, 46),
+    "rare-grand": lambda: triumph([440.0, 587.3, 740.0, 880.0, 1174.7, 1480.0, 1760.0], 2.1, 38),
+}
+
+
 # ---------------- music ----------------
 class Song:
     """A loop of `bars` bars. Everything is added in beats, and whatever passes the end comes round to the start."""
