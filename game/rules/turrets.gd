@@ -206,7 +206,7 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 		var hot := Board.heat_rate(s, tu, dt, c.heatGain, c.overheat, k, func(): return tu.get("coolW") == s.wave or Spells.reflex(s, "heat", i))
 		if not hot: return
 		rate *= hot
-	tu.cd -= dt
+	tu.cd = maxf(tu.cd - dt, -dt)  # one shot a step at most, and what is over that is not saved up
 	if tu.cd > 0.0: return
 	tu.cd += 1.0 / rate
 	Hurt.source(s, "turret", tu.card.name, tu.uid)

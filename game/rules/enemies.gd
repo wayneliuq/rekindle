@@ -109,11 +109,19 @@ static func _walk_patches(s: Dictionary, e: Dictionary, at: Dictionary, dt: floa
 			Traps.fort_damage(s, e, Num.N.patchDps * Fx.gm(p.grow) * dt)
 
 
+## What a Trap does to each enemy in reach: worked out once a step, and again after a death, which can make it stronger.
+static func _hits(s: Dictionary, on: Dictionary) -> Dictionary:
+	if on.get("kills") != s.kills:
+		on.kills = s.kills
+		on.hits = Reach.fort_hits(s, on.f)
+	return on.hits
+
+
 ## Moats, zones, walls and trenches: an enemy that passes close gets their statuses and damage.
 static func _walk_zones(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictionary, dt: float) -> void:
 	for on in road.zones:
 		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
-		var h := Reach.fort_hits(s, on.f)
+		var h := _hits(s, on)
 		Traps.zone_under(s, on.f, e, on.g)
 		Hurt.apply_on(s, e, _twice_drag(h.on) if e.swift else h.on, on.f.uid, 1.5)
 		if not e.moated and on.fx.get("moatUndertow") and on.f.t == 0.0:
@@ -125,13 +133,13 @@ static func _walk_zones(s: Dictionary, road: Dictionary, e: Dictionary, at: Dict
 		if RealmMap.gap(at, on.p, Num.N.laneWidth) <= on.r: Hurt.apply(s, e, "drag", 1.0, on.f.uid + 0.5, 1.5)
 	for on in road.walls:
 		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
-		var h := Reach.fort_hits(s, on.f)
+		var h := _hits(s, on)
 		Traps.zone_under(s, on.f, e, on.g)
 		Hurt.apply_on(s, e, _twice_drag(h.on) if on.crowd else h.on, on.f.uid, 1.0)
 		Traps.fort_damage(s, e, h.dps * dt, Traps.gear_vs(s, e, on.g))
 	for on in road.trenches:
 		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
-		var h: Dictionary = Reach.fort_hits(s, on.f).on
+		var h: Dictionary = _hits(s, on).on
 		var burn: float = h.burn * (Num.N.trapBonus if e.swift else 1.0)
 		if Hurt.stacks(s, e, "burn") < burn: Hurt.apply(s, e, "burn", burn, on.f.uid)
 		for k in h: if k != "burn": Hurt.apply(s, e, k, h[k], on.f.uid)
@@ -300,13 +308,14 @@ static func _slowed(s: Dictionary, road: Dictionary, e: Dictionary) -> bool:
 ## Enemies walk around each other: one that comes up behind a slower or standing one moves to the freer side of the road.
 ## Nothing ever stops for the enemy in front; without room it passes through.
 static func _walk_around(s: Dictionary, dt: float) -> void:
-	for e in s.enemies:
-		if e.dead or e.spawnAt > s.t or e.get("boss") or e.get("v", 0.0) <= 0.0: continue
+	var all := Lane.alive(s)
+	for e in all:
+		if e.get("boss") or e.get("v", 0.0) <= 0.0: continue
 		var push := 0.0
-		for o in s.enemies:
-			if o.dead or o.spawnAt > s.t or is_same(o, e) or o.get("path", 0.0) != e.get("path", 0.0): continue
-			var up: float = e.y - o.y
-			if up < -1.0 or up > 6.0 or o.get("v", 0.0) >= e.v: continue
+		var y: float = e.y
+		for o in all:
+			var up: float = y - o.y
+			if up < -1.0 or up > 6.0 or o.get("v", 0.0) >= e.v or is_same(o, e) or o.get("path", 0.0) != e.get("path", 0.0): continue
 			var side: float = e.x - (0.5 if o.get("boss") else o.x)
 			if absf(side) >= 0.4: continue
 			push += (1.0 if side > 0.0 or (side == 0.0 and int(e.id) % 2 == 0) else -1.0) * (0.4 - absf(side))

@@ -25,6 +25,7 @@ func go() -> void:
 	skipped()
 	gifts()
 	discounts()
+	hurried()
 
 
 # ---------- walls ----------
@@ -527,3 +528,23 @@ func discounts() -> void:
 	s.hand = ["Trebuchet", "Trebuchet", "Archer Loft"].map(func(n): return Fx.inst(s, n))
 	Piles.discount_max(s, 2.0)
 	ok("two dearest cards cost 1 less each %s" % [s.hand.map(func(c): return c.disc)], s.hand.map(func(c): return c.disc) == [1.0, 1.0, 0.0])
+
+
+## A turret fires at most once a step. What its rate promised beyond that is not fired later.
+func hurried() -> void:
+	var s := bench()
+	var at := put_best(s, "Archer Loft")
+	standing(s, Lane.pad_at(s, at).y)
+	var shots := func(steps: int) -> int:
+		s.fx = []
+		for tick in steps:
+			s.t += Num.N.tick
+			Turrets.run(s, Num.N.tick)
+		return s.fx.filter(func(ev): return ev.e == "shot").size()
+	var slow: int = shots.call(200)
+	s.sp.rallyUntil = 0.0
+	s.eff.towerRate = s.eff.get("towerRate", 1.0) * 100.0
+	var fast: int = shots.call(200)
+	s.eff.towerRate /= 100.0
+	var after: int = shots.call(200)
+	ok("%d shots, hurried %d, and then %d again" % [slow, fast, after], fast == 200 and absi(after - slow) <= 1)
