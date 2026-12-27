@@ -241,7 +241,7 @@ func go() -> void:
 	Store.boot()
 	ok("until Apple has answered nothing is locked, so a new phone keeps the castle as it was",
 		Dynasty.full and Dynasty.load_dynasty().meta.realms == 3.0)
-	apple({})
+	apple({ "price": "" })
 	Store.boot()
 	ok("the save alone opens nothing", not Dynasty.full and Dynasty.load_dynasty().meta.realms == 2.0)
 	Tester.allowed = true
