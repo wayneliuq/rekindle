@@ -251,6 +251,11 @@ static func own_wave(s: Dictionary) -> float:
 	return s.wave + 1.0 if field_clear(s) else s.wave
 
 
+## The waves this castle fought: those that a head start skipped are not among them.
+static func fought(s: Dictionary) -> float:
+	return s.wave - (s.ahead.to - 1.0 if s.ahead != null else 0.0)
+
+
 ## The waves a lasting spell still works, counting the wave on the field (or the next one, between waves).
 static func waves_left(s: Dictionary, l: Dictionary) -> float:
 	return maxf(1.0, l.until - maxf(l.from, own_wave(s)) + 1.0)

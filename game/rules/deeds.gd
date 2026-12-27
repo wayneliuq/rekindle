@@ -11,12 +11,12 @@ static var ALL_DEEDS: Array  ## DEEDS and one for each foe
 static var DEED: Dictionary
 ## Deeds of one siege, looked at while it runs and when it ends.
 static var CHECKS := {
-	"untouched": func(s): return s.wave >= 30.0 and not (s.led.get("f:dmg") and s.led["f:dmg"] <= 30.0),
+	"untouched": func(s): return Lane.fought(s) >= 30.0 and not (s.led.get("f:dmg") and s.led["f:dmg"] - s.wave + Lane.fought(s) <= 30.0),
 	"pureWater": func(s): return _only(s, "water"),
 	"pureFire": func(s): return _only(s, "fire"),
-	"noSpell": func(s): return s.wave >= 60.0 and not s.led.get("p:s"),
-	"noTower": func(s): return s.wave >= 40.0 and not s.led.get("tb"),
-	"cursed": func(s): return s.wave >= 100.0 and s.led.get("mx:curse", 0.0) >= 2.0,
+	"noSpell": func(s): return Lane.fought(s) >= 60.0 and not s.led.get("p:s"),
+	"noTower": func(s): return Lane.fought(s) >= 40.0 and not s.led.get("tb"),
+	"cursed": func(s): return s.wave >= 100.0 and Lane.fought(s) > 0.0 and s.led.get("mx:curse", 0.0) >= 2.0,
 }
 
 static var _ready := false
@@ -34,7 +34,7 @@ static func boot() -> void:
 
 
 static func _only(s: Dictionary, element: String) -> bool:
-	return s.wave >= 50.0 and s.led.get("p", 0.0) > 0.0 and s.led.get("p:" + element) == s.led.p
+	return Lane.fought(s) >= 50.0 and s.led.get("p", 0.0) > 0.0 and s.led.get("p:" + element) == s.led.p
 
 
 static func foe_deed(f: Dictionary, last: Dictionary) -> Dictionary:

@@ -186,7 +186,7 @@ static func _records(d: Dictionary, s: Dictionary) -> void:
 	for b in s.bossKills: if not d.bosses.has(b): d.bosses.append(b)
 	while d.realmBest.size() <= s.realm: d.realmBest.append(0.0)
 	d.realmBest[int(s.realm)] = maxf(best_in(d, s.realm), s.wave)
-	d.lastFall[J.k(s.realm)] = { "wave": s.wave, "level": s.level }
+	if Lane.fought(s) > 0.0: d.lastFall[J.k(s.realm)] = { "wave": s.wave, "level": s.level }
 
 
 ## Beating a realm boss opens the next realm and makes it the next castle's. `behind`: the next realm belongs to the full game.

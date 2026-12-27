@@ -170,7 +170,7 @@ static func call_wave(s: Dictionary) -> bool:
 		Ledger.note(s.led, "low")
 	Ledger.note(s.led, "w")
 	Ledger.top(s.led, "mx:aff", s.aff)
-	if s.ahead != null:  # what is left over of a head start's mana counts as Affinity, like all mana over the limit
+	if Piles.building_ahead(s):  # what is left over of a head start's mana counts as Affinity, like all mana over the limit
 		s.ahead.draws = 0.0
 		var over: float = maxf(0.0, s.mana - s.manaMax)
 		s.mana -= over

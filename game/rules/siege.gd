@@ -238,9 +238,10 @@ static func _found(s: Dictionary) -> void:
 static func _old_habit(s: Dictionary) -> void:
 	var those: Array = range(s.deck.size()).filter(func(i): return _turret_cost(s, s.deck[i]) != null or Fx.of(s, s.deck[i].name).get("k") == "fort")
 	if not those: return
-	var c: Dictionary = s.deck.pop_at(those[s.r.pick(those.size())])
-	var pad: float = J.find_ixi(s.slots, func(t, i: float): return t == null and s.back[i] == null and Lane.fits(s, c.name, i))
+	var at: int = those[s.r.pick(those.size())]
+	var pad: float = J.find_ixi(s.slots, func(t, i: float): return t == null and s.back[i] == null and Lane.fits(s, s.deck[at].name, i))
 	if pad < 0.0: return
+	var c: Dictionary = s.deck.pop_at(at)
 	if Fx.of(s, c.name).k == "turret":
 		_stand(s, pad, c, _turret_cost(s, c))
 	else:
@@ -302,6 +303,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 static func _stand(s: Dictionary, pad: float, c: Dictionary, paid: float) -> void:
 	var twin := Omens.double(s, c)
 	s.slots[pad] = Board.mk_tower(s, c, paid)
+	Board.plant(s, pad)
 	Omens.bring_twin(s, int(pad), twin, paid)
 
 
@@ -416,5 +418,5 @@ static func fall(s: Dictionary) -> void:
 		return
 	s.fort.hp = 0.0
 	s.over = true
-	s.embers += Num.N.ember0 * J.pw(Num.N.emberGrowth, s.wave - 1.0) * Num.N.siegeEndEmbers
+	if Lane.fought(s) > 0.0: s.embers += Num.N.ember0 * J.pw(Num.N.emberGrowth, s.wave - 1.0) * Num.N.siegeEndEmbers
 	s.fx.append({ "e": "fall" })

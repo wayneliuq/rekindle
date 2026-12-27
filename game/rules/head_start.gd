@@ -12,6 +12,7 @@ static func skip_ahead(s: Dictionary, to: float) -> bool:
 	s.mana += ahead_mana(to)
 	s.wave = to - 1.0
 	s.sp.eliteDue += Num.N.spoilEvery * ahead_spoils(s, to).size()
+	Waves.refill_plans(s)
 	Imbue.begin(s, to)
 	s.fx.append({ "e": "skip", "from": 1.0, "to": to })
 	return true
