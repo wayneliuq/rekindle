@@ -28,7 +28,67 @@ A siege is one plain dictionary, `s`, that saves as JSON as it stands. `Siege.st
 
 ### The modules of the rules
 
-<!-- RULES MODULES: one line for each file of game/rules in the order of ORDER in tools/lint/lint.py, filled in after siege.gd is split. -->
+A siege, in layers. Each file uses only those above it, and the few calls that go the other way are named in `tools/lint/lint.py`.
+
+| File | What it holds |
+| --- | --- |
+| `j.gd` | Small helpers: missing values, stable sorting, rounding, the clock |
+| `rng.gd` | Dice that a saved siege can throw again |
+| `numbers.gd` | The numbers that set the balance |
+| `cards.gd` | What each card does, at each rank |
+| `ranktext.gd` | What a card says at a higher rank |
+| `ledger.gd` | Counts of what happened, for deeds and missions |
+| `map.gd` | Each realm's roads and pads |
+| `fx.gd` | What a card is and does in this siege |
+| `lane.gd` | The road: who walks where, and what is near what |
+| `reach.gd` | How far things reach, and what equips add up to |
+| `piles.gd` | Hand, deck and discard pile |
+| `hurt.gd` | Damage, statuses, death, and blows to the fortress |
+| `mana.gd` | Mana and Affinity |
+| `board.gd` | Puts things on pads, changes them and takes them away |
+| `turrets.gd` | How strong a turret is, and its shots |
+| `traps.gd` | Traps and Monuments at work |
+| `enemies.gd` | What enemies and bosses do in a step |
+| `aim.gd` | What a spell is aimed at |
+| `fusion.gd` | Two cards made into one |
+| `spells.gd` | Casting, and every word a spell can have |
+| `lasting.gd` | Spells that wait, rain or repeat |
+| `card_play.gd` | Playing and discarding a card |
+| `waves.gd` | Who comes in a wave, and calling the next one |
+| `head_start.gd` | What a start at a later wave gives |
+| `bot.gd` | Autoplay |
+| `siege.gd` | A siege's state, its start, and one step of time |
+| `siege_save.gd` | A siege as text, and back |
+| `show.gd` | Numbers that only the screens ask for |
+
+What one realm, hero or feature adds. The files above call these at fixed points.
+
+| File | What it holds |
+| --- | --- |
+| `evo.gd` | The two forms a building can take at level 3 |
+| `fire.gd` | Burn that grows and catches |
+| `frost.gd` | Chill, ice, and Affinity that is spent or kept |
+| `coldharrow.gd` | Coldharrow's enemies and bosses, and Halla |
+| `heroes.gd` | What all heroes share: walking, ranks, cards |
+| `hero_fights.gd` | How the first six heroes fight |
+| `landless.gd` | How the heroes from no realm fight |
+| `omens.gd` | All that an Omen does during a siege |
+| `spoils.gd` | Picks and Relics during a siege |
+| `imbue.gd` | Relics fused and cards imbued for skipped waves |
+
+The castle between sieges.
+
+| File | What it holds |
+| --- | --- |
+| `dynasty.gd` | What lasts from siege to siege, and its save |
+| `meta.gd` | What the player owns, and every purchase |
+| `effects.gd` | What skills, research, perks and Relics change in a siege |
+| `decks.gd` | The player's decks |
+| `combos.gd` | Which cards go together, and filling a deck |
+| `deeds.gd` | Goals of the Chronicle, and enemies met |
+| `missions.gd` | Daily and weekly missions |
+| `prizes.gd` | What Omens leave behind |
+| `unlocks.gd` | What opens, and what opens next |
 
 ### Names that differ on the screen
 
@@ -55,11 +115,29 @@ game/tests/run.sh burn.gd taps.gd       # only these
 python3 tools/lint/lint.py              # the house rules, in a second
 ```
 
-`run.sh` uses the program in `GODOT`, or `~/godot/godot`. Each test says at its top what it checks and works in a save folder of its own, so your castle is safe. GitHub runs all of it for every pull request. A change to the phone's parts also builds the iPhone app and plays it in the simulator, and so does every night.
+There are three layers:
+
+1. **The house rules**, a text search in `tools/lint/`, and GDScript's own warnings, which are errors (`game/project.godot`).
+2. **The rules of the game**, tests that need no pictures: every card, hero and Omen, and whole castles played by autoplay.
+3. **The app**, tests that touch the real screens with a finger: every page, a battle, the store, iCloud, careless players and broken saves.
+
+`run.sh` uses the program in `GODOT`, or `~/godot/godot`. Each test says at its top what it checks and works in a save folder of its own, so your castle is safe. GitHub runs all three for every pull request. A change to the phone's parts also builds the iPhone app and plays it in the simulator, and so does every night.
 
 A new test starts with `extends "res://tests/kit.gd"`, or `kit_app.gd` when it needs the screen, puts its checks in `go()` and calls `ok("what should be so", whether it is)`. Then its name goes into `run.sh` and `.github/workflows/checks.yml`.
 
 `tools/lint/known.json` counts what broke a house rule before the rule was there. The numbers only go down: fix a new hit, and after fixing an old one run `lint.py --shrink`.
+
+## Making a build
+
+On a Mac with Xcode and Godot's iOS export template:
+
+```
+game/ios/build.sh                       # the plugins
+mkdir -p build
+godot --headless --path game --export-release iOS "$PWD/build/Rekindle.xcodeproj"
+```
+
+Open the project in Xcode, choose your team and run it on a phone. Without a Mac, start the workflow iPhone: it builds the app unsigned.
 
 ## Releasing
 
