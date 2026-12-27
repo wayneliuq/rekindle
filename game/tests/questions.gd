@@ -50,6 +50,7 @@ func go() -> void:
 	await cloud()
 	await away()
 	await paid_once()
+	await first_win()
 	await fingers()
 	await order()
 	lessons()
@@ -129,6 +130,23 @@ func paid_once() -> void:
 	await again()
 	ok("a siege that was paid is not played again", play.s.wave == 0.0 and d.sieges == had[0])
 	ok("and pays nothing more", d.embers < had[1] + 400.0)
+
+
+## Beating a realm's boss for the first time is what the page of the fall is about, also in the last realm, which opens no other.
+func first_win() -> void:
+	d.meta.realms = 4.0
+	for beaten in [true, false]:
+		d.realm = 3.0
+		play.next_castle()
+		settle()
+		play.s.bossKills = [Lane.REALM_BOSS[3]]
+		play.finish_siege()
+		await seconds(1.5)
+		ok("%s is beaten, said %s" % [Lane.REALM_BOSS[3], "the first time" if beaten else "only once"],
+			shows(Lane.REALM_BOSS[3] + " is beaten") == beaten and says("Every realm is cleared") == beaten)
+	d.meta.realms = 1.0
+	d.realm = 0.0
+	play.next_castle()
 
 
 func fingers() -> void:

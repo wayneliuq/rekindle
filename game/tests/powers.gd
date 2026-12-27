@@ -6,7 +6,8 @@ extends "res://tests/kit_app.gd"
 func sign_at(what: String) -> Vector2: return play.hud.zone(what).get_center()
 
 
-func uids() -> Array: return play.s.hand.map(func(c): return c.uid)
+func uids() -> Array:
+	return play.s.hand.map(func(c): return c.uid)
 
 
 func picture(name: String) -> void:

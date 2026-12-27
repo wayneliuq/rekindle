@@ -19,6 +19,7 @@ func go() -> void:
 	await _drag()
 	await _by_itself()
 	await _learning()
+	await _ranking()
 
 
 func rich() -> void:
@@ -196,3 +197,18 @@ func _learning() -> void:
 		same = same and now == says.call()
 	ok("every skill of level 40 learned, one by one (%d)" % d.meta.skills.size(), d.meta.skills.size() > 8 and Meta.points_free(d.meta, d.level) < 2.0)
 	ok("the page always shows what a new page would", same)
+
+
+## A rank costs what the button says, and counts at once: on the card, in the siege being fought and in the next one.
+func _ranking() -> void:
+	var name := "Firebolt"
+	d.embers = 1e6
+	d.meta.shards = 1e4
+	c.show_card(name)
+	var cost: Dictionary = Meta.rank_cost(name, 2.0)
+	var had := [d.embers, d.meta.shards]
+	await press("Rank 2 for")
+	ok("the price on the button is taken", d.embers == had[0] - cost.embers and d.meta.shards == had[1] - cost.shards)
+	ok("the page shows the new rank, and offers the next", button("Rank 3 for", c.pop) != null)
+	ok("the running siege and the next one have the rank", [play.s, c.next, play.new_siege()].all(func(s): return Fx.rank_in(s, name) == 2.0))
+	c.pop.close()

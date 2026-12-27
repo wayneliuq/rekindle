@@ -39,7 +39,31 @@ func fell(boss := "", wave := 30.0) -> Dictionary:
 	return play.ended
 
 
+## Both sides of the plugins leave files for each other: the same names, and the same words in them.
+func plugins() -> void:
+	var swift := FileAccess.get_file_as_string("res://ios/plugins/store/store.swift")
+	var says := RegEx.create_from_string("says: \\[String: Any\\] = (.*)")
+	var ours := FileAccess.get_file_as_string("res://play/store.gd")
+	var asked := named(ours, "says\\.get\\(\"(\\w+)\"") + named(ours, "says\\.(end)\\b")
+	var given := named(says.search(swift).get_string(1), "\"(\\w+)\":")
+	ok("the App Store's side says all the game asks for %s" % [asked], asked.size() > 5 and asked.all(func(k): return given.has(k)))
+	var wishes := named(ours + FileAccess.get_file_as_string("res://menus/unlock_page.gd"), "\\bask\\(\"(\\w+)\"\\)") + ["buy", "restore"]
+	ok("and knows every wish %s" % [wishes], wishes.size() > 3 and wishes.all(func(w): return "case \"%s\":" % w in swift))
+	ok("a wish has a number", "ask[\"do\"]" in swift and "ask[\"n\"]" in swift)
+	var ends := named(swift, "(?:return|\\?|:) \"(\\w+)\"").filter(func(x): return x != "bought" and x != "restored")
+	ok("the page has words for every way a wish can end %s" % [ends], ends.size() > 2 and ends.all(func(x): return UnlockPage.SAY.has(x)))
+	ok("in the same files",
+		"rekindle-store-\\(name).json" in swift and [Store.ASK, Store.IN].all(func(k): return "\"%s\"" % k.trim_prefix("rekindle-store-") in swift))
+	var mm := FileAccess.get_file_as_string("res://ios/plugins/cloud/cloud.mm")
+	ok("iCloud's side too", [Cloud.OUT, Cloud.IN].all(func(k): return "@\"%s.json\"" % k in mm))
+
+
+func named(text: String, pattern: String) -> Array:
+	return RegEx.create_from_string(pattern).search_all(text).map(func(m): return m.get_string(1))
+
+
 func go() -> void:
+	plugins()
 	await start_calm()
 	castle.close()
 	play.sheet.close()

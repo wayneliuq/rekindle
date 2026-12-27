@@ -13,6 +13,7 @@ const NO_AIM := {
 
 func go() -> void:
 	compiles()
+	exported()
 	Art.boot()
 	manifests()
 	pieces()
@@ -26,6 +27,21 @@ func go() -> void:
 func compiles() -> void:
 	var all := files("res://", ".gd")
 	none("every script compiles", all.filter(func(f): return not (load(f) as GDScript).can_instantiate()), all.size())
+
+
+## The app has every file these tests load: only they stay out of it, and files the code reads as text are named in the export.
+func exported() -> void:
+	var preset := ConfigFile.new()
+	preset.load("res://export_presets.cfg")
+	ok("only the tests stay out of the app", preset.get_value("preset.0", "export_filter") == "all_resources"
+		and preset.get_value("preset.0", "exclude_filter") == "tests/*")
+	var with: PackedStringArray = preset.get_value("preset.0", "include_filter").split(", ")
+	var find := RegEx.create_from_string("get_file_as_string\\([^#\\n]*\"[^\"\\n]*(\\.\\w+)\"")
+	var read := []
+	for folder in ["res://rules", "res://play", "res://menus"]:
+		for file in files(folder, ".gd"):
+			for m in find.search_all(FileAccess.get_file_as_string(file)): read.append(m.get_string(1))
+	none("every kind of file the code reads as text is in the app", read.filter(func(kind): return not with.has("*" + kind)), read.size())
 
 
 ## Says which of these are missing.
