@@ -4,8 +4,8 @@ class_name Aim
 ## How a spell is aimed when dragged onto the map (every card is played by drag and drop):
 ## 'area' = a circle you drop on the field (it hits every enemy inside; the card's N sets the circle's size and Focus),
 ## 'enemy' = drop on one enemy, 'map' = drop anywhere (whole map, the walls, or no target).
-static func spell_aim(name: String) -> String:
-	var fx = Cards.FX.get(name)
+static func spell_aim(s: Dictionary, name: String) -> String:
+	var fx := Fx.of(s, name)
 	if fx.get("k") != "spell":
 		return "map"
 	return "area" if fx.get("front") or fx.get("nearest") or fx.get("rain", {}).get("front") else ("enemy" if fx.get("toughest") else "map")
@@ -16,11 +16,15 @@ static func area_n(fx: Dictionary) -> float:
 	return fx.get("front", fx.get("nearest", fx.get("rain", {}).get("front", 0.0)))
 
 
+static func radius(n: float, wide: bool) -> float:
+	return (Num.N.aimR0 + Num.N.aimPer * n) * (Imbue.WIDE if wide else 1.0)
+
+
 ## An area spell's radius in map units (the field is 60 wide): bigger N, bigger circle.
 static func aim_radius(s: Dictionary, name: String) -> float:
 	var fx := Fx.of(s, name)
 	if fx.get("k") != "spell": return 0.0
-	return (Num.N.aimR0 + Num.N.aimPer * area_n(fx)) * (Imbue.WIDE if Imbue.has(Imbue.now(name), "wide") else 1.0)
+	return radius(area_n(fx), Imbue.has(Imbue.now(name), "wide"))
 
 
 ## Where the bot and autoplay drop an area spell: the enemy position (among the 12 nearest the walls) with the most

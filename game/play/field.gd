@@ -488,7 +488,7 @@ func _draw_aim() -> void:
 	var at = spot(aim.at)
 	if at == null: return
 	var hit: Array = []
-	match Aim.spell_aim(aim.name):
+	match Aim.spell_aim(s, aim.name):
 		"area":
 			var r: float = aimed(func(): return Aim.aim_radius(s, aim.name))
 			oval(air, placed(at), reach(r), Color(AIM, 0.14))
@@ -498,7 +498,7 @@ func _draw_aim() -> void:
 			var e = Lane.enemy_at(s, at)
 			if e: hit = [e]
 		_: air.draw_rect(Rect2(2, 2, 256, 330), Color(AIM, 0.55), false, 1.6)
-	aim.count = hit.size() if Aim.spell_aim(aim.name) != "map" else Lane.live(s).size()
+	aim.count = hit.size() if Aim.spell_aim(s, aim.name) != "map" else Lane.live(s).size()
 	for e in hit:
 		var m = foes.seen.get(e.id)
 		if m: oval(air, m.at, Vector2(12, 7.4), AIM, 1.0)

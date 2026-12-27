@@ -1,10 +1,6 @@
 class_name Spells
 ## Casting a spell, and every word a spell can have.
 
-## What a spell keeps of its fields when only its damage, statuses and repairs count.
-const HITS := ["k", "front", "all", "nearest", "toughest", "nearWalls", "everyone", "twoToughest", "dmg", "on", "vsSoaked", "perStack", "perAff", "rain", "burningOnly", "soakedOnly",
-	"vsBurning", "repair", "perCast", "perGrow"]
-
 
 ## Spell damage from the chain (1 = as written on the card).
 static func spell_power(s: Dictionary) -> float:
@@ -96,11 +92,12 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	var linked: bool = s.chain >= 1.0
 	var kills: float = s.kills
 	var was := Hurt.source(s, "spell:" + c.name, c.name, 0.0, { "aim": aim, "pick": pick, "pad": pad })
-	if fx.get("delve"): fx = Frost.delved(s, fx, aim)
+	fx = _delved(s, fx, aim)
 	cast_spell(s, c, fx, paid, pow_)
+	var what := J.lay([{ "name": c.name, "pow": pow_, "fx": fx, "x": c.get("x", paid), "rips": s.cast.get("rips", 0.0), "imb": c.get("imb") }])
 	_cast_again(s, c, fx, paid, pow_, aim, first)
-	HeroFights.spell(s, c.name, pow_)
-	_rung(s, c, fx, pow_, aim)
+	HeroFights.spell(s, what)
+	_rung(s, what, aim)
 	Hurt.source(s, "other")
 	c.held = 0.0
 	if linked and s.chainDrawW != s.wave:  # once a wave
@@ -126,6 +123,14 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	s.cast = was
 
 
+## What a spell does with the Affinity it spends now; a fused one for each of its halves.
+static func _delved(s: Dictionary, fx: Dictionary, aim) -> Dictionary:
+	if fx.get("both") == null: return Frost.delved(s, fx, aim)
+	var halves := {}
+	for name in fx.both: halves[name] = Frost.delved(s, Fx.of(s, name), aim)
+	return fx.merged({ "halves": halves })
+
+
 ## Spell Echo, Echoing Conch and Clockwork Relay cast the first spell of each wave again.
 static func _cast_again(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, first: bool) -> void:
 	if s.sk.get("Spell Echo") and s.echoWave != s.wave:
@@ -140,12 +145,12 @@ static func _cast_again(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 
 
 ## What casting a spell sets off: a Long Echo that waits for an aimed one, Full Circle, and Bell Ropes.
-static func _rung(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, aim) -> void:
-	if fx.get("echoNext"): s.echoNext = fx.echoNext
-	elif s.echoNext and Aim.spell_aim(c.name) == "area":
-		var at = aim if aim != null else Aim.auto_aim(s, Aim.aim_radius(s, c.name))
+static func _rung(s: Dictionary, what: Dictionary, aim) -> void:
+	if what.fx.get("echoNext"): s.echoNext = what.fx.echoNext
+	elif s.echoNext and Aim.spell_aim(s, what.name) == "area":
+		var at = aim if aim != null else Aim.auto_aim(s, Aim.aim_radius(s, what.name))
 		if at != null:
-			for k in int(s.echoNext): s.later.append({ "t": s.t + 5.0 * (k + 1.0), "name": c.name, "pow": pow_, "at": { "x": at.x, "y": at.y } })
+			for k in int(s.echoNext): s.later.append(what.merged({ "t": s.t + 5.0 * (k + 1.0), "at": { "x": at.x, "y": at.y } }))
 			s.echoNext = 0.0
 	var mend := Fx.last_sum(s, "spellRepair")
 	if mend: Hurt.repair(s, mend)
@@ -159,25 +164,45 @@ static func _rung(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, aim
 
 
 ## Cast a card's spell as a side effect (a fused turret, Trap or equip, Clockwork Relay): its own Chain, no Affinity, draws and mana
-## rounded down. Without `util` only its damage, statuses and repairs.
+## rounded down. Without `util` it only lands (see again()).
 static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util := true, aim = null, paid = null) -> void:
 	var f0 := Fx.of(s, name)
 	if f0.get("k") != "spell": return
+	if not util: return again(s, J.lay([{ "name": name, "pow": Fx.card_pow(s, name) * mul, "fx": f0, "x": paid }]), uid, aim)
 	var c: Dictionary = { "uid": uid, "name": name, "disc": 0.0, "vanish": true }
 	if paid != null: c.x = paid
 	var chain: float = s.chain
 	var was := Hurt.source(s, "spell:" + name, name, 0.0, { "aim": aim })
-	var fx: Dictionary = chosen(s, c, f0)
-	fx = fx.duplicate()
-	if util:
-		for k in ["fuse", "fallow", "rot", "spare", "once", "discardAfter", "drawIfHits", "spendAff"]: fx.erase(k)
-		for k in ["draw", "mana"]: if fx.get(k): fx[k] = floorf(fx[k] * minf(1.0, mul))
-	else:
-		for k in fx.keys(): if k not in HITS: fx.erase(k)
+	var fx: Dictionary = chosen(s, c, f0).duplicate()
+	for k in ["fuse", "fallow", "rot", "spare", "once", "discardAfter", "drawIfHits", "spendAff"]: fx.erase(k)
+	for k in ["draw", "mana"]: if fx.get(k): fx[k] = floorf(fx[k] * minf(1.0, mul))
 	s.chain = 0.0
 	cast_spell(s, c, fx, paid if paid != null else Fx.cost_n(s, name), Fx.card_pow(s, name) * mul)
 	s.chain = chain
 	s.cast = was
+
+
+## A spell lands once more, as an echo or by a hero or a shot: it hits, stays on the ground and repairs, and does nothing else its card
+## says. `what`: its "name", "pow" and "fx", and of the cast it repeats the mana "x", the growth "rips" and the imbue "imb".
+static func again(s: Dictionary, what: Dictionary, uid: float, aim = null) -> void:
+	var chain: float = s.chain
+	var was := Hurt.source(s, "spell:" + what.name, what.name, 0.0, { "aim": aim })
+	var from: int = s.fx.size()
+	var c := J.lay([{ "uid": uid, "name": what.name, "disc": 0.0, "vanish": true, "x": what.get("x"), "rips": what.get("rips"), "imb": what.get("imb") }])
+	s.chain = 0.0
+	_cast_spell(s, c, what.fx, what.get("x", Fx.cost_n(s, what.name)), what.pow, true)
+	Hurt.lands(s, from)
+	s.chain = chain
+	s.cast = was
+
+
+## The power a card is played with: its own, times Stoke, Blaze, the waves it ripened and what a Recall, an imbue or a Fuse gave it.
+static func play_pow(s: Dictionary, c: Dictionary, stoke := 1.0, blaze := 1.0) -> float:
+	var ripe: float = 1.0 + Num.N.ripePer * c.get("rip", 0.0) if Piles.ripens(s, c) else 1.0
+	c.rip = 0.0
+	c.pow = Fx.card_pow(s, c.name) * stoke * blaze * ripe * c.get("boost", 1.0) * c.get("fpow", 1.0) * Frost.deep(s, c)
+	if not c.get("vanish"): c.erase("boost")
+	return c.pow
 
 
 ## Reflex: a card in hand answers its trigger, free. Each card does so once a wave.
@@ -197,9 +222,8 @@ static func reflex(s: Dictionary, on: String, pad := -1.0) -> bool:
 	noteplay(s, c.name, "spell", 0.0)
 	var was := Hurt.source(s, "other")
 	s.fx.append({ "e": "say", "title": c.name, "text": "Cast for free" })
-	c.pow = Fx.card_pow(s, c.name)
 	c.disc = 0.0
-	resolve_spell(s, c, fx, 0.0, c.pow, null, {}, pad)
+	resolve_spell(s, c, fx, 0.0, play_pow(s, c), null, {}, pad)
 	Mana.affinity_for(s, c.name)
 	s.cast = was
 	return true
@@ -222,18 +246,12 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 	Hurt.lands(s, from)
 
 
-static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float) -> void:
-	if fx.get("both") != null:  # fused: spell + spell
-		var whole: Dictionary = s.cast
-		for name in fx.both:
-			var half := Fx.of(s, name)
-			s.cast = s.cast.merged({ "src": "spell:" + name, "card": name }, true)
-			cast_spell(s, J.mix([c, { "name": name }]), Frost.delved(s, half, s.cast.aim) if half.get("delve") else half, paid, pow_ / Fx.card_pow(s, c.name) * Fx.card_pow(s, name))
-		s.cast = whole
-		return
+## With `lands` it does no more than again() says.
+static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, lands := false) -> void:
+	if fx.get("both") != null: return _cast_both(s, c, fx, paid, pow_, lands)
 	fx = _as_cast(s, c, fx)
 	var n: float = Aim.area_n(fx)
-	var r: float = (Num.N.aimR0 + Num.N.aimPer * n) * (Imbue.WIDE if Imbue.has(c, "wide") else 1.0)
+	var r: float = s.cast.get("r", Aim.radius(n, Imbue.has(c, "wide")))
 	var at = null
 	if n:
 		at = s.cast.aim if s.cast.aim != null else Aim.auto_aim(s, r)
@@ -245,12 +263,16 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 		for e in Lane.alive(s):
 			if Lane.under(s, e) and (fx.get("all") or (at != null and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= r)): Lane.surface(s, e)
 	var sp: float = spell_power(s) * pow_ * s.eff.spellDmg
-	var targets := _spell_hits(s, c, fx, paid, pow_, sp, at, r, one)
+	var targets := _spell_hits(s, c, fx, paid, pow_, sp, at, r, one, lands)
+	_stays(s, c, fx, paid, pow_, sp, at, r)
+	if lands:
+		_repair(s, fx, pow_)
+		return
 	Frost.cast(s, c, fx, targets)
 	if fx.get("stoke"):
 		s.stoke = 1.0
 		Fire.stoke(s)
-	words(s, c, fx, pow_, sp, at, r)
+	words(s, c, fx, pow_)
 	_cast_on_board(s, fx, pow_)
 	_cast_on_hand(s, fx)
 	_cast_pays(s, c, fx, pow_, targets.size())
@@ -268,6 +290,29 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 		s.heroBoost = fx.heroBoost[0] * spell_power(s)
 		s.heroBoostUntil = s.t + fx.heroBoost[1]
 	if fx.get("gainAff"): Mana.gain_affinity(s, fx.gainAff)
+
+
+## A fused spell casts its halves, one after the other, on the same circle.
+static func _cast_both(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, lands: bool) -> void:
+	var whole: Dictionary = s.cast
+	var r := Aim.radius(Aim.area_n(fx), Imbue.has(c, "wide"))
+	for name in fx.both:
+		var from: int = s.fx.size()
+		s.cast = s.cast.merged({ "src": "spell:" + name, "card": name, "r": r }, true)
+		_cast_spell(s, J.mix([c, { "name": name }]), fx.get("halves", {}).get(name, Fx.of(s, name)), paid, pow_ / Fx.card_pow(s, c.name) * Fx.card_pow(s, name), lands)
+		Hurt.lands(s, from)
+	whole.rips = s.cast.get("rips", 0.0)
+	s.cast = whole
+
+
+## What stays where a spell landed: a match or a line of fire that waits, and what rains on.
+static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float) -> void:
+	var oath := Fx.oath(s)
+	var n := Aim.area_n(fx)
+	if fx.get("match") != null and at != null:
+		var lit: Dictionary = fx["match"]
+		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": s.wave, "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
+	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "w": Lane.own_wave(s), "on": Fx.pow_on(fx.line, pow_), "uid": c.uid })
 	# an aimed damage spell keeps hitting its circle for N.lingerS seconds at N.linger of its hit a second
 	if fx.get("dmg") and at != null and fx.get("rain") == null:
 		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + Num.N.lingerS * oath, "dps": fx.dmg * Num.N.linger, "front": n, "at": at, "r": r })
@@ -295,7 +340,7 @@ static func _as_cast(s: Dictionary, c: Dictionary, fx: Dictionary) -> Dictionary
 
 
 ## Who a spell hits, and the hits. Returns the enemies.
-static func _spell_hits(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float, one) -> Array:
+static func _spell_hits(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float, one, lands: bool) -> Array:
 	var targets := []
 	if fx.get("all"): targets = Lane.live(s)
 	elif Aim.area_n(fx) and fx.get("rain") == null: targets = Lane.in_area(s, at, r) if at != null else []
@@ -312,11 +357,12 @@ static func _spell_hits(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 	# Focus: a spell with fewer enemies in its circle than its N puts the missing hits on the front one
 	var focus: float = maxf(1.0, fx.front - in_circle + 1.0) if fx.get("front") and in_circle else 1.0
 	# Ripe Reckoning: damage for every Ripen stack on the cards in hand, which then lose it (rank 3: keep half)
-	var rips := 0.0
-	if fx.get("perRip"):
+	var rips: float = c.get("rips", 0.0)
+	if fx.get("perRip") and not c.has("rips"):
 		for h in s.hand:
 			rips += h.get("rip", 0.0)
-			h.rip = floorf(h.get("rip", 0.0) * fx.keepRip) if fx.get("keepRip") else 0.0
+			if not lands: h.rip = floorf(h.get("rip", 0.0) * fx.keepRip) if fx.get("keepRip") else 0.0
+		s.cast.rips = rips
 	if targets: s.fx.append({ "e": "cast", "name": c.name, "ids": targets.map(func(e): return e.id) })
 	for e in targets:
 		var here: float = focus if is_same(e, targets[0]) else 1.0
@@ -390,9 +436,13 @@ static func _cast_on_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: fl
 			s.hero.homeUntil = -1.0
 			s.fx.append({ "e": "hero", "what": "back" })
 	if fx.get("swellOnPlay"): Mana.swell(s)
-	if fx.get("repair"):
-		var dragged: float = Lane.live(s).filter(func(e): return Hurt.stacks(s, e, "drag") > 0.0).size()
-		Hurt.repair(s, (fx.repair + fx.get("repairPerDrag", 0.0) * dragged) * pow_, fx.get("repairShield", false))
+	_repair(s, fx, pow_)
+
+
+static func _repair(s: Dictionary, fx: Dictionary, pow_: float) -> void:
+	if not fx.get("repair"): return
+	var dragged: float = Lane.live(s).filter(func(e): return Hurt.stacks(s, e, "drag") > 0.0).size()
+	Hurt.repair(s, (fx.repair + fx.get("repairPerDrag", 0.0) * dragged) * pow_, fx.get("repairShield", false))
 
 
 static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:
@@ -424,16 +474,12 @@ static func _cast_copies(s: Dictionary, fx: Dictionary) -> void:
 		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), twin)
 
 
-## The words that do more than hit: lasting spells, what waits on the road, searches, Traps, Vent, Hedge, Fuse.
-static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, sp: float, at, r: float) -> void:
+## The words that do more than hit: lasting spells, searches, Traps, Vent, Hedge, Fuse.
+static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> void:
 	if fx.get("field") != null:
 		set_lasting(s, c.name, Lane.own_wave(s), Lane.own_wave(s) + fx.get("fieldW", Num.N.fieldWaves) - 1.0, c.uid, pow_)
 		Ledger.note(s.led, "field")
 	if fx.get("next") != null: set_lasting(s, c.name, s.wave + 1.0, s.wave + fx.next.waves, c.uid, pow_)
-	if fx.get("match") != null and at != null:
-		var lit: Dictionary = fx["match"]
-		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": s.wave, "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
-	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "w": Lane.own_wave(s), "on": Fx.pow_on(fx.line, pow_), "uid": c.uid })
 	if fx.get("shield"): s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.shield * pow_)
 	if fx.get("seek") != null and not Fx.once_used(s, c.name): _seek(s, c, fx)
 	if fx.get("recall") and not Fx.once_used(s, c.name): _recall(s, c, fx)
@@ -605,14 +651,12 @@ static func rise(s: Dictionary) -> bool:
 		if i < 0.0:
 			continue
 		var c: Dictionary = pile.pop_at(int(i))
-		var pow_: float = Fx.card_pow(s, c.name)
 		s.risen = true
 		s.fort.hp = 0.0
 		c.disc = 0.0
-		c.pow = pow_
 		s.fx.append({ "e": "say", "title": c.name, "text": "The fortress rises again!" })
 		noteplay(s, c.name, "spell", 0.0)
-		resolve_spell(s, c, Fx.of(s, c.name), 0.0, pow_, null)
+		resolve_spell(s, c, Fx.of(s, c.name), 0.0, play_pow(s, c), null)
 		return s.fort.hp > 0.0
 	return false
 

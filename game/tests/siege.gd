@@ -14,6 +14,9 @@ func go() -> void:
 	pulses()
 	stoked_rain()
 	resisted()
+	echoes()
+	circles()
+	free_casts()
 	skipped()
 	gifts()
 	discounts()
@@ -214,6 +217,82 @@ func resisted() -> void:
 			run(s, 2.0)
 			return STAND - e.hp
 		ok("%s: a boss of Vulkrave resists all of it" % card, near(took.call(1.0), took.call(0.0) * Num.N.realmResist))
+
+
+## A spell that lands again does all the damage it did the first time, whatever makes that damage, and nothing else.
+func echoes() -> void:
+	for rank in [1.0, 3.0]:
+		for card in Cards.CARD.keys() + ["Tidal Volley + Avalanche · Welding Rig", "Rockfall + Tidal Volley · Welding Rig"]:
+			var s := bench({ "ranks": _ranks(rank) })
+			if Fusion.is_fused(card): Fusion.learn_fusion(s, card)
+			if Fx.of(s, card).get("k") != "spell" or Aim.spell_aim(s, card) != "area" or Fx.of(s, card).get("fuse"): continue
+			var foes := standing(s, 40.0, 4)
+			s.aff = 20.0
+			s.affEl = "Water"
+			s.hand = [Fx.inst(s, card), J.mix([Fx.inst(s, "Oak Seed"), { "rip": 3.0, "ripen": true }])]
+			s.mana = 8.0
+			s.echoNext = 1.0
+			s.t = 1000.0
+			CardPlay.play(s, 0, -1.0, Lane.ep(s, foes[0]))
+			var hits := func(of_: Dictionary) -> float: return of_.fx.reduce(func(sum, ev): return sum + (ev.all if ev.e == "hit" else 0.0), 0.0)
+			var first: float = hits.call(s)
+			var stays := [s.rains.size(), s.matches.size(), s.fires.size()]
+			if not ok("%s will land again" % card, s.later.size() == 1): continue
+			for e in foes:
+				e.y = e.stay
+				for st in e.st: e.st[st] = []
+			var had := [s.hand.size(), s.mana, s.deck.size(), s.later[0].duplicate(true)]
+			s.aff = 20.0  # as it was when the spell landed
+			for part in Fx.of(s, card).get("both", [card]): for d in Fx.of(s, part).get("delve", []).slice(0, 1): s.aff -= d.n
+			s.fx = []
+			s.rains = []
+			s.matches = []
+			s.fires = []
+			s = _reloaded(s)
+			foes = s.enemies
+			s.later[0].t = s.t
+			Lasting.echoes(s)
+			ok("%s, rank %d: again %d damage, first %d" % [card, rank, hits.call(s), first], near(hits.call(s), first, 0.02) or hits.call(s) > first and Fx.of(s, card).get("perCast"))
+			ok("  and as much stays on the ground", [s.rains.size(), s.matches.size(), s.fires.size()] == stays)
+			ok("  and the hand, the mana and the deck are left alone", [s.hand.size(), s.mana, s.deck.size()] == had.slice(0, 3) and s.later.is_empty())
+
+
+func _reloaded(s: Dictionary) -> Dictionary: return SiegeSave.read(SiegeSave.write(s))
+
+
+## The circle a spell is aimed with holds everyone it hits, also at the rank and for the half that has a smaller one.
+func circles() -> void:
+	for rank in [1.0, 3.0]:
+		for card in Cards.CARD.keys() + ["Thornburst + Flame Wave · Welding Rig"]:
+			var s := bench({ "ranks": _ranks(rank) })
+			if Fusion.is_fused(card): Fusion.learn_fusion(s, card)
+			var fx := Fx.of(s, card)
+			if fx.get("k") != "spell" or not fx.get("dmg") or fx.get("fuse") or fx.get("once"): continue
+			var foes := standing(s, 40.0, 40)
+			for i in foes.size():
+				foes[i].y = 10.0 + i * 2.0
+				foes[i].stay = foes[i].y
+			var at := Lane.ep(s, foes[15])
+			s.hand = [Fx.inst(s, card)]
+			s.mana = 9.0
+			var inside := Lane.in_area(s, at, Aim.aim_radius(s, card)).size()
+			CardPlay.play(s, 0, -1.0, at)
+			var hit := foes.filter(func(e): return e.hp < STAND).size()
+			if Aim.spell_aim(s, card) == "area" and not fx.get("everyone") and not Fusion.is_fused(card):
+				ok("%s, rank %d: the circle shows %d, %d are hit" % [card, rank, inside, hit], hit == inside)
+			elif Fusion.is_fused(card): ok("%s: the circle shows %d, %d are hit" % [card, inside, hit], hit >= inside)
+			else: ok("%s, rank %d: no circle to aim (%d hit)" % [card, rank, hit], Aim.aim_radius(s, card) == Aim.radius(0.0, false) or fx.get("everyone") != null)
+
+
+## A card that is cast for free has all the strength it would have had when played.
+func free_casts() -> void:
+	var shield := func(free: bool) -> float:
+		var s := bench()
+		s.hand = [J.mix([Fx.inst(s, "Breakwater"), { "fpow": 3.0, "boost": 1.5 }])]
+		if free: Spells.reflex(s, "walls")
+		else: CardPlay.play(s, 0)
+		return s.fort.shield
+	ok("a Reflex has the strength of the card (%d, %d)" % [shield.call(true), shield.call(false)], shield.call(true) == shield.call(false) and shield.call(true) > 0.0)
 
 
 # ---------- the start ----------

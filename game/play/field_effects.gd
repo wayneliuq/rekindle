@@ -59,7 +59,7 @@ func happen(ev: Dictionary) -> void:
 			if trap != null: f.pads.traps.get_or_add(trap.uid, { "on": true, "t": 0.0, "at": -9.0 }).at = f.now
 		"hit": f.foes.hurt(ev)
 		"kill": _falls(ev)
-		"spell": if Fx.target_kind(ev.name) == "none" and Aim.spell_aim(ev.name) == "map": _everywhere(ev.name)
+		"spell": if Fx.target_kind(ev.name) == "none" and Aim.spell_aim(s, ev.name) == "map": _everywhere(ev.name)
 		"aim": _comes_down(ev)
 		"swell": marks.append({ "kind": "swell", "t": 0.0, "life": 1.1 })
 		"hero": _hero_does(ev)

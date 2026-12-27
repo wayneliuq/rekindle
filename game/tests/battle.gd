@@ -304,7 +304,7 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 		s.hand = [Fx.inst(s, name)]
 		s.mana = 20.0
 		var aim: Variant = null
-		if Aim.spell_aim(name) != "map": aim = Lane.ep(s, foes[2])
+		if Aim.spell_aim(s, name) != "map": aim = Lane.ep(s, foes[2])
 		CardPlay.play(s, 0, -1.0, aim)
 	var gone := {}
 	var hurt := {}

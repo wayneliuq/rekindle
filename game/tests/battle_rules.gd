@@ -343,7 +343,7 @@ func bought_heroes() -> void:
 	ok("the bell reaches all around and gives Drag", foes.all(func(e): return Hurt.stacks(s, e, "drag") > 0.0))
 	was = foes[0].hp
 	s.cast.aim = { "x": 0.5, "y": 95.0 }
-	HeroFights.spell(s, "Riptide", 1.0)
+	HeroFights.spell(s, { "name": "Riptide", "pow": 1.0 })
 	ok("an aimed spell lands around Vesper too", foes[0].hp < was and s.hero.done == 1.0)
 	ok("Resonance keeps the Chain once a wave", HeroFights.keeps_chain(s) and not HeroFights.keeps_chain(s))
 

@@ -151,7 +151,7 @@ static func fits(s: Dictionary, name: String, id: String) -> bool:
 		"cheap":
 			var cost = Cards.ranked_cost(name, Fx.rank_in(s, name))
 			return cost is float and cost >= 2.0
-		"wide": return Aim.spell_aim(name) == "area"
+		"wide": return Aim.spell_aim(s, name) == "area"
 	return true
 
 

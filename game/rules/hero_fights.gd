@@ -214,7 +214,7 @@ static func vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void
 	if not h.get("ninth") and h.get("last") and Heroes.has(s, "vesper", 5):  # The Ninth Bell
 		if foes.any(func(e): return e.get("boss") and Lane.near(s, e, TOLL)):
 			h.ninth = true
-			for it in h.last.duplicate(): _ring(s, it[0], it[1], true)
+			for it in h.last.duplicate(): _ring(s, it[2] if it.size() > 2 else { "name": it[0], "pow": it[1] }, 1.0, true)
 			s.fx.append({ "e": "say", "title": "The Ninth Bell", "text": "Your last 3 aimed spells land around Vesper" })
 	if h.swing < Heroes.SWING.vesper: return
 	var hit := foes.filter(func(e): return Lane.near(s, e, TOLL + g.reach * Heroes.WIDER))
@@ -229,33 +229,37 @@ static func vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void
 
 
 ## You cast a spell: Vesper counts it, and an aimed one lands around Vesper too.
-static func spell(s: Dictionary, name: String, pow_: float) -> void:
+static func spell(s: Dictionary, what: Dictionary) -> void:
 	if not s.hero.on: return
 	Heroes.did(s, "vesper")
 	if s.heroId != "vesper": return
 	var h: Dictionary = s.hero
 	h.told = h.get("told", 0.0) + 1.0
-	if Aim.spell_aim(name) != "area": return
-	h.last = (J.dflt(h, "last", []) + [[name, pow_]]).slice(-3)
+	if Aim.spell_aim(s, what.name) != "area": return
+	h.last = (J.dflt(h, "last", []) + [[what.name, what.pow, what]]).slice(-3)
 	if not Heroes.here(s): return
 	var full: bool = fmod(h.told, 5.0) == 0.0 and Heroes.has(s, "vesper", 4)
-	_ring(s, name, pow_ * (1.0 if full else ECHO), Heroes.has(s, "vesper", 3))
+	_ring(s, what, 1.0 if full else ECHO, Heroes.has(s, "vesper", 3))
 
 
-static func _ring(s: Dictionary, name: String, pow_: float, statuses: bool) -> void:
-	var fx: Dictionary = Fx.of(s, name)
-	var only := { "k": "spell" }
-	for k in ["front", "nearest", "dmg", "vsSoaked", "perStack", "perAff", "perGrow", "rain", "vsBurning"]:
-		if fx.has(k): only[k] = fx[k]
-	if statuses and fx.has("on"): only.on = fx.on
-	if fx.has("rain") and not statuses: only.rain = J.lay([fx.rain, { "soak": null }])
-	var was := Hurt.source(s, "spell:" + name, name, 0.0, { "aim": { "x": s.hero.x, "y": s.hero.y } })
-	var chain: float = s.chain
-	s.chain = 0.0
-	Spells.cast_spell(s, { "uid": -0.9, "name": name, "disc": 0.0, "vanish": true }, only, Fx.cost_n(s, name), pow_)
-	s.cast = was
-	s.chain = chain
+static func _ring(s: Dictionary, what: Dictionary, x: float, statuses: bool) -> void:
+	var fx: Dictionary = what.get("fx", Fx.of(s, what.name))
+	var around := _around(fx, statuses)
+	if fx.get("both") != null:
+		around.halves = {}
+		for name in fx.both: around.halves[name] = _around(fx.get("halves", {}).get(name, Fx.of(s, name)), statuses)
+	Spells.again(s, what.merged({ "fx": around, "pow": what.pow * x }, true), -0.9, { "x": s.hero.x, "y": s.hero.y })
 	s.fx.append({ "e": "hero", "what": "sweep" })
+
+
+## Of a spell, what lands in its circle.
+static func _around(fx: Dictionary, statuses: bool) -> Dictionary:
+	if fx.get("both") == null and not Aim.area_n(fx): return { "k": "spell" }
+	var out := J.lay([fx, { "everyone": null, "unburrow": null, "match": null, "line": null, "repair": null }])
+	if statuses: return out
+	out.erase("on")
+	if fx.get("rain") != null: out.rain = J.lay([fx.rain, { "soak": null }])
+	return out
 
 
 ## Resonance: once a wave, a spell that would break the Chain doesn't.

@@ -186,7 +186,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
 	if fx.get("field"): out.append(_chip("timer", J.s(J.nn(fx.get("fieldW"), Num.N.fieldWaves))))
-	if Aim.spell_aim(name) == "area": out.append(_chip("range", "%.1f" % (Aim.aim_radius(s, name) / Num.N.rangeUnit)))
+	if Aim.spell_aim(s, name) == "area": out.append(_chip("range", "%.1f" % (Aim.aim_radius(s, name) / Num.N.rangeUnit)))
 	return out.slice(0, 2) + _statuses(Show.spell_on(s, name))
 
 

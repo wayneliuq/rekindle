@@ -63,8 +63,7 @@ static func echoes(s: Dictionary) -> void:
 	if not s.later: return
 	for it in s.later.filter(func(x): return x.t <= s.t):
 		s.later.erase(it)
-		var fx: Dictionary = Fx.of(s, it.name)
-		Spells.small_cast(s, it.name, it.pow / Fx.card_pow(s, it.name), -0.8, fx.has("match") or fx.has("line"), it.at)
+		Spells.again(s, { "fx": Fx.of(s, it.name) }.merged(it, true), -0.8, it.at)
 
 
 ## Fused turrets and Traps cast their spell once a wave, when there is a crowd or a boss to hit (or the last of the wave).

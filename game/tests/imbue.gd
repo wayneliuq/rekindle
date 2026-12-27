@@ -115,7 +115,6 @@ func turrets() -> void:
 	var says: Array = Words.chips(s, "Archer Loft", -1.0, s.hand[0])
 	CardPlay.play(s, 0, at)
 	ok("2 levels higher, on top of the skip's own", s.slots[at].lvl == 3.0 + Num.N.aheadLevel)
-	s.slots[at].lvl = 3.0
 	ok("the numbers on the card are those on the map (%s)" % says[0].t, says[0].t == Words.chips(s, "Archer Loft", at)[0].t)
 	s = with("Archer Loft", ["far"])
 	var before: float = Reach.reach_of(s, "Archer Loft")

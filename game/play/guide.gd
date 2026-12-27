@@ -279,7 +279,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 	var s := _s()
 	var field: Field = play.field
 	var cards: Array = play.hand.cards.duplicate()
-	if kind == "Spell": cards = cards.filter(func(c): return Aim.spell_aim(c.name) != "map") + cards.filter(func(c): return Aim.spell_aim(c.name) == "map")
+	if kind == "Spell": cards = cards.filter(func(c): return Aim.spell_aim(s, c.name) != "map") + cards.filter(func(c): return Aim.spell_aim(s, c.name) == "map")
 	for shown in cards:
 		var c = J.find(s.hand, func(x): return x.uid == shown.uid)
 		if c == null or Cards.CARD[c.name].type != kind or not Piles.can_afford(s, c): continue
@@ -287,7 +287,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 		var say := words
 		if kind == "Spell":
 			if not Spells.castable(s, c) or Cards.FX[c.name].get("choose") or Cards.FX[c.name].get("fuse"): continue
-			var aim := Aim.spell_aim(c.name)
+			var aim := Aim.spell_aim(s, c.name)
 			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < 88.0 and e.y > 8.0)
 			if foes.is_empty(): return {}
 			foes.sort_custom(func(a, b): return a.y < b.y)

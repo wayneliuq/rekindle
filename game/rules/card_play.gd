@@ -58,20 +58,16 @@ static func _pay(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 	return paid
 
 
-## The power a card is played with: its own, times Stoke, Blaze, the waves it ripened and what an imbue gave. A Stoked All-in card
-## counts half its mana.
+## The power a card is played with. A Stoked All-in card counts half its mana.
 static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 	var stoked: bool = s.stoke > 0.0
 	var stoke: float = Piles.stoke_x(s) if stoked else 1.0
 	var blaze: float = 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0
-	var ripe: float = 1.0 + Num.N.ripePer * c.get("rip", 0.0) if Piles.ripens(s, c) else 1.0
-	c.rip = 0.0
-	c.pow = Fx.card_pow(s, c.name) * stoke * blaze * ripe * c.get("boost", 1.0) * c.get("fpow", 1.0) * Frost.deep(s, c)
-	if not c.get("vanish"): c.erase("boost")
+	var pow_ := Spells.play_pow(s, c, stoke, blaze)
 	if stoked: c.stoke = stoke
 	else: c.erase("stoke")
 	c.x = (paid / 2.0 if stoked else paid) if Fx.is_x(c) else 0.0
-	return c.pow
+	return pow_
 
 
 ## What waited for the next card is used up, and what this one leaves for the card after it starts to wait.
