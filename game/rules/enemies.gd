@@ -15,7 +15,7 @@ static func survey(s: Dictionary) -> Dictionary:
 		if fx.get("watchFire"): road.watches.append(on)
 		if ["moat", "bank", "barrow", "zone", "cairn"].any(func(k): return fx.get(k)): road.zones.append(on)
 		if fx.get("trench"): road.trenches.append(on)
-		if Fx.WALLS.has(f.card.name):
+		if Fx.is_wall(f.card.name):
 			var near_by := func(e): return RealmMap.gap(Lane.ep(s, e), on.p, Num.N.laneWidth) <= Num.N.rubbleReach
 			on.crowd = fx.get("sign") == "crowd" and foes.filter(near_by).size() >= Num.N.crowdAt
 			road.walls.append(on)
@@ -188,7 +188,7 @@ static func threat_of(s: Dictionary, i: float) -> float:
 
 
 static func tower_threat(name: String) -> float:
-	return Num.N.threatLow if Fx.LOW.has(name) else Num.N.threatTower
+	return Num.N.threatLow if Fx.is_low(name) else Num.N.threatTower
 
 
 ## The turret with the highest Threat within `reach` of a spot (the nearest on a tie), -1 for none.
@@ -370,7 +370,7 @@ static func heat_wave(s: Dictionary) -> void:
 		return
 	var t: Dictionary = s.slots[best]
 	Piles.to_pile(Board.lift(s, best), s.hand)
-	if Fusion.is_fused(t.card.name) and t.card.get("vanish") and not t.card.get("twin"): s.hand.append(Piles.clean(t.card))
+	if Fused.is_fused(t.card.name) and t.card.get("vanish") and not t.card.get("twin"): s.hand.append(Piles.clean(t.card))
 	s.fx.append({ "e": "say", "title": "Heat Wave", "text": t.card.name + " and its equips are back in your hand." })
 
 

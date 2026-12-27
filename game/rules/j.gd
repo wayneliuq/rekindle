@@ -22,6 +22,14 @@ static func lay(list: Array) -> Dictionary:
 	return out
 
 
+## Both lists of numbers in one, the higher one of each.
+static func higher(a: Variant, b: Variant) -> Dictionary:
+	var out: Dictionary = a.duplicate() if a != null else {}
+	if b != null:
+		for k in b: out[k] = maxf(out.get(k, 0.0), b[k])
+	return out
+
+
 ## The same list with every entry only once.
 static func once(list: Array) -> Array:
 	var out := []

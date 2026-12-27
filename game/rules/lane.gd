@@ -64,7 +64,7 @@ static func placed(s: Dictionary, i: float) -> bool:
 
 
 static func fits(s: Dictionary, name: String, pad: float) -> bool:
-	return Cards.FX.get(name, {}).get("k") != "fort" or on_path(s, pad) != Fx.is_monument(s, name)
+	return Fx.target_kind(name) != "back" or on_path(s, pad) != Fx.is_monument(s, name)
 
 
 ## The first empty pad (pads are listed best first).

@@ -138,7 +138,7 @@ static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	elif fx.get("bank"):
 		h.on = { "drag": J.rnd(2.0 * pow_), "thorns": maxf(1.0, J.rnd(Fx.gm(f.get("grow", 0.0)) * pow_)), "seeded": 1.0 }
 		h.dps = 28.0 * fp
-	elif Fx.WALLS.has(f.card.name):
+	elif Fx.is_wall(f.card.name):
 		h.dps = Num.N.wallThorns * fx.get("thornX", 1.0) * fp
 		if fx.get("wallOn"):
 			h.on = J.mix([{ "drag": J.rnd(2.0 * pow_) }, Fx.pow_on(fx.wallOn, Fx.gm(f.get("grow", 0.0)) * pow_), { "seeded": 1.0 } if fx.get("seedCross") else {}])
@@ -192,7 +192,7 @@ static func trap_reach_of(s: Dictionary, f: Dictionary) -> float:
 	var fx := Fx.of(s, f.card.name)
 	var own: float = Num.N.trapReach
 	if fx.get("moat") or fx.get("bank") or fx.get("trench"): own = reach_of(s, f.card.name)
-	elif Fx.WALLS.has(f.card.name): own = Num.N.rubbleReach
+	elif Fx.is_wall(f.card.name): own = Num.N.rubbleReach
 	elif fx.get("cairnR"): own = fx.cairnR * Num.N.rangeUnit
 	return (own + f.get("wide", 0.0) + gear_of(s, f).reach * Num.N.rangeUnit) * (Imbue.WIDE if Imbue.on_has(s, f, "broad") else 1.0)
 
@@ -208,7 +208,7 @@ static func circle_of(s: Dictionary, name: String) -> float:
 		return own
 	if fx.get("cairnR"): return (fx.cairnR + fx.get("evoReach", 0.0)) * Num.N.rangeUnit
 	if fx.get("barrow") or fx.get("mimic") or fx.get("zone"): return Num.N.trapReach + fx.get("evoReach", 0.0) * Num.N.rangeUnit
-	if Fx.WALLS.has(name): return Num.N.rubbleReach
+	if Fx.is_wall(name): return Num.N.rubbleReach
 	if Fx.bursts(fx): return Num.N.trapReach
 	if fx.get("lookout"): return look_reach(fx)
 	return fx.get("watchReach", Num.N.monReach) if fx.get("watchFire") or fx.get("mantlet") else 0.0

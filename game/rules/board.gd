@@ -50,7 +50,7 @@ static func fit_tower(s: Dictionary, t: Dictionary, c: Dictionary) -> void:
 	if c.get("grow0"):
 		t.grow = t.get("grow", 0.0) + c.grow0
 	c.erase("lv0")
-	if not Fusion.is_fused(c.name):
+	if not Fused.is_fused(c.name):
 		c.erase("grows0")
 	c.erase("grow0")
 	c.erase("lost")
@@ -387,7 +387,7 @@ static func mk_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary
 	for half in _halves(f): _set_wall(s, half, wall_add(s, half), 0.0)
 	c.erase("lv0")
 	c.erase("grow0")
-	if not Fusion.is_fused(c.name):
+	if not Fused.is_fused(c.name):
 		c.erase("grows0")
 	c.erase("lost")
 	return f

@@ -662,7 +662,7 @@ static func noteplay(s: Dictionary, name: String, k: String, paid: float) -> voi
 	Ledger.note(led, "p")
 	Ledger.note(led, "p:" + { "turret": "t", "equip": "e", "spell": "s" }.get(k, "f"))
 	Ledger.note(led, "p:" + Cards.element_of(name).to_lower())
-	if not Fusion.is_fused(name):
+	if not Fused.is_fused(name):
 		Ledger.note(led, "pc:" + name)  # the Chronicle counts printed cards
 	if Fx.costs_x(name):
 		Ledger.top(led, "mx:allin", paid)

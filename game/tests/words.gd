@@ -43,7 +43,7 @@ func say(text: String, where: String) -> void:
 	read += 1
 	ok("%s says \"it\": %s" % [where, text], _it.search(text) == null)
 	if " " in text: ok("%s: a Trap is \"active\" or \"inactive\": %s" % [where, text], _trap.search(text) == null)  # one word alone is a name in the code
-	if text.contains("·") and text != Fusion.BY:  # that one joins the names of fused cards in a save
+	if text.contains("·") and text != Fused.BY:  # that one joins the names of fused cards in a save
 		_joined[text] = true
 		ok("%s joins words with a dot: %s" % [where, text], text in JOINED)
 

@@ -194,7 +194,7 @@ static func pad_score(s: Dictionary, i: float, name: String) -> float:
 		var d := RealmMap.gap(Lane.pad_at(s, i), Lane.pad_at(s, j), Num.N.laneWidth)
 		if Fx.of(s, t.card.name).get("k") == "turret" and d <= Reach.reach_t(s, t): guns += 1.0
 		if d <= fx.get("watchReach", Num.N.monReach): near_by += 1.0
-	if Fx.WALLS.has(name):
+	if Fx.is_wall(name):
 		return guns * 100.0 + pad_cover(s, i, Num.N.rubbleReach).cover
 	if ["moat", "trench", "floodgate", "spikes", "cinderTrap", "caldera", "barrow", "mimic", "zone", "cairn"].any(func(k): return fx.get(k)):
 		return guns * 100.0 + pad_cover(s, i, Num.N.moatReach if fx.get("moat") else Num.N.trapReach).cover

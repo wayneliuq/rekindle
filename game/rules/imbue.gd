@@ -137,7 +137,7 @@ static func kind(s: Dictionary, name: String) -> String:
 ## lasts for waves or works once a wave.
 static func good(s: Dictionary, name: String) -> bool:
 	var fx = Fx.of(s, name)
-	if fx.is_empty() or Fusion.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or Words.tempers(s, name).is_empty(): return false
+	if fx.is_empty() or Fused.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or Words.tempers(s, name).is_empty(): return false
 	if fx.k == "turret": return not fx.get("sow")
 	if fx.k == "fort": return not Fx.is_monument(s, name)
 	return not ["fuse", "spent", "once", "field", "next"].any(func(k): return fx.get(k))

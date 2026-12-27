@@ -30,7 +30,9 @@ func words() -> void:
 	var least := 99
 	var over := []
 	for rank in [1.0, 2.0, 3.0]:
-		for name in Cards.CARD: s.ranks[name] = rank
+		var ranks := {}
+		for name in Cards.CARD: ranks[name] = rank
+		s.ranks = ranks
 		for name in Cards.CARD:
 			if Evo.is_form(name): continue  # never seen as a card
 			var fit := CardFace.words_fit(Words.now_text(s, name), 900.0 / CardFace.WHOLE.x)

@@ -4,11 +4,10 @@ class_name Fx
 const RESIST := ["", "Water", "Fire", ""]  ## the element each realm resists, mainly on bosses
 const REALM_LEN := 100.0
 
-## Turrets of low Threat: enemies turn to others first. Evo.boot() adds the evolved ones, here and to the walls.
+## See is_low() and is_wall(). Evo.boot() adds the evolved ones to both.
 static var LOW := J.set_of(["Ballista", "Leviathan Ballista", "Trebuchet", "Catapult", "Scorchbolt", "Siege Mortar", "Glass Obelisk",
 	"Furnace Mortar", "The Warwolf", "Snow Mortar", "Frost Lance", "Blast Crew", "Motherlode"])
 
-## Walls are rubble across the road: unbreakable, enemies climb over them slowly and get hurt.
 static var WALLS := J.set_of(["Stone Wall", "Quarry Wall", "Drowned Bastion", "Sinking Sand", "Thorn Hedge", "Loose Scree"])
 
 
@@ -21,10 +20,19 @@ static func rank_in(s: Dictionary, name: String) -> float:
 	return s.ranks.get(Evo.base(name), 1.0)
 
 
+static var _ranks := {}  ## the ranks `_known` was worked out for: study() gives a siege new ones
+static var _known := {}
+
+
 ## What a card does at its rank in this siege; empty for a card that nobody knows.
 static func of(s: Dictionary, name: String) -> Dictionary:
-	var fx = Cards.ranked_fx(name, rank_in(s, name))
-	if fx == null: return {}
+	if not is_same(s.ranks, _ranks):
+		_ranks = s.ranks
+		_known = {}
+	var fx = _known.get(name)
+	if fx == null:
+		fx = Fused.define(name, s.ranks) if Fused.is_fused(name) else J.nn(Cards.ranked_fx(name, rank_in(s, name)), {})
+		_known[name] = fx
 	return Frost.stocked(s, fx) if fx.get("stock") else fx
 
 
@@ -62,8 +70,7 @@ static func cost_n(s: Dictionary, name: String) -> float:
 
 ## What a card needs as a target: a turret slot, an existing turret, a back-row slot, or nothing.
 static func target_kind(name: String) -> String:
-	var k = Cards.FX.get(name, {}).get("k")
-	return "slot" if k == "turret" else ("turret" if k == "equip" else ("back" if k == "fort" else "none"))
+	return { "Turret": "slot", "Equip": "turret", "Trap": "back", "Monument": "back" }.get(Cards.CARD.get(name, {}).get("type"), "none")
 
 
 ## A Monument stands beside the path, a Trap on it; turrets go anywhere.
@@ -126,12 +133,16 @@ static func pow_on(on: Dictionary, pow_: float) -> Dictionary:
 	return out
 
 
-## Both lists of statuses in one, the higher stack of each.
-static func add_on(a, b) -> Dictionary:
-	var out: Dictionary = a.duplicate() if a != null else {}
-	if b != null:
-		for k in b: out[k] = maxf(out.get(k, 0.0), b[k])
-	return out
+## Walls are rubble across the road: unbreakable, enemies climb over them slowly and get hurt. A fused one is what leads it.
+static func is_wall(name: String) -> bool:
+	return Fused.led_by(name, WALLS)
+
+
+## Turrets of low Threat: enemies turn to others first. Two turrets fused have to be low both.
+static func is_low(name: String) -> bool:
+	if not Fused.led_by(name, LOW): return false
+	var parts = Cards.CARD[name].get("fused")
+	return parts == null or LOW.has(parts[1]) or Cards.CARD[name].type != "Turret" or Cards.CARD[parts[1]].type != "Turret"
 
 
 ## Does this Trap go off (instead of working on whoever stands on it)?

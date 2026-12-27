@@ -286,7 +286,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 		var at := Vector2.INF
 		var say := words
 		if kind == "Spell":
-			if not Spells.castable(s, c) or Cards.FX[c.name].get("choose") or Cards.FX[c.name].get("fuse"): continue
+			if not Spells.castable(s, c) or Fx.of(s, c.name).get("choose") or Fx.of(s, c.name).get("fuse"): continue
 			var aim := Aim.spell_aim(s, c.name)
 			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < 88.0 and e.y > 8.0)
 			if foes.is_empty(): return {}

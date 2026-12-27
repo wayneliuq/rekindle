@@ -18,10 +18,7 @@ static func read(json: String):
 	fresh.manaBase = o.get("manaMax", fresh.manaBase)
 	for k in fresh: if not o.has(k): o[k] = fresh[k]
 	var s: Dictionary = J.mix([o, { "r": Rng.new(o.r.seed, o.r.state), "fx": [] }])
-	# fused cards are known by their names: register the ones this siege holds
-	var held: Array = s.hand + s.deck + s.discard
-	for x in s.slots + s.back: if x != null: held += [x.card] + x.get("equips", x.get("gear", []))
-	for c in held: if Fusion.is_fused(c.name): Fusion.learn_fusion(s, c.name)
+	for name in Fused.names_in(s): Fx.of(s, name)  # so that every fused card in it is known
 	if s.affEl == "Frost": s.affEl = "Water"  # an element of its own in some saves
 	s.handMax = Num.N.handMax
 	s.eff = Effects.fill_eff(s.eff)

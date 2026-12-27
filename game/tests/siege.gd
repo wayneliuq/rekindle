@@ -19,6 +19,7 @@ func go() -> void:
 	free_casts()
 	left_behind()
 	moved_on()
+	fused()
 	skipped()
 	gifts()
 	discounts()
@@ -28,7 +29,7 @@ func go() -> void:
 
 ## Every Trap that adds fortress health, and two fused ones.
 func _walls() -> Array:
-	return Cards.CARD.keys().filter(func(n): return Fx.of(siege(), n).get("wall")) + [Fusion.fusion_name("Spike Pit", "Stone Wall", "Welding Rig"), Fusion.fusion_name("Stone Wall", "Quarry Wall", "Welding Rig")]
+	return Cards.CARD.keys().filter(func(n): return Fx.of(siege(), n).get("wall")) + [Fused.joined("Spike Pit", "Stone Wall", "Welding Rig"), Fused.joined("Stone Wall", "Quarry Wall", "Welding Rig")]
 
 
 ## However strong a wall got while it stood, the fortress is as strong without it as it was before.
@@ -43,7 +44,6 @@ func walls() -> void:
 			give(s, s.back[i].card.name, i),
 		"better studied": func(s: Dictionary, _i: int): Siege.study(s, {}, {}, _ranks(3.0), {}) }
 	for card in _walls():
-		if Fusion.is_fused(card): Fusion.learn_fusion(siege(), card)
 		for way in ways:
 			var s := bench()
 			var bare: float = s.fort.max
@@ -226,7 +226,6 @@ func echoes() -> void:
 	for rank in [1.0, 3.0]:
 		for card in Cards.CARD.keys() + ["Tidal Volley + Avalanche · Welding Rig", "Rockfall + Tidal Volley · Welding Rig"]:
 			var s := bench({ "ranks": _ranks(rank) })
-			if Fusion.is_fused(card): Fusion.learn_fusion(s, card)
 			if Fx.of(s, card).get("k") != "spell" or Aim.spell_aim(s, card) != "area" or Fx.of(s, card).get("fuse"): continue
 			var foes := standing(s, 40.0, 4)
 			s.aff = 20.0
@@ -267,7 +266,6 @@ func circles() -> void:
 	for rank in [1.0, 3.0]:
 		for card in Cards.CARD.keys() + ["Thornburst + Flame Wave · Welding Rig"]:
 			var s := bench({ "ranks": _ranks(rank) })
-			if Fusion.is_fused(card): Fusion.learn_fusion(s, card)
 			var fx := Fx.of(s, card)
 			if fx.get("k") != "spell" or not fx.get("dmg") or fx.get("fuse") or fx.get("once"): continue
 			var foes := standing(s, 40.0, 40)
@@ -280,9 +278,9 @@ func circles() -> void:
 			var inside := Lane.in_area(s, at, Aim.aim_radius(s, card)).size()
 			CardPlay.play(s, 0, -1.0, at)
 			var hit := foes.filter(func(e): return e.hp < STAND).size()
-			if Aim.spell_aim(s, card) == "area" and not fx.get("everyone") and not Fusion.is_fused(card):
+			if Aim.spell_aim(s, card) == "area" and not fx.get("everyone") and not Fused.is_fused(card):
 				ok("%s, rank %d: the circle shows %d, %d are hit" % [card, rank, inside, hit], hit == inside)
-			elif Fusion.is_fused(card): ok("%s: the circle shows %d, %d are hit" % [card, inside, hit], hit >= inside)
+			elif Fused.is_fused(card): ok("%s: the circle shows %d, %d are hit" % [card, inside, hit], hit >= inside)
 			else: ok("%s, rank %d: no circle to aim (%d hit)" % [card, rank, hit], Aim.aim_radius(s, card) == Aim.radius(0.0, false) or fx.get("everyone") != null)
 
 
@@ -337,7 +335,7 @@ func left_behind() -> void:
 		ok("%s: and nothing else %s" % [way, now], now.disc == 0.0 and Piles.PASSING.all(func(k): return not now.has(k)))
 	# a card made of two that is not used up comes back once
 	var s := bench()
-	var name := Fusion.learn_fusion(s, "Lock Keeper + Catapult · Smelt")
+	var name := "Lock Keeper + Catapult · Smelt"
 	s.slots[0] = Board.mk_tower(s, Fx.inst(s, name), 3.0)
 	s.hand = []
 	Enemies.heat_wave(s)
@@ -355,7 +353,6 @@ func moved_on() -> void:
 	# equips that move: the health they give moves with them, and a fused one stays one
 	for equip in ["Tide Lens", "Tide Lens + Reinforced Mount · Welding Rig"]:
 		s = bench()
-		if Fusion.is_fused(equip): Fusion.learn_fusion(s, equip)
 		give(s, "Archer Loft", 0)
 		give(s, "Oak Seed", 1)
 		give(s, "Archer Loft", 2)
@@ -372,7 +369,6 @@ func moved_on() -> void:
 		give(s, "Trebuchet", 0)
 		give(s, "Archer Loft", 1)
 		for q in ["Graft", "Tide Lens + Reinforced Mount · Welding Rig", "Tide Lens"]:
-			if Fusion.is_fused(q): Fusion.learn_fusion(s, q)
 			give(s, q, 1)
 		s.slots[1].grow = 4.0
 		var all: float = s.slots[1].equips.size() if rank == 3.0 else 1.0
@@ -385,6 +381,38 @@ func moved_on() -> void:
 	Hurt.source(s, "other", "", 0.0, { "aim": Lane.pad_at(s, 0) })
 	Spells._vent(s, Fx.inst(s, "Vent"), { "vent": 2.0 }, 1.0)
 	ok("Vent aimed at a Seed heats the turret nearest to it", s.slots[1].get("heat") == 1.0 and not s.slots[0].get("heat"))
+
+
+## A fused card is known by its name alone, wherever the name stands, and by the ranks of today.
+func fused() -> void:
+	var name := "Bramble Seed + Thornback · Graftwork"
+	var s := bench()
+	s.hand = [Fx.inst(s, name)]
+	CardPlay.play(s, 0, 0)
+	Board.sprout(s, 0)
+	s.lastLost = "Bramble Seed + Archer Loft · Welding Rig"
+	s.later = [{ "t": 0.0, "name": "Tidal Volley + Riptide · Smelt", "pow": 1.0, "at": { "x": 0.5, "y": 40.0 } }]
+	var grown: String = s.slots[0].card.name
+	ok("a fused Seed grows into the fused turret", grown == Fx.of(s, name).sow.into and Fused.is_fused(grown))
+	var text := SiegeSave.write(s)
+	for n in Cards.CARD.keys(): if Fused.is_fused(n): Cards.CARD.erase(n)
+	s = SiegeSave.read(text)
+	ok("after a restart every fused card in the save is known", [name, grown, s.lastLost, s.later[0].name].all(func(n): return Cards.CARD.has(n) and Fx.of(s, n)))
+	standing(s, 40.0, 3)
+	Lasting.echoes(s)
+	Board.fall_pad(s, 0)
+	s.hand = [s.discard.pop_back()]
+	s.mana = 9.0
+	ok("  and can be played when it comes back", s.hand[0].name == name and CardPlay.play(s, 0, 0))
+	# better ranks count at once
+	for n in ["Lock Keeper + Trebuchet · Smelt", "Stone Wall + Tidal Volley · Smelt"]:
+		s = bench()
+		put(s, n)
+		s.hand = [Fx.inst(s, n)]
+		Siege.study(s, {}, {}, _ranks(3.0), {})
+		var fresh := _reloaded(s)
+		ok("%s: a better rank of a part counts at once" % n, Fx.of(s, n) == Fused.define(n, _ranks(3.0)) and Fx.of(s, n) != Fused.define(n, {}))
+		ok("  and is the same after a restart", J.json(Fx.of(s, n)) == J.json(Fx.of(fresh, n)) and Piles.cost_of(s, s.hand[0]) == Piles.cost_of(fresh, fresh.hand[0]))
 
 
 # ---------- the start ----------

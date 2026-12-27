@@ -246,10 +246,10 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 	if Fx.equip_has(s, tu.equips, "crowdAim"): target = Frost.crowded(s, foes)
 	tu.shots += 1.0
 	var shot := k.duplicate()
-	if fx.get("nth") and fmod(tu.shots, fx.nth.every) == 0.0: shot.on = Fx.add_on(shot.on, fx.nth.on)
+	if fx.get("nth") and fmod(tu.shots, fx.nth.every) == 0.0: shot.on = J.higher(shot.on, fx.nth.on)
 	for q in tu.equips:
 		var nth = Fx.of(s, q.name).get("nth")
-		if nth and fmod(tu.shots, nth.every) == 0.0: shot.on = Fx.add_on(shot.on, nth.on)
+		if nth and fmod(tu.shots, nth.every) == 0.0: shot.on = J.higher(shot.on, nth.on)
 	# Glasshouse
 	var glass = J.find(s.lasting, func(l): return Fx.of(s, l.name).get("field", {}).get("hotOn") != null) if tu.get("heat", 0.0) >= Num.N.hotAt else null
 	shot.hotOn = Fx.pow_on(Fx.of(s, glass.name).field.hotOn, glass.pow) if glass != null else null
@@ -337,7 +337,7 @@ static func _lob(s: Dictionary, i: int, shot: Dictionary, target: Dictionary, bi
 	var there := Lane.ahead(target, flight)
 	var at := Lane.ep(s, there)
 	var wide: float = (Num.N.bigSplash if big else Num.N.splash) * shot.fx.get("splashX", 1.0)
-	var on := Fx.add_on(shot.on, shot.pulse.get("on"))
+	var on := J.higher(shot.on, shot.pulse.get("on"))
 	if shot.hotOn != null: on.burn = on.get("burn", 0.0) + shot.hotOn.burn
 	s.lobs.append({
 		"at": s.t + flight, "x": at.x, "y": at.y, "r": wide,

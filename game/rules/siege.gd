@@ -261,6 +261,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	s.sk = J.mix([skills])
 	s.rs = J.mix([research])
 	s.ranks = J.mix([ranks])
+	for name in Fused.names_in(s): Fx.of(s, name)
 	s.eff = Effects.fill_eff(s.effBase.duplicate(true))
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)
 	Omens.effects(s)
