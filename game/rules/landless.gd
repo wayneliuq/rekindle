@@ -28,7 +28,7 @@ static var _by := {}
 static func beside(s: Dictionary, i: int) -> Dictionary:
 	var key := "%s %s" % [s.realm, s.padIds[i]]
 	if not _by.has(key):
-		var pad := Siege.pad_at(s, i)
+		var pad := Lane.pad_at(s, i)
 		var best := { "path": 0.0, "at": 10.0 }
 		var far := INF
 		for path in RealmMap.map_of(s.realm).paths.size():
@@ -39,7 +39,7 @@ static func beside(s: Dictionary, i: int) -> Dictionary:
 					best = { "path": float(path), "at": float(l) }
 		_by[key] = best
 	var to: Dictionary = _by[key]
-	return { "path": to.path, "at": Heroes._beside(s, to.path, to.at) }
+	return { "path": to.path, "at": Heroes.beside(s, to.path, to.at) }
 
 
 static func goal(s: Dictionary, foes: Array) -> Dictionary:
@@ -53,23 +53,23 @@ static func goal(s: Dictionary, foes: Array) -> Dictionary:
 			var i := worst_turret(s)
 			if i >= 0: return beside(s, i)
 	if foes.is_empty(): return post
-	var next: Dictionary = foes.reduce(func(a, b): return b if b.y < a.y else a)
-	var path: float = J.nn(next.get("path"), 0.0)
-	return { "path": path, "at": Heroes._beside(s, path, clampf(minf(Heroes.front(s) - 4.0, next.y - Heroes.AWAY), Heroes.POST[s.heroId], Heroes.LIMIT)) }
+	var next := Heroes.closest(foes)
+	var path: float = next.get("path", 0.0)
+	return { "path": path, "at": Heroes.beside(s, path, clampf(minf(Heroes.front(s) - 4.0, next.y - Heroes.AWAY), Heroes.POST[s.heroId], Heroes.LIMIT)) }
 
 
 static func tick(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
-	Heroes._pressed(s, foes, dt)
-	var boss = J.find(foes, func(e): return J.t(e.get("boss")))
+	Heroes.pressed(s, foes, dt)
+	var boss = J.find(foes, func(e): return e.get("boss"))
 	if boss != null and not s.hero.get("last") and Heroes.has(s, s.heroId, 5) and s.heroId != "marl":
 		s.hero.last = _boss_comes(s, boss, foes, g)
 	match s.heroId:
-		"odile": _odile(s, foes, dt)
-		"marl": _marl(s, dt)
+		"odile": _odile(s, foes, dt, g)
+		"marl": _marl(s, dt, g)
 		"dace": _dace(s, foes, g)
 		"linnet": _linnet(s, foes, g)
 		"wren": _wren(s, foes, g)
-		"edda": _edda(s, foes, g)
+		"edda": Heroes.sweep(s, foes, DRUM, g)
 		"halla": Coldharrow.halla(s, foes, g)
 
 
@@ -85,15 +85,15 @@ static func _boss_comes(s: Dictionary, boss: Dictionary, foes: Array, g: Diction
 			for c in s.discard.slice(0, 20): _throw(s, foes, c.name, boss, g)
 			s.fx.append({ "e": "say", "title": "Clean Getaway", "text": "Dace throws your whole discard pile" })
 		"linnet":
-			if not Siege.near(s, boss, FLASK_FAR): return false
+			if not Lane.near(s, boss, FLASK_FAR): return false
 			s.fx.append(J.mix([_shot(s, boss, true), { "flask": "burn" }]))
-			for k in GIVES.values(): Siege.apply(s, boss, k, 5.0, -8.0)
+			for k in ["soak", "burn", "thorns"]: Hurt.apply(s, boss, k, 5.0, -8.0)  # no Chill: ice would put out the Burn
 			s.fx.append({ "e": "say", "title": "Kill or Cure", "text": "The boss gets Soak, Burn and Thorns 5" })
 		"wren":
 			if boss.y > 80.0: return false
 			s.fx.append(_swoop(s, boss))
-			Siege.damage(s, boss, boss.max * 0.08 / s.mult)
-			Siege.apply(s, boss, "stun", 3.0, -8.0)
+			Hurt.damage(s, boss, boss.max * 0.08 / s.mult)
+			Hurt.apply(s, boss, "stun", 3.0, -8.0)
 			s.fx.append({ "e": "say", "title": "Stoop", "text": "The falcon drops on the boss" })
 		"halla": return Coldharrow.deep_winter(s, boss)
 		"edda":
@@ -104,16 +104,20 @@ static func _boss_comes(s: Dictionary, boss: Dictionary, foes: Array, g: Diction
 
 
 static func _shot(s: Dictionary, e: Dictionary, big := false) -> Dictionary:
-	var p := Siege.ep(s, e)
+	var p := Lane.ep(s, e)
 	return { "e": "shot", "slot": -1.0, "x": p.x, "y": p.y, "id": e.id, "big": big }
 
 
 # ---------------- Odile ----------------
 ## The turrets that fight, highest level first; of two alike, the one that hits hardest.
 static func ranked(s: Dictionary) -> Array:
-	var out := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and Siege.fx_of(s, s.slots[i].card.name).k == "turret")
-	out.sort_custom(func(a, b): return s.slots[a].lvl > s.slots[b].lvl if s.slots[a].lvl != s.slots[b].lvl else s.slots[a].paid > s.slots[b].paid if s.slots[a].paid != s.slots[b].paid else a < b)
-	return out
+	var fights := func(t: Variant) -> bool: return t != null and t.get("sowAt") == null and Fx.of(s, t.card.name).k == "turret"
+	var at := range(s.slots.size()).filter(func(i): return fights.call(s.slots[i]))
+	at.sort_custom(func(a, b):
+		var x: Dictionary = s.slots[a]
+		var y: Dictionary = s.slots[b]
+		return x.lvl > y.lvl if x.lvl != y.lvl else x.paid > y.paid if x.paid != y.paid else a < b)
+	return at
 
 
 static func best_turret(s: Dictionary) -> int:
@@ -122,13 +126,13 @@ static func best_turret(s: Dictionary) -> int:
 
 
 ## The clockwork stands where Odile stands still, and moves along when Odile does.
-static func _odile(s: Dictionary, foes: Array, dt: float) -> void:
+static func _odile(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	var all := ranked(s)
 	if all.is_empty(): h.clock = null
 	elif h.get("clock") and (h.clock.path != Heroes.way(s) or absf(h.clock.at - Heroes.at(s)) > 4.0): h.clock = null
 	elif not h.get("clock"):
-		var to := Heroes._goal(s, foes)
+		var to := Heroes.goal(s, foes)
 		if Heroes.way(s) == to.path and absf(Heroes.at(s) - to.at) < 1.0:
 			h.clock = { "path": to.path, "at": Heroes.at(s), "x": h.x, "y": h.y, "cd": [0.5, 0.5], "n": 0.0 }
 			s.fx.append({ "e": "hero", "what": "lay" })
@@ -140,18 +144,18 @@ static func _odile(s: Dictionary, foes: Array, dt: float) -> void:
 	h.lvlOf = all[0]
 	var full: bool = h.get("midnight", -1.0) > s.t
 	var part := 1.0 if full else TIGHT if Heroes.has(s, "odile", 2) else COPY
-	_clockwork(s, foes, dt, 0, all[0], part)
-	if all.size() > 1 and Heroes.has(s, "odile", 4): _clockwork(s, foes, dt, 1, all[1], part * 0.5)  # Twin Movement
+	_clockwork(s, foes, dt, g, 0, all[0], part)
+	if all.size() > 1 and Heroes.has(s, "odile", 4): _clockwork(s, foes, dt, g, 1, all[1], part * 0.5)  # Twin Movement
 
 
-static func _clockwork(s: Dictionary, foes: Array, dt: float, n: int, i: int, part: float) -> void:
+static func _clockwork(s: Dictionary, foes: Array, dt: float, g: Dictionary, n: int, i: int, part: float) -> void:
 	var clock: Dictionary = s.hero.clock
 	clock.cd[n] -= dt
 	if clock.cd[n] > 0.0: return
-	var k = Siege.tower_calc(s, i)
+	var k = Turrets.tower_calc(s, i)
 	if k == null or k.shotDmg <= 0.0: return
-	var reach: float = Siege.reach_t(s, s.slots[i])
-	var near := foes.filter(func(e): return not e.dead and RealmMap.gap(Siege.ep(s, e), clock, Num.N.laneWidth) <= reach)
+	var reach: float = Reach.reach_t(s, s.slots[i])
+	var near := foes.filter(func(e): return not e.dead and RealmMap.gap(Lane.ep(s, e), clock, Num.N.laneWidth) <= reach)
 	if near.is_empty(): return
 	clock.cd[n] = 1.0 / (k.rate * (2.0 if s.hero.get("keyed", -1.0) > s.t else 1.0))
 	near.sort_custom(func(a, b): return a.y < b.y)
@@ -161,18 +165,14 @@ static func _clockwork(s: Dictionary, foes: Array, dt: float, n: int, i: int, pa
 	var hit := [first]
 	if k.pierce: hit = near.slice(0, int(k.pierce))
 	elif k.fx.hit in ["splash", "bigsplash"]:
-		var at := Siege.ep(s, first)
-		hit = near.filter(func(e): return RealmMap.gap(Siege.ep(s, e), at, Num.N.laneWidth) <= (Num.N.bigSplash if k.fx.hit == "bigsplash" else Num.N.splash))
-	var p := Siege.ep(s, first)
+		var at := Lane.ep(s, first)
+		hit = near.filter(func(e): return RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= (Num.N.bigSplash if k.fx.hit == "bigsplash" else Num.N.splash))
+	var p := Lane.ep(s, first)
 	s.fx.append({ "e": "shot", "slot": -2.0, "x": p.x, "y": p.y, "id": first.id, "way": "line" if k.pierce else "one", "big": crit })
 	for e in hit:
-		Siege.damage(s, e, k.shotDmg * k.mul * part * gear_x(s, e), k.critMult * 0.5 if crit else 1.0, crit)
-		for st in k.on: Siege.apply(s, e, st, k.on[st], -8.0)
+		Hurt.damage(s, e, k.shotDmg * k.mul * part * (Heroes.power(s, e) * Heroes.worth(s, e, g)), k.critMult * 0.5 if crit else 1.0, crit)
+		for st in k.on: Hurt.apply(s, e, st, k.on[st], -8.0)
 	Heroes.did(s, "odile")
-
-
-static func gear_x(s: Dictionary, e: Dictionary) -> float:
-	return Heroes._power(s, e) * Heroes._worth(s, e, Heroes.gear(s))
 
 
 # ---------------- Marl ----------------
@@ -190,15 +190,15 @@ static func worst_turret(s: Dictionary) -> int:
 	return at
 
 
-static func _marl(s: Dictionary, dt: float) -> void:
+static func _marl(s: Dictionary, dt: float, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	var i := worst_turret(s)
 	if i != h.get("job", -1): h.job = i
 	h.works = false
-	if i < 0 or RealmMap.gap(Siege.pad_at(s, i), h, Num.N.laneWidth) > NEAR: return
+	if i < 0 or RealmMap.gap(Lane.pad_at(s, i), h, Num.N.laneWidth) > NEAR: return
 	h.works = true
 	var t: Dictionary = s.slots[i]
-	t.hp += t.max * MEND * dt * (Omens.STAR if Omens.on(s, "star") else 1.0) * Heroes.gear(s).rate * Heroes.gear(s).dmg * Siege.gm(h.get("grow", 0.0))
+	t.hp += t.max * MEND * dt * (Omens.STAR if Omens.on(s, "star") else 1.0) * g.rate * g.dmg * Fx.gm(h.get("grow", 0.0))
 	if h.swing >= Heroes.SWING.marl:
 		h.swing = 0.0
 		h.sweeps += 1.0
@@ -209,7 +209,7 @@ static func _marl(s: Dictionary, dt: float) -> void:
 	if Heroes.has(s, "marl", 2) and t.get("butt", 0.0) < 3.0 and t.get("buttW") != s.wave:  # Buttress
 		t.butt = t.get("butt", 0.0) + 1.0
 		t.buttW = s.wave
-		Siege.rehp(s, t)
+		Board.rehp(s, t)
 	t.hp = t.max
 
 
@@ -220,7 +220,7 @@ static func mortar(s: Dictionary, i: int) -> float:
 
 ## Good Foundations: every 2nd wave, the Traps and Monuments close to Marl don't lose a wave.
 static func founded(s: Dictionary, i: int) -> bool:
-	return Heroes.has(s, "marl", 3) and Heroes.here(s) and fmod(s.wave, 2.0) == 0.0 and RealmMap.gap(Siege.pad_at(s, i), s.hero, Num.N.laneWidth) <= NEAR
+	return Heroes.has(s, "marl", 3) and Heroes.here(s) and fmod(s.wave, 2.0) == 0.0 and RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth) <= NEAR
 
 
 ## A turret falls. True if Marl holds it up: Not Today, once a castle.
@@ -233,54 +233,49 @@ static func falls(s: Dictionary, i: int) -> bool:
 		return true
 	if Heroes.has(s, "marl", 4) and s.hero.get("stoneW") != s.wave:  # Salvaged Stone
 		s.hero.stoneW = s.wave
-		Siege.gain_mana(s, 3.0)
+		Mana.gain_mana(s, 3.0)
 	return false
 
 
 # ---------------- Dace ----------------
 static func _dace(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var h: Dictionary = s.hero
-	if h.swing < Heroes.SWING.dace: return
-	var near := foes.filter(func(e): return Siege.near(s, e, Heroes.LOB))
+	var near := Heroes.strike(s, foes, HeroFights.LOB)
 	if near.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	var foe: Dictionary = near.reduce(func(a, b): return b if b.y < a.y else a)
+	var foe := Heroes.closest(near)
 	s.fx.append(_shot(s, foe))
-	Heroes._swung(s, [foe], g)
-	for e in [foe] + Heroes._behind(s, foes, foe, g): Heroes._hit(s, e, Heroes.DAMAGE.dace, g)
+	Heroes.swung(s, [foe], g)
+	for e in [foe] + Heroes.behind(s, foes, foe, g): Heroes.hit(s, e, Heroes.DAMAGE.dace, g)
 
 
 ## You discarded a card for mana: Dace throws it, and slips the first one of each wave into a pocket.
 static func discarded(s: Dictionary, c: Dictionary) -> void:
-	if s.heroId != "dace" or not Heroes.here(s) or Siege.one_pace: return
+	if s.heroId != "dace" or not Heroes.here(s): return
 	var h: Dictionary = s.hero
 	if h.get("coatW") != s.wave and not h.get("coat"):
 		h.coatW = s.wave
 		h.coat = c
 		s.discard.erase(c)
-		if Heroes.has(s, "dace", 3): Siege.gain_mana(s, 1.0)  # Cut the Deck
-	var foes := Siege.live(s)
+		if Heroes.has(s, "dace", 3): Mana.gain_mana(s, 1.0)  # Cut the Deck
+	var foes := Lane.live(s)
 	if foes.is_empty(): return
-	var was: String = s.src
-	s.src = "hero"
+	var was := Hurt.source(s, "hero")
 	var from: int = s.fx.size()
 	_throw(s, foes, c.name, Heroes.toughest(foes), Heroes.gear(s))
-	Siege.lands(s, from)
-	s.src = was
+	Hurt.lands(s, from)
+	s.cast = was
 
 
 static func _throw(s: Dictionary, foes: Array, name: String, foe: Dictionary, g: Dictionary) -> void:
 	var cost: float = 6.0 if Cards.CARD[name].cost is String else Cards.CARD[name].cost
 	var hit := [foe]
 	if Heroes.has(s, "dace", 2):  # Marked Cards
-		var at := Siege.ep(s, foe)
-		hit += foes.filter(func(e): return e.id != foe.id and not e.dead and RealmMap.gap(Siege.ep(s, e), at, Num.N.laneWidth) <= 14.0).slice(0, 2)
+		var at := Lane.ep(s, foe)
+		hit += foes.filter(func(e): return e.id != foe.id and not e.dead and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= 14.0).slice(0, 2)
 	s.fx.append(J.mix([_shot(s, foe, cost >= 4.0), { "card": name }]))
 	for e in hit:
 		if e.dead: continue
-		Heroes._hit(s, e, CARD * (cost + 1.0) * (1.0 if e.id == foe.id else 0.5), g)
-		if cost >= 4.0 and Heroes.has(s, "dace", 4): Siege.apply(s, e, "stun", 2.0, -8.0)  # Contraband
+		Heroes.hit(s, e, CARD * (cost + 1.0) * (1.0 if e.id == foe.id else 0.5), g)
+		if cost >= 4.0 and Heroes.has(s, "dace", 4): Hurt.apply(s, e, "stun", 2.0, -8.0)  # Contraband
 	Heroes.did(s, "dace")
 
 
@@ -292,14 +287,14 @@ static func _pocket(s: Dictionary) -> void:
 	if s.hand.size() >= s.handMax:
 		s.discard.append(c)
 		return
-	if Heroes.has(s, "dace", 1): c.disc = J.nn(c.get("disc"), 0.0) + 1.0  # Deep Pockets
+	if Heroes.has(s, "dace", 1): c.disc = c.get("disc", 0.0) + 1.0  # Deep Pockets
 	s.hand.append(c)
 
 
 # ---------------- Linnet ----------------
 ## You played a card: its element is in the next flasks (Chill for one of ice).
 static func played(s: Dictionary, name: String) -> void:
-	if s.heroId != "linnet" or Siege.one_pace: return
+	if s.heroId != "linnet": return
 	var h: Dictionary = s.hero
 	var el: String = Cards.look(name)
 	if el != h.get("el", ""):
@@ -317,21 +312,17 @@ static func in_flask(s: Dictionary) -> Dictionary:
 
 
 static func _linnet(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var h: Dictionary = s.hero
-	if h.swing < Heroes.SWING.linnet: return
-	var near := foes.filter(func(e): return Siege.near(s, e, FLASK_FAR))
+	var near := Heroes.strike(s, foes, FLASK_FAR)
 	if near.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	var foe: Dictionary = near.reduce(func(a, b): return b if b.y < a.y else a)
-	var at := Siege.ep(s, foe)
+	var foe := Heroes.closest(near)
+	var at := Lane.ep(s, foe)
 	var on := in_flask(s)
-	var hit := foes.filter(func(e): return not e.dead and RealmMap.gap(Siege.ep(s, e), at, Num.N.laneWidth) <= FLASK + g.reach * Heroes.WIDER)
+	var hit := foes.filter(func(e): return not e.dead and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= FLASK + g.reach * Heroes.WIDER)
 	s.fx.append(J.mix([_shot(s, foe, true), { "flask": on.keys()[0] }]))
-	Heroes._swung(s, hit, g)
+	Heroes.swung(s, hit, g)
 	for e in hit:
-		Heroes._hit(s, e, Heroes.DAMAGE.linnet, g)
-		for k in on: Siege.apply(s, e, k, on[k], -8.0)
+		Heroes.hit(s, e, Heroes.DAMAGE.linnet, g)
+		for k in on: Hurt.apply(s, e, k, on[k], -8.0)
 	Heroes.did(s, "linnet")
 	if not Heroes.has(s, "linnet", 4): return
 	var worst = null  # House Call
@@ -341,7 +332,7 @@ static func _linnet(s: Dictionary, foes: Array, g: Dictionary) -> void:
 
 # ---------------- Wren ----------------
 static func _swoop(s: Dictionary, e: Dictionary) -> Dictionary:
-	var p := Siege.ep(s, e)
+	var p := Lane.ep(s, e)
 	return { "e": "falcon", "x": p.x, "y": p.y, "id": e.id }
 
 
@@ -351,8 +342,8 @@ static func _wren(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	if h.swing < Heroes.SWING.wren: return
 	var all := foes.filter(func(e): return e.y < 97.0)
 	if Heroes.has(s, "wren", 2):  # Sharp Eyes
-		for e in Siege.alive(s): if Siege.under(s, e) and not Omens.away(s, e) and e.y < 90.0 and all.size() < 40:
-			Siege.surface(s, e)
+		for e in Lane.alive(s): if Lane.under(s, e) and not Omens.away(s, e) and e.y < 90.0 and all.size() < 40:
+			Lane.surface(s, e)
 			all.append(e)
 	if all.is_empty(): return
 	h.swing = 0.0
@@ -362,14 +353,14 @@ static func _wren(s: Dictionary, foes: Array, g: Dictionary) -> void:
 		var y := _wanted(b)
 		return x > y if x != y else a.y < b.y)
 	var hit := all.slice(0, 2 if Heroes.has(s, "wren", 3) else 1)  # Second Bird
-	Heroes._swung(s, hit, g)
+	Heroes.swung(s, hit, g)
 	for e in hit:
 		s.fx.append(_swoop(s, e))
 		var fresh: bool = not e.get("struck")
 		e.struck = true
 		if Heroes.has(s, "wren", 4): e.marked = s.t + 3.0  # Marked Prey
-		Heroes._hit(s, e, Heroes.DAMAGE.wren * (2.0 if fresh and Heroes.has(s, "wren", 1) else 1.0), g)  # Hood Off
-		for x in Heroes._behind(s, foes, e, g): Heroes._hit(s, x, Heroes.DAMAGE.wren, g)
+		Heroes.hit(s, e, Heroes.DAMAGE.wren * (2.0 if fresh and Heroes.has(s, "wren", 1) else 1.0), g)  # Hood Off
+		for x in Heroes.behind(s, foes, e, g): Heroes.hit(s, x, Heroes.DAMAGE.wren, g)
 		Heroes.did(s, "wren")
 
 
@@ -382,31 +373,19 @@ static func marked(s: Dictionary, e: Dictionary) -> bool:
 
 
 # ---------------- Edda ----------------
-static func _edda(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var h: Dictionary = s.hero
-	if h.swing < Heroes.SWING.edda: return
-	var hit := foes.filter(func(e): return Siege.near(s, e, DRUM + g.reach * Heroes.WIDER))
-	if hit.is_empty(): return
-	h.swing = 0.0
-	h.sweeps += 1.0
-	s.fx.append({ "e": "hero", "what": "sweep", "id": hit[0].id })
-	Heroes._swung(s, hit, g)
-	for e in hit: Heroes._hit(s, e, Heroes.DAMAGE.edda, g)
-
-
 static func loudest(s: Dictionary) -> float:
 	return LOUDER if Heroes.has(s, "edda", 2) else LOUD
 
 
 ## The beat all turrets fire to: 1 without Edda.
 static func beat(s: Dictionary) -> float:
-	if s.heroId != "edda" or Siege.one_pace or not Heroes.here(s): return 1.0
+	if s.heroId != "edda" or not Heroes.here(s): return 1.0
 	return (1.0 + s.hero.get("beat", 0.0)) * (2.0 if s.hero.get("roll", -1.0) > s.t else 1.0)
 
 
 ## A wave is called: early, and the beat gets faster; onto a clear road, and it has ended.
 static func called(s: Dictionary, early: bool) -> void:
-	if s.heroId != "edda" or not s.hero.on or Siege.one_pace: return
+	if s.heroId != "edda" or not s.hero.on: return
 	var h: Dictionary = s.hero
 	if not early:
 		h.beat = h.get("beat", 0.0) * 0.5 if Heroes.has(s, "edda", 4) else 0.0  # Hold the Beat
@@ -417,7 +396,7 @@ static func called(s: Dictionary, early: bool) -> void:
 	s.fx.append({ "e": "hero", "what": "sweep" })
 	if Heroes.has(s, "edda", 1):  # Downbeat
 		for t in s.slots: if t != null: t.cd = 0.0
-	if Heroes.has(s, "edda", 3) and fmod(h.early, 2.0) == 0.0: Siege.gain_mana(s, 1.0)  # Marching Pay
+	if Heroes.has(s, "edda", 3) and fmod(h.early, 2.0) == 0.0: Mana.gain_mana(s, 1.0)  # Marching Pay
 
 
 static func wave(s: Dictionary) -> void:

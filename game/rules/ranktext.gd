@@ -3,7 +3,7 @@ class_name RankText
 # What a ranked card does now, in one text (a card in battle shows its current effect, never its rank lines).
 # Each card has the edits rank 2 and rank 3 make to its text in cards.json, in order: "old => new" swaps words, "+ text" adds a
 # sentence, "" changes no words (the change shows in a number: cost, damage, range, health, or a {live} number in the text).
-# ranktext.test.ts checks that every card is here and every "old" is still in its text.
+# tests/words.gd checks that every "old" is still in its text.
 static var RANK_EDITS: Dictionary
 
 static var _ready := false
@@ -14,7 +14,7 @@ static func boot() -> void:
 	RANK_EDITS = {
 		"Spray Tower": ["", "+ A Splash shot with Drag 2 is triggered every 5s."],
 		"Tide Bell": ["Every 4s => Every 3s | +25% => +35%", "get Drag 2 => get Drag 2 and Soak 1 | Turrets and Traps in range deal => Every turret deals"],
-		"Water Cannon": ["Shots Splash and inflict => Shots have a 60% bigger Splash and inflict", ""],
+		"Water Cannon": ["Shots Splash and inflict => Shots have a 70% bigger Splash and inflict", ""],
 		"Lock Keeper": ["", "the most expensive card in your hand costs => the 2 most expensive cards in your hand cost"],
 		"Reef Turret": ["", "+ When you lose or spend Affinity, this turret keeps half of its highest bonus."],
 		"Leviathan Ballista": ["inflict Soak 1 => inflict Soak 1 and Drag 2", ""],
@@ -59,7 +59,7 @@ static func boot() -> void:
 		"Harpoon Pit": ["", "Activates in 2 waves => Activates in 1 wave | Elites and bosses take double. => Elites take double and bosses take 4× damage."],
 		"Sinking Sand": ["Lasts 7 waves => Lasts 10 waves", "Drag 3 => Drag 5"],
 		"Brazier Tower": ["", "Burn 1 => Burn 2"],
-		"Furnace Mortar": ["Shots Splash and inflict => Shots have a 60% bigger Splash and inflict", "Burn 1 => Burn 2"],
+		"Furnace Mortar": ["Shots Splash and inflict => Shots have a 70% bigger Splash and inflict", "Burn 1 => Burn 2"],
 		"Sunspire": ["", ""],
 		"Bellows": ["+3 ◆ => +4 ◆", ""],
 		"Scorchbolt": ["Pierce 3 => Pierce 5", "Burn 1 => Burn 2"],
@@ -179,7 +179,7 @@ static func boot() -> void:
 		"Powder Pouch": ["+25% => +40%", "+ Every 4th hit deals double damage."],
 		"Blasting Charge": ["", ""],
 		"Caltrops": ["Drag 2 => Drag 3", ""],
-		"Sapper's Hook": ["Drag 1 => Drag 2", "+ +15% damage to Dragged enemies."],
+		"Sapper's Hook": ["Drag 1 => Drag 2", "+ +15% damage to Dragged enemies, for this turret or Trap and all others in range."],
 		"Undermine": ["", "Stun 1s => Stun 1s and Drag 2"],
 		"Long Fuse": ["", ""],
 		"Long Echo": ["", "lands again on the same spot 5s later => lands again on the same spot 5s later, and once more after 10s"],
@@ -292,21 +292,18 @@ static func boot() -> void:
 
 ## One rank's edits as [old, new] pairs; '' as old adds a sentence at the end.
 static func edits_of(line: String) -> Array:
-	return (J.split(line, " | ").map(func(e: String):
-		if e.begins_with("+ "):
-			return ["", J.sslice(e, 2.0)]
-		var k: float = e.find(" => ")
-		return [J.sslice(e, 0.0, k), J.sslice(e, (k + 4.0))]
-	) if line else [])
+	var out := []
+	for e in line.split(" | ", false):
+		out.append(["", e.substr(2)] if e.begins_with("+ ") else Array(e.split(" => ")))
+	return out
 
 
 ## A card's text with the edits up to `rank` made.
 static func ranked_text(name: String, text: String, rank: float) -> String:
-	for r in range(int(2.0), int(floorf(rank)) + 1):
-		for it1_ in edits_of(J.nn(J.at(RANK_EDITS.get(name), (r - 2.0)), "")):
-			var a = J.at(it1_, 0)
-			var b = J.at(it1_, 1)
-			text = J.replace1(text, a, func(): return b) if a else (text + " " + b)
-	return J.rx_replace(J.replace1(text, " , ", ", "), r" \.|\s+$", func(m: String): return ("." if (m == " .") else ""), true)
+	var lines: Array = RANK_EDITS.get(name, [])
+	for line in lines.slice(0, maxi(0, int(rank) - 1)):
+		for edit in edits_of(line):
+			text = J.replace1(text, edit[0], edit[1]) if edit[0] else text + " " + edit[1]
+	return J.rx_replace(J.replace1(text, " , ", ", "), r" \.|\s+$", func(m: String): return "." if m == " ." else "", true)
 
 

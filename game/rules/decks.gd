@@ -2,7 +2,8 @@ class_name Decks
 ## The player's decks: up to six, each with a name, a hero and the cards that hero takes along. One of them is open in the menus.
 ## `meta.deck`, `hero` and `meta.kits` stay what the next castle starts with: the last deck that was opened or changed with all 30
 ## cards. A deck that isn't finished is kept, and changes nothing in play.
-##   meta.decks = [{ name, hero, cards: [names], kits: { hero: [names] } }], meta.deckAt = the open one, meta.deckGo = the one in play
+##   meta.decks = [{ name, hero, cards: [names], kits: { hero: [names] } }], meta.deckAt = the open one, meta.deckGo = the one in play,
+##   or -1 when the deck in play was deleted
 
 const MOST := 6
 const LONGEST := 14  ## letters in a name
@@ -10,7 +11,7 @@ const MARK := "RK1"  ## what every deck code starts with
 
 
 static func all(d: Dictionary) -> Array:
-	if not d.meta.get("decks"): restore(d)
+	if not d.meta.decks: restore(d)
 	return d.meta.decks
 
 
@@ -18,19 +19,21 @@ static func all(d: Dictionary) -> Array:
 static func restore(d: Dictionary) -> void:
 	var m: Dictionary = d.meta
 	var out := []
-	for x in _list(m.get("decks")):
+	for x in m.decks:
 		if not x is Dictionary: continue
 		var kits := {}
-		if x.get("kits") is Dictionary: for id in x.kits: if x.kits[id] is Array: kits[id] = _known(x.kits[id])
-		out.append({ "name": str(J.nn(x.get("name"), "Deck")).left(LONGEST), "hero": _hero(d, x.get("hero")), "cards": _owned(m, _known(_list(x.get("cards")))), "kits": kits })
+		if x.get("kits") is Dictionary: for id in x.kits: kits[id] = _known(_list(x.kits[id]))
+		var name := str(J.nn(x.get("name"), "Deck")).left(LONGEST)
+		out.append({ "name": name, "hero": _hero(d, x.get("hero")), "cards": _owned(m, _known(_list(x.get("cards")))), "kits": kits })
 	if out.is_empty():
-		var cards := _known(_list(m.get("deck")))
+		var cards := _known(m.deck)
 		var sorted := cards.duplicate()
 		var starter := Cards.STARTER_DECK.duplicate()
 		for l in [sorted, starter]: l.sort()
-		out.append({ "name": "Starter" if sorted == starter else "My deck", "hero": _hero(d, d.get("hero")), "cards": cards, "kits": m.kits.duplicate(true) if m.get("kits") is Dictionary else {} })
+		out.append({ "name": "Starter" if sorted == starter else "My deck", "hero": _hero(d, d.hero), "cards": cards, "kits": m.kits.duplicate(true) })
 	m.decks = out.slice(0, MOST)
-	for k in ["deckAt", "deckGo"]: m[k] = clampf(m[k], 0.0, m.decks.size() - 1.0) if m.get(k) is float else 0.0
+	m.deckAt = clampf(m.deckAt, 0.0, m.decks.size() - 1.0) if m.get("deckAt") is float else 0.0
+	m.deckGo = clampf(m.deckGo, -1.0, m.decks.size() - 1.0) if m.get("deckGo") is float else 0.0
 
 
 static func _list(x: Variant) -> Array:
@@ -59,14 +62,15 @@ static func full(deck: Dictionary) -> bool:
 	return deck.cards.size() == int(Meta.DECK_SIZE)
 
 
-## The open deck goes to the next castle once all its cards are chosen. Call after every change.
+## The open deck goes to the next castle once all its cards are chosen. The menus change decks only through DeckHistory, which
+## calls this each time.
 static func touch(d: Dictionary) -> void:
 	var deck := open(d)
 	if not full(deck) or Meta.deck_problems(d.meta, deck.cards): return
 	d.meta.deckGo = d.meta.deckAt
 	d.meta.deck = deck.cards.duplicate()
 	d.hero = deck.hero
-	J.dflt(d.meta, "kits", {})[deck.hero] = J.nn(deck.kits.get(deck.hero), []).duplicate()
+	d.meta.kits[deck.hero] = J.nn(deck.kits.get(deck.hero), []).duplicate()
 
 
 static func pick(d: Dictionary, i: int) -> void:
@@ -149,7 +153,8 @@ static func drop(d: Dictionary) -> void:
 	if all(d).size() < 2: return
 	var i := int(d.meta.deckAt)
 	d.meta.decks.remove_at(i)
-	if d.meta.deckGo >= i: d.meta.deckGo = maxf(0.0, d.meta.deckGo - 1.0)
+	if d.meta.deckGo == i: d.meta.deckGo = -1.0
+	elif d.meta.deckGo > i: d.meta.deckGo -= 1.0
 	pick(d, maxi(0, i - 1))
 
 

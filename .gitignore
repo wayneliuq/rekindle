@@ -1,4 +1,5 @@
 .godot/
+# nothing names a script or shader by its uid, only by its path
 *.uid
 __pycache__/
 /build/

@@ -1,4 +1,7 @@
-"""The 12 Omen emblems, one svg each. python3 signs.py <folder>"""
+"""Draws the 12 Omen emblems, one svg each. The game has them as png of 144 by 144 in game/art/realm1/icons, omen-<name>.png: this doesn't
+make those, so open the svg in any drawing program and export it at that size.
+
+    python3 tools/make_omen_signs.py <folder for the svg>"""
 import math, sys
 C, G = "#f3e6c8", "#e9b44c"
 def tower(x, y, k=1.0, c=C):

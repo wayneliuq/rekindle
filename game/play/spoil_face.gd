@@ -7,13 +7,13 @@ const SIGN := { "temper": "temper", "burn": "remove" }
 
 
 static func of(s: Dictionary, o: Dictionary, width := 190.0) -> Control:
-	var f := SpoilFace.new()
+	var f := new()
 	f.mouse_filter = MOUSE_FILTER_IGNORE
 	f.custom_minimum_size = CardFace.SMALL * width / CardFace.SMALL.x
 	f.size = f.custom_minimum_size
 	f.size_flags_vertical = SIZE_SHRINK_CENTER
 	if o.t in ["heir", "flask"]:
-		var pic := Sheet._picture(Art.spoil("relic" if o.t == "heir" else "flask", o.id), Vector2(width, width))
+		var pic := Look.picture(Art.spoil("relic" if o.t == "heir" else "flask", o.id), Vector2(width, width))
 		f.custom_minimum_size.y = width
 		f.size = f.custom_minimum_size
 		f.add_child(pic)
@@ -31,9 +31,4 @@ static func of(s: Dictionary, o: Dictionary, width := 190.0) -> Control:
 
 ## The back of a card.
 static func back(width: float) -> TextureRect:
-	var t := TextureRect.new()
-	t.texture = Art.tex("ui/card-back.webp")
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.size = CardFace.SMALL * width / CardFace.SMALL.x
-	t.mouse_filter = MOUSE_FILTER_IGNORE
-	return t
+	return Look.picture(Art.tex("ui/card-back.webp"), CardFace.SMALL * width / CardFace.SMALL.x, TextureRect.STRETCH_SCALE)

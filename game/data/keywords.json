@@ -2,7 +2,7 @@
  {
   "word": "Aim",
   "collection": "vaelbrine",
-  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in reach. Let go to cast. When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
+  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in reach. Let go to cast. When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
   "forms": [
    "Aimed"
   ],
@@ -63,7 +63,7 @@
  {
   "word": "Affinity",
   "collection": "vaelbrine",
-  "meaning": "You gain 1 for each card of your element you play, and 1 for each ◆ gained while your mana is full. Each point gives spells +3% damage. Playing a card of another element resets Affinity to 0, but Neutral cards don't. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 4s. Up to 3 freezes wait for an enemy to come. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 4s. Up to 3 freezes wait for an enemy to come.",
+  "meaning": "You gain 1 for each card of your element you play, and 1 for each ◆ gained while your mana is full. Each point gives spells +3% damage. Playing a card of another element resets Affinity to 0, but Neutral cards don't. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 4s. Up to 3 freezes wait for an enemy to come.",
   "about": "your element"
  },
  {

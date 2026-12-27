@@ -5,7 +5,7 @@
   "tiers": [
    {
     "name": "Tier 1",
-    "gate": "Open from the start",
+    "gate": 0,
     "skills": [
      {
       "name": "Steady Hand",
@@ -41,7 +41,7 @@
    },
    {
     "name": "Tier 2",
-    "gate": "Opens after 4 points spent",
+    "gate": 4,
     "skills": [
      {
       "name": "Wellspring",
@@ -77,7 +77,7 @@
    },
    {
     "name": "Tier 3",
-    "gate": "Opens after 10 points spent",
+    "gate": 10,
     "skills": [
      {
       "name": "Tidecaller's Oath",
@@ -137,7 +137,7 @@
   "tiers": [
    {
     "name": "Tier 4",
-    "gate": "Opens after 16 points spent",
+    "gate": 16,
     "skills": [
      {
       "name": "Kindled Start",
@@ -167,7 +167,7 @@
    },
    {
     "name": "Tier 5",
-    "gate": "Opens after 20 points spent",
+    "gate": 20,
     "skills": [
      {
       "name": "Deep Wounds",
@@ -203,7 +203,7 @@
    },
    {
     "name": "Tier 6",
-    "gate": "Opens after 26 points spent",
+    "gate": 26,
     "skills": [
      {
       "name": "Twin Flames",
@@ -239,7 +239,7 @@
    },
    {
     "name": "Tier 7",
-    "gate": "Opens after 32 points spent",
+    "gate": 32,
     "skills": [
      {
       "name": "Sunforged",

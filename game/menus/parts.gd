@@ -33,19 +33,48 @@ static func middle(c: Control) -> Control:
 	return c
 
 
-## A framed box around `inside`.
-static func plate(inside: Control, edge := Color.TRANSPARENT, fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
+## A row that slides sideways, `tall` high.
+static func strip(tall: float) -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	s.scroll_deadzone = 16
+	s.custom_minimum_size.y = tall
+	return s
+
+
+## Puts `inside` over the whole of a button that has its own content, with room left at the sides.
+static func inside(b: Button, content: Control, left := 0.0, right := left) -> Button:
+	b.add_child(content)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.offset_left = left
+	content.offset_right = -right
+	return b
+
+
+## A question with one way back and one way on.
+static func ask(pop: Sheet, title_: String, words: String, yes: String, act: Callable, size := 80, color := Look.GOLD) -> void:
+	pop.page(true, false, 0.72, false)
+	pop.head(title_, size, color)
+	pop.say(words, 40)
+	pop.row([Look.button("Not now", pop.close), Look.button(yes, func():
+		pop.close()
+		act.call())])
+
+
+## A framed box around something.
+static func plate(what: Control, edge := Color.TRANSPARENT, fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Look.box(fill, edge, 3 if edge.a else 0, 24, 28))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(inside)
+	p.add_child(what)
 	return p
 
 
-static func title(words: String, note := "") -> HBoxContainer:
+static func title(words: String, more := "") -> HBoxContainer:
 	var h := line([Look.label(words, 56, Look.GOLD, Look.title)])
-	if note:
-		var n := Look.label(note, 34, Look.DIM)
+	if more:
+		var n := Look.label(more, 34, Look.DIM)
 		n.size_flags_vertical = Control.SIZE_SHRINK_END
 		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		h.add_child(grow(n))
@@ -91,7 +120,7 @@ static func switch_(name: String, on: bool, press: Callable) -> Button:
 	b.custom_minimum_size.y = 96
 	b.draw.connect(func():
 		var r := Rect2(b.size.x - 124.0, b.size.y * 0.5 - 34.0, 124, 68)
-		b.draw_style_box(Look.box(Look.GOLD if on else Look.SLATE, Color.TRANSPARENT, 0, 34), r)
+		b.draw_style_box(Look.flat(Look.GOLD if on else Look.SLATE, Color.TRANSPARENT, 0, 34), r)
 		b.draw_circle(r.position + Vector2(90.0 if on else 34.0, 34), 26.0, Look.INK if on else Look.DIM, true, -1, true))
 	var l := Look.label(name, 42, Look.PAPER, Look.bold)
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -111,7 +140,11 @@ static func pill(words: Array, on := true) -> PanelContainer:
 	p.add_theme_stylebox_override("panel", s)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(line(words.map(func(w): return Look.icon(w.substr(1), 38) if w.begins_with("@") else Look.label(w, 34, Color("2a1a08") if on else Look.DIM, Look.bold)), 6))
+	var row := line([], 6)
+	for w in words:
+		if w.begins_with("@"): row.add_child(Look.icon(w.substr(1), 38))
+		else: row.add_child(Look.label(w, 34, Color("2a1a08") if on else Look.DIM, Look.bold))
+	p.add_child(row)
 	return p
 
 
@@ -170,15 +203,21 @@ static func badge(c: Control, words: String) -> void:
 	p.offset_top = -12
 
 
-## A small card that can be tapped, with something under it.
-static func tile(face: Control, press: Callable, foot: Control = null) -> VBoxContainer:
+## A button that shows nothing of its own, to lay pictures on.
+static func bare(press: Callable) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
-	b.custom_minimum_size = face.size
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.add_child(face)
 	b.pressed.connect(press)
+	return b
+
+
+## A small card that can be tapped, with something under it.
+static func tile(face: Control, press: Callable, foot: Control = null) -> VBoxContainer:
+	var b := bare(press)
+	b.custom_minimum_size = face.size
+	b.add_child(face)
 	var v := column(8)
 	v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(b)
@@ -210,8 +249,8 @@ static func dots(n: float) -> HBoxContainer:
 
 ## 4:05, or 1h 20m.
 static func clock(ms: float) -> String:
-	var t := int(ceilf(maxf(0.0, ms) / 1000.0))
-	return "%dh %02dm" % [t / 3600, t % 3600 / 60] if t >= 3600 else "%d:%02d" % [t / 60, t % 60]
+	var t := ceilf(maxf(0.0, ms) / 1000.0)
+	return "%dh %02dm" % [t / 3600.0, fmod(t, 3600.0) / 60.0] if t >= 3600.0 else "%d:%02d" % [t / 60.0, fmod(t, 60.0)]
 
 
 static func plural(n: float, word: String) -> String:

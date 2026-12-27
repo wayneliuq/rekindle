@@ -1,7 +1,7 @@
 class_name CardMoves
 extends Control
-## Cards on their way to the draw deck, the discard pile or the hand. Nobody tells it that a card moved: it looks at where every card of the siege is
-## and was, so whatever puts a card there, a rule of today or a new one, the card is seen flying there.
+## Cards on their way to the draw deck, the discard pile or the hand. Nobody tells it that a card moved: it looks at where every card
+## of the siege is and was, so whatever rule puts a card there, the card is seen flying there.
 
 const FLY := 0.36  ## seconds from where a card was to its counter
 const NEXT := 0.035  ## seconds between two cards that leave together
@@ -49,7 +49,13 @@ static func places(s: Dictionary) -> Dictionary:
 	return out
 
 
-## Sends off every card that came to the deck or the pile since the last look. Call it before the hand lets go of its cards.
+## Sends off the cards that left, from where they still lie in the hand; then the hand shows `faces`.
+func deal(s: Dictionary, faces: Array) -> void:
+	look(s)
+	hand.set_cards(faces)
+
+
+## Sends off every card that came to the deck or the pile since the last look.
 func look(s: Dictionary) -> void:
 	var now := places(s)
 	var mixed: bool = s.get("shuffleWave") != _mixed
@@ -72,7 +78,7 @@ func look(s: Dictionary) -> void:
 		if way[0] in ["deck", "pile"] and ways[way].size() > 1:
 			_send_pile(way[0], way[1], ways[way].size(), 0.0)
 			continue
-		for uid in ways[way]:
+		for uid in ways[way].filter(func(id): return id in names):  # some went on to a turret at once
 			_send(uid, names[uid], way[0], way[1], wait, 0 if back.has(uid) else 1)
 			wait += NEXT
 	var next := wait + FLY * 2.0 if back else 0.0  # drawn cards come after the reshuffle
@@ -110,7 +116,7 @@ func _send(uid: float, name: String, from: String, to: String, wait: float, many
 func _spot(uid: float, from: String) -> Vector2:
 	if _from.has(uid): return _from[uid]
 	if from in ["deck", "pile"]: return hud.counter(from)
-	if from == "hero": return field.px(field._hero_at())
+	if from == "hero": return field.px(field.hero.place())
 	if from.begins_with("pad:"): return field.pad_px(int(from.substr(4))) - Vector2(0, 60)
 	if from == "hand":
 		var face := hand.face(uid)
@@ -128,7 +134,7 @@ func _send_pile(from: String, to: String, many: int, wait: float) -> void:
 		c.pivot_offset = c.size * 0.5
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 		c.add_theme_stylebox_override("panel", Look.box(Look.SLATE, Look.GOLD, 4, 8))
-		_launch(c, hud.counter(from), 1.0, 0.0, to, wait + i * NEXT, many * (i + 1) / n - many * i / n)
+		_launch(c, hud.counter(from), 1.0, 0.0, to, wait + i * NEXT, floori(many * (i + 1.0) / n) - floori(many * float(i) / n))
 
 
 func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wait: float, many: int) -> void:
@@ -181,7 +187,8 @@ func _draw() -> void:
 		if f.t <= 0.0: continue
 		var t: float = f.t / FLY
 		for i in 5:
-			draw_line(_path(f, t - i * 0.035), _path(f, t - (i + 1) * 0.035), Color(Look.GOLD, 0.55 * (1.0 - i / 5.0) * minf(1.0, t * 2.0)), 14.0 - i * 2.4, true)
+			var glow := Color(Look.GOLD, 0.55 * (1.0 - i / 5.0) * minf(1.0, t * 2.0))
+			draw_line(_path(f, t - i * 0.035), _path(f, t - (i + 1) * 0.035), glow, 14.0 - i * 2.4, true)
 
 
 ## The counters count a card once it has arrived.

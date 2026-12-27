@@ -17,7 +17,7 @@ var _foil: Foil
 
 
 static func small(id_: String, rank_: int, width := 250.0, down_ := false) -> HeroCard:
-	var c := HeroCard.new()
+	var c := new()
 	c.id = id_
 	c.rank = rank_
 	c.down = down_
@@ -26,7 +26,8 @@ static func small(id_: String, rank_: int, width := 250.0, down_ := false) -> He
 	c.pivot_offset = c.size * 0.5
 	c.mouse_filter = MOUSE_FILTER_IGNORE
 	var high := c._high()
-	c._foil = Foil.hero(id_, c.size, Rect2(8.0 / 250.0, 8.0 / 250.0, 234.0 / 250.0, high / 250.0), Vector2(1.0, c._shown(portrait(id_), high) / portrait(id_).get_height()))
+	var pic := portrait(id_)
+	c._foil = Foil.hero(id_, c.size, Rect2(8.0 / 250.0, 8.0 / 250.0, 234.0 / 250.0, high / 250.0), Vector2(1.0, c._shown(pic, high) / pic.get_height()))
 	if c._foil:
 		c._foil.visible = not down_
 		c.add_child(c._foil)
@@ -49,8 +50,7 @@ func turn_up() -> void:
 
 
 static func portrait(id_: String) -> Texture2D:
-	var own := Art.tex("cards/hero-%s.webp" % id_)
-	return own if own else Art.tex("cards/hero-tallow.webp")
+	return Art.tex("cards/hero-%s.webp" % id_)
 
 
 func _notification(what: int) -> void:
@@ -70,11 +70,11 @@ func _shown(pic: Texture2D, high: float) -> float:
 func _draw() -> void:
 	var u := size.x / CardFace.SMALL.x
 	var all := Rect2(Vector2.ZERO, size)
-	if mark.a: draw_style_box(Look.box(mark, Color.TRANSPARENT, 0, int(26 * u)), all.grow(9 * u))
+	if mark.a: draw_style_box(Look.flat(mark, Color.TRANSPARENT, 0, int(26 * u)), all.grow(9 * u))
 	if down:
 		draw_texture_rect(Art.tex("ui/hero-back.webp"), all.grow_individual(4 * u, 6 * u, 4 * u, 6 * u), false)
 		return
-	draw_style_box(Look.box(Look.HERO_DARK, Look.HERO, int(5 * u), int(18 * u)), all)
+	draw_style_box(Look.flat(Look.HERO_DARK, Look.HERO, int(5 * u), int(18 * u)), all)
 	var titled := size.x >= NAMED
 	var high := _high()
 	var pic := portrait(id)
@@ -113,14 +113,9 @@ static func whole(id_: String, rank_: int, width: float) -> Control:
 	root.custom_minimum_size = CardFace.WHOLE * u
 	root.mouse_filter = MOUSE_FILTER_IGNORE
 	for it in [[portrait(id_), Rect2(108, 108, 756, 840)], [Art.tex("ui/hero-front.webp"), Rect2(Vector2.ZERO, CardFace.WHOLE)]]:
-		var t := TextureRect.new()
-		t.texture = it[0]
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		var t := Look.picture(it[0], it[1].size * u, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 		t.position = it[1].position * u
-		t.size = it[1].size * u
 		t.clip_contents = true
-		t.mouse_filter = MOUSE_FILTER_IGNORE
 		root.add_child(t)
 	var w := CardFace.WHOLE.x
 	var foil := Foil.hero(id_, CardFace.WHOLE * u, Rect2(108.0 / w, 108.0 / w, 756.0 / w, 840.0 / w), Vector2.ONE, true)
@@ -151,7 +146,9 @@ static func page(sheet: Sheet, among: Array, at: int, deeds: Callable, tapped: C
 	next.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(Parts.line([Parts.pill(["Rank %d" % r]), Parts.grow(next)]))
 	for p in h.skills:
-		v.add_child(Look.rich("[b]%s[/b]  %s%s" % [p.name, Words.rules(p.text, 34), "" if r >= p.rank else "  [b]Rank %s[/b]" % J.s(p.rank)], 34, Look.PAPER if r >= p.rank else Look.DIM, tapped))
+		var has: bool = r >= p.rank
+		var opens := "" if has else "  [b]Rank %s[/b]" % J.s(p.rank)
+		v.add_child(Look.rich("[b]%s[/b]  %s%s" % [p.name, Words.rules(p.text, 34), opens], 34, Look.PAPER if has else Look.DIM, tapped))
 	for k in h.kit: v.add_child(Look.rich("[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 34)], 34, Look.DIM, tapped))
 	var box := Parts.plate(v, Color.TRANSPARENT, Color(Look.PANEL, 0.96))
 	box.size_flags_horizontal = SIZE_SHRINK_CENTER

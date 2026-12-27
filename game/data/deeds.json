@@ -70,6 +70,7 @@
  },
  {
   "id": "skip",
+  "later": true,
   "group": "Siege",
   "name": "Small Fry",
   "text": "Skip {n} waves by clearing waves fast.",
@@ -107,8 +108,7 @@
   ],
   "reward": [
    {
-    "shards": 5,
-    "look": "ember-back"
+    "shards": 5
    }
   ],
   "flavour": "One lantern left. Enough."
@@ -538,8 +538,7 @@
   ],
   "reward": [
    {
-    "shards": 10,
-    "look": "tide-frame"
+    "shards": 10
    }
   ],
   "flavour": "Nothing but the sea."
@@ -557,8 +556,7 @@
   ],
   "reward": [
    {
-    "shards": 10,
-    "look": "ember-frame"
+    "shards": 10
    }
   ],
   "flavour": "Nothing but the sun.",
@@ -1106,8 +1104,7 @@
   ],
   "reward": [
    {
-    "shards": 15,
-    "look": "crimson-banner"
+    "shards": 15
    }
   ],
   "flavour": "Far, far more than enough.",
@@ -1148,8 +1145,7 @@
   ],
   "reward": [
    {
-    "shards": 15,
-    "look": "glass-frame"
+    "shards": 15
    }
   ],
   "flavour": "It swallowed five. It choked on the sixth.",
@@ -1285,6 +1281,7 @@
  },
  {
   "id": "birdwatch",
+  "later": true,
   "group": "Siege",
   "name": "Birdwatcher",
   "text": "Catch {n} Omen birds.",
@@ -1304,12 +1301,10 @@
     "shards": 15
    },
    {
-    "shards": 40,
-    "look": "raven"
+    "shards": 40
    }
   ],
-  "flavour": "The raven only lands for those who are watching.",
-  "needs": "open:birds"
+  "flavour": "The raven only lands for those who are watching."
  },
  {
   "id": "lean",

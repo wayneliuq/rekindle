@@ -3,7 +3,8 @@ class_name Words
 
 const DAMAGE := ["dmg", "dps", "per", "perAff", "perBurn", "allIn", "vsBurning", "perRip", "perCast", "perGrow", "muster", "perOther"]
 const GLYPHS := { "⚔": "damage", "◎": "range", "↣": "pierce", "♥": "health", "⏳": "timer", "◆": "mana", "✦": "spell", "⛨": "fort" }
-const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"), "scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e"), "chill": Color("2f6f96") }
+const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": Color("28488c"), "stun": Color("806c1c"), "burn": Color("a8481a"),
+	"scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e"), "chill": Color("2f6f96") }
 ## What each element's Affinity gives.
 const PERKS := {
 	"Water": { "name": "Water Surge", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
@@ -23,7 +24,8 @@ const SPOIL := {
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
 ## What is true of every status that stacks.
-const STACKS := " Different cards add up, but one card can't stack past its own number. Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over."
+const STACKS := (" Different cards add up, but one card can't stack past its own number."
+	+ " Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over.")
 
 static var _words := {}
 static var _finder: RegEx
@@ -47,7 +49,8 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
-	return _fill(s, name, RankText.ranked_text(Evo.base(name), J.nn(J.g(Cards.CARD.get(name), "text"), ""), rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
+	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
+	return _fill(s, name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
 
 
 ## The line for rank 2 or 3.
@@ -56,23 +59,23 @@ static func rank_line(s: Dictionary, name: String, rank: float) -> String:
 
 
 static func rank_of(s: Dictionary, name: String) -> float:
-	return Siege.rank_in(s, name)
+	return Fx.rank_in(s, name)
 
 
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
 static func _fill(s: Dictionary, name: String, text: String, line: float, pad: float) -> String:
 	if not text.contains("{"): return text
 	if not _number: boot()
-	var fx = Cards.FX.get(name)
-	var trap: bool = J.g(fx, "k") == "fort"
-	var k: float = 1.0 if trap else Siege.text_scale(s, name, pad)
+	var fx := Fx.of(s, name)
+	var trap: bool = fx.get("k") == "fort"
+	var k: float = 1.0 if trap else Show.text_scale(s, name, pad)
 	var out := ""
 	var at := 0
 	for m in _number.search_all(text):
 		var n := float(m.get_string(1).replace(",", ""))
 		var v: float
-		if trap: v = Siege.trap_damage(s, name, pad)
-		elif n == Num.N.fountainDmg and J.g(fx, "fountain"): v = n * Siege.turret_mult(s)
+		if trap: v = Show.trap_damage(s, name, pad)
+		elif n == Num.N.fountainDmg and fx.get("fountain"): v = n * Hurt.all_x(s)
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))
 		at = m.get_end()
@@ -131,11 +134,14 @@ static func _chip(icon: String, t: String, color := Color("33291f")) -> Dictiona
 static func _statuses(on: Variant) -> Array:
 	var out := []
 	for k in (on if on is Dictionary else {}):
-		if on[k] > 0.0: out.append(_chip(k, "%ss" % J.s(on[k] * 0.5) if k == "stun" else "%d%%" % roundi(on[k] * Num.N.undertowPer) if k == "undertow" else J.s(on[k]), STATUS.get(k, Look.SLATE)))
+		if on[k] <= 0.0: continue
+		var much := J.s(on[k])
+		if k == "stun": much = J.s(on[k] * 0.5) + "s"
+		elif k == "undertow": much = "%d%%" % roundi(on[k] * Num.N.undertowPer)
+		out.append(_chip(k, much, STATUS.get(k, Look.SLATE)))
 	return out
 
 
-## The numbers a card shows, as they land now. Every one comes from the same model the battle uses.
 ## What Temper would change on this card: its numbers now and after, or nothing.
 static func tempers(s: Dictionary, name: String) -> Array:
 	var had: Array = s.sp.tempered
@@ -153,47 +159,55 @@ static func tempers(s: Dictionary, name: String) -> Array:
 	return out
 
 
-## `c` is the card itself where there is one: an imbued card has numbers of its own.
+## The numbers a card shows, as they land now, from the same rules the battle uses. `c` is the card itself where there is
+## one: an imbued card has numbers of its own.
 static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if c: return Imbue.read(c, func(): return chips(s, name, pad))
-	var fx = Siege.fx_of(s, name)
-	if fx == null: return []
+	var fx = Fx.of(s, name)
+	if fx.is_empty(): return []
 	if fx.k == "turret" or fx.k == "fort":
 		var built = J.g(J.g(J.nn(J.at(s.slots, pad), J.at(s.back, pad)), "card"), "name") if pad >= 0.0 else null
-		var n = Siege.pad_numbers(s, pad) if built == name else Siege.card_numbers(s, name)
+		var n = Show.pad_numbers(s, pad) if built == name else Show.card_numbers(s, name)
 		if n == null: return []
-		if n.k == "turret": return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
+		if n.k == "turret":
+			return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
-		if not Siege.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Siege.arm_of(s, name))))
+		if not Fx.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Board.arm_of(s, name))))
 		out.append(_chip("timer", waves(n.dur)))
-		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * s.mult)))
+		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * Hurt.all_x(s))))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
-	var pow_: float = Siege.card_pow(s, name) * Siege.shown_x(name)
+	var pow_: float = Fx.card_pow(s, name) * Show.shown_x(name)
 	if fx.k == "equip":
-		var a: Dictionary = Siege.equip_adds(fx, pow_)
+		var a: Dictionary = Reach.equip_adds(fx, pow_)
 		var out := []
 		if J.t(a.get("dmg")): out.append(_chip("damage", "×%s" % snappedf(1.0 + a.dmg, 0.01)))
 		if J.t(a.get("rate")): out.append(_chip("call-wave", "+%d%%" % roundi(a.rate * 100.0)))
 		if J.t(fx.get("pierce")): out.append(_chip("pierce", J.s(fx.pierce)))
 		return out.slice(0, 2) + _statuses(a.get("on"))
 	var out := []
-	var hit := func(base: float) -> String: return Look.short(Siege.spell_hit(s, name, base))
+	var hit := func(base: float) -> String: return Look.short(Show.spell_hit(s, name, base))
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
-	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Siege.mustered(s)))))
+	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Spells.mustered(s)))))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
 	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn) + "×"))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
 	if fx.get("field"): out.append(_chip("timer", J.s(J.nn(fx.get("fieldW"), Num.N.fieldWaves))))
-	if Siege.spell_aim(name) == "area": out.append(_chip("range", "%.1f" % (Siege.aim_radius(s, name) / Num.N.rangeUnit)))
-	return out.slice(0, 2) + _statuses(Siege.spell_on(s, name))
+	if Aim.spell_aim(s, name) == "area": out.append(_chip("range", "%.1f" % (Aim.aim_radius(s, name) / Num.N.rangeUnit)))
+	return out.slice(0, 2) + _statuses(Show.spell_on(s, name))
 
 
 ## How many waves something lasts.
 static func waves(n: float) -> String:
 	return "∞" if n > Imbue.FOREVER * 0.5 else J.s(n)
+
+
+## What a relic does, its cost in red. `links` makes its keywords stand out.
+static func relic(id: String, size := 38, links := true) -> String:
+	var h: Dictionary = Spoils.HEIR[id]
+	return (rules(h.text, size) if links else icons(h.text, size)) + (" [color=#f0785a]%s[/color]" % h.down if h.get("down") else "")
 
 
 ## The pills a card carries in this siege: what spoils did to it.
@@ -204,7 +218,8 @@ static func spoiled(s: Dictionary, name: String, c := {}) -> Array:
 static func type_line(s: Dictionary, name: String) -> String:
 	var c: Dictionary = Cards.CARD.get(name, {})
 	var rank := rank_of(s, name)
-	return (c.element + " " if c.get("element", "Neutral") != "Neutral" else "") + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not c.get("fused") else "")
+	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
+	return element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not c.get("fused") else "")
 
 
 static func realm(i: float) -> Dictionary:

@@ -26,7 +26,7 @@ static func _says(text: String, what: String) -> bool:
 static func traits(name: String) -> Array:
 	if _traits.has(name): return _traits[name]
 	var c: Dictionary = Cards.CARD[name]
-	var t: String = J.nn(c.get("text"), "")
+	var t: String = c.get("text", "")
 	var gives := []
 	var likes := []
 	for k in STATUS:
@@ -80,7 +80,7 @@ static func _ones(n: int) -> int:
 ## How much a turret shoots for its cost, from -1.5 to 1.5, by the damage written on the card.
 static func _strong(c: Dictionary) -> float:
 	if not _found.has("dps"): _found.dps = RegEx.create_from_string("(\\d+) DPS$")
-	var m = _found.dps.search(J.nn(c.get("stats"), ""))
+	var m = _found.dps.search(c.get("stats", ""))
 	return clampf((float(m.get_string(1)) / cost(c.name) - 9.0) / 4.0, -1.5, 1.5) if m else 0.0
 
 
@@ -136,7 +136,7 @@ static func fill(deck: Array, free: Dictionary, full := int(Meta.DECK_SIZE)) -> 
 			for d in have: combo += pair(n, d) * minf(2.0, have[d]) * 0.4
 			v += minf(6.0, combo)
 			for k in traits(n)[1]: if STATUS.has(k) and given.get(k, 0) < 2 and not traits(n)[0].has(k): v -= 4.0  # nothing to feed on yet
-			if J.nn(c.get("text"), "").contains("Fuse two"): v -= 4.0  # needs a plan of its own
+			if c.get("text", "").contains("Fuse two"): v -= 4.0  # needs a plan of its own
 			if c.type == "Turret": v += _strong(c) + (3.0 if got and price < 5.0 else 0.0)  # two of the same turret make one of a higher level
 			else:
 				if got == 1 and price < 4.0: v += 1.5  # pairs, and rarely three

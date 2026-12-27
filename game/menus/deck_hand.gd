@@ -14,7 +14,6 @@ var at := 0.0  ## how far the hand was slid
 var speed := 0.0
 var face := Callable()  ## makes the face of a card
 var count := Callable()  ## copies left of a card
-var fresh := ""  ## the card that hops
 var _cards := {}
 var _size := Vector2.ZERO
 
@@ -46,15 +45,15 @@ class Card extends Control:
 		if left < 1: return
 		var k := size.x / 290.0
 		var r := Rect2(size.x - 74 * k, -14 * k, 82 * k, 82 * k)
-		marks.draw_style_box(Look.box(Look.INK, Color.TRANSPARENT, 0, int(26 * k)), r.grow(6 * k))
-		marks.draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, int(24 * k)), r)
+		marks.draw_style_box(Look.flat(Look.INK, Color.TRANSPARENT, 0, int(26 * k)), r.grow(6 * k))
+		marks.draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(24 * k)), r)
 		for v in [Vector2(20, 0), Vector2(0, 20)]: marks.draw_line(r.get_center() - v * k, r.get_center() + v * k, Color("1a1006"), 8 * k)
 		if left < 2: return
 		var words := "×%d" % left
 		var fs := int(40 * k)
 		var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 24 * k
 		var p := Rect2(12 * k, 196 * k, w, 48 * k)
-		marks.draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, int(18 * k)), p)
+		marks.draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(18 * k)), p)
 		marks.draw_string(Look.bold, Vector2(p.position.x + 12 * k, p.get_center().y + fs * 0.33), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("1a1006"))
 
 
@@ -132,11 +131,6 @@ func place() -> void:
 		c.position = p + Vector2(0, bend * bend * 20.0)
 		c.rotation = deg_to_rad(bend * 2.6)
 	if made: for n in names: if _cards.has(n): move_child(_cards[n], -1)  # each card lies on the one before
-	if fresh and _cards.has(fresh) and not Prefs.v.calm:
-		var c: Card = _cards[fresh]
-		c.scale = Vector2(0.86, 0.86)
-		create_tween().tween_property(c, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	fresh = ""
 
 
 ## The place in `names` of the card under a point of the hand, or -1.
@@ -152,10 +146,6 @@ func on_plus(i: int, p: Vector2) -> bool:
 	var s := card_size()
 	var o := spot(i)
 	return Rect2(o.x + s.x - PLUS + 26.0, o.y - 40.0, PLUS, PLUS).has_point(p)
-
-
-func card(n: String) -> Control:
-	return _cards.get(n)
 
 
 func slide(by: float) -> void:

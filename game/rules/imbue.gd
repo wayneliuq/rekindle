@@ -84,7 +84,7 @@ static func begin(s: Dictionary, to: float) -> void:
 	var show: Array = []
 	while show.size() < _fuse(to)[2] and pool:
 		var id: String = pool.pop_at(int(s.r.pick(pool.size())))
-		if J.g(Spoils.HEIR[id], "down") and show.any(func(x): return J.g(Spoils.HEIR[x], "down")): continue
+		if Spoils.HEIR[id].get("down") and show.any(func(x): return J.g(Spoils.HEIR[x], "down")): continue
 		show.append(id)
 	if show: s.sp.picks = s.sp.picks.filter(func(p): return p.from != "hoard")
 	s.sp.skip = { "to": to, "relics": show, "take": mini(take, show.size()), "cards": roll(s, to), "pick": many(to), "x": strength(to), "fresh": 1 }
@@ -93,17 +93,18 @@ static func begin(s: Dictionary, to: float) -> void:
 
 ## What the player still has to choose after the skip, or nothing.
 static func waiting(s: Dictionary) -> Dictionary:
-	return J.nn(s.sp.get("skip"), {})
+	return s.sp.skip
 
 
 static func _tidy(s: Dictionary) -> void:
-	if s.sp.skip.relics.is_empty() and s.sp.skip.cards.is_empty(): s.sp.erase("skip")
+	if s.sp.skip.relics.is_empty() and s.sp.skip.cards.is_empty(): s.sp.skip = {}
 
 
 # ---------------- the relics ----------------
 static func fuse(s: Dictionary, ids: Array) -> bool:
 	var w := waiting(s)
-	if s.over or not w or ids.size() != w.take or J.once(ids).size() != ids.size() or not ids.all(func(id): return id in w.relics) or ids.is_empty(): return false
+	if s.over or not w or ids.is_empty() or ids.size() != w.take or J.once(ids).size() != ids.size(): return false
+	if not ids.all(func(id): return id in w.relics): return false
 	for id in ids: Spoils.add_heir(s, id)
 	if ids.size() > 1: s.sp.fused = ids.duplicate()
 	s.sp.taken += 1.0
@@ -120,7 +121,7 @@ static func relic_name(ids: Array) -> String:
 
 ## The relics of this siege as they are listed: the fused ones are one.
 static func listed(s: Dictionary) -> Array:
-	var one: Array = J.arr(s.sp.get("fused"))
+	var one: Array = s.sp.fused
 	var out := []
 	for id in s.sp.heirs:
 		if not id in one: out.append([id])
@@ -130,17 +131,17 @@ static func listed(s: Dictionary) -> Array:
 
 # ---------------- the card ----------------
 static func kind(s: Dictionary, name: String) -> String:
-	return J.nn(J.g(Siege.fx_of(s, name), "k"), "")
+	return Fx.of(s, name).get("k", "")
 
 
 ## Cards that are worth the strength: those Temper changes, but no Seeds, Monuments and fused cards, and no spell that leaves the deck,
 ## lasts for waves or works once a wave.
 static func good(s: Dictionary, name: String) -> bool:
-	var fx = Siege.fx_of(s, name)
-	if fx == null or Fusion.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or Words.tempers(s, name).is_empty(): return false
+	var fx = Fx.of(s, name)
+	if fx.is_empty() or Fused.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or not Spoils.gains(s, name): return false
 	if fx.k == "turret": return not fx.get("sow")
-	if fx.k == "fort": return not Siege.is_monument(s, name)
-	return not ["fuse", "spent", "once", "field", "next"].any(func(k): return J.t(fx.get(k)))
+	if fx.k == "fort": return not Fx.is_monument(s, name)
+	return not ["fuse", "spent", "once", "field", "next"].any(func(k): return fx.get(k))
 
 
 ## Can this card use the power?
@@ -149,17 +150,17 @@ static func fits(s: Dictionary, name: String, id: String) -> bool:
 	if of_ and of_ != kind(s, name): return false
 	match id:
 		"cheap":
-			var cost = Cards.ranked_cost(name, Siege.rank_in(s, name))
+			var cost = Cards.ranked_cost(name, Fx.rank_in(s, name))
 			return cost is float and cost >= 2.0
-		"wide": return Siege.spell_aim(name) == "area"
+		"wide": return Aim.spell_aim(s, name) == "area"
 	return true
 
 
 ## Three cards of the deck, a turret, a spell and a Trap if it has them, each with powers to choose from.
 static func roll(s: Dictionary, to: float, not_ := []) -> Array:
-	var all: Array = J.once(J.cat([s.deck, s.discard, s.hand]).map(func(c): return c.name)).filter(func(n): return good(s, n))
+	var all: Array = J.once((s.deck + s.discard + s.hand).map(func(c): return c.name)).filter(func(n): return good(s, n))
 	all.sort()  # the same cards come whatever order the deck has
-	all = Siege.shuffle(s, all)
+	all = Piles.shuffle(s, all)
 	all = all.filter(func(n): return not n in not_) + all.filter(func(n): return n in not_)
 	var out: Array = []
 	for k in ["turret", "spell", "fort"]:
@@ -167,7 +168,7 @@ static func roll(s: Dictionary, to: float, not_ := []) -> Array:
 		if one != null: out.append(one)
 	for n in all: if out.size() < 3 and not n in out: out.append(n)
 	return out.map(func(n):
-		var ids: Array = Siege.shuffle(s, POWER.keys().filter(func(id): return fits(s, n, id)))
+		var ids: Array = Piles.shuffle(s, POWER.keys().filter(func(id): return fits(s, n, id)))
 		return { "name": n, "powers": ids.slice(0, 2 if to < FUSE[2][0] else 4) })
 
 
@@ -183,14 +184,15 @@ static func refresh(s: Dictionary) -> bool:
 static func can_refresh(s: Dictionary) -> bool:
 	var w := waiting(s)
 	if not w or not w.fresh: return false
-	var now: Array = w.cards.map(func(c): return c.name)
-	return J.cat([s.deck, s.discard, s.hand]).any(func(c): return not c.name in now and good(s, c.name))
+	var names: Array = w.cards.map(func(c): return c.name)
+	return (s.deck + s.discard + s.hand).any(func(c): return not c.name in names and good(s, c.name))
 
 
 ## The card as it will be, from the one in the deck.
 static func made(s: Dictionary, name: String, powers: Array) -> Dictionary:
 	var w := waiting(s)
-	var c := { "uid": -1.0, "name": name, "disc": 0.0, "fpow": 1.0 + (w.x - 1.0) * (TRAP if kind(s, name) == "fort" else 1.0), "imb": { "p": powers.duplicate(), "n": float(w.pick) } }
+	var strong: float = 1.0 + (w.x - 1.0) * (TRAP if kind(s, name) == "fort" else 1.0)
+	var c := { "uid": -1.0, "name": name, "disc": 0.0, "fpow": strong, "imb": { "p": powers.duplicate(), "n": float(w.pick) } }
 	if "cheap" in powers: c.pdisc = 99.0  # a discount never takes a card below 1 mana
 	return c
 
@@ -208,14 +210,14 @@ static func imbue(s: Dictionary, at: int, powers: Array) -> bool:
 				c = x
 				pile.erase(x)
 				break
-	if c == null: c = Siege.new_card(s, o.name)
+	if c == null: c = Fx.inst(s, o.name)
 	c = J.mix([c, made(s, o.name, powers), { "uid": c.uid }])
 	s.sp.imbued = true
 	_hand(s, c)
 	if "copy" in powers: _hand(s, J.mix([c, { "uid": J.post(s, "uid", 1.0), "imb": c.imb.duplicate(true) }]))
 	s.sp.taken += 1.0
 	Ledger.note(s.led, "sp")
-	s.sp.erase("skip")
+	s.sp.skip = {}
 	return true
 
 
@@ -237,22 +239,22 @@ static func auto(s: Dictionary) -> void:
 
 
 # ---------------- what an imbued card does ----------------
-static func has(c, id: String) -> bool:
+static func has(c: Variant, id: String) -> bool:
 	return c != null and c.get("imb") != null and id in c.imb.p
 
 
 ## The imbued card among those that lie on this building, or null.
-static func on(b) -> Variant:
+static func on(b: Variant) -> Variant:
 	if b.card.get("imb"): return b.card
 	for c in b.copies: if c.get("imb"): return c
 	return null
 
 
-static func on_has(s: Dictionary, b, id: String) -> bool:
-	return (s.sp.get("imbued", false) or shown) and b != null and has(on(b), id)
+static func on_has(s: Dictionary, b: Variant, id: String) -> bool:
+	return (s.sp.imbued or shown) and b != null and has(on(b), id)
 
 
-static func lasts(b) -> bool:
+static func lasts(b: Variant) -> bool:
 	return b.left > FOREVER * 0.5
 
 
@@ -286,7 +288,7 @@ static func fallen(s: Dictionary, t: Dictionary) -> void:
 
 ## A wave was called: imbued spells and fallen turrets come back to the hand.
 static func called(s: Dictionary) -> void:
-	if not s.sp.get("imbued"): return
+	if not s.sp.imbued: return
 	for pile in ["deck", "discard"]:
 		for c in s[pile].filter(func(x): return x.get("imb") and (x.get("back") or kind(s, x.name) == "spell")):
 			s[pile].erase(c)
@@ -296,21 +298,16 @@ static func called(s: Dictionary) -> void:
 
 ## How many waves sooner this Trap activates.
 static func sooner(s: Dictionary, f: Dictionary) -> float:
-	if not s.sp.get("imbued"): return 0.0
+	if not s.sp.imbued: return 0.0
 	return SOONER if s.back.any(func(b): return b != null and b.uid != f.uid and has(on(b), "soon")) else 0.0
 
 
 ## Traps whose time has come because another one stands there now.
 static func wake(s: Dictionary) -> void:
-	if not s.sp.get("imbued"): return
+	if not s.sp.imbued: return
 	for i in s.back.size():
 		var f = s.back[i]
-		if f != null and not Siege.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Siege.activate(s, f, i, "armed")
-
-
-# ---------------- how it is shown ----------------
-static func title(c: Dictionary) -> String:
-	return ("Imbued " if c.get("imb") else "") + c.name
+		if f != null and not Fx.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Board.activate(s, f, i, "armed")
 
 
 ## Reads numbers as this very card has them: its strength, levels and range.
@@ -329,12 +326,15 @@ static func now(name: String) -> Dictionary:
 ## The powers of a card as lines: [icon, text]. What every imbued card of its kind does comes first.
 static func lines(s: Dictionary, c: Dictionary) -> Array:
 	if not c.get("imb"): return []
-	return [[{ "spell": "rewind", "fort": "timer" }.get(kind(s, c.name), "damage"), always(s, c)]].filter(func(l): return l[1] != "") + c.imb.p.filter(func(id): return id != "copy").map(func(id): return POWER[id].slice(1))
+	var out := []
+	if always(s, c): out.append([{ "spell": "rewind", "fort": "timer" }[kind(s, c.name)], always(s, c)])
+	for id in c.imb.p: if id != "copy": out.append(POWER[id].slice(1))
+	return out
 
 
 ## What the kind of card does when it is imbued.
 static func always(s: Dictionary, c: Dictionary) -> String:
 	match kind(s, c.name):
-		"spell": return "Returns to your hand every wave." if c.imb.n < 2.0 else "Returns to your hand every wave. Can be cast %s times each wave." % J.s(c.imb.n)
+		"spell": return "Returns to your hand every wave." + (" Can be cast %s times each wave." % J.s(c.imb.n) if c.imb.n >= 2.0 else "")
 		"fort": return "Lasts until the siege ends."
 	return ""

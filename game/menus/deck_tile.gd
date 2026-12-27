@@ -20,7 +20,7 @@ var chosen := false  ## the card whose partners are shown
 
 
 static func of(name: String, cost_: String, n: int, room: Vector2) -> DeckTile:
-	var t := DeckTile.new()
+	var t := new()
 	t.id = name
 	t.cost = cost_
 	t.copies = n
@@ -50,14 +50,14 @@ static func part(pic: Texture2D, room: Vector2, high := 0.5) -> Rect2:
 func _draw() -> void:
 	var all := Rect2(Vector2.ZERO, size)
 	if kind:
-		draw_style_box(Look.box(Color(Look.INK, 0.45), Color(Look.HERO, 0.8), 3, 16), all)
+		draw_style_box(Look.flat(Color(Look.INK, 0.45), Color(Look.HERO, 0.8), 3, 16), all)
 		var t := Art.icon(kind)
 		var w := minf(66.0, size.x * 0.56)
 		draw_texture_rect(t, Rect2((size - Vector2(w, w)) * 0.5, Vector2(w, w)), false, Color(1, 1, 1, 0.55))
 		return
 	var edge: Color = Look.HERO if hero else Look.TYPE_COLOR.get(J.g(Cards.CARD.get(id), "type"), Look.BRONZE)
-	if over or chosen: draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, 22), all.grow(9))
-	draw_style_box(Look.box(Look.INK, edge, 5, 16), all)
+	if over or chosen: draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, 22), all.grow(9))
+	draw_style_box(Look.flat(Look.INK, edge, 5, 16), all)
 	var inside := Vector2(size.x - 12.0, size.y - 12.0 - (BAND if named else 0.0))
 	var pic := HeroCard.portrait(id) if hero else Art.card(id)
 	if pic: draw_texture_rect_region(pic, Rect2(Vector2(6, 6), inside), part(pic, inside, 0.12 if hero else 0.5))
@@ -69,12 +69,12 @@ func _draw() -> void:
 		var words := "×%d" % copies
 		var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(38 * small)).x + 22 * small
 		var r := Rect2(size.x - w - 7, size.y - 53 * small - (BAND if named else 0.0), w, 46 * small)
-		draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, int(18 * small)), r)
+		draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(18 * small)), r)
 		_words(words, r.get_center(), 38 * small, Color("1a1006"))
 	if named: _name(Rect2(14, size.y - BAND - 4, size.x - 24, BAND))
 	if over:
 		var r := Rect2(0, size.y - 50, size.x, 50)
-		draw_style_box(Look.box(Look.GOLD, Color.TRANSPARENT, 0, 14), r)
+		draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, 14), r)
 		_words("Swap", r.get_center(), 38, Color("1a1006"))
 
 
@@ -92,4 +92,6 @@ func _name(r: Rect2) -> void:
 			best = absf(i - id.length() * 0.5)
 			lines = [id.left(i), id.substr(i + 1)]
 	for l in lines: fs = mini(fs, int(34.0 * r.size.x / Look.bold.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x))
-	for i in lines.size(): draw_string(Look.bold, Vector2(r.position.x, r.position.y + r.size.y * (i + 0.5) / lines.size() + fs * 0.33), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Look.PAPER)
+	for i in lines.size():
+		var y := r.position.y + r.size.y * (i + 0.5) / lines.size() + fs * 0.33
+		draw_string(Look.bold, Vector2(r.position.x, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Look.PAPER)

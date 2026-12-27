@@ -1,4 +1,4 @@
-"""Turns the web game's pixel art into smooth, larger pictures."""
+"""Turns small pixel art into smooth, larger pictures."""
 import re
 import numpy as np
 from PIL import Image

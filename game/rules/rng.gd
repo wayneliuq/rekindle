@@ -1,14 +1,14 @@
 class_name Rng
 extends RefCounted
-## Small seeded random numbers (mulberry32), so a siege can be replayed exactly. Same sequence as the web game's.
+## Small seeded random numbers (mulberry32), so a siege can be replayed exactly.
 
-var seed: float
+var start: float  ## what it was seeded with
 var _a: int
 
 
 ## `state` picks up a saved generator where it left off.
 func _init(seed_: float, state_ = null) -> void:
-	seed = seed_
+	start = seed_
 	_a = int(state_ if state_ != null else seed_) & 0xffffffff
 
 

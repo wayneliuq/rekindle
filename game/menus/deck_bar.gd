@@ -34,15 +34,16 @@ func _gui_input(ev: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_style_box(Look.box(Color(Look.INK, 0.6), Color.TRANSPARENT, 0, 20), Rect2(Vector2.ZERO, size))
+	draw_style_box(Look.flat(Color(Look.INK, 0.6), Color.TRANSPARENT, 0, 20), Rect2(Vector2.ZERO, size))
 	var w := size.x / groups.size()
 	for i in groups.size():
 		var g := groups.size() - 1 - i if down else i
 		var r := Rect2(i * w, 0, w, size.y)
-		if g == _on: draw_style_box(Look.box(Look.SLATE.lightened(0.12), Color.TRANSPARENT, 0, 20), r)
+		if g == _on: draw_style_box(Look.flat(Look.SLATE.lightened(0.12), Color.TRANSPARENT, 0, 20), r)
 		var words: String = groups[g]
 		if words.begins_with("@"): draw_texture_rect(Art.icon(words.substr(1)), Rect2(r.get_center() - Vector2(29, 29), Vector2(58, 58)), false)
 		elif DeckPage.ELEMENTS.has(words): Art.element_sign(self, words, r.get_center(), 60.0)
 		else:
 			var fs := mini(40, int(40.0 * (w - 10.0) / Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x))
-			draw_string(Look.bold, Vector2(r.position.x, size.y * 0.5 + fs * 0.33), words, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Look.PAPER if g == _on else Look.DIM)
+			var ink := Look.PAPER if g == _on else Look.DIM
+			draw_string(Look.bold, Vector2(r.position.x, size.y * 0.5 + fs * 0.33), words, HORIZONTAL_ALIGNMENT_CENTER, w, fs, ink)

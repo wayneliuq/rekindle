@@ -5,8 +5,7 @@
   "stat": "Autoplay speed",
   "step": 15,
   "unit": "%",
-  "lever": "autoRate",
-  "perLevel": "Autoplay plays cards 15% faster per level, from 1 card every 2 minutes."
+  "lever": "autoRate"
  },
  {
   "name": "Quick Study",
@@ -14,16 +13,14 @@
   "stat": "XP",
   "step": 5,
   "unit": "%",
-  "lever": "xp",
-  "perLevel": "+5% XP per level."
+  "lever": "xp"
  },
  {
   "name": "Long Watch",
   "collection": "vaelbrine",
   "stat": "Earns while away",
   "step": 0.5,
-  "unit": "h",
-  "perLevel": "Keep earning 30 minutes longer while away, per level, from 12 hours."
+  "unit": "h"
  },
  {
   "name": "Spark Coffers",
@@ -31,8 +28,7 @@
   "stat": "Sparks",
   "step": 4,
   "unit": "%",
-  "lever": "embers",
-  "perLevel": "+4% Sparks per level."
+  "lever": "embers"
  },
  {
   "name": "Masonry",
@@ -40,8 +36,7 @@
   "stat": "Fortress health",
   "step": 10,
   "unit": "%",
-  "lever": "fortHp",
-  "perLevel": "Fortress health +10% per level."
+  "lever": "fortHp"
  },
  {
   "name": "Lantern Oil",
@@ -49,8 +44,7 @@
   "stat": "Hero health",
   "step": 10,
   "unit": "%",
-  "lever": "heroHp",
-  "perLevel": "Hero health +10% per level."
+  "lever": "heroHp"
  },
  {
   "name": "Siege Engines",
@@ -58,16 +52,14 @@
   "stat": "Turret damage",
   "step": 5,
   "unit": "%",
-  "lever": "towerDmg",
-  "perLevel": "Turret damage +5% per level."
+  "lever": "towerDmg"
  },
  {
   "name": "Shard Press",
   "collection": "vaelbrine",
   "stat": "Shards from extra copies",
   "step": 5,
-  "unit": "%",
-  "perLevel": "+5% Shards per level from extra copies that melt."
+  "unit": "%"
  },
  {
   "name": "Alchemy",
@@ -75,8 +67,7 @@
   "stat": "Status strength",
   "step": 5,
   "unit": "%",
-  "lever": "statusPow",
-  "perLevel": "Every status is 5% stronger per level."
+  "lever": "statusPow"
  },
  {
   "name": "Tempered Glass",
@@ -84,16 +75,14 @@
   "stat": "Hero damage",
   "step": 5,
   "unit": "%",
-  "lever": "heroDmg",
-  "perLevel": "Hero damage +5% per level."
+  "lever": "heroDmg"
  },
  {
   "name": "Forge Bellows",
   "collection": "vulkrave",
   "stat": "Heat speed",
   "step": 5,
-  "unit": "%",
-  "perLevel": "Heat builds 5% faster per level."
+  "unit": "%"
  },
  {
   "name": "Spellwright",
@@ -101,7 +90,6 @@
   "stat": "Spell damage",
   "step": 5,
   "unit": "%",
-  "lever": "spellDmg",
-  "perLevel": "Spell damage +5% per level."
+  "lever": "spellDmg"
  }
 ]
