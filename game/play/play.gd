@@ -165,13 +165,14 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	discarding = false
 	var saved = J.load_text(SIEGE_KEY) if resume else null
 	var old = SiegeSave.read(saved) if saved else null
-	if old:
+	if old and not Dynasty.was_paid(d, old):
 		s = old
 		s.autoplay = d.autoplay
 	else:
 		J.erase_text(SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
 		s = new_siege(J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen)
+		Dynasty.number(d, s)
 		if ask and Prizes.due(d): s.askOmen = true
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: crier.speak(Words.titled(s.heroId), _hero().lines.arrive)
 	if Tester.on: s.cantFall = Tester.safe

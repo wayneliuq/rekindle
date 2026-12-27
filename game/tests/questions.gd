@@ -49,6 +49,7 @@ func go() -> void:
 	Cloud.touched = true
 	await cloud()
 	await away()
+	await paid_once()
 	await fingers()
 	await order()
 	lessons()
@@ -107,6 +108,27 @@ func away() -> void:
 	ok("a second absence is on it too", shows("+" + Look.short(d.away.embers)))
 	await press("Collect")
 	ok("collected", d.away == null and not play.sheet.visible)
+
+
+## The game can be ended between the two files of a fallen castle: the dynasty is paid already, the siege is still there.
+func paid_once() -> void:
+	settle()
+	play.start_siege()
+	settle()
+	play.s.wave = 12.0
+	play.s.embers = 500.0
+	play.save()
+	await again()
+	ok("a siege goes on where it was left", play.s.wave == 12.0)
+	settle()
+	var file: String = J.load_text(play.SIEGE_KEY)
+	play.finish_siege()
+	await seconds(1.5)
+	var had: Array = [d.sieges, d.embers]
+	J.save_text(play.SIEGE_KEY, file)
+	await again()
+	ok("a siege that was paid is not played again", play.s.wave == 0.0 and d.sieges == had[0])
+	ok("and pays nothing more", d.embers < had[1] + 400.0)
 
 
 func fingers() -> void:

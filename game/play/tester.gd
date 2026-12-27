@@ -329,6 +329,7 @@ static func _open_spoils(d: Dictionary) -> void:
 ## Everything the first hours open one by one.
 func menus(d: Dictionary) -> void:
 	d.sieges = maxf(d.sieges, 2.0)
+	Dynasty.number(d, play.s)  # or the siege being fought would count as paid
 	d.meta.emberEarned = maxf(d.meta.emberEarned, Meta.RESEARCH_UNLOCK)
 	_open_spoils(d)
 	play.skip_lessons()
