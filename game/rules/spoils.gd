@@ -7,6 +7,10 @@ const AUTO_PICK_S := 30.0  ## autoplay takes a pick after this long
 const FLASK_SLOTS := 2.0
 const TEMPER := 1.5  ## a Tempered card's power
 const RSCORE := { "Common": 1.0, "Uncommon": 2.0, "Rare": 3.0 }  ## what autoplay thinks of a card's rarity
+## Words of card effects (Cards.WORDS) that give a status without naming it.
+const GIVES_AS := { "burn": ["vent", "elOn"], "drag": ["bell"] }
+## Words of spells that a Temper makes stronger.
+const SPELL_GAINS := ["dmg", "on", "rain", "muster", "match", "allIn", "perAff", "perRip", "perGrow"]
 
 static var HEIRLOOMS: Array
 static var FLASKS: Array
@@ -105,17 +109,52 @@ static func siege_names(s: Dictionary) -> Array:
 	return J.once(all.map(func(c): return c.sprout if c.get("sprout") else c.name))
 
 
+## What the picks that wait already offer of this kind ("heir", "temper"): taken twice, the second would do nothing.
+static func _offered(s: Dictionary, kind: String, key: String) -> Array:
+	var out := []
+	for p in s.sp.picks: for o in p.offers: if o.t == kind: out.append(o[key])
+	return out
+
+
 ## A Temper for a card that gains from one, or a Burn: that removes any card the player chooses (name "" = the player's choice).
 static func roll_temper_burn(s: Dictionary):
 	if s.r.next() < Num.N.burnShare:
 		return { "t": "burn", "name": "" } if s.deck.size() + s.discard.size() + s.hand.size() > 1 else null
-	var names: Array = siege_names(s).filter(func(n: String): return not s.sp.tempered.has(n) and not Words.tempers(s, n).is_empty())
+	var had: Array = s.sp.tempered + _offered(s, "temper", "name")
+	var names: Array = siege_names(s).filter(func(n: String): return not had.has(n) and gains(s, n))
 	return { "t": "temper", "name": names[s.r.pick(names.size())] } if names else null
 
 
 static func roll_flask(s: Dictionary):
 	var fl: Array = FLASKS.filter(func(f): return f.get("realm", 0.0) <= s.realm)
 	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id } if fl else null
+
+
+static func _has_word(fx: Variant, word: String) -> bool:
+	if fx is Dictionary: return fx.has(word) or fx.values().any(_has_word.bind(word))
+	return fx is Array and fx.any(_has_word.bind(word))
+
+
+## Does this card give enemies the status? One that only gains from enemies who have the status doesn't.
+static func gives(s: Dictionary, name: String, status: String) -> bool:
+	var fx := Fx.of(s, name)
+	if fx.get("k") == "fort" and Reach.fort_hits(s, Board.new_fort(s, Show.probe(s, name))).on.has(status): return true
+	return ([status] + GIVES_AS.get(status, [])).any(func(word: String): return _has_word(fx, word))
+
+
+## Does 1.5x power change what this card does to enemies, turrets or the fortress? Seeds, draws and the like stay as they are.
+static func gains(s: Dictionary, name: String) -> bool:
+	var fx := Fx.of(s, name)
+	match fx.get("k"):
+		"turret": return not fx.has("sow")
+		"fort":
+			var hits := Reach.fort_hits(s, Board.new_fort(s, Show.probe(s, name)))
+			return not hits.on.is_empty() or hits.dmg > 0.0 or hits.dps > 0.0 or hits.banner > 0.0
+		"equip":
+			var adds := Reach.equip_adds(fx, 1.0)
+			return adds.dmg != 0.0 or adds.rate != 0.0 or not adds.on.is_empty()
+		"spell": return SPELL_GAINS.any(func(word: String): return J.t(fx.get(word))) or J.t(fx.get("repair")) and not fx.get("draw")
+	return false
 
 
 ## Whether a relic can do anything in this siege.
@@ -125,14 +164,15 @@ static func works(s: Dictionary, id: String) -> bool:
 		"lamp": return s.hero.on
 		"cup": return s.sp.cfg.get("flasks", false)
 		"plumb", "oathstone": return own.any(func(n): return Fx.of(s, n).get("k") == "fort")
-		"locket": return own.any(func(n): return Words.now_text(s, n).contains("Burn"))
-		"chain": return own.any(func(n): return Words.now_text(s, n).contains("Drag"))
+		"locket": return own.any(func(n): return gives(s, n, "burn"))
+		"chain": return own.any(func(n): return gives(s, n, "drag"))
 		"conch", "glassheart": return own.any(func(n): return Fx.of(s, n).get("k") == "spell")
 	return true
 
 
 static func roll_heirs(s: Dictionary) -> Array:
-	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return not s.sp.heirs.has(id) and works(s, id))
+	var had: Array = s.sp.heirs + _offered(s, "heir", "id")
+	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return not had.has(id) and works(s, id))
 	var out := []
 	var cursed := false  # one with a downside at most
 	while out.size() < 3 and pool:
