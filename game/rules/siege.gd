@@ -1241,6 +1241,7 @@ static func at_work(s: Dictionary) -> Array:
 			m.card = { "uid": m.uid, "name": f.card.name, "pow": J.nn(f.card.get("pow"), 1.0) * fx.mimic * f_mult(s, pin) }
 			m.lvl = f.lvl
 			m.left = f.left
+			m.copies = []
 			m.grow = J.nn(f.get("grow"), 0.0)
 			m.gear = J.arr(f.get("gear")) + J.arr(pin.get("gear"))
 			m.wide = J.nn(fx.get("evoReach"), 0.0) * Num.N.rangeUnit

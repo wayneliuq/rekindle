@@ -3,6 +3,10 @@ extends SceneTree
 ## end, and they all work together.
 ##   godot --headless --path game -s tests/powerhouses.gd
 
+class Listener extends Logger:
+	var heard := 0
+	func _log_error(_f: String, _file: String, _line: int, _code: String, _why: String, _n: bool, _t: int, _trace: Array) -> void: heard += 1
+
 const NINE: Array[String] = ["Abyssal Harpoon", "Moonwheel", "Grand Muster", "Caldera", "Linchpin", "The Warwolf", "The Old Barrow", "Mother Oak", "Crown Gear"]
 
 var bad := 0
@@ -76,6 +80,7 @@ func _init() -> void:
 	muster()
 	caldera()
 	linchpin()
+	pairs()
 	warwolf()
 	barrow()
 	oak()
@@ -234,6 +239,23 @@ func linchpin() -> void:
 		foes(s, pin, 2)
 		run(s, 6.0)
 		ok("copies %s" % name, not Siege.trap_on(s.back[pad]) or s.back[pin].mimics.size() == 1)
+
+
+## Beside every other Trap, in a siege with an imbued card, where more of what lies on a building is looked at.
+func pairs() -> void:
+	var ears := Listener.new()
+	OS.add_logger(ears)
+	for c in Cards.CARDS:
+		if c.type != "Trap" or c.name == "Linchpin": continue
+		var s := siege()
+		s.sp.imbued = true
+		trap(s, "Linchpin")
+		foes(s, trap(s, c.name), 3)
+		ears.heard = 0
+		run(s, 1.0)
+		ok("a Linchpin works beside %s" % c.name, ears.heard == 0)
+	OS.remove_logger(ears)
+
 
 
 func warwolf() -> void:
