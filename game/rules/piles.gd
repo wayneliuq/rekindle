@@ -53,12 +53,10 @@ static func stoke_x(s: Dictionary) -> float:
 	return ([4.0 if s.sk.get("Sunforged") else 3.0] + sun_altars(s).map(func(q): return q.get("stokeX", 0.0))).max()
 
 
-## The dearest card in hand costs 1 less (`skip`: the one after it).
-static func discount_max(s: Dictionary, skip := 0.0) -> void:
+## The n dearest cards in hand cost 1 less.
+static func discount_max(s: Dictionary, n: float) -> void:
 	var list: Array = J.sort(s.hand.filter(func(h): return not Fx.is_x(h)), func(a, b): return cost_of(s, b) - cost_of(s, a))
-	var best = J.at(list, skip)
-	if best != null:
-		best.disc += 1.0
+	for c in list.slice(0, int(n)): c.disc += 1.0
 
 
 ## A random card in hand that the Discount can still lower (cost 2 or more: no card gets cheaper than 1).

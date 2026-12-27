@@ -112,12 +112,12 @@ static func sprout(s: Dictionary, i: float) -> void:
 	t.erase("sowAt")
 	t.builtW = s.wave
 	t.builtAt = s.t
-	var was: Dictionary = t.card
 	if sow != null:
-		t.card = { "uid": was.uid, "name": sow.into, "disc": 0.0, "pow": was.get("pow", 1.0) * sow.get("pow", 1.0), "sprout": was.name, "vanish": was.get("vanish") }
+		var seed_: String = t.card.name
+		t.card = J.lay([t.card, { "name": sow.into, "disc": 0.0, "pow": t.card.get("pow", 1.0) * sow.get("pow", 1.0), "sprout": seed_ }])
 		if sow.get("lvl"): t.lvl = maxf(t.lvl, sow.lvl)
-		s.fx.append({ "e": "say", "title": "Grown", "text": was.name + " grew into a " + sow.into + "." })
-		fit_tower(s, t, was)  # what the Seed was planted with (Compost, Graftwork)
+		s.fx.append({ "e": "say", "title": "Grown", "text": seed_ + " grew into a " + sow.into + "." })
+		fit_tower(s, t, t.card)  # what the Seed was planted with (Compost, Graftwork)
 	rehp(s, t)
 	t.hp = t.max
 	if sow != null and sow.get("grown"): grow_tower(s, t, sow.grown)

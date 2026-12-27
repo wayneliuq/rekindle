@@ -9,6 +9,13 @@ func go() -> void:
 	previews()
 	built_fresh()
 	crown()
+	blows()
+	stacking()
+	pulses()
+	stoked_rain()
+	skipped()
+	gifts()
+	discounts()
 
 
 # ---------- walls ----------
@@ -137,3 +144,129 @@ func crown() -> void:
 	both[1].hp = STAND
 	Frost._break(s, both[0])
 	ok("  and ice that breaks gives back half of what it held (%d of %d)" % [STAND - both[1].hp, had], near(STAND - both[1].hp, had * Frost.BREAK))
+
+
+# ---------- blows and statuses ----------
+
+## Whoever breaks the Shield, Drowned Bastion pulls the nearest back.
+func blows() -> void:
+	for ranged in [false, true]:
+		var s := bench()
+		trap(s, "Drowned Bastion")
+		var e: Dictionary = crowd(s, [{ "y": 0.0, "ranged": ranged }])[0]
+		s.fort.shield = 1.0
+		e.atk = 5000.0
+		Siege.step(s)
+		ok("the Shield broken by %s enemies: they are pulled back (%.1f)" % ["ranged" if ranged else "other", e.y], s.fort.shield == 0.0 and e.y > 10.0)
+
+
+## No hit takes stacks away, and only Deep Wounds goes past a card's number.
+func stacking() -> void:
+	for past in 3:
+		for st in ["chill", "soak", "burn", "drag", "thorns", "scorch", "seeded"]:
+			var s := siege({ "skills": { "Deep Wounds": float(past) } })
+			var e: Dictionary = crowd(s, [{ "y": 50.0 }])[0]
+			var last := 0.0
+			for n in [3.0, 1.0, 2.0, 3.0, 3.0, 3.0, 1.0]:
+				Hurt.apply(s, e, st, n, 7.0)
+				var now := Hurt.stacks(s, e, st) if st != "chill" or not Frost.frozen(s, e) else last
+				ok("%s %d with Deep Wounds %d: %d stacks after %d" % [st, n, past, now, last], now >= last and now <= maxf(last, n + past))
+				last = now
+
+
+## The extra shot of a rank 3 turret carries its own statuses and those of its equips, the higher of each.
+func pulses() -> void:
+	var s := bench({ "ranks": { "Spray Tower": 3.0 } })
+	var i := put_best(s, "Spray Tower")
+	give(s, "Tide Lens", i)
+	standing(s, beside(s, i), 3)
+	s.slots[i].builtAt = s.t
+	var soak: float = Turrets.tower_calc(s, i).on.soak
+	var least := INF
+	for n in 200:
+		run(s, Num.N.tick)
+		for l in s.lobs: least = minf(least, l.on.soak)
+	ok("a turret's extra shot has the Soak its equip gives (%s of %s)" % [least, soak], least == soak and soak > 1.0)
+
+
+## Stoke halves what an All-in card counts, also for how long it rains.
+func stoked_rain() -> void:
+	var secs := func(stoke: float) -> float:
+		var s := siege()
+		standing(s, 40.0, 3)
+		s.stoke = stoke
+		s.hand = [Fx.inst(s, "Monsoon")]
+		s.mana = 6.0
+		CardPlay.play(s, 0)
+		return s.rains[0].until - s.t
+	ok("a Stoked Monsoon rains half as long for its mana (%s, %s)" % [secs.call(1.0), secs.call(0.0)], near(secs.call(1.0) * 2.0, secs.call(0.0)))
+
+
+# ---------- the start ----------
+
+func skipped() -> void:
+	var with_signs := 0
+	for n in 12:
+		var s := siege({ "seed": 40.0 + n })
+		HeadStart.skip_ahead(s, 26.0)
+		ok("a head start knows the signs of its first waves", s.plans[0].w == s.wave + 1.0 and s.plan == s.plans[0])
+		if s.plan.signs: with_signs += 1
+		ok("  and they are the same after a reload", J.json(SiegeSave.read(SiegeSave.write(s)).plans) == J.json(s.plans))
+	ok("  and some have one (%d of 12)" % with_signs, with_signs > 2)
+	# mana over the limit
+	var s := siege()
+	HeadStart.skip_ahead(s, 26.0)
+	Waves.call_wave(s)
+	ok("what a head start leaves over the limit becomes Affinity", s.mana <= s.manaMax and s.aff > 0.0)
+	s.enemies.clear()
+	s.queue.clear()
+	CardPlay.trim_hand(s)
+	s.mana = s.manaMax + 3.0
+	var plain := siege()
+	plain.mana = plain.manaMax + 3.0
+	Waves.call_wave(plain)
+	Waves.call_wave(s)
+	ok("  but only then: later calls leave Kindling's mana alone (%s, %s)" % [s.mana - s.manaMax, plain.mana - plain.manaMax],
+		s.mana - s.manaMax == plain.mana - plain.manaMax and s.mana > s.manaMax)
+	# giving up at once
+	for deed in Deeds.CHECKS:
+		s = siege()
+		HeadStart.skip_ahead(s, 95.0)
+		s.led["mx:curse"] = 2.0
+		s.led["p"] = 1.0
+		s.led["p:water"] = 1.0
+		s.led["p:fire"] = 1.0
+		s.wave = 100.0 if deed == "cursed" else s.wave
+		if deed == "cursed": s.ahead.to = 101.0
+		ok("%s is not done by skipping" % deed, not Deeds.CHECKS[deed].call(s))
+	var d := Dynasty.new_dynasty()
+	s = siege()
+	HeadStart.skip_ahead(s, 45.0)
+	var end := Dynasty.end_siege(d, s, 5.0)
+	ok("a castle that never fought pays no Sparks and is not where the next one starts from", end.embers == 0.0 and d.lastFall.is_empty())
+
+
+## A turret that is on the map from the start is as good as one you play.
+func gifts() -> void:
+	for skill in [{ "Firm Foundations": 2.0 }, {}]:
+		var s := siege({ "deck": ["Oak Seed", "Bramble Seed", "Monsoon", "Monsoon"], "skills": skill, "bloodlines": [] if skill else ["Old Habits"] })
+		var seeds: Array = s.slots.filter(func(t): return t != null)
+		ok("a Seed that starts built sprouts in its time", seeds and seeds.all(func(t): return t.get("sowAt", 0.0) > 0.0))
+	var s := siege({ "deck": ["Oak Seed"], "bloodlines": ["Old Habits"], "realm": 1.0 })
+	ok("Old Habits loses no card", s.hand.size() + s.deck.size() + s.slots.filter(func(t): return t != null).size() == 1)
+	# what is the card's own stays its own
+	s = bench()
+	s.hand = [J.mix([Fx.inst(s, "Bramble Seed"), { "pdisc": 1.0 }])]
+	CardPlay.play(s, 0, 0)
+	Board.sprout(s, 0)
+	ok("a Seed grew", s.slots[0].card.name != "Bramble Seed")
+	Board.clear_tower(s, 0)
+	ok("a Seed that was cheaper for the siege still is when it comes back", s.discard[-1].name == "Bramble Seed" and s.discard[-1].get("pdisc") == 1.0)
+
+
+## Lock Keeper's Discount is for so many cards, the dearest first.
+func discounts() -> void:
+	var s := bench()
+	s.hand = ["Trebuchet", "Trebuchet", "Archer Loft"].map(func(n): return Fx.inst(s, n))
+	Piles.discount_max(s, 2.0)
+	ok("two dearest cards cost 1 less each %s" % [s.hand.map(func(c): return c.disc)], s.hand.map(func(c): return c.disc) == [1.0, 1.0, 0.0])

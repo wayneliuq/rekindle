@@ -119,7 +119,7 @@ static func _built(s: Dictionary, fx: Dictionary, pad: float, merges: bool, pow_
 		if not merges:
 			Ledger.note(s.led, "tb")
 			Ledger.note(s.led, "tb:on" if Lane.on_path(s, pad) else "tb:off")
-		if fx.get("onPlay") == "discountMax": for k in ceili(fx.get("discountMaxN", 1.0)): Piles.discount_max(s, k)
+		if fx.get("onPlay") == "discountMax": Piles.discount_max(s, fx.get("discountMaxN", 1.0))
 		if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
 	elif fx.k == "equip":
 		Ledger.note(s.led, "eq")
