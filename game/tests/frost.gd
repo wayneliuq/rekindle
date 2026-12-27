@@ -1,84 +1,9 @@
-extends SceneTree
+extends "res://tests/kit.gd"
 ## Checks the frost realm: Chill and frozen walls, Affinity that is spent or kept, every card of the Deep Seam at its ranks,
 ## Roped miners, the five bosses and Halla.
-##   godot --headless --path game -s tests/frost.gd
-
-const TANK := 1e12
-var bad := 0
-
-
-func ok(what: String, yes: bool) -> void:
-	print("ok   " if yes else "WRONG ", what)
-	if not yes: bad += 1
-
-
-func near(a: float, b: float, by := 0.02) -> bool: return absf(a - b) <= maxf(0.001, absf(b) * by)
-
-
-func siege(ranks := {}, realm := 0.0, hero := "") -> Dictionary:
-	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "startWave": 1.0, "deck": ["Archer Loft"], "hero": hero != "", "heroId": hero if hero else null, "autoplay": false, "ranks": ranks,
-		"realm": realm, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
-	s.mult = 1.0  # damage as written on the cards
-	s.mana = 99.0
-	s.padPicks = 20.0
-	for k in RealmMap.map_of(s.realm).sites.size(): Siege.open_pad(s, k)
-	return s
-
-
-func give(s: Dictionary, card: String, on = null) -> bool:
-	s.hand = [Siege.inst(s, card)]
-	s.mana = 99.0
-	if on == null: return Siege.play(s, 0)
-	if J.g(Siege.fx_of(s, card), "k") != "spell": return Siege.play(s, 0, float(on))
-	return Siege.play(s, 0, null, Siege.ep(s, s.enemies[0]) if J.g(Siege.fx_of(s, card), "aim") else null)
-
-
-func put(s: Dictionary, card: String) -> int:
-	var best := -1
-	for i in s.slots.size():
-		if s.slots[i] == null and s.back[i] == null and (best < 0 or Siege.pad_score(s, i, card) > Siege.pad_score(s, best, card)): best = i
-	return best if give(s, card, float(best)) else -1
-
-
-func trap(s: Dictionary, card: String) -> int:
-	var i := put(s, card)
-	if i >= 0 and not Siege.trap_on(s.back[i]): Siege.activate_pad(s, i)
-	if i >= 0: s.back[i].erase("fresh")
-	return i
 
 
 ## n enemies at a place on the road (or as close to a pad as the road gets). They walk only if `walk`.
-func foes(s: Dictionary, at: float, n := 1, walk := false, hp := TANK, more := {}) -> Array:
-	Siege.call_wave(s)
-	while s.enemies.is_empty(): Siege.step(s, 0.05)
-	var one: Dictionary = s.enemies[0]
-	s.queue.clear()
-	s.enemies.clear()
-	for i in n:
-		var e: Dictionary = J.mix([one.duplicate(true), { "id": 100.0 + i, "hp": hp, "max": hp, "atk": 0.0, "wasY": at, "y": at, "path": 0.0, "el": "Neutral", "boss": null, "elite": null, "swift": false, "armoured": false, "ranged": false }, more])
-		e.erase("rope")
-		if not walk: e.merge({ "spd": 0.0, "speed": 0.0, "stay": at }, true)
-		s.enemies.append(e)
-	return s.enemies
-
-
-func by(s: Dictionary, pad: int) -> float:
-	var best := 50.0
-	for y in range(5, 90):
-		if _gap(s, pad, y) < _gap(s, pad, best): best = y
-	return best
-
-
-func _gap(s: Dictionary, pad: int, y: float) -> float:
-	return RealmMap.gap(Siege.ep(s, { "path": 0.0, "y": y, "x": 0.0, "lat": 0.0 }), Siege.pad_at(s, pad), Num.N.laneWidth)
-
-
-func run(s: Dictionary, secs: float) -> void:
-	for i in int(roundf(secs / 0.05)):
-		for e in s.enemies: if e.has("stay"): e.y = e.stay
-		Siege.step(s, 0.05)
-
-
 func aff(s: Dictionary, n: float) -> void:
 	s.affEl = "Water"
 	s.aff = n
@@ -89,14 +14,12 @@ func chill(s: Dictionary, e: Dictionary) -> float: return Siege.stacks(s, e, "ch
 func hurt(e: Dictionary) -> float: return e.max - e.hp
 
 
-func _init() -> void:
-	J.boot()
+func go() -> void:
 	# name some parts after -- to run only those
 	var only := OS.get_cmdline_user_args()
-	for part in ["pack", "ice", "breaking", "walls", "spending", "perk", "turrets", "equips", "spells", "traps", "monuments", "roped", "bosses", "halla", "places", "castles"]:
+	for part in ["pack", "ice", "breaking", "walls", "spending", "perk", "turrets", "equips", "spells", "traps", "monuments", "roped", "bosses",
+		"halla", "places", "castles"]:
 		if only.is_empty() or only.has(part): call(part)
-	print("frost: %d WRONG" % bad)
-	quit(1 if bad else 0)
 
 
 func pack() -> void:
@@ -108,8 +31,8 @@ func pack() -> void:
 
 
 func ice() -> void:
-	var s := siege()
-	var e: Dictionary = foes(s, 60.0)[0]
+	var s := bench()
+	var e: Dictionary = standing(s, 60.0)[0]
 	e.atk = 100.0
 	Siege.apply(s, e, "chill", 4.0, 1.0, 99.0)
 	ok("4 Chill: hits 40%% weaker (%.0f)" % Frost.might(s, e), near(Frost.might(s, e), 60.0) and not Frost.frozen(s, e))
@@ -124,26 +47,26 @@ func ice() -> void:
 	run(s, 6.2)
 	Siege.apply(s, e, "chill", 9.0, 4.0, 99.0)
 	ok("but after that", Frost.frozen(s, e))
-	s = siege()
-	e = foes(s, 60.0)[0]
+	s = bench()
+	e = standing(s, 60.0)[0]
 	Siege.apply(s, e, "soak", 1.0, 1.0, 99.0)
 	Siege.apply(s, e, "chill", 3.0, 1.0, 99.0)
 	ok("Soaked: 3 Chill freeze", Frost.frozen(s, e))
-	s = siege()
-	e = foes(s, 60.0)[0]
+	s = bench()
+	e = standing(s, 60.0)[0]
 	Siege.apply(s, e, "chill", 3.0, 1.0, 99.0)
 	Siege.apply(s, e, "soak", 1.0, 1.0, 99.0)
 	ok("the other way round too", Frost.frozen(s, e))
-	s = siege()
-	e = foes(s, 60.0, 1, false, TANK, { "boss": "Drownmother" })[0]
+	s = bench()
+	e = standing(s, 60.0, 1, { "boss": "Drownmother" })[0]
 	Siege.apply(s, e, "chill", 5.0, 1.0, 99.0)
 	run(s, 1.6)
 	ok("a boss half as long", not Frost.frozen(s, e) and e.get("iceUntil", 0.0) > 0.0)
 
 
 func walls() -> void:
-	var s := siege()
-	var l := foes(s, 60.0, 8, true)
+	var s := bench()
+	var l := walking(s, 60.0, 8)
 	for i in range(1, 8): l[i].y = 62.0 + i
 	Frost.freeze(s, l[0], 6.0)
 	run(s, 5.0)
@@ -152,8 +75,8 @@ func walls() -> void:
 	ok("Burn melts the ice and Soaks the pile", not Frost.frozen(s, l[0]) and l.slice(1).all(func(e): return Siege.stacks(s, e, "soak") == 2.0))
 	run(s, 2.0)
 	ok("then they walk on", l[0].y < 60.0 and l[7].y < 68.0)
-	s = siege()
-	l = foes(s, 60.0, 2, true)
+	s = bench()
+	l = walking(s, 60.0, 2)
 	l[1].y = 64.0
 	Frost.freeze(s, l[0], 6.0)
 	run(s, 2.0)
@@ -162,8 +85,8 @@ func walls() -> void:
 	run(s, 1.5)
 	ok("a dead one opens the road", l[0].dead and l[1].y < 61.0)
 	# a road under endless Chill still lets them through
-	s = siege()
-	l = foes(s, 80.0, 30, true)
+	s = bench()
+	l = walking(s, 80.0, 30)
 	for i in 30: l[i].y = 70.0 + i
 	var shut := 0.0
 	var longest := 0.0
@@ -178,34 +101,34 @@ func walls() -> void:
 
 
 func spending() -> void:
-	var s := siege()
-	var e: Dictionary = foes(s, 60.0)[0]
+	var s := bench()
+	var e: Dictionary = standing(s, 60.0)[0]
 	aff(s, 7.0)
-	give(s, "Snowball", 60.0)
+	give(s, "Snowball")
 	ok("Delve spends 5 and the card's own +1 stays (%.0f)" % s.aff, s.aff == 3.0 and Frost.frozen(s, e))
-	s = siege()
-	e = foes(s, 60.0)[0]
+	s = bench()
+	e = standing(s, 60.0)[0]
 	aff(s, 7.0)
 	s.hold = true
-	give(s, "Snowball", 60.0)
+	give(s, "Snowball")
 	ok("holding on: nothing is spent", s.aff == 8.0 and not Frost.frozen(s, e))
-	s = siege()
-	foes(s, 60.0)
+	s = bench()
+	standing(s, 60.0)
 	aff(s, 3.0)
-	give(s, "Snowball", 60.0)
+	give(s, "Snowball")
 	ok("too little: nothing is spent", s.aff == 4.0)
-	s = siege()
-	e = foes(s, 60.0)[0]
+	s = bench()
+	e = standing(s, 60.0)[0]
 	aff(s, 20.0)
-	give(s, "Snowball", 60.0)
+	give(s, "Snowball")
 	var left: float = s.aff
-	give(s, "Snowball", 60.0)
+	give(s, "Snowball")
 	ok("nobody can freeze: the Affinity stays", left == 16.0 and s.aff == 17.0)
 
 
 func perk() -> void:
-	var s := siege()
-	foes(s, 60.0, 3)
+	var s := bench()
+	standing(s, 60.0, 3)
 	aff(s, 9.0)
 	Frost.spend(s, 4.0)
 	run(s, 0.2)
@@ -222,32 +145,34 @@ func perk() -> void:
 	s.snaps = 0.0
 	Frost.spend(s, 40.0)
 	ok("40 spent at once: 3 Cold Snaps wait", s.snaps == 3.0)
-	s = siege()
-	foes(s, 60.0)
+	s = bench()
+	standing(s, 60.0)
 	s.affEl = "Fire"
 	s.aff = 20.0
 	Frost.spend(s, 20.0)
 	ok("Fire Affinity brings no Cold Snap", not s.get("snaps", 0.0))
-	s = siege()
-	foes(s, 60.0)
+	s = bench()
+	standing(s, 60.0)
 	aff(s, 6.0)
 	give(s, "Tidal Volley")
 	give(s, "Cold Front")
 	ok("the sea's cards and the ice's share one Affinity", s.affEl == "Water" and s.aff == 8.0)
-	ok("ice cards are Water, and look like ice", Cards.element_of("Cold Front") == "Water" and Cards.look("Cold Front") == "Frost" and Cards.look("Tidal Volley") == "Water" and Cards.look("Shift Change") == "Neutral")
+	ok("ice cards are Water, and look like ice",
+		Cards.element_of("Cold Front") == "Water" and Cards.look("Cold Front") == "Frost" and Cards.look("Tidal Volley") == "Water"
+		and Cards.look("Shift Change") == "Neutral")
 	s.affEl = "Frost"
 	var old = Siege.load_siege(Siege.save_siege(s))
 	ok("a siege saved on Frost Affinity goes on with Water's", old.affEl == "Water" and old.aff == 8.0)
-	s = siege({}, 0.0, "linnet")
-	foes(s, 60.0)
+	s = bench({ "hero": true, "heroId": "linnet" })
+	standing(s, 60.0)
 	give(s, "Cold Front")
 	ok("Linnet's flask holds Chill after a card of ice", Landless.in_flask(s).has("chill"))
 
 
 ## Ice saves the damage its enemy takes, and hits everyone around with twice that when it goes.
 func breaking() -> void:
-	var s := siege()
-	var l := foes(s, 60.0, 3)
+	var s := bench()
+	var l := standing(s, 60.0, 3)
 	l[2].stay = 95.0
 	l[2].y = 95.0
 	Frost.freeze(s, l[0])
@@ -260,20 +185,20 @@ func breaking() -> void:
 	ok("once", near(hurt(l[1]), 1000.0))
 	Siege.damage(s, l[0], 500.0)
 	ok("without ice nothing is held", l[0].get("iceHeld") == null)
-	s = siege()
-	l = foes(s, 60.0, 2)
+	s = bench()
+	l = standing(s, 60.0, 2)
 	l[0].hp = 300.0
 	Frost.freeze(s, l[0])
 	Siege.damage(s, l[0], 9999.0)
 	ok("dying in the ice: double the health it had left (%.0f)" % hurt(l[1]), l[0].dead and near(hurt(l[1]), 600.0))
-	s = siege()
-	l = foes(s, 60.0, 2)
+	s = bench()
+	l = standing(s, 60.0, 2)
 	Frost.freeze(s, l[0])
 	Siege.damage(s, l[0], 100.0)
 	Siege.apply(s, l[0], "burn", 1.0, 1.0)
 	ok("Burn breaks it at once", near(hurt(l[1]), 200.0, 0.1))
-	s = siege()
-	l = foes(s, 60.0, 12, false, 100.0)
+	s = bench()
+	l = standing(s, 60.0, 12, { "hp": 100.0, "max": 100.0 })
 	for e in l: Frost.freeze(s, e, 3.0, true)
 	Siege.damage(s, l[0], 200.0)
 	ok("one breaks the next, and it ends", l.all(func(e): return e.dead))
@@ -286,35 +211,35 @@ func turrets() -> void:
 	for rank in [0.0, 3.0]:
 		var r := { "Rime Sprayer": rank, "Frost Lance": rank, "Snow Mortar": rank }
 		for card in r:
-			var s := siege(r)
-			var i := put(s, card)
-			var e := foes(s, by(s, i), 4)
+			var s := bench({ "ranks": r })
+			var i := put_best(s, card)
+			var e := standing(s, beside(s, i), 4)
 			run(s, 12.0)
 			ok("%s rank %d hurts and chills" % [card, rank], hurt(e[0]) > 0.0 and e.any(func(x): return chill(s, x) > 0.0))
-	var s := siege()
-	var i := put(s, "Pick Thrower")
+	var s := bench()
+	var i := put_best(s, "Pick Thrower")
 	aff(s, 9.0)
 	var slow: float = calc(s, i).rate
 	s.aff = 10.0
 	ok("Pick Thrower: 40%% faster at 10 (%.2f)" % (calc(s, i).rate / slow), near(calc(s, i).rate / slow, 1.4, 0.06))
-	s = siege({ "Pick Thrower": 3.0 })
-	i = put(s, "Pick Thrower")
+	s = bench({ "ranks": { "Pick Thrower": 3.0 } })
+	i = put_best(s, "Pick Thrower")
 	aff(s, 0.0)
 	slow = calc(s, i).rate
 	s.aff = 20.0
 	ok("rank 3: 80%% faster at 20 (%.2f)" % (calc(s, i).rate / slow), near(calc(s, i).rate / slow, 1.8, 0.1))
-	s = siege()
+	s = bench()
 	aff(s, 6.0)
-	i = put(s, "Assay Tower")
+	i = put_best(s, "Assay Tower")
 	ok("Assay Tower pays 5 for level 2", s.slots[i].lvl == 2.0 and s.aff == 2.0)
-	s = siege({ "Assay Tower": 3.0 })
+	s = bench({ "ranks": { "Assay Tower": 3.0 } })
 	aff(s, 12.0)
-	i = put(s, "Assay Tower")
+	i = put_best(s, "Assay Tower")
 	ok("rank 3 pays 10 for level 3", s.slots[i].lvl == 3.0 and s.aff == 3.0)
-	s = siege()
+	s = bench()
 	aff(s, 6.0)
-	i = put(s, "Winding Engine")
-	var e := foes(s, 40.0, 1, true)
+	i = put_best(s, "Winding Engine")
+	var e := walking(s, 40.0)
 	aff(s, 6.0)
 	var y: float = e[0].y
 	run(s, 0.1)
@@ -323,23 +248,23 @@ func turrets() -> void:
 		Siege.step(s, 0.05)
 		if s.aff < 6.0: break
 	ok("Winding Engine pays 2 and pulls the front enemy back", s.aff == 4.0 and e[0].y > y + 5.0)
-	s = siege()
-	i = put(s, "Blast Crew")
-	e = foes(s, by(s, i), 6)
+	s = bench()
+	i = put_best(s, "Blast Crew")
+	e = standing(s, beside(s, i), 6)
 	var six := 0.0
 	for k in 100:
 		run(s, 0.05)
 		if e.any(func(x): return hurt(x) > 0.0): break
 	six = e.map(hurt).max()
-	s = siege()
-	i = put(s, "Blast Crew")
-	e = foes(s, by(s, i), 1)
+	s = bench()
+	i = put_best(s, "Blast Crew")
+	e = standing(s, beside(s, i))
 	for k in 200:
 		run(s, 0.05)
 		if hurt(e[0]) > 0.0: break
 	ok("Blast Crew hits a crowd harder (%.2f)" % (six / hurt(e[0])), six > hurt(e[0]) * 1.2)
-	s = siege()
-	i = put(s, "Motherlode")
+	s = bench()
+	i = put_best(s, "Motherlode")
 	aff(s, 40.0)
 	var was: float = calc(s, i).shotDmg
 	s.hold = false
@@ -349,79 +274,79 @@ func turrets() -> void:
 	aff(s, 5.0)
 	Siege.call_wave(s)
 	ok("and digs 3 each wave", s.spent == 3.0)
-	s = siege()
-	i = put(s, "Donkey Engine")
+	s = bench()
+	i = put_best(s, "Donkey Engine")
 	var a: float = s.aff
 	run(s, 20.0)
 	var idle: float = s.aff
-	foes(s, 60.0)
+	standing(s, 60.0)
 	var wave: float = s.aff
 	run(s, 15.2)
 	ok("Donkey Engine: +1 after 15 s, but not on an empty road", idle == a and s.aff == wave + 1.0)
 
 
 func equips() -> void:
-	var s := siege()
-	var i := put(s, "Archer Loft")
-	give(s, "Frost Nozzle", float(i))
-	var e := foes(s, by(s, i))
+	var s := bench()
+	var i := put_best(s, "Archer Loft")
+	give(s, "Frost Nozzle", i)
+	var e := standing(s, beside(s, i))
 	run(s, 3.0)
 	ok("Frost Nozzle gives Chill", chill(s, e[0]) > 0.0 or e[0].has("iceUntil"))
-	s = siege()
+	s = bench()
 	i = trap(s, "Spike Pit")
-	give(s, "Frost Nozzle", float(i))
-	e = foes(s, by(s, i))
+	give(s, "Frost Nozzle", i)
+	e = standing(s, beside(s, i))
 	run(s, 6.0)
 	ok("on a Trap too", chill(s, e[0]) > 0.0 or e[0].has("iceUntil"))
-	s = siege()
-	i = put(s, "Archer Loft")
+	s = bench()
+	i = put_best(s, "Archer Loft")
 	aff(s, 0.0)
 	var was: float = calc(s, i).shotDmg
-	give(s, "Snow Chains", float(i))
+	give(s, "Snow Chains", i)
 	aff(s, 0.0)
 	var low: float = calc(s, i).shotDmg / was
 	aff(s, 10.0)
 	ok("Snow Chains: +15%%, or +35%% at 10 (%.2f, %.2f)" % [low, calc(s, i).shotDmg / was], near(low, 1.15) and calc(s, i).shotDmg / was >= 1.34)
-	s = siege()
-	i = put(s, "Archer Loft")
-	give(s, "Pressure Valve", float(i))
+	s = bench()
+	i = put_best(s, "Archer Loft")
+	give(s, "Pressure Valve", i)
 	aff(s, 10.0)
 	var rate: float = calc(s, i).rate
 	Frost.spend(s, 1.0)
 	ok("Pressure Valve: 50%% faster (%.2f)" % (calc(s, i).rate / rate), near(calc(s, i).rate / rate, 1.5, 0.05))
 	run(s, 5.1)
-	foes(s, 60.0)
+	standing(s, 60.0)
 	aff(s, 5.0)
 	run(s, 12.1)
 	ok("and spends 1 by itself", s.aff == 4.0)
-	s = siege({ "Cold Storage": 3.0 })
-	i = put(s, "Archer Loft")
-	give(s, "Cold Storage", float(i))
+	s = bench({ "ranks": { "Cold Storage": 3.0 } })
+	i = put_best(s, "Archer Loft")
+	give(s, "Cold Storage", i)
 	s.hand = []
 	aff(s, 1.0)
 	Frost.lost(s, s.slots[i].equips)
 	Frost.comes_back(s, s.slots[i])
 	ok("Cold Storage: +8, and back in the hand", s.aff == 9.0 and s.hand.any(func(c): return c.name == "Cold Storage"))
-	s = siege()
-	i = put(s, "Archer Loft")
-	give(s, "Ice Lens", float(i))
-	var l := foes(s, by(s, i) + 20.0, 5, true)
+	s = bench()
+	i = put_best(s, "Archer Loft")
+	give(s, "Ice Lens", i)
+	var l := walking(s, beside(s, i) + 20.0, 5)
 	for k in range(1, 5): l[k].y += 2.0 + k
 	Frost.freeze(s, l[0], 30.0)
 	run(s, 6.0)
 	ok("Ice Lens hits everyone behind the ice", l.all(func(x): return hurt(x) > 0.0))
-	s = siege()
-	i = put(s, "Archer Loft")
+	s = bench()
+	i = put_best(s, "Archer Loft")
 	var reach: float = Siege.reach_at(s, i)
-	give(s, "Miner's Lamp", float(i))
+	give(s, "Miner's Lamp", i)
 	ok("Miner's Lamp: longer range (%.1f to %.1f)" % [reach, Siege.reach_at(s, i)], Siege.reach_at(s, i) > reach)
 
 
 func spell(card: String, ranks := {}, a := 0.0, n := 1) -> Dictionary:
-	var s := siege(ranks)
-	foes(s, 60.0, n)
+	var s := bench({ "ranks": ranks })
+	standing(s, 60.0, n)
 	aff(s, a)
-	ok(card + " can be played", give(s, card, 60.0))
+	ok(card + " can be played", give(s, card))
 	return s
 
 
@@ -438,7 +363,7 @@ func spells() -> void:
 	ok("Snow Blind: Chill 1", s.enemies.all(func(e): return chill(s, e) == 1.0))
 	s = spell("Snow Blind", {}, 5.0, 3)
 	ok("or Chill 3", s.enemies.all(func(e): return chill(s, e) == 3.0))
-	s = siege()
+	s = bench()
 	var hp: float = s.fort.max * 0.5
 	s.fort.hp = hp
 	aff(s, 5.0)
@@ -453,38 +378,38 @@ func spells() -> void:
 	var many := hurt(spell("Avalanche", {}, 0.0, 4).enemies[0])
 	ok("Avalanche: 90 alone, 180 in a group of four (%.2f)" % (many / one), near(many / one, 2.0))
 	for a in [0.0, 5.0]:
-		s = siege()
+		s = bench()
 		s.deck = range(6).map(func(_k): return Siege.inst(s, "Archer Loft"))
 		aff(s, a)
 		s.firstSpellW = s.wave  # a wave's first spell draws a card, whatever it is
 		give(s, "Payday")
 		ok("Payday draws %d" % s.hand.size(), s.hand.size() == (3 if a else 1))
 	ok("Payday once a wave", not give(s, "Payday"))
-	s = siege()
+	s = bench()
 	give(s, "Long Winter")
-	var e: Dictionary = foes(s, 60.0)[0]
+	var e: Dictionary = standing(s, 60.0)[0]
 	Frost.freeze(s, e)
 	ok("Long Winter: 2 s longer", near(e.iceUntil - s.t, 5.0))
-	s = siege()
+	s = bench()
 	give(s, "Long Winter")
-	e = foes(s, 53.0, 1, true)[0]
+	e = walking(s, 53.0)[0]
 	run(s, 6.0)
 	ok("and freezes the first at the middle", e.has("iceUntil"))
-	s = siege()
+	s = bench()
 	s.hand = [Siege.inst(s, "Cold Weld"), Siege.inst(s, "Rockfall"), Siege.inst(s, "Snowball")]
 	ok("Cold Weld can be played", Siege.play(s, 0))
 	s = spell("White Silence", {}, 0.0, 5)
 	ok("White Silence: Chill 2", s.enemies.all(func(x): return chill(s, x) == 2.0))
 	s = spell("White Silence", {}, 20.0, 5)
 	ok("or everyone freezes for 5 s", s.enemies.all(func(x): return near(x.iceUntil - s.t, 5.0)) and s.aff <= 5.0)
-	s = siege()
+	s = bench()
 	s.deck = range(8).map(func(_k): return Siege.inst(s, "Spike Pit"))
 	s.firstSpellW = s.wave
 	s.hand = [Siege.inst(s, "Shift Change"), Siege.inst(s, "Archer Loft"), Siege.inst(s, "Archer Loft")]
 	Siege.play(s, 0)
 	ok("Shift Change: two for two", s.hand.map(func(c): return c.name) == ["Spike Pit", "Spike Pit"])
-	s = siege()
-	foes(s, 60.0, 9)
+	s = bench()
+	standing(s, 60.0, 9)
 	s.hand = [Siege.inst(s, "Hazard Pay")]
 	s.mana = 1.0
 	Siege.play(s, 0)
@@ -493,76 +418,76 @@ func spells() -> void:
 
 func traps() -> void:
 	for card in ["Ice Sheet", "Frost Pit", "Powder Store", "Toll Gate", "Twin Pump", "Runaway Cart", "Open Shaft"]:
-		var s := siege()
+		var s := bench()
 		var i := trap(s, card)
-		var l := foes(s, by(s, i), 6)
+		var l := standing(s, beside(s, i), 6)
 		aff(s, 0.0)
 		run(s, 9.0)
 		var cold: bool = l.any(func(e): return chill(s, e) > 0.0 or e.has("iceUntil"))
 		if card in ["Ice Sheet", "Frost Pit", "Powder Store", "Open Shaft"]: ok(card + " gives Chill", cold)
 		if card in ["Ice Sheet", "Frost Pit", "Toll Gate", "Twin Pump", "Runaway Cart"]: ok(card + " hurts", l.all(func(e): return hurt(e) > 0.0))
-	var s := siege()
+	var s := bench()
 	var i := trap(s, "Loose Scree")
-	var l := foes(s, 80.0, 3, true)
+	var l := walking(s, 80.0, 3)
 	run(s, 40.0)
 	ok("Loose Scree hurts those who climb", l.any(func(e): return hurt(e) > 0.0))
-	s = siege()
+	s = bench()
 	i = trap(s, "Powder Store")
-	l = foes(s, by(s, i), 4)
+	l = standing(s, beside(s, i), 4)
 	Frost.freeze(s, l[0])
 	ok("Powder Store blows up when one freezes", l.all(func(e): return hurt(e) > 0.0))
-	s = siege()
+	s = bench()
 	i = trap(s, "Toll Gate")
-	l = foes(s, by(s, i), 8)
+	l = standing(s, beside(s, i), 8)
 	aff(s, 0.0)
 	for e in l: Siege.kill(s, e)
 	ok("Toll Gate: 4 a wave (%.0f)" % s.aff, s.aff == 4.0)
 	var hits := []
 	for a in [0.0, 50.0]:
-		s = siege()
+		s = bench()
 		i = trap(s, "Twin Pump")
-		l = foes(s, by(s, i), 1)
+		l = standing(s, beside(s, i))
 		aff(s, a)
 		run(s, 9.0)
 		hits.append(hurt(l[0]))
 	ok("Twin Pump: twice as much for 2 (%.2f)" % (hits[1] / hits[0]), hits[1] > hits[0] * 1.8)
-	s = siege()
+	s = bench()
 	i = trap(s, "Open Shaft")
-	l = foes(s, by(s, i), 1)
+	l = standing(s, beside(s, i))
 	Frost.freeze(s, l[0])
 	ok("Open Shaft: back to the top at half health", l[0].y == Num.N.lane and near(l[0].hp / l[0].max, 0.5))
 	run(s, 10.0)
-	l[0].y = by(s, i)
+	l[0].y = beside(s, i)
 	Frost.freeze(s, l[0])
 	ok("but only once", l[0].y < Num.N.lane)
-	s = siege()
+	s = bench()
 	i = trap(s, "Open Shaft")
-	l = foes(s, by(s, i), 1, false, TANK, { "boss": "Drownmother" })
+	l = standing(s, beside(s, i), 1, { "boss": "Drownmother" })
 	Frost.freeze(s, l[0])
 	ok("a boss is hurt instead", l[0].y < Num.N.lane and hurt(l[0]) > 0.0)
 
 
 func monuments() -> void:
-	var s := siege()
+	var s := bench()
 	var i := trap(s, "Cold Cairn")
 	ok("Cold Cairn stands", i >= 0)
-	var e: Dictionary = foes(s, by(s, i))[0]
+	var e: Dictionary = standing(s, beside(s, i))[0]
 	ok("Cold Cairn: freezes at 4", Frost.needs(s, e) == 4.0)
 	run(s, 2.0)
 	ok("and gives Chill 1", chill(s, e) == 1.0)
-	s = siege()
+	s = bench()
 	trap(s, "Ice House")
 	aff(s, 20.0)
 	Siege.set_element(s, "Fire")
 	ok("Ice House: half stays (%.0f)" % s.aff, s.aff == 10.0)
-	s = siege()
-	i = put(s, "Archer Loft")
+	s = bench()
+	i = put_best(s, "Archer Loft")
 	aff(s, 10.0)
 	var was: float = calc(s, i).shotDmg
 	trap(s, "Strongroom")
 	aff(s, 10.0)
 	ok("Strongroom: +20%% for 10 (%.2f)" % (calc(s, i).shotDmg / was), calc(s, i).shotDmg / was > 1.15)
-	s = siege()
+	s = bench()
 	trap(s, "Company Store")
 	aff(s, 6.0)
 	s.hand = [Siege.inst(s, "Archer Loft")]
@@ -579,7 +504,7 @@ func monuments() -> void:
 
 
 func roped() -> void:
-	var s := siege({}, 3.0)
+	var s := bench({ "realm": 3.0 })
 	var n := 0
 	for w in 12:
 		s.queue.clear()
@@ -590,8 +515,8 @@ func roped() -> void:
 		for e in s.queue: if e.get("rope"): ropes[e.rope] = ropes.get(e.rope, 0) + 1
 		n += ropes.values().filter(func(k): return k == 3).size()
 	ok("some walk Roped in threes (%d in 12 waves)" % n, n >= 5)
-	s = siege({}, 3.0)
-	var l := foes(s, 60.0, 3)
+	s = bench({ "realm": 3.0 })
+	var l := standing(s, 60.0, 3)
 	for e in l: e.rope = 1.0
 	Siege.damage(s, l[0], 300.0)
 	ok("they split the damage", l.all(func(e): return near(hurt(e), 100.0)))
@@ -602,8 +527,8 @@ func roped() -> void:
 
 
 func boss(name: String, at := 60.0, n := 1) -> Dictionary:
-	var s := siege({}, 3.0)
-	foes(s, at, n, true, TANK, { "boss": name, "armoured": name == "Auger" })
+	var s := bench({ "realm": 3.0 })
+	walking(s, at, n, { "boss": name, "armoured": name == "Auger" })
 	return s
 
 
@@ -616,9 +541,9 @@ func bosses() -> void:
 	ok("The Cage lets two off, twice (%d)" % (s.enemies.size() - 1), s.enemies.size() == 5)
 	Siege.kill(s, s.enemies[0])
 	ok("quick work on The Cage counts", skill(s, "sk:cage"))
-	s = siege({}, 3.0)
-	var i := put(s, "Archer Loft")
-	foes(s, 60.0, 1, true, TANK, { "boss": "The Drift" })
+	s = bench({ "realm": 3.0 })
+	var i := put_best(s, "Archer Loft")
+	walking(s, 60.0, 1, { "boss": "The Drift" })
 	var rate: float = calc(s, i).rate
 	run(s, 0.2)
 	ok("The Drift buries a turret", near(calc(s, i).rate, rate * 0.5))
@@ -634,7 +559,7 @@ func bosses() -> void:
 	ok("beaten while stunned", skill(s, "sk:auger"))
 	s = boss("The Day Shift", 60.0, 3)
 	var l: Array = s.enemies.duplicate()
-	Siege.damage(s, l[0], TANK * 100.0)
+	Siege.damage(s, l[0], STAND * 100.0)
 	run(s, 5.0)
 	ok("one of The Day Shift lies there", not l[0].dead and l[0].get("down") != null and l[0].y == 60.0)
 	run(s, 5.5)
@@ -643,15 +568,16 @@ func bosses() -> void:
 	l = s.enemies.duplicate()
 	var kills: float = s.kills if s.has("kills") else 0.0
 	for e in l:
-		Siege.damage(s, e, TANK * 100.0)
+		Siege.damage(s, e, STAND * 100.0)
 		run(s, 1.0)
 	ok("all three down: all dead, each once (%.0f)" % ((s.kills if s.has("kills") else 3.0) - kills), l.all(func(e): return e.dead) and skill(s, "sk:shift"))
 	s = boss("The Day Shift", 60.0, 3)
 	var lists: Array = s.enemies[0].st.keys()
 	Siege.apply(s, s.enemies[0], "burn", 3.0, 1.0)
-	Siege.damage(s, s.enemies[0], TANK * 100.0)
+	Siege.damage(s, s.enemies[0], STAND * 100.0)
 	run(s, 1.0)
-	ok("one who lies there has no conditions, and can still be given some", s.enemies[0].st.keys() == lists and s.enemies[0].st.values().all(func(v): return v.is_empty()))
+	ok("one who lies there has no conditions, and can still be given some",
+		s.enemies[0].st.keys() == lists and s.enemies[0].st.values().all(func(v): return v.is_empty()))
 	s = boss("The Pitreeve", 70.0)
 	run(s, 0.2)
 	ok("The Pitreeve calls three up out of the road", s.enemies.size() == 4)
@@ -664,7 +590,7 @@ func bosses() -> void:
 
 
 func with_halla(rank: float) -> Dictionary:
-	var s := siege({}, 3.0, "halla")
+	var s := bench({ "realm": 3.0, "hero": true, "heroId": "halla" })
 	s.hero.before = Heroes.RANKS.halla[int(rank) - 1]
 	return s
 
@@ -672,17 +598,17 @@ func with_halla(rank: float) -> Dictionary:
 func halla() -> void:
 	var s := with_halla(1.0)
 	ok("Halla comes along", s.hero.on and s.heroId == "halla")
-	var l := foes(s, 30.0, 1)
+	var l := standing(s, 30.0)
 	run(s, 0.5)
 	ok("Halla freezes the front enemy", Frost.frozen(s, l[0]))
 	run(s, 3.0)
 	ok("and shatters the ice", l[0].dead)
 	s = with_halla(1.0)
-	l = foes(s, 30.0, 1, false, TANK, { "boss": "The Drift" })
+	l = standing(s, 30.0, 1, { "boss": "The Drift" })
 	run(s, 3.5)
 	ok("a boss loses 5%% (%.3f)" % (hurt(l[0]) / l[0].max), near(hurt(l[0]) / l[0].max, 0.05, 0.1))
 	s = with_halla(5.0)
-	l = foes(s, 30.0, 4, true)
+	l = walking(s, 30.0, 4)
 	for k in range(1, 4): l[k].y += 2.0 + k
 	aff(s, 0.0)
 	run(s, 0.4)
@@ -693,7 +619,7 @@ func halla() -> void:
 	ok("rank 5: +1 Affinity, Chill 2 on those behind", l[0].dead and s.aff == 1.0 and l.slice(1).any(func(e): return chill(s, e) >= 2.0))
 	ok("and they were shoved back (%.0f, %.0f)" % [y, l[1].y], l[1].y > y + 3.0)
 	s = with_halla(5.0)
-	l = foes(s, 52.0, 1, true, TANK, { "boss": "The Drift" })
+	l = walking(s, 52.0, 1, { "boss": "The Drift" })
 	s.hero.cutAt = 999.0
 	run(s, 12.0)
 	ok("Deep Winter: a boss loses 15%% (%.3f)" % (hurt(l[0]) / l[0].max), near(hurt(l[0]) / l[0].max, 0.15, 0.1))
@@ -703,18 +629,14 @@ func halla() -> void:
 func places() -> void:
 	var m := RealmMap.map_of(3.0)
 	ok("the map has 16 places", m.sites.size() == 16)
-	ok("six open at the start", siege_plain().open.filter(func(x): return x).size() == 6 if siege_plain().has("open") else true)
-
-
-func siege_plain() -> Dictionary:
-	return Siege.new_siege({ "seed": 5.0, "level": 1.0, "startWave": 1.0, "deck": Cards.STARTER_DECK, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
+	ok("six open at the start", siege({ "realm": 3.0 }).slots.size() == 6)
 
 
 ## Auto plays a frost deck in Coldharrow, past the first bosses.
 func castles() -> void:
 	var deck: Array = []
 	for c in Cards.CARDS: if c.collection == "coldharrow" and not c.get("hero"): deck.append(c.name)
-	var s := Siege.new_siege({ "seed": 7.0, "level": 30.0, "startWave": 1.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "ranks": {}, "realm": 3.0, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
+	var s := siege({ "seed": 7.0, "level": 30.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "realm": 3.0 })
 	Siege.run_bot(s)
 	print("     Auto with one of each card: wave %.0f" % s.wave)
 	ok("and it gets past the first boss, with a frost deck of single cards", s.wave > 10.0)
