@@ -315,10 +315,14 @@ static func now() -> float:
 	return floorf(Time.get_unix_time_from_system() * 1000.0)
 
 
+## Milliseconds the player's clock is ahead of the world's.
+static func zone() -> float:
+	return Time.get_time_zone_from_system().bias * 60000.0
+
+
 ## The date where the player is, for the daily offer ("2026-12-22", no leading zeros).
 static func day(ms: float) -> String:
-	var bias: float = Time.get_time_zone_from_system().bias * 60.0
-	var d := Time.get_date_dict_from_unix_time(int(ms / 1000.0 + bias))
+	var d := Time.get_date_dict_from_unix_time(int((ms + zone()) / 1000.0))
 	return "%d-%d-%d" % [d.year, d.month, d.day]
 
 

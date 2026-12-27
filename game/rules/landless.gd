@@ -111,7 +111,8 @@ static func _shot(s: Dictionary, e: Dictionary, big := false) -> Dictionary:
 # ---------------- Odile ----------------
 ## The turrets that fight, highest level first; of two alike, the one that hits hardest.
 static func ranked(s: Dictionary) -> Array:
-	var at := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and Fx.of(s, s.slots[i].card.name).k == "turret")
+	var fights := func(t: Variant) -> bool: return t != null and t.get("sowAt") == null and Fx.of(s, t.card.name).k == "turret"
+	var at := range(s.slots.size()).filter(func(i): return fights.call(s.slots[i]))
 	at.sort_custom(func(a, b):
 		var x: Dictionary = s.slots[a]
 		var y: Dictionary = s.slots[b]

@@ -1,6 +1,8 @@
 extends "res://tests/kit.gd"
 ## What the texts of deeds, relics, heroes and cards promise is what the rules do, and what the data names, the rules know.
 
+const RELIC_FOR := { "chain": ["Moat", "Ebb", "Tide Bell"], "locket": ["Fire Trench", "Steam Vent", "Ember Coil", "Burn Line"] }
+
 
 func go() -> void:
 	surges()
@@ -110,8 +112,8 @@ func useful() -> void:
 	var s := bench({ "deck": ["Drowning Pull", "Tidewash", "Undercurrent", "Pyre Engine", "Archer Loft"] })
 	ok("no Undertow Chain for cards that need Drag and don't give any", not Spoils.works(s, "chain"))
 	ok("no Ember Locket for cards that need Burn", not Spoils.works(s, "locket"))
-	for pair in [["Moat", "chain"], ["Ebb", "chain"], ["Fire Trench", "locket"], ["Steam Vent", "locket"], ["Tide Bell", "chain"], ["Ember Coil", "locket"], ["Burn Line", "locket"]]:
-		ok("%s for %s" % [Spoils.HEIR[pair[1]].name, pair[0]], Spoils.works(bench({ "deck": [pair[0]] }), pair[1]))
+	for relic in RELIC_FOR:
+		for card in RELIC_FOR[relic]: ok("%s for %s" % [Spoils.HEIR[relic].name, card], Spoils.works(bench({ "deck": [card] }), relic))
 
 
 ## The rules decide which cards a Temper is offered for, and the screens show which numbers it changes. Both must mean the same cards.
@@ -207,23 +209,36 @@ func flasks() -> void:
 
 ## Numbers in texts against the numbers the rules use.
 func numbers() -> void:
-	var heroes := {}
-	for h in J.data("heroes.json"): heroes[h.id] = " ".join(h.kit.values() + h.skills.map(func(k): return "%s: %s" % [k.name, k.text]))
-	for id in heroes: ok("%s's page has the right pace of mana" % id, heroes[id].contains("1 every %ds" % Heroes.MANA[id]))
 	var pct := func(x: float) -> String: return "%d%%" % roundi(x * 100.0)
-	for line in [["garrow", "charge on the road every %ss, up to %d" % [J.s(Heroes.SWING.garrow), HeroFights.CHARGES]], ["vesper", "Tolls every %ss" % J.s(Heroes.SWING.vesper)],
-			["vesper", "for %s damage" % pct.call(HeroFights.ECHO)], ["pell", "Gets up %ss after" % J.s(HeroFights.UP_AGAIN)],
-			["pell", "costs your fortress %s" % pct.call(HeroFights.FALL_COST)], ["tallow", "fires %s faster" % pct.call(HeroFights.MOORED - 1.0)],
-			["tallow", "Holds up to %d enemies" % Heroes.HOLDS.tallow], ["brask", "deal +%s to" % pct.call(HeroFights.SPOT - 1.0)], ["brask", "up to %d enemies around" % HeroFights.SHARDS],
-			["odile", "at %s strength" % pct.call(Landless.COPY)], ["odile", "at %s strength" % pct.call(Landless.TIGHT)], ["odile", "twice as fast for %ss" % J.s(Landless.KEYED)],
-			["odile", "full strength for %ss" % J.s(Landless.MIDNIGHT)], ["marl", "Heals %s each second" % pct.call(Landless.MEND)], ["linnet", "a flask every %ss" % J.s(Heroes.SWING.linnet)],
-			["wren", "every %ss" % J.s(Heroes.SWING.wren)], ["wren", "takes %s more damage" % pct.call(Landless.PREY - 1.0)], ["edda", "%s faster, up to %s" % [pct.call(Landless.BEAT), pct.call(Landless.LOUD)]],
-			["edda", "%s for each wave, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)]], ["edda", "fast for %ss" % J.s(Landless.ROLL)],
-			["halla", "Every %ss, Halla freezes" % J.s(Coldharrow.CUT)], ["halla", "loses %s health. At most once every %ss" % [pct.call(Coldharrow.CHIP), J.s(Coldharrow.BREATH)]],
-			["halla", "frozen %ss longer" % J.s(Coldharrow.THICK)], ["halla", "loses %s health." % pct.call(Coldharrow.DEEP)]]:
-		ok("%s: \"%s\"" % line, heroes[line[0]].contains(line[1]))
-	for line in [["chairs", "%s seconds" % J.s(Omens.BREATH)], ["feet", "%s faster" % pct.call(Omens.HURRY - 1.0)], ["feet", "every %s seconds they walk backwards for %s" % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
-			["toy", "%s more damage" % pct.call(Omens.TOY - 1.0)], ["sneak", "%s waves early" % J.s(Omens.EARLY)], ["variety", "and %s more" % J.s(Omens.SAME)],
-			["twins", "deal %s less" % pct.call(1.0 - Omens.SHARED)], ["smith", "deal %s less" % pct.call(1.0 - Omens.BARE)], ["star", "deal %s less" % pct.call(1.0 - Omens.EXTRAS)]]:
-		ok("%s: \"%s\"" % [Omens.NAME[line[0]], line[1]], Omens.SAY[line[0]].contains(line[1]))
+	var pages := {}
+	for h in J.data("heroes.json"): pages[h.id] = " ".join(h.kit.values() + h.skills.map(func(k): return "%s: %s" % [k.name, k.text]))
+	for id in pages: ok("%s's page has the right pace of mana" % id, pages[id].contains("1 every %ds" % Heroes.MANA[id]))
+	_says(pages, {
+		"garrow": ["charge on the road every %ss, up to %d" % [J.s(Heroes.SWING.garrow), HeroFights.CHARGES]],
+		"vesper": ["Tolls every %ss" % J.s(Heroes.SWING.vesper), "for %s damage" % pct.call(HeroFights.ECHO)],
+		"pell": ["Gets up %ss after" % J.s(HeroFights.UP_AGAIN), "costs your fortress %s" % pct.call(HeroFights.FALL_COST)],
+		"tallow": ["fires %s faster" % pct.call(HeroFights.MOORED - 1.0), "Holds up to %d enemies" % Heroes.HOLDS.tallow],
+		"brask": ["deal +%s to" % pct.call(HeroFights.SPOT - 1.0), "up to %d enemies around" % HeroFights.SHARDS],
+		"odile": ["at %s strength" % pct.call(Landless.COPY), "at %s strength" % pct.call(Landless.TIGHT),
+			"twice as fast for %ss" % J.s(Landless.KEYED), "full strength for %ss" % J.s(Landless.MIDNIGHT)],
+		"marl": ["Heals %s each second" % pct.call(Landless.MEND)],
+		"linnet": ["a flask every %ss" % J.s(Heroes.SWING.linnet), "Chill for ice"],
+		"wren": ["every %ss" % J.s(Heroes.SWING.wren), "takes %s more damage" % pct.call(Landless.PREY - 1.0)],
+		"edda": ["%s faster, up to %s" % [pct.call(Landless.BEAT), pct.call(Landless.LOUD)],
+			"%s for each wave, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)], "fast for %ss" % J.s(Landless.ROLL)],
+		"halla": ["Every %ss, Halla freezes" % J.s(Coldharrow.CUT), "frozen %ss longer" % J.s(Coldharrow.THICK),
+			"loses %s health. At most once every %ss" % [pct.call(Coldharrow.CHIP), J.s(Coldharrow.BREATH)], "loses %s health." % pct.call(Coldharrow.DEEP)] })
+	_says(Omens.SAY, {
+		"chairs": ["%s seconds" % J.s(Omens.BREATH)],
+		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "every %s seconds they walk backwards for %s" % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
+		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0)],
+		"sneak": ["%s waves early" % J.s(Omens.EARLY)],
+		"variety": ["and %s more" % J.s(Omens.SAME)],
+		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
+		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
+		"star": ["deal %s less" % pct.call(1.0 - Omens.EXTRAS)] })
 	ok("what all Omens do", Omens.ALWAYS == "Enemies are %s stronger and give %s more XP." % [pct.call(Omens.TOUGH - 1.0), pct.call(Omens.LEARNED - 1.0)])
+
+
+func _says(texts: Dictionary, parts: Dictionary) -> void:
+	for id in parts: for part in parts[id]: ok("%s: \"%s\"" % [id, part], texts[id].contains(part))

@@ -103,7 +103,8 @@ static func _tidy(s: Dictionary) -> void:
 # ---------------- the relics ----------------
 static func fuse(s: Dictionary, ids: Array) -> bool:
 	var w := waiting(s)
-	if s.over or not w or ids.size() != w.take or J.once(ids).size() != ids.size() or not ids.all(func(id): return id in w.relics) or ids.is_empty(): return false
+	if s.over or not w or ids.is_empty() or ids.size() != w.take or J.once(ids).size() != ids.size(): return false
+	if not ids.all(func(id): return id in w.relics): return false
 	for id in ids: Spoils.add_heir(s, id)
 	if ids.size() > 1: s.sp.fused = ids.duplicate()
 	s.sp.taken += 1.0
@@ -190,7 +191,8 @@ static func can_refresh(s: Dictionary) -> bool:
 ## The card as it will be, from the one in the deck.
 static func made(s: Dictionary, name: String, powers: Array) -> Dictionary:
 	var w := waiting(s)
-	var c := { "uid": -1.0, "name": name, "disc": 0.0, "fpow": 1.0 + (w.x - 1.0) * (TRAP if kind(s, name) == "fort" else 1.0), "imb": { "p": powers.duplicate(), "n": float(w.pick) } }
+	var strong: float = 1.0 + (w.x - 1.0) * (TRAP if kind(s, name) == "fort" else 1.0)
+	var c := { "uid": -1.0, "name": name, "disc": 0.0, "fpow": strong, "imb": { "p": powers.duplicate(), "n": float(w.pick) } }
 	if "cheap" in powers: c.pdisc = 99.0  # a discount never takes a card below 1 mana
 	return c
 
@@ -237,22 +239,22 @@ static func auto(s: Dictionary) -> void:
 
 
 # ---------------- what an imbued card does ----------------
-static func has(c, id: String) -> bool:
+static func has(c: Variant, id: String) -> bool:
 	return c != null and c.get("imb") != null and id in c.imb.p
 
 
 ## The imbued card among those that lie on this building, or null.
-static func on(b) -> Variant:
+static func on(b: Variant) -> Variant:
 	if b.card.get("imb"): return b.card
 	for c in b.copies: if c.get("imb"): return c
 	return null
 
 
-static func on_has(s: Dictionary, b, id: String) -> bool:
+static func on_has(s: Dictionary, b: Variant, id: String) -> bool:
 	return (s.sp.get("imbued", false) or shown) and b != null and has(on(b), id)
 
 
-static func lasts(b) -> bool:
+static func lasts(b: Variant) -> bool:
 	return b.left > FOREVER * 0.5
 
 
@@ -324,12 +326,15 @@ static func now(name: String) -> Dictionary:
 ## The powers of a card as lines: [icon, text]. What every imbued card of its kind does comes first.
 static func lines(s: Dictionary, c: Dictionary) -> Array:
 	if not c.get("imb"): return []
-	return [[{ "spell": "rewind", "fort": "timer" }.get(kind(s, c.name), "damage"), always(s, c)]].filter(func(l): return l[1] != "") + c.imb.p.filter(func(id): return id != "copy").map(func(id): return POWER[id].slice(1))
+	var out := []
+	if always(s, c): out.append([{ "spell": "rewind", "fort": "timer" }[kind(s, c.name)], always(s, c)])
+	for id in c.imb.p: if id != "copy": out.append(POWER[id].slice(1))
+	return out
 
 
 ## What the kind of card does when it is imbued.
 static func always(s: Dictionary, c: Dictionary) -> String:
 	match kind(s, c.name):
-		"spell": return "Returns to your hand every wave." if c.imb.n < 2.0 else "Returns to your hand every wave. Can be cast %s times each wave." % J.s(c.imb.n)
+		"spell": return "Returns to your hand every wave." + (" Can be cast %s times each wave." % J.s(c.imb.n) if c.imb.n >= 2.0 else "")
 		"fort": return "Lasts until the siege ends."
 	return ""

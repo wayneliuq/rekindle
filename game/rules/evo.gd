@@ -3,11 +3,9 @@ class_name Evo
 ## (a token, never in a deck): its base card with some effects changed. The building keeps its base card's name in card.sprout, so
 ## its cards go back to the deck as they were.
 ## A form: name; say = what it changes; set, mul and add change numbers of the card's effect, plus adds statuses to the ones it
-## has. Any card can also get: evoPow (stronger all round), evoOn (statuses a Trap puts on what it hits, which don't grow with its
-## level), evoReach (range), and each wave evoMana, evoDraw, evoAff (Affinity) and evoGrow (growth for every turret that Grows). evoDps makes a Trap's damage per second stronger.
+## has. The words that begin with "evo" work on any card; data/effect_words.json says what each does.
 
-## The level a building evolves at (simulations change it).
-static var at := 3.0
+static var at := 3.0  ## the level a building evolves at; a simulation can change it
 
 const FORMS := {
 	# ---------------- Water turrets ----------------
@@ -327,13 +325,13 @@ static func forms(name: String) -> Array:
 
 
 ## Is what stands there this card, whatever form it took or Seed it grew from?
-static func same(on, name: String) -> bool:
+static func same(on: Variant, name: String) -> bool:
 	if on == null: return false
 	return on.card.name == name or base(on.card.name) == name or on.card.get("sprout") == name
 
 
 ## Can this building choose a form now?
-static func ready(on) -> bool:
+static func ready(on: Variant) -> bool:
 	return on != null and on.lvl >= at and on.get("sowAt") == null and FORMS.has(on.card.name)
 
 

@@ -5,8 +5,9 @@ class_name Omens
 ## What each does in the odd cases is written beside it, and tests/omens.gd holds it to that.
 
 const ORDER := ["payday", "helping", "chairs", "slate", "giants", "toy", "sneak", "feet", "variety", "twins", "smith", "star"]
-const NAME := { "payday": "Payday", "helping": "Second Helping", "chairs": "Musical Chairs", "slate": "Clean Slate", "giants": "Giants and Mice", "toy": "New Toy",
-	"sneak": "Sneak Preview", "feet": "Cold Feet", "variety": "Variety Show", "twins": "Two for One", "smith": "Clumsy Smith", "star": "Main Character" }
+const NAME := { "payday": "Payday", "helping": "Second Helping", "chairs": "Musical Chairs", "slate": "Clean Slate", "giants": "Giants and Mice",
+	"toy": "New Toy", "sneak": "Sneak Preview", "feet": "Cold Feet", "variety": "Variety Show", "twins": "Two for One", "smith": "Clumsy Smith",
+	"star": "Main Character" }
 const SAY := {
 	"payday": "The mana of a wave comes every 3rd wave, for all three at once and with 1 extra. You can hold twice as much.",
 	"helping": "Every other enemy gets up once more, with a tenth of its health. Bosses always do.",
@@ -211,7 +212,8 @@ static func giants(w: float) -> bool:
 	return fmod(w, 2.0) == 1.0
 
 
-## The enemies of wave w. Together they have nine tenths of the health and attack of a wave under another Omen, and all of the XP and Sparks. Elites and bosses stay as they are.
+## The enemies of wave w. Together they have nine tenths of the health and attack of a wave under another Omen, and all of the XP and
+## Sparks. Elites and bosses stay as they are.
 static func many(s: Dictionary, w: float, n: float) -> float:
 	return maxf(2.0, J.rnd(Num.mobs_in(w) * (FEW if giants(w) else MANY))) if on(s, "giants") else n
 
@@ -256,7 +258,8 @@ static func stamp(s: Dictionary, t: Dictionary) -> void:
 
 # ---------------- Sneak Preview ----------------
 ## The boss of 5 waves later walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
-## holds up no wave call, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than HAD_ENOUGH health it runs off, unhurt.
+## holds up no wave call, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than
+## HAD_ENOUGH health it runs off, unhurt.
 static func strolls(s: Dictionary, w: float) -> bool:
 	return on(s, "sneak") and fmod(w + EARLY, 10.0) == 0.0
 

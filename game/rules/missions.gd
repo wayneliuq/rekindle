@@ -2,7 +2,7 @@ class_name Missions
 ## Three missions a day and three a week. A mission stays until it is finished: only finished ones make room for new ones, daily ones
 ## the next day and weekly ones the next Monday. What counts is what the Ledger counted since the mission came.
 
-const DAILY := ["fight", "build", "cast"]  ## one of each kind, so the three never look alike
+const DAILY := ["fight", "build", "cast"]  ## the kinds of the three missions
 const WEEKLY := ["days", "long", "play"]
 const PAY := { "daily": { "sparks": 100.0, "shards": 0.0 }, "weekly": { "sparks": 500.0, "shards": 10.0 } }
 const DAY_MS := 86400000.0
@@ -55,7 +55,7 @@ static func _new(id: String, seen: float) -> Dictionary:
 # ---------------- days and weeks ----------------
 ## The day where the player is, as a number.
 static func day(now: float) -> float:
-	return floorf((now + Time.get_time_zone_from_system().bias * 60000.0) / DAY_MS)
+	return floorf((now + J.zone()) / DAY_MS)
 
 
 ## The week, as a number. Weeks start on Monday.
@@ -68,7 +68,7 @@ static func _date(list: String, now: float) -> float:
 
 
 static func to_midnight(now: float) -> float:
-	return (day(now) + 1.0) * DAY_MS - Time.get_time_zone_from_system().bias * 60000.0 - now
+	return (day(now) + 1.0) * DAY_MS - J.zone() - now
 
 
 # ---------------- which missions come ----------------
@@ -96,7 +96,7 @@ static func _choices(d: Dictionary, list: String, i: int) -> Array:
 
 
 ## Puts new missions where there is none, or where one was claimed and finished on an earlier day (or week).
-static func refresh(d: Dictionary, s = null, now = null) -> void:
+static func refresh(d: Dictionary, s: Variant = null, now: Variant = null) -> void:
 	if not is_open(d): return
 	if now == null: now = J.now()
 	for list in PAY:
@@ -106,7 +106,7 @@ static func refresh(d: Dictionary, s = null, now = null) -> void:
 			if m == null or (m.paid and m.done < date): _deal(d, list, i, date * 8.0 + i, s)
 
 
-static func _deal(d: Dictionary, list: String, i: int, seed_: float, s) -> void:
+static func _deal(d: Dictionary, list: String, i: int, seed_: float, s: Variant) -> void:
 	var among := _choices(d, list, i)
 	if not among: among = ALL.filter(func(x): return x.kind == _kinds(list)[i] and fits(d, x))
 	var x: Dictionary = among[int(Rng.new(seed_).pick(among.size()))]
@@ -114,13 +114,13 @@ static func _deal(d: Dictionary, list: String, i: int, seed_: float, s) -> void:
 
 
 ## One swap a day, for any mission that is not finished and has another to take its place.
-static func can_swap(d: Dictionary, list: String, i: int, now = null) -> bool:
+static func can_swap(d: Dictionary, list: String, i: int, now: Variant = null) -> bool:
 	if now == null: now = J.now()
 	var m = d.missions[list][i]
 	return m != null and m.done < 0.0 and d.missions.swap != day(now) and not _choices(d, list, i).is_empty()
 
 
-static func swap(d: Dictionary, list: String, i: int, s = null, now = null) -> bool:
+static func swap(d: Dictionary, list: String, i: int, s: Variant = null, now: Variant = null) -> bool:
 	if now == null: now = J.now()
 	if not can_swap(d, list, i, now): return false
 	_deal(d, list, i, day(now) * 8.0 + i + 5000.0, s)
@@ -129,13 +129,13 @@ static func swap(d: Dictionary, list: String, i: int, s = null, now = null) -> b
 
 
 # ---------------- how far they are ----------------
-static func _count(d: Dictionary, x: Dictionary, s) -> float:
+static func _count(d: Dictionary, x: Dictionary, s: Variant) -> float:
 	if x.get("key") == "daily": return d.missions.count
 	return Ledger.read(d.led.life, x.key, Deeds.running_led(s)) if x.has("key") else 0.0
 
 
 ## What one siege gives a mission that has to be done in one siege.
-static func _in_siege(x: Dictionary, s) -> float:
+static func _in_siege(x: Dictionary, s: Variant) -> float:
 	if s == null: return 0.0
 	var l: Dictionary = s.led
 	var waves: float = J.nn(l.get("w"), 0.0)
@@ -146,7 +146,7 @@ static func _in_siege(x: Dictionary, s) -> float:
 	return J.nn(l.get(x.siege), 0.0)
 
 
-static func have(d: Dictionary, m: Dictionary, s = null) -> float:
+static func have(d: Dictionary, m: Dictionary, s: Variant = null) -> float:
 	var x: Dictionary = MISSION[m.id]
 	if m.done >= 0.0: return x.n
 	return minf(x.n, maxf(m.have, _in_siege(x, s)) if x.has("siege") else m.have + maxf(0.0, _count(d, x, s) - m.seen))
@@ -158,7 +158,7 @@ static func text(m: Dictionary) -> String:
 
 
 ## Counts what happened since the last look. Returns the missions that are finished now and were not before.
-static func check(d: Dictionary, s = null, now = null) -> Array:
+static func check(d: Dictionary, s: Variant = null, now: Variant = null) -> Array:
 	var out := []
 	if not is_open(d): return out
 	if now == null: now = J.now()

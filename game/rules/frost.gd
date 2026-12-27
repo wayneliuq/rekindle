@@ -205,8 +205,7 @@ static func held_at(s: Dictionary, e: Dictionary, to: float, ice: Array) -> floa
 static func _same_road(s: Dictionary, e: Dictionary, w: Dictionary) -> bool:
 	var path: float = e.get("path", 0.0)
 	if path == w.path: return true
-	var paths: Array = RealmMap.map_of(s.realm).paths
-	return RealmMap.gap(RealmMap.point_at(paths[path], w.y, 0.0, Num.N.laneWidth), RealmMap.point_at(paths[w.path], w.y, 0.0, Num.N.laneWidth), Num.N.laneWidth) < 4.0
+	return RealmMap.gap(Heroes.point(s, path, w.y), Heroes.point(s, w.path, w.y), Num.N.laneWidth) < 4.0
 
 
 ## Pulls a frozen enemy back up the road, and everyone behind it with it.
@@ -266,20 +265,20 @@ static func delve(s: Dictionary, n: float) -> bool:
 
 
 ## A card's effect as it is played: the dearest Delve you can pay changes it.
-static func delved(s: Dictionary, fx: Dictionary, aim = null) -> Dictionary:
+static func delved(s: Dictionary, fx: Dictionary, aim: Variant = null) -> Dictionary:
 	for d in fx.get("delve", []):
 		if d.get("ice") and not _ice_target(s, fx, aim): continue  # nobody there can freeze: the Affinity stays
 		if delve(s, d.n): return J.mix([fx, d])
 	return fx
 
 
-static func _ice_target(s: Dictionary, fx: Dictionary, aim) -> bool:
+static func _ice_target(s: Dictionary, fx: Dictionary, aim: Variant) -> bool:
 	if fx.get("all"): return Lane.live(s).any(func(e): return can(s, e, true))
 	var e = _toughest(s, aim)
 	return e != null and can(s, e, true)
 
 
-static func _toughest(s: Dictionary, aim) -> Variant:
+static func _toughest(s: Dictionary, aim: Variant) -> Variant:
 	return Lane.enemy_at(s, aim) if aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
 
 

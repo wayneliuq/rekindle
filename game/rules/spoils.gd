@@ -1,6 +1,6 @@
 class_name Spoils
-# Spoils: bosses, waves and Dares offer picks during a siege, for this siege only. They wait in s.sp.picks for the player, or
-# for autoplay. The siege's own generator rolls them, so a replay finds the same.
+## Bosses, waves and Dares offer picks during a siege, for this siege only. They wait in s.sp.picks for the player, or for autoplay. The
+## siege's own generator rolls them, so a replay finds the same.
 
 const QUEUE_MAX := 3.0  ## picks that wait at most
 const AUTO_PICK_S := 30.0  ## autoplay takes a pick after this long
@@ -18,7 +18,8 @@ static var HEIR := {}  ## heirlooms by id
 static var FLASK := {}  ## flasks by id
 
 static var _ready := false
-## Fills the tables above. J.boot() calls each file once, in order.
+
+
 static func boot() -> void:
 	if _ready: return
 	_ready = true
@@ -28,7 +29,7 @@ static func boot() -> void:
 	for f in FLASKS: FLASK[f.id] = f
 
 
-static func new_sp(cfg = null) -> Dictionary:
+static func new_sp(cfg: Variant = null) -> Dictionary:
 	return {
 		"cfg": cfg,
 		"picks": [],
@@ -65,7 +66,8 @@ static func heir_pool(d: Dictionary) -> Array:
 	return HEIRLOOMS.slice(0, 8 + 2 * maxi(0, bosses - 3)).map(func(h): return h.id)
 
 
-static func spoil_cfg(d: Dictionary):
+## What a siege of this dynasty can win, or null before Spoils open.
+static func spoil_cfg(d: Dictionary) -> Variant:
 	if not Unlocks.is_open(d, "spoils"):
 		return null
 	return {
@@ -79,7 +81,7 @@ static func spoil_cfg(d: Dictionary):
 	}
 
 
-static func roll_card(s: Dictionary, not_: Array):
+static func roll_card(s: Dictionary, not_: Array) -> Variant:
 	var cfg = s.sp.cfg
 	var roll: float = s.r.next()
 	var rar: String = "Common" if roll < 0.6 else ("Uncommon" if roll < 0.9 else "Rare")
@@ -117,7 +119,7 @@ static func _offered(s: Dictionary, kind: String, key: String) -> Array:
 
 
 ## A Temper for a card that gains from one, or a Burn: that removes any card the player chooses (name "" = the player's choice).
-static func roll_temper_burn(s: Dictionary):
+static func roll_temper_burn(s: Dictionary) -> Variant:
 	if s.r.next() < Num.N.burnShare:
 		return { "t": "burn", "name": "" } if s.deck.size() + s.discard.size() + s.hand.size() > 1 else null
 	var had: Array = s.sp.tempered + _offered(s, "temper", "name")
@@ -125,7 +127,7 @@ static func roll_temper_burn(s: Dictionary):
 	return { "t": "temper", "name": names[s.r.pick(names.size())] } if names else null
 
 
-static func roll_flask(s: Dictionary):
+static func roll_flask(s: Dictionary) -> Variant:
 	var fl: Array = FLASKS.filter(func(f): return f.get("realm", 0.0) <= s.realm)
 	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id } if fl else null
 
@@ -206,8 +208,7 @@ static func burn_choice(s: Dictionary) -> String:
 
 
 ## Make an offer and queue it (up to 3 wait; past that each turns into Shards).
-static func offer_spoils(s: Dictionary, from: String, wave = null):
-	if wave == null: wave = s.wave
+static func offer_spoils(s: Dictionary, from: String, wave: float = s.wave) -> Variant:
 	var cfg = s.sp.cfg
 	if cfg == null:
 		return null
@@ -243,7 +244,7 @@ static func worth(p: Dictionary) -> float:
 
 # ---------------- taking a pick ----------------
 ## Take offer `oi` of pick `pi` (oi = -1 skips it for Shards). A Burn needs `burn`: the card the player chose, or a name.
-static func take_pick(s: Dictionary, pi: float, oi: float, burn = "") -> bool:
+static func take_pick(s: Dictionary, pi: float, oi: float, burn: Variant = "") -> bool:
 	var p = J.at(s.sp.picks, pi)
 	if p == null or s.over:
 		return false
@@ -293,14 +294,18 @@ static func temper(s: Dictionary, name: String) -> void:
 			if q.name == name: q.pow = q.get("pow", 1.0) * TEMPER
 
 
+static func _burned(s: Dictionary) -> void:
+	s.sp.burned += 1.0
+	Ledger.note(s.led, "sp:burn")
+	Ledger.top(s.led, "mx:burned", s.sp.burned)
+
+
 static func burn_card(s: Dictionary, name: String) -> void:
 	for pile in [s.deck, s.discard, s.hand]:
 		var i: float = J.find_ix(pile, func(c): return c.name == name)
 		if i >= 0.0:
 			pile.remove_at(int(i))
-			s.sp.burned += 1.0
-			Ledger.note(s.led, "sp:burn")
-			top(s)
+			_burned(s)
 			return
 
 
@@ -311,7 +316,8 @@ static func places(s: Dictionary) -> Array:
 		if t != null: on_map.append_array(J.cat([[t.card], t.copies, t.equips]))
 	for f in s.back:
 		if f != null: on_map.append_array(J.cat([[f.card], f.copies, f.get("gear", [])]))
-	return [["In your hand", s.hand], ["On the map", on_map.filter(func(c): return c.get("built") != false)], ["Draw deck", s.deck], ["Discard pile", s.discard]]
+	on_map = on_map.filter(func(c): return c.get("built") != false)
+	return [["In your hand", s.hand], ["On the map", on_map], ["Draw deck", s.deck], ["Discard pile", s.discard]]
 
 
 static func find_card(s: Dictionary, uid: float) -> bool:
@@ -335,13 +341,7 @@ static func remove_card(s: Dictionary, uid: float) -> void:
 		elif f != null and f.get("gear", []).any(is_it): f.gear = f.gear.filter(func(c): return c.uid != uid)
 		elif f != null and (is_it.call(f.card) or f.copies.any(is_it)): Board.clear_fort(s, i)
 	for pile in ["deck", "discard", "hand"]: s[pile] = s[pile].filter(func(c): return c.uid != uid)
-	s.sp.burned += 1.0
-	Ledger.note(s.led, "sp:burn")
-	top(s)
-
-
-static func top(s: Dictionary) -> void:
-	Ledger.top(s.led, "mx:burned", s.sp.burned)
+	_burned(s)
 
 
 static func add_heir(s: Dictionary, id: String) -> void:
