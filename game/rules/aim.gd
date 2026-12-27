@@ -1,10 +1,6 @@
 class_name Aim
 ## What a spell is aimed at.
 
-static var cur_aim = null  ## where the spell being cast was dropped (null: aimed automatically)
-static var cur_pick := {}  ## the pick of the spell being cast
-
-
 ## How a spell is aimed when dragged onto the map (every card is played by drag and drop):
 ## 'area' = a circle you drop on the field (it hits every enemy inside; the card's N sets the circle's size and Focus),
 ## 'enemy' = drop on one enemy, 'map' = drop anywhere (whole map, the walls, or no target).

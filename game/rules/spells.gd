@@ -1,8 +1,6 @@
 class_name Spells
 ## Casting a spell, and every word a spell can have.
 
-static var cur_pad := -1.0  ## the pad a Reflex answers for
-
 ## What a spell keeps of its fields when only its damage, statuses and repairs count.
 const HITS := ["k", "front", "all", "nearest", "toughest", "nearWalls", "everyone", "twoToughest", "dmg", "on", "vsSoaked", "perStack", "perAff", "rain", "burningOnly", "soakedOnly",
 	"vsBurning", "repair", "perCast", "perGrow"]
@@ -27,7 +25,7 @@ static func mustered(s: Dictionary) -> float:
 ## A spell's Chosen effect laid over the card.
 static func chosen(s: Dictionary, c: Dictionary, fx: Dictionary) -> Dictionary:
 	if fx.get("choose") == null: return fx
-	var i: float = Aim.cur_pick.mode if Aim.cur_pick.get("mode") != null else pick_mode(s, c, fx)
+	var i: float = s.cast.pick.mode if s.cast.pick.get("mode") != null else pick_mode(s, c, fx)
 	return J.lay([fx, J.at(fx.choose, i), { "choose": null }])
 
 
@@ -91,26 +89,20 @@ static func castable(s: Dictionary, c: Dictionary, fx := {}, pick := {}) -> bool
 
 ## A spell leaves the hand and is cast: with its echoes, the draws of the first and the linked spell, the mana a kill gives back, and
 ## where the card goes.
-static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, pick := {}) -> void:
+static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, pick := {}, pad := -1.0) -> void:
 	var first: bool = s.firstSpellW != s.wave
 	var breaks: bool = s.chain > 0.0 and chain_for(s, c.name) == 0.0
 	if not (breaks and HeroFights.keeps_chain(s)): s.chain = chain_for(s, c.name)  # an unrelated spell breaks the Chain (other cards don't)
 	var linked: bool = s.chain >= 1.0
 	var kills: float = s.kills
-	Aim.cur_pick = pick
-	Aim.cur_aim = aim
-	s.src = "spell:" + c.name
-	s.srcCard = c.name
+	var was := Hurt.source(s, "spell:" + c.name, c.name, 0.0, { "aim": aim, "pick": pick, "pad": pad })
 	if fx.get("delve"): fx = Frost.delved(s, fx, aim)
 	cast_spell(s, c, fx, paid, pow_)
 	_cast_again(s, c, fx, paid, pow_, aim, first)
 	HeroFights.spell(s, c.name, pow_)
 	_rung(s, c, fx, pow_, aim)
-	s.src = "other"
-	s.srcCard = ""
+	Hurt.source(s, "other")
 	c.held = 0.0
-	Aim.cur_aim = null
-	Aim.cur_pick = {}
 	if linked and s.chainDrawW != s.wave:  # once a wave
 		s.chainDrawW = s.wave
 		Piles.draw_one(s)
@@ -131,6 +123,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	s.spellsCast += 1.0
 	s.recent.append(c.name)
 	if s.recent.size() > 12: s.recent.pop_front()
+	s.cast = was
 
 
 ## Spell Echo, Echoing Conch and Clockwork Relay cast the first spell of each wave again.
@@ -172,8 +165,8 @@ static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util
 	if f0.get("k") != "spell": return
 	var c: Dictionary = { "uid": uid, "name": name, "disc": 0.0, "vanish": true }
 	if paid != null: c.x = paid
-	var pick: Dictionary = Aim.cur_pick
-	Aim.cur_pick = {}
+	var chain: float = s.chain
+	var was := Hurt.source(s, "spell:" + name, name, 0.0, { "aim": aim })
 	var fx: Dictionary = chosen(s, c, f0)
 	fx = fx.duplicate()
 	if util:
@@ -181,19 +174,10 @@ static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util
 		for k in ["draw", "mana"]: if fx.get(k): fx[k] = floorf(fx[k] * minf(1.0, mul))
 	else:
 		for k in fx.keys(): if k not in HITS: fx.erase(k)
-	var keep: Dictionary = { "chain": s.chain, "src": s.src, "card": s.srcCard, "aim": Aim.cur_aim, "uid": Hurt.src_uid }
 	s.chain = 0.0
-	s.src = "spell:" + name
-	s.srcCard = name
-	Aim.cur_aim = aim
-	Hurt.src_uid = 0.0
 	cast_spell(s, c, fx, paid if paid != null else Fx.cost_n(s, name), Fx.card_pow(s, name) * mul)
-	s.chain = keep.chain
-	s.src = keep.src
-	s.srcCard = keep.card
-	Aim.cur_aim = keep.aim
-	Hurt.src_uid = keep.uid
-	Aim.cur_pick = pick
+	s.chain = chain
+	s.cast = was
 
 
 ## Reflex: a card in hand answers its trigger, free. Each card does so once a wave.
@@ -211,18 +195,13 @@ static func reflex(s: Dictionary, on: String, pad := -1.0) -> bool:
 	s.plays += 1.0
 	Ledger.note(s.led, "reflex")
 	noteplay(s, c.name, "spell", 0.0)
-	var was: Dictionary = { "src": s.src, "card": s.srcCard, "uid": Hurt.src_uid }
-	Hurt.src_uid = 0.0
-	cur_pad = pad
+	var was := Hurt.source(s, "other")
 	s.fx.append({ "e": "say", "title": c.name, "text": "Cast for free" })
 	c.pow = Fx.card_pow(s, c.name)
 	c.disc = 0.0
-	resolve_spell(s, c, fx, 0.0, c.pow, null)
+	resolve_spell(s, c, fx, 0.0, c.pow, null, {}, pad)
 	Mana.affinity_for(s, c.name)
-	cur_pad = -1.0
-	s.src = was.src
-	s.srcCard = was.card
-	Hurt.src_uid = was.uid
+	s.cast = was
 	return true
 
 
@@ -245,21 +224,23 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 
 static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float) -> void:
 	if fx.get("both") != null:  # fused: spell + spell
+		var whole: Dictionary = s.cast
 		for name in fx.both:
 			var half := Fx.of(s, name)
-			s.src = "spell:" + name
-			cast_spell(s, J.mix([c, { "name": name }]), Frost.delved(s, half, Aim.cur_aim) if half.get("delve") else half, paid, pow_ / Fx.card_pow(s, c.name) * Fx.card_pow(s, name))
+			s.cast = s.cast.merged({ "src": "spell:" + name, "card": name }, true)
+			cast_spell(s, J.mix([c, { "name": name }]), Frost.delved(s, half, s.cast.aim) if half.get("delve") else half, paid, pow_ / Fx.card_pow(s, c.name) * Fx.card_pow(s, name))
+		s.cast = whole
 		return
 	fx = _as_cast(s, c, fx)
 	var n: float = Aim.area_n(fx)
 	var r: float = (Num.N.aimR0 + Num.N.aimPer * n) * (Imbue.WIDE if Imbue.has(c, "wide") else 1.0)
 	var at = null
 	if n:
-		at = Aim.cur_aim if Aim.cur_aim != null else Aim.auto_aim(s, r)
+		at = s.cast.aim if s.cast.aim != null else Aim.auto_aim(s, r)
 		if at == null and (fx.get("match") != null or fx.get("line") != null): at = Aim.road_spot(s)
 	# Flare Rocket, Landslide rank 3: Burrowing enemies in the circle (or everywhere) come up first
 	var one = null
-	if fx.get("toughest"): one = Lane.enemy_at(s, Aim.cur_aim) if Aim.cur_aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
+	if fx.get("toughest"): one = Lane.enemy_at(s, s.cast.aim) if s.cast.aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
 	if fx.get("unburrow"):
 		for e in Lane.alive(s):
 			if Lane.under(s, e) and (fx.get("all") or (at != null and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= r)): Lane.surface(s, e)
@@ -463,8 +444,8 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, sp:
 		var hp: float = Num.N.towerHp0 * Num.N.hedgeOwn * Fx.hp_scale(s) * s.eff.towerHp * fx.hedge.hp * pow_
 		s.ownHedge = { "y": Num.N.hedgeY, "hp": hp, "max": hp, "thorns": J.rnd(fx.hedge.thorns * pow_), "uid": c.uid }
 	if fx.get("rot") and not Fx.once_used(s, c.name): _rot(s, c, fx)
-	if fx.get("revive") != null and J.at(s.slots, cur_pad) != null:  # Root and Branch
-		var t: Dictionary = s.slots[cur_pad]
+	if fx.get("revive") != null and J.at(s.slots, s.cast.pad) != null:  # Root and Branch
+		var t: Dictionary = s.slots[s.cast.pad]
 		if fx.revive.grow:
 			t.grows = true
 			Board.grow_tower(s, t, fx.revive.grow)
@@ -531,12 +512,12 @@ static func _word_traps(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 
 ## Vent: the turret nearest the drop (or the strongest one) runs hot at once and burns the enemies in its range.
 static func _vent(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> void:
-	var pad: float = cur_pad
-	if pad < 0.0 and Aim.cur_aim != null:
+	var pad: float = s.cast.pad
+	if pad < 0.0 and s.cast.aim != null:
 		var least := 1e9
 		for j in s.slots.size():
 			if s.slots[j] == null: continue
-			var d: float = RealmMap.gap(Lane.pad_at(s, j), Aim.cur_aim, Num.N.laneWidth)
+			var d: float = RealmMap.gap(Lane.pad_at(s, j), s.cast.aim, Num.N.laneWidth)
 			if d < least:
 				least = d
 				pad = j
@@ -625,7 +606,6 @@ static func rise(s: Dictionary) -> bool:
 			continue
 		var c: Dictionary = pile.pop_at(int(i))
 		var pow_: float = Fx.card_pow(s, c.name)
-		var src: String = s.src
 		s.risen = true
 		s.fort.hp = 0.0
 		c.disc = 0.0
@@ -633,7 +613,6 @@ static func rise(s: Dictionary) -> bool:
 		s.fx.append({ "e": "say", "title": c.name, "text": "The fortress rises again!" })
 		noteplay(s, c.name, "spell", 0.0)
 		resolve_spell(s, c, Fx.of(s, c.name), 0.0, pow_, null)
-		s.src = src
 		return s.fort.hp > 0.0
 	return false
 

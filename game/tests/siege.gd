@@ -13,6 +13,7 @@ func go() -> void:
 	stacking()
 	pulses()
 	stoked_rain()
+	resisted()
 	skipped()
 	gifts()
 	discounts()
@@ -200,6 +201,19 @@ func stoked_rain() -> void:
 		CardPlay.play(s, 0)
 		return s.rains[0].until - s.t
 	ok("a Stoked Monsoon rains half as long for its mana (%s, %s)" % [secs.call(1.0), secs.call(0.0)], near(secs.call(1.0) * 2.0, secs.call(0.0)))
+
+
+## A boss resists the element of its realm however a spell gets to it: at once, as rain, or by what stays on the ground.
+func resisted() -> void:
+	for card in ["Tidal Volley", "Monsoon", "Riptide"]:
+		var took := func(realm: float) -> float:
+			var s := bench({ "realm": realm })
+			var e: Dictionary = standing(s, 40.0, 1, { "boss": "Barnacus" })[0]
+			give(s, card)
+			s.chain = 0.0
+			run(s, 2.0)
+			return STAND - e.hp
+		ok("%s: a boss of Vulkrave resists all of it" % card, near(took.call(1.0), took.call(0.0) * Num.N.realmResist))
 
 
 # ---------- the start ----------

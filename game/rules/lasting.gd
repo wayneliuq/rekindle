@@ -25,13 +25,12 @@ static func road_spells(s: Dictionary) -> void:
 					b.until = maxf(b.until, s.t + 0.5)
 	if not s.matches and not s.fires:
 		return
-	var was: Dictionary = { "src": s.src, "card": s.srcCard }
+	var was: Dictionary = s.cast
 	s.matches = s.matches.filter(func(m):
 		var hit: Array = Lane.in_area(s, m, m.r)
 		if hit.size() < m.at and not hit.any(func(e): return e.get("boss")):
 			return true
-		s.src = "spell:" + m.name
-		s.srcCard = m.name
+		Hurt.source(s, "spell:" + m.name, m.name)
 		s.fx.append({ "e": "aim", "x": m.x, "y": m.y, "r": m.r })
 		for e in hit:
 			Hurt.damage(s, e, (m.dmg + m.per * (s.wave - m.w)) * m.pow)
@@ -41,21 +40,20 @@ static func road_spells(s: Dictionary) -> void:
 		for e in Lane.live(s):
 			if absf(Lane.ep(s, e).y - f.y) <= Num.N.lineWide:
 				Hurt.apply_on(s, e, f.on, f.uid, Num.N.spellStatusS)
-	s.src = was.src
-	s.srcCard = was.card
+	s.cast = was
 
 
 ## Spells that rain for some seconds.
 static func rain(s: Dictionary, dt: float) -> void:
 	s.rains = s.rains.filter(func(r): return r.until > s.t)
 	for r in s.rains:
+		Hurt.source(s, "spell:" + r.name, r.name)
 		var hit := Lane.live(s)
 		var focus := 1.0  # fewer enemies than drops: the first one gets the rest
 		if r.get("front"):
 			hit = Lane.in_area(s, r.at, r.get("r", 20.0)) if r.get("at") != null else Lane.front(s, r.front)
 			focus = maxf(1.0, r.front - hit.size() + 1.0)
 		for i in hit.size():
-			s.src = "spell:" + r.name
 			Hurt.damage(s, hit[i], r.dps * dt * r.pow * (focus if i == 0 else 1.0))
 			if r.get("soak"): Hurt.apply(s, hit[i], "soak", 1.0, -2.0)
 

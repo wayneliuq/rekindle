@@ -379,7 +379,6 @@ static func _cast(s: Dictionary, foes: Array, dt: float) -> void:
 		h.turn = fmod(at + 1.0, h.book.size())
 		s.fx.append({ "e": "hero", "what": "cast", "name": name })
 		Spells.small_cast(s, name, 1.0, -0.1 * (at + 1.0))
-		s.src = "hero"
 		return
 
 

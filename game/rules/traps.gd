@@ -20,10 +20,9 @@ static func zone_under(s: Dictionary, f: Dictionary, e: Dictionary, g: Dictionar
 
 ## Damage that counts for the fortress, whoever's turn it is.
 static func fort_damage(s: Dictionary, e: Dictionary, base: float, x := 1.0) -> void:
-	var was: String = s.src
-	s.src = "fort"
+	var was := Hurt.source(s, "fort")
 	Hurt.damage(s, e, base, x)
-	s.src = was
+	s.cast = was
 
 
 ## Mantlet (Trap): towers within its reach take less damage while it works.

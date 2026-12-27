@@ -100,8 +100,7 @@ static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) ->
 
 ## What Traps do when an enemy freezes near them.
 static func _on_ice(s: Dictionary, e: Dictionary) -> void:
-	var was: Array = [s.src, Hurt.src_uid]
-	s.src = "fort"
+	var was := Hurt.source(s, "fort")
 	for p in Traps.at_work(s):
 		if e.dead: break
 		var f: Dictionary = p[0]
@@ -116,8 +115,7 @@ static func _on_ice(s: Dictionary, e: Dictionary) -> void:
 			for x in Lane.live(s): if _in_reach(s, p, x): Hurt.damage(s, x, h.dmg, Traps.gear_vs(s, x, g))
 		elif e.get("boss"): Hurt.damage(s, e, h.dmg, Traps.gear_vs(s, e, g))
 		elif not e.get("fell"): _fall(s, e, fx)
-	s.src = was[0]
-	Hurt.src_uid = was[1]
+	s.cast = was
 
 
 ## Open Shaft: the enemy drops out of the road and starts again at the top. Each enemy falls only once.
@@ -159,16 +157,11 @@ static func _break(s: Dictionary, e: Dictionary) -> void:
 	var p: Dictionary = Lane.ep(s, e)
 	Ledger.note(s.led, "broken")
 	s.fx.append({ "e": "icebreak", "x": p.x, "y": p.y, "r": BREAK_FAR, "dmg": dmg })
-	var was: Array = [s.src, Hurt.src_uid, s.srcCard]
-	s.src = "ice"
-	Hurt.src_uid = 0.0
-	s.srcCard = ""
+	var was := Hurt.source(s, "ice")
 	for x in near:
 		if dmg > 0.0: Hurt.damage(s, x, dmg / Hurt.all_x(s))
 		if not x.dead: Hurt.apply_on(s, x, BREAK_ON, -44.0)
-	s.src = was[0]
-	Hurt.src_uid = was[1]
-	s.srcCard = was[2]
+	s.cast = was
 
 
 ## The enemies on the road that are held up behind this frozen one.

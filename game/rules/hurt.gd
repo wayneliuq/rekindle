@@ -1,9 +1,17 @@
 class_name Hurt
 ## Statuses, damage and death, and the blows the fortress takes.
 
-static var src_uid := 0.0  ## the tower dealing damage now, for the damage count in its popover (set every tick, not saved)
 static var _blows := 0.0
 const BLOWS := ["shot", "falcon", "shard", "burst", "cast"]  ## events that say so before they hurt; lands() needs them
+
+
+## Who acts from now on, for damage and what it counts as: `src` ("turret", "fort", "hero", "spell:<name>"...), the card and the
+## building behind it, and for a spell its `aim`, the player's `pick` and the `pad` a Reflex answers for. Always set as a whole.
+## Gives the one before, to put back with s.cast = was.
+static func source(s: Dictionary, src: String, card := "", uid := 0.0, more := {}) -> Dictionary:
+	var was: Dictionary = s.cast
+	s.cast = { "src": src, "card": card, "uid": uid, "aim": null, "pick": {}, "pad": -1.0 }.merged(more, true)
+	return was
 
 
 static func stacks(s: Dictionary, e: Dictionary, st: String) -> float:
@@ -93,13 +101,13 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if e.get("rope") and not Coldharrow.sharing: return Coldharrow.split(s, e, base, extra, crit)
 	if e.dead or base <= 0.0 or Lane.under(s, e):
 		return 0.0
+	var spell: bool = s.cast.src.begins_with("spell:")
 	# Vitrex's Mirror Shield: every 20 s it swallows the first spell that hits it
-	if e.get("boss") == "Vitrex" and s.src.begins_with("spell:") and s.t >= e.get("skillT", 0.0):
+	if e.get("boss") == "Vitrex" and spell and s.t >= e.get("skillT", 0.0):
 		e.skillT = s.t + 20.0
 		Ledger.note(s.led, "f:mirror")
 		Ledger.top(s.led, "mx:mirror", s.led["f:mirror"])
 		return 0.0
-	var spell: bool = s.src.begins_with("spell:")
 	extra = _hit_mult(s, e, extra)
 	var d: float = base * all_x(s) * (1.0 + Num.N.affDmg * s.aff if spell else 1.0) * extra
 	d *= 1.0 + Num.N.soakPer * s.eff.statusPow * stacks(s, e, "soak")
@@ -111,17 +119,18 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 		Ledger.top(s.led, "mx:hitx", floorf(d / e.max))
 	e.hp -= d
 	var real: float = minf(d, d + e.hp)
-	s.dmgBy[s.src] = s.dmgBy.get(s.src, 0.0) + real
-	if src_uid and s.src == "turret":
-		var by := "t" + J.s(src_uid)
+	s.dmgBy[s.cast.src] = s.dmgBy.get(s.cast.src, 0.0) + real
+	var tower: float = s.cast.uid if s.cast.src == "turret" else 0.0
+	if tower:
+		var by := "t" + J.s(tower)
 		s.dmgBy[by] = s.dmgBy.get(by, 0.0) + real
 	if spell: s.dmgBy.spell = s.dmgBy.get("spell", 0.0) + real
 	if d >= 1.0:
 		var p: Dictionary = Lane.ep(s, e)
 		s.fx.append({ "e": "hit", "x": p.x, "y": p.y, "dmg": J.rnd(d), "all": d, "crit": crit, "id": e.id })
 	# the Hayward's second phase: turrets that hit it are pricked (3% of the hit)
-	if e.get("boss") == "The Hayward" and e.hp < e.max * 0.66 and e.hp > e.max * 0.33 and s.src == "turret" and src_uid:
-		var t = J.find(s.slots, func(x): return J.g(x, "uid") == src_uid)
+	if e.get("boss") == "The Hayward" and e.hp < e.max * 0.66 and e.hp > e.max * 0.33 and tower:
+		var t = J.find(s.slots, func(x): return J.g(x, "uid") == tower)
 		if t != null: hurt_turret(s, t, d * 0.03)
 	if e.get("stroll") and Omens.bruised(e): return d
 	if e.hp <= 0.0: kill(s, e)
@@ -133,10 +142,10 @@ static func _hit_mult(s: Dictionary, e: Dictionary, extra: float) -> float:
 	if e.get("foe") and s.eff.dmgVsFoe.get(e.foe): extra *= s.eff.dmgVsFoe[e.foe]  # Foe-sense (Chronicle)
 	if e.swift and s.eff.vsSwift != 1.0: extra *= s.eff.vsSwift  # Gull Feather (heirloom)
 	# realms resist an element, mainly on bosses
-	if e.get("boss") and s.srcCard and Cards.element_of(s.srcCard) == J.at(Fx.RESIST, s.realm): extra *= Num.N.realmResist
-	if s.src == "turret" and HeroFights.spotted(s, e): extra *= HeroFights.SPOT
+	if e.get("boss") and s.cast.card and Cards.element_of(s.cast.card) == J.at(Fx.RESIST, s.realm): extra *= Num.N.realmResist
+	if s.cast.src == "turret" and HeroFights.spotted(s, e): extra *= HeroFights.SPOT
 	if HeroFights.grudge(s, e): extra *= 1.5
-	if s.src == "turret" and Landless.marked(s, e): extra *= Landless.PREY
+	if s.cast.src == "turret" and Landless.marked(s, e): extra *= Landless.PREY
 	return extra
 
 
@@ -165,8 +174,7 @@ static func lands(s: Dictionary, from: int) -> void:
 
 ## Burn hurts every second per stack (Scorch: +10% per stack), harder the longer it burns (Fire); Burn + Soak on one enemy bursts into Steam.
 static func status_ticks(s: Dictionary, dt: float) -> void:
-	var was: String = s.src
-	s.src = "status"
+	var was := source(s, "status")
 	if s.eff.dragDps:  # Undertow Chain (heirloom)
 		for e in Lane.live(s):
 			var drag := stacks(s, e, "drag")
@@ -187,7 +195,7 @@ static func status_ticks(s: Dictionary, dt: float) -> void:
 		var soak := stacks(s, e, "soak")
 		if soak and s.t >= e.get("steamAt", 0.0) and not e.dead:
 			_steam(s, e, burn + soak)
-	s.src = was
+	s.cast = was
 
 
 ## Earth reactions: Mire (Thorns + Soak) holds an enemy fast; Briarfire (Thorns + Burn) sends its Burn to every Thorned enemy.

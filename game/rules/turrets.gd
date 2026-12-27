@@ -209,8 +209,7 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 	tu.cd -= dt
 	if tu.cd > 0.0: return
 	tu.cd += 1.0 / rate
-	s.srcCard = tu.card.name
-	Hurt.src_uid = tu.uid
+	Hurt.source(s, "turret", tu.card.name, tu.uid)
 	var me := Lane.pad_at(s, i)
 	var reach := Reach.reach_at(s, i)
 	var close := func(e): return RealmMap.gap(Lane.ep(s, e), me, Num.N.laneWidth) <= reach
@@ -292,9 +291,6 @@ static func _shot_casts(s: Dictionary, tu: Dictionary, target: Dictionary) -> bo
 		var spell := Fx.of(s, cast.name)
 		var hurts: bool = spell.get("k") == "spell" and (spell.get("dmg") or spell.get("on") != null or spell.get("rain") != null)
 		Spells.small_cast(s, cast.name, cast.pow * Fx.extra(s, q), q.uid, first and not hurts, Lane.ep(s, target))
-		s.src = "turret"
-		s.srcCard = tu.card.name
-		Hurt.src_uid = tu.uid
 		if target.dead: return true
 	return false
 
@@ -363,8 +359,7 @@ static func land_lobs(s: Dictionary) -> void:
 
 
 static func _land(s: Dictionary, l: Dictionary) -> void:
-	s.srcCard = l.card
-	Hurt.src_uid = l.uid
+	Hurt.source(s, "turret", l.card, l.uid)
 	var at := { "x": l.x, "y": l.y }
 	var hit: Array = Lane.live(s).map(func(e): return [e, RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth)]).filter(func(p): return p[1] < l.r)
 	J.sort(hit, func(a, b): return a[1] - b[1])

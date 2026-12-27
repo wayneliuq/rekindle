@@ -145,9 +145,8 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"slots": [],  ## the turret on each pad, or null
 		"back": [],  ## the Trap or Monument on each pad, or null
 		"lobs": [],  ## shots in the air
-		"src": "other",  ## who deals damage now, for dmgBy
-		"srcCard": "",
-		"dmgBy": {},
+		"cast": { "src": "other", "card": "", "uid": 0.0, "aim": null, "pick": {}, "pad": -1.0 },  ## who acts now (Hurt.source)
+		"dmgBy": {},  ## the damage done, by source
 		# waves
 		"wave": 0.0,
 		"start": 1.0,
@@ -329,14 +328,12 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	_hero_acts(s, dt)
 	if s.trapsArmed: for pair in Traps.at_work(s): Traps.spring(s, pair[0], pair[1])
 	Traps.run(s, dt)
-	s.src = "turret"
+	Hurt.source(s, "turret")
 	Enemies.watch_walk(s, dt)
 	Turrets.run(s, dt)
 	Turrets.land_lobs(s)
-	s.srcCard = ""
-	Hurt.src_uid = 0.0
 	Lasting.rain(s, dt)
-	s.src = "other"
+	Hurt.source(s, "other")
 	Lasting.echoes(s)
 	Lasting.alarm(s)
 	Lasting.fused_casts(s)
@@ -394,12 +391,12 @@ static func _arrive(s: Dictionary) -> void:
 
 
 static func _hero_acts(s: Dictionary, dt: float) -> void:
-	s.src = "hero"
+	Hurt.source(s, "hero")
 	if s.hero.on:
 		var from: int = s.fx.size()
 		Heroes.tick(s, dt)
 		Hurt.lands(s, from)
-	s.src = "fort"
+	Hurt.source(s, "fort")
 
 
 ## Who has no health left falls, and leaves the road.

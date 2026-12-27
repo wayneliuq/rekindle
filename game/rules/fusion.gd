@@ -253,7 +253,7 @@ static func fuse_worth(s: Dictionary, a: Dictionary, b: Dictionary) -> float:
 ## Two cards become one (in hand). One of three things is spent for the siege, by the Fuse spell: the fused card, its
 ## two parts, or the spell itself. The rest goes to the discard pile, with a board part's equips and merged copies.
 static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
-	var pair = valid_parts(s, c, fx, Aim.cur_pick.parts) if Aim.cur_pick.get("parts") != null else auto_parts(s, c, fx)
+	var pair = valid_parts(s, c, fx, s.cast.pick.parts) if s.cast.pick.get("parts") != null else auto_parts(s, c, fx)
 	var how: Dictionary = fx.fuse
 	if pair == null:
 		return

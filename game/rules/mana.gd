@@ -17,11 +17,10 @@ static func gain_mana(s: Dictionary, n: float) -> void:
 
 ## Overflow (skill): mana past max also fires a volley across the front: 40 damage per point at the front 5.
 static func overflow_volley(s: Dictionary, n: float) -> void:
-	var was: String = s.src
-	s.src = "skill"
+	var was := Hurt.source(s, "skill")
 	for e in Lane.front(s, 5.0):
 		Hurt.damage(s, e, 40.0 * n)
-	s.src = was
+	s.cast = was
 
 
 ## Back-row cards that change the board's numbers (Ember Vault: max mana).

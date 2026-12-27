@@ -256,10 +256,9 @@ static func _fights(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictiona
 static func strike(s: Dictionary, e: Dictionary, dt: float, on = null) -> void:
 	var th: float = Hurt.stacks(s, e, "thorns")
 	if th:
-		var was: String = s.src
-		s.src = "status"
+		var was := Hurt.source(s, "status")
 		Hurt.damage(s, e, Num.N.thornDps * th * dt)
-		s.src = was
+		s.cast = was
 	if on == null:
 		return
 	var fx = Fx.of(s, on.card.name)

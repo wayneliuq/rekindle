@@ -262,12 +262,11 @@ static func discarded(s: Dictionary, c: Dictionary) -> void:
 		if Heroes.has(s, "dace", 3): Mana.gain_mana(s, 1.0)  # Cut the Deck
 	var foes := Lane.live(s)
 	if foes.is_empty(): return
-	var was: String = s.src
-	s.src = "hero"
+	var was := Hurt.source(s, "hero")
 	var from: int = s.fx.size()
 	_throw(s, foes, c.name, Heroes.toughest(foes), Heroes.gear(s))
 	Hurt.lands(s, from)
-	s.src = was
+	s.cast = was
 
 
 static func _throw(s: Dictionary, foes: Array, name: String, foe: Dictionary, g: Dictionary) -> void:

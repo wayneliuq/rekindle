@@ -249,16 +249,12 @@ static func _ring(s: Dictionary, name: String, pow_: float, statuses: bool) -> v
 		if fx.has(k): only[k] = fx[k]
 	if statuses and fx.has("on"): only.on = fx.on
 	if fx.has("rain") and not statuses: only.rain = J.lay([fx.rain, { "soak": null }])
-	var was := [s.src, s.srcCard, Aim.cur_aim, s.chain]
-	s.src = "spell:" + name
-	s.srcCard = name
-	Aim.cur_aim = { "x": s.hero.x, "y": s.hero.y }
+	var was := Hurt.source(s, "spell:" + name, name, 0.0, { "aim": { "x": s.hero.x, "y": s.hero.y } })
+	var chain: float = s.chain
 	s.chain = 0.0
 	Spells.cast_spell(s, { "uid": -0.9, "name": name, "disc": 0.0, "vanish": true }, only, Fx.cost_n(s, name), pow_)
-	s.src = was[0]
-	s.srcCard = was[1]
-	Aim.cur_aim = was[2]
-	s.chain = was[3]
+	s.cast = was
+	s.chain = chain
 	s.fx.append({ "e": "hero", "what": "sweep" })
 
 

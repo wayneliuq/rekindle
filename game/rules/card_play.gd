@@ -255,11 +255,10 @@ static func salvage(s: Dictionary, hand_ix: float) -> bool:
 		Mana.gain_mana(s, mana + fuel)
 	# Ash Salvage (skill): salvaging Burns the front 3
 	if s.sk.get("Ash Salvage"):
-		var was: String = s.src
-		s.src = "skill"
+		var was := Hurt.source(s, "skill")
 		for e in Lane.front(s, 3.0):
 			Hurt.apply(s, e, "burn", 1.0 + s.sk["Ash Salvage"], -3.0)
-		s.src = was
+		s.cast = was
 	return true
 
 
