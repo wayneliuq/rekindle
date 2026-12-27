@@ -24,9 +24,9 @@ ORDER = """J Rng Num Cards RankText Ledger RealmMap Fx Lane Reach Piles Hurt Man
 	CardPlay Waves HeadStart Bot Siege SiegeSave Show""".split()
 UPWARDS = {  # the calls that go the other way
 	("Hurt", "Mana.gain_mana"): "a kill pays Mana",
-	("Board", "Spells.reflex"): "a card that comes from the hand by itself casts its Reflex",
-	("Turrets", "Spells.reflex"): "a shot casts the Reflex of what it hits with",
-	("Turrets", "Spells.small_cast"): "a turret casts the spell that is fused into it",
+	("Board", "Spells.reflex"): "a card in the hand can answer a turret's fall",
+	("Turrets", "Spells.reflex"): "a card in the hand can answer a turret that overheats",
+	("Turrets", "Spells.small_cast"): "an equip with a spell fused into it casts that every few shots",
 }
 
 # What only one file may do, so the rest that belongs to the change is never forgotten: what, how it looks, where it may stand.
@@ -82,7 +82,7 @@ class File:
 		out, rows = [], 0
 		for n, line in enumerate(self.code):
 			if m := re.match(r"(?:static )?func (\w+)", line): out.append([m[1], n + 1, 1]); rows = 0
-			elif out and re.match(r"\t+\"\" *:", line): rows += 1
+			elif out and re.match(r"\t+\"\" *:.*[,\[{(]\s*$", line): rows += 1
 			elif out and line.startswith("\t") and line.strip(): out[-1][2] = n + 2 - out[-1][1] - rows
 		return out
 
