@@ -160,7 +160,7 @@ static func burn_choice(s: Dictionary) -> String:
 	var names := burnable(s)
 	var score := func(n: String) -> float:
 		var kind: float = { "turret": 3.0, "fort": 2.0, "equip": 1.5 }.get(Fx.of(s, n).get("k"), 1.0)
-		return kind + J.num(Cards.CARD.get(n, {}).get("cost", 2.0)) * 0.5 + (5.0 if s.sp.tempered.has(n) else 0.0)
+		return kind + Fx.cost_n(s, n) * 0.5 + (5.0 if s.sp.tempered.has(n) else 0.0)
 	J.sort(names, func(a: String, b: String): return score.call(a) - score.call(b))
 	return names[0] if names else ""
 
