@@ -1,8 +1,9 @@
 """Gathers the finished art of each realm into game/art/realm1 to realm4.
 
-    python3 tools/pack_art.py <folder with the look B art> <the web game's folder, src/games/heirfall> [1 | 2 | 3 | 4 | foil | turn | height | hall | progress | relics | heroes | herocards | turns | powerhouses]
+    python3 tools/pack_art.py <folder with the finished art> <folder with art/icons, the small pixel icons> [parts, see PARTS below]
 
-The icons come from the web game, smoothed. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old one by changing its file and its line there: no code changes."""
+Neither folder is in this repository. manifest.json lists each picture with its frame size and foot point, so a new picture replaces an old
+one by changing its file and its line there: no code changes."""
 import json, shutil, sys
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
@@ -71,6 +72,7 @@ compress/uastc_level=1
 compress/rdo_quality_loss=2.0
 mipmaps/generate=false
 """
+SHRUNK = BASIS.replace("generate=false", "generate=true")  # for pictures shown smaller than they are: without small copies they shimmer
 
 
 def shrink(src: Path, to: Path, by: float) -> float:
@@ -92,14 +94,21 @@ def shrink(src: Path, to: Path, by: float) -> float:
 class Realm:
     def __init__(self, n: int):
         self.home, self.out = f"realm{n}", ROOT / f"game/art/realm{n}"
+        listed = self.out / "manifest.json"
+        self.man = json.loads(listed.read_text()) if listed.exists() else {}
+
+    def begin(self) -> "Realm":
+        """Takes away every picture the manifest lists, and starts a new one. Everything else in the folder has its own maker."""
+        for piece in (p for kind in ("turrets", "foes", "props") for p in self.man.get(kind, {}).values()):
+            for clip in (piece, *piece.get("clips", {}).values(), *(m for m in piece.get("turn", {}).values() if isinstance(m, dict))):
+                if "file" in clip: (self.out / clip["file"]).unlink(missing_ok=True)  # Godot's .import file stays, so only pictures that changed are compressed again
         self.man = {"turrets": {}, "foes": {}, "props": {}}
         for d in ("turrets", "foes", "props", "cards"): (self.out / d).mkdir(parents=True, exist_ok=True)
-        for old in self.out.rglob("*"):  # Godot's .import files stay, so only pictures that changed are compressed again
-            if old.is_file() and old.suffix != ".import": old.unlink()
+        return self
 
-    def basis(self, to: str):
+    def basis(self, to: str, how=BASIS):
         f = self.out / (to + ".import")
-        if not f.exists(): f.write_text(BASIS % f"{self.home}/{to}")
+        if not f.exists(): f.write_text(how % f"{self.home}/{to}")
 
     def motion(self, src: Path, to: str, m: dict, size=1.0) -> dict:
         """One motion of 24 frames, with its foot point."""
@@ -126,7 +135,7 @@ class Realm:
         """Cards that were painted as one picture, by the name of their file."""
         for f in sorted(src.glob("*.webp")):
             shutil.copy(f, self.out / "cards")
-            self.basis(f"cards/{f.name}")
+            self.basis(f"cards/{f.name}", SHRUNK)
 
     def foes(self, page: Path, names: dict):
         """Each enemy walks towards you (w0), left (w1) and right (w2), and attacks (h); `pace` is how far a walking loop carries it, in art units."""
@@ -231,9 +240,8 @@ def turn():
     fine = src / "fine/turn.json"
     if fine.exists(): sheets |= {name: (src / "fine", m) for name, m in json.loads(fine.read_text()).items()}
     for n in (1, 2, 3, 4):
-        r = Realm.__new__(Realm)
-        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
-        man = json.loads((r.out / "manifest.json").read_text())
+        r = Realm(n)
+        man = r.man
         for name, (at, m) in sheets.items():
             old = man["turrets"].get(name) or ({"file": f"turrets/{slug(name)}-turn.webp"} if NEW_TURRETS.get(name) == n else None)
             if not old: continue
@@ -256,9 +264,8 @@ def turns():
     src = PREMIUM.parents[1] / "mobile-game/turn/foes"
     sheets = json.loads((src / "foes.json").read_text())
     for n, names in ((1, FOES), (2, FOES2), (3, FOES3), (4, FOES4)):
-        r = Realm.__new__(Realm)
-        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
-        man = json.loads((r.out / "manifest.json").read_text())
+        r = Realm(n)
+        man = r.man
         for key, clips in sheets.items():
             if key not in names: continue
             for c, m in clips.items():
@@ -272,14 +279,13 @@ def turns():
 def hero_cards():
     """The portrait of each hero, the front and back of a hero card, and the pictures of the cards that belong to a hero."""
     src = PREMIUM.parents[1] / "mobile-game/hero-cards"
-    r = Realm.__new__(Realm)
-    r.home, r.out = "realm1", ROOT / "game/art/realm1"
+    r = Realm(1)
     for name, folder in [(h, "cards") for h in HEROES if (src / f"hero-{h}.webp").exists()] + [("front", "ui"), ("back", "ui")]:
         shutil.copy(src / f"hero-{name}.webp", r.out / folder)
-        r.basis(f"{folder}/hero-{name}.webp")
+        r.basis(f"{folder}/hero-{name}.webp", SHRUNK)
     for f in sorted((src / "cards").glob("*.webp")):
         shutil.copy(f, r.out / "cards")
-        r.basis(f"cards/{f.name}")
+        r.basis(f"cards/{f.name}", SHRUNK)
 
 
 def powerhouses():
@@ -287,15 +293,13 @@ def powerhouses():
     src = PREMIUM.parents[1] / "mobile-game/powerhouses"
     home = {c["name"]: c["collection"] for c in json.loads((ROOT / "game/data/cards.json").read_text())}
     for n, names in POWER.items():
-        r = Realm.__new__(Realm)
-        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
-        r.man = json.loads((r.out / "manifest.json").read_text())
+        r = Realm(n)
         r.forts(src / "pieces", names)
         for name, at in home.items():
             f = src / f"cards/{slug(name)}.webp"
             if at != ("vaelbrine", "vulkrave", "thornmarch")[n - 1] or not f.exists(): continue
             shutil.copy(f, r.out / "cards")
-            r.basis(f"cards/{f.name}")
+            r.basis(f"cards/{f.name}", SHRUNK)
         r.done()
 
 
@@ -303,12 +307,12 @@ def heroes():
     """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go.
     With names after the word heroes, only those."""
     src = PREMIUM.parents[1] / "mobile-game/turn/heroes"
+    only = HEROES.keys() & sys.argv[4:]
     for key, motions in json.loads((src / "heroes.json").read_text()).items():
-        if key not in HEROES or (sys.argv[4:] and key not in sys.argv[4:]): continue  # not in the game yet, or not asked for
+        if key not in HEROES or (only and key not in only): continue  # not in the game yet, or not asked for
         n = HEROES[key]
-        r = Realm.__new__(Realm)
-        r.home, r.out = f"realm{n}", ROOT / f"game/art/realm{n}"
-        man = json.loads((r.out / "manifest.json").read_text())
+        r = Realm(n)
+        man = r.man
         hero = man["props"].setdefault(f"hero:{key}", {"clips": {}})
         for m, sheet in motions.items():
             to = f"foes/{key}-turn-{m}.webp"
@@ -327,7 +331,7 @@ def heroes():
 
 
 def realm1():
-    r = Realm(1)
+    r = Realm(1).begin()
     for d in ("icons", "ui"): (r.out / d).mkdir(exist_ok=True)
     page, tur = PREMIUM / "page/img", PREMIUM / "turrets/page"
     shutil.copy(page / "B_map.webp", r.out / "map.webp")
@@ -358,7 +362,7 @@ def realm1():
 
 
 def realm2():
-    r = Realm(2)
+    r = Realm(2).begin()
     art = PREMIUM / "vulkrave"
     r.map("vulkrave_map.png")
     r.cards(art / "cards/img", art / "cards/cards.json")
@@ -371,7 +375,7 @@ def realm2():
 
 
 def realm3():
-    r = Realm(3)
+    r = Realm(3).begin()
     art = PREMIUM / "thornmarch"
     r.map("thornmarch_map.png")
     r.cards(art / "cards/img", art / "cards/cards.json")
@@ -383,7 +387,7 @@ def realm3():
 
 
 def realm4():
-    r = Realm(4)
+    r = Realm(4).begin()
     art = PREMIUM / "coldharrow"
     r.map("coldharrow_map.png")
     r.painted(art / "cards")
@@ -421,21 +425,16 @@ def foil(out: Path):
     (out / "foil.json").write_text(json.dumps(names))
 
 
-for n, make in enumerate((realm1, realm2, realm3, realm4)):
-    if str(n + 1) in sys.argv[3:] or not sys.argv[3:]: make()
-if "hall" in sys.argv[3:] or not sys.argv[3:]: halls()
-if "progress" in sys.argv[3:] or not sys.argv[3:]: progress()
-if "marks" in sys.argv[3:]:  # only the marks of conditions
-    r = Realm.__new__(Realm)
-    r.home, r.out = "realm1", ROOT / "game/art/realm1"
-    r.man = json.loads((r.out / "manifest.json").read_text())
+def marks():
+    r = Realm(1)
     r.marks(PREMIUM / "marks")
     r.done()
-if "relics" in sys.argv[3:] or not sys.argv[3:]: relics()
-if "powerhouses" in sys.argv[3:] or not sys.argv[3:]: powerhouses()
-if "heroes" in sys.argv[3:] or not sys.argv[3:]: heroes()
-if "herocards" in sys.argv[3:] or not sys.argv[3:]: hero_cards()
-if "turns" in sys.argv[3:] or not sys.argv[3:]: turns()
-if "height" in sys.argv[3:] or not sys.argv[3:]: height()
-if "turn" in sys.argv[3:] or not sys.argv[3:]: turn()
-if "foil" in sys.argv[3:] or not sys.argv[3:]: foil(ROOT / "game/art")
+
+
+PARTS = {"1": realm1, "2": realm2, "3": realm3, "4": realm4, "hall": halls, "progress": progress, "relics": relics, "powerhouses": powerhouses, "heroes": heroes,
+         "herocards": hero_cards, "turns": turns, "height": height, "turn": turn, "foil": lambda: foil(ROOT / "game/art"), "marks": marks}
+LATER = {"powerhouses", "heroes", "turns", "turn"}  # these write into a realm's manifest, so a realm made anew needs them again
+asked = set(sys.argv[3:]) or PARTS.keys() - {"marks"}  # realm 1 makes the marks itself
+if asked & {"1", "2", "3", "4"}: asked |= LATER
+for part, make in PARTS.items():
+    if part in asked: make()
