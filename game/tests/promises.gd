@@ -12,6 +12,11 @@ func go() -> void:
 	useful()
 	tempers()
 	alone()
+	words()
+	named()
+	relics()
+	flasks()
+	numbers()
 	bot_burns()
 
 
@@ -132,3 +137,93 @@ func alone() -> void:
 	var screens := RegEx.create_from_string("\\b(Look|Words|Art|Sound|Sheet|Play|Cloud|Store|Prefs)\\.")
 	var by := files("res://rules", ".gd").filter(func(file): return screens.search(FileAccess.get_file_as_string(file)) != null)
 	ok("no file of the rules names a screen %s" % [by], by.is_empty())
+
+
+# ---------- what the data names, the rules know ----------
+
+## The rules as text, without the tables of the cards: where a word is read.
+func _rules() -> String:
+	return "".join(files("res://rules", ".gd").filter(func(f): return not f.get_file() in ["cards.gd", "evo.gd"]).map(FileAccess.get_file_as_string))
+
+
+func _collect(fx: Variant, into: Dictionary) -> void:
+	if fx is Dictionary: for word in fx: into[word] = true
+	if fx is Dictionary or fx is Array: for part in (fx.values() if fx is Dictionary else fx): _collect(part, into)
+
+
+func words() -> void:
+	var known := {}
+	for group in J.data("effect_words.json").values(): known.merge(group)
+	var used := {}
+	for ranks in Cards.RANKED.values() + Fire.cards.values(): _collect(ranks, used)
+	var strange := used.keys().filter(func(w): return not known.has(w))
+	ok("every word of a card's effect is in data/effect_words.json %s" % [strange], strange.is_empty())
+	var text := _rules()
+	var idle := known.keys().filter(func(w): return RegEx.create_from_string("[.\"]%s\\b" % w).search(text) == null)
+	ok("and the rules read every one of them %s" % [idle], idle.is_empty())
+	var extra := known.keys().filter(func(w): return not used.has(w) and w != "also")  # `also`: only a Trap fused from two has one
+	ok("and cards use every one %s" % [extra], extra.is_empty())
+
+
+## Skills, mutations and Omens are looked up by name, so a name the rules don't have does nothing, without a word.
+func named() -> void:
+	var text := _rules()
+	var unknown := func(names: Array) -> Array: return names.filter(func(n): return not text.contains('"%s"' % n))
+	for part in [["skills", Meta.SKILL.keys()], ["mutations", Dynasty.BLOODLINES.map(func(b): return b.name)], ["Omens", Omens.ORDER],
+			["research projects", Meta.PROJECTS.filter(func(p): return not p.get("lever")).map(func(p): return p.name)]]:
+		var no: Array = unknown.call(part[1])
+		ok("the rules know all %d %s %s" % [part[1].size(), part[0], no], no.is_empty())
+	var levers := Meta.PROJECTS.filter(func(p): return p.get("lever") and not Effects.no_eff().has(p.lever))
+	ok("every research project with a lever moves one there is", levers.is_empty())
+	ok("every Omen has a name and says what it does", Omens.NAME.keys() == Omens.ORDER and Omens.SAY.keys() == Omens.ORDER)
+	for id in Effects.PERKS: ok("the perk %s changes something" % id, Effects.effects_of([id]) != Effects.no_eff())
+	var perks := []
+	for x in Deeds.ALL_DEEDS: for r in x.reward: if r.get("perk"): perks.append(r.perk)
+	ok("deeds give every perk there is, and no other", perks.size() == Effects.PERKS.size() and perks.all(func(p): return Effects.PERKS.has(p)))
+
+
+func relics() -> void:
+	for h in Spoils.HEIRLOOMS:
+		var e := Effects.no_eff()
+		Spoils.put_on(e, h.id)
+		ok("%s has a text and changes something" % h.name, h.text != "" and e != Effects.no_eff())
+	ok("and a word for the relics it is fused with", Spoils.HEIRLOOMS.all(func(h): return Imbue.NAMES.has(h.id)))
+
+
+func flasks() -> void:
+	for f in Spoils.FLASKS:
+		var s := bench({ "hero": true, "deck": Cards.STARTER_DECK.duplicate() })
+		crowd(s, [{ "y": 50.0 }])
+		s.mana = 0.0
+		s.hand = []
+		s.fort.hp = 1.0
+		s.hero.hp = 1.0
+		s.sp.flasks = [f.id]
+		var state := func() -> String:
+			return J.json([s.mana, s.hand.size(), s.fort.hp, s.hero.hp, s.enemies[0].st, s.sp.freeNext, s.sp.rallyUntil, s.stoke])
+		var before: String = state.call()
+		ok("%s does something" % f.name, Spoils.use_flask(s, 0.0) and state.call() != before)
+
+
+## Numbers in texts against the numbers the rules use.
+func numbers() -> void:
+	var heroes := {}
+	for h in J.data("heroes.json"): heroes[h.id] = " ".join(h.kit.values() + h.skills.map(func(k): return "%s: %s" % [k.name, k.text]))
+	for id in heroes: ok("%s's page has the right pace of mana" % id, heroes[id].contains("1 every %ds" % Heroes.MANA[id]))
+	var pct := func(x: float) -> String: return "%d%%" % roundi(x * 100.0)
+	for line in [["garrow", "charge on the road every %ss, up to %d" % [J.s(Heroes.SWING.garrow), HeroFights.CHARGES]], ["vesper", "Tolls every %ss" % J.s(Heroes.SWING.vesper)],
+			["vesper", "for %s damage" % pct.call(HeroFights.ECHO)], ["pell", "Gets up %ss after" % J.s(HeroFights.UP_AGAIN)],
+			["pell", "costs your fortress %s" % pct.call(HeroFights.FALL_COST)], ["tallow", "fires %s faster" % pct.call(HeroFights.MOORED - 1.0)],
+			["tallow", "Holds up to %d enemies" % Heroes.HOLDS.tallow], ["brask", "deal +%s to" % pct.call(HeroFights.SPOT - 1.0)], ["brask", "up to %d enemies around" % HeroFights.SHARDS],
+			["odile", "at %s strength" % pct.call(Landless.COPY)], ["odile", "at %s strength" % pct.call(Landless.TIGHT)], ["odile", "twice as fast for %ss" % J.s(Landless.KEYED)],
+			["odile", "full strength for %ss" % J.s(Landless.MIDNIGHT)], ["marl", "Heals %s each second" % pct.call(Landless.MEND)], ["linnet", "a flask every %ss" % J.s(Heroes.SWING.linnet)],
+			["wren", "every %ss" % J.s(Heroes.SWING.wren)], ["wren", "takes %s more damage" % pct.call(Landless.PREY - 1.0)], ["edda", "%s faster, up to %s" % [pct.call(Landless.BEAT), pct.call(Landless.LOUD)]],
+			["edda", "%s for each wave, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)]], ["edda", "fast for %ss" % J.s(Landless.ROLL)],
+			["halla", "Every %ss, Halla freezes" % J.s(Coldharrow.CUT)], ["halla", "loses %s health. At most once every %ss" % [pct.call(Coldharrow.CHIP), J.s(Coldharrow.BREATH)]],
+			["halla", "frozen %ss longer" % J.s(Coldharrow.THICK)], ["halla", "loses %s health." % pct.call(Coldharrow.DEEP)]]:
+		ok("%s: \"%s\"" % line, heroes[line[0]].contains(line[1]))
+	for line in [["chairs", "%s seconds" % J.s(Omens.BREATH)], ["feet", "%s faster" % pct.call(Omens.HURRY - 1.0)], ["feet", "every %s seconds they walk backwards for %s" % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
+			["toy", "%s more damage" % pct.call(Omens.TOY - 1.0)], ["sneak", "%s waves early" % J.s(Omens.EARLY)], ["variety", "and %s more" % J.s(Omens.SAME)],
+			["twins", "deal %s less" % pct.call(1.0 - Omens.SHARED)], ["smith", "deal %s less" % pct.call(1.0 - Omens.BARE)], ["star", "deal %s less" % pct.call(1.0 - Omens.EXTRAS)]]:
+		ok("%s: \"%s\"" % [Omens.NAME[line[0]], line[1]], Omens.SAY[line[0]].contains(line[1]))
+	ok("what all Omens do", Omens.ALWAYS == "Enemies are %s stronger and give %s more XP." % [pct.call(Omens.TOUGH - 1.0), pct.call(Omens.LEARNED - 1.0)])
