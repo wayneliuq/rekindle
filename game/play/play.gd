@@ -349,6 +349,7 @@ func _process(real: float) -> void:
 	var slow := _drag >= 0.0
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
+	if discarding and Siege.over_hand(s) == 0.0: discarding = false  # a spoil can take the card that was too many
 	var run := not held()
 	field.running = run
 	if run:

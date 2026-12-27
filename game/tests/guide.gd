@@ -141,6 +141,13 @@ func _run() -> void:
 		await comes("salvage")
 		while Siege.over_hand(s) > 0.0 and play.discarding: await tap(Vector2(600, play.size.y - 200))
 		ok("the hand fits again", Dynasty.learned(play.d, "salvage"))
+	while Siege.over_hand(s) == 0.0: s.hand.append(Siege.new_card(s, "Archer Loft"))
+	play.discarding = false
+	play._call()
+	ok("the battle waits for a discard", play.held())
+	s.hand = s.hand.slice(0, 3)
+	await frames(4)
+	ok("and goes on when the hand fits by other means", not play.discarding)
 	s.hand = s.hand.slice(0, 3)
 	s.wave = 5.0
 	play.d.tut.erase("equips")
