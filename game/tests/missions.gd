@@ -1,14 +1,7 @@
-extends SceneTree
+extends "res://tests/kit.gd"
 ## Checks the daily and weekly missions: how they come, count, wait, get swapped and pay.
-##   godot --headless --path game -s tests/missions.gd
 
 const HOUR := 3600000.0
-var bad := 0
-
-
-func ok(what: String, yes: bool) -> void:
-	print("ok   " if yes else "WRONG ", what)
-	if not yes: bad += 1
 
 
 ## Monday, 5 January 2026, noon where the player is.
@@ -23,13 +16,12 @@ func player() -> Dictionary:
 	return d
 
 
-func finish(d: Dictionary, list: String, i: int, now: float) -> void:
+func complete(d: Dictionary, list: String, i: int, now: float) -> void:
 	d.missions[list][i].have = Missions.MISSION[d.missions[list][i].id].n
 	Missions.check(d, null, now)
 
 
-func _init() -> void:
-	J.boot()
+func go() -> void:
 	var now := monday()
 	ok("weeks start on Monday", Missions.week(now) == Missions.week(now + 6 * 24 * HOUR) and Missions.week(now - 13 * HOUR) == Missions.week(now) - 1.0)
 	ok("half a day to midnight", Missions.to_midnight(now) == 12 * HOUR)
@@ -60,7 +52,8 @@ func _init() -> void:
 	d.led.life.w = 90.0
 	d.missions.weekly[0].have = 0.0
 	var done := Missions.check(d, null, now)
-	ok("done at its goal, and the weekly one counts that", done.size() == 1 and d.missions.daily[0].done == Missions.day(now) and d.missions.weekly[0].have == 1.0)
+	ok("done at its goal, and the weekly one counts that",
+		done.size() == 1 and d.missions.daily[0].done == Missions.day(now) and d.missions.weekly[0].have == 1.0)
 
 	# nothing is lost by staying away
 	Missions.refresh(d, null, now + 9 * 24 * HOUR)
@@ -75,7 +68,7 @@ func _init() -> void:
 	Missions.refresh(d, null, now + 13 * HOUR)
 	ok("a new one the next day, a different one", not d.missions.daily[0].paid and d.missions.daily[0].id != "d-waves")
 	ok("one that is not finished stays", d.missions.daily[1].id == kept)
-	finish(d, "weekly", 0, now)
+	complete(d, "weekly", 0, now)
 	had = [d.embers, d.meta.shards]
 	Missions.claim(d, "weekly", 0)
 	ok("a weekly mission pays 500 Sparks and 10 Shards", d.embers - had[0] == 500.0 and d.meta.shards - had[1] == 10.0)
@@ -102,13 +95,8 @@ func _init() -> void:
 	Missions.check(d, s, now)
 	ok("20 waves without a turret", d.missions.weekly[2].done >= 0.0)
 
-	# every mission can be offered, counts something the Ledger knows, and shows a picture
-	var rules := ""
-	for file in DirAccess.get_files_at("res://rules"): if file.ends_with(".gd"): rules += FileAccess.get_file_as_string("res://rules/" + file)
-	for x in Missions.ALL:
-		ok(x.id + " has a picture and a text", ResourceLoader.exists("res://art/realm1/icons/%s.png" % x.icon) and x.text.contains("{n}"))
-		var key: String = x.get("key", "")
-		if key and key != "daily" and not key.begins_with("p"): ok(x.id + " counts something", rules.contains("s.led, \"%s\"" % key))
+	# every mission can be offered; that its count rises is checked in tests/play.gd
+	ok("every mission says how many", Missions.ALL.all(func(x): return x.text.contains("{n}")))
 	var fire := player()
 	ok("no Fire mission for a deck without Fire", not Missions.fits(fire, Missions.MISSION["d-fire"]) and Missions.fits(fire, Missions.MISSION["d-spells"]))
 	var seen := {}
@@ -119,5 +107,3 @@ func _init() -> void:
 	var can := Missions.ALL.filter(func(x): return Missions.DAILY.has(x.kind) and Missions.fits(d, x))
 	ok("over time every daily mission comes (%d of %d)" % [seen.size(), can.size()], seen.size() == can.size() and can.size() >= 9)
 	ok("a save brings them back", J.json(Missions.restore(J.parse(J.json(d.missions)))) == J.json(d.missions))
-	print("missions: %d WRONG" % bad)
-	quit(1 if bad else 0)

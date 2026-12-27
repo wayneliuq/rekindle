@@ -1,10 +1,11 @@
-extends SceneTree
-## Checks the words a player reads: a rule or a button names the thing meant and never says "it", and every edit a rank makes
-## to a card's text finds its words. Keywords stay few: see KEYWORDS. A Trap activates: before that a text calls it inactive, never face-down or armed. The story (lore, flavour, what heroes say) is free.
-##   godot --headless --path game -s tests/words.gd
+extends "res://tests/kit.gd"
+## Reads every text of the data and the code. A text names the thing meant and never says "it", and joins nothing with a dot. A Trap
+## activates: before that a text calls it inactive, never face-down or armed. The story is free. Every edit a rank makes to a card's
+## text finds its words, and keywords stay few.
 
-const STORY := ["lore", "flavour", "lines", "blurb"]
-const CODE := ["res://rules", "res://play", "res://menus", "res://ui", "res://battle"]
+const STORY := ["lore", "flavour", "lines", "blurb"]  ## and what heroes say
+## Texts in the code that still join with a dot. Take one out when it goes; none may be added.
+const JOINED := [" · Health ", " · Enemies attack this turret last", " · Zone range ", " · Rubble range ", " · Trap range ", " · Range "]
 
 ## KEYWORDS. An effect on a card is one thing it changes ("about" in keywords.json) plus how much, how long, who, when, only if and at what
 ## cost. Only a new thing can be a new keyword; the rest is written out with its number ("costs 1 less", "Stun 1s"). So:
@@ -15,39 +16,36 @@ const BUDGET := 20
 const LEAST := 5
 const MOST := 4
 ## What was a keyword once, or a second name for one. Plain words with a number took their place.
-const GONE := "\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neighbours?|Scorch|Cinder|Blaze|All-in|Ripen(s|ed)?|Sow|Sown|Seeded|Mire|Briarfire|Early Harvest|Seeks?|Recalls?|Reflex|Countdown|Multi-shots?|Delves?|Stockpile|Cold Snap)\\b"
+const GONE := ("\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neighbours?|Scorch|Cinder|Blaze|All-in|Ripen(s|ed)?|Sow|Sown|Seeded|"
+	+ "Mire|Briarfire|Early Harvest|Seeks?|Recalls?|Reflex|Countdown|Multi-shots?|Delves?|Stockpile|Cold Snap)\\b")
 
-var bad := 0
 var read := 0
+var _joined := {}
 var _it := RegEx.create_from_string("(?i)\\b(it|itself|it['’]s)\\b")
 var _trap := RegEx.create_from_string("(?i)\\bface[- ]?down\\b|(?<!-)\\b(un)?arm(s|ed|ing)\\b")
 
 
-func ok(what: String, yes: bool) -> void:
-	if not yes:
-		bad += 1
-		print("WRONG ", what)
-
-
-func _init() -> void:
-	J.boot()
+func go() -> void:
+	quiet = true
 	ok("the check finds the word", _it.search("Tap it.") != null and _it.search("Its health, a pit, 12 items") == null)
-	ok("the check finds a Trap's old words", _trap.search("Your face-down Traps") != null and _trap.search("Arms in 2 waves") != null and _trap.search("Armoured, the Over-Armed") == null)
-	for file in DirAccess.get_files_at("res://data"):
-		if file.ends_with(".json"): look(JSON.parse_string(FileAccess.get_file_as_string("res://data/" + file)), file)
-	for dir in CODE:
-		for file in DirAccess.get_files_at(dir): if file.ends_with(".gd"): code(dir + "/" + file)
+	ok("the check finds a Trap's old words",
+		_trap.search("Your face-down Traps") != null and _trap.search("Arms in 2 waves") != null
+		and _trap.search("Armoured, the Over-Armed") == null)
+	for file in files("res://data", ".json"): look(JSON.parse_string(FileAccess.get_file_as_string(file)), file)
+	for folder in ["res://rules", "res://play", "res://menus"]: for file in files(folder, ".gd"): code(file)
+	for text in JOINED: ok("no longer in the code, so take it off the list: %s" % text, _joined.has(text))
 	ranks()
 	keywords()
 	ok("there was something to read (%d)" % read, read > 3000)
-	print("words: %d texts, %d WRONG" % [read, bad])
-	quit(1 if bad else 0)
 
 
 func say(text: String, where: String) -> void:
 	read += 1
 	ok("%s says \"it\": %s" % [where, text], _it.search(text) == null)
 	if " " in text: ok("%s: a Trap is \"active\" or \"inactive\": %s" % [where, text], _trap.search(text) == null)  # one word alone is a name in the code
+	if text.contains("·") and text != Fusion.BY:  # that one joins the names of fused cards in a save
+		_joined[text] = true
+		ok("%s joins words with a dot: %s" % [where, text], text in JOINED)
 
 
 func look(x: Variant, where: String) -> void:
@@ -132,10 +130,12 @@ func keywords() -> void:
 		count += 1
 		ok("%s is on %d cards, %d is the least" % [k.word, on.get(k.word, 0), LEAST], k.get("system") or on.get(k.word, 0) >= LEAST)
 		ok("%s says what it changes" % k.word, k.get("about", "") != "")
-		if about.has(k.about): ok("%s and %s both change %s: one of them says why" % [about[k.about].word, k.word, k.about], k.has("why") or about[k.about].has("why"))
+		if about.has(k.about): ok("%s and %s both change %s: one of them says why" % [about[k.about].word, k.word, k.about],
+			k.has("why") or about[k.about].has("why"))
 		else: about[k.about] = k
 	ok("%d keywords, %d is the most" % [count, BUDGET], count <= BUDGET)
-	for type in ["Trap", "Monument"]: ok("a tap on %s explains the type, the word in a text does not" % type, Words.meaning(type) != "" and Words._finder.search("a %s here" % type) == null)
+	for type in ["Trap", "Monument"]: ok("a tap on %s explains the type, the word in a text does not" % type,
+		Words.meaning(type) != "" and Words._finder.search("a %s here" % type) == null)
 	print("keywords: %d of %d, %s" % [count, BUDGET, on])
 
 

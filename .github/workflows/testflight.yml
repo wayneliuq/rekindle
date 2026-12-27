@@ -14,8 +14,6 @@ permissions:
   contents: read
 concurrency:
   group: testflight
-env:
-  GODOT: 4.7.2-stable
 jobs:
   status:
     if: inputs.what != 'send' && inputs.what != 'store'
@@ -32,7 +30,21 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+  checked:  # only a commit whose Checks are green goes to anyone
+    if: inputs.what == 'send' || inputs.what == 'store'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          said=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow checks.yml --commit "$GITHUB_SHA" --limit 1 --json status,conclusion --jq '.[0] // empty | "\(.status) \(.conclusion)"')
+          echo "Checks of $GITHUB_SHA: ${said:-none}"
+          [ "$said" = "completed success" ] || { echo "::error::Checks aren't green for this commit (${said:-they never ran}). Wait for them, or start them by hand on this branch."; exit 1; }
   send:
+    needs: checked
     if: inputs.what == 'send' || inputs.what == 'store'
     runs-on: macos-latest
     timeout-minutes: 90
@@ -50,34 +62,11 @@ jobs:
         run: |
           for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!name}" ] || { echo "::error::The secret $name is missing"; exit 1; }; done
           python3 tools/apple.py check
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      - uses: ./.github/actions/godot
         with:
-          path: game/.godot
-          key: imported-${{ env.GODOT }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
-          restore-keys: imported-${{ env.GODOT }}-
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ~/godot
-          key: mac-tool-${{ env.GODOT }}
-      - name: Get Godot
-        run: |
-          mkdir -p ~/godot && cd ~/godot
-          if [ ! -f ios.zip ]; then
-            base=https://github.com/godotengine/godot/releases/download/$GODOT
-            curl -fsSLO $base/SHA512-SUMS.txt
-            for file in Godot_v${GODOT}_macos.universal.zip Godot_v${GODOT}_export_templates.tpz; do
-              curl -fsSLO $base/$file
-              grep " $file$" SHA512-SUMS.txt | shasum -a 512 -c -
-            done
-            unzip -q Godot_v${GODOT}_macos.universal.zip
-            unzip -q -j Godot_v${GODOT}_export_templates.tpz templates/ios.zip templates/version.txt
-          fi
-          to="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
-          mkdir -p "$to" && cp ios.zip version.txt "$to/"
+          save: 'false'
       - name: Build the plugins
         run: game/ios/build.sh
-      - name: Import the pictures and sounds
-        run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --import
       - name: Get a certificate and a profile
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -114,7 +103,7 @@ jobs:
             grep -q '^custom_features=""$' game/export_presets.cfg
           fi
           mkdir -p build/device
-          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path game --export-release iOS "$PWD/build/device/Rekindle.xcodeproj"
+          "$GODOT" --headless --path game --export-release iOS "$PWD/build/device/Rekindle.xcodeproj"
       - name: Build and sign
         run: |
           set -o pipefail

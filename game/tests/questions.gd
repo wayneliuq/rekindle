@@ -207,7 +207,7 @@ func order() -> void:
 	var pad := range(s.slots.size()).filter(func(i): return s.slots[i] == null and s.back[i] == null)[0] as int
 	s.hand = [1, 2, 3].map(func(_i): return Siege.inst(s, "Archer Loft"))
 	for i in 3:
-		if i == 2: Spoils.offer_spoils(s, "boss", 10.0, "Skerrow")
+		if i == 2: Spoils.offer_spoils(s, "boss", 10.0)
 		s.mana = 20.0
 		play.drag.uid = s.hand[0].uid
 		play.drag.drop(play.field.pad_px(pad))

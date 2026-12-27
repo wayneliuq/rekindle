@@ -1,80 +1,14 @@
-extends SceneTree
+extends "res://tests/kit.gd"
 ## Checks the nine cards a deck can be built around: each does what its text says at every rank, none pays for itself without
 ## end, and they all work together.
-##   godot --headless --path game -s tests/powerhouses.gd
-
-class Listener extends Logger:
-	var heard := 0
-	func _log_error(_f: String, _file: String, _line: int, _code: String, _why: String, _n: bool, _t: int, _trace: Array) -> void: heard += 1
 
 const NINE: Array[String] = ["Abyssal Harpoon", "Moonwheel", "Grand Muster", "Caldera", "Linchpin", "The Warwolf", "The Old Barrow", "Mother Oak", "Crown Gear"]
 
-var bad := 0
 
-
-func ok(what: String, yes: bool) -> void:
-	print("ok   " if yes else "WRONG ", what)
-	if not yes: bad += 1
-
-
-func near(a: float, b: float, by := 0.01) -> bool: return absf(a - b) <= maxf(0.001, absf(b) * by)
-
-
-func siege(ranks := {}, realm := 0.0) -> Dictionary:
-	var s := Siege.new_siege({ "seed": 5.0, "level": 40.0, "deck": ["Archer Loft"], "hero": false, "autoplay": false, "ranks": ranks,
-		"realm": realm, "spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) })
-	s.mult = 1.0  # damage as written on the cards
-	s.mana = 99.0
-	s.padPicks = 20.0
-	for k in RealmMap.map_of(s.realm).sites.size(): Siege.open_pad(s, k)
-	return s
-
-
-func give(s: Dictionary, card: String, pad := -1) -> bool:
-	s.hand = [Siege.inst(s, card)]
-	s.mana = 99.0
-	if pad >= 0: return Siege.play(s, 0, float(pad))
-	return Siege.play(s, 0)
-
-
-## The empty pad that is best for this card.
-func put(s: Dictionary, card: String) -> int:
-	var best := -1
-	for i in s.slots.size():
-		if s.slots[i] == null and s.back[i] == null and (best < 0 or Siege.pad_score(s, i, card) > Siege.pad_score(s, best, card)): best = i
-	return best if give(s, card, best) else -1
-
-
-func trap(s: Dictionary, card: String) -> int:
-	var i := put(s, card)
-	if not Siege.trap_on(s.back[i]): Siege.activate(s, s.back[i], i, "armed")
-	s.back[i].erase("fresh")
-	return i
-
-
-## Enemies that stand still, cannot die and are close to this pad.
-func foes(s: Dictionary, pad: int, n := 1, hp := 1e12) -> Array:
-	Siege.call_wave(s)
-	while s.enemies.is_empty(): Siege.step(s, 0.05)
-	var one: Dictionary = s.enemies[0]
-	s.queue.clear()
-	s.enemies.clear()
-	var at := 50.0
-	for y in range(5, 95):
-		if RealmMap.gap(Siege.ep(s, J.mix([one, { "y": float(y) }])), Siege.pad_at(s, pad), Num.N.laneWidth) < RealmMap.gap(Siege.ep(s, J.mix([one, { "y": at }])), Siege.pad_at(s, pad), Num.N.laneWidth): at = float(y)
-	for i in n: s.enemies.append(J.mix([one.duplicate(true), { "id": 100.0 + i, "hp": hp, "max": hp, "atk": 0.0, "spd": 0.0, "speed": 0.0, "stay": at, "wasY": at, "y": at, "el": "Neutral", "boss": null, "elite": null }]))
-	return s.enemies
-
-
-func run(s: Dictionary, secs: float) -> void:
-	for i in int(secs / 0.05):
-		for e in s.enemies: e.y = e.stay
-		Siege.step(s, 0.05)
-
-
-func _init() -> void:
-	J.boot()
-	ok("nine cards", Cards.CARDS.filter(func(c): return c.get("since")).map(func(c): return c.name) == Cards.CARDS.map(func(c): return c.name).filter(func(n): return NINE.has(n)) and NINE.all(func(n): return Cards.CARD.has(n) and Cards.CARD[n].rarity == "Rare"))
+func go() -> void:
+	ok("nine cards",
+		names(func(c): return c.get("since")) == names(func(c): return NINE.has(c.name))
+		and NINE.all(func(n): return Cards.CARD.has(n) and Cards.CARD[n].rarity == "Rare"))
 	harpoon()
 	moonwheel()
 	muster()
@@ -87,45 +21,47 @@ func _init() -> void:
 	crown()
 	places()
 	together()
-	print("powerhouses: %d WRONG" % bad)
-	quit(1 if bad else 0)
+
+
+func names(which: Callable) -> Array:
+	return Cards.CARDS.filter(which).map(func(c): return c.name)
 
 
 func harpoon() -> void:
-	var s := siege()
-	var pad := put(s, "Archer Loft")
+	var s := bench()
+	var pad := put_best(s, "Archer Loft")
 	var before: float = Siege.tower_calc(s, pad).shotDmg
 	ok("Harpoon goes on a turret", give(s, "Abyssal Harpoon", pad))
-	ok("Harpoon does nothing at first", near(Siege.tower_calc(s, pad).shotDmg, before))
-	var e := foes(s, pad)
+	ok("Harpoon does nothing at first", near(Siege.tower_calc(s, pad).shotDmg, before, 0.01))
+	var e := standing(s, beside(s, pad))
 	run(s, 5.0)
 	var q: Dictionary = s.slots[pad].equips[0]
 	ok("no bonus from an enemy without Drag", not q.get("bite"))
 	Siege.apply_on(s, e[0], { "drag": 5.0 }, 1.0, 999.0)
 	run(s, 20.0)
 	ok("bonus from a Dragged enemy: +%.0f%%" % (q.get("bite", 0.0) * 100.0), q.get("bite", 0.0) >= 0.05)
-	ok("the bonus is the turret's damage", near(Siege.tower_calc(s, pad).shotDmg, before * (1.0 + q.bite)))
+	ok("the bonus is the turret's damage", near(Siege.tower_calc(s, pad).shotDmg, before * (1.0 + q.bite), 0.01))
 	var kept: float = q.bite
 	Siege.clear_tower(s, pad)
 	var c = J.find(s.discard + s.hand + s.deck, func(x): return x.name == "Abyssal Harpoon")
-	ok("the card keeps the bonus when the turret goes", c != null and near(c.get("bite", 0.0), kept))
-	s = siege({ "Abyssal Harpoon": 3.0 })
-	pad = put(s, "Catapult")
+	ok("the card keeps the bonus when the turret goes", c != null and near(c.get("bite", 0.0), kept, 0.01))
+	s = bench({ "ranks": { "Abyssal Harpoon": 3.0 } })
+	pad = put_best(s, "Catapult")
 	give(s, "Abyssal Harpoon", pad)
-	foes(s, pad)
+	standing(s, beside(s, pad))
 	run(s, 20.0)
 	ok("rank 3 sets up its own Drag, and shells count", s.slots[pad].equips[0].get("bite", 0.0) > 0.0)
-	s = siege()
+	s = bench()
 	pad = trap(s, "Spike Pit")
 	ok("Harpoon goes on a Burst Trap", give(s, "Abyssal Harpoon", pad))
-	e = foes(s, pad)
+	e = standing(s, beside(s, pad))
 	Siege.apply_on(s, e[0], { "drag": 5.0 }, 1.0, 999.0)
 	run(s, 20.0)
 	ok("a Burst counts too", s.back[pad].gear[0].get("bite", 0.0) > 0.0)
 
 
 func moonwheel() -> void:
-	var s := siege()
+	var s := bench()
 	s.affEl = "Water"
 	ok("Swell every 10 without it", Siege.perk_every(s) == 10.0)
 	var pad := trap(s, "Moonwheel")
@@ -139,7 +75,7 @@ func moonwheel() -> void:
 	# a Cistern pays as often as without the wheel
 	var paid := []
 	for wheel in [false, true]:
-		s = siege()
+		s = bench()
 		s.affEl = "Water"
 		var c := trap(s, "Cistern")
 		if wheel: s.back[trap(s, "Moonwheel")].lvl = 9.0
@@ -153,24 +89,24 @@ func moonwheel() -> void:
 		paid.append(got)
 		ok("the Cistern is there", c >= 0)
 	ok("a Cistern pays the same under a Moonwheel (%s)" % [paid], paid[0] > 0.0 and absf(paid[1] - paid[0]) <= paid[0] / 20.0)
-	s = siege()
+	s = bench()
 	s.affEl = "Water"
 	pad = trap(s, "Moonwheel")
 	s.back[pad].lvl = 9.0
 	ok("evolves", Evo.evolve(s, pad, 1))
 	s.aff = 0.0
-	var e := foes(s, pad, 3)
+	var e := standing(s, beside(s, pad), 3)
 	for k in 5: Siege.gain_affinity(s, 1.0)
 	ok("The Drowned Moon Soaks and Drags everyone", e.all(func(x): return Siege.stacks(s, x, "soak") > 0.0 and Siege.stacks(s, x, "drag") > 0.0))
 
 
 func muster() -> void:
 	for rank in [1.0, 3.0]:
-		var s := siege({ "Grand Muster": rank })
-		var pad := put(s, "Archer Loft")
-		put(s, "Archer Loft")
-		put(s, "Catapult")
-		var e := foes(s, pad, 2)
+		var s := bench({ "ranks": { "Grand Muster": rank } })
+		var pad := put_best(s, "Archer Loft")
+		put_best(s, "Archer Loft")
+		put_best(s, "Catapult")
+		var e := standing(s, beside(s, pad), 2)
 		var hp: float = e[0].hp
 		ok("Grand Muster is cast", give(s, "Grand Muster"))
 		run(s, 0.05)
@@ -181,10 +117,10 @@ func muster() -> void:
 
 
 func caldera() -> void:
-	var s := siege()
+	var s := bench()
 	var pad := trap(s, "Caldera")
 	var f: Dictionary = s.back[pad]
-	var e := foes(s, pad, 2)
+	var e := standing(s, beside(s, pad), 2)
 	run(s, 12.0)
 	ok("no Burst with nothing collected", e[0].hp == e[0].max)
 	Siege.apply_on(s, e[0], { "burn": 6.0 }, 1.0, 1.0)
@@ -208,7 +144,7 @@ func caldera() -> void:
 func linchpin() -> void:
 	var worth := []
 	for with in [false, true]:
-		var s := siege()
+		var s := bench()
 		var pin := trap(s, "Linchpin") if with else 0
 		var far := -1
 		for i in s.slots.size():
@@ -216,12 +152,12 @@ func linchpin() -> void:
 		if with:
 			give(s, "Spike Pit", far)
 			if not Siege.trap_on(s.back[far]): Siege.activate(s, s.back[far], far, "armed")
-		var e := foes(s, pin)
+		var e := standing(s, beside(s, pin))
 		run(s, 12.0)
 		worth.append(e[0].max - e[0].hp)
 		if with:
 			ok("copies one Trap", s.back[pin].mimics.size() == 1)
-			ok("at half strength", near(Siege.f_mult(s, s.back[pin].mimics[0]), Siege.f_mult(s, s.back[far]) * 0.5))
+			ok("at half strength", near(Siege.f_mult(s, s.back[pin].mimics[0]), Siege.f_mult(s, s.back[far]) * 0.5, 0.01))
 			trap(s, "Cistern")
 			trap(s, "Linchpin")
 			Siege.at_work(s)
@@ -231,38 +167,34 @@ func linchpin() -> void:
 	for name in Cards.CARD:
 		var fx = Cards.FX.get(name)
 		if J.g(fx, "k") != "fort" or fx.get("monument") or fx.get("mimic"): continue
-		var s := siege()
+		var s := bench()
 		var pin := trap(s, "Linchpin")
-		var pad := put(s, name)
-		if pad < 0: continue
+		var pad := put_best(s, name)
+		if not ok("%s can be built" % name, pad >= 0): continue
 		if not Siege.trap_on(s.back[pad]): Siege.activate(s, s.back[pad], pad, "armed")
-		foes(s, pin, 2)
+		standing(s, beside(s, pin), 2)
 		run(s, 6.0)
 		ok("copies %s" % name, not Siege.trap_on(s.back[pad]) or s.back[pin].mimics.size() == 1)
 
 
 ## Beside every other Trap, in a siege with an imbued card, where more of what lies on a building is looked at.
 func pairs() -> void:
-	var ears := Listener.new()
-	OS.add_logger(ears)
 	for c in Cards.CARDS:
 		if c.type != "Trap" or c.name == "Linchpin": continue
-		var s := siege()
+		var s := bench()
 		s.sp.imbued = true
 		trap(s, "Linchpin")
-		foes(s, trap(s, c.name), 3)
-		ears.heard = 0
+		standing(s, beside(s, trap(s, c.name)), 3)
+		var heard := ears.heard.size()
 		run(s, 1.0)
-		ok("a Linchpin works beside %s" % c.name, ears.heard == 0)
-	OS.remove_logger(ears)
-
+		ok("a Linchpin works beside %s" % c.name, ears.heard.size() == heard)
 
 
 func warwolf() -> void:
 	for rank in [1.0, 3.0]:
-		var s := siege({ "The Warwolf": rank })
-		var a := put(s, "Archer Loft")
-		put(s, "Catapult")
+		var s := bench({ "ranks": { "The Warwolf": rank } })
+		var a := put_best(s, "Archer Loft")
+		put_best(s, "Catapult")
 		give(s, "Archer Loft", a)
 		give(s, "Powder Pouch", a)
 		var worn: int = s.slots[a].equips.size()
@@ -278,18 +210,18 @@ func warwolf() -> void:
 		ok("their cards are in the discard pile", s.discard.any(func(c): return c.name == "Catapult"))
 		ok("rank %d: equips %s" % [rank, "move" if rank == 3.0 else "go too"], w.equips.size() == (worn if rank == 3.0 else 0))
 		ok("the preview showed the levels", near(told.dps, Siege.tower_dps(s, to), 0.1 if rank == 1.0 else 0.5))
-		put(s, "Archer Loft")
+		put_best(s, "Archer Loft")
 		give(s, "The Warwolf", to)
 		ok("played again on itself: one more and theirs (%s)" % w.lvl, s.slots[to].lvl == 1.0 + lv + 1.0 + 2.0)
-		foes(s, to)
+		standing(s, beside(s, to))
 		run(s, 5.0)
 
 
 func barrow() -> void:
-	var s := siege()
+	var s := bench()
 	var pad := trap(s, "The Old Barrow")
 	var f: Dictionary = s.back[pad]
-	var e := foes(s, pad, 6)
+	var e := standing(s, beside(s, pad), 6)
 	run(s, 1.0)
 	var first: float = (e[0].max - e[0].hp) / (1.0 + 0.05 * f.get("grow", 0.0))
 	ok("hurts enemies in range: %.0f in a second" % first, near(first, 500.0, 0.3))
@@ -310,14 +242,14 @@ func barrow() -> void:
 
 
 func oak() -> void:
-	var s := siege()
-	var a := put(s, "Archer Loft")
-	var b := put(s, "Catapult")
+	var s := bench()
+	var a := put_best(s, "Archer Loft")
+	var b := put_best(s, "Catapult")
 	trap(s, "Mother Oak")
 	s.slots[a].grow = 10.0
 	var rich: float = Siege.tower_dps(s, a)
 	s.back[J.find_ix(s.back, func(f): return f != null)] = null
-	ok("+3% damage for each wave of growth", near(rich, Siege.tower_dps(s, a) * 1.3))
+	ok("+3% damage for each wave of growth", near(rich, Siege.tower_dps(s, a) * 1.3, 0.01))
 	s.slots[a].erase("grow")
 	trap(s, "Mother Oak")
 	Siege._oaks(s)
@@ -330,9 +262,9 @@ func oak() -> void:
 
 
 func crown() -> void:
-	var s := siege()
-	var a := put(s, "Archer Loft")
-	var b := put(s, "Catapult")
+	var s := bench()
+	var a := put_best(s, "Archer Loft")
+	var b := put_best(s, "Catapult")
 	var plain: float = Siege.tower_dps(s, b)
 	give(s, "Powder Pouch", a)
 	give(s, "Crown Gear", b)
@@ -345,9 +277,9 @@ func crown() -> void:
 	# every equip can be taken in part, on a turret that fights
 	for name in Cards.CARD:
 		if J.g(Cards.FX.get(name), "k") != "equip" or name == "Crown Gear": continue
-		s = siege()
-		a = put(s, "Archer Loft")
-		b = put(s, "Catapult")
+		s = bench()
+		a = put_best(s, "Archer Loft")
+		b = put_best(s, "Catapult")
 		give(s, "Crown Gear", b)
 		var bare: float = Siege.tower_dps(s, b)
 		s.slots[a].equips.append(Siege.inst(s, name))
@@ -363,22 +295,23 @@ func places() -> void:
 	for n in NINE:
 		var c: Dictionary = Cards.CARD[n]
 		var r := float(Cards.REALMS.find(c.collection))
-		ok("%s is in the %s pack" % [n, c.collection], Cards.cards_in(r + 1.0).any(func(x): return x.name == n) and not Cards.cards_in(r).any(func(x): return x.name == n))
+		ok("%s is in the %s pack" % [n, c.collection],
+			Cards.cards_in(r + 1.0).any(func(x): return x.name == n) and not Cards.cards_in(r).any(func(x): return x.name == n))
 
 
 ## A siege with all of them, played twice from the middle, goes on the same.
 func together() -> void:
-	var s := siege()
+	var s := bench()
 	s.affEl = "Water"
-	var a := put(s, "The Warwolf")
-	var b := put(s, "Catapult")
+	var a := put_best(s, "The Warwolf")
+	var b := put_best(s, "Catapult")
 	for n in ["Caldera", "Spike Pit", "The Old Barrow", "Linchpin", "Moonwheel", "Mother Oak"]: trap(s, n)
 	give(s, "Abyssal Harpoon", a)
 	give(s, "Crown Gear", b)
-	foes(s, a, 5, 5000.0)
+	standing(s, beside(s, a), 5, { "hp": 5000.0, "max": 5000.0 })
 	Siege.apply_on(s, s.enemies[0], { "burn": 5.0, "drag": 3.0 }, 1.0, 3.0)
 	run(s, 6.0)
 	var t: Dictionary = s.duplicate(true)
 	run(s, 30.0)
 	run(t, 30.0)
-	ok("the same siege goes on the same", s.wave == t.wave and s.kills == t.kills and s.enemies.size() == t.enemies.size() and near(s.aff, t.aff))
+	ok("the same siege goes on the same", s.wave == t.wave and s.kills == t.kills and s.enemies.size() == t.enemies.size() and near(s.aff, t.aff, 0.01))

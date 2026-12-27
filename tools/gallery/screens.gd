@@ -1,36 +1,30 @@
-extends SceneTree
-## Photographs every screen in the states a player meets, and lists each text on it. It needs a window, and it replaces the save,
-## so give it an empty data folder:
-##   XDG_DATA_HOME=/tmp/rekindle godot --path game --resolution 1179x2556 -s tests/screens.gd -- /tmp/screens [name...]
+extends "res://tests/kit_app.gd"
+## Photographs every screen in the states a player meets, and lists each text on it. Needs a window:
+##   godot --path game --resolution 1179x2556 --fixed-fps 60 -s "$PWD/tools/gallery/screens.gd" -- /tmp/screens [name...]
 ## Writes <name>.png per screen and texts.txt.
 
-var play: Control
 var to := "/tmp/screens"
 var only := []
 var texts := ""
 
 
-func _initialize() -> void:
+func go() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args: to = args[0]
 	only = Array(args.slice(1))
+	limit = 3600.0
+	RenderingServer.render_loop_enabled = false  # only what is photographed is drawn: without a graphics chip each picture takes long
 	DirAccess.make_dir_recursive_absolute(to)
-	change_scene_to_file("res://play/play.tscn")
-	_run()
-
-
-func _run() -> void:
-	for i in 3: await process_frame
-	play = current_scene
+	await start()
 	Prefs.v.calm = true
 	Prefs.v.music = 0.0
 	Prefs.v.sound = 0.0
-	var c: Castle = play.castle
+	var c := castle
 	await shot("battle-first")
 	play.skip_lessons()
 	await shot("battle-new")
 	await fall("fall-first", 6.0)
-	await castle("home-first", "home")
+	await page("home-first", "home")
 	rich()
 	c.close()
 	play.sheet.close()
@@ -59,30 +53,30 @@ func _run() -> void:
 	await shot("battle-bonus", play.sheet)
 	play.s.sp.picks.clear()
 	for id in Omens.ORDER: if only.is_empty() or "omen-" + id in only: await omen(id)
-	play.d.sieges = 4.0
-	play.d.omens = Prizes.fresh()
-	Prizes.choose(play.d, "feet")
-	play.d.omens.marks.feet = 2.0
+	d.sieges = 4.0
+	d.omens = Prizes.fresh()
+	Prizes.choose(d, "feet")
+	d.omens.marks.feet = 2.0
 	play.start_siege()
 	OmenPage.show(play)
 	await shot("omen-pick", play.sheet)
-	play.d.omens.relics = ["coin", "spyglass", "barnacle", "drum", "tooth"]
-	play.d.omens.carry = ["coin", "barnacle", "tooth"]
+	d.omens.relics = ["coin", "spyglass", "barnacle", "drum", "tooth"]
+	d.omens.carry = ["coin", "barnacle", "tooth"]
 	OmenPage._choose(play, "feet")
 	await shot("omen-pick-relics", play.sheet)
 	OmenPage._look(play, "drum", "feet")
 	await shot("omen-relic-page", play.tip)
 	play.tip.close()
-	play.d.omens.picks = [5.0]
+	d.omens.picks = [5.0]
 	OmenPage.show(play)
 	await shot("omen-relic", play.sheet)
-	play.d.omens = Prizes.fresh()
-	Prizes.choose(play.d, "feet")
+	d.omens = Prizes.fresh()
+	Prizes.choose(d, "feet")
 	play.start_siege(false, "feet", false)
 	await fall("fall-omen", 34.0 + play.s.om.from)
-	play.d.omens = Prizes.fresh()
+	d.omens = Prizes.fresh()
 	play.sheet.close()
-	await castle("home-battle", "home")
+	await page("home-battle", "home")
 	c.pages.home.move_on(c)
 	await shot("home-move-on", c.pop)
 	c.pages.home.settings(c)
@@ -95,15 +89,15 @@ func _run() -> void:
 	await shot("titles", c.pop)
 	play.s.bossKills.append(Siege.REALM_BOSS[play.s.realm])
 	await fall("fall-boss", 100.0)
-	play.d.meta.wonPacks = 0.0
+	d.meta.wonPacks = 0.0
 	play.sheet.close()
 	play.start_siege()
 	await fall("fall", 31.0)
-	await castle("home-fallen", "home")
+	await page("home-fallen", "home")
 	play.explain_hero("tallow")
 	await shot("hero", play.tip)
 	play.tip.close()
-	await castle("deck", "deck")
+	await page("deck", "deck")
 	c.pages.deck.spread = true
 	c.pages.deck.draw()
 	await shot("deck-open")
@@ -117,23 +111,23 @@ func _run() -> void:
 	await shot("deck-summary", c.pop)
 	c.show_card("Archer Loft")
 	await shot("deck-card", c.pop)
-	play.d.meta.freePack = false
-	play.d.meta.wonPacks = 10.0
-	await castle("packs-won", "packs:")
-	await castle("pack-won", "packs:rising-tide")
-	await castle("home-won", "home")
-	play.d.meta.wonPacks = 0.0
-	play.d.meta.freePack = true
-	await castle("deck-hero", "deck:hero")
-	await castle("hero-pack", "packs:pell")
-	await castle("packs", "packs:")
-	await castle("pack", "packs:rising-tide")
+	d.meta.freePack = false
+	d.meta.wonPacks = 10.0
+	await page("packs-won", "packs:")
+	await page("pack-won", "packs:rising-tide")
+	await page("home-won", "home")
+	d.meta.wonPacks = 0.0
+	d.meta.freePack = true
+	await page("deck-hero", "deck:hero")
+	await page("hero-pack", "packs:pell")
+	await page("packs", "packs:")
+	await page("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1, "rising-tide")
 	await shot("pack-opened")
 	c.pages.packs._open(c, 10, "rising-tide")
 	await shot("packs-opened")
-	await castle("skills", "lab:skills")
-	await castle("research", "lab:research")
+	await page("skills", "lab:skills")
+	await page("research", "lab:research")
 	c._scroll.scroll_vertical = 0
 	c.pages.lab._reset(c, 100.0)
 	await shot("skills-reset", c.pop)
@@ -141,21 +135,21 @@ func _run() -> void:
 	await shot("skill", c.pop)
 	c.pages.lab._project(c, "Masonry")
 	await shot("project", c.pop)
-	await castle("missions", "book:missions")
-	await castle("deeds", "book:deeds")
-	await castle("enemies", "book:foes")
-	await castle("story", "book:story")
+	await page("missions", "book:missions")
+	await page("deeds", "book:deeds")
+	await page("enemies", "book:foes")
+	await page("story", "book:story")
 	play.explain_wallet("sparks")
 	await shot("wallet", play.tip)
 	play.tip.close()
-	play.d.level = Meta.level_cap(play.d.meta)
-	await castle("home-cap", "home")
+	d.level = Meta.level_cap(d.meta)
+	await page("home-cap", "home")
 	c.pages.home._rebirth(c)
 	await shot("reincarnate", c.pop)
 	c.close()
 	play.sheet.close()
 	play.start_siege()
-	play.d.away = { "xp": 420.0, "embers": 310.0, "mins": 540.0, "research": ["Masonry"] }
+	d.away = { "xp": 420.0, "embers": 310.0, "mins": 540.0, "research": ["Masonry"] }
 	play.s.sp.picks.clear()
 	play.sheet.close()
 	play._income()
@@ -163,12 +157,11 @@ func _run() -> void:
 	var f := FileAccess.open(to + "/texts.txt", FileAccess.WRITE)
 	f.store_string(texts)
 	f.close()
-	quit()
+	ok("every screen has its photo", texts != "")
 
 
 ## A player who has seen everything: realm 3 open, most cards owned, things waiting everywhere.
 func rich() -> void:
-	var d: Dictionary = play.d
 	var m: Dictionary = d.meta
 	Dynasty.skip_lessons(d)
 	m.realms = 3.0
@@ -275,32 +268,33 @@ func omen(id: String) -> void:
 		play.tip.close()
 
 
-func fall(name: String, wave: float) -> void:
+func fall(what: String, wave: float) -> void:
 	play.sheet.close()
 	play.castle.close()
 	play.s.wave = wave
 	play.s.xp = 900.0
 	play.s.embers = 3.0
 	play.finish_siege()
-	await create_timer(1.6).timeout
-	await shot(name, play.sheet)
+	await seconds(1.6)
+	await shot(what, play.sheet)
 
 
-func castle(name: String, where: String) -> void:
+func page(what: String, where: String) -> void:
 	play.castle.pop.close()
 	play.castle.open(where)
-	await shot(name, play.castle)
+	await shot(what, play.castle)
 
 
-func shot(name: String, top: Node = null) -> void:
-	if only and not name in only: return
-	for i in 4: await process_frame
-	await create_timer(0.2).timeout
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("%s/%s.png" % [to, name])
-	texts += "\n== %s ==\n" % name
+func shot(what: String, top: Node = null) -> void:
+	if only and not what in only: return
+	RenderingServer.render_loop_enabled = true
+	await wait()
+	await seconds(0.2)
+	await photo("%s/%s.png" % [to, what])
+	RenderingServer.render_loop_enabled = false
+	texts += "\n== %s ==\n" % what
 	_read(top if top else play)
-	print(name)
+	print(what)
 
 
 func _read(n: Node) -> void:

@@ -1,0 +1,62 @@
+name: Godot
+description: Gets Godot and imports the project's files. Afterwards $GODOT is the program.
+inputs:
+  version:
+    description: The release to use
+    default: 4.7.2-stable
+  pictures:
+    description: Whether the checkout has the pictures. Importing them takes up to 45 minutes, so the result is kept between runs.
+    default: 'true'
+  only-make:
+    description: Only make sure that the imported pictures are kept, and stop there if they are
+    default: 'false'
+  save:
+    description: Whether this run may keep what it made for later runs
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - name: Look for the imported pictures
+      id: known
+      if: inputs.only-make == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: game/.godot
+        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+        lookup-only: true
+    - name: Get the imported pictures
+      if: inputs.pictures == 'true' && inputs.save == 'true' && steps.known.outputs.cache-hit != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: game/.godot
+        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+        restore-keys: imported-${{ inputs.version }}-
+    - name: Get the imported pictures, without keeping new ones
+      if: inputs.pictures == 'true' && inputs.save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: game/.godot
+        key: imported-${{ inputs.version }}-${{ hashFiles('game/art/**', 'game/sound/**', 'game/ui/**', 'game/project.godot') }}
+        restore-keys: imported-${{ inputs.version }}-
+    - name: Look for Godot
+      if: inputs.save == 'true' && steps.known.outputs.cache-hit != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: ~/godot
+        key: ${{ runner.os == 'macOS' && 'mac' || 'linux' }}-tool-${{ inputs.version }}
+    - name: Look for Godot, without keeping a new one
+      if: inputs.save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: ~/godot
+        key: ${{ runner.os == 'macOS' && 'mac' || 'linux' }}-tool-${{ inputs.version }}
+    - name: Get Godot
+      if: steps.known.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: ${{ github.action_path }}/get.sh
+    - name: Import
+      if: steps.known.outputs.cache-hit != 'true'
+      shell: bash
+      run: '"$GODOT" --headless --path game --import'

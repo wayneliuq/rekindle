@@ -1,28 +1,13 @@
-extends SceneTree
+extends "res://tests/kit_app.gd"
 ## Two devices sharing one iCloud, played by one script: each has its own folder of saves and `up` carries copies between them.
-## It replaces the save, so give it an empty data folder, like taps.gd.
 
 const FILES := [Cloud.OUT, Cloud.IN, Cloud.KEY, "rekindle-v1", "rekindle-siege-v1"]
 
-var play: Control
-var bad := 0
 var now_on := "a"
 var shelf := { "a": {}, "b": {} }
 
 
-func _initialize() -> void:
-	Cloud.HERE = true
-	change_scene_to_file("res://play/play.tscn")
-	_run()
-
-
-func ok(what: String, yes: bool) -> void:
-	print("ok   " if yes else "WRONG ", what)
-	if not yes: bad += 1
-
-
-func wait() -> void:
-	for i in 4: await process_frame
+func boot() -> void: Cloud.HERE = true
 
 
 ## Puts this device away, as when its player leaves the game, and starts the game on the other one.
@@ -37,9 +22,7 @@ func pick_up(device: String) -> void:
 	for k in shelf[device]: J.save_text(k, shelf[device][k])
 	play.d = {}
 	play.sheet.close()
-	change_scene_to_file("res://play/play.tscn")
-	await wait()
-	play = current_scene
+	await start()
 	Prefs.v.calm = true
 	play.sheet.close()
 
@@ -51,66 +34,52 @@ func up(from: String) -> void:
 	await wait()
 
 
-func find(words: String) -> Button:
-	for b in play.sheet.find_children("*", "Button", true, false):
-		if b.text == words: return b
-	return null
-
-
-func _run() -> void:
-	await wait()
-	play = current_scene
-	play.skip_lessons()
+func go() -> void:
+	await start_calm()
 	play.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	ok("a first castle is not sent", J.load_text(Cloud.OUT) == null)
-	play.d.sieges = 4.0; play.d.level = 20.0
+	d.sieges = 4.0; d.level = 20.0
 	Cloud.touched = true
 	await pick_up("b")
 	ok("a played castle is sent", shelf.a.has(Cloud.OUT))
 	print("     a copy is %d KB" % (shelf.a[Cloud.OUT].length() / 1024))
 	await up("a")
-	ok("a new device takes it without asking", play.d.level == 20.0 and play.d.sieges == 4.0 and not Cloud.waiting)
-	play.d.level = 21.0; play.d.sieges = 5.0
+	ok("a new device takes it without asking", d.level == 20.0 and d.sieges == 4.0 and not Cloud.waiting)
+	d.level = 21.0; d.sieges = 5.0
 	Cloud.touched = true
 	await pick_up("a")
-	ok("the first device still has its own", play.d.level == 20.0)
+	ok("the first device still has its own", d.level == 20.0)
 	await up("b")
-	ok("it takes the castle that was played on", play.d.level == 21.0 and not Cloud.waiting)
-	Cloud.touched = true; play.d.level = 22.0
+	ok("it takes the castle that was played on", d.level == 21.0 and not Cloud.waiting)
+	Cloud.touched = true; d.level = 22.0
 	await pick_up("b")
-	Cloud.touched = true; play.d.level = 30.0
+	Cloud.touched = true; d.level = 30.0
 	await up("a")
-	ok("played on both: it asks", find("Keep this") != null and play.d.level == 30.0)
-	if OS.get_environment("SHOT"):
-		for i in 20: await process_frame
-		root.get_texture().get_image().save_png(OS.get_environment("SHOT"))
+	ok("played on both: it asks", button("Keep this", play.sheet) != null and d.level == 30.0)
 	var before = J.load_text(Cloud.OUT)
 	play.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	ok("nothing is sent while it asks", J.load_text(Cloud.OUT) == before)
-	find("Keep this").pressed.emit()
-	await wait()
-	ok("kept, and sent", play.d.level == 30.0 and J.parse(J.load_text(Cloud.OUT)).level == 30.0)
+	await press("Keep this", play.sheet)
+	ok("kept, and sent", d.level == 30.0 and J.parse(J.load_text(Cloud.OUT)).level == 30.0)
 	play._from_cloud()
 	ok("it asks once", not Cloud.waiting)
 	await pick_up("a")
 	await up("b")
-	ok("the other device follows", play.d.level == 30.0 and not Cloud.waiting)
-	Cloud.touched = true; play.d.level = 31.0
+	ok("the other device follows", d.level == 30.0 and not Cloud.waiting)
+	Cloud.touched = true; d.level = 31.0
 	await pick_up("b")
 	Cloud.touched = true
 	await up("a")
-	find("Use iCloud").pressed.emit()
-	await wait()
-	ok("took iCloud's", play.d.level == 31.0 and not play.sheet.visible)
+	await press("Use iCloud", play.sheet)
+	ok("took iCloud's", d.level == 31.0 and not play.sheet.visible)
 	ok("the replaced castle is put aside", J.parse(J.load_text(Cloud.ASIDE)).level == 30.0)
 	play.erase()
 	await wait()
-	ok("erasing leaves no castle from before", [Cloud.ASIDE, Cloud.IN].all(func(k): return J.load_text(k) == null) and J.parse(J.load_text(Cloud.OUT)).level == 0.0)
+	ok("erasing leaves no castle from before",
+		[Cloud.ASIDE, Cloud.IN].all(func(k): return J.load_text(k) == null) and J.parse(J.load_text(Cloud.OUT)).level == 0.0)
 	await pick_up("a")
 	await up("b")
-	ok("an erased castle does not erase the other device without asking", play.d.level == 31.0 and find("Keep this") != null)
+	ok("an erased castle does not erase the other device without asking", d.level == 31.0 and button("Keep this", play.sheet) != null)
 	J.save_text(Cloud.IN, J.json({ "v": 1.0, "id": "x-1", "sieges": 9.0, "level": 9.0, "castle": "broken" }))
 	Cloud.keep()
-	ok("a broken copy is left alone", Cloud.look(play.d, 1.0) == "")
-	print("cloud: %d WRONG" % bad)
-	quit(1 if bad else 0)
+	ok("a broken copy is left alone", Cloud.look(d, 1.0) == "")
