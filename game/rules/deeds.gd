@@ -3,7 +3,6 @@ class_name Deeds
 
 const GROUPS := ["Siege", "Board", "Cards", "Elements", "Foes", "Kindling", "Secret"]
 const FOE_TIERS := { "mob": [100.0, 1000.0, 10000.0, 100000.0, 1000000.0], "boss": [1.0, 5.0, 25.0, 100.0, 500.0] }
-const REALM_BOSSES := ["Drownmother", "Solmara"]
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI"]
 
 static var FOES: Array
@@ -28,7 +27,9 @@ static func boot() -> void:
 	_ready = true
 	FOES = J.data("foes.json")
 	DEEDS = J.data("deeds.json")
-	ALL_DEEDS = DEEDS + FOES.map(foe_deed)
+	var last := {}  # the boss at the end of each realm
+	for f in FOES: if f.boss: last[f.realm] = f.id
+	ALL_DEEDS = DEEDS + FOES.map(foe_deed.bind(last))
 	for x in ALL_DEEDS: DEED[x.id] = x
 
 
@@ -36,9 +37,9 @@ static func _only(s: Dictionary, element: String) -> bool:
 	return s.wave >= 50.0 and s.led.get("p", 0.0) > 0.0 and s.led.get("p:" + element) == s.led.p
 
 
-static func foe_deed(f: Dictionary) -> Dictionary:
+static func foe_deed(f: Dictionary, last: Dictionary) -> Dictionary:
 	var first := 3.0
-	if f.boss: first = 20.0 if REALM_BOSSES.has(f.id) else 5.0
+	if f.boss: first = 20.0 if last.get(f.realm) == f.id else 5.0
 	return {
 		"id": "foe:" + f.id,
 		"group": "Foes",
@@ -123,6 +124,11 @@ static func check_deeds(d: Dictionary, s: Variant = null) -> Array:
 	return out
 
 
+## The keys that can be claimed. A deed that only a newer version of the game knows keeps waiting in the save.
+static func waiting(d: Dictionary) -> Array:
+	return d.claim.filter(func(k): return DEED.has(parse_key(k).id))
+
+
 ## All that claiming a tier pays. Screens show this and claim_deed pays this, so the two agree.
 static func pays(key: String) -> Dictionary:
 	var k := parse_key(key)
@@ -133,10 +139,9 @@ static func pays(key: String) -> Dictionary:
 
 ## Pays one tier that waits. Returns what it paid with its name, or null.
 static func claim_deed(d: Dictionary, key: String) -> Variant:
-	if not d.claim.has(key): return null
+	if not waiting(d).has(key): return null
 	d.claim.erase(key)
 	var k := parse_key(key)
-	if not DEED.has(k.id): return null
 	var r := pays(key)
 	d.meta.shards += r.shards
 	d.claims += 1.0
