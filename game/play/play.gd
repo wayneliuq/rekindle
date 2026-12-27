@@ -253,10 +253,19 @@ func _hero() -> Dictionary:
 
 ## The deck this castle starts with: card types the player has not been taught yet stay out.
 func _deck() -> Array:
-	var mine: Array = Cards.STARTER_DECK if not Dynasty.learned(d, "deck") or Meta.deck_problems(d.meta, d.meta.deck) else d.meta.deck
-	return mine.filter(func(n):
-		var l = Guide.TYPE_LESSON.get(Cards.CARD[n].type)
-		return l == null or Dynasty.learned(d, l))
+	var late := held_back()
+	return _whole_deck().filter(func(n): return not n in late)
+
+
+func _whole_deck() -> Array:
+	return Cards.STARTER_DECK if not Dynasty.learned(d, "deck") or Meta.deck_problems(d.meta, d.meta.deck) else d.meta.deck
+
+
+## The cards of the deck that join with a lesson the player has not had yet: this one, or any.
+func held_back(lesson := "") -> Array:
+	return _whole_deck().filter(func(n):
+		var l: String = Guide.TYPE_LESSON.get(Cards.CARD[n].type, "")
+		return l and not Dynasty.learned(d, l) and lesson in ["", l])
 
 
 func finish_siege(moved := false) -> void:
@@ -613,11 +622,10 @@ func replay_lessons() -> void:
 
 
 func skip_lessons() -> void:
-	var missing := Guide.TYPE_LESSON.keys().filter(func(k): return not Dynasty.learned(d, Guide.TYPE_LESSON[k]))
+	var late := held_back()
 	Dynasty.skip_lessons(d)
-	for k in d.tut.keys():
-		if not Dynasty.LESSONS.has(k): d.tut.erase(k)
-	if missing: Siege.shuffle_in(s, Cards.STARTER_DECK.filter(func(n): return missing.has(Cards.CARD[n].type)))
+	Siege.shuffle_in(s, late)
+	guide.forget()
 	guide.clear()
 	flash("Tutorial skipped", "Every kind of card is in your deck")
 	save()

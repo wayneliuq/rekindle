@@ -88,10 +88,11 @@ func clear() -> void:
 
 # ---------------- what the player learns when ----------------
 func _learn(l: String, then := []) -> void:
+	var late: Array = play.held_back(l)
 	if not Dynasty.learn(_d(), l): return
 	var kinds := TYPE_LESSON.keys().filter(func(k): return TYPE_LESSON[k] == l)
 	if kinds:
-		Siege.shuffle_in(_s(), Cards.STARTER_DECK.filter(func(n): return kinds.has(Cards.CARD[n].type)))
+		Siege.shuffle_in(_s(), late)
 		var deck: Array = _s().deck
 		kinds.reverse()
 		for k in kinds:  # one of each kind comes with the next waves, so its move is shown soon
@@ -141,6 +142,11 @@ func _count() -> Dictionary:
 	for on in s.slots + s.back:
 		if on != null: out.equip += J.arr(J.nn(on.get("equips"), on.get("gear"))).size()
 	return out
+
+
+## The moves still to be shown are not shown any more.
+func forget() -> void:
+	for k in _d().tut.keys(): if k in ["menu", "clock"] or k.begins_with("try-"): _d().tut.erase(k)
 
 
 ## Shows the moves again, each when it can be made. Nothing the player has is taken away.
