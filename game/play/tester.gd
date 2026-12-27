@@ -180,7 +180,7 @@ func _tools() -> void:
 	_title("Open")
 	_row([["Menus", func(): menus(d)], ["Realms", func(): _full(true); d.meta.realms = float(Cards.REALMS.size())], ["Cards", func(): cards(d)], ["Heroes", func(): heroes(d)]])
 	_title("Finish")
-	_row([["Research", func(): for j in [d.meta.job, d.meta.job2]: if j != null: j.ends = 0.0], ["Missions", func(): missions(d, s)], ["8 hours away", func(): d.lastSeen -= 8.0 * 3600000.0; sheet.close()]])
+	_row([["Research", func(): if d.meta.job: d.meta.job.ends = 0.0], ["Missions", func(): missions(d, s)], ["8 hours away", func(): d.lastSeen -= 8.0 * 3600000.0; sheet.close()]])
 	sheet.row([Look.button("Start over", _over), Look.button("Your castle", leave)])
 
 

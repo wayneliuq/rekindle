@@ -171,7 +171,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	else:
 		J.erase_text(SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
-		s = new_siege(J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen)
+		s = new_siege(omen)
 		Dynasty.number(d, s)
 		if ask and Prizes.due(d): s.askOmen = true
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: crier.speak(Words.titled(s.heroId), _hero().lines.arrive)
@@ -192,12 +192,13 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 
 
 ## A siege as the next castle starts it. The menus make one too, to show the numbers cards will have.
-func new_siege(seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0)), omen := "") -> Dictionary:
+func new_siege(omen := "", with: String = d.hero, seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0))) -> Dictionary:
 	var m: Dictionary = d.meta
+	var deeds := Heroes.known(d, with)
 	return Siege.new_siege({ "seed": seed_, "level": d.level, "ahead": Dynasty.ahead_wave(d), "autoplay": d.autoplay,
 		"deck": _deck(), "ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "omen": omen, "relics": d.omens.carry,
-		"hero": Dynasty.hero_arrived(d), "heroId": d.hero, "heroDeeds": Heroes.known(d, d.hero),
-		"kit": Meta.kit(m, d.hero, Heroes.rank_at(d.hero, Heroes.known(d, d.hero)), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines,
+		"hero": Dynasty.hero_arrived(d), "heroId": with, "heroDeeds": deeds,
+		"kit": Meta.kit(m, with, Heroes.rank_at(with, deeds), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines,
 		"xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
@@ -449,14 +450,12 @@ func study() -> void:
 
 ## Finishes research whose time is up. It works at once.
 func check_research() -> void:
+	var done = Meta.tick_research(d.meta, J.now())
 	study()
-	for i in 2:
-		var done = Meta.tick_research(d.meta, J.now())
-		if done == null: continue
-		if d.away: d.away.research.append(done)
-		else: crier.report("research", "%s is now level %s" % [done, J.s(Meta.lv(d.meta, done))])
-		study()
-		Dynasty.save_dynasty(d)
+	if done == null: return
+	if d.away: d.away.research.append(done)
+	else: crier.report("research", "%s is now level %s" % [done, J.s(Meta.lv(d.meta, done))])
+	Dynasty.save_dynasty(d)
 
 
 ## Deeds and missions reached in this siege, looked at whenever a wave is called.
