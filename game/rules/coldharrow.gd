@@ -32,7 +32,7 @@ static func rope_up(s: Dictionary, m: Dictionary, rope: Dictionary) -> Dictionar
 	if m.get("ranged") or m.get("elite") or m.swift or m.armoured: return rope
 	if rope.is_empty():
 		if s.r.next() >= ROPED: return rope
-		s.ropes = s.get("ropes", 0.0) + 1.0
+		s.ropes += 1.0
 		rope = { "id": s.ropes, "n": 0.0, "at": m.spawnAt }
 	m.rope = rope.id
 	m.spawnAt = rope.at + 0.4 * rope.n

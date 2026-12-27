@@ -63,7 +63,7 @@ static func wave(i: int, from: float) -> float:
 
 ## Pays the marks this siege has reached and the Omen hasn't paid in this life. Gives them.
 static func reach(d: Dictionary, s: Dictionary) -> Array:
-	var id: String = s.get("omen", "")
+	var id: String = s.omen
 	if not id or not s.om.has("from"): return []
 	var got := []
 	while not finished(d, id) and Siege.cleared_wave(s) >= wave(marks(d, id), s.om.from):

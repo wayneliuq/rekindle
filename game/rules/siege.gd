@@ -80,134 +80,182 @@ static func load_siege(json: String):
 
 
 # ---------------- setup ----------------
-## Fields added after the first saves: a new siege's values, and the defaults an older save loads with. A function, so no two
-## sieges share an object (Brask's Searing Focus, the bloodline list, the shots in flight).
-static func fresh_v2() -> Dictionary:
-	return {
-		"realm": 0.0,
-		"heroId": "tallow",
-		"lines": [],
-		"xpMult": 1.0,
-		"affEl": "",
-		"affOther": 0.0,
-		"stoke": 0.0,
-		"blaze": 0.0,
-		"fuel": 0.0,
-		"quick": 0.0,
-		"blazes": 0.0,
-		"srcCard": "",
-		"wild": null,
-		"heroFocus": { "id": -1.0, "n": 0.0, "lobs": 0.0 },
-		"lobs": [],
-		"patches": [],
-		"fallow": 0.0,
-		"hedge": null,
-		"lasting": [],
-		"onceW": {},
-		"reflexW": -1.0,
-		"walk": [],
-		"matches": [],
-		"fires": [],
-		"ownHedge": null,
-		"gauge": null,
-		"recent": [],
-		"soakPaid": { "w": -1.0, "n": 0.0 },
-	}
-
-
-static func has_line(s: Dictionary, name: String) -> bool:
-	return s.lines.has(name)
-
-
+## A new castle with its opening hand. `o` says who fights: "seed", "level", "deck", "hero", and what the dynasty brings along.
 static func new_siege(o: Dictionary) -> Dictionary:
-	var r: Rng = Rng.new(o.seed)
-	var s: Dictionary = J.mix([{
-		"t": 0.0,
-		"r": r,
-		"level": o.level,
-		"mult": Num.dmg_mult(o.level),
-		"uid": 1.0,
-		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0 },
-		"mana": Num.N.startMana,
-		"hand": [],
-		"deck": [],
-		"discard": [],
-		"slots": [],
-		"back": [],
-		"aff": 0.0,
-		"swells": 0.0,
-		"nextDisc": 0.0,
-		"nextTurretDisc": 0.0,
-		"hornUntil": -1.0,
-		"rains": [],
-		"chain": 0.0,
-		"chainEl": "",
-		"spellsCast": 0.0,
-		"surge": 0.0,
-		"surgeWave": -1.0,
-		"heroBoost": 1.0,
-		"heroBoostUntil": -1.0,
-		"dmgBy": {},
-		"src": "other",
-		"hero": { "on": o.hero, "hp": Num.N.heroHp0 * J.pw(Num.N.fortPerLevel, o.level), "max": Num.N.heroHp0 * J.pw(Num.N.fortPerLevel, o.level), "swing": 0.0, "homeUntil": -1.0, "out": 0.0, "soaks": 0.0, "sweeps": 0.0, "x": 0.5, "y": Num.N.heroAt },
-		"enemies": [],
-		"eid": 1.0,
-		"wave": 0.0,
-		"batch": { "total": 0.0 },
-		"queue": [],
-		"xp": 0.0,
-		"embers": 0.0,
-		"kills": 0.0,
-		"bossKills": [],
-		"plays": 0.0,
-		"start": 1.0,
-		"fortSecs": true,
-		"trapWaves": true,
-		"eqStoke": true,
-		"padIds": [],
-		"padPicks": 0.0,
-		"autoplay": J.t(o.get("autoplay")),
-		"autoT": 0.0,
-		"trapsArmed": false,
-		"over": false,
-		"fx": [],
-		"led": {},
-		"eff": Effects.fill_eff(o.get("eff")),
-		"effV": 3.0,
-		"sp": Spoils.new_sp(o.get("spoils")),
-		"ranks": J.mix([o.get("ranks", {})]),
-		"sk": J.mix([o.get("skills", {})]),
-		"rs": J.mix([o.get("research", {})]),
-		"manaMax": Num.N.manaMax,
-		"handMax": Num.N.handMax,
-		"fortMult": 1.0,
-		"nextDiscLeft": 0.0,
-		"lastKind": "",
-		"salvWave": -1.0,
-		"freshWave": -1.0,
-		"echoWave": -1.0,
-		"affMax": 0.0,
-		"manaBase": Num.N.manaMax,
-	}, fresh_v2(), {
-		"realm": o.get("realm", 0.0),
-		"heroId": o.get("heroId", "tallow"),
-		"lines": J.copy(o.get("bloodlines", [])),
-		"xpMult": o.get("xpMult", 1.0),
-	}])
-	# build pads: the map's 6 starting sites are open; Wide Walls, Bulwark Doctrine and Glass Bastion
-	# each let the player open one more site of their choice (hidden until then), on or off the path
-	var map0: Dictionary = RealmMap.map_of(s.realm)
-	s.padIds = J.copy(map0.start)
+	var s := _blank(o)
+	var map: Dictionary = RealmMap.map_of(s.realm)
+	s.padIds = map.start.duplicate()
 	s.slots = s.padIds.map(func(_id): return null)
-	s.back = s.padIds.map(func(_id): return null)
-	s.effBase = s.eff.duplicate(true)
+	s.back = s.slots.duplicate()
 	if o.get("omen"): Omens.begin(s, o.omen, o.get("ahead", 1.0))
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
 	Omens.effects(s)
 	Prizes.bring(s, J.arr(o.get("relics")))
-	s.padPicks = minf(map0.sites.size() - map0.start.size(), s.eff.padPicks)
+	s.padPicks = minf(map.sites.size() - map.start.size(), s.eff.padPicks)
+	_strengthen(s, o)
+	s.deck = shuffle(s, o.deck.map(func(name: String): return inst(s, name)))
+	if has_line(s, "Wild Spark"): _spark(s, J.once(o.deck))
+	_cheap_first(s)
+	for k in ceili(s.sk.get("Firm Foundations", 0.0)): _found(s)
+	if has_line(s, "Old Habits"): _old_habit(s)
+	for i in ceili(Num.N.openHand + s.eff.openHand): draw_one(s)
+	s.mana += s.eff.startMana
+	s.aheadTo = maxf(1.0, o.get("ahead", 1.0))
+	Spoils.opening_draft(s)
+	refill_plans(s)
+	return s
+
+
+## Every field of a siege. All are plain values that a save keeps, except "r" and "fx"; numbers are floats, always.
+static func _blank(o: Dictionary) -> Dictionary:
+	var hero_hp: float = Num.N.heroHp0 * J.pw(Num.N.fortPerLevel, o.level)
+	var eff: Dictionary = Effects.fill_eff(o.get("eff"))
+	return {
+		# time and chance
+		"t": 0.0,  ## seconds fought
+		"r": Rng.new(o.seed),
+		"uid": 1.0,  ## the next card's number
+		"eid": 1.0,  ## the next enemy's
+		"fx": [],  ## what happened, for the screen to show and clear
+		"over": false,
+		"autoplay": J.t(o.get("autoplay")),
+		"autoT": 0.0,  ## seconds since autoplay last played
+		"cantFall": false,  ## testers only
+		# who fights
+		"realm": o.get("realm", 0.0),
+		"level": o.level,
+		"heroId": o.get("heroId", "tallow"),
+		"lines": J.copy(o.get("bloodlines", [])),
+		"ranks": J.mix([o.get("ranks", {})]),
+		"sk": J.mix([o.get("skills", {})]),
+		"rs": J.mix([o.get("research", {})]),
+		"gave": null,  ## the skills whose gifts at the start were given, once study() has looked
+		"effBase": eff,  ## the Chronicle's perks alone
+		"eff": eff.duplicate(true),  ## what all perks, skills, research and relics add up to
+		"xpMult": o.get("xpMult", 1.0),
+		"mult": Num.dmg_mult(o.level),  ## all damage is times this
+		"fortMult": 1.0,  ## all health of the fortress and of what is built
+		"omen": "",
+		"om": {},  ## what the Omen keeps
+		"sp": Spoils.new_sp(o.get("spoils")),
+		"wild": null,  ## Wild Spark's two cards: "up" and "down"
+		# the fortress and the hero
+		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0 },
+		"fortWas": 0.0,  ## its health a tick ago
+		"alarmUntil": -1.0,
+		"risen": false,  ## Phoenix Rite has saved it
+		"hero": { "on": o.hero, "hp": hero_hp, "max": hero_hp, "swing": 0.0, "homeUntil": -1.0, "out": 0.0, "soaks": 0.0, "sweeps": 0.0, "x": 0.5,
+			"y": Num.N.heroAt },
+		"heroBoost": 1.0,
+		"heroBoostUntil": -1.0,
+		"heroFocus": { "id": -1.0, "n": 0.0, "lobs": 0.0 },  ## Brask's target
+		# cards
+		"hand": [],
+		"handMax": Num.N.handMax,
+		"deck": [],  ## the top is its end
+		"discard": [],
+		"shuffleWave": -1.0,  ## the wave in which the discard pile was last shuffled in
+		"salvWave": -1.0,
+		"freshWave": -1.0,  ## Fresh Orders
+		"plays": 0.0,
+		"recent": [],  ## the last 12 cards
+		"lastKind": "",  ## Two Banners: the type of the last card
+		"lastLost": "",  ## the last turret that fell
+		"onceW": {},  ## the wave in which a card did what it does once a wave
+		"reflexW": -1.0,
+		"trapsArmed": false,
+		# mana, and what the next card costs or gets
+		"mana": Num.N.startMana,
+		"manaMax": Num.N.manaMax,
+		"manaBase": Num.N.manaMax,  ## the most mana before what is built adds to it
+		"nextDisc": 0.0,
+		"nextDiscLeft": 0.0,  ## how many cards that is for
+		"nextTurretDisc": 0.0,
+		"quick": 0.0,  ## cards that cost 1 less, left
+		"stoke": 0.0,
+		"blaze": 0.0,
+		"blazes": 0.0,
+		"fuel": 0.0,  ## Fire cards that Fuel the Pyre pays for
+		"fallow": 0.0,  ## cards Fallow Field draws at the next call
+		# Affinity
+		"aff": 0.0,
+		"affEl": "",
+		"affOther": 0.0,  ## the other element's, with two moons
+		"affMax": 0.0,
+		"hold": false,  ## nothing may spend it
+		"swells": 0.0,
+		"tide": 0.0,  ## gained towards the next Swell, with a Moonwheel
+		"spent": 0.0,
+		"spentOther": 0.0,
+		"spentAt": -99.0,
+		"spends": [],  ## the last 20 s of it
+		"snaps": 0.0,  ## Cold Snaps that wait
+		# spells
+		"chain": 0.0,
+		"chainEl": "",
+		"chainDrawW": -1.0,
+		"firstSpellW": -1.0,
+		"spell0": false,  ## one was cast this wave
+		"spellsCast": 0.0,
+		"echoWave": -1.0,
+		"echoNext": 0.0,  ## Long Echo: how often the next aimed spell lands again
+		"later": [],  ## echoes on their way
+		"surge": 0.0,
+		"surgeWave": -1.0,
+		"hornUntil": -1.0,
+		"hornRate": 1.5,
+		"gauge": null,
+		"soakPaid": { "w": -1.0, "n": 0.0 },
+		"rains": [],
+		"lasting": [],  ## spells that work for some waves
+		"walk": [],  ## statuses that enemies walk in with
+		"matches": [],
+		"fires": [],
+		"patches": [],  ## thorns on the road
+		"ownHedge": null,
+		"hedge": null,  ## the Hayward's
+		"roads": {},  ## ice, by path
+		"midIce": -1.0,
+		# the board
+		"padIds": [],  ## the site of each pad
+		"padPicks": 0.0,  ## sites the player may still open
+		"slots": [],  ## the turret on each pad, or null
+		"back": [],  ## the Trap or Monument on each pad, or null
+		"lobs": [],  ## shots in the air
+		"src": "other",  ## who deals damage now, for dmgBy
+		"srcCard": "",
+		"dmgBy": {},
+		# waves
+		"wave": 0.0,
+		"start": 1.0,
+		"aheadTo": 1.0,  ## the wave it may skip to
+		"ahead": null,  ## a head start: "to", the waves "paid" and the "draws" left
+		"askOmen": false,  ## the screen asks for an Omen first
+		"queue": [],  ## enemies on their way
+		"batch": { "total": 0.0 },  ## the wave called last
+		"enemies": [],
+		"road": {},  ## the walking each wave had before it when called
+		"wg": {},  ## what each wave on the road has earned, paid when it is cleared
+		"plan": null,  ## the next wave's signs
+		"plans": [],  ## and those of some after it
+		"ropes": 0.0,
+		"kills": 0.0,
+		"bossKills": [],
+		"xp": 0.0,
+		"embers": 0.0,
+		"led": {},  ## counts for the Chronicle
+		# marks that tell older saves apart
+		"fortSecs": true,
+		"trapWaves": true,
+		"eqStoke": true,
+		"effV": 3.0,
+	}
+
+
+## Skills, Heritage and the level make mana, fortress and hero stronger.
+static func _strengthen(s: Dictionary, o: Dictionary) -> void:
 	var rebirths: float = o.get("rebirths", 0.0)
-	s.mult *= J.pw(Num.heritage_dmg(), rebirths)  # Heritage: every reincarnation keeps about level 10's damage for good
+	s.mult *= J.pw(Num.heritage_dmg(), rebirths)
 	s.manaBase = Num.N.manaMax + s.eff.manaMax
 	s.manaMax = s.manaBase * Omens.purse(s)
 	s.fortMult = s.eff.fortHp * J.pw(Num.heritage_hp(), rebirths)
@@ -216,67 +264,69 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	var brask: bool = s.heroId == "brask"
 	s.hero.hp = s.hero.max * s.eff.heroHp * J.pw(Num.heritage_hp(), rebirths) * (Num.N.braskHp if brask else Heroes.HEALTH[s.heroId])
 	s.hero.max = s.hero.hp
-	if brask:
-		s.hero.y = Num.N.braskAt
+	if brask: s.hero.y = Num.N.braskAt
 	s.hero.before = o.get("heroDeeds", 0.0)
 	s.hero.done = 0.0
 	Heroes.home(s)
 	Heroes.pack(s, o.get("kit", []))
-	if s.sk.get("Kindled Start"):
-		s.mana = s.manaBase + 3.0
-	if s.sk.get("Quick Hands"):
-		s.quick = 3.0
-	s.deck = shuffle(s, o.deck.map(func(name: String): return inst(s, name)))
-	# Wild Spark (bloodline): one card in the deck has double effect this siege, another half
-	if has_line(s, "Wild Spark"):
-		var names: Array = J.copy(J.set_of(o.deck).keys())
-		if names.size() >= 2:
-			var a: float = s.r.pick(names.size())
-			var b: float = s.r.pick(names.size() - 1.0)
-			if b >= a:
-				b += 1.0
-			s.wild = { "up": names[a], "down": names[b] }
-	# the opening hand always holds two cheap turrets (the deck's top is its end); an X-cost turret is never cheap
-	var turret_cost: Callable = func(c):
-		var n = Cards.CARD.get(c.name, {}).get("cost")
-		return n if fx_of(s, c.name).get("k") == "turret" and n is float else null
-	for k in ceili(2.0 + s.eff.openTurrets):
-		var i: float = J.find_ixi(s.deck, func(c, j: float): return j < s.deck.size() - k and J.nn(turret_cost.call(c), 99.0) <= 3.0)
-		if i >= 0.0:
-			s.deck.append(s.deck.pop_at(int(i)))
-	# Firm Foundations: the cheapest turrets in the deck start built
-	for k in ceili(s.sk.get("Firm Foundations", 0.0)):
-		var best: float = -1.0
-		for j in s.deck.size():
-			var c = s.deck[j]
-			var n = turret_cost.call(c)
-			if n != null and (best < 0.0 or n < turret_cost.call(s.deck[best])):
-				best = j
-		var slot: float = free_pad(s)
-		if best >= 0.0 and slot >= 0.0:
-			var c = s.deck.pop_at(int(best))
-			_stand(s, slot, c, turret_cost.call(c))
-	# Old Habits (bloodline): one random turret or fortification from the deck starts built
-	if has_line(s, "Old Habits"):
-		var pick: Array = range(s.deck.size()).map(func(j): return [s.deck[j], j]).filter(func(p): return turret_cost.call(p[0]) != null or fx_of(s, p[0].name).get("k") == "fort")
-		if pick:
-			var got: Array = pick[s.r.pick(pick.size())]
-			var c: Dictionary = got[0]
-			s.deck.remove_at(int(got[1]))
-			var k: String = fx_of(s, c.name).k
-			var slot: float = J.find_ixi(s.slots, func(t, i: float): return t == null and J.at(s.back, i) == null and fits(s, c.name, i))
-			if slot >= 0.0 and k == "turret":
-				_stand(s, slot, c, turret_cost.call(c))
-			elif slot >= 0.0:
-				s.back[slot] = mk_fort(s, c, true)
-				forts_changed(s)
-	for i in ceili(Num.N.openHand + s.eff.openHand):
-		draw_one(s)
-	s.mana += s.eff.startMana
-	if o.get("ahead", 1.0) > 1.0: s.aheadTo = o.ahead  # the wave it may skip to
-	Spoils.opening_draft(s)
-	refill_plans(s)
-	return s
+	if s.sk.get("Kindled Start"): s.mana = s.manaBase + 3.0
+	if s.sk.get("Quick Hands"): s.quick = 3.0
+
+
+## Wild Spark (bloodline): one card in the deck has double effect this siege, another half.
+static func _spark(s: Dictionary, names: Array) -> void:
+	if names.size() < 2: return
+	var up: float = s.r.pick(names.size())
+	var down: float = s.r.pick(names.size() - 1.0)
+	if down >= up: down += 1.0
+	s.wild = { "up": names[up], "down": names[down] }
+
+
+## A turret's cost, null for other cards and for an X.
+static func _turret_cost(s: Dictionary, c: Dictionary):
+	var cost = Cards.CARD.get(c.name, {}).get("cost")
+	return cost if cost is float and fx_of(s, c.name).get("k") == "turret" else null
+
+
+## The opening hand always holds two cheap turrets: they go to the top of the deck.
+static func _cheap_first(s: Dictionary) -> void:
+	for done in ceili(2.0 + s.eff.openTurrets):
+		for i in s.deck.size() - done:
+			var cost = _turret_cost(s, s.deck[i])
+			if cost != null and cost <= 3.0:
+				s.deck.append(s.deck.pop_at(i))
+				break
+
+
+## Firm Foundations: the cheapest turret in the deck starts built.
+static func _found(s: Dictionary) -> void:
+	var best := -1
+	var least := INF
+	for i in s.deck.size():
+		var cost = _turret_cost(s, s.deck[i])
+		if cost != null and cost < least:
+			least = cost
+			best = i
+	var pad := free_pad(s)
+	if best >= 0 and pad >= 0.0: _stand(s, pad, s.deck.pop_at(best), least)
+
+
+## Old Habits (bloodline): one random turret, Trap or Monument from the deck starts built.
+static func _old_habit(s: Dictionary) -> void:
+	var those: Array = range(s.deck.size()).filter(func(i): return _turret_cost(s, s.deck[i]) != null or fx_of(s, s.deck[i].name).get("k") == "fort")
+	if not those: return
+	var c: Dictionary = s.deck.pop_at(those[s.r.pick(those.size())])
+	var pad: float = J.find_ixi(s.slots, func(t, i: float): return t == null and s.back[i] == null and fits(s, c.name, i))
+	if pad < 0.0: return
+	if fx_of(s, c.name).k == "turret":
+		_stand(s, pad, c, _turret_cost(s, c))
+	else:
+		s.back[pad] = mk_fort(s, c, true)
+		forts_changed(s)
+
+
+static func has_line(s: Dictionary, name: String) -> bool:
+	return s.lines.has(name)
 
 
 ## Skills, research and card ranks as they are now, for the siege that is being fought. What a skill gives only at the start
@@ -285,7 +335,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	if s.over or (s.sk == skills and s.rs == research and s.ranks == ranks): return
 	var was: Dictionary = s.eff
 	var walls := _walls(s)
-	if not s.has("gave"): s.gave = J.mix([s.sk])
+	if s.gave == null: s.gave = J.mix([s.sk])
 	if not s.has("effBase"): s.effBase = Effects.fill_eff(chronicle)
 	s.sk = J.mix([skills])
 	s.rs = J.mix([research])
@@ -346,7 +396,7 @@ static func _walls(s: Dictionary) -> float:
 
 ## A card's rank in this siege (a form has its base card's).
 static func rank_in(s: Dictionary, name: String) -> float:
-	return s.get("ranks", {}).get(Evo.base(name), 1.0)
+	return s.ranks.get(Evo.base(name), 1.0)
 
 
 ## What a card does at its rank in this siege; empty for a card that nobody knows.
@@ -398,7 +448,7 @@ static func cost_of(s: Dictionary, c: Dictionary) -> float:
 		return 0.0
 	var base: float = J.nn(printed, 0.0)
 	var fx := fx_of(s, c.name)
-	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.get("spell0"):
+	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0:
 		return 0.0  # First Words (deed perk)
 	if Omens.on(s, "smith") and fx.get("k") == "equip":
 		return 0.0
@@ -492,7 +542,7 @@ static func draw_one(s: Dictionary):
 		return null
 	if not s.deck:
 		# the discard pile reshuffles once a wave: a draw engine can run through the deck, not around it forever
-		if not s.discard or s.get("shuffleWave") == s.wave:
+		if not s.discard or s.shuffleWave == s.wave:
 			return null
 		s.shuffleWave = s.wave
 		s.deck = shuffle(s, s.discard.map(func(c): return J.mix([c, { "disc": 0.0, "pow": 1.0 }])))
@@ -704,7 +754,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	c.disc = 0.0
 	c.erase("back")
 	s.plays += 1.0
-	if s.get("omen"): Omens.played(s, c.name)
+	if s.omen: Omens.played(s, c.name)
 	# resolve
 	if fx.k == "turret":
 		var meal := _devour(s, target, c.name, fx) if fx.get("devour") else {}
@@ -806,7 +856,7 @@ static func affinity_for(s: Dictionary, name: String) -> void:
 ## where the card goes.
 static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, pick := {}) -> void:
 	var el: String = Cards.element_of(c.name)
-	var first: bool = s.get("firstSpellW") != s.wave
+	var first: bool = s.firstSpellW != s.wave
 	var broken: bool = s.chain > 0.0 and chain_for(s, c.name) == 0.0
 	if not (broken and Heroes.keeps_chain(s)): s.chain = chain_for(s, c.name)  # an unrelated spell breaks the chain (other cards don't)
 	var linked: bool = s.chain >= 1.0
@@ -838,7 +888,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	cur_aim = null
 	cur_pick = {}
 	# spell base rule: the second related spell in a row draws a card (once a wave): combos extend themselves
-	if linked and s.get("chainDrawW") != s.wave:
+	if linked and s.chainDrawW != s.wave:
 		s.chainDrawW = s.wave
 		draw_one(s)
 	# spell base rule: the first spell cast each wave draws a card
@@ -870,10 +920,10 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 ## What casting a spell sets off: a Long Echo that waits for an aimed one, Full Circle, and Bell Ropes.
 static func _rung(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float, aim) -> void:
 	if fx.get("echoNext"): s.echoNext = fx.echoNext
-	elif s.get("echoNext", 0.0) and spell_aim(c.name) == "area":
+	elif s.echoNext and spell_aim(c.name) == "area":
 		var at = aim if aim != null else auto_aim(s, aim_radius(s, c.name))
 		if at != null:
-			for k in int(s.echoNext): J.dflt(s, "later", []).append({ "t": s.t + 5.0 * (k + 1.0), "name": c.name, "pow": pow_, "at": { "x": at.x, "y": at.y } })
+			for k in int(s.echoNext): s.later.append({ "t": s.t + 5.0 * (k + 1.0), "name": c.name, "pow": pow_, "at": { "x": at.x, "y": at.y } })
 			s.echoNext = 0.0
 	var mend := last_sum(s, "spellRepair")
 	if mend: repair(s, mend)
@@ -892,7 +942,7 @@ static func equip_has(s: Dictionary, equips: Array, key: String) -> bool:
 
 ## Spells that Long Echo repeats land when their time comes.
 static func _echoes(s: Dictionary) -> void:
-	if not s.get("later"): return
+	if not s.later: return
 	for it in s.later.filter(func(x): return x.t <= s.t):
 		s.later.erase(it)
 		var fx: Dictionary = fx_of(s, it.name)
@@ -902,7 +952,7 @@ static func _echoes(s: Dictionary) -> void:
 ## Standing Order: is the fortress being damaged now, or was it in the last 5 s?
 static func _alarm(s: Dictionary) -> void:
 	var now: float = s.fort.hp + s.fort.shield
-	if now < s.get("fortWas", now) - 0.01: s.alarmUntil = s.t + 5.0
+	if now < s.fortWas - 0.01: s.alarmUntil = s.t + 5.0
 	s.fortWas = now
 
 
@@ -1554,8 +1604,8 @@ static func set_element(s: Dictionary, el: String) -> void:
 		var keep: float = s.aff
 		s.aff = s.affOther
 		s.affOther = keep
-		var spent: float = s.get("spent", 0.0)
-		s.spent = s.get("spentOther", 0.0)
+		var spent: float = s.spent
+		s.spent = s.spentOther
 		s.spentOther = spent
 	else:
 		s.aff = floorf(s.aff * Frost.kept(s))
@@ -1956,7 +2006,7 @@ static func sprout(s: Dictionary, i: float) -> void:
 
 ## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n waves; it leaves the siege when it falls).
 static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
-	var name = s.get("lastLost")
+	var name = s.lastLost
 	var pad: float = free_pad(s)
 	if not name or pad < 0.0:
 		return
@@ -2119,7 +2169,7 @@ static func elite_due(s: Dictionary, w: float) -> bool:
 
 ## The plans rolled so far; an older save may know the next wave's only.
 static func _plans(s: Dictionary) -> Array:
-	return s.plans if s.get("plans") != null else ([s.plan] if s.get("plan") != null else [])
+	return s.plans if s.plans != null else ([s.plan] if s.plan != null else [])
 
 
 ## The next N.previewWaves waves' plans, rolled ahead (Traps arm in waves, so you plan them a few waves out).
@@ -2599,7 +2649,7 @@ static func gain_affinity(s: Dictionary, n: float) -> void:
 	var every: float = perk_every(s)
 	var before: float = floorf(Frost.earned(s) / every)
 	s.aff += n
-	if _moon(s): s.tide = s.get("tide", 0.0) + n
+	if _moon(s): s.tide += n
 	s.affMax = maxf(s.affMax, s.aff)
 	var perks: float = floorf(Frost.earned(s) / every) - before
 	for i in int(perks):
@@ -2654,7 +2704,7 @@ static func swell(s: Dictionary) -> void:
 	for h in s.hand: h.disc += 1.0
 	# under a Moonwheel a Cistern still pays once every 10 Affinity, so cards never pay for themselves
 	if not _moon(s): cistern_pay(s)
-	elif s.get("tide", 0.0) >= Num.N.swellEvery:
+	elif s.tide >= Num.N.swellEvery:
 		s.tide -= Num.N.swellEvery
 		cistern_pay(s)
 	for f in forts(s):
@@ -3328,7 +3378,7 @@ static func _kill_pays(s: Dictionary, e: Dictionary) -> void:
 	var sparks: float = kill_embers(s, e.wave, boss) * part
 	s.xp += xp
 	s.embers += sparks
-	var gains = s.get("wg", {}).get(J.k(e.wave))
+	var gains = s.wg.get(J.k(e.wave))
 	if gains != null:
 		gains.xp += xp
 		gains.sparks += sparks
@@ -3407,7 +3457,7 @@ static func spawn_wave(s: Dictionary) -> void:
 		# Coldharrow: some miners walk Roped, in threes
 		if s.realm == 3.0: rope = Coldharrow.rope_up(s, m, rope)
 		s.queue.append(m)
-	J.dflt(s, "wg", {})[J.k(w)] = { "xp": 0.0, "sparks": 0.0, "boss": boss_at(s.realm, w).name if fmod(w, 10.0) == 0.0 else "", "spoil": false }
+	s.wg[J.k(w)] = { "xp": 0.0, "sparks": 0.0, "boss": boss_at(s.realm, w).name if fmod(w, 10.0) == 0.0 else "", "spoil": false }
 	if fmod(w, 10.0) == 0.0: _spawn_boss(s, w)
 	if Omens.strolls(s, w):
 		var b := boss_at(s.realm, w + Omens.EARLY)
@@ -3504,7 +3554,7 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 		"blocked": false,
 		"soaked": false,
 	}
-	if s.get("omen"): Omens.harden(s, e)
+	if s.omen: Omens.harden(s, e)
 	return e
 
 
@@ -3588,7 +3638,7 @@ static func road_left(s: Dictionary) -> float:
 static func road_done(s: Dictionary) -> float:
 	if field_clear(s): return 1.0 if s.wave > 0.0 else 0.0
 	var all := 0.0
-	for k in s.get("road", {}): all += s.road[k]
+	for k in s.road: all += s.road[k]
 	return clampf(1.0 - road_left(s) / all, 0.0, 0.99) if all > 0.0 else 0.0
 
 
@@ -3639,7 +3689,7 @@ static func call_wave(s: Dictionary) -> bool:
 		Ledger.note(s.led, "low")
 	Ledger.note(s.led, "w")
 	Ledger.top(s.led, "mx:aff", s.aff)
-	if s.has("ahead"):  # what is left over of a head start's mana counts as Affinity, like all mana over the limit
+	if s.ahead != null:  # what is left over of a head start's mana counts as Affinity, like all mana over the limit
 		s.ahead.draws = 0.0
 		var over: float = maxf(0.0, s.mana - s.manaMax)
 		s.mana -= over
@@ -3647,8 +3697,7 @@ static func call_wave(s: Dictionary) -> bool:
 	var dare: bool = s.sp.dareOn and fmod(s.wave + 1.0, 10.0) != 0.0
 	s.sp.dareOn = false
 	if early:  # waves that are done leave the count when the next one comes
-		s.road = J.dflt(s, "road", {})
-		for k in s.road.keys(): if not s.get("wg", {}).has(k): s.road.erase(k)
+		for k in s.road.keys(): if not s.wg.has(k): s.road.erase(k)
 	else: s.road = {}
 	var before := road_left(s)
 	spawn_wave(s)
@@ -3660,7 +3709,7 @@ static func call_wave(s: Dictionary) -> bool:
 	s.chain = 0.0
 	s.ownHedge = null
 	s.gauge = null
-	if s.get("omen"): Omens.called(s)
+	if s.omen: Omens.called(s)
 	s.lasting = s.lasting.filter(func(l): return l.until >= s.wave)
 	s.fires = s.fires.filter(func(f): return f.w >= s.wave)
 	s.walk = s.walk.filter(func(w): return w.to >= s.wave and not (w.get("until") and w.until < s.t))
@@ -3729,7 +3778,7 @@ static func ahead_spoils(s: Dictionary, to: float) -> Array:
 
 ## A castle that skipped waves is still building: its Traps are ready at once.
 static func building_ahead(s: Dictionary) -> bool:
-	return s.has("ahead") and s.sp.calls == 0.0
+	return s.ahead != null and s.sp.calls == 0.0
 
 
 ## While it builds, each card played brings the next one from the deck that is not a spell: there is nothing to cast at yet.
@@ -3753,7 +3802,7 @@ static func ahead_draws(to: float) -> float:
 ## A cleared wave also pays for the next waves that were skipped. Gives what it paid.
 static func pay_ahead(s: Dictionary) -> Dictionary:
 	var out := { "xp": 0.0, "sparks": 0.0 }
-	if not s.has("ahead"): return out
+	if s.ahead == null: return out
 	for i in int(Num.N.aheadPays):
 		var w: float = s.ahead.paid + 1.0
 		if w >= s.ahead.to: break
@@ -3839,8 +3888,8 @@ static func step(s: Dictionary, dt = null) -> void:
 		var won: Array = s.sp.owed.pop_front()
 		var p = Spoils.offer_spoils(s, won[0], won[1])
 		if p != null: p.early = true
-	if s.get("wg") != null:
-		for k in J.keys(s.get("wg")):
+	if s.wg:
+		for k in J.keys(s.wg):
 			var w: float = J.num(k)
 			if not s.enemies.any(func(e): return not e.dead and e.wave == w) and not s.queue.any(func(e): return e.wave == w):
 				var g = s.wg.get(J.k(w))
@@ -4276,14 +4325,14 @@ static func step(s: Dictionary, dt = null) -> void:
 			fall_pad(s, i)
 	s.enemies = s.enemies.filter(func(e): return not e.dead)
 	Spoils.spoils_tick(s)
-	if s.get("cantFall"): s.fort.hp = maxf(1.0, s.fort.hp)  # testers only
+	if s.cantFall: s.fort.hp = maxf(1.0, s.fort.hp)  # testers only
 	if s.fort.hp <= 0.0 and not rise(s) and not Heroes.last_tide(s):
 		fall(s)
 
 
 ## Phoenix Rite rank 3: once a siege, when the fortress would fall, it casts itself from the deck or discard pile.
 static func rise(s: Dictionary) -> bool:
-	if s.get("risen"):
+	if s.risen:
 		return false
 	for pile in [s.deck, s.discard]:
 		var i: float = J.find_ix(pile, func(c): return fx_of(s, c.name).get("phoenix"))
@@ -4567,8 +4616,8 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 				a += lk * f_mult(s, f)  # Lookout Post
 			return a + q.get("watchPct", Num.N.watchPct) * f_mult(s, f) if q.get("watchFire") and RealmMap.gap(pad_at(s, i), pad_at(s, j), Num.N.laneWidth) <= q.get("watchReach", Num.N.monReach) else a
 		))
-	var alarm: float = 1.0 + (last_sum(s, "alarm") if s.get("alarmUntil", -1.0) > s.t else 0.0)
-	var horn: float = Landless.beat(s) * alarm * (s.get("hornRate", 1.5) if s.hornUntil > s.t else 1.0)
+	var alarm: float = 1.0 + (last_sum(s, "alarm") if s.alarmUntil > s.t else 0.0)
+	var horn: float = Landless.beat(s) * alarm * (s.hornRate if s.hornUntil > s.t else 1.0)
 	# skills: Iron Discipline and Deep Current (faster turrets), Tidecaller's Oath (weaker turrets); research: Siege Engines
 	var skill_rate: float = s.eff.towerRate * (1.5 if s.sk.get("Deep Current") and s.aff >= 20.0 else 1.0) * (1.5 if has_line(s, "Last Stand") and s.fort.hp < s.fort.max * 0.25 else 1.0)
 	var t48_ = heat_of(s)
@@ -4711,7 +4760,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 			extra_dmg *= s.eff.otherTowers
 	if s.sp.rallyUntil > s.t:
 		extra_dmg *= 1.5
-	if s.get("omen"): extra_dmg *= Omens.strength(s, int(i), tu)
+	if s.omen: extra_dmg *= Omens.strength(s, int(i), tu)
 	if c.get("moored", -1) == i: rate *= Heroes.MOORED
 	if s.lasting:
 		rate *= 1.0 + last_sum(s, "turretRate") + (last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)

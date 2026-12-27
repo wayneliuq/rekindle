@@ -250,7 +250,8 @@ static func jump(s: Dictionary, to: float) -> void:
 	for k in s.onceW: s.onceW[k] += by
 	s.wave = to - 1.0
 	s.aheadTo = 1.0  # neither the question where to start nor the one about Omens comes any more
-	for k in ["ahead", "askOmen"]: s.erase(k)
+	s.ahead = null
+	s.askOmen = false
 	s.plans = []
 	s.plan = null
 	Siege.refill_plans(s)

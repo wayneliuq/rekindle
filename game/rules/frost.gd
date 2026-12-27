@@ -44,7 +44,7 @@ static func might(s: Dictionary, e: Dictionary) -> float:
 
 
 static func _road(s: Dictionary, e: Dictionary) -> Dictionary:
-	return J.dflt(J.dflt(s, "roads", {}), J.k(e.get("path", 0.0)), { "from": null, "open": 0.0 })
+	return J.dflt(s.roads, J.k(e.get("path", 0.0)), { "from": null, "open": 0.0 })
 
 
 ## Can this enemy freeze now? A freeze that was paid for with Affinity doesn't wait for the road.
@@ -222,7 +222,7 @@ static func _front(s: Dictionary) -> Variant:
 
 ## Cold Snap: what spending water Affinity brings. The freeze waits for an enemy that can freeze.
 static func snap(s: Dictionary) -> void:
-	s.snaps = minf(SNAPS, s.get("snaps", 0.0) + 1.0)
+	s.snaps = minf(SNAPS, s.snaps + 1.0)
 	s.fx.append({ "e": "snap" })
 	Ledger.note(s.led, "snap")
 
@@ -230,7 +230,7 @@ static func snap(s: Dictionary) -> void:
 # ---------------- Affinity ----------------
 ## Affinity earned since you began on this element: what you hold and what you spent. The element's bonus counts this.
 static func earned(s: Dictionary) -> float:
-	return s.aff + s.get("spent", 0.0)
+	return s.aff + s.spent
 
 
 ## Spends Affinity, whatever it is for.
@@ -238,9 +238,9 @@ static func spend(s: Dictionary, n: float) -> void:
 	n = minf(n, s.aff)
 	if n <= 0.0: return
 	s.aff -= n
-	s.spent = s.get("spent", 0.0) + n
+	s.spent += n
 	s.spentAt = s.t
-	J.dflt(s, "spends", []).append({ "n": n, "t": s.t })
+	s.spends.append({ "n": n, "t": s.t })
 	for t in s.slots:
 		if t != null and Siege.fx_of(s, t.card.name).get("lode"): t.lode = t.get("lode", 0.0) + n
 	Ledger.note(s.led, "spent", n)
@@ -250,7 +250,7 @@ static func spend(s: Dictionary, n: float) -> void:
 
 ## Is there anything in this deck that spends Affinity? Then a tap on the Affinity ring holds it back.
 static func can_hold(s: Dictionary) -> bool:
-	if s.get("hold"): return true
+	if s.hold: return true
 	var all: Array = s.hand + s.deck + s.discard
 	for t in s.slots: if t != null: all = all + [t.card] + t.equips
 	for f in s.back: if f != null: all = all + [f.card] + f.get("gear", [])
@@ -259,7 +259,7 @@ static func can_hold(s: Dictionary) -> bool:
 
 ## Delve: spends n Affinity if you have it and don't hold it.
 static func delve(s: Dictionary, n: float) -> bool:
-	if s.get("hold") or s.aff < n: return false
+	if s.hold or s.aff < n: return false
 	spend(s, n)
 	Ledger.note(s.led, "delve")
 	return true
@@ -307,7 +307,7 @@ static func kept(s: Dictionary) -> float:
 
 ## Company Store: the Affinity that pays for one missing mana, or 0 without a store.
 static func store(s: Dictionary) -> float:
-	if s.get("hold"): return 0.0
+	if s.hold: return 0.0
 	var best := 0.0
 	for p in Siege.forts(s):
 		var rate = Siege.fx_of(s, p[0].card.name).get("store")
@@ -331,14 +331,14 @@ static func strong(s: Dictionary) -> float:
 		var fx = Siege.fx_of(s, p[0].card.name)
 		if not fx.get("strong") or not Siege.trap_on(p[0]): continue
 		var aff: float = s.aff
-		if fx.get("strongS"): for x in s.get("spends", []): if s.t - x.t < fx.strongS: aff += x.n
+		if fx.get("strongS"): for x in s.spends: if s.t - x.t < fx.strongS: aff += x.n
 		sum += fx.strong * aff * Siege.f_mult(s, p[0])
 	return sum
 
 
 ## Pressure Valve: how much faster this equip makes its turret or Trap now.
 static func valve(s: Dictionary, q: Dictionary) -> float:
-	return q.valve if q.get("valve") and s.t - s.get("spentAt", -99.0) < q.valveS else 0.0
+	return q.valve if q.get("valve") and s.t - s.spentAt < q.valveS else 0.0
 
 
 # ---------------- turrets ----------------
@@ -390,18 +390,18 @@ static func tick(s: Dictionary, dt: float) -> void:
 		if e.dead or e.get("iceHeld") == null or frozen(s, e): continue
 		s.fx.append({ "e": "thaw", "id": e.id })
 		_break(s, e)
-	for k in s.get("roads", {}):
+	for k in s.roads:
 		var road: Dictionary = s.roads[k]
 		if road.from != null and not s.enemies.any(func(e): return not e.dead and frozen(s, e) and J.k(e.get("path", 0.0)) == k):
 			road.from = null
 			road.open = s.t + OPEN
-	if s.get("spends"): s.spends = s.spends.filter(func(x): return s.t - x.t < 20.0)
+	if s.spends: s.spends = s.spends.filter(func(x): return s.t - x.t < 20.0)
 	var foes := Siege.live(s)
 	if foes.is_empty(): return
-	if s.get("snaps", 0.0) > 0.0 and not foes.any(func(e): return frozen(s, e)):
+	if s.snaps > 0.0 and not foes.any(func(e): return frozen(s, e)):
 		var e = _front(s)
 		if e != null and freeze(s, e, SNAP): s.snaps -= 1.0
-	if s.get("midIce") != s.wave and Siege.last_sum(s, "midIce"):
+	if s.midIce != s.wave and Siege.last_sum(s, "midIce"):
 		for e in foes:
 			if e.y <= Num.N.lane / 2.0 and e.wave == s.wave and freeze(s, e):
 				s.midIce = s.wave

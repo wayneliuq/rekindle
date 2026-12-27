@@ -1373,7 +1373,7 @@ func card_moves() -> void:
 	s.discard.append_array(s.deck)
 	s.deck = []
 	s.hand = []
-	s.erase("shuffleWave")
+	s.shuffleWave = -1.0
 	m.start(s)
 	var many: int = s.discard.size()
 	Siege.draw_one(s)
@@ -1381,7 +1381,7 @@ func card_moves() -> void:
 	land.call()
 	s.discard = s.deck
 	s.deck = []
-	s.erase("shuffleWave")
+	s.shuffleWave = -1.0
 	m.start(s)
 	var gone: float = s.hand[0].uid
 	Siege.salvage(s, 0)

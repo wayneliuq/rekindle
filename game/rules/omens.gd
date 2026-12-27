@@ -56,7 +56,7 @@ const TALL := 1.7  ## how big the hero is drawn; twice as tall would hide the ro
 
 
 static func on(s: Dictionary, id: String) -> bool:
-	return s.get("omen") == id
+	return s.omen == id
 
 
 static func begin(s: Dictionary, id: String, from := 1.0) -> void:
@@ -85,12 +85,12 @@ static func harden(s: Dictionary, e: Dictionary) -> void:
 
 ## Times the XP of a kill.
 static func worth(s: Dictionary) -> float:
-	return LEARNED if s.get("omen") else 1.0
+	return LEARNED if s.omen else 1.0
 
 
 ## Times the damage of the turret on this pad.
 static func strength(s: Dictionary, i: int, t: Dictionary) -> float:
-	match s.get("omen"):
+	match s.omen:
 		"toy": return TOY if toy(s) == i else SULK
 		"twins": return SHARED
 		"smith": return BARE if t.equips.is_empty() else 1.0
@@ -431,7 +431,7 @@ static func called(s: Dictionary) -> void:
 
 ## The counter beside the Omen: how long until it does something, "" if there is nothing to count.
 static func count(s: Dictionary) -> String:
-	match s.get("omen"):
+	match s.omen:
 		"payday": return J.s(calls_to(s, PAY_EVERY))
 		"chairs": return J.s(calls_to(s, CHAIRS_EVERY))
 		"sneak": return J.s(fposmod(EARLY - s.wave - 1.0, 10.0) + 1.0)
@@ -441,7 +441,7 @@ static func count(s: Dictionary) -> String:
 
 ## What it does next, for its page.
 static func next(s: Dictionary) -> String:
-	match s.get("omen"):
+	match s.omen:
 		"payday":
 			var n := calls_to(s, PAY_EVERY)
 			return "+%s mana %s" % [J.s((Num.N.manaPerWave + s.eff.manaPerWave) * PAY_EVERY + TIP), _when(n)]
