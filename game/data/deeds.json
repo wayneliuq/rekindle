@@ -70,6 +70,7 @@
  },
  {
   "id": "skip",
+  "later": true,
   "group": "Siege",
   "name": "Small Fry",
   "text": "Skip {n} waves by clearing waves fast.",
@@ -1285,6 +1286,7 @@
  },
  {
   "id": "birdwatch",
+  "later": true,
   "group": "Siege",
   "name": "Birdwatcher",
   "text": "Catch {n} Omen birds.",
@@ -1308,8 +1310,7 @@
     "look": "raven"
    }
   ],
-  "flavour": "The raven only lands for those who are watching.",
-  "needs": "open:birds"
+  "flavour": "The raven only lands for those who are watching."
  },
  {
   "id": "lean",
