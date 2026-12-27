@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: Send a new build for testers (with the tester menu, never for the App Store), send one for the App Store (without), or only ask Apple about the last ones or about what testers wrote
+        description: Send a new build for testers (with the tester menu, never for the App Store), send one for the App Store (without), only ask Apple about the last ones or about what testers wrote, or make the full game purchase
         type: choice
-        options: [send, store, status, feedback]
+        options: [send, store, status, feedback, purchase]
       reader:
         description: For feedback, the public key that locks it (a PEM file in base64)
 permissions:
