@@ -15,6 +15,7 @@ func go() -> void:
 	firing()
 	thrown()
 	landing()
+	await explodes()
 	hero_turns()
 	hero_throws()
 	foes_turn()
@@ -348,6 +349,35 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 		var m = f.foes.seen.get(e.id)
 		if m and absf(m.owed) > 1e-3 and not f.shots.list.any(func(x): return FieldShots.bound(x, e.id)):
 			early.append("%s: %.1f damage never shown" % [name, m.owed])
+
+
+## Whoever is killed flies apart, with the number of the last blow, and that is over soon at every speed.
+func explodes() -> void:
+	var f: Field = play.field
+	var was: Dictionary = f.s
+	for faster in [1.0, 4.0]:
+		var s := siege()
+		var foes := crowd(s, [{ "y": 40.0, "x": 0.5 }, { "y": 50.0, "x": 0.5 }])
+		f.start(s)
+		f.running = true
+		var foe: Dictionary = foes[0]
+		for i in 1000:  # until its picture is loaded and it has been drawn
+			f.tick(faster / 60.0, 1.0 / 60.0)
+			if f.foes.seen.get(foe.id, {}).has("look"): break
+			OS.delay_msec(5)
+			await wait(1)
+		s.fx.clear()
+		Hurt.damage(s, foe, foe.max * 2.0)
+		for ev in s.fx: f.eat(ev)
+		s.fx.clear()
+		f.tick(faster / 60.0, 1.0 / 60.0)
+		ok("at x%d a killed enemy flies apart" % faster, f.bursts.list.size() == 1 and not f.bursts.list[0].parts.is_empty())
+		ok("at x%d the last blow has its number" % faster, f.effects.marks.any(func(m): return m.kind == "num" and m.last))
+		for i in 24: f.tick(faster / 60.0, 1.0 / 60.0)
+		ok("at x%d that number can be read for 0.4 seconds" % faster, f.effects.marks.any(func(m): return m.kind == "num"))
+		for i in 30: f.tick(faster / 60.0, 1.0 / 60.0)
+		ok("at x%d nothing is left of it after 0.9 seconds" % faster, f.bursts.list.is_empty())
+	f.start(was)
 
 
 func slide(by: float) -> void:

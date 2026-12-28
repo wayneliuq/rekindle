@@ -18,7 +18,7 @@ const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 var s: Dictionary:
 	set(v):
 		s = v
-		for part in [foes, shots, pads, hero, effects]: part.s = v
+		for part in [foes, shots, pads, hero, effects, bursts]: part.s = v
 var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
@@ -29,12 +29,14 @@ var focus: Array = []  ## pads a Fuse card can take
 var running := true
 var chosen := false  ## the hero is selected
 var now := 0.0  ## battle time
+var pace := 1.0  ## how many times faster than the clock on the wall the battle runs
 
 var foes := FieldFoes.new(self)
 var shots := FieldShots.new(self)
 var pads := FieldPads.new(self)
 var hero := FieldHero.new(self)
 var effects := FieldEffects.new(self)
+var bursts := FieldBursts.new(self)
 
 var under := Node2D.new()  ## what lies flat on the ground
 var units := Node2D.new()  ## what stands on it, the furthest first
@@ -91,7 +93,7 @@ func start(siege: Dictionary) -> void:
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
-	for part in [foes, shots, pads, hero, effects]: part.start()
+	for part in [foes, shots, pads, hero, effects, bursts]: part.start()
 
 
 # ---------------- places ----------------
@@ -212,6 +214,7 @@ func reach(r: float) -> Vector2:
 func tick(dt: float, real: float) -> void:
 	if s.is_empty(): return
 	now += dt
+	if dt > 0.0: pace = dt / maxf(real, 0.001)
 	_world.scale = Vector2.ONE * k
 	_world.position = effects.quake(real) + Vector2(left, top)
 	foes.tick(dt)
@@ -220,6 +223,8 @@ func tick(dt: float, real: float) -> void:
 	shots.tick(dt)
 	foes.fall()
 	effects.tick(dt, real)
+	bursts.tick(real)
+	drops.tick(dt if running else real)
 	pads.count(dt)
 	for n in [under, units, air, over]: n.queue_redraw()
 
@@ -474,6 +479,7 @@ func _draw_air() -> void:
 	hero.draw_wisp()
 	effects.draw_rains()
 	shots.draw()
+	bursts.draw()
 	effects.draw()
 	if aim and Fx.target_kind(aim.name) == "none": _draw_aim()
 

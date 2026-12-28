@@ -7,6 +7,9 @@ const WIDE := 1.25  ## the lanes of small enemies reach further to the road's ed
 const TURN := 2.6  ## how fast an enemy turns, in radians per second
 const BACK := 0.2  ## further back than this in one step: something pushed it
 const DASH := 3.0  ## the same forwards
+const FLASHES := 0.34  ## seconds between two flashes of one enemy, however often it is hit
+const FLINCH := 0.12  ## the same for leaning away from a blow
+const MARKS := 70  ## with more rings, puffs and numbers on the map than this, no more numbers
 
 var seen := {}  ## enemy id -> where it is drawn, its heading, its flash and the damage number collecting on it
 var _boss_art = null  ## the bosses whose pictures are loaded
@@ -27,7 +30,7 @@ func tick(dt: float) -> void:
 		var at := place_of(m.e, m.y)
 		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
 		_stride(m.e, m, at, dt)
-		m.flash = maxf(0.0, m.flash - dt * 5.0)
+		_calms(m, dt)
 		here[id] = m
 	seen = here
 
@@ -36,7 +39,10 @@ func tick(dt: float) -> void:
 func hurt(ev: Dictionary) -> void:
 	var m = seen.get(ev.get("id"))
 	if m == null: return
-	m.flash = 1.0
+	if m.lit > FLASHES:
+		m.lit = 0.0
+		m.flash = 1.0
+	if m.struck > FLINCH: m.struck = 0.0
 	m.sum += ev.dmg
 	m.crit = m.crit or J.t(ev.get("crit"))
 	if m.sum_t <= 0.0: m.sum_t = 0.45
@@ -47,6 +53,7 @@ func fall() -> void:
 	for id in seen.keys():
 		var m: Dictionary = seen[id]
 		if not m.has("kill") or f.shots.list.any(func(x): return FieldShots.bound(x, id)): continue
+		_tell_sum(m.e, m, true)
 		f.effects.happen(m.kill)
 		seen.erase(id)
 
@@ -59,7 +66,8 @@ func _move(e: Dictionary, dt: float) -> Dictionary:
 	if m == null:
 		Art.warm(Art.foe(e, s.realm))  # all its directions, before the first bend
 		m = { "y": y, "now": y, "push": {}, "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "owed": 0.0, "v": 0.0,
-			"on": {}, "held": {}, "from": _parent(e), "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at }
+			"on": {}, "held": {}, "from": _parent(e), "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at,
+			"lit": 9.0, "struck": 9.0 }
 	m.e = e
 	var move: Vector2 = (at - m.was) * (-1.0 if Omens.cold(s) else 1.0)
 	m.was = m.was.lerp(at, minf(1.0, dt * 6.0))
@@ -67,7 +75,7 @@ func _move(e: Dictionary, dt: float) -> Dictionary:
 	m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
 	if not m.push: _turn(e, m, move, dt)
 	_stride(e, m, at, dt)
-	m.flash = maxf(0.0, m.flash - dt * 5.0)
+	_calms(m, dt)
 	if m.sum_t > 0.0:
 		m.sum_t -= dt
 		if m.sum_t <= 0.0: _tell_sum(e, m)
@@ -130,9 +138,10 @@ func standing() -> Array:
 
 
 ## The damage that came in over a moment, as one number.
-func _tell_sum(e: Dictionary, m: Dictionary) -> void:
-	if Prefs.v.numbers and m.sum >= maxf(1.0, e.max * 0.02): f.effects.marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36),
-		"text": Look.short(m.sum), "c": Look.GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.8 })
+func _tell_sum(e: Dictionary, m: Dictionary, last := false) -> void:
+	if Prefs.v.numbers and m.sum >= maxf(1.0, e.max * 0.02) and f.effects.marks.size() < MARKS:
+		f.effects.marks.append({ "kind": "num", "at": m.at + Vector2(randf_range(-5, 5), -36), "text": Look.short(m.sum),
+			"c": Look.GOLD if m.crit else Look.PAPER, "t": 0.0, "life": 0.7, "last": last })
 	m.sum = 0.0
 	m.crit = false
 
@@ -200,7 +209,7 @@ func _slide(e: Dictionary, m: Dictionary, dt: float) -> float:
 			_splash_at(m.at, 5)
 		else:
 			m.y = lerpf(m.push.from, e.y, 1.0 - pow(1.0 - t, 2.6))
-			if dt > 0.0 and m.push.back: _splash_at(m.at, 2)
+			if dt > 0.0 and m.push.back: _splash_at(m.at, Drops.many(120.0, dt))
 			return m.y
 	m.y = float(e.y)
 	return m.y
@@ -252,8 +261,10 @@ func draw(e: Dictionary, m: Dictionary) -> void:
 	if e.get("elite"): tint = Color(1.25, 1.02, 0.7)
 	var ice: bool = m.on.ice
 	if ice: tint = Color(0.62, 0.86, 1.25)
-	tint = tint * (1.0 + m.flash * FieldEffects.bright(0.8))
+	var plain := tint
+	tint = tint * (1.0 + m.flash * FieldEffects.bright(1.0 if Lane.big(e) else 2.4))
 	tint.a = clampf((100.0 - e.y) / 4.0, 0.0, 1.0)
+	m.look = { "piece": piece, "frame": frame, "k": big, "tint": Color(plain, tint.a) }
 	if e.get("elite"): f.oval(f.units, m.at, Vector2(13, 8), Color(Look.GOLD, 0.22))
 	if m.on.drag: f.oval(f.units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
 	var on: Dictionary = m.on
@@ -274,9 +285,24 @@ func draw(e: Dictionary, m: Dictionary) -> void:
 	elif on.lies:  # on its back, and up again at the end
 		var lies := clampf((e.downUntil - s.t) * 4.0, 0.0, 1.0) * clampf((s.t - e.downUntil + Omens.LIE) * 6.0, 0.0, 1.0)
 		f.stand(f.units, piece, frame, m.at, big, tint.lerp(Color(0.5, 0.55, 0.65, tint.a), lies), Vector2(1.45 * lies * (1.0 if int(e.id) % 2 else -1.0), 0.0))
-	else: f.stand(f.units, piece, frame, m.at, big, tint)
+	else: f.stand(f.units, piece, frame, m.at, big, tint, Vector2.ZERO if deep else Vector2(_flinch(e, m), 0.0))
 	if deep or e.get("gone") or on.lies: return
 	_draw_states(e, m, tall / 24.0 * big, size)
+
+
+## A flash and a lean fade on the clock on the wall.
+func _calms(m: Dictionary, dt: float) -> void:
+	var real := dt / f.pace
+	m.flash = maxf(0.0, m.flash - real * 8.0)
+	m.lit += real
+	m.struck += real
+
+
+## How far an enemy leans away from the last blow: back at once, then upright again with a small swing. Bosses hardly move.
+func _flinch(e: Dictionary, m: Dictionary) -> float:
+	if Prefs.v.calm or m.struck > 0.5: return 0.0
+	var side: float = clampf(m.get("blow", Vector2.ZERO).x * 2.0, -1.0, 1.0)
+	return side * (0.07 if Lane.big(e) else 0.3) * exp(-m.struck * 9.0) * cos(m.struck * 20.0)
 
 
 ## What is on an enemy, around it. `size` is how large that is; ice covers all of it.
