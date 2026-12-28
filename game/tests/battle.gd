@@ -39,16 +39,6 @@ func words() -> void:
 			least = mini(least, fit.size)
 			if fit.has("over"): over.append(name)
 	ok("every card's text fits on it (smallest letters %d) %s" % [least, over], over.is_empty() and least >= 25)
-	s.ranks = {}
-	over = []
-	var all: Array = Cards.CARD.keys().filter(func(n): return not Evo.is_form(n) and Fusion._can(s, n))
-	for i in all.size():
-		for k in range(i % 31, all.size(), 31):
-			if not Fused.fits(Fx.of(s, all[i]), Fx.of(s, all[k])): continue
-			var name := Fused.joined(all[i], all[k], "Welding Rig")
-			Fx.of(s, name)
-			if CardFace.words_fit(Words.now_text(s, name), 900.0 / CardFace.WHOLE.x).has("over"): over.append(Cards.shown(name))
-	ok("and so does a fused card's %s" % [over], over.is_empty())
 
 
 ## Every map has a height picture that fits it, so what stands on a road is hidden by the bank in front of it.

@@ -6,11 +6,16 @@ class_name Turrets
 static func tower_ctx(s: Dictionary) -> Dictionary:
 	var names := {}
 	var equips := {}
+	var roots := []  # The World Root: what each gives the other turrets
 	for t in s.slots:
 		if t == null: continue
 		names[Evo.base(t.card.name)] = true
+		var share = Fx.of(s, t.card.name).get("share")
+		if share: roots.append([t.uid, share * (Fx.gm(t.get("grow", 0.0)) - 1.0)])
 		for q in t.equips: equips[q.name] = true
 	var banner := 0.0
+	var all: float = s.green  # First Green, The Undying Forge, The Elder Grove
+	var quick := 1.0  # High Tide Shrine
 	var rich := 0.0  # Mother Oak: damage for each wave of growth
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
@@ -18,14 +23,16 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 		var fx := Fx.of(s, f.card.name)
 		banner += Reach.fort_hits(s, f).banner * (names.size() + (equips.size() if fx.get("bannerEquips") else 0))
 		rich += fx.get("rich", 0.0) * Fx.f_mult(s, f)
+		all += fx.get("allDmg", 0.0) * Fx.f_mult(s, f)
+		quick += fx.get("allRate", 0.0) * Fx.f_mult(s, f)
 	var heat := Board.heat_of(s)
 	var alarm: float = 1.0 + (Fx.last_sum(s, "alarm") if s.alarmUntil > s.t else 0.0)
 	var rush: float = 1.5 if s.sk.get("Deep Current") and s.aff >= 20.0 else 1.0
 	var stand: float = 1.5 if Fx.has_line(s, "Last Stand") and s.fort.hp < s.fort.max * 0.25 else 1.0
 	return {
-		"banner": banner, "rich": rich, "heatGain": heat.heatGain, "overheat": heat.overheat,
+		"banner": banner, "rich": rich, "all": all, "roots": roots, "heatGain": heat.heatGain, "overheat": heat.overheat,
 		"horn": Landless.beat(s) * alarm * (s.hornRate if s.hornUntil > s.t else 1.0),
-		"skillRate": s.eff.towerRate * rush * stand,
+		"skillRate": s.eff.towerRate * rush * stand * quick,
 		"moored": HeroFights.moored(s), "strong": Frost.strong(s),
 	}
 
@@ -48,7 +55,7 @@ static func watch_x(s: Dictionary, pad: float) -> float:
 ## A turret's numbers before the enemy it hits: damage of a shot, shots a second, statuses, equips and Neighbours. Null where no
 ## turret stands. `c` is tower_ctx(), for whoever asks for many.
 static func tower_calc(s: Dictionary, i: float, c = null):
-	var tu = Lane.turret_at(s, i)
+	var tu = J.at(s.slots, i)
 	if tu == null: return null
 	var fx := Fx.of(s, tu.card.name)
 	if fx.get("k") != "turret": return null
@@ -60,7 +67,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 		"on": Fx.pow_on(fx.get("on", {}), tu.card.get("pow", 1.0)).duplicate(),
 		"vsDrag": 0.0, "vsSoak": 0.0, "vsThorn": fx.get("vsThorned", 0.0), "vsBurn": 0.0,
 		"critEvery": 0.0, "critMult": 2.0, "undertowFirst": 0.0,
-		"noOverheat": false, "heatFast": 1.0, "heatTop": 1.0,
+		"noOverheat": fx.get("noOverheat", false), "heatFast": 1.0, "heatTop": 1.0,
 	}
 	var worn: float = (1.0 if tu.equips else s.eff.bareTowerDmg) * (1.0 + _wear(s, i, k))
 	if Cards.has_el(tu.card.name, "Water"): _high_water(s, k)
@@ -150,6 +157,8 @@ static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	if tu.get("snowed", -1.0) > s.t: k.rate *= Coldharrow.SNOWED
 	if c.strong: x *= 1.0 + c.strong
 	if k.fx.get("lode"): x *= 1.0 + k.fx.lode * tu.get("lode", 0.0)
+	if c.all: x *= 1.0 + c.all
+	for r in c.roots: if r[0] != tu.uid: x *= 1.0 + r[1]
 	if c.rich: x *= 1.0 + c.rich * tu.get("grow", 0.0)
 	return x
 

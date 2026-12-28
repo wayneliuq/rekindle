@@ -380,7 +380,7 @@ static func heat_wave(s: Dictionary) -> void:
 		return
 	var t: Dictionary = s.slots[best]
 	Piles.to_pile(Board.lift(s, best), s.hand)
-	s.fx.append({ "e": "say", "title": "Heat Wave", "text": Cards.shown(t.card.name) + " and its equips are back in your hand." })
+	s.fx.append({ "e": "say", "title": "Heat Wave", "text": t.card.name + " and its equips are back in your hand." })
 
 
 ## A boss goes under the road for 4 s, every 15 s.
@@ -401,4 +401,4 @@ static func _crows(s: Dictionary) -> void:
 	best.grow = maxf(0.0, best.grow - 3.0)
 	Board.rehp(s, best)
 	Ledger.note(s.led, "f:crows")
-	s.fx.append({ "e": "say", "title": "The Tattered Man", "text": "Crows take 3 waves of growth from " + Cards.shown(best.card.name) + "." })
+	s.fx.append({ "e": "say", "title": "The Tattered Man", "text": "Crows take 3 waves of growth from " + best.card.name + "." })

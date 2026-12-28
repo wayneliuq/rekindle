@@ -41,7 +41,7 @@ func say(text: String, where: String) -> void:
 	read += 1
 	ok("%s says \"it\": %s" % [where, text], _it.search(text) == null)
 	if " " in text: ok("%s: a Trap is \"active\" or \"inactive\": %s" % [where, text], _trap.search(text) == null)  # one word alone is a name in the code
-	ok("%s joins words with a dot: %s" % [where, text], not text.contains("·") or text == Fused.BY)  # that one joins the names of fused cards in a save
+	ok("%s joins words with a dot: %s" % [where, text], not text.contains("·") or text == SiegeSave.BY)  # that one joined the names of fused cards in old saves
 
 
 func look(x: Variant, where: String) -> void:

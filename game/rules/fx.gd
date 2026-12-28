@@ -1,5 +1,5 @@
 class_name Fx
-## What a card is and does in this siege: its numbers after rank, fusion and research, and the bonuses that many places ask for.
+## What a card is and does in this siege: its numbers after rank and research, and the bonuses that many places ask for.
 
 const RESIST := ["", "Water", "Fire", ""]  ## the element each realm resists, mainly on bosses
 const REALM_LEN := 100.0
@@ -31,7 +31,7 @@ static func of(s: Dictionary, name: String) -> Dictionary:
 		_known = {}
 	var fx = _known.get(name)
 	if fx == null:
-		fx = Fused.define(name, s.ranks) if Fused.is_fused(name) else J.nn(Cards.ranked_fx(name, rank_in(s, name)), {})
+		fx = J.nn(Cards.ranked_fx(name, rank_in(s, name)), {})
 		_known[name] = fx
 	return Frost.stocked(s, fx) if fx.get("stock") else fx
 
@@ -45,7 +45,7 @@ static func card_pow(s: Dictionary, name: String) -> float:
 	return power * Spoils.TEMPER if s.sp.tempered.has(own) else power
 
 
-## The power a card was played with beyond its own (Stoke, Blaze, Ripen, Smelt): its built-in parts get it too.
+## The power a card was played with beyond its own (Stoke, Blaze, Ripen).
 static func extra(s: Dictionary, c: Dictionary) -> float:
 	return c.get("pow", 1.0) / card_pow(s, c.name)
 
@@ -76,11 +76,6 @@ static func target_kind(name: String) -> String:
 ## A Monument stands beside the path, a Trap on it; turrets go anywhere.
 static func is_monument(s: Dictionary, name: String) -> bool:
 	return of(s, name).get("monument", false)
-
-
-## Is there a Trap in this card? A fused one has two parts to look at.
-static func has_trap(s: Dictionary, name: String) -> bool:
-	return Cards.CARD[name].get("fused", [name]).any(func(n): return of(s, n).k == "fort" and not is_monument(s, n))
 
 
 static func is_part(s: Dictionary, c: Dictionary) -> bool:
@@ -138,16 +133,14 @@ static func pow_on(on: Dictionary, pow_: float) -> Dictionary:
 	return out
 
 
-## Walls are rubble across the road: unbreakable, enemies climb over them slowly and get hurt. A fused one is what leads it.
+## Walls are rubble across the road: unbreakable, enemies climb over them slowly and get hurt.
 static func is_wall(name: String) -> bool:
-	return Fused.led_by(name, WALLS)
+	return WALLS.has(name)
 
 
-## Turrets of low Threat: enemies turn to others first. Two turrets fused have to be low both.
+## Turrets of low Threat: enemies turn to others first. 
 static func is_low(name: String) -> bool:
-	if not Fused.led_by(name, LOW): return false
-	var parts = Cards.CARD[name].get("fused")
-	return parts == null or LOW.has(parts[1]) or Cards.CARD[name].type != "Turret" or Cards.CARD[parts[1]].type != "Turret"
+	return LOW.has(name)
 
 
 ## A Trap is working (face-up; old saves always are).

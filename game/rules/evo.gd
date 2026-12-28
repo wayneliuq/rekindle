@@ -276,6 +276,43 @@ const FORMS := {
 	"Company Store": [
 		{ "name": "The Iron Ledger", "say": "You pay a quarter less Affinity.", "mul": { "store": 0.75 } },
 		{ "name": "Debt of Souls", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+	# ---------------- what fusion makes ----------------
+	"Confluence": [
+		{ "name": "Torrentlord", "say": "60% more damage.", "mul": { "dmg": 1.6 } },
+		{ "name": "The Thousand Rivers", "say": "Shots Pierce all.", "set": { "pierce": 99.0 } }],
+	"Twinfire Tower": [
+		{ "name": "Hell's Own Twins", "say": "Fires twice as fast, for 25% less damage.", "mul": { "sps": 2.0, "dmg": 0.75 } },
+		{ "name": "Crown of Cinders", "say": "Shots have a 70% bigger Splash.", "set": { "hit": "bigsplash" } }],
+	"Twin Oak": [
+		{ "name": "Thornfather", "say": "Each shot hits 3 enemies, for 30% less damage.", "set": { "hit": "multi", "multi": 3.0 }, "mul": { "dmg": 0.7 } },
+		{ "name": "Ironwood Titan", "say": "60% more damage.", "mul": { "dmg": 1.6 } }],
+	"The Undertide": [
+		{ "name": "The Devouring Sea", "say": "60% more damage.", "mul": { "spikes": 1.6 } },
+		{ "name": "Grip of the Deep", "say": "Also inflicts Stun 1.5s.", "set": { "evoOn": { "stun": 3.0 } } }],
+	"The Crucible": [
+		{ "name": "Heart of the Volcano", "say": "60% more damage.", "set": { "evoDps": 1.6 } },
+		{ "name": "Godforge", "say": "Enemies in range also get Drag 3.", "set": { "evoOn": { "drag": 3.0 } } }],
+	"The Deep Thicket": [
+		{ "name": "The Hungering Wild", "say": "60% more damage.", "set": { "evoDps": 1.6 } },
+		{ "name": "Maze of the Lost", "say": "Enemies in range also get Drag 4.", "set": { "evoOn": { "drag": 4.0 } } }],
+	"High Tide Shrine": [
+		{ "name": "Throne of the Sea God", "say": "Your turrets attack 50% faster still.", "mul": { "allRate": 1.5 } },
+		{ "name": "Oracle of the Drowned", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+	"The Undying Forge": [
+		{ "name": "Forge of the Titans", "say": "The damage bonus is 50% bigger.", "mul": { "allDmg": 1.5 } },
+		{ "name": "Ember Eternal", "say": "Each wave: +2 ◆ more.", "add": { "evoMana": 2.0 } }],
+	"The Elder Grove": [
+		{ "name": "The First Forest", "say": "The damage bonus is 50% bigger.", "mul": { "allDmg": 1.5 } },
+		{ "name": "Court of the Old Ones", "say": "Each wave, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } }],
+	"The Drowned King": [
+		{ "name": "Lord of the Riptide", "say": "Pulls every enemy back every 6s.", "set": { "tide": 6.0 } },
+		{ "name": "The Abyss Crowned", "say": "70% more damage.", "mul": { "dmg": 1.7 } }],
+	"The Second Sun": [
+		{ "name": "Dawn of the End", "say": "Shots have a 70% bigger Splash.", "set": { "hit": "bigsplash" } },
+		{ "name": "The Sun That Hates", "say": "Shots inflict Burn 5.", "set": { "on": { "burn": 5.0 } } }],
+	"The World Root": [
+		{ "name": "Mother of Forests", "say": "Your other turrets get all of its growth bonus.", "set": { "share": 1.0 } },
+		{ "name": "Strangler of Kings", "say": "Shots inflict Thorns 4.", "set": { "on": { "thorns": 4.0 } } }],
 }
 
 ## What a number is when the card's effect leaves it out.
@@ -319,7 +356,7 @@ static func is_form(name: String) -> bool:
 	return _base.has(name)
 
 
-## The two forms a card can take, or none (Seeds, fused cards, equips and spells).
+## The two forms a card can take, or none (Seeds, equips and spells).
 static func forms(name: String) -> Array:
 	return FORMS.get(name, [])
 

@@ -9,13 +9,13 @@ static func show(play: Control, i: int) -> void:
 	var imbued = Imbue.on(on)
 	var name: String = on.card.name
 	sheet.page(true, false, 0.35)
-	sheet.head(("Imbued " if imbued != null else "") + Cards.shown(name) + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
+	sheet.head(("Imbued " if imbued != null else "") + name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
 	sheet.totals(_facts(s, i, on))
-	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(imbued, on.card if Fused.is_fused(name) else {})), 40), 40, Look.PAPER, play.keyword)
+	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(imbued, {})), 40), 40, Look.PAPER, play.keyword)
 	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)
 	sheet.add(_cards(play, on))
 	if Evo.ready(on): sheet.act(Look.button("Evolve", evolve.bind(play, i), true))
-	else: sheet.say("Play another %s here for level %s." % [Cards.shown(J.orr(on.card.get("sprout"), name)), J.s(on.lvl + 1.0)], 34, Look.DIM)
+	else: sheet.say("Play another %s here for level %s." % [J.orr(on.card.get("sprout"), name), J.s(on.lvl + 1.0)], 34, Look.DIM)
 
 
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
@@ -33,8 +33,7 @@ static func _cards(play: Control, on: Dictionary) -> HFlowContainer:
 	var cards := []  # one of each kind, and how many
 	var count := []
 	for c in J.cat([[on.card], on.copies, J.nn(on.get("equips"), J.arr(on.get("gear")))]):
-		var one := { "name": J.orr(c.get("sprout"), c.name) }
-		for k in ["imb", "fpow", "deep"]: if c.get(k): one[k] = c[k]
+		var one := J.mix([{ "name": J.orr(c.get("sprout"), c.name) }, { "imb": c.imb, "fpow": c.fpow } if c.get("imb") else {}])
 		if cards.has(one): count[cards.find(one)] += 1
 		else:
 			cards.append(one)
@@ -69,7 +68,7 @@ static func evolve(play: Control, i: int) -> void:
 	var sheet: Sheet = play.sheet
 	play.field.picked = i
 	sheet.page(false, false, 0.45)
-	sheet.head("%s evolves" % Cards.shown(name))
+	sheet.head("%s evolves" % name)
 	var forms := Evo.forms(name)
 	for k in 2:
 		var chips = Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i))

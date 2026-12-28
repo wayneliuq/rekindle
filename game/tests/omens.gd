@@ -185,14 +185,6 @@ func chairs() -> void:
 	for i in 2: cast(s, "Archer Loft", room(s))
 	call_(s, 5)
 	ok("Musical Chairs: a Trap stays where it is", J.g(J.at(s.back, trap), "card").name == "Spike Pit")
-	# a turret fused with a Trap takes the Trap along
-	s = under("chairs")
-	cast(s, "Archer Loft", 0.0)
-	cast(s, "Spray Tower", 1.0)
-	s.back[0] = Board.new_fort(s, Fx.inst(s, "Spike Pit"), true)
-	s.back[0].under = true
-	Omens.swap(s, 0, 1)
-	ok("Musical Chairs: the Trap of a fused turret goes with it", s.back[0] == null and s.back[1].under and s.slots[1].card.name == "Archer Loft")
 	s.hero.job = 0
 	s.hero.lvlOf = 1
 	Omens.swap(s, 0, 1)

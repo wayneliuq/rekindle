@@ -1865,10 +1865,10 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Water cards. The fused card costs 1 less. Once a wave.",
+  "text": "Fuse two Water cards. Their total can count 1 lower. Once a wave.",
   "lore": "Where the two rivers meet, the mill had to be built twice.",
   "ranks": [
-   "The fused card costs 2 less.",
+   "Can count up to 2 lower.",
    "Also Draw 1."
   ]
  },
@@ -1977,11 +1977,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Fire cards. The fused card is 1.5× stronger. Once a wave.",
+  "text": "Fuse two Fire cards. Their total can count 1 higher. Once a wave.",
   "lore": "Two broken swords went in. Nobody remembers asking for what came out.",
   "ranks": [
-   "1.75× stronger.",
-   "2× stronger."
+   "Can count up to 2 higher.",
+   "Also Draw 1."
   ]
  },
  {
@@ -2103,11 +2103,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Earth cards. The fused card Grows, also in your hand, and keeps the growth of both cards. Once a wave.",
+  "text": "Grows in your hand. Fuse two Earth cards. Their total can count 1 higher for each wave of growth, up to 3. Once a wave.",
   "lore": "Two trees, one cut, a strip of cloth. By spring neither can say which it was.",
   "ranks": [
-   "The fused card starts with 2 more waves of growth.",
-   "The fused card starts with 4 more waves of growth."
+   "Starts with 1 wave of growth.",
+   "Starts with 2 waves of growth."
   ]
  },
  {
@@ -2206,11 +2206,11 @@
   "cost": 0,
   "rarity": "Uncommon",
   "shared": true,
-  "text": "Fuse two cards of different elements. The fused card counts as both elements and keeps your Affinity. Once a wave.",
+  "text": "Fuse any two cards. The first one sets the element. Once a wave.",
   "lore": "It will join anything to anything. The guild asked them to stop proving it.",
   "ranks": [
-   "The fused card is 1.25× stronger.",
-   "The fused card is 1.5× stronger."
+   "Also Draw 1.",
+   "Draw 2 instead of 1."
   ]
  },
  {
@@ -2720,11 +2720,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Water cards. The fused card gains \"spend 5 Affinity: 1.5× stronger\". Once a wave.",
+  "text": "Fuse two Water cards. You can spend 5 Affinity: one of them counts as 0. Once a wave.",
   "lore": "Hold the two halves together and wait. Up here you will not wait long.",
   "ranks": [
-   "1.75× stronger.",
-   "2× stronger."
+   "Spend 3 Affinity instead of 5.",
+   "Also Draw 1."
   ]
  },
  {
@@ -4015,6 +4015,363 @@
   "ranks": [
    "Your fortress and turrets heal 10%.",
    "Draw 2."
+  ]
+ },
+ {
+  "name": "Fusion",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Common",
+  "shared": true,
+  "text": "Fuse two cards of the same element. Once a wave.",
+  "lore": "Put two things in the fire and leave them alone. The rest is only patience.",
+  "ranks": [
+   "Also Draw 1.",
+   "Draw 2 instead of 1."
+  ]
+ },
+ {
+  "name": "Still Water",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Fused",
+  "token": true,
+  "total": 0,
+  "text": "Draw 3. Your next 3 cards cost 0. Once a wave.",
+  "lore": "Nothing moves on the surface. That is how the old hands know when to be afraid.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Riverheart",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Fused",
+  "token": true,
+  "total": 1,
+  "text": "Attacks twice as fast. Hits inflict Soak 2.",
+  "lore": "A stone from the riverbed that never stopped beating. Whoever pulled it out is still running.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Cross Current",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Fused",
+  "token": true,
+  "total": 2,
+  "text": "Aim. Every enemy in range takes {400} damage and gets Drag 3.",
+  "lore": "Two tides, one channel, and nobody left in it.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Confluence",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 2,
+  "rarity": "Fused",
+  "token": true,
+  "total": 4,
+  "stats": "39 dmg × 2/s = 78 DPS",
+  "text": "Shots Pierce 3 and inflict Soak 2.",
+  "lore": "Where the rivers meet they raised two spouts and one tower. The rivers never did agree.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Undertide",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Trap",
+  "cost": 4,
+  "rarity": "Fused",
+  "token": true,
+  "total": 7,
+  "text": "Activates in 1 wave. Lasts 12 waves. Burst: every 4s, every enemy in range takes {7,000} damage and is pulled back 20% of the path.",
+  "lore": "The sea found its way under the road years ago. It has been waiting for company.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "High Tide Shrine",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Monument",
+  "cost": 4,
+  "rarity": "Fused",
+  "token": true,
+  "total": 9,
+  "text": "Lasts 14 waves. All your turrets attack twice as fast. Each wave, your first card costs 0.",
+  "lore": "The tide comes up to the third step and stops. It has never once come up to the fourth.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Drowned King",
+  "collection": "vaelbrine",
+  "element": "Water",
+  "type": "Turret",
+  "cost": 5,
+  "rarity": "Fused",
+  "token": true,
+  "total": 10,
+  "stats": "222 dmg × 1/s = 222 DPS",
+  "text": "Shots Pierce all. Every 10s, every enemy is pulled back 15% of the path.",
+  "lore": "He went down with his crown on. He came back up with the sea.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "First Spark",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Fused",
+  "token": true,
+  "total": 0,
+  "text": "+6 ◆. Stoke 3× your next card. Once a wave.",
+  "lore": "Every fire in Vulkrave is a child of this one. Somebody has kept it in a tin.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Coalheart",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Fused",
+  "token": true,
+  "total": 1,
+  "text": "+100% damage. Hits inflict Burn 3.",
+  "lore": "Black on the outside for three hundred years. Do not blow on it.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Flashover",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Fused",
+  "token": true,
+  "total": 2,
+  "text": "Aim. Every enemy in range takes {400} damage and gets Burn 4.",
+  "lore": "For one breath the whole room is fine. Then the air itself catches.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Twinfire Tower",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 2,
+  "rarity": "Fused",
+  "token": true,
+  "total": 4,
+  "stats": "67 dmg × 1/s = 67 DPS",
+  "text": "Shots Splash and inflict Burn 2.",
+  "lore": "Two braziers on one chain. When one goes out, the other goes looking.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Crucible",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Trap",
+  "cost": 4,
+  "rarity": "Fused",
+  "token": true,
+  "total": 7,
+  "text": "Activates in 1 wave. Lasts 12 waves. Zone: enemies in range take {1,500} damage/second and get Burn 3.",
+  "lore": "The smiths poured the road out and never let it set.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Undying Forge",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Monument",
+  "cost": 4,
+  "rarity": "Fused",
+  "token": true,
+  "total": 9,
+  "text": "Lasts 14 waves. All your turrets deal +120% damage. Each wave: +3 ◆.",
+  "lore": "The last smith died at the anvil. The hammer did not notice.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Second Sun",
+  "collection": "vulkrave",
+  "element": "Fire",
+  "type": "Turret",
+  "cost": 5,
+  "rarity": "Fused",
+  "token": true,
+  "total": 10,
+  "stats": "222 dmg × 1/s = 222 DPS",
+  "text": "Shots Splash. Gains Heat, but never Overheats.",
+  "lore": "There was one already. Nobody had asked it whether that was enough.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "First Green",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Fused",
+  "token": true,
+  "total": 0,
+  "text": "Choose one: Draw 4, or all your turrets deal +20% damage for the rest of the siege. No limit. Once a wave.",
+  "lore": "One leaf, the morning after the fire. The whole March came out to look at it.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Heartwood",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Equip",
+  "cost": 1,
+  "rarity": "Fused",
+  "token": true,
+  "total": 1,
+  "text": "Grows, and gets 8 waves of growth at once. Hits inflict Thorns 2.",
+  "lore": "Cut from the middle of a tree that was older than the word for tree.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Briar Burst",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Spell",
+  "cost": 1,
+  "rarity": "Fused",
+  "token": true,
+  "total": 2,
+  "text": "Aim. Every enemy in range takes {400} damage and gets Thorns 3.",
+  "lore": "The hedge had been holding its breath since spring.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Twin Oak",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 2,
+  "rarity": "Fused",
+  "token": true,
+  "total": 4,
+  "stats": "45 dmg × 1.5/s = 68 DPS",
+  "text": "Grows. Shots inflict Thorns 2.",
+  "lore": "Planted the same day by two people who did not speak. The trees worked it out.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Deep Thicket",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Trap",
+  "cost": 4,
+  "rarity": "Fused",
+  "token": true,
+  "total": 7,
+  "text": "Activates in 1 wave. Lasts 12 waves. Grows. Zone: enemies in range take {1,000} damage/second and get Thorns 3.",
+  "lore": "The road goes in on this side. Nobody has mapped the other one.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Elder Grove",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Monument",
+  "cost": 4,
+  "rarity": "Fused",
+  "token": true,
+  "total": 9,
+  "text": "Lasts 14 waves. All your turrets deal +100% damage. Each wave: Draw 2.",
+  "lore": "Nine trees in a ring, all leaning in. They stop talking when you arrive.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The World Root",
+  "collection": "thornmarch",
+  "element": "Earth",
+  "type": "Turret",
+  "cost": 5,
+  "rarity": "Fused",
+  "token": true,
+  "total": 10,
+  "stats": "178 dmg × 1/s = 178 DPS",
+  "text": "Grows. All your other turrets get half of its damage bonus.",
+  "lore": "Every field, every hedge and every oak in the March is a twig of this.",
+  "ranks": [
+   "",
+   ""
   ]
  }
 ]

@@ -23,9 +23,14 @@ static func _effects(play: Control, c: Dictionary, fx: Dictionary) -> void:
 		var mode: Dictionary = fx.choose[m]
 		var r = Show.try_pick(play.s, c.uid, { "mode": float(m) })
 		var got = J.at(J.g(r, "got"), 0.0) if mode.get("seek") else null
-		var text := "Take [b]%s[/b] from your deck." % Cards.shown(got.name) if got else "Your deck has none left."
+		var text := "Take [b]%s[/b] from your deck." % got.name if got else "Your deck has none left."
 		if mode.get("dmg"):
 			text = "%s damage to each. %d %s Soaked now." % [Look.short(r.dmg), int(r.hits),
 				"is" if r.hits == 1.0 else "are"] if r and r.hits else "No enemy is Soaked right now."
-		play.sheet.offer(Art.card(got.name) if got else Art.icon("soak"), "Hit every Soaked enemy" if mode.get("dmg") else mode.label, "", text, [],
+		if mode.get("draw") or mode.get("green"): text = ""  # the label says everything
+		play.sheet.offer(Art.card(got.name) if got else Art.icon(_sign(mode)), "Hit every Soaked enemy" if mode.get("dmg") else mode.label, "", text, [],
 			play._play_ask.bind({ "mode": float(m) }), Callable(), r == null)
+
+
+static func _sign(mode: Dictionary) -> String:
+	return "cards" if mode.get("draw") else "damage" if mode.get("green") else "soak"

@@ -19,6 +19,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
 	if not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
 		return false
+	if fx.get("fuse") != null: pick = { "fusion": Fusion.settle(s, c, fx, pick) }  # as the hand is now
 	var paid := _pay(s, c, fx)
 	var pow_ := _charge(s, c, paid)
 	_use_up(s, c, fx)
@@ -28,7 +29,6 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		copy.pdisc = c.get("pdisc", 0.0) - 1.0
 		copy.grown = true
 		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
-	if pick.get("parts") != null: pick = pick.merged({ "parts": pick.parts.map(func(q): return _moved_up(q, hand_ix)) }, true)
 	s.hand.remove_at(int(hand_ix))
 	c.disc = 0.0
 	c.erase("back")
@@ -40,7 +40,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		var merges := levels_up(s, c.name, target)
 		build(s, c, fx, target, paid)
 		_built(s, fx, target, merges)
-	_on_play(s, c.name, pow_)
+	_on_play(s, fx, pow_)
 	Mana.affinity_for(s, c.name)
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
@@ -74,7 +74,8 @@ static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 ## What waited for the next card is used up, and what this one leaves for the card after it starts to wait.
 static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	if not Fx.is_x(c):  # an All-in card spends all mana whatever it costs, so what makes a card free waits for the next one
-		s.sp.freeNext = false
+		if s.sp.freeNext: s.sp.freeNext = false
+		elif s.free > 0.0: s.free -= 1.0
 		s.sp.cardWave = s.wave
 		if fx.k == "spell" and s.eff.firstSpellFree: s.spell0 = true
 	if s.stoke > 0.0:
@@ -95,11 +96,6 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	if fx.k != "turret" and fx.k != "spell": return
 	if s.sk.get("Two Banners") and s.lastKind and fx.k != s.lastKind: s.nextDisc += 1.0
 	s.lastKind = fx.k
-
-
-## A part of a Fuse to the right of a card that leaves the hand moves one place.
-static func _moved_up(part: Dictionary, hand_ix: float) -> Dictionary:
-	return { "hand": part.hand - 1.0 } if part.get("hand") != null and part.hand > hand_ix else part
 
 
 ## What a turret, an equip or a Trap makes of the pad it is played on: a level more, or a new building. The previews (Show.after) do
@@ -125,13 +121,11 @@ static func _built(s: Dictionary, fx: Dictionary, pad: float, merges: bool) -> v
 	Board.note_full(s)
 
 
-## "When played" of a turret or an equip. A fused card does it for both its parts.
-static func _on_play(s: Dictionary, name: String, pow_: float) -> void:
-	for n in Cards.CARD[name].get("fused", [name]):
-		var fx := Fx.of(s, n)
-		if fx.get("onPlay") == "discountMax": Piles.discount_max(s, fx.get("discountMaxN", 1.0))
-		if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
-		if fx.k == "equip" and fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): Piles.discount_rand(s)
+## "When played" of a turret or an equip.
+static func _on_play(s: Dictionary, fx: Dictionary, pow_: float) -> void:
+	if fx.get("onPlay") == "discountMax": Piles.discount_max(s, fx.get("discountMaxN", 1.0))
+	if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
+	if fx.k == "equip" and fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): Piles.discount_rand(s)
 
 
 static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
@@ -172,7 +166,6 @@ static func _attach(s: Dictionary, c: Dictionary, pad: float, paid: float) -> vo
 
 
 static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float) -> void:
-	if J.g(s.back[pad], "under"): Board.clear_tower(s, pad)  # it goes with the turret that is fused to it
 	var old = s.back[pad]
 	if Evo.same(old, c.name):
 		Board.level_up(s, old, c, 0.0)
@@ -186,10 +179,6 @@ static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float
 			f.armAt -= 1.0
 			if f.armAt <= s.wave: Board.activate(s, f, pad, "armed")
 		if fx.get("monument"): Board.activate(s, f, pad, "armed")
-		if fx.get("built"):  # fused with an equip
-			var worn := Board.half_of(s, c, fx.built)
-			Board.attach_trap(s, f, worn)
-			Board.on_worn(s, f, worn)
 		Board.start_fresh(s, f)
 		Ledger.note(s.led, "fb")
 		if not Fx.trap_on(f): Ledger.note(s.led, "trap:set")
@@ -211,9 +200,8 @@ static func _devour(s: Dictionary, target: float, name: String, fx: Dictionary) 
 		var t = s.slots[i]
 		if t == null or i == onto: continue
 		if fx.get("devourEquips"):
-			var go := Board.loose(t.equips)
-			meal.equips.append_array(go)
-			t.equips = t.equips.filter(func(q): return not J.has(go, q))
+			meal.equips.append_array(t.equips)
+			t.equips = []
 		Board.clear_tower(s, i)
 	return meal
 

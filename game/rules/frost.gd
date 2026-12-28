@@ -245,7 +245,7 @@ static func can_hold(s: Dictionary) -> bool:
 	var all: Array = s.hand + s.deck + s.discard
 	for t in s.slots: if t != null: all = all + [t.card] + t.equips
 	for f in s.back: if f != null: all = all + [f.card] + f.get("gear", [])
-	return all.any(func(c): return c.get("deep") or SPENDS.any(func(k): return J.t(Fx.of(s, c.name).get(k))))
+	return all.any(func(c): return SPENDS.any(func(k): return J.t(Fx.of(s, c.name).get(k))))
 
 
 ## Delve: spends n Affinity if you have it and don't hold it.
@@ -272,11 +272,6 @@ static func _ice_target(s: Dictionary, fx: Dictionary, aim: Variant) -> bool:
 
 static func _toughest(s: Dictionary, aim: Variant) -> Variant:
 	return Lane.enemy_at(s, aim) if aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
-
-
-## Cold Weld: what the fused card's own Delve makes it stronger by.
-static func deep(s: Dictionary, c: Dictionary) -> float:
-	return c.deep.x if c.get("deep") and delve(s, c.deep.n) else 1.0
 
 
 ## Stockpile: the card's effect while you hold enough. The highest step you reach counts.
@@ -409,6 +404,12 @@ static func tick(s: Dictionary, dt: float) -> void:
 				var e: Dictionary = pull[0]
 				Hurt.apply_on(s, e, fx.winchOn, t.uid)
 				s.fx.append({ "e": "winch", "slot": p[1], "id": e.id })
+		if fx.get("tide"):  # The Drowned King
+			t.clock = t.get("clock", 0.0) + dt
+			if t.clock >= fx.tide:
+				t.clock -= fx.tide
+				s.fx.append({ "e": "tide", "slot": p[1] })
+				for e in Lane.live(s): Hurt.apply(s, e, "undertow", 1.0, t.uid)
 		if fx.get("donkey"):
 			t.clock = t.get("clock", 0.0) + dt
 			if t.clock >= fx.donkey:
@@ -483,6 +484,7 @@ static func bot_wants(s: Dictionary, fx: Dictionary) -> bool:
 	var foes := Lane.live(s)
 	if fx.get("shift"): return s.hand.size() >= 4 and not s.hand.any(func(h): return Piles.can_afford(s, h) and not Fx.of(s, h.name).get("shift"))
 	if fx.get("hazard"): return foes.size() >= 3.0 * minf(2.0, fx.hazard)
+	if fx.get("stoke"): return s.stoke == 0.0 and s.hand.size() >= 2  # First Spark
 	if fx.get("mark") and fx.get("draw"): return s.hand.size() <= 6
 	if fx.get("all") and fx.get("on", {}).get("chill"): return foes.size() >= 5 or foes.any(func(e): return e.get("boss"))
 	return true

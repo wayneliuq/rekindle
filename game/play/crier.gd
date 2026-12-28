@@ -4,7 +4,7 @@ extends Control
 ## `play` is play.gd.
 
 ## What happened -> its sound.
-const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss",
+const NOISE := { "swell": "perk", "tide": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss",
 	"trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }
 const RISES := ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"]
 
@@ -71,7 +71,7 @@ func eat(ev: Dictionary) -> void:
 	if ev.e in ["swell", "blaze", "harvest", "snap", "spend"]: play.hud.glow("aff")
 	match ev.e:
 		"say": flash(ev.title, ev.text)
-		"trap": if ev.pad < Lane.GUEST: flash(Cards.shown(ev.name), "Active for %s waves" % J.s(J.nn(J.g(J.at(play.s.back, ev.pad), "left"), 1.0)))
+		"trap": flash(ev.name, "Active for %s waves" % J.s(J.nn(J.g(J.at(play.s.back, ev.pad), "left"), 1.0)))
 		"swell": flash(Words.PERKS.Water.name + "!", "Every card in your hand costs 1 less")
 		"blaze": _perk(Words.PERKS.Fire.name + "!", Words.PERKS.Fire)
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
@@ -79,7 +79,7 @@ func eat(ev: Dictionary) -> void:
 		"stoke": flash("Stoke", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
 		"boss": _boss(ev)
 		"cleared": _cleared(ev)
-		"todeck": flash(Cards.shown(ev.name), "Added to your deck")
+		"todeck": flash(ev.name, "Added to your deck")
 		"hero": _hero(ev)
 
 

@@ -74,7 +74,6 @@ func _draw() -> void:
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	draw_texture_rect(Art.card(data.name), Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
-	Art.essence(self, data.name, Vector2(206, 180) * u, 30 * u, shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
 	_chips(Vector2(12, 314) * u, u, shade)
 	# the cost gem and the element, cut from the card frame, both where a card stays in sight when others lie on it
@@ -91,7 +90,7 @@ func _draw() -> void:
 
 func _name(r: Rect2, u: float, shade: Color) -> void:
 	var fs := int(30 * u)
-	var words: String = ("Imbued " if data.get("imbued") else "") + Cards.shown(data.name)
+	var words: String = ("Imbued " if data.get("imbued") else "") + data.name
 	var lines := PackedStringArray([words])
 	if Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x:
 		var best := INF
@@ -169,10 +168,6 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	root.add_child(Look.picture(Art.frame(Cards.look(name)), WHOLE * u, TextureRect.STRETCH_SCALE))
 	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
 	if foil: root.add_child(foil)
-	var over := Control.new()  # above the frame
-	over.mouse_filter = MOUSE_FILTER_IGNORE
-	over.draw.connect(func(): Art.essence(over, name, Vector2(768, 690) * u, 92 * u))
-	root.add_child(over)
 	var put := func(l: Label, r: Rect2) -> void:
 		Look.fit(l, r.size.x * u)
 		l.position = r.position * u
@@ -181,7 +176,7 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		root.add_child(l)
 	put.call(Look.label(cost, int(118 * u), Color("2a1706"), Look.bold), Rect2(30, 60, 200, 140))
-	put.call(Look.label(("Imbued " if own.get("imb") else "") + Cards.shown(name), int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
+	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
 	var line := Words.type_line(s, name)
 	var color: Color = Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE)
 	if tapped.is_valid() and Words.meaning(card.get("type", "")):  # a Trap or a Monument explains itself
@@ -218,6 +213,19 @@ static func words_fit(text: String, u: float) -> Dictionary:
 	return { "size": int(24 * u), "box": WORDS_LOW, "over": true }
 
 
+## The numbers of a card side by side, for a page.
+static func numbers(chips: Array) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 34)
+	for c in chips:
+		var one := HBoxContainer.new()
+		one.add_child(Look.icon(c.icon, 46))
+		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
+		h.add_child(one)
+	return h
+
+
 ## One card's page: the whole cards of `among` to slide through, then the numbers and ranks of the one in front. `cost` gives the cost
 ## of the card at a place, `named` its name, `go` opens the page of another place.
 static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Callable, cost: Callable, tapped: Callable, go: Callable,
@@ -231,15 +239,7 @@ static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Call
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	more.add_child(v)
-	var chips := HBoxContainer.new()
-	chips.alignment = BoxContainer.ALIGNMENT_CENTER
-	chips.add_theme_constant_override("separation", 34)
-	for c in Words.chips(s, name, -1.0, card):
-		var one := HBoxContainer.new()
-		one.add_child(Look.icon(c.icon, 46))
-		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
-		chips.add_child(one)
-	v.add_child(chips)
+	v.add_child(numbers(Words.chips(s, name, -1.0, card)))
 	for l in Imbue.lines(s, card):
 		var says := Look.rich(Words.rules(l[1], 36), 36, Look.GOLD, tapped)
 		v.add_child(Parts.line([Look.icon(l[0], 40), Parts.grow(says)]))

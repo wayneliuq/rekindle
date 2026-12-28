@@ -155,5 +155,5 @@ static func swell(s: Dictionary) -> void:
 		var fx := Fx.of(s, tu.card.name)
 		if not fx.get("fountain"): continue
 		for e in Lane.live(s):
-			Hurt.damage(s, e, Num.N.fountainDmg * s.aff * fx.get("fountainN", 1.0))
+			Hurt.damage(s, e, Num.N.fountainDmg * s.aff)
 			if fx.get("fountainOn") != null: Hurt.apply_on(s, e, fx.fountainOn, tu.uid)

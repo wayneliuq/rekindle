@@ -66,12 +66,12 @@ static func probe(s: Dictionary, name: String) -> Dictionary:
 	var own := Imbue.now(name)
 	if own:
 		if own.get("imb"): c.imb = own.imb
-		c.pow *= own.fpow
-		for k in ["lv0", "grow0", "grows0"]: if own.get(k): c[k] = own[k]
+		c.pow *= own.get("fpow", 1.0)
+		for k in ["lv0", "start", "grow0", "grows0"]: if own.get(k): c[k] = own[k]
 	return c
 
 
-## What the strength of an imbued card, or of one from Smelt, adds to the numbers it shows.
+## What an imbued card's strength adds to the numbers it shows.
 static func shown_x(name: String) -> float:
 	return Imbue.now(name).get("fpow", 1.0)
 
@@ -144,20 +144,6 @@ static func text_scale(s: Dictionary, name: String, pad := -1.0) -> float:
 	if pad >= 0.0 and s.slots[pad] != null and s.slots[pad].card.name == name:
 		return _turret_scale(s, pad)
 	return _turret_scale(after(s, name, s.slots.size()), s.slots.size())
-
-
-## The same for the text of the Base or the Essence `name` in the fused card `whole`: a Trap's is the damage itself.
-static func part_scale(s: Dictionary, whole: String, name: String, pad := -1.0) -> float:
-	var fx := Fx.of(s, name)
-	var its := Fx.of(s, whole)
-	var parts: Array = Cards.CARD[whole].fused
-	if fx.k == "fort" and parts[0] == name: return trap_damage(s, whole, pad)
-	if fx.k == "turret" and its.k == "turret":
-		var both: bool = Fx.of(s, parts[1]).k == "turret"  # then the power of each is in the damage of the two together
-		return text_scale(s, whole, pad) * (fx.get("rp", 1.0) if both else 1.0)
-	var on = J.nn(s.slots[pad], s.back[pad]) if pad >= 0.0 else null
-	var more: float = Fx.extra(s, on.card) * Fx.lvl_mult(s, on.lvl) if on != null and on.card.name == whole else shown_x(whole)
-	return more * (trap_damage(s, name) if fx.k == "fort" else text_scale(s, name))
 
 
 static func _turret_scale(s: Dictionary, pad: float) -> float:

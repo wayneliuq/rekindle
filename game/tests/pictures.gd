@@ -71,7 +71,6 @@ func pieces() -> void:
 		for kind in Art.FOES[realm]:
 			if not Lane.GAIT.has("%s:%s" % [Ledger.REALM_IDS[realm], "roped" if kind == "rope" else kind]): gone.append("speed of " + Art.FOES[realm][kind])
 	for c in Cards.CARDS:
-		if c.get("fused"): continue
 		if Art.card(c.name) == null: gone.append("card " + c.name)
 		if c.type == "Turret" and Art.turret(c.name).is_empty(): gone.append("turret " + c.name)
 		if c.type in ["Trap", "Monument"] and Art.prop(c.name).is_empty(): gone.append("on the map " + c.name)

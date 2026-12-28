@@ -164,7 +164,7 @@ func words() -> void:
 	var text := _rules()
 	var idle := known.keys().filter(func(w): return RegEx.create_from_string("[.\"]%s\\b" % w).search(text) == null)
 	ok("and the rules read every one of them %s" % [idle], idle.is_empty())
-	var extra := known.keys().filter(func(w): return not used.has(w) and w != "also")  # `also`: only a Trap fused from two has one
+	var extra := known.keys().filter(func(w): return not used.has(w))
 	ok("and cards use every one %s" % [extra], extra.is_empty())
 
 

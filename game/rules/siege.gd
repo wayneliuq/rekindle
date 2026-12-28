@@ -76,6 +76,8 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"handMax": Num.N.handMax,
 		"deck": [],  ## the top is its end
 		"discard": [],
+		"free": 0.0,  ## how many of your next cards cost nothing (Still Water)
+		"green": 0.0,  ## damage share that First Green gave all turrets
 		"ash": [],  ## the cards that were spent: they are back for the next siege
 		"shuffleWave": -1.0,  ## the wave in which the discard pile was last shuffled in
 		"salvWave": -1.0,
@@ -138,7 +140,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"roads": {},  ## ice, by path
 		"midIce": -1.0,
 		# the board
-		"guests": [],  ## what works without a pad of its own (Guests)
 		"padIds": [],  ## the site of each pad
 		"padPicks": 0.0,  ## sites the player may still open
 		"slots": [],  ## the turret on each pad, or null
@@ -260,7 +261,6 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	s.sk = J.mix([skills])
 	s.rs = J.mix([research])
 	s.ranks = J.mix([ranks])
-	for name in Fused.names_in(s): Fx.of(s, name)
 	s.eff = Effects.fill_eff(s.effBase.duplicate(true))
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)
 	Omens.effects(s)
@@ -312,7 +312,6 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	if s.over:
 		return
 	s.t += dt
-	Guests.tick(s)
 	_owed_spoils(s)
 	_pay_cleared(s)
 	_arrive(s)
@@ -338,7 +337,6 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	Hurt.source(s, "other")
 	Lasting.echoes(s)
 	Lasting.alarm(s)
-	Lasting.fused_casts(s)
 	Lasting.triggers(s)
 	if s.autoplay:
 		s.autoT += dt

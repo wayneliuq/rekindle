@@ -20,7 +20,7 @@ CODE = ("rules",) + SCREEN
 
 # Modules of the rules in order: each uses only those above it. The rest of rules/ is free to use and be used: heroes, Omens and
 # whatever belongs to one realm, which the modules call at fixed points, and the castle between sieges.
-ORDER = """J Rng Num Cards RankText Ledger RealmMap Fused Fx Lane Reach Piles Hurt Mana Board Turrets Guests Traps Enemies Aim Fusion Spells Lasting
+ORDER = """J Rng Num Cards RankText Ledger RealmMap Fx Lane Reach Piles Hurt Mana Board Turrets Traps Enemies Aim Fusion Spells Lasting
 	CardPlay Waves HeadStart Bot Siege SiegeSave Show""".split()
 UPWARDS = {  # the calls that go the other way
 	("Hurt", "Mana.gain_mana"): "a kill pays Mana",
@@ -47,7 +47,7 @@ STATE = {
 	"s.eff": ("rules/effects.gd", "no_eff"),
 }
 # The files with the tables of what cards do: "word": value.
-CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd", "rules/fused.gd")
+CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd")
 OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate merge merged clear append any".split())
 
 RULES = {}

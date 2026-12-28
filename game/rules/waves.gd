@@ -299,8 +299,6 @@ static func earth_wave(s: Dictionary) -> void:
 			if s.wave >= t.sowAt - sooner:
 				Board.sprout(s, i)
 			continue
-		if not t.get("grows") and Reach.equips_of(s, i).any(func(q): return Fx.of(s, q.name).get("giveGrow")):
-			t.grows = true  # a fused Trap's equip gives it too
 		var fx = Fx.of(s, t.card.name)
 		var age: float = s.wave - t.get("builtW", 0.0)
 		if Fx.grows_t(s, t):
@@ -314,8 +312,7 @@ static func earth_wave(s: Dictionary) -> void:
 		if fx.get("repairPerGrow") and t.get("grow"):
 			t.hp = minf(t.max, t.hp + t.max * fx.repairPerGrow * t.grow)
 		if fx.get("drawEvery") and age > 0.0 and fmod(age, fx.drawEvery) == 0.0:
-			for k in int(fx.get("drawN", 1.0)): Piles.draw_one(s)
-	Guests.wave(s)
+			Piles.draw_one(s)
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
 		if not Fx.grows_f(s, f): continue

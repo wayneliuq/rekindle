@@ -229,7 +229,7 @@ static func falls(s: Dictionary, i: int) -> bool:
 	if Heroes.has(s, "marl", 5) and not s.hero.get("last"):
 		s.hero.last = true
 		s.slots[i].hp = s.slots[i].max
-		s.fx.append({ "e": "say", "title": "Not Today", "text": "Marl holds up the %s" % Cards.shown(s.slots[i].card.name) })
+		s.fx.append({ "e": "say", "title": "Not Today", "text": "Marl holds up the %s" % s.slots[i].card.name })
 		return true
 	if Heroes.has(s, "marl", 4) and s.hero.get("stoneW") != s.wave:  # Salvaged Stone
 		s.hero.stoneW = s.wave

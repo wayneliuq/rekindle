@@ -41,7 +41,7 @@ const NAMES := {
 	"locket": ["Burning", "Locket"], "cup": ["Brimming", "Cup"], "thorns": ["Thorny", "Crown"], "glassheart": ["Fragile", "Heart"],
 	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"] }
 
-static var shown: Dictionary = {}  ## the imbued or stronger fused card whose numbers are being read; every number of a card with its name is then its own
+static var shown: Dictionary = {}  ## the card whose numbers are being read, if it is unlike others of its name; every number of a card with its name is then its own
 
 
 # ---------------- what a skip gives ----------------
@@ -138,7 +138,7 @@ static func kind(s: Dictionary, name: String) -> String:
 ## lasts for waves or works once a wave.
 static func good(s: Dictionary, name: String) -> bool:
 	var fx = Fx.of(s, name)
-	if fx.is_empty() or Fused.is_fused(name) or not fx.k in ["turret", "spell", "fort"] or not Spoils.gains(s, name): return false
+	if fx.is_empty() or Fusion.is_result(name) or not fx.k in ["turret", "spell", "fort"] or not Spoils.gains(s, name): return false
 	if fx.k == "turret": return not fx.get("sow")
 	if fx.k == "fort": return not Fx.is_monument(s, name)
 	return not ["fuse", "spent", "once", "field", "next"].any(func(k): return fx.get(k))
@@ -313,7 +313,7 @@ static func wake(s: Dictionary) -> void:
 ## Reads numbers as this very card has them: its strength, levels and range.
 static func read(c: Dictionary, what: Callable) -> Variant:
 	var was := shown
-	shown = c if c.get("imb") or c.get("fpow") else {}
+	shown = c if c.get("imb") or c.get("start") else {}
 	var out = what.call()
 	shown = was
 	return out

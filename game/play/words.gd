@@ -47,26 +47,11 @@ static func boot() -> void:
 static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> String:
 	if c:
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
-		if c.get("imb"): return _lasts.sub(text, "")  # its own line says how long
-		return text + "".join(_added(c).map(func(line): return Fused.MARK + " " + line))
-	if Fused.is_fused(name): return _fused_text(s, name, pad)
+		if c.get("start"): text += " Starts at level %s." % J.s(c.start)
+		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
 	return _fill(s, name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
-
-
-## The Base's text, then the Essence's, each with its own numbers. Between them stands Fused.MARK, which icons() turns into a colour.
-static func _fused_text(s: Dictionary, name: String, pad: float) -> String:
-	Fx.of(s, name)  # the card is known from now on
-	var card: Dictionary = Cards.CARD[name]
-	var halves: Array = card.text.split(Fused.MARK)
-	return Fused.MARK.join(range(2).map(func(i): return _fill(s, card.fused[i], halves[i], 1.0, pad, name)))
-
-
-## What the Fuse card gave this very card.
-static func _added(c: Dictionary) -> Array:
-	return ((["Spend %s Affinity: %s× stronger." % [J.s(c.deep.n), J.s(c.deep.x)]] if c.get("deep") else [])
-		+ (["Grows, also in your hand."] if c.get("grows0") and Fused.is_fused(c.name) else []))
 
 
 ## The line for rank 2 or 3.
@@ -79,18 +64,18 @@ static func rank_of(s: Dictionary, name: String) -> float:
 
 
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
-static func _fill(s: Dictionary, name: String, text: String, line: float, pad: float, whole := "") -> String:
+static func _fill(s: Dictionary, name: String, text: String, line: float, pad: float) -> String:
 	if not text.contains("{"): return text
 	if not _number: boot()
 	var fx := Fx.of(s, name)
 	var trap: bool = fx.get("k") == "fort"
-	var k: float = Show.part_scale(s, whole, name, pad) if whole else 1.0 if trap else Show.text_scale(s, name, pad)
+	var k: float = 1.0 if trap else Show.text_scale(s, name, pad)
 	var out := ""
 	var at := 0
 	for m in _number.search_all(text):
 		var n := float(m.get_string(1).replace(",", ""))
 		var v: float
-		if trap: v = k if whole else Show.trap_damage(s, name, pad)
+		if trap: v = Show.trap_damage(s, name, pad)
 		elif n == Num.N.fountainDmg and fx.get("fountain"): v = n * Hurt.all_x(s)
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))
@@ -131,10 +116,6 @@ static func rules(text: String, size := 36, skip := "") -> String:
 
 
 static func icons(text: String, size := 36) -> String:
-	var parts := text.split(Fused.MARK)  # the second is an Essence's
-	if parts.size() > 1:
-		parts[1] = "[color=#%s]%s[/color]" % [Look.ESSENCE.to_html(false), parts[1]]
-		text = "".join(parts)
 	for g in GLYPHS: text = text.replace(g, "[img=%d]%sicons/%s.png[/img]" % [size, Art.DIR, GLYPHS[g]])
 	return text
 
@@ -239,7 +220,7 @@ static func type_line(s: Dictionary, name: String) -> String:
 	var c: Dictionary = Cards.CARD.get(name, {})
 	var rank := rank_of(s, name)
 	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
-	return ("Fused " if c.get("fused") else "") + element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not c.get("fused") else "")
+	return element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
 
 
 static func realm(i: float) -> Dictionary:

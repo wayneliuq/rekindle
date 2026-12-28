@@ -16,19 +16,10 @@ static func look_reach(fx) -> float:
 	return Num.N.monReach + fx.get("lookR", 0.0) * Num.N.rangeUnit
 
 
-## The equips that work on the turret on pad i: its own, and those a fused Trap beside it gives.
+## The equips that work on the turret on pad i: its own, and what a Crown Gear among them brings.
 static func equips_of(s: Dictionary, i: float) -> Array:
 	var own: Array = J.nn(J.g(J.at(s.slots, i), "equips"), [])
-	if not Lane.placed(s, i):
-		return own
-	var got := []
-	for pair in Lane.forts(s):
-		var f: Dictionary = pair[0]
-		var gives = Fx.of(s, f.card.name).get("gives") if Fx.trap_on(f) else null
-		if gives and RealmMap.gap(Lane.pad_at(s, i), Lane.pad_at(s, pair[1]), Num.N.laneWidth) <= Num.N.nbReach:
-			got.append({ "uid": f.uid, "name": gives, "disc": 0.0, "pow": Fx.card_pow(s, gives) * Fx.extra(s, f.card) })
-	got.append_array(_crowned(s, int(i), own + got))
-	return own + got if got else own
+	return own + _crowned(s, int(i), own) if own and Lane.placed(s, i) else own
 
 
 ## What a Crown Gear among a turret's equips brings: a part of every equip on the other turrets (rank 2: and on Traps).
@@ -185,7 +176,7 @@ static func reach_t(s: Dictionary, t: Dictionary) -> float:
 static func reach_at(s: Dictionary, i: float) -> float:
 	var more := 0.0
 	for q in equips_of(s, i): more = maxf(more, Fx.of(s, q.name).get("reach", 0.0))
-	return reach_t(s, Lane.turret_at(s, i)) + more * Num.N.rangeUnit
+	return reach_t(s, s.slots[i]) + more * Num.N.rangeUnit
 
 
 ## How far a Trap's hits reach, its Pierce equips included.

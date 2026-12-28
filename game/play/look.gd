@@ -9,7 +9,6 @@ const GOLD := Color("f1c56c")
 const PAPER := Color("efe3c8")
 const DIM := Color("9fb0b8")
 const SEA := Color("6fe0d0")
-const ESSENCE := Color("7cc8ff")  ## what comes from the Essence of a fused card
 const CORAL := Color("f0785a")
 const GREEN := Color("7fe0a0")
 const HERO := Color("8a6bb0")  ## the violet of hero cards

@@ -107,9 +107,8 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("field") != null:
 		return early and not s.lasting.any(func(l): return l.name == c.name and l.until > Lane.own_wave(s)) and _wants_field(s, fx.field)
 	if fx.get("fuse") != null:
-		var p = Fusion.auto_parts(s, c, fx)
-		return (p != null and s.hand.size() < s.handMax and Fusion.fuse_worth(s, p[0], p[1]) >= 1.5
-			and s.mana >= maxf(Fx.cost_n(s, p[0].name), Fx.cost_n(s, p[1].name)) - fx.fuse.get("disc", 0.0))
+		var best = Fusion.settle(s, c, fx)
+		return best != null and Fusion.gain(s, best.a, best.b, best) >= 1.0
 	if fx.get("mark") or fx.get("delve"): return Frost.bot_wants(s, fx)
 	if fx.get("reflex"):
 		if s.reflexW != s.wave and s.hand.size() < s.handMax - 1.0: return false
@@ -118,7 +117,7 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("match") != null or fx.get("line") != null:
 		return early or foes.size() >= 4 or big
 	if fx.get("rot"):
-		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("under") and not Fx.is_monument(s, f.card.name) and f.left >= 2.0 and f.left <= fx.rot + 1.0)
+		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not Fx.is_monument(s, f.card.name) and f.left >= 2.0 and f.left <= fx.rot + 1.0)
 	if fx.get("armSooner"):
 		if s.back.any(func(f): return f != null and not Fx.trap_on(f) and Board.arms_in(s, f) > 1.0): return true
 		return foes.size() >= 4 and s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("armed") and _springs(Fx.of(s, f.card.name)))

@@ -106,7 +106,7 @@ static func list(play: Control, title: String, cards: Array, as_dealt := false, 
 	var names: Array = cards.map(func(c): return c.name) if as_dealt else Look.in_order(many.keys())
 	for n in names:
 		var chips := [{ "icon": "mana", "t": J.s(Cards.CARD[n].cost) }] + Words.chips(s, n)
-		play.sheet.offer(Art.card(n), Cards.shown(n) + (" ×%d" % many[n] if many[n] > 1 and not as_dealt else ""), Words.type_line(s, n),
+		play.sheet.offer(Art.card(n), n + (" ×%d" % many[n] if many[n] > 1 and not as_dealt else ""), Words.type_line(s, n),
 			Words.icons(Words.now_text(s, n), 35), chips, play._show_card.bind(n, -1.0, names), play.keyword, false, Words.spoiled(s, n))
 
 
