@@ -17,6 +17,7 @@ static var man := { "turrets": {}, "foes": {}, "props": {} }  ## the pieces of a
 static var _kept := {}
 static var _not_plain := RegEx.create_from_string("[^a-z0-9]+")
 static var _slugs := {}
+static var _no_screen := DisplayServer.get_name() == "headless"  ## as in the tests: Godot's stand-in for a renderer loses a picture when two threads load one
 
 
 static func boot() -> void:
@@ -42,7 +43,7 @@ static func tex(file: String) -> Texture2D:
 
 ## The picture if it is loaded; if not, it starts to load in the background and this gives null.
 static func tex_soon(file: String) -> Texture2D:
-	if _kept.has(file): return _kept[file]
+	if _no_screen or _kept.has(file): return tex(file)
 	var path := ROOT + file
 	match ResourceLoader.load_threaded_get_status(path):
 		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE: ResourceLoader.load_threaded_request(path)
