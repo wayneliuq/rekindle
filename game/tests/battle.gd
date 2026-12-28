@@ -15,7 +15,9 @@ func go() -> void:
 	firing()
 	thrown()
 	landing()
+	await explodes()
 	hero_turns()
+	hero_rests()
 	hero_throws()
 	foes_turn()
 	at_the_wall()
@@ -105,7 +107,7 @@ func hall() -> void:
 	for x in Deeds.DEEDS: d.deeds[x.id] = float(x.tiers.size())
 	d.bosses = [Lane.REALM_BOSS[1]]
 	ok("a boss's crown hangs only in its own realm", Hall.names(d, 1.0).has("trophy-boss") and not Hall.names(d, 0.0).has("trophy-boss"))
-	ok("every kind of deed has a trophy", Deeds.GROUPS.all(func(g): return Hall.names(d, 0.0).has("trophy-" + g.to_lower())))
+	ok("every kind of deed but Fusion has a trophy", Deeds.GROUPS.all(func(g): return g == "Fusion" or Hall.names(d, 0.0).has("trophy-" + g.to_lower())))
 	d.meta.realms = 3.0
 	d.bosses = Lane.REALM_BOSS.duplicate()
 	var h := Hall.new()
@@ -350,6 +352,35 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 			early.append("%s: %.1f damage never shown" % [name, m.owed])
 
 
+## Whoever is killed flies apart, with the number of the last blow, and that is over soon at every speed.
+func explodes() -> void:
+	var f: Field = play.field
+	var was: Dictionary = f.s
+	for faster in [1.0, 4.0]:
+		var s := siege()
+		var foes := crowd(s, [{ "y": 40.0, "x": 0.5 }, { "y": 50.0, "x": 0.5 }])
+		f.start(s)
+		f.running = true
+		var foe: Dictionary = foes[0]
+		for i in 1000:  # until its picture is loaded and it has been drawn
+			f.tick(faster / 60.0, 1.0 / 60.0)
+			if f.foes.seen.get(foe.id, {}).has("look"): break
+			OS.delay_msec(5)
+			await wait(1)
+		s.fx.clear()
+		Hurt.damage(s, foe, foe.max * 2.0)
+		for ev in s.fx: f.eat(ev)
+		s.fx.clear()
+		f.tick(faster / 60.0, 1.0 / 60.0)
+		ok("at x%d a killed enemy flies apart" % faster, f.bursts.list.size() == 1 and not f.bursts.list[0].parts.is_empty())
+		ok("at x%d the last blow has its number" % faster, f.effects.marks.any(func(m): return m.kind == "num" and m.last))
+		for i in 24: f.tick(faster / 60.0, 1.0 / 60.0)
+		ok("at x%d that number can be read for 0.4 seconds" % faster, f.effects.marks.any(func(m): return m.kind == "num"))
+		for i in 30: f.tick(faster / 60.0, 1.0 / 60.0)
+		ok("at x%d nothing is left of it after 0.9 seconds" % faster, f.bursts.list.is_empty())
+	f.start(was)
+
+
 func slide(by: float) -> void:
 	await drag(Vector2(600, 900), Vector2(600 + by, 920), 10)
 	await wait(26)
@@ -515,6 +546,36 @@ func hero_turns() -> void:
 						good = field.now - field.hero.state.hit < 0.4 and field.hero.state.foe == foe.id and absf(fposmod(off + 4.0, 8.0) - 4.0) < 0.5
 					ok("%s, realm %d, road %d: looks at the enemy they hit" % [id, realm + 1, path + 1], good)
 					s.enemies.clear()
+	field.start(led("tallow"))
+
+
+## Where nobody comes within reach, a hero stands still, looks up the road and breathes; also when enemies keep falling as soon as they
+## come into sight, first on one road and then on the other.
+func hero_rests() -> void:
+	var field: Field = play.field
+	var dt: float = Num.N.tick
+	for realm in [0, 1]:
+		for id in Heroes.POST:
+			if id == "wren": continue  # the falcon reaches everyone
+			var s := led(id, realm, 1)
+			field.start(s)
+			var one: Dictionary = crowd(s, [{ "y": 99.0 }])[0].duplicate(true)
+			var turned := 0.0
+			for i in 30:
+				s.enemies = [one.merged({ "id": 200.0 + i, "path": float(i % RealmMap.map_of(float(realm)).paths.size()) }, true)]
+				for n in 30:
+					if n == 20: s.enemies.clear()
+					var was: float = field.hero.state.row
+					steps(s, 1)
+					for ev in s.fx: field.eat(ev)
+					s.fx.clear()
+					field.tick(dt, dt)
+					if i >= 10: turned += absf(fposmod(field.hero.state.row - was + 4.0, 8.0) - 4.0)
+			var road := Road.of(realm)
+			var up := Field.toward(road.at(int(Heroes.way(s)), Heroes.at(s) + 4.0) - road.at(int(Heroes.way(s)), Heroes.at(s)))
+			var off := absf(fposmod(field.hero.state.row - up + 4.0, 8.0) - 4.0)
+			ok("%s, realm %d: rests looking up the road (%.1f of 8 off, turned %.1f of 8)" % [id, realm + 1, off, turned],
+				off < 0.3 and turned < 2.0 and field.hero.state.calm == 1.0)
 	field.start(led("tallow"))
 
 

@@ -5,6 +5,7 @@ extends Control
 signal settled(at: int)  ## another card came to rest in front
 
 const WIDE := 820.0  ## the front card
+const OVER := 130.0  ## free space over the cards, for a cost that burns; the page starts that much higher
 const STEP := 330.0  ## how far a finger goes for one card
 const SEEN := 3  ## cards kept ready on each side
 const KEPT := 14  ## cards kept once they were made
@@ -35,7 +36,7 @@ static func of(count: int, at: int, make: Callable) -> CardFan:
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	custom_minimum_size.y = roundf(CardFace.WHOLE.y * WIDE / CardFace.WHOLE.x) + 56.0
+	custom_minimum_size.y = roundf(CardFace.WHOLE.y * WIDE / CardFace.WHOLE.x) + 56.0 + OVER
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	add_child(_count)
@@ -156,5 +157,5 @@ func _lay() -> void:
 		c.scale = Vector2(s, s)
 		c.rotation = signf(d) * minf(far, 3.0) * 0.022
 		var aside := STEP * minf(far, 1.0) + 74.0 * maxf(far - 1.0, 0.0)
-		c.position = Vector2(size.x * 0.5 + signf(d) * aside, c.size.y * 0.5 + 10.0 * minf(far, 3.0)) - c.size * 0.5
+		c.position = Vector2(size.x * 0.5 + signf(d) * aside, OVER + c.size.y * 0.5 + 10.0 * minf(far, 3.0)) - c.size * 0.5
 		c.modulate = Color.WHITE.darkened(clampf(far * 0.38, 0.0, 0.62))

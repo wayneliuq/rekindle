@@ -17,7 +17,7 @@ const BEAT := 0.05  ## turret speed for each wave called early, with Edda
 const QUICK := 0.08
 const LOUD := 0.3
 const LOUDER := 0.4
-const DRUM := 14.0
+const DRUM := 14.0  ## how far Edda's drum hits
 const ROLL := 10.0  ## seconds of Last Drumroll
 const PREY := 1.15
 
@@ -52,7 +52,7 @@ static func goal(s: Dictionary, foes: Array) -> Dictionary:
 		"marl":
 			var i := worst_turret(s)
 			if i >= 0: return beside(s, i)
-	if foes.is_empty(): return post
+	if foes.is_empty(): return Heroes.waits(s)
 	var next := Heroes.closest(foes)
 	var path: float = next.get("path", 0.0)
 	return { "path": path, "at": Heroes.beside(s, path, clampf(minf(Heroes.front(s) - 4.0, next.y - Heroes.AWAY), Heroes.POST[s.heroId], Heroes.LIMIT)) }
@@ -69,7 +69,7 @@ static func tick(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 		"dace": _dace(s, foes, g)
 		"linnet": _linnet(s, foes, g)
 		"wren": _wren(s, foes, g)
-		"edda": Heroes.sweep(s, foes, DRUM, g)
+		"edda": Heroes.sweep(s, foes, g)
 		"halla": Coldharrow.halla(s, foes, g)
 
 
@@ -239,7 +239,7 @@ static func falls(s: Dictionary, i: int) -> bool:
 
 # ---------------- Dace ----------------
 static func _dace(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var near := Heroes.strike(s, foes, HeroFights.LOB)
+	var near := Heroes.strike(s, foes, g)
 	if near.is_empty(): return
 	var foe := Heroes.closest(near)
 	s.fx.append(_shot(s, foe))
@@ -312,7 +312,7 @@ static func in_flask(s: Dictionary) -> Dictionary:
 
 
 static func _linnet(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var near := Heroes.strike(s, foes, FLASK_FAR)
+	var near := Heroes.strike(s, foes, g)
 	if near.is_empty(): return
 	var foe := Heroes.closest(near)
 	var at := Lane.ep(s, foe)

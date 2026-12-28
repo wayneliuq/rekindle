@@ -368,7 +368,7 @@ func _process(dt: float) -> void:
 	var over := aim.position.y - b.y - 56.0
 	var under := over < 330.0
 	_bubble.position = Vector2(clampf(aim.get_center().x - b.x * 0.5, Look.EDGE, size.x - Look.EDGE - b.x), aim.end.y + 56.0 if under else over)
-	_skip.position = Vector2((size.x - _skip.size.x) * 0.5, 268.0 if _bubble.position.y > 390.0 else play.hud.dock_y() - 120.0)
+	_skip.position = Vector2((size.x - _skip.size.x) * 0.5, 268.0 if _bubble.position.y > 390.0 else play.hud.row.top() - 104.0)
 	_show_move(dragging)
 	queue_redraw()
 

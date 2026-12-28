@@ -22,7 +22,7 @@ func quake(real: float) -> Vector2:
 
 
 func tick(dt: float, real: float) -> void:
-	for m in marks: m.t += dt if f.running else real
+	for m in marks: m.t += dt if f.running and not m.kind in ["num", "word"] else real  # words are read at every speed
 	marks = marks.filter(func(m): return m.t < m.life)
 	if dt <= 0.0: return
 	for r in s.rains:
@@ -30,10 +30,10 @@ func tick(dt: float, real: float) -> void:
 		var c := f.placed(at) if at is Dictionary else Vector2(130, 170)
 		var reach := f.reach(J.nn(r.get("r"), 40.0))
 		if Art.prop("spell:" + r.name).has("fps"): continue  # it has a picture of its own: draw()
-		for i in 6:
+		for i in Drops.many(360.0, dt):
 			var p := c + Drops.about(1, 1).limit_length(1.0) * reach
 			f.drops.drop(p + Vector2(14, -70), Vector2(-52, 260), 0.27, randf_range(0.9, 1.4), 0.0, 5.0)
-	for l in s.lasting: _lingers(Drops.PAINTS.get(Cards.look(l.name), Drops.WATER))
+	for l in s.lasting: for i in Drops.many(60.0, dt): _lingers(Drops.PAINTS.get(Cards.look(l.name), Drops.WATER))
 
 
 ## A spell that lasts leaves something in the air.
@@ -55,6 +55,7 @@ func happen(ev: Dictionary) -> void:
 		"cast": f.shots.strike(ev, Arms.lands(ev.name))
 		"burst":
 			f.shots.strike(ev, SPRUNG / Field.FPS)
+			f.pads.jump(int(ev.pad))
 			var trap = s.back[ev.pad]
 			if trap != null: f.pads.traps.get_or_add(trap.uid, { "on": true, "t": 0.0, "at": -9.0 }).at = f.now
 		"hit": f.foes.hurt(ev)
@@ -81,11 +82,12 @@ func happen(ev: Dictionary) -> void:
 		"steam":
 			var at := f.foes.spot_of(ev) - Vector2(0, 8)
 			for i in 8: f.drops.cloud(at, Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 12.0)
-		"lost", "evolve", "swap", "twin", "smith": _building(ev)
+		"lost", "down_pad", "evolve", "swap", "twin", "smith": _building(ev)
 		"hedge":  # one of Nye's breaks
 			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)),
 				Vector2(0.5, 1.0), Vector2(4, 9))
 			shake(0.3)
+		"boss": shake(0.75)  # its first step
 		"fell": puff(f.placed(ev), 14)
 		"down": puff(f.foes.spot_of(ev), 4)
 		"strolled": word(Vector2(130, 250), "%s will be back" % ev.name, Look.GOLD)
@@ -103,11 +105,16 @@ func _shot_back(ev: Dictionary) -> void:
 func _falls(ev: Dictionary) -> void:
 	if not ev.boss: Sound.play("kill")
 	var at := f.foes.spot_of(ev)
-	for i in (26 if ev.boss else 7):
+	var m = f.foes.seen.get(ev.id)
+	if m: f.bursts.add(m)
+	for i in (26 if ev.boss else 4):
 		var a := randf() * TAU
 		f.drops.cloud(at + Vector2(cos(a) * 3, -randf_range(2, 14)), Vector2(cos(a) * 22, sin(a) * 9 - 14), randf_range(0.4, 0.9),
 			randf_range(3, 7) * (2.0 if ev.boss else 1.0), 10.0)
-	if ev.boss: shake(1.0)
+	if not ev.boss: return
+	shake(1.0)
+	Prefs.buzz(70, 1.0)
+	f.boss_falls(at - Vector2(0, 14))
 
 
 ## A spell that was aimed at a place.
@@ -182,9 +189,12 @@ func _building(ev: Dictionary) -> void:
 				Vector2(randf_range(-30, 30), randf_range(-40, 0)), Vector2(0.5, 1.1), Vector2(5, 11))
 			word(at, ev.name + " is destroyed", Look.CORAL)
 			shake(0.7)
+		"down_pad": puff(f.pad_art(ev.pad), 18)
 		"evolve":
 			var at := f.pad_art(ev.pad)
 			ring(at, Vector2(28, 18), 0.8, Look.GOLD)
+			flash(at - Vector2(0, 12), 30.0, 0.35, Look.GOLD)
+			f.pads.landed(int(ev.pad))
 			for i in 24: _dust(at + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), Vector2(0.6, 1.1),
 				Vector2(4, 8))
 			word(at, ev.name, Look.GOLD)
@@ -277,6 +287,13 @@ func cast(c: CanvasItem, m: Dictionary) -> void:
 		Color(1, 1, 1, 0.85 * minf(1.0, 3.0 * (1.0 - m.t / m.life)) if m.get("low") else 1.0))
 
 
+## The horn runs up the road to where the enemies come from.
+func horn() -> void:
+	if Prefs.v.calm: return
+	var road := Road.of(s.realm)
+	for i in 9: marks.append({ "kind": "ring", "at": road.at(0, 4.0 + i * 11.0), "r": Vector2(16, 10), "t": -0.05 * i, "life": 0.3, "c": Look.GOLD })
+
+
 func ring(at: Vector2, r: Vector2, life: float, color: Color) -> void:
 	marks.append({ "kind": "ring", "at": at, "r": r, "t": 0.0, "life": life, "c": color })
 
@@ -289,6 +306,7 @@ func flash(at: Vector2, r: float, life: float, color: Color) -> void:
 func draw() -> void:
 	for m in marks:
 		var t: float = m.t / m.life
+		if t < 0.0: continue
 		match m.kind:
 			"ring":
 				var grows: bool = m.get("grows", false)
@@ -319,4 +337,18 @@ func draw_words() -> void:
 	for m in marks:
 		if m.kind != "num" and m.kind != "word": continue
 		var t: float = m.t / m.life
-		f.text(f.px(m.at) - Vector2(0, 60.0 * t), m.text, 44 if m.kind == "word" else 34, Color(m.c, 1.0 - t * t))
+		if m.kind == "word": f.text(f.px(m.at) - Vector2(0, 60.0 * t), m.text, 44, Color(m.c, 1.0 - t * t))
+		else: _number(m, t)
+
+
+## A damage number pops up, rises ever slower and fades. The one that killed is larger.
+func _number(m: Dictionary, t: float) -> void:
+	var k := 1.0 if Prefs.v.calm else 1.0 + 0.7 * exp(-m.t * 16.0) * cos(m.t * 24.0)
+	if m.get("last"): k *= 1.35
+	var at := f.px(m.at) - Vector2(0, 70.0 * (1.0 - pow(1.0 - t, 2.0)))
+	var w := Look.bold.get_string_size(m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+	var fade := 1.0 - smoothstep(0.6, 1.0, t)
+	f.over.draw_set_transform(at, 0.0, Vector2(k, k))  # one size of letters, drawn larger: another size each frame would be slow
+	f.over.draw_string_outline(Look.bold, Vector2(-w * 0.5, 0), m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, Color(0.02, 0.05, 0.08, fade))
+	f.over.draw_string(Look.bold, Vector2(-w * 0.5, 0), m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(m.c, fade))
+	f.over.draw_set_transform(Vector2.ZERO)

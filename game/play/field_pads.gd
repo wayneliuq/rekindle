@@ -3,19 +3,23 @@ extends FieldPart
 ## The buildings: how they aim, shoot and stand, and what is written on them.
 
 const GLIDE := 0.9  ## seconds in which two turrets swap places
+const FALL := 0.1  ## seconds in which a new building falls onto its pad, from this HIGH
+const HIGH := 24.0
+const SETTLE := 0.5
 const KICK := 0.2  ## seconds in which a gun jumps back from its shot
 
 var turns := {}  ## per turret that aims: the way it faces (row of its sheet) and where it is turning to
 var kicks := {}  ## turret uid -> how its last shot threw it back, and when
 var fired := {}  ## turret uid -> when it last fired
 var traps := {}  ## Trap id -> whether it was active, its timer, when it last worked
+var fresh := {}  ## pad -> seconds since something was placed there, and whether it fell from the finger
 var moves := {}  ## pad -> where its turret comes from, and since when
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
 
 
 func start() -> void:
-	for x in [turns, kicks, fired, traps, moves]: x.clear()
+	for x in [turns, kicks, fired, traps, moves, fresh]: x.clear()
 	_nums_at = -9.0
 
 
@@ -45,14 +49,39 @@ func recoil(t: Dictionary, by: Vector2) -> void:
 	if Art.turret(t.card.name).has("turn"): kicks[t.uid] = { "t": f.now, "by": by }
 
 
-## A turret or Trap was placed.
-func landed(pad: int) -> void:
+## A turret or Trap was placed; if it stands there now for the first time, it `falls` onto its pad.
+func landed(pad: int, falls := false) -> void:
+	if not Prefs.v.calm: fresh[pad] = { "t": 0.0, "falls": falls }
 	var at := f.pad_art(pad)
 	f.effects.ring(at, Vector2(26, 17), 0.45, Look.GOLD)
 	for i in 14:
 		var a := randf() * TAU
 		f.drops.cloud(at + Vector2(cos(a) * 14, sin(a) * 8), Vector2(cos(a) * 26, sin(a) * 14 - 8), randf_range(0.35, 0.7), randf_range(4, 8), 10.0)
 	_nums_at = -9.0
+
+
+## A Trap jumps when it springs.
+func jump(pad: int) -> void:
+	if not Prefs.v.calm: fresh[pad] = { "t": 0.0, "falls": false }
+
+
+## Runs on the clock on the wall: a building also comes to rest while the battle holds.
+func settle(real: float) -> void:
+	for pad in fresh.keys():
+		fresh[pad].t += real
+		if fresh[pad].t > SETTLE: fresh.erase(pad)
+
+
+## How a building that was just placed falls, gives and springs back, around its foot.
+func _bounce(i: int, at: Vector2) -> Transform2D:
+	var its = fresh.get(i)
+	if its == null: return Transform2D.IDENTITY
+	var t: float = its.t
+	if its.falls:
+		if t < FALL: return Transform2D(0.0, Vector2(0, -HIGH * (1.0 - pow(t / FALL, 2.0))))
+		t -= FALL
+	var give := 0.2 * exp(-11.0 * t) * cos(28.0 * t)
+	return Transform2D(0.0, Vector2(1.0 + give * 0.6, 1.0 - give), 0.0, Vector2(-at.x * give * 0.6, at.y * give))
 
 
 ## Turrets with something that aims keep it on the enemy they will shoot next, and turn there step by step.
@@ -92,7 +121,9 @@ static func turned(piece: Dictionary, row: float, column: int) -> int:
 
 
 func draw(i: int, at: Vector2) -> void:
+	f.units.draw_set_transform_matrix(_bounce(i, at))
 	_draw_building(i, at)
+	f.units.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if s.slots[i].get("snowed", -1.0) > s.t: f.foes.mark("snow", at, 1.0)  # The Drift buried it
 
 
@@ -149,8 +180,10 @@ func ups() -> Array:
 func draw_fort(i: int, at: Vector2) -> void:
 	var name := Art.art_name(s.back[i].card.name)
 	var piece := Art.prop(name)
+	f.units.draw_set_transform_matrix(_bounce(i, at))
 	if piece.is_empty(): f.token(name, at)
 	elif not piece.get("flat"): trap(f.units, name, i, at)
+	f.units.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## A Trap or Monument: it works when its timer runs out, and stands still in between. Walls turn with the road.
@@ -207,12 +240,30 @@ func draw_over(i: int) -> void:
 	else: parts = [["asleep", J.s(Board.waves_to_go(s, b))], ["timer", Words.waves(b.left)]]
 	var gear: Array = t.equips if t else J.arr(b.get("gear"))
 	if gear: parts.append(["equip", str(gear.size())])
-	f.row(f.pad_px(i) + Vector2(0, 13 * f.k), parts)
+	var at := f.pad_px(i) + Vector2(0, 13 * f.k)
+	at.y = minf(at.y, f.sill)  # over the tiles on the castle wall
+	_ring(Vector2(f.row(at, parts) - 22.0, at.y), Coming.ring(s, i))
 	if on.lvl > 1.0:
 		_level(f.pad_px(i) + Vector2(-15 * f.k, -4 * f.k), J.s(on.lvl), Evo.is_form(on.card.name))
 	if not f.aim and Evo.ready(on): f.arrow(f.pad_px(i) - Vector2(0, f.bob()), Look.GOLD)
 	if t and t.hp < t.max: f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
 	if f.aim and f.aim.pad == i: _hint(i, on)
+
+
+## A clock of a few seconds, beside the sign: full when what it counts comes, or waits for an enemy.
+func _ring(at: Vector2, part: float) -> void:
+	if part < 0.0: return
+	f.over.draw_circle(at, 18, Color(0.04, 0.08, 0.12, 0.78), true, -1.0, true)
+	if part >= 1.0: f.over.draw_circle(at, 7, Look.GOLD, true, -1.0, true)
+	f.over.draw_arc(at, 12, 0, TAU, 28, Look.SLATE, 5, true)
+	if part > 0.02: f.over.draw_arc(at, 12, -PI / 2, -PI / 2 + TAU * part, 28, Look.GOLD, 5, true)
+
+
+## A building does what its tile on the castle wall counted down to.
+func woke(i: int) -> void:
+	if i >= s.slots.size(): return
+	f.effects.flash(f.pad_art(i), 20.0, 0.6, Color(Look.GOLD, 0.7))
+	if not Prefs.v.calm: f.effects.ring(f.pad_art(i), Vector2(25, 16), 0.5, Look.GOLD)
 
 
 ## What the card being dragged would do here.

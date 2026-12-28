@@ -16,6 +16,7 @@ const SAME := ["wave", "boss", "boss-dead", "cleared", "perk", "fallen", "rare",
 
 static var me: Sound
 
+var _run := 0  ## kills in quick succession so far: each sounds a little higher
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _last := {}  ## sound -> when it last started
@@ -56,6 +57,8 @@ static func music(name: String) -> void:
 func _play(name: String) -> void:
 	var now := Time.get_ticks_msec() * 0.001
 	if now - _last.get(name, -9.0) < GAPS.get(name, GAP): return
+	if name == "kill": _run = mini(_run + 1, 8) if now - _last.get(name, -9.0) < 0.6 else 0
+	if name == "boss-dead": _hush()
 	_last[name] = now
 	var p := _voices[_next]
 	for i in VOICES:  # a free voice, or else the oldest
@@ -65,8 +68,19 @@ func _play(name: String) -> void:
 	_next = (_voices.find(p) + 1) % VOICES
 	p.stream = load(DIR + name + ".ogg")
 	p.volume_db = QUIET.get(name, -4.0)
-	p.pitch_scale = 1.0 if SAME.has(name) else randf_range(0.93, 1.07)
+	p.pitch_scale = 1.0 if SAME.has(name) else randf_range(0.93, 1.07) + (0.04 * _run if name == "kill" else 0.0)
 	p.play()
+
+
+## The music steps back for a moment.
+func _hush() -> void:
+	var bus := AudioServer.get_bus_index("Music")
+	var was: float = DB[int(Prefs.v.music)]
+	var set_ := func(db: float) -> void: AudioServer.set_bus_volume_db(bus, db)
+	var t := create_tween()
+	t.tween_method(set_, was - 14.0, was - 14.0, 0.7)
+	t.tween_method(set_, was - 14.0, was, 0.8)
+	t.tween_callback(func(): level("Music", Prefs.v.music))
 
 
 func _music(name: String) -> void:

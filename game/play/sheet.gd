@@ -4,6 +4,9 @@ extends Control
 
 signal closed
 
+const RISE := 70.0
+const CALM := 0.4  ## seconds until a button that can't be undone works
+
 var shut := true  ## a tap beside the panel closes it
 var about := ""  ## what the open page is about, where somebody has to know
 var _dim := ColorRect.new()
@@ -12,12 +15,15 @@ var _panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 var _x := Look.fill(Look.button("", close))  ## closes the panel, in its corner
 var _cross := false
+var _other: Button  ## a second button, in the corner across from the X
 var _fan: CardFan  ## the cards of a page that a finger slides through
 var _among := []  ## what those cards are
 var _go := Callable()  ## opens the page of another one of them
 var _from := Vector2.INF
 var _last := Vector2.ZERO
 var _sliding := false
+var _rise := 0.0  ## how far below its place the page still is
+var _deaf := 0.0  ## seconds in which the page doesn't take a finger yet
 var _moved := false  ## the page changes because the cards were slid, not because the card did
 
 
@@ -36,13 +42,26 @@ func _ready() -> void:
 	_box.add_theme_constant_override("separation", 26)
 	_box.mouse_filter = MOUSE_FILTER_PASS
 	_panel.add_child(_box)
-	var x := Look.icon("close", 44)
-	x.set_anchors_and_offsets_preset(PRESET_CENTER)
-	_x.add_child(x)
-	_x.size = Vector2(110, 110)
-	_x.custom_minimum_size = _x.size
-	add_child(_x)
+	_in_corner(_x, "close", 44)
 	add_to_group("sheets")
+
+
+func _in_corner(b: Button, icon: String, wide: float) -> void:
+	var i := Look.icon(icon, wide)
+	i.set_anchors_and_offsets_preset(PRESET_CENTER)
+	b.add_child(i)
+	b.size = Vector2(110, 110)
+	b.custom_minimum_size = b.size
+	add_child(b)
+
+
+## A small button in the corner across from the X, for what can't be undone. It works a moment after the page has opened, so that
+## a double tap on the map never presses it.
+func corner(icon: String, press: Callable) -> void:
+	_other = Look.fill(Look.button("", press))
+	_in_corner(_other, icon, 56)
+	_other.mouse_filter = MOUSE_FILTER_IGNORE
+	_other.create_tween().tween_property(_other, "mouse_filter", MOUSE_FILTER_PASS, 0.0).set_delay(CALM)
 
 
 ## Is this the panel in front? What comes later in the tree lies on top.
@@ -59,6 +78,8 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	shut = can_shut
 	about = ""
 	_cross = can_shut and cross
+	if _other: _other.queue_free()
+	_other = null
 	_dim.color = Color(0.02, 0.04, 0.07, dark)
 	var frame: StyleBox = StyleBoxEmpty.new()
 	if not bare: frame = Look.box(Color(Look.PANEL, 0.98), Color.TRANSPARENT, 0, 36, 44)
@@ -66,6 +87,7 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	if not visible:
 		visible = true
 		modulate.a = 0.0
+		_rise = 0.0 if Prefs.v.calm else RISE
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.12)
 	_scroll.scroll_vertical = 0
 	_fit.call_deferred()
@@ -81,7 +103,14 @@ func scroll_to(y: int) -> void:
 	_scroll.set_deferred("scroll_vertical", y)
 
 
-func _process(_dt: float) -> void:
+## The page opened by itself: a finger that comes down in the next moment was meant for what was there before.
+func wait_for_eyes() -> void:
+	_deaf = 0.2
+
+
+func _process(dt: float) -> void:
+	_deaf = maxf(0.0, _deaf - dt)
+	_rise *= exp(-dt * 18.0)
 	if visible: _fit()
 
 
@@ -89,12 +118,14 @@ func _fit() -> void:
 	var fan := _fan != null and _fan.is_inside_tree()
 	var side := 0.0 if fan else Look.EDGE  # cards beside the front one reach the edge of the screen
 	var w := size.x - side * 2
-	var most := size.y - 330.0
+	var over := CardFan.OVER if fan else 0.0
+	var most := size.y - 330.0 + over
 	var h := minf(_panel.get_combined_minimum_size().y, most)
 	_scroll.size = Vector2(w, h)
-	_scroll.position = Vector2(side, 200.0 + minf(230.0 if fan else INF, (most - h) * 0.5))
+	_scroll.position = Vector2(side, 200.0 - over + minf(230.0 if fan else INF, (most - h) * 0.5) + _rise)
 	_x.visible = _cross
-	_x.position = Vector2(size.x - Look.EDGE - _x.size.x - 6.0, _scroll.position.y + (-124.0 if fan else 6.0))
+	_x.position = Vector2(size.x - Look.EDGE - _x.size.x - 6.0, _scroll.position.y + (over - 124.0 if fan else 6.0))
+	if _other: _other.position = Vector2(Look.EDGE + 6.0, _x.position.y)
 	if fan:
 		for c in _box.get_children():
 			if c != _fan: c.modulate.a = 1.0 if _fan.front() == _fan.shown else 0.25
@@ -125,6 +156,7 @@ func _drop_fan(always := false) -> void:
 
 ## A finger that moves to the side slides the cards; a tap on one beside the front card brings it to the front.
 func _input(ev: InputEvent) -> void:
+	if _deaf > 0.0 and visible and ev is InputEventMouseButton and ev.pressed: return get_viewport().set_input_as_handled()
 	if _fan == null or not _fan.is_inside_tree() or not is_visible_in_tree() or not _in_front(): return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed:
@@ -157,10 +189,29 @@ func close() -> void:
 	_sliding = false
 	about = ""
 	if not visible: return
+	if not Prefs.v.calm: _drops_away()
 	visible = false
 	_drop_fan(true)
 	Look.clear(_box)
 	closed.emit()
+
+
+## What was on the page sinks and fades, while the battle already goes on. Nobody can touch it.
+func _drops_away() -> void:
+	var gone := Control.new()
+	gone.name = "Leaving"
+	gone.z_index = z_index
+	gone.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	var plate := Panel.new()
+	plate.add_theme_stylebox_override("panel", _panel.get_theme_stylebox("panel"))
+	plate.position = _scroll.position
+	plate.size = _scroll.size
+	gone.add_child(plate)
+	add_sibling(gone)
+	var t := gone.create_tween().set_parallel()
+	t.tween_property(gone, "position:y", RISE, 0.12).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_property(gone, "modulate:a", 0.0, 0.12)
+	t.chain().tween_callback(gone.queue_free)
 
 
 # ---------------- pieces a page is built from ----------------

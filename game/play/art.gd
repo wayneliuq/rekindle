@@ -231,6 +231,17 @@ static func draw_on(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k := 
 	c.draw_colored_polygon(pts, tint, uvs, t)
 
 
+## Frame `i` of a sheet for whoever draws it in pieces: the picture, where it lies seen from the foot, and which part of the sheet
+## it is, from 0 to 1. Empty until the picture is loaded.
+static func frame_of(piece: Dictionary, i: int, k: float) -> Array:
+	var t := tex(piece.file)
+	if t == null or piece.has("tiles"): return []
+	var share := Vector2.ONE / Vector2(piece.cols, piece.rows)
+	var unit: float = k / piece.unit
+	return [t, Rect2(-Vector2(piece.ax, piece.ay) * unit, t.get_size() * share * unit),
+		Rect2(Vector2(i % int(piece.cols), floori(i / float(piece.cols))) * share, share)]
+
+
 ## The cost gem and the element sign are cut out of the card frame along their own outline, without the bricks behind them.
 static func gem(c: CanvasItem, at: Vector2, h: float, tint := Color.WHITE) -> void:
 	_cut(c, at, h / 292.0, PackedVector2Array([Vector2(130, -6), Vector2(254, 130), Vector2(130, 286), Vector2(6, 130)]), Vector2(130, 138), tint)

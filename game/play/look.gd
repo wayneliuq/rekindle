@@ -146,6 +146,17 @@ static func button(words: String, press: Callable, big := false) -> Button:
 		b.add_theme_stylebox_override("pressed", gold_box(0.82))
 	b.pressed.connect(Sound.play.bind("tap"))
 	b.pressed.connect(press)
+	return springs(b)
+
+
+## A button that gives under the finger and springs back.
+static func springs(b: Button) -> Button:
+	var to := func(big: float, time: float, how: Tween.TransitionType) -> void:
+		if Prefs.v.calm or not b.is_inside_tree(): return
+		b.pivot_offset = b.size * 0.5
+		b.create_tween().tween_property(b, "scale", Vector2.ONE * big, time).set_trans(how).set_ease(Tween.EASE_OUT)
+	b.button_down.connect(to.bind(0.95, 0.05, Tween.TRANS_QUAD))
+	b.button_up.connect(to.bind(1.0, 0.18, Tween.TRANS_BACK))
 	return b
 
 

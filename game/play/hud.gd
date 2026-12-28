@@ -22,6 +22,12 @@ var _next := []  ## the next waves, in words
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
 var _time := 0.0
+var row := ComingRow.new(self)  ## what is coming, on the castle wall
+var _pale := 0.0  ## the share of the wall's health still drawn pale after a hit
+var _stay := 0.0
+var _boss := 0.0  ## how far the boss's bar has filled since the boss came
+var _gems: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  ## how full each mana gem looks, from 0 to 1; above 1 it pops
+var _motes: Array[Dictionary] = []  ## Sparks and spoils on their way to their counters
 var _done := 0.0  ## the wave's progress as drawn; it glides to where it belongs
 
 
@@ -41,6 +47,7 @@ func refresh() -> void:
 	_xp = Dynasty.level_preview(d, d.xp + (0.0 if view.over else s.xp))
 	_goals = d.missions.daily.map(func(m): return Missions.have(d, m, s) / Missions.MISSION[m.id].n if m else 0.0) if Missions.is_open(d) else []
 	_next = _next_waves()
+	row.look(s)
 	queue_redraw()
 
 
@@ -48,8 +55,53 @@ func _process(dt: float) -> void:
 	_time += dt
 	if s.is_empty() or not is_visible_in_tree(): return
 	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
+	row.tick(dt)
+	_glides(dt)
 	_done = lerpf(_done, Lane.road_done(s), minf(1.0, dt * 8.0))
 	queue_redraw()
+
+
+## What catches up with the numbers: the pale health, the boss's bar, the gems and what flies to a counter.
+func _glides(dt: float) -> void:
+	var part := clampf(s.fort.hp / s.fort.max, 0.0, 1.0)
+	_stay = _stay - dt if _pale > part else 0.35  # the health lost stays for a moment, then drains
+	if _pale <= part: _pale = part
+	elif _stay <= 0.0: _pale = move_toward(_pale, part, dt * maxf(0.25, (_pale - part) * 5.0))
+	_boss = minf(1.0, _boss + dt * 1.6) if field.foes.standing().any(func(e): return Lane.big(e)) else 0.0
+	var next := 0.0
+	for i in 10:
+		var want := 1.0 if i < s.mana else 0.0
+		if _gems[i] < want:
+			next += 1.0
+			if next == 1.0: _gems[i] = minf(1.0, _gems[i] + dt * 16.0)  # one after the other
+		elif _gems[i] > want: _gems[i] = maxf(0.0, _gems[i] - dt * 6.0)
+	for m in _motes:
+		m.t += dt
+		if m.t >= m.life: glow(m.to)
+	_motes = _motes.filter(func(m): return m.t < m.life)
+
+
+## Sparks fly from a place on the screen to their counter.
+func sparks(from: Vector2, many: int) -> void:
+	if Prefs.v.calm: return glow("sparks")
+	for i in many: _motes.append({ "tex": Art.icon("embers"), "from": from + Drops.about(70, 50), "to": "sparks", "big": 44.0,
+		"t": -0.04 * i, "life": 0.5 })
+
+
+## A flask or relic flies from a place on the screen to where the player finds it from now on.
+func gift(tex: Texture2D, from: Vector2, what: String) -> void:
+	if not Prefs.v.calm: _motes.append({ "tex": tex, "from": from, "to": what, "big": 170.0, "t": 0.0, "life": 0.45 })
+
+
+func _draw_motes() -> void:
+	for m in _motes:
+		if m.t < 0.0: continue
+		var goal := zone("relics" if m.to == "heir" else "flask:%d" % (s.sp.flasks.size() - 1) if m.to == "flask" else m.to)
+		if not goal.has_area(): continue
+		var e := pow(m.t / m.life, 1.8)
+		var at: Vector2 = m.from.lerp(goal.get_center(), e) + Vector2(0, -160.0 * sin(PI * e))
+		var big: float = lerpf(m.big, 40.0, e)
+		_pic(m.tex, at - Vector2(big, big) * 0.5, big)
 
 
 func zone(what: String) -> Rect2:
@@ -105,7 +157,9 @@ func _draw() -> void:
 	_zones.clear()
 	_top()
 	_side()
+	row.draw()
 	_dock()
+	_draw_motes()
 
 
 # ---------------- the top: read only ----------------
@@ -124,7 +178,8 @@ func _top() -> void:
 	for c in [["sparks", "embers", Look.short(d.embers + s.embers * live)], ["level", "level", level]]:
 		var w := 60.0 + Look.bold.get_string_size(c[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
 		x -= w
-		_i(c[1], Vector2(x, y - 34), 46)
+		var hit: float = _lit.get(c[0], 0.0)
+		_i(c[1], Vector2(x, y - 34) - Vector2(10, 10) * hit, 46 + 20 * hit, Color.WHITE * (1.0 + 0.5 * hit))
 		_t(Vector2(x + 52, y + 4), c[2], 42)
 		if c[0] == "level":
 			draw_rect(Rect2(x, y + 20, w - 10, 7), Color(Look.SLATE, 0.9))
@@ -140,7 +195,8 @@ func _top() -> void:
 			var r := Rect2(170, 300, size.x - 340, 26)
 			_t(Vector2(size.x * 0.5, 288), Lane.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
 			draw_style_box(Look.flat(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
-			draw_style_box(Look.flat(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * field.foes.health(e)), r.size.y)))
+			draw_style_box(Look.flat(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position,
+				Vector2(maxf(20.0, r.size.x * minf(field.foes.health(e), smoothstep(0.0, 1.0, _boss))), r.size.y)))
 			break
 
 
@@ -158,7 +214,7 @@ func _missions(at: Vector2) -> void:
 	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "missions")
 
 
-## Speed, autoplay and pause, over the sea where nothing happens. The Omen, powers to use and spells that last sit on the other side.
+## Speed, autoplay and pause, over the sea where nothing happens. The Omen and powers to use sit on the other side.
 func _side() -> void:
 	var x := size.x - 118.0
 	var y := 640.0
@@ -195,9 +251,6 @@ func _side() -> void:
 		var next := Piles.peek(s, SIGHT)
 		_tile(y, next[0].name, Look.GOLD, "cards", str(next.size()), "sight")
 		y += 116.0
-	for l in s.lasting:
-		_tile(y, l.name, Look.SEA, "timer", J.s(Lane.waves_left(s, l)), "lasting:" + l.name)
-		y += 116.0
 
 
 ## A card's picture with a number in its corner.
@@ -225,9 +278,13 @@ func _dock() -> void:
 	_put(Rect2(0, y, size.x, size.y - y), "")
 	# health
 	var r := Rect2(Look.EDGE + 58, y + 26, size.x - Look.EDGE * 2 - 58, 46)
-	_i("health", Vector2(Look.EDGE, y + 24), 50)
+	var low: bool = s.fort.hp < s.fort.max / 3.0 and s.fort.hp > 0.0 and not Prefs.v.calm
+	var beat := pow(maxf(0.0, sin(_time * 5.0)), 6.0) if low else 0.0  # under a third it beats like a heart
+	_i("health", Vector2(Look.EDGE, y + 24) - Vector2(8, 8) * beat, 50 + 16 * beat)
 	draw_style_box(Look.flat(Color("0a1016"), Color(Look.BRONZE, 0.8), 3, 14), r.grow(4))
 	var part := clampf(s.fort.hp / s.fort.max, 0.0, 1.0)
+	if _pale > part: draw_style_box(Look.flat(Color(Look.PAPER, 0.75), Color.TRANSPARENT, 0, 11),
+		Rect2(r.position, Vector2(maxf(24.0, r.size.x * _pale), r.size.y)))
 	if part > 0.0: draw_style_box(Look.flat(Color("4fae78") if part > 0.35 else Look.CORAL, Color.TRANSPARENT, 0, 11),
 		Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
 	if s.fort.shield > 0.0: draw_style_box(Look.flat(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11),
@@ -303,17 +360,29 @@ func _dare(r: Rect2) -> void:
 	_put(r.grow_individual(8, 2, Look.EDGE, 12), "dare")
 
 
+## One gem of mana: it pops as it fills and flies apart as it goes. `need` is what the card under the finger costs.
+func _gem(i: int, at: Vector2, alone: bool, need: float, lit: float) -> void:
+	var full: bool = i < s.mana and (alone or _gems[i] > 0.0)
+	var pop: float = 0.0 if alone else sin(PI * _gems[i])
+	var tint := (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8)
+	if not full and i < need: tint = Color(Look.CORAL, 0.75 + 0.25 * sin(_time * 9.0))
+	Art.gem(self, at, 74.0 * (1.0 + 0.35 * pop), tint)
+	if pop > 0.0 and not full: Art.gem(self, at, 74.0 * (1.0 + 0.5 * (1.0 - _gems[i])), Color(1, 1, 1, _gems[i]))
+
+
 ## Mana as gems, then the Affinity ring, the deck and what else can be tapped.
 func _mana(at: Vector2) -> void:
 	var many := int(maxf(s.mana, s.manaMax))
+	var need := 0.0  # what the card under the finger costs, if that is too much
+	if field.aim and not Piles.can_afford(s, field.aim.card): need = Piles.cost_of(s, field.aim.card)
+	many = maxi(many, mini(int(need), 10))
 	var step := minf(62.0, 340.0 / many)
 	var lit: float = _lit.get("mana", 0.0)
 	if many > 10:  # a head start's mana: a number says it better
 		many = 1
 		step = 62.0
 	for i in many:
-		var full: bool = i < s.mana
-		Art.gem(self, at + Vector2(i * step + 28, 26), 74.0, (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8))
+		_gem(i, at + Vector2(i * step + 28, 26), many == 1, need, lit)
 	var words := "%s/%s" % [J.s(s.mana), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(s.mana)
 	_t(at + Vector2(many * step + 12, 42), words, 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
 	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
@@ -372,26 +441,25 @@ func _call(r: Rect2) -> void:
 		box = Look.box(Look.PANEL, Color(Look.BRONZE, 0.4), 4, 26)
 	elif c.pulse: box.shadow_size = int(20 + 14 * sin(_time * 4.0))
 	draw_style_box(box, r)
-	if s.wave > 0.0 and not view.over and not Lane.field_clear(s): _border(r, _done)
+	if s.wave > 0.0 and not view.over and not Lane.field_clear(s): border(r, _done, Look.SEA, 12.0, 26.0)
 	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" or c.early else Color("2a1a08"))
 	var fs := 68
 	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2
 	_t(r.get_center() + Vector2(0, fs * 0.34), c.big, fs, ink, Look.title, 1)
-	if not off: _put(r, "call")
+	if not off or c.get("soon"): _put(r, "call")
 
 
-## The border of the call button fills clockwise from the top as the waves on the road are beaten.
-func _border(r: Rect2, part: float) -> void:
-	const WIDE := 12.0
-	var in_ := r.grow(-WIDE * 0.5)
-	var round_ := 26.0 - WIDE * 0.5
+## The border of the call button fills clockwise from the top as the waves on the road are beaten, that of a tile on the wall with time.
+func border(r: Rect2, part: float, color: Color, wide: float, corner: float) -> void:
+	var in_ := r.grow(-wide * 0.5)
+	var round_ := corner - wide * 0.5
 	var line := PackedVector2Array([Vector2(in_.get_center().x, in_.position.y)])
 	var corners := [Vector2(in_.end.x - round_, in_.position.y + round_), in_.end - Vector2(round_, round_),
 		Vector2(in_.position.x + round_, in_.end.y - round_), in_.position + Vector2(round_, round_)]
 	for i in 4:
 		for k in 9: line.append(corners[i] + Vector2.from_angle(-PI / 2 + PI / 2 * (i + k / 8.0)) * round_)
 	line.append(line[0])
-	draw_polyline(line, Look.INK, WIDE, true)
+	draw_polyline(line, Look.INK, wide, true)
 	var long := 0.0
 	for i in line.size() - 1: long += line[i].distance_to(line[i + 1])
 	var left := long * part
@@ -403,4 +471,4 @@ func _border(r: Rect2, part: float) -> void:
 		done.append(line[i].lerp(line[i + 1], minf(1.0, left / step)))
 		left -= step
 		if left <= 0.0: break
-	draw_polyline(done, Look.SEA, WIDE, true)
+	draw_polyline(done, color, wide, true)
