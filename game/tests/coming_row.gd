@@ -17,6 +17,7 @@ func go() -> void:
 	s = play.s
 	s.hero.on = true
 	s.fx.clear()
+	s.sp.picks.clear()  # a spoil to choose opens by itself, in the middle of the taps
 	await full()
 	await taps()
 	await tells()
