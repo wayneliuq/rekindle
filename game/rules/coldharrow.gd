@@ -21,6 +21,7 @@ const CHIP := 0.05  ## share of a boss's or an Elite's health
 const DEEP := 0.15
 const SHOVE := 8.0
 const THICK := 2.0
+const CHIP_FAR := 34.0  ## how far Halla throws ice
 const NEAR := 24.0
 
 static var sharing := false
@@ -176,7 +177,7 @@ static func halla(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	if s.t >= h.get("breakAt", 0.0):
 		var e = J.find(foes, func(x): return Frost.frozen(s, x) and x.iceUntil - s.t <= LAST and (x.get("deep") or Lane.near(s, x, REACH)))
 		if e != null: _shatter(s, e)
-	var near := Heroes.strike(s, foes, 34.0)
+	var near := Heroes.strike(s, foes, g)
 	if near.is_empty(): return
 	var first := Heroes.closest(near)
 	var hit: Array = [first] + Heroes.behind(s, near, first, g)
