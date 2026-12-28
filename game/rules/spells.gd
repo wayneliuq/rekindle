@@ -193,12 +193,16 @@ static func again(s: Dictionary, what: Dictionary, uid: float, aim = null) -> vo
 
 
 ## The power a card is played with: its own, times Stoke, Blaze, the waves it ripened and what a Recall or an imbue gave it.
-static func play_pow(s: Dictionary, c: Dictionary, stoke := 1.0, blaze := 1.0) -> float:
-	var ripe: float = 1.0 + Num.N.ripePer * c.get("rip", 0.0) if Piles.ripens(s, c) else 1.0
+static func play_pow(s: Dictionary, c: Dictionary, more := 1.0) -> float:
+	c.pow = Fx.card_pow(s, c.name) * c.get("fpow", 1.0) * hand_x(s, c) * more
 	c.rip = 0.0
-	c.pow = Fx.card_pow(s, c.name) * stoke * blaze * ripe * c.get("boost", 1.0) * c.get("fpow", 1.0)
 	if not c.get("vanish"): c.erase("boost")
 	return c.pow
+
+
+## What a card gained in the hand: the waves it ripened, and what a Recall gave it.
+static func hand_x(s: Dictionary, c: Dictionary) -> float:
+	return (1.0 + Num.N.ripePer * c.get("rip", 0.0) if Piles.ripens(s, c) else 1.0) * c.get("boost", 1.0)
 
 
 ## Reflex: a card in hand answers its trigger, free. Each card does so once a wave.

@@ -47,6 +47,7 @@ static func boot() -> void:
 static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> String:
 	if c:
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
+		if c.get("ready"): text = Raised.text(s, c, now_text(s, name, pad, Raised.plain(c)), text)
 		if c.get("start"): text += " Starts at level %s." % J.s(c.start)
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
@@ -117,13 +118,14 @@ static func rules(text: String, size := 36, skip := "") -> String:
 
 static func icons(text: String, size := 36) -> String:
 	for g in GLYPHS: text = text.replace(g, "[img=%d]%sicons/%s.png[/img]" % [size, Art.DIR, GLYPHS[g]])
-	return text
+	return Raised.colored(text)
 
 
 static func meaning(word: String) -> String:
 	if SPOIL.has(word): return SPOIL[word]
+	if Raised.meaning(word): return Raised.meaning(word)
 	boot()
-	var k: Dictionary = _words.get(word, {})
+	var k: Dictionary = _words.get("Stoke" if word.begins_with("Stoke ") else word, {})
 	return k.get("meaning", "") + (STACKS if k.get("stacks") else "")
 
 
@@ -163,7 +165,9 @@ static func tempers(s: Dictionary, name: String) -> Array:
 ## The numbers a card shows, as they land now, from the same rules the battle uses. `c` is the card itself where there is
 ## one: an imbued card has numbers of its own.
 static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
-	if c: return Imbue.read(c, func(): return chips(s, name, pad))
+	if c:
+		var now: Array = Imbue.read(c, func(): return chips(s, name, pad))
+		return Raised.chips(now, chips(s, name, pad, Raised.plain(c)), c) if c.get("ready") else now
 	var fx = Fx.of(s, name)
 	if fx.is_empty(): return []
 	if fx.k == "turret" or fx.k == "fort":
@@ -180,7 +184,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 		return out + _statuses(n.on)
 	var pow_: float = Fx.card_pow(s, name) * Show.shown_x(name)
 	if fx.k == "equip":
-		var a: Dictionary = Reach.equip_adds(fx, pow_)
+		var a: Dictionary = Reach.equip_adds(fx, pow_, Show.stoke_of(name))
 		var out := []
 		if J.t(a.get("dmg")): out.append(_chip("damage", "×%s" % snappedf(1.0 + a.dmg, 0.01)))
 		if J.t(a.get("rate")): out.append(_chip("call-wave", "+%d%%" % roundi(a.rate * 100.0)))
@@ -191,7 +195,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
 	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Spells.mustered(s)))))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
-	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn) + "×"))
+	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn * Show.mana_x(s, name)) + "×"))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
