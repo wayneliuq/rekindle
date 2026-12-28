@@ -704,6 +704,13 @@ func _evolve(i: int, which: int) -> void:
 	refresh()
 
 
+## The player takes down a building, without a question.
+func take_down(i: int) -> void:
+	sheet.close()
+	if Board.take_down(s, i): save()
+	refresh()
+
+
 func _start_at(wave: float) -> void:
 	s.aheadTo = 1.0
 	HeadStart.skip_ahead(s, wave)

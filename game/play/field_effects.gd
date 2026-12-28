@@ -82,7 +82,7 @@ func happen(ev: Dictionary) -> void:
 		"steam":
 			var at := f.foes.spot_of(ev) - Vector2(0, 8)
 			for i in 8: f.drops.cloud(at, Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 12.0)
-		"lost", "evolve", "swap", "twin", "smith": _building(ev)
+		"lost", "down_pad", "evolve", "swap", "twin", "smith": _building(ev)
 		"hedge":  # one of Nye's breaks
 			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)),
 				Vector2(0.5, 1.0), Vector2(4, 9))
@@ -189,6 +189,7 @@ func _building(ev: Dictionary) -> void:
 				Vector2(randf_range(-30, 30), randf_range(-40, 0)), Vector2(0.5, 1.1), Vector2(5, 11))
 			word(at, ev.name + " is destroyed", Look.CORAL)
 			shake(0.7)
+		"down_pad": puff(f.pad_art(ev.pad), 18)
 		"evolve":
 			var at := f.pad_art(ev.pad)
 			ring(at, Vector2(28, 18), 0.8, Look.GOLD)
