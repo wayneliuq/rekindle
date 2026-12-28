@@ -74,10 +74,14 @@ static func beside(s: Dictionary, path: float, left: float, side := -1.0 if BEHI
 	return left
 
 
-## Where the hero wants to be. An enemy that has just come into sight on another road doesn't count yet: many fall right there, and the hero
+## The enemies a hero walks for. One that has just come into sight on another road doesn't count yet: many fall right there, and the hero
 ## would run from one road to the other for each of them.
+static func minded(s: Dictionary, foes: Array) -> Array:
+	return foes.filter(func(e): return e.y < FAR_OFF or e.get("path", 0.0) == way(s))
+
+
 static func goal(s: Dictionary, all: Array) -> Dictionary:
-	var foes := all.filter(func(e): return e.y < FAR_OFF or e.get("path", 0.0) == way(s))
+	var foes := minded(s, all)
 	var post := { "path": way(s), "at": POST[s.heroId] }
 	if resting(s): return post
 	if s.hero.get("order"): return s.hero.order

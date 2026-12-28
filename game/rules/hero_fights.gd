@@ -335,7 +335,7 @@ static func nye(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 			h.old = true
 			hedge.oak = s.t + 10.0
 			s.fx.append({ "e": "say", "title": "Old Growth", "text": "The hedge can't break for 10s" })
-	elif h.get("bare", -1.0) != s.wave and not foes.is_empty():
+	elif h.get("bare", -1.0) != s.wave and Heroes.minded(s, foes):
 		var goal := Heroes.goal(s, foes)
 		if Heroes.way(s) == goal.path and absf(Heroes.at(s) - goal.at) < 1.0:
 			h.hedge = _raise(s, Heroes.way(s), Heroes.at(s) + 4.0, h.get("kept", 0.0))
