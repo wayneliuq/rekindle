@@ -8,7 +8,7 @@ const CHILL_SOAKED := 3.0
 ## Each Chill stack makes an enemy hit this much weaker, up to CHILL stacks.
 const WEAK := 0.1
 ## What a card's effect has when it spends Affinity.
-const SPENDS := ["delve", "winch", "lode", "pump", "store", "valve"]
+const SPENDS := ["delve", "winch", "pump", "store", "valve"]
 ## Seconds a freeze lasts, seconds before the same enemy can freeze again, and a boss's share of both a freeze and its bonuses.
 const SECS := 3.0
 const AGAIN := 6.0
@@ -105,29 +105,27 @@ static func _on_ice(s: Dictionary, e: Dictionary) -> void:
 		if e.dead: break
 		var f: Dictionary = p[0]
 		var fx = Fx.of(s, f.card.name)
-		if not (fx.get("powder") or fx.get("shaft")) or not Fx.trap_on(f) or not _in_reach(s, p, e): continue
+		if not fx.get("powder") or not Fx.trap_on(f) or not _in_reach(s, p, e): continue
 		var h: Dictionary = Reach.fort_hits(s, f)
 		var g: Dictionary = Reach.gear_of(s, f)
 		f.t -= 1.0  # seen at work
-		if fx.get("powder"):
-			var at: Dictionary = Lane.pad_at(s, p[1])
-			s.fx.append({ "e": "blast", "x": at.x, "y": at.y, "r": Reach.trap_reach_of(s, f) })
-			for x in Lane.live(s): if _in_reach(s, p, x): Hurt.damage(s, x, h.dmg, Traps.gear_vs(s, x, g))
-		elif e.get("boss"): Hurt.damage(s, e, h.dmg, Traps.gear_vs(s, e, g))
-		elif not e.get("fell"): _fall(s, e, fx)
+		var at: Dictionary = Lane.pad_at(s, p[1])
+		s.fx.append({ "e": "blast", "x": at.x, "y": at.y, "r": Reach.trap_reach_of(s, f) })
+		for x in Lane.live(s): if _in_reach(s, p, x): Hurt.damage(s, x, h.dmg, Traps.gear_vs(s, x, g))
 	s.cast = was
 
 
-## Open Shaft: the enemy drops out of the road and starts again at the top. Each enemy falls only once.
-static func _fall(s: Dictionary, e: Dictionary, fx: Dictionary) -> void:
+## Open Shaft: the enemy drops out of the road and starts again at the top, with a part of its health.
+static func fall(s: Dictionary, e: Dictionary, fx: Dictionary) -> void:
 	var p: Dictionary = Lane.ep(s, e)
 	s.fx.append({ "e": "fell", "id": e.id, "x": p.x, "y": p.y })
 	Ledger.note(s.led, "fell")
-	e.fell = true
 	_break(s, e)
 	e.iceUntil = s.t
 	e.y = Num.N.lane
-	e.hp = minf(e.hp, e.max * fx.get("fallHp", 0.5))
+	e.blocked = false
+	e.tgt = null
+	e.hp *= fx.fallHp
 	e.wasY = e.y
 	if fx.get("fallOn"): Hurt.apply_on(s, e, fx.fallOn, -41.0, 60.0)
 
@@ -231,9 +229,9 @@ static func spend(s: Dictionary, n: float) -> void:
 	if n <= 0.0: return
 	s.aff -= n
 	s.spent += n
+	s.spentAll += n
 	s.spentAt = s.t
 	s.spends.append({ "n": n, "t": s.t })
-	for p in Lane.turrets(s): if Fx.of(s, p[0].card.name).get("lode"): p[0].lode = p[0].get("lode", 0.0) + n
 	Ledger.note(s.led, "spent", n)
 	s.fx.append({ "e": "spend", "n": n })
 	if s.affEl == "Water": for k in int(floorf(s.spent / SNAP_EVERY) - floorf((s.spent - n) / SNAP_EVERY)): snap(s)
@@ -310,15 +308,13 @@ static func shortfall(s: Dictionary, cost: float) -> float:
 	return n if rate and s.aff >= n else -1.0
 
 
-## Strongroom: the bonus of all turrets for the Affinity you hold (rank 3: and what you spent a moment ago).
+## Strongroom: the bonus of all turrets for the Affinity you hold and have spent.
 static func strong(s: Dictionary) -> float:
 	var sum := 0.0
 	for p in Lane.forts(s):
 		var fx = Fx.of(s, p[0].card.name)
 		if not fx.get("strong") or not Fx.trap_on(p[0]): continue
-		var aff: float = s.aff
-		if fx.get("strongS"): for x in s.spends: if s.t - x.t < fx.strongS: aff += x.n
-		sum += fx.strong * aff * Fx.f_mult(s, p[0])
+		sum += fx.strong * (s.aff + s.spentAll) * Fx.f_mult(s, p[0])
 	return sum
 
 
@@ -427,11 +423,6 @@ static func _valves(s: Dictionary, equips: Array, dt: float) -> void:
 		if c.clock >= q.valveEvery and delve(s, 1.0): c.clock = 0.0
 
 
-## A new wave: Motherlodes dig.
-static func on_wave(s: Dictionary) -> void:
-	for p in Lane.turrets(s): if Fx.of(s, p[0].card.name).get("lode"): delve(s, 3.0)
-
-
 # ---------------- Traps ----------------
 ## An enemy died: its ice breaks, and a Toll Gate in range takes its toll.
 static func died(s: Dictionary, e: Dictionary) -> void:
@@ -486,5 +477,5 @@ static func bot_wants(s: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("hazard"): return foes.size() >= 3.0 * minf(2.0, fx.hazard)
 	if fx.get("stoke"): return s.stoke == 0.0 and s.hand.size() >= 2  # First Spark
 	if fx.get("mark") and fx.get("draw"): return s.hand.size() <= 6
-	if fx.get("all") and fx.get("on", {}).get("chill"): return foes.size() >= 5 or foes.any(func(e): return e.get("boss"))
+	if fx.get("all") and (fx.get("ice") or fx.get("on", {}).get("chill")): return foes.size() >= 5 or foes.any(func(e): return e.get("boss"))
 	return true

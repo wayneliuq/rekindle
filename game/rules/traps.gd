@@ -42,8 +42,8 @@ static func guard_at(s: Dictionary, i, ranged := false) -> float:
 	return maxf(0.2, g)
 
 
-## Every Trap and Monument, and what each Linchpin copies: another active Trap at its pad, at part of its strength, with a
-## timer of its own.
+## Every Trap and Monument, and what each Linchpin copies: at its pad, every different Trap you have built or that is at work, at part
+## of its strength, with a timer of its own. One that stands lends its level, growth and equips.
 static func at_work(s: Dictionary) -> Array:
 	var all := Lane.forts(s)
 	var out := all.duplicate()
@@ -53,16 +53,20 @@ static func at_work(s: Dictionary) -> Array:
 		if not fx.get("mimic") or not Fx.trap_on(pin): continue
 		var had: Array = pin.get("mimics", [])
 		pin.mimics = []
-		for q in all:
-			var f: Dictionary = q[0]
+		var kinds := _kinds(s, all)
+		for name in kinds:
+			var f: Dictionary = kinds[name]
 			var own: Dictionary = Fx.of(s, f.card.name)
-			if not Fx.trap_on(f) or own.get("monument") or own.get("mimic"): continue
-			var m = J.find(had, func(x): return x.of == f.uid)
-			if m == null: m = { "of": f.uid, "uid": -1000000.0 - pin.uid * 1000.0 - f.uid, "t": 0.0, "armed": true, "on": true, "w": s.wave }
-			if m.w != s.wave: m.merge({ "w": s.wave, "t": 0.0, "armed": true }, true)
+			if own.get("monument") or own.get("mimic"): continue
+			var m = J.find(had, func(x): return x.get("like") == name)
+			if m == null:
+				var n: float = pin.get("copied", 0.0) + 1.0
+				pin.copied = n
+				m = { "like": name, "of": n, "uid": -1000000.0 - pin.uid * 1000.0 - n, "t": 0.0, "armed": true, "on": true, "w": s.wave }
+			if m.w != s.wave: m.merge({ "w": s.wave, "t": m.t if own.get("shaft") else 0.0, "armed": true }, true)
 			m.card = { "uid": m.uid, "name": f.card.name, "pow": f.card.get("pow", 1.0) * fx.mimic * Fx.f_mult(s, pin) }
 			m.lvl = f.lvl
-			m.left = f.left
+			m.left = Imbue.FOREVER
 			m.copies = []
 			m.grow = f.get("grow", 0.0)
 			m.gear = f.get("gear", []) + pin.get("gear", [])
@@ -70,6 +74,18 @@ static func at_work(s: Dictionary) -> Array:
 			pin.mimics.append(m)
 			out.append([m, p[1]])
 		pin.t = -J.reduce(pin.mimics, 0.0, func(a: float, m): return a + m.get("shots", 0.0))  # field.gd shows a Trap at work each time its time goes down
+	return out
+
+
+## The different Traps a Linchpin knows, by the name of their card: the strongest that stands, else one as you would build it.
+static func _kinds(s: Dictionary, all: Array) -> Dictionary:
+	var out := {}
+	for p in all:
+		var f: Dictionary = p[0]
+		var name := Evo.base(f.card.name)
+		if Fx.trap_on(f) and (not out.has(name) or Fx.f_mult(s, f) > Fx.f_mult(s, out[name])): out[name] = f
+	for name in s.trapNames:
+		if not out.has(name): out[name] = { "card": { "name": name, "pow": Fx.card_pow(s, name) }, "lvl": 1.0 }
 	return out
 
 
@@ -82,6 +98,7 @@ static func run(s: Dictionary, dt: float) -> void:
 		var fx := Fx.of(s, f.card.name)
 		if fx.get("k") != "fort": continue
 		if Cards.bursts(fx): _re_arm(s, f, fx, heat, dt)
+		if fx.get("shaft"): Epic.dig(s, f, fx, pair[1], dt)
 		if not f.has("of"): _monument(s, f, fx, dt)  # a Linchpin copies only what a Trap does to enemies
 
 
@@ -105,15 +122,12 @@ static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -
 			if s.nextDisc < 1.0: s.nextDisc = 1.0
 	if fx.get("regen"):
 		Hurt.repair(s, fx.regen * dt)
-	if fx.get("signalPyre") or fx.get("hearth") or fx.get("sunAltar"):
+	if fx.get("signalPyre") or fx.get("hearth"):
 		f.t += dt * Fx.f_mult(s, f)
 		var every: float = fx.get("every", 20.0)
 		if f.t < every: return
 		f.t -= every
 		if fx.get("signalPyre"): s.blaze = maxf(s.blaze, 1.0)
-		if fx.get("sunAltar"):
-			s.stoke = maxf(s.stoke, 1.0)
-			Fire.stoke(s)
 		if fx.get("hearth"): s.mana = maxf(s.mana, minf(s.manaMax + 5.0, s.mana + fx.get("hearthMana", 1.0)))  # even past the most
 
 
@@ -126,10 +140,10 @@ static func spring(s: Dictionary, f: Dictionary, pad: float) -> void:
 	var reach := Reach.trap_reach_of(s, f)
 	var foes: Array = Lane.alive(s) if fx.get("burrowX") else Lane.live(s)
 	var hit: Array = foes.filter(func(e): return not Omens.away(s, e) and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= reach)
-	if hit: _burst(s, f, fx, pad, J.sort(hit, func(a, b): return a.y - b.y))
+	if hit: burst(s, f, fx, pad, J.sort(hit, func(a, b): return a.y - b.y))
 
 
-static func _burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit: Array) -> void:
+static func burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit: Array) -> void:
 	var dug: Array = hit.filter(func(e): return Lane.under(s, e))
 	for e in dug: Lane.surface(s, e)
 	f.armed = false

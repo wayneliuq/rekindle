@@ -10,7 +10,7 @@ const TIMED := "(?i)\\b(when(?! played| they d| these enemies die| you lose)|whe
 
 ## Texts with such words that nobody has to wait for.
 const ELSEWHERE := {
-	"at once, when you do it": ["Assay Tower", "Reinforced Mount", "Mire Pit"],
+	"at once, when you do it": ["Assay Tower", "Reinforced Mount", "Mire Pit", "White Silence"],
 	"what happens to an enemy that dies": ["Conflagration", "locket"],
 	"counted on the building": ["The Old Barrow"],
 	"the Affinity ring shows it": ["stormglass", "Overflow"],
@@ -133,7 +133,7 @@ func until_again(s: Dictionary, name: String, most := 60.0) -> float:
 
 func seconds() -> void:
 	var given := { "Donkey Engine": func(s): return s.aff, "Winding Engine": func(s): return -s.aff, "Signal Pyre": func(s): return s.blaze,
-		"Sun Altar": func(s): return s.stoke, "Ember Hearth": func(s): return s.mana, "The Drowned King": func(_s): return 0.0 }
+		"Ember Hearth": func(s): return s.mana, "The Drowned King": func(_s): return 0.0 }
 	for name in given:
 		var s := bench()
 		var at := put(s, name)

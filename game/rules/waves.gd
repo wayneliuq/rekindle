@@ -261,7 +261,6 @@ static func on_each_wave(s: Dictionary) -> void:
 	var kept: float = s.fort.shield
 	for t in s.slots: if t != null: Board.preheat(s, t)
 	for pair in Lane.forts(s): if Fx.gear_fx(s, pair[0]).any(func(q): return q.get("heatStart")): pair[0].heat = 1.0
-	Frost.on_wave(s)
 	for t in s.slots:
 		if t != null and t.get("sowAt") == null: evo_wave(s, t)
 	for pair in Lane.forts(s):
@@ -269,7 +268,9 @@ static func on_each_wave(s: Dictionary) -> void:
 		if not Fx.trap_on(f): continue
 		var fx := Fx.of(s, f.card.name)
 		if fx.get("bastion"):
-			s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.get("bastionPct", 0.04) * aff * Fx.f_pow(s, f))
+			Epic.shield(s, f, fx, aff)
+		if fx.get("sunAltar"): Epic.dawn(s, fx)
+		if fx.get("moon"): Mana.swell(s)
 		if fx.get("moatUndertow"):
 			f.t = 0.0  # arms the moat's Undertow for this wave
 		if fx.get("quarry"):
@@ -291,6 +292,7 @@ static func earth_wave(s: Dictionary) -> void:
 	var lush: float = 0.0
 	for p in Lane.forts(s):
 		if Fx.trap_on(p[0]): lush += Fx.of(s, p[0].card.name).get("evoGrow", 0.0)
+	var oak := Epic.oak(s)
 	for i in s.slots.size():
 		var t = s.slots[i]
 		if t == null:
@@ -301,12 +303,12 @@ static func earth_wave(s: Dictionary) -> void:
 			continue
 		var fx = Fx.of(s, t.card.name)
 		var age: float = s.wave - t.get("builtW", 0.0)
-		if Fx.grows_t(s, t):
+		if Fx.grows_t(s, t) or oak and not fx.get("hitGrow"):
 			var own := Reach.equips_of(s, i)
 			var n: float = 1.0 + (1.0 if t.get("crowdW") and fx.get("growCrowd") else 0.0)
 			if t.hp > t.max / 2.0 and Fx.equip_has(s, own, "growFast"): n += 1.0
 			if age > 0.0 and fmod(age, 3.0) == 0.0 and Fx.equip_has(s, own, "growEvery3"): n += 1.0
-			Board.grow_tower(s, t, n + more + lush)
+			Board.grow_tower(s, t, (n + more + lush) * maxf(1.0, oak))
 			if more: t.grows = true
 		t.crowdW = false
 		if fx.get("repairPerGrow") and t.get("grow"):
@@ -321,7 +323,6 @@ static func earth_wave(s: Dictionary) -> void:
 		f.grow = f.get("grow", 0.0) + 1.0
 		if f.left > Board.fort_dur(s, f.card.name) / 2.0 and gear.any(func(q): return q.get("growFast")): f.grow += 1.0
 		if age > 0.0 and fmod(age, 3.0) == 0.0 and gear.any(func(q): return q.get("growEvery3")): f.grow += 1.0
-	_oaks(s)
 	for p in s.patches: p.left -= 1.0
 	s.patches = s.patches.filter(func(p): return p.left > 0.0)
 	for p in s.patches: p.grow += 1.0
@@ -338,19 +339,3 @@ static func evo_wave(s: Dictionary, on: Dictionary) -> void:
 ## Cards of yours that Grow (Tithe Barn).
 static func growing(s: Dictionary) -> float:
 	return s.slots.filter(func(t): return t != null and Fx.grows_t(s, t)).size() + Lane.forts(s).filter(func(p): return Fx.grows_f(s, p[0])).size()
-
-
-## Mother Oak: what the turret that grew most gained since the last wave goes to all. What the Oak gives doesn't count next time.
-static func _oaks(s: Dictionary) -> void:
-	var most := 0.0
-	for t in s.slots: if t != null: most = maxf(most, t.get("grow", 0.0) - t.get("oak", 0.0))
-	var give := 0.0
-	for p in Lane.forts(s):
-		var oak = Fx.of(s, p[0].card.name).get("oak")
-		if not oak or not Fx.trap_on(p[0]): continue
-		give += J.rnd(oak * maxf(2.0, most) * Fx.f_mult(s, p[0]))
-		p[0].t -= 1.0  # seen at work
-	for t in s.slots:
-		if t == null or t.get("sowAt") != null: continue
-		Board.grow_tower(s, t, give)
-		t.oak = t.get("grow", 0.0)

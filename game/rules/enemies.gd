@@ -13,7 +13,7 @@ static func survey(s: Dictionary) -> Dictionary:
 		var on := { "f": f, "fx": fx, "p": Lane.pad_at(s, pair[1]), "g": Reach.gear_of(s, f), "r": Reach.trap_reach_of(s, f) }
 		if fx.get("lookout"): road.lookouts.append(on)
 		if fx.get("watchFire"): road.watches.append(on)
-		if ["moat", "bank", "barrow", "zone", "cairn"].any(func(k): return fx.get(k)): road.zones.append(on)
+		if ["moat", "bank", "barrow", "zone", "cairn"].any(func(k): return fx.get(k)) or fx.get("caldera") and fx.get("on"): road.zones.append(on)
 		if fx.get("trench"): road.trenches.append(on)
 		if Fx.is_wall(f.card.name):
 			var near_by := func(e): return RealmMap.gap(Lane.ep(s, e), on.p, Num.N.laneWidth) <= Num.N.rubbleReach

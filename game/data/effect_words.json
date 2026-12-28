@@ -79,13 +79,14 @@
   "fallPatch": "leaves a thorn patch where it falls, for so many waves",
   "repairPerGrow": "heals each wave for each wave of growth",
   "drawEvery": "draws a card every so many waves",
-  "devour": "takes down your other turrets for their levels",
-  "devourEquips": "and their equips",
+  "devour": "takes down your other turrets for their levels and equips",
   "winch": "pulls the front enemy back by the clock, for Affinity",
   "winchOn": "statuses of that",
-  "lode": "damage share for each Affinity spent since it was built",
+  "lode": "damage share for each Affinity spent in the siege",
   "donkey": "seconds between two Affinity",
-  "donkeyN": "Affinity each time"
+  "donkeyN": "Affinity each time",
+  "flare": "damage to every enemy in range where it would Overheat",
+  "affLeast": "counts as at least this much Affinity"
  },
  "equips": {
   "mult": "times the damage",
@@ -292,18 +293,18 @@
   "thornX": "times the damage to those who climb",
   "zone": "statuses and damage for everyone in range",
   "powder": "damage to all in range when one freezes",
-  "shaft": "enemies that freeze fall and start again; bosses take this",
-  "fallHp": "the health they start again with",
+  "shaft": "by the clock an enemy falls and starts again; bosses take this",
+  "fallHp": "the share of its health it keeps",
   "fallOn": "statuses they start again with",
   "gate": "Affinity for enemies that die in range, at most this much a wave",
   "pump": "Affinity for a second Burst",
   "caldera": "damage for each Burn stack collected",
   "heapKeep": "the share of stacks kept after a Burst",
-  "mimic": "does what the other Traps do, at this strength",
+  "mimic": "does what every different Trap you built does, at this strength",
   "barrow": "an Old Barrow: damage each second",
   "perGrowth": "damage share for each wave of growth",
   "feed": "growth for each enemy that dies near it",
-  "feast": "growth it spends each wave instead of a wave"
+  "shaftEvery": "seconds between two falls"
  },
  "Monuments": {
   "banner": "damage share of all turrets for each different one",
@@ -322,13 +323,13 @@
   "signalPyre": "half a Stoke by the clock",
   "hearth": "mana by the clock",
   "hearthMana": "how much",
-  "sunAltar": "a Stoke by the clock, and Stoke is cheaper",
+  "sunAltar": "a Stoke each wave, and Stoke costs nothing",
   "stokeX": "how strong",
   "vault": "more mana at most",
   "tithe": "Affinity for what Grows",
   "seedVault": "plants the turret that fell again, in so many waves",
-  "moon": "a Water Surge every so many Affinity",
-  "oak": "waves of growth for all turrets at least",
+  "moon": "each wave starts with a Water Surge",
+  "oak": "all turrets Grow, so many times faster on top",
   "rich": "damage share for each wave of growth",
   "allDmg": "damage share for all turrets",
   "allRate": "attack speed share for all turrets",
@@ -336,9 +337,9 @@
   "cairn": "enemies in range freeze at less Chill",
   "cairnR": "how far",
   "loss": "the share of Affinity lost to another element",
-  "strong": "damage share of all turrets for each Affinity held",
-  "strongS": "Affinity spent counts for so many seconds",
-  "store": "Affinity that pays for a missing mana"
+  "strong": "damage share of all turrets for each Affinity held or spent",
+  "store": "Affinity that pays for a missing mana",
+  "stokeN": "for how many cards"
  },
  "evolved cards": {
   "evoPow": "times the power",
@@ -349,5 +350,23 @@
   "evoMana": "mana each wave",
   "evoDraw": "cards each wave",
   "evoGrow": "growth each wave for all that Grows"
+ },
+ "epic cards: what makes them cheaper, in `theme`": {
+  "theme": "what it is, and how much",
+  "by": "turrets that stand, different cards played, Fire Surges or Affinity spent",
+  "each": "so many of it take 1 off",
+  "least": "but never below this"
+ },
+ "epic cards: what happens as one lands, in `blow`": {
+  "blow": "one or more of these, and words from above",
+  "volley": "every enemy is hit by so many of its shots",
+  "haul": "statuses for the enemy with the most health",
+  "boulders": "shots at the toughest enemies for each turret it took down",
+  "gather": "all Burn on the map and this much more goes off on everyone",
+  "spring": "every Trap goes off",
+  "fall": "the enemy with the most health falls",
+  "perKill": "waves of growth for each enemy that died",
+  "surge": "a Water Surge",
+  "takes": "equips from the deck"
  }
 }

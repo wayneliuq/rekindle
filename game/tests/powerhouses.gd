@@ -8,7 +8,7 @@ const NINE: Array[String] = ["Abyssal Harpoon", "Moonwheel", "Grand Muster", "Ca
 func go() -> void:
 	ok("nine cards",
 		names(func(c): return c.get("since")) == names(func(c): return NINE.has(c.name))
-		and NINE.all(func(n): return Cards.CARD.has(n) and Cards.CARD[n].rarity == "Rare"))
+		and NINE.all(func(n): return Epic.is_epic(n) and Cards.CARD[n].rarity == "Rare"))
 	harpoon()
 	moonwheel()
 	muster()
@@ -34,10 +34,9 @@ func harpoon() -> void:
 	ok("Harpoon goes on a turret", give(s, "Abyssal Harpoon", pad))
 	ok("Harpoon does nothing at first", near(Turrets.tower_calc(s, pad).shotDmg, before, 0.01))
 	var e := standing(s, beside(s, pad))
-	run(s, 5.0)
 	var q: Dictionary = s.slots[pad].equips[0]
-	ok("no bonus from an enemy without Drag", not q.get("bite"))
-	Hurt.apply_on(s, e[0], { "drag": 5.0 }, 1.0, 999.0)
+	run(s, 5.0)
+	ok("its hits Drag", Hurt.stacks(s, e[0], "drag") > 0.0)
 	run(s, 20.0)
 	ok("bonus from a Dragged enemy: +%.0f%%" % (q.get("bite", 0.0) * 100.0), q.get("bite", 0.0) >= 0.05)
 	ok("the bonus is the turret's damage", near(Turrets.tower_calc(s, pad).shotDmg, before * (1.0 + q.bite), 0.01))
@@ -50,7 +49,7 @@ func harpoon() -> void:
 	give(s, "Abyssal Harpoon", pad)
 	standing(s, beside(s, pad))
 	run(s, 20.0)
-	ok("rank 3 sets up its own Drag, and shells count", s.slots[pad].equips[0].get("bite", 0.0) > 0.0)
+	ok("shells count", s.slots[pad].equips[0].get("bite", 0.0) > 0.0)
 	s = bench()
 	pad = trap(s, "Spike Pit")
 	ok("Harpoon goes on a Burst Trap", give(s, "Abyssal Harpoon", pad))
@@ -63,41 +62,27 @@ func harpoon() -> void:
 func moonwheel() -> void:
 	var s := bench()
 	s.affEl = "Water"
-	ok("Swell every 10 without it", Mana.perk_every(s) == 10.0)
+	var e := standing(s, 60.0, 2)
 	var pad := trap(s, "Moonwheel")
-	ok("Swell every 8 with it", Mana.perk_every(s) == 8.0)
+	var y: float = e[0].y
+	Mana.swell(s)
+	ok("a Water Surge pulls every enemy back 10%% of the path: %s" % (e[0].y - y), near(e[0].y - y, 10.0, 0.01) and near(e[1].y - y, 10.0, 0.01))
 	s.back[pad].lvl = 2.0
-	ok("every 7 at level 2", Mana.perk_every(s) == 7.0)
-	s.back[pad].lvl = 9.0
-	ok("never under 5", Mana.perk_every(s) == 5.0)
-	s.affEl = "Fire"
-	ok("only for Swell", Mana.perk_every(s) == 10.0)
-	# a Cistern pays as often as without the wheel
-	var paid := []
-	for wheel in [false, true]:
-		s = bench()
-		s.affEl = "Water"
-		var c := trap(s, "Cistern")
-		if wheel: s.back[trap(s, "Moonwheel")].lvl = 9.0
-		s.aff = 0.0
-		s.mana = 0.0
-		var got := 0.0
-		for k in 200:
-			Mana.gain_affinity(s, 1.0)
-			got += s.mana
-			s.mana = 0.0
-		paid.append(got)
-		ok("the Cistern is there", c >= 0)
-	ok("a Cistern pays the same under a Moonwheel (%s)" % [paid], paid[0] > 0.0 and absf(paid[1] - paid[0]) <= paid[0] / 20.0)
+	y = e[0].y
+	Mana.swell(s)
+	ok("further at level 2", near(e[0].y - y, 15.0, 0.01))
+	ok("the bonus still comes every 10 Affinity", Mana.perk_every(s) == 10.0)
+	var n: float = s.swells
+	Waves.on_each_wave(s)
+	ok("each wave starts with one", s.swells == n + 1.0)
 	s = bench()
 	s.affEl = "Water"
 	pad = trap(s, "Moonwheel")
 	s.back[pad].lvl = 9.0
 	ok("evolves", Evo.evolve(s, pad, 1))
-	s.aff = 0.0
-	var e := standing(s, beside(s, pad), 3)
-	for k in 5: Mana.gain_affinity(s, 1.0)
-	ok("The Drowned Moon Soaks and Drags everyone", e.all(func(x): return Hurt.stacks(s, x, "soak") > 0.0 and Hurt.stacks(s, x, "drag") > 0.0))
+	e = standing(s, 10.0, 3)
+	Mana.swell(s)
+	ok("The Drowned Moon Soaks and Drags everyone, and still pulls", e.all(func(x): return Hurt.stacks(s, x, "soak") > 0.0 and Hurt.stacks(s, x, "drag") > 0.0 and x.y > 10.0))
 
 
 func muster() -> void:
@@ -109,11 +94,12 @@ func muster() -> void:
 		var e := standing(s, beside(s, pad), 2)
 		var hp: float = e[0].hp
 		ok("Grand Muster is cast", give(s, "Grand Muster"))
+		ok("and stuns", Hurt.stacks(s, e[1], "stun") > 0.0)
 		run(s, 0.05)
-		var one: float = 60.0 if rank == 1.0 else 80.0
+		var one: float = 100.0 if rank == 1.0 else 135.0
 		var hits: float = (hp - e[1].hp) / one
 		ok("two kinds of card and itself: %.1f times %d" % [hits, one], hits >= 1.9 and hits < 6.5)
-		ok("rank %d: %s" % [rank, "Spent" if rank == 1.0 else "comes back"], s.discard.any(func(c): return c.name == "Grand Muster") == (rank == 3.0))
+		ok("rank %d: comes back" % rank, s.discard.any(func(c): return c.name == "Grand Muster"))
 
 
 func caldera() -> void:
@@ -121,24 +107,28 @@ func caldera() -> void:
 	var pad := trap(s, "Caldera")
 	var f: Dictionary = s.back[pad]
 	var e := standing(s, beside(s, pad), 2)
-	run(s, 12.0)
-	ok("no Burst with nothing collected", e[0].hp == e[0].max)
 	Hurt.apply_on(s, e[0], { "burn": 6.0 }, 1.0, 1.0)
 	f.t = 0.0
 	f.armed = false
+	f.heap = 0.0
 	run(s, 2.0)
 	ok("Burn that ran out is collected: %s" % f.get("heap"), f.get("heap", 0.0) == 6.0)
+	ok("enemies in range burn", Hurt.stacks(s, e[1], "burn") == 1.0)
 	var hp: float = e[1].hp
 	run(s, 4.6)
 	ok("one Burst of 500 for each stack: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 3000.0, 0.6) and hp > e[1].hp)
 	ok("then empty", f.heap == 0.0)
 	Hurt.apply_on(s, e[0], { "burn": 4.0 }, 1.0, 99.0)
 	Hurt.kill(s, e[0])
-	ok("an enemy that dies leaves its Burn", f.heap == 4.0)
-	Hurt.apply_on(s, e[1], { "burn": 5.0 }, 1.0, 99.0)
-	Hurt.apply_on(s, e[1], { "soak": 1.0 }, 1.0, 99.0)
-	run(s, 0.2)
-	ok("Burn that turns to Steam counts: %s" % f.heap, f.heap == 9.0 or Hurt.stacks(s, e[1], "burn") > 0.0)
+	ok("an enemy that dies leaves its Burn: %s" % f.heap, f.heap >= 4.0)
+	# played: all Burn on the map at once, on everyone
+	s = bench()
+	e = standing(s, 60.0, 2)
+	Hurt.apply_on(s, e[0], { "burn": 5.0 }, 1.0, 99.0)
+	hp = e[1].hp
+	ok("Caldera is played", give(s, "Caldera", free_site(s, "Caldera")))
+	ok("it Bursts with 5 stacks and 2 more: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 3500.0, 0.1))
+	ok("and took the Burn", Hurt.stacks(s, e[0], "burn") <= 1.0)
 
 
 func linchpin() -> void:
@@ -151,13 +141,18 @@ func linchpin() -> void:
 			if s.slots[i] == null and s.back[i] == null and (far < 0 or Lane.pad_at(s, i).y < Lane.pad_at(s, far).y): far = i
 		if with:
 			give(s, "Spike Pit", far)
-			if not Fx.trap_on(s.back[far]): Board.activate(s, s.back[far], far, "armed")
 		var e := standing(s, beside(s, pin))
 		run(s, 12.0)
 		worth.append(e[0].max - e[0].hp)
 		if with:
 			ok("copies one Trap", s.back[pin].mimics.size() == 1)
 			ok("at half strength", near(Fx.f_mult(s, s.back[pin].mimics[0]), Fx.f_mult(s, s.back[far]) * 0.5, 0.01))
+			give(s, "Spike Pit", free_site(s, "Spike Pit"))
+			Traps.at_work(s)
+			ok("two of the same count once", s.back[pin].mimics.size() == 1)
+			Board.clear_fort(s, far)
+			Traps.at_work(s)
+			ok("and still when that Trap is gone", s.back[pin].mimics.size() == 1)
 			trap(s, "Cistern")
 			trap(s, "Linchpin")
 			Traps.at_work(s)
@@ -200,21 +195,31 @@ func warwolf() -> void:
 		var worn: int = s.slots[a].equips.size()
 		var lv: float = s.slots[a].lvl
 		ok("the Archer Loft has a second level", lv == 2.0)
-		var to := -1
-		for i in s.slots.size(): if s.slots[i] == null and s.back[i] == null: to = i
+		var to := free_site(s, "The Warwolf")
 		var told = Show.card_numbers(s, "The Warwolf")
+		s.hand = [Fx.inst(s, "The Warwolf")]
+		ok("costs 1 less for each turret", Piles.cost_of(s, s.hand[0]) == 5.0)
+		s.hand = []
+		standing(s, 50.0)
 		give(s, "The Warwolf", to)
 		var w: Dictionary = s.slots[to]
 		ok("the others are gone", s.slots.filter(func(t): return t != null).size() == 1)
 		ok("it has their levels: %s" % w.lvl, w.lvl == 1.0 + lv + 1.0)
-		ok("their cards are in the discard pile", s.discard.any(func(c): return c.name == "Catapult"))
-		ok("rank %d: equips %s" % [rank, "move" if rank == 3.0 else "go too"], w.equips.size() == (worn if rank == 3.0 else 0))
-		ok("the preview showed the levels", near(told.dps, Turrets.tower_dps(s, to), 0.1 if rank == 1.0 else 0.5))
+		ok("their cards are in the hand", ["Catapult", "Archer Loft"].all(func(n): return s.hand.any(func(c): return c.name == n)))
+		ok("and cost 1 this wave", s.hand.filter(func(c): return c.name == "Catapult").all(func(c): return Piles.cost_of(s, c) == 1.0))
+		ok("their equips move", w.equips.size() == worn)
+		ok("the preview showed the levels", near(told.dps, Turrets.tower_dps(s, to), 0.5))
+		ok("rank %d: %d boulders" % [rank, s.lobs.size()], s.lobs.size() == (2 if rank == 1.0 else 4))
+		s.wave += 2.0
+		ok("later they cost what they did", s.hand.filter(func(c): return c.name == "Catapult").all(func(c): return Piles.cost_of(s, c) > 1.0))
 		put_best(s, "Archer Loft")
 		give(s, "The Warwolf", to)
 		ok("played again on itself: one more and theirs (%s)" % w.lvl, s.slots[to].lvl == 1.0 + lv + 1.0 + 2.0)
-		standing(s, beside(s, to))
 		run(s, 5.0)
+	var s := bench()
+	var to := put_best(s, "The Warwolf")
+	give(s, "The Warwolf", free_site(s, "The Warwolf"))
+	ok("a Warwolf that is taken down does not come back to the hand", s.slots[to] == null and not s.hand.any(func(c): return c.name == "The Warwolf"))
 
 
 func barrow() -> void:
@@ -233,32 +238,28 @@ func barrow() -> void:
 	var hp: float = e[0].hp
 	run(s, 1.0)
 	ok("20 waves of growth: twice the damage (%.0f, %.0f)" % [first, hp - e[0].hp], near(hp - e[0].hp, first * 2.0, 0.05))
-	var left: float = f.left
-	Board.traps_age(s)
-	ok("spends growth, not its waves", f.left == left and f.grow == 16.0)
-	f.grow = 3.0
-	Board.traps_age(s)
-	ok("too little growth: a wave goes", f.left == left - 1.0 and f.grow == 3.0)
+	s = bench()
+	s.kills = 57.0
+	give(s, "The Old Barrow", free_site(s, "The Old Barrow"))
+	ok("starts with a wave of growth for every 10 dead", s.back.any(func(x): return x != null and x.get("grow", 0.0) == 5.0))
 
 
 func oak() -> void:
 	var s := bench()
 	var a := put_best(s, "Archer Loft")
-	var b := put_best(s, "Catapult")
-	trap(s, "Mother Oak")
+	var b := put_best(s, "Rootwork Mortar")
+	s.slots[a].grow = 0.0
+	s.slots[b].grow = 0.0
+	give(s, "Mother Oak", free_site(s, "Mother Oak"))
+	ok("4 waves of growth for each turret", s.slots[a].grow == 4.0 and s.slots[b].grow == 4.0)
+	Waves.earth_wave(s)
+	ok("all Grow, twice as fast: %s, %s" % [s.slots[a].grow, s.slots[b].grow], s.slots[a].grow == 6.0 and s.slots[b].grow == 6.0)
 	s.slots[a].grow = 10.0
 	var rich: float = Turrets.tower_dps(s, a)
 	s.back[J.find_ix(s.back, func(f): return f != null)] = null
 	ok("+3% damage for each wave of growth", near(rich, Turrets.tower_dps(s, a) * 1.3, 0.01))
-	s.slots[a].erase("grow")
-	trap(s, "Mother Oak")
-	Waves._oaks(s)
-	ok("at least 2 waves of growth for each turret", s.slots[a].grow == 2.0 and s.slots[b].grow == 2.0)
-	Board.grow_tower(s, s.slots[a], 6.0)
-	Waves._oaks(s)
-	ok("as much as the best one: %s" % s.slots[b].grow, s.slots[b].grow == 8.0 and s.slots[a].grow == 14.0)
-	Waves._oaks(s)
-	ok("its own gift does not count again", s.slots[b].grow == 10.0)
+	Waves.earth_wave(s)
+	ok("without it only what Grows does", s.slots[a].grow == 10.0 and s.slots[b].grow == 7.0)
 
 
 func crown() -> void:
@@ -268,13 +269,13 @@ func crown() -> void:
 	var plain: float = Turrets.tower_dps(s, b)
 	give(s, "Powder Pouch", a)
 	give(s, "Crown Gear", b)
-	ok("half of a Powder Pouch comes along", Reach.equips_of(s, b).any(func(q): return q.name == "Powder Pouch" and q.get("part") == 0.5))
+	ok("a whole Powder Pouch comes along", Reach.equips_of(s, b).any(func(q): return q.name == "Powder Pouch" and q.get("part") == 1.0))
 	ok("and makes the turret stronger", Turrets.tower_dps(s, b) > plain)
 	give(s, "Crown Gear", a)
 	ok("a Crown Gear takes nothing from another", not Reach.equips_of(s, b).any(func(q): return q.name == "Crown Gear" and q.has("part")))
 	var t := trap(s, "Spike Pit")
 	ok("not on a Trap", not give(s, "Crown Gear", t))
-	# every equip can be taken in part, on a turret that fights
+	# every equip comes along whole, on a turret that fights
 	for name in Cards.CARD:
 		if J.g(Cards.FX.get(name), "k") != "equip" or name == "Crown Gear": continue
 		s = bench()
@@ -287,7 +288,7 @@ func crown() -> void:
 		s.slots[a].equips = []
 		s.slots[b].equips.append(Fx.inst(s, name))
 		var all: float = Turrets.tower_dps(s, b)
-		ok("half of %s is no more than all of it" % name, now <= maxf(all, bare) * 1.001)
+		ok("%s does as much through the Crown Gear" % name, near(now, all, maxf(0.01, absf(all - bare) * 0.02)))
 
 
 ## Each one can be drawn from the pack of its realm, and from no other place.
