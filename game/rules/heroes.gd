@@ -214,15 +214,15 @@ static func here(s: Dictionary) -> bool:
 	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0 and not resting(s)
 
 
-## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest, or waves after a knockout. Empty for a
-## hero on the map.
+## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest (also as "secs"), or waves after a
+## knockout. Empty for a hero on the map.
 static func healing(s: Dictionary) -> Dictionary:
 	var h: Dictionary = s.hero
 	if not h.on or here(s) or h.get("fell"): return {}
 	if h.hp > 0.0 and resting(s):
 		var from: float = h.get("tiredAt", 0.0)
 		var left: float = maxf(0.0, h.max * RESTED - h.hp) / (h.max * REST) + maxf(0.0, at(s) - POST[s.heroId]) / (SPEED[s.heroId] * HOMEWARD)
-		return { "part": clampf((h.hp - from) / maxf(0.01, h.max * RESTED - from), 0.0, 1.0), "left": "%ds" % maxi(1, ceili(left)) }
+		return { "part": clampf((h.hp - from) / maxf(0.01, h.max * RESTED - from), 0.0, 1.0), "secs": left, "left": "%ds" % maxi(1, ceili(left)) }
 	var all: float = maxf(h.out, h.get("outs", h.out))
 	var missed: float = h.get("outFrom", 0.0)  # the wave they fell in had begun
 	return { "part": clampf((all - h.out + Lane.road_done(s) - missed) / maxf(0.01, all - missed), 0.0, 1.0),

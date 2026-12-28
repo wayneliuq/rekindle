@@ -22,6 +22,7 @@ var s: Dictionary:
 var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
+var sill := INF  ## the signs of buildings stay above this
 var aim: Dictionary = {}  ## the card being dragged: name, pad, site, at (screen pixels)
 var picked := -1  ## a tapped pad shows its reach
 var loose := Vector2.INF  ## where an Equip was let go that finds its own turret
@@ -76,6 +77,7 @@ func place(head: float, foot: float, room: float) -> void:
 	k = minf(wide / MAP.x, (foot - head) / SHOWN)
 	left = (wide - MAP.x * k) * 0.5
 	top = minf(room, foot - SHOWN * k)
+	sill = foot - ComingRow.HIGH - 24.0
 
 
 func start(siege: Dictionary) -> void:
@@ -115,7 +117,6 @@ func by_wall(at: Vector2, id := 0) -> Vector2:
 
 
 func on_hero(at: Vector2) -> bool:
-	if Heroes.healing(s): return Rect2(px(FieldHero.KEEP) - Vector2(95, 130), Vector2(190, 190)).has_point(at)
 	return Heroes.here(s) and Rect2(px(hero.place()) - Vector2(75, 190), Vector2(150, 230)).has_point(at)
 
 
@@ -510,7 +511,6 @@ func _draw_over() -> void:
 	for i in s.slots.size(): pads.draw_over(i)
 	for i in Omens.marked(s): pads.swaps(pad_px(i) - Vector2(0, bob()))
 	for i in pads.ups(): if aim.pad != i: arrow(pad_px(i) - Vector2(0, bob()), Look.GREEN)
-	hero.draw_healing()
 	if Heroes.here(s) and not hero.flies() and s.hero.hp < s.hero.max:
 		var high := 36.0 * (Omens.TALL if Omens.on(s, "star") else 1.0)
 		bar(px(hero.place() - Vector2(0, high)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
@@ -539,10 +539,12 @@ func bar(at: Vector2, w: float, h: float, part: float, color: Color) -> void:
 
 
 ## Icons with numbers, on one dark strip.
-func row(at: Vector2, parts: Array) -> void:
+## Gives where the strip begins.
+func row(at: Vector2, parts: Array) -> float:
 	var w := 14.0
 	for p in parts: w += 36.0 + Look.bold.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 12.0
-	var x := at.x - w * 0.5
+	var from := at.x - w * 0.5
+	var x := from
 	over.draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.78), Color.TRANSPARENT, 0, 12), Rect2(x, at.y - 21, w, 42))
 	x += 9.0
 	for p in parts:
@@ -550,6 +552,7 @@ func row(at: Vector2, parts: Array) -> void:
 		x += 36.0
 		over.draw_string(Look.bold, Vector2(x, at.y + 11), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, p[2] if p.size() > 2 else Look.PAPER)
 		x += Look.bold.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 12.0
+	return from
 
 
 func text(at: Vector2, words: String, size_: int, color: Color) -> void:

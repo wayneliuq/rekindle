@@ -1,8 +1,8 @@
 class_name FieldHero
 extends FieldPart
-## The hero on the map: on the road, as a light, and what belongs to them (Wren's falcon, Odile's clockwork).
+## The hero on the map: on the road, as a light on the way home, and what belongs to them (Wren's falcon, Odile's clockwork).
 
-const KEEP := Vector2(129.5, 342)  ## in the gateway: here a hero heals, as a light
+const KEEP := Vector2(129.5, 342)  ## in the gateway: here the light of a worn-out hero goes
 const HIT_FOR := 0.45  ## seconds a hero stands still to hit
 const WIND_UP := 3.0  ## pictures of a hero's blow that are seen before it hits
 
@@ -143,25 +143,17 @@ func _wisp_at(part: float) -> Vector2:
 	return wisp.from.lerp(to, smoothstep(0.0, 1.0, part)) - Vector2(0, sin(part * PI) * (10.0 + wisp.from.distance_to(to) * 0.16))
 
 
+## The light on its way. At home nothing is drawn: a tile on the castle wall says when the hero is back.
 func draw_wisp() -> void:
-	if not s.hero.on or not (wisp.home or flies()): return
+	if not s.hero.on or not flies(): return
 	var part: float = wisp.t / wisp.life
-	if flies():
-		for i in range(9, 0, -1): f.glow(_wisp_at(maxf(0.0, part - i * 0.028)), 8.5 - i * 0.7, Color(Look.GOLD, 0.42 - i * 0.04))
-	var at := _wisp_at(part) + (Vector2.ZERO if flies() or Prefs.v.calm else Vector2(sin(f.now * 1.3) * 2.2, sin(f.now * 2.1) * 1.6))
+	for i in range(9, 0, -1): f.glow(_wisp_at(maxf(0.0, part - i * 0.028)), 8.5 - i * 0.7, Color(Look.GOLD, 0.42 - i * 0.04))
+	var at := _wisp_at(part)
 	var beat := 1.0 + 0.1 * sin(f.now * 3.0)
 	f.glow(at, 17.0 * beat, Color(Look.GOLD, 0.5))
 	f.glow(at, 8.0 * beat, Color(1.0, 0.9, 0.62, 0.95))
 	f.glow(at, 4.2, Color.WHITE)
 	f.glow(at, 3.0, Color.WHITE)
-
-
-## Over the gate: how far the hero is with healing, and when they are back.
-func draw_healing() -> void:
-	var how := Heroes.healing(s)
-	if not how or flies(): return
-	f.bar(f.px(KEEP - Vector2(0, 17)), 168.0, 17.0, how.part, Look.GOLD)
-	f.text(f.px(KEEP - Vector2(0, 19.5)), how.left, 38, Look.PAPER)
 
 
 ## Where the enemy closest to the hero is.

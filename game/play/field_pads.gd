@@ -207,12 +207,30 @@ func draw_over(i: int) -> void:
 	else: parts = [["asleep", J.s(Board.waves_to_go(s, b))], ["timer", Words.waves(b.left)]]
 	var gear: Array = t.equips if t else J.arr(b.get("gear"))
 	if gear: parts.append(["equip", str(gear.size())])
-	f.row(f.pad_px(i) + Vector2(0, 13 * f.k), parts)
+	var at := f.pad_px(i) + Vector2(0, 13 * f.k)
+	at.y = minf(at.y, f.sill)  # over the tiles on the castle wall
+	_ring(Vector2(f.row(at, parts) - 22.0, at.y), Coming.ring(s, i))
 	if on.lvl > 1.0:
 		_level(f.pad_px(i) + Vector2(-15 * f.k, -4 * f.k), J.s(on.lvl), Evo.is_form(on.card.name))
 	if not f.aim and Evo.ready(on): f.arrow(f.pad_px(i) - Vector2(0, f.bob()), Look.GOLD)
 	if t and t.hp < t.max: f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
 	if f.aim and f.aim.pad == i: _hint(i, on)
+
+
+## A clock of a few seconds, beside the sign: full when what it counts comes, or waits for an enemy.
+func _ring(at: Vector2, part: float) -> void:
+	if part < 0.0: return
+	f.over.draw_circle(at, 18, Color(0.04, 0.08, 0.12, 0.78), true, -1.0, true)
+	if part >= 1.0: f.over.draw_circle(at, 7, Look.GOLD, true, -1.0, true)
+	f.over.draw_arc(at, 12, 0, TAU, 28, Look.SLATE, 5, true)
+	if part > 0.02: f.over.draw_arc(at, 12, -PI / 2, -PI / 2 + TAU * part, 28, Look.GOLD, 5, true)
+
+
+## A building does what its tile on the castle wall counted down to.
+func woke(i: int) -> void:
+	if i >= s.slots.size(): return
+	f.effects.flash(f.pad_art(i), 20.0, 0.6, Color(Look.GOLD, 0.7))
+	if not Prefs.v.calm: f.effects.ring(f.pad_art(i), Vector2(25, 16), 0.5, Look.GOLD)
 
 
 ## What the card being dragged would do here.
