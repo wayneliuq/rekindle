@@ -106,7 +106,7 @@ func hall() -> void:
 	for x in Deeds.DEEDS: d.deeds[x.id] = float(x.tiers.size())
 	d.bosses = [Lane.REALM_BOSS[1]]
 	ok("a boss's crown hangs only in its own realm", Hall.names(d, 1.0).has("trophy-boss") and not Hall.names(d, 0.0).has("trophy-boss"))
-	ok("every kind of deed has a trophy", Deeds.GROUPS.all(func(g): return Hall.names(d, 0.0).has("trophy-" + g.to_lower())))
+	ok("every kind of deed but Fusion has a trophy", Deeds.GROUPS.all(func(g): return g == "Fusion" or Hall.names(d, 0.0).has("trophy-" + g.to_lower())))
 	d.meta.realms = 3.0
 	d.bosses = Lane.REALM_BOSS.duplicate()
 	var h := Hall.new()

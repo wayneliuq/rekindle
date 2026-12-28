@@ -75,14 +75,11 @@ static func _results(play: Control, el: String, can: Array, way: Variant) -> voi
 	var names := Fusion.results(el)
 	for k in names.size():
 		var name: String = names[k]
-		var from: float = Cards.CARD[name].total
-		var to: float = Cards.CARD[names[k + 1]].total - 1.0 if k + 1 < names.size() else INF
 		var lit: bool = way != null and way.into == name
 		var open := can.any(func(o): return o.into == name)
 		var v := VBoxContainer.new()
 		v.mouse_filter = Control.MOUSE_FILTER_PASS
-		var band := J.s(from) + ("+" if to == INF else "–" + J.s(to) if to > from else "")
-		var l := Look.label(band, 40, Look.GOLD if lit else Look.PAPER if open else Look.DIM, Look.bold)
+		var l := Look.label(Fusion.span(el, k), 40, Look.GOLD if lit else Look.PAPER if open else Look.DIM, Look.bold)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 		var face := CardFace.small(name, J.s(Cards.CARD[name].cost), [], ROW / names.size() - 10.0)
