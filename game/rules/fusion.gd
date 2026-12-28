@@ -26,6 +26,20 @@ static func result(el: String, total: float) -> String:
 	return results(el).filter(func(n): return Cards.CARD[n].total <= total)[-1]
 
 
+## The totals that make the `i`-th result, as the player reads them: 1, 2–3, 10+.
+static func span(el: String, i: int) -> String:
+	var names := results(el)
+	var from: float = Cards.CARD[names[i]].total
+	if i == names.size() - 1: return J.s(from) + "+"
+	var to: float = Cards.CARD[names[i + 1]].total - 1.0
+	return J.s(from) + ("–" + J.s(to) if to > from else "")
+
+
+## What a result is counted under. By element and total, so that a new name keeps the count.
+static func count_key(name: String) -> String:
+	return "%s:%s" % [Cards.CARD[name].element, J.s(Cards.CARD[name].total)]
+
+
 ## The level a result starts at.
 static func level(total: float) -> float:
 	return 1.0 + maxf(0.0, total - TOP) * 0.5
@@ -158,6 +172,7 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	for p in both: _spend(s, p)
 	Piles.to_hand(s, out)
 	Ledger.note(s.led, "fuse")
+	Ledger.note(s.led, "fu:" + count_key(way.into))
 	for k in int(fx.fuse.get("draw", 0.0)): Piles.draw_one(s)
 
 
