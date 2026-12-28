@@ -19,8 +19,10 @@ static func auto_play(s: Dictionary) -> bool:
 	for pad in Evo.waiting(s): Evo.evolve(s, pad, Evo.bot_choice(s, pad))
 	var order: Array = range(s.hand.size())
 	J.sort(order, func(a: int, b: int): return _chain_place(s, s.hand[b]) - _chain_place(s, s.hand[a]))
+	var saving := _saves_up(s)
 	for i in order:
 		var c: Dictionary = s.hand[i]
+		if saving and Piles.cost_of(s, c) > 0.0: continue
 		if not Piles.can_afford(s, c) or (Fx.is_x(c) and s.mana < s.manaMax - 1.0) or _bot_waits(s, c, Fx.of(s, c.name)):
 			continue
 		var kind := Fx.target_kind(c.name)
@@ -29,6 +31,15 @@ static func auto_play(s: Dictionary) -> bool:
 			continue
 		if CardPlay.play(s, i, target):
 			return true
+	return false
+
+
+## Is there a fused card in hand that full mana would pay for, with a place to go? Then the mana waits for it.
+static func _saves_up(s: Dictionary) -> bool:
+	for c in s.hand:
+		if not Fusion.is_result(c.name) or Piles.can_afford(s, c) or Piles.cost_of(s, c) > s.manaMax: continue
+		var kind := Fx.target_kind(c.name)
+		if kind in ["slot", "back", "turret"] and _bot_target(s, c, kind) >= 0.0: return true
 	return false
 
 

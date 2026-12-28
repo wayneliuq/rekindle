@@ -21,6 +21,7 @@ func go() -> void:
 	equips()
 	monuments()
 	showpieces()
+	saving()
 
 
 func lists() -> void:
@@ -333,3 +334,20 @@ func showpieces() -> void:
 	var own: float = Turrets.tower_calc(s, 0).power
 	s.slots[0].grow = 8.0
 	ok("  and has all of it", near(Turrets.tower_calc(s, 0).power, own * Fx.gm(8.0)))
+
+
+## Auto play waits with its mana for a fused card that full mana would pay for, instead of spending each point as it comes.
+func saving() -> void:
+	var s := bench({})
+	s.hand = [Fx.inst(s, "The World Root"), Fx.inst(s, "Thistle Spitter")]
+	s.mana = s.manaMax - 1.0
+	Bot.think(s)
+	ok("Auto play saves its mana for a fused card (%s cards left)" % s.hand.size(), s.hand.size() == 2 and s.mana == s.manaMax - 1.0)
+	s.mana = s.manaMax
+	Bot.think(s)
+	ok("and plays it when the mana is there", s.slots.any(func(t): return t != null and t.card.name == "The World Root"))
+	s.hand = [Fx.inst(s, "The World Root"), Fx.inst(s, "Thistle Spitter")]
+	s.hand[0].pdisc = -9.0
+	s.mana = Piles.cost_of(s, s.hand[1])
+	Bot.think(s)
+	ok("it does not wait for one that full mana can't pay for (%s cards left)" % s.hand.size(), Piles.cost_of(s, s.hand[0]) > s.manaMax and s.hand.size() == 1)
