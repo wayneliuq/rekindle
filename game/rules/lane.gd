@@ -104,14 +104,19 @@ static func nearest_pad(s: Dictionary, i: float, ok: Callable) -> float:
 	return best
 
 
-## Every Trap on the board with its pad, a fused Trap's second one included.
+## Every turret that works with its pad; no Seeds.
+static func turrets(s: Dictionary) -> Array:
+	var out := []
+	for i in s.slots.size(): if s.slots[i] != null and s.slots[i].get("sowAt") == null: out.append([s.slots[i], i])
+	return out
+
+
+## Every Trap and Monument on the board with its pad.
 static func forts(s: Dictionary) -> Array:
 	var out: Array = []
 	for i in s.back.size():
 		var f = s.back[i]
-		if f == null: continue
-		out.append([f, i])
-		if f.get("also") != null: out.append([f.also, i])
+		if f != null: out.append([f, i])
 	return out
 
 

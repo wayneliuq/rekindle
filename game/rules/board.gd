@@ -36,54 +36,29 @@ static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
 	return t
 
 
-## A card with growth or levels of its own is built with them (Compost, fusion); a fused turret's equip is built in.
+## A card with growth or levels of its own is built with them (Compost, an imbued card that fell, a fused showpiece).
 static func fit_tower(s: Dictionary, t: Dictionary, c: Dictionary) -> void:
 	var fx = Fx.of(s, t.card.name)
 	if fx.get("sow") != null:
 		return  # a Seed keeps them for the turret it becomes
-	if fx.get("built"):
-		t.equips.append(half_of(s, t.card, fx.built, 2.0))
 	if c.get("lv0"):
 		t.lvl = maxf(t.lvl, c.lv0)
+	t.lvl = maxf(t.lvl, c.get("start", 1.0))
 	if c.get("grows0"):
 		t.grows = true
 	if c.get("grow0"):
 		t.grow = t.get("grow", 0.0) + c.grow0
-	c.erase("lv0")
-	if not Fused.is_fused(c.name):
-		c.erase("grows0")
-	c.erase("grow0")
-	c.erase("lost")
+	for k in ["lv0", "grows0", "grow0", "lost"]: c.erase(k)
 
 
-## A fused card's other half as a card of its own on the board (it leaves with the fused card).
-static func half_of(s: Dictionary, c: Dictionary, name: String, mul := 1.0) -> Dictionary:
-	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0, "vanish": true, "built": true, "pow": Fx.card_pow(s, name) * Fx.extra(s, c) * mul }
-
-
-## Is this equip only the other half of a fused one? It goes where that one goes.
-static func _is_half(q: Dictionary) -> bool:
-	return q.get("vanish") and q.get("built") == false
-
-
-## The equips that can move to another turret: neither what is built into a fused one nor the halves, which attach() makes anew.
-static func loose(equips: Array) -> Array:
-	return equips.filter(func(q): return not q.get("built") and not _is_half(q))
-
-
-## These equips, and the halves that go with them, are taken out of a list.
-static func _take_off(s: Dictionary, equips: Array, gone: Array) -> Array:
-	var left := equips.filter(func(q): return not J.has(gone, q))
-	for q in gone:
-		var also = Fx.of(s, q.name).get("also")
-		if also: left.erase(J.find(left, func(x): return x.name == also and _is_half(x)))
-	return left
+static func take_off(s: Dictionary, t: Dictionary, gone: Array) -> void:
+	t.equips = t.equips.filter(func(q): return not J.has(gone, q))
+	rehp(s, t)
 
 
 ## Moves an equip from one turret to another.
 static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictionary) -> void:
-	from.equips = _take_off(s, from.equips, [q])
-	rehp(s, from)
+	take_off(s, from, [q])
 	attach(s, to, q, 0.0)
 
 
@@ -92,7 +67,7 @@ static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictio
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
 	var pow_: float = maxf(on.card.get("pow", 1.0), c.get("pow", 1.0) * Fx.of(s, on.card.name).get("evoPow", 1.0))
 	if on.has("equips"):
-		on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + 1.0 + Imbue.levels(c)
+		on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + c.get("start", 1.0) + Imbue.levels(c)  # showpieces add their levels
 		c.erase("lv0")
 		Omens.stamp(s, on)
 		on.copies.append(c)
@@ -107,9 +82,6 @@ static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) 
 	c.erase("lv0")
 	on.copies.append(c)
 	on.card.pow = pow_
-	if on.get("also") != null:
-		on.also.lvl = on.lvl
-		on.also.card.pow = Fx.card_pow(s, on.also.card.name) * Fx.extra(s, on.card)
 	rewall(s, walls_were)
 	on.left = Imbue.FOREVER if Imbue.on(on) != null else fort_dur(s, on.card.name, true)
 	start_fresh(s, on)
@@ -121,9 +93,7 @@ static func plant(s: Dictionary, i: float) -> void:
 	if t == null:
 		return
 	var sow = Fx.of(s, t.card.name).get("sow")
-	if sow == null:
-		fit_trap(s, i)
-		return
+	if sow == null: return
 	t.sowAt = s.wave + sow.n
 	if sow.n <= 0.0:
 		sprout(s, i)
@@ -143,11 +113,10 @@ static func sprout(s: Dictionary, i: float) -> void:
 		t.card = J.lay([t.card, { "name": sow.into, "disc": 0.0, "pow": t.card.get("pow", 1.0) * sow.get("pow", 1.0), "sprout": seed_ }])
 		if sow.get("lvl"): t.lvl = maxf(t.lvl, sow.lvl)
 		s.fx.append({ "e": "say", "title": "Grown", "text": seed_ + " grew into a " + sow.into + "." })
-		fit_tower(s, t, t.card)  # what the Seed was planted with (Compost, Graftwork)
+		fit_tower(s, t, t.card)  # what the Seed was planted with (Compost)
 	rehp(s, t)
 	t.hp = t.max
 	if sow != null and sow.get("grown"): grow_tower(s, t, sow.grown)
-	fit_trap(s, i)
 
 
 ## A turret grows n: it hits harder, and the health it gains is added to what it has.
@@ -206,18 +175,18 @@ static func bite(s: Dictionary, equips: Array, hit: Array) -> bool:
 	return true
 
 
-## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any; a Trap that isn't
-## under a turret takes any too, except that the ones that only make things faster (and Crits) need a Trap that Bursts.
+## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any. What only makes attacks
+## faster or Crits needs a Trap that Bursts. A Linchpin's equips work on every Trap it copies. A Monument wears none.
 static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
 	if J.at(s.slots, i) != null:
 		return true
 	var f = J.at(s.back, i)
 	var q := Fx.of(s, name)
-	if f == null or f.get("under") or q.get("k") != "equip" or Fx.is_monument(s, f.card.name):
+	if f == null or q.get("k") != "equip" or q.get("crown") or Fx.is_monument(s, f.card.name):
 		return false
-	if q.get("crown"): return false
-	if q.get("bite"): return Fx.bursts(Fx.of(s, f.card.name))
-	if Fx.of(s, f.card.name).get("mimic") or Fx.bursts(Fx.of(s, f.card.name)): return true  # what a Linchpin wears works on every Trap it copies
+	var trap := Fx.of(s, f.card.name)
+	if q.get("bite"): return Cards.bursts(trap)
+	if trap.get("mimic") or Cards.bursts(trap): return true
 	var faster_only: bool = (q.get("rate") or q.get("crit4") or q.get("heatFast")) and q.get("on") == null and not q.get("pierce") and not q.get("mult")
 	return not faster_only
 
@@ -225,9 +194,6 @@ static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
 ## An equip attached: each one +25% tower health, the new health added to what it has.
 static func attach(s: Dictionary, tw: Dictionary, c: Dictionary, paid: float) -> void:
 	tw.equips.append(c)
-	var also = Fx.of(s, c.name).get("also")
-	if also:
-		tw.equips.append(J.mix([half_of(s, c, also), { "built": false }]))
 	tw.paid += paid
 	var was: float = tw.max
 	rehp(s, tw)
@@ -235,17 +201,21 @@ static func attach(s: Dictionary, tw: Dictionary, c: Dictionary, paid: float) ->
 	preheat(s, tw)
 
 
+## What an equip gives once, as it is put on: Root Anchor's growth.
+static func on_worn(s: Dictionary, on: Dictionary, q: Dictionary) -> void:
+	var n: float = Fx.of(s, q.name).get("growNow", 0.0)
+	if not n: return
+	if on.has("equips"): grow_tower(s, on, n)
+	else: on.grow = on.get("grow", 0.0) + n
+
+
 ## An equip on a Trap. Bark Plating's extra health is extra waves; Heat Sink rank 3 starts it at full Heat.
 static func attach_trap(s: Dictionary, f: Dictionary, c: Dictionary) -> void:
-	var also = Fx.of(s, c.name).get("also")
-	var add: Array = [c]
-	if also: add.append(J.mix([half_of(s, c, also), { "built": false }]))
-	J.dflt(f, "gear", []).append_array(add)
-	for x in add:
-		var e: Dictionary = Fx.of(s, x.name)
-		if e.get("hpAdd"): f.left += J.rnd(e.hpAdd * Num.N.gearWaves)
-		if e.get("wake"): activate(s, f, s.back.find(f), "armed")  # Tripwire
-		if e.get("heatStart"): f.heat = 1.0
+	J.dflt(f, "gear", []).append(c)
+	var e: Dictionary = Fx.of(s, c.name)
+	if e.get("hpAdd"): f.left += J.rnd(e.hpAdd * Num.N.gearWaves)
+	if e.get("wake"): activate(s, f, s.back.find(f), "armed")  # Tripwire
+	if e.get("heatStart"): f.heat = 1.0
 
 
 ## Reinforced Mount rank 3: a replaced tower's equips move to the new turret.
@@ -264,14 +234,14 @@ static func _graft(s: Dictionary, i: float, worn: Array, grow: float, traps: boo
 	var to: float = Lane.nearest_pad(s, i, takes)
 	if to < 0.0: return worn
 	var t = s.slots[to]
-	var go := loose(worn) if Fx.of(s, graft.name).get("graftEquips") else [graft]
+	var go := worn.duplicate() if Fx.of(s, graft.name).get("graftEquips") else [graft]
 	if t == null: go = go.filter(func(q): return equip_fits(s, q.name, to))
 	for q in go:
 		if t != null: attach(s, t, q, 0.0)
 		else: attach_trap(s, s.back[to], q)
 	if t != null: grow_tower(s, t, grow)
 	else: s.back[to].grow = s.back[to].get("grow", 0.0) + grow
-	return _take_off(s, worn, go)
+	return worn.filter(func(q): return not J.has(go, q))
 
 
 ## A Trap crumbles: its equips come back to your hand (the discard pile takes what doesn't fit), but a Graft moves on.
@@ -283,13 +253,12 @@ static func gear_back(s: Dictionary, f: Dictionary, i: float) -> void:
 	for c in _graft(s, i, gear, f.get("grow", 0.0), true): Piles.to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
 
 
-## Pad i has no turret any more, nor the Trap that is fused under it. Gives the cards that lay there.
+## Pad i has no turret any more. Gives the cards that lay there.
 static func lift(s: Dictionary, i: float) -> Array:
 	var t = J.at(s.slots, i)
 	if t == null: return []
 	s.slots[i] = null
 	for e in s.enemies: if e.get("tgt") == i: e.tgt = null
-	if J.g(J.at(s.back, i), "under"): clear_fort(s, i)
 	return [t.card] + t.copies + t.equips
 
 
@@ -336,8 +305,8 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 ## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n waves; it leaves the siege when it falls).
 static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	var name = s.lastLost
-	var pad: float = Lane.free_pad(s)
-	if not name or pad < 0.0:
+	var pad: float = Lane.free_pad(s) if name else -1.0
+	if pad < 0.0:
 		return
 	var c: Dictionary = Fx.inst(s, name)
 	c.vanish = true
@@ -375,34 +344,14 @@ static func new_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionar
 	if c.get("lv0"):
 		f.lvl = c.lv0
 	if c.get("imb"): f.left = Imbue.FOREVER
-	var also = Fx.of(s, c.name).get("also")
-	if also:
-		f.also = new_fort(s, half_of(s, c, also), active)
-		f.also.lvl = f.lvl
 	return f
 
 
 static func mk_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary:
 	var f: Dictionary = new_fort(s, c, active)
-	for half in _halves(f): _set_wall(s, half, wall_add(s, half), 0.0)
-	c.erase("lv0")
-	c.erase("grow0")
-	if not Fused.is_fused(c.name):
-		c.erase("grows0")
-	c.erase("lost")
+	if Fx.trap_on(f): _set_wall(s, f, wall_add(s, f), 0.0)
+	for k in ["lv0", "grows0", "grow0", "lost"]: c.erase(k)
 	return f
-
-
-## A fused turret's Trap: works under it from now on, for as long as it stands.
-static func fit_trap(s: Dictionary, i: float) -> void:
-	var t = s.slots[i]
-	var trap = Fx.of(s, t.card.name).get("under")
-	if not trap or s.back[i] != null:
-		return
-	var f: Dictionary = new_fort(s, half_of(s, t.card, trap))
-	f.under = true
-	s.back[i] = f
-	activate(s, f, i, "armed")
 
 
 ## Waves until a face-down Trap arms (0 once it works).
@@ -431,11 +380,12 @@ static func traps_age(s: Dictionary) -> void:
 		if f.get("fresh"):
 			f.erase("fresh")
 			continue
-		if not Fx.trap_on(f) or f.get("under") or s.eff.fortsForever or feasts(s, f) or Landless.founded(s, i): continue
+		if not Fx.trap_on(f) or s.eff.fortsForever or feasts(s, f) or Landless.founded(s, i): continue
 		f.left -= 1.0
 		if f.left > 0.0: continue
 		f.card.lost = true
-		s.fx.append({ "e": "say", "title": "Monument" if Fx.is_monument(s, f.card.name) else "Trap", "text": f.card.name + " ran out and is now in your discard pile." })
+		s.fx.append({ "e": "say", "title": "Monument" if Fx.is_monument(s, f.card.name) else "Trap",
+			"text": f.card.name + " ran out and is now in your discard pile." })
 		gear_back(s, f, i)
 		clear_fort(s, i)
 		if not Fx.is_monument(s, f.card.name): HeroFights.leftovers(s, i)
@@ -462,8 +412,6 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 		s.nextTurretDisc += fx.get("floodDisc", 1.0)  # Floodgate: Discount 1 on your next turret, when it activates
 	if fx.get("seedVault"):
 		vault_sow(s, fx.seedVault, f.lvl)  # Seed Vault: a Seed of the last turret lost
-	if f.get("also") != null:
-		activate(s, f.also, i, why)
 
 
 ## The Old Barrow spends growth instead of one of its waves, if it has enough.
@@ -478,11 +426,6 @@ static func feasts(s: Dictionary, f: Dictionary) -> bool:
 static func wall_add(s: Dictionary, f: Dictionary) -> float:
 	var fx = Fx.of(s, f.card.name)
 	return J.rnd(Num.fort_max(s.level) * s.fortMult * fx.wall * Fx.f_pow(s, f)) if fx.get("k") == "fort" and fx.get("wall") else 0.0
-
-
-## A Trap and its fused other half, those of them that work.
-static func _halves(f: Dictionary) -> Array:
-	return ([f] + ([f.also] if f.get("also") != null else [])).filter(Fx.trap_on)
 
 
 ## The fortress health this wall added. Known from the wall itself, so it is taken back whole however the wall changed.
@@ -500,25 +443,22 @@ static func _set_wall(s: Dictionary, f: Dictionary, want: float, had: float) -> 
 ## A wall that got stronger while it stands (growth, Temper) gives more, and never less than it gave.
 static func raise_walls(s: Dictionary) -> void:
 	for f in s.back:
-		if f == null: continue
-		for half in _halves(f):
-			var had := _gave(s, half)
-			var more := wall_add(s, half) - had
-			if more <= 0.0: continue
-			half.wall = had + more
-			s.fort.max += more
-			s.fort.hp += more
+		if f == null or not Fx.trap_on(f): continue
+		var had := _gave(s, f)
+		var more := wall_add(s, f) - had
+		if more <= 0.0: continue
+		f.wall = had + more
+		s.fort.max += more
+		s.fort.hp += more
 
 
 static func unwall(s: Dictionary, f: Dictionary) -> void:
-	for half in _halves(f): _set_wall(s, half, 0.0, _gave(s, half))
+	if Fx.trap_on(f): _set_wall(s, f, 0.0, _gave(s, f))
 
 
 ## Every wall of these Traps with its worth, to be read before something changes how strong they are.
 static func worths(s: Dictionary, traps: Array) -> Array:
-	var out := []
-	for f in traps: if f != null: out.append_array(_halves(f).map(func(half): return [half, wall_add(s, half)]))
-	return out
+	return traps.filter(Fx.trap_on).map(func(f): return [f, wall_add(s, f)])
 
 
 ## Those walls have changed (level, form, rank): what each one gives changes by as much as its worth.
@@ -531,7 +471,7 @@ static func rewall(s: Dictionary, was: Array) -> void:
 ## The fortress health that walls give now.
 static func walls(s: Dictionary) -> float:
 	var sum := 0.0
-	for f in s.back: if f != null: for half in _halves(f): sum += _gave(s, half)
+	for f in s.back: if Fx.trap_on(f): sum += _gave(s, f)
 	return sum
 
 

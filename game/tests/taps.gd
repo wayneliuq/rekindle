@@ -170,6 +170,62 @@ func skip() -> void:
 	await wait()
 
 
+## Two slots, a card for each, and the card they make, which Fuse puts in the hand. The two are then under the sign of the spent cards.
+func fuses() -> void:
+	play.start_siege(false, "", false)
+	play.sheet.close()
+	var s: Dictionary = play.s
+	s.sp.picks.clear()
+	var on_map := put(s, "Water Cannon")
+	s.mana = 5.0
+	s.hand = ["Water Fusion", "Undertow", "Spray Tower", "Kindling"].map(func(n): return Fx.inst(s, n))
+	play.paused = true
+	play.refresh()
+	await wait(20)  # the cards come out of the deck
+	ok("no sign of spent cards before one is spent", not play.hud.zone("spent").has_area())
+	var hand: Control = play.hand.face(s.hand[0].uid)
+	await drag(middle(hand), Vector2(play.size.x * 0.5, 1200))
+	var card := func(name: String) -> Control:
+		var all := all_seen("Control", play.sheet).filter(func(n): return n is CardFace and n.data.name == name)
+		return all[0] if all else null
+	var parts := func() -> Array:
+		var all := Fusion.part_list(s, s.hand[play._index(play._ask.uid)])
+		return play._ask.parts.map(func(at): return Fusion.part_at(all, at).name if at != null else "")
+	if not ok("the Fuse card shows what Water can make", card.call("Confluence") != null and card.call("The Drowned King") != null): return
+	ok("with empty slots nothing can be fused", button("Fuse", play.sheet).disabled)
+	await reach(card.call("Kindling"))
+	ok("a card that can't be fused stays where it is", parts.call() == ["", ""])
+	await reach(card.call("The Drowned King"))
+	ok("a tap on a result reads it", says("every enemy is pulled back", play.sheet) and button("Fuse", play.sheet).disabled)
+	await reach(card.call("Undertow"))
+	ok("the first card", parts.call() == ["Undertow", ""])
+	await reach(card.call("Spray Tower"))
+	var total: float = Cards.CARD["Undertow"].cost + Cards.CARD["Spray Tower"].cost
+	var made := Fusion.result("Water", total)
+	ok("the second, and the card they make is shown", parts.call() == ["Undertow", "Spray Tower"] and says(made, play.sheet) and not button("Fuse", play.sheet).disabled)
+	await reach(card.call("Still Water"))
+	ok("no total of theirs makes this one", button("Fuse", play.sheet).disabled)
+	await reach(card.call(made))
+	ok("and back", not button("Fuse", play.sheet).disabled)
+	await reach(card.call("Water Cannon"))
+	ok("another card takes the second place, also from the map", parts.call() == ["Undertow", "Water Cannon"])
+	await reach(card.call("Undertow"))
+	await reach(card.call("Spray Tower"))
+	ok("a tap on a slot empties it", parts.call() == ["Spray Tower", "Water Cannon"])
+	await reach(card.call("Water Cannon"))
+	await reach(card.call("Undertow"))
+	await press("Fuse", play.sheet)
+	var names: Array = s.hand.map(func(c): return c.name)
+	ok("the new card is in the hand %s" % [names], not play.sheet.visible and names.slice(0, 2) == ["Kindling", made])
+	ok("the turret on the map is still there", s.slots[on_map] != null)
+	await wait()
+	play.hud.tapped.emit("spent")
+	await wait()
+	ok("the two cards are listed as spent", says("Spent (2)", play.sheet) and says("Spray Tower", play.sheet) and says("Undertow", play.sheet))
+	play.sheet.close()
+	play.paused = false
+
+
 func go() -> void:
 	await start_calm()
 	var c := castle
@@ -294,6 +350,8 @@ func go() -> void:
 	ok("realm chosen", d.realm == 1.0)
 	await press("Rekindle", c.foot)
 	ok("next castle", play.ended.is_empty() and play.s.heroId == "brask" and play.s.realm == 1.0)
+	c.close()
+	await fuses()
 
 
 ## The Shards written in a row or on a page: the number beside their icon.

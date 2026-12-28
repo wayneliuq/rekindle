@@ -380,7 +380,6 @@ static func heat_wave(s: Dictionary) -> void:
 		return
 	var t: Dictionary = s.slots[best]
 	Piles.to_pile(Board.lift(s, best), s.hand)
-	if Fused.is_fused(t.card.name) and t.card.get("vanish") and not t.card.get("twin"): s.hand.append(Piles.clean(t.card))
 	s.fx.append({ "e": "say", "title": "Heat Wave", "text": t.card.name + " and its equips are back in your hand." })
 
 

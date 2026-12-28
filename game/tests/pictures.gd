@@ -8,7 +8,9 @@ const NO_AIM := {
 	"Bramble Post": "a living bush", "Thornback": "a living bush", "Bramble Seed": "a living plant",
 	"Thistle Seed": "a living plant", "Oak Seed": "a living plant",
 	"Scythe Wheel": "a flat wheel", "Elder Hedge": "a hedge", "Warden Oak": "a tree",
-	"Assay Tower": "scales on a round tower", "Winding Engine": "a hoist, its hook goes down anywhere", "Donkey Engine": "a steam boiler" }
+	"Assay Tower": "scales on a round tower", "Winding Engine": "a hoist, its hook goes down anywhere", "Donkey Engine": "a steam boiler",
+	"Confluence": "a ball of water", "The Drowned King": "a king who looks at no one", "Twinfire Tower": "two fire bowls", "The Second Sun": "a sun",
+	"Twin Oak": "two trees", "The World Root": "a tree" }
 
 
 func go() -> void:
@@ -71,7 +73,6 @@ func pieces() -> void:
 		for kind in Art.FOES[realm]:
 			if not Lane.GAIT.has("%s:%s" % [Ledger.REALM_IDS[realm], "roped" if kind == "rope" else kind]): gone.append("speed of " + Art.FOES[realm][kind])
 	for c in Cards.CARDS:
-		if c.get("fused"): continue
 		if Art.card(c.name) == null: gone.append("card " + c.name)
 		if c.type == "Turret" and Art.turret(c.name).is_empty(): gone.append("turret " + c.name)
 		if c.type in ["Trap", "Monument"] and Art.prop(c.name).is_empty(): gone.append("on the map " + c.name)

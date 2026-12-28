@@ -4,30 +4,42 @@ class_name Piles
 
 static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var printed = printed_cost(s, c)
-	if printed is String:
-		return 0.0
-	var base: float = J.nn(printed, 0.0)
+	if printed is String or _free(s, Fx.of(s, c.name)): return 0.0
+	# Blaze: the next card costs 1 more. Stoke: double (Sun Altar: +50%)
+	var cost := _price(s, c, J.nn(printed, 0.0), 1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
+	return ceilf(cost * (1.5 if sun_altars(s) else 2.0)) if s.stoke > 0.0 else cost
+
+
+## Does the next card cost nothing?
+static func _free(s: Dictionary, fx: Dictionary) -> bool:
+	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0: return true  # First Words (deed perk)
+	if Omens.on(s, "smith") and fx.get("k") == "equip": return true
+	if s.sp.freeNext or s.free > 0.0: return true  # Quicklime (flask), Still Water
+	return s.sp.cardWave != s.wave and Lane.forts(s).any(func(p): return Fx.of(s, p[0].card.name).get("firstFree") and Fx.trap_on(p[0]))
+
+
+## What a card counts in a fusion: its cost now (an X is 0), without what waits for the next card you play. On the map only its own.
+static func counted(s: Dictionary, c: Dictionary, in_hand: bool) -> float:
+	var printed = Cards.ranked_cost(own_name(c), Fx.rank_in(s, c.name))
+	if not printed is float: return 0.0
+	return _price(s, c, printed, 0.0) if in_hand else printed - minf(0.0, c.get("pdisc", 0.0))
+
+
+## A cost with every discount and what makes cards dearer.
+static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> float:
 	var fx := Fx.of(s, c.name)
-	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0:
-		return 0.0  # First Words (deed perk)
-	if Omens.on(s, "smith") and fx.get("k") == "equip":
-		return 0.0
-	if s.sp.freeNext:
-		return 0.0  # Quicklime (flask)
 	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0)
 	if fx.get("k") == "turret": less += s.nextTurretDisc + (s.eff.firstTowerDisc if s.sp.towerWave != s.wave else 0.0)
 	var fashion := Omens.fashion(s, c.name)
 	less -= minf(0.0, fashion)
-	var tax: float = maxf(0.0, fashion) + (s.eff.tax.get(fx.k) if fx else 0.0) + (1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
+	tax += maxf(0.0, fashion) + (s.eff.tax.get(fx.k) if fx else 0.0)
 	if s.sp.cardWave != s.wave: tax += s.eff.firstCardTax  # Sunken Crown
 	# Common Cause: Neutral cards 1 cheaper with no Affinity
 	var common := 0.0
 	if s.sk.get("Common Cause") and s.aff == 0.0 and Cards.element_of(c.name) == "Neutral": common = 1.0
 	# discounts never take a card below 1 mana (printed 0s stay 0), so no loop is free; Bone Dice and Sunken Crown (heirlooms) do
 	var least: float = 0.0 if c.disc >= 99.0 else minf(1.0, base)
-	var cost: float = maxf(least, base + tax - c.disc - less - common)
-	# Stoke: the next card costs double (Sun Altar: +50%)
-	return ceilf(cost * (1.5 if sun_altars(s) else 2.0)) if s.stoke > 0.0 else cost
+	return maxf(least, base + tax - c.disc - less - common)
 
 
 ## The printed cost (rank included), for showing when a card got cheaper.
@@ -94,6 +106,16 @@ static func take(s: Dictionary, from: Array, i: float):
 	return c
 
 
+## The name of a card that stands: that of the Seed it grew from, or without the form it took.
+static func own_name(c: Dictionary) -> String:
+	return J.orr(c.get("sprout"), c.name)
+
+
+## A card that something made goes to the hand.
+static func to_hand(s: Dictionary, c: Dictionary) -> void:
+	s.hand.append(c)
+
+
 ## A sprouted turret's card is its Seed again.
 static func as_seed(c: Dictionary) -> Dictionary:
 	return J.lay([c, { "name": c.sprout, "sprout": null }]) if c.get("sprout") else c
@@ -114,6 +136,11 @@ static func clean(c: Dictionary) -> Dictionary:
 ## The one way for cards from the hand or the map into a pile, or back into the hand.
 static func to_pile(cards: Array, pile: Array) -> void:
 	for c in cards: if not c.get("vanish"): pile.append(clean(c))
+
+
+## A card is spent: it is gone until the next siege, and can be seen in the Spent pile. A copy that was never part of the deck is not.
+static func burn(s: Dictionary, c: Dictionary) -> void:
+	if not c.get("vanish"): s.ash.append(clean(c))
 
 
 ## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).

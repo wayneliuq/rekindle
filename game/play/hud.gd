@@ -14,7 +14,7 @@ var d: Dictionary
 var field: Field
 var view := {}  ## what play.gd adds: speed, paused, over, place, waits, call (kind, big, pulse, early)
 var _zones: Array = []
-var coming := { "deck": 0, "pile": 0 }  ## cards still flying to these counters (card_moves.gd)
+var coming := { "deck": 0, "pile": 0, "spent": 0 }  ## cards still flying to these counters (card_moves.gd)
 var _held := ""
 var _xp := {}  ## Dynasty.level_preview with what this siege has earned
 var _goals := []  ## how far each daily mission is, from 0 to 1
@@ -334,10 +334,13 @@ func _mana(at: Vector2) -> void:
 		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, Look.GOLD if s.get("hold") else blue)
 		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
 		x += 160
-	for c in [["deck", "cards", s.deck.size()], ["pile", "rewind", s.discard.size()]]:
+	for c in [["deck", "cards", s.deck.size()], ["pile", "rewind", s.discard.size()], ["spent", "spent", s.ash.size()]]:
+		if c[0] == "spent" and c[2] <= coming.spent:  # nothing is spent yet, or the first one is still burning
+			if c[2]: _put(Rect2(x - 8, y - 8, 72, 84), "spent")
+			continue
 		var hit: float = _lit.get(c[0], 0.0)  # a card just arrived
 		var big := 44.0 * (1.0 + 0.4 * hit)
-		_i(c[1], Vector2(x + 22, y + 32) - Vector2(big, big) * 0.5, big, (Color.WHITE if c[0] == "deck" else Color(0.7, 0.75, 0.8)) * (1.0 + 0.6 * hit))
+		_i(c[1], Vector2(x + 22, y + 32) - Vector2(big, big) * 0.5, big, (Color(0.7, 0.75, 0.8) if c[0] == "pile" else Color.WHITE) * (1.0 + 0.6 * hit))
 		var w := _t(Vector2(x + 50, y + 46), str(maxi(0, c[2] - coming[c[0]])), 38, Look.PAPER if c[0] == "deck" else Look.DIM)
 		_put(Rect2(x - 8, y - 8, w + 72, 84), c[0])
 		x += w + 82

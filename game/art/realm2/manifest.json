@@ -847,6 +847,66 @@
     "shot": 2,
     "between": true
    }
+  },
+  "Twinfire Tower": {
+   "file": "turrets/twinfire-tower-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 148.7,
+   "ay": 166.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 34.6,
+   "clips": {
+    "i": {
+     "file": "turrets/twinfire-tower-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 148.7,
+     "ay": 166.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/twinfire-tower-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 157.7,
+     "ay": 224.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
+  },
+  "The Second Sun": {
+   "file": "turrets/the-second-sun-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 151.7,
+   "ay": 205.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 42.7,
+   "clips": {
+    "i": {
+     "file": "turrets/the-second-sun-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 151.7,
+     "ay": 205.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/the-second-sun-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 156.7,
+     "ay": 247.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   }
  },
  "foes": {
@@ -2559,6 +2619,64 @@
      "rows": 3,
      "ax": 151.8,
      "ay": 97.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "The Crucible": {
+   "file": "props/the-crucible-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 129.8,
+   "ay": 83.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 17.5,
+   "clips": {
+    "i": {
+     "file": "props/the-crucible-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 129.8,
+     "ay": 83.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/the-crucible-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 138.8,
+     "ay": 101.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
+  },
+  "The Undying Forge": {
+   "file": "props/the-undying-forge-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 157.8,
+   "ay": 186.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 38.9,
+   "clips": {
+    "i": {
+     "file": "props/the-undying-forge-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 157.8,
+     "ay": 186.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/the-undying-forge-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 163.8,
+     "ay": 204.9,
      "unit": 4.8
     }
    },

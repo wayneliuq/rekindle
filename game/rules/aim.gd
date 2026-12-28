@@ -11,11 +11,6 @@ static func spell_aim(s: Dictionary, name: String) -> String:
 	return "area" if fx.get("front") or fx.get("nearest") or fx.get("rain", {}).get("front") else ("enemy" if fx.get("toughest") else "map")
 
 
-## How many enemies an area spell hits at most.
-static func area_n(fx: Dictionary) -> float:
-	return fx.get("front", fx.get("nearest", fx.get("rain", {}).get("front", 0.0)))
-
-
 static func radius(n: float, wide: bool) -> float:
 	return (Num.N.aimR0 + Num.N.aimPer * n) * (Imbue.WIDE if wide else 1.0)
 
@@ -24,7 +19,7 @@ static func radius(n: float, wide: bool) -> float:
 static func aim_radius(s: Dictionary, name: String) -> float:
 	var fx := Fx.of(s, name)
 	if fx.get("k") != "spell": return 0.0
-	return radius(area_n(fx), Imbue.has(Imbue.now(name), "wide"))
+	return radius(Cards.area_n(fx), Imbue.has(Imbue.now(name), "wide"))
 
 
 ## Where the bot and autoplay drop an area spell: the enemy position (among the 12 nearest the walls) with the most

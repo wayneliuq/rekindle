@@ -185,7 +185,7 @@ static func last_fuse(s: Dictionary) -> void:
 		charges(s).erase(c)
 		blast(s, foes, c, g, 3.0)
 	for f in Lane.forts(s):
-		if Fx.trap_on(f[0]) and Fx.bursts(Fx.of(s, f[0].card.name)):
+		if Fx.trap_on(f[0]) and Cards.bursts(Fx.of(s, f[0].card.name)):
 			f[0].armed = true
 			f[0].triple = true
 	s.trapsArmed = true
@@ -233,17 +233,13 @@ static func spell(s: Dictionary, what: Dictionary) -> void:
 
 static func _ring(s: Dictionary, what: Dictionary, x: float, statuses: bool) -> void:
 	var fx: Dictionary = what.get("fx", Fx.of(s, what.name))
-	var around := _around(fx, statuses)
-	if fx.get("both") != null:
-		around.halves = {}
-		for name in fx.both: around.halves[name] = _around(fx.get("halves", {}).get(name, Fx.of(s, name)), statuses)
-	Spells.again(s, what.merged({ "fx": around, "pow": what.pow * x }, true), -0.9, { "x": s.hero.x, "y": s.hero.y })
+	Spells.again(s, what.merged({ "fx": _around(fx, statuses), "pow": what.pow * x }, true), -0.9, { "x": s.hero.x, "y": s.hero.y })
 	s.fx.append({ "e": "hero", "what": "sweep" })
 
 
 ## Of a spell, what lands in its circle.
 static func _around(fx: Dictionary, statuses: bool) -> Dictionary:
-	if fx.get("both") == null and not Aim.area_n(fx): return { "k": "spell" }
+	if not Cards.area_n(fx): return { "k": "spell" }
 	var out := J.lay([fx, { "everyone": null, "unburrow": null, "match": null, "line": null, "repair": null }])
 	if statuses: return out
 	out.erase("on")

@@ -65,9 +65,9 @@ static func probe(s: Dictionary, name: String) -> Dictionary:
 	c.x = Piles.x_paid(s) if Fx.is_x(c) else 0.0
 	var own := Imbue.now(name)
 	if own:
-		c.imb = own.imb
-		c.pow *= own.fpow
-		for k in ["lv0", "grow0", "grows0"]: if own.get(k): c[k] = own[k]
+		if own.get("imb"): c.imb = own.imb
+		c.pow *= own.get("fpow", 1.0)
+		for k in ["lv0", "start", "grow0", "grows0"]: if own.get(k): c[k] = own[k]
 	return c
 
 

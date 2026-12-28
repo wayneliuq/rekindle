@@ -33,6 +33,7 @@ var _owed := 0.0  ## a wait ends with a frame, a little late: the next one is th
 var _moving: Array[Tween] = []
 var _shake := 0.0
 var _tremble := 0.0
+var _afloat := 0.0  ## seconds the large card has been waiting to be read
 var _now: CardTurn  ## the card of the moment
 var _held := false
 var _from := Vector2.ZERO
@@ -470,6 +471,7 @@ func _moment(card: Dictionary) -> void:
 	for i in 5:
 		Prefs.buzz(6 + 3 * i)
 		await _wait(charge * [0.30, 0.25, 0.19, 0.15, 0.11][i])
+	t.kill()  # or its last step would set the card trembling again, and nothing would stop it
 	_tremble = 0.0
 	# the turn
 	var spin := _tw().set_parallel()
@@ -588,6 +590,7 @@ func _cue(words: String, what := "wait", later := false) -> void:
 	_owed = 0.0
 	for t in _moving: if t and t.is_valid(): t.set_speed_scale(1.0)
 	phase = what
+	_afloat = 0.0
 	_calm = 0.0 if later else -1.0
 	if words: _say_hint(words)
 	await _went
@@ -660,8 +663,11 @@ func _process(dt: float) -> void:
 	var lean := ((_last - _from) / 420.0).limit_length(1.0) if _held and phase == "wait" and _now else Vector2.ZERO
 	_lean = _lean.lerp(lean, 1.0 - exp(-dt * 12.0))
 	if _now and phase == "wait":
-		_now.yaw = -_lean.x * 0.6 + sin(_clock * 1.1) * 0.05
-		_now.pitch = _lean.y * 0.45 + sin(_clock * 0.8) * 0.03
+		_afloat += dt
+		var ease_ := smoothstep(0.0, 1.6, _afloat)  # it comes to rest first, then starts to float
+		_now.yaw = -_lean.x * 0.6 + sin(_afloat * 0.9) * 0.05 * ease_
+		_now.pitch = _lean.y * 0.45 + sin(_afloat * 0.65) * 0.03 * ease_
+		_now.position = _middle() + Vector2(0, sin(_afloat * 1.25) * 11.0 * ease_)
 	Foil.hand = _lean * 0.7
 	if _tremble > 0.0 and _now: _now.rotation = sin(_clock * 47.0) * 0.022 * _tremble
 	elif _now: _now.rotation = 0.0

@@ -1,7 +1,8 @@
 class_name CardMoves
 extends Control
-## Cards on their way to the draw deck, the discard pile or the hand. Nobody tells it that a card moved: it looks at where every card
-## of the siege is and was, so whatever rule puts a card there, the card is seen flying there.
+## Cards on their way to the draw deck, the discard pile or the hand, and those that burn away (CardBurn).
+## Nobody tells it that a card moved: it looks at where every card of the siege is and was,
+## so whatever rule puts a card there, the card is seen flying there.
 
 const FLY := 0.36  ## seconds from where a card was to its counter
 const NEXT := 0.035  ## seconds between two cards that leave together
@@ -12,10 +13,11 @@ const MOST := 24  ## cards in the air at once; more would only be a blur
 var hud: Hud
 var hand: Hand
 var field: Field
-var _was := {}  ## uid -> hand, deck, pile, hero or pad:<number>
+var _was := {}  ## uid -> hand, deck, pile, spent, hero or pad:<number>
 var _mixed = null  ## the wave of the last reshuffle
 var _from := {}  ## uid -> where on the screen a card was just put down
 var _air: Array[Dictionary] = []
+var _fires: Array[CardBurn] = []
 
 
 func _init() -> void:
@@ -25,7 +27,9 @@ func _init() -> void:
 ## Another siege: its cards are simply where they are.
 func start(s: Dictionary) -> void:
 	for f in _air: f.node.queue_free()
+	for f in _fires: f.queue_free()
 	_air.clear()
+	_fires.clear()
 	_from.clear()
 	_was = places(s)
 	_mixed = s.get("shuffleWave")
@@ -44,7 +48,7 @@ static func places(s: Dictionary) -> Dictionary:
 			if on == null: continue
 			for c in [on.card] + J.arr(on.get("copies")) + J.arr(on.get("equips")) + J.arr(on.get("gear")): out[c.uid] = "pad:%d" % i
 	if s.hero.get("coat"): out[s.hero.coat.uid] = "hero"
-	for at in [["hand", s.hand], ["deck", s.deck], ["pile", s.discard]]:
+	for at in [["hand", s.hand], ["deck", s.deck], ["pile", s.discard], ["spent", s.ash]]:
 		for c in at[1]: out[c.uid] = at[0]
 	return out
 
@@ -55,7 +59,7 @@ func deal(s: Dictionary, faces: Array) -> void:
 	hand.set_cards(faces)
 
 
-## Sends off every card that came to the deck or the pile since the last look.
+## Sends off every card that came to the deck or the pile, or was spent, since the last look.
 func look(s: Dictionary) -> void:
 	var now := places(s)
 	var mixed: bool = s.get("shuffleWave") != _mixed
@@ -69,10 +73,10 @@ func look(s: Dictionary) -> void:
 		elif mixed and from != "new" and from != "deck" and from != to and to != "pile":  # it was discarded and reshuffled between two looks
 			ways.get_or_add([from, "pile"], []).append(uid)
 			back.append(uid)
-		elif from != to and to in ["deck", "pile"]: ways.get_or_add([from, to], []).append(uid)
+		elif from != to and to in ["deck", "pile", "spent"]: ways.get_or_add([from, to], []).append(uid)
 	_mixed = s.get("shuffleWave")
 	var names := {}
-	for c in s.hand + s.deck + s.discard: names[c.uid] = c.name
+	for c in s.hand + s.deck + s.discard + s.ash: names[c.uid] = c.name
 	var wait := 0.0
 	for way in ways:
 		if way[0] in ["deck", "pile"] and ways[way].size() > 1:
@@ -109,7 +113,19 @@ func _send(uid: float, name: String, from: String, to: String, wait: float, many
 		turn = face.rotation
 		c.show_card(face.data)
 	elif from in ["deck", "pile"]: big = TINY / 250.0
+	if to == "spent": return _burn(c, at, big, turn, wait * 3.0)
 	_launch(c, at, big, turn, to, wait, many)
+
+
+func _burn(c: CardFace, at: Vector2, big: float, turn: float, wait: float) -> void:
+	if Prefs.v.calm:
+		c.free()
+		hud.glow("spent")
+		return
+	c.rotation = turn
+	_fires.append(CardBurn.of(c, at, big, hud.counter.bind("spent"), wait))
+	add_child(_fires[-1])
+	Sound.play("ember")
 
 
 ## Where on the screen a card at this place is seen.
@@ -150,6 +166,12 @@ func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wa
 
 ## Runs in real time: a card flies also while the battle is held for discarding.
 func _process(dt: float) -> void:
+	for f in _fires.duplicate():
+		if not f.tick(dt): continue
+		_fires.erase(f)
+		f.queue_free()
+		hud.glow("spent")
+		_count()
 	if _air.is_empty(): return
 	for f in _air:
 		f.t += dt
@@ -193,5 +215,5 @@ func _draw() -> void:
 
 ## The counters count a card once it has arrived.
 func _count() -> void:
-	hud.coming = { "deck": 0, "pile": 0 }
+	hud.coming = { "deck": 0, "pile": 0, "spent": _fires.size() }
 	for f in _air: hud.coming[f.to] += f.many

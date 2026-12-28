@@ -8,11 +8,11 @@ const STARTER_COPIES := { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 
 	"Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }  ## of all other starter cards the starter deck has two
 
 static var CARDS: Array  ## every card of the game, as in data/cards.json
-static var CARD: Dictionary  ## the same by name, and later also the fused and the evolved ones
+static var CARD: Dictionary  ## the same by name, and later also the evolved ones
 static var STARTER_DECK: Array
 static var RANKED: Dictionary  ## every card at ranks 1 to 3
 
-## What each card does at rank 1. Fusion and Evo add theirs.
+## What each card does at rank 1. Evo adds its forms.
 static var FX := {
 	"Spray Tower": { "k": "turret", "range": 2.0, "dmg": 8.0, "sps": 4.0, "hit": "single", "on": { "soak": 1.0 } },
 	"Tide Bell": { "k": "turret", "range": 2.0, "dmg": 14.0, "sps": 1.0, "hit": "single", "bell": true },
@@ -143,7 +143,7 @@ static var FX := {
 	"Breakwater": { "k": "spell", "nearWalls": true, "shield": 0.15, "on": { "drag": 3.0, "undertow": 1.0 }, "reflex": "walls" },
 	"Tidecaller's Choice": { "k": "spell", "choose": tide_choice(80.0) },
 	"Sluice Order": { "k": "spell", "armSooner": 1.0, "reburst": true },
-	"Water Fusion": { "k": "spell", "fuse": { "el": "Water", "spends": "card", "disc": 1.0 }, "once": true },
+	"Water Fusion": { "k": "spell", "fuse": { "el": "Water", "less": 1.0 }, "once": true },
 	"High Water": { "k": "spell", "field": { "waterReach": 1.0, "waterOn": { "soak": 1.0 }, "soakMana": 1.0 } },
 	# Firebreak
 	"Slow Match": { "k": "spell", "front": 5.0, "match": { "dmg": 150.0, "per": 100.0, "at": 3.0 } },
@@ -152,7 +152,7 @@ static var FX := {
 	"Drought": { "k": "spell", "field": { "burnStays": true, "vsBurning": 0.25 } },
 	"Backdraft": { "k": "spell", "vent": 2.0, "reflex": "heat" },
 	"Rekindle": { "k": "spell", "recall": "fire", "recallPow": 1.5, "once": true },
-	"Smelt": { "k": "spell", "fuse": { "el": "Fire", "spends": "parts", "pow": 1.5 }, "once": true },
+	"Smelt": { "k": "spell", "fuse": { "el": "Fire", "more": 1.0 }, "once": true },
 	"Glasshouse": { "k": "spell", "field": { "heat": true, "hotOn": { "burn": 1.0 } } },
 	"Burn Line": { "k": "spell", "front": 5.0, "line": { "burn": 3.0, "scorch": 1.0, "cinder": 1.0 } },
 	# The Long Furrow
@@ -162,7 +162,7 @@ static var FX := {
 	"Long Rain": { "k": "spell", "field": { "growMore": 1.0, "seedSooner": 1.0 } },
 	"Scarecrow": { "k": "spell", "field": { "noBurrow": true, "walkOn": { "thorns": 1.0 } } },
 	"Root and Branch": { "k": "spell", "reflex": "fall", "revive": { "hp": 0.5, "grow": 0.0 }, "spent": true },
-	"Graftwork": { "k": "spell", "fuse": { "el": "Earth", "spends": "fuse", "grown": 0.0 }, "once": true },
+	"Graftwork": { "k": "spell", "fuse": { "el": "Earth", "ripe": 3.0 }, "ripen": true, "once": true },
 	"Compost": { "k": "spell", "recall": "lost", "recallGrow": 1.0, "once": true },
 	"Harvest Moon": { "k": "spell", "front": 8.0, "perGrow": 15.0 },
 	# machines (neutral, in every pack)
@@ -170,7 +170,7 @@ static var FX := {
 	"Requisition": { "k": "spell", "choose": req_choice(0.0) },
 	"Counterweight": { "k": "spell", "all": true, "on": { "drag": 3.0 }, "elOn": 1.0, "reflex": "big" },
 	"Pressure Gauge": { "k": "spell", "gauge": 3.0, "once": true },
-	"Welding Rig": { "k": "spell", "fuse": { "el": "mixed", "spends": "card" }, "once": true },
+	"Welding Rig": { "k": "spell", "fuse": { "el": "any" }, "once": true },
 	"Clockwork Relay": { "k": "spell", "field": { "relay": 0.5 } },
 	"Thorn Hedge": { "k": "fort", "sign": "ranged", "arm": 2.0, "last": 9.0, "grows": true, "wallOn": { "thorns": 2.0 } },
 	"Snare Pit": { "k": "fort", "sign": "crowd", "arm": 1.0, "last": 5.0, "grows": true, "spikes": 600.0, "burstOn": { "thorns": 2.0 }, "burrowX": 2.0 },
@@ -287,7 +287,7 @@ static var FX := {
 	"Avalanche": { "k": "spell", "nearest": 8.0, "dmg": 90.0, "perOther": 30.0 },
 	"Payday": { "k": "spell", "draw": 1.0, "once": true, "mark": true, "delve": [{ "n": 5.0, "draw": 3.0 }] },
 	"Long Winter": { "k": "spell", "field": { "iceLonger": 2.0, "midIce": 1.0 } },
-	"Cold Weld": { "k": "spell", "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.5 } }, "once": true },
+	"Cold Weld": { "k": "spell", "fuse": { "el": "Water", "zero": 5.0 }, "once": true },
 	"White Silence": { "k": "spell", "all": true, "on": { "chill": 2.0 }, "delve": [{ "n": 20.0, "ice": 5.0 }] },
 	"Shift Change": { "k": "spell", "shift": true, "once": true, "mark": true },
 	"Hazard Pay": { "k": "spell", "hazard": 3.0, "once": true, "mark": true },
@@ -303,6 +303,29 @@ static var FX := {
 	"Ice House": { "k": "fort", "monument": true, "last": 12.0, "loss": 0.5 },
 	"Strongroom": { "k": "fort", "monument": true, "last": 14.0, "strong": 0.02 },
 	"Company Store": { "k": "fort", "monument": true, "last": 14.0, "store": 2.0 },
+	# fusion (Fusion): what two cards become
+	"Fusion": { "k": "spell", "fuse": { "el": "same" }, "once": true },
+	"Still Water": { "k": "spell", "draw": 3.0, "free": 3.0, "once": true, "mark": true },
+	"Riverheart": { "k": "equip", "rate": 2.0, "on": { "soak": 2.0 } },
+	"Cross Current": { "k": "spell", "nearest": 8.0, "dmg": 400.0, "on": { "drag": 3.0 } },
+	"Confluence": { "k": "turret", "range": 4.0, "dmg": 39.0, "sps": 2.0, "hit": "pierce", "pierce": 3.0, "on": { "soak": 2.0 } },
+	"The Undertide": { "k": "fort", "arm": 1.0, "last": 12.0, "spikes": 2800.0, "burstOn": { "undertow": 4.0 / 3.0 } },
+	"High Tide Shrine": { "k": "fort", "monument": true, "last": 14.0, "allRate": 1.0, "firstFree": true },
+	"The Drowned King": { "k": "turret", "range": 6.0, "dmg": 222.0, "sps": 1.0, "hit": "pierce", "pierce": 99.0, "tide": 10.0 },
+	"First Spark": { "k": "spell", "mana": 6.0, "stoke": true, "once": true, "mark": true },
+	"Coalheart": { "k": "equip", "mult": 2.0, "on": { "burn": 3.0 } },
+	"Flashover": { "k": "spell", "nearest": 8.0, "dmg": 400.0, "on": { "burn": 4.0 } },
+	"Twinfire Tower": { "k": "turret", "range": 4.0, "dmg": 67.0, "sps": 1.0, "hit": "splash", "on": { "burn": 2.0 } },
+	"The Crucible": { "k": "fort", "arm": 1.0, "last": 12.0, "zone": { "on": { "burn": 3.0 }, "dps": 600.0 } },
+	"The Undying Forge": { "k": "fort", "monument": true, "last": 14.0, "allDmg": 1.2, "evoMana": 3.0 },
+	"The Second Sun": { "k": "turret", "range": 6.0, "dmg": 222.0, "sps": 1.0, "hit": "splash", "heat": true, "noOverheat": true },
+	"First Green": { "k": "spell", "choose": green_choice(4.0, 0.2), "once": true, "mark": true },
+	"Heartwood": { "k": "equip", "giveGrow": true, "growNow": 8.0, "on": { "thorns": 2.0 } },
+	"Briar Burst": { "k": "spell", "nearest": 8.0, "dmg": 400.0, "on": { "thorns": 3.0 } },
+	"Twin Oak": { "k": "turret", "range": 4.0, "dmg": 45.0, "sps": 1.5, "hit": "single", "grows": true, "on": { "thorns": 2.0 } },
+	"The Deep Thicket": { "k": "fort", "arm": 1.0, "last": 12.0, "grows": true, "zone": { "on": { "thorns": 3.0 }, "dps": 400.0 } },
+	"The Elder Grove": { "k": "fort", "monument": true, "last": 14.0, "allDmg": 1.0, "evoDraw": 2.0 },
+	"The World Root": { "k": "turret", "range": 5.0, "dmg": 178.0, "sps": 1.0, "hit": "single", "grows": true, "share": 0.5 },
 }
 
 ## What rank 2 changes, and rank 3 on top of that. A null takes the word away.
@@ -438,7 +461,7 @@ static var RANK_FX := {
 	"Breakwater": [{ "shield": 0.25 }, { "on": { "drag": 3.0, "undertow": 1.0, "soak": 2.0 } }],
 	"Tidecaller's Choice": [{ "choose": tide_choice(120.0) }, { "choose": tide_choice(120.0, 1.0) }],
 	"Sluice Order": [{ "armSooner": 2.0 }, {}],
-	"Water Fusion": [{ "fuse": { "el": "Water", "spends": "card", "disc": 2.0 } }, { "fuse": { "el": "Water", "spends": "card", "disc": 2.0, "draw": 1.0 } }],
+	"Water Fusion": [{ "fuse": { "el": "Water", "less": 2.0 } }, { "fuse": { "el": "Water", "less": 2.0, "draw": 1.0 } }],
 	"High Water": [{ "field": { "waterReach": 1.0, "waterOn": { "soak": 1.0 }, "soakMana": 2.0 } }, {}],
 	"Slow Match": [{ "match": { "dmg": 200.0, "per": 100.0, "at": 3.0 } }, { "match": { "dmg": 200.0, "per": 150.0, "at": 3.0 } }],
 	"Ember Count": [{ "perCast": 11.0 }, { "on": { "burn": 2.0 } }],
@@ -446,7 +469,7 @@ static var RANK_FX := {
 	"Drought": [{ "field": { "burnStays": true, "vsBurning": 0.4 } }, { "fieldW": 4.0 }],
 	"Backdraft": [{ "vent": 3.0 }, {}],
 	"Rekindle": [{ "recallPow": 2.0 }, {}],
-	"Smelt": [{ "fuse": { "el": "Fire", "spends": "parts", "pow": 1.75 } }, { "fuse": { "el": "Fire", "spends": "parts", "pow": 2.0 } }],
+	"Smelt": [{ "fuse": { "el": "Fire", "more": 2.0 } }, { "fuse": { "el": "Fire", "more": 2.0, "draw": 1.0 } }],
 	"Glasshouse": [{ "field": { "heat": true, "hotOn": { "burn": 2.0 } } }, { "fieldW": 4.0 }],
 	"Burn Line": [{ "line": { "burn": 4.0, "scorch": 1.0, "cinder": 1.0 } }, {}],
 	"Seed Drill": [{ "seekRip": 2.0 }, { "draw": 1.0 }],
@@ -455,14 +478,14 @@ static var RANK_FX := {
 	"Long Rain": [{ "field": { "growMore": 2.0, "seedSooner": 1.0 } }, { "fieldW": 4.0 }],
 	"Scarecrow": [{ "field": { "noBurrow": true, "walkOn": { "thorns": 2.0 } } }, { "field": { "noBurrow": true, "walkOn": { "thorns": 2.0, "drag": 1.0 } } }],
 	"Root and Branch": [{ "revive": { "hp": 0.75, "grow": 0.0 } }, { "revive": { "hp": 0.75, "grow": 2.0 } }],
-	"Graftwork": [{ "fuse": { "el": "Earth", "spends": "fuse", "grown": 2.0 } }, { "fuse": { "el": "Earth", "spends": "fuse", "grown": 4.0 } }],
+	"Graftwork": [{ "fuse": { "el": "Earth", "ripe": 3.0, "grown": 1.0 } }, { "fuse": { "el": "Earth", "ripe": 3.0, "grown": 2.0 } }],
 	"Compost": [{ "recallGrow": 2.0 }, {}],
 	"Harvest Moon": [{ "perGrow": 20.0 }, {}],
 	"Spare Parts": [{ "spare": { "draw": 3.0 } }, { "spare": { "draw": 3.0, "mana": 1.0 } }],
 	"Requisition": [{ "choose": req_choice(1.0) }, {}],
 	"Counterweight": [{ "on": { "drag": 4.0 } }, { "elOn": 2.0 }],
 	"Pressure Gauge": [{ "gauge": 4.0 }, {}],
-	"Welding Rig": [{ "fuse": { "el": "mixed", "spends": "card", "pow": 1.25 } }, { "fuse": { "el": "mixed", "spends": "card", "pow": 1.5 } }],
+	"Welding Rig": [{ "fuse": { "el": "any", "draw": 1.0 } }, { "fuse": { "el": "any", "draw": 2.0 } }],
 	"Clockwork Relay": [{ "field": { "relay": 0.75 } }, { "fieldW": 4.0 }],
 	# powerhouses
 	"Abyssal Harpoon": [{ "bite": 0.015 }, { "on": { "drag": 1.0 } }],
@@ -572,7 +595,7 @@ static var RANK_FX := {
 	"Avalanche": [{ "dmg": 126.0, "perOther": 42.0 }, { "on": { "chill": 2.0 } }],
 	"Payday": [{}, { "delve": [{ "n": 4.0, "draw": 3.0 }] }],
 	"Long Winter": [{ "fieldW": 4.0 }, { "field": { "iceLonger": 3.0, "midIce": 1.0 } }],
-	"Cold Weld": [{ "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 1.75 } } }, { "fuse": { "el": "Water", "spends": "fuse", "deep": { "n": 5.0, "x": 2.0 } } }],
+	"Cold Weld": [{ "fuse": { "el": "Water", "zero": 3.0 } }, { "fuse": { "el": "Water", "zero": 3.0, "draw": 1.0 } }],
 	"White Silence": [{ "delve": [{ "n": 20.0, "ice": 6.0 }] }, { "delve": [{ "n": 15.0, "ice": 6.0 }] }],
 	"Shift Change": [{ "shiftMore": 1.0 }, { "shiftDisc": 1.0 }],
 	"Hazard Pay": [{ "hazard": 4.0 }, {}],
@@ -588,6 +611,7 @@ static var RANK_FX := {
 	"Ice House": [{ "last": 14.0 }, { "loss": 0.25 }],
 	"Strongroom": [{ "strong": 0.03 }, { "strongS": 10.0 }],
 	"Company Store": [{ "last": 18.0 }, { "store": 1.5 }],
+	"Fusion": [{ "fuse": { "el": "same", "draw": 1.0 } }, { "fuse": { "el": "same", "draw": 2.0 } }],
 }
 
 ## The cost at rank 2 and 3, where the rank changes it.
@@ -669,6 +693,12 @@ static func hedge_choice(hp: float, thorns: float) -> Array:
 		{ "label": "Take a Trap from your deck", "seek": { "k": "fort" } }]
 
 
+static func green_choice(cards: float, up: float) -> Array:
+	return [
+		{ "label": "Draw %s" % J.s(cards), "draw": cards },
+		{ "label": "All your turrets deal +%d%% damage for the rest of the siege" % roundi(up * 100.0), "green": up }]
+
+
 static func req_choice(seek_disc: float) -> Array:
 	return [
 		{ "label": "Take a turret from your deck", "seek": { "k": "turret" }, "seekDisc": seek_disc },
@@ -686,9 +716,9 @@ static func of_hero(id: String) -> Array:
 	return CARDS.filter(func(c): return c.get("hero") == id)
 
 
-## Does a card count as this element (a fused card can count as two)?
+## Does a card count as this element?
 static func has_el(name: String, el: String) -> bool:
-	return CARD.get(name, {}).get("element") == el or CARD.get(name, {}).get("element2") == el
+	return CARD.get(name, {}).get("element") == el
 
 
 ## What a card looks and sounds like. Coldharrow's cards are Water, but of ice.
@@ -708,6 +738,16 @@ static func element_of(name: String) -> String:
 ## A damage spell: it hits for damage itself, over time (rain) or per Affinity (what Standing Orders holds back).
 static func deals_damage(fx: Dictionary) -> bool:
 	return fx.get("k") == "spell" and (fx.get("dmg") or fx.get("rain") or fx.get("perAff") or fx.get("muster"))
+
+
+## How many enemies an area spell hits at most.
+static func area_n(fx: Dictionary) -> float:
+	return fx.get("front", fx.get("nearest", fx.get("rain", {}).get("front", 0.0)))
+
+
+## Does this Trap go off (instead of working on whoever stands on it)?
+static func bursts(fx: Dictionary) -> bool:
+	return fx.get("floodgate") or fx.get("cinderTrap") or fx.get("spikes") or fx.get("caldera")
 
 
 # ---------------- ranks ----------------
