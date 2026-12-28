@@ -52,9 +52,12 @@ func flash(big: String, small: String, color := Look.PAPER) -> void:
 		x.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.08, 0.9))
 		banner.add_child(x)
 	banner.modulate.a = 0.0
+	banner.pivot_offset = banner.size * 0.5
+	banner.scale = Vector2.ONE * (1.0 if Prefs.v.calm else 0.86)
 	if _tween: _tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(banner, "modulate:a", 1.0, 0.15)
+	_tween.parallel().tween_property(banner, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_interval(1.5)
 	_tween.tween_property(banner, "modulate:a", 0.0, 0.4)
 	_until = Time.get_ticks_msec() + 1700.0
@@ -98,6 +101,7 @@ func _cleared(ev: Dictionary) -> void:
 	if ev.xp >= 1.0: gain.append("+%s XP" % Look.short(ev.xp))
 	if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))
 	Sound.play("boss-dead" if ev.boss else "cleared")
+	if ev.sparks >= 1.0 and not ev.boss: play.hud.sparks(banner.position + banner.size * 0.5, 5)
 	flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), ", ".join(gain), Look.GOLD)
 
 

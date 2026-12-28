@@ -29,6 +29,6 @@ static func _apply() -> void:
 	Sound.level("Sounds", v.sound)
 
 
-## A short vibration, for the player's own actions and for big moments.
-static func buzz(ms: int) -> void:
-	if v.buzz: Input.vibrate_handheld(ms)
+## A short vibration, for the player's own actions and for big moments. `strong` goes from 0 to 1.
+static func buzz(ms: int, strong := 0.6) -> void:
+	if v.buzz: Input.vibrate_handheld(ms, strong)

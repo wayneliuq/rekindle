@@ -5,6 +5,12 @@ extends RefCounted
 var play: Control
 var uid := -1.0  ## the card being dragged
 var ghost := CardFace.new()  ## the card under the finger
+var _to := Vector2.ZERO  ## where the finger wants the card; the card follows a blink later, so that it has weight
+var _big := 1.0
+var _last := {}  ## the pad or plus the card was over last
+var _since := 9.0  ## seconds since then
+
+const LATE := 0.12  ## a drop this many seconds after slipping off a pad still counts for that pad
 
 
 func _init() -> void:
@@ -28,7 +34,14 @@ func pull(card: float, at: Vector2) -> void:
 	ghost.show_card(Hand.shown(play.s.hand[i], play.s, false))
 	ghost.burn(0.0)
 	ghost.visible = true
+	_last = {}
 	move(at)
+	var face: CardFace = play.hand.face(card)
+	if face and not Prefs.v.calm:  # it leaves from where it lies
+		ghost.position = face.get_global_transform() * (face.size * 0.5) - ghost.pivot_offset
+		ghost.scale = face.scale * face.size.x / ghost.size.x
+		ghost.rotation = face.rotation
+	else: _settle(1.0)
 
 
 func move(at: Vector2) -> void:
@@ -36,15 +49,35 @@ func move(at: Vector2) -> void:
 	if i < 0: return cancel()
 	var name: String = play.s.hand[i].name
 	var free := Fx.target_kind(name) == "none" or _finds_its_own(name)
-	var near: Dictionary = { "pad": -1, "site": -1 } if free else play.field.target(at, name)
+	var near: Dictionary = { "pad": -1, "site": -1 } if free else play.field.target(at, name, play.field.aim)
+	if near.pad >= 0 or near.site >= 0:
+		if play.field.aim and (play.field.aim.pad != near.pad or play.field.aim.site != near.site): Prefs.buzz(6, 0.3)  # the pad catches the card
+		_last = near
+		_since = 0.0
 	play.field.aim = { "name": name, "card": Show.ready(play.s, play.s.hand[i]), "pad": near.pad, "site": near.site, "at": at }
 	var over_map: bool = at.y < play.hud.dock_y()
 	if not Prefs.v.calm and Fx.of(play.s, name).get("spent"):  # one use: the card catches fire on its way out of the hand
 		ghost.burn(CardBurn.SMOULDER * clampf((play.hud.dock_y() - at.y) / 260.0, 0.0, 1.0))
 	# over the map the card gets out of the way: small, above and beside the finger
-	ghost.scale = Vector2.ONE * (0.62 if over_map else 1.0)
+	_big = 0.62 if over_map else 1.0
 	ghost.modulate.a = 0.85 if over_map else 1.0
-	ghost.position = at - Vector2(ghost.size.x * 0.5, ghost.size.y * (1.12 if over_map else 0.7)) + (Vector2(0, -90) if over_map and free else Vector2.ZERO)
+	_to = at - Vector2(ghost.size.x * 0.5, ghost.size.y * (1.12 if over_map else 0.7)) + (Vector2(0, -90) if over_map and free else Vector2.ZERO)
+	if near.pad >= 0: _to += (play.field.pad_px(near.pad) - at) * 0.2  # drawn to the pad
+	if Prefs.v.calm: _settle(1.0)
+
+
+func tick(real: float) -> void:
+	if not on(): return
+	_since += real
+	if not Prefs.v.calm: _settle(1.0 - exp(-real * 30.0))
+
+
+## Brings the card this part of the way to the finger; it leans the way it goes.
+func _settle(part: float) -> void:
+	var far := _to - ghost.position
+	ghost.position += far * part
+	ghost.scale = ghost.scale.lerp(Vector2.ONE * _big, part)
+	ghost.rotation = lerpf(ghost.rotation, 0.0 if part == 1.0 else clampf(far.x * 0.004, -0.24, 0.24), minf(1.0, part * 0.7))
 
 
 func cancel() -> void:
@@ -57,21 +90,37 @@ func cancel() -> void:
 func drop(at: Vector2) -> void:
 	var i: int = play._index(uid)
 	var seen: Vector2 = ghost.get_global_transform() * (ghost.size * 0.5)
+	var its := uid
+	var near := _near(i, at)
 	cancel()
-	if i < 0 or play.ended or play.covered() or at.y >= play.hud.dock_y(): return
+	if i < 0: return
+	if not _use(i, at, seen, near): play.hand.back(its, seen, ghost.scale.x * ghost.size.x)
+
+
+## The pad or plus the card is dropped on.
+func _near(i: int, at: Vector2) -> Dictionary:
+	if i < 0: return {}
+	var near: Dictionary = play.field.target(at, play.s.hand[i].name, play.field.aim)
+	return _last if near.pad < 0 and near.site < 0 and _last and _since < LATE else near
+
+
+## Plays the card, or says why not.
+func _use(i: int, at: Vector2, seen: Vector2, near: Dictionary) -> bool:
+	if play.ended or play.covered() or at.y >= play.hud.dock_y(): return false
 	var c: Dictionary = play.s.hand[i]
 	if not Piles.can_afford(play.s, c):
 		Sound.play("no")
 		play.flash("Not enough mana", "Discard a card or call the next wave", Look.CORAL)
-		return
+		return false
 	var ok := false
 	if Fx.target_kind(c.name) == "none": ok = _cast(i, c, at, seen)
 	elif _finds_its_own(c.name): ok = _equip(i, at)
-	else: ok = _build(i, c, at)
+	else: ok = _build(i, c, near)
 	if ok:
 		Prefs.buzz(15)
 		play.save()
 	play.refresh()
+	return ok
 
 
 func _cast(i: int, c: Dictionary, at: Vector2, seen: Vector2) -> bool:
@@ -102,18 +151,28 @@ func _equip(i: int, at: Vector2) -> bool:
 	return ok
 
 
-func _build(i: int, c: Dictionary, at: Vector2) -> bool:
-	var near: Dictionary = play.field.target(at, c.name)
+func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
 	var pad: float = near.pad
 	if pad < 0.0 and near.site >= 0: pad = Lane.open_pad(play.s, near.site)
-	if pad < 0.0: return false
+	if pad < 0.0:
+		Sound.play("no")
+		play.flash(_place(c.name), "", Look.CORAL)
+		return false
+	var bare: bool = play.s.slots[pad] == null and play.s.back[pad] == null
 	var ok: bool = CardPlay.play(play.s, i, pad)
 	if ok:
-		play.field.pads.landed(int(pad))
+		play.field.pads.landed(int(pad), bare)
 		Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
 		if Evo.ready(J.nn(play.s.slots[pad], play.s.back[pad])): play._evolving = int(pad)
 	else: play.flash("That can't go there", "", Look.CORAL)
 	return ok
+
+
+func _place(name: String) -> String:
+	match Fx.target_kind(name):
+		"slot": return "Drop on a pad"
+		"turret": return "Drop on a turret"
+	return "Drop on a pad beside the path" if Fx.is_monument(play.s, name) else "Drop on a pad on the path"
 
 
 static func why_not(s: Dictionary, c: Dictionary) -> String:

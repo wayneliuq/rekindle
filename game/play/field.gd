@@ -4,6 +4,8 @@ extends Control
 ## The world is drawn in art units (the map is 260 x 353 of them); text and bars are drawn on top in screen pixels, so they stay sharp.
 ## This file has the map, its places and the order of drawing. What stands or happens on it is in its parts, the field_*.gd files.
 
+signal boss_fell(at: Vector2)  ## where on the screen
+
 const MAP := Vector2(260, 353)
 const SHOWN := 353.7  ## how much of its height must be above the dock
 const TILT := deg_to_rad(50.0)  ## the camera looks down at this angle
@@ -13,12 +15,13 @@ const CROWD := 14.0  ## how far before the wall enemies begin to spread out alon
 ## Building places that would be inside something on the map: they stand before it, or on top of the wall.
 const MOVED := [{ 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) }, {}, {}]
 const AIM := Color("8fe0ff")
+const HELD := 0.75  ## how much nearer the pad under a held card counts, so that the card does not flicker between two
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 
 var s: Dictionary:
 	set(v):
 		s = v
-		for part in [foes, shots, pads, hero, effects]: part.s = v
+		for part in [foes, shots, pads, hero, effects, bursts, wall]: part.s = v
 var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
@@ -29,12 +32,15 @@ var focus: Array = []  ## pads a Fuse card can take
 var running := true
 var chosen := false  ## the hero is selected
 var now := 0.0  ## battle time
+var pace := 1.0  ## how many times faster than the clock on the wall the battle runs
 
 var foes := FieldFoes.new(self)
 var shots := FieldShots.new(self)
 var pads := FieldPads.new(self)
 var hero := FieldHero.new(self)
 var effects := FieldEffects.new(self)
+var bursts := FieldBursts.new(self)
+var wall := FieldWall.new(self)
 
 var under := Node2D.new()  ## what lies flat on the ground
 var units := Node2D.new()  ## what stands on it, the furthest first
@@ -91,7 +97,7 @@ func start(siege: Dictionary) -> void:
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
-	for part in [foes, shots, pads, hero, effects]: part.start()
+	for part in [foes, shots, pads, hero, effects, bursts, wall]: part.start()
 
 
 # ---------------- places ----------------
@@ -151,14 +157,15 @@ func spot(at: Vector2) -> Variant:
 
 
 ## The pad or hidden site a card would land on, near a touch.
-func target(at: Vector2, name: String) -> Dictionary:
+## The pad or plus nearest to the finger that takes this card. The one it is over (`held`) lets go later than others catch it.
+func target(at: Vector2, name: String, held := {}) -> Dictionary:
 	var kind := Fx.target_kind(name)
 	var out := { "pad": -1, "site": -1 }
 	var best := 46.0 * k * 0.72
 	for i in s.slots.size():
 		if kind == "turret" and not Board.equip_fits(s, name, i): continue
 		if kind == "back" and not Lane.fits(s, name, i): continue
-		var d := pad_px(i).distance_to(at)
+		var d := pad_px(i).distance_to(at) * (HELD if held and held.pad == i else 1.0)
 		if d < best:
 			best = d
 			out = { "pad": i, "site": -1 }
@@ -166,7 +173,7 @@ func target(at: Vector2, name: String) -> Dictionary:
 		for site in Lane.candidates(s):
 			var st: Dictionary = RealmMap.map_of(s.realm).sites[site]
 			if kind == "back" and st.on == Fx.is_monument(s, name): continue
-			var d := px(site_art(site)).distance_to(at)
+			var d := px(site_art(site)).distance_to(at) * (HELD if held and held.site == int(site) else 1.0)
 			if d < best:
 				best = d
 				out = { "pad": -1, "site": int(site) }
@@ -203,6 +210,10 @@ func eat(ev: Dictionary) -> void:
 	x.cargo.append(ev)
 
 
+func boss_falls(at: Vector2) -> void:
+	boss_fell.emit(px(at))
+
+
 ## A radius in the rules' units as an ellipse on the map.
 func reach(r: float) -> Vector2:
 	return Vector2(r * 260.0 * 0.91 / 60.0, r * 3.6867)
@@ -212,14 +223,19 @@ func reach(r: float) -> Vector2:
 func tick(dt: float, real: float) -> void:
 	if s.is_empty(): return
 	now += dt
+	if dt > 0.0: pace = dt / maxf(real, 0.001)
 	_world.scale = Vector2.ONE * k
 	_world.position = effects.quake(real) + Vector2(left, top)
 	foes.tick(dt)
 	if dt > 0.0: pads.aim(dt)
+	pads.settle(real)
 	hero.tick(dt)
 	shots.tick(dt)
 	foes.fall()
 	effects.tick(dt, real)
+	bursts.tick(real)
+	wall.tick(real)
+	drops.tick(dt if running else real)
 	pads.count(dt)
 	for n in [under, units, air, over]: n.queue_redraw()
 
@@ -474,6 +490,8 @@ func _draw_air() -> void:
 	hero.draw_wisp()
 	effects.draw_rains()
 	shots.draw()
+	wall.draw()
+	bursts.draw()
 	effects.draw()
 	if aim and Fx.target_kind(aim.name) == "none": _draw_aim()
 
