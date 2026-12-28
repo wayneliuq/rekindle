@@ -55,6 +55,7 @@ func happen(ev: Dictionary) -> void:
 		"cast": f.shots.strike(ev, Arms.lands(ev.name))
 		"burst":
 			f.shots.strike(ev, SPRUNG / Field.FPS)
+			f.pads.jump(int(ev.pad))
 			var trap = s.back[ev.pad]
 			if trap != null: f.pads.traps.get_or_add(trap.uid, { "on": true, "t": 0.0, "at": -9.0 }).at = f.now
 		"hit": f.foes.hurt(ev)
@@ -86,6 +87,7 @@ func happen(ev: Dictionary) -> void:
 			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)),
 				Vector2(0.5, 1.0), Vector2(4, 9))
 			shake(0.3)
+		"boss": shake(0.75)  # its first step
 		"fell": puff(f.placed(ev), 14)
 		"down": puff(f.foes.spot_of(ev), 4)
 		"strolled": word(Vector2(130, 250), "%s will be back" % ev.name, Look.GOLD)
@@ -109,7 +111,10 @@ func _falls(ev: Dictionary) -> void:
 		var a := randf() * TAU
 		f.drops.cloud(at + Vector2(cos(a) * 3, -randf_range(2, 14)), Vector2(cos(a) * 22, sin(a) * 9 - 14), randf_range(0.4, 0.9),
 			randf_range(3, 7) * (2.0 if ev.boss else 1.0), 10.0)
-	if ev.boss: shake(1.0)
+	if not ev.boss: return
+	shake(1.0)
+	Prefs.buzz(70, 1.0)
+	f.boss_falls(at - Vector2(0, 14))
 
 
 ## A spell that was aimed at a place.
@@ -187,6 +192,8 @@ func _building(ev: Dictionary) -> void:
 		"evolve":
 			var at := f.pad_art(ev.pad)
 			ring(at, Vector2(28, 18), 0.8, Look.GOLD)
+			flash(at - Vector2(0, 12), 30.0, 0.35, Look.GOLD)
+			f.pads.landed(int(ev.pad))
 			for i in 24: _dust(at + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), Vector2(0.6, 1.1),
 				Vector2(4, 8))
 			word(at, ev.name, Look.GOLD)
@@ -279,6 +286,13 @@ func cast(c: CanvasItem, m: Dictionary) -> void:
 		Color(1, 1, 1, 0.85 * minf(1.0, 3.0 * (1.0 - m.t / m.life)) if m.get("low") else 1.0))
 
 
+## The horn runs up the road to where the enemies come from.
+func horn() -> void:
+	if Prefs.v.calm: return
+	var road := Road.of(s.realm)
+	for i in 9: marks.append({ "kind": "ring", "at": road.at(0, 4.0 + i * 11.0), "r": Vector2(16, 10), "t": -0.05 * i, "life": 0.3, "c": Look.GOLD })
+
+
 func ring(at: Vector2, r: Vector2, life: float, color: Color) -> void:
 	marks.append({ "kind": "ring", "at": at, "r": r, "t": 0.0, "life": life, "c": color })
 
@@ -291,6 +305,7 @@ func flash(at: Vector2, r: float, life: float, color: Color) -> void:
 func draw() -> void:
 	for m in marks:
 		var t: float = m.t / m.life
+		if t < 0.0: continue
 		match m.kind:
 			"ring":
 				var grows: bool = m.get("grows", false)

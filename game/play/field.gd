@@ -4,6 +4,8 @@ extends Control
 ## The world is drawn in art units (the map is 260 x 353 of them); text and bars are drawn on top in screen pixels, so they stay sharp.
 ## This file has the map, its places and the order of drawing. What stands or happens on it is in its parts, the field_*.gd files.
 
+signal boss_fell(at: Vector2)  ## where on the screen
+
 const MAP := Vector2(260, 353)
 const SHOWN := 353.7  ## how much of its height must be above the dock
 const TILT := deg_to_rad(50.0)  ## the camera looks down at this angle
@@ -19,7 +21,7 @@ const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 var s: Dictionary:
 	set(v):
 		s = v
-		for part in [foes, shots, pads, hero, effects, bursts]: part.s = v
+		for part in [foes, shots, pads, hero, effects, bursts, wall]: part.s = v
 var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
@@ -38,6 +40,7 @@ var pads := FieldPads.new(self)
 var hero := FieldHero.new(self)
 var effects := FieldEffects.new(self)
 var bursts := FieldBursts.new(self)
+var wall := FieldWall.new(self)
 
 var under := Node2D.new()  ## what lies flat on the ground
 var units := Node2D.new()  ## what stands on it, the furthest first
@@ -94,7 +97,7 @@ func start(siege: Dictionary) -> void:
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
-	for part in [foes, shots, pads, hero, effects, bursts]: part.start()
+	for part in [foes, shots, pads, hero, effects, bursts, wall]: part.start()
 
 
 # ---------------- places ----------------
@@ -207,6 +210,10 @@ func eat(ev: Dictionary) -> void:
 	x.cargo.append(ev)
 
 
+func boss_falls(at: Vector2) -> void:
+	boss_fell.emit(px(at))
+
+
 ## A radius in the rules' units as an ellipse on the map.
 func reach(r: float) -> Vector2:
 	return Vector2(r * 260.0 * 0.91 / 60.0, r * 3.6867)
@@ -227,6 +234,7 @@ func tick(dt: float, real: float) -> void:
 	foes.fall()
 	effects.tick(dt, real)
 	bursts.tick(real)
+	wall.tick(real)
 	drops.tick(dt if running else real)
 	pads.count(dt)
 	for n in [under, units, air, over]: n.queue_redraw()
@@ -482,6 +490,7 @@ func _draw_air() -> void:
 	hero.draw_wisp()
 	effects.draw_rains()
 	shots.draw()
+	wall.draw()
 	bursts.draw()
 	effects.draw()
 	if aim and Fx.target_kind(aim.name) == "none": _draw_aim()

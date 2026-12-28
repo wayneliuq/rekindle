@@ -57,6 +57,7 @@ func _ready() -> void:
 	for n in [field, hud, hand, hero, crier, guide, moves, drag.ghost, sheet, castle, tip, tester]: add_child(n)
 	for n in [field, hud, moves, crier]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	moves.hud = hud
+	field.boss_fell.connect(hud.sparks.bind(14))
 	hud.field = field
 	moves.hand = hand
 	hand.deck = hud.counter.bind("deck")
@@ -643,6 +644,7 @@ func _call() -> void:
 		_check_deeds()
 		Prefs.buzz(20)
 		Sound.play("wave")
+		field.effects.horn()
 		save()
 
 
@@ -715,6 +717,7 @@ func _take(oi: int, burn: Variant = null) -> void:
 	if o and o.t == "burn" and not o.name and not burn:
 		SpoilPage.remove(self, oi)
 		return
+	if o and o.t in ["flask", "heir"]: hud.gift(Art.spoil("flask" if o.t == "flask" else "relic", o.id), size * 0.5, o.t)
 	Spoils.take_pick(s, 0.0, oi, burn)
 	sheet.close()
 	_bonus_seen = 0

@@ -96,10 +96,24 @@ func go(where: String) -> void:
 	HeroPage.shut(self)
 	PackOpening.shut(self)
 	pages[tab].leave()
+	var was := _place(tab)
 	tab = where.get_slice(":", 0)
 	if where.contains(":"): pages[tab].part = where.get_slice(":", 1)
 	pages[tab].enter(self)
 	refresh(0)
+	if _place(tab) != was and not Prefs.v.calm: _slide(signf(_place(tab) - was))
+
+
+func _place(id: String) -> int:
+	return TABS.map(func(t): return t[0]).find(id)
+
+
+## The new page comes in from the side its tab is on.
+func _slide(side: float) -> void:
+	_scroll.modulate.a = 0.0
+	var t := create_tween().set_parallel()
+	t.tween_property(_scroll, "modulate:a", 1.0, 0.14)
+	t.tween_property(_scroll, "position:x", 0.0, 0.18).from(90.0 * side).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 
 ## Draws the open page again. It stays where it was scrolled to unless `at` says otherwise.

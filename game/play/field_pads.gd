@@ -60,6 +60,11 @@ func landed(pad: int, falls := false) -> void:
 	_nums_at = -9.0
 
 
+## A Trap jumps when it springs.
+func jump(pad: int) -> void:
+	if not Prefs.v.calm: fresh[pad] = { "t": 0.0, "falls": false }
+
+
 ## Runs on the clock on the wall: a building also comes to rest while the battle holds.
 func settle(real: float) -> void:
 	for pad in fresh.keys():

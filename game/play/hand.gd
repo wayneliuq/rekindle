@@ -82,17 +82,32 @@ func _spot(i: int) -> Dictionary:
 
 func _process(dt: float) -> void:
 	var ease_ := 1.0 - exp(-dt * 14.0)
+	var held := cards.find_custom(func(c): return c.uid == front)
 	for i in cards.size():
 		var f: CardFace = _faces[cards[i].uid]
 		var to := _spot(i)
 		if not f.visible and not _deal(f, to, dt): continue
 		var up: bool = cards[i].uid == front or (cards[i].uid == lifted and front < 0.0)
 		var at := Vector2(_held_x(to.x) if cards[i].uid == lifted else to.x, to.y - (90.0 if up else 0.0))
-		f.position = f.position.lerp(at, ease_)
+		if held >= 0 and absi(i - held) == 1: at.x += 26.0 * (i - held)  # the cards beside a held one make room
+		_spring(f, at, dt, ease_)
 		f.rotation = lerp_angle(f.rotation, 0.0 if up else to.turn, ease_)
 		f.scale = f.scale.lerp(Vector2.ONE * (1.22 if up else 1.0), ease_)
 		f.modulate.a = move_toward(f.modulate.a, 0.0 if cards[i].uid == out else 1.0, dt * 10.0)
 		f.z_index = 20 if up else i
+
+
+## The card goes past its place a little and settles.
+func _spring(f: CardFace, to: Vector2, dt: float, ease_: float) -> void:
+	if Prefs.v.calm:
+		f.position = f.position.lerp(to, ease_)
+		return
+	var v: Vector2 = f.get_meta("v", Vector2.ZERO)
+	var steps := ceili(dt * 120.0)
+	for i in steps:
+		v += ((to - f.position) * 330.0 - v * 26.0) * dt / steps
+		f.position += v * dt / steps
+	f.set_meta("v", v)
 
 
 ## A new card waits for its turn, then comes out small. True once it is out.
@@ -178,6 +193,7 @@ func back(uid: float, at: Vector2, wide: float) -> void:
 	f.scale = Vector2.ONE * wide / f.size.x
 	f.position = get_global_transform().affine_inverse() * at - f.pivot_offset
 	f.modulate.a = 1.0
+	f.set_meta("v", Vector2.ZERO)
 
 
 ## The drag was called off from outside (the card cannot be played now).

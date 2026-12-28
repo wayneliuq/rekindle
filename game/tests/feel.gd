@@ -95,3 +95,54 @@ func go() -> void:
 	s.enemies.clear()
 	await wait(3)
 	ok("but counts if the boss falls right after", s.wave == 11.0)
+	await answers()
+
+
+## The wall, the boss and every button answer, and nobody waits for any of that.
+func answers() -> void:
+	var s := await hold(["Water Cannon"])
+	play.paused = false
+	await wait(10)
+	var hud: Hud = play.hud
+	s.fort.hp = s.fort.max * 0.5
+	await wait(2)
+	ok("a hit on the wall breaks stones off", play.field.drops._p.size() > 0)
+	ok("the lost health stays pale for a moment", hud._pale > 0.9)
+	await wait(60)
+	ok("and then drains", is_equal_approx(hud._pale, 0.5))
+	play.field.boss_falls(Vector2(130, 100))
+	ok("Sparks fly from a fallen boss", hud._motes.size() == 14)
+	await wait(24)
+	ok("and arrive", hud._motes.is_empty())
+	s.mana = 0.0
+	await wait(20)
+	s.mana = 5.0
+	await wait(2)
+	ok("mana comes gem by gem", hud._gems[0] > 0.0 and hud._gems[4] == 0.0)
+	await wait(20)
+	ok("until all are there", hud._gems[4] == 1.0)
+
+	var page: VBoxContainer = play.sheet.page()
+	var b := Look.button("Go", play.sheet.close)
+	page.add_child(b)
+	await wait(12)
+	finger(middle(b), true)
+	await wait(3)
+	ok("a button gives under the finger", b.scale.x < 0.98)
+	finger(middle(b), false)
+	await process_frame
+	ok("a page that closes is out of the way at once", not play.covered() and play.has_node("Leaving"))
+	await wait(8)
+	ok("and leaves nothing behind", not play.has_node("Leaving"))
+
+	play.castle.open()
+	await wait(10)
+	var gates := Castle.TABS.filter(func(x): return Castle.tab_open(d, x[0]))
+	if gates.size() > 1:
+		play.castle.go(gates[1][0])
+		await wait(12)
+		ok("a new tab ends up in its place", play.castle._scroll.modulate.a == 1.0 and is_zero_approx(play.castle._scroll.position.x))
+	play.castle.close()
+	Siege.fall(s)
+	await wait(4)
+	ok("the gate burns as the castle falls", play.field.wall._fell > 0.0 and play.field.drops._p.size() > 40)

@@ -51,6 +51,7 @@ func move(at: Vector2) -> void:
 	var free := Fx.target_kind(name) == "none" or _finds_its_own(name)
 	var near: Dictionary = { "pad": -1, "site": -1 } if free else play.field.target(at, name, play.field.aim)
 	if near.pad >= 0 or near.site >= 0:
+		if play.field.aim and (play.field.aim.pad != near.pad or play.field.aim.site != near.site): Prefs.buzz(6, 0.3)  # the pad catches the card
 		_last = near
 		_since = 0.0
 	play.field.aim = { "name": name, "card": play.s.hand[i], "pad": near.pad, "site": near.site, "at": at }
