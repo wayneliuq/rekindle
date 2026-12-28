@@ -170,7 +170,7 @@ static func marked(s: Dictionary) -> Array:
 	return chairs(s) if on(s, "chairs") and calls_to(s, CHAIRS_EVERY) == 1.0 else []
 
 
-## They take everything along: level, equips, growth, health, and the Trap that is part of a fused turret. Pads, and other Traps, stay.
+## They take everything along: level, equips, growth and health. Pads and Traps stay.
 static func swap(s: Dictionary, a: int, b: int) -> void:
 	for row in [s.slots, s.back]:
 		var x = row[a]

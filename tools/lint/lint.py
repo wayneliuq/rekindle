@@ -20,13 +20,12 @@ CODE = ("rules",) + SCREEN
 
 # Modules of the rules in order: each uses only those above it. The rest of rules/ is free to use and be used: heroes, Omens and
 # whatever belongs to one realm, which the modules call at fixed points, and the castle between sieges.
-ORDER = """J Rng Num Cards RankText Ledger RealmMap Fused Fx Lane Reach Piles Hurt Mana Board Turrets Traps Enemies Aim Fusion Spells Lasting
+ORDER = """J Rng Num Cards RankText Ledger RealmMap Fx Lane Reach Piles Hurt Mana Board Turrets Traps Enemies Aim Fusion Spells Lasting
 	CardPlay Waves HeadStart Bot Siege SiegeSave Show""".split()
 UPWARDS = {  # the calls that go the other way
 	("Hurt", "Mana.gain_mana"): "a kill pays Mana",
 	("Board", "Spells.reflex"): "a card in the hand can answer a turret's fall",
 	("Turrets", "Spells.reflex"): "a card in the hand can answer a turret that overheats",
-	("Turrets", "Spells.small_cast"): "an equip with a spell fused into it casts that every few shots",
 }
 
 # What only one file may do, so the rest that belongs to the change is never forgotten: what, how it looks, where it may stand.
@@ -36,6 +35,7 @@ OWNED = [
 	("change the greatest Mana", r"\bs\.manaMax *[-+*]?= ", "mana.gd"),
 	("put a card in the hand", r"\bs\.hand\.append(?:_array)?\(", "piles.gd"),
 	("discard a card", r"\bs\.discard\.append(?:_array)?\(", "piles.gd"),
+	("spend a card", r"\bs\.ash\.append(?:_array)?\(", "piles.gd"),
 	("put on or clear a pad", r"\bs\.(?:slots|back)\[[^\]]*\] *= ", "board.gd"),
 ]
 
@@ -47,7 +47,7 @@ STATE = {
 	"s.eff": ("rules/effects.gd", "no_eff"),
 }
 # The files with the tables of what cards do: "word": value.
-CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd", "rules/fused.gd")
+CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd")
 OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate merge merged clear append any".split())
 
 RULES = {}

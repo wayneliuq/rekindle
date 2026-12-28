@@ -47,11 +47,15 @@ FOES4 = {"picksman": "Picksman", "shotfirer": "Shotfirer", "pithound": "Pit Houn
 TRAPS4 = {"icesheet": "Ice Sheet", "frostpit": "Frost Pit", "scree": "Loose Scree", "powderstore": "Powder Store", "tollgate": "Toll Gate", "twinpump": "Twin Pump", "openshaft": "Open Shaft",
           "runcart": "Runaway Cart", "coldcairn": "Cold Cairn", "icehouse": "Ice House", "strongroom": "Strongroom", "companystore": "Company Store"}
 SPELLS4 = {"coldfront": "Cold Front", "snowball": "Snowball", "rockfall": "Rockfall", "snowblind": "Snow Blind", "avalanche": "Avalanche", "whitesilence": "White Silence"}
-FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit", "snarepit", "furrowmine", "icesheet", "frostpit", "openshaft",  # these Traps lie on the road, so enemies walk over them
+FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit", "snarepit", "furrowmine", "icesheet", "frostpit", "openshaft", "undertide", "crucible",  # these Traps lie on the road, so enemies walk over them
         "undertow", "riptide", "breaker", "rising", "ebb", "mirepit")  # and enemies wade through these spells
 COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling", "ploughman", "scarecrow", "hare", "ox", "burrow", "picksman", "shotfirer", "pithound", "propman", "roped")
 # The powerhouse cards came later and have a folder of their own: which figures belong to each realm. The Warwolf aims, so turn() packs it.
 POWER = {1: {"moonwheel": "Moonwheel"}, 2: {"caldera": "Caldera", "linchpin": "Linchpin"}, 3: {"oldbarrow": "The Old Barrow", "motheroak": "Mother Oak"}}
+# What only fusion makes, in a folder of its own too: the turrets, then the Traps and Monuments of each realm.
+FUSED = {1: ({"confluence": "Confluence", "drownedking": "The Drowned King"}, {"undertide": "The Undertide", "hightide": "High Tide Shrine"}),
+         2: ({"twinfire": "Twinfire Tower", "secondsun": "The Second Sun"}, {"crucible": "The Crucible", "undyingforge": "The Undying Forge"}),
+         3: ({"twinoak": "Twin Oak", "worldroot": "The World Root"}, {"deepthicket": "The Deep Thicket", "eldergrove": "The Elder Grove"})}
 NEW_TURRETS = {"The Warwolf": 2} | dict.fromkeys(("Rime Sprayer", "Snow Mortar", "Pick Thrower", "Frost Lance", "Blast Crew", "Motherlode"), 4)
 MARKS = {"thorntuft": "patch"}  # the others keep their name
 # Bosses are a little under phone sharpness, and loaded shortly before they arrive. They and all sheets of motions are stored in the smaller Basis form, at one size.
@@ -288,18 +292,33 @@ def hero_cards():
         r.basis(f"cards/{f.name}", SHRUNK)
 
 
+def later_cards(r: Realm, src: Path):
+    """The pictures of this realm's cards from a folder of cards that came later."""
+    for c in json.loads((ROOT / "game/data/cards.json").read_text()):
+        f = src / f"cards/{slug(c['name'])}.webp"
+        if c["collection"] != ("vaelbrine", "vulkrave", "thornmarch", "coldharrow")[int(r.home[-1]) - 1] or not f.exists(): continue
+        shutil.copy(f, r.out / "cards")
+        r.basis(f"cards/{f.name}", SHRUNK)
+
+
 def powerhouses():
     """The cards a deck is built around: their pictures, and the figures of their Traps and Monuments."""
     src = PREMIUM.parents[1] / "mobile-game/powerhouses"
-    home = {c["name"]: c["collection"] for c in json.loads((ROOT / "game/data/cards.json").read_text())}
     for n, names in POWER.items():
         r = Realm(n)
         r.forts(src / "pieces", names)
-        for name, at in home.items():
-            f = src / f"cards/{slug(name)}.webp"
-            if at != ("vaelbrine", "vulkrave", "thornmarch")[n - 1] or not f.exists(): continue
-            shutil.copy(f, r.out / "cards")
-            r.basis(f"cards/{f.name}", SHRUNK)
+        later_cards(r, src)
+        r.done()
+
+
+def fused():
+    """The cards that only fusion makes, and what they put on the map."""
+    src = PREMIUM.parents[1] / "mobile-game/fusion"
+    for n, (turrets, forts) in FUSED.items():
+        r = Realm(n)
+        r.forts(src / "pieces", turrets, "turrets")
+        r.forts(src / "pieces", forts)
+        later_cards(r, src)
         r.done()
 
 
@@ -412,7 +431,7 @@ def foil(out: Path):
             a = Image.open(PREMIUM / home / f"img/{c['id']}_fg.webp").getchannel("A").resize((840, 1176), Image.LANCZOS).crop((0, 120, 840, 876))
             names.append(slug(c["name"]))
             cells.append(cleared(a))
-    later = [f for at in ("mobile-game/hero-cards", "mobile-game/powerhouses", "idle-td/premium/coldharrow") for f in sorted((PREMIUM.parents[1] / at / "subjects").glob("*.webp"))]
+    later = [f for at in ("mobile-game/hero-cards", "mobile-game/powerhouses", "idle-td/premium/coldharrow", "mobile-game/fusion") for f in sorted((PREMIUM.parents[1] / at / "subjects").glob("*.webp"))]
     for f in later:  # the subjects of the cards painted as one picture
         names.append(f.stem)
         cells.append(cleared(Image.open(f).convert("L")))
@@ -431,9 +450,9 @@ def marks():
     r.done()
 
 
-PARTS = {"1": realm1, "2": realm2, "3": realm3, "4": realm4, "hall": halls, "progress": progress, "relics": relics, "powerhouses": powerhouses, "heroes": heroes,
+PARTS = {"1": realm1, "2": realm2, "3": realm3, "4": realm4, "hall": halls, "progress": progress, "relics": relics, "powerhouses": powerhouses, "fused": fused, "heroes": heroes,
          "herocards": hero_cards, "turns": turns, "height": height, "turn": turn, "foil": lambda: foil(ROOT / "game/art"), "marks": marks}
-LATER = {"powerhouses", "heroes", "turns", "turn"}  # these write into a realm's manifest, so a realm made anew needs them again
+LATER = {"powerhouses", "fused", "heroes", "turns", "turn"}  # these write into a realm's manifest, so a realm made anew needs them again
 asked = set(sys.argv[3:]) or PARTS.keys() - {"marks"}  # realm 1 makes the marks itself
 if asked & {"1", "2", "3", "4"}: asked |= LATER
 for part, make in PARTS.items():

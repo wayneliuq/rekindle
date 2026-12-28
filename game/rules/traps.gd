@@ -81,7 +81,7 @@ static func run(s: Dictionary, dt: float) -> void:
 		if not Fx.trap_on(f): continue
 		var fx := Fx.of(s, f.card.name)
 		if fx.get("k") != "fort": continue
-		if Fx.bursts(fx): _re_arm(s, f, fx, heat, dt)
+		if Cards.bursts(fx): _re_arm(s, f, fx, heat, dt)
 		if not f.has("of"): _monument(s, f, fx, dt)  # a Linchpin copies only what a Trap does to enemies
 
 
@@ -121,7 +121,7 @@ static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -
 static func spring(s: Dictionary, f: Dictionary, pad: float) -> void:
 	if not f.get("armed") or not Fx.trap_on(f) or f.get("hot", 0.0) > 0.0: return
 	var fx := Fx.of(s, f.card.name)
-	if fx.get("k") != "fort" or not Fx.bursts(fx) or (fx.get("caldera") and not f.get("heap")): return
+	if fx.get("k") != "fort" or not Cards.bursts(fx) or (fx.get("caldera") and not f.get("heap")): return
 	var at := Lane.pad_at(s, pad)
 	var reach := Reach.trap_reach_of(s, f)
 	var foes: Array = Lane.alive(s) if fx.get("burrowX") else Lane.live(s)

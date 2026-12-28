@@ -48,6 +48,10 @@ static func pick_mode(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 		elif m.get("stoke"):
 			var hot: bool = s.hand.any(func(h): return not is_same(h, c) and 2.0 * Piles.cost_of(s, h) <= s.mana - Piles.cost_of(s, c) and Cards.deals_damage(Fx.of(s, h.name)))
 			w = 5.0 if not s.stoke and hot else 0.1
+		elif m.get("draw"):
+			w = m.draw - maxf(0.0, s.hand.size() + m.draw - s.handMax)
+		elif m.get("green"):
+			w = 0.6 * turrets_up
 		elif m.get("hedge") != null:
 			w = 5.0 if s.ownHedge == null and Lane.live(s).filter(func(e): return e.y < 50.0).size() >= 4 else 0.0
 		if w > v:
@@ -62,13 +66,13 @@ static func castable(s: Dictionary, c: Dictionary, fx := {}, pick := {}) -> bool
 	if fx.get("once") and Fx.once_used(s, c.name):
 		return false
 	if fx.get("fuse") != null:
-		return (Fusion.valid_parts(s, c, fx, pick.parts) if pick.get("parts") != null else Fusion.auto_parts(s, c, fx)) != null
+		return Fusion.settle(s, c, fx, pick) != null
 	if fx.get("seek") != null and fx.get("once"):
 		return Piles.seek_ix(s, fx.seek, c.name) >= 0.0
 	if fx.get("recall") and fx.get("once"):
 		return Piles.recall_ix(s, fx.recall, c.name) >= 0.0
 	if fx.get("rot"):
-		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("under") and not Fx.is_monument(s, f.card.name))
+		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not Fx.is_monument(s, f.card.name))
 	if fx.get("spare") != null:
 		return s.hand.any(func(h): return not is_same(h, c) and Fx.is_part(s, h))
 	if fx.get("revive") != null:
@@ -92,7 +96,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	var linked: bool = s.chain >= 1.0
 	var kills: float = s.kills
 	var was := Hurt.source(s, "spell:" + c.name, c.name, 0.0, { "aim": aim, "pick": pick, "pad": pad })
-	fx = _delved(s, fx, aim)
+	fx = Frost.delved(s, fx, aim)
 	cast_spell(s, c, fx, paid, pow_)
 	var what := J.lay([{ "name": c.name, "pow": pow_, "fx": fx, "x": c.get("x", paid), "rips": s.cast.get("rips", 0.0), "imb": c.get("imb") }])
 	_cast_again(s, c, fx, paid, pow_, aim, first)
@@ -110,25 +114,17 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	if linked and s.gauge != null and s.gauge.w == s.wave and s.gauge.left > 0.0:  # Pressure Gauge
 		s.gauge.left -= 1.0
 		Mana.gain_mana(s, 1.0)
-	s.chain += 2.0 if fx.get("both") != null else 1.0
+	s.chain += 1.0
 	var el := Cards.element_of(c.name)
 	if el != "Neutral" or not s.chainEl: s.chainEl = el
 	s.fx.append({ "e": "spell", "name": c.name })
 	if s.kills > kills: Mana.gain_mana(s, Num.N.spellKillMana)
-	if not fx.get("spent") and fx.get("fuse", {}).get("spends") != "fuse" and not c.get("vanish"):
-		Piles.to_pile([c], s.hand if Imbue.again(s, c) else s.discard)
+	if fx.get("spent"): Piles.burn(s, c)
+	else: Piles.to_pile([c], s.hand if Imbue.again(s, c) else s.discard)
 	s.spellsCast += 1.0
 	s.recent.append(c.name)
 	if s.recent.size() > 12: s.recent.pop_front()
 	s.cast = was
-
-
-## What a spell does with the Affinity it spends now; a fused one for each of its halves.
-static func _delved(s: Dictionary, fx: Dictionary, aim) -> Dictionary:
-	if fx.get("both") == null: return Frost.delved(s, fx, aim)
-	var halves := {}
-	for name in fx.both: halves[name] = Frost.delved(s, Fx.of(s, name), aim)
-	return fx.merged({ "halves": halves })
 
 
 ## Spell Echo, Echoing Conch and Clockwork Relay cast the first spell of each wave again.
@@ -163,7 +159,7 @@ static func _rung(s: Dictionary, what: Dictionary, aim) -> void:
 	if Fx.equip_has(s, s.hero.get("gear", []), "ring"): s.hero.swing = maxf(s.hero.swing, 5.0)
 
 
-## Cast a card's spell as a side effect (a fused turret, Trap or equip, Clockwork Relay): its own Chain, no Affinity, draws and mana
+## Cast a card's spell as a side effect (Clockwork Relay): its own Chain, no Affinity, draws and mana
 ## rounded down. Without `util` it only lands (see again()).
 static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util := true, aim = null, paid = null) -> void:
 	var f0 := Fx.of(s, name)
@@ -196,11 +192,11 @@ static func again(s: Dictionary, what: Dictionary, uid: float, aim = null) -> vo
 	s.cast = was
 
 
-## The power a card is played with: its own, times Stoke, Blaze, the waves it ripened and what a Recall, an imbue or a Fuse gave it.
+## The power a card is played with: its own, times Stoke, Blaze, the waves it ripened and what a Recall or an imbue gave it.
 static func play_pow(s: Dictionary, c: Dictionary, stoke := 1.0, blaze := 1.0) -> float:
 	var ripe: float = 1.0 + Num.N.ripePer * c.get("rip", 0.0) if Piles.ripens(s, c) else 1.0
 	c.rip = 0.0
-	c.pow = Fx.card_pow(s, c.name) * stoke * blaze * ripe * c.get("boost", 1.0) * c.get("fpow", 1.0) * Frost.deep(s, c)
+	c.pow = Fx.card_pow(s, c.name) * stoke * blaze * ripe * c.get("boost", 1.0) * c.get("fpow", 1.0)
 	if not c.get("vanish"): c.erase("boost")
 	return c.pow
 
@@ -248,10 +244,9 @@ static func cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float
 
 ## With `lands` it does no more than again() says.
 static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, lands := false) -> void:
-	if fx.get("both") != null: return _cast_both(s, c, fx, paid, pow_, lands)
 	fx = _as_cast(s, c, fx)
-	var n: float = Aim.area_n(fx)
-	var r: float = s.cast.get("r", Aim.radius(n, Imbue.has(c, "wide")))
+	var n: float = Cards.area_n(fx)
+	var r: float = Aim.radius(n, Imbue.has(c, "wide"))
 	var at = null
 	if n:
 		at = s.cast.aim if s.cast.aim != null else Aim.auto_aim(s, r)
@@ -286,23 +281,10 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 	if fx.get("gainAff"): Mana.gain_affinity(s, fx.gainAff)
 
 
-## A fused spell casts its halves, one after the other, on the same circle.
-static func _cast_both(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, lands: bool) -> void:
-	var whole: Dictionary = s.cast
-	var r := Aim.radius(Aim.area_n(fx), Imbue.has(c, "wide"))
-	for name in fx.both:
-		var from: int = s.fx.size()
-		s.cast = s.cast.merged({ "src": "spell:" + name, "card": name, "r": r }, true)
-		_cast_spell(s, J.mix([c, { "name": name }]), fx.get("halves", {}).get(name, Fx.of(s, name)), paid, pow_ / Fx.card_pow(s, c.name) * Fx.card_pow(s, name), lands)
-		Hurt.lands(s, from)
-	whole.rips = s.cast.get("rips", 0.0)
-	s.cast = whole
-
-
 ## What stays where a spell landed: a match or a line of fire that waits, and what rains on.
 static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float) -> void:
 	var oath := Fx.oath(s)
-	var n := Aim.area_n(fx)
+	var n := Cards.area_n(fx)
 	if fx.get("match") != null and at != null:
 		var lit: Dictionary = fx["match"]
 		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": s.wave, "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
@@ -341,7 +323,7 @@ static func _as_cast(s: Dictionary, c: Dictionary, fx: Dictionary) -> Dictionary
 static func _spell_hits(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float, one, lands: bool) -> Array:
 	var targets := []
 	if fx.get("all"): targets = Lane.live(s)
-	elif Aim.area_n(fx) and fx.get("rain") == null: targets = Lane.in_area(s, at, r) if at != null else []
+	elif Cards.area_n(fx) and fx.get("rain") == null: targets = Lane.in_area(s, at, r) if at != null else []
 	elif one != null: targets = [one]
 	elif fx.get("nearWalls"): targets = Lane.live(s).filter(func(e): return e.y < Num.N.nearWalls)
 	if at != null and fx.get("rain") == null: s.fx.append({ "e": "aim", "x": at.x, "y": at.y, "r": r, "name": c.name })
@@ -382,6 +364,7 @@ static func _spell_hits(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 
 ## Mend the Hedge (turrets), Overgrowth (turrets and Traps): repaired or grown at once, and those without Grows gain it.
 static func _cast_on_board(s: Dictionary, fx: Dictionary, pow_: float) -> void:
+	if fx.get("green"): s.green += fx.green * pow_
 	if fx.get("towerRepair"):
 		for t in s.slots: if t != null: t.hp = minf(t.max, t.hp + t.max * fx.towerRepair * pow_)
 	if not fx.get("growAll"): return
@@ -397,6 +380,7 @@ static func _cast_on_board(s: Dictionary, fx: Dictionary, pow_: float) -> void:
 
 
 static func _cast_on_hand(s: Dictionary, fx: Dictionary) -> void:
+	if fx.get("free"): s.free += fx.free
 	if fx.get("ripenHand"):  # Patience
 		for h in s.hand:
 			h.ripen = true
@@ -590,7 +574,7 @@ static func _rot(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	var most := -1.0
 	for i in s.back.size():
 		var f = s.back[i]
-		if f == null or not Fx.trap_on(f) or f.get("under") or Fx.is_monument(s, f.card.name): continue
+		if f == null or not Fx.trap_on(f) or Fx.is_monument(s, f.card.name): continue
 		var w: float = minf(f.left, fx.rot) - f.left / 100.0
 		if w > most:
 			most = w
@@ -632,8 +616,7 @@ static func tinker(s: Dictionary) -> void:
 		return (fx.dmg * fx.sps + fx.get("allIn", 0.0) * t.card.get("x", 0.0)) * Fx.lvl_mult(s, t.lvl) * t.card.get("pow", 1.0) if fx.get("k") == "turret" else 0.0
 	J.sort(ts, func(a, b): return strength.call(b) - strength.call(a))
 	for k in range(ts.size() - 1, 0, -1):
-		var loose := Board.loose(ts[k].equips)
-		if loose: return Board.hand_over(s, ts[k], ts[0], loose[-1])
+		if ts[k].equips: return Board.hand_over(s, ts[k], ts[0], ts[k].equips[-1])
 
 
 ## Phoenix Rite rank 3: once a siege, when the fortress would fall, it casts itself from the deck or discard pile.
@@ -660,7 +643,6 @@ static func noteplay(s: Dictionary, name: String, k: String, paid: float) -> voi
 	Ledger.note(led, "p")
 	Ledger.note(led, "p:" + { "turret": "t", "equip": "e", "spell": "s" }.get(k, "f"))
 	Ledger.note(led, "p:" + Cards.element_of(name).to_lower())
-	if not Fused.is_fused(name):
-		Ledger.note(led, "pc:" + name)  # the Chronicle counts printed cards
+	Ledger.note(led, "pc:" + name)
 	if Fx.costs_x(name):
 		Ledger.top(led, "mx:allin", paid)

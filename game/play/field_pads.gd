@@ -159,7 +159,7 @@ func trap(c: CanvasItem, name: String, i: int, at: Vector2) -> void:
 	var clips: Dictionary = Art.prop(name).clips
 	var on := Fx.trap_on(b)
 	var m: Dictionary = traps.get_or_add(b.uid, { "on": on, "t": b.get("t", 0.0), "at": -9.0 })
-	if on and (not m.on or b.get("t", 0.0) < m.t and not Fx.bursts(Fx.of(s, b.card.name))): m.at = f.now  # a Burst tells itself
+	if on and (not m.on or b.get("t", 0.0) < m.t and not Cards.bursts(Fx.of(s, b.card.name))): m.at = f.now  # a Burst tells itself
 	m.on = on
 	m.t = b.get("t", 0.0)
 	var way := f.way(int(s.padIds[i])) if clips.has("i1") else ""

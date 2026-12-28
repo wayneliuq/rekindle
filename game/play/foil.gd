@@ -18,7 +18,7 @@ static func tier(name: String) -> int:
 	var card: Dictionary = Cards.CARD.get(Art.art_name(name), {})
 	match card.get("rarity"):
 		"Uncommon": return METAL
-		"Rare": return SUNBURST if card.cost is String or card.cost >= 5.0 else RAINBOW
+		"Rare", "Fused": return SUNBURST if card.cost is String or card.cost >= 5.0 else RAINBOW
 	return NONE
 
 

@@ -68,7 +68,6 @@ static func boot() -> void:
 		"moatSoak": 1.0,
 		"watchPct": 2.0,
 		"auraReach": 20.0,
-		"nbReach": 30.0,
 		"monReach": 40.0,
 		"fortPow": 2.5,
 		"aimR0": 8.0,

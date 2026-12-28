@@ -123,6 +123,11 @@ func go() -> void:
 	await push("Empty")
 	ok("an empty purse", d.embers < 100.0 and d.meta.shards == 0.0 and Meta.free_packs(d.meta) == 0.0)
 
+	var now: float = s.wave
+	Tester.jump(s, now + 21.0)
+	ok("a jump", s.wave == now + 20.0)
+	Tester.jump(s, now + 1.0)
+
 	# it can't fall
 	await push("The castle can't fall")
 	t.sheet.close()
