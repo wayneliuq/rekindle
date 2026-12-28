@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws five of the icons in game/art/realm1/icons: level (Lv), lock (what belongs to the full game), spent (a card that burns away), temper
-(hammer and anvil) and remove (a red disc with a minus).
+"""Draws six of the icons in game/art/realm1/icons: level (Lv), lock (what belongs to the full game), spent (a card that burns away), trash
+(a bin), temper (hammer and anvil) and remove (a red disc with a minus).
 
     python3 tools/make_icons.py [folder to write to instead]"""
 import sys
@@ -53,6 +53,16 @@ def spent(pen):
     pen.polygon(big([(19, 16), (27.5, 16), (27, 20), (32, 23), (29.5, 29), (37.5, 32), (36, 38), (46, 42.5), (46, 50), (19, 50)]), fill="#2a394b")
     for color, wide in (("#ee7a35", 5.5), ("#ffd06a", 2.2)): pen.line(big(burnt), fill=color, width=round(wide * K), joint="curve")
     for x, y, r in ((43, 8, 2.4), (47, 17, 3.4), (53, 26, 2.5)): pen.ellipse(box(x - r, y - r, x + r, y + r), fill="#ffb54f")
+
+
+def trash(pen):
+    pen.arc(box(23, 3, 41, 21), 180, 360, fill=GOLD, width=5 * K)
+    pen.polygon(big([(12, 23), (52, 23), (47.5, 60), (16.5, 60)]), fill=GOLD)
+    pen.polygon(big([(12, 23), (19, 23), (22.5, 60), (16.5, 60)]), fill=LIGHT)
+    pen.polygon(big([(52, 23), (45, 23), (41.5, 60), (47.5, 60)]), fill=SHADE)
+    for top, foot in ((25.5, 27), (32, 32), (38.5, 37)): pen.line(big([(top, 30), (foot, 53)]), fill=DARK, width=3 * K)
+    pen.rounded_rectangle(box(7, 11, 57, 20), 3 * K, fill=GOLD)
+    pen.rounded_rectangle(box(7, 11, 57, 15), 2 * K, fill=LIGHT)
 
 
 INK = (17, 19, 24, 255)
@@ -113,4 +123,4 @@ def draw(rows):
 
 if __name__ == "__main__":
     to = Path(sys.argv[1]) if sys.argv[1:] else Path(__file__).resolve().parents[1] / "game/art/realm1/icons"
-    for name, im in ({"level": gold(level), "lock": gold(lock), "spent": gold(spent)} | {n: draw(rows) for n, rows in PICTURES.items()}).items(): im.save(to / f"{name}.png")
+    for name, im in ({"level": gold(level), "lock": gold(lock), "spent": gold(spent), "trash": gold(trash)} | {n: draw(rows) for n, rows in PICTURES.items()}).items(): im.save(to / f"{name}.png")

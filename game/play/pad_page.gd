@@ -10,6 +10,7 @@ static func show(play: Control, i: int) -> void:
 	var name: String = on.card.name
 	sheet.page(true, false, 0.35)
 	sheet.head(("Imbued " if imbued != null else "") + name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
+	sheet.corner("trash", play.take_down.bind(i))
 	sheet.totals(_facts(s, i, on))
 	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(imbued, {})), 40), 40, Look.PAPER, play.keyword)
 	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)
