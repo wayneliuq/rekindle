@@ -79,7 +79,7 @@ func eat(ev: Dictionary) -> void:
 		"blaze": _perk(Words.PERKS.Fire.name + "!", Words.PERKS.Fire)
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
 		"snap": _perk("%s Affinity spent" % J.s(Frost.SNAP_EVERY), Words.SNAP)
-		"stoke": flash("Stoke", "This card's effects are 3× stronger", Words.PERKS.Fire.color)
+		"stoke": flash("Stoke", "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
 		"boss": _boss(ev)
 		"cleared": _cleared(ev)
 		"todeck": flash(ev.name, "Added to your deck")

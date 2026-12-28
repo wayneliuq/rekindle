@@ -58,22 +58,44 @@ static func pad_numbers(s: Dictionary, pad: float):
 	return null
 
 
-## The card as it would be played now: its own power, an All-in card with the mana it would spend, no Stoke or Blaze (they show
-## as their own markers).
+## A card of the hand with what playing it now would add, for the numbers it shows: `ready` holds how many times stronger it would be
+## (x) and which part of that a Stoke and a Blaze give. The very card itself when nothing would.
+static func ready(s: Dictionary, c: Dictionary) -> Dictionary:
+	var next := CardPlay.waiting(s, c)
+	var x: float = Spells.hand_x(s, c) * next.stoke * next.blaze
+	return c if x == 1.0 else c.merged({ "ready": next.merged({ "x": x }) }, true)
+
+
+static func _ready_of(name: String) -> Dictionary:
+	return Imbue.now(name).get("ready", {})
+
+
+## The Stoke this very card would be played with, 1 without one.
+static func stoke_of(name: String) -> float:
+	return _ready_of(name).get("stoke", 1.0)
+
+
+## What each mana counts for an All-in card: half when it is Stoked.
+static func mana_x(s: Dictionary, name: String) -> float:
+	return 0.5 if stoke_of(name) > 1.0 and Fx.of(s, name).get("allIn") else 1.0
+
+
+## The card as it would be played now: its power, and an All-in card with the mana it would spend.
 static func probe(s: Dictionary, name: String) -> Dictionary:
 	var c := { "uid": -1.0, "name": name, "disc": 0.0, "pow": Fx.card_pow(s, name) }
-	c.x = Piles.x_paid(s) if Fx.is_x(c) else 0.0
+	c.x = Piles.x_paid(s) * mana_x(s, name) if Fx.is_x(c) else 0.0
 	var own := Imbue.now(name)
 	if own:
 		if own.get("imb"): c.imb = own.imb
-		c.pow *= own.get("fpow", 1.0)
+		c.pow *= shown_x(name)
+		if stoke_of(name) > 1.0: c.stoke = stoke_of(name)
 		for k in ["lv0", "start", "grow0", "grows0"]: if own.get(k): c[k] = own[k]
 	return c
 
 
-## What an imbued card's strength adds to the numbers it shows.
+## What this very card's strength adds to the numbers it shows: an imbue's, and what playing it now would.
 static func shown_x(name: String) -> float:
-	return Imbue.now(name).get("fpow", 1.0)
+	return Imbue.now(name).get("fpow", 1.0) * _ready_of(name).get("x", 1.0)
 
 
 ## What building a card can't change: a copy to look at shares it with the siege.
@@ -138,12 +160,12 @@ static func spell_on(s: Dictionary, name: String) -> Dictionary:
 static func text_scale(s: Dictionary, name: String, pad := -1.0) -> float:
 	var kind = Fx.of(s, name).get("k")
 	if kind == "spell":
-		return spell_hit(s, name, 1.0)
+		return spell_hit(s, name, mana_x(s, name))
 	if kind != "turret":
 		return 1.0
 	if pad >= 0.0 and s.slots[pad] != null and s.slots[pad].card.name == name:
 		return _turret_scale(s, pad)
-	return _turret_scale(after(s, name, s.slots.size()), s.slots.size())
+	return _turret_scale(after(s, name, s.slots.size()), s.slots.size()) * mana_x(s, name)
 
 
 static func _turret_scale(s: Dictionary, pad: float) -> float:

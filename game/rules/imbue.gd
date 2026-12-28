@@ -310,10 +310,10 @@ static func wake(s: Dictionary) -> void:
 		if f != null and not Fx.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Board.activate(s, f, i, "armed")
 
 
-## Reads numbers as this very card has them: its strength, levels and range.
+## Reads numbers as this very card has them: its strength, levels and range, and what playing it now would add (Show.ready).
 static func read(c: Dictionary, what: Callable) -> Variant:
 	var was := shown
-	shown = c if c.get("imb") or c.get("start") else {}
+	shown = c if c.get("imb") or c.get("start") or c.get("ready") else {}
 	var out = what.call()
 	shown = was
 	return out

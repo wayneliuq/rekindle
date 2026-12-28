@@ -4,10 +4,15 @@ extends FieldPart
 
 const KEEP := Vector2(129.5, 342)  ## in the gateway: here a hero heals, as a light
 const HIT_FOR := 0.45  ## seconds a hero stands still to hit
+const BREATH := 3.2  ## seconds a hero at rest takes to breathe in and out
+const DEEP := 0.018  ## and how much taller they get with it
+const LOOKS_ON := 2.0  ## seconds a hero still looks to where the last enemy within reach was
 const WIND_UP := 3.0  ## pictures of a hero's blow that are seen before it hits
 
-## Where the hero is drawn, how far their legs and their turn are, and when they last hit whom.
-var state := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 0.0, "want": 0.0, "before": -INF, "fell": -9.0 }
+## Where the hero is drawn, how far their legs and their turn are, when they last hit whom and saw an enemy within reach, and how much at
+## rest they are.
+var state := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 4.0, "want": 4.0,
+	"saw": -9.0, "calm": 0.0, "before": -INF, "fell": -9.0 }
 var wisp := { "home": false, "from": KEEP, "t": 1.0, "life": 1.0 }  ## the light a worn-out hero turns into, on its way to the fortress or back
 var _clock := { "hit": -9.0, "row": 0.0 }  ## Odile's clockwork
 
@@ -109,7 +114,8 @@ func _glide(dt: float) -> void:
 		f.effects.ring(from if away else KEEP, Vector2(20, 13), 0.5, Look.GOLD)
 
 
-## Where the hero looks, and which motion they are in: at the enemy they hit, else where they walk, else at the next enemy.
+## Where the hero looks, and which motion they are in: at the enemy they hit, else where they walk, else at an enemy
+## within reach, else up the road.
 func _walk(dt: float) -> void:
 	var to := place()
 	state.before = _past().y
@@ -122,14 +128,19 @@ func _walk(dt: float) -> void:
 	state.walk = move_toward(state.walk, 1.0 if pace > 3.0 else 0.0, dt * 8.0)
 	var piece := figure(s.heroId)
 	state.step += Vector2(by.x, by.y / sin(Field.TILT)).length() / piece.get("turn", {}).get("w", {}).get("v", piece.pace) * Field.FPS
-	var foe = null
-	if f.now - state.hit < HIT_FOR and f.foes.seen.has(state.foe): foe = f.foes.seen[state.foe].at
-	elif state.walk <= 0.0: foe = _next_foe()
-	var look: Vector2 = foe - state.at if foe != null else by if pace > 3.0 else Vector2.ZERO
+	var fast := 14.0
+	var look := Vector2.ZERO
+	if f.now - state.hit < HIT_FOR and f.foes.seen.has(state.foe): look = _to_foe()
+	elif pace > 3.0: look = by
+	elif state.walk <= 0.0:
+		if _in_reach(): look = _to_foe()
+		elif f.now - state.saw > LOOKS_ON:
+			look = _up_the_road()
+			fast = 6.0
 	if look != Vector2.ZERO: state.want = Field.toward(look)
-	elif state.walk <= 0.0: state.want = 0.0
 	var off := fposmod(state.want - state.row + 4.0, 8.0) - 4.0
-	state.row = fposmod(state.row + clampf(off * (1.0 - exp(-dt * 14.0)), -dt * 14.0, dt * 14.0), 8.0)
+	state.row = fposmod(state.row + clampf(off * (1.0 - exp(-dt * fast)), -dt * fast, dt * fast), 8.0)
+	state.calm = move_toward(state.calm, 1.0 if state.walk <= 0.0 and f.now - state.hit > 1.0 else 0.0, dt * 2.0)
 	if pace > 3.0: state.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
 
 
@@ -164,13 +175,26 @@ func draw_healing() -> void:
 	f.text(f.px(KEEP - Vector2(0, 19.5)), how.left, 38, Look.PAPER)
 
 
-## Where the enemy closest to the hero is.
-func _next_foe() -> Variant:
-	var best = null
-	for e in Lane.live(s):
-		var m = f.foes.seen.get(e.id)
-		if m and (best == null or m.at.distance_to(state.at) < best.distance_to(state.at)): best = m.at
-	return best
+func _to_foe() -> Vector2:
+	state.saw = f.now
+	return f.foes.seen[state.foe].at - state.at
+
+
+## Is there an enemy the hero can hit? They keep their eye (`state.foe`) on the one they have until it is gone, then on the closest.
+func _in_reach() -> bool:
+	var far := Heroes.reach(s, Heroes.gear(s))
+	var near := Lane.live(s).filter(func(e): return f.foes.seen.has(e.id) and Lane.near(s, e, far))
+	if near.is_empty(): return false
+	if not near.any(func(e): return e.id == state.foe):
+		var gap := func(e: Dictionary) -> float: return f.foes.seen[e.id].at.distance_squared_to(state.at)
+		state.foe = near.reduce(func(a, b): return b if gap.call(b) < gap.call(a) else a).id
+	return true
+
+
+## Along the road, to where the enemies come from.
+func _up_the_road() -> Vector2:
+	var road := Road.of(s.realm)
+	return road.at(int(Heroes.way(s)), Heroes.at(s) + 4.0) - road.at(int(Heroes.way(s)), Heroes.at(s))
 
 
 static func figure(id: String) -> Dictionary:
@@ -191,11 +215,21 @@ func draw(at: Vector2) -> void:
 		return
 	var strikes: bool = since < HIT_FOR or (since < 1.0 and state.walk <= 0.0)
 	var motion := "h" if strikes else "w" if state.walk > 0.0 else "i"
-	var frame: float = since * Field.FPS if strikes else state.step if motion == "w" else f.now * Field.FPS
+	var frame: float = since * Field.FPS if strikes else state.step if motion == "w" else f.now / BREATH * 24.0  # the pictures at rest are one breath
 	var sheet = piece.get("turn", {}).get(motion)
 	if sheet and strikes: frame += maxf(0.0, sheet.frames[sheet.shot] - WIND_UP)  # the last of the swing; then it hits
-	if sheet: return f.stand(f.units, sheet, roundi(state.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + Field.column(sheet, frame), at, big)
-	f.stand(f.units, piece.clips[state.clip if motion == "w" else motion], int(frame) % 24, at, big)
+	_breathe(at)
+	if sheet: f.stand(f.units, sheet, roundi(state.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + Field.column(sheet, frame), at, big)
+	else: f.stand(f.units, piece.clips[state.clip if motion == "w" else motion], int(frame) % 24, at, big)
+	f.units.draw_set_transform(Vector2.ZERO)
+
+
+## A hero at rest breathes: what is drawn next grows and shrinks a little from the foot up.
+func _breathe(at: Vector2) -> void:
+	if Prefs.v.calm: return
+	var air: float = state.calm * DEEP * sin(f.now / BREATH * TAU)
+	var size := Vector2(1.0 - air * 0.4, 1.0 + air)
+	f.units.draw_set_transform(at * (Vector2.ONE - size), 0.0, size)
 
 
 ## In flight, seen from the side it flies to.

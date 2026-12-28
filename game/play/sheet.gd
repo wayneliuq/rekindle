@@ -118,12 +118,13 @@ func _fit() -> void:
 	var fan := _fan != null and _fan.is_inside_tree()
 	var side := 0.0 if fan else Look.EDGE  # cards beside the front one reach the edge of the screen
 	var w := size.x - side * 2
-	var most := size.y - 330.0
+	var over := CardFan.OVER if fan else 0.0
+	var most := size.y - 330.0 + over
 	var h := minf(_panel.get_combined_minimum_size().y, most)
 	_scroll.size = Vector2(w, h)
-	_scroll.position = Vector2(side, 200.0 + minf(230.0 if fan else INF, (most - h) * 0.5) + _rise)
+	_scroll.position = Vector2(side, 200.0 - over + minf(230.0 if fan else INF, (most - h) * 0.5) + _rise)
 	_x.visible = _cross
-	_x.position = Vector2(size.x - Look.EDGE - _x.size.x - 6.0, _scroll.position.y + (-124.0 if fan else 6.0))
+	_x.position = Vector2(size.x - Look.EDGE - _x.size.x - 6.0, _scroll.position.y + (over - 124.0 if fan else 6.0))
 	if _other: _other.position = Vector2(Look.EDGE + 6.0, _x.position.y)
 	if fan:
 		for c in _box.get_children():

@@ -54,7 +54,7 @@ func move(at: Vector2) -> void:
 		if play.field.aim and (play.field.aim.pad != near.pad or play.field.aim.site != near.site): Prefs.buzz(6, 0.3)  # the pad catches the card
 		_last = near
 		_since = 0.0
-	play.field.aim = { "name": name, "card": play.s.hand[i], "pad": near.pad, "site": near.site, "at": at }
+	play.field.aim = { "name": name, "card": Show.ready(play.s, play.s.hand[i]), "pad": near.pad, "site": near.site, "at": at }
 	var over_map: bool = at.y < play.hud.dock_y()
 	if not Prefs.v.calm and Fx.of(play.s, name).get("spent"):  # one use: the card catches fire on its way out of the hand
 		ghost.burn(CardBurn.SMOULDER * clampf((play.hud.dock_y() - at.y) / 260.0, 0.0, 1.0))

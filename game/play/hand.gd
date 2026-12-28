@@ -31,8 +31,8 @@ static func faces(s: Dictionary, discarding: bool) -> Array:
 
 
 static func shown(c: Dictionary, s: Dictionary, discarding: bool) -> Dictionary:
-	var chips := Words.chips(s, c.name, -1.0, c)
-	var its := { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": _cost_look(s, c), "chips": chips.slice(0, 3) if Board.arm_of(s, c.name) else chips,
+	var chips := Words.chips(s, c.name, -1.0, Show.ready(s, c))
+	var its := { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": cost_look(s, c), "chips": chips.slice(0, 3) if Board.arm_of(s, c.name) else chips,
 		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c) and not discarding, "wait": "" }
 	if discarding: its.mark = Color(Look.CORAL, 0.8)
 	return its
@@ -42,11 +42,13 @@ static func cost(s: Dictionary, c: Dictionary) -> String:
 	return "X" if Fx.is_x(c) else J.s(Piles.cost_of(s, c))
 
 
-static func _cost_look(s: Dictionary, c: Dictionary) -> String:
+## How the cost is drawn: cheap, dear, or hot when a Stoke raised it.
+static func cost_look(s: Dictionary, c: Dictionary) -> String:
 	if Fx.is_x(c): return ""
 	var now := Piles.cost_of(s, c)
 	var was: float = Piles.printed_cost(s, c)
-	return "cheap" if now < was else ("dear" if now > was else "")
+	if now > was: return "hot" if Raised.hot(Show.ready(s, c)) else "dear"
+	return "cheap" if now < was else ""
 
 
 func set_cards(list: Array) -> void:

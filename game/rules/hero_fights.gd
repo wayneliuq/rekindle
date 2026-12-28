@@ -22,7 +22,7 @@ static func tallis(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	if Heroes.has(s, "tallow", 4):  # Breakwater
 		for e in foes: if e.blocked: Hurt.apply(s, e, "drag", 2.0, -6.0)
-	var hit := Heroes.strike(s, foes, Num.N.heroReach + g.reach * Heroes.WIDER)
+	var hit := Heroes.strike(s, foes, g)
 	if hit.is_empty(): return
 	var far := func(e: Dictionary) -> float: return RealmMap.gap(Lane.ep(s, e), h, Num.N.laneWidth)
 	var first: Dictionary = hit.reduce(func(a, b): return b if far.call(b) < far.call(a) else a)
@@ -61,7 +61,7 @@ static func brask(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 			h.core = true
 			Hurt.apply(s, e, "burn", 10.0, -7.0)
 	h.rain = h.get("rain", 0.0) + dt
-	var near := Heroes.strike(s, foes.filter(func(e): return e.y < 97.0), LOB)
+	var near := Heroes.strike(s, foes.filter(func(e): return e.y < 97.0), g)
 	if near.is_empty(): return
 	var prey = J.find(near, func(e): return e.id == h.get("prey", -1.0))
 	var target: Dictionary = prey if prey != null else Heroes.toughest(near)
@@ -214,7 +214,7 @@ static func vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void
 			h.ninth = true
 			for it in h.last.duplicate(): _ring(s, it[2] if it.size() > 2 else { "name": it[0], "pow": it[1] }, 1.0, true)
 			s.fx.append({ "e": "say", "title": "The Ninth Bell", "text": "Your last 3 aimed spells land around Vesper" })
-	Heroes.sweep(s, foes, TOLL, g, { "drag": 1.0 } if Heroes.has(s, "vesper", 2) else {})  # Low Bell
+	Heroes.sweep(s, foes, g, { "drag": 1.0 } if Heroes.has(s, "vesper", 2) else {})  # Low Bell
 
 
 ## You cast a spell: Vesper counts it, and an aimed one lands around Vesper too.
@@ -260,7 +260,7 @@ static func risen(s: Dictionary) -> float:
 
 
 static func pell(s: Dictionary, foes: Array, g: Dictionary) -> void:
-	var near := Heroes.strike(s, foes, Num.N.heroReach)
+	var near := Heroes.strike(s, foes, g)
 	if near.is_empty(): return
 	var now = J.find(near, func(e): return e.blocked)
 	var foe: Dictionary = now if now != null else Heroes.closest(near)
@@ -331,13 +331,13 @@ static func nye(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 			h.old = true
 			hedge.oak = s.t + 10.0
 			s.fx.append({ "e": "say", "title": "Old Growth", "text": "The hedge can't break for 10s" })
-	elif h.get("bare", -1.0) != s.wave and not foes.is_empty():
+	elif h.get("bare", -1.0) != s.wave and Heroes.minded(s, foes):
 		var goal := Heroes.goal(s, foes)
 		if Heroes.way(s) == goal.path and absf(Heroes.at(s) - goal.at) < 1.0:
 			h.hedge = _raise(s, Heroes.way(s), Heroes.at(s) + 4.0, h.get("kept", 0.0))
 			h.kept = 0.0
 			s.fx.append({ "e": "hero", "what": "lay" })
-	Heroes.sweep(s, foes, Num.N.heroReach, g)
+	Heroes.sweep(s, foes, g)
 
 
 static func _raise(s: Dictionary, path: float, left: float, grow: float) -> Dictionary:
