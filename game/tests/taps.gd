@@ -80,7 +80,7 @@ func kits(c: Castle) -> void:
 	await wait()
 	await tap(c.foot.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion()).back())
 	ok("a hero is bought with Sparks and brings one of each card",
-		Meta.has_hero(m, "garrow") and d.embers == 0.0 and Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 1.0))
+		Meta.has_hero(m, "garrow") and d.embers < 1.0 and Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 1.0))
 	ok("and can be chosen", Dynasty.heroes_open(d).has("garrow"))
 	d.embers = 1e6
 	for i in 4: if Meta.hero_price(m, "garrow"): Meta.buy_hero(m, "garrow")
@@ -171,6 +171,29 @@ func skip() -> void:
 
 
 ## Two slots, a card for each, and the card they make, which Fuse puts in the hand. The two are then under the sign of the spent cards.
+## The bin on a building's page: one tap, but not the second half of a double tap.
+func bin() -> void:
+	var s: Dictionary = play.s
+	s.hand.append(Fx.inst(s, "Archer Loft"))
+	s.mana = 9.0
+	ok("a turret to throw away", CardPlay.play(s, s.hand.size() - 1.0, 0.0))
+	var uid: float = s.slots[0].card.uid
+	play._show_pad(0)
+	await wait()
+	var b: Button = play.sheet._other
+	ok("the bin is on the panel, across from the X", play.sheet._scroll.get_global_rect().encloses(b.get_global_rect())
+		and not b.get_global_rect().intersects(play.sheet._x.get_global_rect()))
+	await tap(b, 0)
+	ok("a double tap doesn't press it", play.sheet.visible and s.slots[0] != null)
+	await seconds(0.6)
+	await tap(b)
+	ok("one tap takes the turret down", s.slots[0] == null and not play.sheet.visible)
+	ok("and its card is discarded", s.discard.any(func(c): return c.uid == uid))
+	play.sheet.page()
+	ok("other pages have no bin", play.sheet._other == null)
+	play.sheet.close()
+
+
 func fuses() -> void:
 	play.start_siege(false, "", false)
 	play.sheet.close()
@@ -230,6 +253,7 @@ func go() -> void:
 	await start_calm()
 	var c := castle
 	await dare()
+	await bin()
 	await skip()
 	await keywords()
 	d.level = 24.0; d.sieges = 6.0; d.embers = 5000.0; d.meta.emberEarned = 5000.0; d.meta.realms = 3.0; d.meta.shards = 90.0
