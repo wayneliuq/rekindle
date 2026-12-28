@@ -18,6 +18,7 @@ var _go := Callable()  ## opens the page of another one of them
 var _from := Vector2.INF
 var _last := Vector2.ZERO
 var _sliding := false
+var _deaf := 0.0  ## seconds in which the page doesn't take a finger yet
 var _moved := false  ## the page changes because the cards were slid, not because the card did
 
 
@@ -81,7 +82,13 @@ func scroll_to(y: int) -> void:
 	_scroll.set_deferred("scroll_vertical", y)
 
 
-func _process(_dt: float) -> void:
+## The page opened by itself: a finger that comes down in the next moment was meant for what was there before.
+func wait_for_eyes() -> void:
+	_deaf = 0.2
+
+
+func _process(dt: float) -> void:
+	_deaf = maxf(0.0, _deaf - dt)
 	if visible: _fit()
 
 
@@ -125,6 +132,7 @@ func _drop_fan(always := false) -> void:
 
 ## A finger that moves to the side slides the cards; a tap on one beside the front card brings it to the front.
 func _input(ev: InputEvent) -> void:
+	if _deaf > 0.0 and visible and ev is InputEventMouseButton and ev.pressed: return get_viewport().set_input_as_handled()
 	if _fan == null or not _fan.is_inside_tree() or not is_visible_in_tree() or not _in_front(): return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed:

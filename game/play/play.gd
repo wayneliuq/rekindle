@@ -33,6 +33,7 @@ var castle := Castle.new()
 var tip := Sheet.new()
 var hero := HeroPanel.new()  ## the hero who is selected
 var drag := CardDrag.new()
+var _soon := 0.0  ## seconds for which a tap on the wave button still waits for the boss to fall
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
 var tester := Tester.new()  ## test builds only
@@ -342,10 +343,16 @@ func covered() -> bool:
 	return front() != null
 
 
-## The one place where questions open by themselves, the most urgent first. Each stays due until it is answered, so none is lost
-## and none opens over another.
+## Questions open by themselves here. A finger that was tapping the battle doesn't answer them by accident.
 func _ask_next() -> void:
 	if not _can_ask(): return
+	_ask_most_urgent()
+	if sheet.visible: sheet.wait_for_eyes()
+
+
+## The one place where they open, the most urgent first. Each stays due until it is answered, so none is lost and none opens over
+## another.
+func _ask_most_urgent() -> void:
 	if Cloud.on and Cloud.waiting: return BackPage.cloud(self)
 	if d.away: return BackPage.away(self)
 	if _evolving >= 0:
@@ -380,6 +387,10 @@ func _process(real: float) -> void:
 	real = minf(real, 0.25)
 	Foil.tick(real)
 	_curtain()
+	drag.tick(real)
+	if _soon > 0.0:  # tapped a blink before the boss fell
+		_soon -= real
+		if not covered() and not Lane.boss_alive(s): _call()
 	var slow := drag.on()
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
@@ -487,7 +498,7 @@ func _call_view() -> Dictionary:
 	var boss := Lane.boss_alive(s)
 	var out := { "kind": "go", "pulse": Lane.field_clear(s) and not s.over, "big": "", "early": false }
 	if ended or s.over: return { "kind": "off", "early": false, "pulse": false, "big": "Fallen" }
-	if boss: return { "kind": "off", "early": false, "pulse": false, "big": "Boss!" }
+	if boss: return { "kind": "off", "early": false, "pulse": false, "big": "Boss!", "soon": true }
 	var over := Piles.over_hand(s)
 	if over > 0.0: return { "kind": "discard", "early": false, "pulse": false,
 		"big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
@@ -619,6 +630,10 @@ func _explain_power(name_: String) -> void:
 
 func _call() -> void:
 	if ended: return
+	_soon = 0.0
+	if Lane.boss_alive(s):
+		_soon = 0.3
+		return
 	if Piles.over_hand(s) > 0.0:
 		discarding = not discarding
 		Sound.play("tap")

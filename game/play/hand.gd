@@ -171,6 +171,15 @@ func _pull(at: Vector2) -> void:
 	pulled.emit(out, get_global_transform() * at)
 
 
+## A card that was not played flies back from where it was let go: `wide` is how wide it was there.
+func back(uid: float, at: Vector2, wide: float) -> void:
+	var f := face(uid)
+	if f == null or Prefs.v.calm: return
+	f.scale = Vector2.ONE * wide / f.size.x
+	f.position = get_global_transform().affine_inverse() * at - f.pivot_offset
+	f.modulate.a = 1.0
+
+
 ## The drag was called off from outside (the card cannot be played now).
 func cancel() -> void:
 	_mode = ""

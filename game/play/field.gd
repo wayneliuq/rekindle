@@ -13,6 +13,7 @@ const CROWD := 14.0  ## how far before the wall enemies begin to spread out alon
 ## Building places that would be inside something on the map: they stand before it, or on top of the wall.
 const MOVED := [{ 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) }, {}, {}]
 const AIM := Color("8fe0ff")
+const HELD := 0.75  ## how much nearer the pad under a held card counts, so that the card does not flicker between two
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 
 var s: Dictionary:
@@ -153,14 +154,15 @@ func spot(at: Vector2) -> Variant:
 
 
 ## The pad or hidden site a card would land on, near a touch.
-func target(at: Vector2, name: String) -> Dictionary:
+## The pad or plus nearest to the finger that takes this card. The one it is over (`held`) lets go later than others catch it.
+func target(at: Vector2, name: String, held := {}) -> Dictionary:
 	var kind := Fx.target_kind(name)
 	var out := { "pad": -1, "site": -1 }
 	var best := 46.0 * k * 0.72
 	for i in s.slots.size():
 		if kind == "turret" and not Board.equip_fits(s, name, i): continue
 		if kind == "back" and not Lane.fits(s, name, i): continue
-		var d := pad_px(i).distance_to(at)
+		var d := pad_px(i).distance_to(at) * (HELD if held and held.pad == i else 1.0)
 		if d < best:
 			best = d
 			out = { "pad": i, "site": -1 }
@@ -168,7 +170,7 @@ func target(at: Vector2, name: String) -> Dictionary:
 		for site in Lane.candidates(s):
 			var st: Dictionary = RealmMap.map_of(s.realm).sites[site]
 			if kind == "back" and st.on == Fx.is_monument(s, name): continue
-			var d := px(site_art(site)).distance_to(at)
+			var d := px(site_art(site)).distance_to(at) * (HELD if held and held.site == int(site) else 1.0)
 			if d < best:
 				best = d
 				out = { "pad": -1, "site": int(site) }
@@ -219,6 +221,7 @@ func tick(dt: float, real: float) -> void:
 	_world.position = effects.quake(real) + Vector2(left, top)
 	foes.tick(dt)
 	if dt > 0.0: pads.aim(dt)
+	pads.settle(real)
 	hero.tick(dt)
 	shots.tick(dt)
 	foes.fall()

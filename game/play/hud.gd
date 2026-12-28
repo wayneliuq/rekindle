@@ -306,6 +306,9 @@ func _dare(r: Rect2) -> void:
 ## Mana as gems, then the Affinity ring, the deck and what else can be tapped.
 func _mana(at: Vector2) -> void:
 	var many := int(maxf(s.mana, s.manaMax))
+	var need := 0.0  # what the card under the finger costs, if that is too much
+	if field.aim and not Piles.can_afford(s, field.aim.card): need = Piles.cost_of(s, field.aim.card)
+	many = maxi(many, mini(int(need), 10))
 	var step := minf(62.0, 340.0 / many)
 	var lit: float = _lit.get("mana", 0.0)
 	if many > 10:  # a head start's mana: a number says it better
@@ -313,7 +316,9 @@ func _mana(at: Vector2) -> void:
 		step = 62.0
 	for i in many:
 		var full: bool = i < s.mana
-		Art.gem(self, at + Vector2(i * step + 28, 26), 74.0, (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8))
+		var tint := (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8)
+		if not full and i < need: tint = Color(Look.CORAL, 0.75 + 0.25 * sin(_time * 9.0))
+		Art.gem(self, at + Vector2(i * step + 28, 26), 74.0, tint)
 	var words := "%s/%s" % [J.s(s.mana), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(s.mana)
 	_t(at + Vector2(many * step + 12, 42), words, 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
 	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
@@ -377,7 +382,7 @@ func _call(r: Rect2) -> void:
 	var fs := 68
 	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2
 	_t(r.get_center() + Vector2(0, fs * 0.34), c.big, fs, ink, Look.title, 1)
-	if not off: _put(r, "call")
+	if not off or c.get("soon"): _put(r, "call")
 
 
 ## The border of the call button fills clockwise from the top as the waves on the road are beaten.
