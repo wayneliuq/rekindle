@@ -161,7 +161,16 @@ static func dawn(s: Dictionary, fx: Dictionary) -> void:
 ## Moonwheel: what a Water Surge does to every enemy, stronger with its level.
 static func wash(s: Dictionary, f: Dictionary, on: Dictionary) -> void:
 	for e in Lane.live(s): for st in on: Hurt.apply(s, e, st, on[st] * Fx.f_mult(s, f), f.uid)
-	f.t -= 1.0  # seen at work
+	f.t = maxf(0.0, f.t - 0.05)  # the map shows it at work when its clock goes back
+
+
+## Moonwheel: a Water Surge by the clock, which stands still while nobody is on the map.
+static func tide(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -> void:
+	if not Lane.live(s): return
+	f.t += dt * Fx.f_mult(s, f)
+	if f.t < fx.moonEvery: return
+	f.t = 0.0
+	Mana.swell(s)
 
 
 ## How many times as fast the turrets Grow, or 0 without a Mother Oak.

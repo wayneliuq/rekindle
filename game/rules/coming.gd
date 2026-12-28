@@ -169,6 +169,7 @@ static func _monument(s: Dictionary, out: Array, f: Dictionary, pad: int) -> voi
 	var gives := "Next card −1"
 	if fx.get("signalPyre"): gives = "Stoke 1.5×"
 	elif fx.get("shaft"): gives = "Falls"
+	elif fx.get("moonEvery"): gives = "Water Surge"
 	elif fx.get("hearth"): gives = "+%s mana" % J.s(fx.get("hearthMana", 1.0))
 	_add(out, "clock:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, gives, beat.left, beat.every, { "pads": [pad], "good": true })
 
@@ -181,6 +182,7 @@ static func _beat(s: Dictionary, f: Dictionary) -> Dictionary:
 	if fx.get("signalPyre") or fx.get("hearth"):
 		return { "left": (fx.get("every", 20.0) - f.t) / fast, "every": fx.get("every", 20.0) / fast }
 	if fx.get("shaft"): return { "left": (fx.shaftEvery - f.t) / fast, "every": fx.shaftEvery / fast }
+	if fx.get("moonEvery"): return { "left": (fx.moonEvery - f.t) / fast, "every": fx.moonEvery / fast }
 	return {}
 
 
@@ -227,7 +229,6 @@ static func _each_wave(s: Dictionary, fx: Dictionary, on: Dictionary) -> Array:
 	if fx.get("tithe"): out.append("+%s Affinity" % J.s(J.rnd(fx.tithe * Waves.growing(s) * Fx.lvl_mult(s, on.lvl))))
 	if fx.get("firstFree"): out.append("First card 0")
 	if fx.get("sunAltar"): out.append("Stoke %s×" % J.s(Piles.stoke_x(s)))
-	if fx.get("moon"): out.append("Water Surge")
 	if fx.get("quarry") or fx.get("bastion"): out.append("Shield")
 	if fx.get("moatUndertow"): out.append("Pull")
 	if fx.get("oak") or fx.get("evoGrow"): out.append("Growth")

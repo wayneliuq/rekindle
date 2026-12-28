@@ -73,8 +73,13 @@ func moonwheel() -> void:
 	ok("further at level 2", near(e[0].y - y, 15.0, 0.01))
 	ok("the bonus still comes every 10 Affinity", Mana.perk_every(s) == 10.0)
 	var n: float = s.swells
-	Waves.on_each_wave(s)
-	ok("each wave starts with one", s.swells == n + 1.0)
+	s.back[pad].lvl = 1.0
+	s.enemies.clear()
+	run(s, 20.0)
+	ok("it waits while nobody is there", s.swells == n)
+	standing(s, 60.0, 2)
+	run(s, 25.0)
+	ok("then a Water Surge comes every 12 seconds", s.swells == n + 2.0)
 	s = bench()
 	s.affEl = "Water"
 	pad = trap(s, "Moonwheel")

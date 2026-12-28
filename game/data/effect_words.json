@@ -328,7 +328,7 @@
   "vault": "more mana at most",
   "tithe": "Affinity for what Grows",
   "seedVault": "plants the turret that fell again, in so many waves",
-  "moon": "each wave starts with a Water Surge",
+  "moonEvery": "seconds between two Water Surges, while enemies are there",
   "oak": "all turrets Grow, so many times faster on top",
   "rich": "damage share for each wave of growth",
   "allDmg": "damage share for all turrets",

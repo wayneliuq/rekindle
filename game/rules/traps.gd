@@ -99,6 +99,7 @@ static func run(s: Dictionary, dt: float) -> void:
 		if fx.get("k") != "fort": continue
 		if Cards.bursts(fx): _re_arm(s, f, fx, heat, dt)
 		if fx.get("shaft"): Epic.dig(s, f, fx, pair[1], dt)
+		if fx.get("moonEvery"): Epic.tide(s, f, fx, dt)
 		if not f.has("of"): _monument(s, f, fx, dt)  # a Linchpin copies only what a Trap does to enemies
 
 

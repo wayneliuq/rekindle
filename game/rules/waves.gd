@@ -270,7 +270,6 @@ static func on_each_wave(s: Dictionary) -> void:
 		if fx.get("bastion"):
 			Epic.shield(s, f, fx, aff)
 		if fx.get("sunAltar"): Epic.dawn(s, fx)
-		if fx.get("moon"): Mana.swell(s)
 		if fx.get("moatUndertow"):
 			f.t = 0.0  # arms the moat's Undertow for this wave
 		if fx.get("quarry"):

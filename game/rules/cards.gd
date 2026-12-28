@@ -185,7 +185,7 @@ static var FX := {
 	"Lookout Post": { "k": "fort", "monument": true, "last": 9.0, "lookout": 0.15 },
 	# ---------------- powerhouses: a deck is built around each ----------------
 	"Abyssal Harpoon": { "k": "equip", "bite": 0.01, "on": { "drag": 1.0 }, "blow": { "haul": { "undertow": 2.0 } } },
-	"Moonwheel": { "k": "fort", "monument": true, "moon": true, "swellOn": { "undertow": 10.0 / 15.0 }, "blow": { "surge": true } },
+	"Moonwheel": { "k": "fort", "monument": true, "moonEvery": 12.0, "swellOn": { "undertow": 10.0 / 15.0 }, "blow": { "surge": true } },
 	"Grand Muster": { "k": "spell", "all": true, "muster": 100.0, "on": { "stun": 4.0 }, "theme": { "by": "cards", "each": 5.0, "least": 3.0 } },
 	"Caldera": { "k": "fort", "caldera": 200.0, "burstEvery": 6.0, "on": { "burn": 1.0 }, "blow": { "gather": 2.0 } },
 	"Linchpin": { "k": "fort", "mimic": 0.5, "blow": { "spring": true } },
@@ -193,7 +193,7 @@ static var FX := {
 		"theme": { "by": "turrets", "each": 1.0, "least": 3.0 }, "blow": { "boulders": 1.0 } },
 	"The Old Barrow": { "k": "fort", "grows": true, "barrow": 200.0, "perGrowth": 0.05, "feed": 1.0, "blow": { "perKill": 0.1 } },
 	"Mother Oak": { "k": "fort", "monument": true, "oak": 1.0, "rich": 0.03, "blow": { "growAll": 4.0 } },
-	"Crown Gear": { "k": "equip", "crown": 1.0, "blow": { "takes": 2.0 } },
+	"Crown Gear": { "k": "equip", "mult": 1.5, "crown": 1.0, "blow": { "takes": 2.0 } },
 	# ---------------- the cards of the heroes from no realm ----------------
 	"Tripwire": { "k": "equip", "rate": 1.1, "wake": true },
 	"False Floor": { "k": "spell", "armSooner": 1.0, "lastMore": 1.0, "once": true },

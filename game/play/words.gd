@@ -24,7 +24,7 @@ const SPOIL := {
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
-const EPIC := ("Strikes the moment you play it, then stands firm. A turret can't be destroyed for %d waves. A Trap or Monument works at once and never "
+const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d waves. A Trap or Monument works at once and never "
 	+ "runs out. An equip returns to your hand if its turret is destroyed.") % int(Epic.FIRM)
 
 ## What is true of every status that stacks.

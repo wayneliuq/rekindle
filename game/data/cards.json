@@ -2262,7 +2262,7 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "When played and each wave: a Water Surge. Each Water Surge pulls every enemy back 10% of the path.",
+  "text": "When played and every 12s, while enemies are on the map: a Water Surge. Each Water Surge pulls every enemy back 10% of the path.",
   "lore": "The tide tables stopped being right in 981. The keepers built this to find out who was turning the moon.",
   "ranks": [
    "Costs 4.",
@@ -2379,7 +2379,7 @@
   "epic": true,
   "shared": true,
   "since": "Rekindle",
-  "text": "This turret also gets every equip on your other turrets. When played: take 2 equips from your deck. Fits turrets only.",
+  "text": "+50% damage. This turret also gets every equip on your other turrets. When played: take 2 equips from your deck. Fits turrets only.",
   "lore": "Every smaller wheel in the March turns because this one does. Or the other way round; the smiths still argue.",
   "ranks": [
    "Also every equip on your Traps.",
