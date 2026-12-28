@@ -1,8 +1,14 @@
 class_name Deeds
 ## Deeds and foes of the Chronicle: goals over the counters and the save. Each tier is done once and paid when the player claims it.
 
-const GROUPS := ["Siege", "Board", "Cards", "Elements", "Foes", "Kindling", "Secret"]
+const GROUPS := ["Siege", "Board", "Cards", "Fusion", "Elements", "Foes", "Kindling", "Secret"]
 const FOE_TIERS := { "mob": [100.0, 1000.0, 10000.0, 100000.0, 1000000.0], "boss": [1.0, 5.0, 25.0, 100.0, 500.0] }
+const FUSE_TIERS := [1.0, 5.0, 25.0, 100.0]
+## Shards for making each of an element's seven fused cards. A hand of five cards can nearly always make a total of 4-6, often 2-3 and
+## 7-8, now and then 1 and 9, and seldom 0 and 10.
+const FUSE_PAY := { "easy": [2.0, 4.0, 8.0, 15.0], "fair": [3.0, 6.0, 12.0, 20.0], "hard": [5.0, 10.0, 20.0, 35.0], "rare": [8.0, 15.0, 30.0, 60.0] }
+const FUSE_ODDS := ["rare", "hard", "fair", "easy", "fair", "hard", "rare"]  ## by place in Fusion.results
+const FUSE_REALM := { "Fire": 2.0, "Earth": 3.0 }  ## the realm that brings the element
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI"]
 
 static var FOES: Array
@@ -27,6 +33,7 @@ static func boot() -> void:
 	_ready = true
 	FOES = J.data("foes.json")
 	DEEDS = J.data("deeds.json")
+	for el in ["Water", "Fire", "Earth"]: for i in FUSE_ODDS.size(): DEEDS.append(fuse_deed(el, i))
 	var last := {}  # the boss at the end of each realm
 	for f in FOES: if f.boss: last[f.realm] = f.id
 	ALL_DEEDS = DEEDS + FOES.map(foe_deed.bind(last))
@@ -50,6 +57,22 @@ static func foe_deed(f: Dictionary, last: Dictionary) -> Dictionary:
 		"flavour": f.tag,
 		"needs": "realm:" + J.s(f.realm + 1.0) if f.realm else "",
 		"reward": [{ "shards": first }, { "shards": 5.0 }, { "shards": 10.0 }, { "shards": 20.0 }, { "shards": 30.0, "foeSense": f.id }],
+	}
+
+
+## The deed for making one fused card, the `i`-th of its element.
+static func fuse_deed(el: String, i: int) -> Dictionary:
+	var name: String = Fusion.results(el)[i]
+	return {
+		"id": "fuse:" + Fusion.count_key(name),
+		"group": "Fusion",
+		"name": name,
+		"text": "Fuse {n} pairs of %s cards that total %s ◆." % [el, Fusion.span(el, i)],
+		"cond": { "key": "fu:" + Fusion.count_key(name) },
+		"tiers": FUSE_TIERS,
+		"flavour": Cards.CARD[name].lore,
+		"needs": "realm:" + J.s(FUSE_REALM[el]) if FUSE_REALM.has(el) else "",
+		"reward": FUSE_PAY[FUSE_ODDS[i]].map(func(n): return { "shards": n }),
 	}
 
 
@@ -98,7 +121,8 @@ static func tier_name(x: Dictionary, tier: float) -> String:
 static func deed_text(x: Dictionary, tier: float) -> String:
 	var n: float = x.tiers[int(clampf(tier, 1.0, x.tiers.size())) - 1]
 	var text: String = x.text.replace("{n}", J.s(n) if x.cond.get("derived") == "year" else J.loc(n))
-	return J.rx_replace(text, r"\b1 (card|turret|castle|realm)s\b", "1 $1", false)
+	text = J.rx_replace(text, r"\b1 times\b", "once", false)
+	return J.rx_replace(text, r"\b1 (card|turret|castle|realm|pair)s\b", "1 $1", false)
 
 
 static func key_of(id: String, tier: float) -> String:

@@ -600,6 +600,32 @@
   "flavour": "No towers. Only weather."
  },
  {
+  "id": "fuse",
+  "group": "Fusion",
+  "name": "Two Into One",
+  "text": "Fuse cards {n} times.",
+  "cond": {
+   "key": "fuse"
+  },
+  "tiers": [
+   10,
+   100,
+   1000
+  ],
+  "reward": [
+   {
+    "shards": 3
+   },
+   {
+    "shards": 10
+   },
+   {
+    "shards": 25
+   }
+  ],
+  "flavour": "Neither card remembers which one it was."
+ },
+ {
   "id": "drench",
   "group": "Elements",
   "name": "Drenched",
