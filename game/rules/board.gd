@@ -275,6 +275,15 @@ static func clear_fort(s: Dictionary, i: float) -> void:
 	Mana.forts_changed(s)
 
 
+## The player takes down what stands on pad i: all its cards go to the discard pile. No fall, so nothing "when destroyed" happens.
+static func take_down(s: Dictionary, i: float) -> bool:
+	if s.over or (J.at(s.slots, i) == null and J.at(s.back, i) == null): return false
+	clear_tower(s, i)
+	clear_fort(s, i)
+	s.fx.append({ "e": "down_pad", "pad": i })
+	return true
+
+
 ## A tower or fort at 0 health falls: it goes to the discard pile with its copies and equips.
 static func fall_pad(s: Dictionary, i: float) -> void:
 	var lost = J.at(s.slots, i)

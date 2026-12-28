@@ -25,6 +25,7 @@ func go() -> void:
 	free_casts()
 	left_behind()
 	moved_on()
+	taken_down()
 	drawn()
 	older()
 	skipped()
@@ -419,6 +420,7 @@ func left_behind() -> void:
 			Hurt.source(s, "other", "", 0.0, { "pick": { "parts": [{ "hand": 0.0 }, { "hand": 1.0 }] } })
 			Fusion.fuse(s, Fx.inst(s, "Welding Rig"), { "fuse": { "el": "any" } }),
 		"replaced on the map": from_map.call(func(s): give(s, "Catapult", 0)),
+		"taken down": from_map.call(func(s): Board.take_down(s, 0)),
 		"fallen": from_map.call(func(s): Board.fall_pad(s, 0)),
 		"blown back by the Heat Wave": from_map.call(func(s): Enemies.heat_wave(s)) }
 	for way in ways:
@@ -473,6 +475,30 @@ func moved_on() -> void:
 	Hurt.source(s, "other", "", 0.0, { "aim": Lane.pad_at(s, 0) })
 	Spells._vent(s, Fx.inst(s, "Vent"), { "vent": 2.0 }, 1.0)
 	ok("Vent aimed at a Seed heats the turret nearest to it", s.slots[1].get("heat") == 1.0 and not s.slots[0].get("heat"))
+
+
+## What the player takes down: every card of it is discarded, and nothing comes of it.
+func taken_down() -> void:
+	var s := bench()
+	give(s, "Archer Loft", 0)
+	give(s, "Archer Loft", 0)
+	for q in ["Graft", "Cold Storage"]: give(s, q, 0)
+	give(s, "Trebuchet", 1)
+	var cards: Array = [s.slots[0].card] + s.slots[0].copies + s.slots[0].equips
+	var uids := cards.map(func(c): return c.uid)
+	var was := [s.mana, s.aff, s.hand.size(), s.discard.size(), s.slots[1].equips.size()]
+	s.fx.clear()
+	ok("a turret can be taken down", Board.take_down(s, 0) and s.slots[0] == null)
+	ok("its copies and equips are discarded with it", uids.size() == 4 and uids.all(func(u): return s.discard.any(func(c): return c.uid == u)))
+	ok("nothing is paid back, and no equip moves on", [s.mana, s.aff, s.hand.size(), s.discard.size() - 4, s.slots[1].equips.size()] == was)
+	ok("it did not fall", not s.discard.any(func(c): return c.get("lost")) and s.fx.map(func(e): return e.e) == ["down_pad"])
+	ok("an empty pad has nothing to take down", not Board.take_down(s, 0))
+	s = bench()
+	var bare: float = s.fort.max
+	var i := trap(s, "Stone Wall")
+	ok("a wall that is taken down takes its health with it", s.fort.max > bare and Board.take_down(s, i) and s.back[i] == null and s.fort.max == bare)
+	i = trap(s, "Royal Banner")
+	ok("a Monument can be taken down", Board.take_down(s, i) and s.back[i] == null and s.discard[-1].name == "Royal Banner")
 
 
 # ---------- the start ----------
