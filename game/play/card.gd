@@ -49,6 +49,19 @@ func show_card(next: Dictionary) -> void:
 	queue_redraw()
 
 
+## How far the card has burnt away, from 0 (whole) to 1 (gone).
+func burn(part: float) -> void:
+	if _foil: _foil.visible = part <= 0.0
+	if part <= 0.0:
+		material = null
+		return
+	if material == null:
+		material = ShaderMaterial.new()
+		material.shader = preload("res://play/burn.gdshader")
+	material.set_shader_parameter("burnt", part)
+	material.set_shader_parameter("room", size)
+
+
 func _draw() -> void:
 	var u := size.x / SMALL.x
 	var card: Dictionary = Cards.CARD.get(data.name, {})
@@ -200,6 +213,19 @@ static func words_fit(text: String, u: float) -> Dictionary:
 	return { "size": int(24 * u), "box": WORDS_LOW, "over": true }
 
 
+## The numbers of a card side by side, for a page.
+static func numbers(chips: Array) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 34)
+	for c in chips:
+		var one := HBoxContainer.new()
+		one.add_child(Look.icon(c.icon, 46))
+		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
+		h.add_child(one)
+	return h
+
+
 ## One card's page: the whole cards of `among` to slide through, then the numbers and ranks of the one in front. `cost` gives the cost
 ## of the card at a place, `named` its name, `go` opens the page of another place.
 static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Callable, cost: Callable, tapped: Callable, go: Callable,
@@ -213,15 +239,7 @@ static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Call
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	more.add_child(v)
-	var chips := HBoxContainer.new()
-	chips.alignment = BoxContainer.ALIGNMENT_CENTER
-	chips.add_theme_constant_override("separation", 34)
-	for c in Words.chips(s, name, -1.0, card):
-		var one := HBoxContainer.new()
-		one.add_child(Look.icon(c.icon, 46))
-		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
-		chips.add_child(one)
-	v.add_child(chips)
+	v.add_child(numbers(Words.chips(s, name, -1.0, card)))
 	for l in Imbue.lines(s, card):
 		var says := Look.rich(Words.rules(l[1], 36), 36, Look.GOLD, tapped)
 		v.add_child(Parts.line([Look.icon(l[0], 40), Parts.grow(says)]))

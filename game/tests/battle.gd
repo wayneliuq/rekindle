@@ -712,11 +712,22 @@ func card_moves() -> void:
 	s.hand.append(s.discard.pop_back())
 	m.look(s)
 	ok("a card brought back comes out of the discard pile", play.hand.dealt[s.hand[-1].uid].at.call() == play.hud.counter("pile"))
+	s.ash = []
+	s.hand = [Fx.inst(s, "Kindling")]
+	m.start(s)
+	m.put_down(s.hand[0].uid, Vector2(400, 1000))
+	CardPlay.play(s, 0)
+	ok("a card with one use burns where it was let go", ways.call().is_empty() and m._fires.size() == 1 and m._fires[0].from == Vector2(400, 1000))
+	m._process(CardBurn.BURN * 0.5)
+	ok("the sign of the spent cards counts the card once the ember is there", m._fires.size() == 1 and play.hud.coming.spent == 1)
+	m._process(CardBurn.ALL)
+	ok("and then does", m._fires.is_empty() and play.hud.coming.spent == 0)
 	Prefs.v.calm = true
-	s.hand = [Fx.inst(s, "Undertow")]
+	s.hand = [Fx.inst(s, "Undertow"), Fx.inst(s, "Kindling")]
 	m.start(s)
 	CardPlay.salvage(s, 0)
-	ok("with less motion nothing flies", ways.call().is_empty())
+	CardPlay.play(s, 0)
+	ok("with less motion nothing flies or burns", ways.call().is_empty() and m._fires.is_empty())
 	Prefs.v.calm = calm
 	play.paused = false
 

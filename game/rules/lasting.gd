@@ -66,26 +66,6 @@ static func echoes(s: Dictionary) -> void:
 		Spells.again(s, { "fx": Fx.of(s, it.name) }.merged(it, true), -0.8, it.at)
 
 
-## Fused turrets and Traps cast their spell once a wave, when there is a crowd or a boss to hit (or the last of the wave).
-static func fused_casts(s: Dictionary) -> void:
-	var foes: Array = Lane.live(s)
-	if not foes or not (foes.size() >= 4 or not s.queue or foes.any(func(e): return e.get("boss"))):
-		return
-	var go: Callable = func(on):
-		var cast = Fx.of(s, on.card.name).get("cast")
-		if cast == null or on.get("castW") == s.wave:
-			return
-		on.castW = s.wave
-		Spells.small_cast(s, cast.name, cast.pow * Fx.extra(s, on.card) * Fx.lvl_mult(s, on.lvl), on.uid)
-	for t in s.slots:
-		if t != null and t.get("sowAt") == null:
-			go.call(t)
-	for pair in Lane.forts(s):
-		var f = pair[0]
-		if Fx.trap_on(f):
-			go.call(f)
-
-
 ## Reflex triggers looked for once a tick: an enemy at the walls; a boss or Elite on the road, or N.reflexCrowd enemies.
 static func triggers(s: Dictionary) -> void:
 	if not s.hand:

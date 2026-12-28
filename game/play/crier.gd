@@ -4,7 +4,7 @@ extends Control
 ## `play` is play.gd.
 
 ## What happened -> its sound.
-const NOISE := { "swell": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss",
+const NOISE := { "swell": "perk", "tide": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss",
 	"trap": "trap", "evolve": "perk", "lost": "lost", "eshot": "harpoon" }
 const RISES := ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"]
 

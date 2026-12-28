@@ -87,7 +87,7 @@
  {
   "word": "Fuse",
   "collection": "vaelbrine",
-  "meaning": "Turn two cards from your hand or the map into one fused card in your hand. The fused card costs as much as the more expensive of the two. Each Fuse spell says which cards leave your deck for this siege. The rest goes to your discard pile.",
+  "meaning": "Choose two cards from your hand or the map. Their element and their ◆ together make a new card in your hand. Every total from 0 to 10 always makes the same card. A total above 10 makes that card stronger. Both cards are spent: they are gone until your next siege.",
   "forms": [
    "fused",
    "Fused"

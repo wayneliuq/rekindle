@@ -767,6 +767,66 @@
     "shot": 2,
     "between": true
    }
+  },
+  "Confluence": {
+   "file": "turrets/confluence-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 135.7,
+   "ay": 138.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 28.8,
+   "clips": {
+    "i": {
+     "file": "turrets/confluence-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 135.7,
+     "ay": 138.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/confluence-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 136.7,
+     "ay": 146.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
+  },
+  "The Drowned King": {
+   "file": "turrets/the-drowned-king-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 135.7,
+   "ay": 180.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 37.5,
+   "clips": {
+    "i": {
+     "file": "turrets/the-drowned-king-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 135.7,
+     "ay": 180.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/the-drowned-king-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 146.7,
+     "ay": 183.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   }
  },
  "foes": {
@@ -3845,6 +3905,64 @@
    "ax": 252.0,
    "ay": 185.9,
    "unit": 9.6
+  },
+  "The Undertide": {
+   "file": "props/the-undertide-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 99.8,
+   "ay": 99.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 20.8,
+   "clips": {
+    "i": {
+     "file": "props/the-undertide-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 99.8,
+     "ay": 99.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/the-undertide-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 162.8,
+     "ay": 118.9,
+     "unit": 4.8
+    }
+   },
+   "flat": true
+  },
+  "High Tide Shrine": {
+   "file": "props/high-tide-shrine-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 143.8,
+   "ay": 117.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 24.6,
+   "clips": {
+    "i": {
+     "file": "props/high-tide-shrine-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 143.8,
+     "ay": 117.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/high-tide-shrine-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 155.8,
+     "ay": 151.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
   }
  },
  "standins": []

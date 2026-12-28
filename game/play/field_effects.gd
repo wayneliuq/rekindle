@@ -52,7 +52,7 @@ func happen(ev: Dictionary) -> void:
 		"shot": f.shots.shoot(ev, 0.0)
 		"lob": f.shots.shoot(ev, ev.flight)
 		"eshot": _shot_back(ev)
-		"cast": f.shots.strike(ev, Arms.LANDS.get(ev.name, 4) / Field.FPS)
+		"cast": f.shots.strike(ev, Arms.lands(ev.name))
 		"burst":
 			f.shots.strike(ev, SPRUNG / Field.FPS)
 			var trap = s.back[ev.pad]
@@ -61,7 +61,7 @@ func happen(ev: Dictionary) -> void:
 		"kill": _falls(ev)
 		"spell": if Fx.target_kind(ev.name) == "none" and Aim.spell_aim(s, ev.name) == "map": _everywhere(ev.name)
 		"aim": _comes_down(ev)
-		"swell": marks.append({ "kind": "swell", "t": 0.0, "life": 1.1 })
+		"swell", "tide": marks.append({ "kind": "swell", "t": 0.0, "life": 1.1 })
 		"hero": _hero_does(ev)
 		"falcon":
 			f.hero.hits(ev.id)
@@ -239,7 +239,7 @@ func shake(n: float) -> void:
 func _burst(name: String, at: Vector2, r: Vector2) -> void:
 	var element := Cards.look(name)
 	Sound.play({ "Water": "water-spell", "Fire": "fire-spell", "Earth": "earth-spell", "Frost": "frost-spell" }.get(element, "spell"))
-	var piece := Art.prop("spell:" + name)
+	var piece := Art.prop("spell:" + Arms.SPELL.get(name, name))
 	if piece.has("fps"):
 		if not s.rains.any(func(x): return x.name == name):
 			marks.append({ "kind": "spell", "piece": piece, "at": at, "t": KEG / float(piece.fps) if name == "Slow Match" else 0.0,

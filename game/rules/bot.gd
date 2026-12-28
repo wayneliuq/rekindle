@@ -19,8 +19,10 @@ static func auto_play(s: Dictionary) -> bool:
 	for pad in Evo.waiting(s): Evo.evolve(s, pad, Evo.bot_choice(s, pad))
 	var order: Array = range(s.hand.size())
 	J.sort(order, func(a: int, b: int): return _chain_place(s, s.hand[b]) - _chain_place(s, s.hand[a]))
+	var saving := _saves_up(s)
 	for i in order:
 		var c: Dictionary = s.hand[i]
+		if saving and Piles.cost_of(s, c) > 0.0: continue
 		if not Piles.can_afford(s, c) or (Fx.is_x(c) and s.mana < s.manaMax - 1.0) or _bot_waits(s, c, Fx.of(s, c.name)):
 			continue
 		var kind := Fx.target_kind(c.name)
@@ -29,6 +31,15 @@ static func auto_play(s: Dictionary) -> bool:
 			continue
 		if CardPlay.play(s, i, target):
 			return true
+	return false
+
+
+## Is there a fused card in hand that full mana would pay for, with a place to go? Then the mana waits for it.
+static func _saves_up(s: Dictionary) -> bool:
+	for c in s.hand:
+		if not Fusion.is_result(c.name) or Piles.can_afford(s, c) or Piles.cost_of(s, c) > s.manaMax: continue
+		var kind := Fx.target_kind(c.name)
+		if kind in ["slot", "back", "turret"] and _bot_target(s, c, kind) >= 0.0: return true
 	return false
 
 
@@ -107,9 +118,8 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("field") != null:
 		return early and not s.lasting.any(func(l): return l.name == c.name and l.until > Lane.own_wave(s)) and _wants_field(s, fx.field)
 	if fx.get("fuse") != null:
-		var p = Fusion.auto_parts(s, c, fx)
-		return (p != null and s.hand.size() < s.handMax and Fusion.fuse_worth(s, p[0], p[1]) >= 1.5
-			and s.mana >= maxf(Fx.cost_n(s, p[0].name), Fx.cost_n(s, p[1].name)) - fx.fuse.get("disc", 0.0))
+		var best = Fusion.settle(s, c, fx)
+		return best != null and Fusion.gain(s, best.a, best.b, best) >= 1.0
 	if fx.get("mark") or fx.get("delve"): return Frost.bot_wants(s, fx)
 	if fx.get("reflex"):
 		if s.reflexW != s.wave and s.hand.size() < s.handMax - 1.0: return false
@@ -118,7 +128,7 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("match") != null or fx.get("line") != null:
 		return early or foes.size() >= 4 or big
 	if fx.get("rot"):
-		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("under") and not Fx.is_monument(s, f.card.name) and f.left >= 2.0 and f.left <= fx.rot + 1.0)
+		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not Fx.is_monument(s, f.card.name) and f.left >= 2.0 and f.left <= fx.rot + 1.0)
 	if fx.get("armSooner"):
 		if s.back.any(func(f): return f != null and not Fx.trap_on(f) and Board.arms_in(s, f) > 1.0): return true
 		return foes.size() >= 4 and s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("armed") and _springs(Fx.of(s, f.card.name)))

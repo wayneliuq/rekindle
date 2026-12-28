@@ -47,6 +47,7 @@ static func boot() -> void:
 static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> String:
 	if c:
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
+		if c.get("start"): text += " Starts at level %s." % J.s(c.start)
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
@@ -219,7 +220,7 @@ static func type_line(s: Dictionary, name: String) -> String:
 	var c: Dictionary = Cards.CARD.get(name, {})
 	var rank := rank_of(s, name)
 	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
-	return element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not c.get("fused") else "")
+	return element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
 
 
 static func realm(i: float) -> Dictionary:

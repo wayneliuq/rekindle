@@ -327,7 +327,6 @@ static func places(s: Dictionary) -> Array:
 		if t != null: on_map.append_array(J.cat([[t.card], t.copies, t.equips]))
 	for f in s.back:
 		if f != null: on_map.append_array(J.cat([[f.card], f.copies, f.get("gear", [])]))
-	on_map = on_map.filter(func(c): return c.get("built") != false)
 	return [["In your hand", s.hand], ["On the map", on_map], ["Draw deck", s.deck], ["Discard pile", s.discard]]
 
 

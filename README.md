@@ -39,7 +39,6 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `ranktext.gd` | What a card says at a higher rank |
 | `ledger.gd` | Counts of what happened, for deeds and missions |
 | `map.gd` | Each realm's roads and pads |
-| `fused.gd` | The one rule that makes any two cards one card |
 | `fx.gd` | What a card is and does in this siege |
 | `lane.gd` | The road: who walks where, and what is near what |
 | `reach.gd` | How far things reach, and what equips add up to |
@@ -51,7 +50,7 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `traps.gd` | Traps and Monuments at work |
 | `enemies.gd` | What enemies and bosses do in a step |
 | `aim.gd` | What a spell is aimed at |
-| `fusion.gd` | The Fusion cards at work: which two cards, and where from |
+| `fusion.gd` | Two cards become one: what each counts, and which card their total makes |
 | `spells.gd` | Casting, and every word a spell can have |
 | `lasting.gd` | Spells that wait, rain or repeat |
 | `card_play.gd` | Playing and discarding a card |
