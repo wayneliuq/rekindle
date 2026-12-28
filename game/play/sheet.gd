@@ -4,6 +4,8 @@ extends Control
 
 signal closed
 
+const CALM := 0.4  ## seconds until a button that can't be undone works
+
 var shut := true  ## a tap beside the panel closes it
 var about := ""  ## what the open page is about, where somebody has to know
 var _dim := ColorRect.new()
@@ -12,6 +14,7 @@ var _panel := PanelContainer.new()
 var _box := VBoxContainer.new()
 var _x := Look.fill(Look.button("", close))  ## closes the panel, in its corner
 var _cross := false
+var _other: Button  ## a second button, in the corner across from the X
 var _fan: CardFan  ## the cards of a page that a finger slides through
 var _among := []  ## what those cards are
 var _go := Callable()  ## opens the page of another one of them
@@ -36,13 +39,26 @@ func _ready() -> void:
 	_box.add_theme_constant_override("separation", 26)
 	_box.mouse_filter = MOUSE_FILTER_PASS
 	_panel.add_child(_box)
-	var x := Look.icon("close", 44)
-	x.set_anchors_and_offsets_preset(PRESET_CENTER)
-	_x.add_child(x)
-	_x.size = Vector2(110, 110)
-	_x.custom_minimum_size = _x.size
-	add_child(_x)
+	_in_corner(_x, "close", 44)
 	add_to_group("sheets")
+
+
+func _in_corner(b: Button, icon: String, wide: float) -> void:
+	var i := Look.icon(icon, wide)
+	i.set_anchors_and_offsets_preset(PRESET_CENTER)
+	b.add_child(i)
+	b.size = Vector2(110, 110)
+	b.custom_minimum_size = b.size
+	add_child(b)
+
+
+## A small button in the corner across from the X, for what can't be undone. It works a moment after the page has opened, so that
+## a double tap on the map never presses it.
+func corner(icon: String, press: Callable) -> void:
+	_other = Look.fill(Look.button("", press))
+	_in_corner(_other, icon, 56)
+	_other.mouse_filter = MOUSE_FILTER_IGNORE
+	_other.create_tween().tween_property(_other, "mouse_filter", MOUSE_FILTER_PASS, 0.0).set_delay(CALM)
 
 
 ## Is this the panel in front? What comes later in the tree lies on top.
@@ -59,6 +75,8 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	shut = can_shut
 	about = ""
 	_cross = can_shut and cross
+	if _other: _other.queue_free()
+	_other = null
 	_dim.color = Color(0.02, 0.04, 0.07, dark)
 	var frame: StyleBox = StyleBoxEmpty.new()
 	if not bare: frame = Look.box(Color(Look.PANEL, 0.98), Color.TRANSPARENT, 0, 36, 44)
@@ -96,6 +114,7 @@ func _fit() -> void:
 	_scroll.position = Vector2(side, 200.0 - over + minf(230.0 if fan else INF, (most - h) * 0.5))
 	_x.visible = _cross
 	_x.position = Vector2(size.x - Look.EDGE - _x.size.x - 6.0, _scroll.position.y + (over - 124.0 if fan else 6.0))
+	if _other: _other.position = Vector2(Look.EDGE + 6.0, _x.position.y)
 	if fan:
 		for c in _box.get_children():
 			if c != _fan: c.modulate.a = 1.0 if _fan.front() == _fan.shown else 0.25
