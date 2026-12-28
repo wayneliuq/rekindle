@@ -37,7 +37,7 @@ func move(at: Vector2) -> void:
 	var name: String = play.s.hand[i].name
 	var free := Fx.target_kind(name) == "none" or _finds_its_own(name)
 	var near: Dictionary = { "pad": -1, "site": -1 } if free else play.field.target(at, name)
-	play.field.aim = { "name": name, "card": play.s.hand[i], "pad": near.pad, "site": near.site, "at": at }
+	play.field.aim = { "name": name, "card": Show.ready(play.s, play.s.hand[i]), "pad": near.pad, "site": near.site, "at": at }
 	var over_map: bool = at.y < play.hud.dock_y()
 	if not Prefs.v.calm and Fx.of(play.s, name).get("spent"):  # one use: the card catches fire on its way out of the hand
 		ghost.burn(CardBurn.SMOULDER * clampf((play.hud.dock_y() - at.y) / 260.0, 0.0, 1.0))

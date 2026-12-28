@@ -59,13 +59,17 @@ static func _pay(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 	return paid
 
 
+## What waits for the next card, if that is `c`: a Stoke and a Blaze, each 1 when there is none.
+static func waiting(s: Dictionary, c: Dictionary) -> Dictionary:
+	return { "stoke": Piles.stoke_x(s) if s.stoke > 0.0 else 1.0, "blaze": 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0 }
+
+
 ## The power a card is played with. A Stoked All-in card counts half its mana.
 static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 	var stoked: bool = s.stoke > 0.0
-	var stoke: float = Piles.stoke_x(s) if stoked else 1.0
-	var blaze: float = 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0
-	var pow_ := Spells.play_pow(s, c, stoke, blaze)
-	if stoked: c.stoke = stoke
+	var next := waiting(s, c)
+	var pow_ := Spells.play_pow(s, c, next.stoke * next.blaze)
+	if stoked: c.stoke = next.stoke
 	else: c.erase("stoke")
 	c.x = (paid / 2.0 if stoked else paid) if Fx.is_x(c) else 0.0
 	return pow_
@@ -80,7 +84,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		if fx.k == "spell" and s.eff.firstSpellFree: s.spell0 = true
 	if s.stoke > 0.0:
 		s.stoke = 0.0
-		s.fx.append({ "e": "stoke" })
+		s.fx.append({ "e": "stoke", "x": c.stoke })
 		if s.sk.get("Stoker's Rhythm"): Piles.draw_one(s)
 	if s.blaze > 0.0: s.blaze -= 1.0
 	c.blaze = false
