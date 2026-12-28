@@ -19,6 +19,10 @@ const MANA := { "tallow": 8.0, "brask": 7.0, "garrow": 7.0, "vesper": 5.0, "pell
 const HOLDS := { "tallow": 3.0, "pell": 1.0 }  ## how many enemies a hero stops
 ## Who stands behind a turret on the road; the others stand before it.
 const BEHIND_IT := ["brask", "vesper", "nye", "odile", "dace", "linnet", "edda", "halla"]
+## How far a hero's attack goes. Whoever isn't here reaches as far as Num.N.heroReach.
+const REACH := { "brask": HeroFights.LOB, "dace": HeroFights.LOB, "vesper": HeroFights.TOLL, "edda": Landless.DRUM, "linnet": Landless.FLASK_FAR,
+	"halla": Coldharrow.CHIP_FAR, "wren": INF }
+const AROUND := ["tallow", "vesper", "nye", "edda"]  ## who hits all around: Pierce makes their attack go further
 const LATER := ["odile", "marl", "dace", "linnet", "wren", "edda", "halla"]  ## who fights by landless.gd
 
 const PURSE := 6.0  ## the most mana a hero saves up
@@ -30,6 +34,8 @@ const AWAY := 14.0  ## how much road Brask keeps between himself and the next en
 const BEHIND := 9.0  ## and how far he stays behind the first turret or Trap
 const STILL := 0.45  ## seconds a hero stands still after a hit
 const STEP := 5.0  ## how far from the middle of a turret on the road a hero stands, so that both are seen
+const FAR_OFF := 85.0  ## an enemy with more road than this before it has just come into sight
+const LULL := 3.0  ## seconds without an enemy before a hero walks back to their post
 const WIDER := 3.0  ## Pierce, for a hero who hits all around
 
 ## What a spell does to your hand, deck or mana: no hero can do that for you.
@@ -68,14 +74,21 @@ static func beside(s: Dictionary, path: float, left: float, side := -1.0 if BEHI
 	return left
 
 
-static func goal(s: Dictionary, foes: Array) -> Dictionary:
+## The enemies a hero walks for. One that has just come into sight on another road doesn't count yet: many fall right there, and the hero
+## would run from one road to the other for each of them.
+static func minded(s: Dictionary, foes: Array) -> Array:
+	return foes.filter(func(e): return e.y < FAR_OFF or e.get("path", 0.0) == way(s))
+
+
+static func goal(s: Dictionary, all: Array) -> Dictionary:
+	var foes := minded(s, all)
 	var post := { "path": way(s), "at": POST[s.heroId] }
 	if resting(s): return post
 	if s.hero.get("order"): return s.hero.order
 	if s.heroId == "nye" and s.hero.get("hedge"): return { "path": s.hero.hedge.path, "at": maxf(3.0, s.hero.hedge.at - 4.0) }
 	if s.heroId == "garrow": return HeroFights.garrow_goal(s, foes)
 	if LATER.has(s.heroId): return Landless.goal(s, foes)
-	if foes.is_empty(): return post
+	if foes.is_empty(): return waits(s)
 	var next := closest(foes)
 	if s.heroId == "nye": return { "path": next.get("path", 0.0), "at": beside(s, next.get("path", 0.0), clampf(front(s) + 6.0, 20.0, LIMIT)) }
 	if s.heroId == "vesper": return HeroFights.vesper_goal(s, foes, next)
@@ -92,6 +105,16 @@ static func goal(s: Dictionary, foes: Array) -> Dictionary:
 	var l: float = post.at
 	while l < top and RealmMap.gap(big, point(s, path, l), Num.N.laneWidth) > HeroFights.LOB * 0.9: l += 1.0
 	return { "path": path, "at": minf(l, top) }
+
+
+## Where a hero waits while there is no enemy to be seen: where they are, and at their post once the wave is over and no other follows it.
+## Else a castle that defeats each enemy as it comes would have them turn around after every one.
+static func waits(s: Dictionary) -> Dictionary:
+	return { "path": way(s), "at": POST[s.heroId] if Lane.field_clear(s) and s.hero.get("lull", 0.0) >= LULL else at(s) }
+
+
+static func reach(s: Dictionary, g: Dictionary) -> float:
+	return REACH.get(s.heroId, Num.N.heroReach) + (g.reach * WIDER if AROUND.has(s.heroId) else 0.0)
 
 
 ## A hero hits one enemy: damage, then the statuses of the equips.
@@ -111,20 +134,21 @@ static func power(s: Dictionary, e: Dictionary) -> float:
 	return s.eff.heroDmg * (1.45 if hook else 1.0)
 
 
-## The enemies this close to a hero who is ready to attack, and the time to the next attack begins. None: it isn't time yet, or nobody is near.
-static func strike(s: Dictionary, foes: Array, reach: float) -> Array:
+## The enemies within reach of a hero who is ready to attack, and the time to the next attack begins. None: it isn't time yet, or nobody is near.
+static func strike(s: Dictionary, foes: Array, g: Dictionary) -> Array:
 	var h: Dictionary = s.hero
 	if h.swing < every(s.heroId): return []
-	var near := foes.filter(func(e): return not e.dead and Lane.near(s, e, reach))
+	var far := reach(s, g)
+	var near := foes.filter(func(e): return not e.dead and Lane.near(s, e, far))
 	if near.is_empty(): return []
 	h.swing = 0.0
 	h.sweeps += 1.0
 	return near
 
 
-## An attack that hits everyone this close, and gives them these statuses.
-static func sweep(s: Dictionary, foes: Array, reach: float, g: Dictionary, on := {}) -> void:
-	var near := strike(s, foes, reach + g.reach * WIDER)
+## An attack that hits everyone within reach, and gives them these statuses.
+static func sweep(s: Dictionary, foes: Array, g: Dictionary, on := {}) -> void:
+	var near := strike(s, foes, g)
 	if near.is_empty(): return
 	s.fx.append({ "e": "hero", "what": "sweep", "id": near[0].id })
 	swung(s, near, g)
@@ -359,6 +383,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		s.fx.append({ "e": "hero", "what": "tired" })
 		return
 	var foes := Lane.live(s)
+	h.lull = 0.0 if foes else h.get("lull", 0.0) + dt
 	if h.swing >= STILL: _walk(s, goal(s, foes), SPEED[s.heroId] * dt)
 	var g := gear(s)
 	h.swing += dt * g.rate
