@@ -41,6 +41,46 @@ func through(o: Node, taps: String, by_swipe := true) -> Dictionary:
 	return { "time": time, "flashes": most }
 
 
+## The large card has turned and waits for a tap: it lies still enough to read, and only floats. How far it leans, and its fastest move in a second.
+func floats(o: Node, seconds: float) -> Dictionary:
+	var out := { "leans": 0.0, "moves": 0.0, "turns": 0.0 }
+	var at: Vector2 = o._now.global_position
+	var yaw: float = o._now.yaw
+	var clock: float = o._clock
+	while o._clock < clock + seconds:
+		var was: float = o._clock
+		await process_frame
+		var dt: float = o._clock - was
+		out.leans = maxf(out.leans, absf(o._now.rotation))
+		out.moves = maxf(out.moves, o._now.global_position.distance_to(at) / dt)
+		out.turns = maxf(out.turns, absf(angle_difference(yaw, o._now.yaw)) / dt)
+		at = o._now.global_position
+		yaw = o._now.yaw
+	return out
+
+
+## Every card that waits to be read holds still, whether it came at its own pace or was hurried.
+func readable(hurried: bool) -> void:
+	var how := "hurried" if hurried else "at its own pace"
+	d.meta.dry["firebreak"] = 99.0  # this pack has a Rare
+	var o: Node = await buy(1)
+	var seen := 0
+	while not gone():
+		if o.phase == "tear": o._tear_rest()
+		elif o.phase == "wait" and o._now and o._said:
+			await wait(16)  # what is left of the burst dies away
+			var f := await floats(o, 2.0)
+			var rare: bool = o._cards.any(func(x): return x.get("large") == o._now and x.rarity == "Rare")
+			ok("a %s, %s, can be read: it leans %.3f and moves %.0f a second" % ["Rare" if rare else "card", how, f.leans, f.moves],
+				f.leans < 0.001 and f.moves < 30.0 and f.turns < 0.15)
+			if rare: seen += 1
+			o._go()
+		elif o.phase == "wait": o._go()
+		elif hurried: o._hurry()
+		await process_frame
+	ok("a Rare was among them", seen > 0)
+
+
 func done() -> bool:
 	return button("Done", c.foot) != null
 
@@ -103,6 +143,9 @@ func go() -> void:
 		r = await through(o, "mad")
 		ok("%d: with tap after tap it takes %.1f s with %d Rares and flashes %d times a second" % [n, r.time, rares, r.flashes],
 			gone() and done() and r.time < most * 0.7 and r.flashes <= FLASHES)
+
+	await readable(false)
+	await readable(true)
 
 	var skipped := 0
 	var stayed := []
