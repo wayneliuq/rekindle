@@ -78,7 +78,7 @@ func eat(ev: Dictionary) -> void:
 	if ev.e in ["swell", "blaze", "harvest", "snap", "spend"]: play.hud.glow("aff")
 	match ev.e:
 		"say": flash(ev.title, ev.text)
-		"trap": flash(ev.name, _lasts(J.nn(J.g(J.at(play.s.back, ev.pad), "left"), 1.0)))
+		"trap": if not Epic.is_epic(ev.name): flash(ev.name, _lasts(J.nn(J.g(J.at(play.s.back, ev.pad), "left"), 1.0)))
 		"swell": flash(Words.PERKS.Water.name + "!", "Every card in your hand costs 1 less")
 		"blaze": _perk(Words.PERKS.Fire.name + "!", Words.PERKS.Fire)
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
