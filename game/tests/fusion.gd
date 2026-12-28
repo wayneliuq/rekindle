@@ -22,6 +22,7 @@ func go() -> void:
 	monuments()
 	showpieces()
 	saving()
+	deeds()
 
 
 func lists() -> void:
@@ -351,3 +352,32 @@ func saving() -> void:
 	s.mana = Piles.cost_of(s, s.hand[1])
 	Bot.think(s)
 	ok("it does not wait for one that full mana can't pay for (%s cards left)" % s.hand.size(), Piles.cost_of(s, s.hand[0]) > s.manaMax and s.hand.size() == 1)
+
+
+## Each fused card has a deed that counts how often it was made. The rarer its total, the more it pays.
+func deeds() -> void:
+	var d := Dynasty.new_dynasty()
+	var pay := []
+	for el in LISTS:
+		for i in 7:
+			var x: Dictionary = Deeds.DEED["fuse:" + Fusion.count_key(LISTS[el][i])]
+			ok("%s has a deed with rising tiers" % x.name, x.name == LISTS[el][i] and x.tiers == [1.0, 5.0, 25.0, 100.0] and x.reward.size() == 4)
+			if el == "Water": pay.append(x.reward.map(func(r): return r.shards))
+	for k in 4:
+		var p := pay.map(func(r): return r[k])
+		ok("tier %d: 0 and 10 pay most, then 1 and 9, 2-3 and 7-8, 4-6 %s" % [k + 1, p],
+			p[0] == p[6] and p[0] > p[1] and p[1] == p[5] and p[1] > p[2] and p[2] == p[4] and p[2] > p[3])
+	var s := _with("Fusion", ["Undertow", "Spray Tower"])
+	_fuse(s)
+	var x: Dictionary = Deeds.DEED["fuse:Water:4"]
+	ok("a fusion counts for the deed of its card and for all fusions", Deeds.deed_value(d, x, s) == 1.0 and Deeds.deed_value(d, Deeds.DEED.fuse, s) == 1.0)
+	ok("and for no other card", LISTS.Water.all(func(n): return n == x.name or Deeds.deed_value(d, Deeds.DEED["fuse:" + Fusion.count_key(n)], s) == 0.0))
+	ok("its first tier is done", Deeds.check_deeds(d, s).has("fuse:Water:4#1") and Deeds.claim_deed(d, "fuse:Water:4#1").shards == 2.0)
+	ok("the text: %s" % Deeds.deed_text(x, 1.0), Deeds.deed_text(x, 1.0) == "Fuse 1 pair of Water cards that total 4–6 ◆.")
+	ok("later: %s" % Deeds.deed_text(x, 2.0), Deeds.deed_text(x, 2.0) == "Fuse 5 pairs of Water cards that total 4–6 ◆.")
+	for el in Deeds.FUSE_REALM:
+		var y: Dictionary = Deeds.DEED["fuse:%s:0" % el]
+		d.meta.realms = Deeds.FUSE_REALM[el] - 1.0
+		ok("%s deeds wait for the realm of %s cards" % [el, el], not Deeds.deed_visible(d, y))
+		d.meta.realms += 1.0
+		ok("and show with it", Deeds.deed_visible(d, y))
