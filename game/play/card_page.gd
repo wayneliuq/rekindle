@@ -9,18 +9,23 @@ static func show(play: Control, name: String, uid: float, among: Array) -> void:
 	var this: Variant = name
 	if held: this = uid
 	var all := J.once(among) if among.has(this) else [this]
-	var card := func(at: int) -> Dictionary: return s.hand[play._index(all[at])] if held else {}
+	var card := func(at: int) -> Dictionary: return _held(s, s.hand[play._index(all[at])]) if held else {}
 	var named := func(at: int) -> String: return card.call(at).name if held else all[at]
 	var cost := func(at: int) -> String: return Hand.cost(s, card.call(at)) if held else J.s(Cards.CARD[all[at]].cost)
 	var turn := func(to: int) -> void: show(play, named.call(to), all[to] if held else -1.0, all)
 	sheet.page(true, true, 0.8)
 	CardFace.page(sheet, s, all, all.find(this), named, cost, play.keyword, turn, card)
 	var own: Dictionary = card.call(all.find(this))
-	sheet.tags(Words.spoiled(s, name, own), play.keyword)
+	sheet.tags(Words.spoiled(s, name, own) + Raised.why(s, own), play.keyword)
 	if not held: return
 	if not Piles.can_afford(s, own):
 		sheet.say("Not enough mana: this card costs %s %s" % [Hand.cost(s, own), Words.icons("◆", 38)], 38, Look.CORAL)
 	sheet.act(Look.deal(["Discard for +" + J.s(CardPlay.salvage_mana(s)), "@mana"], _discard.bind(play, uid)))
+
+
+## A card of the hand as playing it now would have it, with how its cost is drawn.
+static func _held(s: Dictionary, c: Dictionary) -> Dictionary:
+	return Show.ready(s, c).merged({ "look": Hand.cost_look(s, c) })
 
 
 static func _discard(play: Control, uid: float) -> void:

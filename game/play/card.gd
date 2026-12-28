@@ -7,9 +7,10 @@ const WORDS := Rect2(160, 984, 652, 150)  ## where a whole card's rules text may
 const WORDS_LOW := Rect2(212, 984, 548, 204)
 const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything on a whole card is placed on it
 
-var data := {}  ## name, cost, look (cheap, dear or ""), chips, poor, wait, mark
+var data := {}  ## name, cost, look (cheap, dear, hot or ""), chips, poor, wait, mark
 var _sig := ""
 var _foil: Foil
+var _flames: Flames
 static var _picture := RegEx.create_from_string("\\[img[^\\]]*\\][^\\[]*\\[/img\\]")
 static var _tag := RegEx.create_from_string("\\[[^\\]]*\\]")
 
@@ -46,12 +47,18 @@ func show_card(next: Dictionary) -> void:
 		if _foil: add_child(_foil)
 	data = next
 	if _foil: _foil.under(next.get("poor", false), 0.68 if next.get("wait") else 9.0)
+	var hot: bool = next.get("look") == "hot" or next.chips.any(func(c): return c.get("up") == "hot")
+	if hot and _flames == null:
+		_flames = Flames.new()
+		add_child(_flames)
+	if _flames: _flames.visible = hot
 	queue_redraw()
 
 
 ## How far the card has burnt away, from 0 (whole) to 1 (gone).
 func burn(part: float) -> void:
 	if _foil: _foil.visible = part <= 0.0
+	if _flames: _flames.modulate.a = 1.0 if part <= 0.0 else 0.0
 	if part <= 0.0:
 		material = null
 		return
@@ -74,18 +81,23 @@ func _draw() -> void:
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	draw_texture_rect(Art.card(data.name), Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
+	if _flames: _flames.clear(shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
 	_chips(Vector2(12, 314) * u, u, shade)
 	# the cost gem and the element, cut from the card frame, both where a card stays in sight when others lie on it
-	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade)
+	var look: String = data.get("look", "")
+	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade * (Raised.GEM if look == "hot" else Color.WHITE))
+	if look == "hot": _flames.gem(Vector2(29, 30) * u, 100 * u)
 	if card.get("element", "Neutral") != "Neutral": Art.element_sign(self, card.element, Vector2(29, 100) * u, 56 * u, shade)
-	var color := Color("2a1706")
-	if data.get("look") == "cheap": color = Color("07564a")
-	elif data.get("look") == "dear": color = Color("9c1d0c")
-	_center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), color)
+	if look == "hot": _center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), Raised.COST, int(14 * u))
+	_center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), cost_color(look))
 	if data.get("wait"):
 		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(226, 40) * u))
 		_center(Look.text, data.wait, Vector2(125, 192) * u, int(26 * u), Look.PAPER)
+
+
+static func cost_color(look: String) -> Color:
+	return { "cheap": Color("07564a"), "dear": Raised.COST, "hot": Raised.HOT }.get(look, Color("2a1706"))
 
 
 func _name(r: Rect2, u: float, shade: Color) -> void:
@@ -113,9 +125,12 @@ func _chips(at: Vector2, u: float, shade: Color) -> void:
 	for c in list:
 		var tw := Look.bold.get_string_size(c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * fit)).x
 		var r := Rect2(x, at.y - 19 * u, 34 * u * fit + tw + 8 * u * fit, 38 * u)
-		draw_style_box(Look.flat(c.c * shade, Color.TRANSPARENT, 0, int(8 * u)), r)
+		var up: String = c.get("up", "")
+		draw_style_box(Look.flat((Raised.EMBER if up == "hot" else c.c) * shade, Color.TRANSPARENT, 0, int(8 * u)), r)
+		if up == "hot": _flames.chip(r)
 		draw_texture_rect(Art.icon(c.icon), Rect2(x + 3 * u * fit, at.y - 14 * u * fit, 28 * u * fit, 28 * u * fit), false, shade)
-		draw_string(Look.bold, Vector2(x + 33 * u * fit, at.y + 10 * u * fit), c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * fit), Color.WHITE * shade)
+		draw_string(Look.bold, Vector2(x + 33 * u * fit, at.y + 10 * u * fit), c.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * fit),
+			{ "hot": Raised.HOT, "up": Raised.COLOR }.get(up, Color.WHITE) * shade)
 		x += r.size.x + 5 * u * fit
 
 
@@ -126,8 +141,9 @@ func _left(words: String, at: Vector2, fs: int, color: Color, most: float) -> vo
 	draw_string(Look.bold, at + Vector2(0, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
-func _center(font: Font, words: String, at: Vector2, fs: int, color: Color) -> void:
+func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, rim := 0) -> void:
 	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if rim: draw_string_outline(font, at + Vector2(-w * 0.5, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, rim, color)
 	draw_string(font, at + Vector2(-w * 0.5, fs * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
@@ -175,7 +191,15 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		root.add_child(l)
-	put.call(Look.label(cost, int(118 * u), Color("2a1706"), Look.bold), Rect2(30, 60, 200, 140))
+	var price := Look.label(cost, int(118 * u), cost_color(own.get("look", "")), Look.bold)
+	if own.get("look") == "hot":
+		price.add_theme_constant_override("outline_size", int(30 * u))
+		price.add_theme_color_override("font_outline_color", Raised.COST)
+		var flames := Flames.new()
+		root.add_child(flames)
+		flames.clear()
+		flames.gem(Vector2(130, 138) * u, 292 * u, true)
+	put.call(price, Rect2(30, 60, 200, 140))
 	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
 	var line := Words.type_line(s, name)
 	var color: Color = Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE)
@@ -221,7 +245,7 @@ static func numbers(chips: Array) -> HBoxContainer:
 	for c in chips:
 		var one := HBoxContainer.new()
 		one.add_child(Look.icon(c.icon, 46))
-		one.add_child(Look.label(c.t, 44, Look.PAPER, Look.bold))
+		one.add_child(Look.label(c.t, 44, Raised.COLOR if c.get("up") else Look.PAPER, Look.bold))
 		h.add_child(one)
 	return h
 
