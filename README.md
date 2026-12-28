@@ -74,6 +74,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `landless.gd` | How the heroes from no realm fight |
 | `omens.gd` | All that an Omen does during a siege |
 | `spoils.gd` | Picks and Relics during a siege |
+| `coming.gd` | What is going to happen by itself, and when: for the row over the castle wall |
 | `imbue.gd` | Relics fused and cards imbued for skipped waves |
 
 The castle between sieges.

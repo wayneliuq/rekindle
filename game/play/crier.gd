@@ -114,7 +114,7 @@ func _hero(ev: Dictionary) -> void:
 
 
 # ---------------- news ----------------
-## One short line at a time, over the fortress wall.
+## One short line at a time, over the row on the fortress wall.
 func report(icon: String, words: String) -> void:
 	_news.append([icon, words])
 
@@ -131,7 +131,7 @@ func _tell_news(real: float) -> void:
 	Look.clear(news)
 	news.add_child(Parts.line([Look.icon(n[0], 46), Look.label(n[1], 38, Look.PAPER, Look.bold)]))
 	news.size = Vector2.ZERO
-	news.position = Vector2((size.x - news.get_combined_minimum_size().x) * 0.5, play.hud.dock_y() - 130.0)
+	news.position = Vector2((size.x - news.get_combined_minimum_size().x) * 0.5, play.hud.row.top() - 100.0)
 	var tw := create_tween()
 	tw.tween_property(news, "modulate:a", 1.0, 0.2)
 	tw.tween_interval(2.2)

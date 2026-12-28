@@ -22,6 +22,7 @@ var _next := []  ## the next waves, in words
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
 var _time := 0.0
+var row := ComingRow.new(self)  ## what is coming, on the castle wall
 var _pale := 0.0  ## the share of the wall's health still drawn pale after a hit
 var _stay := 0.0
 var _boss := 0.0  ## how far the boss's bar has filled since the boss came
@@ -46,6 +47,7 @@ func refresh() -> void:
 	_xp = Dynasty.level_preview(d, d.xp + (0.0 if view.over else s.xp))
 	_goals = d.missions.daily.map(func(m): return Missions.have(d, m, s) / Missions.MISSION[m.id].n if m else 0.0) if Missions.is_open(d) else []
 	_next = _next_waves()
+	row.look(s)
 	queue_redraw()
 
 
@@ -53,6 +55,7 @@ func _process(dt: float) -> void:
 	_time += dt
 	if s.is_empty() or not is_visible_in_tree(): return
 	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
+	row.tick(dt)
 	_glides(dt)
 	_done = lerpf(_done, Lane.road_done(s), minf(1.0, dt * 8.0))
 	queue_redraw()
@@ -154,6 +157,7 @@ func _draw() -> void:
 	_zones.clear()
 	_top()
 	_side()
+	row.draw()
 	_dock()
 	_draw_motes()
 
@@ -210,7 +214,7 @@ func _missions(at: Vector2) -> void:
 	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "missions")
 
 
-## Speed, autoplay and pause, over the sea where nothing happens. The Omen, powers to use and spells that last sit on the other side.
+## Speed, autoplay and pause, over the sea where nothing happens. The Omen and powers to use sit on the other side.
 func _side() -> void:
 	var x := size.x - 118.0
 	var y := 640.0
@@ -246,9 +250,6 @@ func _side() -> void:
 	if s.lines.has("Second Sight") and s.deck:
 		var next := Piles.peek(s, SIGHT)
 		_tile(y, next[0].name, Look.GOLD, "cards", str(next.size()), "sight")
-		y += 116.0
-	for l in s.lasting:
-		_tile(y, l.name, Look.SEA, "timer", J.s(Lane.waves_left(s, l)), "lasting:" + l.name)
 		y += 116.0
 
 
@@ -440,7 +441,7 @@ func _call(r: Rect2) -> void:
 		box = Look.box(Look.PANEL, Color(Look.BRONZE, 0.4), 4, 26)
 	elif c.pulse: box.shadow_size = int(20 + 14 * sin(_time * 4.0))
 	draw_style_box(box, r)
-	if s.wave > 0.0 and not view.over and not Lane.field_clear(s): _border(r, _done)
+	if s.wave > 0.0 and not view.over and not Lane.field_clear(s): border(r, _done, Look.SEA, 12.0, 26.0)
 	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" or c.early else Color("2a1a08"))
 	var fs := 68
 	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2
@@ -448,18 +449,17 @@ func _call(r: Rect2) -> void:
 	if not off or c.get("soon"): _put(r, "call")
 
 
-## The border of the call button fills clockwise from the top as the waves on the road are beaten.
-func _border(r: Rect2, part: float) -> void:
-	const WIDE := 12.0
-	var in_ := r.grow(-WIDE * 0.5)
-	var round_ := 26.0 - WIDE * 0.5
+## The border of the call button fills clockwise from the top as the waves on the road are beaten, that of a tile on the wall with time.
+func border(r: Rect2, part: float, color: Color, wide: float, corner: float) -> void:
+	var in_ := r.grow(-wide * 0.5)
+	var round_ := corner - wide * 0.5
 	var line := PackedVector2Array([Vector2(in_.get_center().x, in_.position.y)])
 	var corners := [Vector2(in_.end.x - round_, in_.position.y + round_), in_.end - Vector2(round_, round_),
 		Vector2(in_.position.x + round_, in_.end.y - round_), in_.position + Vector2(round_, round_)]
 	for i in 4:
 		for k in 9: line.append(corners[i] + Vector2.from_angle(-PI / 2 + PI / 2 * (i + k / 8.0)) * round_)
 	line.append(line[0])
-	draw_polyline(line, Look.INK, WIDE, true)
+	draw_polyline(line, Look.INK, wide, true)
 	var long := 0.0
 	for i in line.size() - 1: long += line[i].distance_to(line[i + 1])
 	var left := long * part
@@ -471,4 +471,4 @@ func _border(r: Rect2, part: float) -> void:
 		done.append(line[i].lerp(line[i + 1], minf(1.0, left / step)))
 		left -= step
 		if left <= 0.0: break
-	draw_polyline(done, Look.SEA, WIDE, true)
+	draw_polyline(done, color, wide, true)

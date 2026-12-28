@@ -554,7 +554,7 @@ func _on_hud(what: String) -> void:
 		"aff":
 			if Frost.can_hold(s): s.hold = not s.get("hold")
 			_explain_counter(what)
-		"lasting": _show_card(arg, -1.0, s.lasting.map(func(l): return l.name))
+		"soon": ComingPage.tap(self, hud.row.tile(what.trim_prefix("soon:")))
 		_: _explain_counter(what)
 	refresh()
 
