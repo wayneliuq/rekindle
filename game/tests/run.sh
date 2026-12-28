@@ -9,7 +9,7 @@ shift $((OPTIND - 1))
 export GODOT=${GODOT:-$HOME/godot/godot} most logs=${LOGS:-/tmp/rekindle-tests}
 mkdir -p "$logs"
 [ $# = 0 ] && [ $broken ] && set -- wrong error script stops hangs empty
-[ $# = 0 ] && [ -z $broken ] && set -- taps.gd decks.gd packs.gd guide.gd pace.gd store.gd cloud.gd tester.gd menus.gd powers.gd questions.gd saves.gd battle.gd coming_row.gd pictures.gd "soak.gd -- 60000 1" "soak.gd -- 60000 2" \
+[ $# = 0 ] && [ -z $broken ] && set -- taps.gd feel.gd decks.gd packs.gd guide.gd pace.gd store.gd cloud.gd tester.gd menus.gd powers.gd questions.gd saves.gd battle.gd coming_row.gd pictures.gd "soak.gd -- 60000 1" "soak.gd -- 60000 2" \
   words.gd battle_rules.gd coming.gd siege.gd burn.gd evolve.gd frost.gd fusion.gd imbue.gd missions.gd powerhouses.gd shown.gd play.gd promises.gd "omens.gd -- cases" "omens.gd -- castles 0 1" maths.gd career.gd
 one() {
   read -ra words <<< "$1"

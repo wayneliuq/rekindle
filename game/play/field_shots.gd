@@ -146,11 +146,11 @@ func _fly(x: Dictionary, dt: float) -> void:
 	x.p = _path(x, minf(1.0, x.t / x.life))
 	if x.kind == "water" and dt > 0.0 and not x.get("twin"):
 		var dir: Vector2 = (_path(x, minf(1.0, x.t / x.life + 0.05)) - x.p).normalized()
-		for i in (7 if x.get("big") else 4): f.drops.drop(x.p + Drops.about(1.6, 1.6), dir * randf_range(30, 90), randf_range(0.1, 0.26),
-			randf_range(1.0, 2.4 if x.get("big") else 1.8), 60.0, 2.6)
+		for i in Drops.many(420.0 if x.get("big") else 240.0, dt): f.drops.drop(x.p + Drops.about(1.6, 1.6), dir * randf_range(30, 90),
+			randf_range(0.1, 0.26), randf_range(1.0, 2.4 if x.get("big") else 1.8), 60.0, 2.6)
 	if x.kind in ["ember", "slag"] and dt > 0.0:
-		for i in 2: f.drops.drop(x.p + Drops.about(1, 1), Vector2(randf_range(-10, 10), randf_range(-18, 4)), randf_range(0.15, 0.35), randf_range(0.8, 1.7),
-			0.0, 1.0, Drops.FIRE)
+		for i in Drops.many(120.0, dt): f.drops.drop(x.p + Drops.about(1, 1), Vector2(randf_range(-10, 10), randf_range(-18, 4)),
+			randf_range(0.15, 0.35), randf_range(0.8, 1.7), 0.0, 1.0, Drops.FIRE)
 	if x.t < x.life: return
 	_shows_hit(x)
 	if x.has("cargo"): _land(x)
@@ -159,6 +159,9 @@ func _fly(x: Dictionary, dt: float) -> void:
 ## The shot is there: it does what it does, and goes on if there is more in its way.
 func _land(x: Dictionary) -> void:
 	var cargo: Array = x.cargo
+	for ev in cargo:  # which way the blow throws them
+		var hit = f.foes.seen.get(ev.get("id"))
+		if hit and x.kind != "blow": hit.blow = (x.to - x.from).normalized()
 	if x.stops:
 		var stop: Dictionary = x.stops.pop_front()
 		var m = f.foes.seen.get(stop.id)

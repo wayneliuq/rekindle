@@ -4,6 +4,7 @@ extends Control
 
 signal closed
 
+const RISE := 70.0
 const CALM := 0.4  ## seconds until a button that can't be undone works
 
 var shut := true  ## a tap beside the panel closes it
@@ -21,6 +22,8 @@ var _go := Callable()  ## opens the page of another one of them
 var _from := Vector2.INF
 var _last := Vector2.ZERO
 var _sliding := false
+var _rise := 0.0  ## how far below its place the page still is
+var _deaf := 0.0  ## seconds in which the page doesn't take a finger yet
 var _moved := false  ## the page changes because the cards were slid, not because the card did
 
 
@@ -84,6 +87,7 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	if not visible:
 		visible = true
 		modulate.a = 0.0
+		_rise = 0.0 if Prefs.v.calm else RISE
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.12)
 	_scroll.scroll_vertical = 0
 	_fit.call_deferred()
@@ -99,7 +103,14 @@ func scroll_to(y: int) -> void:
 	_scroll.set_deferred("scroll_vertical", y)
 
 
-func _process(_dt: float) -> void:
+## The page opened by itself: a finger that comes down in the next moment was meant for what was there before.
+func wait_for_eyes() -> void:
+	_deaf = 0.2
+
+
+func _process(dt: float) -> void:
+	_deaf = maxf(0.0, _deaf - dt)
+	_rise *= exp(-dt * 18.0)
 	if visible: _fit()
 
 
@@ -111,7 +122,7 @@ func _fit() -> void:
 	var most := size.y - 330.0 + over
 	var h := minf(_panel.get_combined_minimum_size().y, most)
 	_scroll.size = Vector2(w, h)
-	_scroll.position = Vector2(side, 200.0 - over + minf(230.0 if fan else INF, (most - h) * 0.5))
+	_scroll.position = Vector2(side, 200.0 - over + minf(230.0 if fan else INF, (most - h) * 0.5) + _rise)
 	_x.visible = _cross
 	_x.position = Vector2(size.x - Look.EDGE - _x.size.x - 6.0, _scroll.position.y + (over - 124.0 if fan else 6.0))
 	if _other: _other.position = Vector2(Look.EDGE + 6.0, _x.position.y)
@@ -145,6 +156,7 @@ func _drop_fan(always := false) -> void:
 
 ## A finger that moves to the side slides the cards; a tap on one beside the front card brings it to the front.
 func _input(ev: InputEvent) -> void:
+	if _deaf > 0.0 and visible and ev is InputEventMouseButton and ev.pressed: return get_viewport().set_input_as_handled()
 	if _fan == null or not _fan.is_inside_tree() or not is_visible_in_tree() or not _in_front(): return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed:
@@ -177,10 +189,29 @@ func close() -> void:
 	_sliding = false
 	about = ""
 	if not visible: return
+	if not Prefs.v.calm: _drops_away()
 	visible = false
 	_drop_fan(true)
 	Look.clear(_box)
 	closed.emit()
+
+
+## What was on the page sinks and fades, while the battle already goes on. Nobody can touch it.
+func _drops_away() -> void:
+	var gone := Control.new()
+	gone.name = "Leaving"
+	gone.z_index = z_index
+	gone.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	var plate := Panel.new()
+	plate.add_theme_stylebox_override("panel", _panel.get_theme_stylebox("panel"))
+	plate.position = _scroll.position
+	plate.size = _scroll.size
+	gone.add_child(plate)
+	add_sibling(gone)
+	var t := gone.create_tween().set_parallel()
+	t.tween_property(gone, "position:y", RISE, 0.12).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_property(gone, "modulate:a", 0.0, 0.12)
+	t.chain().tween_callback(gone.queue_free)
 
 
 # ---------------- pieces a page is built from ----------------

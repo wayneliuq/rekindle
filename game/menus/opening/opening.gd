@@ -60,7 +60,11 @@ static func open(castle: Castle, id: String, tint: Color, drawn: Array) -> void:
 
 static func shut(castle: Castle) -> void:
 	var o := castle.get_node_or_null("PackOpening")
-	if o: o.free()
+	if o == null: return
+	o.name = "Shut"
+	o.phase = "over"
+	o.visible = false
+	o.queue_free()  # not at once: this can be called in the middle of the frame its own _wait() goes on in
 
 
 ## The drawn cards by rarity, the finest first; new ones before copies.

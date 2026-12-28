@@ -26,6 +26,9 @@ var sheet := Sheet.new()
 var pill := PanelContainer.new()
 var _word := Look.label("Test", 34, Look.PAPER, Look.bold)
 var _held := false
+var _speed := false  ## the button shows how fast the game runs
+var _slowest := 0.0  ## the longest frame since the last reading, in seconds
+var _next := 0.0
 
 
 func _ready() -> void:
@@ -79,6 +82,23 @@ func _input(ev: InputEvent) -> void:
 	if ev.pressed: return
 	_held = false
 	if over: open()
+
+
+## How many frames a second, and how long the slowest of the last half second took.
+func _process(dt: float) -> void:
+	if not _speed: return
+	_slowest = maxf(_slowest, dt)
+	_next -= dt
+	if _next > 0.0: return
+	_word.text = "%d fps, %d ms" % [roundi(Engine.get_frames_per_second()), ceili(_slowest * 1000.0)]
+	_slowest = 0.0
+	_next = 0.5
+
+
+func _show_speed() -> void:
+	_speed = not _speed
+	_word.text = "Test"
+	pill.reset_size.call_deferred()
 
 
 # ---------------- the two castles ----------------
@@ -167,6 +187,7 @@ func _tools() -> void:
 		safe = not safe
 		s.cantFall = safe
 		_keep())))
+	sheet.add(Parts.switch_("Show the speed", _speed, _then(_show_speed)))
 	sheet.add(Parts.switch_("Full game", Dynasty.full, _then(func():
 		_full(not Dynasty.full)
 		play.gate())))

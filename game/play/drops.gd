@@ -2,13 +2,14 @@ class_name Drops
 extends MultiMeshInstance2D
 ## Drops and clouds of water, fire, earth or snow, drawn together in one call.
 
-enum { WATER, FIRE, EARTH, SNOW }  ## what they are made of
+enum { WATER, FIRE, EARTH, SNOW, STONE }  ## what they are made of
 const MAX := 1400
 var _p: Array[PackedFloat32Array] = []  ## each: x, y, vx, vy, left, life, size, grow, gravity, stretch, shape, paint
 const PAINTS := { "Water": WATER, "Fire": FIRE, "Earth": EARTH, "Frost": SNOW }
+const HUES := [Color("9fe9f2"), Color("ffb066"), Color("d9cf8a"), Color("dcefff")]  ## the light that goes with each paint
 ## The colour of drops and of clouds, for each paint.
 var colors := [Color(0.25, 0.78, 0.84), Color(0.80, 0.97, 0.96), Color(1.0, 0.48, 0.14), Color(0.42, 0.34, 0.32), Color(0.50, 0.66, 0.26),
-	Color(0.62, 0.52, 0.38), Color(0.93, 0.97, 1.0), Color(0.80, 0.89, 0.98)]
+	Color(0.62, 0.52, 0.38), Color(0.93, 0.97, 1.0), Color(0.80, 0.89, 0.98), Color(0.60, 0.60, 0.62), Color(0.58, 0.55, 0.50)]
 
 
 func _ready() -> void:
@@ -28,6 +29,11 @@ static func about(wide: float, high: float) -> Vector2:
 	return Vector2(randf_range(-wide, wide), randf_range(-high, high))
 
 
+## How many to make in this step to have so many a second, whatever the frame rate.
+static func many(a_second: float, dt: float) -> int:
+	return floori(a_second * dt + randf())
+
+
 func drop(at: Vector2, v: Vector2, life: float, size: float, gravity := 0.0, stretch := 1.0, paint := WATER) -> void:
 	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, 0.0, gravity, stretch, 0, paint]))
 
@@ -37,7 +43,8 @@ func cloud(at: Vector2, v: Vector2, life: float, size: float, grow: float, paint
 	if _p.size() < MAX: _p.append(PackedFloat32Array([at.x, at.y, v.x, v.y, life, life, size, grow, 0.0, 1.0, 1, paint]))
 
 
-func _process(dt: float) -> void:
+## Runs on battle time, so that a trail is as long at every speed.
+func tick(dt: float) -> void:
 	var n := 0
 	for i in _p.size():
 		var p := _p[i]

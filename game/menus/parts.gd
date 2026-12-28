@@ -210,7 +210,7 @@ static func bare(press: Callable) -> Button:
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.pressed.connect(press)
-	return b
+	return Look.springs(b)
 
 
 ## A small card that can be tapped, with something under it.
