@@ -185,6 +185,9 @@ func chairs() -> void:
 	for i in 2: cast(s, "Archer Loft", room(s))
 	call_(s, 5)
 	ok("Musical Chairs: a Trap stays where it is", J.g(J.at(s.back, trap), "card").name == "Spike Pit")
+	s = under("chairs")
+	cast(s, "Archer Loft", 0.0)
+	cast(s, "Spray Tower", 1.0)
 	s.hero.job = 0
 	s.hero.lvlOf = 1
 	Omens.swap(s, 0, 1)
