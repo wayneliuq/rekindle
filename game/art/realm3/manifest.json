@@ -759,6 +759,66 @@
    },
    "idle": 24,
    "fire": 24
+  },
+  "Twin Oak": {
+   "file": "turrets/twin-oak-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 135.7,
+   "ay": 204.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 42.5,
+   "clips": {
+    "i": {
+     "file": "turrets/twin-oak-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 135.7,
+     "ay": 204.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/twin-oak-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 180.7,
+     "ay": 211.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
+  },
+  "The World Root": {
+   "file": "turrets/the-world-root-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 155.7,
+   "ay": 180.0,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 37.5,
+   "clips": {
+    "i": {
+     "file": "turrets/the-world-root-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 155.7,
+     "ay": 180.0,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "turrets/the-world-root-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 164.7,
+     "ay": 208.0,
+     "unit": 4.8
+    }
+   },
+   "idle": 24,
+   "fire": 24
   }
  },
  "foes": {
@@ -2207,6 +2267,64 @@
      "rows": 3,
      "ax": 196.8,
      "ay": 194.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "The Deep Thicket": {
+   "file": "props/the-deep-thicket-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 140.8,
+   "ay": 100.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 21.0,
+   "clips": {
+    "i": {
+     "file": "props/the-deep-thicket-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 140.8,
+     "ay": 100.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/the-deep-thicket-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 151.8,
+     "ay": 105.9,
+     "unit": 4.8
+    }
+   },
+   "flat": false
+  },
+  "The Elder Grove": {
+   "file": "props/the-elder-grove-i.webp",
+   "cols": 8,
+   "rows": 3,
+   "ax": 108.8,
+   "ay": 172.9,
+   "unit": 4.8,
+   "frames": 24,
+   "tall": 36.0,
+   "clips": {
+    "i": {
+     "file": "props/the-elder-grove-i.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 108.8,
+     "ay": 172.9,
+     "unit": 4.8
+    },
+    "a": {
+     "file": "props/the-elder-grove-a.webp",
+     "cols": 8,
+     "rows": 3,
+     "ax": 120.8,
+     "ay": 176.9,
      "unit": 4.8
     }
    },

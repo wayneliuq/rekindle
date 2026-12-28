@@ -44,6 +44,12 @@ const TURRET := {
 	"Motherlode": { "shot": "ice", "pace": 340.0 },
 	"Ballista": { "pace": 560.0 },
 	"Leviathan Ballista": { "pace": 520.0 },
+	"Confluence": { "from": Vector2(0, -32), "shot": "water", "pace": 420.0 },
+	"Twinfire Tower": { "from": Vector2(0, -36) },
+	"Twin Oak": { "from": Vector2(0, -36) },
+	"The Drowned King": { "from": Vector2(17, -34), "shot": "water", "pace": 520.0 },
+	"The Second Sun": { "from": Vector2(0, -34), "shot": "slag", "pace": 420.0 },
+	"The World Root": { "from": Vector2(0, -26), "shot": "acorn", "pace": 380.0 },
 }
 ## Each kind of shot. `pace` is in art units a second: part of how a turret feels, for an enemy is hit, and dies, when the shot gets there.
 ## `size` is how much larger than its picture it is drawn, so that a phone shows it. `hue` is its light, `splash` the ring of a lob that
@@ -81,6 +87,13 @@ const FLIGHT := Vector2(0.07, 0.5)  ## no shot is quicker or slower than this, i
 ## The picture of a spell in which it comes down on the enemies; the others are there in the 4th.
 const LANDS := { "Tidal Volley": 10, "Firebolt": 8, "Snowball": 10, "Flare Rocket": 9, "Ember Count": 8, "Glass Volley": 8,
 	"Rain of Arrows": 8, "Rockfall": 10, "Landslide": 8, "Avalanche": 7, "Thornburst": 7, "Scatter Seed": 12, "Briar Torch": 6, "Breaker": 7, "Slow Match": 0 }
+## What only fusion makes looks like another spell on the map.
+const SPELL := { "Cross Current": "Breaker", "Flashover": "Inferno", "Briar Burst": "Thornburst" }
+
+
+## When a spell comes down on the enemies, in seconds after the cast.
+static func lands(spell: String) -> float:
+	return LANDS.get(SPELL.get(spell, spell), 4) / Field.FPS
 
 
 ## What a turret shoots. One that has no entry goes by its element.
