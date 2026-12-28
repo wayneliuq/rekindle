@@ -82,7 +82,8 @@ func moonwheel() -> void:
 	ok("evolves", Evo.evolve(s, pad, 1))
 	e = standing(s, 10.0, 3)
 	Mana.swell(s)
-	ok("The Drowned Moon Soaks and Drags everyone, and still pulls", e.all(func(x): return Hurt.stacks(s, x, "soak") > 0.0 and Hurt.stacks(s, x, "drag") > 0.0 and x.y > 10.0))
+	ok("The Drowned Moon Soaks and Drags everyone, and still pulls",
+		e.all(func(x): return Hurt.stacks(s, x, "soak") > 0.0 and Hurt.stacks(s, x, "drag") > 0.0 and x.y > 10.0))
 
 
 func muster() -> void:

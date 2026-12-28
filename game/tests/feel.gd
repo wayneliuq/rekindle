@@ -96,6 +96,7 @@ func go() -> void:
 	await wait(3)
 	ok("but counts if the boss falls right after", s.wave == 11.0)
 	await answers()
+	await landings()
 
 
 ## The wall, the boss and every button answer, and nobody waits for any of that.
@@ -146,3 +147,37 @@ func answers() -> void:
 	Siege.fall(s)
 	await wait(4)
 	ok("the gate burns as the castle falls", play.field.wall._fell > 0.0 and play.field.drops._p.size() > 40)
+
+
+## Every epic card has a landing of its own. Its blow shows when it hits, also while the battle holds, and nothing stands still for it.
+func landings() -> void:
+	var epics := Cards.CARD.keys().filter(func(n): return Epic.is_epic(n) and Evo.base(n) == n)
+	ok("each epic card has its landing", epics.size() == FieldEpics.LANDINGS.size() and FieldEpics.LANDINGS.has_all(epics))
+	for name in epics:
+		var s := await hold([name])
+		play.paused = false
+		standing(s, 50.0, 3)
+		await wait(3)
+		var uid: float = s.hand[0].uid
+		await _lands(s, name, uid)
+
+
+func _lands(s: Dictionary, name: String, uid: float) -> void:
+	var epics: FieldEpics = play.field.epics
+	var pad := -1.0
+	if Cards.CARD[name].type == "Equip":
+		put(s, "Water Cannon")
+		s.hand = [Fx.inst(s, name)]
+		uid = s.hand[0].uid
+		pad = float(range(s.slots.size()).find_custom(func(i): return s.slots[i] != null))
+	elif Fx.target_kind(name) != "none": pad = float(free_site(s, name))
+	s.mana = 10.0
+	ok("%s can be played" % name, CardPlay.play(s, play._index(uid), pad))
+	await wait(2)
+	ok("  the map goes dark for it", epics.list.size() == 1 and epics.list[0].name == name and not play.covered())
+	var was: float = s.t
+	await wait(8)
+	ok("  while the battle goes on", s.t > was)
+	await wait(24)
+	ok("  the blow has landed and all is as before", epics.list.is_empty() and epics.stage.get_child_count() == 0
+		and not play.field.shots.list.any(func(x): return x.get("real")))

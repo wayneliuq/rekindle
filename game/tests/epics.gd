@@ -54,8 +54,10 @@ func lands() -> void:
 
 
 func _seen(s: Dictionary) -> Array:
-	return [s.enemies.map(func(e): return [e.hp, e.y, e.st.get("burn", []).size(), Frost.frozen(s, e)]), s.fort.shield, s.swells, s.patches.size(), s.stoke, s.aff > 6.0,
-		s.hand.size() > 1, s.slots.map(func(t): return t.get("grow", 0.0) if t != null else 0.0), s.back.map(func(f): return f != null and f.get("grow", 0.0) > 0.0)]
+	return [s.enemies.map(func(e): return [e.hp, e.y, e.st.get("burn", []).size(), Frost.frozen(s, e)]),
+		s.fort.shield, s.swells, s.patches.size(), s.stoke, s.aff > 6.0,
+		s.hand.size() > 1, s.slots.map(func(t): return t.get("grow", 0.0) if t != null else 0.0),
+		s.back.map(func(f): return f != null and f.get("grow", 0.0) > 0.0)]
 
 
 func firm() -> void:
@@ -101,7 +103,8 @@ func home() -> void:
 		s.hand = range(8 if full else 0).map(func(_i): return Fx.inst(s, "Archer Loft"))
 		Board.fall_pad(s, pad)
 		var c = J.find(s.discard if full else s.hand, func(x): return x.name == "Abyssal Harpoon")
-		ok("the Harpoon is %s, with its bonus" % ("in the discard pile when the hand is full" if full else "back in the hand"), c != null and c.get("bite") == 0.4)
+		ok("the Harpoon is %s, with its bonus" %
+			("in the discard pile when the hand is full" if full else "back in the hand"), c != null and c.get("bite") == 0.4)
 
 
 func themes() -> void:
@@ -291,4 +294,5 @@ func saved() -> void:
 	for k in s.enemies.size(): t.enemies[k].stay = s.enemies[k].stay
 	run(s, 15.0)
 	run(t, 15.0)
-	ok("a saved siege goes on the same", near(s.aff, t.aff, 0.001) and range(s.enemies.size()).all(func(k): return near(s.enemies[k].hp, t.enemies[k].hp, 0.0001)))
+	ok("a saved siege goes on the same", near(s.aff, t.aff, 0.001) and
+		range(s.enemies.size()).all(func(k): return near(s.enemies[k].hp, t.enemies[k].hp, 0.0001)))

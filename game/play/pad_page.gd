@@ -13,6 +13,8 @@ static func show(play: Control, i: int) -> void:
 	sheet.corner("trash", play.take_down.bind(i))
 	sheet.totals(_facts(s, i, on))
 	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(imbued, {})), 40), 40, Look.PAPER, play.keyword)
+	var firm := Epic.firm_for(s, on)
+	if firm: sheet.say("Can't be destroyed for %s." % ("1 more wave" if firm == 1.0 else J.s(firm) + " more waves"), 36, Look.GOLD)
 	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)
 	sheet.add(_cards(play, on))
 	if Evo.ready(on): sheet.act(Look.button("Evolve", evolve.bind(play, i), true))

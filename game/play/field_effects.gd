@@ -58,11 +58,13 @@ func happen(ev: Dictionary) -> void:
 			f.pads.jump(int(ev.pad))
 			var trap = s.back[ev.pad]
 			if trap != null: f.pads.traps.get_or_add(trap.uid, { "on": true, "t": 0.0, "at": -9.0 }).at = f.now
+		"epic": f.epics.land(ev)
+		"quake": f.epics.quake(ev)
 		"hit": f.foes.hurt(ev)
 		"kill": _falls(ev)
 		"spell": if Fx.target_kind(ev.name) == "none" and Aim.spell_aim(s, ev.name) == "map": _everywhere(ev.name)
 		"aim": _comes_down(ev)
-		"swell", "tide": marks.append({ "kind": "swell", "t": 0.0, "life": 1.1 })
+		"swell", "tide": if not f.epics.wave(): marks.append({ "kind": "swell", "t": 0.0, "life": 1.1 })
 		"hero": _hero_does(ev)
 		"falcon":
 			f.hero.hits(ev.id)
@@ -189,7 +191,9 @@ func _building(ev: Dictionary) -> void:
 				Vector2(randf_range(-30, 30), randf_range(-40, 0)), Vector2(0.5, 1.1), Vector2(5, 11))
 			word(at, ev.name + " is destroyed", Look.CORAL)
 			shake(0.7)
-		"down_pad": puff(f.pad_art(ev.pad), 18)
+		"down_pad":
+			puff(f.pad_art(ev.pad), 18)
+			f.epics.fell.append(f.pad_art(ev.pad))
 		"evolve":
 			var at := f.pad_art(ev.pad)
 			ring(at, Vector2(28, 18), 0.8, Look.GOLD)

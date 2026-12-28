@@ -219,7 +219,7 @@ func _pack(c: Castle, box: VBoxContainer) -> void:
 		var list := pool.filter(func(x): return x.rarity == r and _have(c, x.name) < Num.N.maxCopies)
 		if not list: continue
 		list.sort_custom(func(a, b): return [_have(c, a.name), a.name] < [_have(c, b.name), b.name])
-		var h := Parts.title(r, _pct(J.find(Meta.ODDS, func(o): return o[0] == r)[1]))
+		var h := Parts.title(_rares(r, list), _pct(J.find(Meta.ODDS, func(o): return o[0] == r)[1]))
 		h.get_child(0).add_theme_color_override("font_color", RARITY[r])
 		box.add_child(h)
 		var grid := Parts.grid()
@@ -315,7 +315,7 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 		for x in all:
 			var face := _face(c, x.name)
 			face.set_width(400)
-			var under := Parts.line([Parts.middle(Look.label(x.rarity, 38, RARITY[x.rarity], Look.bold))], 16)
+			var under := Parts.line([Parts.middle(Look.label(Words.rarity(x.name), 38, RARITY[x.rarity], Look.bold))], 16)
 			under.alignment = BoxContainer.ALIGNMENT_CENTER
 			if not x.result is String: under.add_child(Parts.pill(["+" + J.s(x.result), "@shards"], false))
 			elif x.result == "new": under.add_child(Parts.pill(["New"]))
@@ -327,6 +327,11 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 	done.custom_minimum_size = Vector2(480, 130)
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c.foot.add_child(done)
+
+
+## The heading over cards of one rarity: epic cards are among the Rares, and come as often as those.
+static func _rares(rarity: String, among: Array) -> String:
+	return "Rare and Epic" if among.any(func(x): return Epic.is_epic(x.name)) else rarity
 
 
 ## What many packs gave, by rarity: the Rares first and larger, the new ones ahead of the copies.
@@ -342,7 +347,7 @@ func _haul(c: Castle, box: VBoxContainer, all: Array) -> void:
 		var names := got.keys().filter(func(n): return got[n].rarity == r)
 		if not names: continue
 		names.sort_custom(func(a, b): return [0 if got[a].fresh else 1, a] < [0 if got[b].fresh else 1, b])
-		var h := Parts.title(r, str(all.filter(func(x): return x.rarity == r).size()))
+		var h := Parts.title(_rares(r, all.filter(func(x): return x.rarity == r)), str(all.filter(func(x): return x.rarity == r).size()))
 		h.get_child(0).add_theme_color_override("font_color", RARITY[r])
 		box.add_child(h)
 		var grid := Parts.grid(3 if r == "Rare" else 4)
