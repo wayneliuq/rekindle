@@ -16,6 +16,7 @@ func go() -> void:
 	thrown()
 	landing()
 	hero_turns()
+	hero_rests()
 	hero_throws()
 	foes_turn()
 	at_the_wall()
@@ -515,6 +516,36 @@ func hero_turns() -> void:
 						good = field.now - field.hero.state.hit < 0.4 and field.hero.state.foe == foe.id and absf(fposmod(off + 4.0, 8.0) - 4.0) < 0.5
 					ok("%s, realm %d, road %d: looks at the enemy they hit" % [id, realm + 1, path + 1], good)
 					s.enemies.clear()
+	field.start(led("tallow"))
+
+
+## Where nobody comes within reach, a hero stands still, looks up the road and breathes; also when enemies keep falling as soon as they
+## come into sight, first on one road and then on the other.
+func hero_rests() -> void:
+	var field: Field = play.field
+	var dt: float = Num.N.tick
+	for realm in [0, 1]:
+		for id in Heroes.POST:
+			if id == "wren": continue  # the falcon reaches everyone
+			var s := led(id, realm, 1)
+			field.start(s)
+			var one: Dictionary = crowd(s, [{ "y": 99.0 }])[0].duplicate(true)
+			var turned := 0.0
+			for i in 30:
+				s.enemies = [one.merged({ "id": 200.0 + i, "path": float(i % RealmMap.map_of(float(realm)).paths.size()) }, true)]
+				for n in 30:
+					if n == 20: s.enemies.clear()
+					var was: float = field.hero.state.row
+					steps(s, 1)
+					for ev in s.fx: field.eat(ev)
+					s.fx.clear()
+					field.tick(dt, dt)
+					if i >= 10: turned += absf(fposmod(field.hero.state.row - was + 4.0, 8.0) - 4.0)
+			var road := Road.of(realm)
+			var up := Field.toward(road.at(int(Heroes.way(s)), Heroes.at(s) + 4.0) - road.at(int(Heroes.way(s)), Heroes.at(s)))
+			var off := absf(fposmod(field.hero.state.row - up + 4.0, 8.0) - 4.0)
+			ok("%s, realm %d: rests looking up the road (%.1f of 8 off, turned %.1f of 8)" % [id, realm + 1, off, turned],
+				off < 0.3 and turned < 2.0 and field.hero.state.calm == 1.0)
 	field.start(led("tallow"))
 
 
