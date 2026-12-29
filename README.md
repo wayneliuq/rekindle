@@ -1,6 +1,6 @@
 # Rekindle
 
-**Deck Building Tower Defense.** A grim castle-defense card game for phones, made with [Godot](https://godotengine.org) 4.7. Drag cards onto the map, call waves, choose spoils, fight the bosses, fall, rekindle. Between waves or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, finish missions, claim deeds. Four realms, and saves that copy themselves to the player's own iCloud.
+**Deck Building Tower Defense.** A grim castle-defense card game for phones, made with [Godot](https://godotengine.org) 4.7. Place pads, drag cards onto the map, call the siege, choose spoils, fight the bosses, fall, rekindle. At any time or after a fall you visit the castle: build your deck, open packs with Sparks earned in play, rank up cards, learn skills, run research, finish missions, claim deeds. Four realms, and saves that copy themselves to the player's own iCloud.
 
 [Support](docs/support.md), [privacy policy](docs/privacy.md)
 
@@ -9,7 +9,7 @@
 1. Open `game/project.godot` in Godot 4.7.2. The first time, it compresses the pictures, which takes a while.
 2. Press play. The mouse works as a finger.
 
-In the editor and in builds for testers there is a small "Test" button at the top left: any wave, level, realm, card and purse at a tap, on a test castle with files of its own. The player's castle and its iCloud copy stay as they are.
+In the editor and in builds for testers there is a small "Test" button at the top left: any Danger, level, realm, card and purse at a tap, on a test castle with files of its own. The player's castle and its iCloud copy stay as they are.
 
 ## How the code is laid out
 
@@ -38,7 +38,7 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `cards.gd` | What each card does, at each rank |
 | `ranktext.gd` | What a card says at a higher rank |
 | `ledger.gd` | Counts of what happened, for deeds and missions |
-| `map.gd` | Each realm's roads and pads |
+| `map.gd` | Each realm's roads, and the places pads can take |
 | `fx.gd` | What a card is and does in this siege |
 | `lane.gd` | The road: who walks where, and what is near what |
 | `reach.gd` | How far things reach, and what equips add up to |
@@ -54,8 +54,10 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `spells.gd` | Casting, and every word a spell can have |
 | `lasting.gd` | Spells that wait, rain or repeat |
 | `card_play.gd` | Playing and discarding a card |
-| `waves.gd` | Who comes in a wave, and calling the next one |
-| `head_start.gd` | What a start at a later wave gives |
+| `flow.gd` | The clocks: crystals, cards, Danger, and when the siege begins |
+| `pads.gd` | The deck of pad cards, what a pad costs, and shuffling the hand |
+| `waves.gd` | Who comes next, and when |
+| `head_start.gd` | What a start at a higher Danger gives |
 | `bot.gd` | Autoplay |
 | `siege.gd` | A siege's state, its start, and one step of time |
 | `siege_save.gd` | A siege as text, and back |
@@ -76,7 +78,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `spoils.gd` | Picks and Relics during a siege |
 | `epic.gd` | What every epic card promises, and the blow each one lands with |
 | `coming.gd` | What is going to happen by itself, and when: for the row over the castle wall |
-| `imbue.gd` | Relics fused and cards imbued for skipped waves |
+| `imbue.gd` | Relics fused and cards imbued for the Danger skipped |
 
 The castle between sieges.
 
