@@ -670,6 +670,12 @@ func card_moves() -> void:
 	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
 	land.call()
 	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
+	m._send(-7.0, "Ballista", "hand", "foe:9", 0.0, 1)
+	m._count()
+	ok("a card a boss snatches flies to the boss, and no counter waits for it",
+		m._air.size() == 1 and play.hud.coming.values().all(func(n): return n == 0))
+	for f in m._air: f.node.queue_free()
+	m._air.clear()
 	while s.hand: CardPlay.salvage(s, 0)
 	ok("a whole hand flies, card by card", ways.call() == { "pile": hand_size - 1 } and m._air.size() == hand_size - 1)
 	land.call()

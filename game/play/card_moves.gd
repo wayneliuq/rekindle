@@ -313,4 +313,4 @@ func _draw() -> void:
 ## The counters count a card once it has arrived.
 func _count() -> void:
 	hud.coming = { "deck": 0, "pile": 0, "spent": _fires.size() }
-	for f in _air: hud.coming[f.to] += f.many
+	for f in _air: if hud.coming.has(f.to): hud.coming[f.to] += f.many  # what a boss snatches has no counter
