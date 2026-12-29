@@ -33,7 +33,7 @@ jobs:
       matrix:
         include:
           - name: cards, realms and heroes
-            tests: words.gd battle_rules.gd coming.gd siege.gd clocks.gd promises.gd burn.gd evolve.gd frost.gd fusion.gd epics.gd imbue.gd missions.gd powerhouses.gd shown.gd play.gd "omens.gd -- cases" maths.gd career.gd
+            tests: words.gd design.gd battle_rules.gd coming.gd siege.gd clocks.gd bosses.gd status.gd promises.gd burn.gd evolve.gd frost.gd fusion.gd epics.gd imbue.gd missions.gd powerhouses.gd shown.gd play.gd "omens.gd -- cases" maths.gd career.gd
           - name: castles under every Omen
             tests: '"omens.gd -- castles 0 4" "omens.gd -- castles 1 4" "omens.gd -- castles 2 4" "omens.gd -- castles 3 4"'
     name: rules (${{ matrix.name }})

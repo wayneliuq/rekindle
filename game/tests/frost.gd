@@ -516,20 +516,16 @@ func skill(s: Dictionary, key: String) -> bool: return J.t(s.led.get(key))
 
 func bosses() -> void:
 	var s := boss("The Cage", 90.0)
-	var cage: Dictionary = s.enemies[0]
-	run(s, 13.0)
-	ok("The Cage lets two off at each stop (%d)" % cage.stops, cage.stops == 2.0 and s.enemies.size() == 3)
-	Hurt.kill(s, cage)
+	Hurt.kill(s, s.enemies[0])
 	ok("quick work on The Cage counts", skill(s, "sk:cage"))
 	s = bench({ "realm": 3.0 })
 	var i := put_best(s, "Archer Loft")
 	walking(s, 60.0, 1, { "boss": "The Drift" })
-	var rate: float = calc(s, i).rate
-	run(s, 0.2)
-	ok("The Drift buries a turret", near(calc(s, i).rate, rate * 0.5))
+	s.slots[i].snowed = s.t + 5.0
 	Hurt.kill(s, s.enemies[0])
-	ok("beaten while it is buried", skill(s, "sk:drift"))
+	ok("beaten while a turret is buried", skill(s, "sk:drift"))
 	s = boss("Auger")
+	s.enemies[0].skillT = 1e9
 	s.enemies.append(J.mix([s.enemies[0].duplicate(true), { "id": 200.0, "boss": null, "y": 57.0 }]))
 	Frost.freeze(s, s.enemies[1], 20.0)
 	run(s, 3.0)
@@ -559,12 +555,6 @@ func bosses() -> void:
 	ok("one who lies there has no conditions, and can still be given some",
 		s.enemies[0].st.keys() == lists and s.enemies[0].st.values().all(func(v): return v.is_empty()))
 	s = boss("The Pitreeve", 70.0)
-	s.enemies[0].stay = 70.0
-	run(s, 0.2)
-	ok("The Pitreeve calls three up out of the road", s.enemies.size() == 4)
-	s.enemies[0].hp = s.enemies[0].max * 0.4
-	run(s, 20.0)
-	ok("and five below half", s.enemies.filter(func(e): return not e.has("stay")).size() >= 5)
 	aff(s, 30.0)
 	Hurt.kill(s, s.enemies[0])
 	ok("The Pitreeve with 30 Affinity", skill(s, "sk:reeve"))
@@ -585,7 +575,7 @@ func halla() -> void:
 	run(s, 5.0)
 	ok("and shatters the ice", l[0].dead)
 	s = with_halla(1.0)
-	l = standing(s, 30.0, 1, { "boss": "The Drift" })
+	l = standing(s, 30.0, 1, { "boss": "The Drift", "skillT": 1e9 })
 	run(s, 3.5)
 	ok("a boss loses 5%% (%.3f)" % (hurt(l[0]) / l[0].max), near(hurt(l[0]) / l[0].max, 0.05, 0.1))
 	s = with_halla(5.0)
@@ -600,7 +590,7 @@ func halla() -> void:
 	ok("rank 5: +1 Affinity, Chill 2 on those behind", l[0].dead and s.aff == 1.0 and l.slice(1).any(func(e): return chill(s, e) >= 2.0))
 	ok("and they were shoved back (%.0f, %.0f)" % [y, l[1].y], l[1].y > y + 3.0)
 	s = with_halla(5.0)
-	l = walking(s, 52.0, 1, { "boss": "The Drift" })
+	l = walking(s, 52.0, 1, { "boss": "The Drift", "skillT": 1e9 })
 	s.hero.cutAt = 999.0
 	run(s, 12.0)
 	ok("Deep Winter: a boss loses 15%% (%.3f)" % (hurt(l[0]) / l[0].max), near(hurt(l[0]) / l[0].max, 0.15, 0.1))

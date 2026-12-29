@@ -140,7 +140,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"fires": [],
 		"patches": [],  ## thorns on the road
 		"ownHedge": null,
-		"hedge": null,  ## the Hayward's
 		"roads": {},  ## ice, by path
 		"midIce": -1.0,
 		# the board
@@ -187,6 +186,14 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"plan": null,  ## the next band's signs
 		"plans": [],  ## and those of some after it
 		"ropes": 0.0,
+		# what bosses do (Bosses), and what is left of them
+		"fogs": [],  ## Skerrow's
+		"flood": null,  ## Drownmother's: how far it comes, "from" and "until"
+		"beam": null,  ## Solmara's: "from" and "until"
+		"hedges": [],  ## the Hayward's: "y", "hp", "max"
+		"shafts": [],  ## Auger's: "y", "path", "at"
+		"graves": [],  ## the last enemies that were beaten in Vaelbrine
+		"trophyAt": {},  ## when each trophy works next
 		"kills": 0.0,
 		"bossKills": [],
 		"told": false,  ## the screen has said that the next realm is open
@@ -352,7 +359,8 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	var road := Enemies.survey(s)
 	Omens.tick(s, dt)
 	road.cold = Omens.cold(s)
-	Enemies.boss_skills(s)
+	Bosses.run(s)
+	if s.realm == 3.0: Coldharrow.pulls_up(s)
 	Hurt.status_ticks(s, dt)
 	Frost.tick(s, dt)
 	road.ice = Frost.walls(s)
@@ -371,6 +379,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	Hurt.source(s, "other")
 	Lasting.echoes(s)
 	Lasting.alarm(s)
+	Trophies.tick(s)
 	Lasting.triggers(s)
 	_auto(s, dt)
 	_bury(s)
@@ -399,7 +408,7 @@ static func _owed_spoils(s: Dictionary) -> void:
 ## A boss or an elite has fallen: its spoils open at once.
 static func _open_won(s: Dictionary) -> void:
 	if not s.sp.won: return
-	for won in s.sp.won: Spoils.offer_spoils(s, won[0], won[1])
+	for won in s.sp.won: Spoils.offer_spoils(s, won[0], won[1], won[2])
 	s.sp.won = []
 
 

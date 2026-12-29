@@ -1,0 +1,124 @@
+# How Rekindle is designed
+
+Read this before you add or change a card, boss, enemy, hero, Omen, pack or realm. It says what makes the game fun and everything a new piece has to come with. How the code is laid out is in the [README](../README.md).
+
+✔ marks what a test holds: `file: function` in `game/tests/`. The rest is for you to judge. When a decision changes, change this page in the same pull request. When a rule can be checked by a machine, write the check and mark it here.
+
+## What the whole game follows
+
+1. **Fun first, strength second.** Ask "would I like to play with this?" 25 fun cards are better than 100 that repeat each other.
+2. **Nobody is punished for playing what they like. Better play earns a little more.** Encourage a new deck, never force one.
+3. **Set-up earns pay-off.** What took more mana, time or cards does more, lasts longer and is harder to lose.
+4. **There is always something to do**, and a moment to read what is happening.
+5. **Tough is fine, unfair is not.** The player can see what is coming, and has more than one answer to it.
+6. **One word, one sign, one colour for one thing**, everywhere.
+
+## Every card
+
+A common card must pass 1, 4, 5 and 8. An epic card must pass all ten.
+
+| | Rule | Which means |
+| --- | --- | --- |
+| 1 | Never a dead card | Played alone at a bad moment, it still does something. ✔ `design.gd: alone` |
+| 2 | Set-up earns pay-off | The more mana, time or cards it took, the bigger and longer the reward. |
+| 3 | Hard to build, hard to lose | Effort buys protection, and part of the value comes at once. |
+| 4 | One big idea | One or two strong effects, in a sentence a friend would repeat. |
+| 5 | You see it work | It shows on the map within seconds, as movement or a number that climbs. A bonus under 10% is never felt. |
+| 6 | It keeps growing | A number you own climbs all siege, without a limit where that is safe. |
+| 7 | It asks for a deck | It makes other cards better, so finding it changes what you want next. |
+| 8 | No tax on fun | No upkeep, no "once per siege", no long wait, unless that is the interesting part. |
+| 9 | Room to break the game | Wild combinations are the goal. Block only loops that never end. |
+| 10 | It can turn a bad moment | Some epic cards save you when enemies are at the gate. |
+
+Then ask whether another card already does its job. Other numbers on the same rule are not a new card. ✔ `design.gd: twins` Neither is a card that only matters against one kind of enemy.
+
+A new card comes with:
+
+- **Its row** in `game/data/cards.json` and in `game/rules/cards.gd`, with ranks 2 and 3. ✔ `words.gd: ranks`
+- **A text of plain words with their numbers.** At most 4 keywords on a card and 20 in the game. That budget is full, so a new keyword replaces an old one. ✔ `words.gd: keywords`
+- **Two evolved forms**, if it is a building. One rule each, not a bigger number.
+- **Its picture**, on the card and on the map. ✔ `pictures.gd: pieces` A turret that aims turns to its target. ✔ `pictures.gd: turning`
+- **An attack that is seen.** Damage, statuses and death wait until the shot lands. ✔ `battle.gd: landing`
+- **A place in the row on the castle wall**, if it works by the clock or "when" something happens. ✔ `coming.gd: go`
+- **True numbers on the card**, also when a Stoke or growth raises them. ✔ `shown.gd: go`
+
+## Epic cards
+
+Epic is a promise: you want to play it at any time, even when it isn't the best move. Epic cards come in two kinds. Up to 5 mana, it is good on its own and about three times as good in its deck. From 6 mana, it may need set-up, and is then the strongest thing on the map.
+
+- **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it strikes the moment you play it ✔ `epics.gd: lands`, it stands firm ✔ `epics.gd: firm`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. The text of the card doesn't repeat them.
+- **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
+- **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
+- **Never boring**: in full the first time in a siege, quick after that, nothing when a building only gains a level. A tap ends it. ✔ `feel.gd: _again`
+
+## Bosses
+
+A boss has to feel tough, and beating it like an achievement. Each realm has 4 mini-bosses and a realm boss. ✔ `design.gd: realms`
+
+- **A power of its own that disrupts the player**, taken from how the boss looks. Swift, Armoured or more health is not a power. ✔ `design.gd: bosses`
+- **It acts once a turn.** A turn is 10 seconds, the time between two of the player's cards. The first power comes 4 seconds after the boss arrives. ✔ `bosses.gd`
+- **It winds up for 1.5 to 4 seconds**, longer the more it does, with a mark on the map where it will strike. Stun or freeze it in that time and nothing happens. ✔ `bosses.gd`
+- **One that runs at you can be tripped.** Stop a boss while it dashes or charges, and it lies on its back for 4 seconds. ✔ `bosses.gd`
+- **What it does to a turret shows on that turret**, as every status does (see Motion).
+- **What it takes is destroyed.** The cards of a turret go to the discard pile. Giving things back is the gimmick of a single boss, like Barnacus, who bursts, or the Brood, who drops the card it stole.
+- **It never takes** the last turret, a Seed, an epic card that still stands firm, or a turret with a Root Anchor (`Bosses.prey`). ✔ `bosses.gd`
+- **A realm boss has three health bars, one for each act.** All three acts happen in one walk. Emptying a bar starts the next act at once, and no hit goes past the end of a bar. Powers add up: act 2 has those of acts 1 and 2, act 3 has all three. ✔ `bosses.gd`
+- **One pace for all**: 3 turns for the whole road, 4 for a realm boss ("turns" in `Lane.BOSSES`). Only a boss that is known for it takes more or less, like The Drift with 6, Barnacus with 5, and Sirocco or the Gleaners with 2.
+- **A fall of its own and a trophy**: a Relic that puts the boss's power on the player's side. A mini-boss's trophy is the first of three spoils, a realm boss's is simply given. ✔ `bosses.gd` ✔ `pictures.gd`
+- **An answer the player can find**, better more than one, and none that needs one particular card.
+- **A warning 30 seconds ahead**, for mini-bosses and realm bosses, never for elites. A band with claws, jaws and a glowing face, unlike anything the epic cards have: the name, "is coming in 30 seconds", and 1 to 3 powers of at most 20 letters each ("signs" in `game/data/foes.json`, the face in `tools/make_bosses.py`). ✔ `feel.gd: warnings`
+- **Time to read it.** The powers come one at a time, and each stays large for 0.3 seconds plus 0.25 for each word (`BossBand.reads`) before the next one lands. The enemies on the map visibly slow down meanwhile. ✔ `feel.gd: _readable`
+- **Quick once the boss was ever beaten**: only the name and the countdown, without slowing the battle.
+- **Its clock** in `game/rules/coming.gd`, if its power comes by the clock. ✔ `coming.gd: bosses`
+- **Its size and look**: a mini-boss about 10 times as menacing as an ordinary enemy, a realm boss about 50 times.
+
+## Motion
+
+- **A turret that anything is wrong with says so**: it blinks in the colour of the status, wears its sign with a rim that runs down, and its page tells in words what it is and what helps. Whatever affects turrets, from a boss, an Omen, heat or a card, is an entry in `game/rules/turret_status.gd`; the sign, the blinking and the words then come by themselves. Nothing may keep a turret from shooting without an entry there. ✔ `status.gd`
+- Only two things slow the battle: an epic card's moment and a boss's warning. They never show at the same time. Everything else plays while the battle goes on, and what happens often takes 0.2 seconds or less.
+- Words the player needs for a plan stay as long as `BossBand.reads` says. Words that are only mood, like an epic card's line, may go faster. If it feels frantic, it is too fast.
+- Don't make players look again at what they have already dealt with: the second time is quick.
+- Enemies burst, they never topple. Whatever moves an enemy is seen moving it, never a jump. ✔ `battle.gd: thrown`
+- Taps work during every effect, and Reduce motion has a calm version of each.
+
+## Words and screens
+
+- Name the thing and never say "it". A Trap is active or inactive. No line that says nothing changed. ✔ `words.gd: say`
+- Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
+- A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
+
+## A new realm
+
+The realm is one idea about how to play, like Coldharrow's "save up, then spend". It has:
+
+- An entry in every list that has one per realm, a map, a hall, music, names for castles, the 4 basic enemies, one enemy met only there, 5 bosses, and a hero who joins there. ✔ `design.gd: realms` ✔ `pictures.gd: pieces`
+- A pack of about 40 cards, about 1 in 10 of them epic. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
+- One of the three Affinities: Water, Fire or Earth. A fourth is too many.
+- 10 free packs for the first win over its boss.
+- A look of its own, with quiet ground, so that the road, the pads and the enemies stand out. Grim, not cute, and no gore.
+- A place in the full game: it is locked by itself, and the offer counts it. See "Rules of the house" in the README.
+
+**How much to make.** 10 hours of play need about 40 cards, 2 heroes, 80 steps of deeds and goals for 16 castles. The more cards there are, the more each new one adds, so cards per hour are 4 × √(153 / cards in the game). This is an estimate until real players have played.
+
+## Omens, relics and rewards
+
+- An Omen makes a siege at least 1.5 times as hard, and all are about equally hard. It never makes one easier. The hard part fits the joke. A siege without one is always on offer.
+- Everyone gets the early rewards. Later ones are for those who last longer.
+
+## Balance
+
+- All new numbers are guesses until they are measured. Play them with the computer in every realm, with weak, average and good play. Better play has to last longer.
+- The computer can't judge fun, and it doesn't build a deck around a card. For a card made for a deck, measure the damage on a set board.
+- Try a new card with the epic cards that copy or multiply others: Crown Gear, Linchpin, Mother Oak, Sun Altar.
+- Cards must never pay for themselves without end.
+- More strength for control decks comes from giving them damage, not from making enemies wait for them.
+
+## Not settled yet
+
+Whoever settles one of these moves it up into its section, with its check.
+
+| What | Where it stands |
+| --- | --- |
+| The siege without waves | Built for testing in pull request 55: a crystal every 5 seconds, a card every 10, pads you place yourself, no resistances by realm. One wave becomes 20 seconds, also in the rules above. |
+| Time and lives | In pull request 55: sieges of 10 to 15 minutes, 20 lives in place of the fortress's health (enemy 1, elite 2, mini-boss 5, realm boss 10), one countdown to what comes next. A boss that gets through comes back whole, and has to be beaten to open the next realm. Enemies get stronger with time, not with kills. |
+| The other cards | Proposed: 271 cards become 173. The lists of exceptions in `game/tests/design.gd` name many of them. |

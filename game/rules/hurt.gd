@@ -104,12 +104,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if e.dead or base <= 0.0 or Lane.under(s, e):
 		return 0.0
 	var spell: bool = s.cast.src.begins_with("spell:")
-	# Vitrex's Mirror Shield: every 20 s it swallows the first spell that hits it (rain runs off)
-	if e.get("boss") == "Vitrex" and spell and not s.cast.get("rain") and s.t >= e.get("skillT", 0.0):
-		e.skillT = s.t + 20.0
-		Ledger.note(s.led, "f:mirror")
-		Ledger.top(s.led, "mx:mirror", s.led["f:mirror"])
-		return 0.0
+	if e.has("mirrorTo") and Vulkrave.mirrors(s, e, spell): return 0.0
 	extra = _hit_mult(s, e, extra)
 	var d: float = base * all_x(s) * (1.0 + Num.N.affDmg * s.aff if spell else 1.0) * extra
 	d *= 1.0 + Num.N.soakPer * s.eff.statusPow * stacks(s, e, "soak")
@@ -119,8 +114,10 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if Frost.frozen(s, e): e.iceHeld = e.get("iceHeld", 0.0) + minf(d, e.hp)
 	if d > e.max:
 		Ledger.top(s.led, "mx:hitx", floorf(d / e.max))
+	var had: float = e.hp
 	e.hp -= d
-	var real: float = minf(d, d + e.hp)
+	if e.get("boss"): Bosses.holds(s, e)
+	var real: float = minf(d, had - maxf(0.0, e.hp))
 	s.dmgBy[s.cast.src] = s.dmgBy.get(s.cast.src, 0.0) + real
 	var tower: float = s.cast.uid if s.cast.src == "turret" else 0.0
 	if tower:
@@ -130,10 +127,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if d >= 1.0:
 		var p: Dictionary = Lane.ep(s, e)
 		s.fx.append({ "e": "hit", "x": p.x, "y": p.y, "dmg": J.rnd(d), "all": d, "crit": crit, "id": e.id })
-	# the Hayward's second phase: turrets that hit it are pricked (3% of the hit)
-	if e.get("boss") == "The Hayward" and e.hp < e.max * 0.66 and e.hp > e.max * 0.33 and tower:
-		var t = J.find(s.slots, func(x): return J.g(x, "uid") == tower)
-		if t != null: hurt_turret(s, t, d * 0.03)
+	if tower and e.has("shellTo"): Thornmarch.pricks(s, e, tower)
 	if e.get("stroll") and Omens.bruised(e): return d
 	if e.hp <= 0.0: kill(s, e)
 	return d
@@ -146,6 +140,7 @@ static func _hit_mult(s: Dictionary, e: Dictionary, extra: float) -> float:
 	if s.cast.src == "turret" and HeroFights.spotted(s, e): extra *= HeroFights.SPOT
 	if HeroFights.grudge(s, e): extra *= 1.5
 	if s.cast.src == "turret" and Landless.marked(s, e): extra *= Landless.PREY
+	extra *= Vulkrave.bare(e)
 	return extra
 
 
@@ -240,18 +235,16 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	s.kills += 1.0
 	_mourn(s, e)
 	Frost.died(s, e)
-	if e.get("boss"): Heroes.did(s, "brask")
+	Vaelbrine.remembers(s, e)
+	Trophies.killed(s, e)
+	if e.get("boss"):
+		Heroes.did(s, "brask")
+		Bosses.ends(s, e, true)
 	_kill_notes(s, e)
 	_kill_pays(s, e)
 	if stacks(s, e, "seeded") > 0.0:
 		Lane.add_patch(s, Lane.ep(s, e), Num.N.patchWaves)
 		Ledger.note(s.led, "patch")
-	if e.get("boss") == "The Yoke":
-		for x in Lane.alive(s):
-			if not is_same(x, e) and x.get("boss") == "The Yoke" and not x.swift:
-				x.swift = true
-				s.fx.append({ "e": "say", "title": "The Yoke", "text": "One ox is dead, so the other turns Swift." })
-	if e.get("boss") == "The Hayward": s.hedge = null
 	if s.realm == 3.0 and e.get("boss"): Coldharrow.beaten(s, e)
 	var p: Dictionary = Lane.ep(s, e)
 	s.fx.append({ "e": "kill", "id": e.id, "x": p.x, "y": p.y, "boss": J.t(e.get("boss")) })

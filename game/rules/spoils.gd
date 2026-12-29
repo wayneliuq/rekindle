@@ -68,7 +68,7 @@ static func heir_pool(d: Dictionary) -> Array:
 	if not Unlocks.is_open(d, "heirlooms"):
 		return []
 	var bosses: int = d.led.life.keys().filter(func(k: String): return k.begins_with("b:")).size()
-	return HEIRLOOMS.slice(0, 8 + 2 * maxi(0, bosses - 3)).map(func(h): return h.id)
+	return HEIRLOOMS.filter(func(h): return not h.has("boss")).slice(0, 8 + 2 * maxi(0, bosses - 3)).map(func(h): return h.id)
 
 
 ## What a siege of this dynasty can win, or null before Spoils open.
@@ -216,13 +216,18 @@ static func burn_choice(s: Dictionary) -> String:
 	return names[0] if names else ""
 
 
-## Make an offer and queue it (up to 3 wait; past that each turns into Shards).
-static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger) -> Variant:
+## Make an offer and queue it (up to 3 wait; past that each turns into Shards). The trophy of a beaten boss is among it (Trophies).
+static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger, boss := "") -> Variant:
 	var cfg = s.sp.cfg
 	if cfg == null:
 		return null
 	var offers := []
 	var label := "Choose a spoil"
+	var trophy := Trophies.of(s, boss) if boss else ""
+	if trophy and Lane.REALM_BOSS.has(boss):
+		add_heir(s, trophy)
+		s.fx.append({ "e": "trophy", "id": trophy })
+		trophy = ""
 	if cfg.heirs and (from == "hoard" or from == "boss" and fmod(wave, Fx.REALM_LEN) in [0.0, 30.0]):
 		offers = roll_heirs(s)
 		from = "hoard"
@@ -236,6 +241,7 @@ static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger) ->
 		offers = [first, second, roll_temper_burn(s)]
 		from = "boss"
 	offers = offers.filter(func(x): return x != null)
+	if trophy: offers = [{ "t": "heir", "id": trophy }] + offers.slice(0, 2)
 	if not offers:
 		return null
 	if s.sp.picks.size() >= QUEUE_MAX:
@@ -366,6 +372,9 @@ static func add_heir(s: Dictionary, id: String) -> void:
 		"hungry":
 			s.manaBase += 1.0
 			Mana.forts_changed(s)
+		"gleansack":
+			s.manaBase += 2.0
+			Mana.forts_changed(s)
 		"barnacle":
 			Board.retower(s, 1.3)
 		"pin":
@@ -410,6 +419,26 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"oathstone":
 			e.fortDmg *= 1.4
 			e.tax.fort += 1.0
+		"fogfin": e.astrayEvery = 20.0
+		"maw": e.gulpEvery = 30.0
+		"fluke": e.chainEvery = 20.0
+		"jaws": e.killDraw = 20.0
+		"wreckcrown": e.surgePull = 0.4
+		"sandpaws": e.freshRate = 8.0
+		"shardtooth": e.burstGlass = 0.1
+		"mirrorplate": e.spellTwice = 4.0
+		"packfang": e.heroPack = 1.5
+		"sunmask": e.bestDmg = 1.5
+		"oxyoke": e.besideDmg = 1.15
+		"crowcoat": e.crowBack = 4.0
+		"ploughblade": e.trapFast = 2.0
+		"gleansack": e.manaMax += 2.0
+		"billhook": e.hedgeEvery = 40.0
+		"cagekey": e.heroBack = 60.0
+		"driftheart": e.snowEvery = 30.0
+		"augerbit": e.noArmour = true
+		"shiftrope": e.pulledUp = 60.0
+		"reevebell": e.drawSecs = 30.0
 		"sunken":
 			e.freeEvery = 9.0
 			e.firstCardTax += 1.0

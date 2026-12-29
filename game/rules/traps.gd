@@ -109,7 +109,7 @@ static func _re_arm(s: Dictionary, f: Dictionary, fx: Dictionary, heat: Dictiona
 	var g := Reach.gear_of(s, f)
 	var hot: float = Board.heat_rate(s, f, dt, heat.heatGain, heat.overheat, g, func(): return false) if g.heat else 1.0
 	if f.get("armed"): return
-	f.t += dt * g.rate * hot
+	f.t += dt * g.rate * hot * s.eff.trapFast
 	if f.t >= fx.get("burstEvery", Num.N.trapEvery) and (not fx.get("caldera") or f.get("heap")):
 		f.armed = true
 		f.t = 0.0

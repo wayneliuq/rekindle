@@ -126,14 +126,14 @@ func crowned() -> void:
 ## Vitrex's mirror swallows a spell that hits, not a drop of rain.
 func mirrored() -> void:
 	var s := bench()
-	var e: Dictionary = foes(s, [{ "y": 40.0, "boss": "Vitrex" }], { "hp": 1e9, "max": 1e9, "skillT": 0.0 })[0]
+	var e: Dictionary = foes(s, [{ "y": 40.0, "boss": "Vitrex" }], { "hp": 1e9, "max": 1e9, "mirrorTo": 1e9 })[0]
 	s.rains = [{ "name": "Monsoon", "until": s.t + 9.0, "dps": 10.0, "pow": 1.0, "front": 1.0, "at": null }]
 	Lasting.rain(s, 0.05)
-	ok("rain hurts Vitrex and leaves the mirror whole", e.hp < 1e9 and e.skillT == 0.0)
+	ok("rain hurts Vitrex and leaves the mirror whole", e.hp < 1e9 and e.has("mirrorTo"))
 	var was: float = e.hp
 	Hurt.source(s, "spell:Inferno", "Inferno")
 	Hurt.damage(s, e, 100.0)
-	ok("a spell's hit is swallowed", e.hp == was and e.skillT > s.t)
+	ok("a spell's hit is swallowed", e.hp == was and not e.has("mirrorTo") and e.cracks == 1.0)
 
 
 ## A ranged enemy that is pushed away from its turret walks back before it shoots again.
@@ -409,7 +409,10 @@ func left_behind() -> void:
 		"replaced on the map": from_map.call(func(s): give(s, "Catapult", 0)),
 		"taken down": from_map.call(func(s): Board.take_down(s, 0)),
 		"fallen": from_map.call(func(s): Board.fall_pad(s, 0)),
-		"blown back by the Heat Wave": from_map.call(func(s): Enemies.heat_wave(s)) }
+		"blown back by the Heat Wave": from_map.call(func(s):
+			s.slots[1] = Board.mk_tower(s, Fx.inst(s, "Ballista"), 3.0)
+			Vulkrave._heats(s, { "id": 1.0, "boss": "Solmara", "mark": 0.0, "markUid": s.slots[0].uid })
+			for c in s.hand: c.erase("hotTo")) }
 	for way in ways:
 		var s := bench({ "deck": ["Firebolt"] })
 		var c: Dictionary = J.mix([Fx.inst(s, "Lock Keeper"), own, passing])

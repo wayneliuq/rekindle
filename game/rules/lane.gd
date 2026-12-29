@@ -1,31 +1,32 @@
 class_name Lane
 ## The road and the pads: what stands where, who walks, and what is near what.
 
-## Bosses by realm: the four mini-bosses take turns every 10 Danger, "0" is the realm boss at every REALM_LEN.
+## Bosses by realm: the four mini-bosses take turns every 10 Danger, "0" is the realm boss at every REALM_LEN. "turns": how long each walks the
+## whole road, in turns of N.turnS. 3 is what a boss takes, and 4 a realm boss; one that takes more or less is known for it.
 const BOSSES := [{
-	"10": { "name": "Skerrow", "hp": 8.0, "swift": true },
-	"20": { "name": "Barnacus", "hp": 12.0 },
-	"30": { "name": "Hullgrim", "hp": 10.0, "armoured": true },
-	"40": { "name": "Skerrow's Brood", "hp": 5.0, "swift": true, "n": 3.0 },
-	"0": { "name": "Drownmother", "hp": 20.0, "swift": true },
+	"10": { "name": "Skerrow", "hp": 14.0, "turns": 3.0 },
+	"20": { "name": "Barnacus", "hp": 20.0, "turns": 5.0 },
+	"30": { "name": "Hullgrim", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "Skerrow's Brood", "hp": 7.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "Drownmother", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "Sirocco", "hp": 8.0, "swift": true },
-	"20": { "name": "Shardmaw", "hp": 12.0, "shatter": 4.0 },
-	"30": { "name": "Vitrex", "hp": 10.0, "armoured": true },
-	"40": { "name": "Sirocco's Pack", "hp": 5.0, "swift": true, "n": 3.0 },
-	"0": { "name": "Solmara", "hp": 20.0, "swift": true },
+	"10": { "name": "Sirocco", "hp": 15.0, "turns": 2.0, "swift": true },
+	"20": { "name": "Shardmaw", "hp": 20.0, "turns": 3.0, "shatter": 4.0 },
+	"30": { "name": "Vitrex", "hp": 18.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "Sirocco's Pack", "hp": 8.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "Solmara", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "The Yoke", "hp": 6.0, "n": 2.0 },
-	"20": { "name": "The Tattered Man", "hp": 12.0 },
-	"30": { "name": "Coulter the Ploughman", "hp": 10.0, "armoured": true },
-	"40": { "name": "The Gleaners", "hp": 5.0, "swift": true, "n": 3.0 },
-	"0": { "name": "The Hayward", "hp": 20.0 },
+	"10": { "name": "The Yoke", "hp": 12.0, "turns": 3.0, "n": 2.0 },
+	"20": { "name": "The Tattered Man", "hp": 16.0, "turns": 3.0 },
+	"30": { "name": "Coulter the Ploughman", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "The Gleaners", "hp": 7.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "The Hayward", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "The Cage", "hp": 8.0 },
-	"20": { "name": "The Drift", "hp": 12.0 },
-	"30": { "name": "Auger", "hp": 10.0, "armoured": true },
-	"40": { "name": "The Day Shift", "hp": 5.0, "n": 3.0 },
-	"0": { "name": "The Pitreeve", "hp": 20.0 },
+	"10": { "name": "The Cage", "hp": 14.0, "turns": 3.0 },
+	"20": { "name": "The Drift", "hp": 20.0, "turns": 6.0 },
+	"30": { "name": "Auger", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "The Day Shift", "hp": 7.0, "turns": 3.0, "n": 3.0 },
+	"0": { "name": "The Pitreeve", "hp": 20.0, "turns": 4.0 },
 }]
 
 const REALM_BOSS := ["Drownmother", "Solmara", "The Hayward", "The Pitreeve"]
@@ -42,6 +43,14 @@ static func boss_at(realm: float, w: float) -> Dictionary:
 	return bosses["0"] if at == 0.0 else bosses[J.k((fmod(at / 10.0 - 1.0, 4.0) + 1.0) * 10.0)]
 
 
+static var _turns := {}  ## by the boss's name
+
+## The turns a boss takes for the whole road.
+static func turns(name: String) -> float:
+	if not _turns: for realm in BOSSES: for b in realm.values(): _turns[b.name] = b.turns
+	return _turns.get(name, 3.0)
+
+
 ## The site of the map that pad i stands on.
 static func _site(s: Dictionary, i: float) -> Dictionary:
 	var id = J.at(s.padIds, i)
@@ -56,6 +65,11 @@ static func pad_at(s: Dictionary, i: float) -> Dictionary:
 ## Is pad i on the path (towers or forts) or beside it (towers only, out of melee reach)?
 static func on_path(s: Dictionary, i: float) -> bool:
 	return _site(s, i).on
+
+
+## How much of the road is left to walk where it passes pad i.
+static func stop_of(s: Dictionary, i: float) -> float:
+	return _site(s, i).get("at", 50.0)
 
 
 ## Is pad i on the map (a supposed pad off the board has no Neighbours and no Watch Fire)?
@@ -135,10 +149,10 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 	return e
 
 
-## An enemy's own pace: its kind's, and up to 6% more or less for each of them. Bosses are slow.
+## An enemy's own pace: its kind's, and up to 6% more or less for each of them. A boss takes its turns.
 static func gait(e: Dictionary) -> float:
-	var hurry: float = e.get("hurry", 1.0) * (Num.N.bossGait if big(e) else 1.0)
-	if e.get("boss"): return hurry
+	var hurry: float = e.get("hurry", 1.0)
+	if big(e): return hurry * Num.N.lane / (turns(big(e)) * Num.N.turnS * Num.N.enemySpeed)
 	if e.get("rope"): return hurry * GAIT["cld:roped"]  # those on one rope keep pace
 	return hurry * GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
 

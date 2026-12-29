@@ -151,7 +151,8 @@ static func foe_by_id(id: String) -> Dictionary:
 static func foe(e: Dictionary, realm: float) -> Dictionary:
 	var boss := Lane.big(e)
 	if boss:
-		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
+		var by_health := 1 if e.hp >= e.max * 0.66 else 2 if e.hp >= e.max * 0.33 else 3
+		var shape: String = ["", " II", " III"][(Bosses.act(e) if Bosses.bars(e) > 1 else by_health) - 1]
 		return man.foes[boss + shape] if shape and man.foes.has(boss + shape) else foe_by_id(boss)
 	for look in [["rope", "rope"], ["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
 		if e.get(look[0]) and FOES[int(realm)].has(look[1]): return man.foes[FOES[int(realm)][look[1]]]

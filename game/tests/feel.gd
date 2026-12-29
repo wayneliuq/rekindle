@@ -213,7 +213,7 @@ func warnings() -> void:
 	await wait(20)
 	ok("  they hardly move while the words are read", its.slows() and s.t - was > 0.05 and s.t - was < 0.2)
 	ok("  at every speed", is_equal_approx(its.pace(4.0), its.pace(1.0)))
-	await wait(80)
+	for i in 160: if its.t >= 0.0: await wait(1)  # as long as its words need
 	was = s.t
 	await wait(10)
 	ok("  then all goes on", its.t < 0.0 and s.t - was > 0.4)

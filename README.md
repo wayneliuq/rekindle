@@ -11,6 +11,10 @@
 
 In the editor and in builds for testers there is a small "Test" button at the top left: any time, boss, level, realm, card and purse at a tap, on a test castle with files of its own. The player's castle and its iCloud copy stay as they are.
 
+## How the game is designed
+
+[docs/DESIGN.md](docs/DESIGN.md): what makes a card, a boss and a realm good, and everything a new one has to come with. Read it before adding one.
+
 ## How the code is laid out
 
 | Folder | What it holds |
@@ -70,7 +74,14 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `evo.gd` | The two forms a building can take at level 3 |
 | `fire.gd` | Burn that grows and catches |
 | `frost.gd` | Chill, ice, and Affinity that is spent or kept |
-| `coldharrow.gd` | Coldharrow's enemies and bosses, and Halla |
+| `bosses.gd` | What the powers of all bosses have in common: turns, wind-ups, whom they may take |
+| `vaelbrine.gd` | The five bosses of Vaelbrine |
+| `vulkrave.gd` | The five bosses of Vulkrave |
+| `thornmarch.gd` | The five bosses of Thornmarch |
+| `pit.gd` | The five bosses of Coldharrow |
+| `turret_status.gd` | Everything that can be wrong with a turret, with its sign and words |
+| `trophies.gd` | The Relics that only bosses leave |
+| `coldharrow.gd` | Coldharrow's enemies, and Halla |
 | `heroes.gd` | What all heroes share: walking, ranks, cards |
 | `hero_fights.gd` | How the first six heroes fight |
 | `landless.gd` | How the heroes from no realm fight |

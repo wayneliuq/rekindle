@@ -62,6 +62,8 @@ func manifests() -> void:
 	for realm in Cards.REALMS.size():
 		var files := ["map.webp", "hall.webp", "height.png"].filter(func(f): return not ResourceLoader.exists("res://art/realm%d/%s" % [realm + 1, f]))
 		none("realm %d has its map" % (realm + 1), files, 3)
+	for list in [Art.FOES, Crier.RISES, preload("res://play/play.gd").TUNE]:
+		ok("each realm has its enemies' pictures, its bosses' entrance and its music", list.size() == Cards.REALMS.size())
 
 
 func pieces() -> void:
@@ -86,7 +88,8 @@ func pieces() -> void:
 
 
 func signs() -> void:
-	var asked := named("\\b(?:icon|_i)\\(\"([\\w-]+)\"[,)]") + Words.GLYPHS.values() + Words.STATUS.keys() + Missions.ALL.map(func(x): return x.icon)
+	var asked := named("\\b(?:icon|_i)\\(\"([\\w-]+)\"[,)]") + Words.GLYPHS.values() + Words.STATUS.keys()
+	asked += TurretStatus.ALL.values().map(func(x): return x.icon) + Missions.ALL.map(func(x): return x.icon)
 	none("every sign asked for is there", asked.filter(func(x): return not ResourceLoader.exists(Art.DIR + "icons/%s.png" % x)), asked.size())
 	var marks := named("(?:_mark\\(\"|\"mark:)(\\w+)\"")
 	none("every mark on an enemy is there", marks.filter(func(x): return Art.prop("mark:" + x).is_empty()), marks.size())

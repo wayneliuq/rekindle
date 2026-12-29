@@ -56,6 +56,9 @@ static func places(s: Dictionary) -> Dictionary:
 		for on in [s.slots[i], s.back[i]]:
 			if on == null: continue
 			for c in [on.card] + J.arr(on.get("copies")) + J.arr(on.get("equips")) + J.arr(on.get("gear")): out[c.uid] = "pad:%d" % i
+	for e in s.enemies:  # what a boss carries off
+		if e.has("loot"): out[e.loot.uid] = "foe:%d" % e.id
+		for x in e.get("belly", []): for c in [x.t.card] + x.t.copies + x.t.equips: out[c.uid] = "foe:%d" % e.id
 	if s.hero.get("coat"): out[s.hero.coat.uid] = "hero"
 	for at in [["hand", s.hand], ["deck", s.deck], ["pile", s.discard], ["spent", s.ash]]:
 		for c in at[1]: out[c.uid] = at[0]
@@ -82,10 +85,10 @@ func look(s: Dictionary) -> void:
 		elif mixed and from != "new" and from != "deck" and from != to and to != "pile":  # it was discarded and reshuffled between two looks
 			ways.get_or_add([from, "pile"], []).append(uid)
 			back.append(uid)
-		elif from != to and to in ["deck", "pile", "spent"]: ways.get_or_add([from, to], []).append(uid)
+		elif from != to and (to in ["deck", "pile", "spent"] or from == "hand" and to.begins_with("foe:")): ways.get_or_add([from, to], []).append(uid)
 	_mixed = s.get("shuffleWave")
 	var names := {}
-	for c in s.hand + s.deck + s.discard + s.ash: names[c.uid] = c.name
+	for c in s.hand + s.deck + s.discard + s.ash + Bosses.carried(s): names[c.uid] = c.name
 	var wait := 0.0
 	for way in ways:
 		if way[0] in ["deck", "pile"] and ways[way].size() > 1:
@@ -153,6 +156,7 @@ func _spot(uid: float, from: String) -> Vector2:
 	if from in ["deck", "pile"]: return hud.counter(from)
 	if from == "hero": return field.px(field.hero.place())
 	if from.begins_with("pad:"): return field.pad_px(int(from.substr(4))) - Vector2(0, 60)
+	if from.begins_with("foe:"): return field.px(field.bosses.last.get(int(from.substr(4)), Vector2(130, 170)))
 	if from == "hand":
 		var face := hand.face(uid)
 		return face.get_global_transform() * (face.size * 0.5) if face else hand.get_global_rect().get_center()
@@ -178,7 +182,7 @@ func _send_pile(from: String, to: String, many: int, wait: float) -> void:
 func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wait: float, many: int) -> void:
 	if Prefs.v.calm or _air.size() >= MOST or to == "spent" and not hud.zone(to).has_area():
 		node.free()
-		hud.glow("deck" if to == "pile" else to)
+		_glow(to)
 		return
 	add_child(node)
 	var f := { "node": node, "from": at, "big": big, "turn": turn, "to": to, "t": -wait, "many": many }
@@ -201,7 +205,7 @@ func _process(dt: float) -> void:
 		_put(f)
 		if f.t < FLY: continue
 		f.node.queue_free()
-		hud.glow("deck" if f.to == "pile" else f.to)
+		_glow(f.to)
 	_air = _air.filter(func(f): return f.t < FLY)
 	_count()
 	queue_redraw()
@@ -214,13 +218,22 @@ func _put(f: Dictionary) -> void:
 	var small := lerpf(f.big, TINY / c.size.x, 1.0 - pow(1.0 - t, 3.0))
 	var at := _path(f, t)
 	c.scale = Vector2(small, small)
-	c.rotation = lerpf(f.turn, clampf((hud.counter(f.to).x - f.from.x) / 900.0, -0.6, 0.6), minf(1.0, t * 2.0))
+	c.rotation = lerpf(f.turn, clampf((_goal(f.to).x - f.from.x) / 900.0, -0.6, 0.6), minf(1.0, t * 2.0))
 	c.position = at - c.pivot_offset
+
+
+## Where a card flies to: a counter, or the boss who snatched it.
+func _goal(to: String) -> Vector2:
+	return _spot(-1.0, to) if to.begins_with("foe:") else hud.counter(to)
+
+
+func _glow(to: String) -> void:
+	if not to.begins_with("foe:"): hud.glow("deck" if to == "pile" else to)
 
 
 ## Up in an arc and down into the counter, slow at first and ever faster.
 func _path(f: Dictionary, t: float) -> Vector2:
-	var to: Vector2 = hud.counter(f.to)
+	var to := _goal(f.to)
 	var over := Vector2(lerpf(f.from.x, to.x, 0.4), minf(f.from.y, to.y) - 120.0)
 	var e := pow(clampf(t, 0.0, 1.0), 1.8)
 	return f.from.lerp(over, e).lerp(over.lerp(to, e), e)

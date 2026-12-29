@@ -18,19 +18,8 @@ const FAST := 5.0
 const STILL := { "road": "Waits for enemies on the road", "aff": "Waits for Affinity", "hit": "Waits until enemies attack this turret",
 	"ice": "Waits until the ice is gone", "hero": "Waits for your hero", "due": "Any moment now" }
 
-## What a boss does every so many seconds: the name of its clock is "skillT", or "skill2" for a second one.
-const BOSS := {
-	"Sirocco": [["skillT", 12.0, "Dashes", "Dashes ahead."]],
-	"Sirocco's Pack": [["skillT", 12.0, "Dashes", "Dashes ahead."]],
-	"The Tattered Man": [["skillT", 20.0, "Crows", "The crows take 3 Growth from your most-grown turret."]],
-	"Coulter the Ploughman": [["skill2", 15.0, "Burrows", "Goes under the path for 4s, out of reach."]],
-	"The Hayward": [["skillT", 20.0, "Hedge", "A hedge blocks the path and takes your turrets' shots."],
-		["skill2", 15.0, "Burrows", "Goes under the path for 4s, out of reach."]],
-	"Solmara": [["skillT", 20.0, "Heat Wave", "Your strongest turret goes back to your hand."]],
-	"Vitrex": [["skillT", 20.0, "Shield up", "The Mirror Shield blocks one spell."]],
-	"The Cage": [["skillT", Coldharrow.LIFT, "Miners", "The Cage stops and lets 2 miners off."]],
-	"The Drift": [["skillT", Coldharrow.BURY, "Snow", "Buries the nearest turret in snow. That turret fires half as fast for 8s."]],
-	"The Pitreeve": [["skillT", Coldharrow.BELL, "Miners", "The bell calls 3 miners up out of the road, and 5 once The Pitreeve is below half health."]] }
+## What a trophy that is ready waits for, as an icon.
+const READY := { "maw": "health", "cagekey": "hero", "shiftrope": "turret" }
 
 ## What sets off a card that is cast from your hand by itself (Spells.reflex), as an icon.
 const REFLEX := { "walls": "health", "heat": "burn", "fall": "turret", "big": "boss" }
@@ -95,14 +84,16 @@ static func _bosses(s: Dictionary, out: Array) -> void:
 		if e.get("down") != null: _add(out, "back:%s" % J.s(e.id), SECONDS, { "boss": e, "say": "Is pulled back up, unless all three are down." }, "Back up",
 			e.down + Coldharrow.PULLED - s.t, Coldharrow.PULLED, { "foe": true })
 		if e.spawnAt > s.t: continue
-		for x in BOSS.get(e.boss, []):
-			if x[0] == "skill2" and e.boss == "The Hayward" and e.hp <= e.max * 0.66: continue
-			var left: float = e.get(x[0], e.spawnAt + (6.0 if x[0] == "skill2" else 12.0)) - s.t
-			var more := { "foe": true, "still": "ice" if Frost.frozen(s, e) else "due" if left <= 0.0 else "" }
-			var id := "%s:%s:%s" % [e.boss, x[0], J.s(e.id)]
-			var of := { "boss": e, "say": x[3] }
-			if e.boss == "Vitrex" and left <= 0.0: _wait(out, id, of, x[2], "spell", { "foe": true })
-			else: _add(out, id, SECONDS, of, x[2], left, x[1], more)
+		if Bosses.turns(e.boss): _turn(s, out, e)
+
+## A boss that takes turns: its next one, or the wind-up it is in.
+static func _turn(s: Dictionary, out: Array, e: Dictionary) -> void:
+	var does := Bosses.power(e)
+	var winds: bool = e.has("wind")
+	var left: float = (e.windTo if winds else e.get("skillT", 0.0)) - s.t
+	if e.has("loot") or e.get("cracks", 0.0) >= Vulkrave.CRACKS: return  # a thief takes one card, and a broken mirror stays broken
+	_add(out, "%s:turn:%s" % [e.boss, J.s(e.id)], SECONDS, { "boss": e, "say": does.say }, does.word, left,
+		does.wind if winds else Num.N.turnS / Bosses.act(e), { "foe": true, "still": "ice" if Frost.frozen(s, e) else "due" if left <= 0.0 else "" })
 
 
 # ---------------- buildings ----------------
@@ -325,4 +316,12 @@ static func _relics(s: Dictionary, out: Array) -> void:
 	for x in [[s.eff.echoHalf, "relic", "conch", "spell", s.sp.echoWave], [s.sk.get("Spell Echo"), "skill", "Spell Echo", "spell", s.echoWave],
 			[s.eff.firstTowerDisc, "relic", "lantern", "turret", s.sp.towerWave], [s.sk.get("Salvager"), "skill", "Salvager", "cards", s.salvWave]]:
 		if x[0]: _wait(out, x[2], { x[1]: x[2] }, "", x[3], { "used": true } if x[4] == s.wave else {})
+	for x in [["fogfin", s.eff.astrayEvery, "Lost"], ["fluke", s.eff.chainEvery, "Chained"], ["maw", s.eff.gulpEvery, "Swallows"],
+			["billhook", s.eff.hedgeEvery, "Hedge"], ["driftheart", s.eff.snowEvery, "Snow"], ["reevebell", s.eff.drawSecs, "Draw 1"],
+			["cagekey", s.eff.heroBack, "Hero back"], ["shiftrope", s.eff.pulledUp, "Pulled up"]]:
+		if not x[1]: continue
+		var left: float = s.trophyAt.get(x[0], s.t + x[1]) - s.t
+		if READY.has(x[0]) and left <= 0.0: _wait(out, x[0], { "relic": x[0] }, x[2], READY[x[0]])
+		else: _add(out, x[0], SECONDS, { "relic": x[0] }, x[2], left, x[1], { "still": "road" if left <= 0.0 else "" })
+	if s.eff.surgePull: _wait(out, "wreckcrown", { "relic": "wreckcrown" }, "Pull", "call-wave")
 	if s.eff.earlyMana: _wait(out, "drum", { "relic": "drum" }, "+%s mana" % J.s(s.eff.earlyMana), "call-wave")

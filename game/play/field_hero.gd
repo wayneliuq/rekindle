@@ -156,7 +156,7 @@ func _wisp_at(part: float) -> Vector2:
 
 ## The light on its way. At home nothing is drawn: a tile on the castle wall says when the hero is back.
 func draw_wisp() -> void:
-	if not s.hero.on or not flies(): return
+	if not s.hero.on or not flies() or Pit.locked(s): return
 	var part: float = wisp.t / wisp.life
 	for i in range(9, 0, -1): f.glow(_wisp_at(maxf(0.0, part - i * 0.028)), 8.5 - i * 0.7, Color(Look.GOLD, 0.42 - i * 0.04))
 	var at := _wisp_at(part)

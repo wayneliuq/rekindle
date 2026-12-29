@@ -287,7 +287,7 @@ static func boss(s: Dictionary, nth: float) -> void:
 
 static func clear_road(s: Dictionary) -> void:
 	for list in ["enemies", "queue", "lobs"]: s[list] = []
-	s.hedge = null
+	s.hedges = []
 	s.sp.won = []
 	s.sp.dareWave = 0.0
 	s.batch = { "total": 0.0 }

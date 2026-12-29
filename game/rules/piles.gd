@@ -55,6 +55,7 @@ static func x_paid(s: Dictionary) -> float:
 
 
 static func can_afford(s: Dictionary, c: Dictionary) -> bool:
+	if c.get("crow"): return false  # the Tattered Man's
 	return s.mana >= 1.0 if Fx.is_x(c) else s.mana >= cost_of(s, c) or Frost.shortfall(s, cost_of(s, c)) >= 0.0
 
 
@@ -129,7 +130,7 @@ static func as_seed(c: Dictionary) -> Dictionary:
 
 
 ## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
-const PASSING := ["rip", "blaze", "boost", "held", "pow", "stoke", "x", "cheapTo"]
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "stoke", "x", "cheapTo", "crow", "hotTo"]
 
 
 ## A card as it leaves the hand or the map.

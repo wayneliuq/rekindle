@@ -76,6 +76,8 @@ func _draw() -> void:
 	var edge: Color = Look.TYPE_COLOR.get(kind, Look.BRONZE)
 	var shade := Color(0.5, 0.52, 0.58) if data.get("poor") else Color.WHITE
 	if data.get("imbued"): draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(23 * u)), Rect2(Vector2.ZERO, size).grow(5 * u))
+	if data.get("red"): for i in 3: draw_style_box(Look.flat(Color(1.0, 0.45 - 0.1 * i, 0.15, 0.35), Color.TRANSPARENT, 0, int((20 + 4 * i) * u)),
+		Rect2(Vector2.ZERO, size).grow((4 + 4 * i) * u))
 	if data.get("mark"): draw_style_box(Look.flat(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
 	var rim := edge.darkened(0.6) if Foil.tier(data.name) > Foil.METAL else edge  # a foil has its own colours there; the bar under the picture keeps the type's
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
@@ -94,6 +96,7 @@ func _draw() -> void:
 	if data.get("wait"):
 		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(226, 40) * u))
 		_center(Look.text, data.wait, Vector2(125, 192) * u, int(26 * u), Look.PAPER)
+	if data.get("crow"): FieldPowers.crow(self, Vector2(128, 120) * u, 58 * u, -1.0)
 
 
 static func cost_color(look: String) -> Color:
