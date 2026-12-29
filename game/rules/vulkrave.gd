@@ -214,7 +214,7 @@ static func _heats(s: Dictionary, e: Dictionary) -> void:
 	var pad := Bosses.marked(s, e)
 	if pad < 0: return
 	var card: Dictionary = s.slots[pad].card
-	Piles.to_pile(Board.lift(s, pad), s.hand)
+	Piles.back_home(s, Board.lift(s, pad))
 	for c in s.hand: if is_same(c, card): c.hotTo = s.t + HOT_S  # a card that vanishes, like a twin's, is not there
 	s.fx.append({ "e": "heatwave", "id": e.id, "pad": pad, "name": card.name })
 

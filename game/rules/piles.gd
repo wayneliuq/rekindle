@@ -146,6 +146,11 @@ static func to_pile(cards: Array, pile: Array) -> void:
 	for c in cards: if not c.get("vanish"): pile.append(clean(c))
 
 
+## Cards that come back to the hand. Those it has no room for go to the discard pile.
+static func back_home(s: Dictionary, cards: Array) -> void:
+	for c in cards: to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
+
+
 ## A card is spent: it is gone until the next siege, and can be seen in the Spent pile. A copy that was never part of the deck is not.
 static func burn(s: Dictionary, c: Dictionary) -> void:
 	if not c.get("vanish"): s.ash.append(clean(c))

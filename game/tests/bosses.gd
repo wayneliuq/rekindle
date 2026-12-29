@@ -324,6 +324,11 @@ func solmara() -> void:
 	foe_(s).skillT = 1e9
 	pass_(s, Vulkrave.HOT_S)
 	ok("and lost when it isn't played", s.hand.is_empty() and s.discard.size() == had + 1)
+	s = fight("Solmara", 80.0, 5)
+	while s.hand.size() < s.handMax: s.hand.append(Fx.inst(s, "Ballista"))
+	had = s.discard.size()
+	pass_(s, 2.8)
+	ok("with a full hand the turret goes to the discard pile", s.hand.size() == s.handMax and s.discard.size() == had + 1)
 	s = fight("Solmara", 80.0, 6)
 	put(s, "Mana Well")
 	act_(s, 2)

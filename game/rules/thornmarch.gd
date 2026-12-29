@@ -103,7 +103,7 @@ static func arrives(s: Dictionary, e: Dictionary, _dash: Dictionary) -> void:
 	var from := Lane.pad_at(s, pad)
 	free = J.sort(free, func(a, b): return RealmMap.gap(from, Lane.pad_at(s, b), Num.N.laneWidth) - RealmMap.gap(from, Lane.pad_at(s, a), Num.N.laneWidth))
 	var to: int = free[0] if free else -1
-	if to < 0: Piles.to_pile([t.card] + t.copies + t.equips, s.hand)
+	if to < 0: Piles.back_home(s, [t.card] + t.copies + t.equips)
 	else:
 		Board.put_back(s, to, t, maxf(1.0, t.hp - t.max * TOSSED))
 		t.restUntil = s.t + DAZED
