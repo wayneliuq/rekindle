@@ -15,7 +15,9 @@ static func show(play: Control, what: String) -> void:
 			"When all your crystals are full, you gain Affinity instead. There is room for one more about every 3 minutes, up to %s." % J.s(Num.N.manaCap)])
 		"health": play.explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."]
 			+ (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"danger": play.explain("Danger %s" % J.s(maxf(1.0, s.danger)), ["How strong enemies are. Danger rises with the enemies you beat, not with time.",
+		"danger": play.explain("Danger %s" % J.s(maxf(1.0, s.danger)), [
+			"How strong enemies are. Danger rises with the enemies you beat, not with time. A boss comes every 10 Danger.",
+			RealmPage.goal(play) + "." if RealmPage.goal(play) else "The siege goes on for as long as your fortress stands.",
 			"%s at Danger %s." % [Lane.boss_at(s.realm, s.bossAt).name, J.s(s.bossAt)],
 			"On the right is what is special about the enemies that come next. Orange means a Trap on the map or in your hand is strong against that.",
 			"An enemy that gets through the gate takes %d%% of its health, a boss %d%%." % [roundi(Num.N.leak * 100.0), roundi(Num.N.leakBoss * 100.0)],

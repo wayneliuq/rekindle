@@ -133,8 +133,34 @@ func paid_once() -> void:
 	ok("and pays nothing more", d.embers < had[1] + 400.0)
 
 
+## Once a realm's boss is beaten the player hears at once which realm is open, one time, and may stay.
+func realm_opens() -> void:
+	d.meta.realms = 1.0
+	d.realm = 0.0
+	d.gemsPaid = d.gemsPaid.filter(func(x): return x != "boss:Drownmother")
+	play.next_castle()
+	settle()
+	Flow.begin(play.s)
+	play.s.still = true
+	ok("the goal is named until the realm is open", RealmPage.goal(play).contains("Drownmother") and RealmPage.goal(play).contains("Vulkrave"))
+	play.s.bossKills = ["Drownmother"]
+	await seconds(2.5)
+	ok("the next realm is announced in the siege", shows("Vulkrave is open"))
+	await press("Keep playing in Vaelbrine")
+	await seconds(1.0)
+	ok("the siege goes on, and it is said only once", not play.sheet.visible and not play.s.over and play.ended.is_empty() and not RealmPage.due(play))
+	play.s.told = false
+	await seconds(1.5)
+	await press("Go to Vulkrave")
+	await seconds(1.5)
+	ok("or the player leaves for the new realm", d.realm == 1.0 and d.meta.realms == 2.0 and shows("Drownmother is beaten"))
+	await press("Rekindle")
+	ok("and the next castle stands there", play.s.realm == 1.0)
+
+
 ## Beating a realm's boss for the first time is what the page of the fall is about, also in the last realm, which opens no other.
 func first_win() -> void:
+	await realm_opens()
 	d.meta.realms = 4.0
 	for beaten in [true, false]:
 		d.realm = 3.0

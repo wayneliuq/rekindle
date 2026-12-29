@@ -179,6 +179,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"ropes": 0.0,
 		"kills": 0.0,
 		"bossKills": [],
+		"told": false,  ## the screen has said that the next realm is open
 		"xp": 0.0,
 		"embers": 0.0,
 		"led": {},  ## counts for the Chronicle

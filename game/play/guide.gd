@@ -6,8 +6,8 @@ extends Control
 
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }  ## card types join the deck with a lesson
 ## The first that can show, shows.
-const STEPS := ["pad", "place", "begin", "draw", "more", "merge", "cast", "trap", "next", "monument", "equip", "ranged", "affinity",
-	"price", "swap", "shuffle", "menu"]
+const STEPS := ["pad", "place", "begin", "draw", "more", "danger", "merge", "cast", "trap", "next", "monument", "equip", "ranged",
+	"affinity", "price", "swap", "shuffle", "menu"]
 const MENU := {  ## what opened -> its tab, the words at the menu button, the words at the tab
 	"realms": ["home", "A new realm is open", "Choose your realm and hero here"],
 	"skills": ["lab", "You have a skill point", "Spend your skill point here"],
@@ -134,7 +134,7 @@ func _due() -> void:
 ## The battle steps have had their time: every kind of card joins the deck, and no more moves are shown.
 func _over() -> void:
 	var d := _d()
-	for l in ["spells", "forts", "equips", "draw", "ranged", "affinity"]: _learn(l)
+	for l in ["spells", "forts", "equips", "draw", "danger", "ranged", "affinity"]: _learn(l)
 	for k in d.tut.keys(): if k.begins_with("try-") and k != "try-monument": d.tut.erase(k)  # a Monument comes later, from a pack or a spoil
 
 
@@ -158,7 +158,8 @@ func forget() -> void:
 
 ## Shows the moves again, each when it can be made. Nothing the player has is taken away.
 func replay() -> void:
-	for l in ["pad", "begin", "draw", "merge", "ranged", "affinity", "price0", "price1", "price2", "price3", "swap", "shuffle", "clock"]: _d().tut.erase(l)
+	for l in ["pad", "begin", "draw", "danger", "merge", "ranged", "affinity", "price0", "price1", "price2", "price3", "swap", "shuffle", "clock"]:
+		_d().tut.erase(l)
 	for t in ["place", "cast", "trap", "next", "monument", "equip"]: _d().tut["try-" + t] = true
 	clear()
 
@@ -228,6 +229,9 @@ func _view(name_: String) -> Dictionary:
 		"draw":
 			if s.begun and s.t >= 6.0 and not Dynasty.learned(d, "draw"):
 				return _note("A crystal fills every %s seconds, and a card comes every %s" % [J.s(Num.N.crystalS), J.s(Num.N.cardS)], play.hud.zone("mana"))
+		"danger":
+			if s.begun and s.danger >= 2.0 and _turrets() >= 2 and not Dynasty.learned(d, "danger"):
+				return _note("Beaten enemies raise the Danger: the next ones are stronger. Bosses come every 10", play.hud.zone("danger"))
 		"more":
 			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"):
 				return _drag_to("Turret", "Build a second turret")

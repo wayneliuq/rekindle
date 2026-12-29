@@ -367,6 +367,7 @@ func _coming_next() -> Array:
 ## How strong the enemies are, on a plate that fills until they get stronger; then what comes next.
 func _danger(y: float, right: float) -> void:
 	var words := "Danger " + J.s(maxf(1.0, s.danger))
+	if s.danger <= Fx.REALM_LEN: words += " / " + J.s(Fx.REALM_LEN)  # the realm's boss; from there on it has no end
 	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x + 84.0
 	var r := Rect2(Look.EDGE, y, w, 58)
 	var near: bool = s.danger >= s.bossAt - 1.0

@@ -381,6 +381,9 @@ func _ask_most_urgent() -> void:
 		_evolving = -1
 		return
 	if field.foes.dying() or crier.busy(): return
+	if RealmPage.due(self):
+		RealmPage.show(self)
+		return
 	var n: int = s.sp.picks.size()
 	if s.get("askOmen"): OmenPage.show(self)
 	elif s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0: SkipPage.start(self)
@@ -669,7 +672,7 @@ func _explain_power(name_: String) -> void:
 func _begin() -> void:
 	if not Flow.begin(s): return
 	if s.hero.on and Dynasty.learn(d, "hero"): flash("Tap " + _hero().name, "Then tap the road to choose where to fight")
-	else: flash("Here they come", "", Look.GOLD)
+	else: flash("Here they come", RealmPage.goal(self), Look.GOLD)
 	_check_deeds()
 	Prefs.buzz(20)
 	Sound.play("wave")

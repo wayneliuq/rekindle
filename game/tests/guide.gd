@@ -20,6 +20,7 @@ func comes(step: String, most := 4000) -> bool:
 		if play.sheet.visible and not guide.visible and not play.s.sp.picks:  # a turret may choose its form
 			var forms: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.size.y > 150.0)
 			if forms: await reach(forms[0])
+		if step != "danger" and guide.visible and guide.step == "danger" and guide._age > 0.9: await tap(Vector2(600, 900))
 		if guide.visible and (play.sheet.visible or play.tip.visible): ok("nothing is taught under a panel (%s)" % guide.step, false); return false
 		if guide.visible and guide.step == step and guide._age > 0.9:
 			ok("%s: %s" % [step, guide.view.words], guide.view.words.split(" ").size() <= 14)
@@ -91,6 +92,10 @@ func go() -> void:
 	if await comes("more"):
 		await follow()
 		ok("two turrets, and spells are in the deck", Dynasty.learned(d, "spells") and s.deck.any(func(c): return Cards.CARD[c.name].type == "Spell"))
+	s.danger = 2.0
+	if await comes("danger"):
+		await tap(Vector2(600, 900))
+		ok("  done", guide.step != "danger" and Dynasty.learned(d, "danger"))
 	deal("Spell")
 	if await comes("cast"):
 		await follow()

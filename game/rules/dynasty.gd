@@ -2,7 +2,7 @@ class_name Dynasty
 ## What lasts from castle to castle: levels, Sparks, realms, the Chronicle and the save. Each fall passes the crown to the next castle.
 
 ## First-hour lessons: each unlocks something at an action.
-const LESSONS := ["spells", "draw", "forts", "shop", "equips", "pad", "begin", "merge", "price0", "price1", "price2", "price3", "swap",
+const LESSONS := ["spells", "draw", "danger", "forts", "shop", "equips", "pad", "begin", "merge", "price0", "price1", "price2", "price3", "swap",
 	"shuffle", "skills", "affinity", "research", "deck", "chronicle", "realms",
 	"ranks", "ranged", "spoils", "heirlooms", "dare"]
 const NTH := ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth", "Thirteenth"]
