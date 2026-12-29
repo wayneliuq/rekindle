@@ -104,9 +104,10 @@ func near(a: float, b: float, by := 0.02) -> bool: return absf(a - b) <= maxf(0.
 # ---------- a siege to try things in ----------
 
 ## A quiet siege: no hero, no bot, always the same deal. It has begun, but its clocks stand still: nothing comes that the test
-## doesn't call for (call_wave). `more` changes any of it.
+## doesn't call for (call_wave). Six pads are on the map. `more` changes any of it.
 func siege(more := {}) -> Dictionary:
 	var s := ready(more)
+	open_pads(s, 6)
 	s.begun = true
 	s.still = true
 	return s
@@ -129,8 +130,8 @@ func bench(more := {}) -> Dictionary:
 
 
 ## Pads without a bonus, on places spread over the map: 9 on the road, 7 or more beside it.
-func open_pads(s: Dictionary) -> void:
-	for at in RealmMap.map_of(s.realm).old: Pads.add(s, RealmMap.closest(s.realm, at, at.on, s.padIds), "plain")
+func open_pads(s: Dictionary, most := 99) -> void:
+	for at in RealmMap.map_of(s.realm).old.slice(s.padIds.size(), most): Pads.add(s, RealmMap.closest(s.realm, at, at.on, s.padIds), "plain")
 
 
 ## The next 20 seconds begin, and enemies come. The Danger is the number of these rounds, as if they had all been beaten.

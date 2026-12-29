@@ -619,7 +619,7 @@ func places() -> void:
 		var s := ready({ "realm": float(realm) })
 		ok("  none is a pad at the start, and three are free", s.slots.is_empty() and s.pads.free == 3.0)
 		for last in [false, true]:
-			s = siege({ "realm": float(realm) })
+			s = ready({ "realm": float(realm) })
 			while Pads.open(s) and s.padIds.size() < Pads.MOST: Pads.add(s, Pads.open(s)[-1 if last else 0], "plain")
 			ok("  room for %d pads" % s.padIds.size(), s.padIds.size() == Pads.MOST)
 

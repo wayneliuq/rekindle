@@ -33,7 +33,9 @@ func wish() -> String:
 
 func fell(boss := "", wave := 30.0) -> Dictionary:
 	var s: Dictionary = play.s
-	s.wave = wave
+	s.danger = wave
+	s.begun = true
+	s.wave = 2.0
 	if boss: s.bossKills = [boss]
 	await play.finish_siege()
 	return play.ended

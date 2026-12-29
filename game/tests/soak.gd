@@ -62,9 +62,8 @@ func go() -> void:
 			play.castle.close()
 			play.next_castle()
 		elif rng.randf() < 0.02:  # a careless player still comes back to the battle
-			play.castle.close(); play.sheet.close(); play.tip.close(); play.paused = false; play.speed = 3
-			play.discarding = false
-			play._call()
+			play.castle.close(); play.sheet.close(); play.tip.close(); play.paused = false; play.speed = 1.0
+			play._begin()
 		if play.ended.is_empty() and Engine.get_process_frames() - since > frames / 7.0:
 			play.s.fort.hp = minf(play.s.fort.hp, 1.0)  # long enough: the next hit ends this castle
 		var now := [play.s.t, play.s.wave]

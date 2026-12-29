@@ -17,7 +17,7 @@ static func show(play: Control, what: String) -> void:
 			+ (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
 		"danger": play.explain("Danger %s" % J.s(maxf(1.0, s.danger)), ["How strong enemies are. Danger rises with the enemies you beat, not with time.",
 			"%s at Danger %s." % [Lane.boss_at(s.realm, s.bossAt).name, J.s(s.bossAt)],
-			"Beside it stands what is special about the enemies that come next. Orange means a Trap on the map or in your hand is strong against that.",
+			"On the right is what is special about the enemies that come next. Orange means a Trap on the map or in your hand is strong against that.",
 			"An enemy that gets through the gate takes %d%% of its health, a boss %d%%." % [roundi(Num.N.leak * 100.0), roundi(Num.N.leakBoss * 100.0)],
 			"Your highest Danger: %s." % J.s(play.d.bestCleared)])
 		"aff": _affinity(play)

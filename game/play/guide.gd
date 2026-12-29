@@ -139,14 +139,13 @@ func _over() -> void:
 
 func _count() -> Dictionary:
 	var s := _s()
-	var out := { "place": s.plays, "pad": float(s.padIds.size()), "begin": 1.0 if s.begun else 0.0, "merge": 0.0, "swap": s.led.get("swap", 0.0),
+	var out := { "place": s.plays, "pad": float(s.padIds.size()), "begin": 1.0 if s.begun else 0.0, "merge": s.led.get("merge", 0.0), "swap": s.led.get("swap", 0.0),
 		"shuffle": s.led.get("shuffle", 0.0), "cast": s.spellsCast, "trap": 0.0, "monument": 0.0, "equip": 0.0 }
 	for f in s.back:
 		if f != null: out["monument" if Fx.is_monument(s, f.card.name) else "trap"] += 1.0
 	for on in s.slots + s.back:
 		if on == null: continue
 		out.equip += J.arr(J.nn(on.get("equips"), on.get("gear"))).size()
-		out.merge = maxf(out.merge, on.lvl - 1.0)
 	return out
 
 
@@ -248,7 +247,7 @@ func _view(name_: String) -> Dictionary:
 		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret for more power")
 		"next":
 			if d.tut.get("try-next") and not d.tut.get("try-trap"):
-				return _note("What comes next. Orange means your Trap is strong against it", play.hud.zone("danger"))
+				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("danger"))
 		"ranged":
 			if not Dynasty.learned(d, "ranged"):
 				for e in s.enemies:

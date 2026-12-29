@@ -232,6 +232,7 @@ func _side() -> void:
 	draw_style_box(Look.flat(Color(Look.INK, 0.72), Look.GOLD if d.autoplay else Color.TRANSPARENT, 4 if d.autoplay else 0, 47), on)
 	_t(on.get_center() + Vector2(0, 12), "Auto", 30, Look.GOLD if d.autoplay else Look.PAPER, null, 1)
 	_put(on.grow(8), "auto")
+	if s.sp.cfg and s.sp.cfg.get("dare"): _dare(Rect2(size.x - 150.0, 760.0, 126, 116))
 	var y := 640.0
 	if s.get("omen"):
 		var r := Rect2(24, y, 104, 94)
@@ -296,10 +297,6 @@ func _dock() -> void:
 	_t(r.get_center() + Vector2(0, 13), "%s / %s" % [Look.short(s.fort.hp), Look.short(s.fort.max)], 36, Color.WHITE, null, 1)
 	_put(Rect2(0, y + 10, size.x, 76), "health")
 	var right := deck_at().position.x - 36.0
-	if s.sp.cfg and s.sp.cfg.get("dare"):
-		right -= 216.0
-		_dare(Rect2(right, y + 80, 216, 70))
-		right -= 16.0
 	_danger(y + 86, right)
 	_mana(Vector2(Look.EDGE + 4.0, y + 166))
 	_deck(deck_at())
@@ -388,20 +385,17 @@ func _danger(y: float, right: float) -> void:
 	_put(Rect2(0, y - 10, right, 74), "danger")
 
 
-## The Dare makes the next enemies harder, so its button ends their row. Coral while on, faded until the next one.
+## The Dare makes the next enemies harder, so its button stands beside the road. Coral while on, faded until the next one.
 func _dare(r: Rect2) -> void:
 	var on: bool = s.sp.dareOn
 	var can: bool = on or Spoils.can_dare(s)
-	var fill := Color("c8553c") if on else Look.SLATE
-	if not can: fill = Color(Look.SLATE, 0.35)
+	var fill := Color("c8553c") if on else Color(Look.INK, 0.72)
+	if not can: fill = Color(Look.INK, 0.5)
 	elif _held == "dare": fill = fill.darkened(0.18)
 	draw_style_box(Look.flat(fill, Look.GOLD if on else Color.TRANSPARENT, 4 if on else 0, 22), r)
-	var words := "Dared" if on else "Dare"
-	var wide := 58.0 + Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
-	var at := r.get_center() - Vector2(wide * 0.5, 0)
-	_i("dare", at + Vector2(0, -24), 48, Color(1, 1, 1, 1.0 if can else 0.35))
-	_t(at + Vector2(58, 15), words, 44, Color(Look.PAPER, 1.0 if can else 0.4))
-	_put(r.grow_individual(8, 2, 8, 6), "dare")
+	_i("dare", r.get_center() - Vector2(26, 46), 52, Color(1, 1, 1, 1.0 if can else 0.35))
+	_t(r.get_center() + Vector2(0, 42), "Dared" if on else "Dare", 32, Color(Look.PAPER, 1.0 if can else 0.4), null, 1)
+	_put(r.grow(8), "dare")
 
 
 ## One gem of mana: it pops as it fills and flies apart as it goes. `need` is what the card under the finger costs.

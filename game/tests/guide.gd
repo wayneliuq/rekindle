@@ -25,6 +25,8 @@ func comes(step: String, most := 4000) -> bool:
 			taught.append(step)
 			await shot("%02d-%s" % [taught.size(), step])
 			return true
+	print("     now: %s %s, sheet %s, tip %s, castle %s, banner %s, hand %s, mana %s, pads %s, danger %s, over %s" % [guide.step, guide.visible, play.sheet.visible, play.tip.visible, play.castle.visible, play.crier.busy(),
+		play.s.hand.map(func(c): return c.name), play.s.mana, range(play.s.slots.size()).map(func(i): return J.g(Board.stands(play.s, i), "lvl")), play.s.danger, play.s.over])
 	ok(step + " comes", false)
 	return false
 
@@ -47,6 +49,15 @@ func deal(kind: String) -> void:
 	play.s.mana = play.s.manaMax
 
 
+## The player drags the free pads that are left onto the road.
+func place_pads(s: Dictionary) -> void:
+	while s.pads.free > 0.0:
+		var sites: Array = RealmMap.map_of(s.realm).sites
+		var to_: float = Pads.open(s).filter(func(i): return sites[i].on)[2]
+		await drag(play.pad.global_position + PadCard.AT + PadCard.CARD * 0.5, play.field.px(play.field.site_art(int(to_))))
+		await wait(20)
+
+
 func go() -> void:
 	if OS.get_cmdline_user_args(): to = OS.get_cmdline_user_args()[0]
 	await start()
@@ -54,13 +65,14 @@ func go() -> void:
 	Prefs.v.sound = 0.0
 	Prefs.v.music = 0.0
 	var s: Dictionary = play.s
-	for i in 3:
-		if await comes("pad"):
-			var was: float = s.t
-			await wait(20)
-			ok("the battle waits", s.t == was)
-			await follow()
-			ok("a pad is on the map", s.padIds.size() == i + 1)
+	if await comes("pad"):
+		var was: float = s.t
+		await wait(20)
+		ok("the battle waits", s.t == was)
+		await follow()
+		ok("a pad is on the map", s.padIds.size() == 1)
+	await place_pads(s)
+	ok("three pads are free", s.padIds.size() == 3 and s.pads.free == 0.0)
 	if await comes("place"):
 		await follow()
 		ok("a turret stands", s.plays == 1.0)
@@ -79,6 +91,7 @@ func go() -> void:
 		await follow()
 		ok("the spell is cast", s.spellsCast > 0.0 and not d.tut.get("try-cast"))
 	Pads.add(s, Pads.open(s)[0], "plain")
+	Pads.add(s, Pads.open(s)[-1], "plain")
 	s.wave = 4.0
 	s.enemies.clear(); s.queue.clear()
 	for k in [["Trap", "trap"], ["", "next"], ["Monument", "monument"]]:
@@ -103,6 +116,7 @@ func go() -> void:
 		await follow()
 		ok("the turret has it", s.slots.any(func(x): return x != null and J.arr(x.get("equips"))))
 	# what the second castle shows
+	Dynasty.learn(d, "affinity")
 	d.sieges = 1.0
 	s.mana = s.manaMax
 	if await comes("price"):
@@ -119,7 +133,6 @@ func go() -> void:
 	if await comes("shuffle"):
 		await tap(Vector2(600, 900))
 		ok("  done", guide.step != "shuffle")
-	Dynasty.learn(d, "affinity")
 	d.level = 30.0
 	s.enemies.clear(); s.queue.clear()
 	d.tut.erase("ranged")

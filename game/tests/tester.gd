@@ -147,7 +147,7 @@ func go() -> void:
 		await wait()
 		s = play.s
 		s.cantFall = true
-		ok("a castle in realm %d" % (r + 1), s.realm == float(r) and s.danger == 1.0 and play.ended.is_empty())
+		ok("a castle in realm %d" % (r + 1), s.realm == float(r) and s.danger == 0.0 and play.ended.is_empty())
 		var beaten := true
 		for w in range(10, 101, 10):
 			Tester.jump(s, float(w))

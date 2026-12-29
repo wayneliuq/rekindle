@@ -97,7 +97,7 @@ func _drop(at: Vector2, site: float) -> void:
 		play.flash("You can't pay for this pad yet", short_of(play.s), Look.CORAL)
 		return
 	if site < 0.0:
-		play.flash("Drop it on one of the rings", "", Look.CORAL)
+		play.flash("Drop the pad on one of the rings", "", Look.CORAL)
 		return
 	if Pads.price(play.s).what in PAYS: return PilePage.pay(play, site)
 	play.put_pad(site)
@@ -116,7 +116,7 @@ static func price_words(s: Dictionary) -> String:
 
 static func short_of(s: Dictionary) -> String:
 	if Pads.price(s).what == "building" and range(s.slots.size()).filter(func(i): return Board.stands(s, i) != null).size() < 2:
-		return "Your last building can't pay for it."
+		return "Your last building can't pay for a pad."
 	return price_words(s) + "."
 
 

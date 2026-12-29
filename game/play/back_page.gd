@@ -24,7 +24,7 @@ static func changed(play: Control) -> void:
 		["turret", "You choose where to build: drag the [b]white pad card[/b] onto the map."],
 		["cards", "Decks have [b]%s cards[/b]. Your full decks got %s more, change them any time." % [J.s(Meta.DECK_SIZE), J.s(play.d.meta.grew)]]]:
 		sheet.beside(Art.icon(line[0]), line[1], 40, 84.0)
-	sheet.act(Look.button("Got it", play.seen_change, true))
+	sheet.act(Look.button("Continue", play.seen_change, true))
 
 
 static func cloud(play: Control) -> void:

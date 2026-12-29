@@ -174,7 +174,7 @@ func ahead() -> void:
 	ok("more levels skip further, but never past the best wave", Dynasty.ahead_wave(d) >= to and Dynasty.ahead_wave(d) < 40.0)
 	var s := ready({ "spoils": played() })
 	s.sp.picks.clear()
-	open_pads(s)
+	open_pads(s, 6)
 	s.hand = s.hand.slice(0, 4)
 	var mana: float = s.mana
 	var due: float = s.sp.eliteDue

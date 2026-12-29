@@ -427,6 +427,6 @@ static func grudge(s: Dictionary, e: Dictionary) -> bool:
 
 ## Leftovers: a Trap that starts to work leaves 3 charges.
 static func leftovers(s: Dictionary, i: int) -> void:
-	if not Heroes.has(s, "garrow", 3): return
+	if not Heroes.has(s, "garrow", 3) or i >= s.padIds.size(): return  # a card that is only looked at stands nowhere
 	for stop in RealmMap.pad_stops(RealmMap.map_of(s.realm))[s.padIds[i]].slice(0, 1):
 		for by in [-4.0, 0.0, 4.0]: lay(s, stop.path, stop.at + by)

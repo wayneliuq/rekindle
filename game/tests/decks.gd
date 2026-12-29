@@ -55,9 +55,9 @@ func saves() -> void:
 		ok("damaged decks load: %s" % str(broken).left(40),
 			fixed.meta.decks.size() == 1 and Decks.open(fixed).hero in ["tallow", d.hero]
 			and Decks.open(fixed).cards.all(func(n): return Cards.CARD.has(n)))
-	ok("an unfinished deck changes nothing in play", d.meta.deck.size() == 30 and d.hero == "tallow")
+	ok("an unfinished deck changes nothing in play", d.meta.deck.size() == 40 and d.hero == "tallow")
 	Decks.drop(d)
-	ok("a deck can go, the last one can't", d.meta.decks.size() == 1 and Decks.open(d).cards.size() == 30)
+	ok("a deck can go, the last one can't", d.meta.decks.size() == 1 and Decks.open(d).cards.size() == 40)
 	Decks.drop(d)
 	ok("one deck stays", d.meta.decks.size() == 1)
 
@@ -74,12 +74,12 @@ func fills() -> void:
 		var most: int = r.deck.reduce(func(a, x): return maxi(a, r.deck.count(x)), 0)
 		var others := r.deck.filter(func(x): return not Cards.CARD[x].element in [r.element, "Neutral"]).size() as int
 		var turrets := r.deck.filter(func(x): return Cards.CARD[x].type == "Turret").size() as int
-		if r.deck.size() != 30 or most > 3 or others or turrets < 7 or r.deck[0] != n: off.append(n)
-	ok("every card fills to 30 of one element, with turrets %s" % [off], off.is_empty())
+		if r.deck.size() != 40 or most > 3 or others or turrets < 7 or r.deck[0] != n: off.append(n)
+	ok("every card fills to 40 of one element, with turrets %s" % [off], off.is_empty())
 	var few := {}
 	for n in Cards.STARTER_DECK: few[n] = few.get(n, 0) + 1
 	few["Spray Tower"] -= 1
-	ok("the first cards fill to 30 too", Combos.fill(["Spray Tower"], few).deck.size() == 30)
+	ok("the first cards fill to 40 too", Combos.fill(["Spray Tower"], few).deck.size() == 40)
 	few = { "Firebolt": 1 }
 	ok("too few cards stop short", Combos.fill(["Firebolt"], few).deck.size() == 2)
 	ok("combos: what Burns goes with what likes burning enemies", Combos.pair("Brazier Tower", "Pyre Engine") > 0)
@@ -116,16 +116,16 @@ func page() -> void:
 	ok("the box says Deck", p.felt.find_children("*", "Label", true, false).any(func(l): return l.text == "Deck"))
 	var first: String = p.seen[0]
 	await tap(p.hand.get_global_transform() * (p.hand.spot(0) + Vector2(p.hand.card_size().x - 30, 20)))
-	ok("+ adds one", cards().size() == 31 and cards().has(first))
-	ok("31 cards don't go to the castle", d.meta.deck.size() == 30 and not d.meta.deck.has(first))
+	ok("+ adds one", cards().size() == 41 and cards().has(first))
+	ok("41 cards don't go to the castle", d.meta.deck.size() == 40 and not d.meta.deck.has(first))
 	p.undo()
 	await wait()
-	ok("undo takes the card back", cards().size() == 30 and not cards().has(first))
+	ok("undo takes the card back", cards().size() == 40 and not cards().has(first))
 	await tap(in_hand(1))
 	await seconds(0.4)
-	ok("one tap opens the card, among the hand", c.pop.visible and cards().size() == 30 and c.pop._fan.many == p.seen.size())
+	ok("one tap opens the card, among the hand", c.pop.visible and cards().size() == 40 and c.pop._fan.many == p.seen.size())
 	await press("+", c.pop)
-	ok("+ on its page adds one", cards().size() == 31 and c.pop.visible)
+	ok("+ on its page adds one", cards().size() == 41 and c.pop.visible)
 	c.pop.close()
 	p.undo()
 	await wait()
@@ -139,25 +139,25 @@ func page() -> void:
 	await tap(on_table(at))
 	await tap(on_table(at))
 	await wait()
-	ok("and take all out again", cards().count(n) == 0 and cards().size() == 30)
+	ok("and take all out again", cards().count(n) == 0 and cards().size() == 40)
 	var out: String = p.tiles.get_child(4).id
 	var had := cards().count(out)
 	await drag(in_hand(1), on_table(4))
-	ok("a card dropped on another swaps with one copy", cards().size() == 30 and cards().count(out) == had - 1 and d.meta.deck == cards())
+	ok("a card dropped on another swaps with one copy", cards().size() == 40 and cards().count(out) == had - 1 and d.meta.deck == cards())
 	p.undo()
 	await wait()
 	await drag(in_hand(1), p.base.get_global_rect().position + Vector2(60, 20))
-	ok("dropped beside the cards, the card is added", cards().size() == 31)
+	ok("dropped beside the cards, the card is added", cards().size() == 41)
 	p.undo()
 	await wait()
 	out = p.tiles.get_child(4).id
 	await drag(on_table(4), in_hand(1))
-	ok("a card dragged to the hand leaves the deck", cards().size() == 29 and cards().count(out) == had - 1)
+	ok("a card dragged to the hand leaves the deck", cards().size() == 39 and cards().count(out) == had - 1)
 	p.undo()
 	await wait()
 	var x: float = p.hand.at
 	await drag(in_hand(2), in_hand(2) - Vector2(500, 10))
-	ok("sideways slides the hand and moves no card", p.hand.at > x + 200.0 and cards().size() == 30)
+	ok("sideways slides the hand and moves no card", p.hand.at > x + 200.0 and cards().size() == 40)
 	p.hand.to(0)
 	finger(on_table(2), true)
 	await seconds(0.7)
@@ -209,8 +209,8 @@ func decks() -> void:
 	p.add("Firebolt")
 	await wait()
 	await press("Fill my deck", p.base)
-	ok("Fill my deck: 30 cards, and they go to the next castle with their hero",
-		cards().size() == 30 and cards().has("Firebolt") and d.meta.deck == cards() and d.hero == "brask" and _clear_table())
+	ok("Fill my deck: 40 cards, and they go to the next castle with their hero",
+		cards().size() == 40 and cards().has("Firebolt") and d.meta.deck == cards() and d.hero == "brask" and _clear_table())
 	p.undo()
 	await wait()
 	ok("undo empties what was filled", cards() == ["Firebolt"])
@@ -220,17 +220,17 @@ func decks() -> void:
 	await wait()
 	ok("the summary opens", button("Test hand", c.pop) != null)
 	await press("Double", c.pop)
-	ok("a double", d.meta.decks.size() == 3 and cards().size() == 30 and Decks.open(d).name == "Brask 2")
+	ok("a double", d.meta.decks.size() == 3 and cards().size() == 40 and Decks.open(d).name == "Brask 2")
 	p.summary()
 	await wait()
 	await press("Delete", c.pop)
 	ok("deleted", d.meta.decks.size() == 2)
 	await press("Undo", p.toast)
 	ok("and back", d.meta.decks.size() == 3 and Decks.open(d).name == "Brask 2")
-	Decks.open(d).cards = Meta.pool(d.meta).slice(0, 30).map(func(y): return y.name)
+	Decks.open(d).cards = Meta.pool(d.meta).slice(0, 40).map(func(y): return y.name)
 	p.draw()
 	await wait()
-	ok("30 different cards don't cover each other", _clear_table() and p.tiles.get_child_count() == 30)
+	ok("40 different cards don't cover each other", _clear_table() and p.tiles.get_child_count() == 40)
 	p.spread = true
 	p.draw()
 	await wait()

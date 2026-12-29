@@ -98,9 +98,8 @@ func dare() -> void:
 	await wait()
 	var r: Rect2 = play.hud.zone("dare")
 	ok("the Dare is large enough for a finger", r.size.x >= 132.0 and r.size.y >= 96.0)
-	ok("the Dare sits in the row of the next waves and covers no other button",
-		absf(r.get_center().y - play.hud.zone("next").get_center().y) < 12.0
-		and ["next", "call", "mana", "health"].all(func(z): return not r.grow(-1).intersects(play.hud.zone(z))))
+	ok("the Dare covers no other button",
+		["danger", "mana", "health", "deck", "aff"].all(func(z): return not r.grow(-1).intersects(play.hud.zone(z))))
 	for on in [true, false]:
 		play.hud.tapped.emit("dare")
 		ok("a tap turns the Dare %s" % ("on" if on else "off"), s.sp.dareOn == on)
@@ -130,8 +129,8 @@ func skip() -> void:
 	play.s.sp.picks.clear()
 	var to: float = play.s.aheadTo
 	await seconds(0.4)
-	ok("a castle may skip (wave %d)" % to, to >= 35.0 and button("Skip to wave %d" % to, play.sheet) != null)
-	await press("Skip to wave %d" % to, play.sheet)
+	ok("a castle may skip (Danger %d)" % to, to >= 35.0 and button("Danger %d" % to, play.sheet) != null)
+	await press("Danger %d" % to, play.sheet)
 	await seconds(0.4)
 	var s: Dictionary = play.s
 	var w := Imbue.waiting(s)
@@ -174,6 +173,7 @@ func skip() -> void:
 ## The bin on a building's page: one tap, but not the second half of a double tap.
 func bin() -> void:
 	var s: Dictionary = play.s
+	open_pads(s, 6)
 	s.hand.append(Fx.inst(s, "Archer Loft"))
 	s.mana = 9.0
 	ok("a turret to throw away", CardPlay.play(s, s.hand.size() - 1.0, 0.0))
@@ -198,6 +198,9 @@ func fuses() -> void:
 	play.start_siege(false, "", false)
 	play.sheet.close()
 	var s: Dictionary = play.s
+	s.sp.picks.clear()
+	open_pads(s, 6)
+	Flow.begin(s)
 	s.sp.picks.clear()
 	var on_map := put(s, "Water Cannon")
 	s.mana = 5.0
@@ -296,7 +299,7 @@ func go() -> void:
 	ok("research finished", d.meta.research.get("Masonry") == 1.0)
 	c.go("deck")
 	await wait()
-	ok("the deck page opens with 30 cards", c.pages.deck.total.text == "30/30")  # more in tests/decks.gd
+	ok("the deck page opens with 40 cards", c.pages.deck.total.text == "40/40")  # more in tests/decks.gd
 	c.go("packs:rising-tide")
 	await wait()
 	d.meta.freePack = true; c.refresh()

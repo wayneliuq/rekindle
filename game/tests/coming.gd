@@ -177,7 +177,6 @@ func calls_until(s: Dictionary, what: Callable, most := 12) -> int:
 	for i in most:
 		s.queue.clear()
 		s.enemies.clear()
-		s.wg.clear()
 		s.hand.clear()
 		s.mana = 0.0
 		s.manaMax = 99.0

@@ -129,7 +129,7 @@ func paid_once() -> void:
 	var had: Array = [d.sieges, d.embers]
 	J.save_text(Dynasty.SIEGE_KEY, file)
 	await again()
-	ok("a siege that was paid is not played again", play.s.danger == 1.0 and d.sieges == had[0])
+	ok("a siege that was paid is not played again", play.s.danger == 0.0 and d.sieges == had[0])
 	ok("and pays nothing more", d.embers < had[1] + 400.0)
 
 
@@ -193,6 +193,7 @@ func order() -> void:
 	var s: Dictionary = play.s
 	Tester._open_spoils(d)
 	s.sp.cfg = Spoils.spoil_cfg(d)
+	open_pads(s, 6)
 	var pad: int = empty_pads(s)[0]
 	s.hand = [1, 2, 3].map(func(_i): return Fx.inst(s, "Archer Loft"))
 	for i in 3:
@@ -266,7 +267,8 @@ func reading() -> void:
 	var none := []
 	for z in play.hud._zones.duplicate():
 		var what: String = z[1]
-		if what in ["", "call", "speed", "auto", "pause", "menu", "missions", "bonus", "dare"] or what == "aff" and Frost.can_hold(s): continue
+		if what in ["", "auto", "pause", "menu", "missions", "bonus", "dare"] or what == "aff" and Frost.can_hold(s): continue
+		if what.begins_with("speed:"): continue
 		play._on_hud(what)
 		if not play.covered(): none.append(what)
 		shut()

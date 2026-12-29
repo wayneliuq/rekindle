@@ -18,7 +18,7 @@ func under(omen := "", more := {}) -> Dictionary:
 	var s := Siege.new_siege(J.mix([{ "seed": 5.0, "level": 20.0, "deck": J.copy(Cards.STARTER_DECK), "hero": false, "realm": 0.0, "omen": omen }, more]))
 	s.begun = true
 	s.still = true
-	open_pads(s)
+	open_pads(s, 6)
 	return s
 
 
