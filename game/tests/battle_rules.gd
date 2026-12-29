@@ -165,7 +165,7 @@ func ahead() -> void:
 	d.realmBest = [40.0]
 	d.lastFall = { "0": { "wave": 40.0, "level": d.level } }
 	var to := Dynasty.ahead_wave(d)
-	ok("a new castle may skip to wave %d after one that fell at 40" % to, to > 5.0 and to <= 30.0 and fmod(to, 10.0) != 0.0)
+	ok("a new castle may skip to wave %d after one that fell at 40" % to, to > 5.0 and to <= 30.0)
 	d.level += 5.0
 	ok("more levels skip further, but never past the best wave", Dynasty.ahead_wave(d) >= to and Dynasty.ahead_wave(d) < 40.0)
 	var s := ready({ "spoils": played() })
@@ -173,12 +173,11 @@ func ahead() -> void:
 	open_pads(s, 6)
 	s.hand = s.hand.slice(0, 4)
 	var mana: float = s.mana
-	var due: float = s.sp.eliteDue
 	ok("the skip works before the siege begins", HeadStart.skip_ahead(s, 24.0) and s.danger == 24.0 and s.mana > mana)
 	ok("and only then", not HeadStart.skip_ahead(s, 30.0))
 	ok("no row of spoils waits, only the relics and a card (tests/imbue.gd)",
 		not s.sp.owed and s.sp.picks.is_empty() and Imbue.waiting(s).cards.size() == 3)
-	ok("the next spoil of a wave is as far away as after fighting there", s.sp.eliteDue > due)
+	ok("it counts as the minutes and the bosses that it skips", Flow.lived(s) == 0.0 and s.lived0 == 288.0 and s.bossAt == 30.0)
 	ok("it pays no XP or Sparks by itself", s.xp == 0.0 and s.embers == 0.0)
 	Imbue.auto(s)
 	put(s, "Ballista")
@@ -351,7 +350,7 @@ func bought_heroes() -> void:
 	for i in 3: Siege.step(s)
 	s.hero.hp = 0.0
 	Siege.step(s)
-	ok("a fall costs 4% of the fortress and gives mana", s.fort.hp < fort and s.mana >= 1.0 and not Heroes.here(s))
+	ok("a fall costs a life and gives mana", s.fort.hp < fort and s.mana >= 1.0 and not Heroes.here(s))
 	ok("Grudge: who knocked Pell down", HeroFights.grudge(s, foes[0]))
 	foes[0].y = 90.0
 	for i in int(HeroFights.UP_AGAIN / Num.N.tick) + 3: Siege.step(s)
@@ -551,8 +550,8 @@ func hero_cards() -> void:
 	ok("and lands 5s later", s.later.is_empty() and foes[0].hp < was)
 	cast.call("Full Circle")
 	s.fort.hp = s.fort.max * 0.5
-	cast.call("Caltrops")
-	ok("Full Circle repairs with each spell", s.fort.hp > s.fort.max * 0.515)
+	for i in 3: cast.call("Caltrops")
+	ok("Full Circle gives a life with every third spell", s.fort.hp == s.fort.max * 0.5 + 1.0)
 	s.slots[pad].equips.append({ "name": "Bell Rope", "uid": 1.0 })
 	s.slots[pad].cd = 5.0
 	cast.call("Caltrops")
@@ -561,7 +560,7 @@ func hero_cards() -> void:
 	cast.call("Standing Order")
 	ok("Standing Order waits for damage", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain))
 	Siege.step(s)
-	s.fort.hp -= 50.0
+	s.fort.hp -= 1.0
 	Siege.step(s)
 	ok("and then turrets fire 25% faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.25))
 	s.fort.hp = 10.0

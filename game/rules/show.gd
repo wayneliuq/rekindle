@@ -9,19 +9,14 @@ static func preview_wave(s: Dictionary, k := 0.0) -> Dictionary:
 
 static func preview_for(s: Dictionary, plan: Dictionary) -> Dictionary:
 	var crowd: bool = plan.signs.has("crowd")
-	var next: bool = plan.w == s.band + 1.0
-	var b: Dictionary = Lane.boss_at(s.realm, s.bossAt) if next and s.danger >= s.bossAt and not Lane.boss_alive(s) else {}
 	var out := { "w": plan.w, "mobs": Omens.many(s, plan.w, crowd), "swift": 0.0, "armour": 0.0, "ranged": 0.0,
-		"elite": 1.0 if plan.signs.has("elite") and not b else 0.0, "crowd": crowd, "boss": b.get("name", "") }
+		"crowd": crowd }
 	for i in ceili(out.mobs):
 		var t: Dictionary = Waves.mob_traits(s.danger, i, plan.signs)
 		if t.swift: out.swift += 1.0
 		if t.armoured: out.armour += 1.0
 		if t.ranged: out.ranged += 1.0
-	if b.get("swift"): out.swift += b.get("n", 1.0)
-	if b.get("armoured"): out.armour += b.get("n", 1.0)
 	if Omens.on(s, "giants") and Omens.giants(plan.w): out.giants = true
-	if next and Omens.strolls(s): out.stroll = Lane.boss_at(s.realm, s.bossAt).name
 	return out
 
 
@@ -104,13 +99,13 @@ const SHARED := ["eff", "effBase", "sk", "rs", "ranks", "hero", "queue", "plan",
 
 ## The siege as it would be with this card built on pad `pad` (one past the last is a pad off the map), and nobody on the road: the one
 ## gateway for the numbers of what does not stand yet.
-static func after(s: Dictionary, name: String, pad: float, keep := false) -> Dictionary:
+static func after(s: Dictionary, name: String, pad: float) -> Dictionary:
 	var out := s.merged({ "enemies": [], "fx": [], "led": {}, "r": Rng.new(s.r.start, s.r.state()) }, true)
 	for k in out: if (out[k] is Dictionary or out[k] is Array) and k not in SHARED: out[k] = out[k].duplicate(k not in ["deck", "hand", "discard"])
 	if pad >= out.slots.size():
 		out.slots.append(null)
 		out.back.append(null)
-	CardPlay.build(out, probe(s, name), Fx.of(s, name), pad, 0.0, keep)
+	CardPlay.build(out, probe(s, name), Fx.of(s, name), pad, 0.0)
 	return out
 
 
@@ -121,8 +116,8 @@ static func card_numbers(s: Dictionary, name: String):
 
 
 ## Dragging a card onto a built pad: the pad's number now and after the drop, each in its own unit (damage a second for a turret,
-## damage for a Trap). `keep`: what stands there stays.
-static func drop_preview(s: Dictionary, pad: float, name: String, keep := false):
+## damage for a Trap).
+static func drop_preview(s: Dictionary, pad: float, name: String):
 	var t = J.at(s.slots, pad)
 	var f = J.at(s.back, pad)
 	var fx := Fx.of(s, name)
@@ -130,11 +125,10 @@ static func drop_preview(s: Dictionary, pad: float, name: String, keep := false)
 		return null
 	if fx.k != "turret" and fx.k != "fort" and not (t != null and fx.k == "equip"):
 		return null  # as play() refuses
-	keep = CardPlay.stays(s, name, pad, { "keep": keep })
 	var now: Dictionary = pad_numbers(s, pad)
-	var then: Dictionary = pad_numbers(after(s, name, pad, keep), pad)
+	var then: Dictionary = pad_numbers(after(s, name, pad), pad)
 	return { "now": _head(now), "nowIn": _unit(now), "after": _head(then), "afterIn": _unit(then),
-		"replace": fx.k != "equip" and not keep }
+		"replace": fx.k != "equip" and not CardPlay.levels_up(s, name, pad) }
 
 
 static func _head(n: Dictionary) -> float:

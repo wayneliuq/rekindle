@@ -13,22 +13,18 @@ static func show(play: Control, what: String) -> void:
 				else "A crystal fills every %s seconds." % J.s(snappedf(Flow.crystal_s(s), 0.1)))
 				+ " Discarding a card gives +%s." % J.s(CardPlay.salvage_mana(s)),
 			"When all your crystals are full, you gain Affinity instead. There is room for one more about every 3 minutes, up to %s." % J.s(Num.N.manaCap)])
-		"health": play.explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."]
-			+ (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"danger": play.explain("Danger %s" % J.s(maxf(1.0, s.danger)), [
-			"How strong enemies are. Danger rises with the enemies you beat, not with time. A boss comes every 10 Danger.",
-			RealmPage.goal(play) + "." if RealmPage.goal(play) else "The siege goes on for as long as your fortress stands.",
-			"%s at Danger %s." % [Lane.boss_at(s.realm, s.bossAt).name, J.s(s.bossAt)],
-			"On the right is what is special about the enemies that come next. Orange means a Trap on the map or in your hand is strong against that.",
-			"An enemy that gets through the gate takes %d%% of its health, a boss %d%%." % [roundi(Num.N.leak * 100.0), roundi(Num.N.leakBoss * 100.0)],
-			"Your highest Danger: %s." % J.s(play.d.bestCleared)])
+		"health": play.explain("%s / %s lives" % [J.s(s.fort.hp), J.s(s.fort.max)], [
+			"The siege ends when you have no lives left. An enemy that gets through your gate takes 1, an elite %s, a boss %s and %s %s." % [
+				J.s(Num.N.leakElite), J.s(Num.N.leakBoss), Lane.REALM_BOSS[int(s.realm)], J.s(Num.N.leakRealmBoss)]]
+			+ (["[b]+%s[/b] Shield: lives that are lost first." % J.s(s.fort.shield)] if s.fort.shield > 0.0 else []))
+		"next": BigPage.show(play)
 		"aff": _affinity(play)
 		"dare": play.explain("Dare", ["Makes the next group of enemies elite. Beat them all to choose a spoil.",
 			"You can Dare again after %s more." % Parts.plural(maxf(1.0, s.sp.dareNext - s.band), "group")])
 		"omen":
 			var next: String = Omens.next(s)
 			play.explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([next + "."] if next else []))
-			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.om.from, OmenPage.prize_page.bind(play)))
+			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.lived0, OmenPage.prize_page.bind(play)))
 		"relics": _relics(play)
 		"deck": PilePage.show(play, "deck")
 		"spent": list(play, "Spent", s.ash, false, "Out of this siege. They are back for the next one.")

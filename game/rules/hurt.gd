@@ -236,7 +236,6 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	if Omens.gets_up(s, e): return
 	e.dead = true
 	s.kills += 1.0
-	Flow.felled(s)
 	_mourn(s, e)
 	Frost.died(s, e)
 	if e.get("boss"): Heroes.did(s, "brask")
@@ -264,10 +263,11 @@ static func _kill_notes(s: Dictionary, e: Dictionary) -> void:
 	if e.get("ranged"): Ledger.note(s.led, "kr")
 	if not e.get("boss"): return
 	var last: bool = not s.enemies.any(func(x): return not x.dead and x.get("boss") and not is_same(x, e)) and not s.queue.any(func(x): return x.get("boss"))
-	if s.sp.spoilWave != e.wave and last:
-		s.sp.spoilWave = e.wave
-		s.sp.won.append(["boss", e.wave, e.boss])
+	if s.sp.spoilWave != e.get("nth", s.bossAt) and last and not s.slipped:
+		s.sp.spoilWave = e.get("nth", s.bossAt)
+		s.sp.won.append(["boss", e.get("nth", s.bossAt), e.boss])
 		s.fx.append({ "e": "bossdown", "name": e.boss })
+		if s.fort.hp <= 3.0: Ledger.note(s.led, "low")
 	Ledger.note(s.led, "b")
 	Ledger.note(s.led, "b:" + e.boss)
 	if Lane.REALM_BOSS.has(e.boss) and not s.led.get("f:ko"): Ledger.note(s.led, "flaw:" + e.boss)
@@ -375,23 +375,40 @@ static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
 	Ledger.note(s.led, "twear", hit / maxf(1.0, p.max) * (worth if worth else 2.0))
 
 
-## Enemies hit the walls. The shield takes damage first.
-static func hit_fort(s: Dictionary, hit: float) -> void:
+## Enemies got through the gate. The Shield goes first. Lives are whole: what is less than one waits until it adds up to one.
+static func hit_fort(s: Dictionary, n: float) -> void:
+	s.fort.wear += n
+	var hit: float = floorf(s.fort.wear + 0.001)
+	if hit < 1.0: return
+	s.fort.wear = maxf(0.0, s.fort.wear - hit)
 	s.fort.shield = minf(s.fort.shield, s.fort.max * Num.N.shieldMost)
 	if s.fort.shield > 0.0:
 		var kept: float = minf(s.fort.shield, hit)
 		s.fort.shield -= kept
 		hit -= kept
 	s.fort.hp -= hit
-	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.danger
+	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.t
 
 
-static func repair(s: Dictionary, frac: float, shield := false) -> void:
-	var hp: float = s.fort.hp + s.fort.max * frac
-	if shield and hp > s.fort.max:
-		s.fort.shield += hp - s.fort.max
-	s.fort.hp = minf(s.fort.max, hp)
-	# repairs heal towers by the same share (they never heal on their own)
+## A share of the castle's lives, in whole ones, at least 1.
+static func lives(part: float) -> float:
+	return maxf(1.0, J.rnd(Num.N.lives * part))
+
+
+## Lives come back, whole ones as in hit_fort. `shield`: those there is no room for become Shield.
+static func gain_lives(s: Dictionary, n: float, shield := false) -> void:
+	s.fort.mend += n
+	var whole: float = floorf(s.fort.mend + 0.001)
+	if whole < 1.0: return
+	s.fort.mend = maxf(0.0, s.fort.mend - whole)
+	if shield: s.fort.shield += maxf(0.0, s.fort.hp + whole - s.fort.max)
+	s.fort.hp = minf(s.fort.max, s.fort.hp + whole)
+
+
+## Heals every turret by this share of its health, and the castle by `n` lives.
+static func repair(s: Dictionary, frac: float, n: float, shield := false) -> void:
+	if n: gain_lives(s, n, shield)
+	# turrets never heal on their own
 	for p in s.slots:
 		if p != null:
 			p.hp = minf(p.max, p.hp + p.max * frac)

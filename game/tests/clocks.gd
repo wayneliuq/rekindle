@@ -1,6 +1,6 @@
 extends "res://tests/kit.gd"
-## Checks the siege without waves: it waits for the player's call, crystals and cards come with the clock, Danger rises with defeated
-## enemies, pads go on the grid and are paid for, and the hand can be swapped and shuffled.
+## Checks the siege without waves: it waits for the player's call, crystals and cards come with the clock, elites and bosses
+## take turns, enemies get stronger with time, lives are whole, pads go on the grid and are paid for, and the hand can be swapped and shuffled.
 
 
 func go() -> void:
@@ -13,6 +13,8 @@ func go() -> void:
 	for realm in 4: prices(realm)
 	ground()
 	which_stays()
+	big_ones()
+	whole_lives()
 	hands()
 
 
@@ -68,18 +70,75 @@ func full_hand() -> void:
 	ok("the card that waited comes as soon as there is room", s.hand.size() == s.handMax and s.card < 0.1)
 
 
+## Enemies get stronger with time alone, whatever the player beats.
 func danger() -> void:
-	var s := siege()
-	s.danger = 4.0
-	var need: float = Num.mobs_in(4.0)
-	for i in int(need) - 1: Flow.felled(s)
-	ok("Danger waits for the last of %d enemies" % need, s.danger == 4.0 and Flow.part(s) > 0.5)
-	Flow.felled(s)
-	ok("then it rises", s.danger == 5.0 and Flow.part(s) == 0.0)
-	s = ready()
+	var s := ready()
 	Flow.begin(s)
-	pass_(s, 60.0)
-	ok("time alone brings no Danger", s.beaten > 0.0 or s.danger == 1.0)
+	var step: float = Num.of_realm("riseS", s.realm)
+	pass_(s, step - 0.5)
+	ok("the enemies are as strong as at first", s.danger == 1.0)
+	pass_(s, 1.0)
+	ok("they get stronger every %s s" % step, s.danger == 2.0)
+	ok("the time survived is what the clock says", absf(Flow.lived(s) - step - 0.5) < 0.2 and Flow.clock(605.4) == "10:05")
+
+
+# ---------------- elites and bosses ----------------
+func big_ones() -> void:
+	var s := ready()
+	s.fort.max = 1000.0
+	s.fort.hp = 1000.0
+	Flow.begin(s)
+	ok("an elite is the first to come", not Waves.boss_next(s) and Waves.big_in(s) == Num.N.bigS)
+	pass_(s, Num.N.bigS + 0.2)
+	var e: Variant = Waves.big_one(s)
+	ok("by the clock", e != null and e.elite and Waves.big_in(s) == 0.0)
+	pass_(s, 5.0)
+	ok("no countdown runs while it is here", Waves.big_in(s) == 0.0 and Waves.big_part(s) == 1.0)
+	Hurt.kill(s, e)
+	pass_(s, 0.1)
+	ok("the next one begins when it is beaten", Waves.boss_next(s) and Waves.big_in(s) == Num.N.bigS)
+	pass_(s, Num.N.bigS + 0.2)
+	var b: Variant = Waves.big_one(s)
+	ok("it was announced 30 s ahead, once", s.fx.filter(func(x): return x.e == "boss_soon").map(func(x): return [x.name, x.left]) == [[b.boss, 30.0]])
+	ok("then a boss", b != null and b.boss == Lane.boss_at(s.realm, 10.0).name)
+	s.fort.shield = 0.0
+	var lives: float = s.fort.hp
+	Enemies._through(s, b)
+	ok("through the gate it takes %s lives" % Num.N.leakBoss, s.fort.hp == lives - Num.N.leakBoss and s.sp.won.is_empty())
+	pass_(s, 0.1)
+	ok("and the same boss comes again", s.bossAt == 10.0)
+	s.comesAt = s.t
+	pass_(s, 0.1)
+	Hurt.kill(s, Waves.big_one(s))
+	pass_(s, 0.1)
+	ok("after another elite", s.bossAt == 10.0 and Waves.boss_next(s))
+	s.comesAt = s.t
+	pass_(s, 0.1)
+	b = Waves.big_one(s)
+	ok("whole again", b.boss == Lane.boss_at(s.realm, 10.0).name and b.hp == b.max)
+	Hurt.kill(s, b)
+	pass_(s, 0.1)
+	ok("once it is beaten the next boss is another", s.bossAt == 20.0)
+	ok("the fifth is the realm's", Lane.boss_at(s.realm, Fx.REALM_LEN).name == Lane.REALM_BOSS[int(s.realm)])
+
+
+## Lives are whole: what is less than one adds up.
+func whole_lives() -> void:
+	for lvl in [1.0, 40.0]: ok("20 lives at level %d" % lvl, siege({ "level": lvl }).fort.max == 20.0)
+	var s := siege()
+	Enemies._through(s, foes(s, [{ "y": 1.0 }])[0])
+	ok("an enemy takes 1", s.fort.hp == 19.0)
+	for i in 3: Enemies._through(s, foes(s, [{ "shard": true }])[0])
+	Enemies._through(s, foes(s, [{ "shard": true }])[0])
+	ok("four Shardlings take 1", s.fort.hp == 18.0)
+	Enemies._through(s, foes(s, [{ "elite": true }])[0])
+	ok("an elite 2", s.fort.hp == 16.0)
+	Hurt.gain_lives(s, 0.5)
+	Hurt.gain_lives(s, 0.5)
+	ok("two halves give 1 back", s.fort.hp == 17.0)
+	s.fort.shield = 1.0
+	Enemies._through(s, foes(s, [{ "elite": true }])[0])
+	ok("a Shield goes first", s.fort.hp == 16.0 and s.fort.shield == 0.0)
 
 
 # ---------------- pads ----------------
@@ -168,19 +227,21 @@ func ground() -> void:
 
 
 func which_stays() -> void:
-	for keep in [false, true]:
-		var s := siege()
-		give(s, "Archer Loft", 0)
-		s.slots[0].lvl = 3.0
-		give(s, "Iron Sights", 0)
-		s.discard = []
-		s.hand = [Fx.inst(s, "Spray Tower")]
-		s.mana = 99.0
-		CardPlay.play(s, 0, 0.0, null, { "keep": keep })
-		var stays: String = "Archer Loft" if keep else "Spray Tower"
-		ok("%s stays, one level higher and with its equips" % stays,
-			s.slots[0].card.name == stays and s.slots[0].lvl == 4.0 and s.slots[0].equips.size() == 1)
-		ok("  the other card is used, not lost", s.discard.map(func(c): return c.name) == ["Spray Tower" if keep else "Archer Loft"])
+	var s := siege()
+	give(s, "Archer Loft", 0)
+	s.slots[0].lvl = 3.0
+	give(s, "Iron Sights", 0)
+	s.discard = []
+	s.mana = 99.0
+	s.hand = [Fx.inst(s, "Archer Loft")]
+	CardPlay.play(s, 0, 0.0)
+	ok("the same card makes it a level higher", s.slots[0].lvl == 4.0 and s.slots[0].equips.size() == 1)
+	s.discard = []
+	s.hand = [Fx.inst(s, "Spray Tower")]
+	CardPlay.play(s, 0, 0.0)
+	ok("another takes its place at level 1 and keeps its equips",
+		s.slots[0].card.name == "Spray Tower" and s.slots[0].lvl == 1.0 and s.slots[0].equips.size() == 1)
+	ok("  the old card is used, not lost", s.discard.map(func(c): return c.name).has("Archer Loft"))
 
 
 # ---------------- the hand ----------------

@@ -3,7 +3,8 @@ class_name Flow
 ## more, enemies keep walking in, and every 20 seconds (a round) the board gives what it gives "every 20s".
 ##
 ## `s.wave` counts the rounds. Data and cards count time in rounds too, so a "last" of 3 is 60 seconds; the screen multiplies by
-## N.roundS. `s.danger` says how strong enemies are. It rises with those you defeat, never with time.
+## N.roundS. `s.danger` says how strong enemies are. It rises with
+## time (N.riseS), and the player never sees it: the screen counts the seconds survived (`lived`) and those until the next elite or boss.
 
 
 ## The rounds that have passed, with the part of this one: what lasts or waits is measured against it. 1 until the siege begins.
@@ -21,6 +22,11 @@ static func secs_to(s: Dictionary, at: float) -> float:
 	return maxf(0.0, ceilf((at - now(s)) * Num.N.roundS - 0.001))
 
 
+## The seconds this castle has survived. Those a head start skipped count too.
+static func lived(s: Dictionary) -> float:
+	return s.lived0 + s.t - s.beganAt if s.begun else 0.0
+
+
 ## The player calls the siege: from here on all clocks run.
 static func begin(s: Dictionary) -> bool:
 	if s.begun or s.over: return false
@@ -33,8 +39,10 @@ static func begin(s: Dictionary) -> bool:
 	s.begun = true
 	s.danger = maxf(1.0, s.danger)
 	s.bandAt = s.t
+	s.beganAt = s.t
+	s.roseAt = s.t
+	s.comesAt = s.t + Num.N.bigS
 	s.fx.append({ "e": "begin" })
-	Ledger.top(s.led, "mx:wave", s.danger)
 	round_(s)
 	return true
 
@@ -45,6 +53,9 @@ static func tick(s: Dictionary, dt: float) -> void:
 	_cards(s, dt)
 	if s.t >= s.roundAt + Num.N.roundS - 0.001: round_(s)
 	due(s)
+	if s.t >= s.roseAt + Num.of_realm("riseS", s.realm) - 0.001:
+		s.roseAt = s.t
+		rise(s)
 	Waves.run(s)
 
 
@@ -93,12 +104,19 @@ static func round_(s: Dictionary) -> void:
 	s.roundAt = s.t
 	s.sp.calls += 1.0
 	Ledger.top(s.led, "mx:aff", s.aff)
+	if s.wave > 1.0 and fmod(s.wave, 3.0) == 1.0: _minute(s)
 	if s.omen: Omens.called(s)
 	Waves.gives(s)
 	HeroFights.wave(s)
 	Waves.earth_wave(s)
 	Waves.on_each_wave(s)
 	due(s)
+
+
+## One minute more survived.
+static func _minute(s: Dictionary) -> void:
+	Ledger.note(s.led, "min")
+	Ledger.top(s.led, "mx:min", floorf(lived(s) / 60.0 + 0.001))
 
 
 ## What was waiting for this moment, or lasted until it.
@@ -118,23 +136,14 @@ static func due(s: Dictionary) -> void:
 
 
 # ---------------- Danger ----------------
-## An enemy was defeated. So many of them make one Danger more.
-static func felled(s: Dictionary) -> void:
-	s.beaten += 1.0
-	while s.beaten >= Num.mobs_in(s.danger):
-		s.beaten -= Num.mobs_in(s.danger)
-		rise(s)
-
-
+## Enemies get stronger by the clock alone. Whoever slows or freezes them meets the same strength as whoever kills them fast.
 static func rise(s: Dictionary) -> void:
 	s.danger += 1.0
-	Ledger.note(s.led, "w")
-	Ledger.top(s.led, "mx:wave", s.danger)
-	if s.fort.hp < s.fort.max * 0.1: Ledger.note(s.led, "low")
 	var more := HeadStart.pay_ahead(s)
 	s.fx.append({ "e": "danger", "n": s.danger, "xp": more.xp, "sparks": more.sparks })
 
 
-## How much of the way to the next Danger is done, 0 to 1.
-static func part(s: Dictionary) -> float:
-	return clampf(s.beaten / Num.mobs_in(maxf(1.0, s.danger)), 0.0, 1.0)
+# ---------------- time as the player reads it ----------------
+## "4:05". An hour or more is rare and still reads as minutes.
+static func clock(secs_: float) -> String:
+	return "%d:%02d" % [floorf(secs_ / 60.0), fmod(floorf(secs_), 60.0)]

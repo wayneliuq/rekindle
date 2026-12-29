@@ -37,7 +37,7 @@
    {
     "rank": 5,
     "name": "Last Tide",
-    "text": "Once per castle, when the fortress would fall, Tallis drags every enemy back and heals the fortress by 30%. Tallis is then knocked out."
+    "text": "Once per castle, when you lose your last life, Tallis drags every enemy back and leaves you 6 lives. Tallis is then knocked out."
    }
   ],
   "lines": {
@@ -244,7 +244,7 @@
    "Attack": "Fights one enemy at a time with fast blows.",
    "Trait": "Gets up 6s after every fall and hits 20% harder each time. Every 20s this starts over.",
    "Mana": "1 every 10s, for the spells Pell brings along.",
-   "Health": "Never rests. Each fall costs your fortress 4% of its health, but never all that is left."
+   "Health": "Never rests. Each fall costs you 1 life, but never the last."
   },
   "skills": [
    {
@@ -260,7 +260,7 @@
    {
     "rank": 3,
     "name": "House Silver",
-    "text": "Shield pays for the fall before your fortress does."
+    "text": "Shield pays for the fall before your lives do."
    },
    {
     "rank": 4,
@@ -477,7 +477,7 @@
   "kit": {
    "Moves": "Stays by the gate.",
    "Attack": "The falcon strikes one enemy anywhere on the map every 1.8s.",
-   "Trait": "Swift and ranged enemies come first, then the one closest to your fortress.",
+   "Trait": "Swift and ranged enemies come first, then the one closest to your gate.",
    "Mana": "1 every 7s, for the spells Wren brings along.",
    "Health": "Badly hurt, Wren flies home as a light to rest. At 0% Wren sits out for 20s."
   },

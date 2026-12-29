@@ -79,9 +79,18 @@ static func read(json: String):
 	s.handMax = Num.N.handMax
 	s.eff = Effects.fill_eff(s.eff)
 	s.sp = J.mix([Spoils.new_sp(), s.sp])
+	if not s.fort.has("wear"): _to_lives(s)
 	_unfuse(s)
 	Waves.refill_plans(s)
 	return s
+
+
+## The fortress of an older save had health that grew with the level: it keeps the same share of its lives.
+static func _to_lives(s: Dictionary) -> void:
+	var part: float = clampf(s.fort.hp / maxf(1.0, s.fort.max), 0.0, 1.0)
+	for f in s.back: if f != null: f.erase("wall")
+	var most: float = Num.N.lives + s.eff.lives + Board.walls(s)
+	s.fort = { "hp": maxf(1.0, ceilf(part * most)), "max": most, "shield": 0.0, "wear": 0.0, "mend": 0.0 }
 
 
 ## A siege from when enemies came in waves that the player called: the waves are its Danger and its rounds, all that lasted waves lasts

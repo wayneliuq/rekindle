@@ -36,6 +36,9 @@ static func boot() -> void:
 		"bandLeast": 6.0,
 		"spawnWindow": 20.0,
 		"few": 4.0,
+		"warnS": 30.0,  # the seconds a boss is announced ahead
+		"bigS": 40.0,  # seconds from the end of an elite or a boss to the next one
+		"riseS": [12.0, 6.5, 12.5, 12.0],  # seconds until enemies are a Danger stronger, in each realm
 		"fewMost": 12.0,
 		"pullS": 0.5,
 		"surgeEvery": 3.0,
@@ -52,9 +55,12 @@ static func boot() -> void:
 		"atk0": 2.5,
 		"atkGrowth": 1.06,
 		# who gets through the gate takes this part of its health; and a Shield is at most this part of it
-		"leak": 0.04,
-		"leakElite": 0.12,
-		"leakBoss": 0.4,
+		"lives": 20.0,
+		"leak": 1.0,
+		"leakElite": 2.0,
+		"leakBoss": 5.0,
+		"leakRealmBoss": 10.0,
+		"wallLives": 0.1,  # what a wall of worth 1 adds, as a part of the lives
 		"shieldMost": 0.5,
 		"passing": 0.6,
 		"bossHp": 2.0,
@@ -108,7 +114,6 @@ static func boot() -> void:
 		"rangeUnit": 10.0,
 		"range": { "single": 30.0, "splash": 30.0, "multi": 30.0, "pierce": 40.0, "bigsplash": 50.0 },
 		# levels: ×1.6 damage and ×1.3 health per 3 levels
-		"fort0": 400.0,
 		"fortPerLevel": 1.0914,
 		"dmgPerLevel": 1.1696,
 		"levelsPerPoint": 3.0,
@@ -188,7 +193,6 @@ static func boot() -> void:
 		"aheadS": 12.0,  # a skipped Danger counts as so many seconds for the room for crystals
 		"musterBuffer": 100.0,
 		"musterMargin": 5.0,
-		"spoilEvery": 5.0,
 		"burnShare": (1.0 / 6.0),
 		"realmEmbers": 1.0,
 		# earth: Grows +growPer a wave standing, Ripen +ripePer a wave held; Thorns hurt thornDps a second per stack
@@ -262,9 +266,5 @@ static func heritage_dmg() -> float:
 
 static func heritage_hp() -> float:
 	return J.pw(N.fortPerLevel, N.heritageLevels)
-
-
-static func fort_max(lvl: float) -> float:
-	return J.rnd((N.fort0 * J.pw(N.fortPerLevel, lvl)))
 
 

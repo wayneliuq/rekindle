@@ -61,7 +61,7 @@ func _process(dt: float) -> void:
 	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
 	row.tick(dt)
 	_glides(dt)
-	var part := Flow.part(s) if s.begun else 0.0
+	var part := Waves.big_part(s)
 	_done = part if part < _done - 0.5 else lerpf(_done, part, minf(1.0, dt * 8.0))
 	queue_redraw()
 
@@ -294,10 +294,11 @@ func _dock() -> void:
 		Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
 	if s.fort.shield > 0.0: draw_style_box(Look.flat(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11),
 		Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
-	_t(r.get_center() + Vector2(0, 13), "%s / %s" % [Look.short(s.fort.hp), Look.short(s.fort.max)], 36, Color.WHITE, null, 1)
+	var more: String = " +%s" % J.s(s.fort.shield) if s.fort.shield > 0.0 else ""
+	_t(r.get_center() + Vector2(0, 13), "%s / %s lives%s" % [J.s(s.fort.hp), J.s(s.fort.max), more], 36, Color.WHITE, null, 1)
 	_put(Rect2(0, y + 10, size.x, 76), "health")
 	var right := deck_at().position.x - 36.0
-	_danger(y + 86, right)
+	_next_big(y + 86, right)
 	_mana(Vector2(Look.EDGE + 4.0, y + 166))
 	_deck(deck_at())
 	_speeds(size.y - 136.0)
@@ -351,28 +352,29 @@ func _coming_next() -> Array:
 	for n in int(Num.N.previewWaves):
 		var p: Dictionary = Show.preview_wave(s, n)
 		var bits := []
-		if p.boss: bits.append([p.boss, have.has("elite")])
-		if p.get("stroll"): bits.append([p.stroll + " strolls past", false])
 		if p.get("giants"): bits.append(["Giants", false])
-		for sign_ in ["elite", "swift", "armour", "ranged", "crowd"]:
+		for sign_ in ["swift", "armour", "ranged", "crowd"]:
 			if J.t(p[sign_]): bits.append(["Mice" if sign_ == "crowd" and Omens.on(s, "giants") else Words.SIGNS[sign_], have.has(sign_)])
 		if bits.is_empty(): continue
 		var color := Look.PAPER
 		if bits.any(func(b): return b[1]): color = Color("ffa24a")
-		elif p.boss: color = Look.CORAL
 		out.append([", ".join(bits.map(func(b): return b[0])), color])
 	return out
 
 
-## How strong the enemies are, on a plate that fills until they get stronger; then what comes next.
-func _danger(y: float, right: float) -> void:
-	var words := "Danger " + J.s(maxf(1.0, s.danger))
-	if s.danger <= Fx.REALM_LEN: words += " / " + J.s(Fx.REALM_LEN)  # the realm's boss; from there on it has no end
+## The one countdown: to the next elite or boss, on a plate that fills until then. While one is here it says whom to beat. Then what is
+## special about the enemies that come next.
+func _next_big(y: float, right: float) -> void:
+	var here = Waves.big_one(s)
+	var boss: bool = here.get("boss") != null if here != null else Waves.boss_next(s)
+	var who: String = Lane.boss_at(s.realm, s.bossAt).name if boss else "Elite"
+	var words := "Beat %s" % (who if boss else "the elite") if here != null else "%s in %ds" % [who, int(Waves.big_in(s) if s.begun else Num.N.bigS)]
 	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x + 84.0
 	var r := Rect2(Look.EDGE, y, w, 58)
-	var near: bool = s.danger >= s.bossAt - 1.0
-	draw_style_box(Look.flat(Color("3a2027"), Look.CORAL if near else Color(Look.CORAL, 0.45), 3, 18), r)
-	if _done > 0.02: draw_style_box(Look.flat(Color(Look.CORAL, 0.42), Color.TRANSPARENT, 0, 15), Rect2(r.position + Vector2(4, 4),
+	var near: bool = here != null or s.begun and Waves.big_in(s) <= 10.0
+	var ink := Look.CORAL if boss else Look.GOLD
+	draw_style_box(Look.flat(Color("3a2027") if boss else Color("33291a"), ink if near else Color(ink, 0.45), 3, 18), r)
+	if _done > 0.02: draw_style_box(Look.flat(Color(ink, 0.42), Color.TRANSPARENT, 0, 15), Rect2(r.position + Vector2(4, 4),
 		Vector2(maxf(30.0, (w - 8.0) * _done), 50)))
 	_i("boss", r.position + Vector2(12, 6), 46)
 	_t(r.position + Vector2(64, 43), words, 38)
@@ -383,7 +385,7 @@ func _danger(y: float, right: float) -> void:
 		draw_style_box(Look.flat(Color(Look.SLATE, 0.6), Color.TRANSPARENT, 0, 14), Rect2(x, y + 2, long, 54))
 		_t(Vector2(x + 14, y + 40), next[0], 30, next[1], Look.text)
 		x += long + 12.0
-	_put(Rect2(0, y - 10, right, 74), "danger")
+	_put(Rect2(0, y - 10, right, 74), "next")
 
 
 ## The Dare makes the next enemies harder, so its button stands beside the road. Coral while on, faded until the next one.

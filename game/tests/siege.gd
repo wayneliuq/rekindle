@@ -80,7 +80,7 @@ func raised() -> void:
 		var i := put(s, "Stone Wall")
 		if not Fx.trap_on(s.back[i]): Board.activate(s, s.back[i], i, "armed")
 		var gave := Board.walls(s)
-		s.fort.hp -= 50.0
+		s.fort.hp -= 2.0
 		var hurt: float = s.fort.max - s.fort.hp
 		var bare: float = s.fort.max - gave
 		if how == "grown": s.back[i].grow = 9.0
@@ -257,7 +257,7 @@ func crown() -> void:
 func blows() -> void:
 	for ranged in [false, true]:
 		var s := bench()
-		var e: Dictionary = crowd(s, [{ "y": 0.0, "ranged": ranged }])[0]
+		var e: Dictionary = crowd(s, [{ "y": 0.0, "ranged": ranged, "elite": true }])[0]
 		s.fort.shield = 1.0
 		e.atk = 5000.0
 		Siege.step(s)

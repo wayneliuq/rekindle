@@ -163,12 +163,12 @@ static func springs(s: Dictionary) -> float:
 	return s.ground.filter(func(k): return k == "spring").size()
 
 
-## A new building stands on pad i. Foundation counts only for the first on it: what replaces it takes its strength over.
-static func built(s: Dictionary, i: float, fresh_: bool) -> void:
+## A new building stands on pad i. Foundation makes each of them start a level higher.
+static func built(s: Dictionary, i: float) -> void:
 	var on: Dictionary = Board.stands(s, i)
 	mark(s, i)
 	match kind(s, i):
-		"found": if fresh_: Board.stronger(s, on, 1.0)
+		"found": Board.stronger(s, on, 1.0)
 		"kiln": if on.get("sowAt") == null: _grow(s, on, KILN)
 
 

@@ -108,8 +108,8 @@ static func gentle(s: Dictionary) -> float:
 
 
 static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
-	# realms: ×4 health and ×2 wall damage per step; Long Memory (bloodline): Danger 1-10 half health, later +10%
-	var lm: float = (0.5 if w <= 10.0 else 1.1) if Fx.has_line(s, "Long Memory") else 1.0
+	# realms: ×4 health and ×2 wall damage per step; Long Memory (bloodline): half health for the first 2 minutes, later +10%
+	var lm: float = (0.5 if Flow.lived(s) < 120.0 else 1.1) if Fx.has_line(s, "Long Memory") else 1.0
 	var hp: float = Num.mob_hp(w, s.realm) * J.pw(Num.N.realmHp, s.realm) * lm * gentle(s)
 	var atk: float = Num.mob_atk(w) * J.pw(Num.N.realmAtk, s.realm)
 	var paths: float = RealmMap.map_of(s.realm).paths.size()

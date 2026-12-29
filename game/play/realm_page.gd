@@ -11,8 +11,8 @@ static func due(play: Control) -> bool:
 ## What there is to reach in this siege, "" once the next realm is open.
 static func goal(play: Control) -> String:
 	var realm: float = play.s.realm
-	if realm + 1.0 >= Cards.REALMS.size() or play.d.meta.realms > realm + 1.0 or play.s.danger >= Fx.REALM_LEN: return ""
-	return "%s comes at Danger %s and guards the way to %s" % [Lane.REALM_BOSS[int(realm)], J.s(Fx.REALM_LEN), Words.realm(realm + 1.0).name]
+	if realm + 1.0 >= Cards.REALMS.size() or play.d.meta.realms > realm + 1.0 or play.s.bossKills.has(Lane.REALM_BOSS[int(realm)]): return ""
+	return "%s, the %sth boss, guards the way to %s" % [Lane.REALM_BOSS[int(realm)], J.s(Fx.REALM_LEN / 10.0), Words.realm(realm + 1.0).name]
 
 
 static func show(play: Control) -> void:
@@ -33,7 +33,7 @@ static func show(play: Control) -> void:
 		sheet.head("%s comes next" % next.name if locked else "%s is open" % next.name, 96)
 		_view(sheet, s.realm + 1.0)
 		sheet.say(next.tag + (", with the full game." if locked else ". Its cards are in Packs."), 42, Look.SEA)
-	sheet.say("This siege goes on for as long as your fortress stands, and enemies keep getting stronger. "
+	sheet.say("This siege goes on for as long as you have lives, and enemies keep getting stronger. "
 		+ "You keep your XP, Sparks and Shards when you leave.", 40)
 	var go := "Finish this siege" if last or locked else "Go to %s" % Words.realm(s.realm + 1.0).name
 	sheet.add(Look.button(go, func(): play.finish_siege(true), not last and not locked))

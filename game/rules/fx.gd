@@ -1,7 +1,7 @@
 class_name Fx
 ## What a card is and does in this siege: its numbers after rank and research, and the bonuses that many places ask for.
 
-const REALM_LEN := 80.0
+const REALM_LEN := 50.0
 
 ## See is_low() and is_wall(). Evo.boot() adds the evolved ones to both.
 static var LOW := J.set_of(["Ballista", "Leviathan Ballista", "Trebuchet", "Catapult", "Scorchbolt", "Siege Mortar", "Glass Obelisk",
@@ -119,7 +119,7 @@ static func gm(g: float) -> float:
 	return 1.0 + Num.N.growPer * Num.N.growTaper * log(1.0 + g / Num.N.growTaper)
 
 
-## Health scale: the fortress's level growth, Heritage, Masonry and bloodlines (s.fortMult).
+## Health scale of what is built: the level's growth and Heritage (s.fortMult).
 static func hp_scale(s: Dictionary) -> float:
 	return J.pw(Num.N.fortPerLevel, s.level) * s.fortMult
 

@@ -19,7 +19,7 @@
   "realm": 0,
   "name": "Mist Eel",
   "tag": "Fast and slippery",
-  "trait": "Swift: runs past turrets to your fortress.",
+  "trait": "Swift: runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "Long as a rowboat, quick as a gull.",
@@ -49,7 +49,7 @@
   "realm": 0,
   "name": "Harpooner",
   "tag": "Throws from a distance",
-  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
+  "trait": "Ranged: stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "They kept their harpoons when they drowned.",
@@ -154,7 +154,7 @@
   "realm": 1,
   "name": "Dune Skitter",
   "tag": "Quick across hot sand",
-  "trait": "Swift: runs past turrets to your fortress.",
+  "trait": "Swift: runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "Six legs, no shadow.",
@@ -184,7 +184,7 @@
   "realm": 1,
   "name": "Sun Slinger",
   "tag": "Hurls molten glass",
-  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
+  "trait": "Ranged: stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "They lob droplets of liquid glass.",
@@ -319,7 +319,7 @@
   "realm": 2,
   "name": "Hare",
   "tag": "Fast, low, many",
-  "trait": "Swift: runs past turrets to your fortress.",
+  "trait": "Swift: runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "The hares were kindled for the coursing.",
@@ -349,7 +349,7 @@
   "realm": 2,
   "name": "Stone-Picker",
   "tag": "They clear the fields",
-  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
+  "trait": "Ranged: stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "Every child picked stones from the fields once.",
@@ -469,7 +469,7 @@
   "realm": 3,
   "name": "Pit Hound",
   "tag": "Ratters loosed from the shafts",
-  "trait": "Swift: runs past turrets to your fortress.",
+  "trait": "Swift: runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "Bred small, for the low galleries.",
@@ -499,7 +499,7 @@
   "realm": 3,
   "name": "Shotfirer",
   "tag": "Short fuses, long memory",
-  "trait": "Ranged: shoots turrets in range while walking, then your fortress.",
+  "trait": "Ranged: stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "He used to shout a warning.",

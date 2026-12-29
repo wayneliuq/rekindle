@@ -270,11 +270,11 @@ func _hint(i: int, on: Dictionary) -> void:
 	var p = f.aimed(func(): return Show.drop_preview(s, i, f.aim.name))
 	if p == null: return
 	var same: bool = p.nowIn == p.afterIn
-	var does := "Attach" if Fx.target_kind(f.aim.name) == "turret" else "+1 level"
-	if p.replace: does = "Swap, or +1 level"
+	var does := "Attach" if Fx.target_kind(f.aim.name) == "turret" else "Replaces level %s" % J.s(on.lvl)
+	if p.replace: pass
 	elif Evo.same(on, f.aim.name): does = "Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up"
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
-	f.text(y, does, 40, Look.GOLD)
+	f.text(y, does, 40, Look.CORAL if p.replace else Look.GOLD)
 	if same: f.text(y + Vector2(0, 46), "%s → %s" % [Look.short(p.now), Look.short(p.after)], 44, Look.GREEN if p.after >= p.now else Look.CORAL)
 
 

@@ -207,10 +207,10 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Your fortress and turrets heal 8%, plus 2% for each Dragged enemy.",
+  "text": "+2 lives. Your turrets heal 8%, plus 2% for each Dragged enemy.",
   "lore": "The masons mix seawater into the mortar now. Fresh water is for drinking, and there isn't much.",
   "ranks": [
-   "Your fortress and turrets heal 12%, plus 3% for each Dragged enemy.",
+   "Turrets heal 12%, plus 3% for each Dragged enemy.",
    "Your hero heals to full health, and returns if knocked out."
   ]
  },
@@ -380,7 +380,7 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Rubble: climbing enemies get Drag 3 and take {250} damage/second. When played and every 20s, your fortress gets a Shield: 20% of its health for each Affinity, and for at least 3.",
+  "text": "Rubble: climbing enemies get Drag 3 and take {250} damage/second. When played and every 20s, you get a Shield of 1 life for each Affinity, and at least 4.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
    "Shield is 30% for each Affinity.",
@@ -471,11 +471,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Your fortress and turrets heal 15%.",
+  "text": "+3 lives. Your turrets heal 15%.",
   "lore": "Mortar, stone and a lot of shouting. The shouting is the only part not rationed.",
   "ranks": [
-   "Your fortress and turrets heal 25%.",
-   "Healing past full health becomes Shield."
+   "+5 lives. Turrets heal 25%.",
+   "Lives past your full number become Shield."
   ]
  },
  {
@@ -557,11 +557,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Your fortress has +250% max health while the Trap is active.",
+  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. +5 lives while the Trap is active.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
-   "+350% max health.",
-   "Your fortress and turrets heal 1%/second. Activates 20s sooner."
+   "+7 lives.",
+   "+1 life every 20s. Turrets heal 1%/second. Activates 20s sooner."
   ]
  },
  {
@@ -1061,11 +1061,11 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "text": "Your fortress and turrets heal 30%. Enemies on the last quarter of the path take {200} damage and get Burn 2.",
+  "text": "+6 lives. Your turrets heal 30%. Enemies on the last quarter of the path take {200} damage and get Burn 2.",
   "lore": "The sun priests' rite for a king's return, sung for the last time over the old king's empty tomb.",
   "ranks": [
-   "Your fortress and turrets heal 45%. +50% damage.",
-   "Once per siege, when your fortress would fall, this card is cast from your deck or discard pile."
+   "+9 lives. Turrets heal 45%. +50% damage.",
+   "Once per siege, when you lose your last life, this card is cast from your deck or discard pile."
   ]
  },
  {
@@ -1188,11 +1188,11 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Every 20s, your fortress gets a Shield: 20% of its health.",
+  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Every 20s, you get a Shield of 2 lives.",
   "lore": "Cut from the temple quarries. The masons left the carvings on, facing in.",
   "ranks": [
-   "Shield is 30%.",
-   "What is left of the Shield is added to the next one, up to 30% of your fortress's health. Activates 20s sooner."
+   "Shield of 3 lives.",
+   "What is left of the Shield is added to the next one, up to 3 lives. Activates 20s sooner."
   ]
  },
  {
@@ -1497,7 +1497,7 @@
   "lore": "Every hold keeps a hedger. It is the one job nobody argues with.",
   "ranks": [
    "Heal 30%.",
-   "Turrets heal 35%. Your fortress heals 5%."
+   "Turrets heal 35%. +1 life."
   ]
  },
  {
@@ -1835,10 +1835,10 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Your fortress gets a Shield of 15% of its health. Enemies on the last quarter of the path get Drag 3 and are pulled back 15% of the path. Cast for free from your hand when an enemy reaches your fortress, once every 20s.",
+  "text": "You get a Shield of 3 lives. Enemies on the last quarter of the path get Drag 3 and are pulled back 15% of the path. Cast for free from your hand when an enemy is about to get through, once every 20s.",
   "lore": "Built from the harbour the town no longer needed.",
   "ranks": [
-   "Shield is 25%.",
+   "Shield of 5 lives.",
    "Those enemies also get Soak 2."
   ]
  },
@@ -2687,7 +2687,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Your fortress and turrets heal 10%. Spend 5 Affinity: 25% instead.",
+  "text": "+2 lives. Your turrets heal 10%. Spend 5 Affinity: +5 lives and 25% instead.",
   "lore": "Medicinal. The doctor has two.",
   "ranks": [
    "Heal 15%, or 30%.",
@@ -3166,7 +3166,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Your fortress and turrets heal 6%. All turrets fire 50% faster for 15s.",
+  "text": "+1 life. Your turrets heal 6%. All turrets fire 50% faster for 15s.",
   "lore": "Sung at dusk, when there was a dusk to sing at.",
   "ranks": [
    "Lasts 25s.",
@@ -3196,7 +3196,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Lasts 60s. Each spell you cast heals your fortress and turrets 2%.",
+  "text": "Lasts 60s. Each spell you cast heals your turrets 2%. Every third one gives +1 life.",
   "lore": "A bell swung full circle rings on the way back as well.",
   "ranks": [
    "Heals 3%.",
@@ -3211,11 +3211,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Rare",
-  "text": "Your fortress loses 10% of its health. +3 ◆, and your hero is back at full health. Once every 20s.",
+  "text": "Lose 2 lives. +3 ◆, and your hero is back at full health. Once every 20s.",
   "lore": "The house of Bremmen settles its accounts. Pell carries the tray.",
   "ranks": [
    "+4 ◆.",
-   "Your fortress loses 6% instead."
+   "Lose 1 life instead."
   ]
  },
  {
@@ -3226,7 +3226,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Lasts 60s. Turrets fire 25% faster while your fortress is being damaged and for 5s after.",
+  "text": "Lasts 60s. When an enemy gets through, turrets fire 25% faster for 5s.",
   "lore": "In the event of the master's death, tea is at four as usual.",
   "ranks": [
    "Turrets fire 40% faster.",
@@ -3241,11 +3241,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Your fortress gets a Shield of 12% of its health.",
+  "text": "You get a Shield of 2 lives.",
   "lore": "Dented in eleven places. Each dent has a name.",
   "ranks": [
-   "Shield is 18%.",
-   "Your fortress and turrets also heal 5%."
+   "Shield of 4 lives.",
+   "+1 life. Turrets heal 5%."
   ]
  },
  {
@@ -3256,11 +3256,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Your fortress and turrets heal 10%. Your hero is back at full health.",
+  "text": "+2 lives. Your turrets heal 10%. Your hero is back at full health.",
   "lore": "“Third, sir,” says Pell. “But who's counting.”",
   "ranks": [
-   "Your fortress and turrets heal 15%.",
-   "Healing past full health becomes Shield."
+   "+3 lives. Turrets heal 15%.",
+   "Lives past your full number become Shield."
   ]
  },
  {
@@ -3316,7 +3316,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Your fortress gets a Shield of 10% of its health. Enemies on the last quarter of the path take {280} damage and get Drag 2.",
+  "text": "You get a Shield of 2 lives. Enemies on the last quarter of the path take {280} damage and get Drag 2.",
   "lore": "Thirteen places laid. Pell stood.",
   "ranks": [
    "+45% damage.",
@@ -3466,11 +3466,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "All your turrets heal 20%. Your fortress heals 5%.",
+  "text": "+1 life. All your turrets heal 20%.",
   "lore": "Sand, lime, and a word Marl won't repeat in front of the Regent.",
   "ranks": [
    "Turrets heal 30%.",
-   "Turrets heal 35%. Your fortress heals 10%."
+   "+2 lives. Turrets heal 35%."
   ]
  },
  {
@@ -3511,10 +3511,10 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Your fortress gets a Shield of 25% of its health. All your turrets heal 30%.",
+  "text": "You get a Shield of 5 lives. All your turrets heal 30%.",
   "lore": "Every arch has one stone that does the arguing.",
   "ranks": [
-   "Shield is 35%.",
+   "Shield of 7 lives.",
    "Turrets heal 50%."
   ]
  },
@@ -3781,11 +3781,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Your fortress and turrets heal 12%. Your fortress gets a Shield of 8% of its health.",
+  "text": "+2 lives. Your turrets heal 12%. You get a Shield of 2 lives.",
   "lore": "Two weeks, no visitors. The visitors have been told with arrows.",
   "ranks": [
-   "Your fortress and turrets heal 18%.",
-   "Shield is 14%."
+   "+4 lives. Turrets heal 18%.",
+   "Shield of 3 lives."
   ]
  },
  {
@@ -3901,10 +3901,10 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "All your turrets heal 23%. Your fortress heals 8%.",
+  "text": "+2 lives. All your turrets heal 23%.",
   "lore": "Built in the tallest tower Bremmen had left. It was not very tall.",
   "ranks": [
-   "Turrets heal 29%. Your fortress heals 14%.",
+   "+3 lives. Turrets heal 29%.",
    "Turrets heal 39%."
   ]
  },
@@ -4036,10 +4036,10 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Your fortress and turrets heal 6%. Draw 1.",
+  "text": "+1 life. Your turrets heal 6%. Draw 1.",
   "lore": "Played early, for luck, and often.",
   "ranks": [
-   "Your fortress and turrets heal 10%.",
+   "+2 lives. Turrets heal 10%.",
    "Draw 2."
   ]
  },

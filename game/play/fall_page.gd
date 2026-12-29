@@ -13,11 +13,11 @@ static func show(play: Control, beaten: bool, moved: bool) -> void:
 	if end.levelsGained:
 		sheet.head("Level %s → %s" % [J.s(d.level - end.levelsGained), J.s(d.level)], 90, Look.PAPER)
 		sheet.say("%.2f× damage" % pow(Num.N.dmgPerLevel, end.levelsGained), 40, Look.GREEN)
-	var got := [[J.s(end.wave), "Most Danger yet" if end.newBest else "Danger", "boss"], ["+" + Look.short(end.xp), "XP", "xp"],
+	var got := [[Flow.clock(end.lived), "Longest yet" if end.newBest else "Survived", "timer"], ["+" + Look.short(end.xp), "XP", "xp"],
 		["+" + Look.short(end.embers), "Sparks", "embers"]]
 	if end.shards: got.append(["+" + J.s(end.shards), "Shards", "shards"])
 	sheet.totals(got)
-	if play.s.get("omen"): sheet.add(OmenPage.marks(d, play.s.omen, play.s.om.from, OmenPage.prize_page.bind(play)))
+	if play.s.get("omen"): sheet.add(OmenPage.marks(d, play.s.omen, play.s.lived0, OmenPage.prize_page.bind(play)))
 	for l in _next(d, end, beaten, first_win): sheet.say(l, 40, Look.SEA)
 	if end.packs: sheet.say("You win %s free packs." % J.s(end.packs), 40, Look.GOLD)
 	sheet.add(Look.button("Rekindle", play.next_castle, true))

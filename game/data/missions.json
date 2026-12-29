@@ -3,9 +3,9 @@
   "id": "d-waves",
   "kind": "fight",
   "icon": "call-wave",
-  "text": "Raise the Danger {n} times",
-  "n": 40,
-  "key": "w"
+  "text": "Survive {n} minutes",
+  "n": 10,
+  "key": "min"
  },
  {
   "id": "d-bosses",
@@ -179,9 +179,9 @@
   "id": "w-waves",
   "kind": "long",
   "icon": "call-wave",
-  "text": "Raise the Danger {n} times",
-  "n": 300,
-  "key": "w"
+  "text": "Survive {n} minutes",
+  "n": 60,
+  "key": "min"
  },
  {
   "id": "w-bosses",
@@ -225,24 +225,24 @@
   "id": "w-noturret",
   "kind": "play",
   "icon": "turret",
-  "text": "Raise the Danger {n} times in one siege without a turret",
-  "n": 20,
+  "text": "Survive {n} minutes in one siege without a turret",
+  "n": 4,
   "siege": "noTurret"
  },
  {
   "id": "w-nospell",
   "kind": "play",
   "icon": "spell",
-  "text": "Raise the Danger {n} times in one siege without a spell",
-  "n": 25,
+  "text": "Survive {n} minutes in one siege without a spell",
+  "n": 8,
   "siege": "noSpell"
  },
  {
   "id": "w-water",
   "kind": "play",
   "icon": "soak",
-  "text": "Raise the Danger {n} times in one siege with only Water cards",
-  "n": 20,
+  "text": "Survive {n} minutes in one siege with only Water cards",
+  "n": 8,
   "siege": "only:water",
   "needs": {
    "owned": "Water",
@@ -253,8 +253,8 @@
   "id": "w-fire",
   "kind": "play",
   "icon": "burn",
-  "text": "Raise the Danger {n} times in one siege with only Fire cards",
-  "n": 20,
+  "text": "Survive {n} minutes in one siege with only Fire cards",
+  "n": 8,
   "siege": "only:fire",
   "needs": {
    "owned": "Fire",
@@ -265,8 +265,8 @@
   "id": "w-earth",
   "kind": "play",
   "icon": "thorns",
-  "text": "Raise the Danger {n} times in one siege with only Earth cards",
-  "n": 20,
+  "text": "Survive {n} minutes in one siege with only Earth cards",
+  "n": 8,
   "siege": "only:earth",
   "needs": {
    "owned": "Earth",

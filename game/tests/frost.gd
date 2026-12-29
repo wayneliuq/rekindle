@@ -366,7 +366,7 @@ func spells() -> void:
 	aff(s, 0.0)
 	give(s, "Rum Ration")
 	var less: float = s.fort.hp - hp
-	ok("Rum Ration: 25%% instead of 10%% (%.2f)" % (more / less), near(more / less, 2.5, 0.03))
+	ok("Rum Ration: 5 lives instead of 2", more == 5.0 and less == 2.0)
 	var one := hurt(spell("Avalanche").enemies[0])
 	var many := hurt(spell("Avalanche", {}, 0.0, 4).enemies[0])
 	ok("Avalanche: 90 alone, 180 in a group of four (%.2f)" % (many / one), near(many / one, 2.0))

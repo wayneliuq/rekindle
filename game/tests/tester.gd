@@ -68,8 +68,9 @@ func go() -> void:
 	ok("ten up", play.s.danger == 11.0 and play.s.enemies.is_empty())
 	await push("−1")
 	ok("one down", play.s.danger == 10.0)
-	await push("Boss 20")
-	ok("to the boss", play.s.danger == 20.0 and play.s.bossAt == 20.0)
+	await push("Next boss")
+	ok("to the boss", Waves.boss_next(play.s) and Waves.big_in(play.s) == 0.0)
+	Tester.jump(play.s, 20.0)
 	var trap := Board.mk_fort(play.s, Fx.inst(play.s, "Tripwire"), false)
 	trap.armAt = Flow.now(play.s) + 2.0
 	Pads.add(play.s, 0.0, "plain")
@@ -86,12 +87,12 @@ func go() -> void:
 	ok("up and down to the same level", d.level == 12.0 and s.level == 12.0)
 	var clean: Dictionary = play.new_siege()
 	ok("the same damage and health as a new siege %s %s" % [s.mult, clean.mult],
-		is_equal_approx(s.mult, clean.mult) and absf(s.fort.max / clean.fort.max - 1.0) < 0.01)
+		is_equal_approx(s.mult, clean.mult) and s.fort.max == clean.fort.max)
 	await push("+10", 1)
 	await push("+1", 3)  # after those of Danger, cards and levels
 	clean = play.new_siege()
 	ok("a higher level works at once",
-		d.level == 22.0 and is_equal_approx(s.mult, clean.mult) and absf(s.fort.max / clean.fort.max - 1.0) < 0.01
+		d.level == 22.0 and is_equal_approx(s.mult, clean.mult) and s.fort.max == clean.fort.max
 		and absf(s.hero.max / clean.hero.max - 1.0) < 0.01)
 	ok("a reincarnation too", d.meta.rebirths == 1.0 and s.xpMult == 1.5)
 	await push("−1", 2)
@@ -150,7 +151,7 @@ func go() -> void:
 		ok("a castle in realm %d" % (r + 1), s.realm == float(r) and s.danger == 0.0 and play.ended.is_empty())
 		var beaten := true
 		for w in range(10, 101, 10):
-			Tester.jump(s, float(w))
+			Tester.boss(s, float(w))
 			s.still = false
 			fight(2.0)
 			Tester.win(s)

@@ -57,8 +57,8 @@
  {
   "word": "Shield",
   "collection": "vaelbrine",
-  "meaning": "Takes damage before your fortress does.",
-  "about": "your fortress"
+  "meaning": "Extra lives that are lost before your own, 10 at most.",
+  "about": "your castle"
  },
  {
   "word": "Affinity",
@@ -109,7 +109,7 @@
  {
   "word": "Swift",
   "collection": "vaelbrine",
-  "meaning": "Enemy trait. Moves 70% faster and runs past turrets to your fortress. Swift bosses still stop at turrets.",
+  "meaning": "Enemy trait. Moves 70% faster and runs past turrets to your gate. Swift bosses still stop at turrets.",
   "trait": true
  },
  {
@@ -179,7 +179,7 @@
  {
   "word": "Thorns",
   "collection": "thornmarch",
-  "meaning": "Takes damage/second while hitting a turret, your hero or your fortress, more for each stack.",
+  "meaning": "Takes damage/second while hitting a turret or your hero, more for each stack.",
   "forms": [
    "Thorned"
   ],

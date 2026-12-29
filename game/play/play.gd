@@ -219,7 +219,8 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 func new_siege(omen := "", with: String = d.hero, seed_ := J.u32(J.xor(J.now(), d.sieges * 7919.0))) -> Dictionary:
 	var m: Dictionary = d.meta
 	var deeds := Heroes.known(d, with)
-	return Siege.new_siege({ "seed": seed_, "level": d.level, "ahead": Dynasty.ahead_wave(d), "autoplay": d.autoplay,
+	return Siege.new_siege({ "seed": seed_, "level": d.level, "ahead": Dynasty.ahead_wave(d), "aheadS": Dynasty.ahead_part(d, "lived"),
+		"aheadBosses": Dynasty.ahead_part(d, "bosses"), "autoplay": d.autoplay,
 		"deck": _deck(), "ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "omen": omen, "relics": d.omens.carry,
 		"hero": Dynasty.hero_arrived(d), "heroId": with, "heroDeeds": deeds,
 		"kit": Meta.kit(m, with, Heroes.rank_at(with, deeds), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines,

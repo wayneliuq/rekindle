@@ -283,7 +283,7 @@ static func pell_falls(s: Dictionary) -> void:
 	h.homeUntil = s.t + UP_AGAIN
 	h.fell = true
 	h.falls = h.get("falls", 0.0) + 1.0
-	var cost: float = s.fort.max * FALL_COST
+	var cost: float = Hurt.lives(FALL_COST)
 	if Heroes.has(s, "pell", 3):  # House Silver
 		var paid := minf(cost, s.fort.shield)
 		s.fort.shield -= paid
@@ -314,7 +314,7 @@ static func last_tide(s: Dictionary) -> bool:
 	if s.hero.get("tide") or not Heroes.has(s, "tallow", 5) or not Heroes.here(s): return false
 	s.hero.tide = true
 	for e in Lane.live(s): Hurt.apply(s, e, "undertow", 100.0, -1.0)
-	s.fort.hp = s.fort.max * 0.3
+	s.fort.hp = Hurt.lives(0.3)
 	s.hero.hp = 0.0
 	s.fx.append({ "e": "say", "title": "Last Tide", "text": "Tallis drags every enemy back" })
 	return true

@@ -230,14 +230,14 @@ func _view(name_: String) -> Dictionary:
 			if s.begun and s.t >= 6.0 and not Dynasty.learned(d, "draw"):
 				return _note("A crystal fills every %s seconds, and a card comes every %s" % [J.s(Num.N.crystalS), J.s(Num.N.cardS)], play.hud.zone("mana"))
 		"danger":
-			if s.begun and s.danger >= 2.0 and _turrets() >= 2 and not Dynasty.learned(d, "danger"):
-				return _note("Beaten enemies raise the Danger: the next ones are stronger. Bosses come every 10", play.hud.zone("danger"))
+			if s.begun and s.t - s.beganAt >= 12.0 and _turrets() >= 2 and not Dynasty.learned(d, "danger"):
+				return _note("This counts down to the next elite or boss. They come in turns", play.hud.zone("next"))
 		"more":
 			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"):
 				return _drag_to("Turret", "Build a second turret")
 		"merge":
-			if s.begun and not _empty() and _turrets() >= 2 and not Dynasty.learned(d, "merge"):
-				return _drag_to("Turret", "Drop a building on another: one stays, a level higher", true)
+			if s.begun and _turrets() >= 2 and not Dynasty.learned(d, "merge"):
+				return _drag_to("Turret", "Drop the same card on this one: up a level", true)
 		"price":
 			if s.begun and d.sieges >= 1.0 and s.pads.free == 0.0 and not Dynasty.learned(d, _price()):
 				return _pad_to("%s. Drag the next pad onto the map" % PadCard.price_words(s).replace("Costs", "The next pad costs"))
@@ -253,7 +253,7 @@ func _view(name_: String) -> Dictionary:
 		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret for more power")
 		"next":
 			if d.tut.get("try-next") and not d.tut.get("try-trap"):
-				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("danger"))
+				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("next"))
 		"ranged":
 			if not Dynasty.learned(d, "ranged"):
 				for e in s.enemies:
@@ -345,6 +345,7 @@ func _drag_to(kind: String, words: String, onto := false) -> Dictionary:
 			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast"
 		else:
 			var pads: Array = _empty() if kind != "Equip" and not onto else range(s.slots.size()).filter(func(i): return s.slots[i] != null)
+			if onto: pads = pads.filter(func(i): return CardPlay.levels_up(s, c.name, i)).slice(0, 1)
 			if kind in ["Trap", "Monument"]: pads = pads.filter(func(i): return Lane.fits(s, c.name, i))
 			at = _middle(pads.map(func(i): return field.pad_px(i)))
 		if at == Vector2.INF: continue

@@ -18,7 +18,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		if target < 0.0: return false
 		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
 	if fx.k == "spell" and not s.begun: return false  # nothing to cast at before the siege is called
-	if kind != "turret" and not lands_on(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
+	if kind != "turret" and not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
 		return false
 	if fx.get("fuse") != null: pick = { "fusion": Fusion.settle(s, c, fx, pick) }  # as the hand is now
 	var paid := _pay(s, c, fx)
@@ -40,8 +40,8 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		if epic: Epic.land(s, c, fx)
 		Spells.resolve_spell(s, c, fx, paid, pow_, aim, pick)
 	else:
-		var merges := stays(s, c.name, target, pick)
-		build(s, c, fx, target, paid, merges)
+		var merges := levels_up(s, c.name, target)
+		build(s, c, fx, target, paid)
 		_built(s, fx, target, merges)
 	_on_play(s, fx, pow_)
 	Mana.affinity_for(s, c.name)
@@ -108,8 +108,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 
 ## What a turret, an equip or a Trap makes of the pad it is played on: a level more, or a new building. The previews (Show.after) do
 ## the same to a copy, so what they show is what a play does.
-static func build(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float, keep := false) -> void:
-	if keep and fx.k in ["turret", "fort"] and not levels_up(s, c.name, pad): return _reinforce(s, c, pad, paid)
+static func build(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
 	match fx.k:
 		"turret": _build_turret(s, c, fx, pad, paid)
 		"equip": _attach(s, c, pad, paid)
@@ -151,9 +150,8 @@ static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: flo
 	Epic.grown(s, s.slots[pad], fx)
 
 
-## A new turret takes the pad, as strong as what stood there and one stronger. It keeps the equips; the other cards go to the discard pile.
+## A new turret takes the pad, at its own level. The equips of the turret before it stay; its cards go to the discard pile.
 static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, old) -> void:
-	var was: float = J.nn(J.g(Board.stands(s, pad), "lvl"), 0.0)
 	var keep: Array = old.equips if old != null else []
 	if old != null:
 		old.equips = []
@@ -167,8 +165,7 @@ static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, o
 		t.equips.append_array(keep)
 		Board.rehp(s, t)
 		t.hp = t.max
-	Board.stronger(s, t, was)
-	Pads.built(s, pad, was == 0.0)
+	Pads.built(s, pad)
 	Board.plant(s, pad)
 	Omens.bring_twin(s, int(pad), twin, paid)
 
@@ -197,8 +194,7 @@ static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float
 		for q in worn:
 			if Board.equip_fits(s, q.name, pad): J.dflt(f, "gear", []).append(q)
 			else: Piles.to_pile([q], s.discard)
-		Board.stronger(s, f, under.lvl if under != null else 0.0)
-		Pads.built(s, pad, under == null)
+		Pads.built(s, pad)
 		if not Fx.trap_on(f) and not fx.get("monument") and HeroFights.short_fuse(s, int(pad)):
 			f.armAt -= 1.0
 			if f.armAt <= Flow.now(s): Board.activate(s, f, pad, "armed")
@@ -208,28 +204,6 @@ static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float
 		if not fx.get("monument") and not s.trapNames.has(Evo.base(c.name)): s.trapNames.append(Evo.base(c.name))
 	Imbue.wake(s)
 	Mana.forts_changed(s)
-
-
-## The building stays and the card makes it stronger: always for its own card and where the card could not stand, else as the player
-## chooses ("keep").
-static func stays(s: Dictionary, name: String, pad: float, pick: Dictionary) -> bool:
-	if levels_up(s, name, pad): return true
-	return Fx.target_kind(name) in ["slot", "back"] and Board.stands(s, pad) != null and (pick.get("keep", false) or not Lane.fits(s, name, pad))
-
-
-## Can this card be dropped on pad i? On any building, and on an empty pad where it can stand.
-static func lands_on(s: Dictionary, name: String, pad: float) -> bool:
-	return Lane.fits(s, name, pad) or Board.stands(s, pad) != null
-
-
-static func _reinforce(s: Dictionary, c: Dictionary, pad: float, paid: float) -> void:
-	var on: Dictionary = Board.stands(s, pad)
-	Board.stronger(s, on, 1.0)
-	if on.has("paid"): on.paid += paid
-	Board.note_merge(s, on.lvl, on.has("equips"))
-	Piles.to_pile([c], s.discard)
-	Mana.forts_changed(s)
-	s.fx.append({ "e": "stronger", "pad": pad })
 
 
 ## Does this card level up what stands on pad i? The same card does, whatever form it took. There is no highest level.

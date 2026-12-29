@@ -149,7 +149,7 @@ static func aff(fx: Dictionary, held: float) -> float:
 
 ## Drowned Bastion's Shield.
 static func shield(s: Dictionary, f: Dictionary, fx: Dictionary, held: float) -> void:
-	s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.get("bastionPct", 0.04) * aff(fx, held) * Fx.f_pow(s, f))
+	s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.get("bastionPct", 0.04) * aff(fx, held) * Fx.f_pow(s, f)))
 
 
 ## A Sun Altar gives its Stoke.

@@ -37,7 +37,7 @@ static func no_eff() -> Dictionary:
 		"drawPerWave": 0.0,
 		"padPicks": 0.0,  # extra pads, free ones
 		"salvMana": 1.0,  # mana a discard gives
-		"fortHp": 1.0,
+		"lives": 0.0,
 		"heroHp": 1.0,
 		"heroDmg": 1.0,
 		"towerDmg": 1.0,
@@ -110,9 +110,11 @@ static func skill_effects(e: Dictionary, sk: Dictionary, rs: Dictionary, lines: 
 		e.bareTowerDmg *= 0.8
 	if sk.get("Pyromancer's Pact"): e.towerRate *= 0.75
 	if sk.get("Tidecaller's Oath"): e.towerDmg *= 0.5
-	for p in Meta.PROJECTS: if p.get("lever"): e[p.lever] *= Meta.research_mult(rs, p.name)
-	if lines.has("Iron Will"): e.fortHp *= 1.5
-	if lines.has("Last Stand"): e.fortHp *= 0.9
+	for p in Meta.PROJECTS:
+		if p.get("lever") == "lives": e.lives += p.step * rs.get(p.name, 0.0)
+		elif p.get("lever"): e[p.lever] *= Meta.research_mult(rs, p.name)
+	if lines.has("Iron Will"): e.lives += 10.0
+	if lines.has("Last Stand"): e.lives -= 2.0
 	if lines.has("Slow Burn"): e.xp *= 0.9
 	if lines.has("Spark-Hungry"): e.embers *= 1.25
 	return e

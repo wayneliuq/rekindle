@@ -113,7 +113,7 @@
    "name": "Crown of Thorns",
    "icon": "👑",
    "text": "You deal 1.5× damage.",
-   "down": "Your fortress takes 1.5× damage."
+   "down": "Enemies that get through cost 1.5× the lives."
   },
   {
    "id": "glassheart",
@@ -168,7 +168,7 @@
    "id": "mortar",
    "name": "Mortar Jar",
    "icon": "🏺",
-   "text": "Heal your fortress by 30%."
+   "text": "+6 lives. Your turrets heal 30%."
   },
   {
    "id": "storm",

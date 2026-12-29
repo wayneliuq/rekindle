@@ -99,7 +99,7 @@ func dare() -> void:
 	var r: Rect2 = play.hud.zone("dare")
 	ok("the Dare is large enough for a finger", r.size.x >= 132.0 and r.size.y >= 96.0)
 	ok("the Dare covers no other button",
-		["danger", "mana", "health", "deck", "aff"].all(func(z): return not r.grow(-1).intersects(play.hud.zone(z))))
+		["next", "mana", "health", "deck", "aff"].all(func(z): return not r.grow(-1).intersects(play.hud.zone(z))))
 	for on in [true, false]:
 		play.hud.tapped.emit("dare")
 		ok("a tap turns the Dare %s" % ("on" if on else "off"), s.sp.dareOn == on)

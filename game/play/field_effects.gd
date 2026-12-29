@@ -93,10 +93,9 @@ func happen(ev: Dictionary) -> void:
 		"fell": puff(f.placed(ev), 14)
 		"down": puff(f.foes.spot_of(ev), 4)
 		"strolled": word(Vector2(130, 250), "%s will be back" % ev.name, Look.GOLD)
-		"skip": word(Vector2(130, 70), "You start at Danger %s" % J.s(ev.to), Look.GOLD)
+		"skip": word(Vector2(130, 70), "You start at %s" % Flow.clock(f.s.lived0), Look.GOLD)
 		"pad": _pad(ev)
 		"through": _through(ev)
-		"stronger": f.pads.landed(int(ev.pad))
 		"tolls": Sound.play("discard")
 
 

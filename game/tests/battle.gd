@@ -11,7 +11,6 @@ func go() -> void:
 	heals_at_home()
 	lifts()
 	await evolves()
-	danger_plate()
 	firing()
 	thrown()
 	landing()
@@ -184,22 +183,6 @@ func evolves() -> void:
 	play.sheet.close()
 	play.s = was
 	play.field.s = was
-
-
-## The plate by the skull: fuller with each fallen enemy, and it never goes back.
-func danger_plate() -> void:
-	for realm in Cards.REALMS.size():
-		var s := siege({ "realm": float(realm) })
-		s.danger = 1.0
-		var parts := []
-		while s.danger < 3.0:
-			parts.append(s.danger + Flow.part(s))
-			Flow.felled(s)
-		ok("realm %d: Danger rises with every fallen enemy" % (realm + 1), range(1, parts.size()).all(func(i): return parts[i] > parts[i - 1]))
-		var was: float = s.danger
-		s.still = false
-		run(s, 40.0)
-		ok("  and not with time", s.danger == was or s.beaten > 0.0)
 
 
 ## Every turret and every form it takes shows that it fires: a shot large enough for a phone or a ring, a flash at the barrel, a motion.

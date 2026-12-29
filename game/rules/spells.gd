@@ -1,6 +1,8 @@
 class_name Spells
 ## Casting a spell, and every word a spell can have.
 
+const SPELL_LIFE := 1.0 / 3.0  ## of a life for each spell, with Full Circle
+
 
 ## Spell damage from the chain (1 = as written on the card).
 static func spell_power(s: Dictionary) -> float:
@@ -150,7 +152,7 @@ static func _rung(s: Dictionary, what: Dictionary, aim) -> void:
 			for k in int(s.echoNext): s.later.append(what.merged({ "t": s.t + 5.0 * (k + 1.0), "at": { "x": at.x, "y": at.y } }))
 			s.echoNext = 0.0
 	var mend := Fx.last_sum(s, "spellRepair")
-	if mend: Hurt.repair(s, mend)
+	if mend: Hurt.repair(s, mend, SPELL_LIFE)
 	for t in s.slots:
 		if t != null and Fx.equip_has(s, t.equips, "ring"): t.cd = 0.0
 	for f in Lane.forts(s):
@@ -415,7 +417,7 @@ static func _cast_pays(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float
 
 static func _cast_on_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> void:
 	if fx.get("toll"):  # Paid in Full: never the last of the fortress
-		s.fort.hp = maxf(1.0, s.fort.hp - s.fort.max * fx.toll)
+		s.fort.hp = maxf(1.0, s.fort.hp - Hurt.lives(fx.toll))
 		s.onceW[c.name] = s.wave
 	if fx.get("heroHeal") and s.hero.on:
 		HeroFights.heal(s)
@@ -430,7 +432,7 @@ static func _cast_on_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: fl
 static func _repair(s: Dictionary, fx: Dictionary, pow_: float) -> void:
 	if not fx.get("repair"): return
 	var dragged: float = Lane.live(s).filter(func(e): return Hurt.stacks(s, e, "drag") > 0.0).size()
-	Hurt.repair(s, (fx.repair + fx.get("repairPerDrag", 0.0) * dragged) * pow_, fx.get("repairShield", false))
+	Hurt.repair(s, (fx.repair + fx.get("repairPerDrag", 0.0) * dragged) * pow_, Hurt.lives(fx.repair * pow_), fx.get("repairShield", false))
 
 
 static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:
@@ -468,7 +470,7 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> 
 		set_lasting(s, c.name, Flow.now(s) + fx.get("fieldW", Num.N.fieldWaves), c.uid, pow_)
 		Ledger.note(s.led, "field")
 	if fx.get("next") != null: set_lasting(s, c.name, Flow.now(s) + fx.next.waves, c.uid, pow_)
-	if fx.get("shield"): s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.shield * pow_)
+	if fx.get("shield"): s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.shield * pow_))
 	if fx.get("seek") != null and not Fx.once_used(s, c.name): _seek(s, c, fx)
 	if fx.get("recall") and not Fx.once_used(s, c.name): _recall(s, c, fx)
 	if fx.get("dig"): _dig(s, fx)
@@ -635,7 +637,7 @@ static func rise(s: Dictionary) -> bool:
 		s.risen = true
 		s.fort.hp = 0.0
 		c.disc = 0.0
-		s.fx.append({ "e": "say", "title": c.name, "text": "The fortress rises again!" })
+		s.fx.append({ "e": "say", "title": c.name, "text": "Your castle rises again!" })
 		noteplay(s, c.name, "spell", 0.0)
 		resolve_spell(s, c, Fx.of(s, c.name), 0.0, play_pow(s, c), null)
 		return s.fort.hp > 0.0

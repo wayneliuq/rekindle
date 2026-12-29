@@ -217,7 +217,7 @@ func numbers() -> void:
 	_says(pages, {
 		"garrow": ["charge on the road every %ss, up to %d" % [J.s(Heroes.SWING.garrow), HeroFights.CHARGES]],
 		"vesper": ["Tolls every %ss" % J.s(Heroes.SWING.vesper), "for %s damage" % pct.call(HeroFights.ECHO)],
-		"pell": ["Gets up %ss after" % J.s(HeroFights.UP_AGAIN), "costs your fortress %s" % pct.call(HeroFights.FALL_COST)],
+		"pell": ["Gets up %ss after" % J.s(HeroFights.UP_AGAIN), "costs you %s life" % J.s(Hurt.lives(HeroFights.FALL_COST))],
 		"tallow": ["fires %s faster" % pct.call(HeroFights.MOORED - 1.0), "Holds up to %d enemies" % Heroes.HOLDS.tallow],
 		"brask": ["deal +%s to" % pct.call(HeroFights.SPOT - 1.0), "up to %d enemies around" % HeroFights.SHARDS],
 		"odile": ["at %s strength" % pct.call(Landless.COPY), "at %s strength" % pct.call(Landless.TIGHT),
@@ -233,7 +233,7 @@ func numbers() -> void:
 		"chairs": ["%s seconds" % J.s(Omens.BREATH)],
 		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "every %s seconds they walk backwards for %s" % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
 		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0)],
-		"sneak": ["%s Danger early" % J.s(Omens.EARLY)],
+		"sneak": ["twice"],
 		"variety": ["and %s more" % J.s(Omens.SAME)],
 		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
 		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
@@ -264,6 +264,9 @@ func changes() -> void:
 	for name in Evo.FORMS:
 		for form in Evo.FORMS[name]:
 			var now := [Num.N.undertowPer]
+			if form.get("set", {}).has("quarry"): now.append(Hurt.lives(form.set.quarry * Num.N.fortPow))
+			if form.get("set", {}).has("wall"): now.append(Hurt.lives(form.set.wall * Num.N.wallLives * Num.N.fortPow))
+			if form.get("set", {}).has("regen"): now.append(1.0 / (form.set.regen * Traps.REGEN_LIVES))
 			if form.get("set", {}).get("hit") == "bigsplash": now.append(snappedf(Num.N.bigSplash / Num.N.splash, 0.1))
 			_floats([form.get("set"), form.get("mul"), form.get("add"), form.get("plus")], now)
 			if form.get("set", {}).has("evoOn") and form.set.evoOn.has("stun"): now.append(form.set.evoOn.stun / 2.0)

@@ -119,7 +119,7 @@ func helping() -> void:
 	s.bossKills = []
 	var all := range(10).map(func(_i): return Lane.mob(s, 5.0, s.t))
 	ok("Second Helping: it is every other one", range(1, 10).all(func(i): return all[i].again != all[i - 1].again))
-	var b := foe(s, { "boss": "Skerrow", "y": 50.0, "wave": 10.0 })
+	var b := foe(s, { "boss": "Skerrow", "y": 50.0, "wave": 10.0, "nth": 10.0 })
 	Hurt.damage(s, b, 1e9)
 	ok("Second Helping: a boss gets up, and is still there for the call button", not b.dead and Lane.boss_alive(s) and s.bossKills.is_empty())
 	run(s, 1.1)
@@ -139,9 +139,8 @@ func helping() -> void:
 	ok("Second Helping: its last blow still counts", s.slots[0] == null and e.get("risen") and not e.dead)
 	s = under("helping")
 	e = foe(s, { "y": 60.0, "again": true })
-	var was: float = s.beaten
 	Hurt.damage(s, e, 1e9)
-	ok("Second Helping: Danger waits until it stays down", s.beaten == was)
+	ok("Second Helping: it counts once it stays down", s.kills == 0.0)
 
 
 func chairs() -> void:
@@ -255,8 +254,10 @@ func giants() -> void:
 		var part: float = small.size() / p.mobs
 		ok("Giants and Mice: together a tenth weaker", is_equal_approx(hp, norm * Waves.mobs_for(s.danger, false, Waves.surge(s.band)) * part * Omens.TOUGH * Omens.SLIM))
 		ok("Giants and Mice: and worth as much", is_equal_approx(small.reduce(func(a, e): return a + e.pay, 0.0), Waves.mobs_for(s.danger, false, Waves.surge(s.band)) * part))
-		if s.danger == 10.0: ok("Giants and Mice: a boss is as under any Omen",
-			is_equal_approx(s.queue.filter(func(e): return e.get("boss"))[0].max, plain_.queue.filter(func(e): return e.get("boss"))[0].max * Omens.TOUGH))
+		if s.danger == 10.0:
+			for x in [s, plain_]: Waves._spawn_boss(x)
+			ok("Giants and Mice: a boss is as under any Omen",
+				is_equal_approx(s.queue.filter(func(e): return e.get("boss"))[0].max, plain_.queue.filter(func(e): return e.get("boss"))[0].max * Omens.TOUGH))
 	ok("Giants and Mice: a head start pays the same", HeadStart.ahead_mana(20.0) == 40.0)
 
 
@@ -289,9 +290,10 @@ func toy() -> void:
 func sneak() -> void:
 	var s := under("sneak")
 	call_(s, 4)
-	s.danger = 5.0
-	ok("Sneak Preview: the preview shows it", Show.preview_wave(s).get("stroll") == Lane.boss_at(0.0, 10.0).name and Show.preview_wave(s).boss == "")
-	call_(s)
+	s.comesAt = s.t + Omens.EARLY + 5.0
+	ok("Sneak Preview: its page says when", Omens.next(s) == "Skerrow strolls past in 5s" and Omens.count(s) == "5s")
+	s.comesAt = s.t + Omens.EARLY
+	Waves.run(s)
 	var e: Dictionary = s.queue.filter(func(x): return x.get("stroll"))[0]
 	s.queue = []
 	e.merge({ "id": 900.0, "foe": "vae:mob", "spawnAt": s.t, "y": 60.0 }, true)
@@ -306,16 +308,19 @@ func sneak() -> void:
 	run(s, 90.0)
 	ok("Sneak Preview: it is past, and attacked nothing", s.enemies.is_empty() and s.slots[0].hp == hp and s.fort.hp == fort)
 	ok("Sneak Preview: it was no kill", s.kills == 0.0 and s.bossKills.is_empty())
-	call_(s, 4)
 	s.hand = []
 	s.enemies = []
 	s.queue = []
-	call_wave(s)
+	s.came = 1.0
+	s.comesAt = s.t
+	Waves.run(s)
 	var b: Dictionary = s.queue.filter(func(x): return x.get("boss"))[0]
 	ok("Sneak Preview: the damage stays (%.2f, %.2f)" % [left, b.hp / b.max], left < 0.85 and is_equal_approx(b.hp / b.max, left))
 	# more than enough
 	s = under("sneak")
-	call_(s, 5)
+	call_(s, 4)
+	s.comesAt = s.t
+	Waves.run(s)
 	e = s.queue.filter(func(x): return x.get("stroll"))[0]
 	s.queue = []
 	e.merge({ "id": 900.0, "foe": "vae:mob", "spawnAt": s.t, "y": 60.0 }, true)
@@ -613,13 +618,15 @@ func prizes() -> void:
 	d.sieges = 2.0
 	Prizes.choose(d, "toy")
 	var s := under("toy", { "ahead": 31.0 })
-	s.danger = 49.0
-	ok("Prizes: Danger 49 is too early", Prizes.reach(d, s).is_empty())
-	s.danger = 50.0
-	ok("Prizes: 20 Danger past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
+	s.begun = true
+	s.lived0 = 300.0
+	s.t = 179.0
+	ok("Prizes: 2:59 is too early", Prizes.reach(d, s).is_empty())
+	s.t = 180.0
+	ok("Prizes: 3 minutes past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
 	ok("Prizes: once", Prizes.reach(d, s).is_empty())
 	s = SiegeSave.read(SiegeSave.write(s))
-	s.danger = 200.0
+	s.t = 2000.0
 	ok("Prizes: the others all at once, if need be",
 		Prizes.reach(d, s).size() == 4 and Prizes.finished(d, "toy") and d.meta.wonPacks == 2.0 and d.meta.rarePacks == 1.0
 		and d.omens.picks.size() == 2)

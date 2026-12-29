@@ -439,7 +439,7 @@ static func away_cap_h(m: Dictionary, long_watch := lv(m, "Long Watch")) -> floa
 ## What a project raises, what it gives now and at the next level.
 static func research_nums(m: Dictionary, name: String) -> Dictionary:
 	var p: Dictionary = PROJECT[name]
-	var gives := func(level: float) -> String: return J.s(away_cap_h(m, level)) + "h" if p.unit == "h" else "+%s%%" % J.s(p.step * level)
+	var gives := func(level: float) -> String: return J.s(away_cap_h(m, level)) + "h" if p.unit == "h" else "+%s%s" % [J.s(p.step * level), p.unit]
 	return { "stat": p.stat, "now": gives.call(lv(m, name)), "next": gives.call(lv(m, name) + 1.0) }
 
 

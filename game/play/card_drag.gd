@@ -177,17 +177,8 @@ func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
 		Sound.play("no")
 		play.flash(_place(c.name), "", Look.CORAL)
 		return false
-	if ChoicePage.asks_which(play.s, c.name, pad):
-		ChoicePage.which(play, c.uid, int(pad))
-		return false
-	return put(i, pad, {})
-
-
-## Plays a building or an equip on a pad. `pick`: the player's choice when a building stands there ("keep").
-func put(i: int, pad: float, pick: Dictionary) -> bool:
-	var c: Dictionary = play.s.hand[i]
 	var bare: bool = Board.stands(play.s, pad) == null
-	var ok: bool = CardPlay.play(play.s, i, pad, null, pick)
+	var ok: bool = CardPlay.play(play.s, i, pad)
 	if ok:
 		play.field.pads.landed(int(pad), bare)
 		Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")

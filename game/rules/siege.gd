@@ -21,6 +21,8 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	for i in ceili(Num.N.openHand + s.eff.openHand): Piles.draw_one(s)
 	s.mana += s.eff.startMana
 	s.aheadTo = maxf(1.0, o.get("ahead", 1.0))
+	s.aheadS = o.get("aheadS", 0.0)
+	s.aheadBosses = o.get("aheadBosses", 0.0)
 	Spoils.opening_draft(s)
 	Waves.refill_plans(s)
 	return s
@@ -55,13 +57,13 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"eff": eff.duplicate(true),  ## what all perks, skills, research and relics add up to
 		"xpMult": o.get("xpMult", 1.0),
 		"mult": Num.dmg_mult(o.level),  ## all damage is times this
-		"fortMult": 1.0,  ## all health of the fortress and of what is built
+		"fortMult": 1.0,  ## all health of what is built
 		"omen": "",
 		"om": {},  ## what the Omen keeps
 		"sp": Spoils.new_sp(o.get("spoils")),
 		"wild": null,  ## Wild Spark's two cards: "up" and "down"
 		# the fortress and the hero
-		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0 },
+		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0, "wear": 0.0, "mend": 0.0 },  ## lives; the parts of one lost and won so far
 		"fortWas": 0.0,  ## its health a tick ago
 		"alarmUntil": -1.0,
 		"risen": false,  ## Phoenix Rite has saved it
@@ -161,14 +163,22 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"swap": true,  ## one card can go back for a new one
 		"room": 0.0,  ## crystals there is more room for since the start
 		# the enemies to come
-		"danger": 0.0,  ## how strong they are
-		"beaten": 0.0,  ## how many of them fell since it rose
+		"danger": 0.0,  ## how strong they are; the player never sees it
 		"band": 0.0,  ## how many bands have come
 		"bandAt": 0.0,  ## when the next one does
 		"pullAt": 0.0,
-		"bossAt": 10.0,  ## the Danger of the next boss
-		"start": 1.0,
+		"bossAt": 10.0,  ## the next boss: the bosses before it, times 10 (Lane.BOSSES)
+		"fights": false,  ## it is here
+		"slipped": false,  ## and one of it got through the gate, so it will be back
+		"warned": false,  ## the player was told that a boss comes
+		"came": 0.0,  ## how many elites and bosses have come, in turns
+		"comesAt": 0.0,  ## when the next of them does
+		"roseAt": 0.0,
+		"lived0": 0.0,  ## the seconds survived when it began: those a head start skipped
+		"beganAt": 0.0,
 		"aheadTo": 1.0,  ## the Danger it may skip to
+		"aheadS": 0.0,  ## the seconds that are skipped then, 0 if nobody knows
+		"aheadBosses": 0.0,  ## and the bosses
 		"ahead": null,  ## a head start: "to", the Danger "paid" and the "draws" left
 		"askOmen": false,  ## the screen asks for an Omen first
 		"queue": [],  ## enemies on their way
@@ -198,8 +208,8 @@ static func _strengthen(s: Dictionary, o: Dictionary) -> void:
 	s.mult *= J.pw(Num.heritage_dmg(), rebirths)
 	s.manaBase = Num.N.manaMax + s.eff.manaMax
 	s.manaMax = s.manaBase * Omens.purse(s)
-	s.fortMult = s.eff.fortHp * J.pw(Num.heritage_hp(), rebirths)
-	s.fort.hp = J.rnd(Num.fort_max(o.level) * s.fortMult)
+	s.fortMult = J.pw(Num.heritage_hp(), rebirths)
+	s.fort.hp = Num.N.lives + s.eff.lives
 	s.fort.max = s.fort.hp
 	var brask: bool = s.heroId == "brask"
 	s.hero.hp = s.hero.max * s.eff.heroHp * J.pw(Num.heritage_hp(), rebirths) * (Num.N.braskHp if brask else Heroes.HEALTH[s.heroId])
@@ -292,10 +302,8 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	s.manaBase += s.eff.manaMax - was.manaMax
 	Mana.forts_changed(s)
 	s.pads.free += s.eff.padPicks - was.padPicks  # under 0 when it is spent already, so learning it again gives no other one
-	var more: float = s.eff.fortHp / was.fortHp
-	s.fortMult *= more
 	Board.rewall(s, walls)
-	s.fort.max = J.rnd(bare * more) + Board.walls(s)
+	s.fort.max = bare + s.eff.lives - was.lives + Board.walls(s)
 	s.fort.hp = clampf(fort.hp + maxf(0.0, s.fort.max - fort.max), minf(1.0, fort.hp), s.fort.max)
 	for k in ["max", "hp"]: s.hero[k] *= s.eff.heroHp / was.heroHp
 	for t in s.slots:

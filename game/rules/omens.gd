@@ -15,7 +15,7 @@ const SAY := {
 	"slate": "Every 20s, your whole hand is swapped for new cards.",
 	"giants": "Enemies come as a few giants, then as a swarm of mice, in turns.",
 	"toy": "The turret you built or leveled up last deals 50% more damage. The others sulk and deal half.",
-	"sneak": "Every boss has twice the health, but strolls past 5 Danger early. The damage you deal then stays.",
+	"sneak": "Every boss has twice the health, but strolls past once before the fight. The damage you deal then stays.",
 	"feet": "All enemies walk 30% faster, but every 20 seconds they walk backwards for 3.",
 	"variety": "A card costs 1 less if the last one was of another type, and 3 more if the type is the same. The enemies join in: every group is also Swift, Armoured, Ranged or a Crowd.",
 	"twins": "Every turret you build brings a free twin, if a place is free. All turrets have half the health and deal 30% less damage.",
@@ -39,7 +39,7 @@ const MANY := 2.0
 const SLIM := 0.9  ## times the strength of a band of giants or mice, which are harder to fight than they add up to
 const TOY := 1.5
 const SULK := 0.5
-const EARLY := 5.0  ## how much Danger before its fight a boss strolls past
+const EARLY := 20.0  ## how many seconds before the elite that comes before it a boss strolls past
 const GRAND := 2.0  ## times the health of a boss that strolls past first
 const HAD_ENOUGH := 0.4  ## with this share of its health left it runs, so that every boss is still a fight
 const RUNS := 4.0
@@ -261,11 +261,15 @@ static func stamp(s: Dictionary, t: Dictionary) -> void:
 
 
 # ---------------- Sneak Preview ----------------
-## The boss of 5 Danger later walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
+## The next boss walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
 ## stops no enemies from coming, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than
 ## HAD_ENOUGH health it runs off, unhurt.
 static func strolls(s: Dictionary) -> bool:
-	return on(s, "sneak") and s.danger >= s.bossAt - EARLY and s.danger < s.bossAt and s.om.get("strolled", 0.0) != s.bossAt
+	return on(s, "sneak") and not Waves.boss_next(s) and Waves.big_one(s) == null and s.t >= s.comesAt - EARLY and not strolled(s)
+
+
+static func strolled(s: Dictionary) -> bool:
+	return s.om.get("strolled", 0.0) == s.bossAt
 
 
 static func hurt_before(s: Dictionary, w: float, i: int) -> float:
@@ -283,7 +287,7 @@ static func bruised(e: Dictionary) -> bool:
 static func walked_past(s: Dictionary, e: Dictionary) -> void:
 	e.dead = true
 	var all: Dictionary = J.dflt(s.om, "hurt", {})
-	var list: Array = J.dflt(all, J.k(e.wave + EARLY), [])
+	var list: Array = J.dflt(all, J.k(e.nth), [])
 	while list.size() <= e.ox: list.append(0.0)
 	list[int(e.ox)] = 1.0 - e.hp / e.max
 	s.fx.append({ "e": "strolled", "name": e.stroll, "left": e.hp / e.max })
@@ -437,7 +441,7 @@ static func count(s: Dictionary) -> String:
 	match s.omen:
 		"payday": return _secs(s, PAY_EVERY)
 		"chairs": return _secs(s, CHAIRS_EVERY)
-		"sneak": return J.s(_stroll_at(s) - s.danger)
+		"sneak": return J.s(_stroll_in(s)) + "s" if _stroll_in(s) > 0.0 else ""
 		"feet": return J.s(ceilf(turns_in(s))) + "s"
 	return ""
 
@@ -452,8 +456,8 @@ static func next(s: Dictionary) -> String:
 			if two.is_empty(): return "With fewer than two turrets, nothing moves."
 			return "%s and %s swap in %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _secs(s, CHAIRS_EVERY)]
 		"sneak":
-			var w := _stroll_at(s)
-			return "%s strolls past at Danger %s" % [Lane.boss_at(s.realm, w + EARLY).name, J.s(w)]
+			var name: String = Lane.boss_at(s.realm, s.bossAt).name
+			return "%s strolls past in %ss" % [name, J.s(_stroll_in(s))] if _stroll_in(s) > 0.0 else "%s comes to fight next" % name
 		"giants": return "Next: %s" % ("giants" if giants(s.band + 1.0) else "mice")
 		"toy":
 			var i := toy(s)
@@ -467,7 +471,6 @@ static func _secs(s: Dictionary, every: float) -> String:
 	return J.s(Flow.secs_to(s, maxf(1.0, s.wave) + calls_to(s, every))) + "s"
 
 
-## The Danger at which the next boss strolls past.
-static func _stroll_at(s: Dictionary) -> float:
-	var b: float = s.bossAt - EARLY
-	return b + 10.0 if s.danger >= b and s.om.get("strolled", 0.0) == s.bossAt or s.danger >= s.bossAt else maxf(b, s.danger)
+## Seconds until the next boss strolls past, 0 when none is to come before its fight.
+static func _stroll_in(s: Dictionary) -> float:
+	return 0.0 if Waves.boss_next(s) or strolled(s) else maxf(0.0, Waves.big_in(s) - EARLY)

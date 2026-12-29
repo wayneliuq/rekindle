@@ -83,6 +83,7 @@ func eat(ev: Dictionary) -> void:
 		"boss": _boss(ev)
 		"danger": _danger(ev)
 		"bossdown": _boss_down(ev)
+		"elite": flash("An elite comes", "Beat this one for a spoil" if play.s.sp.cfg != null else "Stronger than the others", Look.GOLD)
 		"surge": flash("A rush of enemies", "", Look.CORAL)
 		"todeck": flash(ev.name, "Added to your deck")
 		"hero": _hero(ev)
@@ -93,15 +94,14 @@ func _perk(title: String, perk: Dictionary) -> void:
 
 
 func _boss(ev: Dictionary) -> void:
-	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.bossAt - 10.0)
+	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.bossAt)
 	flash(ev.name, RISES[play.s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 	Prefs.buzz(60)
 
 
 ## Enemies get stronger, and what that pays flies to its counters.
 func _danger(ev: Dictionary) -> void:
-	play.hud.glow("danger")
-	if ev.sparks >= 1.0 and not play.covered(): play.hud.sparks(play.hud.zone("danger").get_center() - Vector2(0, 60), mini(4, ceili(ev.sparks)))
+	if ev.sparks >= 1.0 and not play.covered(): play.hud.sparks(play.hud.zone("next").get_center() - Vector2(0, 60), mini(4, ceili(ev.sparks)))
 
 
 func _boss_down(ev: Dictionary) -> void:

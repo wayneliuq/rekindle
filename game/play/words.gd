@@ -164,6 +164,9 @@ static func tempers(s: Dictionary, name: String) -> Array:
 	for i in mini(before.size(), after.size()):
 		if before[i].t != after[i].t: out.append(after[i].merged({ "t": "%s → %s" % [before[i].t, after[i].t] }, true))
 	if out.is_empty() and said != says: out = after
+	if out.is_empty() and Fx.of(s, name).get("repair") and Spoils.gains(s, name):  # the same whole lives, but turrets heal more
+		var part: float = Fx.of(s, name).repair + Fx.of(s, name).get("towerRepair", 0.0)
+		out.append(_chip("health", "%s%% → %s%%" % [J.s(J.rnd(part * 100.0)), J.s(J.rnd(part * Spoils.TEMPER * 100.0))]))
 	return out
 
 
@@ -202,7 +205,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn * Show.mana_x(s, name)) + "×"))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
-	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
+	elif J.t(fx.get("repair")): out.append(_chip("health", "+" + J.s(Hurt.lives(fx.repair * pow_))))
 	if fx.get("field"): out.append(_chip("timer", time(Flow.secs(J.nn(fx.get("fieldW"), Num.N.fieldWaves)))))
 	if Aim.spell_aim(s, name) == "area": out.append(_chip("range", "%.1f" % (Aim.aim_radius(s, name) / Num.N.rangeUnit)))
 	return out.slice(0, 2) + _statuses(Show.spell_on(s, name))

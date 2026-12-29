@@ -1,9 +1,13 @@
 class_name Waves
 ## Which enemies come, and what every round brings.
+##
+## Bands keep coming, as strong as the hidden Danger. Between them the big ones come by the clock, in turns: an elite, a boss, an elite, a
+## boss. The clock to the next one starts when the last one is gone, so two never meet. A boss that gets through the gate comes again.
 
 
 ## Once a tick: enemies come in bands, one every N.bandS seconds. While few are on the road and no boss is, the next one comes at once.
 static func run(s: Dictionary) -> void:
+	_big_ones(s)
 	var foes := Lane.alive(s)
 	var few: float = minf(Num.N.fewMost, Num.N.few + s.danger / 5.0)
 	if foes.size() < few and s.t >= s.pullAt and not foes.any(func(e): return e.get("boss")):
@@ -25,7 +29,6 @@ static func roll_plan(s: Dictionary, b: float) -> Dictionary:
 	if s.danger < Num.N.signsFrom: return { "w": b, "signs": signs }
 	# Ranged counts twice: ranged shooters come only on Ranged bands, and they should stay common
 	var pool := ["swift", "armour", "ranged", "ranged", "crowd"]
-	if s.sp.cfg == null: pool.append("elite")
 	var roll: float = s.r.next()
 	for j in 0 if roll < 0.15 else (1 if roll < 0.8 else 2):
 		var g: String = pool[s.r.pick(pool.size())]
@@ -34,9 +37,51 @@ static func roll_plan(s: Dictionary, b: float) -> Dictionary:
 	return { "w": b, "signs": signs }
 
 
-## Is it time for an elite that carries a spoil? One comes every N.spoilEvery Danger, once Spoils are open.
-static func elite_due(s: Dictionary) -> bool:
-	return s.sp.cfg != null and Num.N.spoilEvery > 0.0 and s.danger - s.start + 1.0 >= s.sp.eliteDue
+# ---------------- the big ones ----------------
+## Is it a boss that comes next, and not an elite?
+static func boss_next(s: Dictionary) -> bool:
+	return fmod(s.came, 2.0) == 1.0
+
+
+## The elite or the boss that is here now, or null.
+static func big_one(s: Dictionary) -> Variant:
+	return J.find(s.enemies + s.queue, func(e): return not e.dead and (e.get("boss") or e.get("nth") and e.get("elite")))
+
+
+## Whole seconds until the next one, 0 while one is here.
+static func big_in(s: Dictionary) -> float:
+	return maxf(0.0, ceilf(s.comesAt - s.t - 0.001)) if s.begun and big_one(s) == null else 0.0
+
+
+## How much of that time is over, 0 to 1.
+static func big_part(s: Dictionary) -> float:
+	if not s.begun: return 0.0
+	return 1.0 if big_one(s) != null else clampf(1.0 - (s.comesAt - s.t) / Num.N.bigS, 0.0, 1.0)
+
+
+static func _big_ones(s: Dictionary) -> void:
+	if Omens.strolls(s): _stroll(s)
+	if big_one(s) != null: s.comesAt = s.t + Num.N.bigS
+	elif s.fights:
+		s.fights = false
+		if not s.slipped: s.bossAt += 10.0  # beaten: the next one is another
+	if boss_next(s) and not s.warned and s.t >= s.comesAt - Num.N.warnS:
+		s.warned = true
+		s.fx.append({ "e": "boss_soon", "name": Lane.boss_at(s.realm, s.bossAt).name, "left": Num.N.warnS })
+	if s.t < s.comesAt: return
+	s.warned = false
+	if boss_next(s): _spawn_boss(s)
+	else: _spawn_elite(s)
+	s.came += 1.0
+	s.comesAt = s.t + Num.N.bigS
+
+
+static func _spawn_elite(s: Dictionary) -> void:
+	var m: Dictionary = Lane.mob(s, s.danger, s.t)
+	m.merge({ "elite": true, "nth": s.came + 1.0, "max": m.max * Num.N.eliteHp, "atk": m.atk * 2.0, "carry": s.sp.cfg != null }, true)
+	m.hp = m.max
+	s.queue.push_front(m)
+	s.fx.append({ "e": "elite" })
 
 
 ## The next N.previewWaves bands' plans, rolled ahead. Keeps the ones still to come; s.plan is the next band's.
@@ -74,9 +119,6 @@ static func band(s: Dictionary) -> void:
 	var early := surge(s.band)
 	var signs: Array = plan_of(s, s.band).signs.duplicate()
 	var waiting: int = s.queue.size()
-	var boss: bool = w >= s.bossAt and not Lane.boss_alive(s)
-	if boss: _spawn_boss(s, s.bossAt)
-	elif elite_due(s) and not signs.has("elite"): signs.append("elite")
 	var n: float = Omens.many(s, s.band, signs.has("crowd"))
 	var rope := {}
 	for i in ceili(n):
@@ -84,7 +126,6 @@ static func band(s: Dictionary) -> void:
 		# Coldharrow: some miners walk Roped, in threes
 		if s.realm == 3.0: rope = Coldharrow.rope_up(s, m, rope)
 		s.queue.append(m)
-	if Omens.strolls(s): _stroll(s)
 	for m in s.queue.slice(waiting): m.band = s.band
 	J.sort(s.queue, func(a, b): return a.spawnAt - b.spawnAt)
 	s.batch = { "total": float(s.queue.size() - waiting) }
@@ -96,17 +137,17 @@ static func band(s: Dictionary) -> void:
 	refill_plans(s)
 
 
-## Sneak Preview: the next boss walks past, some Danger before its fight.
+## Sneak Preview: the next boss walks past, some time before its fight.
 static func _stroll(s: Dictionary) -> void:
 	var b := Lane.boss_at(s.realm, s.bossAt)
 	for i in int(b.get("n", 1.0)):
-		var m := _big(s, s.bossAt, i, b)
-		m.merge({ "wave": s.bossAt - Omens.EARLY, "atk": 0.0, "stroll": b.name, "ox": float(i) }, true)
+		var m := _big(s, i, b)
+		m.merge({ "atk": 0.0, "stroll": b.name, "ox": float(i) }, true)
 		s.queue.append(m)
 	s.om.strolled = s.bossAt
 
 
-## Mob i of the n in a band at Danger w, with its signs: Swift, Armour, Ranged, Crowd (more, weaker mobs), Elite (one mob ×N.eliteHp).
+## Mob i of the n in a band at Danger w, with its signs: Swift, Armour, Ranged, Crowd (more, weaker mobs).
 static func _wave_mob(s: Dictionary, w: float, i: int, n: float, signs: Array) -> Dictionary:
 	var m: Dictionary = Lane.mob(s, w, s.t + i / maxf(1.0, n) * Num.N.spawnWindow)
 	var traits: Dictionary = mob_traits(w, i, signs)
@@ -116,20 +157,11 @@ static func _wave_mob(s: Dictionary, w: float, i: int, n: float, signs: Array) -
 		m.hp = m.max
 	if traits.swift: m.swift = true
 	if traits.armoured: m.armoured = true
-	var elite: bool = i == 0 and signs.has("elite")
 	if Omens.on(s, "giants"):
-		if not elite: Omens.grown(s, m, n)
+		Omens.grown(s, m, n)
 	elif signs.has("crowd"):
 		m.max = m.max * Num.N.crowdHp
 		m.hp = m.max
-	if elite:
-		m.elite = true
-		m.max = m.max * Num.N.eliteHp
-		m.hp = m.max
-		m.atk *= 2.0
-		if elite_due(s):
-			m.carry = true
-			_next_elite(s, w)
 	# Vulkrave: about a quarter of the glass mobs are Shattering
 	if s.realm == 1.0 and s.r.next() < Num.N.shatterChance: m.shatter = 2.0
 	# Thornmarch: about a quarter of the mobs are Burrowing: they dig under a stretch of the road and come up further down
@@ -139,28 +171,26 @@ static func _wave_mob(s: Dictionary, w: float, i: int, n: float, signs: Array) -
 	return m
 
 
-static func _next_elite(s: Dictionary, w: float) -> void:
-	while s.sp.eliteDue <= w - s.start + 1.0: s.sp.eliteDue += Num.N.spoilEvery
-
-
-static func _spawn_boss(s: Dictionary, w: float) -> void:
-	var b: Dictionary = Lane.boss_at(s.realm, w)
-	if s.sp.cfg != null: _next_elite(s, w)  # a boss pays its own pick: an elite's turn passes
+static func _spawn_boss(s: Dictionary) -> void:
+	var b: Dictionary = Lane.boss_at(s.realm, s.bossAt)
 	for i in ceili(b.get("n", 1.0)):
-		var m := _big(s, w, i, b)
+		var m := _big(s, i, b)
 		m.boss = b.name
-		m.hp *= 1.0 - Omens.hurt_before(s, w, i)
+		m.hp *= 1.0 - Omens.hurt_before(s, s.bossAt, i)
 		if b.get("shatter"): m.shatter = b.shatter
 		m.skillT = m.spawnAt + 12.0
 		s.queue.append(m)
-	s.bossAt += 10.0
+	s.fights = true
+	s.slipped = false
+	s.om.erase("hurt")
 	s.fx.append({ "e": "boss", "name": b.name })
 	if Lane.REALM_BOSS.has(b.name): s.led["f:ko"] = 0.0
 
 
-## The boss of Danger w, the i-th of them, halfway through the band that comes now.
-static func _big(s: Dictionary, w: float, i: int, b: Dictionary) -> Dictionary:
-	var m: Dictionary = Lane.mob(s, w, s.t + Num.N.spawnWindow * 0.5 + i * 0.8)
+## The next boss, the i-th of them, as strong as the Danger is now. "nth": the bosses before it, times 10 (Lane.BOSSES).
+static func _big(s: Dictionary, i: int, b: Dictionary) -> Dictionary:
+	var m: Dictionary = Lane.mob(s, s.danger, s.t + i * 0.8)
+	m.nth = s.bossAt
 	m.max = m.max * b.hp * Num.N.bossHp * (1.2 if Fx.has_line(s, "Stormborn") else 1.0) * (Omens.GRAND if Omens.on(s, "sneak") else 1.0)
 	m.hp = m.max
 	m.atk = m.atk * Num.N.bossAtk
@@ -242,7 +272,7 @@ static func on_each_wave(s: Dictionary) -> void:
 			f.t = 0.0  # arms the moat's Undertow for this round
 		if fx.get("quarry"):
 			# Quarry Wall (rank 3: unbroken Shield adds to it)
-			s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.quarry * Fx.f_pow(s, f) + minf(kept, s.fort.max * fx.get("shieldKeep", 0.0)))
+			s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.quarry * Fx.f_pow(s, f)) + minf(kept, Num.N.lives * fx.get("shieldKeep", 0.0)))
 		evo_wave(s, f)
 		if fx.get("tithe"):
 			Mana.gain_affinity(s, J.rnd(fx.tithe * growing(s) * Fx.lvl_mult(s, f.lvl)))  # Tithe Barn: +Affinity for every card of yours that Grows

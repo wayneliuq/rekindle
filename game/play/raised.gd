@@ -115,14 +115,19 @@ static func _shares(fx: Dictionary, x: float) -> Array:
 	var out := []
 	var share := func(find: String, put: String, n: Variant) -> void:
 		if n: out.append([find, n * 100.0, put, n * 100.0 * x])
+	var life := func(find: String, part: Variant, put := "") -> void:  # whole lives, as Hurt.lives
+		if part: out.append([find, Hurt.lives(part), put if put else find.replace("\\", ""), Hurt.lives(part * x)])
 	var heal: float = fx.get("repair", 0.0)
+	life.call("\\+# li", heal)
+	for d in J.arr(fx.get("delve")): life.call("\\+# lives and", d.get("repair"))
 	share.call("heal(s?) #%", "heal$1 #%", heal)
 	if fx.get("towerRepair"): share.call("heal(s?) #%", "heal$1 #%", heal + fx.towerRepair)  # turrets get both
 	share.call("plus #% for", "plus #% for", fx.get("repairPerDrag"))
 	for d in J.arr(fx.get("delve")): share.call("#% instead", "#% instead", d.get("repair"))
-	share.call("Shield of #%", "Shield of #%", fx.get("shield"))
-	for k in ["quarry", "bastionPct"]: share.call("Shield: #%", "Shield: #%", fx.get(k, 0.0) * Num.N.fortPow)
-	if fx.get("k") == "fort": share.call("\\+#% max", "+#% max", fx.get("wall", 0.0) * Num.N.fortPow)
+	life.call("Shield of #", fx.get("shield"))
+	life.call("Shield of #", fx.get("quarry", 0.0) * Num.N.fortPow)
+	if fx.get("bastion"): out.append(["at least #", fx.affLeast, "at least #", J.rnd(fx.affLeast * x)])
+	if fx.get("k") == "fort": life.call("\\+# li", fx.get("wall", 0.0) * Num.N.wallLives * Num.N.fortPow)
 	for k in ["lookout", "allDmg", "banner", "rich", "strong"]: share.call("\\+#% damage", "+#% damage", fx.get(k))
 	if fx.get("watchFire"): share.call("\\+#% damage", "+#% damage", fx.get("watchPct", Num.N.watchPct))
 	if fx.get("allRate") == 1.0: out.append(["twice as", 0.0, "#× as", 1.0 + x])

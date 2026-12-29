@@ -1,6 +1,8 @@
 class_name Traps
 ## Traps and Monuments at work.
 
+const REGEN_LIVES := 5.0  ## a Trap that heals 1% a second gives a life every 20 seconds
+
 
 ## A hit's bonus against the statuses on an enemy.
 static func gear_vs(s: Dictionary, e: Dictionary, g: Dictionary) -> float:
@@ -122,7 +124,7 @@ static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -
 			f.t -= every
 			if s.nextDisc < 1.0: s.nextDisc = 1.0
 	if fx.get("regen"):
-		Hurt.repair(s, fx.regen * dt)
+		Hurt.repair(s, fx.regen * dt, fx.regen * REGEN_LIVES * dt)
 	if fx.get("signalPyre") or fx.get("hearth"):
 		f.t += dt * Fx.f_mult(s, f)
 		var every: float = fx.get("every", 20.0)

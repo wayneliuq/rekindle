@@ -80,6 +80,11 @@ func shows(name: String, rank: float) -> bool:
 	return false
 
 
+## Its lives count together with all others, for the castle.
+func mends(name: String, rank: float) -> bool:
+	return J.t(Fx.of(bench({ "ranks": { Evo.base(name): rank } }), name).get("regen"))
+
+
 func cards() -> void:
 	var missed := []
 	var many := 0
@@ -87,7 +92,7 @@ func cards() -> void:
 		if excused(c.name): continue
 		for rank in [1.0, 2.0, 3.0]:
 			var text: String = RankText.ranked_text(Evo.base(c.name), J.nn(c.get("text"), ""), rank) + " " + J.nn(c.get("say"), "")
-			if not timed.search(text): continue
+			if not timed.search(text) or mends(c.name, rank): continue
 			many += 1
 			if not shows(c.name, rank): missed.append("%s, rank %d: %s" % [c.name, rank, text])
 	ok("%d cards at their ranks say when they work, and the row or a ring shows each %s" % [many, "\n".join(missed)], many > 100 and missed.is_empty())

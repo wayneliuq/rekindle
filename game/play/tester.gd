@@ -172,8 +172,8 @@ func _tools() -> void:
 	sheet.head("Tester menu")
 	if play.ended.is_empty():
 		_step("Danger", maxf(1.0, s.danger), func(n: float): jump(s, s.danger + n))
-		var boss: float = floorf(maxf(1.0, s.danger) / 10.0) * 10.0 + 10.0
-		_row([["Boss %s" % J.s(boss), func(): jump(s, boss)], ["Boss 100", func(): jump(s, 100.0)], ["Clear road", func(): win(s)],
+		_row([["Next boss", func(): boss(s, s.bossAt)], ["Realm boss", func(): boss(s, ceilf(s.bossAt / Fx.REALM_LEN) * Fx.REALM_LEN)],
+			["Clear road", func(): win(s)],
 			["Fall", func(): sheet.close(); Siege.fall(s)]])
 		_row([["@mana", "Full", func(): s.mana = maxf(s.mana, s.manaMax)], ["@cards", "+1", func(): Piles.draw_one(s)],
 			["@spoils", "Spoil", func(): spoil(d, s, false)], ["Relic", func(): spoil(d, s, true)]])
@@ -264,14 +264,25 @@ static func jump(s: Dictionary, to: float) -> void:
 	s.askOmen = false
 	if not s.begun: Flow.begin(s)
 	clear_road(s)
-	s.start += to - s.danger
+	s.lived0 = maxf(0.0, s.lived0 + (to - s.danger) * Num.of_realm("riseS", s.realm))
+	s.roseAt = s.t
 	s.danger = to
-	s.beaten = 0.0
 	s.bossAt = maxf(10.0, ceilf(to / 10.0) * 10.0)
+	s.came = s.bossAt / 5.0 - 2.0
+	s.comesAt = s.t + Num.N.bigS
+	s.fights = false
 	s.bandAt = s.t
 	s.plans = []
 	s.plan = null
 	Waves.refill_plans(s)
+
+
+## This boss comes at once, with enemies as strong as they are after the bosses before it, or stronger if they were.
+static func boss(s: Dictionary, nth: float) -> void:
+	jump(s, maxf(s.danger, nth))
+	s.bossAt = nth
+	s.came = nth / 5.0 - 1.0
+	s.comesAt = s.t
 
 
 static func clear_road(s: Dictionary) -> void:
@@ -312,17 +323,11 @@ static func power(d: Dictionary, s: Dictionary, level: float, rebirths: float) -
 	if Meta.points_free(d.meta, d.level) < 0.0: d.meta.skills = {}
 	if s.over: return
 	var was := Fx.hp_scale(s)
-	var part: float = s.fort.hp / s.fort.max
-	var bare: float = s.fort.max - Board.walls(s)
-	var walls := Board.worths(s, s.back)
 	s.mult *= Num.dmg_mult(d.level) / Num.dmg_mult(s.level) * J.pw(Num.heritage_dmg(), more)
 	s.fortMult *= J.pw(Num.heritage_hp(), more)
 	s.level = d.level
 	s.xpMult = d.bloodXp
 	var by := Fx.hp_scale(s) / was
-	Board.rewall(s, walls)
-	s.fort.max = J.rnd(bare * by) + Board.walls(s)
-	s.fort.hp = s.fort.max * part
 	for k in ["hp", "max"]: s.hero[k] *= by
 	Board.retower(s, by)
 

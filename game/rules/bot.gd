@@ -31,7 +31,7 @@ static func auto_play(s: Dictionary) -> bool:
 		if s.hand.size() != had: return true  # cards paid for a new pad: look again at what is left
 		if target < 0.0 and kind in ["slot", "back", "turret"]:
 			continue
-		if CardPlay.play(s, i, target, null, { "keep": keeps(s, c.name, target) } if kind in ["slot", "back"] else {}):
+		if CardPlay.play(s, i, target):
 			return true
 	return false
 
@@ -279,26 +279,16 @@ static func worth(name: String) -> float:
 	return (c.cost if c.get("cost") is float else 4.0) + { "Uncommon": 0.5, "Rare": 1.0 }.get(c.get("rarity"), 0.0)
 
 
-## Which of the two should stay when this card is dropped on pad i?
-static func keeps(s: Dictionary, name: String, i: float) -> bool:
-	var on = Board.stands(s, i)
-	return on != null and worth(name) <= worth(Piles.own_name(on.card)) + 0.4
-
-
-## With every pad taken: a building that this card is better than, of its own kind, or else the weakest, which it makes stronger.
+## With every pad taken: the weakest building of the card's kind that it is clearly better than, or -1. What has levels stays.
 static func over_pad(s: Dictionary, c: Dictionary) -> float:
-	var better := -1.0
-	var least := INF
-	var weak := -1.0
-	var low := INF
+	var best := -1.0
+	var least: float = worth(c.name) - 0.4
 	for i in s.slots.size():
 		var on = Board.stands(s, i)
-		if on == null or on.get("sowAt") != null: continue
-		if on.lvl < low:
-			low = on.lvl
-			weak = i
-		if (s.slots[i] != null) != (Fx.target_kind(c.name) == "slot") or not Lane.fits(s, c.name, i) or keeps(s, c.name, i): continue
-		if on.lvl < least:
-			least = on.lvl
-			better = i
-	return better if better >= 0.0 else weak
+		if on == null or on.get("sowAt") != null or on.lvl > 1.0: continue
+		if (s.slots[i] != null) != (Fx.target_kind(c.name) == "slot") or not Lane.fits(s, c.name, i): continue
+		var its := worth(Piles.own_name(on.card))
+		if its >= least: continue
+		least = its
+		best = i
+	return best

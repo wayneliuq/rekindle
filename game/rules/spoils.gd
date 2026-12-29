@@ -43,7 +43,6 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"dareWave": 0.0,
 		"dareNext": 0.0,
 		"spoilWave": -1.0,
-		"eliteDue": Num.N.spoilEvery,
 		"shards": 0.0,
 		"calls": 0.0,
 		"towerWave": -1.0,
@@ -224,7 +223,7 @@ static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger) ->
 		return null
 	var offers := []
 	var label := "Choose a spoil"
-	if cfg.heirs and (from == "hoard" or from == "boss" and (fmod(wave, 30.0) == 0.0 or fmod(wave, Fx.REALM_LEN) == 0.0)):
+	if cfg.heirs and (from == "hoard" or from == "boss" and fmod(wave, Fx.REALM_LEN) in [0.0, 30.0]):
 		offers = roll_heirs(s)
 		from = "hoard"
 	if from == "dare":
@@ -426,7 +425,7 @@ static func use_flask(s: Dictionary, i: float) -> bool:
 	match id:
 		"tide": s.mana = maxf(s.mana, s.manaMax)
 		"ink": for k in 3: Piles.draw_one(s)
-		"mortar": Hurt.repair(s, 0.3)
+		"mortar": Hurt.repair(s, 0.3, Hurt.lives(0.3))
 		"storm": Hurt.freeze_all(s, 2.0)
 		"lime": s.sp.freeNext = true
 		"wine": s.sp.rallyUntil = s.t + 15.0

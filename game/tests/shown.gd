@@ -119,11 +119,11 @@ func text_of(name: String, way: String) -> String:
 ## Every kind of number a text writes out.
 func texts() -> void:
 	for t in [["Flame Wave", "Aim. Every enemy in range takes <390> damage and gets Burn <3>."],
-			["Safe Nest", "All your turrets heal <69>%. Your fortress heals <24>%."],
+			["Safe Nest", "+<5> lives. All your turrets heal <69>%."],
 			["Mana Well", "Every <1.7>s,"],
-			["Mason's Repair", "Your fortress and turrets heal <45>%."],
+			["Mason's Repair", "+<9> lives. Your turrets heal <45>%."],
 			["Undertow", "Aim. Every enemy in range takes <240> damage and is pulled back <45>% of the path."],
-			["Silver Tray", "Your fortress gets a Shield of <36>% of its health."],
+			["Silver Tray", "You get a Shield of <7> lives."],
 			["Stopped Clock", "Every enemy gets Stun <6>s."],
 			["Tuning Fork", "Attacks <45>% faster. Fits turrets and Burst Traps."],
 			["Sun Crystal", "+<150>% damage with your Stoke 3× now."],

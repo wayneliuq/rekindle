@@ -122,7 +122,7 @@ const FORMS := {
 		{ "name": "Razorback", "say": "60% more damage.", "mul": { "spikes": 1.6 } },
 		{ "name": "The Undertaker", "say": "Enemies hit are pulled back 15% of the path.", "set": { "evoOn": { "undertow": 1.0 } } }],
 	"Stone Wall": [
-		{ "name": "Titan's Aegis", "say": "Your fortress gets 60% more extra health.", "mul": { "wall": 1.6 } },
+		{ "name": "Titan's Aegis", "say": "60% more extra lives.", "mul": { "wall": 1.6 } },
 		{ "name": "Wall of Blades", "say": "Climbing enemies also get Thorns 3, and take 50% more damage.", "set": { "evoOn": { "thorns": 3.0 }, "evoDps": 1.5 } }],
 	"Spike Pit": [
 		{ "name": "Kingslayer", "say": "30% more damage, and bosses take double on top.", "mul": { "spikes": 1.3, "spikesBoss": 2.0 } },
@@ -135,7 +135,7 @@ const FORMS := {
 		{ "name": "Graveyard of Armies", "say": "Climbing enemies get 3 more Drag.", "set": { "evoOn": { "drag": 3.0 } } }],
 	"Quarry Wall": [
 		{ "name": "Mountain's Oath", "say": "The Shield is 60% bigger.", "mul": { "quarry": 1.6 } },
-		{ "name": "The Living Bulwark", "say": "Your fortress and turrets heal 1%/second.", "set": { "regen": 0.01 } }],
+		{ "name": "The Living Bulwark", "say": "+1 life every 20s. Turrets heal 1%/second.", "set": { "regen": 0.01 } }],
 	"Fire Trench": [
 		{ "name": "Hellgate", "say": "Burn is 60% stronger.", "set": { "evoPow": 1.6 } },
 		{ "name": "The Burning Mile", "say": "Enemies in range also get Drag 3.", "set": { "evoOn": { "drag": 3.0 } } }],
@@ -150,7 +150,7 @@ const FORMS := {
 		{ "name": "Soulfurnace", "say": "60% more damage.", "mul": { "spikes": 1.6 } }],
 	"Thorn Hedge": [
 		{ "name": "Nightmare Thicket", "say": "Climbing enemies get 4 more Thorns.", "set": { "evoOn": { "thorns": 4.0 } } },
-		{ "name": "Ironwood Rampart", "say": "Your fortress has +125% max health while the Trap is active.", "set": { "wall": 0.5 } }],
+		{ "name": "Ironwood Rampart", "say": "+3 lives while the Trap is active.", "set": { "wall": 0.5 } }],
 	"Snare Pit": [
 		{ "name": "Hangman's Noose", "say": "Also inflicts Stun 1.5s.", "set": { "evoOn": { "stun": 3.0 } } },
 		{ "name": "The Broodmother", "say": "50% more damage. Enemies hit leave a thorn patch when they die.", "set": { "evoOn": { "seeded": 1.0 } }, "mul": { "spikes": 1.5 } }],
@@ -189,7 +189,7 @@ const FORMS := {
 		{ "name": "Warlord's Standard", "say": "The damage bonus is 40% bigger.", "mul": { "banner": 1.4 } },
 		{ "name": "Tribute of Kings", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } }],
 	"Mantlet": [
-		{ "name": "Phalanx", "say": "Every 20s, your fortress gets a Shield: 15% of its health.", "set": { "quarry": 0.06 } },
+		{ "name": "Phalanx", "say": "Every 20s, you get a Shield of 2 lives.", "set": { "quarry": 0.04 } },
 		{ "name": "Retribution", "say": "Turrets in range deal +40% damage. Burrowing enemies in range come up.", "set": { "lookout": 0.4 } }],
 	"Lookout Post": [
 		{ "name": "Warmaster's Perch", "say": "The damage bonus is twice as big.", "mul": { "lookout": 2.0 } },
@@ -205,7 +205,7 @@ const FORMS := {
 		{ "name": "Bloodfire Shrine", "say": "Stokes your next 2 cards instead of 1.", "set": { "stokeN": 2.0 } }],
 	"Ember Hearth": [
 		{ "name": "Anvil of Heroes", "say": "Each time, also Stoke 1.5× your next card.", "set": { "signalPyre": true } },
-		{ "name": "Lifeflame", "say": "Your fortress and turrets heal 0.5%/second.", "set": { "regen": 0.005 } }],
+		{ "name": "Lifeflame", "say": "+1 life every 40s. Turrets heal 0.5%/second.", "set": { "regen": 0.005 } }],
 	"Tithe Barn": [
 		{ "name": "The Reaping", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } },
 		{ "name": "Bounty of the Old Gods", "say": "Every 20s, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } }],

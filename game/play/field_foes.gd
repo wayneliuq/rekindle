@@ -225,7 +225,7 @@ func _splash_at(at: Vector2, n: int) -> void:
 func _bosses() -> void:
 	var keep := []
 	for m in seen.values(): if m.has("kill") and Lane.big(m.e): keep.append(Lane.big(m.e))
-	if s.bossAt - s.danger <= 2.0 or Omens.strolls(s): keep.append(Lane.boss_at(s.realm, s.bossAt).name)
+	if Waves.boss_next(s) or Omens.strolls(s): keep.append(Lane.boss_at(s.realm, s.bossAt).name)
 	for e in s.enemies:
 		if Lane.big(e) and not e.dead: keep.append(Lane.big(e))
 	for name in keep.duplicate(): keep.append_array([name + " II", name + " III"])

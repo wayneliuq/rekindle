@@ -165,7 +165,7 @@ func target(at: Vector2, name: String, held := {}) -> Dictionary:
 	var out := { "pad": -1 }
 	var best := 46.0 * k * 0.72
 	for i in s.slots.size():
-		if not (Board.equip_fits(s, name, i) if kind == "turret" else kind != "none" and CardPlay.lands_on(s, name, i)): continue
+		if not (Board.equip_fits(s, name, i) if kind == "turret" else kind != "none" and Lane.fits(s, name, i)): continue
 		var d := pad_px(i).distance_to(at) * (HELD if held and held.pad == i else 1.0)
 		if d < best:
 			best = d

@@ -297,15 +297,22 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	_through(s, e)
 
 
-## It is through the gate: it takes its part of the gate's health and is gone, without a reward.
+## It is through the gate: it costs lives and is gone, without a reward. A boss comes back later.
 static func _through(s: Dictionary, e: Dictionary) -> void:
-	var part: float = Num.N.leakBoss if e.get("boss") else Num.N.leakElite if e.get("elite") else Num.N.leak * (0.3 if e.get("shard") else e.get("pay", 1.0))
+	var hurt: float = costs(s, e) * s.eff.fortTaken
+	if e.get("boss"): s.slipped = true
 	e.dead = true
 	e.hp = 0.0
 	Ledger.note(s.led, "through")
-	var hurt: float = s.fort.max * part * Frost.might(s, e) / maxf(0.01, e.atk) * s.eff.fortTaken
 	Hurt.hit_fort(s, hurt)
 	s.fx.append({ "e": "through", "id": e.id, "dmg": hurt, "path": J.nn(e.get("path"), 0.0), "boss": J.t(e.get("boss")) })
+
+
+## The lives an enemy costs when it gets through. Bosses that come as a group cost as much together as one alone.
+static func costs(s: Dictionary, e: Dictionary) -> float:
+	if e.get("boss"): return Num.N.leakRealmBoss if Lane.REALM_BOSS.has(e.boss) else ceilf(Num.N.leakBoss / Lane.boss_at(s.realm, s.bossAt).get("n", 1.0))
+	if e.get("elite"): return Num.N.leakElite
+	return Num.N.leak * (0.3 if e.get("shard") else e.get("pay", 1.0))
 
 
 static func _haste(s: Dictionary, road: Dictionary, e: Dictionary) -> float:
@@ -373,11 +380,17 @@ static func boss_skills(s: Dictionary) -> void:
 					e.skillT = s.t + 20.0
 					s.hedge = { "y": maxf(5.0, e.y - 12.0), "hp": e.max * Num.N.hedgeHp }
 					s.fx.append({ "e": "say", "title": "The Hayward", "text": "A hedge blocks the road and takes your turrets' shots. Destroy the hedge." })
+			"Drownmother": _shells(e)
 			"Solmara":
-				e.armoured = e.hp < e.max * 0.66 and e.hp > e.max * 0.33  # swift, then armoured, then just huge
+				_shells(e)
 				if due:
 					e.skillT = s.t + 20.0
 					heat_wave(s)
+
+
+## Swift, then Armoured, then just huge.
+static func _shells(e: Dictionary) -> void:
+	e.armoured = e.hp < e.max * 0.66 and e.hp > e.max * 0.33
 
 
 ## Heat Wave: your strongest turret goes back to your hand, with its copies and equips (Root Anchor: never that one).

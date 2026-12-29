@@ -33,10 +33,10 @@
  {
   "name": "Masonry",
   "collection": "vaelbrine",
-  "stat": "Fortress health",
-  "step": 10,
-  "unit": "%",
-  "lever": "fortHp"
+  "stat": "Lives",
+  "step": 1,
+  "unit": "",
+  "lever": "lives"
  },
  {
   "name": "Lantern Oil",

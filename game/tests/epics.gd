@@ -155,7 +155,7 @@ func water() -> void:
 	s = bench()
 	s.affEl = "Water"
 	give(s, "Drowned Bastion", free_site(s, "Drowned Bastion"))
-	ok("Drowned Bastion: a Shield at once, for 3 Affinity: %.2f" % (s.fort.shield / s.fort.max), near(s.fort.shield, s.fort.max * 0.6, 0.01))
+	ok("Drowned Bastion: a Shield at once, for 4 Affinity: %d" % s.fort.shield, s.fort.shield == 4.0)
 
 
 func altar() -> void:
