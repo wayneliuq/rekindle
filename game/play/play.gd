@@ -37,6 +37,7 @@ var _soon := 0.0  ## seconds for which a tap on the wave button still waits for 
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
 var summon := Summon.new()  ## the band in which an epic card is summoned
+var warning := BossBand.new()  ## the one that warns of a boss
 var tester := Tester.new()  ## test builds only
 
 
@@ -55,8 +56,8 @@ func _ready() -> void:
 	castle.play = self
 	guide.play = self
 	tester.play = self
-	for n in [field, hud, hand, hero, crier, guide, moves, drag.ghost, summon, sheet, castle, tip, tester]: add_child(n)
-	for n in [field, hud, moves, crier, summon]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for n in [field, hud, hand, hero, crier, guide, moves, drag.ghost, warning, summon, sheet, castle, tip, tester]: add_child(n)
+	for n in [field, hud, moves, crier, summon, warning]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	moves.hud = hud
 	field.boss_fell.connect(hud.sparks.bind(14))
 	hud.field = field
@@ -65,6 +66,8 @@ func _ready() -> void:
 	moves.field = field
 	moves.z_index = 45
 	summon.z_index = 55
+	warning.z_index = 55
+	warning.summon = summon
 	sheet.z_index = 60
 	castle.z_index = 65
 	tip.z_index = 70
@@ -192,6 +195,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	hud.s = s
 	hud.d = d
 	moves.start(s)
+	warning.start()
 	guide.clear()
 	var built: Array = (s.slots + s.back).filter(func(on): return on != null).map(func(on): return on.card)
 	Art.forget_turrets((s.hand + s.deck + s.discard + built).map(func(c): return c.name))
@@ -374,7 +378,7 @@ func _ask_most_urgent() -> void:
 
 
 func _can_ask() -> bool:
-	return not covered() and ended.is_empty() and not drag.on()
+	return not covered() and ended.is_empty() and not drag.on() and summon.t < 0.0 and warning.t < 0.0
 
 
 # ---------------- time ----------------
@@ -394,13 +398,14 @@ func _process(real: float) -> void:
 	_curtain()
 	drag.tick(real)
 	summon.tick(real)
+	warning.tick(real, covered())
 	if _soon > 0.0:  # tapped a blink before the boss fell
 		_soon -= real
 		if not covered() and not Lane.boss_alive(s): _call()
 	var slow := drag.on()
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
-	var pace := _rate * (Summon.SLOW if summon.slows() else 1.0)
+	var pace := _rate * (Summon.SLOW if summon.slows() or warning.slows() else 1.0)
 	if discarding and Piles.over_hand(s) == 0.0: discarding = false  # a spoil can take the card that was too many
 	var run := not held()
 	field.running = run

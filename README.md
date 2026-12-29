@@ -111,6 +111,9 @@ Change its entry in its realm's `game/art/realm1/manifest.json` (or `realm2` to 
 The band in which an epic card is summoned has a black shape before a moving sky. `tools/make_summons.py` draws the shapes into
 `game/art/summon/`. To show a painting in place of the sky, save a square picture there as `<card>-sky.webp`: no code changes.
 
+The band that warns of a boss has a face that shines in the dark: `tools/make_bosses.py` draws them into the same folder as
+`boss-<name>.webp`. What a boss can do, in a few words, is `signs` in `game/data/foes.json`.
+
 ## Testing
 
 ```

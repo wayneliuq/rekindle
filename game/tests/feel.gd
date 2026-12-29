@@ -165,6 +165,7 @@ func landings() -> void:
 		var uid: float = s.hand[0].uid
 		await _lands(s, name, uid)
 	await _again()
+	await warnings()
 
 
 func _lands(s: Dictionary, name: String, uid: float) -> void:
@@ -195,6 +196,46 @@ func _lands(s: Dictionary, name: String, uid: float) -> void:
 ## How high a pad is, in screen widths from the middle of the screen.
 func _pad_y(pad: float) -> float:
 	return (play.field.px(play.field.pad_art(int(pad))).y - play.size.y * 0.5) / play.size.x
+
+
+## Every boss is announced with its face and its powers. The second time is shorter, and an epic card goes first.
+func warnings() -> void:
+	for realm in Lane.BOSSES: for b in realm.values():
+		var its = Words.boss(b.name)
+		ok("%s has a face and powers in a few words" % b.name, its != null and its.signs.size() in range(1, 4)
+			and its.signs.all(func(x): return x.length() <= 20) and ResourceLoader.exists("res://art/summon/boss-%s.webp" % Art.slug(b.name)))
+	var s := await hold(["Inferno"])
+	play.paused = false
+	var its: BossBand = play.warning
+	s.fx.append({ "e": "boss_soon", "name": "Drownmother", "left": 30.0 })
+	await wait(6)
+	ok("a boss is announced over the battle", its.slows() and its._when == "is coming in 30 seconds" and not play.covered())
+	var was: float = s.t
+	await wait(16)
+	ok("  the battle hardly moves meanwhile", its.slows() and s.t - was < 0.2)
+	await wait(40)
+	ok("  then it goes on", its.t < 0.0 and s.t - was > 0.15)
+	s.fx.append({ "e": "boss_soon", "name": "Drownmother", "left": 30.0 })
+	await wait(6)
+	ok("the second time is shorter", its.slows() and its._life == BossBand.SHORT)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	await wait(8)
+	its._input(tap)
+	ok("  and a tap ends it", not its.slows())
+	await wait(10)
+	s.mana = 99.0
+	CardPlay.play(s, 0, -1.0)
+	s.fx.append({ "e": "boss_soon", "name": "Skerrow", "left": 30.0 })
+	await wait(8)
+	ok("an epic card goes first", play.summon.slows() and its.t < 0.0)
+	await wait(42)
+	ok("  and then the boss", play.summon.t < 0.0 and its.told("Skerrow"))
+	Prefs.v.calm = true
+	s.fx.append({ "e": "boss_soon", "name": "Hullgrim", "left": 30.0 })
+	await wait(60)
+	Prefs.v.calm = false
+	ok("with less motion too", its.told("Hullgrim"))
 
 
 ## A second one is quick, one that only gains a level has no moment, and a tap ends a long one early.

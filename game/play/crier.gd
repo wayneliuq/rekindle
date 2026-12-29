@@ -84,6 +84,7 @@ func eat(ev: Dictionary) -> void:
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
 		"snap": _perk("%s Affinity spent" % J.s(Frost.SNAP_EVERY), Words.SNAP)
 		"stoke": flash("Stoke", "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
+		"boss_soon": play.warning.begin(ev.name, ev.left)
 		"boss": _boss(ev)
 		"cleared": _cleared(ev)
 		"todeck": flash(ev.name, "Added to your deck")
@@ -95,6 +96,9 @@ func _perk(title: String, perk: Dictionary) -> void:
 
 
 func _boss(ev: Dictionary) -> void:
+	if not play.warning.told(ev.name):  # there was no time to warn of it
+		play.warning.begin(ev.name, 0.0)
+		return
 	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.wave)
 	flash(ev.name, RISES[play.s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 	Prefs.buzz(60)
