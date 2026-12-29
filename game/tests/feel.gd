@@ -149,7 +149,7 @@ func answers() -> void:
 	ok("the gate burns as the castle falls", play.field.wall._fell > 0.0 and play.field.drops._p.size() > 40)
 
 
-## Every epic card has a full-screen moment and a landing of its own. The battle goes slowly for as long as the moment lasts, and the blow
+## Every epic card has a moment and a landing of its own. The battle goes slowly for as long as the moment lasts, and the blow
 ## shows when it hits, also while the battle holds.
 func landings() -> void:
 	var epics := Cards.CARD.keys().filter(func(n): return Epic.is_epic(n) and Evo.base(n) == n)
@@ -179,9 +179,10 @@ func _lands(s: Dictionary, name: String, uid: float) -> void:
 	s.mana = 10.0
 	ok("%s can be played" % name, CardPlay.play(s, play._index(uid), pad))
 	await wait(2)
-	ok("  it has the whole screen", play.summon.slows() and epics.list.size() == 1 and epics.list[0].name == name and not play.covered())
+	ok("  its band opens over the battle", play.summon.slows() and epics.list.size() == 1 and epics.list[0].name == name and not play.covered())
 	var was: float = s.t
 	await wait(20)
+	if pad >= 0.0: ok("  and leaves the card's own place in view", absf(_pad_y(pad) - play.summon._middle) > Summon.HALF + 0.09)
 	ok("  the battle hardly moves meanwhile", s.t - was < 0.2)
 	await wait(14)
 	was = s.t
@@ -189,6 +190,11 @@ func _lands(s: Dictionary, name: String, uid: float) -> void:
 	ok("  then it goes on", play.summon.t < 0.0 and s.t - was > 0.15)
 	await wait(18)
 	ok("  the blow has landed and all is as before", epics.list.is_empty() and not play.field.shots.list.any(func(x): return x.get("real")))
+
+
+## How high a pad is, in screen widths from the middle of the screen.
+func _pad_y(pad: float) -> float:
+	return (play.field.px(play.field.pad_art(int(pad))).y - play.size.y * 0.5) / play.size.x
 
 
 ## A second one is quick, one that only gains a level has no moment, and a tap ends a long one early.
@@ -203,7 +209,7 @@ func _again() -> void:
 	ok("the first one is long", play.summon.slows())
 	var tap := InputEventMouseButton.new()
 	tap.button_index = MOUSE_BUTTON_LEFT
-	play.summon._gui_input(tap)
+	play.summon._input(tap)
 	await wait(1)
 	ok("a tap ends it, and what waits for it comes sooner", not play.summon.slows() and play.field.epics.list[0].t >= FieldEpics.FROM - 0.01)
 	await wait(40)

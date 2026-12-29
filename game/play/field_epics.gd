@@ -1,6 +1,6 @@
 class_name FieldEpics
 extends FieldPart
-## How an epic card lands. First comes its full-screen moment (Summon), then light strikes the map where the card was played and does
+## How an epic card lands. First comes its moment (Summon), then light strikes the map where the card was played and does
 ## what only this card does, then dust and light settle. It runs on the clock on the wall. In a siege a card has its full moment once;
 ## later casts and new buildings have a quick one, and a building that only gains a level has none.
 ## A new epic card is one entry in LANDINGS and one shape in tools/make_summons.py.
@@ -17,59 +17,59 @@ const TALL := 44.0  ## about how high a building stands
 const SKY := Vector2(130, 175)  ## where a card for the whole map comes down
 const GATE := Vector2(130, 330)
 
-## For each card: the sky of its moment (Summon.SKIES; `sun` is where the light is, `roof` for rock overhead), the words on it, when its blow lands on the map,
-## and what happens there: the name of a function in EpicScenes, from when until when, and what it is made of. "fly": it goes for the
-## toughest enemy.
+## For each card: the sky of its moment (Summon.SKIES; `sun` is where the light is, `roof` for rock overhead, `height` and `large` fit
+## the picture to the band), the words on it, when its blow lands on the map, and what happens there: the name of a function in
+## EpicScenes, from when until when, and what it is made of. "fly": it goes for the toughest enemy.
 const LANDINGS := {
-	"The Warwolf": { "sky": "night", "say": "Every wall fears the wolf",
+	"The Warwolf": { "sky": "night", "height": -0.24, "say": "Every wall fears the wolf",
 		"hit": 0.6, "does": [["gather", 0.1, 0.6, "fell"]] },
-	"Grand Muster": { "sky": "blaze", "sun": Vector2(0.0, -0.4), "say": "Every banner answers the call",
+	"Grand Muster": { "sky": "blaze", "sun": Vector2(0.0, -0.4), "height": -0.24, "say": "Every banner answers the call",
 		"hit": 0.85, "does": [["march", 0.2, 1.3]] },
-	"Moonwheel": { "sky": "night", "sun": Vector2(0.05, -0.275), "say": "The moon turns and the tide obeys",
+	"Moonwheel": { "sky": "night", "sun": Vector2(0.05, -0.275), "height": -0.18, "large": 0.8, "say": "The moon turns and the tide obeys",
 		"hit": 0.6, "does": [["moonlight", 0.1, 1.2], ["wave", 0.4, 1.15]] },
-	"Linchpin": { "sky": "forge", "say": "One pin holds the world",
+	"Linchpin": { "sky": "forge", "height": -0.3, "large": 1.0, "say": "One pin holds the world",
 		"hit": 0.62, "does": [["chains", 0.3, 1.2, "traps"]] },
-	"Crown Gear": { "sky": "forge", "say": "All gears serve the crown",
+	"Crown Gear": { "sky": "forge", "height": -0.24, "say": "All gears serve the crown",
 		"hit": 0.6, "does": [["orbit", 0.2, 1.1]] },
-	"The Great Fountain": { "sky": "deep", "say": "The deep springs wake",
+	"The Great Fountain": { "sky": "deep", "height": -0.24, "say": "The deep springs wake",
 		"hit": 0.6, "does": [["geyser", 0.3, 1.0], ["wave", 0.45, 1.2]] },
 	"Glass Obelisk": { "sky": "storm", "say": "The sky breaks on glass",
 		"hit": 0.5, "does": [["lightning", 0.48, 1.0]] },
-	"Sun Altar": { "sky": "blaze", "sun": Vector2(0.0, -0.44), "say": "The sun takes your offering",
+	"Sun Altar": { "sky": "blaze", "sun": Vector2(0.0, -0.44), "height": -0.2, "say": "The sun takes your offering",
 		"hit": 0.6, "does": [["sunbeam", 0.3, 1.25]] },
-	"Motherlode": { "sky": "frost", "sun": Vector2(0.0, -0.2), "roof": true, "say": "The mountain opens its heart",
+	"Motherlode": { "sky": "frost", "sun": Vector2(0.0, -0.2), "roof": true, "height": -0.12, "say": "The mountain opens its heart",
 		"hit": 0.62, "does": [["cracks", 0.35, 1.2], ["geyser", 0.6, 1.0]] },
-	"White Silence": { "sky": "frost", "roof": true, "say": "The world holds its breath",
+	"White Silence": { "sky": "frost", "roof": true, "height": -0.1, "say": "The world holds its breath",
 		"hit": 0.6, "does": [["front", 0.15, 0.95, "down"]] },
-	"Open Shaft": { "sky": "night", "sun": Vector2(0.0, -0.375), "roof": true, "say": "The dark below is hungry",
+	"Open Shaft": { "sky": "night", "sun": Vector2(0.0, -0.375), "roof": true, "height": -0.24, "say": "The dark below is hungry",
 		"hit": 0.5, "does": [["pit", 0.15, 1.25]] },
 	"Sun Colossus": { "sky": "blaze", "sun": Vector2(0.0, -0.465), "say": "The sun stands up to fight",
 		"hit": 0.7, "does": [["geyser", 0.7, 1.0]] },
-	"Monsoon": { "sky": "storm", "say": "Let the heavens drown them",
+	"Monsoon": { "sky": "storm", "height": -0.18, "say": "Let the heavens drown them",
 		"hit": 0.5, "does": [["clouds", 0.0, 1.3]] },
-	"Inferno": { "sky": "fire", "say": "Let everything burn",
+	"Inferno": { "sky": "fire", "height": -0.22, "large": 0.8, "say": "Let everything burn",
 		"hit": 0.6, "does": [["front", 0.2, 1.05, "up"]] },
-	"Caldera": { "sky": "fire", "sun": Vector2(0.0, -0.25), "say": "The mountain remembers its fire",
+	"Caldera": { "sky": "fire", "sun": Vector2(0.0, -0.25), "height": -0.12, "say": "The mountain remembers its fire",
 		"hit": 0.75, "does": [["gather", 0.1, 0.65, "foes"], ["geyser", 0.7, 1.25]] },
-	"Abyssal Harpoon": { "sky": "deep", "say": "The abyss has found its prey",
+	"Abyssal Harpoon": { "sky": "deep", "height": -0.07, "large": 1.0, "say": "The abyss has found its prey",
 		"fly": true, "hit": 0.42, "does": [["rope", 0.15, 1.1]] },
-	"Drowned Bastion": { "sky": "deep", "say": "The sunken walls stand again",
+	"Drowned Bastion": { "sky": "deep", "height": -0.18, "large": 1.0, "say": "The sunken walls stand again",
 		"hit": 0.6, "does": [["dome", 0.45, 1.3]] },
-	"The Old Barrow": { "sky": "wood", "say": "The dead still keep their oath",
+	"The Old Barrow": { "sky": "wood", "height": -0.22, "say": "The dead still keep their oath",
 		"hit": 0.6, "does": [["gather", 0.1, 1.0, "road"]] },
-	"Mother Oak": { "sky": "wood", "say": "The oldest forest wakes",
+	"Mother Oak": { "sky": "wood", "large": 1.0, "height": -0.26, "say": "The oldest forest wakes",
 		"hit": 0.6, "does": [["shade", 0.2, 1.3], ["links", 0.4, 1.2, "turrets"]] },
-	"Strongroom": { "sky": "forge", "sun": Vector2(0.12, -0.305), "roof": true, "say": "The vault opens only for you",
+	"Strongroom": { "sky": "forge", "sun": Vector2(0.12, -0.305), "roof": true, "height": -0.18, "say": "The vault opens only for you",
 		"hit": 0.6, "does": [["links", 0.4, 1.25, "turrets"]] },
 	"Leviathan Ballista": { "sky": "storm", "sun": Vector2(0.12, -0.42), "say": "The leviathan surfaces",
 		"hit": 0.6, "does": [["volley", 0.45, 0.9]] },
-	"Rootwork Mortar": { "sky": "wood", "say": "The garden bares its thorns",
+	"Rootwork Mortar": { "sky": "wood", "height": -0.28, "large": 1.0, "say": "The garden bares its thorns",
 		"hit": 0.75, "does": [["thorns", 0.4, 1.1]] },
 	"The Drowned King": { "sky": "deep", "sun": Vector2(0.0, -0.42), "say": "The Drowned King rises",
 		"hit": 0.65, "does": [["wave", 0.45, 1.25]] },
-	"The Second Sun": { "sky": "blaze", "sun": Vector2(0.0, -0.315), "say": "A second sun is born",
+	"The Second Sun": { "sky": "blaze", "sun": Vector2(0.0, -0.315), "height": -0.22, "large": 0.8, "say": "A second sun is born",
 		"hit": 0.5, "does": [["tethers", 0.3, 0.9], ["sunbeam", 0.45, 1.3]] },
-	"The World Root": { "sky": "wood", "say": "The roots of the world awaken",
+	"The World Root": { "sky": "wood", "height": -0.22, "say": "The roots of the world awaken",
 		"hit": 0.65, "does": [["roots", 0.3, 1.25, "turrets"]] },
 }
 

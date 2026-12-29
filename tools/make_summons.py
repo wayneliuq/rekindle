@@ -1,8 +1,8 @@
-"""Draws the black shapes of the full-screen moment in which an epic card is summoned: game/art/summon/<card>.webp.
+"""Draws the black shapes of the band in which an epic card is summoned: game/art/summon/<card>.webp.
 
     python3 tools/make_summons.py [cards]
 
-One function for each card, below. A picture is as wide as the screen; x goes from 0 to 1 and y from 0 to 1.25. Its alpha is the shape,
+One function for each card, below. A picture is about as wide as the screen; x goes from 0 to 1 and y from 0 to 1.25. Its alpha is the shape,
 and where its colour is white the sky's light shines through (eyes, cracks). game/play/summon.gdshader puts a moving sky behind it."""
 import math, random, sys
 from pathlib import Path

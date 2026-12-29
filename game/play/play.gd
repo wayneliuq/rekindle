@@ -36,7 +36,7 @@ var drag := CardDrag.new()
 var _soon := 0.0  ## seconds for which a tap on the wave button still waits for the boss to fall
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
-var summon := Summon.new()  ## the full-screen moment of an epic card
+var summon := Summon.new()  ## the band in which an epic card is summoned
 var tester := Tester.new()  ## test builds only
 
 
