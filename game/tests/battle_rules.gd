@@ -147,7 +147,7 @@ func study() -> void:
 	var fresh := siege({ "ranks": { "Archer Loft": 3.0 }, "skills": sk, "research": rs, "eff": s.effBase })
 	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.pads.free == fresh.pads.free)
 	ok("  and the same fortress", absf(s.fort["max"] - Board.walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)
-	ok("  a standing turret gets stronger", s.slots[at]["max"] > before.slots[at]["max"])
+	ok("  a standing turret gets stronger", Turrets.tower_dps(s, at) > Turrets.tower_dps(before, at))
 	ok("  mana and a turret come at once", s.mana >= s.manaMax + 3.0 and s.slots.filter(func(t): return t != null).size() == 2)
 	s.mana = 0.0
 	Pads.place(s, Pads.open(s)[0])

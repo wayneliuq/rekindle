@@ -9,7 +9,7 @@
 1. Open `game/project.godot` in Godot 4.7.2. The first time, it compresses the pictures, which takes a while.
 2. Press play. The mouse works as a finger.
 
-In the editor and in builds for testers there is a small "Test" button at the top left: any Danger, level, realm, card and purse at a tap, on a test castle with files of its own. The player's castle and its iCloud copy stay as they are.
+In the editor and in builds for testers there is a small "Test" button at the top left: any time, boss, level, realm, card and purse at a tap, on a test castle with files of its own. The player's castle and its iCloud copy stay as they are.
 
 ## How the code is laid out
 
@@ -43,7 +43,7 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `lane.gd` | The road: who walks where, and what is near what |
 | `reach.gd` | How far things reach, and what equips add up to |
 | `piles.gd` | Hand, deck and discard pile |
-| `hurt.gd` | Damage, statuses, death, and blows to the fortress |
+| `hurt.gd` | Damage, statuses, death, and the lives of the castle |
 | `mana.gd` | Mana and Affinity |
 | `board.gd` | Puts things on pads, changes them and takes them away |
 | `turrets.gd` | How strong a turret is, and its shots |
@@ -54,10 +54,10 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `spells.gd` | Casting, and every word a spell can have |
 | `lasting.gd` | Spells that wait, rain or repeat |
 | `card_play.gd` | Playing and discarding a card |
-| `flow.gd` | The clocks: crystals, cards, Danger, and when the siege begins |
+| `flow.gd` | The clocks: crystals, cards, the hidden Danger (how strong enemies are), the time survived, and when the siege begins |
 | `pads.gd` | The deck of pad cards, what a pad costs, and shuffling the hand |
-| `waves.gd` | Who comes next, and when |
-| `head_start.gd` | What a start at a higher Danger gives |
+| `waves.gd` | Who comes next, and when: bands, elites and bosses |
+| `head_start.gd` | What a start some minutes in gives |
 | `bot.gd` | Autoplay |
 | `siege.gd` | A siege's state, its start, and one step of time |
 | `siege_save.gd` | A siege as text, and back |
@@ -78,7 +78,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `spoils.gd` | Picks and Relics during a siege |
 | `epic.gd` | What every epic card promises, and the blow each one lands with |
 | `coming.gd` | What is going to happen by itself, and when: for the row over the castle wall |
-| `imbue.gd` | Relics fused and cards imbued for the Danger skipped |
+| `imbue.gd` | Relics fused and cards imbued for the minutes skipped |
 
 The castle between sieges.
 
