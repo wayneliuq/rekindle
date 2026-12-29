@@ -460,7 +460,7 @@ func _process(real: float) -> void:
 	if not held(): _moment = maxf(0.0, _moment - real)
 	if slows: _rate = minf(_rate, 1.0)
 	_rate += ((minf(SLOW, speed) if slows else speed) - _rate) * minf(1.0, real * (14.0 if slows else 5.0))
-	var pace := _rate * (Summon.SLOW if summon.slows() or warning.slows() else 1.0)
+	var pace := warning.pace(_rate * (Summon.SLOW if summon.slows() else 1.0))
 	dusk.modulate.a = move_toward(dusk.modulate.a, 1.0 if slows else 0.0, real * 4.0)
 	var run := not held()
 	field.running = run
