@@ -579,9 +579,9 @@ func _draw_over() -> void:
 func _call_words() -> void:
 	if aim or pad_aim: return
 	if s.pads.free > 0.0 and not hush:
-		var mid := Vector2(size.x * 0.5, top + 150.0 * k)
-		text(mid, "Place %s" % Parts.plural(s.pads.free, "free pad"), 92, Color("fff0b8"))
-		text(mid + Vector2(0, 66), "Drag the white card onto the map", 46, Look.PAPER)
+		var mid := Vector2(size.x * 0.5, top + 256.0 * k)  # over the gate, where no pad goes
+		text(mid, "Place %s" % Parts.plural(s.pads.free, "free pad"), 76, Color("fff0b8"))
+		text(mid + Vector2(0, 60), "Drag the white card onto the map", 46, Look.PAPER)
 	var at := call_px()
 	var words := "Tap to begin"
 	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
