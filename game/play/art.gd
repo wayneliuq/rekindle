@@ -243,8 +243,14 @@ static func frame_of(piece: Dictionary, i: int, k: float) -> Array:
 
 
 ## The cost gem and the element sign are cut out of the card frame along their own outline, without the bricks behind them.
-static func gem(c: CanvasItem, at: Vector2, h: float, tint := Color.WHITE) -> void:
-	_cut(c, at, h / 292.0, PackedVector2Array([Vector2(130, -6), Vector2(254, 130), Vector2(130, 286), Vector2(6, 130)]), Vector2(130, 138), tint)
+## `part`: how much of the gem is there, from its foot up.
+static func gem(c: CanvasItem, at: Vector2, h: float, tint := Color.WHITE, part := 1.0) -> void:
+	var line := PackedVector2Array([Vector2(130, -6), Vector2(254, 130), Vector2(130, 286), Vector2(6, 130)])
+	if part < 0.02: return
+	if part < 1.0:
+		var y := 286.0 - 292.0 * part
+		line = Geometry2D.intersect_polygons(line, PackedVector2Array([Vector2(0, y), Vector2(260, y), Vector2(260, 290), Vector2(0, 290)]))[0]
+	_cut(c, at, h / 292.0, line, Vector2(130, 138), tint)
 
 
 static func element_sign(c: CanvasItem, element: String, at: Vector2, h: float, tint := Color.WHITE) -> void:

@@ -24,8 +24,8 @@ const SPOIL := {
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
-const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d waves. A Trap or Monument works at once and never "
-	+ "runs out. An equip returns to your hand if its turret is destroyed.") % int(Epic.FIRM)
+const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap or Monument works "
+	+ "at once. An equip returns to your hand if its turret is destroyed.")
 
 ## What is true of every status that stacks.
 const STACKS := (" Different cards add up, but one card can't stack past its own number."
@@ -34,7 +34,7 @@ const STACKS := (" Different cards add up, but one card can't stack past its own
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
-static var _lasts := RegEx.create_from_string("Lasts \\d+ waves\\. ?")
+static var _lasts := RegEx.create_from_string("Lasts \\d+s\\. ?")
 
 
 static func boot() -> void:
@@ -127,7 +127,7 @@ static func icons(text: String, size := 36) -> String:
 
 static func meaning(word: String) -> String:
 	if SPOIL.has(word): return SPOIL[word]
-	if word == "Epic": return EPIC
+	if word == "Epic": return EPIC % int(Epic.FIRM * Num.N.roundS)
 	if Raised.meaning(word): return Raised.meaning(word)
 	boot()
 	var k: Dictionary = _words.get("Stoke" if word.begins_with("Stoke ") else word, {})
@@ -182,8 +182,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 		if n.k == "turret":
 			return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
-		if not Fx.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", J.s(Board.arm_of(s, name))))
-		out.append(_chip("timer", waves(n.dur)))
+		if not Fx.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", time(Flow.secs(Board.arm_of(s, name)))))
 		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * Hurt.all_x(s))))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
@@ -192,7 +191,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 		var a: Dictionary = Reach.equip_adds(fx, pow_, Show.stoke_of(name))
 		var out := []
 		if J.t(a.get("dmg")): out.append(_chip("damage", "×%s" % snappedf(1.0 + a.dmg, 0.01)))
-		if J.t(a.get("rate")): out.append(_chip("call-wave", "+%d%%" % roundi(a.rate * 100.0)))
+		if J.t(a.get("rate")): out.append(_chip("timer", "+%d%%" % roundi(a.rate * 100.0)))
 		if J.t(fx.get("pierce")): out.append(_chip("pierce", J.s(fx.pierce)))
 		return out.slice(0, 2) + _statuses(a.get("on"))
 	var out := []
@@ -204,14 +203,14 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "%d%%" % roundi(fx.repair * pow_ * 100.0)))
-	if fx.get("field"): out.append(_chip("timer", J.s(J.nn(fx.get("fieldW"), Num.N.fieldWaves))))
+	if fx.get("field"): out.append(_chip("timer", time(Flow.secs(J.nn(fx.get("fieldW"), Num.N.fieldWaves)))))
 	if Aim.spell_aim(s, name) == "area": out.append(_chip("range", "%.1f" % (Aim.aim_radius(s, name) / Num.N.rangeUnit)))
 	return out.slice(0, 2) + _statuses(Show.spell_on(s, name))
 
 
-## How many waves something lasts.
-static func waves(n: float) -> String:
-	return "∞" if n > Imbue.FOREVER * 0.5 else J.s(n)
+## Seconds as a player reads them: "40s", from two minutes on "3 min".
+static func time(secs: float) -> String:
+	return "∞" if secs > Imbue.FOREVER * 0.5 * Num.N.roundS else "%d min" % roundi(secs / 60.0) if secs >= 120.0 else "%ds" % ceili(secs)
 
 
 ## What a relic does, its cost in red. `links` makes its keywords stand out.

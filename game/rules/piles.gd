@@ -248,6 +248,7 @@ static func reshuffle(s: Dictionary) -> bool:
 	for i in n: if s.deck: s.hand.append(s.deck.pop_back())
 	to_pile(old, s.discard)
 	while s.hand.size() < n and s.discard: s.hand.append(s.discard.pop_back())
+	Ledger.note(s.led, "shuffle")
 	s.fx.append({ "e": "newhand", "n": float(n) })
 	return true
 

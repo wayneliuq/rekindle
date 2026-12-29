@@ -1,5 +1,6 @@
 class_name ChoicePage
-## A card that asks: choose one of its effects, or two cards to fuse (FusePage). It is played, and paid for, only once that is settled.
+## A card that asks: choose one of its effects, two cards to fuse (FusePage), or which of two buildings stays. It is played, and paid for,
+## only once that is settled.
 ## `play` is play.gd; `play._ask` holds the card, where it was dropped, and the two cards picked so far.
 
 static func show(play: Control) -> void:
@@ -34,3 +35,34 @@ static func _effects(play: Control, c: Dictionary, fx: Dictionary) -> void:
 
 static func _sign(mode: Dictionary) -> String:
 	return "cards" if mode.get("draw") else "damage" if mode.get("green") else "soak"
+
+
+# ---------------- a building on a building ----------------
+## Does the player choose which building stays? Not when it is the same card, and not when the new one could not stand here.
+static func asks_which(s: Dictionary, name: String, pad: float) -> bool:
+	return Fx.target_kind(name) in ["slot", "back"] and Board.stands(s, pad) != null and not CardPlay.levels_up(s, name, pad) and Lane.fits(s, name, pad)
+
+
+## The one that stays gets a level more and keeps the equips; the other card goes to the used ones.
+static func which(play: Control, uid: float, pad: int) -> void:
+	var s: Dictionary = play.s
+	var on: Dictionary = Board.stands(s, pad)
+	var name: String = s.hand[play._index(uid)].name
+	play.field.picked = pad
+	play.sheet.page(true, false, 0.45)
+	play.sheet.head("Which one stays?")
+	for keep in [true, false]:
+		var n: String = on.card.name if keep else name
+		var line := "Stays, now level %s" % J.s(on.lvl + 1.0) if keep else "Takes over, at level %s" % J.s(on.lvl + 1.0)
+		var its := Show.after(s, name, pad, keep)
+		var bb := Words.rules(Words.now_text(s, n), 35)
+		play.sheet.offer(Art.card(n), n, line, bb, Words.chips(its, n, pad), _put.bind(play, uid, pad, keep), play.keyword)
+
+
+static func _put(play: Control, uid: float, pad: int, keep: bool) -> void:
+	play.sheet.close()
+	var i: int = play._index(uid)
+	if i >= 0 and play.drag.put(i, pad, { "keep": keep }):
+		Prefs.buzz(15)
+		play.save()
+	play.refresh()

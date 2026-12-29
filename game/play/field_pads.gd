@@ -218,7 +218,7 @@ func _level(at: Vector2, words: String, evolved: bool) -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Look.INK)
 
 
-## Two arrows, over turrets that swap places with the next wave.
+## Two arrows, over turrets that are about to swap places.
 func swaps(at: Vector2) -> void:
 	f.over.draw_circle(at, 37, Look.INK, true, -1.0, true)
 	f.over.draw_circle(at, 32, Field.AIM, true, -1.0, true)
@@ -236,13 +236,12 @@ func draw_over(i: int) -> void:
 	var parts := []
 	if t and t.get("restUntil", 0.0) > s.t: parts = [["asleep", "%ds" % ceili(t.restUntil - s.t)]]
 	elif t: parts = [["damage", _nums.get(i, ""), Look.GOLD if Omens.toy(s) == i else Look.PAPER]]
-	elif Fx.trap_on(b): parts = [["timer", Words.waves(b.left)]]
-	else: parts = [["asleep", J.s(Board.waves_to_go(s, b))], ["timer", Words.waves(b.left)]]
+	elif not Fx.trap_on(b): parts = [["asleep", J.s(Board.secs_to_go(s, b)) + "s"]]
 	var gear: Array = t.equips if t else J.arr(b.get("gear"))
 	if gear: parts.append(["equip", str(gear.size())])
 	var at := f.pad_px(i) + Vector2(0, 13 * f.k)
 	at.y = minf(at.y, f.sill)  # over the tiles on the castle wall
-	_ring(Vector2(f.row(at, parts) - 22.0, at.y), Coming.ring(s, i))
+	_ring(Vector2(f.row(at, parts) - 22.0 if parts else at.x, at.y), Coming.ring(s, i))
 	if on.lvl > 1.0:
 		_level(f.pad_px(i) + Vector2(-15 * f.k, -4 * f.k), J.s(on.lvl), Evo.is_form(on.card.name))
 	if not f.aim and Evo.ready(on): f.arrow(f.pad_px(i) - Vector2(0, f.bob()), Look.GOLD)
@@ -271,8 +270,8 @@ func _hint(i: int, on: Dictionary) -> void:
 	var p = f.aimed(func(): return Show.drop_preview(s, i, f.aim.name))
 	if p == null: return
 	var same: bool = p.nowIn == p.afterIn
-	var does := "Attach"
-	if p.replace: does = "Replaces %s" % on.card.name
+	var does := "Attach" if Fx.target_kind(f.aim.name) == "turret" else "+1 level"
+	if p.replace: does = "Swap, or +1 level"
 	elif Evo.same(on, f.aim.name): does = "Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up"
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
 	f.text(y, does, 40, Look.GOLD)

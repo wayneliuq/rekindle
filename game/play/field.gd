@@ -12,8 +12,7 @@ const TILT := deg_to_rad(50.0)  ## the camera looks down at this angle
 const FPS := 24.0
 const WALL := 306.0  ## how far down the maps their walls begin
 const CROWD := 14.0  ## how far before the wall enemies begin to spread out along it
-## Building places that would be inside something on the map: they stand before it, or on top of the wall.
-const MOVED := [{ 13.0: Vector2(178, 92) }, { 5.0: Vector2(103, 283), 8.0: Vector2(157, 283), 9.0: Vector2(71, 318), 10.0: Vector2(189, 318) }, {}, {}]
+const CALL := 86.0  ## where on the road the siege is called: so much of it is still to walk there
 const AIM := Color("8fe0ff")
 const HELD := 0.75  ## how much nearer the pad under a held card counts, so that the card does not flicker between two
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
@@ -26,11 +25,13 @@ var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
 var sill := INF  ## the signs of buildings stay above this
-var aim: Dictionary = {}  ## the card being dragged: name, pad, site, at (screen pixels)
+var aim: Dictionary = {}  ## the card being dragged: name, pad, at (screen pixels)
+var pad_aim := {}  ## the pad card being dragged: kind, site (-1 for none), ok (it can be paid), at (screen pixels)
 var picked := -1  ## a tapped pad shows its reach
 var loose := Vector2.INF  ## where an Equip was let go that finds its own turret
 var focus: Array = []  ## pads a Fuse card can take
 var running := true
+var hush := false  ## a banner is being read: the map says nothing itself
 var chosen := false  ## the hero is selected
 var now := 0.0  ## battle time
 var pace := 1.0  ## how many times faster than the clock on the wall the battle runs
@@ -109,12 +110,12 @@ func px(at: Vector2) -> Vector2:
 
 
 func pad_art(i: int) -> Vector2:
-	return site_art(s.padIds[i])
+	return site_art(int(s.padIds[i]))
 
 
-func site_art(site: Variant) -> Vector2:
+func site_art(site: int) -> Vector2:
 	var its: Dictionary = RealmMap.map_of(s.realm).sites[site]
-	return MOVED[int(s.realm)].get(float(site), placed(its.pt) if its.on else Road.art(its.pt))
+	return Road.art(its.pt)
 
 
 func by_wall(at: Vector2, id := 0) -> Vector2:
@@ -144,7 +145,7 @@ func way_near(at: Vector2) -> Dictionary:
 
 ## A place in the rules as the map shows it.
 func placed(p: Dictionary) -> Vector2:
-	return Road.of(s.realm).put(Road.art(p))
+	return Road.art(p)
 
 
 func pad_px(i: int) -> Vector2:
@@ -158,27 +159,30 @@ func spot(at: Vector2) -> Variant:
 	return { "x": (a.x / 260.0 - 0.045) / 0.91, "y": 100.0 * (1.0 - (a.y - 10.6667) / 368.6667) }
 
 
-## The pad or hidden site a card would land on, near a touch.
-## The pad or plus nearest to the finger that takes this card. The one it is over (`held`) lets go later than others catch it.
+## The pad nearest to the finger that takes this card, or -1. The one it is over (`held`) lets go later than others catch it.
 func target(at: Vector2, name: String, held := {}) -> Dictionary:
 	var kind := Fx.target_kind(name)
-	var out := { "pad": -1, "site": -1 }
+	var out := { "pad": -1 }
 	var best := 46.0 * k * 0.72
 	for i in s.slots.size():
-		if kind == "turret" and not Board.equip_fits(s, name, i): continue
-		if kind == "back" and not Lane.fits(s, name, i): continue
+		if not (Board.equip_fits(s, name, i) if kind == "turret" else kind != "none" and CardPlay.lands_on(s, name, i)): continue
 		var d := pad_px(i).distance_to(at) * (HELD if held and held.pad == i else 1.0)
 		if d < best:
 			best = d
-			out = { "pad": i, "site": -1 }
-	if kind == "slot" or kind == "back":
-		for site in Lane.candidates(s):
-			var st: Dictionary = RealmMap.map_of(s.realm).sites[site]
-			if kind == "back" and st.on == Fx.is_monument(s, name): continue
-			var d := px(site_art(site)).distance_to(at) * (HELD if held and held.site == int(site) else 1.0)
-			if d < best:
-				best = d
-				out = { "pad": -1, "site": int(site) }
+			out.pad = i
+	return out
+
+
+## The place for a pad nearest to the finger, or -1. `was`: the one it was over last, which lets go late.
+func free_site(at: Vector2, was := -1.0) -> float:
+	var best := 60.0 * k
+	var out := -1.0
+	for site in RealmMap.map_of(s.realm).sites.size():
+		if s.padIds.has(float(site)): continue
+		var d := px(site_art(site)).distance_to(at) * (HELD if was == float(site) else 1.0)
+		if d < best:
+			best = d
+			out = site
 	return out
 
 
@@ -193,10 +197,13 @@ func pad_near(at: Vector2) -> int:
 	return out
 
 
-func site_near(at: Vector2) -> int:
-	for site in Lane.candidates(s):
-		if px(site_art(site)).distance_to(at) < 28.0 * k: return int(site)
-	return -1
+## Where the player taps to call the siege: on the road, near where enemies come from.
+func call_px() -> Vector2:
+	return px(Road.of(s.realm).at(0, CALL))
+
+
+func on_call(at: Vector2) -> bool:
+	return not s.begun and Rect2(call_px() - Vector2(130, 100), Vector2(260 + 250, 200)).has_point(at)
 
 
 ## The rules settle a blow at once; here it takes its time. What came of a blow that is still on its way ("by", Hurt.lands) goes
@@ -295,13 +302,6 @@ static func beat() -> float:
 	return 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.005)
 
 
-func _glyph(at: Vector2, light: float) -> void:
-	var c := Color(Look.GOLD, light)
-	for r in [14.0, 11.4]: oval(under, at, Vector2(r, r * 0.68), c, 0.7)
-	var rim := [Vector2(-4, 0), Vector2(0, -2.7), Vector2(4, 0), Vector2(0, 2.7), Vector2(-4, 0)].map(func(p): return at + p)
-	under.draw_polyline(PackedVector2Array(rim), c, 0.7, true)
-
-
 func _draw_floor() -> void:
 	if left > 0.0:  # a short screen: the map's sides fade into the dark
 		for edge in [0.0, MAP.x]:
@@ -313,22 +313,17 @@ func _draw_floor() -> void:
 	epics.darken()
 	var kind := Fx.target_kind(aim.name) if aim else "none"
 	var light := beat()
-	var painted: Array = RealmMap.map_of(s.realm).start
 	for i in s.slots.size():
 		if s.slots[i] != null or s.back[i] != null: continue
 		var at := pad_art(i)
+		var its := Pads.kind(s, i)
 		var fits: bool = kind == "slot" or (kind == "back" and Lane.fits(s, aim.name, i))
-		if fits:
-			oval(under, at, Vector2(18, 12), Color(Look.GOLD, 0.22 + 0.2 * light))
-			_glyph(at, 1.0)
-		elif s.realm > 0.0 or not painted.has(s.padIds[i]): _glyph(at, 0.65)  # realm 1's map has its first pads painted on
-	for site in Lane.candidates(s):
-		var at := site_art(site)
-		_glyph(at, 0.25 + 0.35 * light)
-		under.draw_line(at - Vector2(3, 0), at + Vector2(3, 0), Color(Look.GOLD, 0.9), 1.2, true)
-		under.draw_line(at - Vector2(0, 3), at + Vector2(0, 3), Color(Look.GOLD, 0.9), 1.2, true)
+		if fits: oval(under, at, Vector2(18, 12), Color(PadCard.LIGHT[its], 0.22 + 0.2 * light))
+		PadCard.glyph(under, its, at, 13.5, Color(PadCard.LIGHT[its], 1.0 if fits else 0.8))
 	# flat Traps lie on the road; a working Trap or Monument tints the ground it reaches
 	for i in s.back.size():
+		if (s.slots[i] != null or s.back[i] != null) and Pads.kind(s, i) != "plain":  # what the ground gives still shows around a building
+			oval(under, pad_art(i), Vector2(16.5, 11.2), Color(PadCard.LIGHT[Pads.kind(s, i)], 0.75), 0.9)
 		var b = s.back[i]
 		if b == null or s.slots[i] != null: continue
 		var name := Art.art_name(b.card.name)
@@ -340,11 +335,41 @@ func _draw_floor() -> void:
 		if m.kind == "spell" and m.piece.get("flat"): effects.cast(under, m)
 	if picked >= 0:
 		if s.slots[picked] != null or s.back[picked] != null: _range(pad_art(picked), Reach.circle_at(s, picked))
-	if aim and (aim.pad >= 0 or aim.site >= 0):
-		_range(pad_art(aim.pad) if aim.pad >= 0 else site_art(aim.site), aimed(func(): return Reach.circle_of(s, aim.name)))
+	if aim and aim.pad >= 0:
+		_range(pad_art(aim.pad), aimed(func(): return Reach.circle_of(s, aim.name)) * (Pads.HIGH if Pads.kind(s, aim.pad) == "high" else 1.0))
+	if pad_aim: _draw_sites()
+	if not s.begun and not s.over: _draw_call()
 	pads.draw_signs()
 	if chosen: hero.draw_ways()
 	for i in focus: oval(under, pad_art(i), Vector2(20, 13), Color(AIM, 0.3 + 0.3 * light))
+
+
+## Every place a pad can go: gold on the road, white beside it. The nearest one wears the pad.
+func _draw_sites() -> void:
+	var sites: Array = RealmMap.map_of(s.realm).sites
+	for i in sites.size():
+		if s.padIds.has(float(i)) or i == int(pad_aim.site): continue
+		oval(under, site_art(i), Vector2(6.4, 4.4), Color(Look.INK, 0.35))
+		oval(under, site_art(i), Vector2(6.4, 4.4), Color(Color("ffd873") if sites[i].on else Color.WHITE, 0.8), 1.0)
+	if pad_aim.site < 0: return
+	var at := site_art(int(pad_aim.site))
+	var color: Color = PadCard.LIGHT[pad_aim.kind] if pad_aim.ok else Look.CORAL
+	oval(under, at, Vector2(20, 13.6), Color(color, 0.28))
+	oval(under, at, Vector2(20, 13.6), color, 1.6)
+	PadCard.glyph(under, pad_aim.kind, at, 13.5, color)
+
+
+## The glowing place on the road that calls the siege.
+func _draw_call() -> void:
+	var at := Road.of(s.realm).at(0, CALL)
+	var light := 0.5 if Prefs.v.calm else beat()
+	var ready: bool = s.pads.free == 0.0 and not aim and not pad_aim
+	glow(at, 30.0, Color("ff8a3c", (0.75 + 0.25 * light) if ready else 0.5), under)
+	for r in [17.0, 13.0]:
+		var big: float = r + (2.4 * light if ready else 0.0)
+		oval(under, at, Vector2(big, big * 0.7), Color("ffd9b8"), 1.2)
+	for y in [-3.4, 1.4]:
+		under.draw_polyline(PackedVector2Array([at + Vector2(-4.4, y), at + Vector2(0, y + 3.2), at + Vector2(4.4, y)]), Color("ffd9b8"), 1.6, true)
 
 
 func _range(at: Vector2, r: float) -> void:
@@ -353,7 +378,7 @@ func _range(at: Vector2, r: float) -> void:
 	oval(under, at, reach(r), Color(Look.GOLD, 0.85), 0.8, true)
 
 
-## Thorns that grew where a Seeded enemy died: tufts over a circle of road, more of them each wave.
+## Thorns that grew where a Seeded enemy died: tufts over a circle of road, more of them as they grow.
 func _patch(p: Dictionary) -> void:
 	var piece := Art.prop("mark:patch")
 	var r := reach(Num.N.patchR)
@@ -361,7 +386,7 @@ func _patch(p: Dictionary) -> void:
 	var tufts := []
 	for i in n:
 		var at := Road.art(p) + Vector2.from_angle(i * 2.399963 + fmod(absf(p.uid), 7.0)) * r * 0.88 * sqrt((i + 0.5) / n)
-		if _off_road(at) < 17.0: tufts.append([Road.of(s.realm).put(at), i])
+		if _off_road(at) < 17.0: tufts.append([at, i])
 	tufts.sort_custom(func(a, b): return a[0].y < b[0].y)
 	for t in tufts: stand(under, piece, (int(now * FPS) + t[1] * 5) % int(piece.frames), t[0], 0.8)
 
@@ -388,7 +413,7 @@ func stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, tin
 func _draw_units() -> void:
 	if s.is_empty(): return
 	var all: Array = []
-	var twin := Omens.twin_spot(s, aim.name, aim.pad, aim.site) if aim else -1
+	var twin := Omens.twin_spot(s, aim.name, aim.pad) if aim else -1
 	if twin >= 0: all.append([pad_art(twin).y + 4.0, pads.ghost.bind(aim.name, pad_art(twin))])
 	for i in s.slots.size():
 		var at := pads.where(i)
@@ -537,9 +562,32 @@ func _draw_over() -> void:
 		var high := 36.0 * (Omens.TALL if Omens.on(s, "star") else 1.0)
 		bar(px(hero.place() - Vector2(0, high)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
 	effects.draw_words()
+	if not s.begun and not s.over: _call_words()
+	if pad_aim and pad_aim.site >= 0:
+		var its: Dictionary = RealmMap.map_of(s.realm).sites[int(pad_aim.site)]
+		var at := px(site_art(int(pad_aim.site)))
+		var words: String = Pads.KIND[pad_aim.kind].name + (", on the road" if its.on else "")
+		var wide := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5 + 24.0
+		text(Vector2(clampf(at.x, wide, size.x - wide), at.y + (-100.0 if at.y > top + 260.0 else 130.0)), words, 46, Color("fff0b8") if pad_aim.ok else Look.CORAL)
 	if aim and aim.get("count", -1) >= 0 and Fx.target_kind(aim.name) == "none" and spot(aim.at) != null:
 		var chip: Array = Words.chips(s, aim.name, -1.0, aim.get("card", {})).filter(func(c): return c.icon == "spell")
 		if chip: text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)
+
+
+## What the player can do before the siege, and where it begins.
+func _call_words() -> void:
+	if aim or pad_aim: return
+	if s.pads.free > 0.0 and not hush:
+		var mid := Vector2(size.x * 0.5, top + 150.0 * k)
+		text(mid, "Place %s" % Parts.plural(s.pads.free, "free pad"), 92, Color("fff0b8"))
+		text(mid + Vector2(0, 66), "Drag the white card onto the map", 46, Look.PAPER)
+	var at := call_px()
+	var words := "Tap to begin"
+	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+	var side := 1.0 if at.x + 110.0 + w < size.x - 30.0 else -1.0
+	var box := Rect2(at.x + 100.0 if side > 0.0 else at.x - 140.0 - w, at.y - 38.0, w + 40.0, 76)
+	over.draw_style_box(Look.flat(Color(Look.INK, 0.86), Color.TRANSPARENT, 0, 20), box)
+	over.draw_string(Look.bold, box.position + Vector2(20, 54), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color("ffd9b8"))
 
 
 func bob() -> float:

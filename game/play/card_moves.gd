@@ -8,16 +8,18 @@ const FLY := 0.36  ## seconds from where a card was to its counter
 const NEXT := 0.035  ## seconds between two cards that leave together
 const TINY := 46.0  ## how wide a card is when it arrives
 const BACKS := 8  ## a whole pile that moves shows at most this many cards
+const BIG := 480.0  ## how wide the card is that comes by itself, above the map
 const MOST := 24  ## cards in the air at once; more would only be a blur
 
 var hud: Hud
 var hand: Hand
 var field: Field
 var _was := {}  ## uid -> hand, deck, pile, spent, hero or pad:<number>
-var _mixed = null  ## the wave of the last reshuffle
+var _mixed = null  ## the round of the last reshuffle
 var _from := {}  ## uid -> where on the screen a card was just put down
 var _air: Array[Dictionary] = []
 var _fires: Array[CardBurn] = []
+var _drew := {}  ## the card that just came by itself: uid, for how many seconds it is shown, and what draws it
 
 
 func _init() -> void:
@@ -31,9 +33,16 @@ func start(s: Dictionary) -> void:
 	_air.clear()
 	_fires.clear()
 	_from.clear()
+	_done_drawing()
 	_was = places(s)
 	_mixed = s.get("shuffleWave")
 	_count()
+
+
+## A card that came with the clock is seen by all: it leaves the deck, turns over large above the map and drops into the hand.
+func show_draw(uid: float, long: float) -> void:
+	_done_drawing()
+	_drew = { "uid": uid, "long": long, "t": -1.0 }
 
 
 ## The player put this card down here, so it leaves from here and not from the hand.
@@ -89,6 +98,16 @@ func look(s: Dictionary) -> void:
 	for uid in now:
 		var from: String = _was.get(uid, "new")
 		if now[uid] != "hand" or from == "hand": continue
+		if uid == _drew.get("uid") and not Prefs.v.calm:
+			_drew.t = 0.0
+			_drew.face = CardFace.small(names[uid], J.s(Cards.CARD[names[uid]].cost), Words.chips(s, names[uid]), BIG)
+			_drew.face.pivot_offset = _drew.face.size * 0.5
+			_drew.face.visible = false
+			add_child(_drew.face)
+			hand.dealt[uid] = { "at": Callable(), "wait": _drew.long, "there": true }
+			Sound.play("flip")
+			hud.glow("deck")
+			continue
 		hand.dealt[uid] = { "at": _spot.bind(uid, "deck" if from == "new" or mixed and from == "pile" else from), "wait": next }
 		next += NEXT
 	_was = now
@@ -140,8 +159,11 @@ func _spot(uid: float, from: String) -> Vector2:
 	return Vector2(size.x * 0.5, field.top + 700.0)
 
 
-## Many cards from one counter to the other: a quick stream of card backs.
+## Many cards from one counter to the other: a quick stream of card backs. The used cards lie at the deck, so its shuffle only shows there.
 func _send_pile(from: String, to: String, many: int, wait: float) -> void:
+	if to != "spent" and from != "spent":
+		Sound.play("flip")
+		return hud.glow("deck")
 	Sound.play("flip")
 	var n := clampi(many, 1, BACKS)
 	for i in n:
@@ -154,9 +176,9 @@ func _send_pile(from: String, to: String, many: int, wait: float) -> void:
 
 
 func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wait: float, many: int) -> void:
-	if Prefs.v.calm or _air.size() >= MOST or not hud.zone(to).has_area():
+	if Prefs.v.calm or _air.size() >= MOST or to == "spent" and not hud.zone(to).has_area():
 		node.free()
-		hud.glow(to)
+		hud.glow("deck" if to == "pile" else to)
 		return
 	add_child(node)
 	var f := { "node": node, "from": at, "big": big, "turn": turn, "to": to, "t": -wait, "many": many }
@@ -164,7 +186,7 @@ func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wa
 	_put(f)
 
 
-## Runs in real time: a card flies also while the battle is held for discarding.
+## Runs in real time: a card flies also while the battle is held.
 func _process(dt: float) -> void:
 	for f in _fires.duplicate():
 		if not f.tick(dt): continue
@@ -172,13 +194,14 @@ func _process(dt: float) -> void:
 		f.queue_free()
 		hud.glow("spent")
 		_count()
+	_draw_tick(dt)
 	if _air.is_empty(): return
 	for f in _air:
 		f.t += dt
 		_put(f)
 		if f.t < FLY: continue
 		f.node.queue_free()
-		hud.glow(f.to)
+		hud.glow("deck" if f.to == "pile" else f.to)
 	_air = _air.filter(func(f): return f.t < FLY)
 	_count()
 	queue_redraw()
@@ -203,8 +226,68 @@ func _path(f: Dictionary, t: float) -> Vector2:
 	return f.from.lerp(over, e).lerp(over.lerp(to, e), e)
 
 
+func _done_drawing() -> void:
+	if _drew.has("face"): _drew.face.queue_free()
+	_drew = {}
+	queue_redraw()
+
+
+## Where the card that came is on its way, and how wide: up from the deck in an arc, a rest above the map, then down.
+func _draw_way(u: float) -> Array:
+	var from := hud.deck_at().get_center()
+	var top := Vector2(size.x * 0.5, hud.dock_y() - 420.0)
+	if u < 0.72:
+		var e := smoothstep(0.0, 1.0, minf(1.0, u / 0.38))
+		return [from.lerp(top, e) - Vector2(0, sin(e * PI) * 200.0), lerpf(92.0, BIG, e), e]
+	var e := pow((u - 0.72) / 0.28, 4.0)
+	return [top.lerp(hand.slot(_drew.uid), e), lerpf(BIG, CardFace.SMALL.x, e), 1.0]
+
+
+func _draw_tick(dt: float) -> void:
+	if _drew.get("t", -1.0) < 0.0: return
+	_drew.t += dt
+	var u: float = _drew.t / _drew.long
+	queue_redraw()
+	if u >= 1.0: return _done_drawing()
+	var way := _draw_way(u)
+	var face: CardFace = _drew.face
+	var turn := cos(way[2] * PI) if u < 0.72 else -1.0
+	face.visible = turn <= 0.0
+	face.scale = Vector2(maxf(0.03, absf(turn)), 1.0) * way[1] / BIG
+	face.position = way[0] - face.pivot_offset
+	face.rotation = 0.0
+
+
+## The back of the card while it rises, light behind it, and what it is.
+func _draw_drawing() -> void:
+	if _drew.get("t", -1.0) < 0.0: return
+	var u: float = _drew.t / _drew.long
+	var way := _draw_way(u)
+	if u < 0.45: for j in range(1, 6):
+		var then := _draw_way(maxf(0.0, u - j * 0.03))
+		draw_circle(then[0], then[1] * 0.3, Color("ffe9a8", 0.13), true, -1, true)
+	if u > 0.3 and u < 0.85:
+		var q := sin((u - 0.3) / 0.55 * PI)
+		for j in 12:
+			var ray := Vector2.from_angle(j * TAU / 12.0 + _drew.t * 0.5)
+			var side := ray.orthogonal() * 34.0
+			draw_colored_polygon(PackedVector2Array([way[0], way[0] + ray * way[1] * 1.15 - side, way[0] + ray * way[1] * 1.15 + side]), Color("ffe9a8", 0.32 * q))
+		var words := "New card"
+		var w := Look.title.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
+		var at := Vector2((size.x - w) * 0.5, hud.dock_y() - 420.0 - BIG * 0.76)
+		draw_string_outline(Look.title, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 84, 18, Color(Look.INK, 0.8 * q))
+		draw_string(Look.title, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 84, Color("fff0b8", q))
+	var turn := cos(way[2] * PI) if u < 0.72 else -1.0
+	if turn <= 0.0: return
+	var wide := Vector2(way[1] * maxf(0.03, turn), way[1] * 1.38)
+	draw_set_transform(way[0], (1.0 - way[2]) * 0.5)
+	draw_texture_rect(Art.tex("ui/card-back.webp"), Rect2(-wide * 0.5, wide), false)
+	draw_set_transform(Vector2.ZERO)
+
+
 ## A streak behind each card, so that the eye can follow it.
 func _draw() -> void:
+	_draw_drawing()
 	for f in _air:
 		if f.t <= 0.0: continue
 		var t: float = f.t / FLY

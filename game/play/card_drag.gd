@@ -24,14 +24,14 @@ func on() -> bool:
 
 func pull(card: float, at: Vector2) -> void:
 	var i: int = play._index(card)
-	if i < 0 or play.ended or play.discarding or play.covered():
+	if i < 0 or play.ended or play.covered():
 		play.hand.cancel()
 		return
 	uid = card
 	Sound.play("lift")
 	play.field.picked = -1
 	ghost.set_width(230)
-	ghost.show_card(Hand.shown(play.s.hand[i], play.s, false))
+	ghost.show_card(Hand.shown(play.s.hand[i], play.s))
 	ghost.burn(0.0)
 	ghost.visible = true
 	_last = {}
@@ -49,13 +49,13 @@ func move(at: Vector2) -> void:
 	if i < 0: return cancel()
 	var name: String = play.s.hand[i].name
 	var free := Fx.target_kind(name) == "none" or _finds_its_own(name)
-	var near: Dictionary = { "pad": -1, "site": -1 } if free else play.field.target(at, name, play.field.aim)
-	if near.pad >= 0 or near.site >= 0:
-		if play.field.aim and (play.field.aim.pad != near.pad or play.field.aim.site != near.site): Prefs.buzz(6, 0.3)  # the pad catches the card
+	var near: Dictionary = { "pad": -1 } if free else play.field.target(at, name, play.field.aim)
+	if near.pad >= 0:
+		if play.field.aim and play.field.aim.pad != near.pad: Prefs.buzz(6, 0.3)  # the pad catches the card
 		_last = near
 		_since = 0.0
-	play.field.aim = { "name": name, "card": Show.ready(play.s, play.s.hand[i]), "pad": near.pad, "site": near.site, "at": at }
-	var over_map: bool = at.y < play.hud.dock_y()
+	play.field.aim = { "name": name, "card": Show.ready(play.s, play.s.hand[i]), "pad": near.pad, "at": at }
+	var over_map: bool = at.y < play.hud.dock_y() or on_deck(at)
 	if not Prefs.v.calm and Fx.of(play.s, name).get("spent"):  # one use: the card catches fire on its way out of the hand
 		ghost.burn(CardBurn.SMOULDER * clampf((play.hud.dock_y() - at.y) / 260.0, 0.0, 1.0))
 	# over the map the card gets out of the way: small, above and beside the finger
@@ -101,16 +101,18 @@ func drop(at: Vector2) -> void:
 func _near(i: int, at: Vector2) -> Dictionary:
 	if i < 0: return {}
 	var near: Dictionary = play.field.target(at, play.s.hand[i].name, play.field.aim)
-	return _last if near.pad < 0 and near.site < 0 and _last and _since < LATE else near
+	return _last if near.pad < 0 and _last and _since < LATE else near
 
 
 ## Plays the card, or says why not.
 func _use(i: int, at: Vector2, seen: Vector2, near: Dictionary) -> bool:
-	if play.ended or play.covered() or at.y >= play.hud.dock_y(): return false
+	if play.ended or play.covered(): return false
+	if on_deck(at): return _swap(i, seen)
+	if at.y >= play.hud.dock_y(): return false
 	var c: Dictionary = play.s.hand[i]
 	if not Piles.can_afford(play.s, c):
 		Sound.play("no")
-		play.flash("Not enough mana", "Discard a card or call the next wave", Look.CORAL)
+		play.flash("Not enough mana", "A crystal fills every %s seconds" % J.s(snappedf(Flow.crystal_s(play.s), 0.1)), Look.CORAL)
 		return false
 	var ok := false
 	if Fx.target_kind(c.name) == "none": ok = _cast(i, c, at, seen)
@@ -121,6 +123,24 @@ func _use(i: int, at: Vector2, seen: Vector2, near: Dictionary) -> bool:
 		play.save()
 	play.refresh()
 	return ok
+
+
+func on_deck(at: Vector2) -> bool:
+	return play.hud.deck_at().grow(44.0).has_point(at)
+
+
+## The card goes back and another one comes, once for each card that comes by itself.
+func _swap(i: int, seen: Vector2) -> bool:
+	if not play.s.swap:
+		Sound.play("no")
+		play.flash("One swap for each new card", "", Look.CORAL)
+		return false
+	play.moves.put_down(play.s.hand[i].uid, seen)
+	if not Piles.swap(play.s, i): return false
+	Sound.play("flip")
+	play.save()
+	play.refresh()
+	return true
 
 
 func _cast(i: int, c: Dictionary, at: Vector2, seen: Vector2) -> bool:
@@ -153,13 +173,21 @@ func _equip(i: int, at: Vector2) -> bool:
 
 func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
 	var pad: float = near.pad
-	if pad < 0.0 and near.site >= 0: pad = Lane.open_pad(play.s, near.site)
 	if pad < 0.0:
 		Sound.play("no")
 		play.flash(_place(c.name), "", Look.CORAL)
 		return false
-	var bare: bool = play.s.slots[pad] == null and play.s.back[pad] == null
-	var ok: bool = CardPlay.play(play.s, i, pad)
+	if ChoicePage.asks_which(play.s, c.name, pad):
+		ChoicePage.which(play, c.uid, int(pad))
+		return false
+	return put(i, pad, {})
+
+
+## Plays a building or an equip on a pad. `pick`: the player's choice when a building stands there ("keep").
+func put(i: int, pad: float, pick: Dictionary) -> bool:
+	var c: Dictionary = play.s.hand[i]
+	var bare: bool = Board.stands(play.s, pad) == null
+	var ok: bool = CardPlay.play(play.s, i, pad, null, pick)
 	if ok:
 		play.field.pads.landed(int(pad), bare)
 		Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
@@ -170,10 +198,11 @@ func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
 
 func _place(name: String) -> String:
 	match Fx.target_kind(name):
-		"slot": return "Drop on a pad"
+		"slot": return "Drop on a pad" if play.s.padIds else "Place a pad first"
 		"turret": return "Drop on a turret"
 	return "Drop on a pad beside the path" if Fx.is_monument(play.s, name) else "Drop on a pad on the path"
 
 
 static func why_not(s: Dictionary, c: Dictionary) -> String:
-	return "Only once a wave" if Fx.once_used(s, c.name) else "Nothing to do right now"
+	if not s.begun: return "Spells wait until the siege begins"
+	return "Only once every 20 seconds" if Fx.once_used(s, c.name) else "Nothing to do right now"

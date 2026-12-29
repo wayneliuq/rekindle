@@ -37,7 +37,7 @@ static func _choose(play: Control, on: String) -> void:
 	play.sheet.scroll_to(at)
 
 
-## The five marks of an Omen: the wave to clear and what it wins. Those that are won glow.
+## The five marks of an Omen: the Danger to reach and what it wins. Those that are won glow.
 static func marks(d: Dictionary, id: String, from: float, tapped: Callable) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -49,7 +49,7 @@ static func marks(d: Dictionary, id: String, from: float, tapped: Callable) -> H
 		var v := Parts.column(6)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var top := Parts.line([Look.icon("call-wave", 28), Look.label(J.s(Prizes.wave(i, from)), 38, Look.GREEN if won else Look.PAPER, Look.bold)], 8)
+		var top := Parts.line([Look.icon("boss", 28), Look.label(J.s(Prizes.wave(i, from)), 38, Look.GREEN if won else Look.PAPER, Look.bold)], 8)
 		var low := Parts.line(_prize(Prizes.MARKS[i]), 6)
 		for l in [top, low]:
 			l.alignment = BoxContainer.ALIGNMENT_CENTER

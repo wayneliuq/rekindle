@@ -36,7 +36,7 @@ static func why(s: Dictionary, c: Dictionary) -> Array:
 	if not its: return []
 	var out := []
 	for k in ["stoke", "blaze"]: if its[k] > 1.0: out.append("Stoke %s×" % J.s(its[k]))
-	if Piles.ripens(s, c) and c.get("rip"): out.append("Grown %s %s" % [J.s(c.rip), "wave" if c.rip == 1.0 else "waves"])
+	if Piles.ripens(s, c) and c.get("rip"): out.append("Grown for %ss" % J.s(c.rip * Num.N.roundS))
 	if c.get("boost", 1.0) > 1.0: out.append("%s× stronger" % J.s(c.boost))
 	return out
 
@@ -155,6 +155,6 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 ## What a pill of why() says when it is tapped, or nothing for another word.
 static func meaning(word: String) -> String:
 	if word.begins_with("Grown "):
-		return "This card Grows in your hand: +%d%% strength for each wave there, until you play the card." % roundi(Num.N.ripePer * 100.0)
+		return "This card Grows in your hand: +%d%% strength for every 20s there, until you play the card." % roundi(Num.N.ripePer * 100.0)
 	if word.ends_with("× stronger"): return "The next time you play this card, all its effects are this much stronger."
 	return ""

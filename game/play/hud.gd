@@ -1,24 +1,27 @@
 class_name Hud
 extends Control
-## Everything around the map. What you only read sits at the top; what you use each turn (health, coming waves, mana, Affinity, the
-## call button) sits together above the hand. Every counter can be tapped and says what it is.
+## Everything around the map. What you only read sits at the top; what you use all the time (health, Danger, crystals, Affinity, your
+## deck, the speeds) sits together around the hand. Every counter can be tapped and says what it is.
 
 signal tapped(what: String)
 signal missed(at: Vector2)  ## a tap on the map
 
-const DOCK := 790.0  ## height of the part below the map
+const DOCK := 836.0  ## height of the part below the map
+const HAND := 304.0  ## from its top to the hand
+const SPEEDS := [0.0, 0.25, 0.5, 1.0, 2.0, 4.0]  ## 0 is a pause
+const SPEED_WORDS := ["Pause", "¼", "½", "1×", "2×", "4×"]
 const SIGHT := 3.0  ## cards of the deck that Second Sight shows
 
 var s: Dictionary
 var d: Dictionary
 var field: Field
-var view := {}  ## what play.gd adds: speed, paused, over, place, waits, call (kind, big, pulse, early)
+var view := {}  ## what play.gd adds: speed, over, place, waits, swap (a card that could go back is under the finger)
 var _zones: Array = []
 var coming := { "deck": 0, "pile": 0, "spent": 0 }  ## cards still flying to these counters (card_moves.gd)
 var _held := ""
 var _xp := {}  ## Dynasty.level_preview with what this siege has earned
 var _goals := []  ## how far each daily mission is, from 0 to 1
-var _next := []  ## the next waves, in words
+var _next := []  ## the next enemies, in words
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
 var _time := 0.0
@@ -28,7 +31,8 @@ var _stay := 0.0
 var _boss := 0.0  ## how far the boss's bar has filled since the boss came
 var _gems: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  ## how full each mana gem looks, from 0 to 1; above 1 it pops
 var _motes: Array[Dictionary] = []  ## Sparks and spoils on their way to their counters
-var _done := 0.0  ## the wave's progress as drawn; it glides to where it belongs
+var _done := 0.0  ## the way to the next Danger as drawn; it glides to where it belongs
+var _filled := [0.0, 0.0]  ## how many crystals there were a moment ago, and when the last one filled
 
 
 func dock_y() -> float:
@@ -46,7 +50,7 @@ func refresh() -> void:
 		_was[key] = s[key]
 	_xp = Dynasty.level_preview(d, d.xp + (0.0 if view.over else s.xp))
 	_goals = d.missions.daily.map(func(m): return Missions.have(d, m, s) / Missions.MISSION[m.id].n if m else 0.0) if Missions.is_open(d) else []
-	_next = _next_waves()
+	_next = _coming_next()
 	row.look(s)
 	queue_redraw()
 
@@ -57,7 +61,8 @@ func _process(dt: float) -> void:
 	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
 	row.tick(dt)
 	_glides(dt)
-	_done = lerpf(_done, Lane.road_done(s), minf(1.0, dt * 8.0))
+	var part := Flow.part(s) if s.begun else 0.0
+	_done = part if part < _done - 0.5 else lerpf(_done, part, minf(1.0, dt * 8.0))
 	queue_redraw()
 
 
@@ -70,11 +75,13 @@ func _glides(dt: float) -> void:
 	_boss = minf(1.0, _boss + dt * 1.6) if field.foes.standing().any(func(e): return Lane.big(e)) else 0.0
 	var next := 0.0
 	for i in 10:
-		var want := 1.0 if i < s.mana else 0.0
+		var want := 1.0 if i < floorf(s.mana) else 0.0
 		if _gems[i] < want:
 			next += 1.0
 			if next == 1.0: _gems[i] = minf(1.0, _gems[i] + dt * 16.0)  # one after the other
 		elif _gems[i] > want: _gems[i] = maxf(0.0, _gems[i] - dt * 6.0)
+	if s.mana > _filled[0]: _filled[1] = _time
+	_filled[0] = s.mana
 	for m in _motes:
 		m.t += dt
 		if m.t >= m.life: glow(m.to)
@@ -110,9 +117,14 @@ func zone(what: String) -> Rect2:
 	return Rect2()
 
 
-## The middle of the deck's or the discard pile's sign.
+## The middle of the deck, where used cards go too, or of the sign of the spent ones.
 func counter(what: String) -> Vector2:
-	return zone(what).position + Vector2(30, 40)
+	return zone(what).position + Vector2(30, 40) if what == "spent" else deck_at().get_center()
+
+
+## Your deck, at the right above the hand.
+func deck_at() -> Rect2:
+	return Rect2(size.x - Look.EDGE - 100.0, dock_y() + 92.0, 92, 126)
 
 
 func _gui_input(ev: InputEvent) -> void:
@@ -214,22 +226,13 @@ func _missions(at: Vector2) -> void:
 	_put(Rect2(at - Vector2(10, 24), Vector2(210, 66)), "missions")
 
 
-## Speed, autoplay and pause, over the sea where nothing happens. The Omen and powers to use sit on the other side.
+## Autoplay, over the sea where nothing happens. The Omen and powers to use sit on the other side.
 func _side() -> void:
-	var x := size.x - 118.0
+	var on := Rect2(size.x - 118.0, 640.0, 94, 94)
+	draw_style_box(Look.flat(Color(Look.INK, 0.72), Look.GOLD if d.autoplay else Color.TRANSPARENT, 4 if d.autoplay else 0, 47), on)
+	_t(on.get_center() + Vector2(0, 12), "Auto", 30, Look.GOLD if d.autoplay else Look.PAPER, null, 1)
+	_put(on.grow(8), "auto")
 	var y := 640.0
-	for b in [["speed", "×" + str(view.speed), view.speed > 1], ["auto", "Auto", d.autoplay], ["pause", "", view.paused]]:
-		var r := Rect2(x, y, 94, 94)
-		draw_style_box(Look.flat(Color(Look.INK, 0.72), Look.GOLD if b[2] else Color.TRANSPARENT, 4 if b[2] else 0, 47), r)
-		var c := Look.GOLD if b[2] else Look.PAPER
-		if b[0] != "pause": _t(r.get_center() + Vector2(0, 12), b[1], 38 if b[0] == "speed" else 30, c, null, 1)
-		elif view.paused: draw_colored_polygon(PackedVector2Array([r.get_center() + Vector2(-12, -20), r.get_center() + Vector2(22, 0),
-			r.get_center() + Vector2(-12, 20)]), c)
-		else:
-			for i in 2: draw_rect(Rect2(r.get_center() + Vector2(-16 + i * 20, -18), Vector2(11, 36)), c)
-		_put(r.grow(8), b[0])
-		y += 116.0
-	y = 640.0
 	if s.get("omen"):
 		var r := Rect2(24, y, 104, 94)
 		var n := Omens.count(s)
@@ -264,12 +267,12 @@ func _tile(y: float, card: String, rim: Color, icon: String, n: String, what: St
 	_put(r.grow(8), what)
 
 
-## Fresh Orders can be used once a wave, with cards in the hand.
+## Fresh Orders can be used once every 20 seconds, with cards in the hand.
 static func fresh_ready(siege: Dictionary) -> bool:
 	return siege.freshWave != siege.wave and not siege.over and not siege.hand.is_empty()
 
 
-# ---------------- the dock: what you use each turn ----------------
+# ---------------- the dock: what you use all the time ----------------
 func _dock() -> void:
 	var y := dock_y()
 	_fade(Rect2(0, y - 30, size.x, 30), Color(Look.INK, 0.0), Color(Look.INK, 0.9))
@@ -291,17 +294,57 @@ func _dock() -> void:
 		Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
 	_t(r.get_center() + Vector2(0, 13), "%s / %s" % [Look.short(s.fort.hp), Look.short(s.fort.max)], 36, Color.WHITE, null, 1)
 	_put(Rect2(0, y + 10, size.x, 76), "health")
-	var right := size.x - Look.EDGE
-	if s.sp.cfg and s.sp.cfg.get("dare"): right -= 236.0 + 16.0
-	_waves(y + 104, right)
-	if right < size.x - Look.EDGE: _dare(Rect2(right + 16, y + 88, 236, 86))
-	_mana(Vector2(Look.EDGE, y + 186))
-	_call(Rect2(size.x - Look.EDGE - 470, y + 190, 470, 142))
+	var right := deck_at().position.x - 36.0
+	if s.sp.cfg and s.sp.cfg.get("dare"):
+		right -= 216.0
+		_dare(Rect2(right, y + 80, 216, 70))
+		right -= 16.0
+	_danger(y + 86, right)
+	_mana(Vector2(Look.EDGE + 4.0, y + 166))
+	_deck(deck_at())
+	_speeds(size.y - 136.0)
 
 
-## What is special about each of the next waves: its number, the words, and their colour. Orange means one of your Traps is strong
-## against it.
-func _next_waves() -> Array:
+## The speeds, each a button; the one in use is gold.
+func _speeds(y: float) -> void:
+	var w := (size.x - Look.EDGE * 2.0 + 14.0) / SPEEDS.size()
+	for i in SPEEDS.size():
+		var r := Rect2(Look.EDGE + i * w, y, w - 14.0, 78)
+		var on: bool = view.speed == SPEEDS[i]
+		var fill := Look.GOLD if on else Look.SLATE
+		if _held == "speed:%d" % i: fill = fill.darkened(0.18)
+		draw_style_box(Look.flat(fill, Color.TRANSPARENT, 0, 20), r)
+		_t(r.get_center() + Vector2(0, 14), SPEED_WORDS[i], 40, Color("2a1a08") if on else Look.PAPER, null, 1)
+		_put(r.grow_individual(7, 10, 7, 20), "speed:%d" % i)
+
+
+## Your deck as a small stack, with a ring that fills until the next card comes. A card dropped on it goes back for a new one.
+func _deck(r: Rect2) -> void:
+	var back := Art.tex("ui/card-back.webp")
+	var hit: float = _lit.get("deck", 0.0)
+	var c := r.get_center()
+	for i in mini(3, ceili((s.deck.size() - coming.deck) / 6.0)):
+		var by := Vector2(-6, -5) * (2.0 - i) + Vector2(0, -10.0 * hit)
+		draw_texture_rect(back, Rect2(r.position + by, r.size), false, Color(1, 1, 1).darkened(0.3 - 0.15 * i).lightened(0.3 * hit))
+	if not s.deck: draw_style_box(Look.flat(Color(Look.INK, 0.6), Look.SLATE, 3, 10), r)
+	draw_arc(c, 60, 0, TAU, 48, Color(Look.INK, 0.75), 11, true)
+	if s.card > 0.01: draw_arc(c, 60, -PI / 2, -PI / 2 + TAU * minf(1.0, s.card), 48, Look.GOLD, 8, true)
+	if view.get("swap"):
+		draw_circle(c, 76.0 + 6.0 * sin(_time * 7.0), Color(Field.AIM, 0.35), true, -1, true)
+		_t(Vector2(c.x, r.end.y + 40), "Swap", 34, Field.AIM, null, 1)
+	else: pill(self, Vector2(minf(c.x, size.x - Look.EDGE - 70.0), r.end.y + 32), "%d unused" % maxi(0, s.deck.size() - coming.deck))
+	_put(r.grow_individual(30, 14, 40, 62), "deck")
+
+
+## A few words on a small dark plate, their middle at `at`.
+static func pill(c: CanvasItem, at: Vector2, words: String) -> void:
+	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	c.draw_style_box(Look.flat(Look.SLATE, Color.TRANSPARENT, 0, 21), Rect2(at - Vector2(w * 0.5 + 16.0, 21), Vector2(w + 32.0, 42)))
+	c.draw_string(Look.bold, at + Vector2(-w * 0.5, 10), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Look.PAPER)
+
+
+## What is special about the enemies that come next: the words, and their colour. Orange means one of your Traps is strong against it.
+func _coming_next() -> Array:
 	var have := {}
 	for f in s.back:
 		if f != null: have[Fx.sign_of(s, f.card.name)] = true
@@ -310,41 +353,41 @@ func _next_waves() -> Array:
 	for n in int(Num.N.previewWaves):
 		var p: Dictionary = Show.preview_wave(s, n)
 		var bits := []
-		if p.boss: bits.append([p.boss if n == 0 else "Boss", have.has("elite"), true])
-		if p.get("stroll"): bits.append([p.stroll + " strolls past" if n == 0 else "Stroll", false, false])
-		if p.get("giants"): bits.append(["Giants" + (" " + J.s(p.mobs) if n == 0 else ""), false, false])
+		if p.boss: bits.append([p.boss, have.has("elite")])
+		if p.get("stroll"): bits.append([p.stroll + " strolls past", false])
+		if p.get("giants"): bits.append(["Giants", false])
 		for sign_ in ["elite", "swift", "armour", "ranged", "crowd"]:
-			var v = p[sign_]
-			if sign_ == "crowd" and v and Omens.on(s, "giants"): bits.append(["Mice" + (" " + J.s(p.mobs) if n == 0 else ""), have.has(sign_), false])
-			elif J.t(v):
-				var many := " " + J.s(p.mobs if v is bool else v) if n == 0 and sign_ != "elite" else ""
-				bits.append([Words.SIGNS[sign_] + many, have.has(sign_), false])
+			if J.t(p[sign_]): bits.append(["Mice" if sign_ == "crowd" and Omens.on(s, "giants") else Words.SIGNS[sign_], have.has(sign_)])
 		if bits.is_empty(): continue
-		var words: String = ", ".join(bits.map(func(b): return b[0]))
-		var color := Look.PAPER if n == 0 else Look.DIM
+		var color := Look.PAPER
 		if bits.any(func(b): return b[1]): color = Color("ffa24a")
 		elif p.boss: color = Look.CORAL
-		out.append([J.s(p.w), words, color, n == 0])
+		out.append([", ".join(bits.map(func(b): return b[0])), color])
 	return out
 
 
-func _waves(y: float, right: float) -> void:
-	var x := Look.EDGE
-	for wave in _next:
-		var lead: String = wave[0]
-		var words: String = wave[1]
-		var now: bool = wave[3]
-		var w := 44.0
-		for part in [[Look.bold, lead], [Look.text, words]]: w += part[0].get_string_size(part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		if x + w > right: break
-		draw_style_box(Look.flat(Color(Look.SLATE, 0.75 if now else 0.4), Color.TRANSPARENT, 0, 14), Rect2(x, y, w, 54))
-		var lw := _t(Vector2(x + 14, y + 38), lead, 30, Look.GOLD if now else Look.DIM)
-		_t(Vector2(x + 28 + lw, y + 38), words, 30, wave[2], Look.text)
-		x += w + 12
-	_put(Rect2(0, y - 16, right, 82), "next")
+## How strong the enemies are, on a plate that fills until they get stronger; then what comes next.
+func _danger(y: float, right: float) -> void:
+	var words := "Danger " + J.s(maxf(1.0, s.danger))
+	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x + 84.0
+	var r := Rect2(Look.EDGE, y, w, 58)
+	var near: bool = s.danger >= s.bossAt - 1.0
+	draw_style_box(Look.flat(Color("3a2027"), Look.CORAL if near else Color(Look.CORAL, 0.45), 3, 18), r)
+	if _done > 0.02: draw_style_box(Look.flat(Color(Look.CORAL, 0.42), Color.TRANSPARENT, 0, 15), Rect2(r.position + Vector2(4, 4),
+		Vector2(maxf(30.0, (w - 8.0) * _done), 50)))
+	_i("boss", r.position + Vector2(12, 6), 46)
+	_t(r.position + Vector2(64, 43), words, 38)
+	var x := r.end.x + 14.0
+	for next in _next:
+		var long := Look.text.get_string_size(next[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 28.0
+		if x + long > right: break
+		draw_style_box(Look.flat(Color(Look.SLATE, 0.6), Color.TRANSPARENT, 0, 14), Rect2(x, y + 2, long, 54))
+		_t(Vector2(x + 14, y + 40), next[0], 30, next[1], Look.text)
+		x += long + 12.0
+	_put(Rect2(0, y - 10, right, 74), "danger")
 
 
-## The Dare makes the next wave harder, so its button ends the row of the next waves. Coral while on, faded until the next one.
+## The Dare makes the next enemies harder, so its button ends their row. Coral while on, faded until the next one.
 func _dare(r: Rect2) -> void:
 	var on: bool = s.sp.dareOn
 	var can: bool = on or Spoils.can_dare(s)
@@ -357,37 +400,61 @@ func _dare(r: Rect2) -> void:
 	var at := r.get_center() - Vector2(wide * 0.5, 0)
 	_i("dare", at + Vector2(0, -24), 48, Color(1, 1, 1, 1.0 if can else 0.35))
 	_t(at + Vector2(58, 15), words, 44, Color(Look.PAPER, 1.0 if can else 0.4))
-	_put(r.grow_individual(8, 2, Look.EDGE, 12), "dare")
+	_put(r.grow_individual(8, 2, 8, 6), "dare")
 
 
 ## One gem of mana: it pops as it fills and flies apart as it goes. `need` is what the card under the finger costs.
 func _gem(i: int, at: Vector2, alone: bool, need: float, lit: float) -> void:
-	var full: bool = i < s.mana and (alone or _gems[i] > 0.0)
+	var full: bool = i < floorf(s.mana) and (alone or _gems[i] > 0.0)
 	var pop: float = 0.0 if alone else sin(PI * _gems[i])
 	var tint := (Color.WHITE * (1.0 + lit * 0.7)) if full else Color(0.28, 0.32, 0.4, 0.8)
 	if not full and i < need: tint = Color(Look.CORAL, 0.75 + 0.25 * sin(_time * 9.0))
 	Art.gem(self, at, 74.0 * (1.0 + 0.35 * pop), tint)
 	if pop > 0.0 and not full: Art.gem(self, at, 74.0 * (1.0 + 0.5 * (1.0 - _gems[i])), Color(1, 1, 1, _gems[i]))
+	if alone or s.still: return
+	if i == int(s.mana) and s.begun and i < int(s.manaMax): _filling(at, clampf(s.crystal, 0.0, 1.0))
+	var since: float = _time - _filled[1]
+	if i == int(s.mana) - 1 and since < 0.6: _bling(at, since / 0.6)
 
 
-## Mana as gems, then the Affinity ring, the deck and what else can be tapped.
+## The crystal that fills now: light rises in it, and towards the end a wide border shrinks down to meet it.
+func _filling(at: Vector2, part: float) -> void:
+	Art.gem(self, at, 74.0, Color(1.0, 0.82, 0.5, 0.95), part)
+	if part < 0.45: return
+	var near := (part - 0.45) / 0.55
+	_diamond(at, 38.0 + (0.0 if Prefs.v.calm else 54.0) * pow(1.0 - near, 1.3), Color("ffe9a8", near * 0.9), 3.0 + 3.5 * near)
+
+
+## The moment it is full: a ring and four sparks.
+func _bling(at: Vector2, t: float) -> void:
+	if Prefs.v.calm: return
+	_diamond(at, 38.0 + 60.0 * t, Color("fff6d8", 1.0 - t), 7.0)
+	for i in 4: draw_circle(at + Vector2.from_angle(PI / 4 + i * PI / 2) * (40.0 + 84.0 * t), 5.0, Color("fff6d8", 1.0 - t), true, -1, true)
+
+
+func _diamond(at: Vector2, r: float, color: Color, wide: float) -> void:
+	var line := [Vector2(0, -1), Vector2(0.85, 0), Vector2(0, 1), Vector2(-0.85, 0), Vector2(0, -1), Vector2(0.85, 0)]
+	draw_polyline(PackedVector2Array(line.map(func(p): return at + p * r)), color, wide, true)
+
+
+## Mana as crystals, then the Affinity ring and what else can be tapped.
 func _mana(at: Vector2) -> void:
 	var many := int(maxf(s.mana, s.manaMax))
 	var need := 0.0  # what the card under the finger costs, if that is too much
 	if field.aim and not Piles.can_afford(s, field.aim.card): need = Piles.cost_of(s, field.aim.card)
 	many = maxi(many, mini(int(need), 10))
-	var step := minf(62.0, 340.0 / many)
+	var step := minf(76.0, 640.0 / many)
 	var lit: float = _lit.get("mana", 0.0)
 	if many > 10:  # a head start's mana: a number says it better
 		many = 1
 		step = 62.0
 	for i in many:
 		_gem(i, at + Vector2(i * step + 28, 26), many == 1, need, lit)
-	var words := "%s/%s" % [J.s(s.mana), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(s.mana)
+	var words := "%s/%s" % [J.s(floorf(s.mana)), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(floorf(s.mana))
 	_t(at + Vector2(many * step + 12, 42), words, 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
 	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
 	var x := at.x
-	var y := at.y + 76
+	var y := at.y + 74
 	if s.affEl or s.aff > 0.0:
 		var every := Mana.perk_every(s)
 		var part := fmod(Frost.earned(s), every) / every
@@ -403,14 +470,14 @@ func _mana(at: Vector2) -> void:
 		_t(Vector2(x + 76, y + 46), J.s(s.aff), 40, Look.GOLD if s.get("hold") else blue)
 		_put(Rect2(x - 20, y - 8, 160, 84), "aff")
 		x += 160
-	for c in [["deck", "cards", s.deck.size()], ["pile", "rewind", s.discard.size()], ["spent", "spent", s.ash.size()]]:
+	for c in [["spent", "spent", s.ash.size()]]:
 		if c[0] == "spent" and c[2] <= coming.spent:  # nothing is spent yet, or the first one is still burning
 			if c[2]: _put(Rect2(x - 8, y - 8, 72, 84), "spent")
 			continue
 		var hit: float = _lit.get(c[0], 0.0)  # a card just arrived
 		var big := 44.0 * (1.0 + 0.4 * hit)
-		_i(c[1], Vector2(x + 22, y + 32) - Vector2(big, big) * 0.5, big, (Color(0.7, 0.75, 0.8) if c[0] == "pile" else Color.WHITE) * (1.0 + 0.6 * hit))
-		var w := _t(Vector2(x + 50, y + 46), str(maxi(0, c[2] - coming[c[0]])), 38, Look.PAPER if c[0] == "deck" else Look.DIM)
+		_i(c[1], Vector2(x + 22, y + 32) - Vector2(big, big) * 0.5, big, Color.WHITE * (1.0 + 0.6 * hit))
+		var w := _t(Vector2(x + 50, y + 46), str(maxi(0, c[2] - coming[c[0]])), 38, Look.DIM)
 		_put(Rect2(x - 8, y - 8, w + 72, 84), c[0])
 		x += w + 82
 	for i in s.sp.flasks.size():
@@ -429,27 +496,7 @@ func _mana(at: Vector2) -> void:
 		_put(Rect2(x - 8, y - 8, 76, 84), "bonus")
 
 
-func _call(r: Rect2) -> void:
-	var c: Dictionary = view.call
-	var off: bool = c.kind == "off"
-	var pressed := _held == "call"
-	var box := Look.gold_box(0.82 if pressed else 1.0)
-	if c.kind == "boss" or c.kind == "discard": box.bg_color = Color("c8553c") * (Color(0.82, 0.82, 0.82) if pressed else Color.WHITE)
-	if c.early:  # enemies are still on the road: calling now is allowed, but this wave isn't done
-		box = Look.box(Color("28647c") * (Color(0.82, 0.82, 0.82) if pressed else Color.WHITE), Look.SEA, 4, 26)
-	if off:
-		box = Look.box(Look.PANEL, Color(Look.BRONZE, 0.4), 4, 26)
-	elif c.pulse: box.shadow_size = int(20 + 14 * sin(_time * 4.0))
-	draw_style_box(box, r)
-	if s.wave > 0.0 and not view.over and not Lane.field_clear(s): border(r, _done, Look.SEA, 12.0, 26.0)
-	var ink := Look.DIM if off else (Look.PAPER if c.kind != "go" or c.early else Color("2a1a08"))
-	var fs := 68
-	while Look.title.get_string_size(c.big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 50: fs -= 2
-	_t(r.get_center() + Vector2(0, fs * 0.34), c.big, fs, ink, Look.title, 1)
-	if not off or c.get("soon"): _put(r, "call")
-
-
-## The border of the call button fills clockwise from the top as the waves on the road are beaten, that of a tile on the wall with time.
+## The border of a tile on the wall fills clockwise from the top.
 func border(r: Rect2, part: float, color: Color, wide: float, corner: float) -> void:
 	var in_ := r.grow(-wide * 0.5)
 	var round_ := corner - wide * 0.5

@@ -6,7 +6,7 @@ extends Control
 
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }  ## card types join the deck with a lesson
 ## The first that can show, shows.
-const STEPS := ["place", "call", "draw", "more", "salvage", "sites", "cast", "trap", "next", "monument", "equip", "ranged", "affinity", "menu"]
+const STEPS := ["pad", "place", "begin", "draw", "more", "merge", "cast", "trap", "next", "monument", "equip", "ranged", "affinity", "price", "swap", "shuffle", "menu"]
 const MENU := {  ## what opened -> its tab, the words at the menu button, the words at the tab
 	"realms": ["home", "A new realm is open", "Choose your realm and hero here"],
 	"skills": ["lab", "You have a skill point", "Spend your skill point here"],
@@ -14,7 +14,7 @@ const MENU := {  ## what opened -> its tab, the words at the menu button, the wo
 	"deck": ["deck", "You can build your own deck", "Choose your cards here"],
 	"ranks": ["deck", "Shards make your cards stronger", "Tap a card here to raise its rank"],
 }
-const TOUR := ["place", "call", "draw", "more"]  ## the first steps follow each other without a pause
+const TOUR := ["pad", "place", "begin", "draw", "more"]  ## the first steps follow each other without a pause
 const REST := 3.0  ## seconds between two other steps
 const SOFT := 9.0  ## seconds a hint stays that asks for nothing
 const LONGEST := 240.0  ## seconds of play the battle steps may take; what is not shown by then is open without a word
@@ -22,18 +22,17 @@ const LOOP := 2.2  ## seconds of one showing of a move
 
 var play: Control
 var step := ""
-var view := {}  ## words, holes (rect, corner), card, from, to, hold, tap
+var view := {}  ## words, holes (rect, corner), card, from, to, pad (its kind, for a pad card), hold, tap
 var _rest := 0.0
 var _age := 0.0
-var _picks := 0.0  ## pads the player could open a moment ago
 var _made := {}  ## how much of each move there was a moment ago
-var _trading := false  ## the player was discarding a moment ago
 var _shade := ColorRect.new()
 var _bubble := PanelContainer.new()
 var _words := Label.new()
 var _skip: Button
 var _finger := TextureRect.new()
 var _ghost: CardFace
+var _white := Control.new()  ## the pad card that shows its move
 
 
 func _ready() -> void:
@@ -49,6 +48,11 @@ func _ready() -> void:
 	_ghost = CardFace.new()
 	_ghost.set_width(200)
 	_ghost.visible = false
+	_white.size = PadCard.CARD
+	_white.pivot_offset = PadCard.CARD * 0.5
+	_white.visible = false
+	_white.mouse_filter = MOUSE_FILTER_IGNORE
+	_white.draw.connect(func(): if view.has("pad"): PadCard.paint(_white, _s(), view.pad, Rect2(Vector2.ZERO, PadCard.CARD)))
 	_finger.texture = load("res://ui/finger.svg")
 	_finger.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_finger.size = Vector2(132, 156)
@@ -65,7 +69,7 @@ func _ready() -> void:
 	_skip.add_theme_font_size_override("font_size", 34)
 	_skip.custom_minimum_size = Vector2(270, 92)
 	Look.fill(_skip, Color(Look.INK, 0.8), 46)
-	for n in [_shade, _ghost, _finger, _bubble, _skip]: add_child(n)
+	for n in [_shade, _ghost, _white, _finger, _bubble, _skip]: add_child(n)
 
 
 func _d() -> Dictionary: return play.d
@@ -82,7 +86,6 @@ func clear() -> void:
 	view = {}
 	visible = false
 	_rest = 0.0
-	_picks = _s().padPicks
 	_made = _count()
 	play.hand.lifted = -1.0
 
@@ -96,7 +99,7 @@ func _learn(l: String, then := []) -> void:
 		Piles.shuffle_in(_s(), late)
 		var deck: Array = _s().deck
 		kinds.reverse()
-		for k in kinds:  # one of each kind comes with the next waves, so its move is shown soon
+		for k in kinds:  # one of each kind comes with the next cards, so its move is shown soon
 			var i := deck.rfind_custom(func(c): return Cards.CARD[c.name].type == k)
 			if i >= 0: deck.append(deck.pop_at(i))
 	for t in then: _d().tut["try-" + t] = true
@@ -118,30 +121,32 @@ func _due() -> void:
 	if d.sieges >= 1.0: _learn("deck")
 	if d.meta.shards > 0.0 and d.sieges >= 4.0: _learn("ranks")
 	# moves the player has made, shown or not
-	if s.padPicks < _picks: _learn("sites")
-	_picks = s.padPicks
-	if step == "salvage" and _trading and not play.discarding: _learn("salvage")
-	_trading = play.discarding
 	var now := _count()
 	for what in now:
-		if now[what] > _made.get(what, 0.0): _tried(what)
+		if now[what] <= _made.get(what, 0.0): continue
+		_tried(what)
+		if what in ["pad", "begin", "merge", "swap", "shuffle"]: _learn(what)
+	if now.pad > _made.get("pad", 0.0) and s.pads.bought > 0.0: _learn(_price())
 	_made = now
 
 
 ## The battle steps have had their time: every kind of card joins the deck, and no more moves are shown.
 func _over() -> void:
 	var d := _d()
-	for l in ["spells", "forts", "equips", "draw", "salvage", "sites", "ranged", "affinity"]: _learn(l)
+	for l in ["spells", "forts", "equips", "draw", "ranged", "affinity"]: _learn(l)
 	for k in d.tut.keys(): if k.begins_with("try-") and k != "try-monument": d.tut.erase(k)  # a Monument comes later, from a pack or a spoil
 
 
 func _count() -> Dictionary:
 	var s := _s()
-	var out := { "place": s.plays, "call": s.wave, "cast": s.spellsCast, "trap": 0.0, "monument": 0.0, "equip": 0.0 }
+	var out := { "place": s.plays, "pad": float(s.padIds.size()), "begin": 1.0 if s.begun else 0.0, "merge": 0.0, "swap": s.led.get("swap", 0.0),
+		"shuffle": s.led.get("shuffle", 0.0), "cast": s.spellsCast, "trap": 0.0, "monument": 0.0, "equip": 0.0 }
 	for f in s.back:
 		if f != null: out["monument" if Fx.is_monument(s, f.card.name) else "trap"] += 1.0
 	for on in s.slots + s.back:
-		if on != null: out.equip += J.arr(J.nn(on.get("equips"), on.get("gear"))).size()
+		if on == null: continue
+		out.equip += J.arr(J.nn(on.get("equips"), on.get("gear"))).size()
+		out.merge = maxf(out.merge, on.lvl - 1.0)
 	return out
 
 
@@ -152,8 +157,8 @@ func forget() -> void:
 
 ## Shows the moves again, each when it can be made. Nothing the player has is taken away.
 func replay() -> void:
-	for l in ["draw", "salvage", "sites", "ranged", "affinity", "clock"]: _d().tut.erase(l)
-	for t in ["place", "call", "cast", "trap", "next", "monument", "equip"]: _d().tut["try-" + t] = true
+	for l in ["pad", "begin", "draw", "merge", "ranged", "affinity", "price0", "price1", "price2", "price3", "swap", "shuffle", "clock"]: _d().tut.erase(l)
+	for t in ["place", "cast", "trap", "next", "monument", "equip"]: _d().tut["try-" + t] = true
 	clear()
 
 
@@ -171,7 +176,7 @@ func refresh() -> void:
 		next = _view(step)
 		name_ = step
 		if next.is_empty() and _look_away(): return
-	if free and next.is_empty() and _rest <= 0.0 and not play.drag.on() and not play.crier.busy():
+	if free and next.is_empty() and _rest <= 0.0 and not play.dragging() and not play.crier.busy():
 		for n in STEPS:
 			next = _view(n)
 			name_ = n
@@ -192,7 +197,7 @@ func refresh() -> void:
 
 ## While a card is in the player's hand the step stays, whatever the card.
 func _look_away() -> bool:
-	return play.drag.on() and not view.is_empty()
+	return play.dragging() and not view.is_empty()
 
 
 func _dress() -> void:
@@ -211,36 +216,39 @@ func _view(name_: String) -> Dictionary:
 	var d := _d()
 	var s := _s()
 	if play.castle.visible and name_ != "menu": return {}
-	var clear_ := Lane.field_clear(s)
 	var first: bool = d.sieges == 0.0 and not Dynasty.learned(d, "draw")
 	match name_:
 		"place":
-			if d.tut.get("try-place") or first and s.plays == 0.0: return _drag_to("Turret", "Drag a turret onto a glowing circle")
-		"call":
-			var again: bool = d.tut.get("try-call") and not d.tut.get("try-place")
-			if clear_ and play.hud.view.call.kind in ["go", "boss"] and (again or first and s.wave == 0.0 and s.plays > 0.0):
-				return _point("Tap to call the first wave" if s.wave == 0.0 else "Tap to call the next wave", play.hud.zone("call"), 26.0, true)
+			if s.pads.free == 0.0 and (d.tut.get("try-place") or first and s.plays == 0.0): return _drag_to("Turret", "Drag a turret onto a pad")
+		"pad": if s.pads.free > 0.0 and not Dynasty.learned(d, "pad"): return _pad_to("Your first three pads are free. Drag the white card onto the road")
+		"begin":
+			if not s.begun and s.pads.free == 0.0 and s.plays > 0.0 and not Dynasty.learned(d, "begin"):
+				return _point("Tap here when you are ready", _round(play.field.call_px()), 999.0, true)
 		"draw":
-			if s.wave >= 1.0 and clear_ and not Dynasty.learned(d, "draw"):
-				return _note("Every wave you call gives +%s mana and a new card" % J.s(Num.N.manaPerWave), play.hud.zone("mana"))
+			if s.begun and s.t >= 6.0 and not Dynasty.learned(d, "draw"):
+				return _note("A crystal fills every %s seconds, and a card comes every %s" % [J.s(Num.N.crystalS), J.s(Num.N.cardS)], play.hud.zone("mana"))
 		"more":
 			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"):
 				return _drag_to("Turret", "Build a second turret")
-		"salvage":
-			if Dynasty.learned(d, "draw") and not Dynasty.learned(d, "salvage") and Piles.over_hand(s) > 0.0:
-				if not play.discarding: return _point("Your hand is full. Tap Discard", play.hud.zone("call"), 26.0, true)
-				return _point("Tap a card to discard for mana", Rect2(20, play.hand.position.y + 20, size.x - 40, 400), 40.0, true)
-		"sites":
-			if s.padPicks > 0.0 and not Dynasty.learned(d, "sites"):
-				var best := _middle(Lane.candidates(s).map(func(x): return play.field.px(play.field.site_art(x))))
-				if best != Vector2.INF: return _point("Tap a plus to open a new pad there", _round(best), 999.0, true)
+		"merge":
+			if s.begun and not _empty() and _turrets() >= 2 and not Dynasty.learned(d, "merge"):
+				return _drag_to("Turret", "Drop a building on another: one stays, a level higher", true)
+		"price":
+			if s.begun and d.sieges >= 1.0 and s.pads.free == 0.0 and not Dynasty.learned(d, _price()):
+				return _pad_to("%s. Drag the next pad onto the map" % PadCard.price_words(s).replace("Costs", "The next pad costs"))
+		"swap":
+			if s.begun and d.sieges >= 1.0 and s.swap and s.hand.size() >= 4 and not Dynasty.learned(d, "swap"):
+				return _to_deck("Drop a card you don't need on your deck for a new one, once for each new card")
+		"shuffle":
+			if s.begun and Dynasty.learned(d, "swap") and s.mana >= Pads.SHUFFLE and not Dynasty.learned(d, "shuffle"):
+				return _note("Tap your deck to see all cards, or to shuffle a new hand for %s crystals" % J.s(Pads.SHUFFLE), play.hud.deck_at().grow(14))
 		"cast": if d.tut.get("try-cast"): return _drag_to("Spell", "")
-		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this Trap onto the path. Traps work after a few waves")
+		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this Trap onto the path. Traps work after some seconds")
 		"monument": if d.tut.get("try-monument"): return _drag_to("Monument", "Drag this Monument beside the path. Monuments help your turrets")
 		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret for more power")
 		"next":
 			if d.tut.get("try-next") and not d.tut.get("try-trap"):
-				return _note("The next waves. Orange means your Trap is strong against them", play.hud.zone("next"))
+				return _note("What comes next. Orange means your Trap is strong against it", play.hud.zone("danger"))
 		"ranged":
 			if not Dynasty.learned(d, "ranged"):
 				for e in s.enemies:
@@ -254,11 +262,38 @@ func _view(name_: String) -> Dictionary:
 			var due: Array = d.tut.get("menu", [])
 			if due.is_empty(): return {}
 			var to: Array = MENU[due[0]]
-			if not play.castle.visible: return _hint(to[1], play.hud.zone("menu").grow(-6)) if clear_ else {}
+			if not play.castle.visible: return _hint(to[1], play.hud.zone("menu").grow(-6))
 			var tab: Control = play.castle.tab_button(to[0])
 			if play.castle.tab == to[0] or tab == null: _menu_done()
 			else: return _hint(to[2], tab.get_global_rect())
 	return {}
+
+
+## The lesson of what a pad costs in this realm.
+func _price() -> String:
+	return "price%d" % int(_s().realm)
+
+
+## The pad card to drag, and a good place for it on the road.
+func _pad_to(words: String) -> Dictionary:
+	var s := _s()
+	var field: Field = play.field
+	if not Pads.payable(s) or not Pads.room(s) or play.dragging() and not play.pad.on(): return {}
+	var sites: Array = RealmMap.map_of(s.realm).sites
+	var spots := range(sites.size()).filter(func(i): return sites[i].on and not s.padIds.has(float(i))).map(func(i): return field.px(field.site_art(i)))
+	var at := _middle(spots)
+	if at == Vector2.INF: return {}
+	var card := Rect2(play.pad.global_position + PadCard.AT, PadCard.CARD)
+	return { "words": words, "holes": [[_round(at), 999.0], [card, 24.0]], "pad": Pads.ready(s), "from": card.get_center(), "to": at, "hold": true, "tap": false }
+
+
+## A card of the hand to drop on the deck.
+func _to_deck(words: String) -> Dictionary:
+	var shown: Dictionary = play.hand.cards[-1]
+	var card: Rect2 = play.hand.rect(shown.uid)
+	var deck: Rect2 = play.hud.deck_at().grow(14)
+	return { "words": words, "holes": [[deck, 24.0], [card, 24.0]], "card": shown.uid, "face": shown, "from": card.get_center(), "to": deck.get_center(),
+		"hold": true, "tap": false }
 
 
 func _menu_done() -> void:
@@ -283,8 +318,8 @@ func _hint(words: String, r: Rect2) -> Dictionary:
 	return _point(words, r)
 
 
-## A card of this type to drag, and where to. Nothing when the hand has none that can be played now.
-func _drag_to(kind: String, words: String) -> Dictionary:
+## A card of this type to drag, and where to: an empty pad, or another building (`onto`). Nothing when the hand has none that can be played now.
+func _drag_to(kind: String, words: String, onto := false) -> Dictionary:
 	var s := _s()
 	var field: Field = play.field
 	var cards: Array = play.hand.cards.duplicate()
@@ -303,7 +338,7 @@ func _drag_to(kind: String, words: String) -> Dictionary:
 			at = field.px(field.foes.place_of(foes[int(foes.size() / 2.0)]))
 			say = "Drag this spell onto the enemies" if aim != "map" else "Drag this spell onto the map to cast"
 		else:
-			var pads: Array = _empty() if kind != "Equip" else range(s.slots.size()).filter(func(i): return s.slots[i] != null)
+			var pads: Array = _empty() if kind != "Equip" and not onto else range(s.slots.size()).filter(func(i): return s.slots[i] != null)
 			if kind in ["Trap", "Monument"]: pads = pads.filter(func(i): return Lane.fits(s, c.name, i))
 			at = _middle(pads.map(func(i): return field.pad_px(i)))
 		if at == Vector2.INF: continue
@@ -346,7 +381,7 @@ func _process(dt: float) -> void:
 		play.write()
 		return refresh()
 	modulate.a = minf(1.0, _age * 5.0)
-	var dragging: bool = play.drag.on()
+	var dragging: bool = play.dragging()
 	var holes := _holes()
 	_shade.visible = view.hold
 	if view.hold:
@@ -375,13 +410,16 @@ func _process(dt: float) -> void:
 
 ## What stays bright: without the card's place in the hand once the card has left it.
 func _holes() -> Array:
-	return view.holes.slice(0, 1) if view.has("card") and play.drag.on() else view.holes
+	return view.holes.slice(0, 1) if view.has("from") and play.dragging() else view.holes
 
 
 ## The finger takes the card to its place, or presses what is to be pressed.
 func _show_move(dragging: bool) -> void:
-	var moves := view.has("card")
-	_ghost.visible = moves and not dragging and not Prefs.v.calm
+	var moves := view.has("from")
+	var white := view.has("pad")
+	var ghost: Control = _white if white else _ghost as Control
+	_ghost.visible = moves and not white and not dragging and not Prefs.v.calm
+	_white.visible = moves and white and not dragging and not Prefs.v.calm
 	_finger.visible = not dragging and not view.tap and view.hold
 	if not _finger.visible: return
 	var t := fmod(_age, LOOP) / LOOP
@@ -389,13 +427,14 @@ func _show_move(dragging: bool) -> void:
 	var at: Vector2 = view.holes[0][0].get_center()
 	var down := 0.0
 	if moves:
-		_ghost.show_card(view.face)
+		if white: _white.queue_redraw()
+		else: _ghost.show_card(view.face)
 		var go := smoothstep(0.2, 0.68, t)
 		at = (view.from as Vector2).lerp(view.to, go) + Vector2(sin(go * PI) * 60.0, 0)
 		down = smoothstep(0.1, 0.18, t) * (1.0 - smoothstep(0.72, 0.8, t))
-		_ghost.position = at - _ghost.size * 0.5 - Vector2(0, 40.0 * down)
-		_ghost.scale = Vector2.ONE * lerpf(1.0, 0.75, go)
-		_ghost.modulate.a = 0.85 * down
+		ghost.position = at - ghost.size * 0.5 - Vector2(0, 40.0 * down)
+		ghost.scale = Vector2.ONE * lerpf(1.0, 0.75, go)
+		ghost.modulate.a = 0.85 * down
 		_finger.modulate.a = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.86, 0.98, t))
 	else:
 		down = 0.5 - 0.5 * cos(_age * 5.0)

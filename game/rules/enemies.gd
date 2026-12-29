@@ -303,8 +303,9 @@ static func _through(s: Dictionary, e: Dictionary) -> void:
 	e.dead = true
 	e.hp = 0.0
 	Ledger.note(s.led, "through")
-	Hurt.hit_fort(s, s.fort.max * part * Frost.might(s, e) / maxf(0.01, e.atk) * s.eff.fortTaken)
-	s.fx.append({ "e": "through", "id": e.id, "boss": J.t(e.get("boss")) })
+	var hurt: float = s.fort.max * part * Frost.might(s, e) / maxf(0.01, e.atk) * s.eff.fortTaken
+	Hurt.hit_fort(s, hurt)
+	s.fx.append({ "e": "through", "id": e.id, "dmg": hurt, "path": J.nn(e.get("path"), 0.0), "boss": J.t(e.get("boss")) })
 
 
 static func _haste(s: Dictionary, road: Dictionary, e: Dictionary) -> float:

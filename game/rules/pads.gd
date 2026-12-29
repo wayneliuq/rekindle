@@ -12,15 +12,15 @@ const HIGH := 1.2  ## times the range on High Ground
 const KILN := 4.0  ## growth that a building on a Kiln starts with
 const VEIN := 0.5  ## Affinity with every card that comes
 
-## Every pad card: its name, its sign, and what it does.
+## Every pad card: its name, and what it gives, on the card and in full.
 const KIND := {
-	"plain": { "name": "Pad", "icon": "pad", "say": "A place for one building." },
-	"found": { "name": "Foundation", "icon": "level", "say": "What you build here starts one stronger." },
-	"high": { "name": "High Ground", "icon": "range", "say": "+20% range for what stands here." },
-	"spring": { "name": "Spring", "icon": "mana", "say": "Room for 1 more mana crystal." },
-	"kiln": { "name": "Kiln", "icon": "growth", "say": "What you build here starts with 4 Growth." },
-	"root": { "name": "Rootbed", "icon": "growth", "say": "What stands here Grows." },
-	"vein": { "name": "Vein", "icon": "affinity", "say": "+1 Affinity with every 2nd card you get while something stands here." } }
+	"plain": { "name": "Pad", "gives": "No bonus", "say": "A place for one building." },
+	"found": { "name": "Foundation", "gives": "+1 level", "say": "What you build here starts one level higher." },
+	"high": { "name": "High Ground", "gives": "+20% range", "say": "+20% range for what stands here." },
+	"spring": { "name": "Spring", "gives": "Room for\n+1 crystal", "say": "Room for 1 more mana crystal." },
+	"kiln": { "name": "Kiln", "gives": "4 Growth\nat once", "say": "What you build here starts with 4 Growth." },
+	"root": { "name": "Rootbed", "gives": "Buildings\ngrow here", "say": "What stands here Grows." },
+	"vein": { "name": "Vein", "gives": "+1 Affinity,\n2 cards", "say": "+1 Affinity with every 2nd card you get while something stands here." } }
 const DECK := [["plain", "found", "high", "spring"], ["plain", "found", "high", "kiln"], ["plain", "found", "high", "root"],
 	["plain", "found", "high", "vein"]]
 
@@ -144,6 +144,7 @@ static func shuffle(s: Dictionary) -> bool:
 	s.pads.unused = Piles.shuffle(s, s.pads.unused + s.pads.used)
 	s.pads.used = []
 	if ready(s) == was: s.pads.unused.insert(0, s.pads.unused.pop_back())
+	Ledger.note(s.led, "shuffle")
 	s.fx.append({ "e": "padshuffle" })
 	return true
 

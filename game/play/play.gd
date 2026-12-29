@@ -7,9 +7,18 @@ const TUNE := ["coast", "glass", "hedge", "fells"]  ## each realm's music
 var d: Dictionary
 var s: Dictionary
 var ended := {}
-var speed := 1
-var paused := false
-var discarding := false
+const SLOW := 0.22  ## the speed while a card comes, and while one is under the finger
+const MOMENT := 1.1  ## seconds for which a new card slows everything down
+
+var speed := 1.0:  ## times as fast as the clock on the wall; 0 is a pause
+	set(v):
+		if v > 0.0: _went = v
+		speed = v
+var paused: bool:
+	get: return speed == 0.0
+	set(v): speed = 0.0 if v else _went
+var _went := 1.0  ## the speed before the pause
+var _moment := 0.0  ## seconds the slow moment still lasts
 var _rate := 1.0
 var _acc := 0.0
 var _hud_t := 0.0
@@ -33,7 +42,8 @@ var castle := Castle.new()
 var tip := Sheet.new()
 var hero := HeroPanel.new()  ## the hero who is selected
 var drag := CardDrag.new()
-var _soon := 0.0  ## seconds for which a tap on the wave button still waits for the boss to fall
+var pad := PadCard.new()  ## the next pad, beside the hand
+var dusk := TextureRect.new()  ## what the slow moment lays over the edges of the map
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
 var tester := Tester.new()  ## test builds only
@@ -51,16 +61,18 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Look.INK)
 	crier.play = self
 	drag.play = self
+	pad.play = self
 	castle.play = self
 	guide.play = self
 	tester.play = self
-	for n in [field, hud, hand, hero, crier, guide, moves, drag.ghost, sheet, castle, tip, tester]: add_child(n)
+	for n in [field, dusk, hud, pad, hand, hero, crier, guide, moves, drag.ghost, sheet, castle, tip, tester]: add_child(n)
 	for n in [field, hud, moves, crier]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_make_dusk()
 	moves.hud = hud
 	field.boss_fell.connect(hud.sparks.bind(14))
 	hud.field = field
 	moves.hand = hand
-	hand.deck = hud.counter.bind("deck")
+	hand.deck = hud.deck_at
 	moves.field = field
 	moves.z_index = 45
 	sheet.z_index = 60
@@ -101,10 +113,14 @@ func _load() -> void:
 
 func _fit() -> void:
 	field.place(112.0, hud.dock_y(), 168.0)
-	hand.position = Vector2(0, size.y - 440.0)
-	hand.size = Vector2(size.x, 440)
-	hero.position = Vector2(24, size.y - 440.0)
-	hero.size = Vector2(size.x - 48, 400)
+	var y := hud.dock_y() + Hud.HAND
+	dusk.size = Vector2(size.x, hud.dock_y())
+	pad.position = Vector2(0, y)
+	pad.size = Vector2(300, 390)
+	hand.position = Vector2(300, y)
+	hand.size = Vector2(size.x - 300.0, 390)
+	hero.position = Vector2(24, y - 14.0)
+	hero.size = Vector2(size.x - 48, 390)
 	crier.banner.position = Vector2(130, field.top + 560.0)
 	crier.banner.size = Vector2(size.x - 260.0, 260)
 
@@ -163,9 +179,10 @@ func take_cloud() -> void:
 func start_siege(resume := false, omen := "", ask := true) -> void:
 	ended = {}
 	drag.cancel()
+	pad.cancel()
 	_ask = {}
 	crier.hush()
-	discarding = false
+	_moment = 0.0
 	var saved = J.load_text(Dynasty.SIEGE_KEY) if resume else null
 	var old = SiegeSave.read(saved) if saved else null
 	if old and not Dynasty.was_paid(d, old):
@@ -274,6 +291,7 @@ func finish_siege(moved := false) -> void:
 	Cloud.played()
 	_to_cloud()
 	paused = false
+	pad.cancel()
 	crier.hush()
 	Sound.play("learn" if moved else "fallen")
 	await get_tree().create_timer(0.3 if moved else 1.1).timeout
@@ -337,6 +355,7 @@ func _curtain() -> void:
 	field.visible = open
 	hud.visible = open
 	hand.visible = open and not field.chosen
+	pad.visible = hand.visible
 	if open: _hud_t = 1.0  # the counters tell at once what changed meanwhile
 
 
@@ -370,17 +389,49 @@ func _ask_most_urgent() -> void:
 
 
 func _can_ask() -> bool:
-	return not covered() and ended.is_empty() and not drag.on()
+	return not covered() and ended.is_empty() and not dragging()
 
 
 # ---------------- time ----------------
 func held() -> bool:
-	return paused or discarding or covered() or guide.holds() or not ended.is_empty()
+	return paused or covered() or guide.holds() or not ended.is_empty()
+
+
+## Is a card or a pad under the finger?
+func dragging() -> bool:
+	return drag.on() or pad.on()
+
+
+## Everything slows down while something is under the finger, and for a moment when a card comes.
+func slow() -> bool:
+	return not held() and s.begun and (_moment > 0.0 or dragging())
+
+
+func _make_dusk() -> void:
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color("1a4a5000"))
+	g.gradient.set_color(1, Color("0a2c34e0"))
+	g.gradient.set_offset(0, 0.45)
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.05, 0.95)
+	dusk.texture = g
+	dusk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dusk.mouse_filter = MOUSE_FILTER_IGNORE
+	dusk.modulate.a = 0.0
 
 
 func _eat(ev: Dictionary) -> void:
+	match ev.e:
+		"drew":
+			_moment = MOMENT / maxf(1.0, sqrt(speed))
+			moves.show_draw(ev.uid, _moment)
+			_hud_t = 1.0
+		"danger":
+			Cloud.played()
+			_check_deeds()
 	field.eat(ev)
-	if ev.e == "cleared": Cloud.played()
 	crier.eat(ev)
 
 
@@ -389,15 +440,14 @@ func _process(real: float) -> void:
 	Foil.tick(real)
 	_curtain()
 	drag.tick(real)
-	if _soon > 0.0:  # tapped a blink before the boss fell
-		_soon -= real
-		if not covered() and not Lane.boss_alive(s): _call()
-	var slow := drag.on()
-	if slow: _rate = minf(_rate, 1.0)
-	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
-	if discarding and Piles.over_hand(s) == 0.0: discarding = false  # a spoil can take the card that was too many
+	var slows := slow()
+	if not held(): _moment = maxf(0.0, _moment - real)
+	if slows: _rate = minf(_rate, 1.0)
+	_rate += ((minf(SLOW, speed) if slows else speed) - _rate) * minf(1.0, real * (14.0 if slows else 5.0))
+	dusk.modulate.a = move_toward(dusk.modulate.a, 1.0 if slows else 0.0, real * 4.0)
 	var run := not held()
 	field.running = run
+	field.hush = crier.busy()
 	if run:
 		_acc = minf(_acc + real * _rate, 0.8)
 		while _acc >= Num.N.tick:
@@ -407,7 +457,7 @@ func _process(real: float) -> void:
 	var events: Array = s.fx.duplicate()
 	s.fx.clear()
 	for ev in events:
-		if ev.e == "cleared" and field.foes.dying(): _after.append(ev)
+		if ev.e == "bossdown" and field.foes.dying(): _after.append(ev)
 		else: _eat(ev)
 	if s.over and not ended: finish_siege()
 	field.tick(real * _rate if run else 0.0, real)
@@ -472,7 +522,7 @@ func check_research() -> void:
 	Dynasty.save_dynasty(d)
 
 
-## Deeds and missions reached in this siege, looked at whenever a wave is called.
+## Deeds and missions reached in this siege, looked at whenever Danger rises.
 func _check_deeds() -> void:
 	for k in Deeds.check_deeds(d, s):
 		var key: Dictionary = Deeds.parse_key(k)
@@ -484,32 +534,15 @@ func _check_deeds() -> void:
 
 # ---------------- what is on screen ----------------
 func refresh() -> void:
-	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed, "paused": paused,
-		"call": _call_view(), "waits": Castle.anything_waits(d) }
+	hud.view = { "over": not ended.is_empty(), "place": place if ended else [Dynasty.castle_name(d), d.year], "speed": speed,
+		"swap": drag.on() and s.swap, "waits": Castle.anything_waits(d) }
 	hud.refresh()
 	if not covered():  # what changes behind a page is seen once that closes
-		moves.deal(s, Hand.faces(s, discarding))
-	if field.chosen and (ended or discarding): _pick_hero(false)
+		moves.deal(s, Hand.faces(s))
+	if field.chosen and ended: _pick_hero(false)
 	elif field.chosen: hero.show_hero(s)
 	_ask_next()
 	guide.refresh()
-
-
-func _call_view() -> Dictionary:
-	var boss := Lane.boss_alive(s)
-	var out := { "kind": "go", "pulse": Lane.field_clear(s) and not s.over, "big": "", "early": false }
-	if ended or s.over: return { "kind": "off", "early": false, "pulse": false, "big": "Fallen" }
-	if boss: return { "kind": "off", "early": false, "pulse": false, "big": "Boss!", "soon": true }
-	var over := Piles.over_hand(s)
-	if over > 0.0: return { "kind": "discard", "early": false, "pulse": false,
-		"big": ("Tap %s" % Parts.plural(over, "card") if discarding else "Discard " + J.s(over)) }
-	out.early = s.wave > 0.0 and not Lane.field_clear(s)
-	var w: float = s.wave + 1.0
-	if fmod(w, 10.0) == 0.0:
-		out.kind = "boss"
-		out.big = Lane.boss_at(s.realm, w).name
-	else: out.big = "Wave " + J.s(w)
-	return out
 
 
 # ---------------- the tutorial ----------------
@@ -533,22 +566,20 @@ func skip_lessons() -> void:
 # ---------------- touches ----------------
 func _on_hud(what: String) -> void:
 	var arg := what.get_slice(":", 1)
-	if what != "call": Sound.play("tap")
+	Sound.play("tap")
 	match what.get_slice(":", 0):
-		"call": _call()
-		"speed": speed = { 1: 2, 2: 4, 4: 1 }[speed]
+		"speed": speed = Hud.SPEEDS[int(arg)]
 		"auto":
 			d.autoplay = not d.autoplay
 			s.autoplay = d.autoplay
 			flash("Autoplay on" if d.autoplay else "Autoplay off",
 				"Plays a card every %d seconds" % roundi(Num.N.autoplayEvery / s.eff.autoRate) if d.autoplay else "")
-		"pause": paused = not paused
 		"menu": castle.open()
 		"missions": castle.open("book:missions")
 		"bonus": _show_bonus()
 		"dare":
 			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off",
-				"Next wave, enemies have double health and one trait. Clear that wave to choose a spoil." if s.sp.dareOn else "")
+				"The next enemies have double health and one trait. Beat them all to choose a spoil." if s.sp.dareOn else "")
 			else: CounterPage.show(self, what)
 		"flask": CounterPage.flask(self, int(arg))
 		"aff":
@@ -588,16 +619,19 @@ func keyword(word: Variant) -> void:
 
 func _on_map(at: Vector2) -> void:
 	if ended or _on_hero(at): return
-	var site := field.site_near(at)
-	if site >= 0:
-		var i := Lane.open_pad(s, site)
-		if i >= 0.0:
-			flash("Pad opened", "On the path: for turrets and Traps" if Lane.on_path(s, i) else "Beside the path: for turrets and Monuments")
-			save()
-		return
-	var pad := field.pad_near(at)
+	if field.on_call(at): return _begin()
+	var i := field.pad_near(at)
 	field.picked = -1
-	if pad >= 0 and (s.slots[pad] != null or s.back[pad] != null): _show_pad(pad)
+	if i >= 0 and (s.slots[i] != null or s.back[i] != null): _show_pad(i)
+	elif i >= 0: flash(Pads.KIND[Pads.kind(s, i)].name, Pads.KIND[Pads.kind(s, i)].say)
+
+
+## The next pad goes onto the map. `with`: the cards or the building that pay for it.
+func put_pad(site: float, with := {}) -> void:
+	if Pads.place(s, site, with) >= 0.0:
+		Prefs.buzz(15)
+		save()
+	refresh()
 
 
 ## Selects the hero, or sends the selected one to a place on the road.
@@ -620,6 +654,7 @@ func _pick_hero(on: bool) -> void:
 	field.chosen = on
 	field.picked = -1
 	hand.visible = field.visible and not on
+	pad.visible = hand.visible
 	if on: Dynasty.learn(d, "hero")
 	hero.show_hero(s if on else {})
 	if on: Sound.play("tap")
@@ -629,35 +664,22 @@ func _explain_power(name_: String) -> void:
 	CounterPage.power(self, name_)
 
 
-func _call() -> void:
-	if ended: return
-	_soon = 0.0
-	if Lane.boss_alive(s):
-		_soon = 0.3
-		return
-	if Piles.over_hand(s) > 0.0:
-		discarding = not discarding
-		Sound.play("tap")
-		return
-	if Waves.call_wave(s):
-		if s.hero.on and Dynasty.learn(d, "hero"): flash("Tap " + _hero().name, "Then tap the road to choose where to fight")
-		_check_deeds()
-		Prefs.buzz(20)
-		Sound.play("wave")
-		field.effects.horn()
-		save()
+## The player calls the siege: from now on enemies come, and the clocks run.
+func _begin() -> void:
+	if not Flow.begin(s): return
+	if s.hero.on and Dynasty.learn(d, "hero"): flash("Tap " + _hero().name, "Then tap the road to choose where to fight")
+	else: flash("Here they come", "", Look.GOLD)
+	_check_deeds()
+	Prefs.buzz(20)
+	Sound.play("wave")
+	field.effects.horn()
+	save()
+	refresh()
 
 
 func _on_card(uid: float) -> void:
 	var i := _index(uid)
 	if i < 0 or ended: return
-	if discarding:
-		Sound.play("discard")
-		if CardPlay.salvage(s, i) and Piles.over_hand(s) == 0.0:
-			discarding = false
-			_call()
-		refresh()
-		return
 	_show_card(s.hand[i].name, uid, hand.cards.map(func(c): return c.uid))
 
 

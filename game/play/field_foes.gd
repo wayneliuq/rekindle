@@ -221,15 +221,13 @@ func _splash_at(at: Vector2, n: int) -> void:
 		randf_range(0.25, 0.45), randf_range(0.7, 1.5), 240.0, 2.0)
 
 
-## Boss pictures load two waves ahead and go when the boss is gone.
+## Boss pictures load a little before the boss comes and go when it is gone.
 func _bosses() -> void:
 	var keep := []
 	for m in seen.values(): if m.has("kill") and Lane.big(m.e): keep.append(Lane.big(m.e))
-	var w: float = ceilf(s.wave / 10.0) * 10.0
-	if w > 0.0 and w - s.wave <= 2.0: keep.append(Lane.boss_at(s.realm, w).name)
+	if s.bossAt - s.danger <= 2.0 or Omens.strolls(s): keep.append(Lane.boss_at(s.realm, s.bossAt).name)
 	for e in s.enemies:
 		if Lane.big(e) and not e.dead: keep.append(Lane.big(e))
-	for p in J.arr(s.get("plans")): if Omens.strolls(s, p.w) and p.w - s.wave <= 2.0: keep.append(Lane.boss_at(s.realm, p.w + Omens.EARLY).name)
 	for name in keep.duplicate(): keep.append_array([name + " II", name + " III"])
 	if keep == _boss_art: return
 	_boss_art = keep

@@ -1,13 +1,12 @@
 class_name ComingPage
 ## The pages behind the tiles on the castle wall: one effect with its time and its text, or all that is coming. `play` is play.gd.
 
-const TITLES := { Coming.SECONDS: "In seconds", Coming.WAVE: "With a wave", Coming.WHEN: "When something happens" }
+const TITLES := { Coming.SECONDS: "By the clock", Coming.WHEN: "When something happens" }
 
 
 static func tap(play: Control, tile: Dictionary) -> void:
 	if tile.is_empty(): return
 	if tile.has("more"): return list(play, "Coming up", play.hud.row.all)
-	if tile.list.size() > 1: return list(play, "With the next wave", tile.list)
 	one(play, tile.list[0])
 
 
@@ -68,15 +67,12 @@ static func _stands(s: Dictionary, e: Dictionary) -> bool:
 
 ## When it comes: "In 7s, every 12s".
 static func time(e: Dictionary) -> String:
-	if e.has("ends"): return "%ds left" % ceili(e.left) if e.kind == Coming.SECONDS else Parts.plural(e.left, "wave") + " left"
+	if e.has("ends"): return Words.time(e.left) + " left"
 	match e.kind:
 		Coming.SECONDS:
 			if e.get("still"): return Coming.STILL[e.still]
-			return "In %ds" % maxi(1, ceili(e.left)) + ("" if e.has("once") else ", every %ss" % J.s(snappedf(e.every, 0.1)))
-		Coming.WAVE:
-			var when := "With the next wave" if e.left <= 1.0 else "In %s waves" % J.s(e.left)
-			return when if e.has("once") or e.every <= 1.0 else when + ", every %s waves" % J.s(e.every)
-	if e.has("used"): return "Ready again with the next wave"
+			return "In " + Words.time(maxf(1.0, e.left)) + ("" if e.has("once") else ", every %ss" % J.s(snappedf(e.every, 0.1)))
+	if e.has("used"): return "Ready again in up to 20s"
 	return "Ready" if not e.has("count") or e.count <= 1.0 else "%s to go" % J.s(e.count)
 
 

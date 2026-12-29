@@ -267,6 +267,7 @@ static func _kill_notes(s: Dictionary, e: Dictionary) -> void:
 	if s.sp.spoilWave != e.wave and last:
 		s.sp.spoilWave = e.wave
 		s.sp.won.append(["boss", e.wave, e.boss])
+		s.fx.append({ "e": "bossdown", "name": e.boss })
 	Ledger.note(s.led, "b")
 	Ledger.note(s.led, "b:" + e.boss)
 	if Lane.REALM_BOSS.has(e.boss) and not s.led.get("f:ko"): Ledger.note(s.led, "flaw:" + e.boss)

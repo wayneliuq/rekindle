@@ -104,13 +104,13 @@ const SHARED := ["eff", "effBase", "sk", "rs", "ranks", "hero", "queue", "plan",
 
 ## The siege as it would be with this card built on pad `pad` (one past the last is a pad off the map), and nobody on the road: the one
 ## gateway for the numbers of what does not stand yet.
-static func after(s: Dictionary, name: String, pad: float) -> Dictionary:
+static func after(s: Dictionary, name: String, pad: float, keep := false) -> Dictionary:
 	var out := s.merged({ "enemies": [], "fx": [], "led": {}, "r": Rng.new(s.r.start, s.r.state()) }, true)
 	for k in out: if (out[k] is Dictionary or out[k] is Array) and k not in SHARED: out[k] = out[k].duplicate(k not in ["deck", "hand", "discard"])
 	if pad >= out.slots.size():
 		out.slots.append(null)
 		out.back.append(null)
-	CardPlay.build(out, probe(s, name), Fx.of(s, name), pad, 0.0)
+	CardPlay.build(out, probe(s, name), Fx.of(s, name), pad, 0.0, keep)
 	return out
 
 
@@ -120,28 +120,29 @@ static func card_numbers(s: Dictionary, name: String):
 	return pad_numbers(after(s, name, s.slots.size()), s.slots.size()) if Fx.of(s, name).get("k") in ["turret", "fort"] else null
 
 
-## Dragging a card onto a built pad: the pad's number now and after the drop, each in its own unit (DPS for a tower, seconds left
-## for a fort).
-static func drop_preview(s: Dictionary, pad: float, name: String):
+## Dragging a card onto a built pad: the pad's number now and after the drop, each in its own unit (damage a second for a turret,
+## damage for a Trap). `keep`: what stands there stays.
+static func drop_preview(s: Dictionary, pad: float, name: String, keep := false):
 	var t = J.at(s.slots, pad)
 	var f = J.at(s.back, pad)
 	var fx := Fx.of(s, name)
 	if fx.is_empty() or (t == null and f == null) or (fx.k == "equip" and Omens.on(s, "smith")):
 		return null
-	if (fx.k != "turret" and fx.k != "fort" and not (t != null and fx.k == "equip")) or not Lane.fits(s, name, pad):
+	if fx.k != "turret" and fx.k != "fort" and not (t != null and fx.k == "equip"):
 		return null  # as play() refuses
+	keep = CardPlay.stays(s, name, pad, { "keep": keep })
 	var now: Dictionary = pad_numbers(s, pad)
-	var then: Dictionary = pad_numbers(after(s, name, pad), pad)
+	var then: Dictionary = pad_numbers(after(s, name, pad, keep), pad)
 	return { "now": _head(now), "nowIn": _unit(now), "after": _head(then), "afterIn": _unit(then),
-		"replace": fx.k != "equip" and not Evo.same(t if t != null else f, name) }
+		"replace": fx.k != "equip" and not keep }
 
 
 static func _head(n: Dictionary) -> float:
-	return n.dps if n.k == "turret" else ceilf(n.left)
+	return n.dps if n.k == "turret" else n.dmg
 
 
 static func _unit(n: Dictionary) -> String:
-	return "dps" if n.k == "turret" else "secs"
+	return "dps" if n.k == "turret" else "dmg"
 
 
 ## A spell's damage per enemy hit, as it would land now (its own power, spell power, research, level, Affinity).

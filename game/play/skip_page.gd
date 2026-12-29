@@ -1,5 +1,5 @@
 class_name SkipPage
-## The pages of a castle that may skip waves: where to start, which relics become one, which card is imbued. `play` is play.gd.
+## The pages of a castle that may start at a higher Danger: where to start, which relics become one, which card is imbued. `play` is play.gd.
 
 const STEPS := [[5.0, "1 power"], [15.0, "Fuse 2"], [35.0, "2 powers"], [60.0, "Fuse 3"], [80.0, "3 powers"]]
 
@@ -11,13 +11,13 @@ static func start(play: Control) -> void:
 	var sheet: Sheet = play.sheet
 	sheet.page(false)
 	sheet.head("Where do you start?")
-	sheet.say("Skip to wave %s and get" % J.s(to), 40)
+	sheet.say("Start at Danger %s and get" % J.s(to), 40)
 	var many := Imbue.relics(s, to)
 	var gets := [["up to %s×" % J.s(Imbue.strength(to)), "a card", "temper"]] if Imbue.is_open(s) else []
 	if many: gets.push_front([str(many), "relic" if many == 1 else "relics to fuse", "spoils"])
 	sheet.totals(gets + [[J.s(HeadStart.ahead_mana(to)), "mana", "mana"], [J.s(HeadStart.ahead_draws(to)), "new cards", "cards"]])
 	if gets: sheet.add(_steps(to))
-	sheet.row([Look.button("Wave 1", play._start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), play._start_at.bind(to), true)])
+	sheet.row([Look.button("Danger 1", play._start_at.bind(1.0)), Look.button("Danger %s" % J.s(to), play._start_at.bind(to), true)])
 
 
 ## What a longer skip adds, as stops on a line.
