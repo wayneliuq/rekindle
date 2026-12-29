@@ -18,7 +18,7 @@ const OFFER_FRESH := 2.0  ## how many of them are cards the player doesn't own
 const BUY_OWNED := { "Common": 60.0, "Uncommon": 150.0, "Rare": 400.0 }
 const BUY_NEW := { "Common": 120.0, "Uncommon": 300.0, "Rare": 800.0 }
 # ---------------- the rest ----------------
-const DECK_SIZE := 30.0
+const DECK_SIZE := 40.0
 const HERO_PRICE := 3000.0  ## a hero with one of each of their cards
 const SET_PRICE := 500.0  ## one more of each
 const RESPEC_PRICE := 500.0  ## doubles with each one that was paid
@@ -65,6 +65,8 @@ static func new_meta() -> Dictionary:
 		"wonPacks": 0.0,
 		"rarePacks": 0.0,
 		"deck": Cards.STARTER_DECK.duplicate(),
+		"deckOf": DECK_SIZE,
+		"grew": 0.0,
 		"decks": [],
 		"deckAt": 0.0,
 		"deckGo": 0.0,

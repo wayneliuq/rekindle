@@ -4,8 +4,8 @@ class_name Combos
 ## new card takes part by itself.
 
 const STATUS := { "Soak": "Soaked", "Drag": "Dragged", "Burn": "Burning", "Thorns": "Thorned", "Chill": "frozen" }  ## what cards put on enemies, and an enemy that has some
-const SHAPE := { "Turret": 11, "Spell": 12, "Equip": 3, "Trap": 3, "Monument": 1 }  ## the kinds of cards in 30
-const CURVE := [2, 6, 10, 9, 2, 1]  ## how many of the 30 cost 0, 1, 2, 3, 4, and more
+const SHAPE := { "Turret": 14, "Spell": 16, "Equip": 4, "Trap": 4, "Monument": 2 }  ## the kinds of cards in 40
+const CURVE := [3, 8, 13, 12, 3, 1]  ## how many of the 40 cost 0, 1, 2, 3, 4, and more
 
 static var _traits := {}
 static var _bits := {}
@@ -95,7 +95,7 @@ static func partners(name: String, among: Array) -> Array:
 	return among.filter(func(n): return n != name and pair(name, n) > 0)
 
 
-## Fills `deck` up to 30 from what is free: `free` says how many more copies there are of each card. Returns the whole deck and the
+## Fills `deck` up to 40 from what is free: `free` says how many more copies there are of each card. Returns the whole deck and the
 ## element chosen: the one most cards in it have, or with only Neutral ones, the one with the most combos and the most cards.
 static func fill(deck: Array, free: Dictionary, full := int(Meta.DECK_SIZE)) -> Dictionary:
 	var have := {}

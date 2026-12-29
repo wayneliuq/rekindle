@@ -374,6 +374,7 @@ func _ask_next() -> void:
 ## another.
 func _ask_most_urgent() -> void:
 	if Cloud.on and Cloud.waiting: return BackPage.cloud(self)
+	if d.meta.grew and d.sieges > 0.0: return BackPage.changed(self)
 	if d.away: return BackPage.away(self)
 	if _evolving >= 0:
 		PadPage.evolve(self, _evolving)
@@ -447,7 +448,7 @@ func _process(real: float) -> void:
 	dusk.modulate.a = move_toward(dusk.modulate.a, 1.0 if slows else 0.0, real * 4.0)
 	var run := not held()
 	field.running = run
-	field.hush = crier.busy()
+	field.hush = crier.busy() or crier.banner.modulate.a > 0.05
 	if run:
 		_acc = minf(_acc + real * _rate, 0.8)
 		while _acc >= Num.N.tick:
@@ -731,6 +732,12 @@ func take_down(i: int) -> void:
 	sheet.close()
 	if Board.take_down(s, i): save()
 	refresh()
+
+
+func seen_change() -> void:
+	d.meta.grew = 0.0
+	sheet.close()
+	write()
 
 
 func _start_at(wave: float) -> void:

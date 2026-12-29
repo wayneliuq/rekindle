@@ -381,6 +381,7 @@ static func load_dynasty(text: Variant = null) -> Dictionary:
 	out.erase("decrees")
 	boss_packs(out)  # saves from before realm bosses gave packs
 	gate(out)
+	if not (d.get("meta") is Dictionary and d.meta.get("deckOf") == Meta.DECK_SIZE): Decks.grow(out)
 	Decks.restore(out)
 	return out
 

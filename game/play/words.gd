@@ -11,7 +11,7 @@ const PERKS := {
 	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
 	"Earth": { "name": "Earth Surge", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 ## What spending water Affinity gives.
-const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 4 seconds" }
+const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 6 seconds" }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.

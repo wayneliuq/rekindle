@@ -4,7 +4,7 @@ class_name Cards
 
 const REALMS := ["vaelbrine", "vulkrave", "thornmarch", "coldharrow"]  ## in order; a card's collection is the realm it comes with
 const AFF_ELEMENTS := ["Water", "Fire", "Earth"]  ## the elements whose cards build Affinity
-const STARTER_COPIES := { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Lock Keeper": 1.0, "Floodgate": 1.0, "Stone Wall": 1.0,
+const STARTER_COPIES := { "Spray Tower": 3.0, "Water Cannon": 3.0, "Tide Lens": 3.0, "Floodgate": 1.0,
 	"Iron Sights": 1.0, "Tidewash": 1.0, "Undertow": 1.0, "Rain of Arrows": 1.0 }  ## of all other starter cards the starter deck has two
 
 static var CARDS: Array  ## every card of the game, as in data/cards.json

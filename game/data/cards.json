@@ -410,6 +410,7 @@
   "type": "Turret",
   "cost": 3,
   "rarity": "Common",
+  "starter": true,
   "stats": "24 dmg × 1/s = 24 DPS",
   "text": "Shots Pierce 3.",
   "lore": "The masons swear they built it for whales. The whales stopped coming in 982, and so did the questions.",
@@ -584,6 +585,7 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
+  "starter": true,
   "text": "Turrets and Traps in range deal +200% damage. Enemies in range lose Swift.",
   "lore": "One link in the beacon chain, the only road left between holds. If it goes dark, the next hold assumes the worst.",
   "ranks": [
@@ -1818,6 +1820,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
+  "starter": true,
   "text": "For 20s, enemies walk in with Soak 2 and Drag 2.",
   "lore": "Twice a month the road floods to the knee. The holds plan funerals around it.",
   "ranks": [
@@ -2184,6 +2187,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
+  "starter": true,
   "shared": true,
   "text": "Every enemy gets Drag 3 and 1 stack of your element's status (Soak, Burn or Thorns). Cast for free from your hand when a boss or an elite appears, or 6 enemies are on the map, once every 20s.",
   "lore": "A tonne of iron on a rope. It has only two settings.",
