@@ -38,7 +38,7 @@ static func boot() -> void:
 		"few": 4.0,
 		"warnS": 30.0,  # the seconds a boss is announced ahead
 		"bigS": 40.0,  # seconds from the end of an elite or a boss to the next one
-		"riseS": [12.0, 6.5, 11.0, 13.0],  # seconds until enemies are a Danger stronger, in each realm
+		"riseS": [12.0, 6.5, 11.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
 		"fewMost": 12.0,
 		"pullS": 0.5,
 		"surgeEvery": 3.0,
