@@ -261,8 +261,18 @@ def short(files):
 		if f.folder != "tests": yield from ((f, n, "%s has %d lines" % (name, size)) for name, n, size in f.functions() if size > MOST_LINES)
 
 
+def astray(page):
+	"""the files and the checks (`file.gd: function` in game/tests) that a page names and that aren't there"""
+	out = [path for path in re.findall(r"`((?:game|tools|docs)/[\w./-]+)`", page) if not (ROOT / path).exists()]
+	for file, function in re.findall(r"`(\w+\.gd): (\w+)`", page):
+		path = GAME / "tests" / file
+		if not path.exists() or not re.search(r"(?m)^func %s\(" % function, path.read_text()): out.append("%s: %s" % (file, function))
+	return out
+
+
 def test():
 	broken = 0
+	if len(astray("`game/rules/cards.gd` `game/no.gd` `words.gd: ranks` `words.gd: nothing` `no.gd: go`")) != 3: broken += 1; print("astray() misses something")
 	for name, r in RULES.items():
 		def hits(cases):
 			return list(r["check"]([File(*c) if isinstance(c, tuple) else File("rules/x.gd", c) for c in cases]))
@@ -281,6 +291,7 @@ def main():
 	readme = (ROOT / "README.md").read_text()
 	if gone := set(ORDER) - set(rules.values()): return print("ORDER in tools/lint/lint.py names modules that aren't there: %s" % ", ".join(sorted(gone))) or 1
 	if odd := set(rules) ^ set(re.findall(r"(?m)^\| `(\w+\.gd)` \|", readme)): return print("README.md's list of the rules and game/rules differ: %s" % ", ".join(sorted(odd))) or 1
+	if lost := astray((ROOT / "docs" / "DESIGN.md").read_text()): return print("docs/DESIGN.md names what isn't there: %s" % ", ".join(lost)) or 1
 	known = json.loads(KNOWN.read_text())
 	left, wrong = {}, 0
 	for name, r in RULES.items():
