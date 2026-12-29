@@ -33,7 +33,8 @@ static func show(play: Control) -> void:
 		sheet.head("%s comes next" % next.name if locked else "%s is open" % next.name, 96)
 		_view(sheet, s.realm + 1.0)
 		sheet.say(next.tag + (", with the full game." if locked else ". Its cards are in Packs."), 42, Look.SEA)
-	sheet.say("This siege goes on for as long as your fortress stands, and enemies keep getting stronger. You keep your XP, Sparks and Shards when you leave.", 40)
+	sheet.say("This siege goes on for as long as your fortress stands, and enemies keep getting stronger. "
+		+ "You keep your XP, Sparks and Shards when you leave.", 40)
 	var go := "Finish this siege" if last or locked else "Go to %s" % Words.realm(s.realm + 1.0).name
 	sheet.add(Look.button(go, func(): play.finish_siege(true), not last and not locked))
 	sheet.add(Look.button("Keep playing in %s" % here.name, sheet.close, last or locked))
