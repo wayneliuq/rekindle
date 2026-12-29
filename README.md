@@ -11,6 +11,10 @@
 
 In the editor and in builds for testers there is a small "Test" button at the top left: any wave, level, realm, card and purse at a tap, on a test castle with files of its own. The player's castle and its iCloud copy stay as they are.
 
+## How the game is designed
+
+[docs/DESIGN.md](docs/DESIGN.md): what makes a card, a boss and a realm good, and everything a new one has to come with. Read it before adding one.
+
 ## How the code is laid out
 
 | Folder | What it holds |
