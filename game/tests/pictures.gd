@@ -62,6 +62,8 @@ func manifests() -> void:
 	for realm in Cards.REALMS.size():
 		var files := ["map.webp", "hall.webp", "height.png"].filter(func(f): return not ResourceLoader.exists("res://art/realm%d/%s" % [realm + 1, f]))
 		none("realm %d has its map" % (realm + 1), files, 3)
+	for list in [Art.FOES, Crier.RISES, preload("res://play/play.gd").TUNE]:
+		ok("each realm has its enemies' pictures, its bosses' entrance and its music", list.size() == Cards.REALMS.size())
 
 
 func pieces() -> void:
