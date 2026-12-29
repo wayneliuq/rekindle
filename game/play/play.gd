@@ -43,6 +43,7 @@ var tip := Sheet.new()
 var hero := HeroPanel.new()  ## the hero who is selected
 var drag := CardDrag.new()
 var pad := PadCard.new()  ## the next pad, beside the hand
+var close := CloseCall.new()
 var dusk := TextureRect.new()  ## what the slow moment lays over the edges of the map
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
@@ -67,7 +68,7 @@ func _ready() -> void:
 	castle.play = self
 	guide.play = self
 	tester.play = self
-	for n in [field, dusk, hud, pad, hand, hero, crier, guide, moves, drag.ghost, warning, summon, sheet, castle, tip, tester]: add_child(n)
+	for n in [field, dusk, close, hud, pad, hand, hero, crier, guide, moves, drag.ghost, warning, summon, sheet, castle, tip, tester]: add_child(n)
 	for n in [field, hud, moves, crier, summon, warning]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_make_dusk()
 	moves.hud = hud
@@ -122,6 +123,8 @@ func _fit() -> void:
 	field.place(112.0, hud.dock_y(), 168.0)
 	var y := hud.dock_y() + Hud.HAND
 	dusk.size = Vector2(size.x, hud.dock_y())
+	close.size = Vector2(size.x, 420.0)
+	close.position.y = hud.dock_y() - 420.0
 	pad.position = Vector2(0, y)
 	pad.size = Vector2(300, 390)
 	hand.position = Vector2(300, y)
@@ -190,6 +193,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	_ask = {}
 	crier.hush()
 	_moment = 0.0
+	close.start()
 	var saved = J.load_text(Dynasty.SIEGE_KEY) if resume else null
 	var old = SiegeSave.read(saved) if saved else null
 	if old and not Dynasty.was_paid(d, old):
@@ -449,6 +453,20 @@ func _eat(ev: Dictionary) -> void:
 	crier.eat(ev)
 
 
+## How fast the battle goes now: a new card, a card under the finger, an enemy at the gate and the bands all slow it down.
+func _pace(real: float) -> float:
+	var slows := slow()
+	if not held():
+		_moment = maxf(0.0, _moment - real)
+		if not summon.slows() and not warning.slows(): close.tick(s, real)
+	close.glow(real)
+	if slows or close.slows(): _rate = minf(_rate, 1.0)
+	var aim := minf(speed, SLOW if slows else CloseCall.SLOW if close.slows() else speed)
+	_rate += (aim - _rate) * minf(1.0, real * (14.0 if aim < speed else 5.0))
+	dusk.modulate.a = move_toward(dusk.modulate.a, 1.0 if slows else 0.0, real * 4.0)
+	return warning.pace(_rate * (Summon.SLOW if summon.slows() else 1.0))
+
+
 func _process(real: float) -> void:
 	real = minf(real, 0.25)
 	Foil.tick(real)
@@ -456,12 +474,7 @@ func _process(real: float) -> void:
 	drag.tick(real)
 	summon.tick(real)
 	warning.tick(real, covered())
-	var slows := slow()
-	if not held(): _moment = maxf(0.0, _moment - real)
-	if slows: _rate = minf(_rate, 1.0)
-	_rate += ((minf(SLOW, speed) if slows else speed) - _rate) * minf(1.0, real * (14.0 if slows else 5.0))
-	var pace := warning.pace(_rate * (Summon.SLOW if summon.slows() else 1.0))
-	dusk.modulate.a = move_toward(dusk.modulate.a, 1.0 if slows else 0.0, real * 4.0)
+	var pace := _pace(real)
 	var run := not held()
 	field.running = run
 	field.hush = crier.busy() or crier.banner.modulate.a > 0.05

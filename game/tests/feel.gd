@@ -157,6 +157,7 @@ func landings() -> void:
 		await _lands(s, name, uid)
 	await _again()
 	await warnings()
+	await close_calls()
 
 
 func _lands(s: Dictionary, name: String, uid: float) -> void:
@@ -290,3 +291,42 @@ func _again() -> void:
 	ok("with less motion it has its words too", play.summon.slows() and play.summon._sky.modulate.a > 0.9)
 	await wait(50)
 	Prefs.v.calm = false
+
+
+## An enemy about to walk through the gate slows the battle down, once, and not all the time.
+func close_calls() -> void:
+	var s := await hold([])
+	s.enemies.clear()
+	play.paused = false
+	play.speed = 1.0
+	var its: CloseCall = play.close
+	its.start()
+	var walks := func(y: float, more := {}) -> Dictionary:
+		var e := Lane.mob(s, 1.0, s.t)
+		e.merge(more, true)
+		e.merge({ "id": 900.0 + y + s.enemies.size(), "y": y, "wasY": y, "v": Num.N.enemySpeed, "spawnAt": 0.0 }, true)
+		s.enemies.append(e)
+		return e
+	var one: Dictionary = walks.call(60.0)
+	its.tick(s, 0.1)
+	ok("an enemy far from the gate slows nothing", not its.slows())
+	one.y = Num.N.enemySpeed
+	its.tick(s, 0.1)
+	ok("one about to go through does", its.slows())
+	its.tick(s, CloseCall.LASTS + 0.1)
+	ok("  not for longer than its time", not its.slows())
+	var two: Dictionary = walks.call(Num.N.enemySpeed)
+	its.tick(s, 0.1)
+	ok("the next one goes through at full speed", not its.slows())
+	two.elite = true
+	its.tick(s, 0.1)
+	ok("but an elite always slows it", its.slows())
+	s.enemies.clear()
+	its.tick(s, 0.1)
+	ok("  until it is beaten", not its.slows())
+	its.tick(s, CloseCall.LASTS + CloseCall.REST)
+	walks.call(Num.N.enemySpeed)
+	its.tick(s, 0.1)
+	ok("later an ordinary one does again", its.slows())
+	s.enemies.clear()
+	play.paused = true
