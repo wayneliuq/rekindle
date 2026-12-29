@@ -336,7 +336,7 @@
   "cost": 3,
   "rarity": "Common",
   "starter": true,
-  "text": "Activates in 40s. Zone: enemies in range get Drag 3 and Soak 3, and take {42} damage/second. Swift enemies get double Drag.",
+  "text": "Activates in 40s. Zone: enemies in range get Drag 3 and Soak 3, and take {21} damage/second. Swift enemies get double Drag.",
   "lore": "Saltmarrow's children used to swim in it. Nobody swims in it now.",
   "ranks": [
    "+30% range.",
@@ -351,7 +351,7 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,250} damage and is pulled back 15% of the path. With 6 or more enemies in range, deals double damage. When the Trap activates: your next turret costs 1 less.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {625} damage and is pulled back 15% of the path. With 6 or more enemies in range, deals double damage. When the Trap activates: your next turret costs 1 less.",
   "lore": "Built to save the low town from storms. In 983 the low town was given up to save the gate.",
   "ranks": [
    "+50% damage.",
@@ -380,7 +380,7 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Rubble: climbing enemies get Drag 3 and take {250} damage/second. When played and every 20s, you get a Shield of 1 life for each Affinity, and at least 4.",
+  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. When played and every 20s, you get a Shield of 1 life for each Affinity, and at least 4.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
    "Shield is 30% for each Affinity.",
@@ -557,7 +557,7 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. +5 lives while the Trap is active.",
+  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. +5 lives while the Trap is active.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
    "+7 lives.",
@@ -571,7 +571,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {2,750} damage. Armoured enemies take double.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,375} damage. Armoured enemies take double.",
   "lore": "Covered with sailcloth from the fleet that came home. Nobody wanted those sails back up.",
   "ranks": [
    "+50% damage.",
@@ -628,7 +628,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,750} damage and gets Soak 2. Armoured enemies take double damage.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {875} damage and gets Soak 2. Armoured enemies take double damage.",
   "lore": "Coral grown sharp around old hulls. The hulls still have their names painted on.",
   "ranks": [
    "+50% damage and Soak 3.",
@@ -656,7 +656,7 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Activates in 40s. Burst: every 4s, the enemy in range with the most health takes {6,500} damage. Elites and bosses take double.",
+  "text": "Activates in 40s. Burst: every 4s, the enemy in range with the most health takes {3,250} damage. Elites and bosses take double.",
   "lore": "Dug for the larger things that came ashore after 982. The first one cost the whole whaling crew.",
   "ranks": [
    "+50% damage.",
@@ -670,7 +670,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 20s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. With 6 or more enemies in range, they get double Drag.",
+  "text": "Activates in 20s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. With 6 or more enemies in range, they get double Drag.",
   "lore": "Saltmarrow's children were warned about the soft patch for generations. The Kindled were not.",
   "ranks": [
    "+50% damage.",
@@ -1188,7 +1188,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Every 20s, you get a Shield of 2 lives.",
+  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. Every 20s, you get a Shield of 2 lives.",
   "lore": "Cut from the temple quarries. The masons left the carvings on, facing in.",
   "ranks": [
    "Shield of 3 lives.",
@@ -1202,7 +1202,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,750} damage and gets Burn 3. Armoured enemies take double damage.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {875} damage and gets Burn 3. Armoured enemies take double damage.",
   "lore": "Molten waste, crusted over just enough to stand on. Once.",
   "ranks": [
    "+50% damage and Burn 5.",
@@ -1216,7 +1216,7 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Activates in 40s. Burst: every 4s, the enemy in range with the most health takes {6,500} damage and gets Burn 4. Elites and bosses take double damage.",
+  "text": "Activates in 40s. Burst: every 4s, the enemy in range with the most health takes {3,250} damage and gets Burn 4. Elites and bosses take double damage.",
   "lore": "The potters melted down their own kilns to build this one, and kept the recipe.",
   "ranks": [
    "+50% damage and Burn 6.",
@@ -1591,7 +1591,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Grows. Rubble: climbing enemies get Drag 2 and Thorns 2, and take {300} damage/second.",
+  "text": "Activates in 40s. Grows. Rubble: climbing enemies get Drag 2 and Thorns 2, and take {150} damage/second.",
   "lore": "Laid across the holloway at dusk, chest-high by dawn.",
   "ranks": [
    "+50% damage.",
@@ -1605,7 +1605,7 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "text": "Activates in 20s. Grows. Burst: every 4s, every enemy in range takes {1,500} damage and gets Thorns 2. Burrowing enemies come up and take double damage.",
+  "text": "Activates in 20s. Grows. Burst: every 4s, every enemy in range takes {750} damage and gets Thorns 2. Burrowing enemies come up and take double damage.",
   "lore": "Dug where the ploughmen surface. They always surface in the same places.",
   "ranks": [
    "+50% damage and Thorns 3.",
@@ -1619,7 +1619,7 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Common",
-  "text": "Activates in 40s. Grows. Zone: enemies in range get Drag 2 and Thorns 1, and take {70} damage/second. Enemies that die in range leave a thorn patch.",
+  "text": "Activates in 40s. Grows. Zone: enemies in range get Drag 2 and Thorns 1, and take {35} damage/second. Enemies that die in range leave a thorn patch.",
   "lore": "Banks of bramble were boundaries once. Now they are the only thing anybody respects.",
   "ranks": [
    "+30% range. +30% damage and Drag 3.",
@@ -1647,7 +1647,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Activates in 20s. Grows. Burst: every 4s, every enemy in range takes {2,250} damage. Armoured enemies take double damage. Burrowing enemies come up and take 3× damage.",
+  "text": "Activates in 20s. Grows. Burst: every 4s, every enemy in range takes {1,125} damage. Armoured enemies take double damage. Burrowing enemies come up and take 3× damage.",
   "lore": "A steam boiler buried under the furrow, valve rusted open. The ploughmen dig right into it.",
   "ranks": [
    "+50% damage.",
@@ -2299,7 +2299,7 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "Enemies in range get Burn 1. Collects every Burn stack that ends, anywhere on the map. Burst: every 6s, every enemy in range takes {500} damage for each stack collected. When played: collects all Burn on the map and 2 more, and Bursts on every enemy.",
+  "text": "Enemies in range get Burn 1. Collects every Burn stack that ends, anywhere on the map. Burst: every 6s, every enemy in range takes {250} damage for each stack collected. When played: collects all Burn on the map and 2 more, and Bursts on every enemy.",
   "lore": "The desert is glass because of one afternoon. This is where the afternoon went.",
   "ranks": [
    "+50% damage.",
@@ -2350,7 +2350,7 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "Grows. Zone: enemies in range take {500} damage/second, +5% for each Growth. No limit. Each enemy that dies in range is 1 more Growth. When played: 1 Growth for every 10 enemies that died this siege.",
+  "text": "Grows. Zone: enemies in range take {250} damage/second, +5% for each Growth. No limit. Each enemy that dies in range is 1 more Growth. When played: 1 Growth for every 10 enemies that died this siege.",
   "lore": "Older than the hedges and older than the fields. The plough goes round it, and nobody has to be told.",
   "ranks": [
    "+50% damage.",
@@ -2800,7 +2800,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Zone: enemies in range get Chill 2 and take {42} damage/second.",
+  "text": "Activates in 40s. Zone: enemies in range get Chill 2 and take {21} damage/second.",
   "lore": "The road crew salts everything except this.",
   "ranks": [
    "+50% damage.",
@@ -2814,7 +2814,7 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,250} damage and gets Chill 1. With 6 or more enemies in range: Chill 3.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {625} damage and gets Chill 1. With 6 or more enemies in range: Chill 3.",
   "lore": "Dug in an afternoon. It has been getting deeper by itself.",
   "ranks": [
    "+50% damage.",
@@ -2828,7 +2828,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {250} damage/second. With 10 Affinity: double damage.",
+  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. With 10 Affinity: double damage.",
   "lore": "Every stone up there has somewhere to be.",
   "ranks": [
    "+50% damage.",
@@ -2842,7 +2842,7 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Activates in 40s. Enemies in range get Chill 1. Whenever an enemy freezes in range, everyone in range takes {5,000} damage.",
+  "text": "Activates in 40s. Enemies in range get Chill 1. Whenever an enemy freezes in range, everyone in range takes {2,500} damage.",
   "lore": "No lamps past this point. No boots with nails. No sudden cold.",
   "ranks": [
    "+50% damage.",
@@ -2856,7 +2856,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,500} damage. An enemy that dies in range gives +1 Affinity, up to 4 every 20s.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {750} damage. An enemy that dies in range gives +1 Affinity, up to 4 every 20s.",
   "lore": "Everybody pays on the way in. Nobody has asked about the way out.",
   "ranks": [
    "Up to 6 every 20s.",
@@ -2870,7 +2870,7 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {2,250} damage. On each Burst, spend 2 Affinity: another Burst at once.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,125} damage. On each Burst, spend 2 Affinity: another Burst at once.",
   "lore": "One pump for the water. Nobody will say what the other one is for.",
   "ranks": [
    "+50% damage.",
@@ -2885,7 +2885,7 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Every 10s, the closest enemy in range falls, loses half its health and starts the road again. Bosses take {6,500} damage instead. When played: the enemy with the most health falls at once, anywhere on the road.",
+  "text": "Every 10s, the closest enemy in range falls, loses half its health and starts the road again. Bosses take {3,250} damage instead. When played: the enemy with the most health falls at once, anywhere on the road.",
   "lore": "They dropped a stone to hear how deep it was. That was in spring.",
   "ranks": [
    "Every 8s.",
@@ -2899,7 +2899,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 8s, every enemy in range takes {1,500} damage, plus a third of that for each other enemy in range.",
+  "text": "Activates in 20s. Burst: every 8s, every enemy in range takes {750} damage, plus a third of that for each other enemy in range.",
   "lore": "The brake was next on the list.",
   "ranks": [
    "+50% damage.",
@@ -4132,7 +4132,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 7,
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {7,000} damage and is pulled back 20% of the path.",
+  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {3,500} damage and is pulled back 20% of the path.",
   "lore": "The sea found its way under the road years ago. It has been waiting for company.",
   "ranks": [
    "",
@@ -4247,7 +4247,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 7,
-  "text": "Activates in 20s. Zone: enemies in range take {1,500} damage/second and get Burn 3.",
+  "text": "Activates in 20s. Zone: enemies in range take {750} damage/second and get Burn 3.",
   "lore": "The smiths poured the road out and never let it set.",
   "ranks": [
    "",
@@ -4362,7 +4362,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 7,
-  "text": "Activates in 20s. Grows. Zone: enemies in range take {1,000} damage/second and get Thorns 3.",
+  "text": "Activates in 20s. Grows. Zone: enemies in range take {500} damage/second and get Thorns 3.",
   "lore": "The road goes in on this side. Nobody has mapped the other one.",
   "ranks": [
    "",

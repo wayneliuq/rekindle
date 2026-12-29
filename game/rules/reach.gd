@@ -104,7 +104,8 @@ static func fort_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 static func bare_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	var h := card_hits(s, f)
 	var fx = Fx.of(s, f.card.name)
-	h.dps *= fx.get("evoDps", 1.0)
+	h.dps *= fx.get("evoDps", 1.0) * Num.N.trapDmg
+	h.dmg *= Num.N.trapDmg
 	for more in [fx.get("rubbleOn"), fx.get("evoOn")]:
 		if not more: continue
 		h.on = h.on.duplicate()

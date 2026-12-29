@@ -126,7 +126,7 @@ static func boot() -> void:
 		"Snare Pit": ["Thorns 2 => Thorns 3", "Thorns 3 => Thorns 4"],
 		"Bramble Bank": ["Drag 2 => Drag 3", "Activates in 40s => Activates in 20s | Thorns 1 => Thorns 2"],
 		"Tithe Barn": ["+1 => +2", "+2 => +3"],
-		"Furrow Mine": ["", "{2,250} damage. => {2,250} damage and gets Thorns 3."],
+		"Furrow Mine": ["", "{1,125} damage. => {1,125} damage and gets Thorns 3."],
 		"Seed Vault": ["In 40s => In 20s", ""],
 		"Windmill Battery": ["Every 60s => Every 40s", ""],
 		"Gearwork Loader": ["10% => 20%", ""],

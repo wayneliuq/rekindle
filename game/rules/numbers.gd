@@ -19,6 +19,9 @@ static func boot() -> void:
 		"soakPer": 0.25,
 		"dragPer": 0.25,
 		"undertowPer": 15.0,
+		"calmS": 40.0,  # seconds on the road after which an enemy pushes on: ×2 after restlessS more, ×3 after twice that...
+		"calmBoss": 2.5,
+		"restlessS": 20.0,
 		"pullTires": 0.8,
 		"nearWalls": 25.0,
 		"splashRatio": 0.6,
@@ -39,7 +42,7 @@ static func boot() -> void:
 		"few": 4.0,
 		"warnS": 30.0,  # the seconds a boss is announced ahead
 		"bigS": 40.0,  # seconds from the end of an elite or a boss to the next one
-		"riseS": [12.0, 6.5, 12.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
+		"riseS": [12.0, 12.0, 12.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
 		"fewMost": 12.0,
 		"pullS": 0.5,
 		"surgeEvery": 3.0,
@@ -49,8 +52,8 @@ static func boot() -> void:
 		"mobsBase": 12.0,
 		"mobsPer4": 1.0,
 		"mobsMax": 24.0,
-		"hp0": [400.0, 225.0, 350.0, 400.0],
-		"hpGrowth": [1.105, 1.04, 1.08, 1.105],
+		"hp0": [700.0, 1350.0, 1000.0, 750.0],
+		"hpGrowth": [1.105, 1.105, 1.105, 1.105],
 		"ease": [0.35, 0.35, 0.25, 0.35],
 		"easeS": 150.0,
 		"atk0": 2.5,
@@ -102,6 +105,7 @@ static func boot() -> void:
 		"auraReach": 20.0,
 		"monReach": 40.0,
 		"fortPow": 2.5,
+		"trapDmg": 0.5,  # Traps stay for good, so their damage is this part of what it was when they broke after a few waves
 		"aimR0": 8.0,
 		"aimPer": 1.5,
 		"rangedFrom": 6.0,
@@ -142,8 +146,8 @@ static func boot() -> void:
 		"xp0": 1.0,
 		"xpGrowth": 1.03,
 		"bossXp": 10.0,
-		"ember0": 0.25,
-		"emberGrowth": 1.004,
+		"ember0": 0.198,
+		"emberGrowth": 1.013,
 		"bossEmbers": 20.0,
 		"siegeEndEmbers": 10.0,
 		"lvlCost0": 62.0,
@@ -157,7 +161,7 @@ static func boot() -> void:
 		# realms: each step up multiplies enemy health ×4, wall damage ×2, XP and Sparks ×2
 		"realmHp": 4.0,
 		"realmAtk": 2.0,
-		"realmReward": 2.0,
+		"realmReward": 2.6,
 		# fire
 		"burnDps": 8.0,
 		"scorchPer": 0.1,
@@ -169,7 +173,7 @@ static func boot() -> void:
 		"shardlingHp": 0.3,
 		# passive income per minute: about 20% of active play at the same wave
 		"passiveXp": 0.45,
-		"passiveEmbers": 0.7,
+		"passiveEmbers": 0.55,
 		"passiveRealmMult": 2.0,
 		"passiveCapH": 12.0,
 		# autoplay: one card every 120 s at first

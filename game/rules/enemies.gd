@@ -286,7 +286,7 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	var ahead_of = road.coulter
 	if ahead_of != null and not is_same(ahead_of, e) and e.y > ahead_of.y and e.y - ahead_of.y < 20.0: speed *= 1.3
 	if e.get("by", -1.0) == s.t: speed *= Num.N.passing
-	speed *= Lane.gait(e)
+	speed *= Lane.gait(e) * _restless(s, e)
 	var to: float = maxf(0.0, e.y - speed * dt)
 	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
 	if e.y > 0.0:
@@ -313,6 +313,12 @@ static func costs(s: Dictionary, e: Dictionary) -> float:
 	if e.get("boss"): return Num.N.leakRealmBoss if Lane.REALM_BOSS.has(e.boss) else ceilf(Num.N.leakBoss / Lane.boss_at(s.realm, s.bossAt).get("n", 1.0))
 	if e.get("elite"): return Num.N.leakElite
 	return Num.N.leak * (0.3 if e.get("shard") else e.get("pay", 1.0))
+
+
+## Whoever is held on the road for long pushes on, faster and faster, so holding enemies without killing them doesn't last. Bosses have more time.
+static func _restless(s: Dictionary, e: Dictionary) -> float:
+	var calm: float = Num.N.calmS * (Num.N.calmBoss if e.get("boss") else 1.0)
+	return 1.0 + maxf(0.0, s.t - e.spawnAt - calm) / Num.N.restlessS
 
 
 static func _haste(s: Dictionary, road: Dictionary, e: Dictionary) -> float:
