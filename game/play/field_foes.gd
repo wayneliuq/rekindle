@@ -111,7 +111,7 @@ static func lane(x: float) -> float:
 ## How big an enemy is drawn. A boss stands out over the turrets it walks by.
 const LARGE := 1.25
 static func scale_of(e: Dictionary) -> float:
-	return LARGE if Lane.big(e) else SMALL * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
+	return LARGE * (1.0 - e.get("small", 0.0)) if Lane.big(e) else SMALL * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
 
 
 ## Where something happened: at the enemy it is about, else at its place in the rules (where two roads meet, that place alone

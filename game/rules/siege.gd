@@ -140,7 +140,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"fires": [],
 		"patches": [],  ## thorns on the road
 		"ownHedge": null,
-		"hedge": null,  ## the Hayward's
 		"roads": {},  ## ice, by path
 		"midIce": -1.0,
 		# the board
@@ -190,6 +189,9 @@ static func _blank(o: Dictionary) -> Dictionary:
 		# what bosses do (Bosses), and what is left of them
 		"fogs": [],  ## Skerrow's
 		"flood": null,  ## Drownmother's: how far it comes, "from" and "until"
+		"beam": null,  ## Solmara's: "from" and "until"
+		"hedges": [],  ## the Hayward's: "y", "hp", "max"
+		"shafts": [],  ## Auger's: "y", "path", "at"
 		"graves": [],  ## the last enemies that were beaten in Vaelbrine
 		"trophyAt": {},  ## when each trophy works next
 		"kills": 0.0,
@@ -357,7 +359,8 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	var road := Enemies.survey(s)
 	Omens.tick(s, dt)
 	road.cold = Omens.cold(s)
-	Enemies.boss_skills(s)
+	Bosses.run(s)
+	if s.realm == 3.0: Coldharrow.pulls_up(s)
 	Hurt.status_ticks(s, dt)
 	Frost.tick(s, dt)
 	road.ice = Frost.walls(s)

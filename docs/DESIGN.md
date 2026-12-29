@@ -57,12 +57,13 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 - **A power of its own that disrupts the player**, taken from how the boss looks. Swift, Armoured or more health is not a power. ✔ `design.gd: bosses`
 - **It acts once a turn.** A turn is 10 seconds, the time between two of the player's cards. The first power comes 4 seconds after the boss arrives. ✔ `bosses.gd`
-- **It winds up for 2 to 3 seconds**, with a mark on the map where it will strike. Stun or freeze it in that time and nothing happens. ✔ `bosses.gd`
+- **It winds up for 1.5 to 4 seconds**, longer the more it does, with a mark on the map where it will strike. Stun or freeze it in that time and nothing happens. ✔ `bosses.gd`
+- **One that runs at you can be tripped.** Stop a boss while it dashes or charges, and it lies on its back for 4 seconds. ✔ `bosses.gd`
 - **What it does to a turret shows on that turret**, as every status does (see Motion).
 - **What it takes is destroyed.** The cards of a turret go to the discard pile. Giving things back is the gimmick of a single boss, like Barnacus, who bursts, or the Brood, who drops the card it stole.
 - **It never takes** the last turret, a Seed, an epic card that still stands firm, or a turret with a Root Anchor (`Bosses.prey`). ✔ `bosses.gd`
 - **A realm boss has three health bars, one for each act.** All three acts happen in one walk. Emptying a bar starts the next act at once, and no hit goes past the end of a bar. Powers add up: act 2 has those of acts 1 and 2, act 3 has all three. ✔ `bosses.gd`
-- **One pace for all**: 3 turns for the whole road, 4 for a realm boss ("turns" in `Lane.BOSSES`). Only a boss that is known for it takes more or less, like Barnacus with 5 and the Brood with 2.
+- **One pace for all**: 3 turns for the whole road, 4 for a realm boss ("turns" in `Lane.BOSSES`). Only a boss that is known for it takes more or less, like The Drift with 6, Barnacus with 5, and Sirocco or the Gleaners with 2.
 - **A fall of its own and a trophy**: a Relic that puts the boss's power on the player's side. A mini-boss's trophy is the first of three spoils, a realm boss's is simply given. ✔ `bosses.gd` ✔ `pictures.gd`
 - **An answer the player can find**, better more than one, and none that needs one particular card.
 - **A warning 30 seconds ahead**, for mini-bosses and realm bosses, never for elites. A band with claws, jaws and a glowing face, unlike anything the epic cards have: the name, "is coming in 30 seconds", and 1 to 3 powers of at most 20 letters each ("signs" in `game/data/foes.json`, the face in `tools/make_bosses.py`). ✔ `feel.gd: warnings`
@@ -120,5 +121,4 @@ Whoever settles one of these moves it up into its section, with its check.
 | --- | --- |
 | The siege without waves | Built for testing in pull request 55: a crystal every 5 seconds, a card every 10, pads you place yourself, no resistances by realm. One wave becomes 20 seconds, also in the rules above. |
 | Time and lives | In pull request 55: sieges of 10 to 15 minutes, 20 lives in place of the fortress's health (enemy 1, elite 2, mini-boss 5, realm boss 10), one countdown to what comes next. A boss that gets through comes back whole, and has to be beaten to open the next realm. Enemies get stronger with time, not with kills. |
-| Bosses of Vulkrave, Thornmarch and Coldharrow | Vaelbrine's five follow the rules above. The others still have their older powers and their pace, until each realm's round. |
 | The other cards | Proposed: 271 cards become 173. The lists of exceptions in `game/tests/design.gd` name many of them. |

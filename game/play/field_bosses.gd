@@ -18,10 +18,12 @@ var _air: Array[Dictionary] = []  ## turrets that fly or sink
 var _threw := {}  ## boss -> when its anchor left
 var last := {}  ## where each boss is or was: cards fly there and back
 var _line := 300.0
+var others: FieldPowers  ## those of the other three realms
 
 
 func _init(field: Field) -> void:
 	super(field)
+	others = FieldPowers.new(field)
 	for its in [[sea, preload("res://play/tide.gdshader")], [mist, preload("res://play/fog.gdshader")]]:
 		its[0].size = Field.MAP
 		its[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,6 +43,7 @@ func start() -> void:
 
 
 func tick(dt: float) -> void:
+	others.tick(dt)
 	for x in _air: x.t += dt
 	for x in _air: if x.t >= x.life and x.has("home"):
 		flying.erase(x.home)
@@ -102,6 +105,7 @@ func _gathers(e: Dictionary, m: Dictionary, dt: float) -> void:
 
 # ---------------- what happened ----------------
 func happen(ev: Dictionary) -> void:
+	if ev.e in FieldPowers.HEARS: others.happen(ev)
 	if ev.e not in HEARS: return
 	var m = f.foes.seen.get(ev.get("id"))
 	var at: Vector2 = m.at if m else f.pad_art(int(ev.pad)) if ev.has("pad") else f.placed(ev) if ev.has("x") else Vector2(130, 170)
@@ -134,7 +138,7 @@ func happen(ev: Dictionary) -> void:
 		"loot": if ev.back: f.effects.word(mid, "%s is yours again" % ev.name, Look.GOLD)
 		"flood": f.effects.shake(0.4)
 		"drown":
-			_air.append({ "of": ev.of, "sinks": true, "from": at, "to": at, "t": 0.0, "life": SINKS })
+			sinks(ev.of, at)
 			_splash(at, 60, 1.0)
 			f.effects.shake(0.8)
 		"called":
@@ -148,6 +152,18 @@ func happen(ev: Dictionary) -> void:
 			_splash(at, 44, 1.0)
 			f.effects.word(at - Vector2(0, 20), "Swallowed!", Look.GOLD)
 		"pullback": f.effects.marks.append({ "kind": "swell", "t": 0.0, "life": 1.1 })
+
+
+## A turret flies far over the map, onto pad `home` or away (-1).
+func throws(of: Dictionary, from: Vector2, to: Vector2, home: int) -> void:
+	_carry(of, from, to, 0.9, 1.0, 1.0, home)
+	_air[-1].high = 95.0
+	_air[-1].spin = TAU
+
+
+## A turret goes under, into the sea or down a shaft.
+func sinks(of: Dictionary, at: Vector2, dry := false) -> void:
+	_air.append({ "of": of, "sinks": true, "dry": dry, "from": at, "to": at, "t": 0.0, "life": SINKS })
 
 
 ## The turret that was swallowed last: it is in the belly by now.
@@ -188,6 +204,7 @@ func _snaps(at: Vector2, from: Vector2, to: Vector2) -> void:
 
 ## Each boss falls in its own way, on top of what all of them do.
 func falls(name: String, at: Vector2, tall: float) -> void:
+	others.falls(name, at, tall)
 	match name:
 		"Skerrow", "Skerrow's Brood":
 			for i in 46: f.drops.cloud(at - Vector2(0, tall * 0.4) + Drops.about(8, 8), Vector2.from_angle(randf() * TAU) * randf_range(30, 120),
@@ -206,6 +223,7 @@ func falls(name: String, at: Vector2, tall: float) -> void:
 # ---------------- drawing ----------------
 ## On the ground: whom a boss aims at, and how soon.
 func draw_marks() -> void:
+	others.draw_marks()
 	for e in Lane.alive(s):
 		var m = f.foes.seen.get(e.id)
 		if m == null or not e.has("wind"): continue
@@ -244,6 +262,7 @@ func _whirl(at: Vector2, much: float, strong: float, on: CanvasItem = f.under) -
 
 ## Over what stands on the map.
 func draw() -> void:
+	others.draw()
 	for e in Lane.alive(s):
 		var m = f.foes.seen.get(e.id)
 		if m == null or not e.get("boss"): continue
@@ -254,14 +273,15 @@ func draw() -> void:
 		var t: float = x.t / x.life
 		if x.get("sinks"):
 			var fade := 1.0 - smoothstep(0.7, 1.0, t)
-			_whirl(x.from, 1.0 - 0.35 * t, fade, f.air)
+			if x.dry: f.oval(f.air, x.from, Vector2(23, 15) * (1.0 - 0.3 * t), Color(0.02, 0.03, 0.05, 0.95 * fade))
+			else: _whirl(x.from, 1.0 - 0.35 * t, fade, f.air)
 			f.air.draw_set_transform(x.from, t * t * 5.0, Vector2.ONE * (1.0 - 0.85 * t))
 			f.pads.picture(x.of, Vector2(0, 8.0 * t), 1.0, Color(0.6, 0.85, 1.0, 1.0 - t * t))
 			f.air.draw_set_transform(Vector2.ZERO)
 			continue
 		var e := smoothstep(0.0, 1.0, t)
-		var at: Vector2 = x.from.lerp(x.to, e) - Vector2(0, sin(PI * t) * 34.0)
-		f.air.draw_set_transform(at, sin(PI * t) * 0.9, Vector2.ONE)
+		var at: Vector2 = x.from.lerp(x.to, e) - Vector2(0, sin(PI * t) * x.get("high", 34.0))
+		f.air.draw_set_transform(at, x.spin * e if x.has("spin") else sin(PI * t) * 0.9, Vector2.ONE)
 		f.pads.picture(x.of, Vector2.ZERO, lerpf(x.k0, x.k1, e), Color.WHITE)
 		f.air.draw_set_transform(Vector2.ZERO)
 

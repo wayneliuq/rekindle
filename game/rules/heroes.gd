@@ -131,7 +131,7 @@ static func marks(s: Dictionary, e: Dictionary, g: Dictionary) -> void:
 static func power(s: Dictionary, e: Dictionary) -> float:
 	var has_hook := func(t: Variant) -> bool: return t != null and Fx.equip_has(s, t.equips, "heroVsDrag")
 	var hook: bool = Hurt.stacks(s, e, "drag") > 0.0 and s.slots.any(has_hook)
-	return s.eff.heroDmg * (1.45 if hook else 1.0)
+	return s.eff.heroDmg * (1.45 if hook else 1.0) * Trophies.in_pack(s)
 
 
 ## The enemies within reach of a hero who is ready to attack, and the time to the next attack begins. None: it isn't time yet, or nobody is near.
@@ -235,7 +235,7 @@ static func has(s: Dictionary, id: String, least: int) -> bool:
 
 ## On the map. A hero who rests or is knocked out is a light inside the fortress: nothing reaches them there, and they reach nothing.
 static func here(s: Dictionary) -> bool:
-	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0 and not resting(s)
+	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0 and not resting(s) and not Pit.locked(s)
 
 
 ## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest (also as "secs"), or of the time
@@ -243,6 +243,8 @@ static func here(s: Dictionary) -> bool:
 static func healing(s: Dictionary) -> Dictionary:
 	var h: Dictionary = s.hero
 	if not h.on or here(s) or h.get("fell"): return {}
+	if Pit.locked(s): return { "part": clampf(1.0 - (h.lockedTo - s.t) / Pit.LOCKED_S, 0.0, 1.0), "secs": h.lockedTo - s.t,
+		"left": "%ds" % ceili(h.lockedTo - s.t) }
 	if h.hp > 0.0 and resting(s):
 		var from: float = h.get("tiredAt", 0.0)
 		var left: float = maxf(0.0, h.max * RESTED - h.hp) / (h.max * REST) + maxf(0.0, at(s) - POST[s.heroId]) / (SPEED[s.heroId] * HOMEWARD)
@@ -359,7 +361,9 @@ static func tick(s: Dictionary, dt: float) -> void:
 	if h.homeUntil >= s.t:
 		if s.heroId != "pell": home(s)
 		return
+	if Pit.locked(s): return
 	if h.hp <= 0.0 and s.heroId == "pell" and h.get("fell"): HeroFights.get_up(s)
+	if h.hp <= 0.0 and Trophies.revives(s): return
 	if h.hp <= 0.0:
 		Hurt.note_ko(s)
 		if s.heroId == "pell": return HeroFights.pell_falls(s)

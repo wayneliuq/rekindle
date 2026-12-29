@@ -40,7 +40,11 @@ const NAMES := {
 	"chain": ["Sunken", "Chain"], "drum": ["Thundering", "Drum"], "pin": ["Wandering", "Pin"], "dice": ["Lucky", "Dice"],
 	"locket": ["Burning", "Locket"], "cup": ["Brimming", "Cup"], "thorns": ["Thorny", "Crown"], "glassheart": ["Fragile", "Heart"],
 	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"],
-	"fogfin": ["Foggy", "Fin"], "maw": ["Swallowing", "Maw"], "fluke": ["Chained", "Fluke"], "jaws": ["Thieving", "Jaws"], "wreckcrown": ["Wrecked", "Crown"] }
+	"fogfin": ["Foggy", "Fin"], "maw": ["Swallowing", "Maw"], "fluke": ["Chained", "Fluke"], "jaws": ["Thieving", "Jaws"], "wreckcrown": ["Wrecked", "Crown"],
+	"sandpaws": ["Sandy", "Paws"], "shardtooth": ["Jagged", "Shard"], "mirrorplate": ["Mirrored", "Mirror"], "packfang": ["Howling", "Fang"],
+	"sunmask": ["Sunlit", "Mask"], "oxyoke": ["Yoked", "Yoke"], "crowcoat": ["Tattered", "Coat"], "ploughblade": ["Ploughing", "Blade"],
+	"gleansack": ["Gleaned", "Sack"], "billhook": ["Hedged", "Billhook"], "cagekey": ["Caged", "Key"], "driftheart": ["Drifting", "Snow"],
+	"augerbit": ["Drilling", "Bit"], "shiftrope": ["Roped", "Rope"], "reevebell": ["Tolling", "Reeve"] }
 
 static var shown: Dictionary = {}  ## the card whose numbers are being read, if it is unlike others of its name; every number of a card with its name is then its own
 

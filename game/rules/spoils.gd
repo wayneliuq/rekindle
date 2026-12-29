@@ -372,6 +372,9 @@ static func add_heir(s: Dictionary, id: String) -> void:
 		"hungry":
 			s.manaBase += 1.0
 			Mana.forts_changed(s)
+		"gleansack":
+			s.manaBase += 2.0
+			Mana.forts_changed(s)
 		"barnacle":
 			Board.retower(s, 1.3)
 		"pin":
@@ -421,6 +424,21 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"fluke": e.chainEvery = 20.0
 		"jaws": e.killDraw = 20.0
 		"wreckcrown": e.surgePull = 0.4
+		"sandpaws": e.freshRate = 8.0
+		"shardtooth": e.burstGlass = 0.1
+		"mirrorplate": e.spellTwice = 4.0
+		"packfang": e.heroPack = 1.5
+		"sunmask": e.bestDmg = 1.5
+		"oxyoke": e.besideDmg = 1.15
+		"crowcoat": e.crowBack = 4.0
+		"ploughblade": e.trapFast = 2.0
+		"gleansack": e.manaMax += 2.0
+		"billhook": e.hedgeEvery = 40.0
+		"cagekey": e.heroBack = 60.0
+		"driftheart": e.snowEvery = 30.0
+		"augerbit": e.noArmour = true
+		"shiftrope": e.pulledUp = 60.0
+		"reevebell": e.drawSecs = 30.0
 		"sunken":
 			e.freeEvery = 9.0
 			e.firstCardTax += 1.0

@@ -75,6 +75,20 @@ static func no_eff() -> Dictionary:
 		"chainEvery": 0.0,  # the strongest is chained
 		"killDraw": 0.0,  # every nth kill draws a card
 		"surgePull": 0.0,  # Undertow for all when a surge comes
+		"freshRate": 0.0,  # seconds a new turret shoots twice as fast
+		"burstGlass": 0.0,  # share of a beaten enemy's health that cuts those beside it
+		"spellTwice": 0.0,  # every nth spell is cast twice
+		"heroPack": 1.0,  # damage × of a hero in a crowd
+		"bestDmg": 1.0,  # damage × of the strongest turret
+		"besideDmg": 1.0,  # damage × of a turret with another one beside it
+		"crowBack": 0.0,  # every nth card you play brings one back
+		"trapFast": 1.0,  # how much sooner Traps are ready again
+		"hedgeEvery": 0.0,  # seconds: a hedge of your own
+		"heroBack": 0.0,  # a knocked-out hero is back at once
+		"snowEvery": 0.0,  # snow holds everyone
+		"noArmour": false,  # shots go through Armour
+		"pulledUp": 0.0,  # a turret that falls is pulled back up
+		"drawSecs": 0.0,  # a card more
 		"freeEvery": 0.0,  # every nth wave all cards in hand cost 0 (0 = off)
 	}
 

@@ -7,7 +7,11 @@ extends Control
 const NOISE := { "swell": "perk", "tide": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss",
 	"trap": "trap", "evolve": "perk", "lost": "lost", "down_pad": "lost", "eshot": "harpoon",
 	"balk": "perk", "fog": "water-spell", "swallow": "crash", "hook": "harpoon", "smash": "crash", "unchain": "crash", "act": "boss", "steal": "rip",
-	"loot": "claim", "flood": "water-spell", "drown": "water-spell", "called": "water-spell", "gulp": "crash", "burstout": "build" }
+	"loot": "claim", "flood": "water-spell", "drown": "water-spell", "called": "water-spell", "gulp": "crash", "burstout": "build",
+	"trip": "crash", "dash": "rip", "shed": "crash", "mirror": "perk", "crack": "crash", "bite": "rip", "heatwave": "perk", "noon": "boss",
+	"charge": "rip", "toss": "crash", "crow": "rip", "crowoff": "claim", "tear": "crash", "spill": "claim", "hedgeup": "build", "hedgecut": "crash",
+	"step": "rip", "shell": "build", "lift": "trap", "locked": "trap", "slide": "crash", "collapse": "crash", "shaft": "crash", "ring": "perk",
+	"shaftdown": "crash", "whistle": "harpoon" }
 const RISES := ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"]
 
 var play: Control
@@ -114,7 +118,7 @@ func _boss(ev: Dictionary) -> void:
 
 ## A health bar of a realm boss is empty: the next act.
 func _act(ev: Dictionary) -> void:
-	var does: Dictionary = Vaelbrine.DOES[ev.boss][ev.what]
+	var does: Dictionary = Bosses.does(ev)[ev.what]
 	flash(does.act, does.say, Look.CORAL)
 	Prefs.buzz(60)
 

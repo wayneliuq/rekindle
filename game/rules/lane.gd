@@ -10,23 +10,23 @@ const BOSSES := [{
 	"40": { "name": "Skerrow's Brood", "hp": 7.0, "turns": 2.0, "swift": true, "n": 3.0 },
 	"0": { "name": "Drownmother", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "Sirocco", "hp": 8.0, "turns": 2.2, "swift": true },
-	"20": { "name": "Shardmaw", "hp": 12.0, "turns": 3.0, "shatter": 4.0 },
-	"30": { "name": "Vitrex", "hp": 10.0, "turns": 3.0, "armoured": true },
-	"40": { "name": "Sirocco's Pack", "hp": 5.0, "turns": 2.2, "swift": true, "n": 3.0 },
-	"0": { "name": "Solmara", "hp": 20.0, "turns": 2.2, "swift": true },
+	"10": { "name": "Sirocco", "hp": 15.0, "turns": 2.0, "swift": true },
+	"20": { "name": "Shardmaw", "hp": 20.0, "turns": 3.0, "shatter": 4.0 },
+	"30": { "name": "Vitrex", "hp": 18.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "Sirocco's Pack", "hp": 8.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "Solmara", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "The Yoke", "hp": 6.0, "turns": 3.0, "n": 2.0 },
-	"20": { "name": "The Tattered Man", "hp": 12.0, "turns": 3.0 },
-	"30": { "name": "Coulter the Ploughman", "hp": 10.0, "turns": 3.0, "armoured": true },
-	"40": { "name": "The Gleaners", "hp": 5.0, "turns": 2.2, "swift": true, "n": 3.0 },
-	"0": { "name": "The Hayward", "hp": 20.0, "turns": 3.0 },
+	"10": { "name": "The Yoke", "hp": 12.0, "turns": 3.0, "n": 2.0 },
+	"20": { "name": "The Tattered Man", "hp": 16.0, "turns": 3.0 },
+	"30": { "name": "Coulter the Ploughman", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "The Gleaners", "hp": 7.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "The Hayward", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "The Cage", "hp": 8.0, "turns": 3.0 },
-	"20": { "name": "The Drift", "hp": 12.0, "turns": 3.0 },
-	"30": { "name": "Auger", "hp": 10.0, "turns": 3.0, "armoured": true },
-	"40": { "name": "The Day Shift", "hp": 5.0, "turns": 3.0, "n": 3.0 },
-	"0": { "name": "The Pitreeve", "hp": 20.0, "turns": 3.0 },
+	"10": { "name": "The Cage", "hp": 14.0, "turns": 3.0 },
+	"20": { "name": "The Drift", "hp": 20.0, "turns": 6.0 },
+	"30": { "name": "Auger", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "The Day Shift", "hp": 7.0, "turns": 3.0, "n": 3.0 },
+	"0": { "name": "The Pitreeve", "hp": 20.0, "turns": 4.0 },
 }]
 
 const REALM_BOSS := ["Drownmother", "Solmara", "The Hayward", "The Pitreeve"]

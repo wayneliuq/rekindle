@@ -1,8 +1,7 @@
 class_name Vaelbrine
 ## The five bosses of Vaelbrine. The sea takes things: sight, turrets, cards.
 
-## Their powers by boss: "wind" seconds of wind-up, "heavy" the share of its health that breaks the wind-up when it is lost in that time,
-## and the words of the clock in the row of what is coming.
+## Their powers (Bosses).
 const DOES := {
 	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Breathes a bank of fog. Turrets see enemies in the fog only from right beside them." } },
 	"Barnacus": { "swallow": { "wind": 2.5, "word": "Swallow",
@@ -29,27 +28,14 @@ const CALLS := 6  ## how many she calls back
 const RISEN := 0.4  ## and the share of their health
 
 
-## The power of its next turn. They go round, the newest first when an act begins.
-static func next(e: Dictionary) -> String:
-	var all: Array = DOES[e.boss].keys()
-	var n := Bosses.act(e)
-	if e.get("fresh"): return all[n - 1]
-	return all[int(e.get("turn", 0.0)) % n]
-
-
-## What it starts to do now, "" when there is nothing to do it to.
-static func begins(s: Dictionary, e: Dictionary) -> String:
-	var what := next(e)
-	var all: Array = DOES[e.boss].keys()
-	e.fresh = false
-	e.turn = float((all.find(what) + 1) % Bosses.act(e))
-	e.mark = -1.0
+static func begins(s: Dictionary, e: Dictionary, what: String) -> String:
 	match what:
-		"swallow": return what if e.get("belly", []).size() < ceili((Lane.turrets(s).size() + e.get("belly", []).size()) / 3.0) and _nearest(s, e) else ""
-		"hook": return what if e.get("hook") == null and _ahead(s, e) else ""
+		"swallow": return what if e.get("belly", []).size() < ceili((Lane.turrets(s).size() + e.get("belly", []).size()) / 3.0) and Bosses.nearest(s, e,
+			GULP) else ""
+		"hook": return what if e.get("hook") == null and Bosses.ahead(s, e, CHAIN) else ""
 		"steal": return what if not e.has("loot") and s.hand.size() >= 2 else ""
 		"call": return what if s.graves.size() >= 3 else _rises(e)
-		"drown": return what if _strongest(s, e) else _rises(e)
+		"drown": return what if Bosses.strongest(s, e) else _rises(e)
 		"tide": return _rises(e)
 	return what
 
@@ -72,6 +58,15 @@ static func acts(s: Dictionary, e: Dictionary, what: String) -> void:
 			if pad < 0: return
 			s.fx.append({ "e": "drown", "pad": pad, "name": s.slots[pad].card.name, "of": s.slots[pad] })
 			Board.fall_pad(s, pad)
+
+
+static func breaks(_s: Dictionary, _e: Dictionary, _what: String) -> void: pass
+static func dashing(_s: Dictionary, _e: Dictionary) -> void: pass
+static func arrives(_s: Dictionary, _e: Dictionary, _dash: Dictionary) -> void: pass
+
+
+static func touched(s: Dictionary, e: Dictionary, pad: float) -> void:
+	if e.get("hook") != null and e.hook.pad == pad: snaps(s, e)
 
 
 ## Fog lifts and the sea goes back.
@@ -107,13 +102,6 @@ static func hides(s: Dictionary, e: Dictionary, me: Dictionary) -> bool:
 
 
 # ---------------- Barnacus ----------------
-static func _nearest(s: Dictionary, e: Dictionary) -> bool:
-	var far := func(p): return RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, p[1]), Num.N.laneWidth)
-	var near: Array = J.sort(Bosses.prey(s).filter(func(p): return far.call(p) <= GULP), func(a, b): return far.call(a) - far.call(b))
-	if near: Bosses.aim(e, near[0])
-	return not near.is_empty()
-
-
 static func _swallow(s: Dictionary, e: Dictionary) -> void:
 	var pad := Bosses.marked(s, e)
 	if pad < 0: return
@@ -135,14 +123,6 @@ static func _bursts(s: Dictionary, e: Dictionary) -> void:
 
 
 # ---------------- Hullgrim ----------------
-## The turret he comes to next, on the road or beside it.
-static func _ahead(s: Dictionary, e: Dictionary) -> bool:
-	var left := func(p): return e.y - Lane.stop_of(s, p[1])
-	var on: Array = J.sort(Bosses.prey(s).filter(func(p): return left.call(p) > 4.0 and left.call(p) <= CHAIN), func(a, b): return left.call(a) - left.call(b))
-	if on: Bosses.aim(e, on[0])
-	return not on.is_empty()
-
-
 static func _hooks(s: Dictionary, e: Dictionary) -> void:
 	var pad := Bosses.marked(s, e)
 	if pad < 0: return
@@ -224,18 +204,6 @@ static func _calls(s: Dictionary, e: Dictionary) -> void:
 		var at := Lane.ep(s, m)
 		s.fx.append({ "e": "called", "x": at.x, "y": at.y })
 	s.graves = []
-
-
-static func _strongest(s: Dictionary, e: Dictionary) -> bool:
-	var best := []
-	var most := -1.0
-	for p in Bosses.prey(s):
-		var dps := Turrets.tower_dps(s, p[1])
-		if dps <= most: continue
-		most = dps
-		best = p
-	if best: Bosses.aim(e, best)
-	return not best.is_empty()
 
 
 # ---------------- the end ----------------

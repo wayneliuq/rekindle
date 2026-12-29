@@ -286,8 +286,8 @@ static func taken(s: Dictionary, i: float) -> Dictionary:
 	return t
 
 
-static func put_back(s: Dictionary, i: float, t: Dictionary) -> void:
-	t.hp = t.max
+static func put_back(s: Dictionary, i: float, t: Dictionary, hp: float = t.max) -> void:
+	t.hp = hp
 	t.cd = 0.0
 	s.slots[i] = t
 
@@ -324,6 +324,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	if lost != null and lost.get("sowAt") == null and Spells.reflex(s, "fall", i):
 		return
 	if Landless.falls(s, int(i)): return
+	if lost != null and Trophies.saves(s, lost, int(i)): return
 	lost = J.at(s.slots, i)
 	var fort = J.at(s.back, i)
 	if lost != null:

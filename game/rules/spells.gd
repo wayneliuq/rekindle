@@ -132,6 +132,9 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 
 ## Spell Echo, Echoing Conch and Clockwork Relay cast the first spell of each wave again.
 static func _cast_again(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, first: bool) -> void:
+	if s.eff.spellTwice and fmod(s.spellsCast + 1.0, s.eff.spellTwice) == 0.0:
+		cast_spell(s, c, fx, paid, pow_)
+		s.fx.append({ "e": "twice" })
 	if s.sk.get("Spell Echo") and s.echoWave != s.wave:
 		s.echoWave = s.wave
 		cast_spell(s, c, fx, paid, pow_)

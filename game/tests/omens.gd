@@ -500,7 +500,9 @@ func twins_more() -> void:
 	j = Omens.other(s, s.slots[0])
 	s.hand = []
 	s.slots[0].paid = 0.0
-	Enemies.heat_wave(s)
+	s.slots[0].seed = true
+	var sun := { "id": 1.0, "boss": "Solmara", "mark": float(j), "markUid": s.slots[j].uid }
+	Vulkrave.acts(s, sun, "heat")
 	ok("Two for One: Heat Wave can't put a twin in your hand", s.slots[j] == null and s.hand.is_empty())
 	# the spot on a place that is still shut
 	s = under("twins", { "skills": { "Wide Walls": 1.0 } })

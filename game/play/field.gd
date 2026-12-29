@@ -20,7 +20,7 @@ const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 var s: Dictionary:
 	set(v):
 		s = v
-		for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses]: part.s = v
+		for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses, bosses.others]: part.s = v
 var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
@@ -102,7 +102,7 @@ func start(siege: Dictionary) -> void:
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
-	for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses]: part.start()
+	for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses, bosses.others]: part.start()
 
 
 # ---------------- places ----------------
@@ -447,9 +447,10 @@ func _on_the_road() -> Array:
 		for on in range(RealmMap.map_of(s.realm).paths.size()).map(_run.bind(s.ownHedge.y)):
 			all.append([on[0].y, stand.bind(units, piece, mini(HEDGE, int((now - _hedge.y) * FPS)), on[0], 0.6)])
 	else: _hedge.x = -1.0
-	if s.hedge:  # the Hayward's
+	for h in s.hedges:  # the Hayward's: large, before the turret that stands there, and never cut off by a bridge
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
-		for on in across(s.hedge.y): all.append([on[0].y, stand.bind(units, clips["i" + on[1]], int(now * FPS) % 24, on[0])])
+		for on in across(h.y): all.append([on[0].y + 9.0, Art.draw_on.bind(units, clips["i" + on[1]], int(now * FPS) % 24, on[0] + Vector2(0, 7), 1.5,
+			Color(1.7, 1.9, 1.4))])
 	for h in HeroFights.hedges(s):
 		var at := Road.of(s.realm).at(int(h.path), h.at)
 		var by := Road.of(s.realm).at(int(h.path), h.at - 1.0, 0.0) - Road.of(s.realm).at(int(h.path), h.at + 1.0, 0.0)

@@ -33,7 +33,8 @@ static func faces(s: Dictionary) -> Array:
 static func shown(c: Dictionary, s: Dictionary) -> Dictionary:
 	var chips := Words.chips(s, c.name, -1.0, Show.ready(s, c))
 	return { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": cost_look(s, c), "chips": chips.slice(0, 3) if Board.arm_of(s, c.name) else chips,
-		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c), "wait": "" }
+		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c),
+		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "", "crow": c.get("crow", false), "red": c.has("hotTo") }
 
 
 static func cost(s: Dictionary, c: Dictionary) -> String:

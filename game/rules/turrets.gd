@@ -154,7 +154,9 @@ static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	if s.omen: x *= Omens.strength(s, int(i), tu)
 	if c.moored == i: k.rate *= HeroFights.MOORED
 	if s.lasting: k.rate *= 1.0 + Fx.last_sum(s, "turretRate") + (Fx.last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
-	if tu.get("snowed", -1.0) > s.t: k.rate *= Coldharrow.SNOWED
+	if tu.get("builtAt", -99.0) > s.t - s.eff.freshRate: k.rate *= Trophies.FRESH
+	if s.eff.bestDmg != 1.0 and Landless.best_turret(s) == int(i): x *= s.eff.bestDmg
+	if s.eff.besideDmg != 1.0 and Trophies.beside(s, i): x *= s.eff.besideDmg
 	if c.strong: x *= 1.0 + c.strong
 	if k.fx.get("lode"): x *= 1.0 + k.fx.lode * s.spentAll
 	if c.all: x *= 1.0 + c.all
@@ -290,11 +292,10 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 	if arcs and not shot.many and shot.pierce <= 0.0:
 		lob(s, i, shot, target, shot.area == "bigsplash")
 		return
-	# the Hayward's hedge: straight shots at enemies behind it hit the hedge
-	if not arcs and s.hedge != null and target.y > s.hedge.y:
-		s.hedge.hp -= k.shotDmg * (1.0 + c.banner) * (1.0 + shot.watch) * s.mult
-		if s.hedge.hp <= 0.0: s.hedge = null
-		s.fx.append({ "e": "shot", "slot": i, "x": target.x, "y": s.hedge.y if s.hedge != null else target.y, "big": false })
+	var hedge = Thornmarch.in_way(s, target) if s.hedges and not arcs else null
+	if hedge != null:
+		Thornmarch.cuts(s, hedge, k.shotDmg * (1.0 + c.banner) * (1.0 + shot.watch) * s.mult)
+		s.fx.append({ "e": "shot", "slot": i, "x": target.x, "y": hedge.y, "big": false })
 		return
 	_show_fire(s, i, shot, target)
 	_fire(s, shot, target, foes)
@@ -315,7 +316,7 @@ static func _fire(s: Dictionary, shot: Dictionary, target: Dictionary, foes: Arr
 	elif shot.pierce > 0.0: hit = foes.filter(func(e): return e.y >= target.y and e.y - target.y < 24.0).slice(0, int(shot.pierce))
 	for e in hit:
 		_hit(s, shot, e)
-		if not many and shot.pierce > 0.0 and e.armoured and not fx.get("pierceArmour") and not Fire.melts(s, e): break
+		if not many and shot.pierce > 0.0 and e.armoured and not s.eff.noArmour and not fx.get("pierceArmour") and not Fire.melts(s, e): break
 	# Twin Quivers (heirloom)
 	if not many and shot.pierce <= 0.0 and s.eff.volleyEvery and fx.hit == "single" and fmod(shot.tu.shots, s.eff.volleyEvery) == 0.0: _hit(s, shot, target)
 	var lens = Frost.lens(s, shot.tu.equips)
