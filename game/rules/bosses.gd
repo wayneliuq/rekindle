@@ -98,9 +98,14 @@ static func aim(e: Dictionary, p: Array) -> void:
 	e.markUid = p[0].uid
 
 
-## Is this turret kept from shooting by a boss?
-static func bound(s: Dictionary, t: Dictionary, pad: int) -> bool:
-	return t.get("boundTo", -1.0) > s.t or Vaelbrine.flooded(s, pad)
+## The cards that bosses carry off right now.
+static func carried(s: Dictionary) -> Array:
+	var out := []
+	for e in s.enemies:
+		if e.dead: continue
+		if e.has("loot"): out.append(e.loot)
+		for x in e.get("belly", []): out.append_array([x.t.card] + x.t.copies + x.t.equips)
+	return out
 
 
 ## A card was played on this pad.

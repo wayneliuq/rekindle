@@ -14,6 +14,9 @@ static func show(play: Control, i: int) -> void:
 	var facts := _facts(s, i, on)
 	if facts: sheet.totals(facts)
 	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(imbued, {})), 40), 40, Look.PAPER, play.keyword)
+	for ill in TurretStatus.of(s, i):
+		var its: Dictionary = TurretStatus.ALL[ill.id]
+		sheet.say("[b]%s%s.[/b] %s" % [its.word, ", %ds" % ceili(ill.left) if ill.left >= 0.0 else "", its.say], 36, Look.CORAL)
 	var firm := Epic.firm_for(s, on)
 	if firm: sheet.say("Can't be destroyed for %s." % Words.time(Flow.secs(firm)), 36, Look.GOLD)
 	var ground := Pads.kind(s, i)

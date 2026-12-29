@@ -88,7 +88,7 @@ func look(s: Dictionary) -> void:
 		elif from != to and (to in ["deck", "pile", "spent"] or from == "hand" and to.begins_with("foe:")): ways.get_or_add([from, to], []).append(uid)
 	_mixed = s.get("shuffleWave")
 	var names := {}
-	for c in s.hand + s.deck + s.discard + s.ash + s.enemies.filter(func(e): return e.has("loot")).map(func(e): return e.loot): names[c.uid] = c.name
+	for c in s.hand + s.deck + s.discard + s.ash + Bosses.carried(s): names[c.uid] = c.name
 	var wait := 0.0
 	for way in ways:
 		if way[0] in ["deck", "pile"] and ways[way].size() > 1:

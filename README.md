@@ -76,6 +76,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `frost.gd` | Chill, ice, and Affinity that is spent or kept |
 | `bosses.gd` | What the powers of all bosses have in common: turns, wind-ups, whom they may take |
 | `vaelbrine.gd` | The five bosses of Vaelbrine |
+| `turret_status.gd` | Everything that can be wrong with a turret, with its sign and words |
 | `trophies.gd` | The Relics that only bosses leave |
 | `coldharrow.gd` | Coldharrow's enemies and bosses, and Halla |
 | `heroes.gd` | What all heroes share: walking, ranks, cards |

@@ -88,7 +88,8 @@ func pieces() -> void:
 
 
 func signs() -> void:
-	var asked := named("\\b(?:icon|_i)\\(\"([\\w-]+)\"[,)]") + Words.GLYPHS.values() + Words.STATUS.keys() + Missions.ALL.map(func(x): return x.icon)
+	var asked := named("\\b(?:icon|_i)\\(\"([\\w-]+)\"[,)]") + Words.GLYPHS.values() + Words.STATUS.keys() + TurretStatus.ALL.values().map(func(x): return x.icon)
+	asked += Missions.ALL.map(func(x): return x.icon)
 	none("every sign asked for is there", asked.filter(func(x): return not ResourceLoader.exists(Art.DIR + "icons/%s.png" % x)), asked.size())
 	var marks := named("(?:_mark\\(\"|\"mark:)(\\w+)\"")
 	none("every mark on an enemy is there", marks.filter(func(x): return Art.prop("mark:" + x).is_empty()), marks.size())

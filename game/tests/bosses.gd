@@ -131,7 +131,7 @@ func chain() -> void:
 	pass_(s, 2.3)
 	if not ok("Hullgrim chains a turret", e.get("hook") != null): return
 	var pad := int(e.hook.pad)
-	ok("the chained turret can't shoot", Bosses.bound(s, s.slots[pad], pad))
+	ok("the chained turret can't shoot", TurretStatus.stops(s, s.slots[pad], pad))
 	var t: Dictionary = J.parse(SiegeSave.write(s))
 	ok("a save keeps the chain", SiegeSave.read(J.json(t)).enemies[0].hook.pad == float(pad))
 	var again := SiegeSave.read(J.json(t)) as Dictionary
@@ -174,7 +174,7 @@ func mother() -> void:
 	var e := foe_(s)
 	pass_(s, 2.8)
 	ok("first the tide", s.flood != null and s.flood.line == Vaelbrine.SHORE[0])
-	var wet: Array = Lane.turrets(s).filter(func(p): return Bosses.bound(s, p[0], p[1]))
+	var wet: Array = Lane.turrets(s).filter(func(p): return TurretStatus.stops(s, p[0], p[1]))
 	ok("it stops the turrets at the shore and no other", wet.all(func(p): return Lane.pad_at(s, p[1]).x > s.flood.line) and wet.size() < 6)
 	pass_(s, 6.5)
 	ok("it goes back", s.flood == null)

@@ -58,6 +58,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **A power of its own that disrupts the player**, taken from how the boss looks. Swift, Armoured or more health is not a power. ✔ `design.gd: bosses`
 - **It acts once a turn.** A turn is 10 seconds, the time between two of the player's cards. The first power comes 4 seconds after the boss arrives. ✔ `bosses.gd`
 - **It winds up for 2 to 3 seconds**, with a mark on the map where it will strike. Stun or freeze it in that time and nothing happens. ✔ `bosses.gd`
+- **What it does to a turret shows on that turret**, as every status does (see Motion).
 - **What it takes is destroyed.** The cards of a turret go to the discard pile. Giving things back is the gimmick of a single boss, like Barnacus, who bursts, or the Brood, who drops the card it stole.
 - **It never takes** the last turret, a Seed, an epic card that still stands firm, or a turret with a Root Anchor (`Bosses.prey`). ✔ `bosses.gd`
 - **A realm boss has three health bars, one for each act.** All three acts happen in one walk. Emptying a bar starts the next act at once, and no hit goes past the end of a bar. Powers add up: act 2 has those of acts 1 and 2, act 3 has all three. ✔ `bosses.gd`
@@ -72,6 +73,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 ## Motion
 
+- **A turret that anything is wrong with says so**: it blinks in the colour of the status, wears its sign with a rim that runs down, and its page tells in words what it is and what helps. Whatever affects turrets, from a boss, an Omen, heat or a card, is an entry in `game/rules/turret_status.gd`; the sign, the blinking and the words then come by themselves. Nothing may keep a turret from shooting without an entry there. ✔ `status.gd`
 - Only two things slow the battle: an epic card's moment and a boss's warning. They never show at the same time. Everything else plays while the battle goes on, and what happens often takes 0.2 seconds or less.
 - Words the player needs for a plan stay as long as `BossBand.reads` says. Words that are only mood, like an epic card's line, may go faster. If it feels frantic, it is too fast.
 - Don't make players look again at what they have already dealt with: the second time is quick.

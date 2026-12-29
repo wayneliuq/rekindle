@@ -672,6 +672,7 @@ func cards(s: Dictionary) -> Array:
 	for t in s.slots: if t != null: all += J.cat([[t.card], t.copies, t.equips])
 	for f in s.back: if f != null: all += J.cat([[f.card], f.copies, J.arr(f.get("gear"))])
 	if s.hero.get("coat"): all.append(s.hero.coat)
+	all += Bosses.carried(s) + s.ash  # a boss has them, or got through the gate with them
 	var out := all.filter(func(c): return not c.get("vanish") and not c.get("grown")).map(func(c): return J.orr(c.get("sprout"), Evo.base(c.name)))
 	out.sort()
 	return out
