@@ -287,7 +287,6 @@ static func _move(on_: Dictionary, keys: Array, by: float) -> void:
 static func clear_road(s: Dictionary) -> void:
 	for list in ["enemies", "queue", "lobs"]: s[list] = []
 	s.hedge = null
-	for k in ["wg", "road"]: s[k] = {}
 	s.sp.won = []
 	s.sp.dareWave = 0.0
 	s.batch = { "total": 0.0 }

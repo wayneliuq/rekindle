@@ -4,7 +4,7 @@
    "id": "lantern",
    "name": "Lantern of Brinewatch",
    "icon": "🏮",
-   "text": "The first turret you build each wave costs 1 less."
+   "text": "The first turret you build every 20s costs 1 less."
   },
   {
    "id": "coin",
@@ -16,7 +16,7 @@
    "id": "bellrope",
    "name": "Old Bell Rope",
    "icon": "🔔",
-   "text": "Every 3rd wave you call, draw 1 more card."
+   "text": "Every 60s, draw 1 more card."
   },
   {
    "id": "spyglass",
@@ -28,7 +28,7 @@
    "id": "plumb",
    "name": "Mason's Plumb",
    "icon": "📐",
-   "text": "Traps and Monuments last 30% more waves."
+   "text": "Traps and Monuments are 15% stronger."
   },
   {
    "id": "feather",
@@ -58,7 +58,7 @@
    "id": "conch",
    "name": "Echoing Conch",
    "icon": "🐚",
-   "text": "Your first spell each wave is cast again at half power."
+   "text": "Your first spell every 20s is cast again at half power."
   },
   {
    "id": "signet",
@@ -82,7 +82,7 @@
    "id": "drum",
    "name": "War Drum",
    "icon": "🥁",
-   "text": "When you call a wave while enemies are still on the field, gain +1 ◆."
+   "text": "Each rush of enemies gives +1 ◆."
   },
   {
    "id": "pin",
@@ -94,7 +94,7 @@
    "id": "dice",
    "name": "Bone Dice",
    "icon": "🎲",
-   "text": "Each wave you call, a random card in your hand costs 0."
+   "text": "Every 20s, a random card in your hand costs 0."
   },
   {
    "id": "locket",
@@ -134,21 +134,21 @@
    "name": "The Hungry Tide",
    "icon": "🌊",
    "text": "+1 max ◆.",
-   "down": "You draw 1 fewer card each wave (normally you draw 1)."
+   "down": "You draw a card every 20s, not every 10s."
   },
   {
    "id": "oathstone",
    "name": "Oathstone",
    "icon": "🗿",
-   "text": "Traps and Monuments last until the siege ends.",
+   "text": "Traps and Monuments are 40% stronger.",
    "down": "Traps and Monuments cost 1 more."
   },
   {
    "id": "sunken",
    "name": "Sunken Crown",
    "icon": "♛",
-   "text": "Every 10th wave, every card in your hand costs 0.",
-   "down": "The first card you play each wave costs 1 more."
+   "text": "Every 3 minutes, every card in your hand costs 0.",
+   "down": "The first card you play every 20s costs 1 more."
   }
  ],
  "flasks": [

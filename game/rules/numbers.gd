@@ -24,17 +24,43 @@ static func boot() -> void:
 		"splashRatio": 0.6,
 		"splash": 7.0,  # the circle a Splash shot hits, in map units; the picture is drawn this big
 		"bigSplash": 12.0,
-		# waves are turns: the player calls each wave; a call gives mana and cards
-		"spawnWindow": 16.0,
-		"manaPerWave": 2.0,
-		"drawPerWave": 1.0,
-		"mobsBase": 8.0,
+		# the clocks (Flow): seconds from one crystal to the next, from one card to the next, and of a round, by which the board and
+		# the cards count; seconds until there is room for one more crystal, and the most of them
+		"crystalS": 5.0,
+		"cardS": 10.0,
+		"roundS": 20.0,
+		"roomS": 160.0,
+		"manaCap": 10.0,
+		# enemies come in bands (Waves.run): seconds between two, seconds in which one walks in, and how many must be on the road before the
+		# next comes at once ("few" and 1 more every 5 Danger, at most "fewMost"). Every surgeEvery-th is a surge
+		"bandS": 20.0,
+		"bandLeast": 6.0,
+		"spawnWindow": 20.0,
+		"few": 4.0,
+		"fewMost": 12.0,
+		"pullS": 0.5,
+		"surgeEvery": 3.0,
+		"surgeX": 2.2,
+		"lullX": 0.6,
+		# strength, by Danger; what differs by realm is a list. "ease" times the health at the start, growing to all of it in easeS seconds
+		"mobsBase": 12.0,
 		"mobsPer4": 1.0,
-		"mobsMax": 18.0,
-		"hp0": 80.0,
-		"hpGrowth": 1.05,
+		"mobsMax": 24.0,
+		"hp0": [400.0, 225.0, 350.0, 400.0],
+		"hpGrowth": [1.105, 1.04, 1.08, 1.105],
+		"ease": [0.35, 0.35, 0.25, 0.35],
+		"easeS": 150.0,
 		"atk0": 2.5,
-		"atkGrowth": 1.048,
+		"atkGrowth": 1.06,
+		# who gets through the gate takes this part of its health; and a Shield is at most this part of it
+		"leak": 0.04,
+		"leakElite": 0.12,
+		"leakBoss": 0.4,
+		"shieldMost": 0.5,
+		"passing": 0.6,
+		"bossHp": 2.0,
+		"bossGait": 0.5,
+		"swiftBoss": 1.3,
 		"bossAtk": 3.0,
 		# player
 		"fountainDmg": 20.0,
@@ -75,7 +101,7 @@ static func boot() -> void:
 		"rangedFrom": 6.0,
 		"rangedHp": 0.7,
 		"rangedReach": 30.0,
-		"rangedWallY": 10.0,
+		"gateNear": 10.0,
 		"rangedAtk": 0.6,
 		"rangedStand": 12.0,
 		"rangedUnhit": 5.0,
@@ -127,7 +153,6 @@ static func boot() -> void:
 		"realmHp": 4.0,
 		"realmAtk": 2.0,
 		"realmReward": 2.0,
-		"realmResist": 0.75,
 		# fire
 		"burnDps": 8.0,
 		"scorchPer": 0.1,
@@ -164,6 +189,7 @@ static func boot() -> void:
 		"aheadDraws": 18.0,
 		"aheadLevel": 1.0,
 		"aheadPays": 3.0,
+		"aheadS": 12.0,  # a skipped Danger counts as so many seconds for the room for crystals
 		"musterBuffer": 100.0,
 		"musterMargin": 5.0,
 		"spoilEvery": 5.0,
@@ -206,8 +232,13 @@ static func boot() -> void:
 	}
 
 
-static func mob_hp(w: float) -> float:
-	return N.hp0 * J.pw(N.hpGrowth, (w - 1.0))
+## A number that each realm has its own of.
+static func of_realm(name: String, realm: float) -> float:
+	return N[name][mini(int(realm), N[name].size() - 1)]
+
+
+static func mob_hp(w: float, realm := 0.0) -> float:
+	return of_realm("hp0", realm) * J.pw(of_realm("hpGrowth", realm), w - 1.0)
 
 
 static func mob_atk(w: float) -> float:

@@ -2,26 +2,26 @@ class_name Show
 ## Numbers for the screens. Nothing in the rules asks for them.
 
 
-## What the next wave brings, by sign (the numbers the preview shows); k waves further on with k > 0.
+## What the next band of enemies brings, by sign (the numbers the preview shows); k bands further on with k > 0.
 static func preview_wave(s: Dictionary, k := 0.0) -> Dictionary:
-	return preview_for(s, Waves.plan_of(s, s.wave + 1.0 + k))
+	return preview_for(s, Waves.plan_of(s, s.band + 1.0 + k))
 
 
 static func preview_for(s: Dictionary, plan: Dictionary) -> Dictionary:
-	var w: float = plan.w
 	var crowd: bool = plan.signs.has("crowd")
-	var b: Dictionary = Lane.boss_at(s.realm, w) if fmod(w, 10.0) == 0.0 else {}
-	var out := { "w": w, "mobs": Omens.many(s, w, Waves.mobs_for(w, crowd)), "swift": 0.0, "armour": 0.0, "ranged": 0.0,
+	var next: bool = plan.w == s.band + 1.0
+	var b: Dictionary = Lane.boss_at(s.realm, s.bossAt) if next and s.danger >= s.bossAt and not Lane.boss_alive(s) else {}
+	var out := { "w": plan.w, "mobs": Omens.many(s, Waves.mobs_for(maxf(1.0, s.danger), crowd, Waves.surge(plan.w))), "swift": 0.0, "armour": 0.0, "ranged": 0.0,
 		"elite": 1.0 if plan.signs.has("elite") and not b else 0.0, "crowd": crowd, "boss": b.get("name", "") }
 	for i in ceili(out.mobs):
-		var t: Dictionary = Waves.mob_traits(w, i, plan.signs)
+		var t: Dictionary = Waves.mob_traits(s.danger, i, plan.signs)
 		if t.swift: out.swift += 1.0
 		if t.armoured: out.armour += 1.0
 		if t.ranged: out.ranged += 1.0
 	if b.get("swift"): out.swift += b.get("n", 1.0)
 	if b.get("armoured"): out.armour += b.get("n", 1.0)
-	if Omens.on(s, "giants") and Omens.giants(w): out.giants = true
-	if Omens.strolls(s, w): out.stroll = Lane.boss_at(s.realm, w + Omens.EARLY).name
+	if Omens.on(s, "giants") and Omens.giants(plan.w): out.giants = true
+	if next and Omens.strolls(s): out.stroll = Lane.boss_at(s.realm, s.bossAt).name
 	return out
 
 
@@ -50,11 +50,11 @@ static func pad_numbers(s: Dictionary, pad: float):
 		if k == null:
 			return null
 		return { "k": "turret", "dps": Turrets.dps_of(s, k), "fastest": Turrets.pace(k) < k.rate, "reach": Reach.reach_at(s, pad), "pierce": k.pierce, "on": k.on, "hp": t.max, "threat": Enemies.threat_of(s, pad),
-			"dur": 0.0, "left": 0.0, "dmg": 0.0, "banner": 0.0 }
+			"dmg": 0.0, "banner": 0.0 }
 	if f != null:
 		var h := Reach.fort_hits(s, f)
 		return { "k": "fort", "dps": 0.0, "reach": Reach.reach_of(s, f.card.name), "pierce": 0.0, "on": h.on, "hp": 0.0, "threat": 0.0,
-			"dur": Imbue.FOREVER if Imbue.lasts(f) else Board.fort_dur(s, f.card.name, f.lvl > 1.0), "left": f.left, "dmg": h.dmg, "banner": h.banner }
+			"dmg": h.dmg, "banner": h.banner }
 	return null
 
 
@@ -99,7 +99,7 @@ static func shown_x(name: String) -> float:
 
 
 ## What building a card can't change: a copy to look at shares it with the siege.
-const SHARED := ["eff", "effBase", "sk", "rs", "ranks", "hero", "queue", "plan", "plans", "wg", "road", "roads", "lobs", "rains", "lasting", "sp"]
+const SHARED := ["eff", "effBase", "sk", "rs", "ranks", "hero", "queue", "plan", "plans", "roads", "pads", "ground", "lobs", "rains", "lasting", "sp"]
 
 
 ## The siege as it would be with this card built on pad `pad` (one past the last is a pad off the map), and nobody on the road: the one

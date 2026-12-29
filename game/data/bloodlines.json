@@ -12,7 +12,7 @@
  {
   "name": "Iron Will",
   "boon": "Your fortress has 1.5× health.",
-  "cost": "A knocked-out hero sits out 1 more wave."
+  "cost": "A knocked-out hero sits out 20s longer."
  },
  {
   "name": "Old Stories",
@@ -67,7 +67,7 @@
  },
  {
   "name": "Long Memory",
-  "boon": "Enemies in waves 1 to 10 have half health.",
-  "cost": "From wave 11, enemies have +10% health."
+  "boon": "Enemies have half health up to Danger 10.",
+  "cost": "From Danger 11, enemies have +10% health."
  }
 ]

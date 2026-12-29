@@ -107,18 +107,25 @@ static func why_not(id: String, deck: Array, hero: bool) -> String:
 
 
 # ---------------- Payday ----------------
-## Only the mana of a wave call waits (skills that change it included). What discards, Traps, relics and kills give comes at once.
-## It counts the waves you call, so a skipped wave is no payday lost.
-static func wage(s: Dictionary, n: float) -> float:
-	if not on(s, "payday"): return n
-	return n * PAY_EVERY + TIP if fmod(s.sp.calls, PAY_EVERY) == 0.0 else 0.0
+## Only the crystals that fill by themselves wait. What discards, Traps, relics and kills give comes at once.
+static func crystal(s: Dictionary) -> float:
+	if not on(s, "payday"): return 1.0
+	s.om.saved = s.om.get("saved", 0.0) + 1.0
+	return 0.0
+
+
+static func payday(s: Dictionary) -> void:
+	if not on(s, "payday") or fmod(s.sp.calls, PAY_EVERY) != 0.0: return
+	var n: float = s.om.get("saved", 0.0) + TIP
+	s.om.saved = 0.0
+	Mana.gain_mana(s, n)
 
 
 static func purse(s: Dictionary) -> float:
 	return PURSE if on(s, "payday") else 1.0
 
 
-## How many wave calls until something happens that comes every `every` calls: 1 = with the next one.
+## How many rounds until something happens that comes every `every` rounds: 1 = with the next one.
 static func calls_to(s: Dictionary, every: float) -> float:
 	return every - fmod(s.sp.calls, every)
 
@@ -182,7 +189,9 @@ static func swap(s: Dictionary, a: int, b: int) -> void:
 	for k in ["job", "lvlOf"]:  # the turret Marl works on, and the one Odile's clockwork copies
 		var i = s.hero.get(k)
 		if i == a or i == b: s.hero[k] = b if i == a else a
-	for i in [a, b]: s.slots[i].restUntil = s.t + BREATH
+	for i in [a, b]:
+		s.slots[i].restUntil = s.t + BREATH
+		Pads.mark(s, i)
 	s.fx.append({ "e": "swap", "a": a, "b": b })
 
 
@@ -206,13 +215,13 @@ static func giants(w: float) -> bool:
 	return fmod(w, 2.0) == 1.0
 
 
-## The enemies of wave w. Together they have nine tenths of the health and attack of a wave under another Omen, and all of the XP and
+## The enemies of a band. Together they have nine tenths of the health and attack of a band under another Omen, and all of the XP and
 ## Sparks. Elites and bosses stay as they are.
-static func many(s: Dictionary, w: float, n: float) -> float:
-	return maxf(2.0, J.rnd(Num.mobs_in(w) * (FEW if giants(w) else MANY))) if on(s, "giants") else n
+static func many(s: Dictionary, n: float) -> float:
+	return maxf(2.0, J.rnd(n * (FEW if giants(s.band) else MANY))) if on(s, "giants") else n
 
 
-## A swarm of mice is a Crowd, for your Traps too; a few giants never are. In a Variety Show every wave has one sign more, boss waves too.
+## A swarm of mice is a Crowd, for your Traps too; a few giants never are. In a Variety Show every band has one sign more.
 static func signs(s: Dictionary, plan: Dictionary) -> Dictionary:
 	if on(s, "variety"):
 		var rest := ["swift", "armour", "ranged", "crowd"].filter(func(x): return not plan.signs.has(x))
@@ -223,8 +232,8 @@ static func signs(s: Dictionary, plan: Dictionary) -> Dictionary:
 	return plan
 
 
-static func grown(m: Dictionary, w: float, n: float) -> void:
-	var by := Num.mobs_in(w) / n
+static func grown(s: Dictionary, m: Dictionary) -> void:
+	var by := 1.0 / FEW if giants(s.band) else 1.0 / MANY
 	m.max *= by * SLIM
 	m.hp = m.max
 	m.atk *= by * SLIM
@@ -254,8 +263,8 @@ static func stamp(s: Dictionary, t: Dictionary) -> void:
 ## The boss of 5 waves later walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
 ## holds up no wave call, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than
 ## HAD_ENOUGH health it runs off, unhurt.
-static func strolls(s: Dictionary, w: float) -> bool:
-	return on(s, "sneak") and fmod(w + EARLY, 10.0) == 0.0
+static func strolls(s: Dictionary) -> bool:
+	return on(s, "sneak") and s.danger >= s.bossAt - EARLY and s.danger < s.bossAt and s.om.get("strolled", 0.0) != s.bossAt
 
 
 static func hurt_before(s: Dictionary, w: float, i: int) -> float:

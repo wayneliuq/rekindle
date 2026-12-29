@@ -1,104 +1,112 @@
 class_name Waves
-## Which enemies come, calling the next wave, and what happens at every new wave.
+## Which enemies come, and what every round brings.
 
 
-## The plans rolled so far; an older save may know the next wave's only.
-static func _plans(s: Dictionary) -> Array:
-	return s.plans if s.plans != null else ([s.plan] if s.plan != null else [])
+## Once a tick: enemies come in bands, one every N.bandS seconds. While few are on the road and no boss is, the next one comes at once.
+static func run(s: Dictionary) -> void:
+	var foes := Lane.alive(s)
+	var few: float = minf(Num.N.fewMost, Num.N.few + s.danger / 5.0)
+	if foes.size() < few and s.t >= s.pullAt and not foes.any(func(e): return e.get("boss")):
+		s.pullAt = s.t + Num.N.pullS
+		if s.queue: s.queue[0].spawnAt = minf(s.queue[0].spawnAt, s.t)
+		elif s.bandAt < s.t + Num.N.bandS - Num.N.bandLeast: s.bandAt = s.t
+	if s.t < s.bandAt: return
+	s.bandAt = s.t + Num.N.bandS
+	band(s)
 
 
-## Roll wave w's signs: from wave N.signsFrom most waves carry one sign, some two; boss waves carry Elite (and the boss's own traits).
-static func roll_plan(s: Dictionary, w: float, ahead := []) -> Dictionary:
+static func surge(b: float) -> bool:
+	return b > 0.0 and fmod(b, Num.N.surgeEvery) == 0.0
+
+
+## The signs of band b: from Danger N.signsFrom on most bands carry one, some two.
+static func roll_plan(s: Dictionary, b: float) -> Dictionary:
 	var signs: Array = []
-	if fmod(w, 10.0) == 0.0:
-		var b: Dictionary = Lane.boss_at(s.realm, w)
-		signs.append("elite")
-		if b.get("swift"):
-			signs.append("swift")
-		if b.get("armoured"):
-			signs.append("armour")
-		return { "w": w, "signs": signs }
-	# Spoils from hard waves: every N.spoilEvery waves fought bring an elite that carries a bonus pick;
-	# once Spoils are open, elites come only then (so picks keep their pace)
-	var carry: bool = elite_due(s, w) and not ahead.any(func(p): return p.w < w and fmod(p.w, 10.0) != 0.0 and p.signs.has("elite") and elite_due(s, p.w))
-	if carry:
-		signs.append("elite")
-	if w < Num.N.signsFrom:
-		return { "w": w, "signs": signs }
-	# Ranged counts twice: ranged shooters come only on Ranged waves, and they should stay common
+	if s.danger < Num.N.signsFrom: return { "w": b, "signs": signs }
+	# Ranged counts twice: ranged shooters come only on Ranged bands, and they should stay common
 	var pool := ["swift", "armour", "ranged", "ranged", "crowd"]
 	if s.sp.cfg == null: pool.append("elite")
 	var roll: float = s.r.next()
-	var more := 0 if roll < 0.15 else (1 if roll < 0.8 else 2)
-	if carry: more = 0 if roll < 0.5 else 1
-	for j in more:
+	for j in 0 if roll < 0.15 else (1 if roll < 0.8 else 2):
 		var g: String = pool[s.r.pick(pool.size())]
 		signs.append(g)
 		pool = pool.filter(func(x: String): return x != g)
-	return { "w": w, "signs": signs }
+	return { "w": b, "signs": signs }
 
 
-## Wave w's elite carries a bonus pick: Spoils are open and w is (or is past) the next N.spoilEvery-th wave fought. Never a boss wave.
-static func elite_due(s: Dictionary, w: float) -> bool:
-	return s.sp.cfg != null and Num.N.spoilEvery > 0.0 and fmod(w, 10.0) != 0.0 and w - s.start + 1.0 >= s.sp.eliteDue
+## Is it time for an elite that carries a spoil? One comes every N.spoilEvery Danger, once Spoils are open.
+static func elite_due(s: Dictionary) -> bool:
+	return s.sp.cfg != null and Num.N.spoilEvery > 0.0 and s.danger - s.start + 1.0 >= s.sp.eliteDue
 
 
-## The next N.previewWaves waves' plans, rolled ahead (Traps arm in waves, so you plan them a few waves out).
-## Keeps the ones still to come and rolls the rest; s.plan is the next wave's.
+## The next N.previewWaves bands' plans, rolled ahead. Keeps the ones still to come; s.plan is the next band's.
 static func refill_plans(s: Dictionary) -> Array:
-	var keep: Array = J.sort(_plans(s).filter(func(p): return p.w > s.wave), func(a, b): return a.w - b.w)
 	var out: Array = []
 	for k in range(1, floori(Num.N.previewWaves) + 1):
-		var w: float = s.wave + k
-		var old = J.find(keep, func(p): return p.w == w)
-		out.append(old if old != null else Omens.signs(s, roll_plan(s, w, out)))
+		var b: float = s.band + k
+		var old = J.find(s.plans, func(p): return p.w == b)
+		out.append(old if old != null else Omens.signs(s, roll_plan(s, b)))
 	s.plans = out
 	s.plan = out[0]
 	return out
 
 
-static func plan_of(s: Dictionary, w: float) -> Dictionary:
-	return J.nn(J.find(_plans(s), func(p): return p.w == w), { "w": w, "signs": [] })
+static func plan_of(s: Dictionary, b: float) -> Dictionary:
+	return J.nn(J.find(s.plans, func(p): return p.w == b), { "w": b, "signs": [] })
 
 
-## Mobs in wave w (a Crowd wave brings ×N.crowdMobs, each weaker).
-static func mobs_for(w: float, crowd: bool) -> float:
-	return J.rnd(Num.mobs_in(w) * (Num.N.crowdMobs if crowd else 1.0))
+## Mobs in a band at Danger w (a Crowd brings ×N.crowdMobs, each weaker; a surge brings many, the bands between it few).
+static func mobs_for(w: float, crowd: bool, surges := false) -> float:
+	return J.rnd(Num.mobs_in(w) * (Num.N.crowdMobs if crowd else 1.0) * (Num.N.surgeX if surges else Num.N.lullX))
 
 
-## The traits of mob i in wave w: Swift waves make every 3rd mob Swift, Armour waves every 4th Armoured, Ranged waves 3 mobs in 4
-## ranged (other waves bring none, so the Ranged sign means something).
+## The traits of mob i in a band at Danger w: Swift bands make every 3rd mob Swift, Armour bands every 4th Armoured, Ranged bands 3 mobs in 4
+## ranged (other bands bring none, so the Ranged sign means something).
 static func mob_traits(w: float, i: float, signs: Array) -> Dictionary:
 	return { "swift": signs.has("swift") and fmod(i, 3.0) == 0.0, "armoured": signs.has("armour") and fmod(i, 4.0) == 1.0,
 		"ranged": signs.has("ranged") and w >= Num.N.rangedFrom and fmod(i, 4.0) != 3.0 }
 
 
-## The next wave is on its way: its mobs wait in the queue for their moment.
-static func spawn_wave(s: Dictionary) -> void:
-	s.wave += 1.0
-	var w: float = s.wave
-	var signs: Array = plan_of(s, w).signs
-	var n: float = Omens.many(s, w, mobs_for(w, signs.has("crowd")))
+## The next band is on its way: its mobs wait in the queue for their moment.
+static func band(s: Dictionary) -> void:
+	s.band += 1.0
+	var w: float = s.danger
+	var early := surge(s.band)
+	var signs: Array = plan_of(s, s.band).signs.duplicate()
 	var waiting: int = s.queue.size()
+	var boss: bool = w >= s.bossAt and not Lane.boss_alive(s)
+	if boss: _spawn_boss(s, s.bossAt)
+	elif elite_due(s) and not signs.has("elite"): signs.append("elite")
+	var n: float = Omens.many(s, mobs_for(w, signs.has("crowd"), early))
 	var rope := {}
 	for i in ceili(n):
 		var m := _wave_mob(s, w, i, n, signs)
 		# Coldharrow: some miners walk Roped, in threes
 		if s.realm == 3.0: rope = Coldharrow.rope_up(s, m, rope)
 		s.queue.append(m)
-	s.wg[J.k(w)] = { "xp": 0.0, "sparks": 0.0, "boss": Lane.boss_at(s.realm, w).name if fmod(w, 10.0) == 0.0 else "", "spoil": false }
-	if fmod(w, 10.0) == 0.0: _spawn_boss(s, w)
-	if Omens.strolls(s, w):
-		var b := Lane.boss_at(s.realm, w + Omens.EARLY)
-		for i in int(b.get("n", 1.0)):
-			var m := _big(s, w + Omens.EARLY, i, b)
-			m.merge({ "wave": w, "atk": 0.0, "stroll": b.name, "ox": float(i) }, true)
-			s.queue.append(m)
+	if Omens.strolls(s): _stroll(s)
+	for m in s.queue.slice(waiting): m.band = s.band
+	s.queue.sort_custom(func(a, b): return a.spawnAt < b.spawnAt)
 	s.batch = { "total": float(s.queue.size() - waiting) }
-	s.fx.append({ "e": "wave", "wave": s.wave })
+	if s.sp.dareOn: dare_wave(s)
+	Landless.called(s, early, Lane.alive(s).is_empty())
+	if early:
+		if s.eff.earlyMana: Mana.gain_mana(s, s.eff.earlyMana)  # War Drum (heirloom)
+		s.fx.append({ "e": "surge" })
+	refill_plans(s)
 
 
-## Mob i of the n in wave w, with the wave's signs: Swift, Armour, Ranged, Crowd (more, weaker mobs), Elite (one mob ×N.eliteHp).
+## Sneak Preview: the next boss walks past, some Danger before its fight.
+static func _stroll(s: Dictionary) -> void:
+	var b := Lane.boss_at(s.realm, s.bossAt)
+	for i in int(b.get("n", 1.0)):
+		var m := _big(s, s.bossAt, i, b)
+		m.merge({ "wave": s.bossAt - Omens.EARLY, "atk": 0.0, "stroll": b.name, "ox": float(i) }, true)
+		s.queue.append(m)
+	s.om.strolled = s.bossAt
+
+
+## Mob i of the n in a band at Danger w, with its signs: Swift, Armour, Ranged, Crowd (more, weaker mobs), Elite (one mob ×N.eliteHp).
 static func _wave_mob(s: Dictionary, w: float, i: int, n: float, signs: Array) -> Dictionary:
 	var m: Dictionary = Lane.mob(s, w, s.t + i / maxf(1.0, n) * Num.N.spawnWindow)
 	var traits: Dictionary = mob_traits(w, i, signs)
@@ -108,9 +116,9 @@ static func _wave_mob(s: Dictionary, w: float, i: int, n: float, signs: Array) -
 		m.hp = m.max
 	if traits.swift: m.swift = true
 	if traits.armoured: m.armoured = true
-	var elite: bool = i == 0 and signs.has("elite") and fmod(w, 10.0) != 0.0
+	var elite: bool = i == 0 and signs.has("elite")
 	if Omens.on(s, "giants"):
-		if not elite: Omens.grown(m, w, n)
+		if not elite: Omens.grown(s, m)
 	elif signs.has("crowd"):
 		m.max = m.max * Num.N.crowdHp
 		m.hp = m.max
@@ -119,7 +127,7 @@ static func _wave_mob(s: Dictionary, w: float, i: int, n: float, signs: Array) -
 		m.max = m.max * Num.N.eliteHp
 		m.hp = m.max
 		m.atk *= 2.0
-		if elite_due(s, w):
+		if elite_due(s):
 			m.carry = true
 			_next_elite(s, w)
 	# Vulkrave: about a quarter of the glass mobs are Shattering
@@ -137,7 +145,7 @@ static func _next_elite(s: Dictionary, w: float) -> void:
 
 static func _spawn_boss(s: Dictionary, w: float) -> void:
 	var b: Dictionary = Lane.boss_at(s.realm, w)
-	if s.sp.cfg != null: _next_elite(s, w)  # a boss pays its own pick: its wave's elite turn passes
+	if s.sp.cfg != null: _next_elite(s, w)  # a boss pays its own pick: an elite's turn passes
 	for i in ceili(b.get("n", 1.0)):
 		var m := _big(s, w, i, b)
 		m.boss = b.name
@@ -145,14 +153,15 @@ static func _spawn_boss(s: Dictionary, w: float) -> void:
 		if b.get("shatter"): m.shatter = b.shatter
 		m.skillT = m.spawnAt + 12.0
 		s.queue.append(m)
+	s.bossAt += 10.0
 	s.fx.append({ "e": "boss", "name": b.name })
 	if Lane.REALM_BOSS.has(b.name): s.led["f:ko"] = 0.0
 
 
-## The boss of wave w, the i-th of them, halfway through the wave that comes now.
+## The boss of Danger w, the i-th of them, halfway through the band that comes now.
 static func _big(s: Dictionary, w: float, i: int, b: Dictionary) -> Dictionary:
 	var m: Dictionary = Lane.mob(s, w, s.t + Num.N.spawnWindow * 0.5 + i * 0.8)
-	m.max = m.max * b.hp * (1.2 if Fx.has_line(s, "Stormborn") else 1.0) * (Omens.GRAND if Omens.on(s, "sneak") else 1.0)
+	m.max = m.max * b.hp * Num.N.bossHp * (1.2 if Fx.has_line(s, "Stormborn") else 1.0) * (Omens.GRAND if Omens.on(s, "sneak") else 1.0)
 	m.hp = m.max
 	m.atk = m.atk * Num.N.bossAtk
 	m.swift = b.get("swift", false)
@@ -160,102 +169,61 @@ static func _big(s: Dictionary, w: float, i: int, b: Dictionary) -> Dictionary:
 	return m
 
 
-## Call the next wave: it spawns now, and you get mana and cards. Calls can stack, but never past a living boss.
-static func call_wave(s: Dictionary) -> bool:
-	if Imbue.waiting(s) and not s.over: Imbue.auto(s)
-	if s.over or Lane.boss_alive(s) or Piles.over_hand(s) > 0.0:
-		return false
-	var early: bool = not Lane.field_clear(s) and s.wave > 0.0
-	if s.fort.hp < s.fort.max * 0.1 and s.wave > 0.0:
-		Ledger.note(s.led, "low")
-	Ledger.note(s.led, "w")
-	Ledger.top(s.led, "mx:aff", s.aff)
-	if Piles.building_ahead(s):  # what is left over of a head start's mana counts as Affinity, like all mana over the limit
-		s.ahead.draws = 0.0
-		var over: float = maxf(0.0, s.mana - s.manaMax)
-		s.mana -= over
-		Mana.gain_mana(s, over)
-	var dare: bool = s.sp.dareOn and fmod(s.wave + 1.0, 10.0) != 0.0
-	s.sp.dareOn = false
-	if early:  # waves that are done leave the count when the next one comes
-		for k in s.road.keys(): if not s.wg.has(k): s.road.erase(k)
-	else: s.road = {}
-	var before := Lane.road_left(s)
-	spawn_wave(s)
-	Ledger.top(s.led, "mx:wave", s.wave)
-	if dare:
-		dare_wave(s)
-	s.road[J.k(s.wave)] = Lane.road_left(s) - before
-	s.sp.calls += 1.0
-	s.chain = 0.0
-	s.ownHedge = null
-	s.gauge = null
-	if s.omen: Omens.called(s)
-	s.lasting = s.lasting.filter(func(l): return l.until >= s.wave)
-	s.fires = s.fires.filter(func(f): return f.w >= s.wave)
-	s.walk = s.walk.filter(func(w): return w.to >= s.wave and not (w.get("until") and w.until < s.t))
-	_call_pays(s, early)
-	Landless.called(s, early)
-	hero_wave(s)
-	earth_wave(s)
-	on_each_wave(s)
-	refill_plans(s)
-	Board.traps_age(s)
-	return true
-
-
-## What a call gives: the cards in hand Ripen, mana, new cards.
-static func _call_pays(s: Dictionary, early: bool) -> void:
-	# Ripen: +1 a wave in hand
+## What every round gives: the cards in hand Ripen, and relics pay.
+static func gives(s: Dictionary) -> void:
 	for h in s.hand:
 		h.held = h.get("held", 0.0) + 1.0
 		if Piles.ripens(s, h): h.rip = h.get("rip", 0.0) + 1.0
-	# Wellspring (skill): +1 mana per call; Hoarder (skill): +1 card per call but 1 less mana
-	Mana.gain_mana(s, Omens.wage(s, Num.N.manaPerWave + s.eff.manaPerWave))
-	for i in ceili(Num.N.drawPerWave + s.eff.drawPerWave): Piles.draw_one(s)
+	Omens.payday(s)
 	if s.eff.drawEvery and fmod(s.sp.calls, s.eff.drawEvery) == 0.0: Piles.draw_one(s)  # Old Bell Rope (heirloom)
-	if early and s.eff.earlyMana: Mana.gain_mana(s, s.eff.earlyMana)  # War Drum (heirloom)
-	# Fallow Field
-	if s.fallow:
-		var n: float = s.fallow
-		s.fallow = 0.0
-		for i in ceili(n):
-			var d = Piles.draw_one(s)
-			if d == null: continue
-			d.ripen = true
-			d.rip = d.get("rip", 0.0) + 2.0
 	Imbue.called(s)
 	if s.eff.randFree and s.hand: s.hand[s.r.pick(s.hand.size())].disc += 99.0  # Bone Dice (heirloom)
 	if s.eff.freeEvery and fmod(s.wave, s.eff.freeEvery) == 0.0: for h in s.hand: h.disc += 99.0  # Sunken Crown (heirloom)
 
 
-## The Dare (Spoils): this wave is elite, mobs +100% health and one trait; clearing it offers a pick.
+## Fallow Field pays: cards that have Ripened already.
+static func fallow(s: Dictionary) -> void:
+	var n: float = s.fallow
+	s.fallow = 0.0
+	for i in ceili(n):
+		var d = Piles.draw_one(s)
+		if d == null: continue
+		d.ripen = true
+		d.rip = d.get("rip", 0.0) + 2.0
+
+
+## The Dare (Spoils): this band is elite, mobs +100% health and one trait; when it is gone there is a pick.
 static func dare_wave(s: Dictionary) -> void:
+	s.sp.dareOn = false
 	var trait_: float = s.r.pick(3.0)
 	for m in s.queue:
-		if m.wave == s.wave and not m.get("boss") and not m.get("stroll"):
+		if m.band == s.band and not m.get("boss") and not m.get("stroll"):
 			m.max = m.max * 2.0
 			m.hp = m.max
 			m[["swift", "armoured", "ranged"][trait_]] = true
-	s.sp.dareWave = s.wave
-	s.sp.dareNext = s.wave + 5.0
-	s.fx.append({ "e": "say", "title": "The Dare", "text": "This wave is elite: enemies have double health and one trait. Clear the wave to choose a spoil." })
+	s.sp.dareWave = s.band
+	s.sp.dareNext = s.band + 5.0
+	s.fx.append({ "e": "say", "title": "The Dare", "text": "These enemies are elite: they have double health and one trait. Defeat them all to choose a spoil." })
 
 
-## A knocked-out hero sits out the wave it fell in and comes back at full health when the next wave is called.
-static func hero_wave(s: Dictionary) -> void:
+## A knocked-out hero comes back at full health when the time is over.
+static func hero_back(s: Dictionary, at: float) -> void:
 	var h: Dictionary = s.hero
-	HeroFights.wave(s)
-	if not h.on or h.out <= 0.0:
-		return
-	h.out -= 1.0
-	if h.out <= 0.0:
-		h.homeUntil = -1.0
-		h.hp = h.max
-		s.fx.append({ "e": "hero", "what": "back" })
+	if not h.on or h.out <= 0.0 or at < h.get("backAt", 0.0): return
+	h.out = 0.0
+	h.homeUntil = -1.0
+	h.hp = h.max
+	s.fx.append({ "e": "hero", "what": "back" })
 
 
-## "Each wave" effects fire once per called wave.
+## Seeds whose time has come (Long Rain: sooner).
+static func sprouts(s: Dictionary, at: float) -> void:
+	var sooner: float = Fx.last_sum(s, "seedSooner")
+	for i in s.slots.size():
+		if s.slots[i] != null and s.slots[i].get("sowAt") != null and at >= s.slots[i].sowAt - sooner: Board.sprout(s, i)
+
+
+## What a building does "every 20s".
 static func on_each_wave(s: Dictionary) -> void:
 	var aff: float = s.aff
 	var kept: float = s.fort.shield
@@ -271,7 +239,7 @@ static func on_each_wave(s: Dictionary) -> void:
 			Epic.shield(s, f, fx, aff)
 		if fx.get("sunAltar"): Epic.dawn(s, fx)
 		if fx.get("moatUndertow"):
-			f.t = 0.0  # arms the moat's Undertow for this wave
+			f.t = 0.0  # arms the moat's Undertow for this round
 		if fx.get("quarry"):
 			# Quarry Wall (rank 3: unbroken Shield adds to it)
 			s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.quarry * Fx.f_pow(s, f) + minf(kept, s.fort.max * fx.get("shieldKeep", 0.0)))
@@ -282,26 +250,19 @@ static func on_each_wave(s: Dictionary) -> void:
 	for pair in Lane.forts(s): pair[0].armed = true
 
 
-## Each wave call: turrets and Traps that Grow grow (Scythe Wheel twice after a crowd, Bark Plating twice above half health,
-## Gearwork Loader 1 more every 3 waves), Seeds sprout, Windmill Battery draws, Elder Hedge mends, patches age and grow.
+## Each round turrets and Traps that Grow grow (Scythe Wheel twice after a crowd, Bark Plating twice above half health,
+## Gearwork Loader 1 more every 3 rounds), Windmill Battery draws, Elder Hedge mends, patches age and grow.
 static func earth_wave(s: Dictionary) -> void:
-	# Long Rain
-	var more: float = Fx.last_sum(s, "growMore")
-	var sooner: float = Fx.last_sum(s, "seedSooner")
+	var more: float = Fx.last_sum(s, "growMore")  # Long Rain
 	var lush: float = 0.0
 	for p in Lane.forts(s):
 		if Fx.trap_on(p[0]): lush += Fx.of(s, p[0].card.name).get("evoGrow", 0.0)
 	var oak := Epic.oak(s)
 	for i in s.slots.size():
 		var t = s.slots[i]
-		if t == null:
-			continue
-		if t.get("sowAt") != null:
-			if s.wave >= t.sowAt - sooner:
-				Board.sprout(s, i)
-			continue
+		if t == null or t.get("sowAt") != null: continue
 		var fx = Fx.of(s, t.card.name)
-		var age: float = s.wave - t.get("builtW", 0.0)
+		var age: float = floorf(s.wave - t.get("builtW", 0.0))
 		if Fx.grows_t(s, t) or oak and not fx.get("hitGrow"):
 			var own := Reach.equips_of(s, i)
 			var n: float = 1.0 + (1.0 if t.get("crowdW") and fx.get("growCrowd") else 0.0)
@@ -318,16 +279,15 @@ static func earth_wave(s: Dictionary) -> void:
 		var f: Dictionary = pair[0]
 		if not Fx.grows_f(s, f): continue
 		var gear := Fx.gear_fx(s, f)
-		var age: float = s.wave - f.get("armAt", s.wave)
+		var age: float = floorf(s.wave - f.get("armAt", s.wave))
 		f.grow = f.get("grow", 0.0) + 1.0
-		if f.left > Board.fort_dur(s, f.card.name) / 2.0 and gear.any(func(q): return q.get("growFast")): f.grow += 1.0
+		if gear.any(func(q): return q.get("growFast")): f.grow += 1.0
 		if age > 0.0 and fmod(age, 3.0) == 0.0 and gear.any(func(q): return q.get("growEvery3")): f.grow += 1.0
-	for p in s.patches: p.left -= 1.0
-	s.patches = s.patches.filter(func(p): return p.left > 0.0)
 	for p in s.patches: p.grow += 1.0
+	Pads.grows(s)
 
 
-## What some evolved buildings give each wave.
+## What some evolved buildings give each round.
 static func evo_wave(s: Dictionary, on: Dictionary) -> void:
 	var fx = Fx.of(s, on.card.name)
 	if fx.get("evoMana"): Mana.gain_mana(s, fx.evoMana)

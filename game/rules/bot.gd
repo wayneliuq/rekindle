@@ -29,7 +29,7 @@ static func auto_play(s: Dictionary) -> bool:
 		var target := _bot_target(s, c, kind)
 		if target < 0.0 and kind in ["slot", "back", "turret"]:
 			continue
-		if CardPlay.play(s, i, target):
+		if CardPlay.play(s, i, target, null, { "keep": keeps(s, c.name, target) } if kind in ["slot", "back"] else {}):
 			return true
 	return false
 
@@ -53,18 +53,38 @@ static func _chain_place(s: Dictionary, c: Dictionary) -> float:
 ## The pad a card goes on when it plays itself, -1 for none.
 static func _bot_target(s: Dictionary, c: Dictionary, kind: String) -> float:
 	if kind == "turret":
-		var turret: float = J.find_ix(s.slots, func(t): return t != null)
+		var turret := _least_worn(s)
 		return turret if turret >= 0.0 else J.find_ixi(s.back, func(f, j): return f != null and Board.equip_fits(s, c.name, j))
 	if kind != "slot" and kind != "back":
 		return -1.0
-	if s.padPicks > 0.0 and best_pad(s, c.name) < 0.0:
-		open_best_site(s, c.name)
+	if best_pad(s, c.name) < 0.0 and _wants_pad(s): Pads.place(s, best_site(s, c.name))
 	var target := best_pad(s, c.name)
 	var row: Array = s.slots if kind == "slot" else s.back
 	var same: float = J.find_ixi(row, func(_x, j): return CardPlay.levels_up(s, c.name, j))
 	if same >= 0.0 and (target < 0.0 or row[same].lvl < Num.N.mergeMaxLvl):  # past this level it fills the empty pads first
 		target = same
-	return target if target >= 0.0 else weak_pad(s, c)
+	return target if target >= 0.0 else over_pad(s, c)
+
+
+## The turret with the fewest equips, -1 without one.
+static func _least_worn(s: Dictionary) -> float:
+	var best := -1.0
+	var least := INF
+	for i in s.slots.size():
+		if s.slots[i] == null or s.slots[i].equips.size() >= least: continue
+		least = s.slots[i].equips.size()
+		best = i
+	return best
+
+
+## With nothing left to play, the bot changes the card it has held longest, and gets a new hand when all of it waits for something.
+static func change(s: Dictionary) -> bool:
+	if not s.hand or s.hand.size() < s.handMax - 2.0: return false
+	if s.swap:
+		var all: Array = range(s.hand.size())
+		J.sort(all, func(a: int, b: int): return s.hand[b].get("held", 0.0) - s.hand[a].get("held", 0.0))
+		return Piles.swap(s, all[0])
+	return s.mana >= s.manaMax and s.hand.size() >= s.handMax and not s.beat and Piles.reshuffle(s)
 
 
 ## Is this a card that should stay in hand for now?
@@ -112,10 +132,10 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	var foes := Lane.live(s)
 	var early: bool = not foes or s.queue.size() > s.batch.total / 2.0
 	var big: bool = foes.any(func(e): return e.get("boss"))
-	if fx.get("next") != null and s.lasting.any(func(l): return l.name == c.name and l.until > s.wave):
+	if fx.get("next") != null and s.lasting.any(func(l): return l.name == c.name):
 		return false
 	if fx.get("field") != null:
-		return early and not s.lasting.any(func(l): return l.name == c.name and l.until > Lane.own_wave(s)) and _wants_field(s, fx.field)
+		return early and not s.lasting.any(func(l): return l.name == c.name) and _wants_field(s, fx.field)
 	if fx.get("fuse") != null:
 		var best = Fusion.settle(s, c, fx)
 		return best != null and Fusion.gain(s, best.a, best.b, best) >= 1.0
@@ -127,7 +147,7 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("match") != null or fx.get("line") != null:
 		return early or foes.size() >= 4 or big
 	if fx.get("rot"):
-		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not Fx.is_monument(s, f.card.name) and f.left >= 2.0 and f.left <= fx.rot + 1.0)
+		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not Fx.is_monument(s, f.card.name) and f.lvl <= 1.0) and s.mana < 2.0
 	if fx.get("armSooner"):
 		if s.back.any(func(f): return f != null and not Fx.trap_on(f) and Board.arms_in(s, f) > 1.0): return true
 		return foes.size() >= 4 and s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("armed") and _springs(Fx.of(s, f.card.name)))
@@ -226,43 +246,58 @@ static func best_pad(s: Dictionary, name: String) -> float:
 	return best
 
 
-## The bot (and autoplay) spends a pad unlock on the site that scores best for this card.
-static func open_best_site(s: Dictionary, name: String) -> void:
+## The free place that scores best for this card, or -1.
+static func best_site(s: Dictionary, name: String) -> float:
 	var best := -1.0
 	var most := NOWHERE
-	for k in Lane.candidates(s):
-		s.padIds.append(k)
+	var i: int = s.slots.size()
+	for k in RealmMap.map_of(s.realm).sites.size():
+		if s.padIds.has(float(k)): continue
+		s.padIds.append(float(k))
 		s.slots.append(null)
 		s.back.append(null)
-		var i := best_pad(s, name)
-		var v: float = pad_score(s, i, name) if i == s.slots.size() - 1.0 else NOWHERE
+		var v := pad_score(s, i, name)
 		s.padIds.pop_back()
 		s.slots.pop_back()
 		s.back.pop_back()
 		if v > most:
 			most = v
 			best = k
-	if best >= 0.0:
-		Lane.open_pad(s, best)
+	return best
 
 
-## With every pad taken, the bot rebuilds the pad worth least (mana in it) when the new card costs more.
-static func weak_pad(s: Dictionary, c: Dictionary) -> float:
-	var cost: float = s.mana if Fx.costs_x(c.name) else J.nn(Cards.CARD.get(c.name, {}).get("cost"), 0.0)
-	var best := -1.0
-	var least := 1e9
+## Does the bot take the next pad now? It never gives up cards it can play for one, and saves no building for it.
+static func _wants_pad(s: Dictionary) -> bool:
+	var p := Pads.price(s)
+	return Pads.room(s) and Pads.payable(s) and (p.what != "cards" or s.hand.size() >= p.n + 2.0)
+
+
+## How good a building is by itself: its cost, and a little for its rarity.
+static func worth(name: String) -> float:
+	var c: Dictionary = Cards.CARD.get(name, {})
+	return (c.cost if c.get("cost") is float else 4.0) + { "Uncommon": 0.5, "Rare": 1.0 }.get(c.get("rarity"), 0.0)
+
+
+## Which of the two should stay when this card is dropped on pad i?
+static func keeps(s: Dictionary, name: String, i: float) -> bool:
+	var on = Board.stands(s, i)
+	return on != null and worth(name) <= worth(Piles.own_name(on.card)) + 0.4
+
+
+## With every pad taken: a building that this card is better than, of its own kind, or else the weakest, which it makes stronger.
+static func over_pad(s: Dictionary, c: Dictionary) -> float:
+	var better := -1.0
+	var least := INF
+	var weak := -1.0
+	var low := INF
 	for i in s.slots.size():
-		var t = s.slots[i]
-		var f = s.back[i]
-		if Fx.is_monument(s, c.name) and not Lane.fits(s, c.name, i):
-			continue
-		var worth := 0.0
-		if t != null:
-			worth = t.paid * (t.hp / t.max)
-		elif f != null:  # forts never wear down, so the bot keeps them unless it has much better
-			worth = (Cards.CARD.get(f.card.name, {}).get("cost", 1.0) + 2.0) * f.lvl
-		if worth < least:
-			least = worth
-			best = i
-	# a Trap never pushes a road turret out for want of a worse pad on the road
-	return best if best >= 0.0 and Lane.fits(s, c.name, best) and cost >= least + 1.0 else -1.0
+		var on = Board.stands(s, i)
+		if on == null or on.get("sowAt") != null: continue
+		if on.lvl < low:
+			low = on.lvl
+			weak = i
+		if (s.slots[i] != null) != (Fx.target_kind(c.name) == "slot") or not Lane.fits(s, c.name, i) or keeps(s, c.name, i): continue
+		if on.lvl < least:
+			least = on.lvl
+			better = i
+	return better if better >= 0.0 else weak

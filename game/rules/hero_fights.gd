@@ -381,7 +381,7 @@ static func _breaks(s: Dictionary, h: Dictionary) -> void:
 	s.hero.kept = floorf(h.grow * 0.5) if Heroes.has(s, "nye", 1) else 0.0  # Deep Roots
 
 
-## A new wave: what grows, and what a hero starts over with.
+## A new round: what grows, and what a hero starts over with.
 static func wave(s: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	if not h.on: return
@@ -425,7 +425,7 @@ static func grudge(s: Dictionary, e: Dictionary) -> bool:
 	return s.heroId == "pell" and e.id == s.hero.get("grudge", -1.0) and Heroes.has(s, "pell", 2)
 
 
-## Leftovers: a Trap that ran out leaves 3 charges.
+## Leftovers: a Trap that starts to work leaves 3 charges.
 static func leftovers(s: Dictionary, i: int) -> void:
 	if not Heroes.has(s, "garrow", 3): return
 	for stop in RealmMap.pad_stops(RealmMap.map_of(s.realm))[s.padIds[i]].slice(0, 1):

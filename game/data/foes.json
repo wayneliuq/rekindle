@@ -394,7 +394,7 @@
   "realm": 2,
   "name": "The Tattered Man",
   "tag": "the scarecrow of Long Acre",
-  "trait": "Huge health. Every 20s, its crows take 3 waves of growth from your most-grown turret.",
+  "trait": "Huge health. Every 20s, its crows take 3 Growth from your most-grown turret.",
   "boss": true,
   "lore": [
    "It was set to guard the barley.",

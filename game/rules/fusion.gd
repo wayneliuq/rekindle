@@ -149,7 +149,7 @@ static func gain(s: Dictionary, a: Dictionary, b: Dictionary, way: Dictionary) -
 	var w: float = WORTH[results(Cards.element_of(way.into)).find(way.into)] * level(way.total) - Cards.CARD[way.into].cost - way.spend * 0.3
 	for p in [a, b]:
 		if p.at.has("hand"): w -= 1.5
-		else: w -= (Fx.cost_n(s, p.name) + 1.5) * p.on.lvl * (p.on.hp / p.on.max if p.on.has("equips") else minf(1.0, p.on.left / Board.fort_dur(s, p.on.card.name)))
+		else: w -= (Fx.cost_n(s, p.name) + 1.5) * p.on.lvl * (p.on.hp / p.on.max if p.on.has("equips") else 1.0)
 	return w
 
 

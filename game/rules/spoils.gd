@@ -218,7 +218,7 @@ static func burn_choice(s: Dictionary) -> String:
 
 
 ## Make an offer and queue it (up to 3 wait; past that each turns into Shards).
-static func offer_spoils(s: Dictionary, from: String, wave: float = s.wave) -> Variant:
+static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger) -> Variant:
 	var cfg = s.sp.cfg
 	if cfg == null:
 		return null
@@ -370,10 +370,9 @@ static func add_heir(s: Dictionary, id: String) -> void:
 		"barnacle":
 			Board.retower(s, 1.3)
 		"pin":
-			s.padPicks += 1.0
+			s.pads.free += 1.0
 		"plumb":
-			for f in s.back:
-				if f != null: f.left = J.rnd(f.left * 1.3)
+			pass
 
 
 ## What an heirloom changes in a siege's effects (or a relic, which is an heirloom brought along).
@@ -383,7 +382,7 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"coin": e.salvMana += 1.0
 		"bellrope": e.drawEvery = 3.0
 		"spyglass": e.rangeAdd += 1.0
-		"plumb": e.fortDur *= 1.3
+		"plumb": e.fortDmg *= 1.15
 		"feather": e.vsSwift *= 1.3
 		"barnacle": e.towerHp *= 1.3
 		"lamp": e.heroSoak += 1.0
@@ -410,10 +409,10 @@ static func put_on(e: Dictionary, id: String) -> void:
 			e.manaMax += 1.0
 			e.drawPerWave -= 1.0
 		"oathstone":
-			e.fortsForever = true
+			e.fortDmg *= 1.4
 			e.tax.fort += 1.0
 		"sunken":
-			e.freeEvery = 10.0
+			e.freeEvery = 9.0
 			e.firstCardTax += 1.0
 
 
@@ -445,9 +444,9 @@ static func use_flask(s: Dictionary, i: float) -> bool:
 
 
 # ---------------- the Dare ----------------
-## Can the next call be Dared? Once every 5 waves, never onto a boss wave.
+## Can the next enemies be Dared? Once every 5 bands.
 static func can_dare(s: Dictionary) -> bool:
-	return s.sp.cfg != null and s.sp.cfg.get("dare", false) and s.wave >= s.sp.dareNext and fmod(s.wave + 1.0, 10.0) != 0.0 and not s.sp.dareWave
+	return s.sp.cfg != null and s.sp.cfg.get("dare", false) and s.band >= s.sp.dareNext and not s.sp.dareWave
 
 
 static func toggle_dare(s: Dictionary) -> bool:
@@ -462,7 +461,7 @@ static func spoils_tick(s: Dictionary) -> void:
 	var sp: Dictionary = s.sp
 	if sp.cfg == null:
 		return
-	if sp.dareWave and not s.enemies.any(func(e): return not e.dead and e.wave <= sp.dareWave) and not s.queue.any(func(e): return e.wave <= sp.dareWave):
+	if sp.dareWave and not s.enemies.any(func(e): return not e.dead and e.band <= sp.dareWave) and not s.queue.any(func(e): return e.band <= sp.dareWave):
 		sp.dareWave = 0.0
 		Ledger.note(s.led, "dare")
 		offer_spoils(s, "dare")

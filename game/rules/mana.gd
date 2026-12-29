@@ -31,7 +31,16 @@ static func forts_changed(s: Dictionary) -> void:
 		var fx = Fx.of(s, f.card.name)
 		if Fx.trap_on(f) and fx.get("k") == "fort" and fx.get("vault"):
 			add += fx.vault * f.lvl
-	s.manaMax = (s.manaBase + add) * Omens.purse(s)
+	var own: float = s.manaBase + s.room + Pads.springs(s)
+	s.manaMax = (minf(own, maxf(Num.N.manaCap, s.manaBase)) + add) * Omens.purse(s)
+
+
+## Room for one more crystal every N.roomS seconds.
+static func grow_room(s: Dictionary) -> void:
+	var now := floorf((s.t + (s.ahead.to * Num.N.aheadS if s.ahead != null else 0.0)) / Num.N.roomS)
+	if now <= s.room: return
+	s.room = now
+	forts_changed(s)
 
 
 ## Playing a card of another element switches the primary element: its Affinity starts again from 0 (Twin Crowns keeps both).

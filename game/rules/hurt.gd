@@ -141,8 +141,6 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 static func _hit_mult(s: Dictionary, e: Dictionary, extra: float) -> float:
 	if e.get("foe") and s.eff.dmgVsFoe.get(e.foe): extra *= s.eff.dmgVsFoe[e.foe]  # Foe-sense (Chronicle)
 	if e.swift and s.eff.vsSwift != 1.0: extra *= s.eff.vsSwift  # Gull Feather (heirloom)
-	# realms resist an element, mainly on bosses
-	if e.get("boss") and s.cast.card and Cards.element_of(s.cast.card) == J.at(Fx.RESIST, s.realm): extra *= Num.N.realmResist
 	if s.cast.src == "turret" and HeroFights.spotted(s, e): extra *= HeroFights.SPOT
 	if HeroFights.grudge(s, e): extra *= 1.5
 	if s.cast.src == "turret" and Landless.marked(s, e): extra *= Landless.PREY
@@ -238,6 +236,7 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	if Omens.gets_up(s, e): return
 	e.dead = true
 	s.kills += 1.0
+	Flow.felled(s)
 	_mourn(s, e)
 	Frost.died(s, e)
 	if e.get("boss"): Heroes.did(s, "brask")
@@ -280,11 +279,7 @@ static func _kill_pays(s: Dictionary, e: Dictionary) -> void:
 	var sparks: float = kill_embers(s, e.wave, boss) * part
 	s.xp += xp
 	s.embers += sparks
-	var gains = s.wg.get(J.k(e.wave))
-	if gains != null:
-		gains.xp += xp
-		gains.sparks += sparks
-	# the elite's bonus and the boss's are won now and open when the whole wave is dead
+	# the elite's bonus and the boss's open at once
 	if e.get("carry"):
 		e.carry = false
 		s.sp.won.append(["wave", e.wave, ""])
@@ -381,12 +376,13 @@ static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
 
 ## Enemies hit the walls. The shield takes damage first.
 static func hit_fort(s: Dictionary, hit: float) -> void:
+	s.fort.shield = minf(s.fort.shield, s.fort.max * Num.N.shieldMost)
 	if s.fort.shield > 0.0:
 		var kept: float = minf(s.fort.shield, hit)
 		s.fort.shield -= kept
 		hit -= kept
 	s.fort.hp -= hit
-	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.wave
+	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.danger
 
 
 static func repair(s: Dictionary, frac: float, shield := false) -> void:

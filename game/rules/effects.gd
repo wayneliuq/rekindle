@@ -9,7 +9,7 @@ static var PERKS := {
 	"startMana": { "name": "Early Muster", "text": "Start each siege with +1 ◆.", "add": func(e): e.startMana += 1.0 },
 	"firstSpellFree": { "name": "First Words", "text": "Your first spell each siege costs 0.", "add": func(e): e.firstSpellFree = true },
 	"openTurrets3": { "name": "Ready Engines", "text": "Your first hand each siege has 3 cheap turrets instead of 2.", "add": func(e): e.openTurrets += 1.0 },
-	"fortMergeDur": { "name": "Mason's Mortar", "text": "Levelling up a Trap or Monument also adds 20% more waves.", "add": func(e): e.fortMergeDur += 0.2 },
+	"fortMergeDur": { "name": "Mason's Mortar", "text": "Levels of Traps and Monuments give 20% more.", "add": func(e): e.fortLevel += 0.2 },
 	"soakLonger": { "name": "Deep Drench", "text": "Soak from turrets and Traps lasts 1s longer.", "add": func(e): e.soakSecs += 1.0 },
 	"bossDrag": { "name": "Heavy Tides", "text": "Bosses arrive with Drag 1.", "add": func(e): e.bossEnter.drag = e.bossEnter.get("drag", 0.0) + 1.0 },
 	"heirHand": { "name": "Well Taught", "text": "Your first hand each siege has 1 more card.", "add": func(e): e.openHand += 1.0 },
@@ -30,12 +30,12 @@ static func no_eff() -> Dictionary:
 		"soakSecs": 0.0,  # Soak from turrets and Traps lasts longer
 		"bossEnter": {},  # statuses bosses arrive with
 		"dmgVsFoe": {},  # damage × against a foe id
-		"fortMergeDur": 0.0,  # a level of a Trap adds this share of its waves
+		"fortLevel": 0.0,  # a level of a Trap gives so much more
 		"steamSpread": 0.0,  # extra share of a Steam burst's reach
 		"manaMax": 0.0,
 		"manaPerWave": 0.0,
 		"drawPerWave": 0.0,
-		"padPicks": 0.0,  # extra pads to open
+		"padPicks": 0.0,  # extra pads, free ones
 		"salvMana": 1.0,  # mana a discard gives
 		"fortHp": 1.0,
 		"heroHp": 1.0,
@@ -54,7 +54,7 @@ static func no_eff() -> Dictionary:
 		"firstTowerDisc": 0.0,  # the first turret each wave costs less
 		"drawEvery": 0.0,  # every nth wave call draws 1 more (0 = off)
 		"rangeAdd": 0.0,
-		"fortDur": 1.0,
+		"fortDmg": 1.0,  # strength of Traps and Monuments ×
 		"vsSwift": 1.0,
 		"heroSoak": 0.0,
 		"volleyEvery": 0.0,  # every nth volley has a shot more (0 = off)
@@ -69,7 +69,6 @@ static func no_eff() -> Dictionary:
 		"fortTaken": 1.0,
 		"topTowerRate": 1.0,  # fire rate × of the turret that cost most
 		"otherTowers": 1.0,  # damage × of all other turrets
-		"fortsForever": false,
 		"firstCardTax": 0.0,  # what a wave's first card costs more
 		"freeEvery": 0.0,  # every nth wave all cards in hand cost 0 (0 = off)
 	}

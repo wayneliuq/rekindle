@@ -63,7 +63,7 @@
  {
   "word": "Affinity",
   "collection": "vaelbrine",
-  "meaning": "You gain 1 for each card of your element you play, and 1 for each ◆ gained while your mana is full. Each point gives spells +3% damage. Playing a card of another element resets Affinity to 0, but Neutral cards don't. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 4s. Up to 3 freezes wait for an enemy to come.",
+  "meaning": "You gain 1 for each card of your element you play, and 1 for each ◆ gained while your mana is full. Each point gives spells +3% damage. Playing a card of another element resets Affinity to 0, but Neutral cards don't. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 6s. Up to 3 freezes wait for an enemy to come.",
   "about": "your element"
  },
  {
@@ -80,7 +80,7 @@
  {
   "word": "Chain",
   "collection": "vaelbrine",
-  "meaning": "Spells of the same element played in a row are linked (Neutral links with any). Each link gives your next spell +100% damage, and your first link each wave draws 1 card. Any other card, or calling a wave, breaks the Chain.",
+  "meaning": "Spells of the same element played in a row are linked (Neutral links with any). Each link gives your next spell +100% damage, and your first link every 20s draws 1 card. Any other card, or 20s without a spell, breaks the Chain.",
   "system": true,
   "about": "the order of spells"
  },
@@ -97,13 +97,13 @@
  {
   "word": "Trap",
   "collection": "vaelbrine",
-  "meaning": "Stands on the path. \"Activates in 2 waves\": works once you have called 2 waves, so set a Trap early for what the next waves bring. Burst: hits every enemy in range every 4s, unless the card says otherwise. When its waves are over, the Trap goes to your discard pile and its equips return to your hand. Play the same card on the same pad to gain a level and start the waves over.",
+  "meaning": "Stands on the path. \"Activates in 40s\": works 40s after you play the card. Burst: hits every enemy in range every 4s, unless the card says otherwise. Stays until you replace the Trap. Drop another building on the pad to choose which of the two stays, one level stronger.",
   "type": true
  },
  {
   "word": "Monument",
   "collection": "vaelbrine",
-  "meaning": "Stands beside the path, helps your side. When its waves are over, the Monument goes to your discard pile. Play the same card on the same pad to gain a level and start the waves over.",
+  "meaning": "Stands beside the path, helps your side. Stays until you replace the Monument. Drop another building on the pad to choose which of the two stays, one level stronger.",
   "type": true
  },
  {
@@ -167,7 +167,7 @@
  {
   "word": "Grows",
   "collection": "thornmarch",
-  "meaning": "Gains 1 wave of growth each time you call a wave: about +10% damage and health for a turret, or strength for a Trap. Each new wave adds a little less than the last. Levelling up keeps the growth. Replacing the card loses the growth. A card that Grows in your hand gains +15% strength for each wave there, until played or discarded.",
+  "meaning": "Gains 1 Growth every 20s: about +10% damage and health for a turret, or strength for a Trap. Each new Growth adds a little less than the last. Levelling up keeps the Growth. Replacing the card loses the Growth. A card that Grows in your hand gains +15% strength for each Growth, until played or discarded.",
   "forms": [
    "Grow",
    "Growth",
@@ -190,7 +190,7 @@
  {
   "word": "Thorn patch",
   "collection": "thornmarch",
-  "meaning": "Covers the spot where the enemy died for 2 waves. Enemies on the patch get Drag 1 and Thorns 1. The patch Grows.",
+  "meaning": "Covers the spot where the enemy died for 40s. Enemies on the patch get Drag 1 and Thorns 1. The patch Grows.",
   "forms": [
    "thorn patch",
    "thorn patches"
@@ -222,7 +222,7 @@
  {
   "word": "Frozen",
   "collection": "coldharrow",
-  "meaning": "Stands still for 3s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. The ice saves the damage the enemy takes. When the ice melts or the enemy dies frozen, everyone around or stuck behind takes double that damage and gets Chill 2. Burn melts the ice at once and gives everyone stuck behind Soak 2.",
+  "meaning": "Stands still for 5s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. The ice saves the damage the enemy takes. When the ice cracks, the enemy takes all that damage once more. Burn melts the ice at once and gives everyone stuck behind Soak 2.",
   "forms": [
    "frozen",
    "freeze",

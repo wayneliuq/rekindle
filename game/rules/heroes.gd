@@ -41,7 +41,7 @@ const WIDER := 3.0  ## Pierce, for a hero who hits all around
 ## What a spell does to your hand, deck or mana: no hero can do that for you.
 const HAND := ["draw", "shift", "hazard", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare",
 	"gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn",
-	"chainStart", "echoNext", "toll", "lastMore", "muster"]
+	"chainStart", "echoNext", "toll", "muster"]
 ## What an equip can do for a hero.
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]
 
@@ -238,8 +238,8 @@ static func here(s: Dictionary) -> bool:
 	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0 and not resting(s)
 
 
-## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest (also as "secs"), or waves after a
-## knockout. Empty for a hero on the map.
+## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest (also as "secs"), or of the time
+## after a knockout. Empty for a hero on the map.
 static func healing(s: Dictionary) -> Dictionary:
 	var h: Dictionary = s.hero
 	if not h.on or here(s) or h.get("fell"): return {}
@@ -247,10 +247,8 @@ static func healing(s: Dictionary) -> Dictionary:
 		var from: float = h.get("tiredAt", 0.0)
 		var left: float = maxf(0.0, h.max * RESTED - h.hp) / (h.max * REST) + maxf(0.0, at(s) - POST[s.heroId]) / (SPEED[s.heroId] * HOMEWARD)
 		return { "part": clampf((h.hp - from) / maxf(0.01, h.max * RESTED - from), 0.0, 1.0), "secs": left, "left": "%ds" % maxi(1, ceili(left)) }
-	var all: float = maxf(h.out, h.get("outs", h.out))
-	var missed: float = h.get("outFrom", 0.0)  # the wave they fell in had begun
-	return { "part": clampf((all - h.out + Lane.road_done(s) - missed) / maxf(0.01, all - missed), 0.0, 1.0),
-		"left": "Next wave" if h.out <= 1.0 else "%d waves" % int(h.out) }
+	var secs := maxf(1.0, Flow.secs_to(s, h.get("backAt", 0.0)))
+	return { "part": clampf(1.0 - secs / Flow.secs(maxf(h.out, h.get("outs", h.out))), 0.0, 1.0), "secs": secs, "left": "%ds" % int(secs) }
 
 
 static func resting(s: Dictionary) -> bool:
@@ -340,8 +338,7 @@ static func toughest(foes: Array) -> Dictionary:
 
 ## How far up the road the first turret or Trap stands.
 static func front(s: Dictionary) -> float:
-	var m: Dictionary = RealmMap.map_of(s.realm)
-	var places: Array = m.padAt + m.lockedAt + m.offAt
+	var places: Array = RealmMap.map_of(s.realm).sites
 	var out := 0.0
 	for i in s.slots.size():
 		if s.slots[i] != null or s.back[i] != null: out = maxf(out, places[s.padIds[i]].at)
@@ -365,7 +362,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		h.grow = 0.0
 		h.out = (Num.N.braskOutWaves if s.heroId == "brask" else Num.N.heroOutWaves) + (1.0 if Fx.has_line(s, "Iron Will") else 0.0)
 		h.outs = h.out
-		h.outFrom = Lane.road_done(s)
+		h.backAt = Flow.now(s) + h.out
 		h.erase("clock")
 		s.fx.append({ "e": "hero", "what": "home" })
 		return

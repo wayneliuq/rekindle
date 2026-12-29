@@ -3,7 +3,7 @@
   "id": "line",
   "group": "Siege",
   "name": "Holding the Line",
-  "text": "Reach wave {n} in one siege.",
+  "text": "Reach Danger {n} in one siege.",
   "cond": {
    "key": "mx:wave"
   },
@@ -38,7 +38,7 @@
   "id": "waves",
   "group": "Siege",
   "name": "Wave upon Wave",
-  "text": "Call {n} waves.",
+  "text": "Raise the Danger {n} times.",
   "cond": {
    "key": "w"
   },
@@ -73,7 +73,7 @@
   "later": true,
   "group": "Siege",
   "name": "Small Fry",
-  "text": "Skip {n} waves by clearing waves fast.",
+  "text": "Skip {n} Danger by winning fast.",
   "cond": {
    "key": "wk"
   },
@@ -99,7 +99,7 @@
   "id": "lowlight",
   "group": "Siege",
   "name": "Last Light",
-  "text": "Call a wave with your fortress below 10% health.",
+  "text": "Raise the Danger with your fortress below 10% health.",
   "cond": {
    "key": "low"
   },
@@ -117,7 +117,7 @@
   "id": "untouched",
   "group": "Siege",
   "name": "Untouched",
-  "text": "Reach wave 30 without your fortress taking damage.",
+  "text": "Reach Danger 30 without your fortress taking damage.",
   "cond": {
    "check": "untouched"
   },
@@ -529,7 +529,7 @@
   "id": "purewater",
   "group": "Cards",
   "name": "Pure Water",
-  "text": "Reach wave 50 playing only Water cards.",
+  "text": "Reach Danger 50 playing only Water cards.",
   "cond": {
    "check": "pureWater"
   },
@@ -547,7 +547,7 @@
   "id": "pureflame",
   "group": "Cards",
   "name": "Pure Flame",
-  "text": "Reach wave 50 playing only Fire cards.",
+  "text": "Reach Danger 50 playing only Fire cards.",
   "cond": {
    "check": "pureFire"
   },
@@ -566,7 +566,7 @@
   "id": "nospell",
   "group": "Cards",
   "name": "Stone and Steel",
-  "text": "Reach wave 60 without casting a spell.",
+  "text": "Reach Danger 60 without casting a spell.",
   "cond": {
    "check": "noSpell"
   },
@@ -584,7 +584,7 @@
   "id": "notower",
   "group": "Cards",
   "name": "The Unwalled",
-  "text": "Reach wave 40 without building a turret.",
+  "text": "Reach Danger 40 without building a turret.",
   "cond": {
    "check": "noTower"
   },
@@ -1355,7 +1355,7 @@
   "id": "cursed",
   "group": "Siege",
   "name": "Cursed but Crowned",
-  "text": "Reach wave 100 with 2 relics that have downsides.",
+  "text": "Reach Danger 100 with 2 relics that have downsides.",
   "cond": {
    "check": "cursed"
   },

@@ -1,15 +1,14 @@
 class_name Coming
-## Everything of a siege that is going to happen by itself, and when: after some seconds, with a wave, or as soon as something else
+## Everything of a siege that is going to happen by itself, and when: after some seconds, or as soon as something else
 ## happens. Reads the clocks where the rules keep them and changes nothing.
 ##
-## One entry: "id" (the same as long as it is the same effect), "kind" (one of the three below), "of" (the "card", "relic", "skill", "hero" or
-## "boss" that does it), "gives" (what comes, in two or three words), "left" and "every" (seconds or wave calls), "pads" (where it stands).
+## One entry: "id" (the same as long as it is the same effect), "kind" (one of the two below), "of" (the "card", "relic", "skill", "hero" or
+## "boss" that does it), "gives" (what comes, in two or three words), "left" and "every" (seconds), "pads" (where it stands).
 ## Some have more: "foe" an enemy does it, "ends" it runs out then, "good" it brings cards, mana or Affinity, "once" it does not come
-## again, "still" its clock waits, and for what (STILL), "used" it is ready again with the next wave, "sign" the icon of what sets it
+## again, "still" its clock waits, and for what (STILL), "used" it is ready again with the next round, "sign" the icon of what sets it
 ## off, "count" how many more of those it takes, "many" how many of the same it stands for.
 
 const SECONDS := "seconds"
-const WAVE := "wave"
 const WHEN := "when"
 
 ## Clocks up to this many seconds are at their building on the map (ring) and not in the list.
@@ -23,7 +22,7 @@ const STILL := { "road": "Waits for enemies on the road", "aff": "Waits for Affi
 const BOSS := {
 	"Sirocco": [["skillT", 12.0, "Dashes", "Dashes ahead."]],
 	"Sirocco's Pack": [["skillT", 12.0, "Dashes", "Dashes ahead."]],
-	"The Tattered Man": [["skillT", 20.0, "Crows", "The crows take 3 waves of growth from your most-grown turret."]],
+	"The Tattered Man": [["skillT", 20.0, "Crows", "The crows take 3 Growth from your most-grown turret."]],
 	"Coulter the Ploughman": [["skill2", 15.0, "Burrows", "Goes under the path for 4s, out of reach."]],
 	"The Hayward": [["skillT", 20.0, "Hedge", "A hedge blocks the path and takes your turrets' shots."],
 		["skill2", 15.0, "Burrows", "Goes under the path for 4s, out of reach."]],
@@ -42,7 +41,7 @@ const WAITS := { "powder": ["chill", "Blast"], "gate": ["damage", "+1 Affinity"]
 	"ring": ["spell", "Attacks"] }
 
 ## Powers of heroes that wait: rank, the icon of what sets it off, the field of s.hero that says it has happened. "wave": the field holds
-## the wave in which it did, and it is ready again with the next one. "count": it is every so many of what the field counts.
+## the round in which it did, and it is ready again with the next one. "count": it is every so many of what the field counts.
 const HERO := {
 	"tallow": [[5, "health", "tide"]], "brask": [[5, "boss", "core"]], "garrow": [[5, "boss", "fuse"]], "nye": [[5, "boss", "old"]],
 	"vesper": [[1, "spell", "reso", "wave"], [4, "spell", "told", "count", 5.0], [5, "boss", "ninth"]], "odile": [[5, "boss", "last"]],
@@ -67,6 +66,11 @@ static func _add(out: Array, id: String, kind: String, of: Dictionary, gives: St
 	var e := { "id": id, "kind": kind, "of": of, "gives": gives, "left": maxf(0.0, left), "every": maxf(every, 0.01), "pads": [], "many": 1 }
 	e.merge(more, true)
 	out.append(e)
+
+
+## Something that comes with the rounds, the `left`-th from now.
+static func _round(s: Dictionary, out: Array, id: String, of: Dictionary, gives: String, left: float, every: float, more := {}) -> void:
+	_add(out, id, SECONDS, of, gives, Flow.secs_to(s, maxf(1.0, s.wave) + left), Flow.secs(every), more)
 
 
 ## Something that waits for something else. Two of the same share one entry.
@@ -107,24 +111,24 @@ static func _buildings(s: Dictionary, out: Array) -> void:
 	for p in Lane.turrets(s):
 		var t: Dictionary = p[0]
 		_clocks(s, out, t, p[1], road)
-		_waves(s, out, t, p[1], s.wave - t.get("builtW", 0.0), t.equips)
+		_waves(s, out, t, p[1], floorf(s.wave - t.get("builtW", 0.0)), t.equips)
 		_waiting(s, out, t, p[1], t.equips)
 		_valves(s, out, t.equips, p[1], road)
 	for i in s.slots.size():
 		var t = s.slots[i]
 		if t == null or t.get("sowAt") == null: continue
 		var sow: Dictionary = Fx.of(s, t.card.name).get("sow", {})
-		_add(out, "sow:%s" % J.s(t.uid), WAVE, { "card": t.card.name }, sow.get("into", ""), maxf(1.0, t.sowAt - Fx.last_sum(s, "seedSooner") - s.wave),
-			maxf(1.0, sow.get("n", 1.0)), { "pads": [i], "once": true })
+		_add(out, "sow:%s" % J.s(t.uid), SECONDS, { "card": t.card.name }, sow.get("into", ""), Flow.secs_to(s, t.sowAt - Fx.last_sum(s, "seedSooner")),
+			Flow.secs(maxf(1.0, sow.get("n", 1.0))), { "pads": [i], "once": true })
 	for p in Lane.forts(s):
 		var f: Dictionary = p[0]
 		if Fx.trap_on(f):
 			_monument(s, out, f, p[1])
-			_waves(s, out, f, p[1], s.wave - f.get("armAt", s.wave), f.get("gear", []))
+			_waves(s, out, f, p[1], floorf(s.wave - f.get("armAt", s.wave)), f.get("gear", []))
 			_waiting(s, out, f, p[1], f.get("gear", []))
 			_valves(s, out, f.get("gear", []), p[1], road)
-		elif Board.arms_in(s, f) <= 1.0:  # until then the sign under the Trap counts
-			_add(out, "trap:%s" % J.s(f.uid), WAVE, { "card": f.card.name }, "Active", 1.0, 1.0, { "pads": [p[1]], "once": true })
+		else: _add(out, "trap:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, "Active", Board.secs_to_go(s, f), Flow.secs(maxf(1.0, Board.arm_of(s, f.card.name))),
+			{ "pads": [p[1]], "once": true })
 
 
 ## Turrets that work by the clock (Frost.tick).
@@ -207,18 +211,18 @@ static func ring(s: Dictionary, pad: int) -> float:
 	return clampf(1.0 - beat.left / beat.every, 0.0, 1.0) if beat and beat.every <= FAST else -1.0
 
 
-## What a building brings with a wave call (Waves.on_each_wave, Waves.earth_wave). `age`: the waves it has been at work.
+## What a building brings with a round (Waves.on_each_wave, Waves.earth_wave). `age`: the rounds it has been at work.
 static func _waves(s: Dictionary, out: Array, on: Dictionary, pad: int, age: float, equips: Array) -> void:
 	var fx := Fx.of(s, on.card.name)
 	var of := { "card": on.card.name }
 	var each := _each_wave(s, fx, on)
-	if each: _add(out, "wave:%s" % J.s(on.uid), WAVE, of, ", ".join(each), 1.0, 1.0,
+	if each: _round(s, out, "wave:%s" % J.s(on.uid), of, ", ".join(each), 1.0, 1.0,
 		{ "pads": [pad], "good": ["evoMana", "evoAff", "evoDraw", "tithe", "firstFree"].any(func(k): return fx.get(k)) })
-	if fx.get("drawEvery"): _add(out, "draw:%s" % J.s(on.uid), WAVE, of, "Draw 1", fx.drawEvery - fmod(age, fx.drawEvery), fx.drawEvery,
+	if fx.get("drawEvery"): _round(s, out, "draw:%s" % J.s(on.uid), of, "Draw 1", fx.drawEvery - fmod(age, fx.drawEvery), fx.drawEvery,
 		{ "pads": [pad], "good": true })
 	for q in equips:
 		if not Fx.of(s, q.name).get("growEvery3"): continue
-		_add(out, "grow:%s" % J.s(q.uid), WAVE, { "card": q.name }, "Growth", 3.0 - fmod(age, 3.0), 3.0, { "pads": [pad] })
+		_round(s, out, "grow:%s" % J.s(q.uid), { "card": q.name }, "Growth", 3.0 - fmod(age, 3.0), 3.0, { "pads": [pad] })
 
 
 static func _each_wave(s: Dictionary, fx: Dictionary, on: Dictionary) -> Array:
@@ -256,8 +260,7 @@ static func _hero(s: Dictionary, out: Array) -> void:
 	var of := { "hero": 0 }
 	var back := { "good": true, "once": true }
 	if how:
-		if Heroes.resting(s) and h.hp > 0.0: _add(out, "hero", SECONDS, of, "Back", how.secs, how.secs / maxf(0.01, 1.0 - how.part), back)
-		else: _add(out, "hero", WAVE, of, "Back", maxf(1.0, h.out), maxf(h.out, h.get("outs", h.out)), back)
+		_add(out, "hero", SECONDS, of, "Back", how.secs, how.secs / maxf(0.01, 1.0 - how.part), back)
 	elif h.get("fell"): _add(out, "hero", SECONDS, of, "Gets up", h.homeUntil - s.t, maxf(h.homeUntil - s.t, HeroFights.UP_AGAIN), back)
 	var here := Heroes.here(s)
 	var still := { "still": "hero" if not here else "" if road else "road" }
@@ -265,8 +268,7 @@ static func _hero(s: Dictionary, out: Array) -> void:
 		"halla": _add(out, "freeze", SECONDS, of, "Freeze", h.get("cutAt", 0.0) - s.t, Coldharrow.CUT, still)
 		"brask": if Heroes.has(s, "brask", 2): _add(out, "rain", SECONDS, { "hero": 2 }, "Glass Rain", 15.0 - h.get("rain", 0.0), 15.0,
 			still)
-		"nye": if Heroes.has(s, "nye", 3) and h.get("hedge") and here: _add(out, "soil", WAVE, { "hero": 3 }, "Growth", 3.0 - fmod(h.hedge.grow, 3.0), 3.0)
-		"marl": if Heroes.has(s, "marl", 3) and here: _add(out, "founded", WAVE, { "hero": 3 }, "No wave lost", 2.0 - fmod(s.wave, 2.0), 2.0)
+		"nye": if Heroes.has(s, "nye", 3) and h.get("hedge") and here: _round(s, out, "soil", { "hero": 3 }, "Growth", 3.0 - fmod(h.hedge.grow, 3.0), 3.0)
 	for x in HERO.get(s.heroId, []):
 		if not Heroes.has(s, s.heroId, x[0]): continue
 		var how_: String = x[3] if x.size() > 3 else ""
@@ -283,7 +285,7 @@ static func _hero(s: Dictionary, out: Array) -> void:
 
 # ---------------- spells ----------------
 static func _spells(s: Dictionary, out: Array) -> void:
-	for l in s.lasting: _add(out, "lasts:" + l.name, WAVE, { "card": l.name }, "", Lane.waves_left(s, l), maxf(1.0, l.until - l.from + 1.0), { "ends": true })
+	for l in s.lasting: _add(out, "lasts:" + l.name, SECONDS, { "card": l.name }, "", Flow.secs_to(s, l.until), Flow.secs(maxf(1.0, l.until - l.from)), { "ends": true })
 	for r in s.rains: _add(out, "rain:" + r.name, SECONDS, { "card": r.name }, "", r.until - s.t, r.until - s.t, { "ends": true })
 	if s.hornUntil > s.t:
 		var blown: Array = s.recent.filter(func(n): return Fx.of(s, n).get("horn"))
@@ -292,7 +294,7 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name }, "Lands again",
 		s.later[i].t - s.t, 5.0, { "once": true })
 	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Lands again", "spell")
-	if s.fallow: _add(out, "fallow", WAVE, { "card": "Fallow Field" }, "Draw %s" % J.s(s.fallow), 1.0, 1.0, { "good": true, "once": true })
+	if s.fallow: _add(out, "fallow", SECONDS, { "card": "Fallow Field" }, "Draw %s" % J.s(s.fallow), Flow.secs_to(s, s.fallowAt), Flow.secs(1.0), { "good": true, "once": true })
 	if s.fuel: _wait(out, "fuel", { "card": "Fuel the Pyre" }, "+%s mana" % J.s(Fx.of(s, "Fuel the Pyre").get("fuelMana", 1.0)), "cards")
 	for m in s.matches: _wait(out, "match:" + m.name, { "card": m.name }, "Blast", "range")
 	for c in s.hand:
@@ -307,11 +309,11 @@ static func _spells(s: Dictionary, out: Array) -> void:
 
 # ---------------- relics and skills ----------------
 static func _relics(s: Dictionary, out: Array) -> void:
-	if s.eff.drawEvery: _add(out, "bellrope", WAVE, { "relic": "bellrope" }, "Draw 1", s.eff.drawEvery - fmod(s.sp.calls, s.eff.drawEvery), s.eff.drawEvery,
+	if s.eff.drawEvery: _round(s, out, "bellrope", { "relic": "bellrope" }, "Draw 1", s.eff.drawEvery - fmod(s.sp.calls, s.eff.drawEvery), s.eff.drawEvery,
 		{ "good": true })
-	if s.eff.freeEvery: _add(out, "sunken", WAVE, { "relic": "sunken" }, "Hand costs 0", s.eff.freeEvery - fmod(s.wave, s.eff.freeEvery), s.eff.freeEvery,
+	if s.eff.freeEvery: _round(s, out, "sunken", { "relic": "sunken" }, "Hand costs 0", s.eff.freeEvery - fmod(s.wave, s.eff.freeEvery), s.eff.freeEvery,
 		{ "good": true })
-	if s.eff.randFree: _add(out, "dice", WAVE, { "relic": "dice" }, "A card costs 0", 1.0, 1.0, { "good": true })
+	if s.eff.randFree: _round(s, out, "dice", { "relic": "dice" }, "A card costs 0", 1.0, 1.0, { "good": true })
 	for x in [[s.eff.echoHalf, "relic", "conch", "spell", s.sp.echoWave], [s.sk.get("Spell Echo"), "skill", "Spell Echo", "spell", s.echoWave],
 			[s.eff.firstTowerDisc, "relic", "lantern", "turret", s.sp.towerWave], [s.sk.get("Salvager"), "skill", "Salvager", "cards", s.salvWave]]:
 		if x[0]: _wait(out, x[2], { x[1]: x[2] }, "", x[3], { "used": true } if x[4] == s.wave else {})

@@ -6,11 +6,14 @@ class_name HeadStart
 ## with, and the spoils of the skipped waves. Their XP and Sparks come with the waves it clears (pay_ahead), so starting
 ## castles over and over pays nothing.
 static func skip_ahead(s: Dictionary, to: float) -> bool:
-	if s.over or s.wave > 0.0 or to < 2.0: return false
+	if s.over or s.begun or s.ahead != null or to < 2.0: return false
 	if fmod(to, 10.0) == 0.0: to -= 1.0  # never straight into a boss
 	s.ahead = { "to": to, "paid": 0.0, "draws": ahead_draws(to) }
 	s.mana += ahead_mana(to)
-	s.wave = to - 1.0
+	s.danger = to
+	s.bossAt = ceilf(to / 10.0) * 10.0
+	s.pads.free += floorf(to / Pads.AHEAD)
+	Mana.grow_room(s)
 	s.sp.eliteDue += Num.N.spoilEvery * ahead_spoils(s, to).size()
 	Waves.refill_plans(s)
 	Imbue.begin(s, to)
@@ -32,14 +35,14 @@ static func ahead_spoils(s: Dictionary, to: float) -> Array:
 
 
 static func ahead_mana(to: float) -> float:
-	return minf(to * Num.N.manaPerWave, Num.N.aheadMana)
+	return minf(to * 2.0, Num.N.aheadMana)
 
 
 static func ahead_draws(to: float) -> float:
 	return minf(to, Num.N.aheadDraws)
 
 
-## A cleared wave also pays for the next waves that were skipped. Gives what it paid.
+## Every Danger more also pays for the next ones that were skipped. Gives what it paid.
 static func pay_ahead(s: Dictionary) -> Dictionary:
 	var out := { "xp": 0.0, "sparks": 0.0 }
 	if s.ahead == null: return out

@@ -41,7 +41,7 @@ static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> flo
 	# discounts never take a card below 1 mana (printed 0s stay 0), so no loop is free; Bone Dice and Sunken Crown (heirlooms) do
 	var least: float = 0.0 if c.disc >= 99.0 else minf(1.0, base)
 	var cost := maxf(least, base + tax - c.disc - less - common)
-	return minf(cost, 1.0) if c.get("cheapTo", -1.0) >= s.wave else cost
+	return minf(cost, 1.0) if c.get("cheapTo", -1.0) > Flow.now(s) else cost
 
 
 ## The printed cost (rank included), for showing when a card got cheaper.
@@ -222,6 +222,36 @@ static func shuffle_in(s: Dictionary, names: Array) -> void:
 		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), Fx.inst(s, n))
 
 
+## One card a draw can go back for a new one.
+static func swap(s: Dictionary, i: int) -> bool:
+	if s.over or not s.swap or i < 0 or i >= s.hand.size() or s.deck.size() + s.discard.size() == 0: return false
+	s.swap = false
+	var c: Dictionary = s.hand.pop_at(i)
+	var got = draw_one(s)
+	if got == null: s.deck.insert(0, clean(c))
+	else: to_pile([c], s.discard)
+	if got == null: got = draw_one(s)
+	Ledger.note(s.led, "swap")
+	s.fx.append({ "e": "swapped", "uid": got.uid if got != null else 0.0, "name": c.name })
+	return true
+
+
+## A new hand for 2 crystals: as many cards as it held, from the whole deck, shuffled.
+static func reshuffle(s: Dictionary) -> bool:
+	if s.over or s.mana < Pads.SHUFFLE or not s.hand: return false
+	s.mana -= Pads.SHUFFLE
+	var n: int = s.hand.size()
+	var old: Array = s.hand
+	s.hand = []
+	s.deck = shuffle(s, s.deck + s.discard.map(clean))
+	s.discard = []
+	for i in n: if s.deck: s.hand.append(s.deck.pop_back())
+	to_pile(old, s.discard)
+	while s.hand.size() < n and s.discard: s.hand.append(s.discard.pop_back())
+	s.fx.append({ "e": "newhand", "n": float(n) })
+	return true
+
+
 ## The next few cards of the deck, top first (Second Sight).
 static func peek(s: Dictionary, n: float) -> Array:
 	var top: Array = J.slice(s.deck, -n)
@@ -229,24 +259,14 @@ static func peek(s: Dictionary, n: float) -> Array:
 	return top
 
 
-## Cards the next call draws (Bell Rope included).
-static func call_draws(s: Dictionary) -> float:
-	return Num.N.drawPerWave + s.eff.drawPerWave + (1.0 if s.eff.drawEvery and fmod(s.sp.calls + 1.0, s.eff.drawEvery) == 0.0 else 0.0)
-
-
-## Hand limit: how many cards must be discarded (salvaged, for the usual mana) before the next wave can be called.
-static func over_hand(s: Dictionary) -> float:
-	return maxf(0.0, s.hand.size() + call_draws(s) - s.handMax)
-
-
 ## A castle that skipped waves is still building: its Traps are ready at once.
 static func building_ahead(s: Dictionary) -> bool:
-	return s.ahead != null and s.sp.calls == 0.0
+	return s.ahead != null and not s.begun
 
 
 ## While it builds, each card played brings the next one from the deck that is not a spell: there is nothing to cast at yet.
 static func draw_to_build(s: Dictionary) -> void:
-	if s.sp.imbued and s.hand.size() + call_draws(s) >= s.handMax: return  # the imbued card takes a place
+	if s.sp.imbued and s.hand.size() + 1.0 >= s.handMax: return  # the imbued card takes a place
 	for i in range(s.deck.size() - 1, -1, -1):
 		if Cards.CARD.get(s.deck[i].name, {}).get("type") == "Spell" or s.hand.size() >= s.handMax: continue
 		s.hand.append(s.deck.pop_at(i))

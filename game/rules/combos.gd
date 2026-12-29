@@ -40,8 +40,8 @@ static func traits(name: String) -> Array:
 	if t.contains("Heat: fires"): likes.append("Heat")
 	if _says(t, "\\bGrows([.]|,(?! also in your hand,))"): gives.append("Growth")
 	if _says(t, "Grows in your hand\\.|Grows, also in your hand\\."): gives.append("Ripen")
-	if _says(t, "Grows there|have grown there|growth in your hand|grown \\d waves in your hand"): likes.append("Ripen")
-	elif _says(t, "that Grows|gain Grows|waves? of growth"): likes.append("Growth")
+	if _says(t, "Grows there|Growth of the cards in your hand|Growth in your hand|already has \\d Growth"): likes.append("Ripen")
+	elif _says(t, "that Grows|gain Grows|\\d (extra |more )?Growth|each Growth"): likes.append("Growth")
 	if _says(t, "Enemies ignore Seeds") and c.type == "Turret": gives.append("Seeds")
 	if _says(t, "\\bSeeds?\\b") and c.type != "Turret": likes.append("Seeds")
 	var affinity: String = c.element + " Affinity"

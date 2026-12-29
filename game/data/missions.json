@@ -3,7 +3,7 @@
   "id": "d-waves",
   "kind": "fight",
   "icon": "call-wave",
-  "text": "Call {n} waves",
+  "text": "Raise the Danger {n} times",
   "n": 40,
   "key": "w"
  },
@@ -179,7 +179,7 @@
   "id": "w-waves",
   "kind": "long",
   "icon": "call-wave",
-  "text": "Call {n} waves",
+  "text": "Raise the Danger {n} times",
   "n": 300,
   "key": "w"
  },
@@ -225,7 +225,7 @@
   "id": "w-noturret",
   "kind": "play",
   "icon": "turret",
-  "text": "Call {n} waves in one siege without a turret",
+  "text": "Raise the Danger {n} times in one siege without a turret",
   "n": 20,
   "siege": "noTurret"
  },
@@ -233,7 +233,7 @@
   "id": "w-nospell",
   "kind": "play",
   "icon": "spell",
-  "text": "Call {n} waves in one siege without a spell",
+  "text": "Raise the Danger {n} times in one siege without a spell",
   "n": 25,
   "siege": "noSpell"
  },
@@ -241,7 +241,7 @@
   "id": "w-water",
   "kind": "play",
   "icon": "soak",
-  "text": "Call {n} waves in one siege with only Water cards",
+  "text": "Raise the Danger {n} times in one siege with only Water cards",
   "n": 20,
   "siege": "only:water",
   "needs": {
@@ -253,7 +253,7 @@
   "id": "w-fire",
   "kind": "play",
   "icon": "burn",
-  "text": "Call {n} waves in one siege with only Fire cards",
+  "text": "Raise the Danger {n} times in one siege with only Fire cards",
   "n": 20,
   "siege": "only:fire",
   "needs": {
@@ -265,7 +265,7 @@
   "id": "w-earth",
   "kind": "play",
   "icon": "thorns",
-  "text": "Call {n} waves in one siege with only Earth cards",
+  "text": "Raise the Danger {n} times in one siege with only Earth cards",
   "n": 20,
   "siege": "only:earth",
   "needs": {

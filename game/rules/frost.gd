@@ -10,12 +10,12 @@ const WEAK := 0.1
 ## What a card's effect has when it spends Affinity.
 const SPENDS := ["delve", "winch", "pump", "store", "valve"]
 ## Seconds a freeze lasts, seconds before the same enemy can freeze again, and a boss's share of both a freeze and its bonuses.
-const SECS := 3.0
+const SECS := 5.0
 const AGAIN := 6.0
 const BOSS := 0.5
 ## Cold Snap: the Affinity spent for each, seconds of ice for the front enemy, and how many can wait for an enemy to come.
 const SNAP_EVERY := 5.0
-const SNAP := 4.0
+const SNAP := 6.0
 const SNAPS := 3.0
 ## A road can stay closed for this long. Once the ice is gone, the road stays open for OPEN seconds before the next wall.
 const CLOSED := 8.0
@@ -24,10 +24,8 @@ const OPEN := 2.0
 const GAP := 2.0
 const ROW := 2.2
 const ABREAST := 3.0
-## Ice saves the damage its enemy takes. When it goes, everyone this close or held up behind it takes that times BREAK, and Chill.
-const BREAK := 2.0
-const BREAK_FAR := 20.0
-const BREAK_ON := { "chill": 2.0 }
+## Ice saves the damage its enemy takes. When it cracks, the enemy takes this part of that once more.
+const CRACK := 1.0
 ## Soak for everyone piled up when the ice melts from Burn.
 const MELT := { "soak": 2.0 }
 
@@ -145,20 +143,17 @@ static func _thaw(s: Dictionary, e: Dictionary) -> void:
 	_break(s, e)
 
 
-## The ice is gone, or its enemy died in it: what it saved hits everyone around. Once for each ice.
+## The ice cracks: its enemy takes what the ice saved. Once for each ice, and nobody else feels it.
 static func _break(s: Dictionary, e: Dictionary) -> void:
 	if e.get("iceHeld") == null: return
-	var dmg: float = e.iceHeld * BREAK
+	var held: float = e.iceHeld * CRACK
 	e.erase("iceHeld")
-	var near := Lane.live(s).filter(func(x): return not is_same(x, e) and (stuck(s, x) and x.stuck == e.id or Lane.dist(s, x, e) <= BREAK_FAR))
-	if near.is_empty(): return
-	var p: Dictionary = Lane.ep(s, e)
+	if e.dead or held <= 0.0: return
 	Ledger.note(s.led, "broken")
-	s.fx.append({ "e": "icebreak", "x": p.x, "y": p.y, "r": BREAK_FAR, "dmg": dmg })
+	var p: Dictionary = Lane.ep(s, e)
+	s.fx.append({ "e": "crack", "id": e.id, "x": p.x, "y": p.y, "dmg": held })
 	var was := Hurt.source(s, "ice")
-	for x in near:
-		if dmg > 0.0: Hurt.damage(s, x, dmg / Hurt.all_x(s))
-		if not x.dead: Hurt.apply_on(s, x, BREAK_ON, -44.0)
+	Hurt.damage(s, e, held / Hurt.all_x(s))
 	s.cast = was
 
 
@@ -368,7 +363,7 @@ static func through(s: Dictionary, q: Dictionary, hit: Array, shots: float, agai
 
 # ---------------- the tick ----------------
 static func tick(s: Dictionary, dt: float) -> void:
-	for e in s.enemies.duplicate():  # ice that breaks can kill, and some come back in pieces
+	for e in s.enemies.duplicate():  # ice that cracks can kill, and some come back in pieces
 		if e.dead or e.get("iceHeld") == null or frozen(s, e): continue
 		s.fx.append({ "e": "thaw", "id": e.id })
 		_break(s, e)
@@ -385,7 +380,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		if e != null and freeze(s, e, SNAP): s.snaps -= 1.0
 	if s.midIce != s.wave and Fx.last_sum(s, "midIce"):
 		for e in foes:
-			if e.y <= Num.N.lane / 2.0 and e.wave == s.wave and freeze(s, e):
+			if e.y <= Num.N.lane / 2.0 and freeze(s, e):
 				s.midIce = s.wave
 				break
 	# buildings that work by the clock do so while there are enemies on the road
@@ -424,7 +419,7 @@ static func _valves(s: Dictionary, equips: Array, dt: float) -> void:
 
 
 # ---------------- Traps ----------------
-## An enemy died: its ice breaks, and a Toll Gate in range takes its toll.
+## An enemy died: its ice is gone, and a Toll Gate in range takes its toll.
 static func died(s: Dictionary, e: Dictionary) -> void:
 	_break(s, e)
 	for p in Lane.forts(s):
@@ -440,7 +435,7 @@ static func died(s: Dictionary, e: Dictionary) -> void:
 		Mana.gain_affinity(s, 1.0)
 
 
-## Cold Storage: its turret was destroyed or its Trap ran out.
+## Cold Storage: its turret was destroyed.
 static func lost(s: Dictionary, equips: Array) -> void:
 	for c in equips:
 		var bank = Fx.of(s, c.name).get("bank")

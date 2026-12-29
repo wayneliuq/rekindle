@@ -111,10 +111,11 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 		s.firstSpellW = s.wave
 		for k in ceili(Num.N.firstSpellDraw): Piles.draw_one(s)
 	if Imbue.has(c, "draw"): Piles.draw_one(s)
-	if linked and s.gauge != null and s.gauge.w == s.wave and s.gauge.left > 0.0:  # Pressure Gauge
+	if linked and s.gauge != null and s.gauge.left > 0.0:  # Pressure Gauge
 		s.gauge.left -= 1.0
 		Mana.gain_mana(s, 1.0)
 	s.chain += 1.0
+	s.chainAt = s.t
 	var el := Cards.element_of(c.name)
 	if el != "Neutral" or not s.chainEl: s.chainEl = el
 	s.fx.append({ "e": "spell", "name": c.name })
@@ -229,14 +230,14 @@ static func reflex(s: Dictionary, on: String, pad := -1.0) -> bool:
 	return true
 
 
-## Casts a spell that lasts several waves, or starts its waves over if it is still active.
-static func set_lasting(s: Dictionary, name: String, from: float, until: float, uid: float, pow_: float) -> void:
+## Casts a spell that lasts a while, or starts its time over if it is still active.
+static func set_lasting(s: Dictionary, name: String, until: float, uid: float, pow_: float) -> void:
 	var l = J.find(s.lasting, func(x): return x.name == name)
 	if l != null:
 		l.until = maxf(l.until, until)
 		l.pow = maxf(l.pow, pow_)
 	else:
-		s.lasting.append({ "name": name, "from": from, "until": until, "uid": uid, "pow": pow_ })
+		s.lasting.append({ "name": name, "from": Flow.now(s), "until": until, "uid": uid, "pow": pow_ })
 
 
 ## Casts a spell: `pow_` is the power it is cast at (card, rank and boosts).
@@ -291,8 +292,8 @@ static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, po
 	var n := Cards.area_n(fx)
 	if fx.get("match") != null and at != null:
 		var lit: Dictionary = fx["match"]
-		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": s.wave, "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
-	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "w": Lane.own_wave(s), "on": Fx.pow_on(fx.line, pow_), "uid": c.uid })
+		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": Flow.now(s), "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
+	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "until": Flow.now(s) + 1.0, "on": Fx.pow_on(fx.line, pow_), "uid": c.uid })
 	# an aimed damage spell keeps hitting its circle for N.lingerS seconds at N.linger of its hit a second
 	if fx.get("dmg") and at != null and fx.get("rain") == null:
 		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + Num.N.lingerS * oath, "dps": fx.dmg * Num.N.linger, "front": n, "at": at, "r": r })
@@ -391,6 +392,7 @@ static func _cast_on_hand(s: Dictionary, fx: Dictionary) -> void:
 			h.rip = h.get("rip", 0.0) + fx.ripenHand
 	if fx.get("fallow"):  # Fallow Field
 		s.fallow = s.hand.size() + fx.fallow
+		s.fallowAt = Flow.now(s) + 0.5
 		Piles.to_pile(s.hand, s.discard)
 		s.hand = []
 
@@ -401,7 +403,7 @@ static func _cast_pays(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float
 	if fx.get("mana"): s.mana = maxf(s.mana, minf(s.manaMax + Num.N.manaOver, s.mana + J.rnd(fx.mana * pow_)))
 	if fx.get("fuelPyre"): s.fuel += fx.get("fuelN", 1.0)
 	# Scorching Sun rank 3
-	if fx.get("arrive") != null: s.walk.append({ "from": 0.0, "to": 1e9, "until": s.t + fx.arrive.s, "on": Fx.pow_on(fx.arrive.on, pow_), "uid": c.uid })
+	if fx.get("arrive") != null: s.walk.append({ "until": s.t + fx.arrive.s, "on": Fx.pow_on(fx.arrive.on, pow_), "uid": c.uid })
 	if fx.get("tinker"): tinker(s)
 	if fx.get("spendAff"): Frost.spend(s, s.aff - fx.get("leaveAff", 0.0))
 	if fx.get("drawIfHits") and hits >= fx.drawIfHits: Piles.draw_one(s)
@@ -463,9 +465,9 @@ static func _cast_copies(s: Dictionary, fx: Dictionary) -> void:
 ## The words that do more than hit: lasting spells, searches, Traps, Vent, Hedge, Fuse.
 static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> void:
 	if fx.get("field") != null:
-		set_lasting(s, c.name, Lane.own_wave(s), Lane.own_wave(s) + fx.get("fieldW", Num.N.fieldWaves) - 1.0, c.uid, pow_)
+		set_lasting(s, c.name, Flow.now(s) + fx.get("fieldW", Num.N.fieldWaves), c.uid, pow_)
 		Ledger.note(s.led, "field")
-	if fx.get("next") != null: set_lasting(s, c.name, s.wave + 1.0, s.wave + fx.next.waves, c.uid, pow_)
+	if fx.get("next") != null: set_lasting(s, c.name, Flow.now(s) + fx.next.waves, c.uid, pow_)
 	if fx.get("shield"): s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.shield * pow_)
 	if fx.get("seek") != null and not Fx.once_used(s, c.name): _seek(s, c, fx)
 	if fx.get("recall") and not Fx.once_used(s, c.name): _recall(s, c, fx)
@@ -474,7 +476,7 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> 
 	if fx.get("vent"): _vent(s, c, fx, pow_)
 	if fx.get("hedge") != null:
 		var hp: float = Num.N.towerHp0 * Num.N.hedgeOwn * Fx.hp_scale(s) * s.eff.towerHp * fx.hedge.hp * pow_
-		s.ownHedge = { "y": Num.N.hedgeY, "hp": hp, "max": hp, "thorns": J.rnd(fx.hedge.thorns * pow_), "uid": c.uid }
+		s.ownHedge = { "y": Num.N.hedgeY, "hp": hp, "max": hp, "thorns": J.rnd(fx.hedge.thorns * pow_), "uid": c.uid, "until": Flow.now(s) + 1.0 }
 	if fx.get("rot") and not Fx.once_used(s, c.name): _rot(s, c, fx)
 	if fx.get("revive") != null and J.at(s.slots, s.cast.pad) != null:  # Root and Branch
 		var t: Dictionary = s.slots[s.cast.pad]
@@ -484,7 +486,7 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> 
 		t.hp = t.max * minf(1.0, fx.revive.hp * pow_)
 	if fx.get("spare") != null and not Fx.once_used(s, c.name): _spare(s, c, fx)
 	if fx.get("gauge"):
-		s.gauge = { "w": s.wave, "left": fx.gauge }
+		s.gauge = { "until": Flow.now(s) + 1.0, "left": fx.gauge }
 		s.onceW[c.name] = s.wave
 	if fx.get("fuse") != null and not Fx.once_used(s, c.name):
 		s.onceW[c.name] = s.wave
@@ -532,11 +534,9 @@ static func _word_traps(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		for pair in Lane.forts(s):
 			var f: Dictionary = pair[0]
 			if Fx.trap_on(f): continue
-			f.armAt = f.get("armAt", s.wave + 1.0) - fx.armSooner
-			if s.wave >= f.armAt and is_same(s.back[pair[1]], f): Board.activate(s, f, pair[1], "the sluice opened")
-	if fx.get("lastMore"):  # False Floor
-		s.onceW[c.name] = s.wave
-		for pair in Lane.forts(s): if Fx.trap_on(pair[0]) and not Fx.is_monument(s, pair[0].card.name): pair[0].left += fx.lastMore
+			f.armAt = f.get("armAt", 0.0) - fx.armSooner
+			if Flow.now(s) >= f.armAt and is_same(s.back[pair[1]], f): Board.activate(s, f, pair[1], "the sluice opened")
+		if fx.get("once"): s.onceW[c.name] = s.wave
 	if fx.get("reburst"):  # Sluice Order: Burst Traps go off again at once
 		s.trapsArmed = true
 		for pair in Lane.forts(s): if Fx.trap_on(pair[0]): pair[0].armed = true
@@ -572,21 +572,21 @@ static func _vent(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> 
 		if RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, pad), Num.N.laneWidth) <= Reach.reach_t(s, hot): Hurt.apply(s, e, "burn", J.rnd(fx.vent * pow_), c.uid, Num.N.spellStatusS)
 
 
-## Rot: the Trap that pays most is dug up for its waves in mana.
+## Rot: the Trap that pays most is dug up for its cost in mana.
 static func _rot(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	var best := -1
 	var most := -1.0
 	for i in s.back.size():
 		var f = s.back[i]
 		if f == null or not Fx.trap_on(f) or Fx.is_monument(s, f.card.name): continue
-		var w: float = minf(f.left, fx.rot) - f.left / 100.0
+		var w: float = minf(Fx.cost_n(s, f.card.name), fx.rot) - f.lvl / 100.0
 		if w > most:
 			most = w
 			best = i
 	if best < 0: return
 	var dug: Dictionary = s.back[best]
 	s.onceW[c.name] = s.wave
-	var mana: float = minf(J.rnd(dug.left), fx.rot)
+	var mana: float = minf(Fx.cost_n(s, dug.card.name), fx.rot)
 	dug.card.lost = true
 	Board.clear_fort(s, best)
 	Mana.gain_mana(s, mana)

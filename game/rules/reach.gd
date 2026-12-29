@@ -56,7 +56,7 @@ static func gear_of(s: Dictionary, f: Dictionary) -> Dictionary:
 	for c in f.gear:
 		var q: Dictionary = Fx.of(s, c.name)
 		var a: Dictionary = equip_adds(q, c.get("pow", 1.0), c.get("stoke"))
-		g.dmg += a.dmg + c.get("bite", 0.0)
+		g.dmg += a.dmg + c.get("bite", 0.0) + q.get("hpAdd", 0.0) * 0.5  # a Trap has no health
 		g.rate += a.rate + Frost.valve(s, q)
 		for k in J.keys(a.on):
 			g.on[k] = g.on.get(k, 0.0) + a.on[k]
@@ -172,7 +172,7 @@ static func reach_of(s: Dictionary, name: String) -> float:
 
 ## How far a turret on the map reaches by itself: its card's range, and what the card was imbued with.
 static func reach_t(s: Dictionary, t: Dictionary) -> float:
-	return reach_of(s, t.card.name) + Imbue.far(s, t)
+	return (reach_of(s, t.card.name) + Imbue.far(s, t)) * Pads.far(t)
 
 
 ## How far the turret on this pad reaches, its equips included (Miner's Lamp).
@@ -189,7 +189,7 @@ static func trap_reach_of(s: Dictionary, f: Dictionary) -> float:
 	if fx.get("moat") or fx.get("bank") or fx.get("trench"): own = reach_of(s, f.card.name)
 	elif Fx.is_wall(f.card.name): own = Num.N.rubbleReach
 	elif fx.get("cairnR"): own = fx.cairnR * Num.N.rangeUnit
-	return (own + f.get("wide", 0.0) + gear_of(s, f).reach * Num.N.rangeUnit) * (Imbue.WIDE if Imbue.on_has(s, f, "broad") else 1.0)
+	return (own + f.get("wide", 0.0) + gear_of(s, f).reach * Num.N.rangeUnit) * (Imbue.WIDE if Imbue.on_has(s, f, "broad") else 1.0) * Pads.far(f)
 
 
 ## The circle drawn around what stands on a pad, in map units, with its equips and what it was imbued with.

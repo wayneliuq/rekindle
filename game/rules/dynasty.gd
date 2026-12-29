@@ -128,12 +128,12 @@ static func _write(d: Dictionary, text: String) -> void:
 # ---------------- a siege ends ----------------
 ## The castle falls: pays what the siege earned, opens realms and names the next castle. Returns what the page of the fall shows.
 static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
-	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "firsts": [], "realmOpened": "",
+	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.danger, "newBest": false, "firsts": [], "realmOpened": "",
 		"levelsGained": 0.0, "packs": 0.0 }
 	Siege.fall(s)
-	var line := "Year %s: %s fell at wave %s." % [J.s(d.year), castle_name(d), J.s(s.wave)]
+	var line := "Year %s: %s fell at Danger %s." % [J.s(d.year), castle_name(d), J.s(s.danger)]
 	var end := _pay(d, s)
-	end.newBest = s.wave > d.best
+	end.newBest = s.danger > d.best
 	_records(d, s)
 	end.firsts = first_kills(d, s)
 	end.merge(_open_realms(d, s))
@@ -175,19 +175,19 @@ static func _pay(d: Dictionary, s: Dictionary) -> Dictionary:
 	var shards := J.rnd(J.nn(s.sp.get("shards"), 0.0))
 	for p in s.sp.picks: shards += Spoils.worth(p)
 	shards += 3.0 * s.sp.won.size()
-	if s.sp.calls == 0.0: shards = 0.0  # a castle that never fought
+	if not s.begun: shards = 0.0  # a castle that never fought
 	d.meta.shards += shards
 	Heroes.bank(d, s)
 	if d.sieges == 1.0: d.meta.freePack = true
-	return { "xp": xp, "embers": embers, "shards": shards, "wave": s.wave }
+	return { "xp": xp, "embers": embers, "shards": shards, "wave": s.danger }
 
 
 static func _records(d: Dictionary, s: Dictionary) -> void:
-	d.best = maxf(d.best, s.wave)
+	d.best = maxf(d.best, s.danger)
 	for b in s.bossKills: if not d.bosses.has(b): d.bosses.append(b)
 	while d.realmBest.size() <= s.realm: d.realmBest.append(0.0)
-	d.realmBest[int(s.realm)] = maxf(best_in(d, s.realm), s.wave)
-	if Lane.fought(s) > 0.0: d.lastFall[J.k(s.realm)] = { "wave": s.wave, "level": s.level }
+	d.realmBest[int(s.realm)] = maxf(best_in(d, s.realm), s.danger)
+	if Lane.fought(s) > 0.0: d.lastFall[J.k(s.realm)] = { "wave": s.danger, "level": s.level }
 
 
 ## Beating a realm boss opens the next realm and makes it the next castle's. `behind`: the next realm belongs to the full game.
@@ -212,7 +212,7 @@ static func _count_siege(d: Dictionary, s: Dictionary) -> void:
 		Ledger.merge_led(led, s.led)
 		Ledger.top(led, "mx:level", d.level)
 	Ledger.note(d.led.dyn, "heirs")
-	if s.wave <= 1.0: Ledger.note(d.led.life, "sec:w1")
+	if s.danger <= 1.0: Ledger.note(d.led.life, "sec:w1")
 	if d.sieges == 13.0 and castle_name(d) == "The Last Light": Ledger.note(d.led.life, "sec:13")
 
 
@@ -256,7 +256,7 @@ static func gate(d: Dictionary) -> bool:
 static func ahead_wave(d: Dictionary) -> float:
 	var last = d.lastFall.get(J.k(d.realm))
 	if last == null: return 1.0
-	var reach: float = last.wave + log(Num.dmg_mult(d.level) / Num.dmg_mult(last.level)) / log(Num.N.hpGrowth)
+	var reach: float = last.wave + log(Num.dmg_mult(d.level) / Num.dmg_mult(last.level)) / log(Num.of_realm("hpGrowth", d.realm))
 	var most := minf(reach, best_in(d, d.realm))
 	var to := floorf(maxf(most * Num.N.aheadShare, most - Num.N.musterBuffer))
 	if fmod(to, 10.0) == 0.0: to -= 1.0

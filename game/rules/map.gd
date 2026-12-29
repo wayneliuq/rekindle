@@ -1,42 +1,13 @@
 class_name RealmMap
-# Each realm has its own road(s) and build sites: 6 open at the start, more that pad unlocks let the player pick. Map space:
-# x 0..1 across the field, y 0..100 from the walls (0) to the top (100). An enemy's `y` is the path left to walk, 0..100;
-# its place on the map comes from its path. A site is named by a path and how much of it is still to walk there.
-# A site on the path holds towers or forts, one beside it towers only: melee enemies can't reach that, ranged ones still shoot it.
+# Each realm has its own road(s) and its own places for pads (data/maps.json). Map space: x 0..1 across the field, y 0..100 from
+# the bottom (0) to the top (100). The roads follow the middle of those on the maps, so a range covers what it seems to cover. An
+# enemy's `y` is the path left to walk, 0..100; its place on the map comes from its path.
+# Pads stand on a grid: places on the road ("on", named by a path and how much of it is still to walk there) follow its middle in even
+# steps, those beside it ("off") make a square grid. A place on the road takes turrets and Traps, one beside it turrets and Monuments:
+# melee enemies can't reach that, ranged ones still shoot it.
+# "old" is where the pads were while they had fixed places: saves name them by their number.
 
 const PATH_WIDTH := 11.0  ## of the field's 60; pads sit in the path and walls fill it
-## The build sites of each road: "padAt" and "lockedAt" lie on the path, "offAt" beside it. "start" are the 6 open at first, the
-## others show when a pad unlock lets the player pick one.
-const DEFS := [{
-	"name": "S-bend",
-	"paths": [[{ "x": 0.22, "y": 100.0 }, { "x": 0.22, "y": 76.0 }, { "x": 0.78, "y": 64.0 }, { "x": 0.78, "y": 44.0 }, { "x": 0.22, "y": 32.0 }, { "x": 0.22, "y": 14.0 }, { "x": 0.5, "y": 0.0 }]],
-	"padAt": [{ "path": 0.0, "at": 60.0 }, { "path": 0.0, "at": 40.0 }, { "path": 0.0, "at": 80.0 }, { "path": 0.0, "at": 24.0 }, { "path": 0.0, "at": 50.0 }, { "path": 0.0, "at": 16.0 }],
-	"lockedAt": [{ "path": 0.0, "at": 70.0 }, { "path": 0.0, "at": 32.0 }, { "path": 0.0, "at": 90.0 }],
-	"offAt": [{ "path": 0.0, "at": 10.0, "side": 15.0 }, { "path": 0.0, "at": 28.0, "side": -15.0 }, { "path": 0.0, "at": 40.0, "side": -15.0 }, { "path": 0.0, "at": 46.0, "side": 15.0 }, { "path": 0.0, "at": 64.0, "side": 15.0 }, { "path": 0.0, "at": 76.0, "side": 15.0 }, { "path": 0.0, "at": 82.0, "side": -15.0 }],
-	"start": [0.0, 1.0, 2.0, 3.0, 10.0, 12.0],
-}, {
-	"name": "Split canyon",
-	"paths": [[{ "x": 0.5, "y": 100.0 }, { "x": 0.5, "y": 84.0 }, { "x": 0.25, "y": 66.0 }, { "x": 0.25, "y": 36.0 }, { "x": 0.5, "y": 18.0 }, { "x": 0.5, "y": 0.0 }], [{ "x": 0.5, "y": 100.0 }, { "x": 0.5, "y": 84.0 }, { "x": 0.75, "y": 66.0 }, { "x": 0.75, "y": 36.0 }, { "x": 0.5, "y": 18.0 }, { "x": 0.5, "y": 0.0 }]],
-	"padAt": [{ "path": 0.0, "at": 55.0 }, { "path": 1.0, "at": 55.0 }, { "path": 0.0, "at": 92.0 }, { "path": 0.0, "at": 35.0 }, { "path": 1.0, "at": 35.0 }, { "path": 0.0, "at": 16.0 }],
-	"lockedAt": [{ "path": 0.0, "at": 72.0 }, { "path": 1.0, "at": 72.0 }, { "path": 0.0, "at": 13.0 }],
-	"offAt": [{ "path": 0.0, "at": 10.0, "side": -15.0 }, { "path": 0.0, "at": 10.0, "side": 15.0 }, { "path": 0.0, "at": 34.0, "side": -15.0 }, { "path": 0.0, "at": 34.0, "side": 15.0 }, { "path": 0.0, "at": 58.0, "side": 15.0 }, { "path": 0.0, "at": 70.0, "side": -15.0 }, { "path": 0.0, "at": 82.0, "side": -15.0 }, { "path": 0.0, "at": 88.0, "side": 15.0 }, { "path": 1.0, "at": 34.0, "side": 15.0 }],
-	"start": [0.0, 1.0, 2.0, 3.0, 11.0, 17.0],
-}, {
-	"name": "Holloway",
-	"paths": [[{ "x": 0.72, "y": 100.0 }, { "x": 0.72, "y": 86.0 }, { "x": 0.3, "y": 72.0 }, { "x": 0.3, "y": 56.0 }, { "x": 0.68, "y": 44.0 }, { "x": 0.68, "y": 26.0 }, { "x": 0.36, "y": 14.0 }, { "x": 0.5, "y": 0.0 }]],
-	"padAt": [{ "path": 0.0, "at": 62.0 }, { "path": 0.0, "at": 44.0 }, { "path": 0.0, "at": 82.0 }, { "path": 0.0, "at": 26.0 }, { "path": 0.0, "at": 52.0 }, { "path": 0.0, "at": 14.0 }],
-	"lockedAt": [{ "path": 0.0, "at": 72.0 }, { "path": 0.0, "at": 34.0 }, { "path": 0.0, "at": 92.0 }],
-	"offAt": [{ "path": 0.0, "at": 8.0, "side": 15.0 }, { "path": 0.0, "at": 22.0, "side": -15.0 }, { "path": 0.0, "at": 38.0, "side": 15.0 }, { "path": 0.0, "at": 48.0, "side": -15.0 }, { "path": 0.0, "at": 60.0, "side": 15.0 }, { "path": 0.0, "at": 74.0, "side": -15.0 }, { "path": 0.0, "at": 86.0, "side": 15.0 }],
-	"start": [0.0, 1.0, 2.0, 3.0, 11.0, 13.0],
-}, {
-	# switchbacks down a hillside: most places beside the road reach two stretches of it
-	"name": "Switchback",
-	"paths": [[{ "x": 0.8, "y": 100.0 }, { "x": 0.8, "y": 88.0 }, { "x": 0.2, "y": 76.0 }, { "x": 0.2, "y": 64.0 }, { "x": 0.8, "y": 52.0 }, { "x": 0.8, "y": 40.0 }, { "x": 0.22, "y": 28.0 }, { "x": 0.22, "y": 14.0 }, { "x": 0.5, "y": 0.0 }]],
-	"padAt": [{ "path": 0.0, "at": 60.0 }, { "path": 0.0, "at": 38.0 }, { "path": 0.0, "at": 80.0 }, { "path": 0.0, "at": 22.0 }, { "path": 0.0, "at": 50.0 }, { "path": 0.0, "at": 14.0 }],
-	"lockedAt": [{ "path": 0.0, "at": 70.0 }, { "path": 0.0, "at": 30.0 }, { "path": 0.0, "at": 90.0 }],
-	"offAt": [{ "path": 0.0, "at": 35.0, "side": 10.0 }, { "path": 0.0, "at": 25.0, "side": -16.0 }, { "path": 0.0, "at": 34.0, "side": -10.0 }, { "path": 0.0, "at": 61.0, "side": 10.0 }, { "path": 0.0, "at": 88.0, "side": 16.0 }, { "path": 0.0, "at": 83.0, "side": -11.0 }, { "path": 0.0, "at": 43.0, "side": 9.0 }],
-	"start": [0.0, 1.0, 2.0, 3.0, 11.0, 13.0],
-}]
 static var MAPS := []
 static var _lens := []  ## each path with the length walked at each of its corners
 static var _stops := {}
@@ -46,9 +17,23 @@ static var _ready := false
 static func boot() -> void:
 	if _ready: return
 	_ready = true
-	for d in DEFS:
-		var on: Callable = func(p): return { "pt": point_at(d.paths[p.path], p.at, p.get("side", 0.0), 60.0), "on": not p.has("side") }
-		MAPS.append(d.merged({ "sites": (d.padAt + d.lockedAt + d.offAt).map(on) }))
+	for d in J.data("maps.json"):
+		var sites: Array = d.on.map(func(p): return { "pt": point_at(d.paths[p.path], p.at, 0.0, 60.0), "on": true, "at": p.at })
+		sites.append_array(d.off.map(func(p): return { "pt": p, "on": false, "at": _beside(d.paths, p) }))
+		MAPS.append({ "name": d.name, "paths": d.paths, "sites": sites, "old": d.old })
+
+
+## How much of the road is left where it passes closest to a place beside it.
+static func _beside(paths: Array, p: Dictionary) -> float:
+	var best := 0.0
+	var least := INF
+	for path in paths:
+		for left in 101:
+			var d := gap(point_at(path, left, 0.0, 60.0), p, 60.0)
+			if d < least:
+				least = d
+				best = left
+	return best
 
 
 static func map_of(realm: float) -> Dictionary:
@@ -105,7 +90,19 @@ static func _stops_at(m: Dictionary, p: Dictionary, wide: float) -> Array:
 			if d < best:
 				best = d
 				at = quarter * 0.25
-		if best <= PATH_WIDTH / 2.0: out.append({ "path": float(path), "at": at })
+		if best <= PATH_WIDTH / 3.0: out.append({ "path": float(path), "at": at })
 	return out
 
 
+## The place of this map closest to a point, on the road or beside it as asked, that `taken` doesn't have; -1 without one.
+static func closest(realm: float, p: Dictionary, on: bool, taken: Array) -> float:
+	var sites: Array = map_of(realm).sites
+	var best := -1.0
+	var least := INF
+	for i in sites.size():
+		if sites[i].on != on or taken.has(float(i)): continue
+		var d := gap(sites[i].pt, p, 60.0)
+		if d < least:
+			least = d
+			best = i
+	return best
