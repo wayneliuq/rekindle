@@ -51,6 +51,14 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
 - **Never boring**: in full the first time in a siege, quick after that, nothing when a building only gains a level. A tap ends it. ✔ `feel.gd: _again`
 
+## The siege
+
+- **No waves.** Enemies keep coming, and the siege starts when the player calls it. A crystal comes every 5 seconds, one at a time, and a card every 10. Cards and rules count in rounds of 20 seconds. ✔ `clocks.gd`
+- **One countdown** to the elite, mini-boss or boss that comes next. How strong enemies are ("Danger" in the code) is never shown. Records are in time survived. A tap on the countdown tells what is special about the next ones.
+- **20 lives**, and more only from a few small upgrades. An enemy that gets through costs 1, an elite 2, a mini-boss 5, a realm boss 10. A boss that gets through comes back whole, and every boss has to be beaten to open the next realm. ✔ `clocks.gd`
+- **Pads come from a deck of their own**, always ready beside the hand, the first ones free. They snap to a grid, on the road or off it. Each realm asks its own price.
+- **The same card on a building adds a level**, any other card replaces it, and equips stay.
+
 ## Bosses
 
 A boss has to feel tough, and beating it like an achievement. Each realm has 4 mini-bosses and a realm boss. ✔ `design.gd: realms`
@@ -75,7 +83,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 ## Motion
 
 - **A turret that anything is wrong with says so**: it blinks in the colour of the status, wears its sign with a rim that runs down, and its page tells in words what it is and what helps. Whatever affects turrets, from a boss, an Omen, heat or a card, is an entry in `game/rules/turret_status.gd`; the sign, the blinking and the words then come by themselves. Nothing may keep a turret from shooting without an entry there. ✔ `status.gd`
-- Only two things slow the battle: an epic card's moment and a boss's warning. They never show at the same time. Everything else plays while the battle goes on, and what happens often takes 0.2 seconds or less.
+- Four things slow the battle: a card that comes or is dragged, an epic card's moment, a boss's warning, and an enemy about to walk through the gate (0.25x, once for each enemy, 4 seconds at most, `CloseCall`). ✔ `feel.gd: close_calls` The moment and the warning never show at the same time. Everything else plays while the battle goes on, and what happens often takes 0.2 seconds or less.
 - Words the player needs for a plan stay as long as `BossBand.reads` says. Words that are only mood, like an epic card's line, may go faster. If it feels frantic, it is too fast.
 - Don't make players look again at what they have already dealt with: the second time is quick.
 - Enemies burst, they never topple. Whatever moves an enemy is seen moving it, never a jump. ✔ `battle.gd: thrown`
@@ -107,7 +115,14 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 ## Balance
 
-- All new numbers are guesses until they are measured. Play them with the computer in every realm, with weak, average and good play. Better play has to last longer.
+- **Tune for an ordinary player who wants to win**: the castle level, skills, research and cards really earned by then, a deck without a clever plan, and every card played that the crystals allow. That siege ends after about 10 minutes. `game/tests/campaign.gd` plays whole games this way. A very strong player is only measured: 30 minutes and more are fine.
+- **When in doubt, harder.** The game is about trying again. A siege that never ends is the worse mistake.
+- **What the player builds grows by an amount, enemies grow by a part.** Turrets, Traps and spells gain the same or less with every step, enemies get about 10% more health every 12 seconds. So they outgrow every ordinary deck, by health and not by coming faster. ✔ `design.gd: growth` A clever combination nobody foresaw may keep going.
+- **Nothing gains without end from being played on**: what adds up from card to card, like the Chain, breaks after a few seconds.
+- **Holding enemies is time, not a win.** After 40 seconds on the road an enemy pushes on, faster and faster (`N.calmS`), a boss once its turns are over.
+- **Longer sieges pay more for each minute.** One of 30 minutes pays at least twice what three of 10 minutes pay together, in XP and in Sparks. ✔ `design.gd: rewards`
+- Don't cap what a strong player can upgrade, and don't hold back rewards because strong players finish sooner.
+- All new numbers are guesses until they are measured.
 - The computer can't judge fun, and it doesn't build a deck around a card. For a card made for a deck, measure the damage on a set board.
 - Try a new card with the epic cards that copy or multiply others: Crown Gear, Linchpin, Mother Oak, Sun Altar.
 - Cards must never pay for themselves without end.
@@ -119,6 +134,4 @@ Whoever settles one of these moves it up into its section, with its check.
 
 | What | Where it stands |
 | --- | --- |
-| The siege without waves | Built for testing in pull request 55: a crystal every 5 seconds, a card every 10, pads you place yourself, no resistances by realm. One wave becomes 20 seconds, also in the rules above. |
-| Time and lives | In pull request 55: sieges of 10 to 15 minutes, 20 lives in place of the fortress's health (enemy 1, elite 2, mini-boss 5, realm boss 10), one countdown to what comes next. A boss that gets through comes back whole, and has to be beaten to open the next realm. Enemies get stronger with time, not with kills. |
 | The other cards | Proposed: 271 cards become 173. The lists of exceptions in `game/tests/design.gd` name many of them. |

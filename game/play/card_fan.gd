@@ -52,7 +52,8 @@ func _ready() -> void:
 func renew(make: Callable) -> void:
 	_make = make
 	if _cards.has(shown):
-		_cards[shown].free()
+		_cards[shown].get_parent().remove_child(_cards[shown])
+		_cards[shown].queue_free()
 		_cards.erase(shown)
 	_card(shown)
 	_lay()

@@ -51,7 +51,7 @@ static func boot() -> void:
 		"mobsBase": 12.0,
 		"mobsPer4": 1.0,
 		"mobsMax": 24.0,
-		"hp0": [500.0, 1000.0, 1000.0, 750.0],
+		"hp0": [500.0, 1200.0, 1300.0, 900.0],
 		"hpGrowth": [1.105, 1.105, 1.105, 1.105],
 		"ease": [0.2, 0.35, 0.25, 0.35],
 		"easeS": 300.0,
@@ -145,8 +145,8 @@ static func boot() -> void:
 		"xp0": 1.0,
 		"xpGrowth": 1.03,
 		"bossXp": 10.0,
-		"ember0": 0.198,
-		"emberGrowth": 1.013,
+		"ember0": 0.178,
+		"emberGrowth": 1.017,
 		"bossEmbers": 20.0,
 		"siegeEndEmbers": 10.0,
 		"lvlCost0": 62.0,
@@ -172,7 +172,7 @@ static func boot() -> void:
 		"shardlingHp": 0.3,
 		# passive income per minute: about 20% of active play at the same wave
 		"passiveXp": 0.45,
-		"passiveEmbers": 0.55,
+		"passiveEmbers": 0.5,
 		"passiveRealmMult": 2.0,
 		"passiveCapH": 12.0,
 		# autoplay: one card every 120 s at first

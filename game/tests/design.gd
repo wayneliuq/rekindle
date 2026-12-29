@@ -9,6 +9,8 @@ func go() -> void:
 	alone()
 	twins()
 	epics()
+	growth()
+	rewards()
 	bosses()
 	realms()
 
@@ -105,6 +107,53 @@ func epics() -> void:
 		var its := Cards.cards_in(t.realm).filter(func(c): return c.collection == Cards.REALMS[t.realm - 1.0] and c.rarity != "Fused")
 		var n := its.filter(func(c): return c.get("epic")).size()
 		ok("%s has %d epic cards of %d, at least one in %d" % [t.name, n, its.size(), ONE_IN], n * ONE_IN >= its.size())
+
+
+# ---------- growth and rewards ----------
+## What the player builds grows by the same amount or less with every step. Enemies grow by a part, so they outgrow it.
+func growth() -> void:
+	for card in cards():
+		var name: String = card.name
+		if not card.type in ["Turret", "Trap"] or not Cards.ranked_fx(name, 1.0).get("grows"): continue
+		var s := bench()
+		var pad: int = free_site(s, name)
+		if not ok("%s stands" % name, give(s, name, pad)): continue
+		var trap: bool = s.slots[pad] == null
+		var on: Dictionary = s.back[pad] if trap else s.slots[pad]
+		var at := func(key: String, n: float) -> float:
+			on[key] = n
+			var h := Reach.fort_hits(s, on) if trap else {}
+			return h.dmg + h.dps if trap else Turrets.tower_dps(s, pad)
+		for step in [["grow", 10.0], ["grow", 100.0], ["lvl", 3.0]]:
+			var a: float = at.call(step[0], step[1])
+			var b: float = at.call(step[0], step[1] * 2.0)
+			var c: float = at.call(step[0], step[1] * 3.0)
+			ok("%s: the third %s %d adds no more than the second (%.1f, %.1f, %.1f)" % [name, step[0], step[1], a, b, c],
+				c - b <= (b - a) * 1.001 + 0.001)
+			on[step[0]] = 1.0
+	for realm in Cards.REALMS.size():
+		var early: float = Num.mob_hp(20.0, realm) / Num.mob_hp(10.0, realm)
+		ok("enemies of realm %d grow by a part, not by an amount" % realm, early > 2.0 and near(Num.mob_hp(100.0, realm) / Num.mob_hp(90.0, realm), early))
+	var s := bench()
+	s.chain = 5.0
+	s.chainAt = s.t
+	s.t += Num.N.chainS + 1.0
+	Flow.due(s)
+	ok("a Chain ends while the siege goes on", s.chain == 0.0)
+
+
+## A siege of 30 minutes pays at least twice what three of 10 minutes pay, also when all of them skip the first 10.
+func rewards() -> void:
+	var s := bench()
+	var steps: float = 600.0 / Num.of_realm("riseS", 0.0)  # the Danger of 10 minutes
+	for what in [["XP", Hurt.kill_xp], ["Sparks", Hurt.kill_embers]]:
+		var pay := func(tens: float) -> float:
+			var sum := 0.0
+			for w in int(steps * tens): sum += what[1].call(s, w + 1.0, false)
+			return sum
+		for skip in [0.0, 1.0]:
+			var x: float = pay.call(3.0 + skip) / pay.call(1.0 + skip)
+			ok("%s: 30 minutes pay %.1f times 10 minutes (%d skipped)" % [what[0], x, skip * 10.0], x >= 6.0)
 
 
 # ---------- bosses ----------
