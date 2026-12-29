@@ -4,6 +4,7 @@ class_name Pads
 ## The next pad card is always ready. `s.pads` keeps the deck: "unused" (its last is the ready one), "used", "free" (pads that still cost
 ## nothing) and "bought" (those that were paid for). `s.ground` has the kind of each pad on the map, in the order of s.padIds.
 
+const APART := 8.0  ## map units between two pads at least: one step of the grid is less, a step askew is more
 const FREE := 3.0  ## pads a siege starts with
 const MOST := 12.0  ## on the map
 const SHUFFLE := 2.0  ## crystals, the same in every realm
@@ -105,8 +106,16 @@ static func _pay(s: Dictionary, with: Dictionary) -> void:
 # ---------------- playing the card ----------------
 ## Places the pad can go to now.
 static func sites(s: Dictionary) -> Array:
-	if not room(s) or not payable(s): return []
-	return range(RealmMap.map_of(s.realm).sites.size()).map(func(k): return float(k)).filter(func(k): return not s.padIds.has(k))
+	return open(s) if room(s) and payable(s) else []
+
+
+## Places with nothing on them or right beside them, so that no building hides another.
+static func open(s: Dictionary) -> Array:
+	var all: Array = RealmMap.map_of(s.realm).sites
+	var out := []
+	for k in all.size():
+		if not s.padIds.any(func(id): return id == k or RealmMap.gap(all[id].pt, all[k].pt, Num.N.laneWidth) < APART): out.append(float(k))
+	return out
 
 
 ## Puts the ready pad on a place and pays for it. `with`: the "cards" (uids) or the "pad" that the player pays with. Gives the new pad,

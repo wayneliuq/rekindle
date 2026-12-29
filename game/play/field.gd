@@ -177,9 +177,8 @@ func target(at: Vector2, name: String, held := {}) -> Dictionary:
 func free_site(at: Vector2, was := -1.0) -> float:
 	var best := 60.0 * k
 	var out := -1.0
-	for site in RealmMap.map_of(s.realm).sites.size():
-		if s.padIds.has(float(site)): continue
-		var d := px(site_art(site)).distance_to(at) * (HELD if was == float(site) else 1.0)
+	for site in Pads.open(s):
+		var d := px(site_art(int(site))).distance_to(at) * (HELD if was == site else 1.0)
 		if d < best:
 			best = d
 			out = site
@@ -347,8 +346,9 @@ func _draw_floor() -> void:
 ## Every place a pad can go: gold on the road, white beside it. The nearest one wears the pad.
 func _draw_sites() -> void:
 	var sites: Array = RealmMap.map_of(s.realm).sites
-	for i in sites.size():
-		if s.padIds.has(float(i)) or i == int(pad_aim.site): continue
+	for site in Pads.open(s):
+		var i := int(site)
+		if i == int(pad_aim.site): continue
 		oval(under, site_art(i), Vector2(6.4, 4.4), Color(Look.INK, 0.35))
 		oval(under, site_art(i), Vector2(6.4, 4.4), Color(Color("ffd873") if sites[i].on else Color.WHITE, 0.8), 1.0)
 	if pad_aim.site < 0: return

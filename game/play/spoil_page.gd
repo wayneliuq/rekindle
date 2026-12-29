@@ -11,9 +11,30 @@ static func show(play: Control) -> void:
 	for i in p.offers.size():
 		var o: Dictionary = p.offers[i]
 		var it := _words(s, o)
-		sheet.offer(SpoilFace.of(s, o), it.name, it.get("kind", ""), it.text, it.get("chips", []), play._take.bind(i), play.keyword, false, [it.pill])
+		_slam(sheet.offer(SpoilFace.of(s, o), it.name, it.get("kind", ""), it.text, it.get("chips", []), play._take.bind(i), play.keyword, false, [it.pill]), i)
 	var shards := int(Spoils.worth(p))
 	sheet.row([Look.button("Later", sheet.close), Look.deal(["Skip for +%d" % shards, "@shards"] if shards else ["Skip"], play._take.bind(-1))])
+
+
+## An offer drops onto the page, one after another, and the page's light answers each.
+static func _slam(b: Button, i: int) -> void:
+	if Prefs.v.calm: return
+	b.modulate = Color(1, 1, 1, 0)
+	b.item_rect_changed.connect(func() -> void: b.pivot_offset = b.size * 0.5)
+	var t := b.create_tween()
+	t.tween_interval(0.12 + 0.16 * i)
+	t.tween_callback(func() -> void:
+		b.scale = Vector2.ONE * 1.5
+		b.z_index = 1)
+	t.tween_property(b, "modulate", Color.WHITE, 0.08)
+	t.parallel().tween_property(b, "scale", Vector2.ONE, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void:
+		b.z_index = 0
+		b.modulate = Color(1.7, 1.55, 1.25)
+		Sound.play("build"))
+	t.tween_property(b, "modulate", Color.WHITE, 0.3)
+	t.parallel().tween_property(b, "scale", Vector2.ONE * 0.97, 0.05)
+	t.tween_property(b, "scale", Vector2.ONE, 0.12)
 
 
 static func _words(s: Dictionary, o: Dictionary) -> Dictionary:

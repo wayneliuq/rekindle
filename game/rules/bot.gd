@@ -26,7 +26,9 @@ static func auto_play(s: Dictionary) -> bool:
 		if not Piles.can_afford(s, c) or (Fx.is_x(c) and s.mana < s.manaMax - 1.0) or _bot_waits(s, c, Fx.of(s, c.name)):
 			continue
 		var kind := Fx.target_kind(c.name)
+		var had: int = s.hand.size()
 		var target := _bot_target(s, c, kind)
+		if s.hand.size() != had: return true  # cards paid for a new pad: look again at what is left
 		if target < 0.0 and kind in ["slot", "back", "turret"]:
 			continue
 		if CardPlay.play(s, i, target, null, { "keep": keeps(s, c.name, target) } if kind in ["slot", "back"] else {}):
@@ -251,9 +253,8 @@ static func best_site(s: Dictionary, name: String) -> float:
 	var best := -1.0
 	var most := NOWHERE
 	var i: int = s.slots.size()
-	for k in RealmMap.map_of(s.realm).sites.size():
-		if s.padIds.has(float(k)): continue
-		s.padIds.append(float(k))
+	for k in Pads.open(s):
+		s.padIds.append(k)
 		s.slots.append(null)
 		s.back.append(null)
 		var v := pad_score(s, i, name)

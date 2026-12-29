@@ -159,15 +159,23 @@ static func paint(c: CanvasItem, s: Dictionary, kind: String, r: Rect2, ok := tr
 	c.draw_texture_rect(Art.tex("ui/pad-front.webp"), r, false)
 	var p := Pads.price(s)
 	var gem := r.position + Vector2(31.5, 31) * u
-	_middle(c, "Free" if p.what == "free" else J.s(p.n), gem, int((19 if p.what == "free" else 40) * u), Color("2a1a04"), 46.0 * u)
-	var round_ := r.position + Vector2(201, 31) * u
-	if PAYS.has(p.what): c.draw_texture_rect(Art.icon(PAYS[p.what]), Rect2(round_ - Vector2(17, 17) * u, Vector2(34, 34) * u), false, Color(0.35, 0.28, 0.16))
-	elif p.what == "affinity": Art.element_sign(c, s.affEl if s.affEl else "Water", round_, 42.0 * u)
-	else: c.draw_arc(round_, 11.0 * u, 0, TAU, 28, ink, 3.5 * u, true)
+	if p.what in ["free", "mana"]: _middle(c, "Free" if p.what == "free" else J.s(p.n), gem, int((19 if p.what == "free" else 40) * u), Color("2a1a04"), 46.0 * u)
+	if p.what in ["cards", "building", "affinity"]: _tag(c, s, p, r, u)
+	c.draw_arc(r.position + Vector2(201, 31) * u, 11.0 * u, 0, TAU, 28, ink, 3.5 * u, true)
 	_middle(c, k.name, r.position + Vector2(116, 201) * u, int(27 * u), Color("2b2a24"), 176.0 * u)
 	var words: PackedStringArray = k.gives.split("\n")
 	for i in words.size(): _middle(c, words[i], r.position + Vector2(116, 258 + (i - (words.size() - 1) * 0.5) * 29.0) * u, int(26 * u), ink, 166.0 * u)
 	if not ok: c.draw_style_box(Look.flat(Color(Look.INK, 0.5), Color.TRANSPARENT, 0, int(12 * u)), r.grow(-4.0 * u))
+
+
+## What is not paid in crystals has a dark tag over the crystal: what to pay with, and how much.
+static func _tag(c: CanvasItem, s: Dictionary, p: Dictionary, r: Rect2, u: float) -> void:
+	var at := Rect2(r.position + Vector2(-8, -8) * u, Vector2(118, 66) * u)
+	c.draw_style_box(Look.flat(Look.INK, Look.GOLD, maxi(1, int(3 * u)), int(18 * u)), at)
+	var sign_ := at.position + Vector2(36, 33) * u
+	if p.what == "affinity": Art.element_sign(c, s.affEl if s.affEl else "Water", sign_, 46.0 * u)
+	else: c.draw_texture_rect(Art.icon(PAYS[p.what]), Rect2(sign_ - Vector2(23, 23) * u, Vector2(46, 46) * u), false)
+	_middle(c, J.s(p.n), at.position + Vector2(84, 33) * u, int(42 * u), Look.GOLD, 48.0 * u)
 
 
 static func _middle(c: CanvasItem, words: String, at: Vector2, fs: int, color: Color, most: float) -> void:
