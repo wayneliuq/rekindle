@@ -405,7 +405,7 @@ func _process(real: float) -> void:
 	var slow := drag.on()
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
-	var pace := _rate * (Summon.SLOW if summon.slows() or warning.slows() else 1.0)
+	var pace := warning.pace(_rate * (Summon.SLOW if summon.slows() else 1.0))
 	if discarding and Piles.over_hand(s) == 0.0: discarding = false  # a spoil can take the card that was too many
 	var run := not held()
 	field.running = run

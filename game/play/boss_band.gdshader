@@ -14,7 +14,8 @@ uniform float middle = -0.27;  // how high the band's middle is
 uniform float half_ = 0.32;  // half its height
 uniform float height = -0.165;  // what of the face is in its middle
 uniform float large = 0.72;
-uniform float dim = 0.45;
+uniform float opened = 0.8;  // when the jaws are open
+uniform float dim = 0.30;
 uniform vec4 blood : source_color = vec4(0.86, 0.10, 0.07, 1.0);
 uniform sampler2D face : filter_linear_mipmap, repeat_disable;
 
@@ -59,9 +60,9 @@ void fragment() {
 	all.rgb += blood.rgb * 0.30 * exp(-max(off, 0.0) * 6.0) * open;
 
 	if (in_band > 0.0) {
-		vec2 shake = vec2(n2(vec2(t * 31.0, 1.0)) - 0.5, n2(vec2(t * 29.0, 5.0)) - 0.5) * 0.012 * exp(-abs(t - 0.42) * 9.0);
-		vec2 q = (p + shake) / large * (1.06 - 0.07 * t) + vec2(0.0, height);
-		float smoke = fbm(p * vec2(2.4, 3.2) + vec2(t * 0.10, t * 0.55) + fbm(p * 3.0 - t * 0.3) * 1.2);
+		vec2 shake = vec2(n2(vec2(t * 31.0, 1.0)) - 0.5, n2(vec2(t * 29.0, 5.0)) - 0.5) * 0.006 * exp(-abs(t - opened) * 6.0);
+		vec2 q = (p + shake) / large * (1.05 - 0.025 * t) + vec2(0.0, height);
+		float smoke = fbm(p * vec2(2.4, 3.2) + vec2(t * 0.10, t * 0.30) + fbm(p * 3.0 - t * 0.3) * 1.2);
 		float fire = smoothstep(-0.30, 0.45, p.y) * 0.9 + 0.25;
 		vec3 c = blood.rgb * smoke * smoke * fire * 0.75;
 		vec4 its = look(q, 0.0);
@@ -71,10 +72,10 @@ void fragment() {
 		c += blood.rgb * (edge * 1.1 + side * 0.55);
 		float v = its.r * its.a;
 		float halo = look(q, 4.5).r;
-		float beat = 0.88 + 0.12 * sin(t * 23.0) * n2(vec2(t * 9.0, 2.0));
+		float beat = 0.88 + 0.12 * sin(t * 7.0) * n2(vec2(t * 3.0, 2.0));
 		c += (blood.rgb * v * 1.5 + vec3(1.0, 0.75, 0.45) * pow(v, 3.0) * 1.1) * awake * beat;
 		c += blood.rgb * halo * 0.9 * awake;
-		c *= 1.0 - 0.82 * smoothstep(0.02, 0.14, p.y);  // the words are read there
+		c *= 1.0 - 0.82 * smoothstep(0.02, 0.14, p.y + (0.32 - half_) * 0.4);  // the words are read there
 		c *= 1.0 - 0.5 * smoothstep(0.32, 0.52, abs(p.x));
 		all = mix(all, vec4(c, 1.0), in_band);
 	}

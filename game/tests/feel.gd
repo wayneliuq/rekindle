@@ -198,7 +198,7 @@ func _pad_y(pad: float) -> float:
 	return (play.field.px(play.field.pad_art(int(pad))).y - play.size.y * 0.5) / play.size.x
 
 
-## Every boss is announced with its face and its powers. The second time is shorter, and an epic card goes first.
+## Every boss is announced with its face and its powers, one at a time. One that was ever beaten has a fast band. An epic card goes first.
 func warnings() -> void:
 	for realm in Lane.BOSSES: for b in realm.values():
 		var its = Words.boss(b.name)
@@ -206,24 +206,42 @@ func warnings() -> void:
 			and its.signs.all(func(x): return x.length() <= 20) and ResourceLoader.exists("res://art/summon/boss-%s.webp" % Art.slug(b.name)))
 	var s := await hold(["Inferno"])
 	play.paused = false
+	d.led.life.erase("b:Drownmother")
 	var its: BossBand = play.warning
+	for realm in Lane.BOSSES: for b in realm.values():
+		its._begins(b.name, 30.0, false)
+		ok("  there is time to read every power of %s" % b.name, _readable(its))
+	its.start()
 	s.fx.append({ "e": "boss_soon", "name": "Drownmother", "left": 30.0 })
-	await wait(6)
+	await wait(3)
 	ok("a boss is announced over the battle", its.slows() and its._when == "is coming in 30 seconds" and not play.covered())
+	ok("  the enemies slow down, they don't stop at once", its.pace(1.0) < 1.0 and its.pace(1.0) > 0.5)
+	await wait(15)
 	var was: float = s.t
-	await wait(16)
-	ok("  the battle hardly moves meanwhile", its.slows() and s.t - was < 0.2)
-	await wait(40)
-	ok("  then it goes on", its.t < 0.0 and s.t - was > 0.15)
+	await wait(20)
+	ok("  they hardly move while the words are read", its.slows() and s.t - was > 0.05 and s.t - was < 0.2)
+	ok("  at every speed", is_equal_approx(its.pace(4.0), its.pace(1.0)))
+	await wait(80)
+	was = s.t
+	await wait(10)
+	ok("  then all goes on", its.t < 0.0 and s.t - was > 0.4)
 	s.fx.append({ "e": "boss_soon", "name": "Drownmother", "left": 30.0 })
 	await wait(6)
-	ok("the second time is shorter", its.slows() and its._life == BossBand.SHORT)
+	ok("a boss that was never beaten has the whole band again", its.slows() and not its.fast)
 	var tap := InputEventMouseButton.new()
 	tap.button_index = MOUSE_BUTTON_LEFT
-	await wait(8)
+	await wait(16)
 	its._input(tap)
 	ok("  and a tap ends it", not its.slows())
-	await wait(10)
+	await wait(12)
+	d.led.life["b:Drownmother"] = 1.0
+	s.fx.append({ "e": "boss_soon", "name": "Drownmother", "left": 30.0 })
+	await wait(6)
+	ok("one that was ever beaten has a fast band, and the battle goes on", its.t >= 0.0 and its.fast and its.pace(1.0) == 1.0)
+	await wait(32)
+	ok("  which is over soon", its.t < 0.0)
+	d.led.life.erase("b:Drownmother")
+	await wait(12)
 	s.mana = 99.0
 	CardPlay.play(s, 0, -1.0)
 	s.fx.append({ "e": "boss_soon", "name": "Skerrow", "left": 30.0 })
@@ -231,11 +249,21 @@ func warnings() -> void:
 	ok("an epic card goes first", play.summon.slows() and its.t < 0.0)
 	await wait(42)
 	ok("  and then the boss", play.summon.t < 0.0 and its.told("Skerrow"))
+	await wait(110)
 	Prefs.v.calm = true
 	s.fx.append({ "e": "boss_soon", "name": "Hullgrim", "left": 30.0 })
-	await wait(60)
+	await wait(90)
 	Prefs.v.calm = false
 	ok("with less motion too", its.told("Hullgrim"))
+
+
+## Does each power have the screen for as long as its words need, and stay a while at the end?
+func _readable(its: BossBand) -> bool:
+	var last := 0.0
+	for x in its._signs:
+		if x.at < last or x.until - x.at < BossBand.reads(x.say) - 0.01: return false
+		last = x.until
+	return its._life - its._at.closes - last >= BossBand.REST - 0.01
 
 
 ## A second one is quick, one that only gains a level has no moment, and a tap ends a long one early.

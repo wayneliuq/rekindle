@@ -84,7 +84,7 @@ func eat(ev: Dictionary) -> void:
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
 		"snap": _perk("%s Affinity spent" % J.s(Frost.SNAP_EVERY), Words.SNAP)
 		"stoke": flash("Stoke", "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
-		"boss_soon": play.warning.begin(ev.name, ev.left)
+		"boss_soon": play.warning.begin(ev.name, ev.left, _beaten(ev.name))
 		"boss": _boss(ev)
 		"cleared": _cleared(ev)
 		"todeck": flash(ev.name, "Added to your deck")
@@ -95,9 +95,14 @@ func _perk(title: String, perk: Dictionary) -> void:
 	flash(title, perk.what[0].to_upper() + perk.what.substr(1), perk.color)
 
 
+## Was this boss ever beaten, in this siege or any before, in this life or another?
+func _beaten(boss: String) -> bool:
+	return Ledger.read(play.d.led.life, "b:" + boss, play.s.led) > 0.0
+
+
 func _boss(ev: Dictionary) -> void:
 	if not play.warning.told(ev.name):  # there was no time to warn of it
-		play.warning.begin(ev.name, 0.0)
+		play.warning.begin(ev.name, 0.0, _beaten(ev.name))
 		return
 	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.wave)
 	flash(ev.name, RISES[play.s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
