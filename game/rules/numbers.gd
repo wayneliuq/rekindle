@@ -14,7 +14,6 @@ static func boot() -> void:
 		"enemySpeed": 7.0,
 		"swiftMult": 1.7,
 		# statuses
-		"bulletTime": 0.25,
 		"statusS": 4.0,
 		"spellStatusS": 12.0,
 		"soakPer": 0.25,
@@ -64,7 +63,6 @@ static func boot() -> void:
 		"bossAtk": 3.0,
 		# player
 		"fountainDmg": 20.0,
-		"gearWaves": 6.0,
 		"manaOver": 10.0,
 		"startMana": 3.0,
 		"manaMax": 5.0,
@@ -169,15 +167,13 @@ static func boot() -> void:
 		"passiveCapH": 12.0,
 		# autoplay: one card every 120 s at first
 		"autoplayEvery": 120.0,
-		# Traps: set face-down, never working in the wave they are set; they arm after their card's
-		# waves, then last their card's waves (N.trapLast if it names none). A Trap with a sign is ×trapBonus against it (Crowd: with
+		# Traps: set face-down, they arm after their card's seconds and stay. A Trap with a sign is ×trapBonus against it (Crowd: with
 		# N.crowdAt+ enemies within range); Mantlet ×mantletRanged against ranged. The preview shows N.previewWaves. Signs from wave N.signsFrom;
 		# a Crowd wave brings ×crowdMobs mobs at ×crowdHp health; an Elite is one mob at ×eliteHp
 		"crowdAt": 6.0,
 		"trapBonus": 2.0,
 		"mantletRanged": 1.5,
 		"previewWaves": 3.0,
-		"trapLast": 9.0,
 		"signsFrom": 5.0,
 		"crowdMobs": 1.5,
 		"crowdHp": 0.75,

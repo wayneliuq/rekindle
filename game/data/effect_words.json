@@ -109,7 +109,6 @@
   "anchor": "bosses can't move the turret or take its growth",
   "graft": "moves on with its growth when the turret falls",
   "graftEquips": "and takes the other equips along",
-  "keepEquips": "the equips go on to the turret that replaces this one",
   "heroVsDrag": "heroes hit Dragged enemies harder too",
   "wake": "a Trap activates at once when it is put on",
   "ring": "attacks at once when you cast a spell",

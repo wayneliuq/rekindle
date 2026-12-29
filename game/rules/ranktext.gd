@@ -48,7 +48,7 @@ static func boot() -> void:
 		"Quartermaster": ["Add a copy => Add 2 copies | The copy lasts => The copies last", "+ The copies cost 1 less in this siege."],
 		"War Horn": ["30s => 45s", "50% => 75%"],
 		"Iron Sights": ["Every 4th => Every 3rd", "deals double damage => deals triple damage"],
-		"Reinforced Mount": ["20% => 30%", "+ When you replace this turret, its equips move to the new turret."],
+		"Reinforced Mount": ["20% => 30%", "30% => 40%"],
 		"Stone Wall": ["+250% => +350%", "Activates in 40s => Activates in 20s | + Your fortress and turrets heal 1%/second."],
 		"Spike Pit": ["", "Armoured enemies take double. => Armoured enemies and bosses take double."],
 		"Watch Fire": ["+200% => +300%", ""],

@@ -568,7 +568,8 @@ func _draw_over() -> void:
 		var at := px(site_art(int(pad_aim.site)))
 		var words: String = Pads.KIND[pad_aim.kind].name + (", on the road" if its.on else "")
 		var wide := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5 + 24.0
-		text(Vector2(clampf(at.x, wide, size.x - wide), at.y + (-100.0 if at.y > top + 260.0 else 130.0)), words, 46, Color("fff0b8") if pad_aim.ok else Look.CORAL)
+		var y := at.y + (-100.0 if at.y > top + 260.0 else 130.0)
+		text(Vector2(clampf(at.x, wide, size.x - wide), y), words, 46, Color("fff0b8") if pad_aim.ok else Look.CORAL)
 	if aim and aim.get("count", -1) >= 0 and Fx.target_kind(aim.name) == "none" and spot(aim.at) != null:
 		var chip: Array = Words.chips(s, aim.name, -1.0, aim.get("card", {})).filter(func(c): return c.icon == "spell")
 		if chip: text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)

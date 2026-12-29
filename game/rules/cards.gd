@@ -381,7 +381,7 @@ static var RANK_FX := {
 	"Siphon Valve": [{ "rate": 1.2 }, { "discountN": 2.0 }],
 	"Undercurrent": [{ "vsDragged": 0.45 }, { "heroVsDrag": true }],
 	"Iron Sights": [{ "critEvery": 3.0 }, { "critMult": 3.0 }],
-	"Reinforced Mount": [{ "rate": 1.3 }, { "keepEquips": true }],
+	"Reinforced Mount": [{ "rate": 1.3 }, { "rate": 1.4 }],
 	"Moat": [{ "moatAt": 40.0 }, { "moatUndertow": true }],
 	"Floodgate": [{ "rp": 1.5 }, { "floodDisc": 2.0 }],
 	"Cistern": [{ "cisternMana": 3.0 }, { "cisternDraw": true }],

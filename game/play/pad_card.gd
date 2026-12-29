@@ -159,7 +159,8 @@ static func paint(c: CanvasItem, s: Dictionary, kind: String, r: Rect2, ok := tr
 	c.draw_texture_rect(Art.tex("ui/pad-front.webp"), r, false)
 	var p := Pads.price(s)
 	var gem := r.position + Vector2(31.5, 31) * u
-	if p.what in ["free", "mana"]: _middle(c, "Free" if p.what == "free" else J.s(p.n), gem, int((19 if p.what == "free" else 40) * u), Color("2a1a04"), 46.0 * u)
+	if p.what == "free": _middle(c, "Free", gem, int(19 * u), Color("2a1a04"), 46.0 * u)
+	if p.what == "mana": _middle(c, J.s(p.n), gem, int(40 * u), Color("2a1a04"), 46.0 * u)
 	if p.what in ["cards", "building", "affinity"]: _tag(c, s, p, r, u)
 	c.draw_arc(r.position + Vector2(201, 31) * u, 11.0 * u, 0, TAU, 28, ink, 3.5 * u, true)
 	_middle(c, k.name, r.position + Vector2(116, 201) * u, int(27 * u), Color("2b2a24"), 176.0 * u)

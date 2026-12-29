@@ -141,8 +141,9 @@ func go() -> void:
 		await tap(shown())
 		ok("the menu is open", play.castle.visible)
 		if await comes("menu"):
+			var due: String = d.tut.menu[0]
 			await tap(shown())
-			ok("the tab is open, and the hint is gone", play.castle.tab == "lab" and not guide.visible)
+			ok("the tab is open, and its hint is gone", play.castle.tab == Guide.MENU[due][0] and not d.tut.get("menu", []).has(due))
 	play.castle.close()
 	# spoils explain themselves on their own page
 	s.sp.cfg = Spoils.spoil_cfg(d) if Spoils.spoil_cfg(d) else { "owned": d.meta.owned, "heirs": [], "flasks": false }

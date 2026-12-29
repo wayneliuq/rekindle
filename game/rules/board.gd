@@ -240,11 +240,6 @@ static func attach_trap(s: Dictionary, f: Dictionary, c: Dictionary) -> void:
 	if e.get("heatStart"): f.heat = 1.0
 
 
-## Reinforced Mount rank 3: a replaced tower's equips move to the new turret.
-static func kept_equips(s: Dictionary, old) -> Array:
-	return old.equips.duplicate() if old != null and Fx.equip_has(s, old.equips, "keepEquips") else []
-
-
 ## A Graft leaves a pad: it goes to the nearest turret (or Trap, with `traps`) with the growth, at rank 2 with the other equips.
 ## Gives the equips that stay behind.
 static func _graft(s: Dictionary, i: float, worn: Array, grow: float, traps: bool) -> Array:

@@ -271,7 +271,8 @@ func _draw_drawing() -> void:
 		for j in 12:
 			var ray := Vector2.from_angle(j * TAU / 12.0 + _drew.t * 0.5)
 			var side := ray.orthogonal() * 34.0
-			draw_colored_polygon(PackedVector2Array([way[0], way[0] + ray * way[1] * 1.15 - side, way[0] + ray * way[1] * 1.15 + side]), Color("ffe9a8", 0.32 * q))
+			var end: Vector2 = way[0] + ray * way[1] * 1.15
+			draw_colored_polygon(PackedVector2Array([way[0], end - side, end + side]), Color("ffe9a8", 0.32 * q))
 		var words := "New card"
 		var w := Look.title.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
 		var at := Vector2((size.x - w) * 0.5, hud.dock_y() - 420.0 - BIG * 0.76)

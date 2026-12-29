@@ -85,7 +85,8 @@ static func pay(play: Control, site: float, chosen := []) -> void:
 	for i in s.slots.size():
 		var on = Board.stands(s, i)
 		if on == null or on.lvl < p.n: continue
-		sheet.offer(Art.card(on.card.name), on.card.name, "Level %s" % J.s(on.lvl), "", Words.chips(s, on.card.name, i), _done.bind(play, site, { "pad": float(i) }))
+		sheet.offer(Art.card(on.card.name), on.card.name, "Level %s" % J.s(on.lvl), "", Words.chips(s, on.card.name, i),
+			_done.bind(play, site, { "pad": float(i) }))
 
 
 static func _choose(play: Control, site: float, chosen: Array, uid: float) -> void:

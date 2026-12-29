@@ -127,7 +127,8 @@ static func _buildings(s: Dictionary, out: Array) -> void:
 			_waves(s, out, f, p[1], floorf(s.wave - f.get("armAt", s.wave)), f.get("gear", []))
 			_waiting(s, out, f, p[1], f.get("gear", []))
 			_valves(s, out, f.get("gear", []), p[1], road)
-		else: _add(out, "trap:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, "Active", Board.secs_to_go(s, f), Flow.secs(maxf(1.0, Board.arm_of(s, f.card.name))),
+		else: _add(out, "trap:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, "Active", Board.secs_to_go(s, f),
+			Flow.secs(maxf(1.0, Board.arm_of(s, f.card.name))),
 			{ "pads": [p[1]], "once": true })
 
 
@@ -285,8 +286,10 @@ static func _hero(s: Dictionary, out: Array) -> void:
 
 # ---------------- spells ----------------
 static func _spells(s: Dictionary, out: Array) -> void:
-	for l in s.lasting: _add(out, "lasts:" + l.name, SECONDS, { "card": l.name }, "", Flow.secs_to(s, l.until), Flow.secs(maxf(1.0, l.until - l.from)), { "ends": true })
-	for f in s.fires: _add(out, "burns:%s" % J.s(f.uid), SECONDS, { "card": f.get("name", "Burn Line") }, "", Flow.secs_to(s, f.until), Flow.secs(1.0), { "ends": true })
+	for l in s.lasting:
+		_add(out, "lasts:" + l.name, SECONDS, { "card": l.name }, "", Flow.secs_to(s, l.until), Flow.secs(maxf(1.0, l.until - l.from)), { "ends": true })
+	for f in s.fires:
+		_add(out, "burns:%s" % J.s(f.uid), SECONDS, { "card": f.get("name", "Burn Line") }, "", Flow.secs_to(s, f.until), Flow.secs(1.0), { "ends": true })
 	if s.ownHedge != null: _add(out, "hedge", SECONDS, { "card": "Hedge Laying" }, "", Flow.secs_to(s, s.ownHedge.until), Flow.secs(1.0), { "ends": true })
 	if s.gauge != null: _add(out, "gauge", SECONDS, { "card": "Pressure Gauge" }, "", Flow.secs_to(s, s.gauge.until), Flow.secs(1.0), { "ends": true })
 	for r in s.rains: _add(out, "rain:" + r.name, SECONDS, { "card": r.name }, "", r.until - s.t, r.until - s.t, { "ends": true })
@@ -297,7 +300,9 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name }, "Lands again",
 		s.later[i].t - s.t, 5.0, { "once": true })
 	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Lands again", "spell")
-	if s.fallow: _add(out, "fallow", SECONDS, { "card": "Fallow Field" }, "Draw %s" % J.s(s.fallow), Flow.secs_to(s, s.fallowAt), Flow.secs(1.0), { "good": true, "once": true })
+	if s.fallow:
+		var draw := "Draw %s" % J.s(s.fallow)
+		_add(out, "fallow", SECONDS, { "card": "Fallow Field" }, draw, Flow.secs_to(s, s.fallowAt), Flow.secs(1.0), { "good": true, "once": true })
 	if s.fuel: _wait(out, "fuel", { "card": "Fuel the Pyre" }, "+%s mana" % J.s(Fx.of(s, "Fuel the Pyre").get("fuelMana", 1.0)), "cards")
 	for m in s.matches: _wait(out, "match:" + m.name, { "card": m.name }, "Blast", "range")
 	for c in s.hand:

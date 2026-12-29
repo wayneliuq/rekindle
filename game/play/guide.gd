@@ -6,7 +6,8 @@ extends Control
 
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }  ## card types join the deck with a lesson
 ## The first that can show, shows.
-const STEPS := ["pad", "place", "begin", "draw", "more", "merge", "cast", "trap", "next", "monument", "equip", "ranged", "affinity", "price", "swap", "shuffle", "menu"]
+const STEPS := ["pad", "place", "begin", "draw", "more", "merge", "cast", "trap", "next", "monument", "equip", "ranged", "affinity",
+	"price", "swap", "shuffle", "menu"]
 const MENU := {  ## what opened -> its tab, the words at the menu button, the words at the tab
 	"realms": ["home", "A new realm is open", "Choose your realm and hero here"],
 	"skills": ["lab", "You have a skill point", "Spend your skill point here"],
@@ -139,7 +140,8 @@ func _over() -> void:
 
 func _count() -> Dictionary:
 	var s := _s()
-	var out := { "place": s.plays, "pad": float(s.padIds.size()), "begin": 1.0 if s.begun else 0.0, "merge": s.led.get("merge", 0.0), "swap": s.led.get("swap", 0.0),
+	var out := { "place": s.plays, "pad": float(s.padIds.size()), "begin": 1.0 if s.begun else 0.0,
+		"merge": s.led.get("merge", 0.0), "swap": s.led.get("swap", 0.0),
 		"shuffle": s.led.get("shuffle", 0.0), "cast": s.spellsCast, "trap": 0.0, "monument": 0.0, "equip": 0.0 }
 	for f in s.back:
 		if f != null: out["monument" if Fx.is_monument(s, f.card.name) else "trap"] += 1.0
@@ -237,10 +239,10 @@ func _view(name_: String) -> Dictionary:
 				return _pad_to("%s. Drag the next pad onto the map" % PadCard.price_words(s).replace("Costs", "The next pad costs"))
 		"swap":
 			if s.begun and d.sieges >= 1.0 and s.swap and s.hand.size() >= 4 and not Dynasty.learned(d, "swap"):
-				return _to_deck("Drop a card you don't need on your deck for a new one, once for each new card")
+				return _to_deck("Drop a card on your deck for another, once for each new card")
 		"shuffle":
 			if s.begun and Dynasty.learned(d, "swap") and s.mana >= Pads.SHUFFLE and not Dynasty.learned(d, "shuffle"):
-				return _note("Tap your deck to see all cards, or to shuffle a new hand for %s crystals" % J.s(Pads.SHUFFLE), play.hud.deck_at().grow(14))
+				return _note("Tap your deck to shuffle a new hand for %s crystals" % J.s(Pads.SHUFFLE), play.hud.deck_at().grow(14))
 		"cast": if d.tut.get("try-cast"): return _drag_to("Spell", "")
 		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this Trap onto the path. Traps work after some seconds")
 		"monument": if d.tut.get("try-monument"): return _drag_to("Monument", "Drag this Monument beside the path. Monuments help your turrets")
@@ -283,7 +285,8 @@ func _pad_to(words: String) -> Dictionary:
 	var at := _middle(spots)
 	if at == Vector2.INF: return {}
 	var card := Rect2(play.pad.global_position + PadCard.AT, PadCard.CARD)
-	return { "words": words, "holes": [[_round(at), 999.0], [card, 24.0]], "pad": Pads.ready(s), "from": card.get_center(), "to": at, "hold": true, "tap": false }
+	return { "words": words, "holes": [[_round(at), 999.0], [card, 24.0]], "pad": Pads.ready(s),
+		"from": card.get_center(), "to": at, "hold": true, "tap": false }
 
 
 ## A card of the hand to drop on the deck.

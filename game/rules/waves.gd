@@ -86,7 +86,7 @@ static func band(s: Dictionary) -> void:
 		s.queue.append(m)
 	if Omens.strolls(s): _stroll(s)
 	for m in s.queue.slice(waiting): m.band = s.band
-	s.queue.sort_custom(func(a, b): return a.spawnAt < b.spawnAt)
+	J.sort(s.queue, func(a, b): return a.spawnAt - b.spawnAt)
 	s.batch = { "total": float(s.queue.size() - waiting) }
 	if s.sp.dareOn: dare_wave(s)
 	Landless.called(s, early, Lane.alive(s).is_empty())

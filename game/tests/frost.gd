@@ -516,9 +516,10 @@ func skill(s: Dictionary, key: String) -> bool: return J.t(s.led.get(key))
 
 func bosses() -> void:
 	var s := boss("The Cage", 90.0)
+	var cage: Dictionary = s.enemies[0]
 	run(s, 13.0)
-	ok("The Cage lets two off, twice (%d)" % (s.enemies.size() - 1), s.enemies.size() == 5)
-	Hurt.kill(s, s.enemies[0])
+	ok("The Cage lets two off at each stop (%d)" % cage.stops, cage.stops == 2.0 and s.enemies.size() == 3)
+	Hurt.kill(s, cage)
 	ok("quick work on The Cage counts", skill(s, "sk:cage"))
 	s = bench({ "realm": 3.0 })
 	var i := put_best(s, "Archer Loft")

@@ -299,6 +299,12 @@ static func fork(realm: float) -> float:
 	return out
 
 
+## Enemies come without a pause, so a hero who stood still for every hit would hardly get to where they are sent.
+static func _on_the_way(s: Dictionary) -> bool:
+	var to = s.hero.get("order")
+	return to != null and (way(s) != to.path or not is_equal_approx(at(s), to.at))
+
+
 static func _walk(s: Dictionary, to: Dictionary, far: float) -> void:
 	var h: Dictionary = s.hero
 	var shared := fork(s.realm)
@@ -381,7 +387,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		return
 	var foes := Lane.live(s)
 	h.lull = 0.0 if foes else h.get("lull", 0.0) + dt
-	if h.swing >= STILL: _walk(s, goal(s, foes), SPEED[s.heroId] * dt)
+	if h.swing >= STILL or _on_the_way(s): _walk(s, goal(s, foes), SPEED[s.heroId] * dt)
 	var g := gear(s)
 	h.swing += dt * g.rate
 	match s.heroId:
