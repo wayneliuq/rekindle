@@ -23,6 +23,10 @@ const SPOIL := {
 	"Relic": "Works until this castle falls. Your Relics are above your hand.",
 	"Flask": "Works once. Tap a Flask above your hand to use one." }
 
+## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
+const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d waves. A Trap or Monument works at once and never "
+	+ "runs out. An equip returns to your hand if its turret is destroyed.") % int(Epic.FIRM)
+
 ## What is true of every status that stacks.
 const STACKS := (" Different cards add up, but one card can't stack past its own number."
 	+ " Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over.")
@@ -123,6 +127,7 @@ static func icons(text: String, size := 36) -> String:
 
 static func meaning(word: String) -> String:
 	if SPOIL.has(word): return SPOIL[word]
+	if word == "Epic": return EPIC
 	if Raised.meaning(word): return Raised.meaning(word)
 	boot()
 	var k: Dictionary = _words.get("Stoke" if word.begins_with("Stoke ") else word, {})
@@ -224,7 +229,12 @@ static func type_line(s: Dictionary, name: String) -> String:
 	var c: Dictionary = Cards.CARD.get(name, {})
 	var rank := rank_of(s, name)
 	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
-	return element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
+	return ("Epic " if c.get("epic") else "") + element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
+
+
+## The rarity as a player reads it. The packs count an epic card as a Rare.
+static func rarity(name: String) -> String:
+	return "Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity
 
 
 static func realm(i: float) -> Dictionary:

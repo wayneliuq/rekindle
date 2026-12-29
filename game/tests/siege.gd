@@ -253,16 +253,15 @@ func crown() -> void:
 
 # ---------- blows and statuses ----------
 
-## Whoever breaks the Shield, Drowned Bastion pulls the nearest back.
+## A Shield takes the first of every blow, whoever strikes.
 func blows() -> void:
 	for ranged in [false, true]:
 		var s := bench()
-		trap(s, "Drowned Bastion")
 		var e: Dictionary = crowd(s, [{ "y": 0.0, "ranged": ranged }])[0]
 		s.fort.shield = 1.0
 		e.atk = 5000.0
 		Siege.step(s)
-		ok("the Shield broken by %s enemies: they are pulled back (%.1f)" % ["ranged" if ranged else "other", e.y], s.fort.shield == 0.0 and e.y > 10.0)
+		ok("the Shield broken by %s enemies" % ("ranged" if ranged else "other"), s.fort.shield == 0.0 and s.fort.hp < s.fort.max)
 
 
 ## No hit takes stacks away, and only Deep Wounds goes past a card's number.

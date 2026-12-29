@@ -198,11 +198,14 @@ func levels() -> void:
 		var i: int = empty_pads(s)[0]
 		CardPlay.play(s, 0, i)
 		ok("%s starts at level %s" % [name, s.slots[i].lvl], s.slots[i].lvl == 1.5)
+		s.slots[i].grow = 0.0
 		var alone: float = Turrets.tower_calc(s, i).power
 		s.mana = 9.0
 		CardPlay.play(s, 0, i)
 		ok("  and adds the other's: level %s" % s.slots[i].lvl, s.slots[i].lvl == 4.5)
+		s.slots[i].grow = 0.0  # The World Root lands with growth of its own
 		ok("  which is as much more damage", near(Turrets.tower_calc(s, i).power / alone, (1.0 + 3.5 * Num.N.mergeBonus) / (1.0 + 0.5 * Num.N.mergeBonus)))
+		s.wave += Epic.FIRM + 1.0  # until then it can't be destroyed
 		Board.fall_pad(s, i)
 		ok("  and both come back as they were", s.discard.map(func(c): return c.get("start")) in [[1.5, 3.0], [3.0, 1.5]])
 
@@ -330,7 +333,7 @@ func showpieces() -> void:
 	var bare: float = Turrets.tower_calc(s, 1).power
 	give(s, "The World Root", 0)
 	s.slots[0].grow = 8.0
-	ok("The World Root gives the others half its bonus", near(Turrets.tower_calc(s, 1).power, bare * (1.0 + (Fx.gm(8.0) - 1.0) * 0.5)))
+	ok("The World Root gives the others its bonus", near(Turrets.tower_calc(s, 1).power, bare * Fx.gm(8.0)))
 	s.slots[0].grow = 0.0
 	var own: float = Turrets.tower_calc(s, 0).power
 	s.slots[0].grow = 8.0

@@ -141,10 +141,16 @@ func put(s: Dictionary, card: String) -> int:
 	return -1
 
 
-## Builds a card on the empty pad that is best for it. Gives the pad, or -1.
-func put_best(s: Dictionary, card: String) -> int:
+## The empty pad that is best for this card, or -1.
+func free_site(s: Dictionary, card: String) -> int:
 	var best := -1
 	for i in empty_pads(s): if best < 0 or Bot.pad_score(s, i, card) > Bot.pad_score(s, best, card): best = i
+	return best
+
+
+## Builds a card there. Gives the pad, or -1.
+func put_best(s: Dictionary, card: String) -> int:
+	var best := free_site(s, card)
 	return best if best >= 0 and give(s, card, best) else -1
 
 

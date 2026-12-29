@@ -13,7 +13,7 @@ const LAST := 999.0  ## the highest wave to go to
 const WAVES := {
 	"siege": ["start", "salvWave", "freshWave", "echoWave", "reflexW", "firstSpellW", "chainDrawW", "shuffleWave", "midIce"],
 	"spoils": ["dareNext", "towerWave", "echoWave", "spoilWave"],
-	"pad": ["armAt", "sowAt", "builtW", "coolW", "gateW", "buttW"],
+	"pad": ["armAt", "sowAt", "builtW", "coolW", "gateW", "buttW", "firmTo"],
 	"list": ["from", "until", "w", "to"],
 }
 

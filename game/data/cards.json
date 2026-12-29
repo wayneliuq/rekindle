@@ -84,8 +84,9 @@
   "type": "Turret",
   "cost": 3,
   "rarity": "Rare",
+  "epic": true,
   "stats": "24 dmg × 0.5/s = 12 DPS",
-  "text": "Shots Pierce all and inflict Soak 1. When played: a copy that costs 1 more is added to your deck. This siege only.",
+  "text": "Shots Pierce all and inflict Soak 1. When played: one shot hits every enemy, and a copy that costs 1 more is added to your deck. This siege only.",
   "lore": "Pleomane's first apprentice built it to hunt kindled whales for their oil. The whales are gone; the apprentice's work is not.",
   "ranks": [
    "Range 8. Shots also inflict Drag 2.",
@@ -99,11 +100,12 @@
   "type": "Turret",
   "cost": 5,
   "rarity": "Rare",
-  "stats": "4 DPS per water affinity",
-  "text": "+{4} damage/second for each Affinity. Each Water Surge: every enemy takes {20} damage for each Affinity.",
+  "epic": true,
+  "stats": "10 DPS per water affinity",
+  "text": "+{10} damage/second for each Affinity, and for at least 10. Each Water Surge: every enemy takes {20} damage for each Affinity. When played: a Water Surge.",
   "lore": "A wedding gift from the Kings of Mirac to Vaelbrine in 931. The water still tastes faintly of copper.",
   "ranks": [
-   "+{6} damage/second for each Affinity.",
+   "+{14} damage/second for each Affinity.",
    "Each Water Surge: every enemy is also pulled back 15% of the path."
   ]
  },
@@ -261,7 +263,8 @@
   "type": "Spell",
   "cost": "X",
   "rarity": "Rare",
-  "text": "Spends all your ◆. Aim. Every enemy in range takes {35} damage/second and gets Soak 1. Lasts 5s for each ◆ spent.",
+  "epic": true,
+  "text": "Spends all your ◆. Every enemy takes {25} damage/second and gets Soak 1. Lasts 5s for each ◆ spent.",
   "lore": "Pleomane learned to call storm clouds for their lightning. His last apprentice learned to keep the rain.",
   "ranks": [
    "Lasts 6s for each ◆ spent.",
@@ -376,11 +379,12 @@
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
-  "text": "Activates in 3 waves. Lasts 14 waves. Rubble: climbing enemies get Drag 3 and take {250} damage/second. Each wave, your fortress gets a Shield: 20% of its health for each Affinity. When enemies break the Shield, the 6 closest enemies are pulled back 15% of the path.",
+  "epic": true,
+  "text": "Rubble: climbing enemies get Drag 3 and take {250} damage/second. When played and each wave, your fortress gets a Shield: 20% of its health for each Affinity, and for at least 3.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
    "Shield is 30% for each Affinity.",
-   "Costs 4. Activates 1 wave sooner."
+   "Costs 4."
   ]
  },
  {
@@ -768,12 +772,13 @@
   "type": "Turret",
   "cost": 6,
   "rarity": "Rare",
+  "epic": true,
   "stats": "50 dmg × 1/s = 50 DPS",
-  "text": "Shots Splash and inflict Burn 2. Heat: fires faster and faster, then Overheats.",
+  "text": "Shots Splash and inflict Burn 2. Heat: fires faster and faster, but never Overheats. Every enemy in range takes {600} damage instead, and also when played. Costs 1 less for each Fire Surge this siege, down to 3.",
   "lore": "Kindled by Pleomane's first apprentice to quarry temple glass, and bound to whoever holds its Spark. Now that is you.",
   "ranks": [
-   "3× health.",
-   "+50% damage."
+   "+50% damage to every enemy in range.",
+   "+50% damage with shots."
   ]
  },
  {
@@ -783,12 +788,13 @@
   "type": "Turret",
   "cost": "X",
   "rarity": "Rare",
-  "stats": "22 DPS per mana",
-  "text": "Spends all your ◆: +{28} damage/second for each ◆ spent. Shots inflict Burn 1.",
+  "epic": true,
+  "stats": "45 DPS per mana",
+  "text": "Spends all your ◆: +{45} damage/second for each ◆ spent. Shots Pierce all and inflict Burn 1. When played: one shot hits every enemy.",
   "lore": "Made in Pleomane's workshop as a jar for lightning. It held one bolt for fifty years before anyone tried to empty it.",
   "ranks": [
-   "+43% damage.",
-   "Range 6."
+   "+42% damage.",
+   "Range 7."
   ]
  },
  {
@@ -1038,7 +1044,8 @@
   "type": "Spell",
   "cost": "X",
   "rarity": "Rare",
-  "text": "Spends all your ◆. Aim. Every enemy in range takes {80} damage for each ◆ spent and gets Burn 1.",
+  "epic": true,
+  "text": "Spends all your ◆. Every enemy takes {80} damage for each ◆ spent and gets Burn 3.",
   "lore": "Vulkrave's king lit the firebreak with his own torch, then rode north into it. The fire took the forests. Something took him.",
   "ranks": [
    "+50% damage.",
@@ -1150,7 +1157,8 @@
   "type": "Monument",
   "cost": 5,
   "rarity": "Rare",
-  "text": "Lasts 14 waves. Every 20s, Stoke 3× your next card. Stoke 3× makes cards cost 50% more, not double.",
+  "epic": true,
+  "text": "When played and each wave: Stoke 3× your next card. Stoke doesn’t make cards cost more.",
   "lore": "Solmara's high altar, dragged out of the burning temple by twelve priests. Three made it out. They say it was worth it.",
   "ranks": [
    "Costs 4.",
@@ -1355,8 +1363,9 @@
   "type": "Turret",
   "cost": 5,
   "rarity": "Rare",
+  "epic": true,
   "stats": "80 dmg every 2 s, large Splash",
-  "text": "Grows. Shots have a 70% bigger Splash and leave a thorn patch where they land, for 1 wave.",
+  "text": "Grows. Shots have a 70% bigger Splash and leave a thorn patch where they land, for 1 wave. When played: thorn patches along the whole road, for 1 wave.",
   "lore": "Pleomane’s first apprentice built it to clear fields. It clears them of everything but thorns.",
   "ranks": [
    "The patches last 2 waves.",
@@ -2235,12 +2244,13 @@
   "type": "Equip",
   "cost": 4,
   "rarity": "Rare",
+  "epic": true,
   "since": "Rekindle",
-  "text": "Each attack that hits a Dragged enemy: +1% damage for the rest of the siege. No limit. This card keeps the bonus if the turret falls. Fits turrets and Burst Traps.",
+  "text": "Hits inflict Drag 1. Each attack that hits a Dragged enemy: +1% damage for the rest of the siege. No limit. When played: the enemy with the most health is pulled back 30% of the path. Fits turrets and Burst Traps.",
   "lore": "The line has never gone slack. Whatever took the first one is still pulling.",
   "ranks": [
    "+1.5% damage for each attack.",
-   "Hits inflict Drag 1."
+   "+2% damage for each attack."
   ]
  },
  {
@@ -2250,12 +2260,13 @@
   "type": "Monument",
   "cost": 5,
   "rarity": "Rare",
+  "epic": true,
   "since": "Rekindle",
-  "text": "Lasts 14 waves. A Water Surge comes every 8 Affinity instead of 10. Each extra level: 1 Affinity sooner, down to 5. Cisterns still pay once every 10.",
+  "text": "When played and every 12s, while enemies are on the map: a Water Surge. Each Water Surge pulls every enemy back 10% of the path.",
   "lore": "The tide tables stopped being right in 981. The keepers built this to find out who was turning the moon.",
   "ranks": [
    "Costs 4.",
-   "A Water Surge comes every 7 Affinity."
+   "Pulls them back 15%."
   ]
  },
  {
@@ -2265,13 +2276,14 @@
   "type": "Spell",
   "cost": 6,
   "rarity": "Rare",
+  "epic": true,
   "shared": true,
   "since": "Rekindle",
-  "text": "Every enemy takes {60} damage for each different card you have played in this siege. One use per siege.",
+  "text": "Every enemy takes {100} damage for each different card you have played in this siege, and gets Stun 2s. Costs 1 less for every 5 of them, down to 3.",
   "lore": "Every name on the roll was called. Every name answered, even the ones the clerk had crossed out.",
   "ranks": [
-   "+33% damage.",
-   "No longer limited to one use."
+   "+35% damage.",
+   "Stun 3s."
   ]
  },
  {
@@ -2281,12 +2293,13 @@
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
+  "epic": true,
   "since": "Rekindle",
-  "text": "Activates in 2 waves. Lasts 12 waves. Collects every Burn stack that ends, anywhere on the map: run out, used up by a Reaction or lost with a dead enemy. Burst: every 6s, every enemy in range takes {500} damage for each stack collected.",
+  "text": "Enemies in range get Burn 1. Collects every Burn stack that ends, anywhere on the map. Burst: every 6s, every enemy in range takes {500} damage for each stack collected. When played: collects all Burn on the map and 2 more, and Bursts on every enemy.",
   "lore": "The desert is glass because of one afternoon. This is where the afternoon went.",
   "ranks": [
    "+50% damage.",
-   "The Burst also inflicts Burn 4. Activates 1 wave sooner."
+   "The Burst also inflicts Burn 4."
   ]
  },
  {
@@ -2296,13 +2309,14 @@
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
+  "epic": true,
   "shared": true,
   "since": "Rekindle",
-  "text": "Activates in 2 waves. Lasts 12 waves. Does to enemies in range what each of your other active Traps does, at 50% strength.",
+  "text": "Does to enemies in range what each different Trap you have played in this siege does, at 50% strength. When played: all your Traps go off at once.",
   "lore": "The engineers drew the whole road as one machine. Then they drew the part you must never pull out.",
   "ranks": [
    "At 65% strength.",
-   "At 80% strength. Activates 1 wave sooner."
+   "At 80% strength."
   ]
  },
  {
@@ -2312,14 +2326,15 @@
   "type": "Turret",
   "cost": 7,
   "rarity": "Rare",
+  "epic": true,
   "shared": true,
   "since": "Rekindle",
   "stats": "200 dmg × 0.4/s = 80 DPS",
-  "text": "Shots have a 70% bigger Splash. When played: takes down all your other turrets and gains their levels. Those cards go to your discard pile.",
+  "text": "Shots have a 70% bigger Splash. When played: takes down all your other turrets, gains their levels and equips, and throws a boulder for each. Those cards return to your hand and cost 1 this wave. Costs 1 less for each turret you have, down to 3.",
   "lore": "It took thirty wagons to carry and five towers to feed. Nobody who saw it finished asked for the towers back.",
   "ranks": [
    "+30% damage.",
-   "The equips of those turrets move to this turret."
+   "Throws 2 boulders for each turret."
   ]
  },
  {
@@ -2329,12 +2344,13 @@
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
+  "epic": true,
   "since": "Rekindle",
-  "text": "Activates in 2 waves. Lasts 5 waves. Grows. Zone: enemies in range take {500} damage/second, +5% for each wave of growth. No limit. Each enemy that dies in range is 1 more wave of growth. Each wave, spends 4 waves of growth instead of 1 of its waves.",
+  "text": "Grows. Zone: enemies in range take {500} damage/second, +5% for each wave of growth. No limit. Each enemy that dies in range is 1 more wave of growth. When played: 1 wave of growth for every 10 enemies that died this siege.",
   "lore": "Older than the hedges and older than the fields. The plough goes round it, and nobody has to be told.",
   "ranks": [
    "+50% damage.",
-   "Each enemy that dies in range is 2 waves of growth. Activates 1 wave sooner."
+   "Each enemy that dies in range is 2 waves of growth."
   ]
  },
  {
@@ -2344,12 +2360,13 @@
   "type": "Monument",
   "cost": 5,
   "rarity": "Rare",
+  "epic": true,
   "since": "Rekindle",
-  "text": "Lasts 12 waves. Your turrets deal +3% damage for each wave of growth they have. Each wave, all your turrets also get as much growth as the turret that grew most since the last wave, and at least 2 waves of growth.",
+  "text": "All your turrets Grow, twice as fast, and deal +3% damage for each wave of growth they have. When played: 4 waves of growth for all your turrets.",
   "lore": "Every oak in the March was an acorn from this one. In a hard winter they still lean toward her.",
   "ranks": [
    "Costs 4.",
-   "Twice as much growth."
+   "They Grow 3× as fast."
   ]
  },
  {
@@ -2359,13 +2376,14 @@
   "type": "Equip",
   "cost": 4,
   "rarity": "Rare",
+  "epic": true,
   "shared": true,
   "since": "Rekindle",
-  "text": "This turret also gets half of every equip on your other turrets. Fits turrets only.",
+  "text": "+50% damage. This turret also gets every equip on your other turrets. When played: take 2 equips from your deck. Fits turrets only.",
   "lore": "Every smaller wheel in the March turns because this one does. Or the other way round; the smiths still argue.",
   "ranks": [
-   "Also half of every equip on your Traps.",
-   "Gets 75% instead of half."
+   "Also every equip on your Traps.",
+   "Costs 3."
   ]
  },
  {
@@ -2480,12 +2498,13 @@
   "type": "Turret",
   "cost": 6,
   "rarity": "Rare",
+  "epic": true,
   "stats": "120 dmg × 0.8/s = 96 DPS",
-  "text": "Shots Pierce 3. +1% damage for each Affinity you spend while this turret stands, with no limit. Each wave, spend 3 Affinity.",
+  "text": "Shots Pierce 3. +2% damage for each Affinity you have spent this siege. When played: every enemy takes the damage of 3 shots. Costs 1 less for every 10 Affinity spent, down to 3.",
   "lore": "They stopped digging when the seam began to glow. The seam did not stop.",
   "ranks": [
    "Pierce 5.",
-   "+1.5% damage for each Affinity."
+   "+3% damage for each Affinity."
   ]
  },
  {
@@ -2734,11 +2753,12 @@
   "type": "Spell",
   "cost": 5,
   "rarity": "Rare",
-  "text": "Every enemy gets Chill 2. Spend 20 Affinity: everyone on the road freezes for 5s instead.",
+  "epic": true,
+  "text": "Every enemy freezes for 5s. Spend 10 Affinity: 10s instead.",
   "lore": "When it lifted there were footprints leading in, and that was all.",
   "ranks": [
-   "6s.",
-   "Costs 15 Affinity instead of 20."
+   "6s, or 12s.",
+   "Costs 5 Affinity instead of 10."
   ]
  },
  {
@@ -2860,11 +2880,12 @@
   "type": "Trap",
   "cost": 5,
   "rarity": "Rare",
-  "text": "Activates in 3 waves. Lasts 9 waves. Enemies in range get Chill 2. An enemy that freezes in range falls, and starts the road again at half health. Each enemy falls only once. Bosses take {6,500} damage instead.",
+  "epic": true,
+  "text": "Every 10s, the closest enemy in range falls, loses half its health and starts the road again. Bosses take {6,500} damage instead. When played: the enemy with the most health falls at once, anywhere on the road.",
   "lore": "They dropped a stone to hear how deep it was. That was in spring.",
   "ranks": [
-   "Lasts 12 waves.",
-   "Activates 1 wave sooner."
+   "Every 8s.",
+   "Every 6s."
   ]
  },
  {
@@ -2916,11 +2937,12 @@
   "type": "Monument",
   "cost": 5,
   "rarity": "Rare",
-  "text": "Lasts 14 waves. Each Affinity you hold also gives all your turrets +2% damage.",
+  "epic": true,
+  "text": "Your turrets deal +3% damage for each Affinity you hold or have spent this siege. When played: +10 Affinity.",
   "lore": "The door is as thick as a man is tall. They measured with a man.",
   "ranks": [
-   "+3% damage.",
-   "Affinity you spend counts for 10s more."
+   "+4% damage.",
+   "Costs 4."
   ]
  },
  {
@@ -4136,10 +4158,11 @@
   "type": "Turret",
   "cost": 5,
   "rarity": "Fused",
+  "epic": true,
   "token": true,
   "total": 10,
   "stats": "222 dmg × 1/s = 222 DPS",
-  "text": "Shots Pierce all. Every 10s, every enemy is pulled back 15% of the path.",
+  "text": "Shots Pierce all. When played and every 10s: every enemy is pulled back 15% of the path.",
   "lore": "He went down with his crown on. He came back up with the sea.",
   "ranks": [
    "",
@@ -4250,10 +4273,11 @@
   "type": "Turret",
   "cost": 5,
   "rarity": "Fused",
+  "epic": true,
   "token": true,
   "total": 10,
   "stats": "222 dmg × 1/s = 222 DPS",
-  "text": "Shots Splash. Gains Heat, but never Overheats.",
+  "text": "Shots Splash. Gains Heat, but never Overheats. When played: every enemy gets Burn 3.",
   "lore": "There was one already. Nobody had asked it whether that was enough.",
   "ranks": [
    "",
@@ -4364,10 +4388,11 @@
   "type": "Turret",
   "cost": 5,
   "rarity": "Fused",
+  "epic": true,
   "token": true,
   "total": 10,
   "stats": "178 dmg × 1/s = 178 DPS",
-  "text": "Grows. All your other turrets get half of its damage bonus.",
+  "text": "Grows. All your other turrets also get its damage bonus from growth. When played: 4 waves of growth.",
   "lore": "Every field, every hedge and every oak in the March is a twig of this.",
   "ranks": [
    "",

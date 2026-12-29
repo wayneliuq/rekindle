@@ -2,7 +2,7 @@ class_name Hurt
 ## Statuses, damage and death, and the blows the fortress takes.
 
 static var _blows := 0.0
-const BLOWS := ["shot", "falcon", "shard", "burst", "cast"]  ## events that say so before they hurt; lands() needs them
+const BLOWS := ["shot", "falcon", "shard", "burst", "cast", "epic", "quake"]  ## events that say so before they hurt; lands() needs them
 
 
 ## Who acts from now on, for damage and what it counts as: `src` ("turret", "fort", "hero", "spell:<name>"...), the card and the
@@ -379,15 +379,12 @@ static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
 	Ledger.note(s.led, "twear", hit / maxf(1.0, p.max) * (worth if worth else 2.0))
 
 
-## Enemies hit the walls. The shield takes damage first; Drowned Bastion throws the front enemies back when it breaks.
+## Enemies hit the walls. The shield takes damage first.
 static func hit_fort(s: Dictionary, hit: float) -> void:
 	if s.fort.shield > 0.0:
 		var kept: float = minf(s.fort.shield, hit)
 		s.fort.shield -= kept
 		hit -= kept
-		if s.fort.shield <= 0.0:
-			var bastion = J.find(Lane.forts(s), func(p): return Fx.trap_on(p[0]) and Fx.of(s, p[0].card.name).get("bastion"))
-			if bastion != null: for e in Lane.front(s, 6.0): apply(s, e, "undertow", 1.0, bastion[0].uid)
 	s.fort.hp -= hit
 	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.wave
 

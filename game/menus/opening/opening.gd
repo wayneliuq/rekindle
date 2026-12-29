@@ -508,7 +508,7 @@ func _tell(card: Dictionary) -> void:
 	_words.add_child(_said)
 	var rare: bool = card.rarity == "Rare"
 	var top := _middle().y - WIDE * CardFace.WHOLE.y / CardFace.WHOLE.x * 0.5
-	var l := Look.label(card.rarity, 150 if rare else 72, PacksPage.RARITY[card.rarity], Look.title)
+	var l := Look.label(Words.rarity(card.name), 150 if rare else 72, PacksPage.RARITY[card.rarity], Look.title)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))

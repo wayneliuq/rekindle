@@ -1,7 +1,7 @@
 class_name Foil
 extends Control
-## The shine on a card, by its rarity: Uncommons a soft metal sheen, Rares a rainbow foil, and Rares that cost 5 or more, or all your
-## mana, a gold sunburst. Every hero has a hologram in splinters. It follows the tilt of the phone and drifts slowly; reduced motion and
+## The shine on a card, by its rarity: Uncommons a soft metal sheen, Rares a rainbow foil, and epic cards a gold
+## sunburst. Every hero has a hologram in splinters. It follows the tilt of the phone and drifts slowly; reduced motion and
 ## the battery saver hold it still.
 
 enum { NONE, METAL, RAINBOW, SUNBURST, HOLOGRAM }
@@ -18,7 +18,7 @@ static func tier(name: String) -> int:
 	var card: Dictionary = Cards.CARD.get(Art.art_name(name), {})
 	match card.get("rarity"):
 		"Uncommon": return METAL
-		"Rare", "Fused": return SUNBURST if card.cost is String or card.cost >= 5.0 else RAINBOW
+		"Rare", "Fused": return SUNBURST if card.get("epic") else RAINBOW
 	return NONE
 
 
@@ -58,21 +58,28 @@ static func hero(id: String, size_: Vector2, window: Rect2, part := Vector2.ONE,
 
 
 static func _made(t: int, picture: String, art: Texture2D, size_: Vector2, window: Rect2, whole: bool, its: Dictionary, plate: Texture2D) -> Foil:
-	if not _names: _names = JSON.parse_string(FileAccess.get_file_as_string(Art.ROOT + "foil.json"))
-	var i := _names.find(picture)
-	if i < 0: return null
+	var mask := subject(picture)
+	if mask.is_empty(): return null
 	var f := new()
-	var sheet: Texture2D = Art.tex("realm1/ui/foil.webp")
-	var cell := Vector2(1.0 / COLUMNS, 1.0 / ceilf(_names.size() / float(COLUMNS)))
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://play/foil.gdshader")
-	its.merge({ "tier": t, "whole": whole, "art": art, "clear": sheet, "window": _four(window),
-		"cell": _four(Rect2(Vector2(i % COLUMNS, floori(i / float(COLUMNS))) * cell, cell)) })
+	its.merge({ "tier": t, "whole": whole, "art": art, "window": _four(window) })
+	its.merge(mask)
 	if plate: its.plate = plate
 	for k in its: m.set_shader_parameter(k, its[k])
 	f.material = m
 	f.fit(size_)
 	return f
+
+
+## Where the picture's subject is, for a shader: the sheet that is white around it, and the picture's place on that sheet. Empty for a
+## picture that isn't on it.
+static func subject(picture: String) -> Dictionary:
+	if not _names: _names = JSON.parse_string(FileAccess.get_file_as_string(Art.ROOT + "foil.json"))
+	var i := _names.find(picture)
+	if i < 0: return {}
+	var cell := Vector2(1.0 / COLUMNS, 1.0 / ceilf(_names.size() / float(COLUMNS)))
+	return { "clear": Art.tex("realm1/ui/foil.webp"), "cell": _four(Rect2(Vector2(i % COLUMNS, floori(i / float(COLUMNS))) * cell, cell)) }
 
 
 ## Follows a card that changes its size.

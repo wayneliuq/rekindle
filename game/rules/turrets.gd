@@ -74,7 +74,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 	if Lane.placed(s, i): _neighbours(s, i, k)
 	var own := _turret_x(s, i, k, c)
 	# Reef Turret rank 3: keeps half its bonus after Affinity is spent
-	var aff: float = maxf(s.aff, s.affMax / 2.0) if fx.get("keepHalf") else s.aff
+	var aff: float = maxf(s.aff, s.affMax / 2.0) if fx.get("keepHalf") else Epic.aff(fx, s.aff)
 	var base: float = fx.dmg + fx.get("perAff", 0.0) * aff / fx.sps + fx.get("allIn", 0.0) * tu.card.get("x", 0.0) / fx.sps
 	var strong: float = own * Num.N.turretMult * s.eff.towerDmg * worn * tu.card.get("pow", 1.0)
 	k.power = (strong * (1.0 + Num.N.mergeBonus * (tu.lvl - 1.0)) * Fx.gm(tu.get("grow", 0.0)))
@@ -156,7 +156,7 @@ static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	if s.lasting: k.rate *= 1.0 + Fx.last_sum(s, "turretRate") + (Fx.last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
 	if tu.get("snowed", -1.0) > s.t: k.rate *= Coldharrow.SNOWED
 	if c.strong: x *= 1.0 + c.strong
-	if k.fx.get("lode"): x *= 1.0 + k.fx.lode * tu.get("lode", 0.0)
+	if k.fx.get("lode"): x *= 1.0 + k.fx.lode * s.spentAll
 	if c.all: x *= 1.0 + c.all
 	for r in c.roots: if r[0] != tu.uid: x *= 1.0 + r[1]
 	if c.rich: x *= 1.0 + c.rich * tu.get("grow", 0.0)
@@ -216,7 +216,13 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 	if tu.get("restUntil", 0.0) > s.t: return  # Musical Chairs
 	var rate: float = k.rate
 	if fx.get("heat") or k.noOverheat or k.heatFast > 1.0 or tu.get("heats") or Fx.last_sum(s, "heat"):
-		var hot := Board.heat_rate(s, tu, dt, c.heatGain, c.overheat, k, func(): return tu.get("coolW") == s.wave or Spells.reflex(s, "heat", i))
+		var flares: bool = J.t(fx.get("flare"))  # Sun Colossus: no Overheat, and nothing keeps it from its blast
+		var hot := Board.heat_rate(s, tu, dt, c.heatGain, c.overheat, k.merged({ "noOverheat": false }, true) if flares else k,
+			func(): return not flares and (tu.get("coolW") == s.wave or Spells.reflex(s, "heat", i)))
+		if flares and tu.get("hot", 0.0) > 0.0:
+			tu.hot = 0.0
+			Hurt.source(s, "turret", tu.card.name, tu.uid)
+			Epic.flare(s, i, k)
 		if not hot: return
 		rate *= hot
 	tu.cd = maxf(tu.cd - dt, -dt)  # one shot a step at most, and what is over that is not saved up
@@ -281,7 +287,7 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 	shot.area = "splash" if shot.pulse.get("splash") and fx.hit == "single" else fx.hit
 	var arcs: bool = shot.area == "splash" or shot.area == "bigsplash"
 	if arcs and not shot.many and shot.pierce <= 0.0:
-		_lob(s, i, shot, target, shot.area == "bigsplash")
+		lob(s, i, shot, target, shot.area == "bigsplash")
 		return
 	# the Hayward's hedge: straight shots at enemies behind it hit the hedge
 	if not arcs and s.hedge != null and target.y > s.hedge.y:
@@ -328,10 +334,10 @@ static func _hit(s: Dictionary, shot: Dictionary, e: Dictionary) -> void:
 		Hurt.apply(s, e, "undertow", 1.0, tu.uid)
 
 
-## An area shot arcs to where its target will be, and splashes whoever is there when it lands.
-static func _lob(s: Dictionary, i: int, shot: Dictionary, target: Dictionary, big: bool) -> void:
+## An area shot arcs to where its target will be, and splashes whoever is there when it lands, `wait` seconds later than usual.
+static func lob(s: Dictionary, i: int, shot: Dictionary, target: Dictionary, big: bool, wait := 0.0) -> void:
 	var tu: Dictionary = shot.tu
-	var flight: float = minf(1.2, 0.35 + RealmMap.gap(Lane.pad_at(s, i), Lane.ep(s, target), Num.N.laneWidth) / 60.0)
+	var flight: float = wait + minf(1.2, 0.35 + RealmMap.gap(Lane.pad_at(s, i), Lane.ep(s, target), Num.N.laneWidth) / 60.0)
 	var there := Lane.ahead(target, flight)
 	var at := Lane.ep(s, there)
 	var wide: float = (Num.N.bigSplash if big else Num.N.splash) * shot.fx.get("splashX", 1.0)

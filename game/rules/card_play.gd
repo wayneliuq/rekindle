@@ -34,7 +34,9 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	c.erase("back")
 	s.plays += 1.0
 	if s.omen: Omens.played(s, c.name)
+	var epic := Epic.is_epic(c.name)
 	if kind == "none":
+		if epic: Epic.land(s, c, fx)
 		Spells.resolve_spell(s, c, fx, paid, pow_, aim, pick)
 	else:
 		var merges := levels_up(s, c.name, target)
@@ -42,6 +44,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		_built(s, fx, target, merges)
 	_on_play(s, fx, pow_)
 	Mana.affinity_for(s, c.name)
+	if epic and kind != "none": Epic.land(s, c, fx, target)
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
 
@@ -64,14 +67,14 @@ static func waiting(s: Dictionary, c: Dictionary) -> Dictionary:
 	return { "stoke": Piles.stoke_x(s) if s.stoke > 0.0 else 1.0, "blaze": 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0 }
 
 
-## The power a card is played with. A Stoked All-in card counts half its mana.
+## The power a card is played with. A Stoked All-in card counts half its mana, without a Sun Altar.
 static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 	var stoked: bool = s.stoke > 0.0
 	var next := waiting(s, c)
 	var pow_ := Spells.play_pow(s, c, next.stoke * next.blaze)
 	if stoked: c.stoke = next.stoke
 	else: c.erase("stoke")
-	c.x = (paid / 2.0 if stoked else paid) if Fx.is_x(c) else 0.0
+	c.x = (paid / Piles.stoke_tax(s) if stoked else paid) if Fx.is_x(c) else 0.0
 	return pow_
 
 
@@ -83,7 +86,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		s.sp.cardWave = s.wave
 		if fx.k == "spell" and s.eff.firstSpellFree: s.spell0 = true
 	if s.stoke > 0.0:
-		s.stoke = 0.0
+		s.stoke = maxf(0.0, s.stoke - 1.0)
 		s.fx.append({ "e": "stoke", "x": c.stoke })
 		if s.sk.get("Stoker's Rhythm"): Piles.draw_one(s)
 	if s.blaze > 0.0: s.blaze -= 1.0
@@ -133,7 +136,7 @@ static func _on_play(s: Dictionary, fx: Dictionary, pow_: float) -> void:
 
 
 static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
-	var meal := _devour(s, pad, c.name, fx) if fx.get("devour") else {}
+	var meal := _devour(s, pad, c.name) if fx.get("devour") else {}
 	if fx.get("delve"): meal = { "lvl": Frost.delved(s, fx).get("lvl", 0.0), "equips": [] }
 	var old = s.slots[pad]
 	if Evo.same(old, c.name):
@@ -143,6 +146,7 @@ static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: flo
 	else:
 		_new_turret(s, c, pad, paid, old)
 	if meal: _fed(s, s.slots[pad], meal)
+	Epic.grown(s, s.slots[pad], fx)
 
 
 ## A new turret takes the pad; the cards of what stood there go to the discard pile.
@@ -182,10 +186,11 @@ static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float
 		if not Fx.trap_on(f) and not fx.get("monument") and HeroFights.short_fuse(s, int(pad)):
 			f.armAt -= 1.0
 			if f.armAt <= s.wave: Board.activate(s, f, pad, "armed")
-		if fx.get("monument"): Board.activate(s, f, pad, "armed")
+		if fx.get("monument") or Epic.is_epic(c.name): Board.activate(s, f, pad, "armed")
 		Board.start_fresh(s, f)
 		Ledger.note(s.led, "fb")
 		if not Fx.trap_on(f): Ledger.note(s.led, "trap:set")
+		if not fx.get("monument") and not s.trapNames.has(Evo.base(c.name)): s.trapNames.append(Evo.base(c.name))
 	Imbue.wake(s)
 	Mana.forts_changed(s)
 
@@ -196,17 +201,23 @@ static func levels_up(s: Dictionary, name: String, i: float) -> bool:
 	return Evo.same(on, name)
 
 
-## The Warwolf is played on this pad: every other turret is taken down, and one it does not level up counts too.
-static func _devour(s: Dictionary, target: float, name: String, fx: Dictionary) -> Dictionary:
+## The Warwolf is played on this pad: every other turret is taken down, and one it does not level up counts too. Their cards go to the
+## hand while there is room, but not another Warwolf: two would take each other down without end.
+static func _devour(s: Dictionary, target: float, name: String) -> Dictionary:
 	var onto := int(target) if Evo.same(s.slots[target], name) else -1
-	var meal := { "lvl": levels(s, onto), "equips": [] }
+	var meal := { "lvl": levels(s, onto), "equips": [], "ate": 0.0 }
 	for i in s.slots.size():
 		var t = s.slots[i]
 		if t == null or i == onto: continue
-		if fx.get("devourEquips"):
-			meal.equips.append_array(t.equips)
-			t.equips = []
-		Board.clear_tower(s, i)
+		meal.ate += 1.0
+		meal.equips.append_array(t.equips)
+		t.equips = []
+		var cards := Board.lift(s, i)
+		var back: bool = s.hand.size() < s.handMax and not Fx.of(s, t.card.name).get("devour") and not t.card.get("vanish")
+		if back:
+			Piles.to_pile([cards.pop_front()], s.hand)
+			s.hand[-1].cheapTo = Lane.own_wave(s)
+		Piles.to_pile(cards, s.discard)
 	return meal
 
 
@@ -219,6 +230,7 @@ static func levels(s: Dictionary, but: int) -> float:
 
 static func _fed(s: Dictionary, t: Dictionary, meal: Dictionary) -> void:
 	t.lvl += meal.lvl
+	if meal.get("ate"): t.ate = meal.ate
 	for q in meal.equips: Board.attach(s, t, q, 0.0)
 	Board.rehp(s, t)
 	t.hp = t.max
