@@ -50,15 +50,15 @@ func go() -> void:
 	Dynasty.apply_levels(was)
 	play.start_siege()
 	var s: Dictionary = play.s
-	s.padPicks = 20.0
-	for k in RealmMap.map_of(s.realm).sites.size(): Lane.open_pad(s, k)
+	open_pads(s)
+	Flow.begin(s)
 	for card in ["Archer Loft", "Spike Pit", "Thistle Seed", "Confluence"]: ok("%s stands" % card, put(s, card) >= 0)
 	for w in 3:
-		Waves.call_wave(s)
+		call_wave(s)
 		for i in 100:
 			s.fort.hp = s.fort.max
 			Siege.step(s)
-	Waves.call_wave(s)
+	call_wave(s)
 	while s.enemies.is_empty(): Siege.step(s)
 	ok("the save has buildings and enemies", s.slots.any(func(t): return t != null) and s.back.any(func(f): return f != null))
 	play.save()

@@ -83,18 +83,6 @@ func go() -> void:
 	await tap(Vector2(20, 1200))
 	ok("a later one does", not play.sheet.visible)
 
-	s = await hold([])
-	play.paused = false
-	s.wave = 9.0
-	Waves.call_wave(s)
-	s.hand.clear()
-	await wait(2)
-	await tap(play.hud.zone("call").get_center(), 1)
-	ok("a tap on Boss! does nothing while the boss lives", s.wave == 10.0)
-	s.queue.clear()
-	s.enemies.clear()
-	await wait(3)
-	ok("but counts if the boss falls right after", s.wave == 11.0)
 	await answers()
 	await landings()
 

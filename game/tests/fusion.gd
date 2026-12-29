@@ -297,7 +297,7 @@ func monuments() -> void:
 		return { "s": s, "bare": bare, "now": Turrets.tower_calc(s, 0) }
 	var r: Dictionary = up.call("High Tide Shrine")
 	ok("High Tide Shrine: all turrets twice as fast", near(r.now.rate, r.bare.rate * 2.0))
-	Waves.call_wave(r.s)
+	call_wave(r.s)
 	r.s.hand = [Fx.inst(r.s, "Trebuchet"), Fx.inst(r.s, "Trebuchet")]
 	r.s.mana = 0.0
 	ok("  the first card of a wave is free, the next isn't", CardPlay.play(r.s, 0, empty_pads(r.s)[0]) and Piles.cost_of(r.s, r.s.hand[0]) > 0.0)
@@ -309,7 +309,7 @@ func monuments() -> void:
 	plain.deck = range(9).map(func(_k): return Fx.inst(plain, "Oak Seed"))
 	plain.hand = []
 	r.s.hand = []
-	for s in [plain, r.s]: Waves.call_wave(s)
+	for s in [plain, r.s]: call_wave(s)
 	ok("  and 2 cards a wave", r.s.hand.size() == plain.hand.size() + 2)
 
 

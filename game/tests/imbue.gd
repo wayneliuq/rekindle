@@ -42,7 +42,7 @@ func next_wave(s: Dictionary) -> void:
 	s.queue.clear()
 	s.enemies.clear()
 	s.hand = s.hand.slice(-3)
-	Waves.call_wave(s)
+	call_wave(s)
 
 
 func go() -> void:
@@ -90,7 +90,7 @@ func choices() -> void:
 		ok("it comes from the deck, and a second copy is one more", s.hand.size() + s.deck.size() + s.discard.size() == all + int("copy" in got))
 		ok("nothing else waits", not Imbue.waiting(s))
 	var plain := ahead(45.0, { "spoils": null })
-	ok("a castle that knows no spoils skips without them", HeadStart.skip_ahead(plain, 45.0) and not Imbue.waiting(plain) and Waves.call_wave(plain))
+	ok("a castle that knows no spoils skips without them", HeadStart.skip_ahead(plain, 45.0) and not Imbue.waiting(plain) and Flow.begin(plain))
 	# every card that may come up can use what it is offered
 	for realm in Cards.REALMS.size():
 		var names: Array = Cards.cards_in(realm + 1.0).map(func(c): return c.name)
@@ -232,8 +232,8 @@ func traps() -> void:
 	CardPlay.play(s, 0, at)
 	var f: Dictionary = s.back[at]
 	ok("half as much range again", Reach.trap_reach_of(s, f) == Num.N.trapReach * 1.5)
-	for k in 40: Board.traps_age(s)
-	ok("still there after 40 waves", s.back[at] != null and Imbue.lasts(s.back[at]))
+	for k in 40: next_wave(s)
+	ok("still there after 40 rounds", s.back[at] != null and Imbue.lasts(s.back[at]))
 	var e: Dictionary = few(s, 1)[0]
 	var road := Lane.pad_at(s, at)
 	e.y = 90.0
@@ -250,10 +250,10 @@ func traps() -> void:
 	s.mana = 99.0
 	var to: int = pads(s, "Harpoon Pit")[1]
 	CardPlay.play(s, add(s, "Harpoon Pit"), to)
-	var wait: float = Board.waves_to_go(s, s.back[to])
+	var wait: float = Board.arms_in(s, s.back[to])
 	CardPlay.play(s, J.find_ix(s.hand, func(c): return c.get("imb")), at)
-	ok("other Traps activate a wave sooner (%s, then %s)" % [wait, Board.waves_to_go(s, s.back[to])], Board.waves_to_go(s, s.back[to]) == wait - 1.0)
-	ok("not the Trap itself", Board.waves_to_go(s, s.back[at]) == Board.arm_of(s, "Spike Pit"))
+	ok("other Traps activate a wave sooner (%s, then %s)" % [wait, Board.arms_in(s, s.back[to])], Board.arms_in(s, s.back[to]) == wait - 1.0)
+	ok("not the Trap itself", Board.arms_in(s, s.back[at]) == Board.arm_of(s, "Spike Pit"))
 	for k in int(wait) - 2: next_wave(s)
 	ok("not at once", not Fx.trap_on(s.back[to]))
 	next_wave(s)
@@ -277,7 +277,7 @@ func saved() -> void:
 	ok("and the imbued card", c != null and c.imb.p.size() == 3 and c.fpow == Imbue.strength(88.0) and again.sp.imbued)
 	s = ahead(45.0)
 	HeadStart.skip_ahead(s, 45.0)
-	ok("a wave called without choosing chooses", Waves.call_wave(s) or Piles.over_hand(s) > 0.0)
+	ok("a siege begun without choosing chooses", Flow.begin(s))
 	ok("so nothing is lost", s.sp.imbued and s.sp.heirs.size() == 2)
 
 
@@ -294,10 +294,9 @@ func bots() -> void:
 			if s.t < t: continue
 			t = s.t + 1.5
 			Bot.think(s)
-			CardPlay.trim_hand(s)
 			while J.at(s.sp.picks, 0) != null: if not Spoils.auto_pick(s): Spoils.take_pick(s, 0.0, -1.0)
-			if Lane.field_clear(s): Waves.call_wave(s)
+			Flow.begin(s)
 			s.fx.clear()
 		var uids: Array = J.cat([s.hand, s.deck, s.discard]).map(func(c): return c.uid)
-		ok("a siege from wave %d plays on (wave %d), no card twice" % [to, s.wave],
-			s.wave > to - 1.0 and J.once(uids).size() == uids.size() and not Imbue.waiting(s))
+		ok("a siege from wave %d plays on (wave %d), no card twice" % [to, s.danger],
+			s.danger > to - 1.0 and J.once(uids).size() == uids.size() and not Imbue.waiting(s))

@@ -67,7 +67,7 @@ func form(base: String, which: int) -> void:
 	ok("%s goes on levelling" % name, on.lvl == 4.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
 	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Evo.forms(base)[which].say))
 	for i in 6:
-		Waves.call_wave(s)
+		call_wave(s)
 		for t in 60: Siege.step(s)
 	if J.nn(s.slots[pad], s.back[pad]) != on: return  # it fell or crumbled by itself
 	stood += 1

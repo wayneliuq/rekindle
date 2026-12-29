@@ -146,12 +146,12 @@ func texts() -> void:
 func marks() -> void:
 	var up := func(name: String, way: String) -> Array:
 		var s := held(name, way)
-		return Hand.shown(s.hand[0], s, false).chips.map(func(c): return c.get("up", ""))
+		return Hand.shown(s.hand[0], s).chips.map(func(c): return c.get("up", ""))
 	ok("a Stoke makes damage and Burn burn, not the range", up.call("Flame Wave", "Stoke 3×") == ["hot", "", "hot"])
 	ok("growth marks them", up.call("Thornburst", "growth") == ["up", "", "up"])
 	ok("nothing marks nothing", up.call("Flame Wave", "nothing") == ["", "", ""])
 	var s := held("Thornburst", "growth and Stoke")
-	ok("the cost burns", Hand.shown(s.hand[0], s, false).look == "hot")
+	ok("the cost burns", Hand.shown(s.hand[0], s).look == "hot")
 	var why := Raised.why(s, Show.ready(s, s.hand[0]))
 	ok("the pills say why: %s" % [why], why == ["Stoke 3×", "Grown 2 waves"])
 	for w in why + ["1.5× stronger"]: ok("%s explains itself" % w, Words.meaning(w) != "")

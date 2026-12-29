@@ -9,15 +9,15 @@ const NAME := { "payday": "Payday", "helping": "Second Helping", "chairs": "Musi
 	"toy": "New Toy", "sneak": "Sneak Preview", "feet": "Cold Feet", "variety": "Variety Show", "twins": "Two for One", "smith": "Clumsy Smith",
 	"star": "Main Character" }
 const SAY := {
-	"payday": "The mana of a wave comes every 3rd wave, for all three at once and with 1 extra. You can hold twice as much.",
+	"payday": "Your crystals wait, and fill all at once every 40s, with 1 extra. You have room for twice as many.",
 	"helping": "Every other enemy gets up once more, with a tenth of its health. Bosses always do.",
-	"chairs": "Every 3 waves, two of your turrets swap places and need 5 seconds to catch their breath.",
-	"slate": "Each wave, your whole hand is swapped for new cards.",
-	"giants": "Odd waves are a few giants. Even waves are a swarm of mice.",
+	"chairs": "Every 60s, two of your turrets swap places and need 5 seconds to catch their breath.",
+	"slate": "Every 20s, your whole hand is swapped for new cards.",
+	"giants": "Enemies come as a few giants, then as a swarm of mice, in turns.",
 	"toy": "The turret you built or leveled up last deals 50% more damage. The others sulk and deal half.",
-	"sneak": "Every boss has twice the health, but strolls past 5 waves early. The damage you deal then stays.",
+	"sneak": "Every boss has twice the health, but strolls past 5 Danger early. The damage you deal then stays.",
 	"feet": "All enemies walk 30% faster, but every 20 seconds they walk backwards for 3.",
-	"variety": "A card costs 1 less if the last one was of another type, and 3 more if the type is the same. The enemies join in: every wave is also Swift, Armoured, Ranged or a Crowd.",
+	"variety": "A card costs 1 less if the last one was of another type, and 3 more if the type is the same. The enemies join in: every group is also Swift, Armoured, Ranged or a Crowd.",
 	"twins": "Every turret you build brings a free twin, if a place is free. All turrets have half the health and deal 30% less damage.",
 	"smith": "Equips cost 0, but each lands on a random turret. Turrets without one deal 40% less damage.",
 	"star": "Your hero is twice as big and twice as strong, and enemies go for the hero first. Your turrets deal 40% less damage.",
@@ -26,20 +26,20 @@ const ALWAYS := "Enemies are 60% stronger and give 40% more XP."  ## what all Om
 
 
 const TOUGH := 1.6  ## times the health and attack of every enemy, whatever the Omen
-const LEARNED := 1.4  ## times the XP of a kill; a siege under an Omen ends some 10 waves sooner, and this makes up for them
-const PAY_EVERY := 3.0
+const LEARNED := 1.4  ## times the XP of a kill; a siege under an Omen ends sooner, and this makes up for them
+const PAY_EVERY := 2.0  ## rounds
 const TIP := 1.0  ## mana on top of a payday
 const PURSE := 2.0  ## times the mana you can hold
 const REST_HP := 0.1  ## what an enemy gets up with
 const LIE := 1.0  ## seconds it lies there; nothing can hit it meanwhile
-const CHAIRS_EVERY := 3.0
+const CHAIRS_EVERY := 3.0  ## rounds
 const BREATH := 5.0  ## seconds after a swap in which the two don't shoot
-const FEW := 1.0 / 3.0  ## times the enemies of a wave, each as much stronger
+const FEW := 1.0 / 3.0  ## times the enemies of a band, each as much stronger
 const MANY := 2.0
-const SLIM := 0.9  ## times the strength of a wave of giants or mice, which are harder to fight than they add up to
+const SLIM := 0.9  ## times the strength of a band of giants or mice, which are harder to fight than they add up to
 const TOY := 1.5
 const SULK := 0.5
-const EARLY := 5.0  ## how many waves before its fight a boss strolls past
+const EARLY := 5.0  ## how much Danger before its fight a boss strolls past
 const GRAND := 2.0  ## times the health of a boss that strolls past first
 const HAD_ENOUGH := 0.4  ## with this share of its health left it runs, so that every boss is still a fight
 const RUNS := 4.0
@@ -154,7 +154,7 @@ static func away(s: Dictionary, e: Dictionary) -> bool:
 	return e.get("gone") or down(s, e)
 
 
-## What is left of an enemy, 1 to 0, for the bar of the wave.
+## What is left of an enemy, 1 to 0, for the bar of the siege.
 static func left(s: Dictionary, e: Dictionary) -> float:
 	var now := clampf(e.hp / e.max, 0.0, 1.0)
 	return (now + (0.0 if e.get("risen") else REST_HP)) / (1.0 + REST_HP) if on(s, "helping") and (e.get("again") or e.get("boss")) else now
@@ -172,7 +172,7 @@ static func chairs(s: Dictionary) -> Array:
 	return [all[0], all[1]]
 
 
-## The pads to mark: from the wave before on.
+## The pads to mark: in the last round before it.
 static func marked(s: Dictionary) -> Array:
 	return chairs(s) if on(s, "chairs") and calls_to(s, CHAIRS_EVERY) == 1.0 else []
 
@@ -260,8 +260,8 @@ static func stamp(s: Dictionary, t: Dictionary) -> void:
 
 
 # ---------------- Sneak Preview ----------------
-## The boss of 5 waves later walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
-## holds up no wave call, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than
+## The boss of 5 Danger later walks the road as an enemy that attacks nothing and that nothing stops. It isn't the boss yet: it
+## stops no enemies from coming, wakes no hero's boss power and pays nothing. Turrets shoot at it when nobody else is in reach. With less than
 ## HAD_ENOUGH health it runs off, unhurt.
 static func strolls(s: Dictionary) -> bool:
 	return on(s, "sneak") and s.danger >= s.bossAt - EARLY and s.danger < s.bossAt and s.om.get("strolled", 0.0) != s.bossAt
@@ -394,7 +394,7 @@ static func smith(s: Dictionary, name: String) -> float:
 
 # ---------------- Main Character ----------------
 ## While the hero stands, enemies leave your turrets alone: they stop at the hero, whoever it is, and ranged ones shoot the hero. Those on another road
-## still walk to the walls. They let go after a while, as ranged enemies do, so that no wave stands still forever. A hero who is
+## still walk to the walls. They let go after a while, as ranged enemies do, so that nobody stands still forever. A hero who is
 ## knocked out leaves everything as it always is.
 static func star(s: Dictionary) -> bool:
 	return on(s, "star") and Heroes.here(s)
@@ -422,9 +422,9 @@ static func played(s: Dictionary, name: String) -> void:
 	if on(s, "variety"): s.om.kind = Cards.CARD[name].type
 
 
-## A wave was called, before its mana and cards come.
+## A round begins, before it gives anything.
 static func called(s: Dictionary) -> void:
-	s.sp.calls -= 1.0  # as it stood before the call: the pair that was marked, the cards this wave draws
+	s.sp.calls -= 1.0  # as it stood before: the pair that was marked
 	if on(s, "slate"): slate(s)
 	var two := chairs(s) if on(s, "chairs") and fmod(s.sp.calls + 1.0, CHAIRS_EVERY) == 0.0 else []
 	if two: swap(s, two[0], two[1])
@@ -434,9 +434,9 @@ static func called(s: Dictionary) -> void:
 ## The counter beside the Omen: how long until it does something, "" if there is nothing to count.
 static func count(s: Dictionary) -> String:
 	match s.omen:
-		"payday": return J.s(calls_to(s, PAY_EVERY))
-		"chairs": return J.s(calls_to(s, CHAIRS_EVERY))
-		"sneak": return J.s(fposmod(EARLY - s.wave - 1.0, 10.0) + 1.0)
+		"payday": return _secs(s, PAY_EVERY)
+		"chairs": return _secs(s, CHAIRS_EVERY)
+		"sneak": return J.s(_stroll_at(s) - s.danger)
 		"feet": return J.s(ceilf(turns_in(s))) + "s"
 	return ""
 
@@ -445,16 +445,15 @@ static func count(s: Dictionary) -> String:
 static func next(s: Dictionary) -> String:
 	match s.omen:
 		"payday":
-			var n := calls_to(s, PAY_EVERY)
-			return "+%s mana %s" % [J.s((Num.N.manaPerWave + s.eff.manaPerWave) * PAY_EVERY + TIP), _when(n)]
+			return "+%s crystals in %s" % [J.s(s.om.get("saved", 0.0) + TIP), _secs(s, PAY_EVERY)]
 		"chairs":
 			var two := chairs(s)
 			if two.is_empty(): return "With fewer than two turrets, nothing moves."
-			return "%s and %s swap %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _when(calls_to(s, CHAIRS_EVERY))]
+			return "%s and %s swap in %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _secs(s, CHAIRS_EVERY)]
 		"sneak":
-			var w: float = s.wave + fposmod(EARLY - s.wave - 1.0, 10.0) + 1.0
-			return "%s strolls past in wave %s" % [Lane.boss_at(s.realm, w + EARLY).name, J.s(w)]
-		"giants": return "Wave %s: %s" % [J.s(s.wave + 1.0), "giants" if giants(s.wave + 1.0) else "mice"]
+			var w := _stroll_at(s)
+			return "%s strolls past at Danger %s" % [Lane.boss_at(s.realm, w + EARLY).name, J.s(w)]
+		"giants": return "Next: %s" % ("giants" if giants(s.band + 1.0) else "mice")
 		"toy":
 			var i := toy(s)
 			return "Now: %s" % s.slots[i].card.name if i >= 0 else ""
@@ -462,5 +461,12 @@ static func next(s: Dictionary) -> String:
 	return ""
 
 
-static func _when(n: float) -> String:
-	return "with the next wave" if n == 1.0 else "in %s waves" % J.s(n)
+## Seconds until something comes that comes every so many rounds.
+static func _secs(s: Dictionary, every: float) -> String:
+	return J.s(Flow.secs_to(s, maxf(1.0, s.wave) + calls_to(s, every))) + "s"
+
+
+## The Danger at which the next boss strolls past.
+static func _stroll_at(s: Dictionary) -> float:
+	var b: float = s.bossAt - EARLY
+	return b + 10.0 if s.danger >= b and s.om.get("strolled", 0.0) == s.bossAt or s.danger >= s.bossAt else maxf(b, s.danger)

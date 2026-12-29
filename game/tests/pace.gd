@@ -48,10 +48,9 @@ func _first_castle(deal: float) -> void:
 			own = t + 2.0
 		elif t >= own:  # between the steps the player plays on, one move every two seconds
 			own = t + 2.0
-			if play.discarding: play._on_card(_spare(s))
-			elif not _plays(s) and Lane.field_clear(s): await tap(play.hud.zone("call").get_center())
-	print("     %d steps, %d s on the screen, the last one ended at %d s, wave %d" % [lessons.size(), taught, last, s.wave])
-	for step_ in ["place", "call", "draw", "cast", "trap", "next", "equip"]: ok("%s is shown" % step_, lessons.has(step_))
+			if not _plays(s) and not s.begun and s.pads.free == 0.0: await tap(play.field.call_px())
+	print("     %d steps, %d s on the screen, the last one ended at %d s, Danger %d" % [lessons.size(), taught, last, s.danger])
+	for step_ in ["pad", "place", "begin", "draw", "cast", "trap", "next", "equip"]: ok("%s is shown" % step_, lessons.has(step_))
 	ok("a second turret is asked for, or already built", lessons.has("more") or Dynasty.learned(d, "spells"))
 	ok("the last step ends within five minutes", last <= MOST)
 	ok("nothing is left to show",

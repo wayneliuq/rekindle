@@ -266,7 +266,7 @@ func _story(c: Castle, box: VBoxContainer) -> void:
 		var v := Parts.column(10)
 		v.add_child(Parts.line([Parts.grow(Look.label(h.name, 46, Look.PAPER, Look.bold)), Look.label("Year %s" % J.s(h.from), 34, Look.DIM)]))
 		var mutation: String = ", mutation: " + h.line if h.line else ""
-		v.add_child(Parts.note("Best wave %s, level %s, %s%s" % [J.s(h.best), J.s(h.level), Parts.plural(h.heirs, "castle"), mutation]))
+		v.add_child(Parts.note("Best Danger %s, level %s, %s%s" % [J.s(h.best), J.s(h.level), Parts.plural(h.heirs, "castle"), mutation]))
 		for l in h.chron: v.add_child(Parts.note(l, 34, Look.PAPER))
 		if not h.chron: v.add_child(Parts.note("No castle has fallen yet."))
 		box.add_child(Parts.plate(v))

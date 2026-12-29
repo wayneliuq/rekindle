@@ -116,11 +116,12 @@ func paid_once() -> void:
 	settle()
 	play.start_siege()
 	settle()
-	play.s.wave = 12.0
+	Flow.begin(play.s)
+	play.s.danger = 12.0
 	play.s.embers = 500.0
 	play.save()
 	await again()
-	ok("a siege goes on where it was left", play.s.wave == 12.0)
+	ok("a siege goes on where it was left", play.s.danger == 12.0)
 	settle()
 	var file: String = J.load_text(Dynasty.SIEGE_KEY)
 	play.finish_siege()
@@ -128,7 +129,7 @@ func paid_once() -> void:
 	var had: Array = [d.sieges, d.embers]
 	J.save_text(Dynasty.SIEGE_KEY, file)
 	await again()
-	ok("a siege that was paid is not played again", play.s.wave == 0.0 and d.sieges == had[0])
+	ok("a siege that was paid is not played again", play.s.danger == 1.0 and d.sieges == had[0])
 	ok("and pays nothing more", d.embers < had[1] + 400.0)
 
 
@@ -247,7 +248,7 @@ func reading() -> void:
 	var s: Dictionary = play.s
 	s.mana = 50.0
 	for i in 40:
-		if i % 10 == 0: Waves.call_wave(s)
+		if i % 10 == 0: call_wave(s)
 		for k in s.hand.size():
 			if Fx.target_kind(s.hand[k].name) == "slot" and empty_pads(s).any(func(pad): return CardPlay.play(s, k, float(pad))): break
 		await process_frame

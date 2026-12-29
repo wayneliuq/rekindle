@@ -11,7 +11,7 @@ func go() -> void:
 	heals_at_home()
 	lifts()
 	await evolves()
-	road_bar()
+	danger_plate()
 	firing()
 	thrown()
 	landing()
@@ -186,30 +186,20 @@ func evolves() -> void:
 	play.field.s = was
 
 
-## The bar by the wave number: empty at a call, fuller with each fallen enemy, never back but at the next call, full on a clear road.
-func road_bar() -> void:
-	var was: Dictionary = play.s
+## The plate by the skull: fuller with each fallen enemy, and it never goes back.
+func danger_plate() -> void:
 	for realm in Cards.REALMS.size():
 		var s := siege({ "realm": float(realm) })
-		play.s = s
-		ok("realm %d: nothing done before the first wave" % (realm + 1), Lane.road_done(s) == 0.0 and not play._call_view().early)
-		s.hand = []
-		Waves.call_wave(s)
-		s.hand = []
-		ok("  a called wave starts empty", is_zero_approx(Lane.road_done(s)))
-		ok("  and the button tells that enemies are left", play._call_view().early)
-		var half: int = s.queue.size() / 2
-		for i in half: s.queue.pop_back()
-		var one := Lane.road_done(s)
-		ok("  half the enemies gone, half full (%.2f)" % one, absf(one - 0.5) < 0.2)
-		Waves.call_wave(s)
-		ok("  a second wave joins the count", s.road.size() == 2 and Lane.road_done(s) < one and Lane.road_done(s) > 0.0)
-		s.queue.clear()
-		ok("  a clear road is full", Lane.road_done(s) == 1.0 and not play._call_view().early)
-		s.hand = []
-		Waves.call_wave(s)
-		ok("  the next wave starts over", s.road.size() == 1 and is_zero_approx(Lane.road_done(s)))
-	play.s = was
+		s.danger = 1.0
+		var parts := []
+		while s.danger < 3.0:
+			parts.append(s.danger + Flow.part(s))
+			Flow.felled(s)
+		ok("realm %d: Danger rises with every fallen enemy" % (realm + 1), range(1, parts.size()).all(func(i): return parts[i] > parts[i - 1]))
+		var was: float = s.danger
+		s.still = false
+		run(s, 40.0)
+		ok("  and not with time", s.danger == was or s.beaten > 0.0)
 
 
 ## Every turret and every form it takes shows that it fires: a shot large enough for a phone or a ring, a flash at the barrel, a motion.
@@ -231,7 +221,7 @@ func firing() -> void:
 			for n in 3: give(s, card.name, pad)
 			if which >= 0: Evo.evolve(s, pad, which)
 			s.hand = []
-			Waves.call_wave(s)
+			call_wave(s)
 			var shot := {}
 			for n in 900:
 				s.fx.clear()
@@ -457,10 +447,15 @@ func heals_at_home() -> void:
 			and range(foes.size()).all(func(i): return foes[i].hp == health[i]))
 		s.hero.hp = 0.0
 		Siege.step(s)
-		var waves := int(s.hero.out)
-		ok("%s knocked out counts waves" % id, Heroes.healing(s).left == ("Next wave" if waves == 1 else "%d waves" % waves) and not Heroes.here(s))
-		for i in waves: Waves.call_wave(s)
-		ok("%s is back after %d" % [id, waves], Heroes.here(s) and Heroes.healing(s).is_empty())
+		var secs: float = Heroes.healing(s).secs
+		ok("%s knocked out counts the seconds" % id, Heroes.healing(s).left == "%ds" % int(secs) and secs >= Num.N.roundS and not Heroes.here(s))
+		s.t += secs - 1.0
+		Flow.due(s)
+		ok("%s is not back too soon" % id, not Heroes.here(s))
+		s.roundAt -= 1.1
+		s.t += 1.1
+		for i in 4: if not Heroes.here(s): call_wave(s)
+		ok("%s is back after %ds" % [id, int(secs)], Heroes.here(s) and Heroes.healing(s).is_empty())
 
 
 ## What the later heroes throw and send is seen on the map, on its way before it hurts, and comes from where they stand.

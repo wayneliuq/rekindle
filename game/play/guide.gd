@@ -280,7 +280,7 @@ func _pad_to(words: String) -> Dictionary:
 	var field: Field = play.field
 	if not Pads.payable(s) or not Pads.room(s) or play.dragging() and not play.pad.on(): return {}
 	var sites: Array = RealmMap.map_of(s.realm).sites
-	var spots := range(sites.size()).filter(func(i): return sites[i].on and not s.padIds.has(float(i))).map(func(i): return field.px(field.site_art(i)))
+	var spots := Pads.open(s).filter(func(i): return sites[i].on).map(func(i): return field.px(field.site_art(int(i))))
 	var at := _middle(spots)
 	if at == Vector2.INF: return {}
 	var card := Rect2(play.pad.global_position + PadCard.AT, PadCard.CARD)

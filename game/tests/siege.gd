@@ -119,7 +119,7 @@ func crowned() -> void:
 	ok("which is paid", CardPlay.play(s, 0.0, empty_pads(s)[0]) and s.mana == 9.0 - plain - 1.0)
 	ok("the second one doesn't", Piles.cost_of(s, s.hand[0]) == plain)
 	s.wave = 9.0
-	Waves.call_wave(s)
+	call_wave(s)
 	ok("in a tenth wave every card is free, the first too", s.wave == 10.0 and s.hand.all(func(c): return Piles.cost_of(s, c) == 0.0))
 
 
@@ -246,9 +246,10 @@ func crown() -> void:
 	Frost.freeze(s, both[0], 5.0)
 	Hurt.damage(s, both[0], 1000.0)
 	var had: float = both[0].iceHeld
-	both[1].hp = STAND
+	for x in both: x.hp = STAND
 	Frost._break(s, both[0])
-	ok("  and ice that breaks gives back half of what it held (%d of %d)" % [STAND - both[1].hp, had], near(STAND - both[1].hp, had * Frost.BREAK))
+	ok("  and ice that cracks gives back what it held, once more (%d of %d)" % [STAND - both[0].hp, had], had > 0.0 and near(STAND - both[0].hp, had))
+	ok("  to nobody else", both[1].hp == STAND)
 
 
 # ---------- blows and statuses ----------
@@ -507,23 +508,22 @@ func skipped() -> void:
 	for n in 12:
 		var s := siege({ "seed": 40.0 + n })
 		HeadStart.skip_ahead(s, 26.0)
-		ok("a head start knows the signs of its first waves", s.plans[0].w == s.wave + 1.0 and s.plan == s.plans[0])
+		ok("a head start knows the signs of its first enemies", s.plans[0].w == s.band + 1.0 and s.plan == s.plans[0])
 		if s.plan.signs: with_signs += 1
 		ok("  and they are the same after a reload", J.json(SiegeSave.read(SiegeSave.write(s)).plans) == J.json(s.plans))
 	ok("  and some have one (%d of 12)" % with_signs, with_signs > 2)
 	# mana over the limit
 	var s := siege()
 	HeadStart.skip_ahead(s, 26.0)
-	Waves.call_wave(s)
+	call_wave(s)
 	ok("what a head start leaves over the limit becomes Affinity", s.mana <= s.manaMax and s.aff > 0.0)
 	s.enemies.clear()
 	s.queue.clear()
-	CardPlay.trim_hand(s)
 	s.mana = s.manaMax + 3.0
 	var plain := siege()
 	plain.mana = plain.manaMax + 3.0
-	Waves.call_wave(plain)
-	Waves.call_wave(s)
+	call_wave(plain)
+	call_wave(s)
 	ok("  but only then: later calls leave Kindling's mana alone (%s, %s)" % [s.mana - s.manaMax, plain.mana - plain.manaMax],
 		s.mana - s.manaMax == plain.mana - plain.manaMax and s.mana > s.manaMax)
 	# giving up at once

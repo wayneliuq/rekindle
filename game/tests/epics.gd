@@ -87,10 +87,10 @@ func forever() -> void:
 		var s := bench()
 		var pad := put_best(s, name)
 		ok("%s works at once" % name, Fx.trap_on(s.back[pad]))
-		for w in 40: Board.traps_age(s)
+		for w in 40: call_wave(s)
 		ok("%s stays" % name, s.back[pad] != null and Imbue.lasts(s.back[pad]))
 		s.back[pad].left = 1.0  # as an older save has it
-		Board.traps_age(s)
+		call_wave(s)
 		ok("%s from an older save stays too" % name, s.back[pad] != null and Imbue.lasts(s.back[pad]))
 
 

@@ -182,13 +182,13 @@ func calls_until(s: Dictionary, what: Callable, most := 12) -> int:
 		s.mana = 0.0
 		s.manaMax = 99.0
 		var was = what.call(s)
-		Waves.call_wave(s)
+		call_wave(s)
 		if what.call(s) != was: return i + 1
 	return -1
 
 
 func waves() -> void:
-	var drawn := func(s: Dictionary) -> bool: return s.hand.size() > ceili(Num.N.drawPerWave)
+	var drawn := func(s: Dictionary) -> bool: return not s.hand.is_empty()
 	for passed in 4:
 		for name in ["Windmill Battery", "Oak Seed", "Harpoon Pit", "Squall"]:
 			var s := bench({ "deck": Cards.STARTER_DECK })
@@ -202,7 +202,7 @@ func waves() -> void:
 			var changes := { "Windmill Battery": drawn, "Oak Seed": func(x): return x.slots.any(func(t): return t != null and t.card.name == "Warden Oak"),
 				"Harpoon Pit": func(x): return x.back.any(func(f): return f != null and Fx.trap_on(f)), "Squall": func(x): return x.lasting.is_empty() }
 			var n := calls_until(s, changes[name])
-			ok("%s after %d waves: said %s, came with %d" % [name, passed, J.s(e.left), n], n == int(e.left))
+			ok("%s after %d waves: said %s, came with %d" % [name, passed, J.s(e.left), n], n == roundi(e.left / Num.N.roundS))
 	for x in [["bellrope", drawn], ["sunken", func(s): return s.hand.all(func(c): return c.disc >= 99.0) and s.hand.size() > 0]]:
 		for passed in 3:
 			var s := bench({ "deck": Cards.STARTER_DECK })
@@ -210,7 +210,7 @@ func waves() -> void:
 			calls_until(s, func(_s): return 0, passed)
 			var left: float = by(s, "relic", x[0])[0].left
 			var n := calls_until(s, x[1])
-			ok("%s after %d waves: said %s, came with %d" % [x[0], passed, J.s(left), n], n == int(left))
+			ok("%s after %d waves: said %s, came with %d" % [x[0], passed, J.s(left), n], n == roundi(left / Num.N.roundS))
 
 
 func once_a_wave() -> void:
@@ -221,12 +221,12 @@ func once_a_wave() -> void:
 	s.hand = [Fx.inst(s, "Breakwater")]
 	var was := entry(s, "Breakwater")
 	Spells.reflex(s, "walls")
-	ok("the row notices when the card casts itself", ComingRow.came(s, was, null, false))
+	ok("the row notices when the card casts itself", ComingRow.came(s, was, null))
 	s.hand = [Fx.inst(s, "Breakwater")]
 	ok("another one waits for the next wave", entry(s, "Breakwater").has("used"))
 	s.hand.clear()
 	s.onceW.clear()
-	ok("a card you play yourself is no news", not ComingRow.came(s, was, null, false))
+	ok("a card you play yourself is no news", not ComingRow.came(s, was, null))
 
 
 ## Reading the list changes nothing, so looking at the screen never changes a battle.

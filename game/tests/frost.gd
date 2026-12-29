@@ -272,7 +272,7 @@ func turrets() -> void:
 	s.aff = 40.0
 	ok("Motherlode: +40%% for 20 spent (%.2f)" % (calc(s, i).shotDmg / was), near(calc(s, i).shotDmg / was, 1.4, 0.05))
 	aff(s, 5.0)
-	Waves.call_wave(s)
+	call_wave(s)
 	ok("and spends none itself", s.spent == 0.0)
 	s = bench()
 	i = put_best(s, "Donkey Engine")
@@ -495,12 +495,12 @@ func roped() -> void:
 	for w in 12:
 		s.queue.clear()
 		s.enemies.clear()
-		s.wave = w + 1.0
-		Waves.spawn_wave(s)
+		s.danger = w + 1.0
+		Waves.band(s)
 		var ropes := {}
 		for e in s.queue: if e.get("rope"): ropes[e.rope] = ropes.get(e.rope, 0) + 1
 		n += ropes.values().filter(func(k): return k == 3).size()
-	ok("some walk Roped in threes (%d in 12 waves)" % n, n >= 5)
+	ok("some walk Roped in threes (%d in 12 groups)" % n, n >= 5)
 	s = bench({ "realm": 3.0 })
 	var l := standing(s, 60.0, 3)
 	for e in l: e.rope = 1.0
@@ -611,11 +611,17 @@ func halla() -> void:
 	ok("Deep Winter: a boss loses 15%% (%.3f)" % (hurt(l[0]) / l[0].max), near(hurt(l[0]) / l[0].max, 0.15, 0.1))
 
 
-## Every site on the switchback road is off the road and none covers another.
+## On every map there are places on the road and beside it, enough for all pads however they are put.
 func places() -> void:
-	var m := RealmMap.map_of(3.0)
-	ok("the map has 16 places", m.sites.size() == 16)
-	ok("six open at the start", siege({ "realm": 3.0 }).slots.size() == 6)
+	for realm in Cards.REALMS.size():
+		var m := RealmMap.map_of(float(realm))
+		ok("%s has places of both kinds" % m.name, m.sites.filter(func(x): return x.on).size() >= 12 and m.sites.filter(func(x): return not x.on).size() >= 12)
+		var s := ready({ "realm": float(realm) })
+		ok("  none is a pad at the start, and three are free", s.slots.is_empty() and s.pads.free == 3.0)
+		for last in [false, true]:
+			s = siege({ "realm": float(realm) })
+			while Pads.open(s) and s.padIds.size() < Pads.MOST: Pads.add(s, Pads.open(s)[-1 if last else 0], "plain")
+			ok("  room for %d pads" % s.padIds.size(), s.padIds.size() == Pads.MOST)
 
 
 ## Auto plays a frost deck in Coldharrow, past the first bosses.
@@ -626,9 +632,7 @@ func castles() -> void:
 	while not s.over and s.t < 3600.0:
 		for i in 30: if not s.over: Siege.step(s)  # 1.5 seconds between two thoughts of the bot
 		Bot.think(s)
-		if Lane.field_clear(s):
-			CardPlay.trim_hand(s)
-			Waves.call_wave(s)
+		Flow.begin(s)
 		s.fx.clear()
-	print("     Auto with one of each card: wave %.0f" % s.wave)
-	ok("and it gets past the first boss, with a frost deck of single cards", s.wave > 10.0)
+	print("     Auto with one of each card: Danger %.0f" % s.danger)
+	ok("and it gets past the first boss, with a frost deck of single cards", s.danger > 10.0)

@@ -209,7 +209,7 @@ static func did(s: Dictionary, id: String) -> void:
 static func next_words(id: String, done: float) -> String:
 	var r := rank_at(id, done)
 	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "times up", "nye": "stopped", "odile": "shots",
-		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "early waves", "halla": "shattered" }[id]
+		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "surges", "halla": "shattered" }[id]
 	return "Highest rank" if r >= RANKS[id].size() else "%s / %s %s" % [J.short(done), J.short(RANKS[id][r]), what]
 
 
