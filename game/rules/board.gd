@@ -416,7 +416,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 ## The fortress health this wall is worth at its strength now.
 static func wall_add(s: Dictionary, f: Dictionary) -> float:
 	var fx = Fx.of(s, f.card.name)
-	return J.rnd(Num.N.lives * Num.N.wallLives * fx.wall * Fx.f_pow(s, f)) if fx.get("k") == "fort" and fx.get("wall") else 0.0
+	return minf(Num.N.wallMost, J.rnd(Num.N.lives * Num.N.wallLives * fx.wall * Fx.f_pow(s, f))) if fx.get("k") == "fort" and fx.get("wall") else 0.0
 
 
 ## The fortress health this wall added. Known from the wall itself, so it is taken back whole however the wall changed.

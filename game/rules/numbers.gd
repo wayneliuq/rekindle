@@ -39,7 +39,7 @@ static func boot() -> void:
 		"few": 4.0,
 		"warnS": 30.0,  # the seconds a boss is announced ahead
 		"bigS": 40.0,  # seconds from the end of an elite or a boss to the next one
-		"riseS": [12.0, 6.5, 11.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
+		"riseS": [12.0, 6.5, 12.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
 		"fewMost": 12.0,
 		"pullS": 0.5,
 		"surgeEvery": 3.0,
@@ -61,6 +61,7 @@ static func boot() -> void:
 		"leakElite": 2.0,
 		"leakBoss": 5.0,
 		"leakRealmBoss": 10.0,
+		"wallMost": 10.0,  # lives one wall adds, whatever its level
 		"wallLives": 0.1,  # what a wall of worth 1 adds, as a part of the lives
 		"shieldMost": 0.5,
 		"passing": 0.6,
