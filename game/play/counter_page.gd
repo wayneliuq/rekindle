@@ -18,6 +18,8 @@ static func show(play: Control, what: String) -> void:
 				J.s(Num.N.leakElite), J.s(Num.N.leakBoss), Lane.REALM_BOSS[int(s.realm)], J.s(Num.N.leakRealmBoss)]]
 			+ (["[b]+%s[/b] Shield: lives that are lost first." % J.s(s.fort.shield)] if s.fort.shield > 0.0 else []))
 		"next": BigPage.show(play)
+		"signs": play.explain("The enemies after these", [
+			"What is special about the groups that come next. Orange means a Trap on the map or in your hand is strong against that."])
 		"aff": _affinity(play)
 		"dare": play.explain("Dare", ["Makes the next group of enemies elite. Beat them all to choose a spoil.",
 			"You can Dare again after %s more." % Parts.plural(maxf(1.0, s.sp.dareNext - s.band), "group")])

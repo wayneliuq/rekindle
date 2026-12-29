@@ -385,7 +385,8 @@ func _next_big(y: float, right: float) -> void:
 		draw_style_box(Look.flat(Color(Look.SLATE, 0.6), Color.TRANSPARENT, 0, 14), Rect2(x, y + 2, long, 54))
 		_t(Vector2(x + 14, y + 40), next[0], 30, next[1], Look.text)
 		x += long + 12.0
-	_put(Rect2(0, y - 10, right, 74), "next")
+	_put(Rect2(0, y - 10, r.end.x + 7.0, 74), "next")
+	_put(Rect2(r.end.x + 7.0, y - 10, right - r.end.x - 7.0, 74), "signs")
 
 
 ## The Dare makes the next enemies harder, so its button stands beside the road. Coral while on, faded until the next one.

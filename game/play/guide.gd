@@ -230,7 +230,7 @@ func _view(name_: String) -> Dictionary:
 			if s.begun and s.t >= 6.0 and not Dynasty.learned(d, "draw"):
 				return _note("A crystal fills every %s seconds, and a card comes every %s" % [J.s(Num.N.crystalS), J.s(Num.N.cardS)], play.hud.zone("mana"))
 		"danger":
-			if s.begun and s.t - s.beganAt >= 12.0 and _turrets() >= 2 and not Dynasty.learned(d, "danger"):
+			if s.begun and _turrets() >= 2 and not Dynasty.learned(d, "danger"):
 				return _note("This counts down to the next elite or boss. They come in turns", play.hud.zone("next"))
 		"more":
 			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"):
@@ -253,7 +253,7 @@ func _view(name_: String) -> Dictionary:
 		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret for more power")
 		"next":
 			if d.tut.get("try-next") and not d.tut.get("try-trap"):
-				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("next"))
+				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("signs"))
 		"ranged":
 			if not Dynasty.learned(d, "ranged"):
 				for e in s.enemies:

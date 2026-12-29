@@ -125,7 +125,8 @@ func go() -> void:
 	for k in s.slots.size():  # every pad has a building
 		if Board.stands(s, k) == null: give(s, "Archer Loft", k)
 		if Board.stands(s, k) == null: give(s, "Watch Fire", k)
-	deal("Turret")
+	s.hand = s.hand.slice(0, 4) + [Fx.inst(s, J.find(s.slots, func(x): return x != null).card.name)]
+	s.mana = s.manaMax
 	if await comes("merge"):
 		await follow()
 		if play.sheet.visible: await reach(play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.size.y > 150.0)[0])
