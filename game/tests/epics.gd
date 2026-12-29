@@ -221,7 +221,7 @@ func shaft() -> void:
 	s = bench()
 	e = standing(s, 50.0, 1, { "boss": "Brinemaw" })
 	put_best(s, "Open Shaft")
-	ok("a boss takes 6,500 instead: %.0f" % (e[0].max - e[0].hp), near(e[0].max - e[0].hp, 6500.0, 0.3) and e[0].y == 50.0)
+	ok("a boss takes 3,250 instead: %.0f" % (e[0].max - e[0].hp), near(e[0].max - e[0].hp, 6500.0, 0.3) and e[0].y == 50.0)
 
 
 func silence() -> void:

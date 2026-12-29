@@ -322,9 +322,9 @@ static func costs(s: Dictionary, e: Dictionary) -> float:
 	return Num.N.leak * (0.3 if e.get("shard") else e.get("pay", 1.0))
 
 
-## Whoever is held on the road for long pushes on, faster and faster, so holding enemies without killing them doesn't last. Bosses have more time.
+## Whoever is held on the road for long pushes on, faster and faster, so holding enemies without killing them doesn't last. A boss does once its turns are over.
 static func _restless(s: Dictionary, e: Dictionary) -> float:
-	var calm: float = Num.N.calmS * (Num.N.calmBoss if e.get("boss") else 1.0)
+	var calm: float = Lane.turns(e.boss) * Num.N.turnS if e.get("boss") else Num.N.calmS
 	return 1.0 + maxf(0.0, s.t - e.spawnAt - calm) / Num.N.restlessS
 
 

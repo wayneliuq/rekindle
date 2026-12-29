@@ -21,6 +21,7 @@ static func auto_play(s: Dictionary) -> bool:
 	J.sort(order, func(a: int, b: int): return _chain_place(s, s.hand[b]) - _chain_place(s, s.hand[a]))
 	var saving := _saves_up(s)
 	for i in order:
+		if i >= s.hand.size(): return true  # what a play before took along: look again at what is left
 		var c: Dictionary = s.hand[i]
 		if saving and Piles.cost_of(s, c) > 0.0: continue
 		if not Piles.can_afford(s, c) or (Fx.is_x(c) and s.mana < s.manaMax - 1.0) or _bot_waits(s, c, Fx.of(s, c.name)):

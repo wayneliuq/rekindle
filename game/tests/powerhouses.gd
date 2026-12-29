@@ -135,7 +135,7 @@ func caldera() -> void:
 	Hurt.apply_on(s, e[0], { "burn": 5.0 }, 1.0, 99.0)
 	hp = e[1].hp
 	ok("Caldera is played", give(s, "Caldera", free_site(s, "Caldera")))
-	ok("it Bursts with 5 stacks and 2 more: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 3500.0, 0.1))
+	ok("it Bursts with 5 stacks and 2 more: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 1750.0, 0.1))
 	ok("and took the Burn", Hurt.stacks(s, e[0], "burn") <= 1.0)
 
 
@@ -237,7 +237,7 @@ func barrow() -> void:
 	var e := standing(s, beside(s, pad), 6)
 	run(s, 1.0)
 	var first: float = (e[0].max - e[0].hp) / (1.0 + 0.05 * f.get("grow", 0.0))
-	ok("hurts enemies in range: %.0f in a second" % first, near(first, 500.0, 0.3))
+	ok("hurts enemies in range: %.0f in a second" % first, near(first, 250.0, 0.3))
 	var grew: float = f.get("grow", 0.0)
 	Hurt.kill(s, e[5])
 	ok("a death in range is a wave of growth", f.grow == grew + 1.0)

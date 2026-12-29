@@ -20,7 +20,6 @@ static func boot() -> void:
 		"dragPer": 0.25,
 		"undertowPer": 15.0,
 		"calmS": 40.0,  # seconds on the road after which an enemy pushes on: ×2 after restlessS more, ×3 after twice that...
-		"calmBoss": 2.5,
 		"restlessS": 20.0,
 		"pullTires": 0.8,
 		"nearWalls": 25.0,
@@ -41,7 +40,7 @@ static func boot() -> void:
 		"spawnWindow": 20.0,
 		"few": 4.0,
 		"warnS": 30.0,  # the seconds a boss is announced ahead
-		"bigS": 40.0,  # seconds from the end of an elite or a boss to the next one
+		"bigS": 30.0,  # seconds from the end of an elite or a boss to the next one
 		"riseS": [12.0, 12.0, 12.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
 		"fewMost": 12.0,
 		"pullS": 0.5,
@@ -52,10 +51,10 @@ static func boot() -> void:
 		"mobsBase": 12.0,
 		"mobsPer4": 1.0,
 		"mobsMax": 24.0,
-		"hp0": [700.0, 1350.0, 1000.0, 750.0],
+		"hp0": [500.0, 1000.0, 1000.0, 750.0],
 		"hpGrowth": [1.105, 1.105, 1.105, 1.105],
-		"ease": [0.35, 0.35, 0.25, 0.35],
-		"easeS": 150.0,
+		"ease": [0.2, 0.35, 0.25, 0.35],
+		"easeS": 300.0,
 		"atk0": 2.5,
 		"atkGrowth": 1.06,
 		# who gets through the gate takes this part of its health; and a Shield is at most this part of it
@@ -126,6 +125,7 @@ static func boot() -> void:
 		"affDmg": 0.03,
 		"turretMult": 0.9,
 		"chain": 1.0,
+		"chainS": 8.0,  # seconds without a spell that break it; with a round it never broke, and the damage climbed all siege
 		# hero Tallis
 		"heroHp0": 260.0,
 		"heroDmg": 22.0,
