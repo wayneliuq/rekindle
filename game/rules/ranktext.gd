@@ -170,7 +170,7 @@ static func boot() -> void:
 		"Abyssal Harpoon": ["+1% => +1.5%", "+1.5% => +2%"],
 		"Moonwheel": ["", "10% => 15%"],
 		"Grand Muster": ["", "Stun 2s => Stun 3s"],
-		"Caldera": ["", "+ The Burst also inflicts Burn 4."],
+		"Caldera": ["", "+ Bursts inflict Burn 4."],
 		"Linchpin": ["50% => 65%", "65% => 80%"],
 		"The Warwolf": ["", "a boulder => 2 boulders"],
 		"The Old Barrow": ["", "is 1 more => is 2 more"],
