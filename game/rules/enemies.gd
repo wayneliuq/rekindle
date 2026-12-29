@@ -60,7 +60,7 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 	if Frost.frozen(s, e):
 		strike(s, e, dt)  # Thorns go on hurting
 		return
-	if road.cold:
+	if road.cold or e.get("astray", -1.0) > s.t:  # Fog Lantern: it has lost its way
 		Omens.back_off(s, e, dt)
 		return
 	var stroll := e.has("stroll")
@@ -70,6 +70,7 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 		strike(s, e, dt)
 		return
 	if Hurt.stacks(s, e, "stun") > 0.0: return
+	if e.get("hook") != null: return Vaelbrine.hauls(s, e, dt)
 	if not stroll and (_at_hedge(s, e, dt) or HeroFights.hedged(s, e, dt)): return
 	if e.get("ranged"):
 		if Omens.shot_at(s, e, dt): return
@@ -299,8 +300,10 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 
 ## It is through the gate: it costs lives and is gone, without a reward. A boss comes back later.
 static func _through(s: Dictionary, e: Dictionary) -> void:
-	var hurt: float = costs(s, e) * s.eff.fortTaken
-	if e.get("boss"): s.slipped = true
+	var hurt: float = 0.0 if Trophies.gulps(s, e) else costs(s, e) * s.eff.fortTaken
+	if e.get("boss"):
+		s.slipped = true
+		Bosses.ends(s, e, false)
 	e.dead = true
 	e.hp = 0.0
 	Ledger.note(s.led, "through")
@@ -315,14 +318,16 @@ static func costs(s: Dictionary, e: Dictionary) -> float:
 	return Num.N.leak * (0.3 if e.get("shard") else e.get("pay", 1.0))
 
 
+## A Swift boss has its haste in its turns: slowed, it walks like the others.
 static func _haste(s: Dictionary, road: Dictionary, e: Dictionary) -> float:
+	if Lane.big(e): return minf(1.0, Lane.turns(Lane.big(e)) / 3.0) if e.swift and _slowed(s, road, e) else 1.0
 	if not e.swift or _slowed(s, road, e): return 1.0
-	return Num.N.swiftBoss if Lane.big(e) else Num.N.swiftMult
+	return Num.N.swiftMult
 
 
-## Swift enemies walk like others near a Watch Fire; two bosses are swift only until they are hurt.
+## Swift enemies walk like others near a Watch Fire; Solmara is swift only until she is hurt.
 static func _slowed(s: Dictionary, road: Dictionary, e: Dictionary) -> bool:
-	if e.get("boss") in ["Drownmother", "Solmara"] and e.hp < e.max * 0.66: return true
+	if e.get("boss") == "Solmara" and e.hp < e.max * 0.66: return true
 	return road.watches.any(func(on): return RealmMap.gap(Lane.ep(s, e), on.p, Num.N.laneWidth) < on.fx.get("watchReach", Num.N.monReach) + 5.0)
 
 
@@ -357,6 +362,7 @@ static func watch_walk(s: Dictionary, dt: float) -> void:
 static func boss_skills(s: Dictionary) -> void:
 	if s.hedge != null and not Lane.alive(s).any(func(e): return e.get("boss") == "The Hayward"):
 		s.hedge = null
+	Bosses.run(s)
 	if s.realm == 3.0: Coldharrow.skills(s)
 	for e in Lane.alive(s):
 		if not e.get("boss"):
@@ -380,7 +386,6 @@ static func boss_skills(s: Dictionary) -> void:
 					e.skillT = s.t + 20.0
 					s.hedge = { "y": maxf(5.0, e.y - 12.0), "hp": e.max * Num.N.hedgeHp }
 					s.fx.append({ "e": "say", "title": "The Hayward", "text": "A hedge blocks the road and takes your turrets' shots. Destroy the hedge." })
-			"Drownmother": _shells(e)
 			"Solmara":
 				_shells(e)
 				if due:

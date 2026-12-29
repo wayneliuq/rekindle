@@ -28,6 +28,7 @@ var _time := 0.0
 var row := ComingRow.new(self)  ## what is coming, on the castle wall
 var _pale := 0.0  ## the share of the wall's health still drawn pale after a hit
 var _stay := 0.0
+const BARS: Array[Color] = [Color("ff6a4d"), Color("f0a83c"), Color("58b7a6")]  ## a boss's last health bar, the one before, the first
 var _boss := 0.0  ## how far the boss's bar has filled since the boss came
 var _gems: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  ## how full each mana gem looks, from 0 to 1; above 1 it pops
 var _motes: Array[Dictionary] = []  ## Sparks and spoils on their way to their counters
@@ -204,12 +205,29 @@ func _top() -> void:
 	# a living boss has its health across the top
 	for e in field.foes.standing():
 		if Lane.big(e):
-			var r := Rect2(170, 300, size.x - 340, 26)
-			_t(Vector2(size.x * 0.5, 288), Lane.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
-			draw_style_box(Look.flat(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
-			draw_style_box(Look.flat(Look.CORAL, Color.TRANSPARENT, 0, 11), Rect2(r.position,
-				Vector2(maxf(20.0, r.size.x * minf(field.foes.health(e), smoothstep(0.0, 1.0, _boss))), r.size.y)))
+			_foe_bar(e)
 			break
+
+
+## The health of a boss. One with acts has a bar for each: under the one that empties lies the next, and gems tell how many are left.
+func _foe_bar(e: Dictionary) -> void:
+	var r := Rect2(170, 300, size.x - 340, 26)
+	var n := Bosses.bars(e)
+	var left: float = field.foes.health(e) * n
+	var on := clampi(ceili(left - 0.0001), 1, n)  # bars left, with this one
+	var fill := func(part: float, color: Color) -> void:
+		draw_style_box(Look.flat(color, Color.TRANSPARENT, 0, 11), Rect2(r.position, Vector2(maxf(20.0, r.size.x * part), r.size.y)))
+	_t(Vector2(size.x * 0.5, 288), Lane.big(e), 50, Look.CORAL if e.get("boss") else Look.GOLD, Look.title, 1)
+	draw_style_box(Look.flat(Color(Look.INK, 0.9), Look.BRONZE, 3, 13), r.grow(5))
+	if on > 1: fill.call(1.0, BARS[on - 2].darkened(0.35))
+	fill.call(minf(left - on + 1.0, smoothstep(0.0, 1.0, _boss)), BARS[on - 1])
+	if n < 2: return
+	for i in n:
+		var at := Vector2(size.x * 0.5 + (i - (n - 1) * 0.5) * 40.0, r.end.y + 26.0)
+		var gem := func(k: float) -> PackedVector2Array: return PackedVector2Array([
+			at + Vector2(-k, 0), at + Vector2(0, -k), at + Vector2(k, 0), at + Vector2(0, k)])
+		draw_colored_polygon(gem.call(15.0), Look.BRONZE)
+		draw_colored_polygon(gem.call(11.0), BARS[i] if i < on else Look.INK)
 
 
 ## How far the three daily missions are. Green = done.

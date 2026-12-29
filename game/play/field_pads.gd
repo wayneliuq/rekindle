@@ -145,6 +145,18 @@ func _draw_building(i: int, at: Vector2) -> void:
 	f.stand(f.units, piece, frame, at, 1.0, dim(i))
 
 
+## A turret that stands on no pad (a boss took it), in the air: small, large or going under.
+func picture(t: Dictionary, at: Vector2, k: float, tint: Color) -> void:
+	var piece := Art.turret(t.card.name)
+	if piece.is_empty():
+		f.air.draw_texture_rect(Art.card(t.card.name), Rect2(at + Vector2(-13, -26) * k, Vector2(26, 23.4) * k), false, tint)
+		return
+	if piece.has("clips") and not piece.has("turn"):
+		piece = piece.clips["i"]
+		if not Art.tex_soon(piece.file): return
+	Art.draw_on(f.air, piece, 0, at, k, tint)
+
+
 ## Where a turret is drawn: on its pad, or on the way there while two swap places.
 func where(i: int) -> Vector2:
 	var at := f.pad_art(i)
@@ -235,6 +247,7 @@ func draw_over(i: int) -> void:
 	if on == null or moves.has(i): return
 	var parts := []
 	if t and t.get("restUntil", 0.0) > s.t: parts = [["asleep", "%ds" % ceili(t.restUntil - s.t)]]
+	elif t and Bosses.bound(s, t, i): parts = [["stun", "%ds" % ceili(maxf(0.0, s.flood.until - s.t))] if Vaelbrine.flooded(s, i) else ["stun", "Chained"]]
 	elif t: parts = [["damage", _nums.get(i, ""), Look.GOLD if Omens.toy(s) == i else Look.PAPER]]
 	elif not Fx.trap_on(b): parts = [["asleep", J.s(Board.secs_to_go(s, b)) + "s"]]
 	var gear: Array = t.equips if t else J.arr(b.get("gear"))

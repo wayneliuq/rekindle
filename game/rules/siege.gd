@@ -187,6 +187,11 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"plan": null,  ## the next band's signs
 		"plans": [],  ## and those of some after it
 		"ropes": 0.0,
+		# what bosses do (Bosses), and what is left of them
+		"fogs": [],  ## Skerrow's
+		"flood": null,  ## Drownmother's: how far it comes, "from" and "until"
+		"graves": [],  ## the last enemies that were beaten in Vaelbrine
+		"trophyAt": {},  ## when each trophy works next
 		"kills": 0.0,
 		"bossKills": [],
 		"told": false,  ## the screen has said that the next realm is open
@@ -371,6 +376,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	Hurt.source(s, "other")
 	Lasting.echoes(s)
 	Lasting.alarm(s)
+	Trophies.tick(s)
 	Lasting.triggers(s)
 	_auto(s, dt)
 	_bury(s)
@@ -399,7 +405,7 @@ static func _owed_spoils(s: Dictionary) -> void:
 ## A boss or an elite has fallen: its spoils open at once.
 static func _open_won(s: Dictionary) -> void:
 	if not s.sp.won: return
-	for won in s.sp.won: Spoils.offer_spoils(s, won[0], won[1])
+	for won in s.sp.won: Spoils.offer_spoils(s, won[0], won[1], won[2])
 	s.sp.won = []
 
 

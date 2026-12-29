@@ -256,7 +256,7 @@ func changes() -> void:
 	for h in Spoils.HEIRLOOMS:
 		var e := Effects.no_eff()
 		Spoils.put_on(e, h.id)
-		var now := [Num.N.swellEvery]  # the Affinity between two Surges is no relic's own
+		var now := [Num.N.swellEvery, Trophies.ASTRAY, Trophies.CHAINED]  # the Affinity between two Surges is no relic's own
 		for k in e: if e[k] is float and e[k] != no[k]: now.append(e[k])
 		var off: Array = wrong.call(h.text + " " + J.nn(h.get("down"), ""), now)
 		ok("%s names its own numbers %s" % [h.name, off], off.is_empty())

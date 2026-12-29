@@ -279,6 +279,19 @@ static func lift(s: Dictionary, i: float) -> Array:
 	return [t.card] + t.copies + t.equips
 
 
+## A boss takes the turret of pad i as it is, with all it wears, and may put it back.
+static func taken(s: Dictionary, i: float) -> Dictionary:
+	var t: Dictionary = s.slots[i]
+	lift(s, i)
+	return t
+
+
+static func put_back(s: Dictionary, i: float, t: Dictionary) -> void:
+	t.hp = t.max
+	t.cd = 0.0
+	s.slots[i] = t
+
+
 static func clear_tower(s: Dictionary, i: float) -> void:
 	Piles.to_pile(lift(s, i), s.discard)
 

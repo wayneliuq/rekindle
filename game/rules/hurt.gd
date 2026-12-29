@@ -119,8 +119,10 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if Frost.frozen(s, e): e.iceHeld = e.get("iceHeld", 0.0) + minf(d, e.hp)
 	if d > e.max:
 		Ledger.top(s.led, "mx:hitx", floorf(d / e.max))
+	var had: float = e.hp
 	e.hp -= d
-	var real: float = minf(d, d + e.hp)
+	if e.get("boss"): Bosses.holds(s, e)
+	var real: float = minf(d, had - maxf(0.0, e.hp))
 	s.dmgBy[s.cast.src] = s.dmgBy.get(s.cast.src, 0.0) + real
 	var tower: float = s.cast.uid if s.cast.src == "turret" else 0.0
 	if tower:
@@ -240,7 +242,11 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	s.kills += 1.0
 	_mourn(s, e)
 	Frost.died(s, e)
-	if e.get("boss"): Heroes.did(s, "brask")
+	Vaelbrine.remembers(s, e)
+	Trophies.killed(s)
+	if e.get("boss"):
+		Heroes.did(s, "brask")
+		Bosses.ends(s, e, true)
 	_kill_notes(s, e)
 	_kill_pays(s, e)
 	if stacks(s, e, "seeded") > 0.0:

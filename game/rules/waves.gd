@@ -134,6 +134,7 @@ static func band(s: Dictionary) -> void:
 	if early:
 		if s.eff.earlyMana: Mana.gain_mana(s, s.eff.earlyMana)  # War Drum (heirloom)
 		s.fx.append({ "e": "surge" })
+		Trophies.surges(s)
 	refill_plans(s)
 
 
@@ -178,7 +179,7 @@ static func _spawn_boss(s: Dictionary) -> void:
 		m.boss = b.name
 		m.hp *= 1.0 - Omens.hurt_before(s, s.bossAt, i)
 		if b.get("shatter"): m.shatter = b.shatter
-		m.skillT = m.spawnAt + 12.0
+		m.skillT = m.spawnAt + (Bosses.FIRST + 1.5 * i if Bosses.turns(b.name) else 12.0)
 		s.queue.append(m)
 	s.fights = true
 	s.slipped = false

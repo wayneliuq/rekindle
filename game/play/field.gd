@@ -20,7 +20,7 @@ const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 var s: Dictionary:
 	set(v):
 		s = v
-		for part in [foes, shots, pads, hero, effects, bursts, wall, epics]: part.s = v
+		for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses]: part.s = v
 var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
@@ -44,6 +44,7 @@ var effects := FieldEffects.new(self)
 var bursts := FieldBursts.new(self)
 var wall := FieldWall.new(self)
 var epics := FieldEpics.new(self)
+var bosses := FieldBosses.new(self)
 
 var under := Node2D.new()  ## what lies flat on the ground
 var units := Node2D.new()  ## what stands on it, the furthest first
@@ -65,7 +66,7 @@ func _ready() -> void:
 	_sea = ShaderMaterial.new()
 	_sea.shader = load("res://play/sea.gdshader")
 	_sea.set_shader_parameter("mask", Art.tex("mask.webp"))
-	for n in [_ground, under, units, air, epics.shine, drops]: _world.add_child(n)
+	for n in [_ground, bosses.sea, under, units, bosses.mist, air, epics.shine, drops]: _world.add_child(n)
 	over.mouse_filter = MOUSE_FILTER_IGNORE
 	over.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(over)
@@ -101,7 +102,7 @@ func start(siege: Dictionary) -> void:
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
-	for part in [foes, shots, pads, hero, effects, bursts, wall, epics]: part.start()
+	for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses]: part.start()
 
 
 # ---------------- places ----------------
@@ -241,6 +242,7 @@ func tick(dt: float, real: float) -> void:
 	shots.tick(dt, real)
 	foes.fall()
 	effects.tick(dt, real)
+	bosses.tick(dt)
 	bursts.tick(real)
 	wall.tick(real)
 	epics.tick(real)
@@ -339,6 +341,7 @@ func _draw_floor() -> void:
 	if pad_aim: _draw_sites()
 	if not s.begun and not s.over: _draw_call()
 	pads.draw_signs()
+	bosses.draw_marks()
 	if chosen: hero.draw_ways()
 	for i in focus: oval(under, pad_art(i), Vector2(20, 13), Color(AIM, 0.3 + 0.3 * light))
 
@@ -417,6 +420,7 @@ func _draw_units() -> void:
 	if twin >= 0: all.append([pad_art(twin).y + 4.0, pads.ghost.bind(aim.name, pad_art(twin))])
 	for i in s.slots.size():
 		var at := pads.where(i)
+		if s.slots[i] != null and bosses.flying.has(i): continue
 		if s.slots[i] != null: all.append([at.y + 4.0, pads.draw.bind(i, at)])
 		elif s.back[i] != null and Fx.trap_on(s.back[i]): all.append([at.y + 2.0, pads.draw_fort.bind(i, at)])
 	for e in foes.standing():
@@ -518,6 +522,7 @@ func _draw_air() -> void:
 	if s.is_empty(): return
 	hero.draw_wisp()
 	effects.draw_rains()
+	bosses.draw()
 	shots.draw()
 	wall.draw()
 	bursts.draw()

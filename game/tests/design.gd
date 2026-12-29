@@ -109,7 +109,7 @@ func epics() -> void:
 
 # ---------- bosses ----------
 ## Bosses that can do nothing which another boss can't.
-const PLAIN: Array[String] = ["Barnacus", "Hullgrim", "Skerrow's Brood", "Drownmother"]
+const PLAIN: Array[String] = []
 const TRAITS := ["Swift", "Armoured", "Huge health", "No tricks"]  ## signs that are no power
 
 

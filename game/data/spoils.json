@@ -149,6 +149,41 @@
    "icon": "♛",
    "text": "Every 3 minutes, every card in your hand costs 0.",
    "down": "The first card you play every 20s costs 1 more."
+  },
+  {
+   "id": "fogfin",
+   "name": "Skerrow's Fin",
+   "icon": "🌫️",
+   "boss": "Skerrow",
+   "text": "Every 20s, the enemy in front gets lost and walks back for 2s."
+  },
+  {
+   "id": "maw",
+   "name": "Maw of Barnacus",
+   "icon": "🦪",
+   "boss": "Barnacus",
+   "text": "Every 30s, your gate swallows one enemy that would cost you lives. Bosses are too big for this."
+  },
+  {
+   "id": "fluke",
+   "name": "Hullgrim's Anchor",
+   "icon": "⚓",
+   "boss": "Hullgrim",
+   "text": "Every 20s, the strongest enemy is chained in place for 3s."
+  },
+  {
+   "id": "jaws",
+   "name": "Thieves' Jaws",
+   "icon": "🦷",
+   "boss": "Skerrow's Brood",
+   "text": "Every 20th enemy you beat draws a card."
+  },
+  {
+   "id": "wreckcrown",
+   "name": "Crown of Shipwrecks",
+   "icon": "👑",
+   "boss": "Drownmother",
+   "text": "At every surge, the sea drags all enemies a little way back."
   }
  ],
  "flasks": [

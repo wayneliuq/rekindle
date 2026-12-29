@@ -70,6 +70,11 @@ static func no_eff() -> Dictionary:
 		"topTowerRate": 1.0,  # fire rate × of the turret that cost most
 		"otherTowers": 1.0,  # damage × of all other turrets
 		"firstCardTax": 0.0,  # what a wave's first card costs more
+		"astrayEvery": 0.0,  # seconds (0 = off): the enemy in front gets lost
+		"gulpEvery": 0.0,  # the gate swallows one
+		"chainEvery": 0.0,  # the strongest is chained
+		"killDraw": 0.0,  # every nth kill draws a card
+		"surgePull": 0.0,  # Undertow for all when a surge comes
 		"freeEvery": 0.0,  # every nth wave all cards in hand cost 0 (0 = off)
 	}
 

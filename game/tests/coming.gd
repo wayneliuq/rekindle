@@ -123,7 +123,7 @@ func bosses() -> void:
 	var missed := []
 	for f in J.data("foes.json"):
 		if not f.get("boss") or not RegEx.create_from_string("very \\d+s").search(f.trait): continue
-		if not Coming.BOSS.keys().any(func(n): return n.begins_with(f.name)): missed.append(f.name)
+		if not Bosses.turns(f.name) and not Coming.BOSS.keys().any(func(n): return n.begins_with(f.name)): missed.append(f.name)
 	ok("every boss with a clock has a tile %s" % ", ".join(missed), missed.is_empty())
 
 

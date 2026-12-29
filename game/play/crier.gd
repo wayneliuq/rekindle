@@ -5,7 +5,9 @@ extends Control
 
 ## What happened -> its sound.
 const NOISE := { "swell": "perk", "tide": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss",
-	"trap": "trap", "evolve": "perk", "lost": "lost", "down_pad": "lost", "eshot": "harpoon" }
+	"trap": "trap", "evolve": "perk", "lost": "lost", "down_pad": "lost", "eshot": "harpoon",
+	"balk": "perk", "fog": "water-spell", "swallow": "crash", "hook": "harpoon", "smash": "crash", "unchain": "crash", "act": "boss", "steal": "rip",
+	"loot": "claim", "flood": "water-spell", "drown": "water-spell", "called": "water-spell", "gulp": "crash", "burstout": "build" }
 const RISES := ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"]
 
 var play: Control
@@ -82,6 +84,8 @@ func eat(ev: Dictionary) -> void:
 		"stoke": flash("Stoke", "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
 		"boss_soon": play.warning.begin(ev.name, ev.left, _beaten(ev.name))
 		"boss": _boss(ev)
+		"act": _act(ev)
+		"trophy": _trophy(ev)
 		"danger": _danger(ev)
 		"bossdown": _boss_down(ev)
 		"elite": flash("An elite comes", "Beat this one for a spoil" if play.s.sp.cfg != null else "Stronger than the others", Look.GOLD)
@@ -108,6 +112,22 @@ func _boss(ev: Dictionary) -> void:
 	Prefs.buzz(60)
 
 
+## A health bar of a realm boss is empty: the next act.
+func _act(ev: Dictionary) -> void:
+	var does: Dictionary = Vaelbrine.DOES[ev.boss][ev.what]
+	flash(does.act, does.say, Look.CORAL)
+	Prefs.buzz(60)
+
+
+## What a realm boss leaves, once it was read that it is dead.
+func _trophy(ev: Dictionary) -> void:
+	var s: Dictionary = play.s
+	await get_tree().create_timer(1.8).timeout
+	if not is_same(s, play.s): return
+	flash(Spoils.HEIR[ev.id].name, Spoils.HEIR[ev.id].text, Look.GOLD)
+	Sound.play("claim")
+
+
 ## Enemies get stronger, and what that pays flies to its counters.
 func _danger(ev: Dictionary) -> void:
 	if ev.sparks >= 1.0 and not play.covered(): play.hud.sparks(play.hud.zone("next").get_center() - Vector2(0, 60), mini(4, ceili(ev.sparks)))
@@ -116,6 +136,7 @@ func _danger(ev: Dictionary) -> void:
 func _boss_down(ev: Dictionary) -> void:
 	Sound.play("boss-dead")
 	flash("%s is dead" % ev.name, "", Look.GOLD)
+	_until += 2000.0 if ev.name in Lane.REALM_BOSS else 900.0  # its fall is seen before any page opens
 
 
 func _hero(ev: Dictionary) -> void:

@@ -66,8 +66,7 @@ static func boot() -> void:
 		"shieldMost": 0.5,
 		"passing": 0.6,
 		"bossHp": 2.0,
-		"bossGait": 0.5,
-		"swiftBoss": 1.3,
+		"turnS": 10.0,  # a turn: the time from one card to the next. Bosses act once a turn, and Lane.BOSSES counts their walk in them
 		"bossAtk": 3.0,
 		# player
 		"fountainDmg": 20.0,

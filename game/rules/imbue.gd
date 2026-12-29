@@ -39,7 +39,8 @@ const NAMES := {
 	"quivers": ["Twin", "Quivers"], "conch": ["Echoing", "Conch"], "signet": ["Gilded", "Signet"], "stormglass": ["Stormy", "Hourglass"],
 	"chain": ["Sunken", "Chain"], "drum": ["Thundering", "Drum"], "pin": ["Wandering", "Pin"], "dice": ["Lucky", "Dice"],
 	"locket": ["Burning", "Locket"], "cup": ["Brimming", "Cup"], "thorns": ["Thorny", "Crown"], "glassheart": ["Fragile", "Heart"],
-	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"] }
+	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"],
+	"fogfin": ["Foggy", "Fin"], "maw": ["Swallowing", "Maw"], "fluke": ["Chained", "Fluke"], "jaws": ["Thieving", "Jaws"], "wreckcrown": ["Wrecked", "Crown"] }
 
 static var shown: Dictionary = {}  ## the card whose numbers are being read, if it is unlike others of its name; every number of a card with its name is then its own
 

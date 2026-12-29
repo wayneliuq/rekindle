@@ -213,7 +213,7 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 	var fx: Dictionary = k.fx
 	if fx.get("bell"): _ring(s, i, tu, fx, dt)
 	if k.shotDmg <= 0.0 and not fx.get("perBurn"): return
-	if tu.get("restUntil", 0.0) > s.t: return  # Musical Chairs
+	if tu.get("restUntil", 0.0) > s.t or Bosses.bound(s, tu, i): return  # Musical Chairs, and what bosses do
 	var rate: float = k.rate
 	if fx.get("heat") or k.noOverheat or k.heatFast > 1.0 or tu.get("heats") or Fx.last_sum(s, "heat"):
 		var flares: bool = J.t(fx.get("flare"))  # Sun Colossus: no Overheat, and nothing keeps it from its blast
@@ -235,6 +235,7 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 	if fx.get("unburrow"):  # Harrow Engine rank 3
 		for e in Lane.alive(s): if Lane.under(s, e) and close.call(e): Lane.surface(s, e)
 	var foes: Array = Lane.live(s).filter(close)
+	if s.fogs: foes = foes.filter(func(e): return not Vaelbrine.hides(s, e, me))
 	if not foes:
 		tu.cd = maxf(tu.cd, 0.0)
 		return

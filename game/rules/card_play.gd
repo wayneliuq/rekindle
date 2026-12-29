@@ -43,6 +43,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		var merges := levels_up(s, c.name, target)
 		build(s, c, fx, target, paid)
 		_built(s, fx, target, merges)
+		Bosses.touched(s, target)
 	_on_play(s, fx, pow_)
 	Mana.affinity_for(s, c.name)
 	if epic and (kind == "turret" or kind != "none" and levels_up(s, c.name, target)): Epic.land(s, c, fx, target)  # it stands there now

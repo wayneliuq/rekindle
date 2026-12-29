@@ -97,6 +97,7 @@ func happen(ev: Dictionary) -> void:
 		"pad": _pad(ev)
 		"through": _through(ev)
 		"tolls": Sound.play("discard")
+		_: f.bosses.happen(ev)
 
 
 ## An enemy shoots at the wall or a turret.
@@ -119,6 +120,7 @@ func _falls(ev: Dictionary) -> void:
 	if not ev.boss: return
 	shake(1.0)
 	Prefs.buzz(70, 1.0)
+	if m: f.bosses.falls(m.e.boss, at, m.tall)
 	f.boss_falls(at - Vector2(0, 14))
 
 
@@ -343,6 +345,7 @@ func draw() -> void:
 				f.glow(m.at, m.r * (1.2 + t), Color(m.c, bright(0.9) * (1.0 - t)))
 				f.glow(m.at, m.r * 0.6, Color(1, 1, 1, bright(1.0) * (1.0 - t)))
 			"spell": if not m.piece.get("flat") and not m.get("low"): cast(f.air, m)
+			"shackle": if f.foes.seen.has(m.id): f.bosses.shackle(f.foes.seen[m.id].at, t)
 			"rope": if f.foes.seen.has(m.id): f.air.draw_line(m.at, f.foes.seen[m.id].at - Vector2(0, 8), Color(0.62, 0.5, 0.34, 1.0 - t * t), 1.2, true)
 			"falcon": f.hero.draw_falcon(m.at.lerp(f.hero.glove(), t) - Vector2(0, sin(t * PI) * 22.0), f.hero.glove() - m.at)
 			"crack":  # splinters of ice, straight out of the one it held
