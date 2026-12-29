@@ -15,6 +15,7 @@ func go() -> void:
 	which_stays()
 	big_ones()
 	whole_lives()
+	pulls()
 	hands()
 
 
@@ -139,6 +140,16 @@ func whole_lives() -> void:
 	s.fort.shield = 1.0
 	Enemies._through(s, foes(s, [{ "elite": true }])[0])
 	ok("a Shield goes first", s.fort.hp == 16.0 and s.fort.shield == 0.0)
+
+
+## Nobody is held on the road for ever by pulls alone.
+func pulls() -> void:
+	var s := siege()
+	var e: Dictionary = foes(s, [{ "y": 20.0 }])[0]
+	Hurt.apply(s, e, "undertow", 1.0, 1.0)
+	ok("a pull brings an enemy back by %s%%" % Num.N.undertowPer, is_equal_approx(e.y, 20.0 + Num.N.undertowPer))
+	for i in 60: Hurt.apply(s, e, "undertow", 1.0, 1.0)
+	ok("all pulls together by less than the whole path (%d%%)" % (e.y - 20.0), e.y < 20.0 + 100.0 and e.y > 20.0 + 60.0)
 
 
 # ---------------- pads ----------------

@@ -47,8 +47,10 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 	if e.get("rope") and not Coldharrow.sharing: return Coldharrow.share(s, e, func(x): apply(s, x, st, n, src, dur))
 	if st == "soak" and dur == Num.N.statusS:
 		dur += s.eff.soakSecs  # Deep Drench (deed perk): tower and fort Soak lasts longer
-	if st == "undertow" and Frost.frozen(s, e): return Frost.heave(s, e, Num.N.undertowPer * n)
-	if st == "undertow":
+	if st == "undertow":  # each pull on the same enemy is weaker, or nobody would ever get past a Trap that pulls every few seconds
+		n *= pow(Num.N.pullTires, e.get("pulls", 0.0))
+		e.pulls = e.get("pulls", 0.0) + 1.0
+		if Frost.frozen(s, e): return Frost.heave(s, e, Num.N.undertowPer * n)
 		e.y = minf(Num.N.lane, e.y + Num.N.undertowPer * n)
 		e.blocked = false
 		e.tgt = null

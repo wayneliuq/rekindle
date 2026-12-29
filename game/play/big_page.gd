@@ -32,8 +32,10 @@ static func show(play: Control) -> void:
 	if one.boss: tip.beside(_face(one.name, 230.0), says, 42)
 	else: tip.say(says, 42, Look.PAPER, play.keyword)
 	for w in one.words: tip.say("[b]%s[/b]: %s" % [w, Words.meaning(w).trim_prefix("Enemy trait. ")], 36)
-	tip.say("%s times the health of an ordinary enemy%s. At your gate, %s costs %s lives%s." % [J.s(one.hp),
-		"" if one.boss else ", and hits twice as hard", one.name if one.boss else "an elite", J.s(one.lives), " and comes back later at full health" if one.boss else ""], 38)
+	var hard := "" if one.boss else ", and hits twice as hard"
+	var back := " and comes back later at full health" if one.boss else ""
+	tip.say("%s times the health of an ordinary enemy%s. At your gate, %s costs %s lives%s." % [J.s(one.hp), hard, one.name if one.boss else "an elite",
+		J.s(one.lives), back], 38)
 	_after(play, one)
 	var goal := RealmPage.goal(play)
 	tip.say("%s survived. Your longest siege here: %s.%s" % [Flow.clock(Flow.lived(s)),

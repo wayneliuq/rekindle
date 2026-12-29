@@ -19,6 +19,7 @@ static func boot() -> void:
 		"soakPer": 0.25,
 		"dragPer": 0.25,
 		"undertowPer": 15.0,
+		"pullTires": 0.8,
 		"nearWalls": 25.0,
 		"splashRatio": 0.6,
 		"splash": 7.0,  # the circle a Splash shot hits, in map units; the picture is drawn this big
