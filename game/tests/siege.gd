@@ -62,7 +62,8 @@ func walls() -> void:
 			ways[way].call(s, i)
 			ok("%s, %s: the fortress has what its walls give" % [card, way], near(s.fort.max, bare + Board.walls(s), 0.0) and gave > 0.0)
 			if "merged" in way:
-				ok("%s, %s: it gives more than before, and is level 2" % [card, way], (s.fort.max > bare + gave or s.fort.max == bare + Num.N.wallMost) and s.back[i].lvl == 2.0)
+				var most: bool = Board.wall_add(s, s.back[i]) == Num.N.wallMost
+				ok("%s, %s: it gives more than before, and is level 2" % [card, way], (most or s.fort.max > bare + gave) and s.back[i].lvl == 2.0)
 			Board.clear_fort(s, i)
 			ok("%s, %s: gone, it leaves the fortress as it was (%d, now %d)" % [card, way, bare, s.fort.max],
 				near(s.fort.max, bare, 0.0) and s.fort.hp <= s.fort.max)
