@@ -149,17 +149,22 @@ func answers() -> void:
 	ok("the gate burns as the castle falls", play.field.wall._fell > 0.0 and play.field.drops._p.size() > 40)
 
 
-## Every epic card has a landing of its own. Its blow shows when it hits, also while the battle holds, and nothing stands still for it.
+## Every epic card has a full-screen moment and a landing of its own. The battle goes slowly for as long as the moment lasts, and the blow
+## shows when it hits, also while the battle holds.
 func landings() -> void:
 	var epics := Cards.CARD.keys().filter(func(n): return Epic.is_epic(n) and Evo.base(n) == n)
 	ok("each epic card has its landing", epics.size() == FieldEpics.LANDINGS.size() and FieldEpics.LANDINGS.has_all(epics))
 	for name in epics:
+		var its: Dictionary = FieldEpics.LANDINGS[name]
+		ok("%s has a sky, a line of words and a shape" % name, Summon.SKIES.has(its.sky) and its.say.split(" ").size() in range(3, 8)
+			and ResourceLoader.exists("res://art/summon/%s.webp" % Art.slug(name)))
 		var s := await hold([name])
 		play.paused = false
 		standing(s, 50.0, 3)
 		await wait(3)
 		var uid: float = s.hand[0].uid
 		await _lands(s, name, uid)
+	await _again()
 
 
 func _lands(s: Dictionary, name: String, uid: float) -> void:
@@ -174,10 +179,48 @@ func _lands(s: Dictionary, name: String, uid: float) -> void:
 	s.mana = 10.0
 	ok("%s can be played" % name, CardPlay.play(s, play._index(uid), pad))
 	await wait(2)
-	ok("  the map goes dark for it", epics.list.size() == 1 and epics.list[0].name == name and not play.covered())
+	ok("  it has the whole screen", play.summon.slows() and epics.list.size() == 1 and epics.list[0].name == name and not play.covered())
 	var was: float = s.t
-	await wait(8)
-	ok("  while the battle goes on", s.t > was)
-	await wait(24)
-	ok("  the blow has landed and all is as before", epics.list.is_empty() and epics.stage.get_child_count() == 0
-		and not play.field.shots.list.any(func(x): return x.get("real")))
+	await wait(20)
+	ok("  the battle hardly moves meanwhile", s.t - was < 0.2)
+	await wait(14)
+	was = s.t
+	await wait(6)
+	ok("  then it goes on", play.summon.t < 0.0 and s.t - was > 0.15)
+	await wait(18)
+	ok("  the blow has landed and all is as before", epics.list.is_empty() and not play.field.shots.list.any(func(x): return x.get("real")))
+
+
+## A second one is quick, one that only gains a level has no moment, and a tap ends a long one early.
+func _again() -> void:
+	var s := await hold(["Sun Altar", "Sun Altar", "Sun Altar", "Inferno"])
+	play.paused = false
+	standing(s, 50.0, 3)
+	var pad := float(free_site(s, "Sun Altar"))
+	s.mana = 99.0
+	CardPlay.play(s, 0, pad)
+	await wait(12)
+	ok("the first one is long", play.summon.slows())
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	play.summon._gui_input(tap)
+	await wait(1)
+	ok("a tap ends it, and what waits for it comes sooner", not play.summon.slows() and play.field.epics.list[0].t >= FieldEpics.FROM - 0.01)
+	await wait(40)
+	s.mana = 99.0
+	CardPlay.play(s, 0, pad)
+	await wait(2)
+	ok("a level has no moment", play.summon.t < 0.0 and play.field.epics.list.is_empty())
+	s.mana = 99.0
+	CardPlay.play(s, 0, float(free_site(s, "Sun Altar")))
+	await wait(2)
+	ok("a new building has a quick one", play.summon.t >= 0.0 and play.summon.quick and not play.summon.slows())
+	await wait(16)
+	ok("  which is over soon", play.summon.t < 0.0)
+	Prefs.v.calm = true
+	s.mana = 99.0
+	CardPlay.play(s, 0, -1.0)
+	await wait(10)
+	ok("with less motion it has its words too", play.summon.slows() and play.summon._sky.modulate.a > 0.9)
+	await wait(50)
+	Prefs.v.calm = false

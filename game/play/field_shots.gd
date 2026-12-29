@@ -54,6 +54,11 @@ func strike(ev: Dictionary, life: float, real := false) -> void:
 		"from": Vector2.ZERO, "to": Vector2.ZERO, "t": 0.0, "life": life, "big": false, "lob": false, "real": real })
 
 
+## Blows that wait on the clock on the wall land so much sooner.
+func hurry(secs: float) -> void:
+	for x in list: if x.get("real"): x.t += secs
+
+
 static func flight_time(from: Vector2, to: Vector2, pace: float) -> float:
 	return clampf(from.distance_to(to) / pace, Arms.FLIGHT.x, Arms.FLIGHT.y)
 

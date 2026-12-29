@@ -41,7 +41,7 @@ func throws(what: String, x: Dictionary, p: float, dt: float, d: Array) -> void:
 			f.drops.drop(Vector2(randf() * 290.0, randf_range(-20, 300)), Vector2(-60, 330), 0.22, randf_range(0.8, 1.4), 0.0, 6.0)
 
 
-## What is drawn behind the painted subject.
+## What is drawn over the map.
 func draws(what: String, x: Dictionary, p: float, d: Array) -> void:
 	match what:
 		"wave": _wave(x, p)
@@ -60,20 +60,17 @@ func draws(what: String, x: Dictionary, p: float, d: Array) -> void:
 			for i in 22:
 				var at := Vector2(fposmod(i * 97.0, 300.0) - 20.0, -50.0 + fposmod(i * 41.0, 90.0) + 60.0 * smoothstep(0.0, 0.5, p))
 				f.glow(at, 46.0, Color(0.07, 0.11, 0.17, 0.85 * smoothstep(0.0, 0.25, p) * (1.0 - smoothstep(0.75, 1.0, p))))
-		"rope":
-			var to: Vector2 = x.foe.at - Vector2(0, 8) if x.hit and x.foe.has("at") else x.figure.position
-			var from: Vector2 = x.at - Vector2(0, 18)
-			_chain(from, to, 1.0, 1.0 - p * p * p)
+		"rope": _harpoon(x, 1.0 - p * p * p)
 		"dome": _dome(x, p)
 		"shade": f.oval(f.air, x.at + Vector2(10, 4), Vector2(190, 190 * GROUND) * sqrt(p), Color(0.03, 0.1, 0.03, 0.4 * (1.0 - p)))
 
 
-## Light in front of the painted subject.
+## Light in front of that.
 func lights(what: String, x: Dictionary, p: float, d: Array) -> void:
 	match what:
 		"front": _front(x, p, d[3])
 		"lightning":
-			var tip: Vector2 = x.at - Vector2(0, x.its.wide * 0.8)
+			var tip: Vector2 = x.at - Vector2(0, FieldEpics.TALL * 1.3)
 			var beat: float = x.seed + floorf(x.t * 20.0)
 			_bolt(e.shine, Vector2(tip.x + 30.0, -30), tip, beat, Color(x.hue, 1.0 - p), 6.0)
 			f.glow(tip, 40.0 * (1.0 - p) + 10.0, Color(1, 0.9, 0.7, 1.0 - p), e.shine)
@@ -85,7 +82,7 @@ func lights(what: String, x: Dictionary, p: float, d: Array) -> void:
 			_ray(from.lerp(to, maxf(0.0, p * 2.2 - 0.9)), head, 16.0, Color(x.hue, 1.0 * (1.0 - p)))
 			f.glow(head, 14.0, Color(1, 1, 1, 1.0 - p), e.shine)
 		"sunbeam":
-			var from: Vector2 = x.at - Vector2(0, x.its.wide * 0.5)
+			var from: Vector2 = x.at - Vector2(0, FieldEpics.TALL)
 			var turn := lerpf(-PI * 1.05, PI * 0.5, smoothstep(0.0, 0.8, p))
 			var bright := smoothstep(0.0, 0.1, p) * (1.0 - smoothstep(0.75, 1.0, p))
 			for k in [[0.24, 0.35], [0.1, 0.55]]: _cone(from, turn, k[0], 420.0, Color(1.0, 0.72, 0.32, k[1] * bright))
@@ -273,6 +270,23 @@ func _root(x: Dictionary, to: Vector2, part: float, seen: float, i: int) -> void
 		line.append(x.at.lerp(to, t) + out * (sin(t * 9.0 + i * 2.0) + 0.5 * sin(t * 21.0 + i)) * sin(t * PI))
 	if line.size() < 2: return
 	for look in [[8.0, Color(0.08, 0.05, 0.03)], [5.6, Color(0.36, 0.25, 0.14)], [1.8, x.hue]]: f.air.draw_polyline(line, Color(look[1], seen), look[0], true)
+
+
+## The harpoon flies from the wall into the toughest enemy, on a chain.
+func _harpoon(x: Dictionary, seen: float) -> void:
+	var from := FieldEpics.GATE - Vector2(0, 14)
+	var on := clampf((x.t - 0.12) / (x.its.hit - 0.12), 0.0, 1.0)
+	var tip: Vector2 = x.foe.at - Vector2(0, 8) if x.hit and x.foe.has("at") else from.lerp(x.to, on * on)
+	var way := (tip - from).normalized()
+	if way == Vector2.ZERO: return
+	_chain(from, tip - way * 44.0, 1.0, seen)
+	f.air.draw_set_transform(tip, way.angle(), Vector2.ONE)
+	for look in [[2.0, Color(0.03, 0.08, 0.12, seen)], [0.0, Color(x.hue.lightened(0.45), seen)]]:
+		var g: float = look[0]
+		f.air.draw_line(Vector2(-46 - g, 0), Vector2(-8, 0), look[1], 3.4 + 2.0 * g)
+		f.air.draw_colored_polygon(PackedVector2Array([Vector2(5 + g, 0), Vector2(-20 - g, 11 + g), Vector2(-11, 0), Vector2(-20 - g, -11 - g)]), look[1])
+	f.air.draw_set_transform(Vector2.ZERO)
+	if not x.hit: f.glow(tip, 30.0, Color(x.hue, 0.8 * seen))
 
 
 # ---------------- the rest ----------------
