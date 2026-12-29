@@ -37,7 +37,7 @@ const BOSS := {
 const REFLEX := { "walls": "health", "heat": "burn", "fall": "turret", "big": "boss" }
 
 ## Words of buildings and equips that wait for something, the icon of what it is, and what then comes.
-const WAITS := { "powder": ["chill", "Blast"], "shaft": ["chill", "Falls"], "gate": ["damage", "+1 Affinity"], "seedVault": ["turret", "Seed"],
+const WAITS := { "powder": ["chill", "Blast"], "gate": ["damage", "+1 Affinity"], "seedVault": ["turret", "Seed"],
 	"store": ["mana", "Affinity pays"], "bank": ["turret", "+5 Affinity"], "graft": ["turret", "Growth moves"], "fallPatch": ["turret", "Thorns"],
 	"ring": ["spell", "Attacks"] }
 
@@ -168,7 +168,8 @@ static func _monument(s: Dictionary, out: Array, f: Dictionary, pad: int) -> voi
 	var fx := Fx.of(s, f.card.name)
 	var gives := "Next card −1"
 	if fx.get("signalPyre"): gives = "Stoke 1.5×"
-	elif fx.get("sunAltar"): gives = "Stoke 3×"
+	elif fx.get("shaft"): gives = "Falls"
+	elif fx.get("moonEvery"): gives = "Water Surge"
 	elif fx.get("hearth"): gives = "+%s mana" % J.s(fx.get("hearthMana", 1.0))
 	_add(out, "clock:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, gives, beat.left, beat.every, { "pads": [pad], "good": true })
 
@@ -178,8 +179,10 @@ static func _beat(s: Dictionary, f: Dictionary) -> Dictionary:
 	var fx := Fx.of(s, f.card.name)
 	var fast := Fx.f_mult(s, f)
 	if fx.get("manaWell"): return { "left": fx.get("wellEvery", 20.0) / fast - f.t, "every": fx.get("wellEvery", 20.0) / fast }
-	if fx.get("signalPyre") or fx.get("hearth") or fx.get("sunAltar"):
+	if fx.get("signalPyre") or fx.get("hearth"):
 		return { "left": (fx.get("every", 20.0) - f.t) / fast, "every": fx.get("every", 20.0) / fast }
+	if fx.get("shaft"): return { "left": (fx.shaftEvery - f.t) / fast, "every": fx.shaftEvery / fast }
+	if fx.get("moonEvery"): return { "left": (fx.moonEvery - f.t) / fast, "every": fx.moonEvery / fast }
 	return {}
 
 
@@ -225,7 +228,7 @@ static func _each_wave(s: Dictionary, fx: Dictionary, on: Dictionary) -> Array:
 	if fx.get("evoDraw"): out.append("Draw %s" % J.s(fx.evoDraw))
 	if fx.get("tithe"): out.append("+%s Affinity" % J.s(J.rnd(fx.tithe * Waves.growing(s) * Fx.lvl_mult(s, on.lvl))))
 	if fx.get("firstFree"): out.append("First card 0")
-	if fx.get("lode") and _pays(s, 3.0): out.append("−3 Affinity")
+	if fx.get("sunAltar"): out.append("Stoke %s×" % J.s(Piles.stoke_x(s)))
 	if fx.get("quarry") or fx.get("bastion"): out.append("Shield")
 	if fx.get("moatUndertow"): out.append("Pull")
 	if fx.get("oak") or fx.get("evoGrow"): out.append("Growth")

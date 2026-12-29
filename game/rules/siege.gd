@@ -83,6 +83,8 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"salvWave": -1.0,
 		"freshWave": -1.0,  ## Fresh Orders
 		"plays": 0.0,
+		"landed": [],  ## the epic cards that were played: the first time is the grandest
+		"trapNames": [],  ## the different Traps you have built, for a Linchpin
 		"recent": [],  ## the last 12 cards
 		"lastKind": "",  ## Two Banners: the type of the last card
 		"lastLost": "",  ## the last turret that fell
@@ -109,8 +111,9 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"affMax": 0.0,
 		"hold": false,  ## nothing may spend it
 		"swells": 0.0,
-		"tide": 0.0,  ## gained towards the next Swell, with a Moonwheel
-		"spent": 0.0,
+		"tide": 0.0,  ## only older builds still read it
+		"spent": 0.0,  ## since you began on this element
+		"spentAll": 0.0,  ## in the whole siege
 		"spentOther": 0.0,
 		"spentAt": -99.0,
 		"spends": [],  ## the last 20 s of it

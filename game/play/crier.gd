@@ -68,18 +68,23 @@ func busy() -> bool:
 	return Time.get_ticks_msec() <= _until
 
 
+static func _lasts(waves: float) -> String:
+	return "Never runs out" if waves > Imbue.FOREVER * 0.5 else "Active for %s waves" % J.s(waves)
+
+
 ## What happened in the battle, in words and sounds.
 func eat(ev: Dictionary) -> void:
 	if NOISE.has(ev.e): Sound.play(NOISE[ev.e])
 	if ev.e in ["swell", "blaze", "harvest", "snap", "spend"]: play.hud.glow("aff")
 	match ev.e:
 		"say": flash(ev.title, ev.text)
-		"trap": flash(ev.name, "Active for %s waves" % J.s(J.nn(J.g(J.at(play.s.back, ev.pad), "left"), 1.0)))
+		"trap": if not Epic.is_epic(ev.name): flash(ev.name, _lasts(J.nn(J.g(J.at(play.s.back, ev.pad), "left"), 1.0)))
 		"swell": flash(Words.PERKS.Water.name + "!", "Every card in your hand costs 1 less")
 		"blaze": _perk(Words.PERKS.Fire.name + "!", Words.PERKS.Fire)
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
 		"snap": _perk("%s Affinity spent" % J.s(Frost.SNAP_EVERY), Words.SNAP)
 		"stoke": flash("Stoke", "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
+		"boss_soon": play.warning.begin(ev.name, ev.left, _beaten(ev.name))
 		"boss": _boss(ev)
 		"cleared": _cleared(ev)
 		"todeck": flash(ev.name, "Added to your deck")
@@ -90,7 +95,15 @@ func _perk(title: String, perk: Dictionary) -> void:
 	flash(title, perk.what[0].to_upper() + perk.what.substr(1), perk.color)
 
 
+## Was this boss ever beaten, in this siege or any before, in this life or another?
+func _beaten(boss: String) -> bool:
+	return Ledger.read(play.d.led.life, "b:" + boss, play.s.led) > 0.0
+
+
 func _boss(ev: Dictionary) -> void:
+	if not play.warning.told(ev.name):  # there was no time to warn of it
+		play.warning.begin(ev.name, 0.0, _beaten(ev.name))
+		return
 	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.wave)
 	flash(ev.name, RISES[play.s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 	Prefs.buzz(60)

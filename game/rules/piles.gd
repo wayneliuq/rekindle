@@ -5,9 +5,9 @@ class_name Piles
 static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var printed = printed_cost(s, c)
 	if printed is String or _free(s, Fx.of(s, c.name)): return 0.0
-	# Blaze: the next card costs 1 more. Stoke: double (Sun Altar: +50%)
+	# Blaze: the next card costs 1 more. Stoke: double
 	var cost := _price(s, c, J.nn(printed, 0.0), 1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
-	return ceilf(cost * (1.5 if sun_altars(s) else 2.0)) if s.stoke > 0.0 else cost
+	return cost * stoke_tax(s) if s.stoke > 0.0 else cost
 
 
 ## Does the next card cost nothing?
@@ -28,6 +28,7 @@ static func counted(s: Dictionary, c: Dictionary, in_hand: bool) -> float:
 ## A cost with every discount and what makes cards dearer.
 static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> float:
 	var fx := Fx.of(s, c.name)
+	base = Epic.price(s, fx, base)
 	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0)
 	if fx.get("k") == "turret": less += s.nextTurretDisc + (s.eff.firstTowerDisc if s.sp.towerWave != s.wave else 0.0)
 	var fashion := Omens.fashion(s, c.name)
@@ -39,7 +40,8 @@ static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> flo
 	if s.sk.get("Common Cause") and s.aff == 0.0 and Cards.element_of(c.name) == "Neutral": common = 1.0
 	# discounts never take a card below 1 mana (printed 0s stay 0), so no loop is free; Bone Dice and Sunken Crown (heirlooms) do
 	var least: float = 0.0 if c.disc >= 99.0 else minf(1.0, base)
-	return maxf(least, base + tax - c.disc - less - common)
+	var cost := maxf(least, base + tax - c.disc - less - common)
+	return minf(cost, 1.0) if c.get("cheapTo", -1.0) >= s.wave else cost
 
 
 ## The printed cost (rank included), for showing when a card got cheaper.
@@ -59,6 +61,11 @@ static func can_afford(s: Dictionary, c: Dictionary) -> bool:
 ## The Sun Altars working now.
 static func sun_altars(s: Dictionary) -> Array:
 	return Lane.forts(s).filter(func(p): return Fx.trap_on(p[0])).map(func(p): return Fx.of(s, p[0].card.name)).filter(func(q): return q.get("sunAltar"))
+
+
+## What a Stoke does to the cost of the next card, and to what an All-in card pays for a point: double, or nothing with a Sun Altar.
+static func stoke_tax(s: Dictionary) -> float:
+	return 1.0 if sun_altars(s) else 2.0
 
 
 ## What a Stoke multiplies the next card by: ×3, Sunforged ×4, a rank 3 Sun Altar ×3.5 (the best of them).
@@ -122,7 +129,7 @@ static func as_seed(c: Dictionary) -> Dictionary:
 
 
 ## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
-const PASSING := ["rip", "blaze", "boost", "held", "pow", "stoke", "x"]
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "stoke", "x", "cheapTo"]
 
 
 ## A card as it leaves the hand or the map.

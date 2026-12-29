@@ -288,6 +288,9 @@ static func take_down(s: Dictionary, i: float) -> bool:
 static func fall_pad(s: Dictionary, i: float) -> void:
 	var lost = J.at(s.slots, i)
 	# Root and Branch (Reflex): the turret doesn't fall
+	if Epic.firm(s, lost):
+		lost.hp = maxf(1.0, lost.hp)
+		return
 	if lost != null and lost.get("sowAt") == null and Spells.reflex(s, "fall", i):
 		return
 	if Landless.falls(s, int(i)): return
@@ -302,6 +305,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 		var patch = Fx.of(s, lost.card.name).get("fallPatch")
 		if patch: Lane.add_patch(s, Lane.pad_at(s, i), patch)  # Thornback rank 3
 		Frost.comes_back(s, lost)
+		Epic.home(s, lost)
 		Imbue.fallen(s, lost)
 	clear_tower(s, i)
 	clear_fort(s, i)
@@ -334,13 +338,14 @@ static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 static func fort_dur(s: Dictionary, name: String, merged := false) -> float:
 	var fx := Fx.of(s, name)
 	if fx.get("k") != "fort": return 0.0
+	if Epic.is_epic(name): return Imbue.FOREVER
 	return maxf(1.0, J.rnd(fx.get("last", Num.N.trapLast) * s.eff.fortDur * (1.0 + s.eff.fortMergeDur if merged else 1.0)))
 
 
 ## Waves a Trap waits face-down before it arms: its card's delay, 1 sooner at rank 3, never under 1.
 static func arm_of(s: Dictionary, name: String) -> float:
 	var fx := Fx.of(s, name)
-	if fx.get("k") != "fort" or fx.get("monument"): return 0.0
+	if fx.get("k") != "fort" or fx.get("monument") or Epic.is_epic(name): return 0.0
 	return maxf(1.0, fx.get("arm", 1.0) - (1.0 if Fx.rank_in(s, name) >= 3.0 else 0.0))
 
 
@@ -389,7 +394,8 @@ static func traps_age(s: Dictionary) -> void:
 		if f.get("fresh"):
 			f.erase("fresh")
 			continue
-		if not Fx.trap_on(f) or s.eff.fortsForever or feasts(s, f) or Landless.founded(s, i): continue
+		if Epic.is_epic(f.card.name): f.left = Imbue.FOREVER  # also one from an older save
+		if not Fx.trap_on(f) or s.eff.fortsForever or Epic.is_epic(f.card.name) or Landless.founded(s, i): continue
 		f.left -= 1.0
 		if f.left > 0.0: continue
 		f.card.lost = true
@@ -421,14 +427,6 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 		s.nextTurretDisc += fx.get("floodDisc", 1.0)  # Floodgate: Discount 1 on your next turret, when it activates
 	if fx.get("seedVault"):
 		vault_sow(s, fx.seedVault, f.lvl)  # Seed Vault: a Seed of the last turret lost
-
-
-## The Old Barrow spends growth instead of one of its waves, if it has enough.
-static func feasts(s: Dictionary, f: Dictionary) -> bool:
-	var feast = Fx.of(s, f.card.name).get("feast")
-	if not feast or f.get("grow", 0.0) < feast: return false
-	f.grow -= feast
-	return true
 
 
 ## The fortress health this wall is worth at its strength now.

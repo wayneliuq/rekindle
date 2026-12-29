@@ -64,21 +64,7 @@ static func affinity_for(s: Dictionary, name: String) -> void:
 
 ## Affinity between the element's perks: 10, or 8 for Fire's Blaze with Twin Flames.
 static func perk_every(s: Dictionary) -> float:
-	var moon := _moon(s)
-	if moon: return moon
 	return 8.0 if s.affEl == "Fire" and s.sk.get("Twin Flames") else Num.N.swellEvery
-
-
-## The Affinity between Swells under your best Moonwheel, or 0.
-static func _moon(s: Dictionary) -> float:
-	if s.affEl != "Water": return 0.0
-	var best := 0.0
-	for p in Lane.forts(s):
-		var moon = Fx.of(s, p[0].card.name).get("moon")
-		if moon and Fx.trap_on(p[0]):
-			var every := maxf(5.0, moon - (p[0].lvl - 1.0))
-			best = minf(best, every) if best else every
-	return best
 
 
 ## The element's perk fires every perkEvery Affinity: Water's Swell, Fire's Blaze.
@@ -86,7 +72,6 @@ static func gain_affinity(s: Dictionary, n: float) -> void:
 	var every: float = perk_every(s)
 	var before: float = floorf(Frost.earned(s) / every)
 	s.aff += n
-	if _moon(s): s.tide += n
 	s.affMax = maxf(s.affMax, s.aff)
 	var perks: float = floorf(Frost.earned(s) / every) - before
 	for i in int(perks):
@@ -141,19 +126,14 @@ static func swell(s: Dictionary) -> void:
 	Ledger.note(s.led, "perk")
 	s.fx.append({ "e": "swell", "n": s.swells })
 	for h in s.hand: h.disc += 1.0
-	# under a Moonwheel a Cistern still pays once every 10 Affinity, so cards never pay for themselves
-	if not _moon(s): cistern_pay(s)
-	elif s.tide >= Num.N.swellEvery:
-		s.tide -= Num.N.swellEvery
-		cistern_pay(s)
+	cistern_pay(s)
 	for f in Lane.forts(s):
 		var wash = Fx.of(s, f[0].card.name).get("swellOn")
-		if wash and Fx.trap_on(f[0]): for e in Lane.live(s): Hurt.apply_on(s, e, wash, f[0].uid)
-		if Fx.of(s, f[0].card.name).get("moon"): f[0].t -= 1.0  # seen at work
+		if wash and Fx.trap_on(f[0]): Epic.wash(s, f[0], wash)
 	for p in Lane.turrets(s):
 		var tu: Dictionary = p[0]
 		var fx := Fx.of(s, tu.card.name)
 		if not fx.get("fountain"): continue
 		for e in Lane.live(s):
-			Hurt.damage(s, e, Num.N.fountainDmg * s.aff)
+			Hurt.damage(s, e, Num.N.fountainDmg * Epic.aff(fx, s.aff))
 			if fx.get("fountainOn") != null: Hurt.apply_on(s, e, fx.fountainOn, tu.uid)

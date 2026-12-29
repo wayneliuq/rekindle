@@ -203,8 +203,11 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
 	var line := Words.type_line(s, name)
 	var color: Color = Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE)
-	if tapped.is_valid() and Words.meaning(card.get("type", "")):  # a Trap or a Monument explains itself
-		var kind := Look.rich("[center][b][url=%s]%s[/url][/b][/center]" % [card.type, line], int(36 * u), color, tapped)
+	if tapped.is_valid() and (Words.meaning(card.get("type", "")) or card.get("epic")):  # Epic, a Trap or a Monument explains itself
+		var words := line.trim_prefix("Epic ")
+		if Words.meaning(card.type): words = "[url=%s]%s[/url]" % [card.type, words]
+		if card.get("epic"): words = "[url=Epic][color=#ffd27a]Epic[/color][/url] " + words
+		var kind := Look.rich("[center][b]%s[/b][/center]" % words, int(36 * u), color, tapped)
 		kind.position = Vector2(140, 926) * u
 		kind.size = Vector2(692, 52) * u
 		root.add_child(kind)

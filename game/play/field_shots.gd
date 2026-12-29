@@ -10,8 +10,8 @@ func start() -> void:
 	list.clear()
 
 
-func tick(dt: float) -> void:
-	for x in list.duplicate(): _fly(x, dt)
+func tick(dt: float, real: float) -> void:
+	for x in list.duplicate(): _fly(x, real if x.get("real") else dt)
 	list = list.filter(func(x): return x.t < x.life or x.has("cargo") and not x.get("landed"))
 
 
@@ -47,10 +47,16 @@ static func bound(x: Dictionary, id: float) -> bool:
 	return x.id == id or x.get("ids", []).has(id) or x.cargo.any(func(c): return c.get("id") == id) or x.stops.any(func(stop): return stop.id == id)
 
 
-## A blow with nothing that flies: a spell coming down, a Trap springing, a hero's swing.
-func strike(ev: Dictionary, life: float) -> void:
+## A blow with nothing that flies: a spell coming down, a Trap springing, a hero's swing. An epic card lands on the clock on the wall
+## (`real`), also while the battle holds.
+func strike(ev: Dictionary, life: float, real := false) -> void:
 	if ev.has("n"): list.append({ "kind": "blow", "n": ev.n, "id": ev.get("id", -1.0), "ids": ev.get("ids", []), "cargo": [], "stops": [],
-		"from": Vector2.ZERO, "to": Vector2.ZERO, "t": 0.0, "life": life, "big": false, "lob": false })
+		"from": Vector2.ZERO, "to": Vector2.ZERO, "t": 0.0, "life": life, "big": false, "lob": false, "real": real })
+
+
+## Blows that wait on the clock on the wall land so much sooner.
+func hurry(secs: float) -> void:
+	for x in list: if x.get("real"): x.t += secs
 
 
 static func flight_time(from: Vector2, to: Vector2, pace: float) -> float:

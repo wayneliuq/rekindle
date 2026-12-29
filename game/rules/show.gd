@@ -75,9 +75,9 @@ static func stoke_of(name: String) -> float:
 	return _ready_of(name).get("stoke", 1.0)
 
 
-## What each mana counts for an All-in card: half when it is Stoked.
+## What each mana counts for an All-in card: half when it is Stoked, without a Sun Altar.
 static func mana_x(s: Dictionary, name: String) -> float:
-	return 0.5 if stoke_of(name) > 1.0 and Fx.of(s, name).get("allIn") else 1.0
+	return 1.0 / Piles.stoke_tax(s) if stoke_of(name) > 1.0 and Fx.of(s, name).get("allIn") else 1.0
 
 
 ## The card as it would be played now: its power, and an All-in card with the mana it would spend.

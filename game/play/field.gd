@@ -21,7 +21,7 @@ const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 var s: Dictionary:
 	set(v):
 		s = v
-		for part in [foes, shots, pads, hero, effects, bursts, wall]: part.s = v
+		for part in [foes, shots, pads, hero, effects, bursts, wall, epics]: part.s = v
 var left := 0.0
 var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
@@ -42,6 +42,7 @@ var hero := FieldHero.new(self)
 var effects := FieldEffects.new(self)
 var bursts := FieldBursts.new(self)
 var wall := FieldWall.new(self)
+var epics := FieldEpics.new(self)
 
 var under := Node2D.new()  ## what lies flat on the ground
 var units := Node2D.new()  ## what stands on it, the furthest first
@@ -63,7 +64,7 @@ func _ready() -> void:
 	_sea = ShaderMaterial.new()
 	_sea.shader = load("res://play/sea.gdshader")
 	_sea.set_shader_parameter("mask", Art.tex("mask.webp"))
-	for n in [_ground, under, units, air, drops]: _world.add_child(n)
+	for n in [_ground, under, units, air, epics.shine, drops]: _world.add_child(n)
 	over.mouse_filter = MOUSE_FILTER_IGNORE
 	over.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(over)
@@ -99,7 +100,7 @@ func start(siege: Dictionary) -> void:
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
-	for part in [foes, shots, pads, hero, effects, bursts, wall]: part.start()
+	for part in [foes, shots, pads, hero, effects, bursts, wall, epics]: part.start()
 
 
 # ---------------- places ----------------
@@ -231,11 +232,12 @@ func tick(dt: float, real: float) -> void:
 	if dt > 0.0: pads.aim(dt)
 	pads.settle(real)
 	hero.tick(dt)
-	shots.tick(dt)
+	shots.tick(dt, real)
 	foes.fall()
 	effects.tick(dt, real)
 	bursts.tick(real)
 	wall.tick(real)
+	epics.tick(real)
 	drops.tick(dt if running else real)
 	pads.count(dt)
 	for n in [under, units, air, over]: n.queue_redraw()
@@ -266,7 +268,7 @@ static func angle(v: Vector2) -> float:
 
 
 ## Light around a point, soft towards its edge.
-func glow(at: Vector2, r: float, color: Color) -> void:
+func glow(at: Vector2, r: float, color: Color, on: CanvasItem = air) -> void:
 	if _light == null:
 		_light = GradientTexture2D.new()
 		_light.gradient = Gradient.new()
@@ -275,7 +277,7 @@ func glow(at: Vector2, r: float, color: Color) -> void:
 		_light.fill = GradientTexture2D.FILL_RADIAL
 		_light.fill_from = Vector2(0.5, 0.5)
 		_light.fill_to = Vector2(1.0, 0.5)
-	air.draw_texture_rect(_light, Rect2(at - Vector2(r, r) * 1.3, Vector2(r, r) * 2.6), false, color)
+	on.draw_texture_rect(_light, Rect2(at - Vector2(r, r) * 1.3, Vector2(r, r) * 2.6), false, color)
 
 
 func oval(c: CanvasItem, at: Vector2, r: Vector2, color: Color, width := 0.0, dashed := false) -> void:
@@ -308,6 +310,7 @@ func _draw_floor() -> void:
 			under.draw_polygon(PackedVector2Array([Vector2(edge, 0), Vector2(inner, 0), Vector2(inner, MAP.y), Vector2(edge, MAP.y)]),
 				PackedColorArray([Look.INK, clear, clear, Look.INK]))
 	if s.is_empty(): return
+	epics.darken()
 	var kind := Fx.target_kind(aim.name) if aim else "none"
 	var light := beat()
 	var painted: Array = RealmMap.map_of(s.realm).start
@@ -493,6 +496,7 @@ func _draw_air() -> void:
 	shots.draw()
 	wall.draw()
 	bursts.draw()
+	epics.draw()
 	effects.draw()
 	if aim and Fx.target_kind(aim.name) == "none": _draw_aim()
 

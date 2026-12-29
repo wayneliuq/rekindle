@@ -78,7 +78,7 @@ const FORMS := {
 		{ "name": "Armageddon", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
 		{ "name": "Ashen Emperor", "say": "Double health. Enemies attack this turret first, and get Burn 6 when they do.", "set": { "taunt": true, "strikeOn": { "burn": 6.0 } }, "mul": { "hpMult": 2.0 } }],
 	"Glass Obelisk": [
-		{ "name": "Total Eclipse", "say": "Shots Splash, for 20% more damage.", "set": { "hit": "splash" }, "mul": { "allIn": 1.2 } },
+		{ "name": "Total Eclipse", "say": "20% more damage. Shots inflict 3 more Burn.", "mul": { "allIn": 1.2 }, "plus": { "on": { "burn": 3.0 } } },
 		{ "name": "Ray of Oblivion", "say": "50% more damage.", "mul": { "allIn": 1.5 } }],
 	# ---------------- Earth turrets ----------------
 	"Bramble Post": [
@@ -172,7 +172,7 @@ const FORMS := {
 	# ---------------- Monuments ----------------
 	"Moonwheel": [
 		{ "name": "The Blood Moon", "say": "Each wave: +4 Affinity.", "set": { "evoAff": 4.0 } },
-		{ "name": "The Drowned Moon", "say": "Each Water Surge: every enemy gets Soak 2 and Drag 2.", "set": { "swellOn": { "soak": 2.0, "drag": 2.0 } } }],
+		{ "name": "The Drowned Moon", "say": "Each Water Surge: every enemy gets Soak 2 and Drag 2.", "plus": { "swellOn": { "soak": 2.0, "drag": 2.0 } } }],
 	"Mother Oak": [
 		{ "name": "The Worldroot", "say": "50% more growth.", "mul": { "oak": 1.5 } },
 		{ "name": "Heart of the Elder Wood", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
@@ -202,7 +202,7 @@ const FORMS := {
 		{ "name": "Treasury of the Damned", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Sun Altar": [
 		{ "name": "Altar of Sacrifice", "say": "Stoke 4.5×.", "set": { "stokeX": 4.5 } },
-		{ "name": "Bloodfire Shrine", "say": "Works twice as often.", "set": { "every": 10.0 } }],
+		{ "name": "Bloodfire Shrine", "say": "Stokes your next 2 cards instead of 1.", "set": { "stokeN": 2.0 } }],
 	"Ember Hearth": [
 		{ "name": "Anvil of Heroes", "say": "Each time, also Stoke 1.5× your next card.", "set": { "signalPyre": true } },
 		{ "name": "Lifeflame", "say": "Your fortress and turrets heal 0.5%/second.", "set": { "regen": 0.005 } }],
@@ -259,7 +259,7 @@ const FORMS := {
 		{ "name": "Leviathan's Lungs", "say": "Also inflicts Soak 3.", "set": { "evoOn": { "soak": 3.0 } } },
 		{ "name": "The Drowned Engine", "say": "60% more damage.", "mul": { "spikes": 1.6 } }],
 	"Open Shaft": [
-		{ "name": "The Bottomless", "say": "Enemies that fall start again at a quarter of their health.", "set": { "fallHp": 0.25 } },
+		{ "name": "The Bottomless", "say": "Enemies that fall keep only a quarter of their health.", "set": { "fallHp": 0.25 } },
 		{ "name": "Throat of the World", "say": "Enemies that fall also start again with Drag 4 for 60s.", "set": { "fallOn": { "drag": 4.0 } } }],
 	"Runaway Cart": [
 		{ "name": "Hellbound Express", "say": "Each other enemy in range adds half instead of a third.", "mul": { "perOther": 1.5 } },
@@ -311,7 +311,7 @@ const FORMS := {
 		{ "name": "Dawn of the End", "say": "Shots have a 70% bigger Splash.", "set": { "hit": "bigsplash" } },
 		{ "name": "The Sun That Hates", "say": "Shots inflict Burn 5.", "set": { "on": { "burn": 5.0 } } }],
 	"The World Root": [
-		{ "name": "Mother of Forests", "say": "Your other turrets get all of its growth bonus.", "set": { "share": 1.0 } },
+		{ "name": "Mother of Forests", "say": "Your other turrets get 1.5× its growth bonus.", "set": { "share": 1.5 } },
 		{ "name": "Strangler of Kings", "say": "Shots inflict Thorns 4.", "set": { "on": { "thorns": 4.0 } } }],
 }
 

@@ -36,6 +36,8 @@ var drag := CardDrag.new()
 var _soon := 0.0  ## seconds for which a tap on the wave button still waits for the boss to fall
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
+var summon := Summon.new()  ## the band in which an epic card is summoned
+var warning := BossBand.new()  ## the one that warns of a boss
 var tester := Tester.new()  ## test builds only
 
 
@@ -54,8 +56,8 @@ func _ready() -> void:
 	castle.play = self
 	guide.play = self
 	tester.play = self
-	for n in [field, hud, hand, hero, crier, guide, moves, drag.ghost, sheet, castle, tip, tester]: add_child(n)
-	for n in [field, hud, moves, crier]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for n in [field, hud, hand, hero, crier, guide, moves, drag.ghost, warning, summon, sheet, castle, tip, tester]: add_child(n)
+	for n in [field, hud, moves, crier, summon, warning]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	moves.hud = hud
 	field.boss_fell.connect(hud.sparks.bind(14))
 	hud.field = field
@@ -63,6 +65,9 @@ func _ready() -> void:
 	hand.deck = hud.counter.bind("deck")
 	moves.field = field
 	moves.z_index = 45
+	summon.z_index = 55
+	warning.z_index = 55
+	warning.summon = summon
 	sheet.z_index = 60
 	castle.z_index = 65
 	tip.z_index = 70
@@ -81,6 +86,8 @@ func _ready() -> void:
 	hero.asked.connect(_explain_power)
 	hero.opened.connect(func(): explain_hero(s.heroId))
 	hero.visible = false
+	field.epics.summoned.connect(summon.begin)
+	summon.skipped.connect(field.epics.hurry)
 	resized.connect(_fit)
 	tester.boot()
 	Store.boot()
@@ -188,6 +195,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	hud.s = s
 	hud.d = d
 	moves.start(s)
+	warning.start()
 	guide.clear()
 	var built: Array = (s.slots + s.back).filter(func(on): return on != null).map(func(on): return on.card)
 	Art.forget_turrets((s.hand + s.deck + s.discard + built).map(func(c): return c.name))
@@ -370,7 +378,7 @@ func _ask_most_urgent() -> void:
 
 
 func _can_ask() -> bool:
-	return not covered() and ended.is_empty() and not drag.on()
+	return not covered() and ended.is_empty() and not drag.on() and summon.t < 0.0 and warning.t < 0.0
 
 
 # ---------------- time ----------------
@@ -389,17 +397,20 @@ func _process(real: float) -> void:
 	Foil.tick(real)
 	_curtain()
 	drag.tick(real)
+	summon.tick(real)
+	warning.tick(real, covered())
 	if _soon > 0.0:  # tapped a blink before the boss fell
 		_soon -= real
 		if not covered() and not Lane.boss_alive(s): _call()
 	var slow := drag.on()
 	if slow: _rate = minf(_rate, 1.0)
 	_rate += ((Num.N.bulletTime if slow else float(speed)) - _rate) * minf(1.0, real * (10.0 if slow else 5.0))
+	var pace := warning.pace(_rate * (Summon.SLOW if summon.slows() else 1.0))
 	if discarding and Piles.over_hand(s) == 0.0: discarding = false  # a spoil can take the card that was too many
 	var run := not held()
 	field.running = run
 	if run:
-		_acc = minf(_acc + real * _rate, 0.8)
+		_acc = minf(_acc + real * pace, 0.8)
 		while _acc >= Num.N.tick:
 			Siege.step(s, Num.N.tick)
 			_acc -= Num.N.tick
@@ -410,7 +421,7 @@ func _process(real: float) -> void:
 		if ev.e == "cleared" and field.foes.dying(): _after.append(ev)
 		else: _eat(ev)
 	if s.over and not ended: finish_siege()
-	field.tick(real * _rate if run else 0.0, real)
+	field.tick(real * pace if run else 0.0, real)
 	if _after and not field.foes.dying():
 		for ev in _after: _eat(ev)
 		_after.clear()

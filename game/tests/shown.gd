@@ -129,7 +129,7 @@ func texts() -> void:
 			["Sun Crystal", "+<150>% damage with your Stoke 3× now."],
 			["Loose Screw", "+<45>% damage. Fits turrets and Burst Traps."],
 			["Bellows", "When played: +<9> ◆."],
-			["Inferno", "Spends all your ◆. Aim. Every enemy in range takes <120> damage for each ◆ spent and gets Burn <3>."],
+			["Inferno", "Spends all your ◆. Every enemy takes <120> damage for each ◆ spent and gets Burn <9>."],
 			["Burn Line", "enemies that cross the line get Burn <12>."],
 			["Squall", "Lasts 3 waves. Enemies walk in with Soak <3>."],
 			["Scout's Report", "Draw 2, then discard the cheapest card in your hand."],

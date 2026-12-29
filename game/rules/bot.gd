@@ -71,9 +71,8 @@ static func _bot_target(s: Dictionary, c: Dictionary, kind: String) -> float:
 static func _bot_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("k") == "spell" and (not wants(s, c, fx) or _spell_waits(s, c, fx)):
 		return true
-	if fx.get("devour") and CardPlay.levels(s, -1) < 4.0: return true  # The Warwolf waits for turrets worth taking down
-	if fx.get("mimic") and Lane.forts(s).filter(func(p): return not Fx.is_monument(s, p[0].card.name)).size() < 2: return true
-	return fx.get("crown") and s.slots.filter(func(t): return t != null and not t.equips.is_empty()).size() < 2
+	if fx.get("devour") and Lane.turrets(s).size() < 3: return true  # The Warwolf waits for turrets to take down
+	return fx.get("mimic") and s.trapNames.is_empty()
 
 
 static func _spell_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
@@ -142,7 +141,7 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 		return m != null and (not m.get("stoke") or mode >= 0.0) and (m.get("seek") == null or s.hand.size() <= 6)
 	if fx.get("seek") != null or fx.get("dig") or (fx.get("recall") and fx.get("once")):
 		return s.hand.size() <= 6
-	if fx.get("muster"): return Spells.mustered(s) >= 8.0 and (big or foes.size() >= 8)
+	if fx.get("muster"): return Spells.mustered(s) >= 6.0 and (big or foes.size() >= 6)
 	if fx.get("perGrow"):
 		return J.reduce(s.slots, 0.0, func(a: float, t): return a + (t.get("grow", 0.0) if t != null else 0.0)) >= 8.0
 	return true
@@ -206,7 +205,7 @@ static func pad_score(s: Dictionary, i: float, name: String) -> float:
 		if d <= fx.get("watchReach", Num.N.monReach): near_by += 1.0
 	if Fx.is_wall(name):
 		return guns * 100.0 + pad_cover(s, i, Num.N.rubbleReach).cover
-	if ["moat", "trench", "floodgate", "spikes", "cinderTrap", "caldera", "barrow", "mimic", "zone", "cairn"].any(func(k): return fx.get(k)):
+	if ["moat", "trench", "floodgate", "spikes", "cinderTrap", "caldera", "barrow", "mimic", "zone", "shaft", "cairn"].any(func(k): return fx.get(k)):
 		return guns * 100.0 + pad_cover(s, i, Num.N.moatReach if fx.get("moat") else Num.N.trapReach).cover
 	if fx.get("watchFire") or fx.get("mantlet") or fx.get("lookout"):
 		return near_by

@@ -270,10 +270,10 @@ func turrets() -> void:
 	s.hold = false
 	Frost.spend(s, 20.0)
 	s.aff = 40.0
-	ok("Motherlode: +20%% for 20 spent (%.2f)" % (calc(s, i).shotDmg / was), near(calc(s, i).shotDmg / was, 1.2, 0.05))
+	ok("Motherlode: +40%% for 20 spent (%.2f)" % (calc(s, i).shotDmg / was), near(calc(s, i).shotDmg / was, 1.4, 0.05))
 	aff(s, 5.0)
 	Waves.call_wave(s)
-	ok("and digs 3 each wave", s.spent == 3.0)
+	ok("and spends none itself", s.spent == 0.0)
 	s = bench()
 	i = put_best(s, "Donkey Engine")
 	var a: float = s.aff
@@ -399,9 +399,9 @@ func spells() -> void:
 	s.hand = [Fx.inst(s, "Cold Weld"), Fx.inst(s, "Rockfall"), Fx.inst(s, "Snowball")]
 	ok("Cold Weld can be played", CardPlay.play(s, 0))
 	s = spell("White Silence", {}, 0.0, 5)
-	ok("White Silence: Chill 2", s.enemies.all(func(x): return chill(s, x) == 2.0))
-	s = spell("White Silence", {}, 20.0, 5)
-	ok("or everyone freezes for 5 s", s.enemies.all(func(x): return near(x.iceUntil - s.t, 5.0)) and s.aff <= 5.0)
+	ok("White Silence: everyone freezes for 5 s", s.enemies.all(func(x): return near(x.iceUntil - s.t, 5.0)))
+	s = spell("White Silence", {}, 10.0, 5)
+	ok("or for 10 s, for 10 Affinity", s.enemies.all(func(x): return near(x.iceUntil - s.t, 10.0)) and s.aff <= 5.0)
 	s = bench()
 	s.deck = range(8).map(func(_k): return Fx.inst(s, "Spike Pit"))
 	s.firstSpellW = s.wave
@@ -417,14 +417,14 @@ func spells() -> void:
 
 
 func traps() -> void:
-	for card in ["Ice Sheet", "Frost Pit", "Powder Store", "Toll Gate", "Twin Pump", "Runaway Cart", "Open Shaft"]:
+	for card in ["Ice Sheet", "Frost Pit", "Powder Store", "Toll Gate", "Twin Pump", "Runaway Cart"]:
 		var s := bench()
 		var i := trap(s, card)
 		var l := standing(s, beside(s, i), 6)
 		aff(s, 0.0)
 		run(s, 9.0)
 		var cold: bool = l.any(func(e): return chill(s, e) > 0.0 or e.has("iceUntil"))
-		if card in ["Ice Sheet", "Frost Pit", "Powder Store", "Open Shaft"]: ok(card + " gives Chill", cold)
+		if card in ["Ice Sheet", "Frost Pit", "Powder Store"]: ok(card + " gives Chill", cold)
 		if card in ["Ice Sheet", "Frost Pit", "Toll Gate", "Twin Pump", "Runaway Cart"]: ok(card + " hurts", l.all(func(e): return hurt(e) > 0.0))
 	var s := bench()
 	var i := trap(s, "Loose Scree")
@@ -451,20 +451,6 @@ func traps() -> void:
 		run(s, 9.0)
 		hits.append(hurt(l[0]))
 	ok("Twin Pump: twice as much for 2 (%.2f)" % (hits[1] / hits[0]), hits[1] > hits[0] * 1.8)
-	s = bench()
-	i = trap(s, "Open Shaft")
-	l = standing(s, beside(s, i))
-	Frost.freeze(s, l[0])
-	ok("Open Shaft: back to the top at half health", l[0].y == Num.N.lane and near(l[0].hp / l[0].max, 0.5))
-	run(s, 10.0)
-	l[0].y = beside(s, i)
-	Frost.freeze(s, l[0])
-	ok("but only once", l[0].y < Num.N.lane)
-	s = bench()
-	i = trap(s, "Open Shaft")
-	l = standing(s, beside(s, i), 1, { "boss": "Drownmother" })
-	Frost.freeze(s, l[0])
-	ok("a boss is hurt instead", l[0].y < Num.N.lane and hurt(l[0]) > 0.0)
 
 
 func monuments() -> void:
@@ -486,7 +472,7 @@ func monuments() -> void:
 	var was: float = calc(s, i).shotDmg
 	trap(s, "Strongroom")
 	aff(s, 10.0)
-	ok("Strongroom: +20%% for 10 (%.2f)" % (calc(s, i).shotDmg / was), calc(s, i).shotDmg / was > 1.15)
+	ok("Strongroom: +30%% for 10 (%.2f)" % (calc(s, i).shotDmg / was), near(calc(s, i).shotDmg / was, 1.3))
 	s = bench()
 	trap(s, "Company Store")
 	aff(s, 6.0)

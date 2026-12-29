@@ -122,10 +122,12 @@ static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	if fx.get("moat"):
 		h.on = { "drag": J.rnd((Num.N.moatDrag + f.lvl) * pow_), "soak": J.rnd((Num.N.moatSoak + f.lvl) * pow_) }
 		h.dps = Num.N.moatDps * fp
+	elif fx.get("shaft"):
+		h.dmg = fx.shaft * fp
 	elif fx.get("zone"):
 		h.on = Fx.pow_on(fx.zone.on, pow_)
 		h.dps = fx.zone.get("dps", 0.0) * fp
-		h.dmg = fx.get("powder", fx.get("shaft", 0.0)) * fp
+		h.dmg = fx.get("powder", 0.0) * fp
 	elif fx.get("bank"):
 		h.on = { "drag": J.rnd(2.0 * pow_), "thorns": maxf(1.0, J.rnd(Fx.gm(f.get("grow", 0.0)) * pow_)), "seeded": 1.0 }
 		h.dps = 28.0 * fp
@@ -147,6 +149,7 @@ static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 		h.dmg = fx.spikes * fp
 	elif fx.get("caldera"):
 		h.dmg = fx.caldera * fp
+		h.on = Fx.pow_on(fx.get("on", {}), pow_)
 	elif fx.get("barrow"):
 		h.dps = fx.barrow * fp
 	else:
@@ -208,7 +211,7 @@ static func circle_of(s: Dictionary, name: String) -> float:
 	if own or fx.get("k") != "fort":
 		return own
 	if fx.get("cairnR"): return fx.cairnR * Num.N.rangeUnit
-	if fx.get("barrow") or fx.get("mimic") or fx.get("zone"): return Num.N.trapReach + fx.get("evoReach", 0.0) * Num.N.rangeUnit
+	if ["barrow", "mimic", "zone", "shaft"].any(func(k): return fx.get(k)): return Num.N.trapReach + fx.get("evoReach", 0.0) * Num.N.rangeUnit
 	if Fx.is_wall(name): return Num.N.rubbleReach
 	if Cards.bursts(fx): return Num.N.trapReach
 	if fx.get("lookout"): return look_reach(fx)

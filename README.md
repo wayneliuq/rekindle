@@ -74,6 +74,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `landless.gd` | How the heroes from no realm fight |
 | `omens.gd` | All that an Omen does during a siege |
 | `spoils.gd` | Picks and Relics during a siege |
+| `epic.gd` | What every epic card promises, and the blow each one lands with |
 | `coming.gd` | What is going to happen by itself, and when: for the row over the castle wall |
 | `imbue.gd` | Relics fused and cards imbued for skipped waves |
 
@@ -106,6 +107,13 @@ Names in the code stay as they are, because saves hold them.
 ### Changing a picture
 
 Change its entry in its realm's `game/art/realm1/manifest.json` (or `realm2` to `realm4`): file, columns and rows, frames, the point where it touches the ground, and its size. No code changes.
+
+The band in which an epic card is summoned has a black shape before a moving sky. `tools/make_summons.py` draws the shapes into
+`game/art/summon/`. To show a painting in place of the sky, save a square picture there as `<card>-sky.webp`: no code changes.
+
+The band that warns of a boss has a face that shines in the dark: `tools/make_bosses.py` draws them into the same folder as
+`boss-<name>.webp`. What a boss can do, in a few words, is `signs` in `game/data/foes.json`;
+the band stays for as long as those words need to be read.
 
 ## Testing
 
