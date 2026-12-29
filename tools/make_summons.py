@@ -1,8 +1,8 @@
-"""Draws the black shapes of the full-screen moment in which an epic card is summoned: game/art/summon/<card>.webp.
+"""Draws the black shapes of the band in which an epic card is summoned: game/art/summon/<card>.webp.
 
     python3 tools/make_summons.py [cards]
 
-One function for each card, below. A picture is as wide as the screen; x goes from 0 to 1 and y from 0 to 1.25. Its alpha is the shape,
+One function for each card, below. A picture is about as wide as the screen; x goes from 0 to 1 and y from 0 to 1.25. Its alpha is the shape,
 and where its colour is white the sky's light shines through (eyes, cracks). game/play/summon.gdshader puts a moving sky behind it."""
 import math, random, sys
 from pathlib import Path
@@ -22,9 +22,11 @@ class Shape:
         self.r = random.Random(name)
         self.body, self.light = (Image.new("L", (SIZE, H * OVER), 0) for _ in "ab")
         self.b, self.g = ImageDraw.Draw(self.body), ImageDraw.Draw(self.light)
+        self.to = (0.0, 0.0, 1.0)  # what is drawn is moved there, and so much larger
 
     def poly(self, pts, v=255, pen=None):
-        (pen or self.b).polygon([(x * SIZE, y * SIZE) for x, y in pts], fill=v)
+        ox, oy, k = self.to
+        (pen or self.b).polygon([((ox + x * k) * SIZE, (oy + y * k) * SIZE) for x, y in pts], fill=v)
 
     def curve(self, pts, v=255, rough=0.0, pen=None, closed=True):
         self.poly(self.rough(smooth(pts, closed), rough), v, pen)
@@ -61,6 +63,8 @@ class Shape:
         for (x, y), w in ((pts[0], w0), (pts[-1], w1)): self.dot(x, y, w / 2, v, pen)
 
     def dot(self, x, y, r, v=255, pen=None, tall=1.0):
+        ox, oy, k = self.to
+        x, y, r = ox + x * k, oy + y * k, r * k
         (pen or self.b).ellipse([(x - r) * SIZE, (y - r * tall) * SIZE, (x + r) * SIZE, (y + r * tall) * SIZE], fill=v)
 
     def ring(self, x, y, r, w, tall=1.0, v=255):

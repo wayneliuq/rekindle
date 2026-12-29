@@ -8,7 +8,7 @@ static func facts(s: Dictionary, at: float) -> Dictionary:
 	if at < 0.0: return { "name": "Elite", "tag": "An ordinary enemy, only bigger", "trait": "No tricks.", "words": [], "boss": false, "realm": false,
 		"hp": Num.N.eliteHp, "lives": Num.N.leakElite }
 	var b := Lane.boss_at(s.realm, at)
-	var foe: Dictionary = J.find(Deeds.FOES, func(f): return f.boss and b.name.begins_with(f.name) and (f.name == b.name or f.name == "Coulter"))
+	var foe := Words.boss(b.name)
 	return { "name": b.name, "tag": foe.tag, "trait": foe.trait, "words": ["Swift", "Armoured", "Roped", "Thorns"].filter(func(w): return w in foe.trait),
 		"boss": true, "realm": Lane.REALM_BOSS.has(b.name), "hp": b.hp * Num.N.bossHp * b.get("n", 1.0),
 		"lives": Num.N.leakRealmBoss if Lane.REALM_BOSS.has(b.name) else Num.N.leakBoss }

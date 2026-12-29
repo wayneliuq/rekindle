@@ -1,25 +1,29 @@
 shader_type canvas_item;
 render_mode unshaded;
-// The full-screen moment in which an epic card is summoned. Behind is one of eight skies, in front of that a black shape against its
-// light (`shape`, one for each card). It opens out of the place the card was played on, and closes into it again.
-// p is measured in screen widths from the middle of the screen, down is positive.
+// The band across the battle in which an epic card is summoned. In it is one of eight skies, in front of that a black shape against
+// its light (`shape`, one for each card), which may reach out over the band's upper edge. Around it the battle is a little darker.
+// p is measured in screen widths from the middle of the screen, down is positive; q is a place in the picture, measured the same way.
 
 uniform int sky = 0;  // the order of Summon.SKIES
 uniform float t = 0.0;  // seconds since it began
 uniform float open = 1.0;  // how far it has opened, 0 to 1
+uniform float drawn = 1.0;  // how much of its line of light has run across the screen before that
 uniform float tall = 2.17;  // the screen's height for its width
-uniform vec2 from = vec2(0.0);  // where it opens
+uniform float middle = 0.0;  // how high the band's middle is
+uniform float half_ = 0.33;  // half its height
+uniform float slant = 0.1;  // how much it climbs to the right
+uniform float dim = 0.5;  // how dark the battle gets around it
+uniform float height = -0.3;  // what is in its middle, as a height in the picture,
+uniform float large = 0.85;  // and how large the picture is
+uniform float out_ = 0.0;  // how far the shape may reach out above
 uniform vec4 low : source_color;  // the sky's darkest colour,
 uniform vec4 mid : source_color;  // its own colour
 uniform vec4 lit : source_color;  // and its light
 uniform sampler2D shape : filter_linear_mipmap, repeat_disable;  // alpha: the black shape
 uniform sampler2D painted : source_color, filter_linear_mipmap, repeat_disable;  // a painting to use instead of the sky
 uniform bool has_painting = false;
-uniform bool quick = false;  // only a strip across the screen,
-uniform vec2 band = vec2(0.0);  // whose middle is so high and which is half so tall
-uniform bool roof = false;  // rock overhead goes on above the picture
 uniform float rise = 0.0;  // how much the shape comes up from below while it shows
-uniform vec2 sun = vec2(0.0, -0.25);  // where the light is
+uniform vec2 sun = vec2(0.0, -0.25);  // where the light is in the picture
 
 float h(vec2 q) {
 	q = fract(q * vec2(123.34, 456.21));
@@ -197,52 +201,65 @@ vec3 night(vec2 p) {
 	return c;
 }
 
+vec3 heaven(vec2 q) {
+	if (has_painting) return texture(painted, vec2(q.x, q.y - height) * 0.92 + 0.5).rgb;
+	if (sky == 0) return deep(q);
+	if (sky == 1) return blaze(q);
+	if (sky == 2) return storm(q);
+	if (sky == 3) return fire(q);
+	if (sky == 4) return wood(q);
+	if (sky == 5) return frost(q);
+	if (sky == 6) return forge(q);
+	return night(q);
+}
+
+vec4 form(vec2 q, float blur) {
+	vec2 u = clamp(q / vec2(1.0, 1.25) + vec2(0.5, 0.62), vec2(0.004), vec2(0.996));  // it goes on as it ends
+	return textureLod(shape, u, blur) * step(0.0, q.y + 0.775);
+}
+
 void fragment() {
 	vec2 p = (UV - 0.5) * vec2(1.0, tall);
-	vec2 shown = p - vec2(0.0, 0.08);
-	vec2 zoomed = shown * (1.06 - 0.07 * t);  // the whole picture comes nearer
-	vec3 c;
-	if (has_painting) c = texture(painted, (zoomed / vec2(1.0, tall)) * 0.94 + 0.5).rgb;
-	else if (sky == 0) c = deep(zoomed);
-	else if (sky == 1) c = blaze(zoomed);
-	else if (sky == 2) c = storm(zoomed);
-	else if (sky == 3) c = fire(zoomed);
-	else if (sky == 4) c = wood(zoomed);
-	else if (sky == 5) c = frost(zoomed);
-	else if (sky == 6) c = forge(zoomed);
-	else c = night(zoomed);
-	// the black shape, with the sky's light on its edges and some of its air before its foot
-	vec2 at = shown * (0.99 - 0.05 * t) + vec2(0.0, -rise);
-	vec2 u = at / vec2(1.0, 1.25) + vec2(0.5, 0.62);
-	u.y = min(u.y, 0.995);  // the ground goes on below
-	if (roof) u.y = max(u.y, 0.005);
-	float inside = step(0.0, u.x) * step(u.x, 1.0) * step(0.0, u.y);
-	vec4 its = texture(shape, u);
-	float body = its.a * inside;
+	float y = p.y - middle + p.x * slant;  // from the band's middle
+	vec2 q = vec2(p.x, p.y - middle) / large * (1.0 - 0.03 * t) + vec2(0.0, height);
+	float torn = 0.016 * (n2(vec2(p.x * 11.0, t * 1.5 + 7.0 * step(0.0, y))) - 0.5) + 0.008 * (n2(vec2(p.x * 60.0, 3.0 * step(0.0, y))) - 0.5);
+	float off = abs(y) - half_ * open + torn * open;  // below 0 is in the band
+
+	// the battle around it
+	vec4 around = vec4(low.rgb * 0.35, dim * open * (0.75 + 0.25 * smoothstep(0.5, 0.0, off)));
+
+	// the picture in it
+	vec2 at = q + vec2(0.0, -rise);
+	vec4 its = form(at, 0.0);
 	vec2 to_light = normalize(sun - at + 0.0001);
-	float behind = textureLod(shape, u + to_light * 0.012, 2.0).a * inside;
-	float rim = clamp(body - behind, 0.0, 1.0);
-	float air = fbm(p * vec2(2.2, 4.0) + vec2(t * 0.5, 0.0));
-	vec3 dark = low.rgb * 0.20 + mid.rgb * 0.10 * smoothstep(0.1, 0.9, at.y + air * 0.5);
-	c = mix(c, dark, body);
-	c += lit.rgb * rim * 1.25;
-	c = mix(c, mix(lit.rgb, vec3(1.0), 0.35) * (1.0 + 0.25 * sin(t * 9.0)), body * its.r * smoothstep(0.25, 0.6, t));
-	c = mix(c, mix(low.rgb, mid.rgb, 0.45), smoothstep(0.15, 0.85, p.y) * air * 0.75);
-	if (quick) {
-		float off = abs(p.y - band.x + p.x * 0.10 + 0.012 * n2(vec2(p.x * 14.0, t * 9.0))) - band.y * open;
-		c *= 1.0 - 0.55 * smoothstep(-0.02, 0.2, p.y - band.x);
-		c += (lit.rgb + 0.2) * exp(-abs(off) * 70.0) * 1.2;
-		COLOR = vec4(c, smoothstep(0.004, -0.004, off) * step(0.001, open) * COLOR.a);
-	} else {
-	// words are read on its lower part
-	c *= 1.0 - 0.5 * smoothstep(0.18, 0.62, p.y);
-	c *= 1.0 - 0.45 * pow(length(p / vec2(0.95, tall * 0.62)), 3.0);
-	// it opens and closes as a ragged hole with a burning edge
-	vec2 v = p - from;
-	float ragged = 0.16 * (n2(normalize(v + 0.0001) * 4.0 + t * 2.0) - 0.5) + 0.07 * (n2(p * 22.0) - 0.5);
-	float gap = open * (tall + 0.9) - length(v) - ragged * smoothstep(0.0, 0.2, open);
-	float edge = exp(-abs(gap) * 16.0) * step(open, 0.999);
-	c += (lit.rgb + 0.25) * edge * 1.6;
-	COLOR = vec4(c, clamp(smoothstep(-0.02, 0.01, gap) + edge * 0.9, 0.0, 1.0) * step(0.001, open) * COLOR.a);
+	float rim = clamp(its.a - form(at + to_light * 0.012, 2.0).a, 0.0, 1.0);
+	vec3 dark = low.rgb * 0.20;
+	vec3 shine = mix(lit.rgb, vec3(1.0), 0.35) * (1.0 + 0.25 * sin(t * 9.0));
+	float in_band = smoothstep(0.004, -0.004, off);
+	float over = 0.0;
+	vec3 c = vec3(0.0);
+	if (off < 0.01) {
+		c = heaven(q * (1.03 - 0.05 * t));
+		c = mix(c, dark, its.a) + lit.rgb * rim * 1.25;
+		c = mix(c, shine, its.a * its.r * smoothstep(0.25, 0.6, t));
+		c = mix(c, low.rgb * 0.5, 0.80 * smoothstep(half_ * 0.05, half_ * 0.75, y));  // words are read on its lower part
+		c *= 1.0 - 0.35 * smoothstep(0.30, 0.55, abs(p.x));
+	} else if (y < 0.0 && off < out_) {  // the shape reaches out of it
+		over = its.a * smoothstep(out_, out_ * 0.6, off) * smoothstep(0.7, 1.0, open);
+		c = mix(dark, shine, its.r) + lit.rgb * rim * 1.1;
 	}
+	float a = max(in_band, over);
+
+	// its edges burn, and a fine line runs beside them
+	float glow = exp(-abs(off) * 90.0) + 0.28 * exp(-max(off, 0.0) * 16.0) * (1.0 - in_band);
+	float fine = smoothstep(0.0022, 0.0008, abs(off + 0.020)) * 0.55 * smoothstep(0.6, 1.0, open);
+	glow *= step(p.x, -0.5 + drawn * 1.02);
+	glow *= 1.0 - over;
+	vec3 hot = lit.rgb + 0.25;
+	vec4 all = vec4(mix(around.rgb, c, a), mix(around.a, 1.0, a));
+	all.rgb = mix(all.rgb, lit.rgb, fine * (1.0 - its.a * 0.4));
+	float g = clamp(glow, 0.0, 1.0) * step(0.001, drawn);
+	all.rgb = mix(all.rgb, hot, g);
+	all.a = max(all.a, g);
+	COLOR = vec4(all.rgb, all.a * COLOR.a);
 }

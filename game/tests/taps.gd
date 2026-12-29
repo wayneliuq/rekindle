@@ -129,8 +129,9 @@ func skip() -> void:
 	play.s.sp.picks.clear()
 	var to: float = play.s.aheadTo
 	await seconds(0.4)
-	ok("a castle may skip (Danger %d)" % to, to >= 35.0 and button("Danger %d" % to, play.sheet) != null)
-	await press("Danger %d" % to, play.sheet)
+	var from := "From %s" % Flow.clock(HeadStart.secs(play.s, to))
+	ok("a castle may skip (%s)" % from, to >= 35.0 and button(from, play.sheet) != null)
+	await press(from, play.sheet)
 	await seconds(0.4)
 	var s: Dictionary = play.s
 	var w := Imbue.waiting(s)

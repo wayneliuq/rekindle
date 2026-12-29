@@ -46,7 +46,8 @@ var pad := PadCard.new()  ## the next pad, beside the hand
 var dusk := TextureRect.new()  ## what the slow moment lays over the edges of the map
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
-var summon := Summon.new()  ## the full-screen moment of an epic card
+var summon := Summon.new()  ## the band in which an epic card is summoned
+var warning := BossBand.new()  ## the one that warns of a boss
 var tester := Tester.new()  ## test builds only
 
 
@@ -66,8 +67,8 @@ func _ready() -> void:
 	castle.play = self
 	guide.play = self
 	tester.play = self
-	for n in [field, dusk, hud, pad, hand, hero, crier, guide, moves, drag.ghost, summon, sheet, castle, tip, tester]: add_child(n)
-	for n in [field, hud, moves, crier, summon]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for n in [field, dusk, hud, pad, hand, hero, crier, guide, moves, drag.ghost, warning, summon, sheet, castle, tip, tester]: add_child(n)
+	for n in [field, hud, moves, crier, summon, warning]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_make_dusk()
 	moves.hud = hud
 	field.boss_fell.connect(hud.sparks.bind(14))
@@ -77,6 +78,8 @@ func _ready() -> void:
 	moves.field = field
 	moves.z_index = 45
 	summon.z_index = 55
+	warning.z_index = 55
+	warning.summon = summon
 	sheet.z_index = 60
 	castle.z_index = 65
 	tip.z_index = 70
@@ -209,6 +212,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	hud.s = s
 	hud.d = d
 	moves.start(s)
+	warning.start()
 	guide.clear()
 	var built: Array = (s.slots + s.back).filter(func(on): return on != null).map(func(on): return on.card)
 	Art.forget_turrets((s.hand + s.deck + s.discard + built).map(func(c): return c.name))
@@ -398,7 +402,7 @@ func _ask_most_urgent() -> void:
 
 
 func _can_ask() -> bool:
-	return not covered() and ended.is_empty() and not dragging()
+	return not covered() and ended.is_empty() and not dragging() and summon.t < 0.0 and warning.t < 0.0
 
 
 # ---------------- time ----------------
@@ -434,7 +438,7 @@ func _make_dusk() -> void:
 func _eat(ev: Dictionary) -> void:
 	match ev.e:
 		"drew":
-			if not summon.slows():  # else it goes to the hand by the short way, or nobody would see it
+			if not summon.slows() and not warning.slows():  # else it goes to the hand by the short way, or nobody would see it
 				_moment = MOMENT / maxf(1.0, sqrt(speed))
 				moves.show_draw(ev.uid, _moment)
 			_hud_t = 1.0
@@ -451,11 +455,12 @@ func _process(real: float) -> void:
 	_curtain()
 	drag.tick(real)
 	summon.tick(real)
+	warning.tick(real, covered())
 	var slows := slow()
 	if not held(): _moment = maxf(0.0, _moment - real)
 	if slows: _rate = minf(_rate, 1.0)
 	_rate += ((minf(SLOW, speed) if slows else speed) - _rate) * minf(1.0, real * (14.0 if slows else 5.0))
-	var pace := _rate * (Summon.SLOW if summon.slows() else 1.0)
+	var pace := _rate * (Summon.SLOW if summon.slows() or warning.slows() else 1.0)
 	dusk.modulate.a = move_toward(dusk.modulate.a, 1.0 if slows else 0.0, real * 4.0)
 	var run := not held()
 	field.running = run

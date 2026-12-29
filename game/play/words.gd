@@ -234,6 +234,11 @@ static func type_line(s: Dictionary, name: String) -> String:
 	return ("Epic " if c.get("epic") else "") + element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
 
 
+## What the game tells of a boss, by its name in Lane.BOSSES: "name", "tag", "trait" and "signs", which are its powers in a few words.
+static func boss(name: String) -> Dictionary:
+	return J.find(Deeds.FOES, func(f): return f.boss and (f.id == name or name.begins_with(f.id + " the ")))
+
+
 ## The rarity as a player reads it. The packs count an epic card as a Rare.
 static func rarity(name: String) -> String:
 	return "Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity
