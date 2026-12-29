@@ -1,7 +1,7 @@
 class_name Fx
 ## What a card is and does in this siege: its numbers after rank and research, and the bonuses that many places ask for.
 
-const REALM_LEN := 50.0
+const REALM_LEN := 80.0
 
 ## See is_low() and is_wall(). Evo.boot() adds the evolved ones to both.
 static var LOW := J.set_of(["Ballista", "Leviathan Ballista", "Trebuchet", "Catapult", "Scorchbolt", "Siege Mortar", "Glass Obelisk",

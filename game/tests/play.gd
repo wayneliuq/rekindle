@@ -2,7 +2,7 @@ extends "res://tests/kit.gd"
 ## Plays every realm from Danger 1 past the last boss: no siege gets stuck, and every ten Danger a save loads back to the same values.
 ## The fortress is kept at full health, so this says nothing about difficulty. With a number after --, only that realm.
 
-const LAST := 61.0
+const LAST := 91.0
 const TOO_LONG := 60000  ## steps; a normal run takes about 30,000
 
 var counted := {}  ## what the Ledger counted in any realm
