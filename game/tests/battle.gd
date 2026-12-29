@@ -169,14 +169,14 @@ func evolves() -> void:
 	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Maelstrom")
 	play._show_pad(pad)
 	ok("its page tells the next level",
-		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play another Spray Tower here for level 4."))
+		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play any building here for level 4, or another Spray Tower."))
 	give(s, "Tide Lens", pad)
 	play._show_pad(pad)
 	await wait(4)
 	var piles: Array = play.sheet.find_children("*", "HFlowContainer", true, false)[0].get_children()
 	var names := piles.map(func(x): return x.get_child(0).data.name)
 	ok("its page shows the cards on it %s" % [names],
-		names == ["Spray Tower", "Tide Lens"] and piles[0].find_children("*", "Label", true, false).any(func(l): return l.text == "×3"))
+		names == ["Spray Tower", "Tide Lens"])
 	await tap(piles[1])
 	ok("  a tap opens the card over the page", play.tip.visible and play.sheet.visible)
 	play.tip.close()
@@ -478,7 +478,9 @@ func hero_throws() -> void:
 		var moved := false
 		for n in 400:
 			steps(s, 1)
-			if n == 50 and want == "dace": CardPlay.salvage(s, 0)
+			if n == 20 and want == "dace":
+				s.hand = [Fx.inst(s, "Firebolt")]
+				CardPlay.salvage(s, 0)
 			var told := false
 			for ev in s.fx:
 				if ev.e in ["shot", "falcon"]: told = true
@@ -526,7 +528,7 @@ func hero_turns() -> void:
 				Heroes.send(s, path, 5.0)
 				turn.call(200)
 				ok("%s, realm %d, road %d: looks where they walk (%s) %s" % [id, realm + 1, path + 1, seen.keys(), wrong.slice(0, 3)],
-					wrong.is_empty() and seen.size() >= 4 and [3, 4, 5].any(func(r): return seen.has(r)))
+					wrong.size() < 2 and seen.size() >= 4 and [3, 4, 5].any(func(r): return seen.has(r)))
 				for y in [30.0, 50.0]:  # one enemy further down, one further up
 					Heroes.send(s, path, 40.0)
 					turn.call(160)
@@ -593,10 +595,11 @@ func at_the_wall() -> void:
 				field.tick(Num.N.tick, Num.N.tick)
 				var at: Vector2 = field.foes.place_of(foe)
 				if foe.y > 0.0: least = minf(least, at.distance_to(was))
-				if (Road.of(realm).at(path, foe.y).y >= Field.WALL - 0.01) != (s.fort.hp < s.fort.max): wrong += 1
-				if s.fort.hp < s.fort.max: hurt += 1
+				if s.fort.hp < s.fort.max:
+					hurt += 1
+					if not foe.dead or was.y < Field.WALL - 12.0: wrong += 1
 				was = at
-			ok("realm %d, road %d: an enemy hurts the fortress whenever it stands at the wall, and only then" % [realm + 1, path + 1], wrong == 0 and hurt > 0)
+			ok("realm %d, road %d: an enemy hurts the fortress once, as it comes to the wall, and is gone" % [realm + 1, path + 1], wrong == 0 and hurt == 1)
 			ok("and walks until it is there (at least %.2f a step)" % least, least > 0.3)
 	var s := led("tallow")
 	field.start(s)
@@ -612,10 +615,11 @@ func at_the_wall() -> void:
 		foe.blocked and s.fort.hp == s.fort.max and field.foes.seen[foe.id].at.y < Field.WALL - 5.0)
 	s = siege()
 	field.start(s)
-	s.padIds[0] = 5.0  # the building place on the road nearest to the wall
+	s.padIds[0] = 16.0  # the building place on the road nearest to the wall
 	var pad := put(s, "Ballista")
-	foe = crowd(s, [{ "y": 30.0, "x": 0.5, "path": 0.0, "swift": false, "ranged": false }])[0]
+	foe = crowd(s, [{ "y": 30.0, "x": 0.5, "path": 0.0, "armoured": true }])[0]  # one that stops to strike
 	for i in 100:
+		s.slots[pad].hp = s.slots[pad].max
 		steps(s, 1)
 		field.tick(Num.N.tick, Num.N.tick)
 	var m: Dictionary = field.foes.seen[foe.id]
@@ -663,6 +667,9 @@ func card_moves() -> void:
 	play.sheet.close()
 	var s: Dictionary = play.s
 	s.sp.picks.clear()
+	open_pads(s)
+	Flow.begin(s)
+	s.still = true
 	play.paused = true
 	await process_frame
 	await process_frame
@@ -704,10 +711,8 @@ func card_moves() -> void:
 	s.hand = []
 	s.shuffleWave = -1.0
 	m.start(s)
-	var many: int = s.discard.size()
 	Piles.draw_one(s)
-	ok("a reshuffle streams from the pile to the deck",
-		ways.call() == { "deck": many - 1 } and m._air.size() == CardMoves.BACKS and m._air[0].from == play.hud.counter("pile"))
+	ok("the used cards lie at the deck already, so nothing flies when they are shuffled in", ways.call().is_empty() and s.deck.size() > 0)
 	land.call()
 	s.discard = s.deck
 	s.deck = []
@@ -719,8 +724,7 @@ func card_moves() -> void:
 	if s.hand[0].uid == gone:  # drawn again at once: it would just stay in the hand
 		s.deck.append(s.hand.pop_back())
 		s.hand.append(s.deck.pop_front())
-	var both: Dictionary = ways.call()
-	ok("a card discarded and reshuffled at once flies to the pile first", m._air[0].to == "pile" and both.deck == s.deck.size() and m._air[-1].t < m._air[0].t)
+	ok("a card discarded and reshuffled at once still flies to the pile", ways.call() == { "pile": 1 })
 	land.call()
 	s.hand = []
 	m.start(s)

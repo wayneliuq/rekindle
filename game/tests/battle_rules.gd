@@ -59,13 +59,13 @@ func ranged() -> void:
 	# a turret that never falls and never hits back must not hold a wave forever
 	var t0: float = s.t
 	e.atk = 0.0
-	while e.y > Num.N.rangedWallY and s.t - t0 < 400.0:
+	while not e.dead and s.t - t0 < 400.0:
 		s.slots[at].hp = 1e9
 		s.slots[at].cd = 1e9
 		Siege.step(s)
 		s.fx.clear()
 		if s.slots[at] == null: break
-	ok("and it still comes on when nothing hits it (%d s)" % (s.t - t0), e.y <= Num.N.rangedWallY)
+	ok("and it still comes on when nothing hits it (%d s)" % (s.t - t0), e.dead)
 
 
 func lobs() -> void:
@@ -94,11 +94,7 @@ func spoils() -> void:
 	var e := crowd(s, [{ "y": 60.0, "carry": true, "hp": 1.0 }, { "y": 90.0 }])
 	Hurt.damage(s, e[0], 100.0, 1.0)
 	Siege.step(s)
-	ok("a spoil waits while its wave lives", e[0].dead and s.sp.picks.is_empty())
-	e[1].hp = 1.0
-	Hurt.damage(s, e[1], 100.0, 1.0)
-	Siege.step(s)
-	ok("and opens when the wave is cleared", s.sp.picks.size() == 1)
+	ok("a spoil opens at once, whoever else is on the road", e[0].dead and not e[1].dead and s.sp.picks.size() == 1)
 
 
 func remove() -> void:
@@ -156,9 +152,9 @@ func study() -> void:
 	s.mana = 0.0
 	Pads.place(s, Pads.open(s)[0])
 	Siege.study(s, {}, {}, {}, {})
-	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.pads.free == 0.0)
+	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.pads.free == before.pads.free - 1.0)
 	Siege.study(s, sk, rs, {}, {})
-	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.pads.free == 0.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.pads.free == fresh.pads.free - 1.0 and s.slots.filter(func(t): return t != null).size() == 2)
 	ok("a siege saved in between keeps it", J.json(SiegeSave.read(SiegeSave.write(s)).eff) == J.json(s.eff))
 
 
@@ -191,7 +187,7 @@ func ahead() -> void:
 	for i in 20: paid += HeadStart.pay_ahead(s).xp
 	ok("new Danger pays for what was skipped, once", paid > 0.0 and HeadStart.pay_ahead(s).xp == 0.0)
 	d = Dynasty.new_dynasty()
-	s = siege({ "spoils": played() })
+	s = ready({ "spoils": played() })
 	ok("a castle that never fought pays no Shards", Dynasty.end_siege(d, s, 5.0).shards == 0.0)
 
 
@@ -212,17 +208,17 @@ func heroes() -> void:
 				off = maxf(off, RealmMap.gap(s.hero, Heroes.point(s, Heroes.way(s), Heroes.at(s)), 60.0))
 				top = maxf(top, Heroes.at(s))
 			ok("%s, realm %d: walks up the road (to %d), never off it or in jumps" % [id, realm + 1, top],
-				off < 0.1 and jump < 3.0 and (top > 15.0 or id == "wren") and top <= Heroes.LIMIT + Heroes.STEP)
+				off < 0.1 and jump < 3.0 and (top >= 15.0 or id == "wren") and top <= Heroes.LIMIT + Heroes.STEP)
 			var last: float = RealmMap.map_of(realm).paths.size() - 1.0
 			Heroes.send(s, last, 33.0)
 			var to: float = s.hero.order.at
-			steps(s, 200)
+			steps(s, 400)
 			ok("%s, realm %d: goes where they are sent and stays" % [id, realm + 1], Heroes.way(s) == last and is_equal_approx(Heroes.at(s), to))
 			Heroes.roam(s)
 			s.enemies.clear()
 			steps(s, 200)
 			var home := is_equal_approx(Heroes.at(s), Heroes.POST[id])
-			if id == "nye": home = absf(Heroes.at(s) - s.hero.hedge.at) < 5.0
+			if id == "nye": home = s.hero.get("hedge") == null or absf(Heroes.at(s) - s.hero.hedge.at) < 5.0
 			elif id in ["garrow", "odile"]: home = Heroes.at(s) > 15.0
 			ok("%s, realm %d: at their place between waves" % [id, realm + 1], home)
 	var s := led("tallow", 0.0, 1)
@@ -328,7 +324,7 @@ func bought_heroes() -> void:
 	for r in [3, 4]:
 		s = led("garrow", 0.0, r)
 		foe = crowd(s, [{ "y": 30.0, "x": 0.5 }])[0]
-		for i in 3: HeroFights.lay(s, 0.0, 30.0 + i * 4.0)
+		for i in 3: HeroFights.lay(s, 0.0, 30.0 + i * 5.0)
 		steps(s, 1)
 		ok("rank %d: charges go off %s" % [r, "together" if r == 4 else "one at a time"], HeroFights.charges(s).size() == (0 if r == 4 else 2))
 	s = led("garrow")
@@ -485,7 +481,7 @@ func later_heroes() -> void:
 	ok("Linnet's flask carries Burn after a Fire card, and what came before", Landless.in_flask(s).get("burn") == 2.0 and Landless.in_flask(s).size() == 2)
 	s.slots[pad].hp = s.slots[pad].max * 0.5
 	var hurt: float = s.slots[pad].hp
-	steps(s, 200)
+	steps(s, 100)
 	ok("flasks give the status and heal a turret", Hurt.stacks(s, foes[0], "burn") > 0.0 and s.slots[pad].hp > hurt and s.hero.done > 0.0)
 	s = led("linnet")
 	put(s, "Archer Loft")
@@ -511,7 +507,7 @@ func later_heroes() -> void:
 	var plain: float = Turrets.tower_calc(s, pad).rate
 	s.slots[pad].cd = 9.0
 	s.hand = []
-	call_wave(s)
+	while not Waves.surge(s.band): call_wave(s)
 	ok("a surge: turrets 8% faster, and they attack at once",
 		is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.08) and s.slots[pad].cd <= 0.0 and s.hero.done == 1.0)
 	for i in 9: Landless.called(s, true, false)

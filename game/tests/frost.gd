@@ -38,8 +38,8 @@ func ice() -> void:
 	ok("4 Chill: hits 40%% weaker (%.0f)" % Frost.might(s, e), near(Frost.might(s, e), 60.0) and not Frost.frozen(s, e))
 	Hurt.apply(s, e, "chill", 1.0, 2.0, 99.0)
 	ok("5 Chill freeze, and the Chill is used up", Frost.frozen(s, e) and chill(s, e) == 0.0)
-	run(s, 2.9)
-	ok("frozen for 3 s", Frost.frozen(s, e))
+	run(s, 4.9)
+	ok("frozen for 5 s", Frost.frozen(s, e))
 	run(s, 0.2)
 	ok("and no longer", not Frost.frozen(s, e))
 	Hurt.apply(s, e, "chill", 9.0, 3.0, 99.0)
@@ -60,7 +60,7 @@ func ice() -> void:
 	s = bench()
 	e = standing(s, 60.0, 1, { "boss": "Drownmother" })[0]
 	Hurt.apply(s, e, "chill", 5.0, 1.0, 99.0)
-	run(s, 1.6)
+	run(s, 2.6)
 	ok("a boss half as long", not Frost.frozen(s, e) and e.get("iceUntil", 0.0) > 0.0)
 
 
@@ -169,39 +169,32 @@ func perk() -> void:
 	ok("Linnet's flask holds Chill after a card of ice", Landless.in_flask(s).has("chill"))
 
 
-## Ice saves the damage its enemy takes, and hits everyone around with twice that when it goes.
+## Ice saves the damage its enemy takes. When it cracks, that enemy takes as much once more, and nobody else does.
 func breaking() -> void:
 	var s := bench()
-	var l := standing(s, 60.0, 3)
-	l[2].stay = 95.0
-	l[2].y = 95.0
+	var l := standing(s, 60.0, 2)
 	Frost.freeze(s, l[0])
 	Hurt.damage(s, l[0], 500.0)
-	ok("ice holds what it takes", l[0].iceHeld == 500.0 and hurt(l[1]) == 0.0)
-	run(s, 3.2)
-	ok("and gives double when it melts (%.0f)" % hurt(l[1]), near(hurt(l[1]), 1000.0) and chill(s, l[1]) == 2.0)
-	ok("not to one far away, nor to itself", hurt(l[2]) == 0.0 and hurt(l[0]) == 500.0)
+	ok("ice holds what its enemy takes", l[0].iceHeld == 500.0 and hurt(l[0]) == 500.0)
+	run(s, 5.2)
+	ok("and the enemy takes as much again when it cracks (%.0f)" % hurt(l[0]), near(hurt(l[0]), 1000.0))
+	ok("nobody beside it does", hurt(l[1]) == 0.0 and chill(s, l[1]) == 0.0)
 	run(s, 1.0)
-	ok("once", near(hurt(l[1]), 1000.0))
+	ok("once", near(hurt(l[0]), 1000.0))
 	Hurt.damage(s, l[0], 500.0)
-	ok("without ice nothing is held", l[0].get("iceHeld") == null)
-	s = bench()
-	l = standing(s, 60.0, 2)
-	l[0].hp = 300.0
-	Frost.freeze(s, l[0])
-	Hurt.damage(s, l[0], 9999.0)
-	ok("dying in the ice: double the health it had left (%.0f)" % hurt(l[1]), l[0].dead and near(hurt(l[1]), 600.0))
+	ok("without ice nothing is held", l[0].get("iceHeld") == null and near(hurt(l[0]), 1500.0))
 	s = bench()
 	l = standing(s, 60.0, 2)
 	Frost.freeze(s, l[0])
 	Hurt.damage(s, l[0], 100.0)
 	Hurt.apply(s, l[0], "burn", 1.0, 1.0)
-	ok("Burn breaks it at once", near(hurt(l[1]), 200.0, 0.1))
+	ok("Burn cracks it at once", near(hurt(l[0]), 200.0, 0.1))
 	s = bench()
-	l = standing(s, 60.0, 12, { "hp": 100.0, "max": 100.0 })
-	for e in l: Frost.freeze(s, e, 3.0, true)
-	Hurt.damage(s, l[0], 200.0)
-	ok("one breaks the next, and it ends", l.all(func(e): return e.dead))
+	l = standing(s, 60.0, 2, { "hp": 100.0, "max": 100.0 })
+	Frost.freeze(s, l[0])
+	Hurt.damage(s, l[0], 60.0)
+	run(s, 5.2)
+	ok("the crack can kill", l[0].dead and not l[1].dead)
 
 
 func calc(s: Dictionary, i: int) -> Dictionary: return Turrets.tower_calc(s, i)
@@ -239,7 +232,7 @@ func turrets() -> void:
 	s = bench()
 	aff(s, 6.0)
 	i = put_best(s, "Winding Engine")
-	var e := walking(s, 40.0)
+	var e := walking(s, 90.0)
 	aff(s, 6.0)
 	var y: float = e[0].y
 	run(s, 0.1)
@@ -389,7 +382,7 @@ func spells() -> void:
 	give(s, "Long Winter")
 	var e: Dictionary = standing(s, 60.0)[0]
 	Frost.freeze(s, e)
-	ok("Long Winter: 2 s longer", near(e.iceUntil - s.t, 5.0))
+	ok("Long Winter: 2 s longer", near(e.iceUntil - s.t, 7.0))
 	s = bench()
 	give(s, "Long Winter")
 	e = walking(s, 53.0)[0]
@@ -399,9 +392,9 @@ func spells() -> void:
 	s.hand = [Fx.inst(s, "Cold Weld"), Fx.inst(s, "Rockfall"), Fx.inst(s, "Snowball")]
 	ok("Cold Weld can be played", CardPlay.play(s, 0))
 	s = spell("White Silence", {}, 0.0, 5)
-	ok("White Silence: everyone freezes for 5 s", s.enemies.all(func(x): return near(x.iceUntil - s.t, 5.0)))
+	ok("White Silence: everyone freezes for 8 s", s.enemies.all(func(x): return near(x.iceUntil - s.t, 8.0)))
 	s = spell("White Silence", {}, 10.0, 5)
-	ok("or for 10 s, for 10 Affinity", s.enemies.all(func(x): return near(x.iceUntil - s.t, 10.0)) and s.aff <= 5.0)
+	ok("or for 14 s, for 10 Affinity", s.enemies.all(func(x): return near(x.iceUntil - s.t, 14.0)) and s.aff <= 5.0)
 	s = bench()
 	s.deck = range(8).map(func(_k): return Fx.inst(s, "Spike Pit"))
 	s.firstSpellW = s.wave
@@ -522,7 +515,7 @@ func skill(s: Dictionary, key: String) -> bool: return J.t(s.led.get(key))
 
 
 func bosses() -> void:
-	var s := boss("The Cage")
+	var s := boss("The Cage", 90.0)
 	run(s, 13.0)
 	ok("The Cage lets two off, twice (%d)" % (s.enemies.size() - 1), s.enemies.size() == 5)
 	Hurt.kill(s, s.enemies[0])
@@ -565,11 +558,12 @@ func bosses() -> void:
 	ok("one who lies there has no conditions, and can still be given some",
 		s.enemies[0].st.keys() == lists and s.enemies[0].st.values().all(func(v): return v.is_empty()))
 	s = boss("The Pitreeve", 70.0)
+	s.enemies[0].stay = 70.0
 	run(s, 0.2)
 	ok("The Pitreeve calls three up out of the road", s.enemies.size() == 4)
 	s.enemies[0].hp = s.enemies[0].max * 0.4
 	run(s, 20.0)
-	ok("and five below half", s.enemies.size() == 9)
+	ok("and five below half", s.enemies.filter(func(e): return not e.has("stay")).size() >= 5)
 	aff(s, 30.0)
 	Hurt.kill(s, s.enemies[0])
 	ok("The Pitreeve with 30 Affinity", skill(s, "sk:reeve"))
@@ -587,7 +581,7 @@ func halla() -> void:
 	var l := standing(s, 30.0)
 	run(s, 0.5)
 	ok("Halla freezes the front enemy", Frost.frozen(s, l[0]))
-	run(s, 3.0)
+	run(s, 5.0)
 	ok("and shatters the ice", l[0].dead)
 	s = with_halla(1.0)
 	l = standing(s, 30.0, 1, { "boss": "The Drift" })
@@ -628,8 +622,8 @@ func places() -> void:
 func castles() -> void:
 	var deck: Array = []
 	for c in Cards.CARDS: if c.collection == "coldharrow" and not c.get("hero"): deck.append(c.name)
-	var s := siege({ "seed": 7.0, "level": 30.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "realm": 3.0 })
-	while not s.over and s.t < 3600.0:
+	var s := ready({ "seed": 7.0, "level": 30.0, "deck": deck, "hero": true, "heroId": "halla", "autoplay": true, "realm": 3.0 })
+	while not s.over and s.t < 3600.0 and s.danger <= 20.0:
 		for i in 30: if not s.over: Siege.step(s)  # 1.5 seconds between two thoughts of the bot
 		Bot.think(s)
 		Flow.begin(s)

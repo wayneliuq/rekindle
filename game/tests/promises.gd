@@ -226,14 +226,14 @@ func numbers() -> void:
 		"linnet": ["a flask every %ss" % J.s(Heroes.SWING.linnet), "Chill for ice"],
 		"wren": ["every %ss" % J.s(Heroes.SWING.wren), "takes %s more damage" % pct.call(Landless.PREY - 1.0)],
 		"edda": ["%s faster, up to %s" % [pct.call(Landless.BEAT), pct.call(Landless.LOUD)],
-			"%s for each wave, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)], "fast for %ss" % J.s(Landless.ROLL)],
+			"%s for each rush, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)], "fast for %ss" % J.s(Landless.ROLL)],
 		"halla": ["Every %ss, Halla freezes" % J.s(Coldharrow.CUT), "frozen %ss longer" % J.s(Coldharrow.THICK),
 			"loses %s health. At most once every %ss" % [pct.call(Coldharrow.CHIP), J.s(Coldharrow.BREATH)], "loses %s health." % pct.call(Coldharrow.DEEP)] })
 	_says(Omens.SAY, {
 		"chairs": ["%s seconds" % J.s(Omens.BREATH)],
 		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "every %s seconds they walk backwards for %s" % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
 		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0)],
-		"sneak": ["%s waves early" % J.s(Omens.EARLY)],
+		"sneak": ["%s Danger early" % J.s(Omens.EARLY)],
 		"variety": ["and %s more" % J.s(Omens.SAME)],
 		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
 		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
@@ -251,7 +251,7 @@ func changes() -> void:
 	var number := RegEx.create_from_string("\\d+(\\.\\d+)?")
 	var wrong := func(text: String, now: Array) -> Array:
 		return number.search_all(text).map(func(m): return m.get_string().to_float()).filter(func(n):
-			return n != 0.0 and n != 1.0 and not now.any(func(v): return [v, v / 2.0, v * 100.0, absf(v - 1.0) * 100.0, v * Num.N.fortPow * 100.0].any(near.bind(n, 0.005))))
+			return n != 0.0 and n != 1.0 and n != Num.N.roundS and not now.any(func(v): return [v, v * Num.N.roundS, v * Num.N.roundS / 60.0, v / 2.0, v * 100.0, absf(v - 1.0) * 100.0, v * Num.N.fortPow * 100.0].any(near.bind(n, 0.005))))
 	var no := Effects.no_eff()
 	for h in Spoils.HEIRLOOMS:
 		var e := Effects.no_eff()

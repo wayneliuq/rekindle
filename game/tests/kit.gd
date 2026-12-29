@@ -189,7 +189,7 @@ func foes(s: Dictionary, each: Array, all := {}) -> Array:
 	call_wave(s)
 	while s.enemies.is_empty(): Siege.step(s)
 	var one: Dictionary = s.enemies[0]
-	one.erase("rope")
+	for k in ["rope", "burrowAt", "burrowTo"]: one.erase(k)
 	s.queue.clear()
 	s.enemies.clear()
 	s.sp.won = []

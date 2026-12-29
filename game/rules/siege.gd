@@ -290,7 +290,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	# mana, pads, and the health of the fortress, the hero and the turrets
 	s.manaBase += s.eff.manaMax - was.manaMax
 	Mana.forts_changed(s)
-	s.pads.free = maxf(0.0, s.pads.free + s.eff.padPicks - was.padPicks)
+	s.pads.free += s.eff.padPicks - was.padPicks  # under 0 when it is spent already, so learning it again gives no other one
 	var more: float = s.eff.fortHp / was.fortHp
 	s.fortMult *= more
 	Board.rewall(s, walls)

@@ -21,6 +21,7 @@ func go() -> void:
 ## A siege without cards.
 func bare(ranks := {}) -> Dictionary:
 	var s := siege({ "ranks": ranks })
+	open_pads(s)
 	s.hand = []
 	s.deck = []
 	return s
@@ -75,10 +76,10 @@ func form(base: String, which: int) -> void:
 	ok("%s is itself after a save" % name, at(saved, pad).card.name == name and str(Words.chips(saved, name, pad)) == str(Words.chips(s, name, pad)))
 	s.discard = []
 	s.hand = []
+	var before := piles(s).count(base)  # the cards that made it stronger went on being played
 	if s.slots[pad] != null: Board.clear_tower(s, pad)
 	else: Board.clear_fort(s, pad)
-	var back := piles(s).filter(func(n): return n == base).size()
-	ok("%s goes back as 4 %s (%d)" % [name, base, back], back == 4 and not piles(s).has(name))
+	ok("%s goes back as %s" % [name, base], piles(s).count(base) == before + 1 and not piles(s).has(name))
 
 
 ## A Seed evolves as the turret it grew into, and another Seed levels that turret.

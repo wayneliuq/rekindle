@@ -215,10 +215,11 @@ static func giants(w: float) -> bool:
 	return fmod(w, 2.0) == 1.0
 
 
-## The enemies of a band. Together they have nine tenths of the health and attack of a band under another Omen, and all of the XP and
+## How many enemies come in band b. Together they have nine tenths of the health and attack of a band under another Omen, and all of the XP and
 ## Sparks. Elites and bosses stay as they are.
-static func many(s: Dictionary, n: float) -> float:
-	return maxf(2.0, J.rnd(n * (FEW if giants(s.band) else MANY))) if on(s, "giants") else n
+static func many(s: Dictionary, b: float, crowd: bool) -> float:
+	if not on(s, "giants"): return Waves.mobs_for(maxf(1.0, s.danger), crowd, Waves.surge(b))
+	return maxf(2.0, J.rnd(Waves.mobs_for(maxf(1.0, s.danger), false, Waves.surge(b)) * (FEW if giants(b) else MANY)))
 
 
 ## A swarm of mice is a Crowd, for your Traps too; a few giants never are. In a Variety Show every band has one sign more.
@@ -232,8 +233,8 @@ static func signs(s: Dictionary, plan: Dictionary) -> Dictionary:
 	return plan
 
 
-static func grown(s: Dictionary, m: Dictionary) -> void:
-	var by := 1.0 / FEW if giants(s.band) else 1.0 / MANY
+static func grown(s: Dictionary, m: Dictionary, n: float) -> void:
+	var by: float = Waves.mobs_for(maxf(1.0, s.danger), false, Waves.surge(s.band)) / n
 	m.max *= by * SLIM
 	m.hp = m.max
 	m.atk *= by * SLIM

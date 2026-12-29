@@ -144,7 +144,7 @@ func linchpin() -> void:
 		var pin := trap(s, "Linchpin") if with else 0
 		var far := -1
 		for i in s.slots.size():
-			if s.slots[i] == null and s.back[i] == null and (far < 0 or Lane.pad_at(s, i).y < Lane.pad_at(s, far).y): far = i
+			if s.slots[i] == null and s.back[i] == null and Lane.on_path(s, i) and (far < 0 or Lane.pad_at(s, i).y < Lane.pad_at(s, far).y): far = i
 		if with:
 			give(s, "Spike Pit", far)
 		var e := standing(s, beside(s, pin))

@@ -77,7 +77,7 @@ static func band(s: Dictionary) -> void:
 	var boss: bool = w >= s.bossAt and not Lane.boss_alive(s)
 	if boss: _spawn_boss(s, s.bossAt)
 	elif elite_due(s) and not signs.has("elite"): signs.append("elite")
-	var n: float = Omens.many(s, mobs_for(w, signs.has("crowd"), early))
+	var n: float = Omens.many(s, s.band, signs.has("crowd"))
 	var rope := {}
 	for i in ceili(n):
 		var m := _wave_mob(s, w, i, n, signs)
@@ -118,7 +118,7 @@ static func _wave_mob(s: Dictionary, w: float, i: int, n: float, signs: Array) -
 	if traits.armoured: m.armoured = true
 	var elite: bool = i == 0 and signs.has("elite")
 	if Omens.on(s, "giants"):
-		if not elite: Omens.grown(s, m)
+		if not elite: Omens.grown(s, m, n)
 	elif signs.has("crowd"):
 		m.max = m.max * Num.N.crowdHp
 		m.hp = m.max

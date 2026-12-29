@@ -2,7 +2,7 @@ extends "res://tests/kit.gd"
 ## Plays every realm from Danger 1 past the last boss: no siege gets stuck, and every ten Danger a save loads back to the same values.
 ## The fortress is kept at full health, so this says nothing about difficulty. With a number after --, only that realm.
 
-const LAST := 101.0
+const LAST := 61.0
 const TOO_LONG := 60000  ## steps; a normal run takes about 30,000
 
 var counted := {}  ## what the Ledger counted in any realm
@@ -55,6 +55,7 @@ func begin(realm: int) -> Dictionary:
 
 ## What a player adds to Auto: placing turrets and pads, picking spoils.
 func hands(s: Dictionary) -> void:
+	if s.hand.size() >= s.handMax: CardPlay.salvage(s, 0)
 	for i in s.hand.size():
 		var c: Dictionary = s.hand[i]
 		var kind = Fx.target_kind(c.name)

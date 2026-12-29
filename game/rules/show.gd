@@ -11,7 +11,7 @@ static func preview_for(s: Dictionary, plan: Dictionary) -> Dictionary:
 	var crowd: bool = plan.signs.has("crowd")
 	var next: bool = plan.w == s.band + 1.0
 	var b: Dictionary = Lane.boss_at(s.realm, s.bossAt) if next and s.danger >= s.bossAt and not Lane.boss_alive(s) else {}
-	var out := { "w": plan.w, "mobs": Omens.many(s, Waves.mobs_for(maxf(1.0, s.danger), crowd, Waves.surge(plan.w))), "swift": 0.0, "armour": 0.0, "ranged": 0.0,
+	var out := { "w": plan.w, "mobs": Omens.many(s, plan.w, crowd), "swift": 0.0, "armour": 0.0, "ranged": 0.0,
 		"elite": 1.0 if plan.signs.has("elite") and not b else 0.0, "crowd": crowd, "boss": b.get("name", "") }
 	for i in ceili(out.mobs):
 		var t: Dictionary = Waves.mob_traits(s.danger, i, plan.signs)

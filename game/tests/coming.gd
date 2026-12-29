@@ -4,7 +4,7 @@ extends "res://tests/kit.gd"
 ## ELSEWHERE says why it needs no tile.
 
 ## What a text says when something comes by itself: later, again and again, or once something else happens.
-const TIMED := "(?i)\\b(when(?! played| they d| these enemies die| you lose)|whenever|every \\d+s|every \\d+(rd|th|nd)? waves?" \
+const TIMED := "(?i)\\b(when(?! played| they d| these enemies die| you lose)|whenever|(?<!once )every \\d+s|every \\d+(rd|th|nd)? waves?" \
 	+ "|each wave(?! of| left| the cards)|each time|in \\d+ waves?:|next wave" \
 	+ "|for \\d+s(?! (more|instead))|first [^.]* each wave|cast for free|\\d+s later|goes off)\\b"
 
@@ -12,13 +12,14 @@ const TIMED := "(?i)\\b(when(?! played| they d| these enemies die| you lose)|whe
 const ELSEWHERE := {
 	"at once, when you do it": ["Assay Tower", "Reinforced Mount", "Mire Pit", "White Silence"],
 	"what happens to an enemy that dies": ["Conflagration", "locket"],
-	"counted on the building": ["The Old Barrow"],
+	"counted on the building": ["The Old Barrow", "Heat Sink"],
 	"the Affinity ring shows it": ["stormglass", "Overflow"],
-	"the cost on the cards in the hand shows it": ["Two Banners"],
+	"the cost on the cards in the hand shows it": ["Two Banners", "The Warwolf"],
 	"always so, or with each hit": ["Wellspring", "Hoarder", "Stoker's Rhythm", "Ash Salvage", "Annealing", "Contraband", "House Call", "Shake Well",
 		"Hood Off", "Marked Prey", "Clean Cut", "Spare Key", "Downbeat", "Cuttings", "At Your Service", "Long Memory", "Quick March", "Riptide Hook",
 		"Heave", "quivers"],
 	"a button of its own": ["Fresh Orders"],
+	"seen on the map": ["Rootwork Mortar"],
 	"autoplay's own business": ["Standing Orders"] }
 
 var timed := RegEx.create_from_string(TIMED)
@@ -70,8 +71,13 @@ func shows(name: String, rank: float) -> bool:
 		s[pile] = [Fx.inst(s, name)]
 		if entry(s, name): return true
 	standing(s, 50.0, 2)
-	give(s, name)
-	return not entry(s, name).is_empty()
+	for mode in Fx.of(s, name).get("choose", [null]).size():
+		s.hand = [Fx.inst(s, name)]
+		s.mana = 99.0
+		s.onceW = {}
+		CardPlay.play(s, 0, -1.0, Lane.ep(s, s.enemies[0]), { "mode": mode } if Fx.of(s, name).has("choose") else {})
+		if entry(s, name): return true
+	return false
 
 
 func cards() -> void:
@@ -191,8 +197,10 @@ func waves() -> void:
 	for passed in 4:
 		for name in ["Windmill Battery", "Oak Seed", "Harpoon Pit", "Squall"]:
 			var s := bench({ "deck": Cards.STARTER_DECK })
+			call_wave(s)  # a siege begins with its first round
 			if Fx.of(s, name).k == "spell":
 				standing(s, 90.0, 1)
+				s.roundAt = s.t
 				give(s, name)
 			else: put(s, name)
 			calls_until(s, func(_s): return 0, passed)
@@ -202,9 +210,12 @@ func waves() -> void:
 				"Harpoon Pit": func(x): return x.back.any(func(f): return f != null and Fx.trap_on(f)), "Squall": func(x): return x.lasting.is_empty() }
 			var n := calls_until(s, changes[name])
 			ok("%s after %d waves: said %s, came with %d" % [name, passed, J.s(e.left), n], n == roundi(e.left / Num.N.roundS))
-	for x in [["bellrope", drawn], ["sunken", func(s): return s.hand.all(func(c): return c.disc >= 99.0) and s.hand.size() > 0]]:
+	for x in [["bellrope", drawn], ["sunken", func(s):
+			if s.hand.is_empty(): s.hand.append(Fx.inst(s, "Firebolt"))
+			return s.hand[0].disc >= 99.0]]:
 		for passed in 3:
 			var s := bench({ "deck": Cards.STARTER_DECK })
+			call_wave(s)  # a siege begins with its first round
 			Spoils.put_on(s.eff, x[0])
 			calls_until(s, func(_s): return 0, passed)
 			var left: float = by(s, "relic", x[0])[0].left

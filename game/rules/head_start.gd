@@ -15,6 +15,7 @@ static func skip_ahead(s: Dictionary, to: float) -> bool:
 	s.pads.free += floorf(to / Pads.AHEAD)
 	Mana.grow_room(s)
 	s.sp.eliteDue += Num.N.spoilEvery * ahead_spoils(s, to).size()
+	s.plans = []  # those rolled before were for Danger 1
 	Waves.refill_plans(s)
 	Imbue.begin(s, to)
 	s.fx.append({ "e": "skip", "from": 1.0, "to": to })

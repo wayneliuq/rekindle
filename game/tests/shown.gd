@@ -131,7 +131,7 @@ func texts() -> void:
 			["Bellows", "When played: +<9> ◆."],
 			["Inferno", "Spends all your ◆. Every enemy takes <120> damage for each ◆ spent and gets Burn <9>."],
 			["Burn Line", "enemies that cross the line get Burn <12>."],
-			["Squall", "Lasts 3 waves. Enemies walk in with Soak <3>."],
+			["Squall", "Lasts 60s. Enemies walk in with Soak <3>."],
 			["Scout's Report", "Draw 2, then discard the cheapest card in your hand."],
 			["Watch Fire", "Turrets and Traps in range deal +<600>% damage."],
 			["Mantlet", "Turrets in range take <80>% less damage, or <80>% less from ranged enemies."],
@@ -153,7 +153,7 @@ func marks() -> void:
 	var s := held("Thornburst", "growth and Stoke")
 	ok("the cost burns", Hand.shown(s.hand[0], s).look == "hot")
 	var why := Raised.why(s, Show.ready(s, s.hand[0]))
-	ok("the pills say why: %s" % [why], why == ["Stoke 3×", "Grown 2 waves"])
+	ok("the pills say why: %s" % [why], why == ["Stoke 3×", "Grown for 40s"])
 	for w in why + ["1.5× stronger"]: ok("%s explains itself" % w, Words.meaning(w) != "")
 
 

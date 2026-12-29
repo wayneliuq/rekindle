@@ -45,7 +45,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		_built(s, fx, target, merges)
 	_on_play(s, fx, pow_)
 	Mana.affinity_for(s, c.name)
-	if epic and kind != "none": Epic.land(s, c, fx, target)
+	if epic and (kind == "turret" or kind != "none" and levels_up(s, c.name, target)): Epic.land(s, c, fx, target)  # it stands there now
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
 

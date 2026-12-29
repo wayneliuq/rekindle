@@ -119,7 +119,7 @@ static func boot() -> void:
 		"Briar Torch": ["Burn 1 => Burn 2", "Every enemy in range gets => Every enemy on the map gets"],
 		"Overgrowth": ["2 Growth => 3 Growth", ""],
 		"Patience": ["1 Growth => 2 Growth", "+ Draw 1."],
-		"Ripe Reckoning": ["", "Those cards lose that growth. => Those cards keep half of that growth."],
+		"Ripe Reckoning": ["", "Those cards lose that Growth. => Those cards keep half of that Growth."],
 		"Fallow Field": ["plus 2 => plus 3", ""],
 		"Thorn Hedge": ["", "Activates in 40s => Activates in 20s | + Climbing enemies leave a thorn patch when they die."],
 		"Snare Pit": ["Thorns 2 => Thorns 3", "Thorns 3 => Thorns 4"],

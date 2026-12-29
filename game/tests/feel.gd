@@ -7,6 +7,9 @@ func hold(names: Array, mana := 10.0) -> Dictionary:
 	play.sheet.close()
 	var s: Dictionary = play.s
 	s.sp.picks.clear()
+	open_pads(s)
+	Flow.begin(s)
+	s.still = true
 	s.mana = mana
 	s.hand = names.map(func(n): return Fx.inst(s, n))
 	play.paused = true

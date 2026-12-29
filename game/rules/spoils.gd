@@ -224,7 +224,7 @@ static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger) ->
 		return null
 	var offers := []
 	var label := "Choose a spoil"
-	if cfg.heirs and (from == "hoard" or from == "boss" and (fmod(wave, 30.0) == 0.0 or fmod(wave, 100.0) == 0.0)):
+	if cfg.heirs and (from == "hoard" or from == "boss" and (fmod(wave, 30.0) == 0.0 or fmod(wave, Fx.REALM_LEN) == 0.0)):
 		offers = roll_heirs(s)
 		from = "hoard"
 	if from == "dare":

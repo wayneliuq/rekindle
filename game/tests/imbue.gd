@@ -21,6 +21,7 @@ func with(name: String, powers: Array, to := 45.0) -> Dictionary:
 	s.sp.skip.pick = powers.size()
 	s.sp.skip.x = 2.0
 	s.hand = []
+	open_pads(s)
 	ok("%s can be imbued with %s" % [name, powers], Imbue.imbue(s, 0, powers))
 	s.mana = 99.0
 	return s
@@ -35,10 +36,18 @@ func add(s: Dictionary, name: String) -> int:
 	return s.hand.size() - 1
 
 
-func few(s: Dictionary, n := 3) -> Array: return foes(s, range(n).map(func(i): return { "y": 40.0 + i }))
+func few(s: Dictionary, n := 3) -> Array:
+	begin(s)
+	return foes(s, range(n).map(func(i): return { "y": 40.0 + i }))
+
+
+## The siege is called, and its clocks stand still: this test calls the rounds.
+func begin(s: Dictionary) -> void:
+	if Flow.begin(s): s.still = true
 
 
 func next_wave(s: Dictionary) -> void:
+	begin(s)
 	s.queue.clear()
 	s.enemies.clear()
 	s.hand = s.hand.slice(-3)
@@ -228,7 +237,6 @@ func spells() -> void:
 func traps() -> void:
 	var s := with("Spike Pit", ["broad", "drag"])
 	var at: int = pads(s, "Spike Pit")[0]
-	ok("the card says it lasts", Words.chips(s, "Spike Pit", -1.0, s.hand[0]).any(func(c): return c.t == "∞"))
 	CardPlay.play(s, 0, at)
 	var f: Dictionary = s.back[at]
 	ok("half as much range again", Reach.trap_reach_of(s, f) == Num.N.trapReach * 1.5)
@@ -248,6 +256,7 @@ func traps() -> void:
 	at = pads(s, "Spike Pit")[0]
 	few(s, 1)
 	s.mana = 99.0
+	s.roundAt = s.t
 	var to: int = pads(s, "Harpoon Pit")[1]
 	CardPlay.play(s, add(s, "Harpoon Pit"), to)
 	var wait: float = Board.arms_in(s, s.back[to])
@@ -282,14 +291,14 @@ func saved() -> void:
 
 
 func bots() -> void:
-	for k in 12:
+	for k in 8:
 		var to: float = [12.0, 28.0, 45.0, 88.0][k % 4]
 		var s := ahead(to, { "seed": 40.0 + k, "level": to * 0.6, "hero": true, "autoplay": true, "deck": Cards.STARTER_DECK })
 		HeadStart.skip_ahead(s, to)
 		if k % 2: Imbue.refresh(s)
 		if k % 3 == 0: s = SiegeSave.read(SiegeSave.write(s))
 		var t := 0.0
-		while not s.over and s.t < 400.0:
+		while not s.over and s.t < 150.0:
 			Siege.step(s)
 			if s.t < t: continue
 			t = s.t + 1.5

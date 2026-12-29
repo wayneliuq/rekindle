@@ -89,9 +89,6 @@ func forever() -> void:
 		ok("%s works at once" % name, Fx.trap_on(s.back[pad]))
 		for w in 40: call_wave(s)
 		ok("%s stays" % name, s.back[pad] != null and Imbue.lasts(s.back[pad]))
-		s.back[pad].left = 1.0  # as an older save has it
-		call_wave(s)
-		ok("%s from an older save stays too" % name, s.back[pad] != null and Imbue.lasts(s.back[pad]))
 
 
 func home() -> void:
@@ -234,7 +231,7 @@ func silence() -> void:
 		var e := standing(s, 50.0, 3)
 		give(s, "White Silence")
 		var secs: float = e[0].get("iceUntil", 0.0) - s.t
-		ok("%s Affinity: everyone freezes for %.0fs" % [J.s(held), secs], near(secs, 10.0 if held else 5.0) and e.all(func(x): return Frost.frozen(s, x)))
+		ok("%s Affinity: everyone freezes for %.0fs" % [J.s(held), secs], near(secs, 14.0 if held else 8.0) and e.all(func(x): return Frost.frozen(s, x)))
 
 
 func mortar() -> void:

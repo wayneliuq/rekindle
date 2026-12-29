@@ -1,7 +1,7 @@
 class_name Lane
 ## The road and the pads: what stands where, who walks, and what is near what.
 
-## Bosses by realm: the four mini-bosses take turns every 10 waves, "0" is the realm boss at every REALM_LEN waves.
+## Bosses by realm: the four mini-bosses take turns every 10 Danger, "0" is the realm boss at every REALM_LEN.
 const BOSSES := [{
 	"10": { "name": "Skerrow", "hp": 8.0, "swift": true },
 	"20": { "name": "Barnacus", "hp": 12.0 },

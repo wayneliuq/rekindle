@@ -293,7 +293,7 @@ static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, po
 	if fx.get("match") != null and at != null:
 		var lit: Dictionary = fx["match"]
 		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": Flow.now(s), "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
-	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "until": Flow.now(s) + 1.0, "on": Fx.pow_on(fx.line, pow_), "uid": c.uid })
+	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "until": Flow.now(s) + 1.0, "on": Fx.pow_on(fx.line, pow_), "uid": c.uid, "name": c.name })
 	# an aimed damage spell keeps hitting its circle for N.lingerS seconds at N.linger of its hit a second
 	if fx.get("dmg") and at != null and fx.get("rain") == null:
 		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + Num.N.lingerS * oath, "dps": fx.dmg * Num.N.linger, "front": n, "at": at, "r": r })
