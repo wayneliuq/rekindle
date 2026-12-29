@@ -46,6 +46,7 @@ var pad := PadCard.new()  ## the next pad, beside the hand
 var dusk := TextureRect.new()  ## what the slow moment lays over the edges of the map
 var crier := Crier.new()  ## banners, news and what heroes say
 var guide := Guide.new()
+var summon := Summon.new()  ## the full-screen moment of an epic card
 var tester := Tester.new()  ## test builds only
 
 
@@ -65,8 +66,8 @@ func _ready() -> void:
 	castle.play = self
 	guide.play = self
 	tester.play = self
-	for n in [field, dusk, hud, pad, hand, hero, crier, guide, moves, drag.ghost, sheet, castle, tip, tester]: add_child(n)
-	for n in [field, hud, moves, crier]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for n in [field, dusk, hud, pad, hand, hero, crier, guide, moves, drag.ghost, summon, sheet, castle, tip, tester]: add_child(n)
+	for n in [field, hud, moves, crier, summon]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_make_dusk()
 	moves.hud = hud
 	field.boss_fell.connect(hud.sparks.bind(14))
@@ -75,6 +76,7 @@ func _ready() -> void:
 	hand.deck = hud.deck_at
 	moves.field = field
 	moves.z_index = 45
+	summon.z_index = 55
 	sheet.z_index = 60
 	castle.z_index = 65
 	tip.z_index = 70
@@ -93,6 +95,8 @@ func _ready() -> void:
 	hero.asked.connect(_explain_power)
 	hero.opened.connect(func(): explain_hero(s.heroId))
 	hero.visible = false
+	field.epics.summoned.connect(summon.begin)
+	summon.skipped.connect(field.epics.hurry)
 	resized.connect(_fit)
 	tester.boot()
 	Store.boot()
@@ -429,8 +433,9 @@ func _make_dusk() -> void:
 func _eat(ev: Dictionary) -> void:
 	match ev.e:
 		"drew":
-			_moment = MOMENT / maxf(1.0, sqrt(speed))
-			moves.show_draw(ev.uid, _moment)
+			if not summon.slows():  # else it goes to the hand by the short way, or nobody would see it
+				_moment = MOMENT / maxf(1.0, sqrt(speed))
+				moves.show_draw(ev.uid, _moment)
 			_hud_t = 1.0
 		"danger":
 			Cloud.played()
@@ -444,16 +449,18 @@ func _process(real: float) -> void:
 	Foil.tick(real)
 	_curtain()
 	drag.tick(real)
+	summon.tick(real)
 	var slows := slow()
 	if not held(): _moment = maxf(0.0, _moment - real)
 	if slows: _rate = minf(_rate, 1.0)
 	_rate += ((minf(SLOW, speed) if slows else speed) - _rate) * minf(1.0, real * (14.0 if slows else 5.0))
+	var pace := _rate * (Summon.SLOW if summon.slows() else 1.0)
 	dusk.modulate.a = move_toward(dusk.modulate.a, 1.0 if slows else 0.0, real * 4.0)
 	var run := not held()
 	field.running = run
 	field.hush = crier.busy() or crier.banner.modulate.a > 0.05
 	if run:
-		_acc = minf(_acc + real * _rate, 0.8)
+		_acc = minf(_acc + real * pace, 0.8)
 		while _acc >= Num.N.tick:
 			Siege.step(s, Num.N.tick)
 			_acc -= Num.N.tick
@@ -464,7 +471,7 @@ func _process(real: float) -> void:
 		if ev.e == "bossdown" and field.foes.dying(): _after.append(ev)
 		else: _eat(ev)
 	if s.over and not ended: finish_siege()
-	field.tick(real * _rate if run else 0.0, real)
+	field.tick(real * pace if run else 0.0, real)
 	if _after and not field.foes.dying():
 		for ev in _after: _eat(ev)
 		_after.clear()

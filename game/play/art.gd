@@ -36,9 +36,13 @@ static func boot() -> void:
 
 static func tex(file: String) -> Texture2D:
 	if not _kept.has(file):
-		var path := (ROOT if file.begins_with("realm") or file.begins_with("relics/") else DIR) + file
+		var path := (ROOT if file.begins_with("realm") or file.begins_with("relics/") or file.begins_with("summon/") else DIR) + file
 		_kept[file] = load(path)
 	return _kept[file]
+
+
+static func let_go(file: String) -> void:
+	_kept.erase(file)
 
 
 ## The picture if it is loaded; if not, it starts to load in the background and this gives null.

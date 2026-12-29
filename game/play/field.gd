@@ -65,7 +65,7 @@ func _ready() -> void:
 	_sea = ShaderMaterial.new()
 	_sea.shader = load("res://play/sea.gdshader")
 	_sea.set_shader_parameter("mask", Art.tex("mask.webp"))
-	for n in [_ground, under, units, air, epics.stage, epics.shine, drops]: _world.add_child(n)
+	for n in [_ground, under, units, air, epics.shine, drops]: _world.add_child(n)
 	over.mouse_filter = MOUSE_FILTER_IGNORE
 	over.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(over)
