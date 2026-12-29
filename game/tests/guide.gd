@@ -17,6 +17,9 @@ func comes(step: String, most := 4000) -> bool:
 		if play.s.sp.picks and not guide.visible:  # a spoil won on the way
 			play.s.sp.picks.clear()
 			play.sheet.close()
+		if play.sheet.visible and not guide.visible and not play.s.sp.picks:  # a turret may choose its form
+			var forms: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.size.y > 150.0)
+			if forms: await reach(forms[0])
 		if guide.visible and (play.sheet.visible or play.tip.visible): ok("nothing is taught under a panel (%s)" % guide.step, false); return false
 		if guide.visible and guide.step == step and guide._age > 0.9:
 			ok("%s: %s" % [step, guide.view.words], guide.view.words.split(" ").size() <= 14)
@@ -28,6 +31,7 @@ func comes(step: String, most := 4000) -> bool:
 			return true
 	print("     now: %s %s, sheet %s, tip %s, castle %s, banner %s, hand %s, mana %s, pads %s, danger %s, over %s" % [guide.step, guide.visible, play.sheet.visible, play.tip.visible, play.castle.visible, play.crier.busy(),
 		play.s.hand.map(func(c): return c.name), play.s.mana, range(play.s.slots.size()).map(func(i): return J.g(Board.stands(play.s, i), "lvl")), play.s.danger, play.s.over])
+	print("     on the sheet: ", play.sheet.find_children("*", "Label", true, false).map(func(x): return x.text), play.s.sp.picks.size())
 	ok(step + " comes", false)
 	return false
 

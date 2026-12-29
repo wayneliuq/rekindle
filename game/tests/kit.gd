@@ -187,7 +187,9 @@ func trap(s: Dictionary, card: String) -> int:
 ## Only these enemies, one for each entry, made from one the game itself sends. With "stay" run() holds an enemy in its place.
 func foes(s: Dictionary, each: Array, all := {}) -> Array:
 	call_wave(s)
-	while s.enemies.is_empty(): Siege.step(s)
+	while s.enemies.is_empty():
+		if s.over: ok("a siege that has fallen gets no enemies", false); finish(); return []
+		Siege.step(s)
 	var one: Dictionary = s.enemies[0]
 	for k in ["rope", "burrowAt", "burrowTo"]: one.erase(k)
 	s.queue.clear()

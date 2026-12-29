@@ -17,6 +17,8 @@ func go() -> void:
 	s = play.s
 	s.hero.on = true
 	s.fx.clear()
+	s.begun = true
+	s.still = true  # only what the test calls for: enemies that come by themselves would take the gate
 	s.sp.picks.clear()  # a spoil to choose opens by itself, in the middle of the taps
 	await full()
 	await taps()
