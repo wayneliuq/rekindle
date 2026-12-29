@@ -21,6 +21,7 @@ func go() -> void:
 ## A siege without cards.
 func bare(ranks := {}) -> Dictionary:
 	var s := siege({ "ranks": ranks })
+	open_pads(s)
 	s.hand = []
 	s.deck = []
 	return s
@@ -67,7 +68,7 @@ func form(base: String, which: int) -> void:
 	ok("%s goes on levelling" % name, on.lvl == 4.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
 	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Evo.forms(base)[which].say))
 	for i in 6:
-		Waves.call_wave(s)
+		call_wave(s)
 		for t in 60: Siege.step(s)
 	if J.nn(s.slots[pad], s.back[pad]) != on: return  # it fell or crumbled by itself
 	stood += 1
@@ -75,10 +76,10 @@ func form(base: String, which: int) -> void:
 	ok("%s is itself after a save" % name, at(saved, pad).card.name == name and str(Words.chips(saved, name, pad)) == str(Words.chips(s, name, pad)))
 	s.discard = []
 	s.hand = []
+	var before := piles(s).count(base)  # the cards that made it stronger went on being played
 	if s.slots[pad] != null: Board.clear_tower(s, pad)
 	else: Board.clear_fort(s, pad)
-	var back := piles(s).filter(func(n): return n == base).size()
-	ok("%s goes back as 4 %s (%d)" % [name, base, back], back == 4 and not piles(s).has(name))
+	ok("%s goes back as %s" % [name, base], piles(s).count(base) == before + 1 and not piles(s).has(name))
 
 
 ## A Seed evolves as the turret it grew into, and another Seed levels that turret.

@@ -210,7 +210,7 @@ func levels() -> void:
 		ok("  and both come back as they were", s.discard.map(func(c): return c.get("start")) in [[1.5, 3.0], [3.0, 1.5]])
 
 
-## A device that still has TestFlight build 40 reads a card it knows, and today's build the right one again.
+## A fused card is the same after a save, in the hand and on the map.
 func saves() -> void:
 	var cards := func(s: Dictionary) -> Array: return (s.slots + s.back).map(func(on): return on.card if on != null else null)
 	for name in LISTS.Water + LISTS.Fire + LISTS.Earth + ["Fusion"]:
@@ -220,9 +220,6 @@ func saves() -> void:
 		s.hand = [J.mix([Fx.inst(s, name), { "start": 2.5 }])]
 		s.lastLost = name
 		var text := SiegeSave.write(s)
-		var o: Dictionary = J.parse(text)
-		var there: String = o.hand[0].name
-		ok("%s is a %s that build 40 knows: %s" % [name, type, there], Cards.CARD[there].type == type and not Fusion.is_result(there) and o.lastLost == there)
 		var back: Dictionary = SiegeSave.read(text)
 		ok("%s is the same after a save" % name, back.hand[0].name == name and back.hand[0].start == 2.5 and not back.hand[0].has("whole"))
 		ok("  also on the map", J.json(cards.call(back)) == J.json(cards.call(s)))
@@ -235,7 +232,7 @@ func older() -> void:
 		var s := bench()
 		s.hand = [J.mix([Fx.inst(s, "Undertow"), { "vanish": true }])]
 		s.slots[0] = Board.mk_tower(s, Fx.inst(s, "Spray Tower"), 3.0)
-		var o: Dictionary = J.parse(SiegeSave.write(s))
+		var o: Dictionary = J.parse(SiegeSave.write(s)).siege
 		o.hand[0].name = name
 		o.slots[0].card.name = name
 		o.lastLost = name
@@ -297,7 +294,7 @@ func monuments() -> void:
 		return { "s": s, "bare": bare, "now": Turrets.tower_calc(s, 0) }
 	var r: Dictionary = up.call("High Tide Shrine")
 	ok("High Tide Shrine: all turrets twice as fast", near(r.now.rate, r.bare.rate * 2.0))
-	Waves.call_wave(r.s)
+	call_wave(r.s)
 	r.s.hand = [Fx.inst(r.s, "Trebuchet"), Fx.inst(r.s, "Trebuchet")]
 	r.s.mana = 0.0
 	ok("  the first card of a wave is free, the next isn't", CardPlay.play(r.s, 0, empty_pads(r.s)[0]) and Piles.cost_of(r.s, r.s.hand[0]) > 0.0)
@@ -309,15 +306,14 @@ func monuments() -> void:
 	plain.deck = range(9).map(func(_k): return Fx.inst(plain, "Oak Seed"))
 	plain.hand = []
 	r.s.hand = []
-	for s in [plain, r.s]: Waves.call_wave(s)
+	for s in [plain, r.s]: call_wave(s)
 	ok("  and 2 cards a wave", r.s.hand.size() == plain.hand.size() + 2)
 
 
 func showpieces() -> void:
 	var s := bench()
 	give(s, "The Drowned King", 0)
-	var e: Dictionary = walking(s, 60.0)[0]
-	e.spd = 0.0
+	var e: Dictionary = walking(s, 95.0, 1, { "boss": "The Tideworn" })[0]  # bosses walk slowly
 	run(s, 9.0)
 	var before: float = e.y
 	run(s, 2.0)

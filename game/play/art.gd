@@ -151,7 +151,8 @@ static func foe_by_id(id: String) -> Dictionary:
 static func foe(e: Dictionary, realm: float) -> Dictionary:
 	var boss := Lane.big(e)
 	if boss:
-		var shape := "" if e.hp >= e.max * 0.66 else " II" if e.hp >= e.max * 0.33 else " III"
+		var by_health := 1 if e.hp >= e.max * 0.66 else 2 if e.hp >= e.max * 0.33 else 3
+		var shape: String = ["", " II", " III"][(Bosses.act(e) if Bosses.bars(e) > 1 else by_health) - 1]
 		return man.foes[boss + shape] if shape and man.foes.has(boss + shape) else foe_by_id(boss)
 	for look in [["rope", "rope"], ["shard", "shard"], ["shatter", "shatter"], ["ranged", "ranged"], ["swift", "swift"], ["armoured", "arm"]]:
 		if e.get(look[0]) and FOES[int(realm)].has(look[1]): return man.foes[FOES[int(realm)][look[1]]]
@@ -247,8 +248,14 @@ static func frame_of(piece: Dictionary, i: int, k: float) -> Array:
 
 
 ## The cost gem and the element sign are cut out of the card frame along their own outline, without the bricks behind them.
-static func gem(c: CanvasItem, at: Vector2, h: float, tint := Color.WHITE) -> void:
-	_cut(c, at, h / 292.0, PackedVector2Array([Vector2(130, -6), Vector2(254, 130), Vector2(130, 286), Vector2(6, 130)]), Vector2(130, 138), tint)
+## `part`: how much of the gem is there, from its foot up.
+static func gem(c: CanvasItem, at: Vector2, h: float, tint := Color.WHITE, part := 1.0) -> void:
+	var line := PackedVector2Array([Vector2(130, -6), Vector2(254, 130), Vector2(130, 286), Vector2(6, 130)])
+	if part < 0.02: return
+	if part < 1.0:
+		var y := 286.0 - 292.0 * part
+		line = Geometry2D.intersect_polygons(line, PackedVector2Array([Vector2(0, y), Vector2(260, y), Vector2(260, 290), Vector2(0, 290)]))[0]
+	_cut(c, at, h / 292.0, line, Vector2(130, 138), tint)
 
 
 static func element_sign(c: CanvasItem, element: String, at: Vector2, h: float, tint := Color.WHITE) -> void:

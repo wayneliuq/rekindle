@@ -116,11 +116,12 @@ func paid_once() -> void:
 	settle()
 	play.start_siege()
 	settle()
-	play.s.wave = 12.0
+	Flow.begin(play.s)
+	play.s.danger = 12.0
 	play.s.embers = 500.0
 	play.save()
 	await again()
-	ok("a siege goes on where it was left", play.s.wave == 12.0)
+	ok("a siege goes on where it was left", play.s.danger == 12.0)
 	settle()
 	var file: String = J.load_text(Dynasty.SIEGE_KEY)
 	play.finish_siege()
@@ -128,12 +129,38 @@ func paid_once() -> void:
 	var had: Array = [d.sieges, d.embers]
 	J.save_text(Dynasty.SIEGE_KEY, file)
 	await again()
-	ok("a siege that was paid is not played again", play.s.wave == 0.0 and d.sieges == had[0])
+	ok("a siege that was paid is not played again", play.s.danger == 0.0 and d.sieges == had[0])
 	ok("and pays nothing more", d.embers < had[1] + 400.0)
+
+
+## Once a realm's boss is beaten the player hears at once which realm is open, one time, and may stay.
+func realm_opens() -> void:
+	d.meta.realms = 1.0
+	d.realm = 0.0
+	d.gemsPaid = d.gemsPaid.filter(func(x): return x != "boss:Drownmother")
+	play.next_castle()
+	settle()
+	Flow.begin(play.s)
+	play.s.still = true
+	ok("the goal is named until the realm is open", RealmPage.goal(play).contains("Drownmother") and RealmPage.goal(play).contains("Vulkrave"))
+	play.s.bossKills = ["Drownmother"]
+	await seconds(2.5)
+	ok("the next realm is announced in the siege", shows("Vulkrave is open"))
+	await press("Keep playing in Vaelbrine")
+	await seconds(1.0)
+	ok("the siege goes on, and it is said only once", not play.sheet.visible and not play.s.over and play.ended.is_empty() and not RealmPage.due(play))
+	play.s.told = false
+	await seconds(1.5)
+	await press("Go to Vulkrave")
+	await seconds(1.5)
+	ok("or the player leaves for the new realm", d.realm == 1.0 and d.meta.realms == 2.0 and shows("Drownmother is beaten"))
+	await press("Rekindle")
+	ok("and the next castle stands there", play.s.realm == 1.0)
 
 
 ## Beating a realm's boss for the first time is what the page of the fall is about, also in the last realm, which opens no other.
 func first_win() -> void:
+	await realm_opens()
 	d.meta.realms = 4.0
 	for beaten in [true, false]:
 		d.realm = 3.0
@@ -192,6 +219,7 @@ func order() -> void:
 	var s: Dictionary = play.s
 	Tester._open_spoils(d)
 	s.sp.cfg = Spoils.spoil_cfg(d)
+	open_pads(s, 6)
 	var pad: int = empty_pads(s)[0]
 	s.hand = [1, 2, 3].map(func(_i): return Fx.inst(s, "Archer Loft"))
 	for i in 3:
@@ -247,7 +275,7 @@ func reading() -> void:
 	var s: Dictionary = play.s
 	s.mana = 50.0
 	for i in 40:
-		if i % 10 == 0: Waves.call_wave(s)
+		if i % 10 == 0: call_wave(s)
 		for k in s.hand.size():
 			if Fx.target_kind(s.hand[k].name) == "slot" and empty_pads(s).any(func(pad): return CardPlay.play(s, k, float(pad))): break
 		await process_frame
@@ -265,7 +293,8 @@ func reading() -> void:
 	var none := []
 	for z in play.hud._zones.duplicate():
 		var what: String = z[1]
-		if what in ["", "call", "speed", "auto", "pause", "menu", "missions", "bonus", "dare"] or what == "aff" and Frost.can_hold(s): continue
+		if what in ["", "auto", "pause", "menu", "missions", "bonus", "dare"] or what == "aff" and Frost.can_hold(s): continue
+		if what.begins_with("speed:"): continue
 		play._on_hud(what)
 		if not play.covered(): none.append(what)
 		shut()

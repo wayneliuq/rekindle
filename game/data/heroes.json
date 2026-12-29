@@ -7,11 +7,11 @@
   "unlock": "Arrives at the start of siege 2",
   "deed": "Soak enemies",
   "kit": {
-   "Moves": "Walks up the road to meet the wave.",
+   "Moves": "Walks up the road to meet the enemies.",
    "Attack": "Hits every enemy nearby with a sweep of the lantern: Soak 2.",
    "Trait": "Holds up to 3 enemies in place.",
    "Mana": "1 every 8s, for the spells Tallis brings along.",
-   "Health": "Badly hurt, Tallis flies home as a light to rest. At 0% Tallis sits out until the next wave."
+   "Health": "Badly hurt, Tallis flies home as a light to rest. At 0% Tallis sits out for 20s."
   },
   "skills": [
    {
@@ -37,7 +37,7 @@
    {
     "rank": 5,
     "name": "Last Tide",
-    "text": "Once per castle, when the fortress would fall, Tallis drags every enemy back and heals the fortress by 30%. Tallis is then knocked out."
+    "text": "Once per castle, when you lose your last life, Tallis drags every enemy back and leaves you 6 lives. Tallis is then knocked out."
    }
   ],
   "lines": {
@@ -53,11 +53,11 @@
   "unlock": "Beat Drownmother",
   "deed": "Defeat bosses",
   "kit": {
-   "Moves": "Follows the wave from behind your turrets, and steps back when enemies come close.",
+   "Moves": "Follows the fight from behind your turrets, and steps back when enemies come close.",
    "Attack": "Lobs molten glass at the toughest enemy, until that enemy falls: Burn 1.",
    "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
    "Mana": "1 every 7s, for the spells Brask brings along.",
-   "Health": "Badly hurt, Brask flies home as a light to rest. At 0% Brask sits out this wave and the next."
+   "Health": "Badly hurt, Brask flies home as a light to rest. At 0% Brask sits out for 40s."
   },
   "skills": [
    {
@@ -101,9 +101,9 @@
   "kit": {
    "Moves": "Walks to your first turret and stays with the hedge. Sent elsewhere, Nye raises a new one there.",
    "Attack": "Pricks every enemy nearby.",
-   "Trait": "The hedge stops enemies, gives them Thorns 1 and Grows each wave Nye stays. A broken hedge comes back with the next wave, small again.",
+   "Trait": "The hedge stops enemies, gives them Thorns 1 and Grows every 20s Nye stays. A broken hedge comes back within 20s, small again.",
    "Mana": "1 every 6s, for the spells Nye brings along.",
-   "Health": "Badly hurt, Nye flies home as a light to rest. At 0% Nye sits out until the next wave."
+   "Health": "Badly hurt, Nye flies home as a light to rest. At 0% Nye sits out for 20s."
   },
   "skills": [
    {
@@ -119,12 +119,12 @@
    {
     "rank": 3,
     "name": "Good Soil",
-    "text": "Every 3 waves Nye stays, turrets and Traps nearby gain Grows and 1 extra wave of growth."
+    "text": "Every 60s Nye stays, turrets and Traps nearby gain Grows and 1 extra Growth."
    },
    {
     "rank": 4,
     "name": "Cuttings",
-    "text": "When Nye moves on, the old hedge stands for 3 more waves."
+    "text": "When Nye moves on, the old hedge stands for 60s more."
    },
    {
     "rank": 5,
@@ -146,17 +146,17 @@
   "unlock": "In Packs",
   "deed": "Hit enemies with charges",
   "kit": {
-   "Moves": "Walks ahead of the wave to the next Trap, and backs off when enemies come close.",
+   "Moves": "Walks ahead of the enemies to the next Trap, and backs off when enemies come close.",
    "Attack": "Lays a charge on the road every 4s, up to 5. An enemy who steps on one sets off a blast.",
-   "Trait": "Charges stay on the road between waves.",
+   "Trait": "Charges stay on the road.",
    "Mana": "1 every 7s, for the spells Garrow brings along.",
-   "Health": "Badly hurt, Garrow flies home as a light to rest. At 0% Garrow sits out until the next wave."
+   "Health": "Badly hurt, Garrow flies home as a light to rest. At 0% Garrow sits out for 20s."
   },
   "skills": [
    {
     "rank": 1,
     "name": "Short Fuse",
-    "text": "A Trap set near Garrow activates 1 wave sooner."
+    "text": "A Trap set near Garrow activates 20s sooner."
    },
    {
     "rank": 2,
@@ -166,7 +166,7 @@
    {
     "rank": 3,
     "name": "Leftovers",
-    "text": "A Trap that runs out leaves 3 charges behind."
+    "text": "An activated Trap leaves 3 charges on the road."
    },
    {
     "rank": 4,
@@ -197,13 +197,13 @@
    "Attack": "Tolls every 3s and hits every enemy in a wide circle.",
    "Trait": "Each aimed spell you cast also lands around Vesper, for 30% damage.",
    "Mana": "1 every 5s, for the spells Vesper brings along.",
-   "Health": "Badly hurt, Vesper flies home as a light to rest. At 0% Vesper sits out until the next wave."
+   "Health": "Badly hurt, Vesper flies home as a light to rest. At 0% Vesper sits out for 20s."
   },
   "skills": [
    {
     "rank": 1,
     "name": "Resonance",
-    "text": "Once a wave, a spell that would break your Chain doesn't."
+    "text": "Once every 20s, a spell that would break your Chain doesn't."
    },
    {
     "rank": 2,
@@ -240,17 +240,17 @@
   "unlock": "In Packs",
   "deed": "Get up after a fall",
   "kit": {
-   "Moves": "Runs up the road to meet the wave.",
+   "Moves": "Runs up the road to meet the enemies.",
    "Attack": "Fights one enemy at a time with fast blows.",
-   "Trait": "Gets up 6s after every fall and hits 20% harder each time, until the next wave.",
+   "Trait": "Gets up 6s after every fall and hits 20% harder each time. Every 20s this starts over.",
    "Mana": "1 every 10s, for the spells Pell brings along.",
-   "Health": "Never rests. Each fall costs your fortress 4% of its health, but never all that is left."
+   "Health": "Never rests. Each fall costs you 1 life, but never the last."
   },
   "skills": [
    {
     "rank": 1,
     "name": "At Your Service",
-    "text": "The first 2 falls each wave give +1 ◆."
+    "text": "The first 2 falls every 20s give +1 ◆."
    },
    {
     "rank": 2,
@@ -260,12 +260,12 @@
    {
     "rank": 3,
     "name": "House Silver",
-    "text": "Shield pays for the fall before your fortress does."
+    "text": "Shield pays for the fall before your lives do."
    },
    {
     "rank": 4,
     "name": "Long Memory",
-    "text": "Half of the strength from falls carries over to the next wave."
+    "text": "Half of the strength from falls is kept when the 20s are over."
    },
    {
     "rank": 5,
@@ -291,7 +291,7 @@
    "Attack": "Sets down a clockwork that copies your highest-level turret at 40% strength, equips included.",
    "Trait": "Sent elsewhere, Odile takes the clockwork along.",
    "Mana": "1 every 8s, for the spells Odile brings along.",
-   "Health": "Badly hurt, Odile packs up and flies home as a light to rest. At 0% Odile sits out until the next wave."
+   "Health": "Badly hurt, Odile packs up and flies home as a light to rest. At 0% Odile sits out for 20s."
   },
   "skills": [
    {
@@ -338,7 +338,7 @@
    "Attack": "Never attacks.",
    "Trait": "Heals 3% each second.",
    "Mana": "1 every 6s, for the spells Marl brings along.",
-   "Health": "Badly hurt, Marl flies home as a light to rest. At 0% Marl sits out until the next wave."
+   "Health": "Badly hurt, Marl flies home as a light to rest. At 0% Marl sits out for 20s."
   },
   "skills": [
    {
@@ -354,12 +354,12 @@
    {
     "rank": 3,
     "name": "Good Foundations",
-    "text": "Every 2nd wave, Traps and Monuments near Marl don't lose a wave."
+    "text": "Traps and Monuments near Marl are 25% stronger."
    },
    {
     "rank": 4,
     "name": "Salvaged Stone",
-    "text": "The first turret that falls each wave gives +3 ◆."
+    "text": "The first turret that falls every 20s gives +3 ◆."
    },
    {
     "rank": 5,
@@ -383,9 +383,9 @@
   "kit": {
    "Moves": "Keeps behind your first turret, out of reach.",
    "Attack": "Throws knives at the closest enemy.",
-   "Trait": "Throws every card you discard at the enemy with the most health, harder for costly cards. The first one each wave is back in your hand with the next wave.",
+   "Trait": "Throws every card you discard at the enemy with the most health, harder for costly cards. The first one every 20s comes back to your hand when the 20s are over.",
    "Mana": "1 every 7s, for the spells Dace brings along.",
-   "Health": "Badly hurt, Dace flies home as a light to rest. At 0% Dace sits out until the next wave."
+   "Health": "Badly hurt, Dace flies home as a light to rest. At 0% Dace sits out for 20s."
   },
   "skills": [
    {
@@ -401,7 +401,7 @@
    {
     "rank": 3,
     "name": "Cut the Deck",
-    "text": "The first card you discard each wave gives +1 ◆ more."
+    "text": "The first card you discard every 20s gives +1 ◆ more."
    },
    {
     "rank": 4,
@@ -432,7 +432,7 @@
    "Attack": "Throws a flask every 2.5s that splashes on enemies.",
    "Trait": "The flask gives what your last card stands for: Soak for Water, Burn for Fire, Thorns for Earth, Chill for ice, Drag for the others.",
    "Mana": "1 every 6s, for the spells Linnet brings along.",
-   "Health": "Badly hurt, Linnet flies home as a light to rest. At 0% Linnet sits out until the next wave."
+   "Health": "Badly hurt, Linnet flies home as a light to rest. At 0% Linnet sits out for 20s."
   },
   "skills": [
    {
@@ -477,9 +477,9 @@
   "kit": {
    "Moves": "Stays by the gate.",
    "Attack": "The falcon strikes one enemy anywhere on the map every 1.8s.",
-   "Trait": "Swift and ranged enemies come first, then the one closest to your fortress.",
+   "Trait": "Swift and ranged enemies come first, then the one closest to your gate.",
    "Mana": "1 every 7s, for the spells Wren brings along.",
-   "Health": "Badly hurt, Wren flies home as a light to rest. At 0% Wren sits out until the next wave."
+   "Health": "Badly hurt, Wren flies home as a light to rest. At 0% Wren sits out for 20s."
   },
   "skills": [
    {
@@ -520,29 +520,29 @@
   "collection": "landless",
   "pack": "Marching Orders",
   "unlock": "In Packs",
-  "deed": "Call waves early",
+  "deed": "Stand through rushes",
   "kit": {
    "Moves": "Keeps behind your first turret and drums.",
    "Attack": "The drum hits every enemy nearby.",
-   "Trait": "Each wave you call early makes all turrets attack 5% faster, up to 30%. A wave called onto a clear road ends the beat.",
+   "Trait": "Each rush of enemies makes all turrets attack 5% faster, up to 30%. Enemies that come onto a clear road end the beat.",
    "Mana": "1 every 9s, for the spells Edda brings along.",
-   "Health": "Badly hurt, Edda flies home as a light to rest. At 0% Edda sits out until the next wave."
+   "Health": "Badly hurt, Edda flies home as a light to rest. At 0% Edda sits out for 20s."
   },
   "skills": [
    {
     "rank": 1,
     "name": "Downbeat",
-    "text": "When you call a wave early, all turrets attack at once."
+    "text": "With each rush of enemies, all turrets attack at once."
    },
    {
     "rank": 2,
     "name": "Quick March",
-    "text": "8% for each wave, up to 40%."
+    "text": "8% for each rush, up to 40%."
    },
    {
     "rank": 3,
     "name": "Marching Pay",
-    "text": "Every 2nd wave you call early gives +1 ◆."
+    "text": "Every 2nd rush gives +1 ◆."
    },
    {
     "rank": 4,
@@ -572,7 +572,7 @@
    "Attack": "Throws chips of ice at the front enemy.",
    "Trait": "Every 12s, Halla freezes the front enemy. When the ice is about to melt, Halla shatters the frozen enemy: a normal enemy dies, a boss or an Elite loses 5% health. At most once every 6s.",
    "Mana": "1 every 7s, for the spells Halla brings along.",
-   "Health": "Badly hurt, Halla flies home as a light to rest. At 0% Halla sits out until the next wave."
+   "Health": "Badly hurt, Halla flies home as a light to rest. At 0% Halla sits out for 20s."
   },
   "skills": [
    {

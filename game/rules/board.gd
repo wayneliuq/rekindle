@@ -2,6 +2,25 @@ class_name Board
 ## The only place that puts turrets, Traps and equips on the pads, changes them and takes them away.
 
 
+## What stands on pad i, a turret, a Trap or a Monument; or null.
+static func stands(s: Dictionary, i: float) -> Variant:
+	var t = J.at(s.slots, i)
+	return t if t != null else J.at(s.back, i)
+
+
+## A building gets stronger: whole again, and a wall gives as much more as it is worth.
+static func stronger(s: Dictionary, b: Dictionary, n: float) -> void:
+	if n <= 0.0: return
+	if b.has("equips"):
+		b.lvl += n
+		rehp(s, b)
+		b.hp = b.max
+		return
+	var walls_were := worths(s, [b])
+	b.lvl += n
+	rewall(s, walls_were)
+
+
 ## A tower's health: (cost + 1) × towerHp0 (an All-in tower counts as cost 3), ×1.5 per merged level, +25% per equip, with
 ## this heir's scaling and heirlooms.
 static func tower_hp(s: Dictionary, name: String, lvl := 1.0, equips := 0.0) -> float:
@@ -63,14 +82,14 @@ static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictio
 
 
 # What a play does to the pad it lands on, shared by play() and the drop preview, so the preview is the pad after the drop.
-## The same card merged on: one level up, the stronger power kept, full health; a fort is rebuilt to its merged duration.
+## The same card merged on: one level up, the stronger power kept, full health.
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
 	var pow_: float = maxf(on.card.get("pow", 1.0), c.get("pow", 1.0) * Fx.of(s, on.card.name).get("evoPow", 1.0))
 	if on.has("equips"):
 		on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + c.get("start", 1.0) + Imbue.levels(c)  # showpieces add their levels
 		c.erase("lv0")
 		Omens.stamp(s, on)
-		on.copies.append(c)
+		_spare(s, on, c)
 		on.paid += paid
 		on.card.pow = pow_
 		if c.get("x"): on.card.x = maxf(on.card.get("x", 0.0), c.x)
@@ -80,21 +99,25 @@ static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) 
 	var walls_were := worths(s, [on])
 	on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + 1.0
 	c.erase("lv0")
-	on.copies.append(c)
+	_spare(s, on, c)
 	on.card.pow = pow_
 	rewall(s, walls_were)
-	on.left = Imbue.FOREVER if Imbue.on(on) != null else fort_dur(s, on.card.name, true)
-	start_fresh(s, on)
 
 
-## A Seed just built: it sprouts after its card's waves (Sow 0: at once).
+## The card that made a building stronger goes to the discard pile. An imbued one stays, or its powers would leave with it.
+static func _spare(s: Dictionary, on: Dictionary, c: Dictionary) -> void:
+	if c.get("imb"): on.copies.append(c)
+	else: Piles.to_pile([c], s.discard)
+
+
+## A Seed just built: it sprouts after its card's time (Sow 0: at once).
 static func plant(s: Dictionary, i: float) -> void:
 	var t = J.at(s.slots, i)
 	if t == null:
 		return
 	var sow = Fx.of(s, t.card.name).get("sow")
 	if sow == null: return
-	t.sowAt = s.wave + sow.n
+	t.sowAt = Flow.now(s) + sow.n
 	if sow.n <= 0.0:
 		sprout(s, i)
 
@@ -209,18 +232,12 @@ static func on_worn(s: Dictionary, on: Dictionary, q: Dictionary) -> void:
 	else: on.grow = on.get("grow", 0.0) + n
 
 
-## An equip on a Trap. Bark Plating's extra health is extra waves; Heat Sink rank 3 starts it at full Heat.
+## An equip on a Trap. Heat Sink rank 3 starts it at full Heat.
 static func attach_trap(s: Dictionary, f: Dictionary, c: Dictionary) -> void:
 	J.dflt(f, "gear", []).append(c)
 	var e: Dictionary = Fx.of(s, c.name)
-	if e.get("hpAdd"): f.left += J.rnd(e.hpAdd * Num.N.gearWaves)
 	if e.get("wake"): activate(s, f, s.back.find(f), "armed")  # Tripwire
 	if e.get("heatStart"): f.heat = 1.0
-
-
-## Reinforced Mount rank 3: a replaced tower's equips move to the new turret.
-static func kept_equips(s: Dictionary, old) -> Array:
-	return old.equips.duplicate() if old != null and Fx.equip_has(s, old.equips, "keepEquips") else []
 
 
 ## A Graft leaves a pad: it goes to the nearest turret (or Trap, with `traps`) with the growth, at rank 2 with the other equips.
@@ -262,6 +279,19 @@ static func lift(s: Dictionary, i: float) -> Array:
 	return [t.card] + t.copies + t.equips
 
 
+## A boss takes the turret of pad i as it is, with all it wears, and may put it back.
+static func taken(s: Dictionary, i: float) -> Dictionary:
+	var t: Dictionary = s.slots[i]
+	lift(s, i)
+	return t
+
+
+static func put_back(s: Dictionary, i: float, t: Dictionary, hp: float = t.max) -> void:
+	t.hp = hp
+	t.cd = 0.0
+	s.slots[i] = t
+
+
 static func clear_tower(s: Dictionary, i: float) -> void:
 	Piles.to_pile(lift(s, i), s.discard)
 
@@ -294,6 +324,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	if lost != null and lost.get("sowAt") == null and Spells.reflex(s, "fall", i):
 		return
 	if Landless.falls(s, int(i)): return
+	if lost != null and Trophies.saves(s, lost, int(i)): return
 	lost = J.at(s.slots, i)
 	var fort = J.at(s.back, i)
 	if lost != null:
@@ -315,7 +346,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	s.fx.append({ "e": "lost", "pad": i, "name": (lost if lost != null else fort).card.name if lost != null or fort != null else "" })
 
 
-## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n waves; it leaves the siege when it falls).
+## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n rounds; it leaves the siege when it falls).
 static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	var name = s.lastLost
 	var pad: float = Lane.free_pad(s) if name else -1.0
@@ -325,7 +356,7 @@ static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	c.vanish = true
 	var t: Dictionary = mk_tower(s, c, 0.0)
 	t.erase("toy")  # the Vault built this one, not you
-	t.sowAt = s.wave + n
+	t.sowAt = Flow.now(s) + n
 	if lvl > t.lvl:
 		t.lvl = lvl
 		rehp(s, t)
@@ -334,30 +365,21 @@ static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	s.fx.append({ "e": "say", "title": "Seed Vault", "text": "Seed Vault planted a Seed of " + name + "." })
 
 
-## A Trap's waves once face-up: the one owner of Trap duration (card, rank, heirlooms and perks; a merge rebuilds it longer).
-static func fort_dur(s: Dictionary, name: String, merged := false) -> float:
-	var fx := Fx.of(s, name)
-	if fx.get("k") != "fort": return 0.0
-	if Epic.is_epic(name): return Imbue.FOREVER
-	return maxf(1.0, J.rnd(fx.get("last", Num.N.trapLast) * s.eff.fortDur * (1.0 + s.eff.fortMergeDur if merged else 1.0)))
-
-
-## Waves a Trap waits face-down before it arms: its card's delay, 1 sooner at rank 3, never under 1.
+## Rounds a Trap waits face-down before it arms: its card's delay, 1 sooner at rank 3, never under 1.
 static func arm_of(s: Dictionary, name: String) -> float:
 	var fx := Fx.of(s, name)
 	if fx.get("k") != "fort" or fx.get("monument") or Epic.is_epic(name): return 0.0
 	return maxf(1.0, fx.get("arm", 1.0) - (1.0 if Fx.rank_in(s, name) >= 3.0 else 0.0))
 
 
-## A fort as built (no board effects yet: mk_fort adds a wall's fortress health). A Trap lies face-down (on false) until wave armAt.
+## A fort as built (no board effects yet: mk_fort adds a wall's fortress health). A Trap lies face-down (on false) until armAt.
 static func new_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary:
-	var f := { "uid": c.uid, "card": c, "t": 0.0, "lvl": 1.0, "copies": [], "armed": true, "left": fort_dur(s, c.name), "on": active,
-		"armAt": Lane.own_wave(s) + arm_of(s, c.name) }
+	var f := { "uid": c.uid, "card": c, "t": 0.0, "lvl": 1.0, "copies": [], "armed": true, "left": Imbue.FOREVER, "on": active,
+		"armAt": Flow.now(s) + arm_of(s, c.name) }
 	if c.get("grow0"): f.grow = c.grow0
 	if c.get("grows0"): f.grows = true
 	if c.get("lv0"):
 		f.lvl = c.lv0
-	if c.get("imb"): f.left = Imbue.FOREVER
 	return f
 
 
@@ -368,46 +390,21 @@ static func mk_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary
 	return f
 
 
-## Waves until a face-down Trap arms (0 once it works).
+## Rounds until a face-down Trap works, 0 once it does.
 static func arms_in(s: Dictionary, f: Dictionary) -> float:
-	return 0.0 if Fx.trap_on(f) else maxf(1.0, f.get("armAt", s.wave + 1.0) - Imbue.sooner(s, f) - s.wave)
+	return 0.0 if Fx.trap_on(f) else maxf(0.0, f.get("armAt", 0.0) - Imbue.sooner(s, f) - Flow.now(s))
 
 
-## Waves still to pass before a face-down Trap activates, as the player counts them: the card's own number when it is set, one
-## less as each wave ends, 0 when the next wave called activates it.
-static func waves_to_go(s: Dictionary, f: Dictionary) -> float:
-	return 0.0 if Fx.trap_on(f) else maxf(0.0, f.get("armAt", s.wave + 1.0) - Imbue.sooner(s, f) - Lane.own_wave(s))
+## Seconds until it works, as the player counts them.
+static func secs_to_go(s: Dictionary, f: Dictionary) -> float:
+	return ceilf(Flow.secs(arms_in(s, f)) - 0.001)
 
 
-## A Monument placed (or leveled up) between waves gets every wave its card says.
-static func start_fresh(s: Dictionary, f: Dictionary) -> void:
-	if Fx.is_monument(s, f.card.name) and Lane.field_clear(s):
-		f.fresh = true
-
-
-## Each wave call: face-up Traps spend a wave (at 0 they crumble into the discard pile), then face-down Traps whose wave has
-## come flip face-up and work from this wave on.
-static func traps_age(s: Dictionary) -> void:
+## Face-down Traps whose time has come turn up. Traps and Monuments stay until you take them down.
+static func wake_traps(s: Dictionary, at: float) -> void:
 	for i in s.back.size():
 		var f = s.back[i]
-		if f == null: continue
-		if f.get("fresh"):
-			f.erase("fresh")
-			continue
-		if Epic.is_epic(f.card.name): f.left = Imbue.FOREVER  # also one from an older save
-		if not Fx.trap_on(f) or s.eff.fortsForever or Epic.is_epic(f.card.name) or Landless.founded(s, i): continue
-		f.left -= 1.0
-		if f.left > 0.0: continue
-		f.card.lost = true
-		s.fx.append({ "e": "say", "title": "Monument" if Fx.is_monument(s, f.card.name) else "Trap",
-			"text": f.card.name + " ran out and is now in your discard pile." })
-		gear_back(s, f, i)
-		clear_fort(s, i)
-		if not Fx.is_monument(s, f.card.name): HeroFights.leftovers(s, i)
-	for i in s.back.size():
-		var f = s.back[i]
-		if f != null and not Fx.trap_on(f) and s.wave >= f.get("armAt", 0.0) - Imbue.sooner(s, f):
-			activate(s, f, i, "armed")
+		if f != null and not Fx.trap_on(f) and at >= f.get("armAt", 0.0) - Imbue.sooner(s, f): activate(s, f, i, "armed")
 
 
 ## A face-down Trap turns up: its timer, effects and wall health start now.
@@ -423,6 +420,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 	Ledger.note(s.led, "trap:on")
 	s.fx.append({ "e": "trap", "pad": i, "name": f.card.name, "why": why })
 	var fx = Fx.of(s, f.card.name)
+	if not fx.get("monument"): HeroFights.leftovers(s, int(i))
 	if fx.get("floodgate"):
 		s.nextTurretDisc += fx.get("floodDisc", 1.0)  # Floodgate: Discount 1 on your next turret, when it activates
 	if fx.get("seedVault"):
@@ -432,7 +430,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 ## The fortress health this wall is worth at its strength now.
 static func wall_add(s: Dictionary, f: Dictionary) -> float:
 	var fx = Fx.of(s, f.card.name)
-	return J.rnd(Num.fort_max(s.level) * s.fortMult * fx.wall * Fx.f_pow(s, f)) if fx.get("k") == "fort" and fx.get("wall") else 0.0
+	return minf(Num.N.wallMost, J.rnd(Num.N.lives * Num.N.wallLives * fx.wall * Fx.f_pow(s, f))) if fx.get("k") == "fort" and fx.get("wall") else 0.0
 
 
 ## The fortress health this wall added. Known from the wall itself, so it is taken back whole however the wall changed.

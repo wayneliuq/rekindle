@@ -218,9 +218,11 @@ static func mortar(s: Dictionary, i: int) -> float:
 	return 0.75 if Heroes.has(s, "marl", 1) and s.hero.get("works") and s.hero.get("job", -1) == i else 1.0
 
 
-## Good Foundations: every 2nd wave, the Traps and Monuments close to Marl don't lose a wave.
-static func founded(s: Dictionary, i: int) -> bool:
-	return Heroes.has(s, "marl", 3) and Heroes.here(s) and fmod(s.wave, 2.0) == 0.0 and RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth) <= NEAR
+## Good Foundations: how much stronger a Trap or Monument near Marl is.
+static func founded(s: Dictionary, f: Dictionary) -> float:
+	if s.heroId != "marl" or not Heroes.has(s, "marl", 3) or not Heroes.here(s): return 1.0
+	var i: int = s.back.find(f)
+	return 1.25 if i >= 0 and RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth) <= NEAR else 1.0
 
 
 ## A turret falls. True if Marl holds it up: Not Today, once a castle.
@@ -383,13 +385,14 @@ static func beat(s: Dictionary) -> float:
 	return (1.0 + s.hero.get("beat", 0.0)) * (2.0 if s.hero.get("roll", -1.0) > s.t else 1.0)
 
 
-## A wave is called: early, and the beat gets faster; onto a clear road, and it has ended.
-static func called(s: Dictionary, early: bool) -> void:
+## A surge, and the beat gets faster; enemies that come onto a clear road, and it has ended.
+static func called(s: Dictionary, early: bool, clear: bool) -> void:
 	if s.heroId != "edda" or not s.hero.on: return
 	var h: Dictionary = s.hero
-	if not early:
+	if clear:
 		h.beat = h.get("beat", 0.0) * 0.5 if Heroes.has(s, "edda", 4) else 0.0  # Hold the Beat
 		return
+	if not early: return
 	h.beat = minf(loudest(s), h.get("beat", 0.0) + (QUICK if Heroes.has(s, "edda", 2) else BEAT))
 	h.early = h.get("early", 0.0) + 1.0
 	Heroes.did(s, "edda")

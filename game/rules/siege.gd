@@ -6,15 +6,12 @@ class_name Siege
 ## A new castle with its opening hand. `o` says who fights: "seed", "level", "deck", "hero", and what the dynasty brings along.
 static func new_siege(o: Dictionary) -> Dictionary:
 	var s := _blank(o)
-	var map: Dictionary = RealmMap.map_of(s.realm)
-	s.padIds = map.start.duplicate()
-	s.slots = s.padIds.map(func(_id): return null)
-	s.back = s.slots.duplicate()
 	if o.get("omen"): Omens.begin(s, o.omen, o.get("ahead", 1.0))
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
 	Omens.effects(s)
 	Prizes.bring(s, J.arr(o.get("relics")))
-	s.padPicks = minf(map.sites.size() - map.start.size(), s.eff.padPicks)
+	s.pads.free += s.eff.padPicks
+	s.pads.unused = Piles.shuffle(s, s.pads.unused)
 	_strengthen(s, o)
 	s.deck = Piles.shuffle(s, o.deck.map(func(name: String): return Fx.inst(s, name)))
 	if Fx.has_line(s, "Wild Spark"): _spark(s, J.once(o.deck))
@@ -24,6 +21,8 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	for i in ceili(Num.N.openHand + s.eff.openHand): Piles.draw_one(s)
 	s.mana += s.eff.startMana
 	s.aheadTo = maxf(1.0, o.get("ahead", 1.0))
+	s.aheadS = o.get("aheadS", 0.0)
+	s.aheadBosses = o.get("aheadBosses", 0.0)
 	Spoils.opening_draft(s)
 	Waves.refill_plans(s)
 	return s
@@ -58,13 +57,13 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"eff": eff.duplicate(true),  ## what all perks, skills, research and relics add up to
 		"xpMult": o.get("xpMult", 1.0),
 		"mult": Num.dmg_mult(o.level),  ## all damage is times this
-		"fortMult": 1.0,  ## all health of the fortress and of what is built
+		"fortMult": 1.0,  ## all health of what is built
 		"omen": "",
 		"om": {},  ## what the Omen keeps
 		"sp": Spoils.new_sp(o.get("spoils")),
 		"wild": null,  ## Wild Spark's two cards: "up" and "down"
 		# the fortress and the hero
-		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0 },
+		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0, "wear": 0.0, "mend": 0.0 },  ## lives; the parts of one lost and won so far
 		"fortWas": 0.0,  ## its health a tick ago
 		"alarmUntil": -1.0,
 		"risen": false,  ## Phoenix Rite has saved it
@@ -103,7 +102,8 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"blaze": 0.0,
 		"blazes": 0.0,
 		"fuel": 0.0,  ## Fire cards that Fuel the Pyre pays for
-		"fallow": 0.0,  ## cards Fallow Field draws at the next call
+		"fallow": 0.0,  ## cards Fallow Field draws
+		"fallowAt": 0.0,
 		# Affinity
 		"aff": 0.0,
 		"affEl": "",
@@ -120,6 +120,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"snaps": 0.0,  ## Cold Snaps that wait
 		# spells
 		"chain": 0.0,
+		"chainAt": 0.0,  ## when the last spell was cast
 		"chainEl": "",
 		"chainDrawW": -1.0,
 		"firstSpellW": -1.0,
@@ -139,39 +140,70 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"fires": [],
 		"patches": [],  ## thorns on the road
 		"ownHedge": null,
-		"hedge": null,  ## the Hayward's
 		"roads": {},  ## ice, by path
 		"midIce": -1.0,
 		# the board
 		"padIds": [],  ## the site of each pad
-		"padPicks": 0.0,  ## sites the player may still open
+		"ground": [],  ## what kind of pad it is, as in Pads.KIND
+		"pads": Pads.fresh(o.get("realm", 0.0)),  ## the pad deck
 		"slots": [],  ## the turret on each pad, or null
 		"back": [],  ## the Trap or Monument on each pad, or null
 		"lobs": [],  ## shots in the air
 		"cast": { "src": "other", "card": "", "uid": 0.0, "aim": null, "pick": {}, "pad": -1.0 },  ## who acts now (Hurt.source)
 		"dmgBy": {},  ## the damage done, by source
-		# waves
-		"wave": 0.0,
-		"start": 1.0,
-		"aheadTo": 1.0,  ## the wave it may skip to
-		"ahead": null,  ## a head start: "to", the waves "paid" and the "draws" left
+		# the clocks (Flow)
+		"begun": false,  ## the player has called the siege
+		"still": false,  ## testers and tests only: no clock runs and nobody comes
+		"wave": 0.0,  ## the rounds of 20 s, this one included
+		"roundAt": 0.0,  ## when it began
+		"crystal": 0.0,  ## how full the next crystal is, 0 to 1
+		"card": 0.0,  ## how far the next card is
+		"beat": false,  ## it is there, but the hand is full
+		"swap": true,  ## one card can go back for a new one
+		"room": 0.0,  ## crystals there is more room for since the start
+		# the enemies to come
+		"danger": 0.0,  ## how strong they are; the player never sees it
+		"band": 0.0,  ## how many bands have come
+		"bandAt": 0.0,  ## when the next one does
+		"pullAt": 0.0,
+		"bossAt": 10.0,  ## the next boss: the bosses before it, times 10 (Lane.BOSSES)
+		"fights": false,  ## it is here
+		"slipped": false,  ## and one of it got through the gate, so it will be back
+		"warned": false,  ## the player was told that a boss comes
+		"came": 0.0,  ## how many elites and bosses have come, in turns
+		"comesAt": 0.0,  ## when the next of them does
+		"roseAt": 0.0,
+		"lived0": 0.0,  ## the seconds survived when it began: those a head start skipped
+		"beganAt": 0.0,
+		"aheadTo": 1.0,  ## the Danger it may skip to
+		"aheadS": 0.0,  ## the seconds that are skipped then, 0 if nobody knows
+		"aheadBosses": 0.0,  ## and the bosses
+		"ahead": null,  ## a head start: "to", the Danger "paid" and the "draws" left
 		"askOmen": false,  ## the screen asks for an Omen first
 		"queue": [],  ## enemies on their way
-		"batch": { "total": 0.0 },  ## the wave called last
+		"batch": { "total": 0.0 },  ## the band that came last
 		"enemies": [],
-		"road": {},  ## the walking each wave had before it when called
-		"wg": {},  ## what each wave on the road has earned, paid when it is cleared
-		"plan": null,  ## the next wave's signs
+		"plan": null,  ## the next band's signs
 		"plans": [],  ## and those of some after it
 		"ropes": 0.0,
+		# what bosses do (Bosses), and what is left of them
+		"fogs": [],  ## Skerrow's
+		"flood": null,  ## Drownmother's: how far it comes, "from" and "until"
+		"beam": null,  ## Solmara's: "from" and "until"
+		"hedges": [],  ## the Hayward's: "y", "hp", "max"
+		"shafts": [],  ## Auger's: "y", "path", "at"
+		"graves": [],  ## the last enemies that were beaten in Vaelbrine
+		"trophyAt": {},  ## when each trophy works next
 		"kills": 0.0,
 		"bossKills": [],
+		"told": false,  ## the screen has said that the next realm is open
 		"xp": 0.0,
 		"embers": 0.0,
 		"led": {},  ## counts for the Chronicle
 		# marks that tell older saves apart
 		"fortSecs": true,
 		"trapWaves": true,
+		"flow": true,
 		"eqStoke": true,
 		"effV": 3.0,
 	}
@@ -183,8 +215,8 @@ static func _strengthen(s: Dictionary, o: Dictionary) -> void:
 	s.mult *= J.pw(Num.heritage_dmg(), rebirths)
 	s.manaBase = Num.N.manaMax + s.eff.manaMax
 	s.manaMax = s.manaBase * Omens.purse(s)
-	s.fortMult = s.eff.fortHp * J.pw(Num.heritage_hp(), rebirths)
-	s.fort.hp = J.rnd(Num.fort_max(o.level) * s.fortMult)
+	s.fortMult = J.pw(Num.heritage_hp(), rebirths)
+	s.fort.hp = Num.N.lives + s.eff.lives
 	s.fort.max = s.fort.hp
 	var brask: bool = s.heroId == "brask"
 	s.hero.hp = s.hero.max * s.eff.heroHp * J.pw(Num.heritage_hp(), rebirths) * (Num.N.braskHp if brask else Heroes.HEALTH[s.heroId])
@@ -232,8 +264,14 @@ static func _found(s: Dictionary) -> void:
 		if cost != null and cost < least:
 			least = cost
 			best = i
-	var pad := Lane.free_pad(s)
-	if best >= 0 and pad >= 0.0: _stand(s, pad, s.deck.pop_at(best), least)
+	if best < 0: return
+	var c: Dictionary = s.deck.pop_at(best)
+	_stand(s, _own_pad(s, c.name), c, least)
+
+
+## A pad for a building that is there from the start, on the best place for it. It costs nothing and takes no pad card.
+static func _own_pad(s: Dictionary, name: String) -> float:
+	return Pads.add(s, Bot.best_site(s, name), "plain")
 
 
 ## Old Habits (bloodline): one random turret, Trap or Monument from the deck starts built.
@@ -241,9 +279,8 @@ static func _old_habit(s: Dictionary) -> void:
 	var those: Array = range(s.deck.size()).filter(func(i): return _turret_cost(s, s.deck[i]) != null or Fx.of(s, s.deck[i].name).get("k") == "fort")
 	if not those: return
 	var at: int = those[s.r.pick(those.size())]
-	var pad: float = J.find_ixi(s.slots, func(t, i: float): return t == null and s.back[i] == null and Lane.fits(s, s.deck[at].name, i))
-	if pad < 0.0: return
 	var c: Dictionary = s.deck.pop_at(at)
+	var pad := _own_pad(s, c.name)
 	if Fx.of(s, c.name).k == "turret":
 		_stand(s, pad, c, _turret_cost(s, c))
 	else:
@@ -271,12 +308,9 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	# mana, pads, and the health of the fortress, the hero and the turrets
 	s.manaBase += s.eff.manaMax - was.manaMax
 	Mana.forts_changed(s)
-	var map0: Dictionary = RealmMap.map_of(s.realm)
-	s.padPicks = clampf(s.eff.padPicks - (s.padIds.size() - map0.start.size()), 0.0, map0.sites.size() - s.padIds.size())
-	var more: float = s.eff.fortHp / was.fortHp
-	s.fortMult *= more
+	s.pads.free += s.eff.padPicks - was.padPicks  # under 0 when it is spent already, so learning it again gives no other one
 	Board.rewall(s, walls)
-	s.fort.max = J.rnd(bare * more) + Board.walls(s)
+	s.fort.max = bare + s.eff.lives - was.lives + Board.walls(s)
 	s.fort.hp = clampf(fort.hp + maxf(0.0, s.fort.max - fort.max), minf(1.0, fort.hp), s.fort.max)
 	for k in ["max", "hp"]: s.hero[k] *= s.eff.heroHp / was.heroHp
 	for t in s.slots:
@@ -293,12 +327,12 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	if fresh.call("Kindled Start"): s.mana = maxf(s.mana, s.manaBase) + 3.0
 	if fresh.call("Quick Hands"): s.quick = 3.0
 	for k in int(fresh.call("Firm Foundations")):
-		var slot: float = Lane.free_pad(s)
 		var own: Array = s.deck.filter(func(c): return Cards.CARD[c.name].type == "Turret" and Cards.CARD[c.name].cost is float)
-		if slot < 0.0 or own.is_empty(): break
+		if own.is_empty(): break
 		var c: Dictionary = own.reduce(func(a, b): return b if Cards.CARD[b.name].cost < Cards.CARD[a.name].cost else a)
 		s.deck = s.deck.filter(func(x): return x.uid != c.uid)
-		_stand(s, slot, c, Cards.CARD[c.name].cost)
+		var slot := Lane.free_pad(s)
+		_stand(s, slot if slot >= 0.0 else _own_pad(s, c.name), c, Cards.CARD[c.name].cost)
 
 
 ## A turret that a skill puts on the map from your deck, on a free pad.
@@ -310,18 +344,23 @@ static func _stand(s: Dictionary, pad: float, c: Dictionary, paid: float) -> voi
 
 
 ## One tick of the battle. The order of its parts is part of the rules: they share one generator, so a change of order changes
-## every battle after it. Waves only come when the player calls them.
+## every battle after it. Until the player calls the siege nothing moves.
 static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	if s.over:
 		return
+	if not s.begun:
+		_auto(s, dt)
+		return
 	s.t += dt
+	Flow.tick(s, dt)
 	_owed_spoils(s)
-	_pay_cleared(s)
+	_open_won(s)
 	_arrive(s)
 	var road := Enemies.survey(s)
 	Omens.tick(s, dt)
 	road.cold = Omens.cold(s)
-	Enemies.boss_skills(s)
+	Bosses.run(s)
+	if s.realm == 3.0: Coldharrow.pulls_up(s)
 	Hurt.status_ticks(s, dt)
 	Frost.tick(s, dt)
 	road.ice = Frost.walls(s)
@@ -340,17 +379,22 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	Hurt.source(s, "other")
 	Lasting.echoes(s)
 	Lasting.alarm(s)
+	Trophies.tick(s)
 	Lasting.triggers(s)
-	if s.autoplay:
-		s.autoT += dt
-		if s.autoT >= Num.N.autoplayEvery / s.eff.autoRate:
-			s.autoT = 0.0
-			Bot.auto_play(s)
+	_auto(s, dt)
 	_bury(s)
 	Spoils.spoils_tick(s)
 	if s.cantFall: s.fort.hp = maxf(1.0, s.fort.hp)
 	if s.fort.hp <= 0.0 and not Spells.rise(s) and not HeroFights.last_tide(s):
 		fall(s)
+
+
+static func _auto(s: Dictionary, dt: float) -> void:
+	if not s.autoplay: return
+	s.autoT += dt
+	if s.autoT < Num.N.autoplayEvery / s.eff.autoRate: return
+	s.autoT = 0.0
+	Bot.auto_play(s)
 
 
 ## Older saves may owe the spoils of a skip, one after another.
@@ -361,21 +405,11 @@ static func _owed_spoils(s: Dictionary) -> void:
 	if p != null: p.early = true
 
 
-## A wave with nobody left pays: its spoils, and some of the waves that a head start left out.
-static func _pay_cleared(s: Dictionary) -> void:
-	for key in J.keys(s.wg):
-		var w := float(key)
-		if s.enemies.any(func(e): return not e.dead and e.wave == w) or s.queue.any(func(e): return e.wave == w):
-			continue
-		var gains: Dictionary = s.wg[key]
-		s.wg.erase(key)
-		for won in s.sp.won:
-			if won[1] == w and Spoils.offer_spoils(s, won[0], w) != null: gains.spoil = true
-		if s.sp.won: s.sp.won = s.sp.won.filter(func(x): return x[1] != w)
-		var more := HeadStart.pay_ahead(s)
-		gains.xp += more.xp
-		gains.sparks += more.sparks
-		s.fx.append({ "e": "cleared", "wave": w }.merged(gains))
+## A boss or an elite has fallen: its spoils open at once.
+static func _open_won(s: Dictionary) -> void:
+	if not s.sp.won: return
+	for won in s.sp.won: Spoils.offer_spoils(s, won[0], won[1], won[2])
+	s.sp.won = []
 
 
 ## Enemies whose time has come walk in.
@@ -418,5 +452,5 @@ static func fall(s: Dictionary) -> void:
 		return
 	s.fort.hp = 0.0
 	s.over = true
-	if Lane.fought(s) > 0.0: s.embers += Num.N.ember0 * J.pw(Num.N.emberGrowth, s.wave - 1.0) * Num.N.siegeEndEmbers
+	if Lane.fought(s) > 0.0: s.embers += Num.N.ember0 * J.pw(Num.N.emberGrowth, s.danger - 1.0) * Num.N.siegeEndEmbers
 	s.fx.append({ "e": "fall" })

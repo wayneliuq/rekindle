@@ -2,21 +2,12 @@ class_name SiegeSave
 ## A siege as text, and back.
 
 
-## A siege as plain JSON, to resume after a reload (the generator's position included; effects to draw are dropped).
+## A siege as plain JSON, to resume after a reload (the generator's position included; effects to draw are dropped). It is all in one
+## field: TestFlight build 40, where a siege may move to, sees none in it and starts a new one instead of a broken one.
 static func write(s: Dictionary) -> String:
 	var o: Dictionary = J.mix([s, { "r": { "seed": s.r.start, "state": s.r.state() }, "fx": [] }])
-	# what TestFlight build 40 looks for: a siege may move to a device that still has it
-	o.back = s.back.map(_as_before)
-	o = _named(o, _name_before)
-	o.lastLost = BEFORE.get(Evo.base(o.lastLost), o.lastLost)
-	o.batch = J.mix([{ "start": s.t, "size": 1.0, "killed": 0.0, "boss": false }, s.batch])
 	for k in ["ahead", "gave"]: if s[k] == null: o.erase(k)
-	return J.json(o)
-
-
-static func _as_before(f: Variant) -> Variant:
-	if f == null: return null
-	return J.mix([{ "hp": 1.0, "max": 1.0 }, f])
+	return J.json({ "siege": o })
 
 
 ## The same data with every card in it changed by `with`: cards, and what a card left on the road, have a name.
@@ -29,23 +20,7 @@ static func _named(v: Variant, with: Callable) -> Variant:
 	return out
 
 
-## Cards that build 40 doesn't know, each as one it can play in its place.
-const BEFORE := { "Fusion": "Welding Rig", "Still Water": "Scout's Report", "Riverheart": "Tide Lens", "Cross Current": "Undertow",
-	"Confluence": "Water Cannon", "The Undertide": "Reef Spikes", "High Tide Shrine": "Royal Banner", "The Drowned King": "Water Cannon",
-	"First Spark": "Kindling", "Coalheart": "Ember Coil", "Flashover": "Flame Wave", "Twinfire Tower": "Furnace Mortar",
-	"The Crucible": "Slag Pit", "The Undying Forge": "Royal Banner", "The Second Sun": "Furnace Mortar", "First Green": "Scout's Report",
-	"Heartwood": "Root Anchor", "Briar Burst": "Thornburst", "Twin Oak": "Bramble Post", "The Deep Thicket": "Furrow Mine",
-	"The Elder Grove": "Royal Banner", "The World Root": "Bramble Post" }
-
-
-static func _name_before(c: Dictionary) -> void:
-	var known = BEFORE.get(Evo.base(c.name))
-	if known == null: return
-	c.whole = [c.name, c.get("sprout")]
-	c.name = known
-	c.erase("sprout")
-
-
+## Cards that build 40 doesn't know were saved under another name, with their own in "whole".
 static func _name_now(c: Dictionary) -> void:
 	if not c.has("whole"): return
 	c.name = c.whole[0]
@@ -89,20 +64,67 @@ static func _result(s: Dictionary, c: Dictionary) -> void:
 
 static func read(json: String):
 	var o = J.parse(json)
+	if o is Dictionary and o.get("siege") is Dictionary: o = o.siege
 	if not (o is Dictionary and o.has_all(["over", "wave", "r", "slots", "back"])): return null
 	if o.over or not o.wave is float or o.r == null or not o.slots is Array or not o.back is Array or o.slots.size() != o.back.size(): return null
 	if o.slots.any(func(t): return t != null and not t.hp is float): return null
 	o = _named(o, _name_now)
 	# what sieges got after this one was saved starts as in a new siege
 	var fresh := Siege.new_siege({ "seed": 1.0, "level": o.get("level", 1.0), "hero": false, "deck": [] })
-	fresh.padIds = range(o.slots.size()).map(func(i): return float(i))
 	fresh.manaBase = o.get("manaMax", fresh.manaBase)
+	if not o.has("begun"): _from_waves(o)
 	for k in fresh: if not o.has(k): o[k] = fresh[k]
 	var s: Dictionary = J.mix([o, { "r": Rng.new(o.r.seed, o.r.state), "fx": [] }])
 	if s.affEl == "Frost": s.affEl = "Water"  # an element of its own in some saves
 	s.handMax = Num.N.handMax
 	s.eff = Effects.fill_eff(s.eff)
 	s.sp = J.mix([Spoils.new_sp(), s.sp])
+	if not s.fort.has("wear"): _to_lives(s)
 	_unfuse(s)
 	Waves.refill_plans(s)
 	return s
+
+
+## The fortress of an older save had health that grew with the level: it keeps the same share of its lives.
+static func _to_lives(s: Dictionary) -> void:
+	var part: float = clampf(s.fort.hp / maxf(1.0, s.fort.max), 0.0, 1.0)
+	for f in s.back: if f != null: f.erase("wall")
+	var most: float = Num.N.lives + s.eff.lives + Board.walls(s)
+	s.fort = { "hp": maxf(1.0, ceilf(part * most)), "max": most, "shield": 0.0, "wear": 0.0, "mend": 0.0 }
+
+
+## A siege from when enemies came in waves that the player called: the waves are its Danger and its rounds, all that lasted waves lasts
+## rounds now, and its pads are at the places closest to where they were.
+static func _from_waves(o: Dictionary) -> void:
+	var w: float = o.wave
+	var realm: float = o.get("realm", 0.0)
+	var old: Array = RealmMap.map_of(realm).old
+	var ids: Array = J.nn(o.get("padIds"), range(o.slots.size()))
+	var pads := []
+	for id in ids:
+		var was: Dictionary = old[mini(int(id), old.size() - 1)]
+		pads.append(RealmMap.closest(realm, was, was.on, pads))
+	o.padIds = pads
+	o.ground = pads.map(func(_id): return "plain")
+	o.pads = Pads.fresh(realm)
+	o.pads.free = J.nn(o.get("padPicks"), 0.0)
+	o.begun = w > 0.0
+	o.danger = w
+	o.bossAt = maxf(1.0, ceilf((w + 1.0) / 10.0)) * 10.0
+	o.roundAt = o.t
+	o.chainAt = o.t
+	o.band = w
+	o.bandAt = o.t + Num.N.bandS
+	o.plans = []
+	o.room = 0.0
+	for e in o.get("enemies", []) + o.get("queue", []): e.band = e.wave
+	for k in ["lasting", "fires"]:
+		for x in J.arr(o.get(k)): x.until = J.nn(x.get("until", x.get("w")), w) + 1.0
+	for x in J.arr(o.get("patches")): x.until = w + J.nn(x.get("left"), 1.0)
+	o.walk = J.arr(o.get("walk")).filter(func(x): return x.get("until"))
+	for k in ["ownHedge", "gauge"]: if o.get(k) != null: o[k].until = w + 1.0
+	for c in o.get("hand", []): if c.get("cheapTo") != null: c.cheapTo += 1.0
+	for f in o.back: if f != null: f.left = Imbue.FOREVER
+	var h = o.get("hero")
+	if h != null and h.get("out", 0.0) > 0.0: h.backAt = w + h.out
+	for k in ["wg", "road", "padPicks"]: o.erase(k)

@@ -41,7 +41,7 @@ const WIDER := 3.0  ## Pierce, for a hero who hits all around
 ## What a spell does to your hand, deck or mana: no hero can do that for you.
 const HAND := ["draw", "shift", "hazard", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare",
 	"gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn",
-	"chainStart", "echoNext", "toll", "lastMore", "muster"]
+	"chainStart", "echoNext", "toll", "muster"]
 ## What an equip can do for a hero.
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]
 
@@ -131,7 +131,7 @@ static func marks(s: Dictionary, e: Dictionary, g: Dictionary) -> void:
 static func power(s: Dictionary, e: Dictionary) -> float:
 	var has_hook := func(t: Variant) -> bool: return t != null and Fx.equip_has(s, t.equips, "heroVsDrag")
 	var hook: bool = Hurt.stacks(s, e, "drag") > 0.0 and s.slots.any(has_hook)
-	return s.eff.heroDmg * (1.45 if hook else 1.0)
+	return s.eff.heroDmg * (1.45 if hook else 1.0) * Trophies.in_pack(s)
 
 
 ## The enemies within reach of a hero who is ready to attack, and the time to the next attack begins. None: it isn't time yet, or nobody is near.
@@ -209,7 +209,7 @@ static func did(s: Dictionary, id: String) -> void:
 static func next_words(id: String, done: float) -> String:
 	var r := rank_at(id, done)
 	var what: String = { "tallow": "Soaked", "brask": "bosses", "garrow": "blasted", "vesper": "spells", "pell": "times up", "nye": "stopped", "odile": "shots",
-		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "early waves", "halla": "shattered" }[id]
+		"marl": "mended", "dace": "thrown", "linnet": "flasks", "wren": "strikes", "edda": "surges", "halla": "shattered" }[id]
 	return "Highest rank" if r >= RANKS[id].size() else "%s / %s %s" % [J.short(done), J.short(RANKS[id][r]), what]
 
 
@@ -235,22 +235,22 @@ static func has(s: Dictionary, id: String, least: int) -> bool:
 
 ## On the map. A hero who rests or is knocked out is a light inside the fortress: nothing reaches them there, and they reach nothing.
 static func here(s: Dictionary) -> bool:
-	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0 and not resting(s)
+	return s.hero.on and s.hero.homeUntil < s.t and s.hero.hp > 0.0 and not resting(s) and not Pit.locked(s)
 
 
-## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest (also as "secs"), or waves after a
-## knockout. Empty for a hero on the map.
+## How far a hero in the fortress is with healing (0..1), and what is left in words: seconds of rest (also as "secs"), or of the time
+## after a knockout. Empty for a hero on the map.
 static func healing(s: Dictionary) -> Dictionary:
 	var h: Dictionary = s.hero
 	if not h.on or here(s) or h.get("fell"): return {}
+	if Pit.locked(s): return { "part": clampf(1.0 - (h.lockedTo - s.t) / Pit.LOCKED_S, 0.0, 1.0), "secs": h.lockedTo - s.t,
+		"left": "%ds" % ceili(h.lockedTo - s.t) }
 	if h.hp > 0.0 and resting(s):
 		var from: float = h.get("tiredAt", 0.0)
 		var left: float = maxf(0.0, h.max * RESTED - h.hp) / (h.max * REST) + maxf(0.0, at(s) - POST[s.heroId]) / (SPEED[s.heroId] * HOMEWARD)
 		return { "part": clampf((h.hp - from) / maxf(0.01, h.max * RESTED - from), 0.0, 1.0), "secs": left, "left": "%ds" % maxi(1, ceili(left)) }
-	var all: float = maxf(h.out, h.get("outs", h.out))
-	var missed: float = h.get("outFrom", 0.0)  # the wave they fell in had begun
-	return { "part": clampf((all - h.out + Lane.road_done(s) - missed) / maxf(0.01, all - missed), 0.0, 1.0),
-		"left": "Next wave" if h.out <= 1.0 else "%d waves" % int(h.out) }
+	var secs := maxf(1.0, Flow.secs_to(s, h.get("backAt", 0.0)))
+	return { "part": clampf(1.0 - secs / Flow.secs(maxf(h.out, h.get("outs", h.out))), 0.0, 1.0), "secs": secs, "left": "%ds" % int(secs) }
 
 
 static func resting(s: Dictionary) -> bool:
@@ -301,6 +301,12 @@ static func fork(realm: float) -> float:
 	return out
 
 
+## Enemies come without a pause, so a hero who stood still for every hit would hardly get to where they are sent.
+static func _on_the_way(s: Dictionary) -> bool:
+	var to = s.hero.get("order")
+	return to != null and (way(s) != to.path or not is_equal_approx(at(s), to.at))
+
+
 static func _walk(s: Dictionary, to: Dictionary, far: float) -> void:
 	var h: Dictionary = s.hero
 	var shared := fork(s.realm)
@@ -340,8 +346,7 @@ static func toughest(foes: Array) -> Dictionary:
 
 ## How far up the road the first turret or Trap stands.
 static func front(s: Dictionary) -> float:
-	var m: Dictionary = RealmMap.map_of(s.realm)
-	var places: Array = m.padAt + m.lockedAt + m.offAt
+	var places: Array = RealmMap.map_of(s.realm).sites
 	var out := 0.0
 	for i in s.slots.size():
 		if s.slots[i] != null or s.back[i] != null: out = maxf(out, places[s.padIds[i]].at)
@@ -356,7 +361,9 @@ static func tick(s: Dictionary, dt: float) -> void:
 	if h.homeUntil >= s.t:
 		if s.heroId != "pell": home(s)
 		return
+	if Pit.locked(s): return
 	if h.hp <= 0.0 and s.heroId == "pell" and h.get("fell"): HeroFights.get_up(s)
+	if h.hp <= 0.0 and Trophies.revives(s): return
 	if h.hp <= 0.0:
 		Hurt.note_ko(s)
 		if s.heroId == "pell": return HeroFights.pell_falls(s)
@@ -365,7 +372,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		h.grow = 0.0
 		h.out = (Num.N.braskOutWaves if s.heroId == "brask" else Num.N.heroOutWaves) + (1.0 if Fx.has_line(s, "Iron Will") else 0.0)
 		h.outs = h.out
-		h.outFrom = Lane.road_done(s)
+		h.backAt = Flow.now(s) + h.out
 		h.erase("clock")
 		s.fx.append({ "e": "hero", "what": "home" })
 		return
@@ -384,7 +391,7 @@ static func tick(s: Dictionary, dt: float) -> void:
 		return
 	var foes := Lane.live(s)
 	h.lull = 0.0 if foes else h.get("lull", 0.0) + dt
-	if h.swing >= STILL: _walk(s, goal(s, foes), SPEED[s.heroId] * dt)
+	if h.swing >= STILL or _on_the_way(s): _walk(s, goal(s, foes), SPEED[s.heroId] * dt)
 	var g := gear(s)
 	h.swing += dt * g.rate
 	match s.heroId:

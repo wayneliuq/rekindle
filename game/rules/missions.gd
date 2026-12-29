@@ -138,11 +138,11 @@ static func _count(d: Dictionary, x: Dictionary, s: Variant) -> float:
 static func _in_siege(x: Dictionary, s: Variant) -> float:
 	if s == null: return 0.0
 	var l: Dictionary = s.led
-	var waves: float = J.nn(l.get("w"), 0.0)
+	var mins: float = l.get("min", 0.0)
 	match x.siege:
-		"noTurret": return 0.0 if l.get("tb") else waves
-		"noSpell": return 0.0 if l.get("p:s") else waves
-	if x.siege.begins_with("only:"): return waves if l.get("p") and l.get("p:" + x.siege.substr(5)) == l.p else 0.0
+		"noTurret": return 0.0 if l.get("tb") else mins
+		"noSpell": return 0.0 if l.get("p:s") else mins
+	if x.siege.begins_with("only:"): return mins if l.get("p") and l.get("p:" + x.siege.substr(5)) == l.p else 0.0
 	return J.nn(l.get(x.siege), 0.0)
 
 

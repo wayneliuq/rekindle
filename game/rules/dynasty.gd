@@ -2,8 +2,9 @@ class_name Dynasty
 ## What lasts from castle to castle: levels, Sparks, realms, the Chronicle and the save. Each fall passes the crown to the next castle.
 
 ## First-hour lessons: each unlocks something at an action.
-const LESSONS := ["spells", "draw", "forts", "shop", "equips", "salvage", "skills", "affinity", "research", "deck", "chronicle", "realms",
-	"ranks", "sites", "ranged", "spoils", "heirlooms", "dare"]
+const LESSONS := ["spells", "draw", "danger", "forts", "shop", "equips", "pad", "begin", "merge", "price0", "price1", "price2", "price3", "swap",
+	"shuffle", "skills", "affinity", "research", "deck", "chronicle", "realms",
+	"ranks", "ranged", "spoils", "heirlooms", "dare"]
 const NTH := ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth", "Thirteenth"]
 const KEEP := 30  ## lines of the Chronicle, and lives before this one
 const AWAY_MINS := 5.0  ## a longer absence is collected on a page of its own
@@ -63,7 +64,8 @@ static func new_dynasty() -> Dictionary:
 		"gemsPaid": [],
 		"packsPaid": [],
 		"omens": Prizes.fresh(),
-		"realmBest": [],
+		"realmBest": [],  # by the hidden Danger, which the head start goes by
+		"longest": [],  # in seconds, which the player sees
 		"lastFall": {},
 		"led": Ledger.new_led_book(),
 		"deeds": {},
@@ -119,6 +121,11 @@ static func best_in(d: Dictionary, realm: float) -> float:
 	return J.nn(J.at(d.realmBest, realm), 0.0)
 
 
+## The longest siege of a realm in seconds. Sieges of older saves counted waves of about 20 seconds.
+static func longest(d: Dictionary, realm: float) -> float:
+	return J.nn(J.at(d.longest, realm), 0.0)
+
+
 ## A new line at the top of the Chronicle.
 static func _write(d: Dictionary, text: String) -> void:
 	d.chronicle.push_front(text)
@@ -128,12 +135,12 @@ static func _write(d: Dictionary, text: String) -> void:
 # ---------------- a siege ends ----------------
 ## The castle falls: pays what the siege earned, opens realms and names the next castle. Returns what the page of the fall shows.
 static func end_siege(d: Dictionary, s: Dictionary, seed_: float) -> Dictionary:
-	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.wave, "newBest": false, "firsts": [], "realmOpened": "",
-		"levelsGained": 0.0, "packs": 0.0 }
+	if was_paid(d, s): return { "xp": 0.0, "embers": 0.0, "shards": 0.0, "wave": s.danger, "lived": Flow.lived(s), "newBest": false, "firsts": [],
+		"realmOpened": "", "levelsGained": 0.0, "packs": 0.0 }
 	Siege.fall(s)
-	var line := "Year %s: %s fell at wave %s." % [J.s(d.year), castle_name(d), J.s(s.wave)]
+	var line := "Year %s: %s fell after %s." % [J.s(d.year), castle_name(d), Flow.clock(Flow.lived(s))]
 	var end := _pay(d, s)
-	end.newBest = s.wave > d.best
+	end.newBest = Flow.lived(s) > longest(d, s.realm)
 	_records(d, s)
 	end.firsts = first_kills(d, s)
 	end.merge(_open_realms(d, s))
@@ -175,19 +182,21 @@ static func _pay(d: Dictionary, s: Dictionary) -> Dictionary:
 	var shards := J.rnd(J.nn(s.sp.get("shards"), 0.0))
 	for p in s.sp.picks: shards += Spoils.worth(p)
 	shards += 3.0 * s.sp.won.size()
-	if s.sp.calls == 0.0: shards = 0.0  # a castle that never fought
+	if not s.begun: shards = 0.0  # a castle that never fought
 	d.meta.shards += shards
 	Heroes.bank(d, s)
 	if d.sieges == 1.0: d.meta.freePack = true
-	return { "xp": xp, "embers": embers, "shards": shards, "wave": s.wave }
+	return { "xp": xp, "embers": embers, "shards": shards, "wave": s.danger, "lived": Flow.lived(s) }
 
 
 static func _records(d: Dictionary, s: Dictionary) -> void:
-	d.best = maxf(d.best, s.wave)
+	d.best = maxf(d.best, s.danger)
 	for b in s.bossKills: if not d.bosses.has(b): d.bosses.append(b)
 	while d.realmBest.size() <= s.realm: d.realmBest.append(0.0)
-	d.realmBest[int(s.realm)] = maxf(best_in(d, s.realm), s.wave)
-	if Lane.fought(s) > 0.0: d.lastFall[J.k(s.realm)] = { "wave": s.wave, "level": s.level }
+	d.realmBest[int(s.realm)] = maxf(best_in(d, s.realm), s.danger)
+	while d.longest.size() <= s.realm: d.longest.append(0.0)
+	d.longest[int(s.realm)] = maxf(longest(d, s.realm), Flow.lived(s))
+	if Lane.fought(s) > 0.0: d.lastFall[J.k(s.realm)] = { "wave": s.danger, "level": s.level, "lived": Flow.lived(s), "bosses": s.bossAt / 10.0 - 1.0 }
 
 
 ## Beating a realm boss opens the next realm and makes it the next castle's. `behind`: the next realm belongs to the full game.
@@ -212,7 +221,7 @@ static func _count_siege(d: Dictionary, s: Dictionary) -> void:
 		Ledger.merge_led(led, s.led)
 		Ledger.top(led, "mx:level", d.level)
 	Ledger.note(d.led.dyn, "heirs")
-	if s.wave <= 1.0: Ledger.note(d.led.life, "sec:w1")
+	if s.danger <= 1.0: Ledger.note(d.led.life, "sec:w1")
 	if d.sieges == 13.0 and castle_name(d) == "The Last Light": Ledger.note(d.led.life, "sec:13")
 
 
@@ -256,11 +265,18 @@ static func gate(d: Dictionary) -> bool:
 static func ahead_wave(d: Dictionary) -> float:
 	var last = d.lastFall.get(J.k(d.realm))
 	if last == null: return 1.0
-	var reach: float = last.wave + log(Num.dmg_mult(d.level) / Num.dmg_mult(last.level)) / log(Num.N.hpGrowth)
+	var reach: float = last.wave + log(Num.dmg_mult(d.level) / Num.dmg_mult(last.level)) / log(Num.of_realm("hpGrowth", d.realm))
 	var most := minf(reach, best_in(d, d.realm))
 	var to := floorf(maxf(most * Num.N.aheadShare, most - Num.N.musterBuffer))
-	if fmod(to, 10.0) == 0.0: to -= 1.0
 	return to if to >= Num.N.aheadFrom else 1.0
+
+
+## What the player reads of that skip, from the siege before: the seconds, and the bosses it had beaten by then.
+static func ahead_part(d: Dictionary, what: String) -> float:
+	var last = d.lastFall.get(J.k(d.realm))
+	if last == null: return 0.0
+	var part: float = minf(1.0, ahead_wave(d) / maxf(1.0, last.wave)) if ahead_wave(d) > 1.0 else 0.0
+	return floorf(last.get(what, last.wave * Num.N.aheadS if what == "lived" else floorf(last.wave / 10.0)) * part + 0.001)
 
 
 ## Turns XP into levels, up to the cap; what comes after that is banked for the next life. Returns the levels gained.
@@ -360,7 +376,7 @@ static func kindling_name(n: float) -> String:
 ## This life as the Chronicle lists it, also once it has ended.
 static func house_sum(d: Dictionary) -> Dictionary:
 	var realm: float = d.meta.realms - 1.0
-	return { "name": d.house, "from": d.founded, "to": d.year, "line": d.foundLine, "realm": realm, "best": J.nn(J.at(d.realmBest, realm), d.best),
+	return { "name": d.house, "from": d.founded, "to": d.year, "line": d.foundLine, "realm": realm, "best": longest(d, realm),
 		"level": d.led.dyn.get("mx:level", d.level), "heirs": d.led.dyn.get("heirs", 0.0), "chron": d.chronicle.duplicate() }
 
 
@@ -380,6 +396,7 @@ static func load_dynasty(text: Variant = null) -> Dictionary:
 	out.erase("decrees")
 	boss_packs(out)  # saves from before realm bosses gave packs
 	gate(out)
+	if not (d.get("meta") is Dictionary and d.meta.get("deckOf") is float and d.meta.deckOf == Meta.DECK_SIZE): Decks.grow(out)
 	Decks.restore(out)
 	return out
 

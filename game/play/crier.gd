@@ -5,7 +5,13 @@ extends Control
 
 ## What happened -> its sound.
 const NOISE := { "swell": "perk", "tide": "perk", "blaze": "perk", "harvest": "perk", "snap": "perk", "stoke": "perk", "boss": "boss",
-	"trap": "trap", "evolve": "perk", "lost": "lost", "down_pad": "lost", "eshot": "harpoon" }
+	"trap": "trap", "evolve": "perk", "lost": "lost", "down_pad": "lost", "eshot": "harpoon",
+	"balk": "perk", "fog": "water-spell", "swallow": "crash", "hook": "harpoon", "smash": "crash", "unchain": "crash", "act": "boss", "steal": "rip",
+	"loot": "claim", "flood": "water-spell", "drown": "water-spell", "called": "water-spell", "gulp": "crash", "burstout": "build",
+	"trip": "crash", "dash": "rip", "shed": "crash", "mirror": "perk", "crack": "crash", "bite": "rip", "heatwave": "perk", "noon": "boss",
+	"charge": "rip", "toss": "crash", "crow": "rip", "crowoff": "claim", "tear": "crash", "spill": "claim", "hedgeup": "build", "hedgecut": "crash",
+	"step": "rip", "shell": "build", "lift": "trap", "locked": "trap", "slide": "crash", "collapse": "crash", "shaft": "crash", "ring": "perk",
+	"shaftdown": "crash", "whistle": "harpoon" }
 const RISES := ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"]
 
 var play: Control
@@ -68,17 +74,13 @@ func busy() -> bool:
 	return Time.get_ticks_msec() <= _until
 
 
-static func _lasts(waves: float) -> String:
-	return "Never runs out" if waves > Imbue.FOREVER * 0.5 else "Active for %s waves" % J.s(waves)
-
-
 ## What happened in the battle, in words and sounds.
 func eat(ev: Dictionary) -> void:
 	if NOISE.has(ev.e): Sound.play(NOISE[ev.e])
 	if ev.e in ["swell", "blaze", "harvest", "snap", "spend"]: play.hud.glow("aff")
 	match ev.e:
 		"say": flash(ev.title, ev.text)
-		"trap": if not Epic.is_epic(ev.name): flash(ev.name, _lasts(J.nn(J.g(J.at(play.s.back, ev.pad), "left"), 1.0)))
+		"trap": if not Epic.is_epic(ev.name): play.field.effects.word(play.field.pad_art(int(ev.pad)) - Vector2(0, 14), "Active", Look.GOLD)
 		"swell": flash(Words.PERKS.Water.name + "!", "Every card in your hand costs 1 less")
 		"blaze": _perk(Words.PERKS.Fire.name + "!", Words.PERKS.Fire)
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
@@ -86,7 +88,12 @@ func eat(ev: Dictionary) -> void:
 		"stoke": flash("Stoke", "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
 		"boss_soon": play.warning.begin(ev.name, ev.left, _beaten(ev.name))
 		"boss": _boss(ev)
-		"cleared": _cleared(ev)
+		"act": _act(ev)
+		"trophy": _trophy(ev)
+		"danger": _danger(ev)
+		"bossdown": _boss_down(ev)
+		"elite": flash("An elite comes", "Beat this one for a spoil" if play.s.sp.cfg != null else "Stronger than the others", Look.GOLD)
+		"surge": flash("A rush of enemies", "", Look.CORAL)
 		"todeck": flash(ev.name, "Added to your deck")
 		"hero": _hero(ev)
 
@@ -104,18 +111,36 @@ func _boss(ev: Dictionary) -> void:
 	if not play.warning.told(ev.name):  # there was no time to warn of it
 		play.warning.begin(ev.name, 0.0, _beaten(ev.name))
 		return
-	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.wave)
+	var b: Dictionary = Lane.boss_at(play.s.realm, play.s.bossAt)
 	flash(ev.name, RISES[play.s.realm] + (", Swift" if b.get("swift") else "") + (", Armoured" if b.get("armoured") else ""), Look.CORAL)
 	Prefs.buzz(60)
 
 
-func _cleared(ev: Dictionary) -> void:
-	var gain := []
-	if ev.xp >= 1.0: gain.append("+%s XP" % Look.short(ev.xp))
-	if ev.sparks >= 1.0: gain.append("+%s Sparks" % Look.short(ev.sparks))
-	Sound.play("boss-dead" if ev.boss else "cleared")
-	if ev.sparks >= 1.0 and not ev.boss: play.hud.sparks(banner.position + banner.size * 0.5, 5)
-	flash("%s is dead" % ev.boss if ev.boss else "Wave %s cleared" % J.s(ev.wave), ", ".join(gain), Look.GOLD)
+## A health bar of a realm boss is empty: the next act.
+func _act(ev: Dictionary) -> void:
+	var does: Dictionary = Bosses.does(ev)[ev.what]
+	flash(does.act, does.say, Look.CORAL)
+	Prefs.buzz(60)
+
+
+## What a realm boss leaves, once it was read that it is dead.
+func _trophy(ev: Dictionary) -> void:
+	var s: Dictionary = play.s
+	await get_tree().create_timer(1.8).timeout
+	if not is_same(s, play.s): return
+	flash(Spoils.HEIR[ev.id].name, Spoils.HEIR[ev.id].text, Look.GOLD)
+	Sound.play("claim")
+
+
+## Enemies get stronger, and what that pays flies to its counters.
+func _danger(ev: Dictionary) -> void:
+	if ev.sparks >= 1.0 and not play.covered(): play.hud.sparks(play.hud.zone("next").get_center() - Vector2(0, 60), mini(4, ceili(ev.sparks)))
+
+
+func _boss_down(ev: Dictionary) -> void:
+	Sound.play("boss-dead")
+	flash("%s is dead" % ev.name, "", Look.GOLD)
+	_until += 2000.0 if ev.name in Lane.REALM_BOSS else 900.0  # its fall is seen before any page opens
 
 
 func _hero(ev: Dictionary) -> void:

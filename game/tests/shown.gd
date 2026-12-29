@@ -119,11 +119,11 @@ func text_of(name: String, way: String) -> String:
 ## Every kind of number a text writes out.
 func texts() -> void:
 	for t in [["Flame Wave", "Aim. Every enemy in range takes <390> damage and gets Burn <3>."],
-			["Safe Nest", "All your turrets heal <69>%. Your fortress heals <24>%."],
+			["Safe Nest", "+<5> lives. All your turrets heal <69>%."],
 			["Mana Well", "Every <1.7>s,"],
-			["Mason's Repair", "Your fortress and turrets heal <45>%."],
+			["Mason's Repair", "+<9> lives. Your turrets heal <45>%."],
 			["Undertow", "Aim. Every enemy in range takes <240> damage and is pulled back <45>% of the path."],
-			["Silver Tray", "Your fortress gets a Shield of <36>% of its health."],
+			["Silver Tray", "You get a Shield of <7> lives."],
 			["Stopped Clock", "Every enemy gets Stun <6>s."],
 			["Tuning Fork", "Attacks <45>% faster. Fits turrets and Burst Traps."],
 			["Sun Crystal", "+<150>% damage with your Stoke 3× now."],
@@ -131,7 +131,7 @@ func texts() -> void:
 			["Bellows", "When played: +<9> ◆."],
 			["Inferno", "Spends all your ◆. Every enemy takes <120> damage for each ◆ spent and gets Burn <9>."],
 			["Burn Line", "enemies that cross the line get Burn <12>."],
-			["Squall", "Lasts 3 waves. Enemies walk in with Soak <3>."],
+			["Squall", "Lasts 60s. Enemies walk in with Soak <3>."],
 			["Scout's Report", "Draw 2, then discard the cheapest card in your hand."],
 			["Watch Fire", "Turrets and Traps in range deal +<600>% damage."],
 			["Mantlet", "Turrets in range take <80>% less damage, or <80>% less from ranged enemies."],
@@ -146,14 +146,14 @@ func texts() -> void:
 func marks() -> void:
 	var up := func(name: String, way: String) -> Array:
 		var s := held(name, way)
-		return Hand.shown(s.hand[0], s, false).chips.map(func(c): return c.get("up", ""))
+		return Hand.shown(s.hand[0], s).chips.map(func(c): return c.get("up", ""))
 	ok("a Stoke makes damage and Burn burn, not the range", up.call("Flame Wave", "Stoke 3×") == ["hot", "", "hot"])
 	ok("growth marks them", up.call("Thornburst", "growth") == ["up", "", "up"])
 	ok("nothing marks nothing", up.call("Flame Wave", "nothing") == ["", "", ""])
 	var s := held("Thornburst", "growth and Stoke")
-	ok("the cost burns", Hand.shown(s.hand[0], s, false).look == "hot")
+	ok("the cost burns", Hand.shown(s.hand[0], s).look == "hot")
 	var why := Raised.why(s, Show.ready(s, s.hand[0]))
-	ok("the pills say why: %s" % [why], why == ["Stoke 3×", "Grown 2 waves"])
+	ok("the pills say why: %s" % [why], why == ["Stoke 3×", "Grown for 40s"])
 	for w in why + ["1.5× stronger"]: ok("%s explains itself" % w, Words.meaning(w) != "")
 
 

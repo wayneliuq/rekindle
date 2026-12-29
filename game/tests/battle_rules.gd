@@ -59,13 +59,13 @@ func ranged() -> void:
 	# a turret that never falls and never hits back must not hold a wave forever
 	var t0: float = s.t
 	e.atk = 0.0
-	while e.y > Num.N.rangedWallY and s.t - t0 < 400.0:
+	while not e.dead and s.t - t0 < 400.0:
 		s.slots[at].hp = 1e9
 		s.slots[at].cd = 1e9
 		Siege.step(s)
 		s.fx.clear()
 		if s.slots[at] == null: break
-	ok("and it still comes on when nothing hits it (%d s)" % (s.t - t0), e.y <= Num.N.rangedWallY)
+	ok("and it still comes on when nothing hits it (%d s)" % (s.t - t0), e.dead)
 
 
 func lobs() -> void:
@@ -94,11 +94,7 @@ func spoils() -> void:
 	var e := crowd(s, [{ "y": 60.0, "carry": true, "hp": 1.0 }, { "y": 90.0 }])
 	Hurt.damage(s, e[0], 100.0, 1.0)
 	Siege.step(s)
-	ok("a spoil waits while its wave lives", e[0].dead and s.sp.picks.is_empty())
-	e[1].hp = 1.0
-	Hurt.damage(s, e[1], 100.0, 1.0)
-	Siege.step(s)
-	ok("and opens when the wave is cleared", s.sp.picks.size() == 1)
+	ok("a spoil opens at once, whoever else is on the road", e[0].dead and not e[1].dead and s.sp.picks.size() == 1)
 
 
 func remove() -> void:
@@ -149,16 +145,16 @@ func study() -> void:
 	var sk := { "Deep Coffers": 1.0, "Wide Walls": 1.0, "Kindled Start": 1.0, "Wellspring": 1.0, "Iron Discipline": 1.0, "Firm Foundations": 1.0 }
 	Siege.study(s, sk, rs, { "Archer Loft": 3.0 }, {})
 	var fresh := siege({ "ranks": { "Archer Loft": 3.0 }, "skills": sk, "research": rs, "eff": s.effBase })
-	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.padPicks == fresh.padPicks)
+	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.pads.free == fresh.pads.free)
 	ok("  and the same fortress", absf(s.fort["max"] - Board.walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)
-	ok("  a standing turret gets stronger", s.slots[at]["max"] > before.slots[at]["max"])
+	ok("  a standing turret gets stronger", Turrets.tower_dps(s, at) > Turrets.tower_dps(before, at))
 	ok("  mana and a turret come at once", s.mana >= s.manaMax + 3.0 and s.slots.filter(func(t): return t != null).size() == 2)
 	s.mana = 0.0
-	Lane.open_pad(s, Lane.candidates(s)[0])
+	Pads.place(s, Pads.open(s)[0])
 	Siege.study(s, {}, {}, {}, {})
-	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.padPicks == 0.0)
+	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.pads.free == before.pads.free - 1.0)
 	Siege.study(s, sk, rs, {}, {})
-	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.padPicks == 0.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.pads.free == fresh.pads.free - 1.0 and s.slots.filter(func(t): return t != null).size() == 2)
 	ok("a siege saved in between keeps it", J.json(SiegeSave.read(SiegeSave.write(s)).eff) == J.json(s.eff))
 
 
@@ -169,28 +165,28 @@ func ahead() -> void:
 	d.realmBest = [40.0]
 	d.lastFall = { "0": { "wave": 40.0, "level": d.level } }
 	var to := Dynasty.ahead_wave(d)
-	ok("a new castle may skip to wave %d after one that fell at 40" % to, to > 5.0 and to <= 30.0 and fmod(to, 10.0) != 0.0)
+	ok("a new castle may skip to wave %d after one that fell at 40" % to, to > 5.0 and to <= 30.0)
 	d.level += 5.0
 	ok("more levels skip further, but never past the best wave", Dynasty.ahead_wave(d) >= to and Dynasty.ahead_wave(d) < 40.0)
-	var s := siege({ "spoils": played() })
+	var s := ready({ "spoils": played() })
 	s.sp.picks.clear()
+	open_pads(s, 6)
 	s.hand = s.hand.slice(0, 4)
 	var mana: float = s.mana
-	var due: float = s.sp.eliteDue
-	ok("the skip works before the first wave", HeadStart.skip_ahead(s, 24.0) and s.wave == 23.0 and s.mana > mana)
+	ok("the skip works before the siege begins", HeadStart.skip_ahead(s, 24.0) and s.danger == 24.0 and s.mana > mana)
 	ok("and only then", not HeadStart.skip_ahead(s, 30.0))
 	ok("no row of spoils waits, only the relics and a card (tests/imbue.gd)",
 		not s.sp.owed and s.sp.picks.is_empty() and Imbue.waiting(s).cards.size() == 3)
-	ok("the next spoil of a wave is as far away as after fighting there", s.sp.eliteDue > due)
+	ok("it counts as the minutes and the bosses that it skips", Flow.lived(s) == 0.0 and s.lived0 == 288.0 and s.bossAt == 30.0)
 	ok("it pays no XP or Sparks by itself", s.xp == 0.0 and s.embers == 0.0)
 	Imbue.auto(s)
 	put(s, "Ballista")
 	ok("a card played while building is replaced by a new one", s.hand.size() == 1)
 	var paid := 0.0
 	for i in 20: paid += HeadStart.pay_ahead(s).xp
-	ok("cleared waves pay for the skipped ones, once", paid > 0.0 and HeadStart.pay_ahead(s).xp == 0.0)
+	ok("new Danger pays for what was skipped, once", paid > 0.0 and HeadStart.pay_ahead(s).xp == 0.0)
 	d = Dynasty.new_dynasty()
-	s = siege({ "spoils": played() })
+	s = ready({ "spoils": played() })
 	ok("a castle that never fought pays no Shards", Dynasty.end_siege(d, s, 5.0).shards == 0.0)
 
 
@@ -211,17 +207,17 @@ func heroes() -> void:
 				off = maxf(off, RealmMap.gap(s.hero, Heroes.point(s, Heroes.way(s), Heroes.at(s)), 60.0))
 				top = maxf(top, Heroes.at(s))
 			ok("%s, realm %d: walks up the road (to %d), never off it or in jumps" % [id, realm + 1, top],
-				off < 0.1 and jump < 3.0 and (top > 15.0 or id == "wren") and top <= Heroes.LIMIT + Heroes.STEP)
+				off < 0.1 and jump < 3.0 and (top >= 15.0 or id == "wren") and top <= Heroes.LIMIT + Heroes.STEP)
 			var last: float = RealmMap.map_of(realm).paths.size() - 1.0
 			Heroes.send(s, last, 33.0)
 			var to: float = s.hero.order.at
-			steps(s, 200)
+			steps(s, 400)
 			ok("%s, realm %d: goes where they are sent and stays" % [id, realm + 1], Heroes.way(s) == last and is_equal_approx(Heroes.at(s), to))
 			Heroes.roam(s)
 			s.enemies.clear()
 			steps(s, 200)
 			var home := is_equal_approx(Heroes.at(s), Heroes.POST[id])
-			if id == "nye": home = absf(Heroes.at(s) - s.hero.hedge.at) < 5.0
+			if id == "nye": home = s.hero.get("hedge") == null or absf(Heroes.at(s) - s.hero.hedge.at) < 5.0
 			elif id in ["garrow", "odile"]: home = Heroes.at(s) > 15.0
 			ok("%s, realm %d: at their place between waves" % [id, realm + 1], home)
 	var s := led("tallow", 0.0, 1)
@@ -327,7 +323,7 @@ func bought_heroes() -> void:
 	for r in [3, 4]:
 		s = led("garrow", 0.0, r)
 		foe = crowd(s, [{ "y": 30.0, "x": 0.5 }])[0]
-		for i in 3: HeroFights.lay(s, 0.0, 30.0 + i * 4.0)
+		for i in 3: HeroFights.lay(s, 0.0, 30.0 + i * 5.0)
 		steps(s, 1)
 		ok("rank %d: charges go off %s" % [r, "together" if r == 4 else "one at a time"], HeroFights.charges(s).size() == (0 if r == 4 else 2))
 	s = led("garrow")
@@ -354,7 +350,7 @@ func bought_heroes() -> void:
 	for i in 3: Siege.step(s)
 	s.hero.hp = 0.0
 	Siege.step(s)
-	ok("a fall costs 4% of the fortress and gives mana", s.fort.hp < fort and s.mana >= 1.0 and not Heroes.here(s))
+	ok("a fall costs a life and gives mana", s.fort.hp < fort and s.mana >= 1.0 and not Heroes.here(s))
 	ok("Grudge: who knocked Pell down", HeroFights.grudge(s, foes[0]))
 	foes[0].y = 90.0
 	for i in int(HeroFights.UP_AGAIN / Num.N.tick) + 3: Siege.step(s)
@@ -449,13 +445,6 @@ func later_heroes() -> void:
 	pad = put(s, "Spike Pit")
 	Board.activate(s, s.back[pad], pad, "armed")
 	s.hero.merge(Lane.pad_at(s, pad), true)
-	var left: float = s.back[pad].left
-	s.wave = 4.0
-	Board.traps_age(s)
-	ok("Good Foundations: no wave lost on an even one", s.back[pad].left == left)
-	s.wave = 5.0
-	Board.traps_age(s)
-	ok("but on an odd one", s.back[pad].left == left - 1.0)
 
 	s = led("dace")
 	put(s, "Archer Loft")
@@ -491,7 +480,7 @@ func later_heroes() -> void:
 	ok("Linnet's flask carries Burn after a Fire card, and what came before", Landless.in_flask(s).get("burn") == 2.0 and Landless.in_flask(s).size() == 2)
 	s.slots[pad].hp = s.slots[pad].max * 0.5
 	var hurt: float = s.slots[pad].hp
-	steps(s, 200)
+	steps(s, 100)
 	ok("flasks give the status and heal a turret", Hurt.stacks(s, foes[0], "burn") > 0.0 and s.slots[pad].hp > hurt and s.hero.done > 0.0)
 	s = led("linnet")
 	put(s, "Archer Loft")
@@ -517,15 +506,15 @@ func later_heroes() -> void:
 	var plain: float = Turrets.tower_calc(s, pad).rate
 	s.slots[pad].cd = 9.0
 	s.hand = []
-	Waves.call_wave(s)
-	ok("an early wave: turrets 8% faster, and they attack at once",
+	while not Waves.surge(s.band): call_wave(s)
+	ok("a surge: turrets 8% faster, and they attack at once",
 		is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.08) and s.slots[pad].cd <= 0.0 and s.hero.done == 1.0)
-	for i in 9: Landless.called(s, true)
+	for i in 9: Landless.called(s, true, false)
 	ok("up to 40%", is_equal_approx(Landless.beat(s), 1.4))
-	Landless.called(s, false)
+	Landless.called(s, false, true)
 	ok("a clear road ends the beat", Landless.beat(s) == 1.0)
 	s = led("edda", 0.0, 1)
-	for i in 9: Landless.called(s, true)
+	for i in 9: Landless.called(s, true, false)
 	ok("30% at first", is_equal_approx(Landless.beat(s), 1.3))
 	s = led("edda")
 	put(s, "Archer Loft")
@@ -561,8 +550,8 @@ func hero_cards() -> void:
 	ok("and lands 5s later", s.later.is_empty() and foes[0].hp < was)
 	cast.call("Full Circle")
 	s.fort.hp = s.fort.max * 0.5
-	cast.call("Caltrops")
-	ok("Full Circle repairs with each spell", s.fort.hp > s.fort.max * 0.515)
+	for i in 3: cast.call("Caltrops")
+	ok("Full Circle gives a life with every third spell", s.fort.hp == s.fort.max * 0.5 + 1.0)
 	s.slots[pad].equips.append({ "name": "Bell Rope", "uid": 1.0 })
 	s.slots[pad].cd = 5.0
 	cast.call("Caltrops")
@@ -571,7 +560,7 @@ func hero_cards() -> void:
 	cast.call("Standing Order")
 	ok("Standing Order waits for damage", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain))
 	Siege.step(s)
-	s.fort.hp -= 50.0
+	s.fort.hp -= 1.0
 	Siege.step(s)
 	ok("and then turrets fire 25% faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.25))
 	s.fort.hp = 10.0

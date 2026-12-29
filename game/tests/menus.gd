@@ -103,7 +103,7 @@ func _undo() -> void:
 	c.open("deck")
 	await wait()
 	p.undo()
-	ok("undo doesn't reach into the castle that was erased", cards.call().size() == 30)
+	ok("undo doesn't reach into the castle that was erased", cards.call().size() == 40)
 	rich()
 	play.save()
 

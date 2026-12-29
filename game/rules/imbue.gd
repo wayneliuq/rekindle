@@ -23,14 +23,14 @@ const POWER := {
 	"level": ["turret", "level", "Starts 2 levels higher."],
 	"far": ["turret", "range", "+3 range."],
 	"rally": ["turret", "call-wave", "Turrets in range attack 20% faster."],
-	"back": ["turret", "rewind", "When destroyed, returns to your hand next wave at the same level."],
+	"back": ["turret", "rewind", "When destroyed, returns to your hand within 20s at the same level."],
 	"echo": ["spell", "spell", "Is cast again at half strength."],
 	"cheap": ["spell", "mana", "Costs 1."],
 	"wide": ["spell", "range", "+50% range."],
 	"draw": ["spell", "cards", "Draw 1."],
 	"broad": ["fort", "range", "+50% range."],
 	"drag": ["fort", "drag", "Enemies in range get Drag 1."],
-	"soon": ["fort", "timer", "Your other Traps activate 1 wave sooner."] }
+	"soon": ["fort", "timer", "Your other Traps activate 20s sooner."] }
 
 ## Two or three relics as one: each gives a word, the last one what it is.
 const NAMES := {
@@ -39,7 +39,12 @@ const NAMES := {
 	"quivers": ["Twin", "Quivers"], "conch": ["Echoing", "Conch"], "signet": ["Gilded", "Signet"], "stormglass": ["Stormy", "Hourglass"],
 	"chain": ["Sunken", "Chain"], "drum": ["Thundering", "Drum"], "pin": ["Wandering", "Pin"], "dice": ["Lucky", "Dice"],
 	"locket": ["Burning", "Locket"], "cup": ["Brimming", "Cup"], "thorns": ["Thorny", "Crown"], "glassheart": ["Fragile", "Heart"],
-	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"] }
+	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"],
+	"fogfin": ["Foggy", "Fin"], "maw": ["Swallowing", "Maw"], "fluke": ["Chained", "Fluke"], "jaws": ["Thieving", "Jaws"], "wreckcrown": ["Wrecked", "Crown"],
+	"sandpaws": ["Sandy", "Paws"], "shardtooth": ["Jagged", "Shard"], "mirrorplate": ["Mirrored", "Mirror"], "packfang": ["Howling", "Fang"],
+	"sunmask": ["Sunlit", "Mask"], "oxyoke": ["Yoked", "Yoke"], "crowcoat": ["Tattered", "Coat"], "ploughblade": ["Ploughing", "Blade"],
+	"gleansack": ["Gleaned", "Sack"], "billhook": ["Hedged", "Billhook"], "cagekey": ["Caged", "Key"], "driftheart": ["Drifting", "Snow"],
+	"augerbit": ["Drilling", "Bit"], "shiftrope": ["Roped", "Rope"], "reevebell": ["Tolling", "Reeve"] }
 
 static var shown: Dictionary = {}  ## the card whose numbers are being read, if it is unlike others of its name; every number of a card with its name is then its own
 
@@ -286,7 +291,7 @@ static func fallen(s: Dictionary, t: Dictionary) -> void:
 	c.back = true
 
 
-## A wave was called: imbued spells and fallen turrets come back to the hand.
+## A new round: imbued spells and fallen turrets come back to the hand.
 static func called(s: Dictionary) -> void:
 	if not s.sp.imbued: return
 	for pile in ["deck", "discard"]:
@@ -307,7 +312,7 @@ static func wake(s: Dictionary) -> void:
 	if not s.sp.imbued: return
 	for i in s.back.size():
 		var f = s.back[i]
-		if f != null and not Fx.trap_on(f) and sooner(s, f) and s.wave >= f.armAt - sooner(s, f): Board.activate(s, f, i, "armed")
+		if f != null and not Fx.trap_on(f) and sooner(s, f) and Flow.now(s) >= f.armAt - sooner(s, f): Board.activate(s, f, i, "armed")
 
 
 ## Reads numbers as this very card has them: its strength, levels and range, and what playing it now would add (Show.ready).
@@ -335,6 +340,6 @@ static func lines(s: Dictionary, c: Dictionary) -> Array:
 ## What the kind of card does when it is imbued.
 static func always(s: Dictionary, c: Dictionary) -> String:
 	match kind(s, c.name):
-		"spell": return "Returns to your hand every wave." + (" Can be cast %s times each wave." % J.s(c.imb.n) if c.imb.n >= 2.0 else "")
-		"fort": return "Lasts until the siege ends."
+		"spell": return "Returns to your hand every 20s." + (" Can be cast %s times every 20s." % J.s(c.imb.n) if c.imb.n >= 2.0 else "")
+		"fort": return "Works at once."
 	return ""

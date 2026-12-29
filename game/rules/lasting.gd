@@ -9,10 +9,10 @@ static func walk_in(s: Dictionary, e: Dictionary) -> void:
 		var fx := Fx.of(s, l.name)
 		var on = fx.get("field", {}).get("walkOn")
 		if on == null: on = fx.get("next", {}).get("on")
-		if on != null and e.wave >= l.from:
+		if on != null:
 			Hurt.apply_on(s, e, Fx.pow_on(on, l.pow), l.uid, dur)
 	for w in s.walk:
-		if e.wave >= w.from and e.wave <= w.to and not (w.get("until") and w.until < s.t):
+		if w.until > s.t:
 			Hurt.apply_on(s, e, w.on, w.uid, dur)
 
 
@@ -33,7 +33,7 @@ static func road_spells(s: Dictionary) -> void:
 		Hurt.source(s, "spell:" + m.name, m.name)
 		s.fx.append({ "e": "aim", "x": m.x, "y": m.y, "r": m.r })
 		for e in hit:
-			Hurt.damage(s, e, (m.dmg + m.per * (s.wave - m.w)) * m.pow)
+			Hurt.damage(s, e, (m.dmg + m.per * floorf(Flow.now(s) - m.w)) * m.pow)
 		return false
 	)
 	for f in s.fires:
@@ -73,7 +73,7 @@ static func triggers(s: Dictionary) -> void:
 	var l_: Array = Lane.live(s)
 	if not l_:
 		return
-	if l_.any(func(e): return e.y <= (Num.N.rangedWallY if e.get("ranged") else 0.0)) and Spells.reflex(s, "walls"):
+	if l_.any(func(e): return e.y <= Num.N.gateNear) and Spells.reflex(s, "walls"):
 		return
 	if l_.size() >= Num.N.reflexCrowd or l_.any(func(e): return e.get("boss") or e.get("elite")):
 		Spells.reflex(s, "big")

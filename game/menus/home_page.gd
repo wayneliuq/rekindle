@@ -51,7 +51,7 @@ func move_on(c: Castle) -> void:
 	c.pop.head("Take your experience to the next castle", 72)
 	c.pop.totals([["%s → %s" % [J.s(d.level), J.s(after.level)] if gain else J.s(d.level), "Level", "level"],
 		["+%s%%" % J.loc(roundf((pow(Num.N.dmgPerLevel, gain) - 1.0) * 100.0)), "Damage", "damage"],
-		[J.s(Dynasty.ahead_wave(after)), "First wave", "call-wave"]])
+		[Flow.clock(Dynasty.ahead_part(after, "lived")), "Start time", "timer"]])
 	if not gain: c.pop.say("You have no new level yet. %s more XP gives you the next one." % Look.short(next_level.need - next_level.into), 38, Look.CORAL)
 	c.pop.say("Everything on the map disappears, and so do your spoils. You keep your cards, Sparks, Shards and research.", 38, Look.DIM)
 	c.pop.row([Look.button("Keep fighting", c.pop.close), Look.deal(["Move on"], func(): c.pop.close(); c.close(); c.play.finish_siege(true), true)])
@@ -147,9 +147,6 @@ func _realms(c: Castle, v: VBoxContainer) -> void:
 		if d.realm != r.to_float(): d.castleIx = 0.0
 		d.realm = r.to_float()
 		c.changed()))
-	var info := Words.realm(d.realm)
-	var words: String = "Enemies resist %s, bosses most of all" % info.resist.get_slice(" ", 0) if info.resist else "Enemies resist nothing"
-	v.add_child(Parts.note("[center]%s[/center]" % words, 34))
 
 
 func settings(c: Castle) -> void:

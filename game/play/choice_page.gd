@@ -1,5 +1,6 @@
 class_name ChoicePage
-## A card that asks: choose one of its effects, or two cards to fuse (FusePage). It is played, and paid for, only once that is settled.
+## A card that asks: choose one of its effects, or two cards to fuse (FusePage). It is played, and paid for,
+## only once that is settled.
 ## `play` is play.gd; `play._ask` holds the card, where it was dropped, and the two cards picked so far.
 
 static func show(play: Control) -> void:

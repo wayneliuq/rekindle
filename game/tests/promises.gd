@@ -217,7 +217,7 @@ func numbers() -> void:
 	_says(pages, {
 		"garrow": ["charge on the road every %ss, up to %d" % [J.s(Heroes.SWING.garrow), HeroFights.CHARGES]],
 		"vesper": ["Tolls every %ss" % J.s(Heroes.SWING.vesper), "for %s damage" % pct.call(HeroFights.ECHO)],
-		"pell": ["Gets up %ss after" % J.s(HeroFights.UP_AGAIN), "costs your fortress %s" % pct.call(HeroFights.FALL_COST)],
+		"pell": ["Gets up %ss after" % J.s(HeroFights.UP_AGAIN), "costs you %s life" % J.s(Hurt.lives(HeroFights.FALL_COST))],
 		"tallow": ["fires %s faster" % pct.call(HeroFights.MOORED - 1.0), "Holds up to %d enemies" % Heroes.HOLDS.tallow],
 		"brask": ["deal +%s to" % pct.call(HeroFights.SPOT - 1.0), "up to %d enemies around" % HeroFights.SHARDS],
 		"odile": ["at %s strength" % pct.call(Landless.COPY), "at %s strength" % pct.call(Landless.TIGHT),
@@ -226,14 +226,14 @@ func numbers() -> void:
 		"linnet": ["a flask every %ss" % J.s(Heroes.SWING.linnet), "Chill for ice"],
 		"wren": ["every %ss" % J.s(Heroes.SWING.wren), "takes %s more damage" % pct.call(Landless.PREY - 1.0)],
 		"edda": ["%s faster, up to %s" % [pct.call(Landless.BEAT), pct.call(Landless.LOUD)],
-			"%s for each wave, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)], "fast for %ss" % J.s(Landless.ROLL)],
+			"%s for each rush, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)], "fast for %ss" % J.s(Landless.ROLL)],
 		"halla": ["Every %ss, Halla freezes" % J.s(Coldharrow.CUT), "frozen %ss longer" % J.s(Coldharrow.THICK),
 			"loses %s health. At most once every %ss" % [pct.call(Coldharrow.CHIP), J.s(Coldharrow.BREATH)], "loses %s health." % pct.call(Coldharrow.DEEP)] })
 	_says(Omens.SAY, {
 		"chairs": ["%s seconds" % J.s(Omens.BREATH)],
 		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "every %s seconds they walk backwards for %s" % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
 		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0)],
-		"sneak": ["%s waves early" % J.s(Omens.EARLY)],
+		"sneak": ["twice"],
 		"variety": ["and %s more" % J.s(Omens.SAME)],
 		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
 		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
@@ -251,12 +251,12 @@ func changes() -> void:
 	var number := RegEx.create_from_string("\\d+(\\.\\d+)?")
 	var wrong := func(text: String, now: Array) -> Array:
 		return number.search_all(text).map(func(m): return m.get_string().to_float()).filter(func(n):
-			return n != 0.0 and n != 1.0 and not now.any(func(v): return [v, v / 2.0, v * 100.0, absf(v - 1.0) * 100.0, v * Num.N.fortPow * 100.0].any(near.bind(n, 0.005))))
+			return n != 0.0 and n != 1.0 and n != Num.N.roundS and not now.any(func(v): return [v, v * Num.N.roundS, v * Num.N.roundS / 60.0, v / 2.0, v * 100.0, absf(v - 1.0) * 100.0, v * Num.N.fortPow * 100.0].any(near.bind(n, 0.005))))
 	var no := Effects.no_eff()
 	for h in Spoils.HEIRLOOMS:
 		var e := Effects.no_eff()
 		Spoils.put_on(e, h.id)
-		var now := [Num.N.swellEvery]  # the Affinity between two Surges is no relic's own
+		var now := [Num.N.swellEvery, Trophies.ASTRAY, Trophies.CHAINED, Trophies.SNOWED, float(Trophies.PACK)]
 		for k in e: if e[k] is float and e[k] != no[k]: now.append(e[k])
 		var off: Array = wrong.call(h.text + " " + J.nn(h.get("down"), ""), now)
 		ok("%s names its own numbers %s" % [h.name, off], off.is_empty())
@@ -264,6 +264,9 @@ func changes() -> void:
 	for name in Evo.FORMS:
 		for form in Evo.FORMS[name]:
 			var now := [Num.N.undertowPer]
+			if form.get("set", {}).has("quarry"): now.append(Hurt.lives(form.set.quarry * Num.N.fortPow))
+			if form.get("set", {}).has("wall"): now.append(Hurt.lives(form.set.wall * Num.N.wallLives * Num.N.fortPow))
+			if form.get("set", {}).has("regen"): now.append(1.0 / (form.set.regen * Traps.REGEN_LIVES))
 			if form.get("set", {}).get("hit") == "bigsplash": now.append(snappedf(Num.N.bigSplash / Num.N.splash, 0.1))
 			_floats([form.get("set"), form.get("mul"), form.get("add"), form.get("plus")], now)
 			if form.get("set", {}).has("evoOn") and form.set.evoOn.has("stun"): now.append(form.set.evoOn.stun / 2.0)

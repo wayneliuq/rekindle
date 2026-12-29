@@ -17,7 +17,7 @@
       "name": "Salvager",
       "points": 1,
       "max": 1,
-      "text": "The first card you discard each wave gives +2 ◆ instead of +1 ◆."
+      "text": "The first card you discard every 20s gives +2 ◆ instead of +1 ◆."
      },
      {
       "name": "Deep Coffers",
@@ -35,7 +35,7 @@
       "name": "Fresh Orders",
       "points": 1,
       "max": 1,
-      "text": "Once a wave, shuffle your hand into your deck, then draw the same number of cards."
+      "text": "Once every 20s, shuffle your hand into your deck, then draw the same number of cards."
      }
     ]
    },
@@ -47,13 +47,13 @@
       "name": "Wellspring",
       "points": 3,
       "max": 1,
-      "text": "Each wave you call gives +1 ◆ more."
+      "text": "You get a ◆ every 4s, not every 5s."
      },
      {
       "name": "Hoarder",
       "points": 1,
       "max": 1,
-      "text": "Each wave you call draws 1 more card, but gives 1 ◆ less."
+      "text": "You draw a card every 7s, not every 10s, but get a ◆ every 7s, not every 5s."
      },
      {
       "name": "Two Banners",
@@ -107,7 +107,7 @@
       "name": "Spell Echo",
       "points": 2,
       "max": 1,
-      "text": "Your first spell each wave is cast twice."
+      "text": "Your first spell every 20s is cast twice."
      },
      {
       "name": "Bulwark Doctrine",

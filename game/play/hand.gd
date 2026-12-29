@@ -15,27 +15,26 @@ var front := -1.0  ## the card held up
 var out := -1.0  ## the card pulled out of the hand
 var lifted := -1.0  ## a card held up for the player to take
 var dealt := {}  ## uid -> { at, wait }: where a new card comes from, and after how many seconds (card_moves.gd)
-var deck := Callable()  ## where the deck is on the screen; a new card comes from there if nothing else is known
+var deck := Callable()  ## the deck on the screen; a new card comes from there if nothing else is known
 var _faces := {}
 var _from := Vector2.ZERO
 var _mode := ""  ## "", down, slide, drag
 
 
 ## The cards of the hand in their order, as set_cards() takes them.
-static func faces(s: Dictionary, discarding: bool) -> Array:
+static func faces(s: Dictionary) -> Array:
 	var at := {}
 	for c in s.hand: at[c.uid] = Look.order(c.name, Piles.printed_cost(s, c)) + [c.uid]
 	var list: Array = s.hand.duplicate()
 	list.sort_custom(func(a, b): return at[a.uid] < at[b.uid])
-	return list.map(shown.bind(s, discarding))
+	return list.map(shown.bind(s))
 
 
-static func shown(c: Dictionary, s: Dictionary, discarding: bool) -> Dictionary:
+static func shown(c: Dictionary, s: Dictionary) -> Dictionary:
 	var chips := Words.chips(s, c.name, -1.0, Show.ready(s, c))
-	var its := { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": cost_look(s, c), "chips": chips.slice(0, 3) if Board.arm_of(s, c.name) else chips,
-		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c) and not discarding, "wait": "" }
-	if discarding: its.mark = Color(Look.CORAL, 0.8)
-	return its
+	return { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": cost_look(s, c), "chips": chips.slice(0, 3) if Board.arm_of(s, c.name) else chips,
+		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c),
+		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "", "crow": c.get("crow", false), "red": c.has("hotTo") }
 
 
 static func cost(s: Dictionary, c: Dictionary) -> String:
@@ -61,7 +60,7 @@ func set_cards(list: Array) -> void:
 			f = CardFace.new()
 			f.set_width(250)
 			f.visible = false
-			f.set_meta("deal", dealt.get(c.uid, { "at": deck, "wait": 0.0 }).duplicate())
+			f.set_meta("deal", dealt.get(c.uid, { "at": func(): return deck.call().get_center(), "wait": 0.0 }).duplicate())
 			add_child(f)
 		f.show_card(c)
 		here[c.uid] = f
@@ -76,10 +75,10 @@ func set_cards(list: Array) -> void:
 func _spot(i: int) -> Dictionary:
 	var n := cards.size()
 	var w := CardFace.SMALL.x
-	var gap := minf(w * 0.94, (size.x - 60.0 - w) / maxf(1.0, n - 1.0))
+	var gap := minf(w * 0.94, (size.x - 40.0 - w) / maxf(1.0, n - 1.0))
 	var off := i - (n - 1) * 0.5
 	var bend := 1.0 / maxf(3.0, n * 0.5)
-	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 44.0 + off * off * 9.0 * bend, "turn": deg_to_rad(off * 5.4 * bend) }
+	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 6.0 + off * off * 9.0 * bend, "turn": deg_to_rad(off * 5.4 * bend) }
 
 
 func _process(dt: float) -> void:
@@ -118,7 +117,7 @@ func _deal(f: CardFace, to: Dictionary, dt: float) -> bool:
 	deal.wait -= dt
 	if deal.wait > 0.0: return false
 	f.visible = true
-	if Prefs.v.calm: f.position = Vector2(to.x, to.y)
+	if Prefs.v.calm or deal.has("there"): f.position = Vector2(to.x, to.y)
 	else:
 		f.scale = Vector2.ONE * CardMoves.TINY / f.size.x
 		f.position = get_global_transform().affine_inverse() * deal.at.call() - f.pivot_offset
@@ -134,6 +133,12 @@ func _held_x(x: float) -> float:
 ## The card as it lies in the hand, or null.
 func face(uid: float) -> CardFace:
 	return _faces.get(uid)
+
+
+## The middle of a card's place in the hand, on the screen.
+func slot(uid: float) -> Vector2:
+	for i in cards.size(): if cards[i].uid == uid: return global_position + Vector2(_spot(i).x, _spot(i).y) + CardFace.SMALL * 0.5
+	return global_position + size * 0.5
 
 
 ## Where a card held up is on screen.

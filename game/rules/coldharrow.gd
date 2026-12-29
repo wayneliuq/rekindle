@@ -2,16 +2,9 @@ class_name Coldharrow
 ## Who comes down the road in Coldharrow: miners on a rope and the five bosses. And Halla, who joins there.
 
 const ROPED := 0.2  ## how often a miner starts a rope
-const LIFT := 12.0  ## seconds between two stops of The Cage
-const PASSENGER := 0.4  ## health of a miner it lets off, beside one of the wave
-const RIDES := 20.0  ## stops of The Cage until nobody is left to let off
-const BURY := 15.0  ## seconds between two turrets The Drift buries
-const SNOW_S := 8.0
-const SNOWED := 0.5  ## how fast a buried turret fires
 const JAM := 6.0  ## Stun when Auger drills through ice
 const PULLED := 10.0  ## seconds until one of The Day Shift is pulled back up
 const UP_WITH := 0.4  ## and the health that comes back
-const BELL := 20.0  ## seconds between two bells of The Pitreeve
 
 const CUT := 12.0  ## seconds between two enemies Halla freezes
 const BREATH := 6.0  ## the least time between two Halla shatters
@@ -63,53 +56,9 @@ static func share(s: Dictionary, e: Dictionary, give: Callable) -> void:
 
 
 # ---------------- bosses ----------------
-static func skills(s: Dictionary) -> void:
-	for e in s.enemies:
-		if e.get("down") != null and s.t - e.down >= PULLED: _pulled_up(s, e)
-	for e in Lane.alive(s):
-		if not e.get("boss") or Frost.frozen(s, e) or s.t < e.get("skillT", 0.0): continue
-		match e.boss:
-			"The Cage":
-				e.skillT = s.t + LIFT
-				if e.get("stops", 0.0) < RIDES: _let_off(s, e, 2, func(_k): return maxf(4.0, e.y - 3.0), PASSENGER)
-				e.stops = e.get("stops", 0.0) + 1.0
-				s.fx.append({ "e": "lift", "id": e.id })
-			"The Drift":
-				var i := _nearest_turret(s, e)
-				if i < 0: continue
-				e.skillT = s.t + BURY
-				s.slots[i].snowed = s.t + SNOW_S
-				s.fx.append({ "e": "say", "title": "The Drift", "text": "Snow buries " + s.slots[i].card.name + "." })
-			"The Pitreeve":
-				e.skillT = s.t + BELL
-				_let_off(s, e, 5 if e.hp < e.max * 0.5 else 3, func(_k): return clampf(e.y - 6.0 - s.r.next() * 26.0, 14.0, 90.0), PASSENGER)
-				s.fx.append({ "e": "say", "title": "The Pitreeve", "text": "The bell rings, and miners climb out of the road." })
-
-
-## Enemies who join the wave on the road, with a part of its health.
-static func _let_off(s: Dictionary, e: Dictionary, n: int, where: Callable, part: float) -> void:
-	for k in n:
-		var m := Lane.mob(s, e.wave, s.t)
-		m.max *= part
-		m.hp = m.max
-		m.y = where.call(k)
-		m.path = e.get("path")
-		m.shard = true  # worth as little as a Shardling
-		m.climbs = s.t
-		s.queue.append(m)
-
-
-static func _nearest_turret(s: Dictionary, e: Dictionary) -> int:
-	var best := -1
-	var far := INF
-	for i in s.slots.size():
-		var t = s.slots[i]
-		if t == null or t.get("sowAt") != null or Board.anchored(s, t) or t.get("snowed", -1.0) > s.t: continue
-		var gap := RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, i), Num.N.laneWidth)
-		if gap < far:
-			far = gap
-			best = i
-	return best
+## Whoever of The Day Shift lies there long enough is pulled back up. (What the other bosses do is in pit.gd.)
+static func pulls_up(s: Dictionary) -> void:
+	for e in s.enemies: if e.get("down") != null and s.t - e.down >= PULLED: _pulled_up(s, e)
 
 
 ## Auger reaches a frozen enemy: the ice breaks, and the drill jams.

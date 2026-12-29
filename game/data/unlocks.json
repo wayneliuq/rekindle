@@ -46,12 +46,12 @@
    "n": 1
   },
   "kind": "feature",
-  "hint": "Defeat the wave-30 boss"
+  "hint": "Defeat the third boss of a siege"
  },
  {
   "id": "dare",
   "name": "The Dare and flasks",
-  "blurb": "Dare to fight an elite wave to choose a spoil, and carry flasks that work once.",
+  "blurb": "Dare to fight elite enemies to choose a spoil, and carry flasks that work once.",
   "when": {
    "keys": [
     "sp:heir"

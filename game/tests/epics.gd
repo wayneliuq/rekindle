@@ -87,11 +87,8 @@ func forever() -> void:
 		var s := bench()
 		var pad := put_best(s, name)
 		ok("%s works at once" % name, Fx.trap_on(s.back[pad]))
-		for w in 40: Board.traps_age(s)
+		for w in 40: call_wave(s)
 		ok("%s stays" % name, s.back[pad] != null and Imbue.lasts(s.back[pad]))
-		s.back[pad].left = 1.0  # as an older save has it
-		Board.traps_age(s)
-		ok("%s from an older save stays too" % name, s.back[pad] != null and Imbue.lasts(s.back[pad]))
 
 
 func home() -> void:
@@ -140,6 +137,7 @@ func on_everyone() -> void:
 	put_best(s, "The Second Sun")
 	ok("The Second Sun sets everyone on fire", e.all(func(x): return Hurt.stacks(s, x, "burn") == 3.0))
 	e[1].hp *= 2.0
+	for x in e: x.pulls = 0.0
 	give(s, "Abyssal Harpoon", int(J.find_ix(s.slots, func(t): return t != null)))
 	ok("the Harpoon hauls the enemy with the most health", near(e[1].y, 85.0, 0.01) and near(e[0].y, 55.0, 0.01))
 
@@ -158,7 +156,7 @@ func water() -> void:
 	s = bench()
 	s.affEl = "Water"
 	give(s, "Drowned Bastion", free_site(s, "Drowned Bastion"))
-	ok("Drowned Bastion: a Shield at once, for 3 Affinity: %.2f" % (s.fort.shield / s.fort.max), near(s.fort.shield, s.fort.max * 0.6, 0.01))
+	ok("Drowned Bastion: a Shield at once, for 4 Affinity: %d" % s.fort.shield, s.fort.shield == 4.0)
 
 
 func altar() -> void:
@@ -223,7 +221,7 @@ func shaft() -> void:
 	s = bench()
 	e = standing(s, 50.0, 1, { "boss": "Brinemaw" })
 	put_best(s, "Open Shaft")
-	ok("a boss takes 6,500 instead: %.0f" % (e[0].max - e[0].hp), near(e[0].max - e[0].hp, 6500.0, 0.3) and e[0].y == 50.0)
+	ok("a boss takes 3,250 instead: %.0f" % (e[0].max - e[0].hp), near(e[0].max - e[0].hp, 3250.0, 0.3) and e[0].y == 50.0)
 
 
 func silence() -> void:
@@ -234,7 +232,7 @@ func silence() -> void:
 		var e := standing(s, 50.0, 3)
 		give(s, "White Silence")
 		var secs: float = e[0].get("iceUntil", 0.0) - s.t
-		ok("%s Affinity: everyone freezes for %.0fs" % [J.s(held), secs], near(secs, 10.0 if held else 5.0) and e.all(func(x): return Frost.frozen(s, x)))
+		ok("%s Affinity: everyone freezes for %.0fs" % [J.s(held), secs], near(secs, 14.0 if held else 8.0) and e.all(func(x): return Frost.frozen(s, x)))
 
 
 func mortar() -> void:

@@ -4,7 +4,7 @@
    "id": "lantern",
    "name": "Lantern of Brinewatch",
    "icon": "🏮",
-   "text": "The first turret you build each wave costs 1 less."
+   "text": "The first turret you build every 20s costs 1 less."
   },
   {
    "id": "coin",
@@ -16,7 +16,7 @@
    "id": "bellrope",
    "name": "Old Bell Rope",
    "icon": "🔔",
-   "text": "Every 3rd wave you call, draw 1 more card."
+   "text": "Every 60s, draw 1 more card."
   },
   {
    "id": "spyglass",
@@ -28,7 +28,7 @@
    "id": "plumb",
    "name": "Mason's Plumb",
    "icon": "📐",
-   "text": "Traps and Monuments last 30% more waves."
+   "text": "Traps and Monuments are 15% stronger."
   },
   {
    "id": "feather",
@@ -58,7 +58,7 @@
    "id": "conch",
    "name": "Echoing Conch",
    "icon": "🐚",
-   "text": "Your first spell each wave is cast again at half power."
+   "text": "Your first spell every 20s is cast again at half power."
   },
   {
    "id": "signet",
@@ -82,7 +82,7 @@
    "id": "drum",
    "name": "War Drum",
    "icon": "🥁",
-   "text": "When you call a wave while enemies are still on the field, gain +1 ◆."
+   "text": "Each rush of enemies gives +1 ◆."
   },
   {
    "id": "pin",
@@ -94,7 +94,7 @@
    "id": "dice",
    "name": "Bone Dice",
    "icon": "🎲",
-   "text": "Each wave you call, a random card in your hand costs 0."
+   "text": "Every 20s, a random card in your hand costs 0."
   },
   {
    "id": "locket",
@@ -113,7 +113,7 @@
    "name": "Crown of Thorns",
    "icon": "👑",
    "text": "You deal 1.5× damage.",
-   "down": "Your fortress takes 1.5× damage."
+   "down": "Enemies that get through cost 1.5× the lives."
   },
   {
    "id": "glassheart",
@@ -134,21 +134,161 @@
    "name": "The Hungry Tide",
    "icon": "🌊",
    "text": "+1 max ◆.",
-   "down": "You draw 1 fewer card each wave (normally you draw 1)."
+   "down": "You draw a card every 20s, not every 10s."
   },
   {
    "id": "oathstone",
    "name": "Oathstone",
    "icon": "🗿",
-   "text": "Traps and Monuments last until the siege ends.",
+   "text": "Traps and Monuments are 40% stronger.",
    "down": "Traps and Monuments cost 1 more."
   },
   {
    "id": "sunken",
    "name": "Sunken Crown",
    "icon": "♛",
-   "text": "Every 10th wave, every card in your hand costs 0.",
-   "down": "The first card you play each wave costs 1 more."
+   "text": "Every 3 minutes, every card in your hand costs 0.",
+   "down": "The first card you play every 20s costs 1 more."
+  },
+  {
+   "id": "fogfin",
+   "name": "Skerrow's Fin",
+   "icon": "🌫️",
+   "boss": "Skerrow",
+   "text": "Every 20s, the enemy in front gets lost and walks back for 2s."
+  },
+  {
+   "id": "maw",
+   "name": "Maw of Barnacus",
+   "icon": "🦪",
+   "boss": "Barnacus",
+   "text": "Every 30s, your gate swallows one enemy that would cost you lives. Bosses are too big for this."
+  },
+  {
+   "id": "fluke",
+   "name": "Hullgrim's Anchor",
+   "icon": "⚓",
+   "boss": "Hullgrim",
+   "text": "Every 20s, the strongest enemy is chained in place for 3s."
+  },
+  {
+   "id": "jaws",
+   "name": "Thieves' Jaws",
+   "icon": "🦷",
+   "boss": "Skerrow's Brood",
+   "text": "Every 20th enemy you beat draws a card."
+  },
+  {
+   "id": "wreckcrown",
+   "name": "Crown of Shipwrecks",
+   "icon": "👑",
+   "boss": "Drownmother",
+   "text": "At every surge, the sea drags all enemies a little way back."
+  },
+  {
+   "id": "sandpaws",
+   "name": "Sirocco's Paws",
+   "icon": "🐾",
+   "boss": "Sirocco",
+   "text": "A turret you build shoots twice as fast for its first 8s."
+  },
+  {
+   "id": "shardtooth",
+   "name": "Shardmaw's Tooth",
+   "icon": "💎",
+   "boss": "Shardmaw",
+   "text": "An enemy you beat bursts into glass. Enemies close by take 10% of that enemy's health as damage."
+  },
+  {
+   "id": "mirrorplate",
+   "name": "Shard of the Mirror",
+   "icon": "🪞",
+   "boss": "Vitrex",
+   "text": "Every 4th spell you cast is cast twice."
+  },
+  {
+   "id": "packfang",
+   "name": "Fangs of the Pack",
+   "icon": "🐺",
+   "boss": "Sirocco's Pack",
+   "text": "Your hero deals 50% more damage while 3 or more enemies are near."
+  },
+  {
+   "id": "sunmask",
+   "name": "Mask of Solmara",
+   "icon": "🎭",
+   "boss": "Solmara",
+   "text": "Your strongest turret deals 50% more damage."
+  },
+  {
+   "id": "oxyoke",
+   "name": "The Broken Yoke",
+   "icon": "🐂",
+   "boss": "The Yoke",
+   "text": "Turrets with another turret beside them deal 15% more damage."
+  },
+  {
+   "id": "crowcoat",
+   "name": "The Tattered Coat",
+   "icon": "🐦",
+   "boss": "The Tattered Man",
+   "text": "Every 4th card you play, a crow brings back a card from your discard pile."
+  },
+  {
+   "id": "ploughblade",
+   "name": "Coulter's Blade",
+   "icon": "🔪",
+   "boss": "Coulter the Ploughman",
+   "text": "Your Traps are ready again twice as fast."
+  },
+  {
+   "id": "gleansack",
+   "name": "The Gleaners' Sack",
+   "icon": "👝",
+   "boss": "The Gleaners",
+   "text": "+2 max mana."
+  },
+  {
+   "id": "billhook",
+   "name": "The Hayward's Billhook",
+   "icon": "🌿",
+   "boss": "The Hayward",
+   "text": "Every 40s, a hedge of your own grows across the road and holds enemies."
+  },
+  {
+   "id": "cagekey",
+   "name": "Key to The Cage",
+   "icon": "🗝️",
+   "boss": "The Cage",
+   "text": "Once a minute, a knocked-out hero is back at once."
+  },
+  {
+   "id": "driftheart",
+   "name": "Heart of The Drift",
+   "icon": "❄️",
+   "boss": "The Drift",
+   "text": "Every 30s, snow holds all enemies for 2s."
+  },
+  {
+   "id": "augerbit",
+   "name": "Auger's Bit",
+   "icon": "🔩",
+   "boss": "Auger",
+   "text": "Your turrets shoot through Armour."
+  },
+  {
+   "id": "shiftrope",
+   "name": "The Long Rope",
+   "icon": "🪢",
+   "boss": "The Day Shift",
+   "text": "Once a minute, a turret that is destroyed is pulled back up."
+  },
+  {
+   "id": "reevebell",
+   "name": "The Pitreeve's Bell",
+   "icon": "🔔",
+   "boss": "The Pitreeve",
+   "text": "Every 30s, you draw one more card."
   }
  ],
  "flasks": [
@@ -168,7 +308,7 @@
    "id": "mortar",
    "name": "Mortar Jar",
    "icon": "🏺",
-   "text": "Heal your fortress by 30%."
+   "text": "+6 lives. Your turrets heal 30%."
   },
   {
    "id": "storm",

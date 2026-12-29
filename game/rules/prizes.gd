@@ -6,11 +6,11 @@ class_name Prizes
 const FROM := 2.0  ## sieges behind you when the first Omens are offered
 const NEW := 3
 const MARKS := [
-	{ "at": 20.0, "shards": 10.0 },
-	{ "at": 45.0, "pack": 1.0 },
-	{ "at": 80.0, "relic": 1.0 },
-	{ "at": 120.0, "pack": 1.0, "rare": 1.0 },
-	{ "at": 160.0, "relic": 1.0 },
+	{ "at": 180.0, "shards": 10.0 },
+	{ "at": 360.0, "pack": 1.0 },
+	{ "at": 540.0, "relic": 1.0 },
+	{ "at": 720.0, "pack": 1.0, "rare": 1.0 },
+	{ "at": 900.0, "relic": 1.0 },
 ]
 const CARRY := 3  ## relics that come along at once
 const FIRST := 8  ## relics that can be won before any are open in Spoils
@@ -64,9 +64,9 @@ static func choose(d: Dictionary, id: String) -> void:
 
 
 # ---------------- marks ----------------
-## The wave to clear for mark i, in a siege that may start at wave `from`.
+## The seconds to survive for mark i, in a siege that starts after `from` of them.
 static func wave(i: int, from: float) -> float:
-	return maxf(1.0, from) - 1.0 + MARKS[i].at
+	return from + MARKS[i].at
 
 
 ## Pays the marks this siege has reached and the Omen hasn't paid in this life. Gives them.
@@ -74,7 +74,7 @@ static func reach(d: Dictionary, s: Dictionary) -> Array:
 	var id: String = s.omen
 	if not id or not s.om.has("from"): return []
 	var got := []
-	while not finished(d, id) and Lane.cleared_wave(s) >= wave(marks(d, id), s.om.from):
+	while not finished(d, id) and Flow.lived(s) >= wave(marks(d, id), s.lived0):
 		var m: Dictionary = MARKS[marks(d, id)]
 		d.omens.marks[id] = marks(d, id) + 1.0
 		d.meta.shards += m.get("shards", 0.0)

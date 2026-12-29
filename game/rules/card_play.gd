@@ -17,7 +17,8 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		target = Omens.smith(s, c.name)
 		if target < 0.0: return false
 		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
-	if not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
+	if fx.k == "spell" and not s.begun: return false  # nothing to cast at before the siege is called
+	if kind != "turret" and not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
 		return false
 	if fx.get("fuse") != null: pick = { "fusion": Fusion.settle(s, c, fx, pick) }  # as the hand is now
 	var paid := _pay(s, c, fx)
@@ -29,7 +30,9 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		copy.pdisc = c.get("pdisc", 0.0) - 1.0
 		copy.grown = true
 		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
+	Thornmarch.scares(s, int(hand_ix))
 	s.hand.remove_at(int(hand_ix))
+	c.erase("hotTo")
 	c.disc = 0.0
 	c.erase("back")
 	s.plays += 1.0
@@ -42,9 +45,11 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		var merges := levels_up(s, c.name, target)
 		build(s, c, fx, target, paid)
 		_built(s, fx, target, merges)
+		Bosses.touched(s, target)
 	_on_play(s, fx, pow_)
+	Trophies.played(s)
 	Mana.affinity_for(s, c.name)
-	if epic and kind != "none": Epic.land(s, c, fx, target)
+	if epic and (kind == "turret" or kind != "none" and levels_up(s, c.name, target)): Epic.land(s, c, fx, target)  # it stands there now
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
 
@@ -149,10 +154,12 @@ static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: flo
 	Epic.grown(s, s.slots[pad], fx)
 
 
-## A new turret takes the pad; the cards of what stood there go to the discard pile.
+## A new turret takes the pad, at its own level. The equips of the turret before it stay; its cards go to the discard pile.
 static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, old) -> void:
-	var keep := Board.kept_equips(s, old)
-	if old != null: old.equips = old.equips.filter(func(q): return not J.has(keep, q))
+	var keep: Array = old.equips if old != null else []
+	if old != null:
+		old.equips = []
+		old.card.lost = true
 	Board.clear_tower(s, pad)
 	Board.clear_fort(s, pad)
 	var twin := Omens.double(s, c)
@@ -162,6 +169,7 @@ static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, o
 		t.equips.append_array(keep)
 		Board.rehp(s, t)
 		t.hp = t.max
+	Pads.built(s, pad)
 	Board.plant(s, pad)
 	Omens.bring_twin(s, int(pad), twin, paid)
 
@@ -179,15 +187,22 @@ static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float
 		Board.level_up(s, old, c, 0.0)
 		Board.note_merge(s, old.lvl, false)
 	else:
+		var under = Board.stands(s, pad)
+		var worn: Array = J.arr(J.g(under, "gear"))
+		if worn: under.gear = []
+		if under != null: under.card.lost = true
 		Board.clear_fort(s, pad)
 		Board.clear_tower(s, pad)
 		var f := Board.mk_fort(s, c, Piles.building_ahead(s))
 		s.back[pad] = f
+		for q in worn:
+			if Board.equip_fits(s, q.name, pad): J.dflt(f, "gear", []).append(q)
+			else: Piles.to_pile([q], s.discard)
+		Pads.built(s, pad)
 		if not Fx.trap_on(f) and not fx.get("monument") and HeroFights.short_fuse(s, int(pad)):
 			f.armAt -= 1.0
-			if f.armAt <= s.wave: Board.activate(s, f, pad, "armed")
+			if f.armAt <= Flow.now(s): Board.activate(s, f, pad, "armed")
 		if fx.get("monument") or Epic.is_epic(c.name): Board.activate(s, f, pad, "armed")
-		Board.start_fresh(s, f)
 		Ledger.note(s.led, "fb")
 		if not Fx.trap_on(f): Ledger.note(s.led, "trap:set")
 		if not fx.get("monument") and not s.trapNames.has(Evo.base(c.name)): s.trapNames.append(Evo.base(c.name))
@@ -216,7 +231,7 @@ static func _devour(s: Dictionary, target: float, name: String) -> Dictionary:
 		var back: bool = s.hand.size() < s.handMax and not Fx.of(s, t.card.name).get("devour") and not t.card.get("vanish")
 		if back:
 			Piles.to_pile([cards.pop_front()], s.hand)
-			s.hand[-1].cheapTo = Lane.own_wave(s)
+			s.hand[-1].cheapTo = Flow.now(s) + 1.0
 		Piles.to_pile(cards, s.discard)
 	return meal
 
@@ -267,16 +282,6 @@ static func salvage(s: Dictionary, hand_ix: float) -> bool:
 			Hurt.apply(s, e, "burn", 1.0 + s.sk["Ash Salvage"], -3.0)
 		s.cast = was
 	return true
-
-
-## The bot's discard: salvage the longest-held cards until the next call fits.
-static func trim_hand(s: Dictionary) -> void:
-	# at most one pass over the hand: a Swell's draw (Stormglass) can refill it as fast as it is trimmed
-	for turn in s.hand.size() + 4:
-		if Piles.over_hand(s) <= 0.0 or not s.hand: return
-		var oldest := 0
-		for i in s.hand.size(): if s.hand[i].get("held", 0.0) > s.hand[oldest].get("held", 0.0): oldest = i
-		if not salvage(s, oldest): return
 
 
 ## Fresh Orders (skill): once per wave, shuffle the hand into the deck and draw that many.

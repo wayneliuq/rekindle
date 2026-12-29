@@ -11,14 +11,20 @@ static func show(play: Control, i: int) -> void:
 	sheet.page(true, false, 0.35)
 	sheet.head(("Imbued " if imbued != null else "") + name + (", level " + J.s(on.lvl) if on.lvl > 1.0 else ""), 72)
 	sheet.corner("trash", play.take_down.bind(i))
-	sheet.totals(_facts(s, i, on))
+	var facts := _facts(s, i, on)
+	if facts: sheet.totals(facts)
 	sheet.say(Words.rules(Words.now_text(s, name, i, J.nn(imbued, {})), 40), 40, Look.PAPER, play.keyword)
+	for ill in TurretStatus.of(s, i):
+		var its: Dictionary = TurretStatus.ALL[ill.id]
+		sheet.say("[b]%s%s.[/b] %s" % [its.word, ", %ds" % ceili(ill.left) if ill.left >= 0.0 else "", its.say], 36, Look.CORAL)
 	var firm := Epic.firm_for(s, on)
-	if firm: sheet.say("Can't be destroyed for %s." % ("1 more wave" if firm == 1.0 else J.s(firm) + " more waves"), 36, Look.GOLD)
+	if firm: sheet.say("Can't be destroyed for %s." % Words.time(Flow.secs(firm)), 36, Look.GOLD)
+	var ground := Pads.kind(s, i)
+	if ground != "plain": sheet.say("[b]%s.[/b] %s" % [Pads.KIND[ground].name, Pads.KIND[ground].say], 36, PadCard.LIGHT[ground])
 	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)
 	sheet.add(_cards(play, on))
 	if Evo.ready(on): sheet.act(Look.button("Evolve", evolve.bind(play, i), true))
-	else: sheet.say("Play another %s here for level %s." % [J.orr(on.card.get("sprout"), name), J.s(on.lvl + 1.0)], 34, Look.DIM)
+	else: sheet.say("Play any building here for level %s, or another %s." % [J.s(on.lvl + 1.0), J.orr(on.card.get("sprout"), name)], 34, Look.DIM)
 
 
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
@@ -27,8 +33,8 @@ static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 		var does := "damage at max speed" if n.fastest else "damage a second"
 		return [[Look.short(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
 			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
-	if Fx.trap_on(on): return [[Words.waves(on.left), "waves left", "timer"]]
-	return [[J.s(Board.waves_to_go(s, on)), "waves until active", "asleep"], [Words.waves(on.left), "waves active", "timer"]]
+	if Fx.trap_on(on): return []
+	return [[J.s(Board.secs_to_go(s, on)) + "s", "until active", "asleep"]]
 
 
 ## The cards that lie on this building, one pile for each name. A tap shows the card whole, and closing that comes back here.

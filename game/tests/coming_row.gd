@@ -17,6 +17,8 @@ func go() -> void:
 	s = play.s
 	s.hero.on = true
 	s.fx.clear()
+	s.begun = true
+	s.still = true  # only what the test calls for: enemies that come by themselves would take the gate
 	s.sp.picks.clear()  # a spoil to choose opens by itself, in the middle of the taps
 	await full()
 	await taps()
@@ -36,21 +38,20 @@ func many() -> void:
 	for most in [4, 7, 9]:
 		for a in 12: for b in 6: for c in 6:
 			var all := range(a).map(func(i): return made(Coming.SECONDS, i, { "still": "road" if i % 2 else "" }))
-			all += range(b).map(func(i): return made(Coming.WAVE, i, { "left": floorf(i / 2.0) + 1.0 }))
+			all += range(b).map(func(i): return made(Coming.SECONDS, 20 + i, { "left": 20.0 * (floorf(i / 2.0) + 1.0) }))
 			all += range(c).map(func(i): return made(Coming.WHEN, i))
 			var tiles := ComingRow.arrange(ComingRow.in_order(all), most)
 			var stood := {}
 			for t in tiles: for e in t.list: stood[e.id] = true
 			if tiles.size() > most or stood.size() != all.size(): wrong += 1
 	ok("at most the places there are, and nobody is left out (%d wrong)" % wrong, wrong == 0)
-	var next := ComingRow.arrange([made(Coming.WAVE, 1, { "left": 1.0 }), made(Coming.WAVE, 2, { "left": 1.0 }), made(Coming.WAVE, 3)], 9)
-	ok("the effects of the next wave share a tile", next.size() == 2 and next[0].list.size() == 2)
+	var next := ComingRow.arrange([made(Coming.SECONDS, 1), made(Coming.WHEN, 2), made(Coming.WHEN, 3, { "used": true })], 9)
+	ok("what has happened already has none", next.size() == 2 and next.all(func(t): return t.list.size() == 1))
 
 
 ## Builds a battle with something of every kind.
 func full() -> void:
-	s.padPicks = 20.0
-	for k in RealmMap.map_of(s.realm).sites.size(): Lane.open_pad(s, k)
+	open_pads(s)
 	for n in ["Donkey Engine", "Winding Engine", "Signal Pyre", "Windmill Battery", "The Elder Grove", "The Undying Forge", "Oak Seed", "Tide Bell"]:
 		if not ok("%s stands" % n, put(s, n) >= 0): return
 	s.hand = [Fx.inst(s, "Breakwater"), Fx.inst(s, "Counterweight")]
@@ -59,7 +60,6 @@ func full() -> void:
 	s.eff.drawEvery = 3.0
 	s.eff.echoHalf = 0.5
 	s.mana = 0.0
-	s.padPicks = 0.0
 	await settle()
 
 

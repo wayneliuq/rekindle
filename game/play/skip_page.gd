@@ -1,5 +1,5 @@
 class_name SkipPage
-## The pages of a castle that may skip waves: where to start, which relics become one, which card is imbued. `play` is play.gd.
+## The pages of a castle that may start some minutes into a siege: where to start, which relics become one, which card is imbued. `play` is play.gd.
 
 const STEPS := [[5.0, "1 power"], [15.0, "Fuse 2"], [35.0, "2 powers"], [60.0, "Fuse 3"], [80.0, "3 powers"]]
 
@@ -8,20 +8,21 @@ const STEPS := [[5.0, "1 power"], [15.0, "Fuse 2"], [35.0, "2 powers"], [60.0, "
 static func start(play: Control) -> void:
 	var s: Dictionary = play.s
 	var to: float = s.aheadTo
+	var at := Flow.clock(HeadStart.secs(s, to))
 	var sheet: Sheet = play.sheet
 	sheet.page(false)
 	sheet.head("Where do you start?")
-	sheet.say("Skip to wave %s and get" % J.s(to), 40)
+	sheet.say("Start at %s and get" % at, 40)
 	var many := Imbue.relics(s, to)
 	var gets := [["up to %s×" % J.s(Imbue.strength(to)), "a card", "temper"]] if Imbue.is_open(s) else []
 	if many: gets.push_front([str(many), "relic" if many == 1 else "relics to fuse", "spoils"])
 	sheet.totals(gets + [[J.s(HeadStart.ahead_mana(to)), "mana", "mana"], [J.s(HeadStart.ahead_draws(to)), "new cards", "cards"]])
-	if gets: sheet.add(_steps(to))
-	sheet.row([Look.button("Wave 1", play._start_at.bind(1.0)), Look.button("Skip to wave %s" % J.s(to), play._start_at.bind(to), true)])
+	if gets: sheet.add(_steps(s, to))
+	sheet.row([Look.button("From the start", play._start_at.bind(1.0)), Look.button("From %s" % at, play._start_at.bind(to), true)])
 
 
 ## What a longer skip adds, as stops on a line.
-static func _steps(wave: float) -> Control:
+static func _steps(s: Dictionary, wave: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, 150)
 	c.draw.connect(func():
@@ -35,7 +36,7 @@ static func _steps(wave: float) -> Control:
 		for i in STEPS.size():
 			var on: bool = wave >= STEPS[i][0]
 			c.draw_circle(Vector2(x.call(i), 40), 24.0, Look.GOLD if on else Look.SLATE, true, -1, true)
-			for l in [[J.s(STEPS[i][0]), 42, Look.PAPER if on else Look.DIM, 106.0, Look.bold],
+			for l in [[Flow.clock(HeadStart.secs(s, STEPS[i][0])), 42, Look.PAPER if on else Look.DIM, 106.0, Look.bold],
 				[STEPS[i][1], 32, Look.GOLD if on else Look.DIM, 146.0, Look.text]]:
 				var wide: float = l[4].get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1]).x
 				c.draw_string(l[4], Vector2(x.call(i) - wide * 0.5, l[3]), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], l[2]))

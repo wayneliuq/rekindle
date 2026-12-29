@@ -2,7 +2,7 @@ class_name DeckPage
 extends CastlePage
 ## The decks. The open one lies on the table, every card in sight; all other cards are the hand below. A card goes in by its +, by
 ## dragging, or all copies at once with a double tap; dropped on a card of the deck, the two swap. Holding a card shows what goes with
-## it. Every change is kept at once and can be undone; a deck goes to the next castle as soon as it has 30 cards.
+## it. Every change is kept at once and can be undone; a deck goes to the next castle as soon as it has 40 cards.
 
 const HERO := "hero"  ## the part of the page that is the hero's own page
 const SORTS := ["Cost", "Rarity", "Element", "Type"]

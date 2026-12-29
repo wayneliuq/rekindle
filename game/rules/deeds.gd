@@ -17,12 +17,12 @@ static var ALL_DEEDS: Array  ## DEEDS and one for each foe
 static var DEED: Dictionary
 ## Deeds of one siege, looked at while it runs and when it ends.
 static var CHECKS := {
-	"untouched": func(s): return Lane.fought(s) >= 30.0 and not (s.led.get("f:dmg") and s.led["f:dmg"] - s.wave + Lane.fought(s) <= 30.0),
+	"untouched": func(s): return _mins(s) >= 5.0 and (not s.led.get("f:dmg") or s.led["f:dmg"] >= s.beganAt + 300.0),
 	"pureWater": func(s): return _only(s, "water"),
 	"pureFire": func(s): return _only(s, "fire"),
-	"noSpell": func(s): return Lane.fought(s) >= 60.0 and not s.led.get("p:s"),
-	"noTower": func(s): return Lane.fought(s) >= 40.0 and not s.led.get("tb"),
-	"cursed": func(s): return s.wave >= 100.0 and Lane.fought(s) > 0.0 and s.led.get("mx:curse", 0.0) >= 2.0,
+	"noSpell": func(s): return _mins(s) >= 10.0 and not s.led.get("p:s"),
+	"noTower": func(s): return _mins(s) >= 5.0 and not s.led.get("tb"),
+	"cursed": func(s): return Flow.lived(s) >= 900.0 and _mins(s) > 1.0 and s.led.get("mx:curse", 0.0) >= 2.0,
 }
 
 static var _ready := false
@@ -40,8 +40,13 @@ static func boot() -> void:
 	for x in ALL_DEEDS: DEED[x.id] = x
 
 
+## The minutes this castle has fought. What a head start skipped is not in it.
+static func _mins(s: Dictionary) -> float:
+	return (Flow.lived(s) - s.lived0) / 60.0
+
+
 static func _only(s: Dictionary, element: String) -> bool:
-	return Lane.fought(s) >= 50.0 and s.led.get("p", 0.0) > 0.0 and s.led.get("p:" + element) == s.led.p
+	return _mins(s) >= 10.0 and s.led.get("p", 0.0) > 0.0 and s.led.get("p:" + element) == s.led.p
 
 
 static func foe_deed(f: Dictionary, last: Dictionary) -> Dictionary:

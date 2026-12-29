@@ -1,31 +1,32 @@
 class_name Lane
 ## The road and the pads: what stands where, who walks, and what is near what.
 
-## Bosses by realm: the four mini-bosses take turns every 10 waves, "0" is the realm boss at every REALM_LEN waves.
+## Bosses by realm: the four mini-bosses take turns every 10 Danger, "0" is the realm boss at every REALM_LEN. "turns": how long each walks the
+## whole road, in turns of N.turnS. 3 is what a boss takes, and 4 a realm boss; one that takes more or less is known for it.
 const BOSSES := [{
-	"10": { "name": "Skerrow", "hp": 8.0, "swift": true },
-	"20": { "name": "Barnacus", "hp": 12.0 },
-	"30": { "name": "Hullgrim", "hp": 10.0, "armoured": true },
-	"40": { "name": "Skerrow's Brood", "hp": 5.0, "swift": true, "n": 3.0 },
-	"0": { "name": "Drownmother", "hp": 20.0, "swift": true },
+	"10": { "name": "Skerrow", "hp": 14.0, "turns": 3.0 },
+	"20": { "name": "Barnacus", "hp": 20.0, "turns": 5.0 },
+	"30": { "name": "Hullgrim", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "Skerrow's Brood", "hp": 7.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "Drownmother", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "Sirocco", "hp": 8.0, "swift": true },
-	"20": { "name": "Shardmaw", "hp": 12.0, "shatter": 4.0 },
-	"30": { "name": "Vitrex", "hp": 10.0, "armoured": true },
-	"40": { "name": "Sirocco's Pack", "hp": 5.0, "swift": true, "n": 3.0 },
-	"0": { "name": "Solmara", "hp": 20.0, "swift": true },
+	"10": { "name": "Sirocco", "hp": 20.0, "turns": 2.0, "swift": true },
+	"20": { "name": "Shardmaw", "hp": 24.0, "turns": 3.0, "shatter": 4.0 },
+	"30": { "name": "Vitrex", "hp": 24.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "Sirocco's Pack", "hp": 12.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "Solmara", "hp": 26.0, "turns": 4.0 },
 }, {
-	"10": { "name": "The Yoke", "hp": 6.0, "n": 2.0 },
-	"20": { "name": "The Tattered Man", "hp": 12.0 },
-	"30": { "name": "Coulter the Ploughman", "hp": 10.0, "armoured": true },
-	"40": { "name": "The Gleaners", "hp": 5.0, "swift": true, "n": 3.0 },
-	"0": { "name": "The Hayward", "hp": 20.0 },
+	"10": { "name": "The Yoke", "hp": 12.0, "turns": 3.0, "n": 2.0 },
+	"20": { "name": "The Tattered Man", "hp": 16.0, "turns": 3.0 },
+	"30": { "name": "Coulter the Ploughman", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "The Gleaners", "hp": 7.0, "turns": 2.0, "swift": true, "n": 3.0 },
+	"0": { "name": "The Hayward", "hp": 20.0, "turns": 4.0 },
 }, {
-	"10": { "name": "The Cage", "hp": 8.0 },
-	"20": { "name": "The Drift", "hp": 12.0 },
-	"30": { "name": "Auger", "hp": 10.0, "armoured": true },
-	"40": { "name": "The Day Shift", "hp": 5.0, "n": 3.0 },
-	"0": { "name": "The Pitreeve", "hp": 20.0 },
+	"10": { "name": "The Cage", "hp": 14.0, "turns": 3.0 },
+	"20": { "name": "The Drift", "hp": 20.0, "turns": 6.0 },
+	"30": { "name": "Auger", "hp": 16.0, "turns": 3.0, "armoured": true },
+	"40": { "name": "The Day Shift", "hp": 12.0, "turns": 3.0, "n": 3.0 },
+	"0": { "name": "The Pitreeve", "hp": 20.0, "turns": 4.0 },
 }]
 
 const REALM_BOSS := ["Drownmother", "Solmara", "The Hayward", "The Pitreeve"]
@@ -40,6 +41,14 @@ static func boss_at(realm: float, w: float) -> Dictionary:
 	var bosses: Dictionary = J.nn(J.at(BOSSES, realm), BOSSES[0])
 	var at: float = fmod(w, Fx.REALM_LEN)
 	return bosses["0"] if at == 0.0 else bosses[J.k((fmod(at / 10.0 - 1.0, 4.0) + 1.0) * 10.0)]
+
+
+static var _turns := {}  ## by the boss's name
+
+## The turns a boss takes for the whole road.
+static func turns(name: String) -> float:
+	if not _turns: for realm in BOSSES: for b in realm.values(): _turns[b.name] = b.turns
+	return _turns.get(name, 3.0)
 
 
 ## The site of the map that pad i stands on.
@@ -58,6 +67,11 @@ static func on_path(s: Dictionary, i: float) -> bool:
 	return _site(s, i).on
 
 
+## How much of the road is left to walk where it passes pad i.
+static func stop_of(s: Dictionary, i: float) -> float:
+	return _site(s, i).get("at", 50.0)
+
+
 ## Is pad i on the map (a supposed pad off the board has no Neighbours and no Watch Fire)?
 static func placed(s: Dictionary, i: float) -> bool:
 	return i >= 0.0 and i < s.padIds.size()
@@ -70,25 +84,6 @@ static func fits(s: Dictionary, name: String, pad: float) -> bool:
 ## The first empty pad (pads are listed best first).
 static func free_pad(s: Dictionary) -> float:
 	return J.find_ixi(s.slots, func(t, i: float): return t == null and J.at(s.back, i) == null)
-
-
-## Sites the player may open now (none while there is no pad unlock to spend: locked sites stay hidden).
-static func candidates(s: Dictionary) -> Array:
-	if s.padPicks <= 0.0: return []
-	return range(RealmMap.map_of(s.realm).sites.size()).map(func(k): return float(k)).filter(func(k): return not s.padIds.has(k))
-
-
-## Open a site as a new, empty pad (spends a pad unlock). Returns the new pad's index, or -1.
-static func open_pad(s: Dictionary, site: float) -> float:
-	if s.padPicks <= 0.0 or J.has(s.padIds, site) or J.at(RealmMap.map_of(s.realm).sites, site) == null:
-		return -1.0
-	s.padPicks -= 1.0
-	s.padIds.append(site)
-	s.slots.append(null)
-	s.back.append(null)
-	Ledger.note(s.led, "site")
-	Ledger.top(s.led, "mx:sites", s.slots.size())
-	return s.slots.size() - 1.0
 
 
 ## The pad nearest to pad i (never i itself) that `ok` agrees to, or -1.
@@ -120,10 +115,16 @@ static func forts(s: Dictionary) -> Array:
 	return out
 
 
+## The first enemies of a siege are weaker, unless it has a head start.
+static func gentle(s: Dictionary) -> float:
+	if s.ahead != null: return 1.0
+	return lerpf(Num.of_realm("ease", s.realm), 1.0, clampf(s.t / Num.N.easeS, 0.0, 1.0))
+
+
 static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
-	# realms: ×4 health and ×2 wall damage per step; Long Memory (bloodline): waves 1-10 half health, later +10%
-	var lm: float = (0.5 if w <= 10.0 else 1.1) if Fx.has_line(s, "Long Memory") else 1.0
-	var hp: float = Num.mob_hp(w) * J.pw(Num.N.realmHp, s.realm) * lm
+	# realms: ×4 health and ×2 wall damage per step; Long Memory (bloodline): half health for the first 2 minutes, later +10%
+	var lm: float = (0.5 if Flow.lived(s) < 120.0 else 1.1) if Fx.has_line(s, "Long Memory") else 1.0
+	var hp: float = Num.mob_hp(w, s.realm) * J.pw(Num.N.realmHp, s.realm) * lm * gentle(s)
 	var atk: float = Num.mob_atk(w) * J.pw(Num.N.realmAtk, s.realm)
 	var paths: float = RealmMap.map_of(s.realm).paths.size()
 	var e := {
@@ -133,7 +134,8 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 		"hp": hp,
 		"max": hp,
 		"atk": atk,
-		"wave": w,
+		"wave": w,  # the Danger it comes at
+		"band": s.band,
 		"swift": false,
 		"armoured": false,
 		"spawnAt": at,
@@ -147,10 +149,10 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 	return e
 
 
-## An enemy's own pace: its kind's, and up to 6% more or less for each of them. Bosses keep theirs.
+## An enemy's own pace: its kind's, and up to 6% more or less for each of them. A boss takes its turns.
 static func gait(e: Dictionary) -> float:
 	var hurry: float = e.get("hurry", 1.0)
-	if e.get("boss"): return hurry
+	if big(e): return hurry * Num.N.lane / (turns(big(e)) * Num.N.turnS * Num.N.enemySpeed)
 	if e.get("rope"): return hurry * GAIT["cld:roped"]  # those on one rope keep pace
 	return hurry * GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
 
@@ -243,57 +245,23 @@ static func boss_alive(s: Dictionary) -> bool:
 	return s.enemies.any(func(e): return e.get("boss") and not e.dead) or s.queue.any(func(e): return e.get("boss"))
 
 
-## The highest wave whose enemies are all gone.
+## The highest Danger that is behind you.
 static func cleared_wave(s: Dictionary) -> float:
-	var lo: float = s.wave + 1.0
-	for e in s.enemies: if not e.dead: lo = minf(lo, e.wave)
-	for e in s.queue: lo = minf(lo, e.wave)
-	return lo - 1.0
+	return s.danger - 1.0
 
 
-## The wave a Trap set now counts as its own (it never works in it): the wave on the field, or the next one between waves.
-static func own_wave(s: Dictionary) -> float:
-	return s.wave + 1.0 if field_clear(s) else s.wave
-
-
-## The waves this castle fought: those that a head start skipped are not among them.
+## The Danger this castle has risen by its own fight: what a head start skipped is not in it.
 static func fought(s: Dictionary) -> float:
-	return s.wave - (s.ahead.to - 1.0 if s.ahead != null else 0.0)
+	return s.danger - (s.ahead.to - 1.0 if s.ahead != null else 0.0) if s.begun else 0.0
 
 
-## The waves a lasting spell still works, counting the wave on the field (or the next one, between waves).
-static func waves_left(s: Dictionary, l: Dictionary) -> float:
-	return maxf(1.0, l.until - maxf(l.from, own_wave(s)) + 1.0)
-
-
-## Would this card only start a spell's waves over?
+## Would this card only start a spell's time over?
 static func is_lasting(s: Dictionary, name: String) -> bool:
 	return s.lasting.any(func(l): return l.name == name)
-
-
-## What is still to be fought of the waves on the road: 1 for each enemy at full health, 5 for a boss. An enemy that splits
-## counts what comes out of it too.
-static func road_left(s: Dictionary) -> float:
-	var left := 0.0
-	for list in [s.enemies, s.queue]:
-		for e in list:
-			if e.dead or e.get("stroll"): continue
-			var size := 5.0 if e.get("boss") else (0.3 if e.get("shard") else 1.0)
-			left += size * Omens.left(s, e)
-			if e.get("shatter"): left += 0.3 * ceilf(e.shatter)
-	return left
-
-
-## How much of the waves on the road is done, 0 to 1.
-static func road_done(s: Dictionary) -> float:
-	if field_clear(s): return 1.0 if s.wave > 0.0 else 0.0
-	var all := 0.0
-	for k in s.road: all += s.road[k]
-	return clampf(1.0 - road_left(s) / all, 0.0, 0.99) if all > 0.0 else 0.0
 
 
 ## A thorn patch where a Seeded enemy fell or a Rootwork shell landed (the oldest goes when there are N.patchMax).
 static func add_patch(s: Dictionary, p: Dictionary, waves: float) -> void:
 	if s.patches.size() >= Num.N.patchMax:
 		s.patches.pop_front()
-	s.patches.append({ "x": p.x, "y": p.y, "left": waves, "grow": 0.0, "uid": -100.0 - J.post(s, "uid", 1.0) })
+	s.patches.append({ "x": p.x, "y": p.y, "until": Flow.now(s) + waves, "grow": 0.0, "uid": -100.0 - J.post(s, "uid", 1.0) })

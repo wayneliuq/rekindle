@@ -3,16 +3,16 @@
   "id": "line",
   "group": "Siege",
   "name": "Holding the Line",
-  "text": "Reach wave {n} in one siege.",
+  "text": "Survive {n} minutes in one siege.",
   "cond": {
-   "key": "mx:wave"
+   "key": "mx:min"
   },
   "tiers": [
-   25,
-   50,
-   100,
-   200,
-   400
+   5,
+   10,
+   15,
+   20,
+   30
   ],
   "reward": [
    {
@@ -38,16 +38,16 @@
   "id": "waves",
   "group": "Siege",
   "name": "Wave upon Wave",
-  "text": "Call {n} waves.",
+  "text": "Survive {n} minutes in all.",
   "cond": {
-   "key": "w"
+   "key": "min"
   },
   "tiers": [
+   10,
    100,
    1000,
-   10000,
-   50000,
-   200000
+   5000,
+   20000
   ],
   "reward": [
    {
@@ -73,7 +73,7 @@
   "later": true,
   "group": "Siege",
   "name": "Small Fry",
-  "text": "Skip {n} waves by clearing waves fast.",
+  "text": "Skip {n} minutes by winning fast.",
   "cond": {
    "key": "wk"
   },
@@ -99,7 +99,7 @@
   "id": "lowlight",
   "group": "Siege",
   "name": "Last Light",
-  "text": "Call a wave with your fortress below 10% health.",
+  "text": "Defeat a boss with 3 lives or fewer left.",
   "cond": {
    "key": "low"
   },
@@ -117,7 +117,7 @@
   "id": "untouched",
   "group": "Siege",
   "name": "Untouched",
-  "text": "Reach wave 30 without your fortress taking damage.",
+  "text": "Survive 5 minutes without losing a life.",
   "cond": {
    "check": "untouched"
   },
@@ -529,7 +529,7 @@
   "id": "purewater",
   "group": "Cards",
   "name": "Pure Water",
-  "text": "Reach wave 50 playing only Water cards.",
+  "text": "Survive 10 minutes playing only Water cards.",
   "cond": {
    "check": "pureWater"
   },
@@ -547,7 +547,7 @@
   "id": "pureflame",
   "group": "Cards",
   "name": "Pure Flame",
-  "text": "Reach wave 50 playing only Fire cards.",
+  "text": "Survive 10 minutes playing only Fire cards.",
   "cond": {
    "check": "pureFire"
   },
@@ -566,7 +566,7 @@
   "id": "nospell",
   "group": "Cards",
   "name": "Stone and Steel",
-  "text": "Reach wave 60 without casting a spell.",
+  "text": "Survive 10 minutes without casting a spell.",
   "cond": {
    "check": "noSpell"
   },
@@ -584,7 +584,7 @@
   "id": "notower",
   "group": "Cards",
   "name": "The Unwalled",
-  "text": "Reach wave 40 without building a turret.",
+  "text": "Survive 5 minutes without building a turret.",
   "cond": {
    "check": "noTower"
   },
@@ -1355,7 +1355,7 @@
   "id": "cursed",
   "group": "Siege",
   "name": "Cursed but Crowned",
-  "text": "Reach wave 100 with 2 relics that have downsides.",
+  "text": "Survive to minute 15 with 2 relics that have downsides.",
   "cond": {
    "check": "cursed"
   },

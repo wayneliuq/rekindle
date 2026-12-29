@@ -103,8 +103,18 @@ func near(a: float, b: float, by := 0.02) -> bool: return absf(a - b) <= maxf(0.
 
 # ---------- a siege to try things in ----------
 
-## A quiet siege: no hero, no bot, always the same deal. `more` changes any of it.
+## A quiet siege: no hero, no bot, always the same deal. It has begun, but its clocks stand still: nothing comes that the test
+## doesn't call for (call_wave). Six pads are on the map. `more` changes any of it.
 func siege(more := {}) -> Dictionary:
+	var s := ready(more)
+	open_pads(s, 6)
+	s.begun = true
+	s.still = true
+	return s
+
+
+## The same siege before the player calls it.
+func ready(more := {}) -> Dictionary:
 	return Siege.new_siege(J.mix([{ "seed": 5.0, "level": 20.0, "deck": J.copy(Cards.STARTER_DECK), "hero": false, "autoplay": false,
 		"realm": 0.0,
 		"spoils": J.mix([Spoils.spoil_cfg(Dynasty.new_dynasty()), { "noDraft": true }]) }, more]))
@@ -115,9 +125,20 @@ func bench(more := {}) -> Dictionary:
 	var s := siege(J.mix([{ "level": 40.0, "deck": ["Archer Loft"] }, more]))
 	s.mult = 1.0
 	s.mana = 99.0
-	s.padPicks = 20.0
-	for k in RealmMap.map_of(s.realm).sites.size(): Lane.open_pad(s, k)
+	open_pads(s)
 	return s
+
+
+## Pads without a bonus, on places spread over the map: 9 on the road, 7 or more beside it.
+func open_pads(s: Dictionary, most := 99) -> void:
+	for at in RealmMap.map_of(s.realm).old.slice(s.padIds.size(), most): Pads.add(s, RealmMap.closest(s.realm, at, at.on, s.padIds), "plain")
+
+
+## The next 20 seconds begin, and enemies come. The Danger is the number of these rounds, as if they had all been beaten.
+func call_wave(s: Dictionary) -> void:
+	s.danger = s.wave + 1.0
+	Flow.round_(s)
+	Waves.band(s)
 
 
 ## Plays this card on a pad, a spell on the first enemy, anything else on nothing.
@@ -165,10 +186,12 @@ func trap(s: Dictionary, card: String) -> int:
 
 ## Only these enemies, one for each entry, made from one the game itself sends. With "stay" run() holds an enemy in its place.
 func foes(s: Dictionary, each: Array, all := {}) -> Array:
-	Waves.call_wave(s)
-	while s.enemies.is_empty(): Siege.step(s)
+	call_wave(s)
+	while s.enemies.is_empty():
+		if s.over: ok("a siege that has fallen gets no enemies", false); finish(); return []
+		Siege.step(s)
 	var one: Dictionary = s.enemies[0]
-	one.erase("rope")
+	for k in ["rope", "burrowAt", "burrowTo"]: one.erase(k)
 	s.queue.clear()
 	s.enemies.clear()
 	s.sp.won = []

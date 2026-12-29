@@ -14,31 +14,64 @@ static func boot() -> void:
 		"enemySpeed": 7.0,
 		"swiftMult": 1.7,
 		# statuses
-		"bulletTime": 0.25,
 		"statusS": 4.0,
 		"spellStatusS": 12.0,
 		"soakPer": 0.25,
 		"dragPer": 0.25,
 		"undertowPer": 15.0,
+		"calmS": 40.0,  # seconds on the road after which an enemy pushes on: ×2 after restlessS more, ×3 after twice that...
+		"restlessS": 20.0,
+		"pullTires": 0.8,
 		"nearWalls": 25.0,
 		"splashRatio": 0.6,
 		"splash": 7.0,  # the circle a Splash shot hits, in map units; the picture is drawn this big
 		"bigSplash": 12.0,
-		# waves are turns: the player calls each wave; a call gives mana and cards
-		"spawnWindow": 16.0,
-		"manaPerWave": 2.0,
-		"drawPerWave": 1.0,
-		"mobsBase": 8.0,
+		# the clocks (Flow): seconds from one crystal to the next, from one card to the next, and of a round, by which the board and
+		# the cards count; seconds until there is room for one more crystal, and the most of them
+		"crystalS": 5.0,
+		"cardS": 10.0,
+		"roundS": 20.0,
+		"roomS": 160.0,
+		"manaCap": 10.0,
+		# enemies come in bands (Waves.run): seconds between two, seconds in which one walks in, and how many must be on the road before the
+		# next comes at once ("few" and 1 more every 5 Danger, at most "fewMost"). Every surgeEvery-th is a surge
+		"bandS": 20.0,
+		"bandLeast": 6.0,
+		"spawnWindow": 20.0,
+		"few": 4.0,
+		"warnS": 30.0,  # the seconds a boss is announced ahead
+		"bigS": 30.0,  # seconds from the end of an elite or a boss to the next one
+		"riseS": [12.0, 12.0, 12.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
+		"fewMost": 12.0,
+		"pullS": 0.5,
+		"surgeEvery": 3.0,
+		"surgeX": 2.2,
+		"lullX": 0.6,
+		# strength, by Danger; what differs by realm is a list. "ease" times the health at the start, growing to all of it in easeS seconds
+		"mobsBase": 12.0,
 		"mobsPer4": 1.0,
-		"mobsMax": 18.0,
-		"hp0": 80.0,
-		"hpGrowth": 1.05,
+		"mobsMax": 24.0,
+		"hp0": [500.0, 1050.0, 3000.0, 4000.0],
+		"hpGrowth": [1.105, 1.105, 1.105, 1.105],
+		"ease": [0.2, 0.35, 0.25, 0.35],
+		"easeS": 300.0,
 		"atk0": 2.5,
-		"atkGrowth": 1.048,
+		"atkGrowth": 1.06,
+		# who gets through the gate takes this part of its health; and a Shield is at most this part of it
+		"lives": 20.0,
+		"leak": 1.0,
+		"leakElite": 2.0,
+		"leakBoss": 5.0,
+		"leakRealmBoss": 10.0,
+		"wallMost": 10.0,  # lives one wall adds, whatever its level
+		"wallLives": 0.1,  # what a wall of worth 1 adds, as a part of the lives
+		"shieldMost": 0.5,
+		"passing": 0.6,
+		"bossHp": 2.0,
+		"turnS": 10.0,  # a turn: the time from one card to the next. Bosses act once a turn, and Lane.BOSSES counts their walk in them
 		"bossAtk": 3.0,
 		# player
 		"fountainDmg": 20.0,
-		"gearWaves": 6.0,
 		"manaOver": 10.0,
 		"startMana": 3.0,
 		"manaMax": 5.0,
@@ -70,12 +103,13 @@ static func boot() -> void:
 		"auraReach": 20.0,
 		"monReach": 40.0,
 		"fortPow": 2.5,
+		"trapDmg": 0.5,  # Traps stay for good, so their damage is this part of what it was when they broke after a few waves
 		"aimR0": 8.0,
 		"aimPer": 1.5,
 		"rangedFrom": 6.0,
 		"rangedHp": 0.7,
 		"rangedReach": 30.0,
-		"rangedWallY": 10.0,
+		"gateNear": 10.0,
 		"rangedAtk": 0.6,
 		"rangedStand": 12.0,
 		"rangedUnhit": 5.0,
@@ -84,7 +118,6 @@ static func boot() -> void:
 		"rangeUnit": 10.0,
 		"range": { "single": 30.0, "splash": 30.0, "multi": 30.0, "pierce": 40.0, "bigsplash": 50.0 },
 		# levels: ×1.6 damage and ×1.3 health per 3 levels
-		"fort0": 400.0,
 		"fortPerLevel": 1.0914,
 		"dmgPerLevel": 1.1696,
 		"levelsPerPoint": 3.0,
@@ -92,6 +125,7 @@ static func boot() -> void:
 		"affDmg": 0.03,
 		"turretMult": 0.9,
 		"chain": 1.0,
+		"chainS": 8.0,  # seconds without a spell that break it; with a round it never broke, and the damage climbed all siege
 		# hero Tallis
 		"heroHp0": 260.0,
 		"heroDmg": 22.0,
@@ -111,8 +145,8 @@ static func boot() -> void:
 		"xp0": 1.0,
 		"xpGrowth": 1.03,
 		"bossXp": 10.0,
-		"ember0": 0.25,
-		"emberGrowth": 1.004,
+		"ember0": 0.178,
+		"emberGrowth": 1.017,
 		"bossEmbers": 20.0,
 		"siegeEndEmbers": 10.0,
 		"lvlCost0": 62.0,
@@ -126,8 +160,7 @@ static func boot() -> void:
 		# realms: each step up multiplies enemy health ×4, wall damage ×2, XP and Sparks ×2
 		"realmHp": 4.0,
 		"realmAtk": 2.0,
-		"realmReward": 2.0,
-		"realmResist": 0.75,
+		"realmReward": 2.6,
 		# fire
 		"burnDps": 8.0,
 		"scorchPer": 0.1,
@@ -139,20 +172,18 @@ static func boot() -> void:
 		"shardlingHp": 0.3,
 		# passive income per minute: about 20% of active play at the same wave
 		"passiveXp": 0.45,
-		"passiveEmbers": 0.7,
+		"passiveEmbers": 0.5,
 		"passiveRealmMult": 2.0,
 		"passiveCapH": 12.0,
 		# autoplay: one card every 120 s at first
 		"autoplayEvery": 120.0,
-		# Traps: set face-down, never working in the wave they are set; they arm after their card's
-		# waves, then last their card's waves (N.trapLast if it names none). A Trap with a sign is ×trapBonus against it (Crowd: with
+		# Traps: set face-down, they arm after their card's seconds and stay. A Trap with a sign is ×trapBonus against it (Crowd: with
 		# N.crowdAt+ enemies within range); Mantlet ×mantletRanged against ranged. The preview shows N.previewWaves. Signs from wave N.signsFrom;
 		# a Crowd wave brings ×crowdMobs mobs at ×crowdHp health; an Elite is one mob at ×eliteHp
 		"crowdAt": 6.0,
 		"trapBonus": 2.0,
 		"mantletRanged": 1.5,
 		"previewWaves": 3.0,
-		"trapLast": 9.0,
 		"signsFrom": 5.0,
 		"crowdMobs": 1.5,
 		"crowdHp": 0.75,
@@ -164,9 +195,9 @@ static func boot() -> void:
 		"aheadDraws": 18.0,
 		"aheadLevel": 1.0,
 		"aheadPays": 3.0,
+		"aheadS": 12.0,  # a skipped Danger counts as so many seconds for the room for crystals
 		"musterBuffer": 100.0,
 		"musterMargin": 5.0,
-		"spoilEvery": 5.0,
 		"burnShare": (1.0 / 6.0),
 		"realmEmbers": 1.0,
 		# earth: Grows +growPer a wave standing, Ripen +ripePer a wave held; Thorns hurt thornDps a second per stack
@@ -206,8 +237,13 @@ static func boot() -> void:
 	}
 
 
-static func mob_hp(w: float) -> float:
-	return N.hp0 * J.pw(N.hpGrowth, (w - 1.0))
+## A number that each realm has its own of.
+static func of_realm(name: String, realm: float) -> float:
+	return N[name][mini(int(realm), N[name].size() - 1)]
+
+
+static func mob_hp(w: float, realm := 0.0) -> float:
+	return of_realm("hp0", realm) * J.pw(of_realm("hpGrowth", realm), w - 1.0)
 
 
 static func mob_atk(w: float) -> float:
@@ -235,9 +271,5 @@ static func heritage_dmg() -> float:
 
 static func heritage_hp() -> float:
 	return J.pw(N.fortPerLevel, N.heritageLevels)
-
-
-static func fort_max(lvl: float) -> float:
-	return J.rnd((N.fort0 * J.pw(N.fortPerLevel, lvl)))
 
 

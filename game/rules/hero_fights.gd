@@ -283,7 +283,7 @@ static func pell_falls(s: Dictionary) -> void:
 	h.homeUntil = s.t + UP_AGAIN
 	h.fell = true
 	h.falls = h.get("falls", 0.0) + 1.0
-	var cost: float = s.fort.max * FALL_COST
+	var cost: float = Hurt.lives(FALL_COST)
 	if Heroes.has(s, "pell", 3):  # House Silver
 		var paid := minf(cost, s.fort.shield)
 		s.fort.shield -= paid
@@ -314,7 +314,7 @@ static func last_tide(s: Dictionary) -> bool:
 	if s.hero.get("tide") or not Heroes.has(s, "tallow", 5) or not Heroes.here(s): return false
 	s.hero.tide = true
 	for e in Lane.live(s): Hurt.apply(s, e, "undertow", 100.0, -1.0)
-	s.fort.hp = s.fort.max * 0.3
+	s.fort.hp = Hurt.lives(0.3)
 	s.hero.hp = 0.0
 	s.fx.append({ "e": "say", "title": "Last Tide", "text": "Tallis drags every enemy back" })
 	return true
@@ -381,7 +381,7 @@ static func _breaks(s: Dictionary, h: Dictionary) -> void:
 	s.hero.kept = floorf(h.grow * 0.5) if Heroes.has(s, "nye", 1) else 0.0  # Deep Roots
 
 
-## A new wave: what grows, and what a hero starts over with.
+## A new round: what grows, and what a hero starts over with.
 static func wave(s: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	if not h.on: return
@@ -425,8 +425,8 @@ static func grudge(s: Dictionary, e: Dictionary) -> bool:
 	return s.heroId == "pell" and e.id == s.hero.get("grudge", -1.0) and Heroes.has(s, "pell", 2)
 
 
-## Leftovers: a Trap that ran out leaves 3 charges.
+## Leftovers: a Trap that starts to work leaves 3 charges.
 static func leftovers(s: Dictionary, i: int) -> void:
-	if not Heroes.has(s, "garrow", 3): return
+	if not Heroes.has(s, "garrow", 3) or i >= s.padIds.size(): return  # a card that is only looked at stands nowhere
 	for stop in RealmMap.pad_stops(RealmMap.map_of(s.realm))[s.padIds[i]].slice(0, 1):
 		for by in [-4.0, 0.0, 4.0]: lay(s, stop.path, stop.at + by)

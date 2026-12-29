@@ -64,10 +64,12 @@ func moonwheel() -> void:
 	s.affEl = "Water"
 	var e := standing(s, 60.0, 2)
 	var pad := trap(s, "Moonwheel")
+	for x in e: x.pulls = 0.0
 	var y: float = e[0].y
 	Mana.swell(s)
 	ok("a Water Surge pulls every enemy back 10%% of the path: %s" % (e[0].y - y), near(e[0].y - y, 10.0, 0.01) and near(e[1].y - y, 10.0, 0.01))
 	s.back[pad].lvl = 2.0
+	for x in e: x.pulls = 0.0
 	y = e[0].y
 	Mana.swell(s)
 	ok("further at level 2", near(e[0].y - y, 15.0, 0.01))
@@ -133,7 +135,7 @@ func caldera() -> void:
 	Hurt.apply_on(s, e[0], { "burn": 5.0 }, 1.0, 99.0)
 	hp = e[1].hp
 	ok("Caldera is played", give(s, "Caldera", free_site(s, "Caldera")))
-	ok("it Bursts with 5 stacks and 2 more: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 3500.0, 0.1))
+	ok("it Bursts with 5 stacks and 2 more: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 1750.0, 0.1))
 	ok("and took the Burn", Hurt.stacks(s, e[0], "burn") <= 1.0)
 
 
@@ -144,7 +146,7 @@ func linchpin() -> void:
 		var pin := trap(s, "Linchpin") if with else 0
 		var far := -1
 		for i in s.slots.size():
-			if s.slots[i] == null and s.back[i] == null and (far < 0 or Lane.pad_at(s, i).y < Lane.pad_at(s, far).y): far = i
+			if s.slots[i] == null and s.back[i] == null and Lane.on_path(s, i) and (far < 0 or Lane.pad_at(s, i).y < Lane.pad_at(s, far).y): far = i
 		if with:
 			give(s, "Spike Pit", far)
 		var e := standing(s, beside(s, pin))
@@ -235,7 +237,7 @@ func barrow() -> void:
 	var e := standing(s, beside(s, pad), 6)
 	run(s, 1.0)
 	var first: float = (e[0].max - e[0].hp) / (1.0 + 0.05 * f.get("grow", 0.0))
-	ok("hurts enemies in range: %.0f in a second" % first, near(first, 500.0, 0.3))
+	ok("hurts enemies in range: %.0f in a second" % first, near(first, 250.0, 0.3))
 	var grew: float = f.get("grow", 0.0)
 	Hurt.kill(s, e[5])
 	ok("a death in range is a wave of growth", f.grow == grew + 1.0)

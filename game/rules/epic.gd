@@ -3,7 +3,7 @@ class_name Epic
 ##
 ## The three promises, which no epic card repeats in its text (a tap on the word Epic tells them):
 ## 1. It lands with a blow: its "blow" in cards.gd happens each time it is played.
-## 2. It stands firm: a turret can't be destroyed for FIRM waves, a Trap or Monument works at once and never runs out, an equip
+## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once, an equip
 ##    comes back to your hand when its turret is destroyed.
 ## 3. What costs 6 or more gets cheaper as you play its "theme".
 
@@ -31,12 +31,12 @@ static func price(s: Dictionary, fx: Dictionary, base: float) -> float:
 
 ## A turret that can't be destroyed yet.
 static func firm(s: Dictionary, t: Variant) -> bool:
-	return t != null and t.get("firmTo", 0.0) > s.wave
+	return t != null and t.get("firmTo", 0.0) > Flow.now(s)
 
 
-## The waves for which it still can't.
+## The rounds for which it still can't.
 static func firm_for(s: Dictionary, t: Dictionary) -> float:
-	return maxf(0.0, t.get("firmTo", 0.0) - Lane.own_wave(s))
+	return maxf(0.0, t.get("firmTo", 0.0) - Flow.now(s))
 
 
 ## Its turret was destroyed: an epic equip is back in the hand, if there is room.
@@ -61,7 +61,7 @@ static func land(s: Dictionary, c: Dictionary, fx: Dictionary, pad := -1.0) -> v
 	if not s.landed.has(name): s.landed.append(name)
 	if pad < 0.0: return
 	var on: Dictionary = J.nn(s.slots[pad], s.back[pad])
-	if fx.k == "turret": on.firmTo = Lane.own_wave(s) + FIRM
+	if fx.k == "turret": on.firmTo = Flow.now(s) + FIRM
 	var was := Hurt.source(s, "fort" if s.slots[pad] == null else "turret", on.card.name, on.uid)
 	var blow: Dictionary = fx.get("blow", {})
 	_on_foes(s, on, pad, blow)
@@ -149,7 +149,7 @@ static func aff(fx: Dictionary, held: float) -> float:
 
 ## Drowned Bastion's Shield.
 static func shield(s: Dictionary, f: Dictionary, fx: Dictionary, held: float) -> void:
-	s.fort.shield = maxf(s.fort.shield, s.fort.max * fx.get("bastionPct", 0.04) * aff(fx, held) * Fx.f_pow(s, f))
+	s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.get("bastionPct", 0.04) * aff(fx, held) * Fx.f_pow(s, f)))
 
 
 ## A Sun Altar gives its Stoke.

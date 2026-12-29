@@ -8,16 +8,18 @@ const FLY := 0.36  ## seconds from where a card was to its counter
 const NEXT := 0.035  ## seconds between two cards that leave together
 const TINY := 46.0  ## how wide a card is when it arrives
 const BACKS := 8  ## a whole pile that moves shows at most this many cards
+const BIG := 480.0  ## how wide the card is that comes by itself, above the map
 const MOST := 24  ## cards in the air at once; more would only be a blur
 
 var hud: Hud
 var hand: Hand
 var field: Field
 var _was := {}  ## uid -> hand, deck, pile, spent, hero or pad:<number>
-var _mixed = null  ## the wave of the last reshuffle
+var _mixed = null  ## the round of the last reshuffle
 var _from := {}  ## uid -> where on the screen a card was just put down
 var _air: Array[Dictionary] = []
 var _fires: Array[CardBurn] = []
+var _drew := {}  ## the card that just came by itself: uid, for how many seconds it is shown, and what draws it
 
 
 func _init() -> void:
@@ -31,9 +33,16 @@ func start(s: Dictionary) -> void:
 	_air.clear()
 	_fires.clear()
 	_from.clear()
+	_done_drawing()
 	_was = places(s)
 	_mixed = s.get("shuffleWave")
 	_count()
+
+
+## A card that came with the clock is seen by all: it leaves the deck, turns over large above the map and drops into the hand.
+func show_draw(uid: float, long: float) -> void:
+	_done_drawing()
+	_drew = { "uid": uid, "long": long, "t": -1.0 }
 
 
 ## The player put this card down here, so it leaves from here and not from the hand.
@@ -47,6 +56,9 @@ static func places(s: Dictionary) -> Dictionary:
 		for on in [s.slots[i], s.back[i]]:
 			if on == null: continue
 			for c in [on.card] + J.arr(on.get("copies")) + J.arr(on.get("equips")) + J.arr(on.get("gear")): out[c.uid] = "pad:%d" % i
+	for e in s.enemies:  # what a boss carries off
+		if e.has("loot"): out[e.loot.uid] = "foe:%d" % e.id
+		for x in e.get("belly", []): for c in [x.t.card] + x.t.copies + x.t.equips: out[c.uid] = "foe:%d" % e.id
 	if s.hero.get("coat"): out[s.hero.coat.uid] = "hero"
 	for at in [["hand", s.hand], ["deck", s.deck], ["pile", s.discard], ["spent", s.ash]]:
 		for c in at[1]: out[c.uid] = at[0]
@@ -73,10 +85,10 @@ func look(s: Dictionary) -> void:
 		elif mixed and from != "new" and from != "deck" and from != to and to != "pile":  # it was discarded and reshuffled between two looks
 			ways.get_or_add([from, "pile"], []).append(uid)
 			back.append(uid)
-		elif from != to and to in ["deck", "pile", "spent"]: ways.get_or_add([from, to], []).append(uid)
+		elif from != to and (to in ["deck", "pile", "spent"] or from == "hand" and to.begins_with("foe:")): ways.get_or_add([from, to], []).append(uid)
 	_mixed = s.get("shuffleWave")
 	var names := {}
-	for c in s.hand + s.deck + s.discard + s.ash: names[c.uid] = c.name
+	for c in s.hand + s.deck + s.discard + s.ash + Bosses.carried(s): names[c.uid] = c.name
 	var wait := 0.0
 	for way in ways:
 		if way[0] in ["deck", "pile"] and ways[way].size() > 1:
@@ -89,6 +101,16 @@ func look(s: Dictionary) -> void:
 	for uid in now:
 		var from: String = _was.get(uid, "new")
 		if now[uid] != "hand" or from == "hand": continue
+		if uid == _drew.get("uid") and not Prefs.v.calm:
+			_drew.t = 0.0
+			_drew.face = CardFace.small(names[uid], J.s(Cards.CARD[names[uid]].cost), Words.chips(s, names[uid]), BIG)
+			_drew.face.pivot_offset = _drew.face.size * 0.5
+			_drew.face.visible = false
+			add_child(_drew.face)
+			hand.dealt[uid] = { "at": Callable(), "wait": _drew.long, "there": true }
+			Sound.play("flip")
+			hud.glow("deck")
+			continue
 		hand.dealt[uid] = { "at": _spot.bind(uid, "deck" if from == "new" or mixed and from == "pile" else from), "wait": next }
 		next += NEXT
 	_was = now
@@ -134,14 +156,18 @@ func _spot(uid: float, from: String) -> Vector2:
 	if from in ["deck", "pile"]: return hud.counter(from)
 	if from == "hero": return field.px(field.hero.place())
 	if from.begins_with("pad:"): return field.pad_px(int(from.substr(4))) - Vector2(0, 60)
+	if from.begins_with("foe:"): return field.px(field.bosses.last.get(int(from.substr(4)), Vector2(130, 170)))
 	if from == "hand":
 		var face := hand.face(uid)
 		return face.get_global_transform() * (face.size * 0.5) if face else hand.get_global_rect().get_center()
 	return Vector2(size.x * 0.5, field.top + 700.0)
 
 
-## Many cards from one counter to the other: a quick stream of card backs.
+## Many cards from one counter to the other: a quick stream of card backs. The used cards lie at the deck, so its shuffle only shows there.
 func _send_pile(from: String, to: String, many: int, wait: float) -> void:
+	if to != "spent" and from != "spent":
+		Sound.play("flip")
+		return hud.glow("deck")
 	Sound.play("flip")
 	var n := clampi(many, 1, BACKS)
 	for i in n:
@@ -154,9 +180,9 @@ func _send_pile(from: String, to: String, many: int, wait: float) -> void:
 
 
 func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wait: float, many: int) -> void:
-	if Prefs.v.calm or _air.size() >= MOST or not hud.zone(to).has_area():
+	if Prefs.v.calm or _air.size() >= MOST or to == "spent" and not hud.zone(to).has_area():
 		node.free()
-		hud.glow(to)
+		_glow(to)
 		return
 	add_child(node)
 	var f := { "node": node, "from": at, "big": big, "turn": turn, "to": to, "t": -wait, "many": many }
@@ -164,7 +190,7 @@ func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wa
 	_put(f)
 
 
-## Runs in real time: a card flies also while the battle is held for discarding.
+## Runs in real time: a card flies also while the battle is held.
 func _process(dt: float) -> void:
 	for f in _fires.duplicate():
 		if not f.tick(dt): continue
@@ -172,13 +198,14 @@ func _process(dt: float) -> void:
 		f.queue_free()
 		hud.glow("spent")
 		_count()
+	_draw_tick(dt)
 	if _air.is_empty(): return
 	for f in _air:
 		f.t += dt
 		_put(f)
 		if f.t < FLY: continue
 		f.node.queue_free()
-		hud.glow(f.to)
+		_glow(f.to)
 	_air = _air.filter(func(f): return f.t < FLY)
 	_count()
 	queue_redraw()
@@ -191,20 +218,90 @@ func _put(f: Dictionary) -> void:
 	var small := lerpf(f.big, TINY / c.size.x, 1.0 - pow(1.0 - t, 3.0))
 	var at := _path(f, t)
 	c.scale = Vector2(small, small)
-	c.rotation = lerpf(f.turn, clampf((hud.counter(f.to).x - f.from.x) / 900.0, -0.6, 0.6), minf(1.0, t * 2.0))
+	c.rotation = lerpf(f.turn, clampf((_goal(f.to).x - f.from.x) / 900.0, -0.6, 0.6), minf(1.0, t * 2.0))
 	c.position = at - c.pivot_offset
+
+
+## Where a card flies to: a counter, or the boss who snatched it.
+func _goal(to: String) -> Vector2:
+	return _spot(-1.0, to) if to.begins_with("foe:") else hud.counter(to)
+
+
+func _glow(to: String) -> void:
+	if not to.begins_with("foe:"): hud.glow("deck" if to == "pile" else to)
 
 
 ## Up in an arc and down into the counter, slow at first and ever faster.
 func _path(f: Dictionary, t: float) -> Vector2:
-	var to: Vector2 = hud.counter(f.to)
+	var to := _goal(f.to)
 	var over := Vector2(lerpf(f.from.x, to.x, 0.4), minf(f.from.y, to.y) - 120.0)
 	var e := pow(clampf(t, 0.0, 1.0), 1.8)
 	return f.from.lerp(over, e).lerp(over.lerp(to, e), e)
 
 
+func _done_drawing() -> void:
+	if _drew.has("face"): _drew.face.queue_free()
+	_drew = {}
+	queue_redraw()
+
+
+## Where the card that came is on its way, and how wide: up from the deck in an arc, a rest above the map, then down.
+func _draw_way(u: float) -> Array:
+	var from := hud.deck_at().get_center()
+	var top := Vector2(size.x * 0.5, hud.dock_y() - 420.0)
+	if u < 0.72:
+		var e := smoothstep(0.0, 1.0, minf(1.0, u / 0.38))
+		return [from.lerp(top, e) - Vector2(0, sin(e * PI) * 200.0), lerpf(92.0, BIG, e), e]
+	var e := pow((u - 0.72) / 0.28, 4.0)
+	return [top.lerp(hand.slot(_drew.uid), e), lerpf(BIG, CardFace.SMALL.x, e), 1.0]
+
+
+func _draw_tick(dt: float) -> void:
+	if _drew.get("t", -1.0) < 0.0: return
+	_drew.t += dt
+	var u: float = _drew.t / _drew.long
+	queue_redraw()
+	if u >= 1.0: return _done_drawing()
+	var way := _draw_way(u)
+	var face: CardFace = _drew.face
+	var turn := cos(way[2] * PI) if u < 0.72 else -1.0
+	face.visible = turn <= 0.0
+	face.scale = Vector2(maxf(0.03, absf(turn)), 1.0) * way[1] / BIG
+	face.position = way[0] - face.pivot_offset
+	face.rotation = 0.0
+
+
+## The back of the card while it rises, light behind it, and what it is.
+func _draw_drawing() -> void:
+	if _drew.get("t", -1.0) < 0.0: return
+	var u: float = _drew.t / _drew.long
+	var way := _draw_way(u)
+	if u < 0.45: for j in range(1, 6):
+		var then := _draw_way(maxf(0.0, u - j * 0.03))
+		draw_circle(then[0], then[1] * 0.3, Color("ffe9a8", 0.13), true, -1, true)
+	if u > 0.3 and u < 0.85:
+		var q := sin((u - 0.3) / 0.55 * PI)
+		for j in 12:
+			var ray := Vector2.from_angle(j * TAU / 12.0 + _drew.t * 0.5)
+			var side := ray.orthogonal() * 34.0
+			var end: Vector2 = way[0] + ray * way[1] * 1.15
+			draw_colored_polygon(PackedVector2Array([way[0], end - side, end + side]), Color("ffe9a8", 0.32 * q))
+		var words := "New card"
+		var w := Look.title.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
+		var at := Vector2((size.x - w) * 0.5, hud.dock_y() - 420.0 - BIG * 0.76)
+		draw_string_outline(Look.title, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 84, 18, Color(Look.INK, 0.8 * q))
+		draw_string(Look.title, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 84, Color("fff0b8", q))
+	var turn := cos(way[2] * PI) if u < 0.72 else -1.0
+	if turn <= 0.0: return
+	var wide := Vector2(way[1] * maxf(0.03, turn), way[1] * 1.38)
+	draw_set_transform(way[0], (1.0 - way[2]) * 0.5)
+	draw_texture_rect(Art.tex("ui/card-back.webp"), Rect2(-wide * 0.5, wide), false)
+	draw_set_transform(Vector2.ZERO)
+
+
 ## A streak behind each card, so that the eye can follow it.
 func _draw() -> void:
+	_draw_drawing()
 	for f in _air:
 		if f.t <= 0.0: continue
 		var t: float = f.t / FLY
@@ -216,4 +313,4 @@ func _draw() -> void:
 ## The counters count a card once it has arrived.
 func _count() -> void:
 	hud.coming = { "deck": 0, "pile": 0, "spent": _fires.size() }
-	for f in _air: hud.coming[f.to] += f.many
+	for f in _air: if hud.coming.has(f.to): hud.coming[f.to] += f.many  # what a boss snatches has no counter

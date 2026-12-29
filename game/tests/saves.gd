@@ -16,7 +16,7 @@ func loads(what: String, dynasty: String, siege: String, secs := 6.0) -> void:
 	play.sheet.close()
 	play._income()
 	play.sheet.close()
-	play._call()
+	play._begin()
 	for i in int(secs * 10):
 		if play.s.over: break
 		Siege.step(play.s, 0.1)
@@ -50,15 +50,15 @@ func go() -> void:
 	Dynasty.apply_levels(was)
 	play.start_siege()
 	var s: Dictionary = play.s
-	s.padPicks = 20.0
-	for k in RealmMap.map_of(s.realm).sites.size(): Lane.open_pad(s, k)
+	open_pads(s)
+	Flow.begin(s)
 	for card in ["Archer Loft", "Spike Pit", "Thistle Seed", "Confluence"]: ok("%s stands" % card, put(s, card) >= 0)
 	for w in 3:
-		Waves.call_wave(s)
+		call_wave(s)
 		for i in 100:
 			s.fort.hp = s.fort.max
 			Siege.step(s)
-	Waves.call_wave(s)
+	call_wave(s)
 	while s.enemies.is_empty(): Siege.step(s)
 	ok("the save has buildings and enemies", s.slots.any(func(t): return t != null) and s.back.any(func(f): return f != null))
 	play.save()
@@ -80,7 +80,7 @@ func go() -> void:
 			# what those builds fused has left the map
 			var names := func(row: Array) -> Array: return row.map(func(t): return t.card.name if t != null and not t.card.name.contains(SiegeSave.BY) else "")
 			ok("the same castle stands", names.call(play.s.slots) == names.call(o.slots) and names.call(play.s.back) == names.call(o.back))
-		else: ok("the same dynasty", d.sieges == o.sieges and d.level >= o.level and d.meta.owned == o.meta.owned and d.meta.ranks == o.meta.ranks)
+		else: ok("the same dynasty", d.sieges == o.sieges and d.level >= o.level and o.meta.owned.keys().all(func(n): return d.meta.owned[n] >= o.meta.owned[n]) and Meta.deck_problems(d.meta, d.meta.deck) == null and d.meta.ranks == o.meta.ranks)
 
 	for k in J.parse(dynasty):
 		await loads("dynasty without %s" % k, _without(dynasty, k), siege)

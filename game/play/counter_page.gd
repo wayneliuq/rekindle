@@ -10,26 +10,25 @@ static func show(play: Control, what: String) -> void:
 			"You also earn %.1f Sparks a minute, even with the game closed." % Dynasty.passive_rate(play.d).embers])
 		"mana": play.explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.",
 			("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday")
-				else "Each wave you call gives +%s mana." % J.s(Num.N.manaPerWave + s.eff.manaPerWave))
+				else "A crystal fills every %s seconds." % J.s(snappedf(Flow.crystal_s(s), 0.1)))
 				+ " Discarding a card gives +%s." % J.s(CardPlay.salvage_mana(s)),
-			"When your mana is full, you gain Affinity instead."])
-		"health": play.explain("%s / %s health" % [Look.short(s.fort.hp), Look.short(s.fort.max)], ["Your fortress. The siege ends when its health reaches 0."]
-			+ (["[b]+%s[/b] Shield takes damage first." % Look.short(s.fort.shield)] if s.fort.shield > 0.0 else []))
-		"next": play.explain("Next waves", [
-			"What is special about the enemies of the next waves. The number after a trait is how many enemies have that trait.",
-			"Orange means a Trap on the map or in your hand is strong against that trait.",
-			"The border of the wave button fills as the waves on the road are beaten. A blue button calls the next wave early.",
-			"Your best cleared wave: %s." % J.s(play.d.bestCleared)])
+			"When all your crystals are full, you gain Affinity instead. There is room for one more about every 3 minutes, up to %s." % J.s(Num.N.manaCap)])
+		"health": play.explain("%s / %s lives" % [J.s(s.fort.hp), J.s(s.fort.max)], [
+			"The siege ends when you have no lives left. An enemy that gets through your gate takes 1, an elite %s, a boss %s and %s %s." % [
+				J.s(Num.N.leakElite), J.s(Num.N.leakBoss), Lane.REALM_BOSS[int(s.realm)], J.s(Num.N.leakRealmBoss)]]
+			+ (["[b]+%s[/b] Shield: lives that are lost first." % J.s(s.fort.shield)] if s.fort.shield > 0.0 else []))
+		"next": BigPage.show(play)
+		"signs": play.explain("The enemies after these", [
+			"What is special about the groups that come next. Orange means a Trap on the map or in your hand is strong against that."])
 		"aff": _affinity(play)
-		"dare": play.explain("Dare", ["Makes the next wave elite. Clear that wave to choose a spoil.",
-			"You can Dare again at wave %s." % J.s(maxf(s.sp.dareNext, s.wave + 1.0))])
+		"dare": play.explain("Dare", ["Makes the next group of enemies elite. Beat them all to choose a spoil.",
+			"You can Dare again after %s more." % Parts.plural(maxf(1.0, s.sp.dareNext - s.band), "group")])
 		"omen":
 			var next: String = Omens.next(s)
 			play.explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([next + "."] if next else []))
-			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.om.from, OmenPage.prize_page.bind(play)))
+			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.lived0, OmenPage.prize_page.bind(play)))
 		"relics": _relics(play)
-		"deck": list(play, "Your deck", s.deck)
-		"pile": list(play, "Discard pile", s.discard)
+		"deck": PilePage.show(play, "deck")
 		"spent": list(play, "Spent", s.ash, false, "Out of this siege. They are back for the next one.")
 		"sight": list(play, "Next cards", Piles.peek(s, Hud.SIGHT), true)
 		"fresh": _fresh(play)
@@ -87,12 +86,12 @@ static func flask(play: Control, at: int) -> void:
 ## Fresh Orders: what the power does, and the button to use it.
 static func _fresh(play: Control) -> void:
 	play.explain("Fresh Orders", [Meta.SKILL["Fresh Orders"].text])
-	if Hud.fresh_ready(play.s) and not play.discarding: play.tip.act(Look.button("Use", func():
+	if Hud.fresh_ready(play.s): play.tip.act(Look.button("Use", func():
 		CardPlay.fresh_orders(play.s)
 		play.tip.close()
 		play.save()
 		play.refresh()))
-	elif play.s.freshWave == play.s.wave: play.tip.say("Ready again next wave", 36, Look.DIM)
+	elif play.s.freshWave == play.s.wave: play.tip.say("Ready again in %ds" % maxi(1, int(Flow.secs_to(play.s, play.s.wave + 1.0))), 36, Look.DIM)
 
 
 ## Cards as a list to read and compare. A tap opens the card. `as_dealt` keeps their order, one line for each card.

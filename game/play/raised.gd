@@ -36,7 +36,7 @@ static func why(s: Dictionary, c: Dictionary) -> Array:
 	if not its: return []
 	var out := []
 	for k in ["stoke", "blaze"]: if its[k] > 1.0: out.append("Stoke %s×" % J.s(its[k]))
-	if Piles.ripens(s, c) and c.get("rip"): out.append("Grown %s %s" % [J.s(c.rip), "wave" if c.rip == 1.0 else "waves"])
+	if Piles.ripens(s, c) and c.get("rip"): out.append("Grown for %ss" % J.s(c.rip * Num.N.roundS))
 	if c.get("boost", 1.0) > 1.0: out.append("%s× stronger" % J.s(c.boost))
 	return out
 
@@ -115,14 +115,19 @@ static func _shares(fx: Dictionary, x: float) -> Array:
 	var out := []
 	var share := func(find: String, put: String, n: Variant) -> void:
 		if n: out.append([find, n * 100.0, put, n * 100.0 * x])
+	var life := func(find: String, part: Variant, put := "") -> void:  # whole lives, as Hurt.lives
+		if part: out.append([find, Hurt.lives(part), put if put else find.replace("\\", ""), Hurt.lives(part * x)])
 	var heal: float = fx.get("repair", 0.0)
+	life.call("\\+# li", heal)
+	for d in J.arr(fx.get("delve")): life.call("\\+# lives and", d.get("repair"))
 	share.call("heal(s?) #%", "heal$1 #%", heal)
 	if fx.get("towerRepair"): share.call("heal(s?) #%", "heal$1 #%", heal + fx.towerRepair)  # turrets get both
 	share.call("plus #% for", "plus #% for", fx.get("repairPerDrag"))
 	for d in J.arr(fx.get("delve")): share.call("#% instead", "#% instead", d.get("repair"))
-	share.call("Shield of #%", "Shield of #%", fx.get("shield"))
-	for k in ["quarry", "bastionPct"]: share.call("Shield: #%", "Shield: #%", fx.get(k, 0.0) * Num.N.fortPow)
-	if fx.get("k") == "fort": share.call("\\+#% max", "+#% max", fx.get("wall", 0.0) * Num.N.fortPow)
+	life.call("Shield of #", fx.get("shield"))
+	life.call("Shield of #", fx.get("quarry", 0.0) * Num.N.fortPow)
+	if fx.get("bastion"): out.append(["at least #", fx.affLeast, "at least #", J.rnd(fx.affLeast * x)])
+	if fx.get("k") == "fort": life.call("\\+# li", fx.get("wall", 0.0) * Num.N.wallLives * Num.N.fortPow)
 	for k in ["lookout", "allDmg", "banner", "rich", "strong"]: share.call("\\+#% damage", "+#% damage", fx.get(k))
 	if fx.get("watchFire"): share.call("\\+#% damage", "+#% damage", fx.get("watchPct", Num.N.watchPct))
 	if fx.get("allRate") == 1.0: out.append(["twice as", 0.0, "#× as", 1.0 + x])
@@ -155,6 +160,6 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 ## What a pill of why() says when it is tapped, or nothing for another word.
 static func meaning(word: String) -> String:
 	if word.begins_with("Grown "):
-		return "This card Grows in your hand: +%d%% strength for each wave there, until you play the card." % roundi(Num.N.ripePer * 100.0)
+		return "This card Grows in your hand: +%d%% strength for every 20s there, until you play the card." % roundi(Num.N.ripePer * 100.0)
 	if word.ends_with("× stronger"): return "The next time you play this card, all its effects are this much stronger."
 	return ""

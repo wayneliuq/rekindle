@@ -1,6 +1,6 @@
 class_name Tester
 extends Control
-## The tester menu: any wave, level, realm, card and purse at a tap. Only builds with the feature "tester" have it
+## The tester menu: any Danger, level, realm, card and purse at a tap. Only builds with the feature "tester" have it
 ## (.github/workflows/testflight.yml checks which do).
 ## Testing happens on a castle of its own, in files of its own. The player's castle and its copy in iCloud are not touched, and
 ## "Your castle" goes back to them.
@@ -8,14 +8,7 @@ extends Control
 const KEY := "rekindle-tester"  ## is a test running
 const REAL := ["rekindle-v1", "rekindle-siege-v1"]  ## the castle and its siege
 const TEST := ["rekindle-test-v1", "rekindle-test-siege-v1"]
-const LAST := 999.0  ## the highest wave to go to
-## What remembers a wave by its number. A jump moves these along, so a Trap that needs two more waves still needs two.
-const WAVES := {
-	"siege": ["start", "salvWave", "freshWave", "echoWave", "reflexW", "firstSpellW", "chainDrawW", "shuffleWave", "midIce"],
-	"spoils": ["dareNext", "towerWave", "echoWave", "spoilWave"],
-	"pad": ["armAt", "sowAt", "builtW", "coolW", "gateW", "buttW", "firmTo"],
-	"list": ["from", "until", "w", "to"],
-}
+const LAST := 999.0  ## the highest Danger to go to
 
 static var allowed := OS.has_feature("tester") or OS.has_feature("editor")
 static var on := false
@@ -135,6 +128,7 @@ func _switch() -> void:
 	for m in [play.sheet, play.tip]: m.close()
 	if play.castle.visible: play.castle.close()
 	play.drag.cancel()
+	play.pad.cancel()
 	play.crier.forget_news()
 	play.paused = false
 	play._load()
@@ -177,9 +171,9 @@ func _tools() -> void:
 	var s: Dictionary = play.s
 	sheet.head("Tester menu")
 	if play.ended.is_empty():
-		_step("Next wave", s.wave + 1.0, func(n: float): jump(s, s.wave + 1.0 + n))
-		var boss: float = floorf((s.wave + 1.0) / 10.0) * 10.0 + 10.0
-		_row([["Boss %s" % J.s(boss), func(): jump(s, boss)], ["Boss 100", func(): jump(s, 100.0)], ["Win wave", func(): win(s)],
+		_step("Danger", maxf(1.0, s.danger), func(n: float): jump(s, s.danger + n))
+		_row([["Next boss", func(): boss(s, s.bossAt)], ["Realm boss", func(): boss(s, ceilf(s.bossAt / Fx.REALM_LEN) * Fx.REALM_LEN)],
+			["Clear road", func(): win(s)],
 			["Fall", func(): sheet.close(); Siege.fall(s)]])
 		_row([["@mana", "Full", func(): s.mana = maxf(s.mana, s.manaMax)], ["@cards", "+1", func(): Piles.draw_one(s)],
 			["@spoils", "Spoil", func(): spoil(d, s, false)], ["Relic", func(): spoil(d, s, true)]])
@@ -261,39 +255,45 @@ func _step(words: String, now: float, act: Callable, steps := [-10.0, -1.0, 1.0,
 
 
 # ---------------- what the buttons do ----------------
-## Clears the road and makes `to` the next wave. Buildings, cards, mana and spoils stay.
+## Clears the road and sets the Danger. Buildings, cards, mana, spoils and all clocks stay.
 static func jump(s: Dictionary, to: float) -> void:
 	to = clampf(to, 1.0, LAST)
-	var by: float = to - 1.0 - s.wave
 	clear_road(s)
-	_move(s, WAVES.siege, by)
-	_move(s.sp, WAVES.spoils, by)
-	for on_ in s.slots + s.back: if on_ != null: _move(on_, WAVES.pad, by)
-	for list in [s.lasting, s.matches, s.fires, s.walk]: for l in list: _move(l, WAVES.list, by)
-	for k in s.onceW: s.onceW[k] += by
-	s.wave = to - 1.0
 	s.aheadTo = 1.0  # neither the question where to start nor the one about Omens comes any more
 	s.ahead = null
 	s.askOmen = false
+	if not s.begun: Flow.begin(s)
+	clear_road(s)
+	s.lived0 = maxf(0.0, s.lived0 + (to - s.danger) * Num.of_realm("riseS", s.realm))
+	s.roseAt = s.t
+	s.danger = to
+	s.bossAt = maxf(10.0, ceilf(to / 10.0) * 10.0)
+	s.came = s.bossAt / 5.0 - 2.0
+	s.comesAt = s.t + Num.N.bigS
+	s.fights = false
+	s.bandAt = s.t
 	s.plans = []
 	s.plan = null
 	Waves.refill_plans(s)
 
 
-static func _move(on_: Dictionary, keys: Array, by: float) -> void:
-	for k in keys: if on_.get(k) is float and on_[k] > -1.0: on_[k] += by
+## This boss comes at once, with enemies as strong as they are after the bosses before it, or stronger if they were.
+static func boss(s: Dictionary, nth: float) -> void:
+	jump(s, maxf(s.danger, nth))
+	s.bossAt = nth
+	s.came = nth / 5.0 - 1.0
+	s.comesAt = s.t
 
 
 static func clear_road(s: Dictionary) -> void:
 	for list in ["enemies", "queue", "lobs"]: s[list] = []
-	s.hedge = null
-	for k in ["wg", "road"]: s[k] = {}
+	s.hedges = []
 	s.sp.won = []
 	s.sp.dareWave = 0.0
 	s.batch = { "total": 0.0 }
 
 
-## Kills everything on the road the way a turret would, so the wave pays and its spoils come.
+## Kills everything on the road the way a turret would, so they pay and their spoils come.
 static func win(s: Dictionary) -> void:
 	for turn in 8:  # some split, some stand up again
 		var list: Array = (s.enemies + s.queue).filter(func(e): return not e.dead)
@@ -309,7 +309,7 @@ static func spoil(d: Dictionary, s: Dictionary, relic: bool) -> void:
 	if s.sp.cfg == null or relic and s.sp.cfg.heirs.is_empty():
 		_open_spoils(d)
 		s.sp.cfg = Spoils.spoil_cfg(d)
-	Spoils.offer_spoils(s, "hoard" if relic else "wave", s.wave)
+	Spoils.offer_spoils(s, "hoard" if relic else "wave", s.danger)
 
 
 ## Another level or number of reincarnations, at once in this siege too: damage and all health follow.
@@ -323,17 +323,11 @@ static func power(d: Dictionary, s: Dictionary, level: float, rebirths: float) -
 	if Meta.points_free(d.meta, d.level) < 0.0: d.meta.skills = {}
 	if s.over: return
 	var was := Fx.hp_scale(s)
-	var part: float = s.fort.hp / s.fort.max
-	var bare: float = s.fort.max - Board.walls(s)
-	var walls := Board.worths(s, s.back)
 	s.mult *= Num.dmg_mult(d.level) / Num.dmg_mult(s.level) * J.pw(Num.heritage_dmg(), more)
 	s.fortMult *= J.pw(Num.heritage_hp(), more)
 	s.level = d.level
 	s.xpMult = d.bloodXp
 	var by := Fx.hp_scale(s) / was
-	Board.rewall(s, walls)
-	s.fort.max = J.rnd(bare * by) + Board.walls(s)
-	s.fort.hp = s.fort.max * part
 	for k in ["hp", "max"]: s.hero[k] *= by
 	Board.retower(s, by)
 

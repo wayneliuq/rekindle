@@ -70,7 +70,7 @@ func happen(ev: Dictionary) -> void:
 			f.hero.hits(ev.id)
 			var to := f.foes.spot_of(ev) - Vector2(0, 8)
 			f.shots.launch(ev, { "kind": "falcon", "from": f.hero.glove(), "to": to, "life": f.hero.flight(to), "arc": 16.0 })
-		"ice", "thaw", "shatter", "icebreak": _ice(ev)
+		"ice", "thaw", "shatter", "crack": _ice(ev)
 		"winch": if f.foes.seen.has(ev.id): marks.append({ "kind": "rope", "at": f.pad_art(int(ev.slot)) - Vector2(0, 20), "id": ev.id, "t": 0.0, "life": 0.7 })
 		"blast": _blast(ev)
 		"shard":
@@ -93,7 +93,11 @@ func happen(ev: Dictionary) -> void:
 		"fell": puff(f.placed(ev), 14)
 		"down": puff(f.foes.spot_of(ev), 4)
 		"strolled": word(Vector2(130, 250), "%s will be back" % ev.name, Look.GOLD)
-		"skip": word(Vector2(130, 70), "Waves %s to %s skipped" % [J.s(ev.from), J.s(ev.to - 1.0)], Look.GOLD)
+		"skip": word(Vector2(130, 70), "You start at %s" % Flow.clock(f.s.lived0), Look.GOLD)
+		"pad": _pad(ev)
+		"through": _through(ev)
+		"tolls": Sound.play("discard")
+		_: f.bosses.happen(ev)
 
 
 ## An enemy shoots at the wall or a turret.
@@ -116,6 +120,7 @@ func _falls(ev: Dictionary) -> void:
 	if not ev.boss: return
 	shake(1.0)
 	Prefs.buzz(70, 1.0)
+	if m: f.bosses.falls(m.e.boss, at, m.tall)
 	f.boss_falls(at - Vector2(0, 14))
 
 
@@ -166,11 +171,32 @@ func _ice(ev: Dictionary) -> void:
 			f.hero.state.hit = f.now
 			_snow(f.foes.spot_of(ev) - Vector2(0, 8), 34)
 			shake(0.2)
-		"icebreak":
-			ring(f.placed(ev), f.reach(ev.r), 0.5, Arms.ELEMENT.Frost)
-			_snow(f.placed(ev) - Vector2(0, 8), 26)
+		"crack":  # the ice breaks on the one inside it, and on nobody else
+			var at := f.foes.spot_of(ev) - Vector2(0, 8)
+			_snow(at, 22)
+			marks.append({ "kind": "crack", "at": at, "t": 0.0, "life": 0.35, "turn": randf() * TAU })
 			Sound.play("frost-spell")
-			shake(0.12)
+
+
+## A new pad: the ground opens up in its colour.
+func _pad(ev: Dictionary) -> void:
+	var at := f.pad_art(int(ev.pad))
+	var color: Color = PadCard.LIGHT[ev.kind]
+	flash(at, 24.0, 0.5, Color(color, 0.8))
+	for r in [20.0, 34.0]: ring(at, Vector2(r, r * 0.68), 0.35 + r * 0.01, color)
+	puff(at, 12)
+	shake(0.25)
+	Sound.play("build")
+
+
+## An enemy got through the gate.
+func _through(ev: Dictionary) -> void:
+	var at := Road.of(s.realm).at(int(J.nn(ev.get("path"), 0.0)), 0.0) - Vector2(0, 6)
+	flash(at, 26.0, 0.4, Color(Look.CORAL, 0.8))
+	ring(at, Vector2(30, 20), 0.5, Look.CORAL)
+	word(at - Vector2(0, 22), "-" + Look.short(ev.dmg), Look.CORAL)
+	puff(at, 10)
+	shake(0.9 if ev.get("boss") else 0.45)
 
 
 ## A Powder Store tells how far it reaches; one of Garrow's charges does not.
@@ -319,8 +345,13 @@ func draw() -> void:
 				f.glow(m.at, m.r * (1.2 + t), Color(m.c, bright(0.9) * (1.0 - t)))
 				f.glow(m.at, m.r * 0.6, Color(1, 1, 1, bright(1.0) * (1.0 - t)))
 			"spell": if not m.piece.get("flat") and not m.get("low"): cast(f.air, m)
+			"shackle": if f.foes.seen.has(m.id): f.bosses.shackle(f.foes.seen[m.id].at, t)
 			"rope": if f.foes.seen.has(m.id): f.air.draw_line(m.at, f.foes.seen[m.id].at - Vector2(0, 8), Color(0.62, 0.5, 0.34, 1.0 - t * t), 1.2, true)
 			"falcon": f.hero.draw_falcon(m.at.lerp(f.hero.glove(), t) - Vector2(0, sin(t * PI) * 22.0), f.hero.glove() - m.at)
+			"crack":  # splinters of ice, straight out of the one it held
+				for i in 7:
+					var way := Vector2.from_angle(m.turn + i * TAU / 7.0) * Vector2(1.0, 0.72)
+					f.air.draw_line(m.at + way * (4.0 + 15.0 * t), m.at + way * (9.0 + 17.0 * sqrt(t)), Color(0.86, 0.97, 1.0, 1.0 - t), 1.5, true)
 			"swell":
 				var y := 353.0 * (1.0 - t)
 				f.air.draw_rect(Rect2(0, y, 260, 40), Color(0.44, 0.88, 0.77, 0.30 * (1.0 - t)))

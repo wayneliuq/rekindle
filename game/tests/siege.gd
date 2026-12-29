@@ -19,7 +19,6 @@ func go() -> void:
 	stacking()
 	pulses()
 	stoked_rain()
-	resisted()
 	echoes()
 	circles()
 	free_casts()
@@ -63,7 +62,8 @@ func walls() -> void:
 			ways[way].call(s, i)
 			ok("%s, %s: the fortress has what its walls give" % [card, way], near(s.fort.max, bare + Board.walls(s), 0.0) and gave > 0.0)
 			if "merged" in way:
-				ok("%s, %s: it gives more than before, and is level 2" % [card, way], s.fort.max > bare + gave and s.back[i].lvl == 2.0)
+				var most: bool = Board.wall_add(s, s.back[i]) == Num.N.wallMost
+				ok("%s, %s: it gives more than before, and is level 2" % [card, way], (most or s.fort.max > bare + gave) and s.back[i].lvl == 2.0)
 			Board.clear_fort(s, i)
 			ok("%s, %s: gone, it leaves the fortress as it was (%d, now %d)" % [card, way, bare, s.fort.max],
 				near(s.fort.max, bare, 0.0) and s.fort.hp <= s.fort.max)
@@ -81,7 +81,7 @@ func raised() -> void:
 		var i := put(s, "Stone Wall")
 		if not Fx.trap_on(s.back[i]): Board.activate(s, s.back[i], i, "armed")
 		var gave := Board.walls(s)
-		s.fort.hp -= 50.0
+		s.fort.hp -= 2.0
 		var hurt: float = s.fort.max - s.fort.hp
 		var bare: float = s.fort.max - gave
 		if how == "grown": s.back[i].grow = 9.0
@@ -108,7 +108,7 @@ func all_in() -> void:
 	ok("which uses them up", s.hand.size() == 1 and not s.sp.freeNext and s.spell0 and Piles.cost_of(s, s.hand[0]) > 0.0)
 
 
-## Sunken Crown: a wave's first card costs 1 more, and a tenth wave's cards nothing.
+## Sunken Crown: a round's first card costs 1 more, and every ninth round the hand costs nothing.
 func crowned() -> void:
 	var s := bench()
 	s.hand = [Fx.inst(s, "Archer Loft"), Fx.inst(s, "Archer Loft"), Fx.inst(s, "Archer Loft")]
@@ -118,22 +118,22 @@ func crowned() -> void:
 	s.mana = 9.0
 	ok("which is paid", CardPlay.play(s, 0.0, empty_pads(s)[0]) and s.mana == 9.0 - plain - 1.0)
 	ok("the second one doesn't", Piles.cost_of(s, s.hand[0]) == plain)
-	s.wave = 9.0
-	Waves.call_wave(s)
-	ok("in a tenth wave every card is free, the first too", s.wave == 10.0 and s.hand.all(func(c): return Piles.cost_of(s, c) == 0.0))
+	s.wave = 8.0
+	call_wave(s)
+	ok("in every ninth round every card is free, the first too", s.wave == 9.0 and s.hand.all(func(c): return Piles.cost_of(s, c) == 0.0))
 
 
 ## Vitrex's mirror swallows a spell that hits, not a drop of rain.
 func mirrored() -> void:
 	var s := bench()
-	var e: Dictionary = foes(s, [{ "y": 40.0, "boss": "Vitrex" }], { "hp": 1e9, "max": 1e9, "skillT": 0.0 })[0]
+	var e: Dictionary = foes(s, [{ "y": 40.0, "boss": "Vitrex" }], { "hp": 1e9, "max": 1e9, "mirrorTo": 1e9 })[0]
 	s.rains = [{ "name": "Monsoon", "until": s.t + 9.0, "dps": 10.0, "pow": 1.0, "front": 1.0, "at": null }]
 	Lasting.rain(s, 0.05)
-	ok("rain hurts Vitrex and leaves the mirror whole", e.hp < 1e9 and e.skillT == 0.0)
+	ok("rain hurts Vitrex and leaves the mirror whole", e.hp < 1e9 and e.has("mirrorTo"))
 	var was: float = e.hp
 	Hurt.source(s, "spell:Inferno", "Inferno")
 	Hurt.damage(s, e, 100.0)
-	ok("a spell's hit is swallowed", e.hp == was and e.skillT > s.t)
+	ok("a spell's hit is swallowed", e.hp == was and not e.has("mirrorTo") and e.cracks == 1.0)
 
 
 ## A ranged enemy that is pushed away from its turret walks back before it shoots again.
@@ -246,9 +246,10 @@ func crown() -> void:
 	Frost.freeze(s, both[0], 5.0)
 	Hurt.damage(s, both[0], 1000.0)
 	var had: float = both[0].iceHeld
-	both[1].hp = STAND
+	for x in both: x.hp = STAND
 	Frost._break(s, both[0])
-	ok("  and ice that breaks gives back half of what it held (%d of %d)" % [STAND - both[1].hp, had], near(STAND - both[1].hp, had * Frost.BREAK))
+	ok("  and ice that cracks gives back what it held, once more (%d of %d)" % [STAND - both[0].hp, had], had > 0.0 and near(STAND - both[0].hp, had))
+	ok("  to nobody else", both[1].hp == STAND)
 
 
 # ---------- blows and statuses ----------
@@ -257,7 +258,7 @@ func crown() -> void:
 func blows() -> void:
 	for ranged in [false, true]:
 		var s := bench()
-		var e: Dictionary = crowd(s, [{ "y": 0.0, "ranged": ranged }])[0]
+		var e: Dictionary = crowd(s, [{ "y": 0.0, "ranged": ranged, "elite": true }])[0]
 		s.fort.shield = 1.0
 		e.atk = 5000.0
 		Siege.step(s)
@@ -304,19 +305,6 @@ func stoked_rain() -> void:
 		CardPlay.play(s, 0)
 		return s.rains[0].until - s.t
 	ok("a Stoked Monsoon rains half as long for its mana (%s, %s)" % [secs.call(1.0), secs.call(0.0)], near(secs.call(1.0) * 2.0, secs.call(0.0)))
-
-
-## A boss resists the element of its realm however a spell gets to it: at once, as rain, or by what stays on the ground.
-func resisted() -> void:
-	for card in ["Tidal Volley", "Monsoon", "Riptide"]:
-		var took := func(realm: float) -> float:
-			var s := bench({ "realm": realm })
-			var e: Dictionary = standing(s, 40.0, 1, { "boss": "Barnacus" })[0]
-			give(s, card)
-			s.chain = 0.0
-			run(s, 2.0)
-			return STAND - e.hp
-		ok("%s: a boss of Vulkrave resists all of it" % card, near(took.call(1.0), took.call(0.0) * Num.N.realmResist))
 
 
 ## A spell that lands again does all the damage it did the first time, whatever makes that damage, and nothing else.
@@ -421,7 +409,10 @@ func left_behind() -> void:
 		"replaced on the map": from_map.call(func(s): give(s, "Catapult", 0)),
 		"taken down": from_map.call(func(s): Board.take_down(s, 0)),
 		"fallen": from_map.call(func(s): Board.fall_pad(s, 0)),
-		"blown back by the Heat Wave": from_map.call(func(s): Enemies.heat_wave(s)) }
+		"blown back by the Heat Wave": from_map.call(func(s):
+			s.slots[1] = Board.mk_tower(s, Fx.inst(s, "Ballista"), 3.0)
+			Vulkrave._heats(s, { "id": 1.0, "boss": "Solmara", "mark": 0.0, "markUid": s.slots[0].uid })
+			for c in s.hand: c.erase("hotTo")) }
 	for way in ways:
 		var s := bench({ "deck": ["Firebolt"] })
 		var c: Dictionary = J.mix([Fx.inst(s, "Lock Keeper"), own, passing])
@@ -483,13 +474,13 @@ func taken_down() -> void:
 	give(s, "Archer Loft", 0)
 	for q in ["Graft", "Cold Storage"]: give(s, q, 0)
 	give(s, "Trebuchet", 1)
-	var cards: Array = [s.slots[0].card] + s.slots[0].copies + s.slots[0].equips
+	var cards: Array = [s.slots[0].card] + s.slots[0].equips
 	var uids := cards.map(func(c): return c.uid)
 	var was := [s.mana, s.aff, s.hand.size(), s.discard.size(), s.slots[1].equips.size()]
 	s.fx.clear()
 	ok("a turret can be taken down", Board.take_down(s, 0) and s.slots[0] == null)
-	ok("its copies and equips are discarded with it", uids.size() == 4 and uids.all(func(u): return s.discard.any(func(c): return c.uid == u)))
-	ok("nothing is paid back, and no equip moves on", [s.mana, s.aff, s.hand.size(), s.discard.size() - 4, s.slots[1].equips.size()] == was)
+	ok("its card and equips are discarded", uids.size() == 3 and uids.all(func(u): return s.discard.any(func(c): return c.uid == u)))
+	ok("nothing is paid back, and no equip moves on", [s.mana, s.aff, s.hand.size(), s.discard.size() - 3, s.slots[1].equips.size()] == was)
 	ok("it did not fall", not s.discard.any(func(c): return c.get("lost")) and s.fx.map(func(e): return e.e) == ["down_pad"])
 	ok("an empty pad has nothing to take down", not Board.take_down(s, 0))
 	s = bench()
@@ -505,30 +496,30 @@ func taken_down() -> void:
 func skipped() -> void:
 	var with_signs := 0
 	for n in 12:
-		var s := siege({ "seed": 40.0 + n })
+		var s := ready({ "seed": 40.0 + n })
 		HeadStart.skip_ahead(s, 26.0)
-		ok("a head start knows the signs of its first waves", s.plans[0].w == s.wave + 1.0 and s.plan == s.plans[0])
+		ok("a head start knows the signs of its first enemies", s.plans[0].w == s.band + 1.0 and s.plan == s.plans[0])
 		if s.plan.signs: with_signs += 1
 		ok("  and they are the same after a reload", J.json(SiegeSave.read(SiegeSave.write(s)).plans) == J.json(s.plans))
 	ok("  and some have one (%d of 12)" % with_signs, with_signs > 2)
 	# mana over the limit
-	var s := siege()
+	var s := ready()
 	HeadStart.skip_ahead(s, 26.0)
-	Waves.call_wave(s)
+	Flow.begin(s)
+	s.still = true
 	ok("what a head start leaves over the limit becomes Affinity", s.mana <= s.manaMax and s.aff > 0.0)
 	s.enemies.clear()
 	s.queue.clear()
-	CardPlay.trim_hand(s)
 	s.mana = s.manaMax + 3.0
 	var plain := siege()
 	plain.mana = plain.manaMax + 3.0
-	Waves.call_wave(plain)
-	Waves.call_wave(s)
+	call_wave(plain)
+	call_wave(s)
 	ok("  but only then: later calls leave Kindling's mana alone (%s, %s)" % [s.mana - s.manaMax, plain.mana - plain.manaMax],
 		s.mana - s.manaMax == plain.mana - plain.manaMax and s.mana > s.manaMax)
 	# giving up at once
 	for deed in Deeds.CHECKS:
-		s = siege()
+		s = ready()
 		HeadStart.skip_ahead(s, 95.0)
 		s.led["mx:curse"] = 2.0
 		s.led["p"] = 1.0
@@ -538,7 +529,7 @@ func skipped() -> void:
 		if deed == "cursed": s.ahead.to = 101.0
 		ok("%s is not done by skipping" % deed, not Deeds.CHECKS[deed].call(s))
 	var d := Dynasty.new_dynasty()
-	s = siege()
+	s = ready()
 	HeadStart.skip_ahead(s, 45.0)
 	var end := Dynasty.end_siege(d, s, 5.0)
 	ok("a castle that never fought pays no Sparks and is not where the next one starts from", end.embers == 0.0 and d.lastFall.is_empty())
@@ -595,13 +586,10 @@ func drawn() -> void:
 		ok("the Hand of the Architect reaches 2 further", Reach.circle_at(s, trap) == Num.N.trapReach + 2.0 * Num.N.rangeUnit))
 
 
-## TestFlight build 40 takes no siege with a Trap without health, counts the wave's dead and has no head start unless there is one.
+## TestFlight build 40 knows waves only: it sees no siege in one of today's, and starts a new one instead of a broken one.
 func older() -> void:
-	var s := bench()
-	var trap := put(s, "Spike Pit")
-	var saved: Dictionary = J.parse(SiegeSave.write(s))
-	ok("an older version can read the Traps", saved.back[trap].hp is float and saved.back[trap].max is float and not s.back[trap].has("hp"))
-	ok("  and count a wave", ["start", "size", "total", "killed"].all(func(k): return saved.batch.get(k) is float) and not saved.has("ahead"))
+	var saved: Dictionary = J.parse(SiegeSave.write(bench()))
+	ok("an older version finds no siege", saved.keys() == ["siege"] and saved.siege.has_all(["over", "wave", "slots"]))
 
 
 ## Lock Keeper's Discount is for so many cards, the dearest first.

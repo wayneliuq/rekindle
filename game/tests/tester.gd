@@ -47,7 +47,7 @@ func go() -> void:
 	d.sieges = 5.0
 	play.start_siege(false, "", false)
 	play.s.aheadTo = 1.0
-	Waves.call_wave(play.s)
+	Flow.begin(play.s)
 	play.save()
 	play._to_cloud(true)
 	var was := real()
@@ -56,27 +56,29 @@ func go() -> void:
 
 	t.open()
 	await push("Copy my castle")
-	ok("the test begins on a copy", Tester.on and d.embers == 777.0 and d.level == 12.0 and play.s.wave == 1.0)
+	ok("the test begins on a copy", Tester.on and d.embers == 777.0 and d.level == 12.0 and play.s.danger == 1.0)
 	ok("iCloud is off", not Cloud.on)
 	was[0] = J.load_text(REAL[0])  # saved once more as the test began
 	was[1] = J.load_text(REAL[1])
 	t.open()
 	await wait()
 
-	# waves
+	# Danger
 	await push("+10")
-	ok("ten waves up", play.s.wave == 11.0 and play.s.enemies.is_empty())
+	ok("ten up", play.s.danger == 11.0 and play.s.enemies.is_empty())
 	await push("−1")
-	ok("one down", play.s.wave == 10.0)
-	await push("Boss 20")
-	ok("to the boss", play.s.wave == 19.0 and play._call_view().kind == "boss")
+	ok("one down", play.s.danger == 10.0)
+	await push("Next boss")
+	ok("to the boss", Waves.boss_next(play.s) and Waves.big_in(play.s) == 0.0)
+	Tester.jump(play.s, 20.0)
 	var trap := Board.mk_fort(play.s, Fx.inst(play.s, "Tripwire"), false)
-	trap.armAt = play.s.wave + 2.0
+	trap.armAt = Flow.now(play.s) + 2.0
+	Pads.add(play.s, 0.0, "plain")
 	play.s.back[0] = trap
 	await push("−10")
-	ok("ten down, and a Trap still needs as long", play.s.wave == 9.0 and trap.armAt == 11.0)
+	ok("ten down, and a Trap still needs as long", play.s.danger == 10.0 and absf(Board.arms_in(play.s, trap) - 2.0) < 0.1)
 	for i in 12: await push("−10")
-	ok("never below the first wave", play.s.wave == 0.0)
+	ok("never below 1", play.s.danger == 1.0)
 	Board.clear_fort(play.s, 0.0)
 
 	# level and reincarnations, in the siege being fought
@@ -85,12 +87,12 @@ func go() -> void:
 	ok("up and down to the same level", d.level == 12.0 and s.level == 12.0)
 	var clean: Dictionary = play.new_siege()
 	ok("the same damage and health as a new siege %s %s" % [s.mult, clean.mult],
-		is_equal_approx(s.mult, clean.mult) and absf(s.fort.max / clean.fort.max - 1.0) < 0.01)
+		is_equal_approx(s.mult, clean.mult) and s.fort.max == clean.fort.max)
 	await push("+10", 1)
-	await push("+1", 3)  # after those of waves, cards and levels
+	await push("+1", 3)  # after those of Danger, cards and levels
 	clean = play.new_siege()
 	ok("a higher level works at once",
-		d.level == 22.0 and is_equal_approx(s.mult, clean.mult) and absf(s.fort.max / clean.fort.max - 1.0) < 0.01
+		d.level == 22.0 and is_equal_approx(s.mult, clean.mult) and s.fort.max == clean.fort.max
 		and absf(s.hero.max / clean.hero.max - 1.0) < 0.01)
 	ok("a reincarnation too", d.meta.rebirths == 1.0 and s.xpMult == 1.5)
 	await push("−1", 2)
@@ -123,10 +125,10 @@ func go() -> void:
 	await push("Empty")
 	ok("an empty purse", d.embers < 100.0 and d.meta.shards == 0.0 and Meta.free_packs(d.meta) == 0.0)
 
-	var now: float = s.wave
+	var now: float = s.danger
 	Tester.jump(s, now + 21.0)
-	ok("a jump", s.wave == now + 20.0)
-	Tester.jump(s, now + 1.0)
+	ok("a jump", s.danger == now + 21.0)
+	Tester.jump(s, now)
 
 	# it can't fall
 	await push("The castle can't fall")
@@ -134,10 +136,8 @@ func go() -> void:
 	play.sheet.close()
 	Tester.power(d, s, 0.0, 0.0)
 	Tester.jump(s, 95.0)
-	while Piles.over_hand(s) > 0.0: CardPlay.salvage(s, 0)
-	Waves.call_wave(s)
-	fight(90.0)
-	ok("wave 95 breaks every wall and the castle stands %s" % [[s.fort.hp, s.fort.max, s.wave, s.over]],
+	fight(150.0)
+	ok("Danger 95 breaks every wall and the castle stands %s" % [[s.fort.hp, s.fort.max, s.danger, s.over]],
 		not s.over and s.fort.hp >= 1.0 and s.fort.hp < s.fort.max)
 	Tester.safe = false
 	s.cantFall = false
@@ -148,12 +148,11 @@ func go() -> void:
 		await wait()
 		s = play.s
 		s.cantFall = true
-		ok("a castle in realm %d" % (r + 1), s.realm == float(r) and s.wave == 0.0 and play.ended.is_empty())
+		ok("a castle in realm %d" % (r + 1), s.realm == float(r) and s.danger == 0.0 and play.ended.is_empty())
 		var beaten := true
 		for w in range(10, 101, 10):
-			Tester.jump(s, float(w))
-			while Piles.over_hand(s) > 0.0: CardPlay.salvage(s, 0)
-			if not Waves.call_wave(s): beaten = false
+			Tester.boss(s, float(w))
+			s.still = false
 			fight(2.0)
 			Tester.win(s)
 			fight(0.5)

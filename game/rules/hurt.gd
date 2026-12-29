@@ -47,8 +47,10 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 	if e.get("rope") and not Coldharrow.sharing: return Coldharrow.share(s, e, func(x): apply(s, x, st, n, src, dur))
 	if st == "soak" and dur == Num.N.statusS:
 		dur += s.eff.soakSecs  # Deep Drench (deed perk): tower and fort Soak lasts longer
-	if st == "undertow" and Frost.frozen(s, e): return Frost.heave(s, e, Num.N.undertowPer * n)
-	if st == "undertow":
+	if st == "undertow":  # each pull on the same enemy is weaker, or nobody would ever get past a Trap that pulls every few seconds
+		n *= pow(Num.N.pullTires, e.get("pulls", 0.0))
+		e.pulls = e.get("pulls", 0.0) + 1.0
+		if Frost.frozen(s, e): return Frost.heave(s, e, Num.N.undertowPer * n)
 		e.y = minf(Num.N.lane, e.y + Num.N.undertowPer * n)
 		e.blocked = false
 		e.tgt = null
@@ -102,12 +104,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if e.dead or base <= 0.0 or Lane.under(s, e):
 		return 0.0
 	var spell: bool = s.cast.src.begins_with("spell:")
-	# Vitrex's Mirror Shield: every 20 s it swallows the first spell that hits it (rain runs off)
-	if e.get("boss") == "Vitrex" and spell and not s.cast.get("rain") and s.t >= e.get("skillT", 0.0):
-		e.skillT = s.t + 20.0
-		Ledger.note(s.led, "f:mirror")
-		Ledger.top(s.led, "mx:mirror", s.led["f:mirror"])
-		return 0.0
+	if e.has("mirrorTo") and Vulkrave.mirrors(s, e, spell): return 0.0
 	extra = _hit_mult(s, e, extra)
 	var d: float = base * all_x(s) * (1.0 + Num.N.affDmg * s.aff if spell else 1.0) * extra
 	d *= 1.0 + Num.N.soakPer * s.eff.statusPow * stacks(s, e, "soak")
@@ -117,8 +114,10 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if Frost.frozen(s, e): e.iceHeld = e.get("iceHeld", 0.0) + minf(d, e.hp)
 	if d > e.max:
 		Ledger.top(s.led, "mx:hitx", floorf(d / e.max))
+	var had: float = e.hp
 	e.hp -= d
-	var real: float = minf(d, d + e.hp)
+	if e.get("boss"): Bosses.holds(s, e)
+	var real: float = minf(d, had - maxf(0.0, e.hp))
 	s.dmgBy[s.cast.src] = s.dmgBy.get(s.cast.src, 0.0) + real
 	var tower: float = s.cast.uid if s.cast.src == "turret" else 0.0
 	if tower:
@@ -128,10 +127,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if d >= 1.0:
 		var p: Dictionary = Lane.ep(s, e)
 		s.fx.append({ "e": "hit", "x": p.x, "y": p.y, "dmg": J.rnd(d), "all": d, "crit": crit, "id": e.id })
-	# the Hayward's second phase: turrets that hit it are pricked (3% of the hit)
-	if e.get("boss") == "The Hayward" and e.hp < e.max * 0.66 and e.hp > e.max * 0.33 and tower:
-		var t = J.find(s.slots, func(x): return J.g(x, "uid") == tower)
-		if t != null: hurt_turret(s, t, d * 0.03)
+	if tower and e.has("shellTo"): Thornmarch.pricks(s, e, tower)
 	if e.get("stroll") and Omens.bruised(e): return d
 	if e.hp <= 0.0: kill(s, e)
 	return d
@@ -141,11 +137,10 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 static func _hit_mult(s: Dictionary, e: Dictionary, extra: float) -> float:
 	if e.get("foe") and s.eff.dmgVsFoe.get(e.foe): extra *= s.eff.dmgVsFoe[e.foe]  # Foe-sense (Chronicle)
 	if e.swift and s.eff.vsSwift != 1.0: extra *= s.eff.vsSwift  # Gull Feather (heirloom)
-	# realms resist an element, mainly on bosses
-	if e.get("boss") and s.cast.card and Cards.element_of(s.cast.card) == J.at(Fx.RESIST, s.realm): extra *= Num.N.realmResist
 	if s.cast.src == "turret" and HeroFights.spotted(s, e): extra *= HeroFights.SPOT
 	if HeroFights.grudge(s, e): extra *= 1.5
 	if s.cast.src == "turret" and Landless.marked(s, e): extra *= Landless.PREY
+	extra *= Vulkrave.bare(e)
 	return extra
 
 
@@ -240,18 +235,16 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	s.kills += 1.0
 	_mourn(s, e)
 	Frost.died(s, e)
-	if e.get("boss"): Heroes.did(s, "brask")
+	Vaelbrine.remembers(s, e)
+	Trophies.killed(s, e)
+	if e.get("boss"):
+		Heroes.did(s, "brask")
+		Bosses.ends(s, e, true)
 	_kill_notes(s, e)
 	_kill_pays(s, e)
 	if stacks(s, e, "seeded") > 0.0:
 		Lane.add_patch(s, Lane.ep(s, e), Num.N.patchWaves)
 		Ledger.note(s.led, "patch")
-	if e.get("boss") == "The Yoke":
-		for x in Lane.alive(s):
-			if not is_same(x, e) and x.get("boss") == "The Yoke" and not x.swift:
-				x.swift = true
-				s.fx.append({ "e": "say", "title": "The Yoke", "text": "One ox is dead, so the other turns Swift." })
-	if e.get("boss") == "The Hayward": s.hedge = null
 	if s.realm == 3.0 and e.get("boss"): Coldharrow.beaten(s, e)
 	var p: Dictionary = Lane.ep(s, e)
 	s.fx.append({ "e": "kill", "id": e.id, "x": p.x, "y": p.y, "boss": J.t(e.get("boss")) })
@@ -265,9 +258,11 @@ static func _kill_notes(s: Dictionary, e: Dictionary) -> void:
 	if e.get("ranged"): Ledger.note(s.led, "kr")
 	if not e.get("boss"): return
 	var last: bool = not s.enemies.any(func(x): return not x.dead and x.get("boss") and not is_same(x, e)) and not s.queue.any(func(x): return x.get("boss"))
-	if s.sp.spoilWave != e.wave and last:
-		s.sp.spoilWave = e.wave
-		s.sp.won.append(["boss", e.wave, e.boss])
+	if s.sp.spoilWave != e.get("nth", s.bossAt) and last and not s.slipped:
+		s.sp.spoilWave = e.get("nth", s.bossAt)
+		s.sp.won.append(["boss", e.get("nth", s.bossAt), e.boss])
+		s.fx.append({ "e": "bossdown", "name": e.boss })
+		if s.fort.hp <= 3.0: Ledger.note(s.led, "low")
 	Ledger.note(s.led, "b")
 	Ledger.note(s.led, "b:" + e.boss)
 	if Lane.REALM_BOSS.has(e.boss) and not s.led.get("f:ko"): Ledger.note(s.led, "flaw:" + e.boss)
@@ -280,11 +275,7 @@ static func _kill_pays(s: Dictionary, e: Dictionary) -> void:
 	var sparks: float = kill_embers(s, e.wave, boss) * part
 	s.xp += xp
 	s.embers += sparks
-	var gains = s.wg.get(J.k(e.wave))
-	if gains != null:
-		gains.xp += xp
-		gains.sparks += sparks
-	# the elite's bonus and the boss's are won now and open when the whole wave is dead
+	# the elite's bonus and the boss's open at once
 	if e.get("carry"):
 		e.carry = false
 		s.sp.won.append(["wave", e.wave, ""])
@@ -379,22 +370,40 @@ static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
 	Ledger.note(s.led, "twear", hit / maxf(1.0, p.max) * (worth if worth else 2.0))
 
 
-## Enemies hit the walls. The shield takes damage first.
-static func hit_fort(s: Dictionary, hit: float) -> void:
+## Enemies got through the gate. The Shield goes first. Lives are whole: what is less than one waits until it adds up to one.
+static func hit_fort(s: Dictionary, n: float) -> void:
+	s.fort.wear += n
+	var hit: float = floorf(s.fort.wear + 0.001)
+	if hit < 1.0: return
+	s.fort.wear = maxf(0.0, s.fort.wear - hit)
+	s.fort.shield = minf(s.fort.shield, s.fort.max * Num.N.shieldMost)
 	if s.fort.shield > 0.0:
 		var kept: float = minf(s.fort.shield, hit)
 		s.fort.shield -= kept
 		hit -= kept
 	s.fort.hp -= hit
-	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.wave
+	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.t
 
 
-static func repair(s: Dictionary, frac: float, shield := false) -> void:
-	var hp: float = s.fort.hp + s.fort.max * frac
-	if shield and hp > s.fort.max:
-		s.fort.shield += hp - s.fort.max
-	s.fort.hp = minf(s.fort.max, hp)
-	# repairs heal towers by the same share (they never heal on their own)
+## A share of the castle's lives, in whole ones, at least 1.
+static func lives(part: float) -> float:
+	return maxf(1.0, J.rnd(Num.N.lives * part))
+
+
+## Lives come back, whole ones as in hit_fort. `shield`: those there is no room for become Shield.
+static func gain_lives(s: Dictionary, n: float, shield := false) -> void:
+	s.fort.mend += n
+	var whole: float = floorf(s.fort.mend + 0.001)
+	if whole < 1.0: return
+	s.fort.mend = maxf(0.0, s.fort.mend - whole)
+	if shield: s.fort.shield += maxf(0.0, s.fort.hp + whole - s.fort.max)
+	s.fort.hp = minf(s.fort.max, s.fort.hp + whole)
+
+
+## Heals every turret by this share of its health, and the castle by `n` lives.
+static func repair(s: Dictionary, frac: float, n: float, shield := false) -> void:
+	if n: gain_lives(s, n, shield)
+	# turrets never heal on their own
 	for p in s.slots:
 		if p != null:
 			p.hp = minf(p.max, p.hp + p.max * frac)

@@ -35,6 +35,7 @@ func rich() -> Dictionary:
 func fought(d: Dictionary, wave := 12.0) -> Dictionary:
 	var s := siege({ "seed": 7.0, "level": d.level, "hero": true, "realm": d.realm, "spoils": Spoils.spoil_cfg(d) })
 	s.wave = wave
+	s.danger = wave
 	s.xp = 5000.0
 	s.embers = 400.0
 	s.sp.calls = 5.0
@@ -170,7 +171,7 @@ func decks() -> void:
 	Decks.pick(d, 1)
 	ok("the second deck is in play", d.meta.deckGo == 1.0)
 	Decks.drop(d)
-	ok("once it is deleted none is marked, and its cards still go to the next castle", d.meta.deckGo == -1.0 and d.meta.deck.size() == 30)
+	ok("once it is deleted none is marked, and its cards still go to the next castle", d.meta.deckGo == -1.0 and d.meta.deck.size() == Meta.DECK_SIZE)
 	ok("also after a save", Dynasty.load_dynasty(J.json(d)).meta.deckGo == -1.0)
 	Decks.add(d, d.meta.deck.filter(func(n): return Decks.left(d, n, 1) > 0)[0])
 	Decks.touch(d)

@@ -35,21 +35,21 @@ func go() -> void:
 	ok("three and three", not d.missions.daily.has(null) and not d.missions.weekly.has(null))
 
 	# counting starts when the mission comes, goes on over sieges, and never goes back
-	d.led.life = { "w": 90.0 }
+	d.led.life = { "min": 90.0 }
 	d.missions.daily[0] = Missions._new("d-waves", 90.0)
 	var s: Dictionary = Siege.new_siege({ "seed": 1.0, "level": 1.0, "deck": J.copy(Cards.STARTER_DECK), "hero": true, "realm": 0.0 })
-	s.led = { "w": 15.0 }
+	s.led = { "min": 4.0 }
 	ok("what came before does not count", Missions.have(d, d.missions.daily[0], null) == 0.0)
 	Missions.check(d, s, now)
-	ok("a running siege counts", d.missions.daily[0].have == 15.0)
+	ok("a running siege counts", d.missions.daily[0].have == 4.0)
 	Dynasty.end_siege(d, s, 1.0)
-	ok("a siege counts once", d.missions.daily[0].have == 15.0)
-	d.led.life.w = 60.0
+	ok("a siege counts once", d.missions.daily[0].have == 4.0)
+	d.led.life.min = 60.0
 	Missions.check(d, null, now)
-	d.led.life.w = 70.0
+	d.led.life.min = 62.0
 	Missions.check(d, null, now)
-	ok("a counter that went back takes nothing away", d.missions.daily[0].have == 25.0)
-	d.led.life.w = 90.0
+	ok("a counter that went back takes nothing away", d.missions.daily[0].have == 6.0)
+	d.led.life.min = 90.0
 	d.missions.weekly[0].have = 0.0
 	var done := Missions.check(d, null, now)
 	ok("done at its goal, and the weekly one counts that",
@@ -86,14 +86,14 @@ func go() -> void:
 	# missions done in one siege
 	d.missions.weekly[2] = Missions._new("w-noturret", 0.0)
 	s = Siege.new_siege({ "seed": 1.0, "level": 1.0, "deck": J.copy(Cards.STARTER_DECK), "hero": true, "realm": 0.0 })
-	s.led = { "w": 12.0 }
+	s.led = { "min": 3.0 }
 	Missions.check(d, s, now)
-	s.led = { "w": 30.0, "tb": 1.0 }
+	s.led = { "min": 9.0, "tb": 1.0 }
 	Missions.check(d, s, now)
-	ok("a siege with a turret keeps the best without", d.missions.weekly[2].have == 12.0)
-	s.led = { "w": 20.0 }
+	ok("a siege with a turret keeps the best without", d.missions.weekly[2].have == 3.0)
+	s.led = { "min": 4.0 }
 	Missions.check(d, s, now)
-	ok("20 waves without a turret", d.missions.weekly[2].done >= 0.0)
+	ok("4 minutes without a turret", d.missions.weekly[2].done >= 0.0)
 
 	# every mission can be offered; that its count rises is checked in tests/play.gd
 	ok("every mission says how many", Missions.ALL.all(func(x): return x.text.contains("{n}")))

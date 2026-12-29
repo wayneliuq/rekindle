@@ -60,8 +60,11 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 	if Frost.frozen(s, e):
 		strike(s, e, dt)  # Thorns go on hurting
 		return
-	if road.cold:
+	if road.cold or e.get("astray", -1.0) > s.t:  # Fog Lantern: it has lost its way
 		Omens.back_off(s, e, dt)
+		return
+	if e.has("dash"):
+		Bosses.dashes(s, e, dt)
 		return
 	var stroll := e.has("stroll")
 	e.blocked = _blocked(s, road, e, stroll)
@@ -70,6 +73,8 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 		strike(s, e, dt)
 		return
 	if Hurt.stacks(s, e, "stun") > 0.0: return
+	if e.get("hook") != null: return Vaelbrine.hauls(s, e, dt)
+	if e.get("boss") and (Bosses.turns(e.boss) and Bosses.stands(e) or Vulkrave.hunts(s, e, dt)): return
 	if not stroll and (_at_hedge(s, e, dt) or HeroFights.hedged(s, e, dt)): return
 	if e.get("ranged"):
 		if Omens.shot_at(s, e, dt): return
@@ -215,7 +220,7 @@ static func _prey(s: Dictionary, road: Dictionary, at: Dictionary, reach: float)
 	return best
 
 
-## A ranged enemy stops to shoot a turret, and in front of the walls to shoot those. It keeps to the turret it started on until one of
+## A ranged enemy stops to shoot a turret. It keeps to the turret it started on until one of
 ## them falls or it is moved out of reach.
 static func _shoots(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictionary, dt: float) -> bool:
 	var pad: float = e.lock if e.get("lock") != null else -1.0
@@ -230,12 +235,7 @@ static func _shoots(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictiona
 		_show_shot(s, e, at, road.pads[pad])
 		if t.hp <= 0.0: Board.fall_pad(s, pad)
 		return true
-	if e.y > Num.N.rangedWallY:
-		return false
-	Hurt.hit_fort(s, Frost.might(s, e) * Num.N.rangedAtk * dt * s.eff.fortTaken)
-	strike(s, e, dt)
-	_show_shot(s, e, at, { "x": at.x, "y": 0.0 })
-	return true
+	return false
 
 
 static func _show_shot(s: Dictionary, e: Dictionary, at: Dictionary, to: Dictionary) -> void:
@@ -244,7 +244,7 @@ static func _show_shot(s: Dictionary, e: Dictionary, at: Dictionary, to: Diction
 	s.fx.append({ "e": "eshot", "id": e.id, "x": at.x, "y": at.y, "x2": to.x, "y2": to.y })
 
 
-## An enemy stops to attack the turret it walks up against. Swift ones run past. Traps are never attacked and never block.
+## Most enemies hit a turret as they walk by. Armoured ones, Elites and bosses stop until it falls. Swift ones run past. Traps are never attacked and never block.
 static func _fights(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictionary, stroll: bool, dt: float) -> bool:
 	e.tgt = null
 	if (e.swift and not e.get("boss")) or s.t < e.get("goOn", 0.0) or stroll or Omens.star(s):
@@ -257,7 +257,9 @@ static func _fights(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictiona
 	Hurt.hurt_turret(s, t, Frost.might(s, e) * Num.N.towerAtk * dt * Traps.guard_at(s, pad))
 	strike(s, e, dt, t)
 	if t.hp <= 0.0: Board.fall_pad(s, pad)
-	return true
+	if e.armoured or e.get("boss") or e.get("elite"): return true
+	e.by = s.t  # it strikes as it goes by
+	return false
 
 
 ## Thorns: an enemy striking a turret, the hero or the walls takes N.thornDps a second per stack; one striking a turret also gets
@@ -284,11 +286,12 @@ static func strike(s: Dictionary, e: Dictionary, dt: float, on = null) -> void:
 
 
 static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, dt: float) -> void:
-	var speed: float = Num.N.enemySpeed * (Num.N.swiftMult if e.swift and not _slowed(s, road, e) else 1.0) * Hurt.drag_slow(Hurt.stacks(s, e, "drag"))
+	var speed: float = Num.N.enemySpeed * _haste(s, road, e) * Hurt.drag_slow(Hurt.stacks(s, e, "drag"))
 	# Coulter's furrow: enemies just behind him walk faster
 	var ahead_of = road.coulter
 	if ahead_of != null and not is_same(ahead_of, e) and e.y > ahead_of.y and e.y - ahead_of.y < 20.0: speed *= 1.3
-	speed *= Lane.gait(e)
+	if e.get("by", -1.0) == s.t: speed *= Num.N.passing
+	speed *= Lane.gait(e) * _restless(s, e)
 	var to: float = maxf(0.0, e.y - speed * dt)
 	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
 	if e.y > 0.0:
@@ -296,13 +299,44 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	if stroll:
 		Omens.walked_past(s, e)
 		return
-	Hurt.hit_fort(s, Frost.might(s, e) * dt * s.eff.fortTaken)
-	strike(s, e, dt)
+	_through(s, e)
 
 
-## Swift enemies walk like others near a Watch Fire; two bosses are swift only until they are hurt.
+## It is through the gate: it costs lives and is gone, without a reward. A boss comes back later.
+static func _through(s: Dictionary, e: Dictionary) -> void:
+	var hurt: float = 0.0 if Trophies.gulps(s, e) else costs(s, e) * s.eff.fortTaken
+	if e.get("boss"):
+		s.slipped = true
+		Bosses.ends(s, e, false)
+	e.dead = true
+	e.hp = 0.0
+	Ledger.note(s.led, "through")
+	Hurt.hit_fort(s, hurt)
+	s.fx.append({ "e": "through", "id": e.id, "dmg": hurt, "path": J.nn(e.get("path"), 0.0), "boss": J.t(e.get("boss")) })
+
+
+## The lives an enemy costs when it gets through. Bosses that come as a group cost as much together as one alone.
+static func costs(s: Dictionary, e: Dictionary) -> float:
+	if e.get("boss"): return Num.N.leakRealmBoss if Lane.REALM_BOSS.has(e.boss) else ceilf(Num.N.leakBoss / Lane.boss_at(s.realm, s.bossAt).get("n", 1.0))
+	if e.get("elite"): return Num.N.leakElite
+	return Num.N.leak * (0.3 if e.get("shard") else e.get("pay", 1.0))
+
+
+## Whoever is held on the road for long pushes on, faster and faster, so holding enemies without killing them doesn't last. A boss does once its turns are over.
+static func _restless(s: Dictionary, e: Dictionary) -> float:
+	var calm: float = Lane.turns(e.boss) * Num.N.turnS if e.get("boss") else Num.N.calmS
+	return 1.0 + maxf(0.0, s.t - e.spawnAt - calm) / Num.N.restlessS
+
+
+## A Swift boss has its haste in its turns: slowed, it walks like the others.
+static func _haste(s: Dictionary, road: Dictionary, e: Dictionary) -> float:
+	if Lane.big(e): return minf(1.0, Lane.turns(Lane.big(e)) / 3.0) if e.swift and _slowed(s, road, e) else 1.0
+	if not e.swift or _slowed(s, road, e): return 1.0
+	return Num.N.swiftMult
+
+
+## Swift enemies walk like others near a Watch Fire.
 static func _slowed(s: Dictionary, road: Dictionary, e: Dictionary) -> bool:
-	if e.get("boss") in ["Drownmother", "Solmara"] and e.hp < e.max * 0.66: return true
 	return road.watches.any(func(on): return RealmMap.gap(Lane.ep(s, e), on.p, Num.N.laneWidth) < on.fx.get("watchReach", Num.N.monReach) + 5.0)
 
 
@@ -331,74 +365,3 @@ static func watch_walk(s: Dictionary, dt: float) -> void:
 		if e.dead or e.spawnAt > s.t: continue
 		e.v = clampf((e.get("wasY", e.y) - e.y) / dt, -Num.N.enemySpeed * 3.0 if Omens.cold(s) else 0.0, Num.N.enemySpeed * 3.0)
 		e.wasY = e.y
-
-
-## What each boss does while it is on the road.
-static func boss_skills(s: Dictionary) -> void:
-	if s.hedge != null and not Lane.alive(s).any(func(e): return e.get("boss") == "The Hayward"):
-		s.hedge = null
-	if s.realm == 3.0: Coldharrow.skills(s)
-	for e in Lane.alive(s):
-		if not e.get("boss"):
-			continue
-		var due: bool = s.t >= e.get("skillT", 0.0)
-		match e.boss:
-			"Sirocco", "Sirocco's Pack":  # Dune Dash
-				if due:
-					e.skillT = s.t + 12.0
-					if not e.blocked and Hurt.stacks(s, e, "stun") == 0.0:
-						e.y = maxf(0.0, e.y - Num.N.lane / 5.0)
-			"The Tattered Man":
-				if due:
-					e.skillT = s.t + 20.0
-					_crows(s)
-			"Coulter the Ploughman":
-				_burrow(s, e)
-			"The Hayward":  # digs while above two thirds, and lays a hedge across the road
-				if e.hp > e.max * 0.66: _burrow(s, e)
-				if due:
-					e.skillT = s.t + 20.0
-					s.hedge = { "y": maxf(5.0, e.y - 12.0), "hp": e.max * Num.N.hedgeHp }
-					s.fx.append({ "e": "say", "title": "The Hayward", "text": "A hedge blocks the road and takes your turrets' shots. Destroy the hedge." })
-			"Solmara":
-				e.armoured = e.hp < e.max * 0.66 and e.hp > e.max * 0.33  # swift, then armoured, then just huge
-				if due:
-					e.skillT = s.t + 20.0
-					heat_wave(s)
-
-
-## Heat Wave: your strongest turret goes back to your hand, with its copies and equips (Root Anchor: never that one).
-static func heat_wave(s: Dictionary) -> void:
-	var best := -1
-	var most := -1.0
-	for i in s.slots.size():
-		var t = s.slots[i]
-		if t != null and not Board.anchored(s, t) and t.paid * t.lvl > most:
-			most = t.paid * t.lvl
-			best = i
-	if best < 0:
-		return
-	var t: Dictionary = s.slots[best]
-	Piles.to_pile(Board.lift(s, best), s.hand)
-	s.fx.append({ "e": "say", "title": "Heat Wave", "text": t.card.name + " and its equips are back in your hand." })
-
-
-## A boss goes under the road for 4 s, every 15 s.
-static func _burrow(s: Dictionary, e: Dictionary) -> void:
-	if s.t >= e.get("skill2", e.spawnAt + 6.0) and not e.blocked:
-		e.skill2 = s.t + 15.0
-		e.digUntil = s.t + 4.0
-
-
-## The Tattered Man's crows strip 3 waves of growth from your most-grown turret (Root Anchor: not that one).
-static func _crows(s: Dictionary) -> void:
-	var best = null
-	for t in s.slots:
-		if t != null and t.get("grow", 0.0) > 0.0 and not Board.anchored(s, t) and (best == null or t.grow > best.grow):
-			best = t
-	if best == null:
-		return
-	best.grow = maxf(0.0, best.grow - 3.0)
-	Board.rehp(s, best)
-	Ledger.note(s.led, "f:crows")
-	s.fx.append({ "e": "say", "title": "The Tattered Man", "text": "Crows take 3 waves of growth from " + best.card.name + "." })

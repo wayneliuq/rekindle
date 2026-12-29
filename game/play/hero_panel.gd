@@ -90,7 +90,7 @@ func _close() -> Button:
 
 func _back() -> String:
 	var left: String = Heroes.healing(_s).get("left", "")
-	return "Back next wave" if left == "Next wave" else "Back in " + left
+	return "Back in " + left
 
 
 ## What the hero is doing, or the way back to doing it alone.

@@ -25,7 +25,9 @@ static func open(castle: Castle, hero: String) -> void:
 
 static func shut(castle: Castle) -> void:
 	var p := castle.get_node_or_null("HeroPage")
-	if p: p.free()
+	if p == null: return
+	castle.remove_child(p)
+	p.queue_free()  # not at once: the button that shuts the page may be on it
 
 
 func _ready() -> void:

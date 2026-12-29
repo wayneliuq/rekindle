@@ -11,8 +11,8 @@
  },
  {
   "name": "Iron Will",
-  "boon": "Your fortress has 1.5× health.",
-  "cost": "A knocked-out hero sits out 1 more wave."
+  "boon": "You have 10 more lives.",
+  "cost": "A knocked-out hero sits out 20s longer."
  },
  {
   "name": "Old Stories",
@@ -37,8 +37,8 @@
  },
  {
   "name": "Last Stand",
-  "boon": "Below 25% fortress health, turrets fire 50% faster.",
-  "cost": "Your fortress has 10% less health."
+  "boon": "With 5 lives or fewer, turrets fire 50% faster.",
+  "cost": "You have 2 fewer lives."
  },
  {
   "name": "Shard Hoarder",
@@ -67,7 +67,7 @@
  },
  {
   "name": "Long Memory",
-  "boon": "Enemies in waves 1 to 10 have half health.",
-  "cost": "From wave 11, enemies have +10% health."
+  "boon": "Enemies have half health for the first 2 minutes.",
+  "cost": "After that, enemies have +10% health."
  }
 ]

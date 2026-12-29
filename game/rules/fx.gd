@@ -1,8 +1,7 @@
 class_name Fx
 ## What a card is and does in this siege: its numbers after rank and research, and the bonuses that many places ask for.
 
-const RESIST := ["", "Water", "Fire", ""]  ## the element each realm resists, mainly on bosses
-const REALM_LEN := 100.0
+const REALM_LEN := 50.0
 
 ## See is_low() and is_wall(). Evo.boot() adds the evolved ones to both.
 static var LOW := J.set_of(["Ballista", "Leviathan Ballista", "Trebuchet", "Catapult", "Scorchbolt", "Siege Mortar", "Glass Obelisk",
@@ -106,7 +105,7 @@ static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 ## A fortification's strength: its level, times the Stoke/Blaze it was played with.
 static func f_mult(s: Dictionary, f: Dictionary) -> float:
 	var flat = of(s, f.card.name).get("perGrowth")  # The Old Barrow: each wave of growth counts the same
-	return lvl_mult(s, f.lvl) * f.card.get("pow", 1.0) * (1.0 + flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
+	return (1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)) * s.eff.fortDmg * (1.0 + last_sum(s, "fortMore")) * Landless.founded(s, f) * f.card.get("pow", 1.0) * (1.0 + flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
 
 
 ## Direct fort effects (damage, burns, shields, wall health) are ×N.fortPow: forts crumble after a few waves, so they hit harder per wave.
@@ -120,7 +119,7 @@ static func gm(g: float) -> float:
 	return 1.0 + Num.N.growPer * Num.N.growTaper * log(1.0 + g / Num.N.growTaper)
 
 
-## Health scale: the fortress's level growth, Heritage, Masonry and bloodlines (s.fortMult).
+## Health scale of what is built: the level's growth and Heritage (s.fortMult).
 static func hp_scale(s: Dictionary) -> float:
 	return J.pw(Num.N.fortPerLevel, s.level) * s.fortMult
 

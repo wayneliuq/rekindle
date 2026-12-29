@@ -43,7 +43,6 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"dareWave": 0.0,
 		"dareNext": 0.0,
 		"spoilWave": -1.0,
-		"eliteDue": Num.N.spoilEvery,
 		"shards": 0.0,
 		"calls": 0.0,
 		"towerWave": -1.0,
@@ -69,7 +68,7 @@ static func heir_pool(d: Dictionary) -> Array:
 	if not Unlocks.is_open(d, "heirlooms"):
 		return []
 	var bosses: int = d.led.life.keys().filter(func(k: String): return k.begins_with("b:")).size()
-	return HEIRLOOMS.slice(0, 8 + 2 * maxi(0, bosses - 3)).map(func(h): return h.id)
+	return HEIRLOOMS.filter(func(h): return not h.has("boss")).slice(0, 8 + 2 * maxi(0, bosses - 3)).map(func(h): return h.id)
 
 
 ## What a siege of this dynasty can win, or null before Spoils open.
@@ -217,14 +216,19 @@ static func burn_choice(s: Dictionary) -> String:
 	return names[0] if names else ""
 
 
-## Make an offer and queue it (up to 3 wait; past that each turns into Shards).
-static func offer_spoils(s: Dictionary, from: String, wave: float = s.wave) -> Variant:
+## Make an offer and queue it (up to 3 wait; past that each turns into Shards). The trophy of a beaten boss is among it (Trophies).
+static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger, boss := "") -> Variant:
 	var cfg = s.sp.cfg
 	if cfg == null:
 		return null
 	var offers := []
 	var label := "Choose a spoil"
-	if cfg.heirs and (from == "hoard" or from == "boss" and (fmod(wave, 30.0) == 0.0 or fmod(wave, 100.0) == 0.0)):
+	var trophy := Trophies.of(s, boss) if boss else ""
+	if trophy and Lane.REALM_BOSS.has(boss):
+		add_heir(s, trophy)
+		s.fx.append({ "e": "trophy", "id": trophy })
+		trophy = ""
+	if cfg.heirs and (from == "hoard" or from == "boss" and fmod(wave, Fx.REALM_LEN) in [0.0, 30.0]):
 		offers = roll_heirs(s)
 		from = "hoard"
 	if from == "dare":
@@ -237,6 +241,7 @@ static func offer_spoils(s: Dictionary, from: String, wave: float = s.wave) -> V
 		offers = [first, second, roll_temper_burn(s)]
 		from = "boss"
 	offers = offers.filter(func(x): return x != null)
+	if trophy: offers = [{ "t": "heir", "id": trophy }] + offers.slice(0, 2)
 	if not offers:
 		return null
 	if s.sp.picks.size() >= QUEUE_MAX:
@@ -367,13 +372,15 @@ static func add_heir(s: Dictionary, id: String) -> void:
 		"hungry":
 			s.manaBase += 1.0
 			Mana.forts_changed(s)
+		"gleansack":
+			s.manaBase += 2.0
+			Mana.forts_changed(s)
 		"barnacle":
 			Board.retower(s, 1.3)
 		"pin":
-			s.padPicks += 1.0
+			s.pads.free += 1.0
 		"plumb":
-			for f in s.back:
-				if f != null: f.left = J.rnd(f.left * 1.3)
+			pass
 
 
 ## What an heirloom changes in a siege's effects (or a relic, which is an heirloom brought along).
@@ -383,7 +390,7 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"coin": e.salvMana += 1.0
 		"bellrope": e.drawEvery = 3.0
 		"spyglass": e.rangeAdd += 1.0
-		"plumb": e.fortDur *= 1.3
+		"plumb": e.fortDmg *= 1.15
 		"feather": e.vsSwift *= 1.3
 		"barnacle": e.towerHp *= 1.3
 		"lamp": e.heroSoak += 1.0
@@ -410,10 +417,30 @@ static func put_on(e: Dictionary, id: String) -> void:
 			e.manaMax += 1.0
 			e.drawPerWave -= 1.0
 		"oathstone":
-			e.fortsForever = true
+			e.fortDmg *= 1.4
 			e.tax.fort += 1.0
+		"fogfin": e.astrayEvery = 20.0
+		"maw": e.gulpEvery = 30.0
+		"fluke": e.chainEvery = 20.0
+		"jaws": e.killDraw = 20.0
+		"wreckcrown": e.surgePull = 0.4
+		"sandpaws": e.freshRate = 8.0
+		"shardtooth": e.burstGlass = 0.1
+		"mirrorplate": e.spellTwice = 4.0
+		"packfang": e.heroPack = 1.5
+		"sunmask": e.bestDmg = 1.5
+		"oxyoke": e.besideDmg = 1.15
+		"crowcoat": e.crowBack = 4.0
+		"ploughblade": e.trapFast = 2.0
+		"gleansack": e.manaMax += 2.0
+		"billhook": e.hedgeEvery = 40.0
+		"cagekey": e.heroBack = 60.0
+		"driftheart": e.snowEvery = 30.0
+		"augerbit": e.noArmour = true
+		"shiftrope": e.pulledUp = 60.0
+		"reevebell": e.drawSecs = 30.0
 		"sunken":
-			e.freeEvery = 10.0
+			e.freeEvery = 9.0
 			e.firstCardTax += 1.0
 
 
@@ -427,7 +454,7 @@ static func use_flask(s: Dictionary, i: float) -> bool:
 	match id:
 		"tide": s.mana = maxf(s.mana, s.manaMax)
 		"ink": for k in 3: Piles.draw_one(s)
-		"mortar": Hurt.repair(s, 0.3)
+		"mortar": Hurt.repair(s, 0.3, Hurt.lives(0.3))
 		"storm": Hurt.freeze_all(s, 2.0)
 		"lime": s.sp.freeNext = true
 		"wine": s.sp.rallyUntil = s.t + 15.0
@@ -445,9 +472,9 @@ static func use_flask(s: Dictionary, i: float) -> bool:
 
 
 # ---------------- the Dare ----------------
-## Can the next call be Dared? Once every 5 waves, never onto a boss wave.
+## Can the next enemies be Dared? Once every 5 bands.
 static func can_dare(s: Dictionary) -> bool:
-	return s.sp.cfg != null and s.sp.cfg.get("dare", false) and s.wave >= s.sp.dareNext and fmod(s.wave + 1.0, 10.0) != 0.0 and not s.sp.dareWave
+	return s.sp.cfg != null and s.sp.cfg.get("dare", false) and s.band >= s.sp.dareNext and not s.sp.dareWave
 
 
 static func toggle_dare(s: Dictionary) -> bool:
@@ -462,7 +489,7 @@ static func spoils_tick(s: Dictionary) -> void:
 	var sp: Dictionary = s.sp
 	if sp.cfg == null:
 		return
-	if sp.dareWave and not s.enemies.any(func(e): return not e.dead and e.wave <= sp.dareWave) and not s.queue.any(func(e): return e.wave <= sp.dareWave):
+	if sp.dareWave and not s.enemies.any(func(e): return not e.dead and e.band <= sp.dareWave) and not s.queue.any(func(e): return e.band <= sp.dareWave):
 		sp.dareWave = 0.0
 		Ledger.note(s.led, "dare")
 		offer_spoils(s, "dare")

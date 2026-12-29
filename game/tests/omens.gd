@@ -15,7 +15,11 @@ func go() -> void:
 
 # ---------------- tools ----------------
 func under(omen := "", more := {}) -> Dictionary:
-	return Siege.new_siege(J.mix([{ "seed": 5.0, "level": 20.0, "deck": J.copy(Cards.STARTER_DECK), "hero": false, "realm": 0.0, "omen": omen }, more]))
+	var s := Siege.new_siege(J.mix([{ "seed": 5.0, "level": 20.0, "deck": J.copy(Cards.STARTER_DECK), "hero": false, "realm": 0.0, "omen": omen }, more]))
+	s.begun = true
+	s.still = true
+	open_pads(s, 6)
+	return s
 
 
 ## Plays a card that wasn't in the deck. Gives whether it could be played.
@@ -31,7 +35,7 @@ func room(s: Dictionary, road := false) -> float:
 
 ## One enemy that does nothing special, alone on the road.
 func foe(s: Dictionary, more := {}) -> Dictionary:
-	var e := Lane.mob(s, maxf(1.0, s.wave), s.t)
+	var e := Lane.mob(s, maxf(1.0, s.danger), s.t)
 	e.merge({ "id": J.post(s, "eid", 1.0), "foe": "vae:mob", "x": 0.5, "path": 0.0 }, true)
 	e.merge(more, true)
 	s.enemies.append(e)
@@ -43,7 +47,7 @@ func call_(s: Dictionary, n := 1) -> void:
 		s.hand = s.hand.slice(0, 4)
 		s.enemies = []
 		s.queue = []
-		if not Waves.call_wave(s): ok("a wave can be called", false)
+		call_wave(s)
 		s.sp.picks = []
 
 
@@ -67,15 +71,17 @@ func payday() -> void:
 	s.mana = 0.0
 	var got := []
 	for i in 6:
-		ok("Payday: the counter says when", J.num(Omens.count(s)) == 3.0 - i % 3)
+		ok("Payday: the counter says when", Omens.count(s) == ("40s" if i % 2 == 0 else "20s"))
+		for crystal in 4: ok("Payday: a crystal waits", Omens.crystal(s) == 0.0)
 		call_(s)
 		got.append(s.mana)
 		s.mana = 0.0
-	ok("Payday: nothing, nothing, three waves' worth and 1 more", got == [0.0, 0.0, 7.0, 0.0, 0.0, 7.0])
+	ok("Payday: nothing, then all that waited and 1 more", got == [0.0, 9.0, 0.0, 9.0, 0.0, 9.0])
 	CardPlay.salvage(s, 0)
 	ok("Payday: a discard pays at once", s.mana == CardPlay.salvage_mana(s))
 	Mana.gain_mana(s, 50.0)
 	ok("Payday: past the limit it is Affinity", s.mana == s.manaMax and s.aff > 30.0)
+	open_pads(s)
 	var pad := J.find_ixi(s.slots, func(_t, i): return Lane.fits(s, "Ember Vault", i))
 	if ok("Payday: a Vault has a place", pad >= 0.0):
 		cast(s, "Ember Vault", pad)
@@ -113,7 +119,7 @@ func helping() -> void:
 	s.bossKills = []
 	var all := range(10).map(func(_i): return Lane.mob(s, 5.0, s.t))
 	ok("Second Helping: it is every other one", range(1, 10).all(func(i): return all[i].again != all[i - 1].again))
-	var b := foe(s, { "boss": "Skerrow", "y": 50.0, "wave": 10.0 })
+	var b := foe(s, { "boss": "Skerrow", "y": 50.0, "wave": 10.0, "nth": 10.0 })
 	Hurt.damage(s, b, 1e9)
 	ok("Second Helping: a boss gets up, and is still there for the call button", not b.dead and Lane.boss_alive(s) and s.bossKills.is_empty())
 	run(s, 1.1)
@@ -133,10 +139,8 @@ func helping() -> void:
 	ok("Second Helping: its last blow still counts", s.slots[0] == null and e.get("risen") and not e.dead)
 	s = under("helping")
 	e = foe(s, { "y": 60.0, "again": true })
-	s.road = { "1": Lane.road_left(s) }
-	var was := Lane.road_done(s)
 	Hurt.damage(s, e, 1e9)
-	ok("Second Helping: the wave bar never goes back", was == 0.0 and is_equal_approx(Lane.road_done(s), 1.0 / (1.0 + Omens.REST_HP)))
+	ok("Second Helping: it counts once it stays down", s.kills == 0.0)
 
 
 func chairs() -> void:
@@ -200,31 +204,31 @@ func slate() -> void:
 	s.hand[0].rip = 3.0
 	var old: Array = s.hand.duplicate()
 	var n: float = s.deck.size()
-	Waves.call_wave(s)
-	ok("Clean Slate: as many new cards as you held, and the one of the wave",
-		s.hand.size() == 6 and not s.hand.any(func(c): return old.any(func(o): return o.uid == c.uid)))
+	call_wave(s)
+	ok("Clean Slate: as many new cards as you held",
+		s.hand.size() == 5 and not s.hand.any(func(c): return old.any(func(o): return o.uid == c.uid)))
 	ok("Clean Slate: the old ones lie in the discard pile, plain again",
-		s.discard.size() == 5 and s.discard.all(func(c): return c.disc == 0.0 and J.nn(c.get("rip"), 0.0) == 0.0) and s.deck.size() == n - 6)
+		s.discard.size() == 5 and s.discard.all(func(c): return c.disc == 0.0 and J.nn(c.get("rip"), 0.0) == 0.0) and s.deck.size() == n - 5)
 	# the deck runs out: nobody loses a card
 	s = under("slate")
 	s.deck = s.deck.slice(0, 2)
 	s.discard = []
 	old = s.hand.duplicate()
-	Waves.call_wave(s)
+	call_wave(s)
 	ok("Clean Slate: with 2 cards left, 2 are swapped and the rest stay",
-		s.hand.size() == 5 + 1 and s.hand.filter(func(c): return old.any(func(o): return o.uid == c.uid)).size() >= 3)
+		s.hand.size() == 5 and s.hand.filter(func(c): return old.any(func(o): return o.uid == c.uid)).size() >= 3)
 	var one := under("slate")
 	one.hand[0].vanish = true
 	var id: float = one.hand[0].uid
-	Waves.call_wave(one)
-	ok("Clean Slate: a card that isn't part of your deck stays", one.hand.any(func(c): return c.uid == id) and one.hand.size() == 6)
+	call_wave(one)
+	ok("Clean Slate: a card that isn't part of your deck stays", one.hand.any(func(c): return c.uid == id) and one.hand.size() == 5)
 	s = under("slate")
 	s.hand = []
-	Waves.call_wave(s)
-	ok("Clean Slate: an empty hand gets the card of the wave", s.hand.size() == 1)
+	call_wave(s)
+	ok("Clean Slate: an empty hand stays empty", s.hand.is_empty())
 	s = under("slate")
-	while s.hand.size() < s.handMax - Piles.call_draws(s): Piles.draw_one(s)
-	Waves.call_wave(s)
+	while s.hand.size() < s.handMax: Piles.draw_one(s)
+	call_wave(s)
 	ok("Clean Slate: a full hand stays full", s.hand.size() == s.handMax)
 
 
@@ -232,6 +236,7 @@ func giants() -> void:
 	var s := under("giants")
 	var plain_ := under()
 	for w in 12:
+		s.danger = s.wave + 1.0
 		var p := Show.preview_wave(s)
 		ok("Giants and Mice: wave %d's preview is right" % (w + 1), p.get("giants", false) == (w % 2 == 0) and p.crowd == (w % 2 == 1))
 		s.enemies = []
@@ -240,17 +245,19 @@ func giants() -> void:
 		plain_.queue = []
 		for x in [s, plain_]:
 			x.hand = []
-			Waves.call_wave(x)
+			call_wave(x)
 			x.sp.picks = []
 		var small: Array = s.queue.filter(func(e): return not e.get("boss") and not e.get("elite"))
-		var norm := Num.mob_hp(s.wave)
+		var norm: float = Lane.mob(plain_, s.danger, s.t).max
 		ok("Giants and Mice: %d enemies, as shown" % small.size(), s.queue.filter(func(e): return not e.get("boss")).size() == p.mobs)
 		var hp: float = small.reduce(func(a, e): return a + e.max / (Num.N.rangedHp if e.get("ranged") else 1.0), 0.0)
 		var part: float = small.size() / p.mobs
-		ok("Giants and Mice: together a tenth weaker", is_equal_approx(hp, norm * Num.mobs_in(s.wave) * part * Omens.TOUGH * Omens.SLIM))
-		ok("Giants and Mice: and worth as much", is_equal_approx(small.reduce(func(a, e): return a + e.pay, 0.0), Num.mobs_in(s.wave) * part))
-		if s.wave == 10.0: ok("Giants and Mice: a boss is as under any Omen",
-			is_equal_approx(s.queue.filter(func(e): return e.get("boss"))[0].max, plain_.queue.filter(func(e): return e.get("boss"))[0].max * Omens.TOUGH))
+		ok("Giants and Mice: together a tenth weaker", is_equal_approx(hp, norm * Waves.mobs_for(s.danger, false, Waves.surge(s.band)) * part * Omens.TOUGH * Omens.SLIM))
+		ok("Giants and Mice: and worth as much", is_equal_approx(small.reduce(func(a, e): return a + e.pay, 0.0), Waves.mobs_for(s.danger, false, Waves.surge(s.band)) * part))
+		if s.danger == 10.0:
+			for x in [s, plain_]: Waves._spawn_boss(x)
+			ok("Giants and Mice: a boss is as under any Omen",
+				is_equal_approx(s.queue.filter(func(e): return e.get("boss"))[0].max, plain_.queue.filter(func(e): return e.get("boss"))[0].max * Omens.TOUGH))
 	ok("Giants and Mice: a head start pays the same", HeadStart.ahead_mana(20.0) == 40.0)
 
 
@@ -283,13 +290,15 @@ func toy() -> void:
 func sneak() -> void:
 	var s := under("sneak")
 	call_(s, 4)
-	ok("Sneak Preview: the preview shows it", Show.preview_wave(s).get("stroll") == Lane.boss_at(0.0, 10.0).name and Show.preview_wave(s).boss == "")
-	call_(s)
+	s.comesAt = s.t + Omens.EARLY + 5.0
+	ok("Sneak Preview: its page says when", Omens.next(s) == "Skerrow strolls past in 5s" and Omens.count(s) == "5s")
+	s.comesAt = s.t + Omens.EARLY
+	Waves.run(s)
 	var e: Dictionary = s.queue.filter(func(x): return x.get("stroll"))[0]
 	s.queue = []
 	e.merge({ "id": 900.0, "foe": "vae:mob", "spawnAt": s.t, "y": 60.0 }, true)
 	s.enemies = [e]
-	ok("Sneak Preview: it is no boss yet, so the next wave can be called", not Lane.boss_alive(s))
+	ok("Sneak Preview: it is no boss yet", not Lane.boss_alive(s))
 	cast(s, "Archer Loft", 0.0)
 	var hp: float = s.slots[0].hp
 	var fort: float = s.fort.hp
@@ -299,16 +308,19 @@ func sneak() -> void:
 	run(s, 90.0)
 	ok("Sneak Preview: it is past, and attacked nothing", s.enemies.is_empty() and s.slots[0].hp == hp and s.fort.hp == fort)
 	ok("Sneak Preview: it was no kill", s.kills == 0.0 and s.bossKills.is_empty())
-	call_(s, 4)
 	s.hand = []
 	s.enemies = []
 	s.queue = []
-	Waves.call_wave(s)
+	s.came = 1.0
+	s.comesAt = s.t
+	Waves.run(s)
 	var b: Dictionary = s.queue.filter(func(x): return x.get("boss"))[0]
 	ok("Sneak Preview: the damage stays (%.2f, %.2f)" % [left, b.hp / b.max], left < 0.85 and is_equal_approx(b.hp / b.max, left))
 	# more than enough
 	s = under("sneak")
-	call_(s, 5)
+	call_(s, 4)
+	s.comesAt = s.t
+	Waves.run(s)
 	e = s.queue.filter(func(x): return x.get("stroll"))[0]
 	s.queue = []
 	e.merge({ "id": 900.0, "foe": "vae:mob", "spawnAt": s.t, "y": 60.0 }, true)
@@ -342,10 +354,13 @@ func feet() -> void:
 	ok("Cold Feet: the clock waits for enemies", J.nn(s.om.get("clock"), 0.0) == 0.0)
 	var e := foe(s, { "y": 70.0 })
 	var at_gate := foe(s, { "y": 99.0, "atk": 0.0 })
-	run(s, 16.9)
+	run(s, 7.0)
+	at_gate.y = 99.0
+	e.y = 95.0
+	run(s, 9.9)
 	var y: float = e.y
 	at_gate.y = 99.0
-	ok("Cold Feet: for 17 seconds they walk on", y < 70.0 and Omens.turns_in(s) < 0.2)
+	ok("Cold Feet: for 17 seconds they walk on", y < 95.0 and Omens.turns_in(s) < 0.2)
 	run(s, 0.3)
 	ok("Cold Feet: then all walk backwards", e.y > y - 0.5 and Omens.cold(s) and Omens.turns_in(s) == 0.0)
 	y = e.y
@@ -425,12 +440,12 @@ func twins() -> void:
 	ok("Two for One: an Equip goes on one", t.equips.size() == 1 and u.equips.is_empty())
 	var n: float = s.discard.size()
 	Board.fall_pad(s, spot)
-	ok("Two for One: a level given to the twin is your card, the twin isn't (%d)" % (s.discard.size() - n), s.discard.size() - n == 1.0)
+	ok("Two for One: the twin is no card (%d)" % (s.discard.size() - n), s.discard.size() == n)
 	cast(s, "Archer Loft", 0.0)
 	ok("Two for One: alone it still levels up, and brings no new twin", t.lvl == 3.0 and s.slots.filter(func(x): return x != null).size() == 1)
 	n = s.discard.size()
 	Board.fall_pad(s, 0.0)
-	ok("Two for One: the turret goes to the discard pile with its own cards", s.discard.size() - n == 3.0)
+	ok("Two for One: the turret goes to the discard pile with its own cards", s.discard.size() - n == 2.0)
 	# no room
 	s = under("twins")
 	for i in s.slots.size(): if i > 0: s.back[i] = Board.new_fort(s, Fx.inst(s, "Spike Pit"), true)
@@ -474,24 +489,25 @@ func twins_more() -> void:
 		s.slots[0].card.name != s.slots[j].card.name and s.slots[0].lvl == 4.0 and s.slots[j].lvl == 4.0)
 	# built while a head start is spent, and what a skill puts there
 	s = under("twins", { "ahead": 20.0 })
+	s.begun = false
 	HeadStart.skip_ahead(s, 20.0)
 	cast(s, "Archer Loft", 0.0)
 	j = Omens.other(s, s.slots[0])
 	ok("Two for One: a head start's level is for both", s.slots[0].lvl == 2.0 and s.slots[j].lvl == 2.0)
-	s = under("twins", { "skills": { "Firm Foundations": 1.0 } })
-	ok("Two for One: the turret of Firm Foundations has a twin", s.slots.filter(func(x): return x != null).size() == 2)
 	# Heat Wave: back to the hand comes only the card
 	s = under("twins")
 	cast(s, "Archer Loft", 0.0)
 	j = Omens.other(s, s.slots[0])
 	s.hand = []
 	s.slots[0].paid = 0.0
-	Enemies.heat_wave(s)
+	s.slots[0].seed = true
+	var sun := { "id": 1.0, "boss": "Solmara", "mark": float(j), "markUid": s.slots[j].uid }
+	Vulkrave.acts(s, sun, "heat")
 	ok("Two for One: Heat Wave can't put a twin in your hand", s.slots[j] == null and s.hand.is_empty())
 	# the spot on a place that is still shut
 	s = under("twins", { "skills": { "Wide Walls": 1.0 } })
-	var shut := Lane.candidates(s)
-	ok("Two for One: a new building place shows its twin too", not shut.is_empty() and Omens.twin_spot(s, "Archer Loft", -1, shut[0]) >= 0)
+	var shut := Pads.open(s)
+	ok("Two for One: a new pad shows its twin too", not shut.is_empty() and Omens.twin_spot(s, "Archer Loft", -1, shut[0]) >= 0)
 	# The Warwolf stands alone, as its card says
 	s = under("twins")
 	cast(s, "Archer Loft", 0.0)
@@ -604,13 +620,15 @@ func prizes() -> void:
 	d.sieges = 2.0
 	Prizes.choose(d, "toy")
 	var s := under("toy", { "ahead": 31.0 })
-	s.wave = 49.0
-	ok("Prizes: wave 49 is too early", Prizes.reach(d, s).is_empty())
-	s.wave = 50.0
-	ok("Prizes: 20 waves past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
+	s.begun = true
+	s.lived0 = 300.0
+	s.t = 179.0
+	ok("Prizes: 2:59 is too early", Prizes.reach(d, s).is_empty())
+	s.t = 180.0
+	ok("Prizes: 3 minutes past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
 	ok("Prizes: once", Prizes.reach(d, s).is_empty())
 	s = SiegeSave.read(SiegeSave.write(s))
-	s.wave = 200.0
+	s.t = 2000.0
 	ok("Prizes: the others all at once, if need be",
 		Prizes.reach(d, s).size() == 4 and Prizes.finished(d, "toy") and d.meta.wonPacks == 2.0 and d.meta.rarePacks == 1.0
 		and d.omens.picks.size() == 2)
@@ -635,9 +653,9 @@ func prizes() -> void:
 		var b := under("", { "hero": true })
 		Spoils.add_heir(b, h.id)
 		ok("Prizes: %s works from the start" % h.name,
-			a.sp.heirs == [h.id] and a.eff == b.eff and a.manaMax == b.manaMax and a.padPicks == b.padPicks)
+			a.sp.heirs == [h.id] and a.eff == b.eff and a.manaMax == b.manaMax and a.pads.free == b.pads.free)
 		for x in [a, b]: Siege.study(x, { "Wellspring": 1.0 }, {}, {}, {})
-		ok("Prizes: %s stays when a skill is learned" % h.name, a.eff == b.eff and a.manaMax == b.manaMax and a.padPicks == b.padPicks)
+		ok("Prizes: %s stays when a skill is learned" % h.name, a.eff == b.eff and a.manaMax == b.manaMax and a.pads.free == b.pads.free)
 	# a reincarnation
 	d.level = Meta.level_cap(d.meta)
 	d.meta.realms = 3.0
@@ -656,6 +674,7 @@ func cards(s: Dictionary) -> Array:
 	for t in s.slots: if t != null: all += J.cat([[t.card], t.copies, t.equips])
 	for f in s.back: if f != null: all += J.cat([[f.card], f.copies, J.arr(f.get("gear"))])
 	if s.hero.get("coat"): all.append(s.hero.coat)
+	all += Bosses.carried(s) + s.ash  # a boss has them, or got through the gate with them
 	var out := all.filter(func(c): return not c.get("vanish") and not c.get("grown")).map(func(c): return J.orr(c.get("sprout"), Evo.base(c.name)))
 	out.sort()
 	return out
@@ -669,9 +688,11 @@ func whole(id: String) -> void:
 	for realm in Cards.REALMS.size():
 		var r := Rng.new(realm * 7.0 + 3.0)
 		# chance, but with turrets to begin with
-		var deck := range(30).map(func(i): return sure[r.pick(sure.size())] if i < 10 else plain_[r.pick(plain_.size())])
+		var deck := range(40).map(func(i): return sure[r.pick(sure.size())] if i < 10 else plain_[r.pick(plain_.size())])
 		var s := under(id, { "realm": float(realm), "deck": deck, "hero": true, "level": [20.0, 45.0, 45.0, 45.0][realm],
 			"heroId": ["tallow", "marl", "dace", "halla"][realm], "seed": 11.0 + realm })
+		s.begun = false
+		s.still = false
 		var start := cards(s)
 		start.sort()
 		var again = null
@@ -682,9 +703,7 @@ func whole(id: String) -> void:
 				Siege.step(x)
 				if s.t >= next:
 					Bot.think(x)
-					if Lane.field_clear(x):
-						CardPlay.trim_hand(x)
-						Waves.call_wave(x)
+					Flow.begin(x)
 				x.fx = []
 			if s.t >= next:
 				next = s.t + 1.5
@@ -695,7 +714,7 @@ func whole(id: String) -> void:
 				elif range(s.slots.size()).any(func(i): return s.slots[i] != null and s.back[i] != null and not s.back[i].get("under")):
 					wrong = "two buildings on one pad"
 				elif cards(s) != start: wrong = "cards lost or doubled: %s" % [_differs(start, cards(s))]
-		ok("%s, realm %d: a whole castle to wave %d %s" % [Omens.NAME[id], realm + 1, s.wave, wrong], not wrong and s.wave >= 5.0)
+		ok("%s, realm %d: a whole castle to Danger %d %s" % [Omens.NAME[id], realm + 1, s.danger, wrong], not wrong and s.danger >= 5.0)
 		if again and not wrong: ok("%s, realm %d: saved half-way it goes on the same" % [Omens.NAME[id], realm + 1],
 			again.wave == s.wave and is_equal_approx(again.fort.hp, s.fort.hp) and is_equal_approx(again.xp, s.xp))
 

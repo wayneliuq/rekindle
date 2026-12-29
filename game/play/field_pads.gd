@@ -14,12 +14,14 @@ var fired := {}  ## turret uid -> when it last fired
 var traps := {}  ## Trap id -> whether it was active, its timer, when it last worked
 var fresh := {}  ## pad -> seconds since something was placed there, and whether it fell from the finger
 var moves := {}  ## pad -> where its turret comes from, and since when
+var ills := {}  ## pad -> what is wrong with its turret (TurretStatus), and since when it shows
+var _ills_in := 0.0
 var _nums := {}  ## pad -> the turret's damage number
 var _nums_at := -9.0
 
 
 func start() -> void:
-	for x in [turns, kicks, fired, traps, moves, fresh]: x.clear()
+	for x in [turns, kicks, fired, traps, moves, fresh, ills]: x.clear()
 	_nums_at = -9.0
 
 
@@ -67,9 +69,54 @@ func jump(pad: int) -> void:
 
 ## Runs on the clock on the wall: a building also comes to rest while the battle holds.
 func settle(real: float) -> void:
+	_look_ill(real)
 	for pad in fresh.keys():
 		fresh[pad].t += real
 		if fresh[pad].t > SETTLE: fresh.erase(pad)
+
+
+## Looks after the turrets a few times a second: what is wrong with each.
+func _look_ill(real: float) -> void:
+	for pad in ills: for x in ills[pad]: x.t += real
+	_ills_in -= real
+	if _ills_in > 0.0: return
+	_ills_in = 0.12
+	for i in s.slots.size():
+		var was: Array = ills.get(i, [])
+		var now: Array = TurretStatus.of(s, i)
+		for x in now:
+			var old = J.find(was, func(o): return o.id == x.id)
+			x.t = old.t if old != null else 0.0
+		ills[i] = now
+
+
+## 0 to 1 and back, for what blinks. With less motion it stays halfway.
+static func blink() -> float:
+	return 0.6 if Prefs.v.calm else 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.0075)
+
+
+## The colour of a turret: it blinks in that of the worst thing that is wrong with it.
+func _tint(i: int) -> Color:
+	var c := dim(i)
+	return c * Color.WHITE.lerp(TurretStatus.ALL[ills[i][0].id].color, 0.25 + 0.65 * blink()) if ills.get(i) else c
+
+
+## The signs of what is wrong, over the turret: each pops up, blinks, and its rim runs down with the time it has left.
+func _signs(i: int) -> void:
+	var all: Array = ills.get(i, [])
+	for k in all.size():
+		var its: Dictionary = TurretStatus.ALL[all[k].id]
+		var pop := 1.0 if Prefs.v.calm else 1.0 + 0.7 * exp(-9.0 * all[k].t) * cos(14.0 * all[k].t)
+		var at := f.pad_px(i) + Vector2((k - (all.size() - 1) * 0.5) * 82.0, -46.0 * f.k)
+		var r := 36.0 * pop
+		var rim: Color = Look.CORAL if its.get("stops") or all[k].id == "aimed" else its.color
+		f.over.draw_circle(at, r + 4.0, Look.INK, true, -1.0, true)
+		f.over.draw_circle(at, r - 3.0, Look.SLATE.lerp(its.color, 0.25), true, -1.0, true)
+		f.over.draw_arc(at, r, 0, TAU, 40, Color(rim, 0.35), 6, true)
+		var full: float = maxf(all[k].left + all[k].t, 0.1)
+		var part := clampf(all[k].left / full, 0.0, 1.0) if all[k].left >= 0.0 else 1.0
+		f.over.draw_arc(at, r, -PI / 2, -PI / 2 + TAU * part, 40, Color(rim, 0.55 + 0.45 * blink()), 6, true)
+		f.over.draw_texture_rect(Art.icon(its.icon), Rect2(at - Vector2.ONE * 24.0 * pop, Vector2.ONE * 48.0 * pop), false, Color(1, 1, 1, 0.7 + 0.3 * blink()))
 
 
 ## How a building that was just placed falls, gives and springs back, around its foot.
@@ -142,7 +189,19 @@ func _draw_building(i: int, at: Vector2) -> void:
 		piece = piece.clips["a" if since < 24.0 else "i"]
 		frame = int(since if since < 24.0 else f.now * Field.FPS + t.uid * 5.0) % 24
 	else: frame = int(piece.idle) + int(since) if since < piece.fire else (int(f.now * Field.FPS) + int(t.uid) * 5) % int(piece.idle)
-	f.stand(f.units, piece, frame, at, 1.0, dim(i))
+	f.stand(f.units, piece, frame, at, 1.0, _tint(i))
+
+
+## A turret that stands on no pad (a boss took it), in the air: small, large or going under.
+func picture(t: Dictionary, at: Vector2, k: float, tint: Color) -> void:
+	var piece := Art.turret(t.card.name)
+	if piece.is_empty():
+		f.air.draw_texture_rect(Art.card(t.card.name), Rect2(at + Vector2(-13, -26) * k, Vector2(26, 23.4) * k), false, tint)
+		return
+	if piece.has("clips") and not piece.has("turn"):
+		piece = piece.clips["i"]
+		if not Art.tex_soon(piece.file): return
+	Art.draw_on(f.air, piece, 0, at, k, tint)
 
 
 ## Where a turret is drawn: on its pad, or on the way there while two swap places.
@@ -218,7 +277,7 @@ func _level(at: Vector2, words: String, evolved: bool) -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Look.INK)
 
 
-## Two arrows, over turrets that swap places with the next wave.
+## Two arrows, over turrets that are about to swap places.
 func swaps(at: Vector2) -> void:
 	f.over.draw_circle(at, 37, Look.INK, true, -1.0, true)
 	f.over.draw_circle(at, 32, Field.AIM, true, -1.0, true)
@@ -234,18 +293,19 @@ func draw_over(i: int) -> void:
 	var on = J.nn(t, b)
 	if on == null or moves.has(i): return
 	var parts := []
-	if t and t.get("restUntil", 0.0) > s.t: parts = [["asleep", "%ds" % ceili(t.restUntil - s.t)]]
+	var ill = J.find(ills.get(i, []), func(x): return TurretStatus.ALL[x.id].get("stops")) if t else null
+	if ill != null: parts = [[TurretStatus.ALL[ill.id].icon, "%ds" % ceili(ill.left) if ill.left >= 0.0 else TurretStatus.ALL[ill.id].word]]
 	elif t: parts = [["damage", _nums.get(i, ""), Look.GOLD if Omens.toy(s) == i else Look.PAPER]]
-	elif Fx.trap_on(b): parts = [["timer", Words.waves(b.left)]]
-	else: parts = [["asleep", J.s(Board.waves_to_go(s, b))], ["timer", Words.waves(b.left)]]
+	elif not Fx.trap_on(b): parts = [["asleep", J.s(Board.secs_to_go(s, b)) + "s"]]
 	var gear: Array = t.equips if t else J.arr(b.get("gear"))
 	if gear: parts.append(["equip", str(gear.size())])
 	var at := f.pad_px(i) + Vector2(0, 13 * f.k)
 	at.y = minf(at.y, f.sill)  # over the tiles on the castle wall
-	_ring(Vector2(f.row(at, parts) - 22.0, at.y), Coming.ring(s, i))
+	_ring(Vector2(f.row(at, parts) - 22.0 if parts else at.x, at.y), Coming.ring(s, i))
 	if on.lvl > 1.0:
 		_level(f.pad_px(i) + Vector2(-15 * f.k, -4 * f.k), J.s(on.lvl), Evo.is_form(on.card.name))
 	if not f.aim and Evo.ready(on): f.arrow(f.pad_px(i) - Vector2(0, f.bob()), Look.GOLD)
+	if t: _signs(i)
 	if t and t.hp < t.max: f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
 	if f.aim and f.aim.pad == i: _hint(i, on)
 
@@ -271,11 +331,11 @@ func _hint(i: int, on: Dictionary) -> void:
 	var p = f.aimed(func(): return Show.drop_preview(s, i, f.aim.name))
 	if p == null: return
 	var same: bool = p.nowIn == p.afterIn
-	var does := "Attach"
-	if p.replace: does = "Replaces %s" % on.card.name
+	var does := "Attach" if Fx.target_kind(f.aim.name) == "turret" else "Replaces level %s" % J.s(on.lvl)
+	if p.replace: pass
 	elif Evo.same(on, f.aim.name): does = "Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up"
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
-	f.text(y, does, 40, Look.GOLD)
+	f.text(y, does, 40, Look.CORAL if p.replace else Look.GOLD)
 	if same: f.text(y + Vector2(0, 46), "%s → %s" % [Look.short(p.now), Look.short(p.after)], 44, Look.GREEN if p.after >= p.now else Look.CORAL)
 
 

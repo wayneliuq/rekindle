@@ -51,11 +51,28 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
 - **Never boring**: in full the first time in a siege, quick after that, nothing when a building only gains a level. A tap ends it. ✔ `feel.gd: _again`
 
+## The siege
+
+- **No waves.** Enemies keep coming, and the siege starts when the player calls it. A crystal comes every 5 seconds, one at a time, and a card every 10. Cards and rules count in rounds of 20 seconds. ✔ `clocks.gd`
+- **One countdown** to the elite, mini-boss or boss that comes next. How strong enemies are ("Danger" in the code) is never shown. Records are in time survived. A tap on the countdown tells what is special about the next ones.
+- **20 lives**, and more only from a few small upgrades. An enemy that gets through costs 1, an elite 2, a mini-boss 5, a realm boss 10. A boss that gets through comes back whole, and every boss has to be beaten to open the next realm. ✔ `clocks.gd`
+- **Pads come from a deck of their own**, always ready beside the hand, the first ones free. They snap to a grid, on the road or off it. Each realm asks its own price.
+- **The same card on a building adds a level**, any other card replaces it, and equips stay.
+
 ## Bosses
 
 A boss has to feel tough, and beating it like an achievement. Each realm has 4 mini-bosses and a realm boss. ✔ `design.gd: realms`
 
 - **A power of its own that disrupts the player**, taken from how the boss looks. Swift, Armoured or more health is not a power. ✔ `design.gd: bosses`
+- **It acts once a turn.** A turn is 10 seconds, the time between two of the player's cards. The first power comes 4 seconds after the boss arrives. ✔ `bosses.gd`
+- **It winds up for 1.5 to 4 seconds**, longer the more it does, with a mark on the map where it will strike. Stun or freeze it in that time and nothing happens. ✔ `bosses.gd`
+- **One that runs at you can be tripped.** Stop a boss while it dashes or charges, and it lies on its back for 4 seconds. ✔ `bosses.gd`
+- **What it does to a turret shows on that turret**, as every status does (see Motion).
+- **What it takes is destroyed.** The cards of a turret go to the discard pile. Giving things back is the gimmick of a single boss, like Barnacus, who bursts, or the Brood, who drops the card it stole.
+- **It never takes** the last turret, a Seed, an epic card that still stands firm, or a turret with a Root Anchor (`Bosses.prey`). ✔ `bosses.gd`
+- **A realm boss has three health bars, one for each act.** All three acts happen in one walk. Emptying a bar starts the next act at once, and no hit goes past the end of a bar. Powers add up: act 2 has those of acts 1 and 2, act 3 has all three. ✔ `bosses.gd`
+- **One pace for all**: 3 turns for the whole road, 4 for a realm boss ("turns" in `Lane.BOSSES`). Only a boss that is known for it takes more or less, like The Drift with 6, Barnacus with 5, and Sirocco or the Gleaners with 2.
+- **A fall of its own and a trophy**: a Relic that puts the boss's power on the player's side. A mini-boss's trophy is the first of three spoils, a realm boss's is simply given. ✔ `bosses.gd` ✔ `pictures.gd`
 - **An answer the player can find**, better more than one, and none that needs one particular card.
 - **A warning 30 seconds ahead**, for mini-bosses and realm bosses, never for elites. A band with claws, jaws and a glowing face, unlike anything the epic cards have: the name, "is coming in 30 seconds", and 1 to 3 powers of at most 20 letters each ("signs" in `game/data/foes.json`, the face in `tools/make_bosses.py`). ✔ `feel.gd: warnings`
 - **Time to read it.** The powers come one at a time, and each stays large for 0.3 seconds plus 0.25 for each word (`BossBand.reads`) before the next one lands. The enemies on the map visibly slow down meanwhile. ✔ `feel.gd: _readable`
@@ -65,7 +82,8 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 ## Motion
 
-- Only two things slow the battle: an epic card's moment and a boss's warning. They never show at the same time. Everything else plays while the battle goes on, and what happens often takes 0.2 seconds or less.
+- **A turret that anything is wrong with says so**: it blinks in the colour of the status, wears its sign with a rim that runs down, and its page tells in words what it is and what helps. Whatever affects turrets, from a boss, an Omen, heat or a card, is an entry in `game/rules/turret_status.gd`; the sign, the blinking and the words then come by themselves. Nothing may keep a turret from shooting without an entry there. ✔ `status.gd`
+- Four things slow the battle: a card that comes or is dragged, an epic card's moment, a boss's warning, and an enemy about to walk through the gate (0.25x, once for each enemy, 4 seconds at most, `CloseCall`). ✔ `feel.gd: close_calls` The moment and the warning never show at the same time. Everything else plays while the battle goes on, and what happens often takes 0.2 seconds or less.
 - Words the player needs for a plan stay as long as `BossBand.reads` says. Words that are only mood, like an epic card's line, may go faster. If it feels frantic, it is too fast.
 - Don't make players look again at what they have already dealt with: the second time is quick.
 - Enemies burst, they never topple. Whatever moves an enemy is seen moving it, never a jump. ✔ `battle.gd: thrown`
@@ -97,7 +115,14 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 ## Balance
 
-- All new numbers are guesses until they are measured. Play them with the computer in every realm, with weak, average and good play. Better play has to last longer.
+- **Tune for an ordinary player who wants to win**: the castle level, skills, research and cards really earned by then, a deck without a clever plan, and every card played that the crystals allow. That siege ends after about 10 minutes. `game/tests/campaign.gd` plays whole games this way. A very strong player is only measured: 30 minutes and more are fine.
+- **When in doubt, harder.** The game is about trying again. A siege that never ends is the worse mistake.
+- **What the player builds grows by an amount, enemies grow by a part.** Turrets, Traps and spells gain the same or less with every step, enemies get about 10% more health every 12 seconds. So they outgrow every ordinary deck, by health and not by coming faster. ✔ `design.gd: growth` A clever combination nobody foresaw may keep going.
+- **Nothing gains without end from being played on**: what adds up from card to card, like the Chain, breaks after a few seconds.
+- **Holding enemies is time, not a win.** After 40 seconds on the road an enemy pushes on, faster and faster (`N.calmS`), a boss once its turns are over.
+- **Longer sieges pay more for each minute.** One of 30 minutes pays at least twice what three of 10 minutes pay together, in XP and in Sparks. ✔ `design.gd: rewards`
+- Don't cap what a strong player can upgrade, and don't hold back rewards because strong players finish sooner.
+- All new numbers are guesses until they are measured.
 - The computer can't judge fun, and it doesn't build a deck around a card. For a card made for a deck, measure the damage on a set board.
 - Try a new card with the epic cards that copy or multiply others: Crown Gear, Linchpin, Mother Oak, Sun Altar.
 - Cards must never pay for themselves without end.
@@ -109,7 +134,4 @@ Whoever settles one of these moves it up into its section, with its check.
 
 | What | Where it stands |
 | --- | --- |
-| The siege without waves | Built for testing in pull request 55: a crystal every 5 seconds, a card every 10, pads you place yourself, no resistances by realm. One wave becomes 20 seconds, also in the rules above. |
-| Time and lives | In pull request 55: sieges of 10 to 15 minutes, 20 lives in place of the fortress's health (enemy 1, elite 2, mini-boss 5, realm boss 10), one countdown to what comes next. A boss that gets through comes back whole, and has to be beaten to open the next realm. Enemies get stronger with time, not with kills. |
-| Boss powers | Proposed: one trick each, a realm boss in three acts, a wind-up of 2 to 3 seconds that marks what will be hit, everything taken comes back when the boss falls, and a trophy from its own power. |
 | The other cards | Proposed: 271 cards become 173. The lists of exceptions in `game/tests/design.gd` name many of them. |

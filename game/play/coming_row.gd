@@ -1,15 +1,15 @@
 class_name ComingRow
 extends RefCounted
-## The tiles on the castle wall: what is going to happen by itself, and when (Coming.list). First what counts seconds, then what comes
-## with a wave, then what waits for something else. The border of a tile fills until its effect comes; one that runs out empties.
-## The effects of the next wave share a tile, and what finds no room is behind the last one. `hud` draws it all.
+## The tiles on the castle wall: what is going to happen by itself, and when (Coming.list). First what counts seconds, then what waits
+## for something else. The border of a tile fills until its effect comes; one that runs out empties. What finds no room is behind the
+## last tile. `hud` draws it all.
 
 const TILE := 108.0
 const STEP := 118.0
 const GAP := 16.0  ## more room between two kinds
 const HIGH := TILE + 6.0  ## from the top of the row to the dock
-const ROOM := { Coming.SECONDS: 4, Coming.WAVE: 2, Coming.WHEN: 2 }  ## the places each kind has for sure
-const KINDS := [Coming.SECONDS, Coming.WAVE, Coming.WHEN]
+const ROOM := { Coming.SECONDS: 5, Coming.WHEN: 2 }  ## the places each kind has for sure
+const KINDS := [Coming.SECONDS, Coming.WHEN]
 const JUMP := 0.35
 const FLOAT := 1.1  ## seconds a word floats up
 
@@ -18,7 +18,6 @@ var all: Array = []  ## every entry, in the order of the full list
 var hud: Hud
 var _was := {}  ## the entries of a moment ago, by id
 var _siege := {}
-var _wave := 0.0
 var _drawn := {}  ## key -> how full the border is drawn; it glides to where it belongs
 var _most := {}  ## id -> the longest that something which runs out has had
 var _jumps := {}  ## key -> seconds since its effect came
@@ -46,7 +45,6 @@ func look(s: Dictionary) -> void:
 		for x in [_was, _drawn, _most, _jumps, _words]: x.clear()
 		_siege = s
 	else: _notice(s, now)
-	_wave = s.wave
 	_was.clear()
 	for e in now:
 		_was[e.id] = e
@@ -54,30 +52,27 @@ func look(s: Dictionary) -> void:
 	for id in _most.keys(): if not _was.has(id): _most.erase(id)
 	all = in_order(now)
 	tiles = arrange(all, places(hud.size.x))
-	for t in tiles: t.key = t.list[0].id if t.list.size() == 1 and not t.has("more") else "more" if t.has("more") else "next"
+	for t in tiles: t.key = "more" if t.has("more") else t.list[0].id
 
 
 static func places(wide: float) -> int:
 	return clampi(floori((wide - 2.0 * Look.EDGE + STEP - TILE - 2.0 * GAP) / STEP), 4, 9)
 
 
-## By kind. In seconds: enemies first, then what brings cards or mana, and each keeps its place. By wave: the next one first.
+## By kind. In seconds: enemies first, then what brings cards or mana, and each keeps its place.
 static func in_order(list: Array) -> Array:
 	var rank := func(e: Dictionary) -> int: return 0 if e.has("foe") else 1 if e.has("good") else 3 if e.has("ends") else 2
 	return J.sort(list.duplicate(), func(a, b):
 		if a.kind != b.kind: return KINDS.find(a.kind) - KINDS.find(b.kind)
 		if a.has("used") != b.has("used"): return 1 if a.has("used") else -1
-		if a.kind == Coming.WAVE and a.left != b.left: return a.left - b.left
 		return rank.call(a) - rank.call(b))
 
 
-## Which entries get a tile. What has happened in this wave already is only in the full list.
+## Which entries get a tile. What has happened in these 20 seconds already is only in the full list.
 static func arrange(list: Array, most: int) -> Array:
 	var ready := list.filter(func(e): return not e.has("used"))
 	var groups := {}
 	for k in KINDS: groups[k] = ready.filter(func(e): return e.kind == k).map(func(e): return { "list": [e] })
-	var next := ready.filter(func(e): return e.kind == Coming.WAVE and e.left <= 1.0 and not e.has("ends"))
-	if next.size() > 1: groups[Coming.WAVE] = [{ "list": next }] + groups[Coming.WAVE].filter(func(t): return not next.has(t.list[0]))
 	var many: int = KINDS.reduce(func(n, k): return n + groups[k].size(), 0)
 	var hidden: Array = []
 	if many > most:
@@ -120,7 +115,7 @@ func _notice(s: Dictionary, now: Array) -> void:
 	var at := {}  # how many words already rise from a tile
 	for id in _was:
 		var e: Dictionary = _was[id]
-		if not came(s, e, by.get(id), s.wave > _wave): continue
+		if not came(s, e, by.get(id)): continue
 		var t = J.find(tiles, func(x): return x.list.has(e))
 		for pad in e.pads: hud.field.pads.woke(pad)
 		if t == null or e.has("used"): continue
@@ -132,13 +127,12 @@ func _notice(s: Dictionary, now: Array) -> void:
 
 
 ## Has the effect of this entry happened? `now`: the same entry a moment later, or null when there is none any more.
-static func came(s: Dictionary, was: Dictionary, now: Variant, called: bool) -> bool:
+static func came(s: Dictionary, was: Dictionary, now: Variant) -> bool:
 	if was.has("ends"): return false
 	match was.kind:
 		Coming.SECONDS:
 			if now == null: return was.has("once") and was.left < 0.6
 			return now.kind == Coming.SECONDS and now.left > was.left + minf(1.0, was.every * 0.3)
-		Coming.WAVE: return called and was.left <= 1.0
 	if was.has("used"): return false
 	if was.id.begins_with("hand:"): return s.onceW.get("reflex:" + was.of.card) == s.wave
 	if now == null: return not was.id.begins_with("wait:")  # a building that is gone took its effect along
@@ -160,7 +154,7 @@ func tick(dt: float) -> void:
 
 func _part(t: Dictionary) -> float:
 	var e: Dictionary = t.list[0]
-	if t.has("more") or t.list.size() > 1: return 1.0
+	if t.has("more"): return 1.0
 	if e.has("ends"): return clampf(e.left / maxf(0.01, _most.get(e.id, e.left)), 0.0, 1.0)
 	return Coming.part(e)
 
@@ -191,12 +185,8 @@ func _tile(t: Dictionary) -> void:
 		hud._t(r.get_center() + Vector2(0, 15), "+%d" % t.more, 44, Look.PAPER, null, 1)
 		return
 	var calm: bool = J.t(e.get("still"))
-	if t.list.size() > 1:
-		hud._i("call-wave", in_.position + Vector2(18, 2), 58)
-		_count(in_, "×%d" % t.list.size())
-	else:
-		face(hud, e, in_, hud.s)
-		if e.many > 1: _count(in_, "×%d" % e.many)
+	face(hud, e, in_, hud.s)
+	if e.many > 1: _count(in_, "×%d" % e.many)
 	if calm: hud.draw_rect(in_, Color(Look.INK, 0.5))
 	if jump > 0.0: hud.draw_rect(in_, Color(1, 1, 1, 0.3 * jump))
 	hud.border(r, _drawn.get(t.key, 0.0), Color(color, 0.55) if calm else color, 7.0, 18.0)
@@ -210,21 +200,18 @@ func _count(r: Rect2, words: String) -> void:
 	hud._t(Vector2(r.end.x - w + 6.0, r.position.y + 27.0), words, 28, Look.GOLD)
 
 
-## The strip below the picture: seconds, waves behind the hourglass, or the icon of what sets the effect off.
+## The strip below the picture: seconds, or the icon of what sets the effect off.
 func _label(r: Rect2, e: Dictionary, calm: bool, color: Color) -> void:
 	var strip := Rect2(r.position + Vector2(0, r.size.y - 36.0), Vector2(r.size.x, 36))
 	hud.draw_rect(strip, Color(Look.INK, 0.86))
 	var words := ""
 	var icon := ""
 	match e.kind:
-		Coming.SECONDS: words = "%ds" % maxi(0 if calm else 1, ceili(e.left))
-		Coming.WAVE:
-			icon = "timer"
-			words = Words.waves(e.left)
+		Coming.SECONDS: words = Words.time(maxf(0.0 if calm else 1.0, e.left))
 		Coming.WHEN:
 			icon = e.sign
 			words = J.s(e.count) if e.has("count") else ""
-	var soon: bool = not calm and (e.left <= 2.0 if e.kind == Coming.SECONDS else e.left <= 1.0 if e.kind == Coming.WAVE else e.get("count", 9.0) <= 1.0)
+	var soon: bool = not calm and (e.left <= 2.0 if e.kind == Coming.SECONDS else e.get("count", 9.0) <= 1.0)
 	var wide := (34.0 if icon else 0.0) + (Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x if words else 0.0)
 	var x := strip.get_center().x - wide * 0.5
 	if icon:

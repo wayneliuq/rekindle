@@ -33,7 +33,10 @@ func wish() -> String:
 
 func fell(boss := "", wave := 30.0) -> Dictionary:
 	var s: Dictionary = play.s
-	s.wave = wave
+	s.danger = wave
+	s.lived0 = wave * 12.0
+	s.begun = true
+	s.wave = 2.0
 	if boss: s.bossKills = [boss]
 	await play.finish_siege()
 	return play.ended
@@ -269,7 +272,7 @@ func go() -> void:
 	play.sheet.close()
 	play.next_castle()
 	d.sieges = 2.0
-	d.best = 10.0
+	d.longest = [120.0]
 	d.bosses = ["Skerrow"]
 	end = await fell("", 20.0)
 	ok("a third castle that went further", end.newBest and d.sieges == 3.0 and wish() == "")

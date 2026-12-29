@@ -7,6 +7,9 @@ func hold(names: Array, mana := 10.0) -> Dictionary:
 	play.sheet.close()
 	var s: Dictionary = play.s
 	s.sp.picks.clear()
+	open_pads(s)
+	Flow.begin(s)
+	s.still = true
 	s.mana = mana
 	s.hand = names.map(func(n): return Fx.inst(s, n))
 	play.paused = true
@@ -83,18 +86,6 @@ func go() -> void:
 	await tap(Vector2(20, 1200))
 	ok("a later one does", not play.sheet.visible)
 
-	s = await hold([])
-	play.paused = false
-	s.wave = 9.0
-	Waves.call_wave(s)
-	s.hand.clear()
-	await wait(2)
-	await tap(play.hud.zone("call").get_center(), 1)
-	ok("a tap on Boss! does nothing while the boss lives", s.wave == 10.0)
-	s.queue.clear()
-	s.enemies.clear()
-	await wait(3)
-	ok("but counts if the boss falls right after", s.wave == 11.0)
 	await answers()
 	await landings()
 
@@ -166,6 +157,7 @@ func landings() -> void:
 		await _lands(s, name, uid)
 	await _again()
 	await warnings()
+	await close_calls()
 
 
 func _lands(s: Dictionary, name: String, uid: float) -> void:
@@ -221,7 +213,7 @@ func warnings() -> void:
 	await wait(20)
 	ok("  they hardly move while the words are read", its.slows() and s.t - was > 0.05 and s.t - was < 0.2)
 	ok("  at every speed", is_equal_approx(its.pace(4.0), its.pace(1.0)))
-	await wait(80)
+	for i in 160: if its.t >= 0.0: await wait(1)  # as long as its words need
 	was = s.t
 	await wait(10)
 	ok("  then all goes on", its.t < 0.0 and s.t - was > 0.4)
@@ -299,3 +291,42 @@ func _again() -> void:
 	ok("with less motion it has its words too", play.summon.slows() and play.summon._sky.modulate.a > 0.9)
 	await wait(50)
 	Prefs.v.calm = false
+
+
+## An enemy about to walk through the gate slows the battle down, once, and not all the time.
+func close_calls() -> void:
+	var s := await hold([])
+	s.enemies.clear()
+	play.paused = false
+	play.speed = 1.0
+	var its: CloseCall = play.close
+	its.start()
+	var walks := func(y: float, more := {}) -> Dictionary:
+		var e := Lane.mob(s, 1.0, s.t)
+		e.merge(more, true)
+		e.merge({ "id": 900.0 + y + s.enemies.size(), "y": y, "wasY": y, "v": Num.N.enemySpeed, "spawnAt": 0.0 }, true)
+		s.enemies.append(e)
+		return e
+	var one: Dictionary = walks.call(60.0)
+	its.tick(s, 0.1)
+	ok("an enemy far from the gate slows nothing", not its.slows())
+	one.y = Num.N.enemySpeed
+	its.tick(s, 0.1)
+	ok("one about to go through does", its.slows())
+	its.tick(s, CloseCall.LASTS + 0.1)
+	ok("  not for longer than its time", not its.slows())
+	var two: Dictionary = walks.call(Num.N.enemySpeed)
+	its.tick(s, 0.1)
+	ok("the next one goes through at full speed", not its.slows())
+	two.elite = true
+	its.tick(s, 0.1)
+	ok("but an elite always slows it", its.slows())
+	s.enemies.clear()
+	its.tick(s, 0.1)
+	ok("  until it is beaten", not its.slows())
+	its.tick(s, CloseCall.LASTS + CloseCall.REST)
+	walks.call(Num.N.enemySpeed)
+	its.tick(s, 0.1)
+	ok("later an ordinary one does again", its.slows())
+	s.enemies.clear()
+	play.paused = true

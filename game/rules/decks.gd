@@ -1,6 +1,6 @@
 class_name Decks
 ## The player's decks: up to six, each with a name, a hero and the cards that hero takes along. One of them is open in the menus.
-## `meta.deck`, `hero` and `meta.kits` stay what the next castle starts with: the last deck that was opened or changed with all 30
+## `meta.deck`, `hero` and `meta.kits` stay what the next castle starts with: the last deck that was opened or changed with all 40
 ## cards. A deck that isn't finished is kept, and changes nothing in play.
 ##   meta.decks = [{ name, hero, cards: [names], kits: { hero: [names] } }], meta.deckAt = the open one, meta.deckGo = the one in play,
 ##   or -1 when the deck in play was deleted
@@ -34,6 +34,24 @@ static func restore(d: Dictionary) -> void:
 	m.decks = out.slice(0, MOST)
 	m.deckAt = clampf(m.deckAt, 0.0, m.decks.size() - 1.0) if m.get("deckAt") is float else 0.0
 	m.deckGo = clampf(m.deckGo, -1.0, m.decks.size() - 1.0) if m.get("deckGo") is float else 0.0
+
+
+## Decks had 30 cards once. Each full one gets ten more that fit it, and the player the cards that starters have now. `m.grew` is how
+## many cards the deck in play got, until the player has been told.
+static func grow(d: Dictionary) -> void:
+	var m: Dictionary = d.meta
+	m.deckOf = Meta.DECK_SIZE
+	for n in Cards.STARTER_DECK: m.owned[n] = maxf(Meta.owned(m, n), Cards.STARTER_DECK.count(n))
+	for x in m.decks + [m]:
+		var list: String = "deck" if is_same(x, m) else "cards"
+		if not x is Dictionary or _list(x.get(list)).size() != 30: continue
+		var cards := _owned(m, _known(x[list]))
+		var free := {}
+		for c in Meta.pool(m):
+			var n: float = Meta.owned(m, c.name) - cards.count(c.name)
+			if n > 0.0: free[c.name] = n
+		x[list] = Combos.fill(cards, free).deck
+	m.grew = 10.0
 
 
 static func _list(x: Variant) -> Array:
@@ -179,5 +197,5 @@ static func read(d: Dictionary, text: String) -> Dictionary:
 	var cards := []
 	for p in parts.slice(2):
 		var name: String = by.get(p.get_slice("-", 0), "")
-		if name: for i in clampi(int(p.get_slice("-", 1)), 0, 3): cards.append(name)
+		if name: for i in clampi(int(p.get_slice("-", 1)), 0, int(Num.N.maxCopies)): cards.append(name)
 	return { "hero": _hero(d, parts[1]), "cards": _owned(d.meta, cards) }

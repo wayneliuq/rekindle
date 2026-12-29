@@ -20,7 +20,7 @@ const FORMS := {
 		{ "name": "Abyssal Howitzer", "say": "Shots inflict 1 more Soak, and Drag 1.", "plus": { "on": { "soak": 1.0, "drag": 1.0 } } }],
 	"Lock Keeper": [
 		{ "name": "Juggernaut", "say": "3× health. Enemies attack this turret first, and get Drag 2 when they do.", "set": { "taunt": true, "strikeOn": { "drag": 2.0 } }, "mul": { "hpMult": 3.0 } },
-		{ "name": "Mastermind", "say": "Every 2 waves: Draw 1.", "set": { "drawEvery": 2.0 } }],
+		{ "name": "Mastermind", "say": "Every 40s: Draw 1.", "set": { "drawEvery": 2.0 } }],
 	"Reef Turret": [
 		{ "name": "Coral Tyrant", "say": "80% more damage from Affinity.", "mul": { "perAff": 1.8 } },
 		{ "name": "Razor Atoll", "say": "Each shot hits every enemy in range, for 40% less damage.", "set": { "hit": "multi", "multi": 99.0 }, "mul": { "dmg": 0.6, "perAff": 0.6 } }],
@@ -28,7 +28,7 @@ const FORMS := {
 		{ "name": "Godspear", "say": "70% more damage.", "mul": { "dmg": 1.7 } },
 		{ "name": "Abysswalker", "say": "Fires 30% faster. Shots inflict 2 more Soak.", "mul": { "sps": 1.3 }, "plus": { "on": { "soak": 2.0 } } }],
 	"The Great Fountain": [
-		{ "name": "The Weeping God", "say": "Each wave: +3 Affinity.", "set": { "evoAff": 3.0 } },
+		{ "name": "The Weeping God", "say": "Every 20s: +3 Affinity.", "set": { "evoAff": 3.0 } },
 		{ "name": "Heavenfall", "say": "Shots Splash, for 20% less damage.", "set": { "hit": "splash" }, "mul": { "perAff": 0.8 } }],
 	# ---------------- Neutral turrets ----------------
 	"Archer Loft": [
@@ -54,7 +54,7 @@ const FORMS := {
 		{ "name": "Endless Barrage", "say": "Fires twice as fast, for 30% less damage.", "mul": { "sps": 2.0, "dmg": 0.7 } }],
 	"Windmill Battery": [
 		{ "name": "Tempest", "say": "Each shot hits 3 enemies.", "set": { "hit": "multi", "multi": 3.0 } },
-		{ "name": "Lord of the Four Winds", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } }],
+		{ "name": "Lord of the Four Winds", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } }],
 	# ---------------- Fire turrets ----------------
 	"Brazier Tower": [
 		{ "name": "Hellmouth", "say": "Each shot hits every enemy in range, for 60% less damage.", "set": { "hit": "multi", "multi": 99.0 }, "mul": { "dmg": 0.4 } },
@@ -66,7 +66,7 @@ const FORMS := {
 		{ "name": "Annihilator", "say": "Shots Pierce all, for 20% less damage.", "set": { "hit": "pierce", "pierce": 99.0 }, "mul": { "dmg": 0.8 } },
 		{ "name": "Dawnbringer", "say": "Shots also inflict Burn 5.", "plus": { "on": { "burn": 5.0 } } }],
 	"Bellows": [
-		{ "name": "Warforge", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } },
+		{ "name": "Warforge", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } },
 		{ "name": "Firedrake", "say": "Shots deal double damage, Splash and inflict Burn 2.", "set": { "hit": "splash" }, "mul": { "dmg": 2.0 }, "plus": { "on": { "burn": 2.0 } } }],
 	"Scorchbolt": [
 		{ "name": "Meteor Lance", "say": "Shots Pierce all.", "set": { "pierce": 99.0 } },
@@ -86,7 +86,7 @@ const FORMS := {
 		{ "name": "Bloodthorn", "say": "Double damage to Thorned enemies.", "add": { "vsThorned": 1.0 } }],
 	"Thornback": [
 		{ "name": "Iron Maiden", "say": "Enemies that attack this turret get 6 more Thorns.", "plus": { "strikeOn": { "thorns": 6.0 } } },
-		{ "name": "The Undying", "say": "25% more health. Each wave, heals 2% of its health for each wave of growth.", "set": { "repairPerGrow": 0.02 }, "mul": { "hpMult": 1.25 } }],
+		{ "name": "The Undying", "say": "25% more health. Every 20s, heals 2% of its health for each Growth.", "set": { "repairPerGrow": 0.02 }, "mul": { "hpMult": 1.25 } }],
 	"Stone Sling": [
 		{ "name": "Goliath", "say": "Shots have a 70% bigger Splash and deal 25% more damage.", "set": { "hit": "bigsplash" }, "mul": { "dmg": 1.25 } },
 		{ "name": "Skullcracker", "say": "Shots also inflict Stun 0.5s.", "plus": { "on": { "stun": 1.0 } } }],
@@ -122,7 +122,7 @@ const FORMS := {
 		{ "name": "Razorback", "say": "60% more damage.", "mul": { "spikes": 1.6 } },
 		{ "name": "The Undertaker", "say": "Enemies hit are pulled back 15% of the path.", "set": { "evoOn": { "undertow": 1.0 } } }],
 	"Stone Wall": [
-		{ "name": "Titan's Aegis", "say": "Your fortress gets 60% more extra health.", "mul": { "wall": 1.6 } },
+		{ "name": "Titan's Aegis", "say": "60% more extra lives.", "mul": { "wall": 1.6 } },
 		{ "name": "Wall of Blades", "say": "Climbing enemies also get Thorns 3, and take 50% more damage.", "set": { "evoOn": { "thorns": 3.0 }, "evoDps": 1.5 } }],
 	"Spike Pit": [
 		{ "name": "Kingslayer", "say": "30% more damage, and bosses take double on top.", "mul": { "spikes": 1.3, "spikesBoss": 2.0 } },
@@ -135,7 +135,7 @@ const FORMS := {
 		{ "name": "Graveyard of Armies", "say": "Climbing enemies get 3 more Drag.", "set": { "evoOn": { "drag": 3.0 } } }],
 	"Quarry Wall": [
 		{ "name": "Mountain's Oath", "say": "The Shield is 60% bigger.", "mul": { "quarry": 1.6 } },
-		{ "name": "The Living Bulwark", "say": "Your fortress and turrets heal 1%/second.", "set": { "regen": 0.01 } }],
+		{ "name": "The Living Bulwark", "say": "+1 life every 20s. Turrets heal 1%/second.", "set": { "regen": 0.01 } }],
 	"Fire Trench": [
 		{ "name": "Hellgate", "say": "Burn is 60% stronger.", "set": { "evoPow": 1.6 } },
 		{ "name": "The Burning Mile", "say": "Enemies in range also get Drag 3.", "set": { "evoOn": { "drag": 3.0 } } }],
@@ -150,7 +150,7 @@ const FORMS := {
 		{ "name": "Soulfurnace", "say": "60% more damage.", "mul": { "spikes": 1.6 } }],
 	"Thorn Hedge": [
 		{ "name": "Nightmare Thicket", "say": "Climbing enemies get 4 more Thorns.", "set": { "evoOn": { "thorns": 4.0 } } },
-		{ "name": "Ironwood Rampart", "say": "Your fortress has +125% max health while the Trap is active.", "set": { "wall": 0.5 } }],
+		{ "name": "Ironwood Rampart", "say": "+3 lives while the Trap is active.", "set": { "wall": 0.5 } }],
 	"Snare Pit": [
 		{ "name": "Hangman's Noose", "say": "Also inflicts Stun 1.5s.", "set": { "evoOn": { "stun": 3.0 } } },
 		{ "name": "The Broodmother", "say": "50% more damage. Enemies hit leave a thorn patch when they die.", "set": { "evoOn": { "seeded": 1.0 } }, "mul": { "spikes": 1.5 } }],
@@ -171,46 +171,46 @@ const FORMS := {
 		{ "name": "Mound of a Thousand Swords", "say": "60% more damage.", "set": { "evoDps": 1.6 } }],
 	# ---------------- Monuments ----------------
 	"Moonwheel": [
-		{ "name": "The Blood Moon", "say": "Each wave: +4 Affinity.", "set": { "evoAff": 4.0 } },
+		{ "name": "The Blood Moon", "say": "Every 20s: +4 Affinity.", "set": { "evoAff": 4.0 } },
 		{ "name": "The Drowned Moon", "say": "Each Water Surge: every enemy gets Soak 2 and Drag 2.", "plus": { "swellOn": { "soak": 2.0, "drag": 2.0 } } }],
 	"Mother Oak": [
 		{ "name": "The Worldroot", "say": "50% more growth.", "mul": { "oak": 1.5 } },
-		{ "name": "Heart of the Elder Wood", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+		{ "name": "Heart of the Elder Wood", "say": "Every 20s: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Cistern": [
 		{ "name": "Bottomless Grail", "say": "Each Surge gives +2 ◆ more.", "add": { "cisternMana": 2.0 } },
-		{ "name": "Skydrinker", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } }],
+		{ "name": "Skydrinker", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } }],
 	"Watch Fire": [
 		{ "name": "Dragon's Eye", "say": "Reaches every turret on the map.", "set": { "watchReach": 100.0 } },
 		{ "name": "Hellbrand", "say": "The damage bonus is 50% bigger.", "mul": { "watchPct": 1.5 } }],
 	"Mana Well": [
-		{ "name": "Font of Eternity", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } },
-		{ "name": "Well of Souls", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+		{ "name": "Font of Eternity", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } },
+		{ "name": "Well of Souls", "say": "Every 20s: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Royal Banner": [
 		{ "name": "Warlord's Standard", "say": "The damage bonus is 40% bigger.", "mul": { "banner": 1.4 } },
-		{ "name": "Tribute of Kings", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } }],
+		{ "name": "Tribute of Kings", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } }],
 	"Mantlet": [
-		{ "name": "Phalanx", "say": "Each wave, your fortress gets a Shield: 15% of its health.", "set": { "quarry": 0.06 } },
+		{ "name": "Phalanx", "say": "Every 20s, you get a Shield of 2 lives.", "set": { "quarry": 0.04 } },
 		{ "name": "Retribution", "say": "Turrets in range deal +40% damage. Burrowing enemies in range come up.", "set": { "lookout": 0.4 } }],
 	"Lookout Post": [
 		{ "name": "Warmaster's Perch", "say": "The damage bonus is twice as big.", "mul": { "lookout": 2.0 } },
 		{ "name": "Vigil of the Fallen", "say": "Turrets in range take 40% less damage.", "set": { "mantlet": 0.4 } }],
 	"Signal Pyre": [
 		{ "name": "Beacon of Doom", "say": "Turrets in range deal +40% damage. Burrowing enemies in range come up.", "set": { "lookout": 0.4 } },
-		{ "name": "The Everburning", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } }],
+		{ "name": "The Everburning", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } }],
 	"Ember Vault": [
 		{ "name": "Dragonhoard", "say": "+1 more to your maximum ◆ for each level.", "add": { "vault": 1.0 } },
-		{ "name": "Treasury of the Damned", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+		{ "name": "Treasury of the Damned", "say": "Every 20s: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Sun Altar": [
 		{ "name": "Altar of Sacrifice", "say": "Stoke 4.5×.", "set": { "stokeX": 4.5 } },
 		{ "name": "Bloodfire Shrine", "say": "Stokes your next 2 cards instead of 1.", "set": { "stokeN": 2.0 } }],
 	"Ember Hearth": [
 		{ "name": "Anvil of Heroes", "say": "Each time, also Stoke 1.5× your next card.", "set": { "signalPyre": true } },
-		{ "name": "Lifeflame", "say": "Your fortress and turrets heal 0.5%/second.", "set": { "regen": 0.005 } }],
+		{ "name": "Lifeflame", "say": "+1 life every 40s. Turrets heal 0.5%/second.", "set": { "regen": 0.005 } }],
 	"Tithe Barn": [
-		{ "name": "The Reaping", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } },
-		{ "name": "Bounty of the Old Gods", "say": "Each wave, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } }],
+		{ "name": "The Reaping", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } },
+		{ "name": "Bounty of the Old Gods", "say": "Every 20s, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } }],
 	"Seed Vault": [
-		{ "name": "Cradle of Giants", "say": "Each wave, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } },
+		{ "name": "Cradle of Giants", "say": "Every 20s, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } },
 		{ "name": "Elderroot Sanctum", "say": "Turrets in range take 40% less damage.", "set": { "mantlet": 0.4 } }],
 	# ---------------- Coldharrow ----------------
 	"Rime Sprayer": [
@@ -221,10 +221,10 @@ const FORMS := {
 		{ "name": "Glacierfall", "say": "Shots also inflict Stun 1s.", "plus": { "on": { "stun": 2.0 } } }],
 	"Pick Thrower": [
 		{ "name": "Storm of a Thousand Picks", "say": "Each shot hits 3 enemies, for 40% less damage.", "set": { "hit": "multi", "multi": 3.0 }, "mul": { "dmg": 0.6 } },
-		{ "name": "Vein Reaper", "say": "Each wave: +2 Affinity.", "set": { "evoAff": 2.0 } }],
+		{ "name": "Vein Reaper", "say": "Every 20s: +2 Affinity.", "set": { "evoAff": 2.0 } }],
 	"Assay Tower": [
 		{ "name": "Judge of Souls", "say": "70% more damage.", "mul": { "dmg": 1.7 } },
-		{ "name": "The Golden Scale", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } }],
+		{ "name": "The Golden Scale", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } }],
 	"Winding Engine": [
 		{ "name": "Hoist of the Damned", "say": "The pull also inflicts Stun 2s.", "plus": { "winchOn": { "stun": 4.0 } } },
 		{ "name": "Chainbreaker Colossus", "say": "3× damage.", "mul": { "dmg": 3.0 } }],
@@ -253,7 +253,7 @@ const FORMS := {
 		{ "name": "Kingdom Come", "say": "60% more damage.", "mul": { "powder": 1.6 } },
 		{ "name": "Blackpowder Cathedral", "say": "Enemies in range also get Drag 3.", "set": { "evoOn": { "drag": 3.0 } } }],
 	"Toll Gate": [
-		{ "name": "The King's Share", "say": "Each wave: +1 ◆.", "set": { "evoMana": 1.0 } },
+		{ "name": "The King's Share", "say": "Every 20s: +1 ◆.", "set": { "evoMana": 1.0 } },
 		{ "name": "Gate of the Dead", "say": "60% more damage.", "mul": { "spikes": 1.6 } }],
 	"Twin Pump": [
 		{ "name": "Leviathan's Lungs", "say": "Also inflicts Soak 3.", "set": { "evoOn": { "soak": 3.0 } } },
@@ -268,14 +268,14 @@ const FORMS := {
 		{ "name": "Tomb of Winter", "say": "Enemies in range freeze at 2 Chill fewer.", "set": { "cairn": 2.0 } },
 		{ "name": "Crown of the Fells", "say": "Turrets in range deal +40% damage. Burrowing enemies in range come up.", "set": { "lookout": 0.4 } }],
 	"Ice House": [
-		{ "name": "The Everwinter Vault", "say": "Each wave: +3 Affinity.", "set": { "evoAff": 3.0 } },
-		{ "name": "Hall of Hollow Kings", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+		{ "name": "The Everwinter Vault", "say": "Every 20s: +3 Affinity.", "set": { "evoAff": 3.0 } },
+		{ "name": "Hall of Hollow Kings", "say": "Every 20s: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"Strongroom": [
 		{ "name": "The Tyrant's Ransom", "say": "The bonus is 50% bigger.", "mul": { "strong": 1.5 } },
-		{ "name": "Seal of the Mountain King", "say": "Each wave: +3 Affinity.", "set": { "evoAff": 3.0 } }],
+		{ "name": "Seal of the Mountain King", "say": "Every 20s: +3 Affinity.", "set": { "evoAff": 3.0 } }],
 	"Company Store": [
 		{ "name": "The Iron Ledger", "say": "You pay a quarter less Affinity.", "mul": { "store": 0.75 } },
-		{ "name": "Debt of Souls", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+		{ "name": "Debt of Souls", "say": "Every 20s: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	# ---------------- what fusion makes ----------------
 	"Confluence": [
 		{ "name": "Torrentlord", "say": "60% more damage.", "mul": { "dmg": 1.6 } },
@@ -297,13 +297,13 @@ const FORMS := {
 		{ "name": "Maze of the Lost", "say": "Enemies in range also get Drag 4.", "set": { "evoOn": { "drag": 4.0 } } }],
 	"High Tide Shrine": [
 		{ "name": "Throne of the Sea God", "say": "Your turrets attack 50% faster still.", "mul": { "allRate": 1.5 } },
-		{ "name": "Oracle of the Drowned", "say": "Each wave: Draw 1.", "set": { "evoDraw": 1.0 } }],
+		{ "name": "Oracle of the Drowned", "say": "Every 20s: Draw 1.", "set": { "evoDraw": 1.0 } }],
 	"The Undying Forge": [
 		{ "name": "Forge of the Titans", "say": "The damage bonus is 50% bigger.", "mul": { "allDmg": 1.5 } },
-		{ "name": "Ember Eternal", "say": "Each wave: +2 ◆ more.", "add": { "evoMana": 2.0 } }],
+		{ "name": "Ember Eternal", "say": "Every 20s: +2 ◆ more.", "add": { "evoMana": 2.0 } }],
 	"The Elder Grove": [
 		{ "name": "The First Forest", "say": "The damage bonus is 50% bigger.", "mul": { "allDmg": 1.5 } },
-		{ "name": "Court of the Old Ones", "say": "Each wave, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } }],
+		{ "name": "Court of the Old Ones", "say": "Every 20s, your turrets that Grow grow 1 more time.", "set": { "evoGrow": 1.0 } }],
 	"The Drowned King": [
 		{ "name": "Lord of the Riptide", "say": "Pulls every enemy back every 6s.", "set": { "tide": 6.0 } },
 		{ "name": "The Abyss Crowned", "say": "70% more damage.", "mul": { "dmg": 1.7 } }],
