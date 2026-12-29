@@ -10,6 +10,7 @@ var taught := []
 ## Lets time pass until this step shows.
 func comes(step: String, most := 4000) -> bool:
 	for i in most:
+		play.crier._until = 0.0  # a banner is read in real time, and frames pass faster here
 		d.tut.erase("clock")  # how long it may take is for pace.gd
 		for x in play.s.slots: if x: x.hp = x["max"]  # a lost turret would only put its lessons off
 		play.s.fort.hp = play.s.fort.max  # and a player who only waits for the next step would fall
@@ -64,12 +65,23 @@ func place_pads(s: Dictionary) -> void:
 		await wait(20)
 
 
+## The first castle with the same cards and enemies every time, so that luck can't change the result.
+func deal_again(seed_: float) -> void:
+	var s: Dictionary = play.new_siege("", play.d.hero, seed_)
+	play.s = s
+	play.field.start(s)
+	play.hud.s = s
+	guide.clear()
+	play.refresh()
+
+
 func go() -> void:
 	if OS.get_cmdline_user_args(): to = OS.get_cmdline_user_args()[0]
 	await start()
 	guide = play.guide
 	Prefs.v.sound = 0.0
 	Prefs.v.music = 0.0
+	deal_again(float(OS.get_environment("DEAL")) if OS.get_environment("DEAL") else 1.0)
 	var s: Dictionary = play.s
 	if await comes("pad"):
 		var was: float = s.t
@@ -132,13 +144,13 @@ func go() -> void:
 	if await comes("price"):
 		var pads: int = s.padIds.size()
 		await follow()
-		ok("a pad was paid for", s.padIds.size() == pads + 1 and s.mana < s.manaMax and Dynasty.learned(d, "price0"))
+		ok("a pad was paid for", s.padIds.size() == pads + 1 and s.pads.bought == 1.0 and Dynasty.learned(d, "price0"))
 	while s.hand.size() < 4: s.hand.append(Fx.inst(s, "Archer Loft"))
 	s.swap = true
 	if await comes("swap"):
 		var held: Array = s.hand.map(func(c): return c.uid)
 		await follow()
-		ok("a card was swapped", s.hand.map(func(c): return c.uid) != held and not s.swap)
+		ok("a card was swapped", s.hand.map(func(c): return c.uid) != held and s.led.get("swap", 0.0) == 1.0)
 	s.mana = s.manaMax
 	if await comes("shuffle"):
 		await tap(Vector2(600, 900))
