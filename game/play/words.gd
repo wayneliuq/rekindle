@@ -186,6 +186,7 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 			return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
 		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * Hurt.all_x(s))))
+		if n.zone: out.append(_chip("damage", Look.short(n.zone * Hurt.all_x(s))))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
 	var pow_: float = Fx.card_pow(s, name) * Show.shown_x(name)

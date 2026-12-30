@@ -447,10 +447,10 @@ func _on_the_road() -> Array:
 			all.append([on[0].y, stand.bind(units, piece, mini(HEDGE, int((now - _hedge.y) * FPS)), on[0], 0.6)])
 	else: _hedge.x = -1.0
 	for b in s.blocks:  # Falling Masonry
-		var wall: Dictionary = Art.prop("Stone Wall").clips
+		var block: Dictionary = Art.prop("Stone Wall").clips
 		for path in b.ys:
 			var on := _run(int(path), b.ys[path])
-			all.append([on[0].y, stand.bind(units, wall["i" + on[1]], 0, on[0], 0.8, Color(1, 1, 1) if b.hp > b.max * 0.4 else Color(0.75, 0.72, 0.7))])
+			all.append([on[0].y, stand.bind(units, block["i" + on[1]], 0, on[0], 0.8, Color(1, 1, 1) if b.hp > b.max * 0.4 else Color(0.75, 0.72, 0.7))])
 	for h in s.hedges:  # the Hayward's: large, before the turret that stands there, and never cut off by a bridge
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
 		for on in across(h.y): all.append([on[0].y + 9.0, Art.draw_on.bind(units, clips["i" + on[1]], int(now * FPS) % 24, on[0] + Vector2(0, 7), 1.5,

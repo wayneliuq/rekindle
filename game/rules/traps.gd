@@ -29,7 +29,7 @@ static func fort_damage(s: Dictionary, e: Dictionary, base: float, x := 1.0) -> 
 
 
 ## What stands around a turret and takes a part of its damage: an Elderroot Sanctum, a hero.
-static func guard_at(s: Dictionary, i, ranged := false) -> float:
+static func guard_at(s: Dictionary, i) -> float:
 	if i == null:
 		return 1.0
 	var g: float = 1.0
@@ -40,7 +40,7 @@ static func guard_at(s: Dictionary, i, ranged := false) -> float:
 			continue
 		var m = Fx.of(s, f.card.name).get("mantlet")
 		if m and RealmMap.gap(Lane.pad_at(s, i), Lane.pad_at(s, j), Num.N.laneWidth) <= Num.N.monReach:
-			g = minf(g, 1.0 - m * (Num.N.mantletRanged if ranged else 1.0) * minf(1.6, Fx.f_mult(s, f)))
+			g = minf(g, 1.0 - m * minf(1.6, Fx.f_mult(s, f)))
 	g *= HeroFights.shelter(s, int(i)) * Landless.mortar(s, int(i))
 	return maxf(0.2, g)
 

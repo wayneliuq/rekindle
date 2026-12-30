@@ -78,12 +78,12 @@ func fills() -> void:
 	ok("every card fills to 40 of one element, with turrets %s" % [off], off.is_empty())
 	var few := {}
 	for n in Cards.STARTER_DECK: few[n] = few.get(n, 0) + 1
-	few["Spray Tower"] -= 1
-	ok("the first cards fill to 40 too", Combos.fill(["Spray Tower"], few).deck.size() == 40)
+	few["Water Cannon"] -= 1
+	ok("the first cards fill to 40 too", Combos.fill(["Water Cannon"], few).deck.size() == 40)
 	few = { "Firebolt": 1 }
 	ok("too few cards stop short", Combos.fill(["Firebolt"], few).deck.size() == 2)
 	ok("combos: what Burns goes with what likes burning enemies", Combos.pair("Brazier Tower", "Pyre Engine") > 0)
-	ok("and what Chills with what likes frozen ones", Combos.pair("Rime Sprayer", "Frost Lance") > 0)
+	ok("and what Chills with what likes frozen ones", Combos.pair("Snow Mortar", "Frost Lance") > 0)
 	var lonely: int = Cards.CARDS.filter(func(x):
 		return not x.get("token") and x.element != "Neutral" and Combos.partners(x.name, all.keys()).is_empty()).size()
 	print("     %d cards of an element have no partner" % lonely)
@@ -178,7 +178,7 @@ func page() -> void:
 	p.search = "BURN"
 	p.grid = true
 	p.again()
-	ok("search reads the cards' words", p.seen.has("Firebolt") and not p.seen.has("Spray Tower"))
+	ok("search reads the cards' words", p.seen.has("Firebolt") and not p.seen.has("Water Cannon"))
 	p._done_searching()
 	for s in DeckPage.SORTS:
 		p.sort = s

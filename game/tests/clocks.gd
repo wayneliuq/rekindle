@@ -315,10 +315,10 @@ func which_stays() -> void:
 	CardPlay.play(s, 0, 0.0)
 	ok("the same card makes it a level higher", s.slots[0].lvl == 4.0 and s.slots[0].equips.size() == 1)
 	s.discard = []
-	s.hand = [Fx.inst(s, "Spray Tower")]
+	s.hand = [Fx.inst(s, "Water Cannon")]
 	CardPlay.play(s, 0, 0.0)
 	ok("another takes its place at level 1 and keeps its equips",
-		s.slots[0].card.name == "Spray Tower" and s.slots[0].lvl == 1.0 and s.slots[0].equips.size() == 1)
+		s.slots[0].card.name == "Water Cannon" and s.slots[0].lvl == 1.0 and s.slots[0].equips.size() == 1)
 	ok("  the old card is used, not lost", s.discard.map(func(c): return c.name).has("Archer Loft"))
 
 

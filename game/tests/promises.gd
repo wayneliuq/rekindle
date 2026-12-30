@@ -1,7 +1,7 @@
 extends "res://tests/kit.gd"
 ## What the texts of deeds, relics, heroes and cards promise is what the rules do, and what the data names, the rules know.
 
-const RELIC_FOR := { "chain": ["Moat", "Ebb", "Tide Bell"], "locket": ["Fire Trench", "Steam Vent", "Ember Coil", "Burn Line"] }
+const RELIC_FOR := { "chain": ["Moat", "Spring Tide", "Tide Bell"], "locket": ["Fire Trench", "Steam Vent", "Ember Coil", "Burn Line"] }
 
 
 func go() -> void:
@@ -110,7 +110,7 @@ func later() -> void:
 
 ## Relics and Tempers are offered only where they do something.
 func useful() -> void:
-	var s := bench({ "deck": ["Drowning Pull", "Tidewash", "Undercurrent", "Pyre Engine", "Archer Loft"] })
+	var s := bench({ "deck": ["Drowning Pull", "Rising Tide", "Pyre Engine", "Archer Loft"] })
 	ok("no Undertow Chain for cards that need Drag and don't give any", not Spoils.works(s, "chain"))
 	ok("no Ember Locket for cards that need Burn", not Spoils.works(s, "locket"))
 	for relic in RELIC_FOR:
@@ -263,7 +263,7 @@ func changes() -> void:
 	var forms := []
 	for name in Evo.FORMS:
 		for form in Evo.FORMS[name]:
-			var now := [Num.N.undertowPer]
+			var now := [Num.N.undertowPer, Cards.FX[name].get("evoEvery", 1.0)]
 			if form.get("set", {}).has("quarry"): now.append(Hurt.lives(form.set.quarry * Num.N.fortPow))
 			if form.get("set", {}).has("wall"): now.append(Hurt.lives(form.set.wall * Num.N.wallLives * Num.N.fortPow))
 			if form.get("set", {}).has("regen"): now.append(1.0 / (form.set.regen * Traps.REGEN_LIVES))

@@ -85,7 +85,8 @@
    "fused",
    "Fused"
   ],
-  "about": "two cards"
+  "about": "two cards",
+  "system": true
  },
  {
   "word": "Trap",

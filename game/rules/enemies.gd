@@ -236,7 +236,7 @@ static func _shoots(s: Dictionary, road: Dictionary, e: Dictionary, at: Dictiona
 		var t: Dictionary = s.slots[pad]
 		e.lock = pad
 		e.lockUid = t.uid
-		Hurt.hurt_turret(s, t, Frost.might(s, e) * Num.N.towerAtk * Num.N.rangedAtk * dt * Traps.guard_at(s, pad, true))
+		Hurt.hurt_turret(s, t, Frost.might(s, e) * Num.N.towerAtk * Num.N.rangedAtk * dt * Traps.guard_at(s, pad))
 		strike(s, e, dt, t)
 		_show_shot(s, e, at, road.pads[pad])
 		if t.hp <= 0.0: Board.fall_pad(s, pad)

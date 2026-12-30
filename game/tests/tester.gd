@@ -71,12 +71,12 @@ func go() -> void:
 	await push("Next boss")
 	ok("to the boss", Waves.boss_next(play.s) and Waves.big_in(play.s) == 0.0)
 	Tester.jump(play.s, 20.0)
-	var trap := Board.mk_fort(play.s, Fx.inst(play.s, "Tripwire"), false)
-	trap.armAt = Flow.now(play.s) + 2.0
+	var plant := Board.mk_tower(play.s, Fx.inst(play.s, "Oak Seed"), 1.0)
+	plant.sowAt = Flow.now(play.s) + 2.0
 	Pads.add(play.s, 0.0, "plain")
-	play.s.back[0] = trap
+	play.s.slots[0] = plant
 	await push("−10")
-	ok("ten down, and a Trap still needs as long", play.s.danger == 10.0 and absf(Board.arms_in(play.s, trap) - 2.0) < 0.1)
+	ok("ten down, and a Seed still needs as long", play.s.danger == 10.0 and absf(plant.sowAt - Flow.now(play.s) - 2.0) < 0.1)
 	for i in 12: await push("−10")
 	ok("never below 1", play.s.danger == 1.0)
 	Board.clear_fort(play.s, 0.0)

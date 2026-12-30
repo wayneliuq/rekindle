@@ -70,7 +70,8 @@ func old_saves() -> void:
 		var text := FileAccess.get_file_as_string(f)
 		if f.contains("dynasty"):
 			var d := Dynasty.load_dynasty(text)
-			ok(f.get_file() + ": only cards of now", J.keys(d.meta.owned).all(func(n): return Moved.now(n) == n) and not Meta.deck_problems(d.meta, d.meta.deck))
+			ok(f.get_file() + ": only cards of now", J.keys(d.meta.owned).all(func(n): return Moved.now(n) == n) and not Meta.deck_problems(d.meta,
+				d.meta.deck))
 			continue
 		var s = SiegeSave.read(text)
 		if not ok(f.get_file() + " loads", s != null): continue

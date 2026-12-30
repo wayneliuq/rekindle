@@ -32,6 +32,15 @@ A common card must pass 1, 4, 5 and 8. An epic card must pass all ten.
 
 Then ask whether another card already does its job. Other numbers on the same rule are not a new card. ✔ `design.gd: twins` Neither is a card that only matters against one kind of enemy.
 
+**A card that isn't fun goes out, or its rule moves into a better one.** The review of December 2026 took out 98 cards and gave 94 others a new rule. Nobody loses anything by it: copies, ranks, decks and saved sieges go to the card that takes over, listed in `game/rules/moved.gd`. ✔ `moved.gd`
+
+What that review settled for every card:
+
+- **Traps work the moment they are built**, and they and Monuments stay for the whole siege.
+- **A bonus that builds up has no limit** where no endless loop comes of it, and the text says "No limit".
+- **Once every 20 seconds, not once per siege**, for what would loop. "One use per siege" is for effects that last until its end.
+- **A turret has a trick of its own**, not only its damage: a big shot now and then, a bonus from what stands or happens around it, a discount.
+
 A new card comes with:
 
 - **Its row** in `game/data/cards.json` and in `game/rules/cards.gd`, with ranks 2 and 3. ✔ `words.gd: ranks`
@@ -70,7 +79,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **One that runs at you can be tripped.** Stop a boss while it dashes or charges, and it lies on its back for 4 seconds. ✔ `bosses.gd`
 - **What it does to a turret shows on that turret**, as every status does (see Motion).
 - **What it takes is destroyed.** The cards of a turret go to the discard pile. Giving things back is the gimmick of a single boss, like Barnacus, who bursts, or the Brood, who drops the card it stole.
-- **It never takes** the last turret, a Seed, an epic card that still stands firm, or a turret with a Root Anchor (`Bosses.prey`). ✔ `bosses.gd`
+- **It never takes** the last turret, a Seed or an epic card that still stands firm (`Bosses.prey`). ✔ `bosses.gd`
 - **A realm boss has three health bars, one for each act.** All three acts happen in one walk. Emptying a bar starts the next act at once, and no hit goes past the end of a bar. Powers add up: act 2 has those of acts 1 and 2, act 3 has all three. ✔ `bosses.gd`
 - **One pace for all**: 3 turns for the whole road, 4 for a realm boss ("turns" in `Lane.BOSSES`). Only a boss that is known for it takes more or less, like The Drift with 6, Barnacus with 5, and Sirocco or the Gleaners with 2.
 - **A fall of its own and a trophy**: a Relic that puts the boss's power on the player's side. A mini-boss's trophy is the first of three spoils, a realm boss's is simply given. ✔ `bosses.gd` ✔ `pictures.gd`
@@ -92,7 +101,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 ## Words and screens
 
-- Name the thing and never say "it". A Trap is active or inactive. No line that says nothing changed. ✔ `words.gd: say`
+- Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
 
@@ -101,7 +110,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 The realm is one idea about how to play, like Coldharrow's "save up, then spend". It has:
 
 - An entry in every list that has one per realm, a map, a hall, music, names for castles, the 4 basic enemies, one enemy met only there, 5 bosses, and a hero who joins there. ✔ `design.gd: realms` ✔ `pictures.gd: pieces`
-- A pack of about 40 cards, about 1 in 10 of them epic. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
+- A pack of 25 to 40 cards, about 1 in 10 of them epic. Rather 25 that each pass the rules above than 40 that repeat each other. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
 - One of the three Affinities: Water, Fire or Earth. A fourth is too many.
 - 10 free packs for the first win over its boss.
 - A look of its own, with quiet ground, so that the road, the pads and the enemies stand out. Grim, not cute, and no gore.
@@ -133,8 +142,4 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 ## Not settled yet
 
-Whoever settles one of these moves it up into its section, with its check.
-
-| What | Where it stands |
-| --- | --- |
-| The other cards | Proposed: 271 cards become 173. The lists of exceptions in `game/tests/design.gd` name many of them. |
+Whoever settles something listed here moves it up into its section, with its check. At the moment nothing is open.

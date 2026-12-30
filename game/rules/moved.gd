@@ -92,7 +92,8 @@ static func _deck(m: Dictionary, l: Variant) -> Array:
 	var cards := []
 	for n in _list(was):
 		if not n is String or not Cards.CARD.has(n) or cards.count(n) < J.nn(m.owned.get(n), 0.0): cards.append(n)
-	if not was.size() in [30, int(Meta.DECK_SIZE)] or cards.size() == was.size() or cards.any(func(n): return not n is String or not Cards.CARD.has(n)): return cards
+	if not was.size() in [30,
+		int(Meta.DECK_SIZE)] or cards.size() == was.size() or cards.any(func(n): return not n is String or not Cards.CARD.has(n)): return cards
 	var free := {}
 	for c in Meta.pool(m):
 		var n: float = Meta.owned(m, c.name) - cards.count(c.name)

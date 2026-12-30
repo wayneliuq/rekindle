@@ -151,7 +151,9 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 		out.append(["\\+#% damage, or .*", (fx.mult - 1.0) * 100.0, "+#%% damage with your Stoke %s× now." % J.s(stoke), adds.dmg * 100.0])
 	elif fx.get("mult"): out.append(["\\+#% damage(?! to)", (fx.mult - 1.0) * 100.0, "+#% damage", adds.dmg * 100.0])
 	if fx.get("rate") == 2.0: out.append(["twice as", 0.0, "#× as", 1.0 + adds.rate])
-	elif fx.get("rate"): out.append(["#% faster", (fx.rate - 1.0) * 100.0, "#% faster", adds.rate * 100.0])
+	for k in ["latelyRate", "perNear"]: if fx.get(k): out.append(["#% faster", fx[k] * 100.0, "#% faster", fx[k] * x * 100.0])
+	for k in ["rateGrow", "perOtherEquip", "perLost"]: if fx.get(k): out.append(["#% more", fx[k] * 100.0, "#% more", fx[k] * x * 100.0])
+	if fx.get("rate", 2.0) != 2.0: out.append(["#% faster", (fx.rate - 1.0) * 100.0, "#% faster", adds.rate * 100.0])
 	return out
 
 

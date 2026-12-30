@@ -84,7 +84,7 @@ func form(base: String, which: int) -> void:
 
 ## A Seed evolves as the turret it grew into, and another Seed levels that turret.
 func seeds() -> void:
-	for seed_name in ["Bramble Seed", "Thistle Seed", "Oak Seed"]:
+	for seed_name in ["Thistle Seed", "Oak Seed"]:
 		var s := bare()
 		var pad := put(s, seed_name)
 		s.wave += 9.0
@@ -118,6 +118,6 @@ func walls() -> void:
 
 func past_four() -> void:
 	var s := bare()
-	var pad := put(s, "Spray Tower")
-	for i in 8: give(s, "Spray Tower", pad)
+	var pad := put(s, "Water Cannon")
+	for i in 8: give(s, "Water Cannon", pad)
 	ok("levels go on past 4", at(s, pad).lvl == 9.0)

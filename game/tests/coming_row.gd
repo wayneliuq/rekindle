@@ -52,10 +52,10 @@ func many() -> void:
 ## Builds a battle with something of every kind.
 func full() -> void:
 	open_pads(s)
-	for n in ["Donkey Engine", "Winding Engine", "Signal Pyre", "Windmill Battery", "The Elder Grove", "The Undying Forge", "Oak Seed", "Tide Bell"]:
+	for n in ["Donkey Engine", "Winding Engine", "Mana Well", "Windmill Battery", "The Elder Grove", "The Undying Forge", "Oak Seed", "Tide Bell"]:
 		if not ok("%s stands" % n, put(s, n) >= 0): return
 	s.hand = [Fx.inst(s, "Breakwater"), Fx.inst(s, "Counterweight")]
-	s.lasting = [{ "name": "Squall", "from": 1.0, "until": 3.0, "uid": 1.0, "pow": 1.0 }]
+	s.lasting = [{ "name": "Spring Tide", "from": 1.0, "until": 3.0, "uid": 1.0, "pow": 1.0 }]
 	s.sp.heirs = ["bellrope", "conch"]
 	s.eff.drawEvery = 3.0
 	s.eff.echoHalf = 0.5

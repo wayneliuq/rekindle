@@ -129,10 +129,10 @@ func hall() -> void:
 func lifts() -> void:
 	var was: Dictionary = play.s
 	var s := siege()
-	var a := put(s, "Spray Tower")
+	var a := put(s, "Water Cannon")
 	var b := put(s, "Archer Loft")
 	play.field.s = s
-	play.field.aim = { "name": "Spray Tower", "pad": -1, "site": -1, "at": Vector2.ZERO }
+	play.field.aim = { "name": "Water Cannon", "pad": -1, "site": -1, "at": Vector2.ZERO }
 	ok("a dragged card lights the turret it levels up, and no other", play.field.pads.ups() == [a] and play.field.pads.dim(b) != Color.WHITE)
 	s.slots[a].lvl = 12.0
 	ok("there is no highest level", play.field.pads.ups() == [a])
@@ -148,9 +148,9 @@ func evolves() -> void:
 	s.sp.picks.clear()  # a spoil would be asked about after the form
 	play.s = s
 	play.field.s = s
-	var pad := put(s, "Spray Tower")
-	give(s, "Spray Tower", pad)
-	s.hand = [Fx.inst(s, "Spray Tower")]
+	var pad := put(s, "Water Cannon")
+	give(s, "Water Cannon", pad)
+	s.hand = [Fx.inst(s, "Water Cannon")]
 	s.mana = 20.0
 	play.sheet.close()
 	play.drag.uid = s.hand[0].uid
@@ -175,7 +175,7 @@ func evolves() -> void:
 	var piles: Array = play.sheet.find_children("*", "HFlowContainer", true, false)[0].get_children()
 	var names := piles.map(func(x): return x.get_child(0).data.name)
 	ok("its page shows the cards on it %s" % [names],
-		names == ["Spray Tower", "Tide Lens"])
+		names == ["Water Cannon", "Tide Lens"])
 	await tap(piles[1])
 	ok("  a tap opens the card over the page", play.tip.visible and play.sheet.visible)
 	play.tip.close()
@@ -363,7 +363,7 @@ func swipe() -> void:
 	play.skip_lessons()
 	play.castle.close()
 	await wait(10)
-	var among := ["Archer Loft", "Moat", "Ebb"]
+	var among := ["Archer Loft", "Moat", "Undertow"]
 	play._show_card("Archer Loft", -1.0, among)
 	var fan: CardFan = play.sheet._fan
 	for step in [["left", -330, 1], ["left", -330, 2], ["left at the last", -330, 2], ["right", 330, 1], ["too short", -60, 1], ["right", 330, 0]]:
@@ -375,7 +375,7 @@ func swipe() -> void:
 	await tap(beside, 30)
 	ok("a tap on the card beside brings it to the front", play.sheet.visible and fan.shown == 1)
 	play.sheet.close()
-	play._show_card("Moat", -1.0, ["Archer Loft", "Moat", "Moat", "Ebb"])
+	play._show_card("Moat", -1.0, ["Archer Loft", "Moat", "Moat", "Undertow"])
 	await slide(-330)
 	ok("a list with a card twice slides on", play.sheet._fan.shown == 2 and play.sheet._fan.many == 3)
 	play.sheet.close()
@@ -599,7 +599,7 @@ func at_the_wall() -> void:
 	s = siege()
 	field.start(s)
 	s.padIds[0] = 16.0  # the building place on the road nearest to the wall
-	var pad := put(s, "Ballista")
+	var pad := put(s, "Trebuchet")
 	foe = crowd(s, [{ "y": 30.0, "x": 0.5, "path": 0.0, "armoured": true }])[0]  # one that stops to strike
 	for i in 100:
 		s.slots[pad].hp = s.slots[pad].max
@@ -670,7 +670,7 @@ func card_moves() -> void:
 	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
 	land.call()
 	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
-	m._send(-7.0, "Ballista", "hand", "foe:9", 0.0, 1)
+	m._send(-7.0, "Trebuchet", "hand", "foe:9", 0.0, 1)
 	m._count()
 	ok("a card a boss snatches flies to the boss, and no counter waits for it",
 		m._air.size() == 1 and play.hud.coming.values().all(func(n): return n == 0))

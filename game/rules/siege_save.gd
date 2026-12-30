@@ -53,7 +53,7 @@ const BY := " · "
 
 
 static func _result(s: Dictionary, c: Dictionary) -> void:
-	var two: Array = c.name.left(c.name.find(BY)).split(" + ")
+	var two: Array = Array(c.name.left(c.name.find(BY)).split(" + ")).map(Moved.now)
 	var total := 0.0
 	for n in two: total += J.num(Cards.ranked_cost(n, Fx.rank_in(s, n))) if not Fx.costs_x(n) else 0.0
 	var el = J.find(two.map(Cards.element_of), func(x): return x != "Neutral")

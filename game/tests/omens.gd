@@ -146,7 +146,7 @@ func helping() -> void:
 func chairs() -> void:
 	var s := under("chairs")
 	cast(s, "Archer Loft", 0.0)
-	cast(s, "Spray Tower", 1.0)
+	cast(s, "Water Cannon", 1.0)
 	cast(s, "Archer Loft", 0.0)
 	cast(s, "Tide Lens", 0.0)
 	s.slots[0].hp -= 5.0
@@ -172,12 +172,11 @@ func chairs() -> void:
 	call_(s)
 	ok("Musical Chairs: the marked ones swap with the next wave", is_same(s.slots[1], a) and is_same(s.slots[0], b))
 	ok("Musical Chairs: and rest a while", a.restUntil == s.t + Omens.BREATH and b.restUntil == a.restUntil)
-	# one with a Root Anchor stays, so does a Seed
-	var anchor = Cards.CARDS.filter(func(c): return J.g(Cards.FX.get(c.name), "anchor"))[0].name
-	cast(s, anchor, 1.0)
+	# with one left nothing moves, and a Seed stays where it is
+	Board.clear_tower(s, 1)
 	call_(s, int(Omens.CHAIRS_EVERY) - 1)
-	ok("Musical Chairs: Root Anchor holds its turret, and with one left nothing moves", Omens.marked(s).is_empty())
-	cast(s, "Bramble Seed", 2.0)
+	ok("Musical Chairs: with one turret left nothing moves", Omens.marked(s).is_empty())
+	cast(s, "Thistle Seed", 2.0)
 	ok("Musical Chairs: a Seed isn't asked to move", s.slots[2].get("sowAt") != null and Omens.marked(s).is_empty())
 	cast(s, "Archer Loft", 3.0)
 	two = Omens.marked(s)
@@ -191,7 +190,7 @@ func chairs() -> void:
 	ok("Musical Chairs: a Trap stays where it is", J.g(J.at(s.back, trap), "card").name == "Spike Pit")
 	s = under("chairs")
 	cast(s, "Archer Loft", 0.0)
-	cast(s, "Spray Tower", 1.0)
+	cast(s, "Water Cannon", 1.0)
 	s.hero.job = 0
 	s.hero.lvlOf = 1
 	Omens.swap(s, 0, 1)
@@ -264,7 +263,7 @@ func giants() -> void:
 func toy() -> void:
 	var s := under("toy")
 	cast(s, "Archer Loft", 0.0)
-	cast(s, "Spray Tower", 1.0)
+	cast(s, "Water Cannon", 1.0)
 	ok("New Toy: the last one built", Omens.toy(s) == 1)
 	var now := Turrets.tower_dps(s, 1)
 	cast(s, "Water Cannon", 2.0)
@@ -391,7 +390,7 @@ func variety() -> void:
 	s.mana = 5.0
 	s.hand = [Fx.inst(s, "Archer Loft")]
 	CardPlay.play(s, 0.0, 0.0)
-	ok("Variety Show: the same type costs more", of.call("Spray Tower") == Cards.CARD["Spray Tower"].cost + Omens.SAME)
+	ok("Variety Show: the same type costs more", of.call("Water Cannon") == Cards.CARD["Water Cannon"].cost + Omens.SAME)
 	ok("Variety Show: another costs 1 less, never under 1", of.call("Spike Pit") == maxf(1.0, pit - 1.0))
 	cast(s, "Tide Lens", 0.0)
 	ok("Variety Show: it goes by the last card", of.call("Archer Loft") == maxf(1.0, loft - 1.0))
@@ -424,16 +423,16 @@ func variety() -> void:
 func twins() -> void:
 	var s := under("twins")
 	var plain_ := under()
-	var spot := Omens.twin_spot(s, "Archer Loft", 0)
-	cast(s, "Archer Loft", 0.0)
-	cast(plain_, "Archer Loft", 0.0)
+	var spot := Omens.twin_spot(s, "Trebuchet", 0)
+	cast(s, "Trebuchet", 0.0)
+	cast(plain_, "Trebuchet", 0.0)
 	var t: Dictionary = s.slots[0]
 	var u: Dictionary = s.slots[spot]
 	ok("Two for One: the twin stands where the drag showed it",
-		spot > 0 and u.card.name == "Archer Loft" and s.slots.filter(func(x): return x != null).size() == 2)
+		spot > 0 and u.card.name == "Trebuchet" and s.slots.filter(func(x): return x != null).size() == 2)
 	ok("Two for One: both have half the health", absf(t.max - plain_.slots[0].max * 0.5) <= 1.0 and u.max == t.max and u.hp == u.max)
 	ok("Two for One: and their share of the damage", is_equal_approx(Turrets.tower_dps(s, 0), Turrets.tower_dps(plain_, 0) * Omens.SHARED))
-	cast(s, "Archer Loft", spot)
+	cast(s, "Trebuchet", spot)
 	ok("Two for One: a card on either levels up both",
 		t.lvl == 2.0 and u.lvl == 2.0 and u.hp == u.max and s.slots.filter(func(x): return x != null).size() == 2)
 	cast(s, "Tide Lens", 0.0)
@@ -441,7 +440,7 @@ func twins() -> void:
 	var n: float = s.discard.size()
 	Board.fall_pad(s, spot)
 	ok("Two for One: the twin is no card (%d)" % (s.discard.size() - n), s.discard.size() == n)
-	cast(s, "Archer Loft", 0.0)
+	cast(s, "Trebuchet", 0.0)
 	ok("Two for One: alone it still levels up, and brings no new twin", t.lvl == 3.0 and s.slots.filter(func(x): return x != null).size() == 1)
 	n = s.discard.size()
 	Board.fall_pad(s, 0.0)
@@ -525,7 +524,7 @@ func smith() -> void:
 	ok("Clumsy Smith: a Stoked one too", Piles.cost_of(s, Fx.inst(s, "Tide Lens")) == 0.0)
 	s.stoke = 0.0
 	ok("Clumsy Smith: not without something to put it on", not cast(s, "Tide Lens", 0.0, 0.0) and s.hand[-1].name == "Tide Lens")
-	for i in 3: cast(s, ["Archer Loft", "Spray Tower", "Water Cannon"][i], float(i))
+	for i in 3: cast(s, ["Archer Loft", "Lock Keeper", "Water Cannon"][i], float(i))
 	var trap := room(s, true)
 	cast(s, "Spike Pit", trap)
 	ok("Clumsy Smith: the drag promises no number", Show.drop_preview(s, 0.0, "Tide Lens") == null)

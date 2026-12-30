@@ -160,6 +160,10 @@ static func _worn(s: Dictionary, out: Array, equips: Array, pad: int) -> void:
 			var winds: float = fx.windS - (s.t - s.roundAt)
 			if winds > 0.0: _add(out, id, SECONDS, of, "", winds, fx.windS, { "pads": [pad], "ends": true })
 			else: _round(s, out, id, of, "Fires %s× as fast" % J.s(fx.windX), 1.0, 1.0, { "pads": [pad] })
+		if fx.get("valve"):
+			var fast: float = fx.valveS - (s.t - s.spentAt)
+			if fast > 0.0: _add(out, id, SECONDS, of, "", fast, fx.valveS, { "pads": [pad], "ends": true })
+			else: _wait(out, "wait:" + q.name, of, "Fires %s× as fast" % J.s(1.0 + fx.valve), "soak", { "pads": [pad] })
 		if fx.get("standS"):
 			var left: float = q.get("standAt", 0.0) - s.t
 			if left > 0.0: _add(out, id, SECONDS, of, "Ready", left, fx.standS, { "pads": [pad] })
@@ -283,6 +287,8 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	for l in s.lasting:
 		if Fx.of(s, l.name).get("field", {}).get("midIce"): _add(out, "ice:" + l.name, SECONDS, { "card": l.name }, "Freeze", s.midIce - s.t,
 			Fx.of(s, l.name).field.midIce, { "still": "" if s.midIce > s.t else "road" })
+		if Fx.of(s, l.name).get("field", {}).get("relay"): _wait(out, "relay", { "card": l.name }, "Cast again", "spell",
+			{ "used": true } if s.firstSpellW == s.wave else {})
 		if l.until >= Num.N.forever: continue
 		_add(out, "lasts:" + l.name, SECONDS, { "card": l.name }, "", Flow.secs_to(s, l.until), Flow.secs(maxf(1.0, l.until - l.from)), { "ends": true })
 	for f in s.fires:
@@ -295,6 +301,7 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	if s.sp.rallyUntil > s.t: _add(out, "rally", SECONDS, { "flask": "wine" }, "", s.sp.rallyUntil - s.t, 15.0, { "ends": true })
 	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name }, "Lands again",
 		s.later[i].t - s.t, 5.0, { "once": true })
+	if s.fort.get("blast"): _wait(out, "blast", { "card": "Keystone" }, "Blast", "health")
 	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Lands again", "spell")
 	for m in s.matches: _wait(out, "match:" + m.name, { "card": m.name }, "Blast", "range")
 	for c in s.hand:

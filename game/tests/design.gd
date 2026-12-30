@@ -28,8 +28,7 @@ func cards() -> Array:
 
 # ---------- never a dead card ----------
 ## Played alone, at a bad moment, these do nothing within 20 seconds.
-const DEAD: Array[String] = ["Mantlet", "Sluice Order", "Water Fusion", "Rekindle", "Smelt", "Seed Drill", "Rot Down", "Root and Branch", "Graftwork",
-	"Compost", "Linchpin", "Cold Weld", "Company Store", "False Floor"]
+const DEAD: Array[String] = ["Water Fusion", "Rekindle", "Smelt", "Seed Drill", "Graftwork", "Linchpin", "Company Store"]
 
 
 func alone() -> void:
@@ -70,10 +69,7 @@ func _after(card: String) -> Array:
 
 # ---------- no card twice ----------
 ## Cards of one type whose rules differ only in their numbers.
-const TWINS: Array[String] = ["Trebuchet, Siege Mortar", "Rain of Arrows, Murmuration", "War Horn, Overwind", "Reinforced Mount, Tuning Fork, Jewelled Bearing",
-	"Firebolt, Fever Dose", "Slow Match, Long Fuse", "Powder Pouch, Loose Screw, Dressed Stone", "Blasting Charge, Steeplefall, Falling Masonry",
-	"Bronze Clapper, Drumstick", "Livery Coat, Buttressed Base", "Fresh Mortar, Safe Nest",
-	"Knife in the Dark, Killing Stoop"]
+const TWINS: Array[String] = []
 
 
 func twins() -> void:

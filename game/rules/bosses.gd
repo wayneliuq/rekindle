@@ -158,7 +158,7 @@ static func trips(s: Dictionary, e: Dictionary) -> void:
 # ---------------- whom they strike ----------------
 
 
-## Turrets a boss may take: no Seed, no epic that still stands firm, none with a Root Anchor, and never the last one. Gives [turret, pad].
+## Turrets a boss may take: no Seed, no epic that still stands firm, and never the last one. Gives [turret, pad].
 static func prey(s: Dictionary) -> Array:
 	var all := Lane.turrets(s)
 	if all.size() < 2: return []

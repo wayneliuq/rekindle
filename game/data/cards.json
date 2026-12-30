@@ -441,7 +441,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Burst: every 4s, every enemy in range takes {1,375} damage. Each enemy it kills adds 1% damage. No limit.",
+  "text": "Burst: every 4s, every enemy in range takes {1,375} damage. Each kill adds 1% damage. No limit.",
   "lore": "Covered with sailcloth from the fleet that came home. Nobody wanted those sails back up.",
   "ranks": [
    "+50% damage.",
@@ -732,7 +732,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Every enemy takes {40} damage for each Burn stack on it. Then every enemy gets Burn 2.",
+  "text": "Every enemy takes {40} damage for each of its Burn stacks. Then every enemy gets Burn 2.",
   "lore": "The sun temples once held a festival on the hottest day of the year. Now every day is the festival.",
   "ranks": [
    "+50% damage.",
@@ -789,7 +789,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Choose a turret. All equips of your other turrets move to it. Draw 1.",
+  "text": "Choose a turret. All equips of your other turrets move there. Draw 1.",
   "lore": "Left at Vulkrave's gate in 982 with no tinker beside it. The tools were still warm.",
   "ranks": [
    "Draw 2.",
@@ -1252,7 +1252,7 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Look at the top 3 cards of your deck and choose one. It costs 1 less. The rest go to the bottom of your deck.",
+  "text": "Look at the top 3 cards of your deck and choose one. That card costs 1 less. The rest go to the bottom of your deck.",
   "lore": "She still dives. There are no buyers left, but the pearls are easier to find than bread.",
   "ranks": [
    "Look at the top 5 cards.",
@@ -1435,7 +1435,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Raise a hedge across the path. The hedge blocks enemies and gives them Thorns 2 until they break it.",
+  "text": "Raise a hedge across the path. The hedge blocks enemies and gives them Thorns 2 until the hedge breaks.",
   "lore": "You cut the stem most of the way through and lay it down. It lives. That is the trick.",
   "ranks": [
    "+50% hedge health.",
@@ -1449,7 +1449,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at one of your buildings and take it down. Gain ◆ equal to its cost, also past your maximum. Once every 20s.",
+  "text": "Aim at one of your buildings: that one is taken down. Gain ◆ equal to its cost, also past your maximum. Once every 20s.",
   "lore": "Nothing is wasted on a farm. The men who say so are usually thin.",
   "ranks": [
    "Costs 0.",
@@ -1776,7 +1776,7 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "60 dmg × 0.8/s = 48 DPS",
-  "text": "Aims at frozen enemies first. Deals double damage to a frozen enemy and hits everyone stuck behind it.",
+  "text": "Aims at frozen enemies first. Deals double damage to a frozen enemy and hits everyone stuck behind that one.",
   "lore": "The first shot makes the target. The second one breaks it.",
   "ranks": [
    "+1 range.",
@@ -1850,7 +1850,7 @@
   "type": "Equip",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Hits inflict Chill 1. Shots at a frozen enemy also hit everyone stuck behind it.",
+  "text": "Hits inflict Chill 1. Shots at a frozen enemy also hit everyone stuck behind that one.",
   "lore": "Ground from the oldest ice in the Fells. Look through it and you see the queue.",
   "ranks": [
    "Chill 2.",
@@ -2227,7 +2227,7 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "When this turret would be destroyed, it stands at full health again. Once every 30s.",
+  "text": "When this turret would be destroyed, the turret stands at full health again. Once every 30s.",
   "lore": "Mended so often that the coat is mostly thread. So is Pell.",
   "ranks": [
    "Once every 20s.",
@@ -2332,7 +2332,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Up to 3 enemies at a time stop to attack this turret. It takes 60% less damage.",
+  "text": "Up to 3 enemies at a time stop to attack this turret. The turret takes 60% less damage.",
   "lore": "Ugly, said the architect. Still here, said Marl.",
   "ranks": [
    "Up to 5 enemies.",
@@ -2347,7 +2347,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {180} damage. The block stays on the road and holds enemies until they break it.",
+  "text": "Aim. Every enemy in range takes {180} damage. The block stays on the road and holds enemies until the block breaks.",
   "lore": "A wall is only a thrown stone that hasn't been asked yet.",
   "ranks": [
    "+40% damage.",
@@ -2482,7 +2482,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at an enemy: it gets Burn 1. Then every status on it doubles and spreads to the enemies around.",
+  "text": "Aim at an enemy: Burn 1. Then every status on that enemy doubles and spreads to the enemies around.",
   "lore": "One drop brings a fever down. Nobody asked Linnet about two.",
   "ranks": [
    "Burn 3.",
@@ -2512,7 +2512,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "The first hit on each enemy deals 3× damage and pulls it back 15% of the path. Fits turrets and Burst Traps.",
+  "text": "The first hit on each enemy deals 3× damage and pulls that enemy back 15% of the path. Fits turrets and Burst Traps.",
   "lore": "Shed in spring. Wren keeps them in a tea tin.",
   "ranks": [
    "4× damage.",
@@ -2527,7 +2527,7 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "When this turret or Trap kills an enemy, it attacks again at once. Fits turrets and Burst Traps.",
+  "text": "When this turret or Trap kills an enemy, another attack follows at once. Fits turrets and Burst Traps.",
   "lore": "Light enough to fly. Not light enough to stop.",
   "ranks": [
    "+20% damage.",
