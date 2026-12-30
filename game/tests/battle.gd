@@ -19,6 +19,7 @@ func go() -> void:
 	hero_rests()
 	hero_throws()
 	foes_turn()
+	await winding()
 	at_the_wall()
 	picks_hero()
 	await card_moves()
@@ -639,6 +640,33 @@ func foes_turn() -> void:
 	var m: Dictionary = field.foes.seen[foe.id]
 	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field.angle(field.hero.place() - m.at))) < 0.3)
 	field.start(led("tallow"))
+
+
+## What a boss gets ready for is drawn, each on its own layer: drawing on another one is an error.
+func winding() -> void:
+	var was: Dictionary = play.s
+	var paused: bool = play.paused
+	play.paused = true
+	var seen := []
+	for realm in Cards.REALMS.size():
+		var s := siege({ "realm": float(realm) })
+		put(s, "Water Cannon")
+		play.s = s
+		play.field.start(s)
+		for b in Lane.BOSSES[realm].values().filter(func(x): return Bosses.turns(x.name)):
+			var e := Waves._big(s, 0, b)
+			e.merge({ "boss": b.name, "id": 9000.0 + seen.size(), "y": 50.0, "spawnAt": s.t, "mark": 0.0, "shore": 40.0, "side": -1.0, "prey": "hero" }, true)
+			s.enemies = [e]
+			for what in Bosses.does(e):
+				e.wind = what
+				e.windTo = s.t + 0.5
+				play.field.tick(0.05, 0.05)
+				await wait(2)
+				if play.field.foes.seen.has(e.id): seen.append(what)
+	ok("every power of a boss is drawn while it winds up (%d)" % seen.size(), seen.size() > 20)
+	play.s = was
+	play.field.start(was)
+	play.paused = paused
 
 
 ## Whatever puts a card into the discard pile or the deck, the card is seen flying there, and is counted once it arrives.

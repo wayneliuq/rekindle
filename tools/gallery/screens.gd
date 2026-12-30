@@ -252,7 +252,7 @@ func omen(id: String) -> void:
 			e.merge({ "id": 6000.0 + i, "y": 30.0 + 9.0 * i, "size": 0.65 if i % 3 else 1.5, "foe": "vae:mob" }, true)
 			s.enemies.append(e)
 	if id == "sneak":
-		var e := Waves._big(s, 20.0, 0, Lane.boss_at(s.realm, 20.0))
+		var e := Waves._big(s, 0, Lane.boss_at(s.realm, 20.0))
 		e.merge({ "id": 7000.0, "y": 50.0, "stroll": Lane.boss_at(s.realm, 20.0).name, "ox": 0.0, "atk": 0.0, "spawnAt": s.t }, true)
 		s.enemies.append(e)
 	if id in ["twins", "smith"]:

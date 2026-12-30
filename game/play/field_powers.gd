@@ -245,10 +245,14 @@ func draw_marks() -> void:
 		var m = _seen(e.id)
 		if m == null: continue
 		if e.has("mends"): _thread(e, m)
-		if e.has("wind"): _winds(e, m, clampf(1.0 - (e.windTo - s.t) / Bosses.power(e).wind, 0.0, 1.0))
+		if e.has("wind"): _winds(e, _wound(e))
 
 
-func _winds(e: Dictionary, m: Dictionary, part: float) -> void:
+## How far a boss is with what it gets ready for, 0 to 1.
+func _wound(e: Dictionary) -> float: return clampf(1.0 - (e.windTo - s.t) / Bosses.power(e).wind, 0.0, 1.0)
+
+
+func _winds(e: Dictionary, part: float) -> void:
 	match e.wind:
 		"dash": _chevrons(e, e.y, maxf(4.0, e.y - Vulkrave.RUSH), part, SAND)
 		"charge": if e.get("mark", -1.0) >= 0.0: _chevrons(e, e.y, Lane.stop_of(s, e.mark), part, FieldBosses.WARN)
@@ -279,7 +283,6 @@ func _winds(e: Dictionary, m: Dictionary, part: float) -> void:
 				f.under.draw_line(p, p + Vector2(e.side * 5.0, 17.0), Color(1, 1, 1, 0.55 * part * sin(u * PI)), 1.6, true)
 		"drill": _shaft(_at(e, maxf(22.0, e.y - Pit.DRILLS)), 0.35 * part)
 		"two": if e.get("mark", -1.0) >= 0.0: _hole(f.pad_art(int(e.mark)), 0.35 + 0.65 * part)
-		"heat", "mask": _rays_at(m.at - Vector2(0, m.tall * 0.7), part, 0.6)
 
 
 ## Arrows along the road, brighter the sooner it runs there.
@@ -325,6 +328,7 @@ func draw() -> void:
 	for e in Lane.alive(s):
 		var m = _seen(e.id)
 		if m == null or not e.get("boss"): continue
+		if e.get("wind") in ["heat", "mask"]: _rays_at(m.at - Vector2(0, m.tall * 0.7), _wound(e), 0.6)
 		if e.has("mirrorTo"): _mirror(e, m)
 		if e.get("sack"): _sack(e, m)
 		if e.has("shellTo"): _shell(e, m)
