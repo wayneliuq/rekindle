@@ -87,6 +87,7 @@ func play(realm: int) -> void:
 			for e in Lane.live(s): Hurt.damage(s, e, e.max * 0.6)
 		if s.danger >= check:
 			check += 10.0
+			s.fx.clear()  # what a card just played shows is no part of a save
 			var text := SiegeSave.write(s)
 			ok("realm %d, Danger %d: every number is a decimal %s" % [realm + 1, s.danger, whole(s)], whole(s).is_empty())
 			var again = SiegeSave.read(text)

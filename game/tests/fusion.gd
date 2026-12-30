@@ -331,6 +331,7 @@ func showpieces() -> void:
 ## Auto play waits with its mana for a fused card that full mana would pay for, instead of spending each point as it comes.
 func saving() -> void:
 	var s := bench({})
+	for i in 2: give(s, "Thistle Spitter", i)  # the first two turrets don't wait
 	s.hand = [Fx.inst(s, "The World Root"), Fx.inst(s, "Thistle Spitter")]
 	s.mana = s.manaMax - 1.0
 	Bot.think(s)
