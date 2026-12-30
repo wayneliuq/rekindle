@@ -31,7 +31,7 @@ func around() -> void:
 	var e := crowd(s, [{ "y": 50.0, "x": 0.5}, { "y": 60.0, "x": 0.5 }, { "y": 64.0, "x": 0.5 }])
 	var aside := [9.0, 9.0]
 	for i in 400:
-		Hurt.apply(s, e[0], "stun", 1.0, -20.0)
+		Hurt.apply(s, e[0], "stun", 1.0, -45.0)  # one that no enemy resists
 		Siege.step(s)
 		for k in 2: if absf(e[k + 1].y - e[0].y) < 1.0: aside[k] = minf(aside[k], absf(e[k + 1].x - e[0].x))
 	ok("an enemy that stands holds up nobody", e[1].y < 45.0 and e[2].y < 45.0 and e[0].y > 45.0)

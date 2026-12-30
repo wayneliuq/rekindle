@@ -260,15 +260,12 @@ func draw(e: Dictionary, m: Dictionary) -> void:
 	if e.get("elite"): tint = Color(1.25, 1.02, 0.7)
 	var ice: bool = m.on.ice
 	if ice: tint = Color(0.62, 0.86, 1.25)
-	var loose: bool = not e.get("stroll") and not e.get("gone") and Lane.loose(s, e)  # nothing holds it any more: it glows red
-	if loose: tint = Color(1.45, 0.62, 0.5)
 	var plain := tint
 	tint = tint * (1.0 + m.flash * FieldEffects.bright(1.0 if Lane.big(e) else 2.4))
 	tint.a = clampf((100.0 - e.y) / 4.0, 0.0, 1.0)
 	m.look = { "piece": piece, "frame": frame, "k": big, "tint": Color(plain, tint.a) }
 	if e.get("elite"): f.oval(f.units, m.at, Vector2(13, 8), Color(Look.GOLD, 0.22))
-	if loose and not deep: f.oval(f.units, m.at, Vector2(12, 7.2) * big, Color(1.0, 0.2, 0.1, 0.5), 0.9)
-	elif m.on.drag: f.oval(f.units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
+	if m.on.drag: f.oval(f.units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
 	var on: Dictionary = m.on
 	var size: float = clampf(tall / 22.0, 1.2, 3.0) if Lane.big(e) else big * 0.6 if e.get("shard") else big
 	if not deep and on.thorns and on.soak and on.stun: mark("mire", m.at, size)  # it stands in the mud
