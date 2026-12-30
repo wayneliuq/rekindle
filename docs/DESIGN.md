@@ -35,7 +35,7 @@ Then ask whether another card already does its job. Other numbers on the same ru
 A new card comes with:
 
 - **Its row** in `game/data/cards.json` and in `game/rules/cards.gd`, with ranks 2 and 3. ✔ `words.gd: ranks`
-- **A text of plain words with their numbers.** At most 4 keywords on a card and 20 in the game. That budget is full, so a new keyword replaces an old one. ✔ `words.gd: keywords`
+- **A text of plain words with their numbers.** At most 4 keywords on a card and 20 in the game. There are 19, so one place is free. After that a new keyword replaces an old one. ✔ `words.gd: keywords`
 - **Two evolved forms**, if it is a building. One rule each, not a bigger number.
 - **Its picture**, on the card and on the map. ✔ `pictures.gd: pieces` A turret that aims turns to its target. ✔ `pictures.gd: turning`
 - **An attack that is seen.** Damage, statuses and death wait until the shot lands. ✔ `battle.gd: landing`
