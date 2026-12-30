@@ -6,7 +6,7 @@ extends Control
 
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }  ## card types join the deck with a lesson
 ## The first that can show, shows.
-const STEPS := ["pad", "place", "begin", "draw", "more", "danger", "merge", "cast", "trap", "next", "monument", "equip", "ranged",
+const STEPS := ["pad", "place", "begin", "draw", "more", "danger", "merge", "cast", "trap", "next", "monument", "equip", "ranged", "red",
 	"affinity", "price", "swap", "shuffle", "menu"]
 const MENU := {  ## what opened -> its tab, the words at the menu button, the words at the tab
 	"realms": ["home", "A new realm is open", "Choose your realm and hero here"],
@@ -158,7 +158,7 @@ func forget() -> void:
 
 ## Shows the moves again, each when it can be made. Nothing the player has is taken away.
 func replay() -> void:
-	for l in ["pad", "begin", "draw", "danger", "merge", "ranged", "affinity", "price0", "price1", "price2", "price3", "swap", "shuffle", "clock"]:
+	for l in ["pad", "begin", "draw", "danger", "merge", "ranged", "red", "affinity", "price0", "price1", "price2", "price3", "swap", "shuffle", "clock"]:
 		_d().tut.erase(l)
 	for t in ["place", "cast", "trap", "next", "monument", "equip"]: _d().tut["try-" + t] = true
 	clear()
@@ -254,12 +254,11 @@ func _view(name_: String) -> Dictionary:
 		"next":
 			if d.tut.get("try-next") and not d.tut.get("try-trap"):
 				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("signs"))
-		"ranged":
-			if not Dynasty.learned(d, "ranged"):
-				for e in s.enemies:
-					if not e.get("ranged") or e.dead or e.spawnAt > s.t or e.y >= 90.0: continue
-					var at: Vector2 = play.field.px(play.field.foes.place_of(e)) - Vector2(0, 40)
-					return _note("Ranged enemies shoot your turrets from a distance", _round(at), 999.0)
+		"ranged": if not Dynasty.learned(d, "ranged"): return _foe("Ranged enemies shoot your turrets from a distance", func(e): return J.t(e.get("ranged")))
+		"red":
+			if not Dynasty.learned(d, "red"):
+				return _foe("After %s seconds, this enemy turns red: no Drag, stun, ice or pull works" % J.s(Num.N.calmS),
+					func(e): return not e.get("boss") and Lane.loose(s, e))
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
 				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Mana.perk_every(s)), play.hud.zone("aff"))
@@ -271,6 +270,18 @@ func _view(name_: String) -> Dictionary:
 			var tab: Control = play.castle.tab_button(to[0])
 			if play.castle.tab == to[0] or tab == null: _menu_done()
 			else: return _hint(to[2], tab.get_global_rect())
+	return {}
+
+
+## Something to know about an enemy on the road, shown on the first one that fits.
+func _foe(words: String, fits: Callable) -> Dictionary:
+	var s := _s()
+	for e in s.enemies:
+		if e.dead or e.spawnAt > s.t or e.y >= 90.0 or not fits.call(e): continue
+		var m = play.field.foes.seen.get(e.id)  # where it is drawn: a fast one is a little behind its place
+		if m == null: continue
+		var at: Vector2 = play.field.px(m.at) - Vector2(0, 40)
+		return _note(words, _round(at), 999.0)
 	return {}
 
 

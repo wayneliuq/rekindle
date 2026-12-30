@@ -159,7 +159,8 @@ static func burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit:
 	var crit: bool = g.critEvery and fmod(f.shots, g.critEvery) == 0.0  # damage() doubles a crit
 	var times: float = 3.0 if f.get("triple") else 1.0  # Last Fuse
 	f.erase("triple")
-	var strikes := func(e: Dictionary, dmg: float) -> void: Hurt.damage(s, e, dmg, gear_vs(s, e, g) * (g.critMult / 2.0 if crit else 1.0) * times, crit)
+	var hard: float = (g.critMult / 2.0 if crit else 1.0) * times
+	var strikes := func(e: Dictionary, dmg: float) -> void: Hurt.damage(s, e, dmg, gear_vs(s, e, g) * Frost.vs(s, e, fx) * hard, crit)
 	# the Trap bonus: against a crowd, or against enemies with the Trap's own sign
 	var sign_ = fx.get("sign")
 	var crowd_x: float = Num.N.trapBonus if sign_ == "crowd" and hit.size() >= Num.N.crowdAt else 1.0

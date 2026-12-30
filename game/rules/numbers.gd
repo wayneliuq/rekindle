@@ -19,8 +19,9 @@ static func boot() -> void:
 		"soakPer": 0.25,
 		"dragPer": 0.25,
 		"undertowPer": 15.0,
-		"calmS": 40.0,  # seconds on the road after which an enemy pushes on: ×2 after restlessS more, ×3 after twice that...
+		"calmS": 40.0,  # seconds on the road until nothing holds an enemy (Lane.loose) and it pushes on: ×2 after restlessS more, ×3 after twice that
 		"restlessS": 20.0,
+		"stunAgain": 6.0,  # seconds after a stun until a building can stun the same enemy again
 		"pullTires": 0.8,
 		"nearWalls": 25.0,
 		"splashRatio": 0.6,
@@ -91,7 +92,7 @@ static func boot() -> void:
 		"threatLow": 4.0,
 		"trapReach": 20.0,
 		"trapEvery": 4.0,
-		"moatDrag": 1.0,
+		"moatDrag": 2.0,
 		"moatReach": 20.0,
 		"rubbleReach": 20.0,
 		"rubbleDrag": 3.0,

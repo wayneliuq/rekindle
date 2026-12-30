@@ -311,7 +311,9 @@ static func get_up(s: Dictionary) -> void:
 static func last_tide(s: Dictionary) -> bool:
 	if s.hero.get("tide") or not Heroes.has(s, "tallow", 5) or not Heroes.here(s): return false
 	s.hero.tide = true
-	for e in Lane.live(s): Hurt.apply(s, e, "undertow", 100.0, -1.0)
+	for e in Lane.live(s):
+		e.anew = s.t
+		Hurt.apply(s, e, "undertow", 100.0, -1.0)
 	s.fort.hp = Hurt.lives(0.3)
 	s.hero.hp = 0.0
 	s.fx.append({ "e": "say", "title": "Last Tide", "text": "Tallis drags every enemy back" })

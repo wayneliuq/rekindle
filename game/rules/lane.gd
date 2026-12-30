@@ -157,6 +157,17 @@ static func gait(e: Dictionary) -> float:
 	return hurry * GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
 
 
+## The seconds an enemy has been on the road, or since Last Tide put it back to the start.
+static func been(s: Dictionary, e: Dictionary) -> float:
+	return s.t - e.get("anew", e.spawnAt)
+
+
+## After N.calmS seconds on the road nothing holds an enemy any more: no Drag, stun, ice or pull. A boss has the time of its turns on top.
+## So control buys time to deal damage, and never holds a siege for ever.
+static func loose(s: Dictionary, e: Dictionary) -> bool:
+	return been(s, e) > Num.N.calmS + (Lane.turns(e.boss) * Num.N.turnS if e.get("boss") else 0.0)
+
+
 ## Where an enemy will be after `dt` seconds if it goes on as it went a moment ago.
 static func ahead(e: Dictionary, dt: float) -> Dictionary:
 	return J.mix([e, { "y": maxf(0.0, e.y - e.get("v", 0.0) * dt) }])
