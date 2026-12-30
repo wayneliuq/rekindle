@@ -12,8 +12,10 @@ const SLIDE := Vector2(37, 19)  ## how far the front goes for a full tilt; the b
 ## The cards with two layers: the height at which the subject stands, which stays in place while the rest leans, and whether it rises
 ## over the frame. 0 = nothing holds it.
 const CARDS := {
-	"Abyssal Harpoon": [0.0, false], "Caldera": [558.0, false], "Grand Muster": [615.0, true], "Moonwheel": [606.0, true],
-	"The Drowned King": [606.0, true], "The Second Sun": [639.0, true], "The Warwolf": [688.0, true], "The World Root": [704.0, false] }
+	"Abyssal Harpoon": [0.0, false], "Caldera": [558.0, false], "Grand Muster": [615.0, true], "Linchpin": [606.0, true],
+	"Moonwheel": [606.0, true], "Mother Oak": [623.0, true],
+	"The Drowned King": [606.0, true], "The Old Barrow": [485.0, true], "The Second Sun": [639.0, true],
+	"The Warwolf": [688.0, true], "The World Root": [704.0, false] }
 
 
 static func has(name: String) -> bool:
