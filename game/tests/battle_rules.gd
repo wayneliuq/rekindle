@@ -341,7 +341,9 @@ func bought_heroes() -> void:
 	s.cast.aim = { "x": 0.5, "y": 95.0 }
 	HeroFights.spell(s, { "name": "Riptide", "pow": 1.0 })
 	ok("an aimed spell lands around Vesper too", foes[0].hp < was and s.hero.done == 1.0)
-	ok("Resonance keeps the Chain once a wave", HeroFights.keeps_chain(s) and not HeroFights.keeps_chain(s))
+	s.lately = [s.t, s.t]
+	ok("Resonance: +25% for each card played just before, on top of what the card says",
+		near(Spells.lately_x(s, Fx.of(s, "Riptide")), 1.5) and near(Spells.lately_x(s, Fx.of(s, "Tidal Volley")), 2.5))
 
 	s = led("pell", 0.0, 4)
 	foes = crowd(s, [{ "y": 11.0, "hp": 1e6, "max": 1e6 }])

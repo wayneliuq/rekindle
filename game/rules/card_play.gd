@@ -46,6 +46,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		build(s, c, fx, target, paid)
 		_built(s, fx, target, merges)
 		Bosses.touched(s, target)
+	s.lately.append(s.t)
 	_on_play(s, fx, pow_)
 	Trophies.played(s)
 	Mana.affinity_for(s, c.name)

@@ -119,10 +119,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"spends": [],  ## the last 20 s of it
 		"snaps": 0.0,  ## Cold Snaps that wait
 		# spells
-		"chain": 0.0,
-		"chainAt": 0.0,  ## when the last spell was cast
-		"chainEl": "",
-		"chainDrawW": -1.0,
+		"lately": [],  ## when you played each card of the last N.latelyS seconds
 		"firstSpellW": -1.0,
 		"spell0": false,  ## one was cast this wave
 		"spellsCast": 0.0,
@@ -131,7 +128,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"later": [],  ## echoes on their way
 		"hornUntil": -1.0,
 		"hornRate": 1.5,
-		"gauge": null,
 		"soakPaid": { "w": -1.0, "n": 0.0 },
 		"rains": [],
 		"lasting": [],  ## spells that work for some waves

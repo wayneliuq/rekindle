@@ -203,7 +203,7 @@
    {
     "rank": 1,
     "name": "Resonance",
-    "text": "Once every 20s, a spell that would break your Chain doesn't."
+    "text": "Your spells deal +25% damage for each other card you played in the last 10s."
    },
    {
     "rank": 2,

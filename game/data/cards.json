@@ -117,7 +117,7 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Aim. Every enemy in range takes {200} damage and gets Soak 1.",
+  "text": "Aim. Every enemy in range takes {200} damage and gets Soak 1. +50% damage for each other card you played in the last 10s.",
   "lore": "The sea was never on anyone's side. For one wave, it is on yours.",
   "ranks": [
    "+29% range.",
@@ -934,7 +934,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {130} damage and gets Burn 1.",
+  "text": "Aim. Every enemy in range takes {130} damage and gets Burn 1. +50% damage for each other card you played in the last 10s.",
   "lore": "A rolling wall of fire down the road. The road was cleared of trees first, and then of everything else.",
   "ranks": [
    "+54% damage.",
@@ -1704,7 +1704,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {70} damage. Burrowing enemies in range come up first.",
+  "text": "Aim. Every enemy in range takes {70} damage. Burrowing enemies in range come up first. +50% damage for each other card you played in the last 10s.",
   "lore": "Alliance signal rockets, still crated. Nobody is left to signal.",
   "ranks": [
    "+43% damage.",
@@ -2204,7 +2204,7 @@
   "cost": 1,
   "rarity": "Uncommon",
   "shared": true,
-  "text": "For 20s, each spell that continues a Chain gives +1 ◆, up to 3 ◆. Once every 20s.",
+  "text": "+1 ◆ for each card you played in the last 10s, this one included, up to 3 ◆. Once every 20s.",
   "lore": "The red part of the dial was painted over to improve morale.",
   "ranks": [
    "Up to 4 ◆.",
@@ -2617,7 +2617,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {80} damage and gets Chill 2.",
+  "text": "Aim. Every enemy in range takes {120} damage and gets Chill 2. +50% damage for each other card you played in the last 10s.",
   "lore": "The bell on the ridge rings itself. That is how you know.",
   "ranks": [
    "+50% damage.",
@@ -2631,7 +2631,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at an enemy: {150} damage and Chill 2. Spend 5 Affinity: the enemy freezes at once.",
+  "text": "Aim at an enemy: {220} damage and Chill 2. Spend 5 Affinity: the enemy freezes at once.",
   "lore": "There is a stone in it. There is always a stone in it.",
   "ranks": [
    "+50% damage.",
@@ -2659,7 +2659,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {130} damage. Spend 5 Affinity: triple damage.",
+  "text": "Aim. Every enemy in range takes {200} damage. Spend 5 Affinity: triple damage.",
   "lore": "The mountain has been waiting for somebody to ask.",
   "ranks": [
    "+40% damage.",
@@ -2701,7 +2701,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Aim. Every enemy in range takes {90} damage, plus {30} for each other enemy in range.",
+  "text": "Aim. Every enemy in range takes {140} damage, plus {45} for each other enemy in range.",
   "lore": "It does not hate you. It is simply on its way down.",
   "ranks": [
    "+40% damage.",
@@ -3121,7 +3121,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Every enemy takes {40} damage and gets Drag 1.",
+  "text": "Every enemy takes {40} damage and gets Drag 1. +50% damage for each other card you played in the last 10s.",
   "lore": "Nine strokes for a man, six for a woman. Nobody agreed on a number for these.",
   "ranks": [
    "+60% damage.",
@@ -3376,7 +3376,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {120} damage and gets Drag 1.",
+  "text": "Aim. Every enemy in range takes {120} damage and gets Drag 1. +50% damage for each other card you played in the last 10s.",
   "lore": "Three hundred small wheels, none of them turning the right way.",
   "ranks": [
    "+40% damage.",

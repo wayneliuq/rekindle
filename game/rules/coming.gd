@@ -33,7 +33,7 @@ const WAITS := { "powder": ["chill", "Blast"], "gate": ["damage", "+1 Affinity"]
 ## the round in which it did, and it is ready again with the next one. "count": it is every so many of what the field counts.
 const HERO := {
 	"tallow": [[5, "health", "tide"]], "brask": [[5, "boss", "core"]], "garrow": [[5, "boss", "fuse"]], "nye": [[5, "boss", "old"]],
-	"vesper": [[1, "spell", "reso", "wave"], [4, "spell", "told", "count", 5.0], [5, "boss", "ninth"]], "odile": [[5, "boss", "last"]],
+	"vesper": [[4, "spell", "told", "count", 5.0], [5, "boss", "ninth"]], "odile": [[5, "boss", "last"]],
 	"marl": [[4, "turret", "stoneW", "wave"], [5, "turret", "last"]], "dace": [[3, "cards", "coatW", "wave"], [5, "boss", "last"]],
 	"linnet": [[5, "boss", "last"]], "wren": [[5, "boss", "last"]], "edda": [[3, "call-wave", "early", "count", 2.0], [5, "boss", "last"]],
 	"halla": [[5, "boss", "last"]], "pell": [[5, "boss", ""]] }
@@ -282,7 +282,6 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	for f in s.fires:
 		_add(out, "burns:%s" % J.s(f.uid), SECONDS, { "card": f.get("name", "Burn Line") }, "", Flow.secs_to(s, f.until), Flow.secs(1.0), { "ends": true })
 	if s.ownHedge != null: _add(out, "hedge", SECONDS, { "card": "Hedge Laying" }, "", Flow.secs_to(s, s.ownHedge.until), Flow.secs(1.0), { "ends": true })
-	if s.gauge != null: _add(out, "gauge", SECONDS, { "card": "Pressure Gauge" }, "", Flow.secs_to(s, s.gauge.until), Flow.secs(1.0), { "ends": true })
 	for r in s.rains: _add(out, "rain:" + r.name, SECONDS, { "card": r.name }, "", r.until - s.t, r.until - s.t, { "ends": true })
 	if s.hornUntil > s.t:
 		var blown: Array = s.recent.filter(func(n): return Fx.of(s, n).get("horn"))

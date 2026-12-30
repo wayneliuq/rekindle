@@ -1,6 +1,6 @@
 class_name Raised
-## The numbers of a card in the hand that playing it now would raise: by a Stoke, by growing in the hand or by a Recall. They stand out
-## as a raised cost does, and burn when a Stoke raised them. `c.ready` (Show.ready) says how much.
+## The numbers of a card in the hand that playing it now would raise: by a Stoke, by growing in the hand, by a Recall or by the cards
+## played just before. They stand out as a raised cost does, and burn when a Stoke raised them. `c.ready` (Show.ready) says how much.
 
 const COLOR := Color("ffa24a")
 const COST := Color("9c1d0c")  ## a raised cost on the gem
@@ -38,6 +38,7 @@ static func why(s: Dictionary, c: Dictionary) -> Array:
 	for k in ["stoke", "blaze"]: if its[k] > 1.0: out.append("Stoke %s×" % J.s(its[k]))
 	if Piles.ripens(s, c) and c.get("rip"): out.append("Grown for %ss" % J.s(c.rip * Num.N.roundS))
 	if c.get("boost", 1.0) > 1.0: out.append("%s× stronger" % J.s(c.boost))
+	if its.lately > 1.0: out.append("+%d%% for %d card%s" % [roundi((its.lately - 1.0) * 100.0), s.lately.size(), "" if s.lately.size() == 1 else "s"])
 	return out
 
 
@@ -161,5 +162,7 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 static func meaning(word: String) -> String:
 	if word.begins_with("Grown "):
 		return "This card Grows in your hand: +%d%% strength for every 20s there, until you play the card." % roundi(Num.N.ripePer * 100.0)
+	if word.contains("% for "):
+		return "You played so many other cards in the last %ss. Each one raises the damage of this spell." % J.s(Num.N.latelyS)
 	if word.ends_with("× stronger"): return "The next time you play this card, all its effects are this much stronger."
 	return ""

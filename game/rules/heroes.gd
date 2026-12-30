@@ -41,7 +41,7 @@ const WIDER := 3.0  ## Pierce, for a hero who hits all around
 ## What a spell does to your hand, deck or mana: no hero can do that for you.
 const HAND := ["draw", "shift", "hazard", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare",
 	"gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn",
-	"chainStart", "echoNext", "toll", "muster"]
+	"echoNext", "toll", "muster"]
 ## What an equip can do for a hero.
 const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]
 

@@ -17,6 +17,7 @@ func go() -> void:
 	for name in all: for way in WAYS: played(name, way)
 	texts()
 	marks()
+	lately()
 	dragged()
 
 
@@ -155,6 +156,41 @@ func marks() -> void:
 	var why := Raised.why(s, Show.ready(s, s.hand[0]))
 	ok("the pills say why: %s" % [why], why == ["Stoke 3×", "Grown for 40s"])
 	for w in why + ["1.5× stronger"]: ok("%s explains itself" % w, Words.meaning(w) != "")
+
+
+## Cards played just before raise the spells that say so, and no other. The number on the card is the one that hits.
+func lately() -> void:
+	var says := "for each other card you played in the last %ss." % J.s(Num.N.latelyS)
+	for c in Cards.CARDS:
+		var fx := Fx.of(siege(), c.name)
+		ok("%s says that it counts the cards before it" % c.name, fx.has("perLately") == (says in c.text))
+		if fx.get("perLately"): ok("%s says how much" % c.name, "+%d%% damage %s" % [roundi(fx.perLately * 100.0), says] in c.text)
+	for t in [["Tidal Volley", 2.0], ["Riptide", 1.0]]:
+		var hits := []
+		for before in [0, 2]:
+			var s := bench({ "deck": ["Archer Loft", t[0]] })
+			foes(s, range(3).map(func(i): return { "y": 40.0, "x": 0.5, "stay": 40.0, "id": 200.0 + i }))
+			s.mana = 10.0
+			s.aff = 0.0
+			for i in before: s.lately.append(s.t)
+			s.hand = [Fx.inst(s, t[0])]
+			var card := Show.ready(s, s.hand[0])
+			ok("%s after %d cards: a pill says so" % [t[0], before], Raised.why(s, card) == (["+100% for 2 cards"] if before and t[1] > 1.0 else []))
+			var shown := chip(Words.chips(s, t[0], -1.0, card), "spell")
+			s.fx.clear()
+			ok("%s can be cast" % t[0], CardPlay.play(s, 0, -1.0, Lane.ep(s, s.enemies[0])))
+			var hit: float = s.fx.filter(func(x): return x.e == "hit" and x.get("id") == s.enemies[1].id)[0].dmg
+			ok("%s after %d cards: %s damage, shown %s" % [t[0], before, Look.short(hit), shown], Look.short(hit) == shown)
+			ok("  and counts for the next card", s.lately.size() == before + 1)
+			hits.append(hit)
+		ok("%s: %s times the damage after two cards" % [t[0], hits[1] / hits[0]], near(hits[1] / hits[0], t[1], 0.01))
+	ok("the pill explains itself", Words.meaning("+100% for 2 cards") != "")
+	for n in [[0, 1.0], [1, 2.0], [5, 3.0]]:
+		var s := bench({ "deck": ["Archer Loft", "Pressure Gauge"] })
+		s.mana = 1.0
+		s.lately = range(n[0]).map(func(_i): return s.t)
+		s.hand = [Fx.inst(s, "Pressure Gauge")]
+		ok("Pressure Gauge after %d cards gives %s mana (%s)" % [n[0], n[1], s.mana], CardPlay.play(s, 0) and s.mana == n[1])
 
 
 ## What a drag says a drop would do is what the drop does.

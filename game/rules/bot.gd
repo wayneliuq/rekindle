@@ -18,7 +18,7 @@ static func think(s: Dictionary) -> float:
 static func auto_play(s: Dictionary) -> bool:
 	for pad in Evo.waiting(s): Evo.evolve(s, pad, Evo.bot_choice(s, pad))
 	var order: Array = range(s.hand.size())
-	J.sort(order, func(a: int, b: int): return _chain_place(s, s.hand[b]) - _chain_place(s, s.hand[a]))
+	J.sort(order, func(a: int, b: int): return _place(s, s.hand[b]) - _place(s, s.hand[a]))
 	var saving := _saves_up(s)
 	for i in order:
 		if i >= s.hand.size(): return true  # what a play before took along: look again at what is left
@@ -46,11 +46,11 @@ static func _saves_up(s: Dictionary) -> bool:
 	return false
 
 
-## Spells go first (setups, then payoffs), so they chain.
-static func _chain_place(s: Dictionary, c: Dictionary) -> float:
+## Spells go first: setups, then payoffs.
+static func _place(s: Dictionary, c: Dictionary) -> float:
 	var fx := Fx.of(s, c.name)
 	if fx.get("k") != "spell": return 0.0
-	return 1.0 if fx.get("vsSoaked") or fx.get("perStack") != null else 2.0
+	return 1.0 if fx.get("vsSoaked") or fx.get("perStack") != null or fx.get("perLately") or fx.get("gauge") else 2.0
 
 
 ## The pad a card goes on when it plays itself, -1 for none.
@@ -156,8 +156,7 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 		return foes.size() >= 4 and s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("armed") and _springs(Fx.of(s, f.card.name)))
 	if fx.get("spare") != null:
 		return s.hand.size() <= 6 and (Lane.free_pad(s) < 0.0 or s.hand.filter(func(h): return Fx.is_part(s, h)).size() >= 2)
-	if fx.get("gauge"):
-		return s.hand.filter(func(h): return not is_same(h, c) and Fx.of(s, h.name).get("k") == "spell" and Piles.cost_of(s, h) <= maxf(1.0, s.mana - 1.0)).size() >= 2
+	if fx.get("gauge"): return s.lately.size() >= 1
 	if fx.get("choose") != null:
 		var mode := Spells.pick_mode(s, c, fx)
 		var m = J.at(fx.choose, mode)
