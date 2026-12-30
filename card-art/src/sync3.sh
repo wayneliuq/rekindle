@@ -1,0 +1,1 @@
+cd /home/user/rekindle && tar cf - --exclude=.godot --exclude='art/*/foes' --exclude='art/*/turrets' --exclude='art/*/props' game | tar xf - -C /tmp/g3; python3 /tmp/g3prep.py; cd /tmp/g3/game; timeout 100 /tmp/godot --headless --path . --import > /tmp/i.log 2>&1; grep -E "SCRIPT ERROR|Parse Error|SHADER" -A3 /tmp/i.log | head -20

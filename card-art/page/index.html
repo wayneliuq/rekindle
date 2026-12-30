@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rekindle card art</title>
+<meta name="claude:search" content="A workbook for repainting the card pictures of the fantasy card game Rekindle with an image AI, the rarest cards first. It lists every card with one prompt to copy, the style sheet to attach, and a slot to upload the finished picture, and it counts what is done. Dark violet stone and gold look, like the game's cards. Also: prompt sheet, art checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Title;src:url(rekindle-title-700.woff2);font-weight:700}
+@font-face{font-family:Text;src:url(rekindle-text-400.woff2);font-weight:400}
+@font-face{font-family:Text;src:url(rekindle-text-600.woff2);font-weight:600}
+:root{color-scheme:dark;--bg:#1c1328;--deep:#120b1b;--stone:#33234a;--line:#5a4478;--gold:#e0a83f;--ink:#f6ecd9;--dim:#c9b8d6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 Text,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Title,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,7vw,58px)}h2{font-size:34px}h3{font-size:27px}
+p{margin:0}a{color:var(--gold)}img{display:block;max-width:100%}
+header,main,footer{padding:0 max(16px,calc(50vw - 560px))}
+header{background:radial-gradient(90% 80% at 50% 25%,#4b2f6e,var(--deep) 85%);padding-block:24px 32px;display:grid;gap:22px}
+.fan{display:flex;justify-content:center;margin:0 auto;max-width:640px}
+.fan img{width:32%;margin:0 -2%;filter:drop-shadow(0 10px 14px #0009)}
+.fan img:first-child{transform:rotate(-6deg) translateY(12px)}.fan img:last-child{transform:rotate(6deg) translateY(12px)}.fan img:nth-child(2){z-index:1}
+header>div:not(.fan){display:grid;gap:12px;max-width:62ch}
+#count{font-weight:600;color:var(--gold);font-size:20px}
+.bar{height:10px;border-radius:5px;background:var(--deep);border:1px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+main{padding-block:36px 48px;display:grid;gap:52px}
+section{display:grid;gap:18px}
+.how{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;align-items:start}
+.how img{border-radius:8px}ol{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a,a.next{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:var(--stone);color:var(--ink);text-decoration:none}
+.jump a.done{background:var(--gold);color:var(--deep);font-weight:600}
+a.next{background:var(--gold);color:var(--deep);font-weight:600;border-radius:10px;justify-self:start}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+article{background:var(--stone);border-radius:16px;padding:16px;display:grid;gap:14px;align-content:start}
+article.done{outline:2px solid var(--gold)}
+.top{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.pic{width:120px;height:108px;border-radius:8px;background:var(--bg);color:var(--dim);display:grid;place-items:center;text-align:center;font-size:16px;line-height:1.2;overflow:hidden}
+.pic img{width:120px;height:108px;object-fit:cover}
+.top p{color:var(--dim)}
+.fix{background:var(--bg);border-radius:12px;padding:14px;display:grid;gap:10px}.fix strong{font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,.up{font:600 17px/1.1 Text,Georgia,serif;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button.main{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+:focus-visible,.up:focus-within{outline:3px solid #fff;outline-offset:2px}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+summary{cursor:pointer;color:var(--dim);min-height:32px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.5 Text,Georgia,serif;margin:6px 0 0;user-select:text;-webkit-user-select:text}
+.note{color:var(--dim);font-size:16px}[hidden]{display:none!important}
+footer{padding-block:24px 40px;background:var(--deep);color:var(--dim)}
+@media(max-width:480px){.how{grid-template-columns:minmax(0,1fr)}.how img{width:130px}}
+</style></head><body>
+<header>
+<div class="fan"><img src="card-linnet.webp" alt="Linnet, a finished hero card"><img src="card-marl.webp" alt="Marl, a finished hero card"><img src="card-halla.webp" alt="Halla, a finished hero card"></div>
+<div><h1>Rekindle card art</h1><p>The other cards, repainted to match your finished heroes. The biggest cards come first, and each card needs only one picture. Claude cuts the ones marked “Gets two layers” into subject and background, so they have depth when the card tilts. Work through it whenever you like: the release doesn't wait for this.</p><p id="count">73 pictures to make</p><div class="bar"><i id="fill"></i></div><a class="next" id="next" href="#the-drowned-king">Go to the next card</a></div>
+</header>
+<main>
+<section><h2>How it works</h2><div class="how"><img src="style-sheet.jpg" alt="Style sheet: nine close-up samples of the finished hero paintings"><div><ol>
+<li>Save this style sheet once. It is the same one as for the heroes.</li>
+<li>Start a new chat in your image AI for each card, attach the style sheet, and paste the prompt.</li>
+<li>Ask for a square picture. Add the result here, under the same card.</li>
+<li>Tell Claude in the project when you want a batch checked and put into the cards.</li></ol>
+<p class="row" style="margin-top:14px"><button class="main" data-save="style-sheet.jpg">Save the style sheet</button></p><p class="note" style="margin-top:8px">On a phone you can also press and hold the picture to save it.</p></div></div></section>
+<div id="groups" style="display:contents"></div>
+</main>
+<footer><p>If a picture looks like one you already have, reply in the same chat: “Same subject, but sketch four completely different compositions first.” Then ask it to finish the one you like.</p></footer>
+<script src="cards.js"></script>
+<script>
+{
+// Claude fills these in. DONE: cards that are finished. FIX: id -> {was: asset id this is about, why, p: edit prompt}; without p the card's prompt is new and the picture is made again.
+// alt on a card: other ideas for the same picture, each with its own prompt.
+const DONE={'the-drowned-king':1,'the-second-sun':1,'the-world-root':1,'the-warwolf':1,'grand-muster':1,'abyssal-harpoon':1,'moonwheel':1,'caldera':1,'linchpin':1,'the-old-barrow':1,'mother-oak':1,'monsoon':1,'glass-obelisk':1},FIX={
+'crown-gear':{was:'4192bd6bc66dbacde352098153c68f09',why:'The crown was only being held over the gears. Now it is the main wheel of a running machine.'},
+'the-great-fountain':{was:'07f897f1c5186fed86b34ae727a89ec4',why:'It looked like an ordinary fountain. Now it throws a many-headed monster made of water.'},
+'drowned-bastion':{was:'e324dd55b535555aaf9d0f3a3ae053eb',why:'One man in armour was too plain. Now the whole sunken fortress comes up out of the sea.'},
+'sun-colossus':{was:'f4531bcf3cb1cb0f68f70270e9511fb5',why:'The rock man looked cheesy. Now it is the giant you picked, with a sun for a head.'}};
+// The biggest cards: Claude cuts the subject from the background, so the card gets depth when it tilts.
+const DEEP=['the-drowned-king','the-second-sun','the-world-root','the-warwolf','grand-muster','abyssal-harpoon','moonwheel','caldera','linchpin','the-old-barrow','mother-oak','crown-gear'];
+// The cards on now.webp, ten in a row: what the game shows now.
+const NOW=["the-drowned-king","the-second-sun","the-world-root","the-warwolf","grand-muster","abyssal-harpoon","moonwheel","caldera","linchpin","the-old-barrow","mother-oak","crown-gear","the-great-fountain","monsoon","drowned-bastion","sun-colossus","glass-obelisk","inferno","sun-altar","rootwork-mortar","motherlode","white-silence","open-shaft","strongroom","high-tide-shrine","the-undying-forge","the-elder-grove","leviathan-ballista","breaker","royal-banner","sun-crystal","phoenix-rite","elder-hedge","graft","ripe-reckoning","fallow-field","seed-vault","high-water","glasshouse","burn-line","harvest-moon","clockwork-relay","ice-lens","company-store","undermine","long-fuse","long-echo","full-circle","paid-in-full","last-supper","stopped-clock","master-movement","jewelled-bearing","keystone","contraband","fire-sale","tonic-of-three","sleeping-draught","murmuration","killing-stoop","marching-song","long-roll","confluence","twinfire-tower","twin-oak","the-undertide","the-crucible","the-deep-thicket"];
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const prompt=c=>`The attached sheet shows nine close-up samples from finished pictures in my premium fantasy card game. Use it only for the painting style: the realism, brushwork, light and level of finish. Ignore what the samples show, and paint one single full picture, never a grid.
+
+Paint the art for a card called ${c.n}: ${c.s}.
+At a glance, the picture must say: ${c.f}.
+View: ${c.v}. Take the scene and the view as the starting idea and push them further. Surprise me with the composition, but never let it hide the message.
+Light and colour: ${c.l}. Rich and vivid, never grey, brown or washed out.
+
+Compose it like the best card art, which has to work at the size of a postage stamp:
+- One subject takes up half to two thirds of the picture. Everything else is smaller and quieter. If a detail competes with it, leave it out.
+- Its outline is so clear that you would know it as a plain black shape.
+- The brightest light and the strongest contrast are on the subject. The rest falls into two or three big, simple areas of light and dark.
+- Two main colours that set each other off, and one small accent.
+- Give the subject one strange, memorable idea in its shape or in what it does, something people would describe to a friend. If it could come from any fantasy game, push it further. No muscle-bound rock giants and no plain knights.
+- Catch the moment of most tension, with the big lines leading to the subject. Not one object in the exact centre, seen straight on, with rays and a glow around it.
+- Fine, sharp detail on the subject, loose and soft everywhere else.
+${DEEP.includes(c.id)?'The main subject will be cut out later and moved in front of its background, so give it one clear outline, light and colour that stand apart from what is behind it, open background around it, and a little room above its top. No fog, smoke or branches across its edges.\n':''}Everything must make sense up close: each part is joined to something and could really be built or grow that way. No floating pieces, melted details, extra fingers or ornament without a purpose.
+Grim and believable, never cartoonish, and no gore. No text, letters, border, frame or magic circles. Square picture, painted to the edges. Keep the two top corners calm, and nothing important right at the top or bottom edge.`;
+const J={},$=i=>document.getElementById(i);let have={};
+const card=c=>{const id=c.id=slug(c.n);J[id]=c;return `<article id="${id}"><div class="top"><div class="pic" id="pic-${id}"></div><div><h3>${c.n}</h3><p>${c.t}</p>${c.new?'<p class="note">Only from fusion</p>':''}${DEEP.includes(id)?'<p class="note">Gets two layers</p>':''}</div></div>${FIX[id]&&!FIX[id].p?`<div class="fix" id="fix-${id}"><strong>Make this one again</strong><p class="note">${FIX[id].why} The prompt is new, so start a new chat with it. Then replace the result.</p></div>`:FIX[id]?`<div class="fix" id="fix-${id}"><strong>Needs an edit</strong><p class="note">${FIX[id].why} Paste this in the chat where you made the picture, or attach the picture to a new one. Then replace the result.</p><div class="row"><button class="main" data-copy="${id}-fix">Copy edit prompt</button></div><details><summary>Read the prompt</summary><pre id="p-${id}-fix"></pre></details></div>`:''}<div class="row"><button class="main" data-copy="${id}">Copy prompt</button><label class="up" hidden><span id="lab-${id}">Add result</span><input type="file" accept="image/*" id="file-${id}" data-up="${id}"></label></div><p class="note" id="got-${id}" role="status" hidden></p><details><summary>Read the prompt</summary><pre id="p-${id}"></pre></details>${(c.alt||[]).map((a,i)=>`<div class="fix"><strong>Or: ${a.n}</strong><p class="note">${a.f[0].toUpperCase()+a.f.slice(1)}.</p><div class="row"><button data-copy="${id}-alt${i}">Copy this prompt</button></div><details><summary>Read the prompt</summary><pre id="p-${id}-alt${i}"></pre></details></div>`).join('')}</article>`};
+$('groups').innerHTML=GROUPS.map(g=>`<section id="group-${g.id}"><h2>${g.n}</h2><p>${g.d} <span id="n-${g.id}"></span></p><nav class="jump" aria-label="${g.n}">${g.c.map(c=>`<a href="#${slug(c.n)}" id="j-${slug(c.n)}">${c.n}</a>`).join('')}</nav><div class="list">${g.c.map(card).join('')}</div></section>`).join('');
+const ids=Object.keys(J);
+for(const i of ids){$('p-'+i).textContent=prompt(J[i]);(J[i].alt||[]).forEach((a,k)=>$('p-'+i+'-alt'+k).textContent=prompt({...J[i],...a,n:J[i].n}))}
+for(const i in FIX)if(FIX[i].p)$('p-'+i+'-fix').textContent=FIX[i].p;
+const ok=i=>DONE[i]||have[i]&&have[i]!=FIX[i]?.was;
+let db=null,assets=null,dl=null;
+const say=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=o,2200)};
+const msg=(id,t)=>{const g=$('got-'+id);g.hidden=!t;g.textContent=t};
+const draw=()=>{
+ for(const id of ids){const box=$('pic-'+id),a=have[id],k=NOW.indexOf(id);
+  if(a&&box.dataset.a!==a){const im=new Image;im.loading='lazy';im.width=120;im.height=108;im.alt='Your picture';im.src='/_blob/'+encodeURIComponent(a);box.dataset.a=a;box.replaceChildren(im)}
+  if(!a){delete box.dataset.a;box.textContent=k<0?'New card':'';if(k>=0){box.style.background=`url(now.webp) ${-120*(k%10)}px ${-108*Math.floor(k/10)}px/1200px`;box.setAttribute('role','img');box.setAttribute('aria-label','The picture in the game now')}}
+  $('lab-'+id).textContent=a?'Replace result':'Add result';
+  $(id).className=$('j-'+id).className=ok(id)?'done':'';if(FIX[id])$('fix-'+id).hidden=!!ok(id)}
+ const n=ids.filter(ok).length,left=ids.length-n;$('count').textContent=n?(left?`${n} of ${ids.length} pictures made`:'All pictures made'):`${ids.length} pictures to make`;$('fill').style.width=100*n/ids.length+'%';
+ for(const g of GROUPS)$('n-'+g.id).textContent=`${g.c.filter(c=>ok(c.id)).length} of ${g.c.length} made.`;
+ const nx=ids.find(i=>!ok(i));$('next').hidden=!nx;if(nx)$('next').href='#'+nx};
+draw();
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.copy){const pre=$('p-'+b.dataset.copy);try{await navigator.clipboard.writeText(pre.textContent);say(b,'Copied')}catch{pre.parentNode.open=true;getSelection().selectAllChildren(pre);say(b,'Selected, now copy')}}
+ if(b.dataset.save){if(!dl)return say(b,'Not available here');try{const r=await fetch(b.dataset.save);await dl.save({filename:'rekindle-'+b.dataset.save,data:await r.blob()});say(b,'Saved')}catch{say(b,'Not saved')}}});
+document.addEventListener('change',async e=>{const id=e.target.dataset.up,f=e.target.files?.[0];if(!id||!f)return;e.target.value='';msg(id,'Saving…');
+ try{const a=await assets.upload(f);await db.doc('pictures/'+id).set({asset:a.id,at:new Date().toISOString()});have[id]=a.id;draw();msg(id,'Saved here for Claude')}
+ catch(x){msg(id,'Not saved: '+(x?.message||'please try again')+(have[id]?' Your earlier picture is still there.':''))}});
+(async()=>{const c=window.claude;if(!c?.use)return;
+ c.use('downloads').then(d=>dl=d);
+ [db,assets]=await Promise.all([c.use('db'),c.use('assets')]);if(!db)return;
+ if(assets)document.querySelectorAll('.up').forEach(l=>l.hidden=false);
+ db.collection('pictures').onSnapshot(s=>{have={};s.docs.forEach(d=>{const v=d.data();if(J[d.id]&&typeof v?.asset=='string')have[d.id]=v.asset});draw()},()=>{})})();
+}
+</script></body></html>

@@ -1,0 +1,1 @@
+cd /tmp/g2/game; o=/tmp/$1${2}; rm -f $o.avi; XDG_DATA_HOME=/tmp/xdg$1$2 timeout -k 2 ${T:-60} xvfb-run -a -s "-screen 0 1300x1000x24" /tmp/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1200x920 --fixed-fps ${F:-30} --write-movie $o.avi -s film.gd -- $1 ${2:-0} 2>&1 | grep -E "ERROR"
