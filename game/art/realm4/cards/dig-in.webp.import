@@ -2,21 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bax3oyek0u4hm"
-path="res://.godot/imported/dig-in.webp-53db3e01890fb43afb283ef6bca9d089.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://doc14d45hxrm3"
+valid=false
 
 [deps]
 
 source_file="res://art/realm4/cards/dig-in.webp"
-dest_files=["res://.godot/imported/dig-in.webp-53db3e01890fb43afb283ef6bca9d089.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

@@ -4,7 +4,6 @@ class_name Arms
 ## For each turret, where its shots leave it (from its foot), what it shoots, and how fast when that is not as fast as others of its
 ## kind. Turrets with a turning picture have the muzzle in the art manifest.
 const TURRET := {
-	"Spray Tower": { "from": Vector2(-19, -33), "shot": "water", "pace": 400.0 },
 	"Water Cannon": { "from": Vector2(-12, -26), "shot": "water" },
 	"Archer Loft": { "from": Vector2(-8, -30) },
 	"Trebuchet": { "from": Vector2(0, -52) },
@@ -15,16 +14,12 @@ const TURRET := {
 	"Furnace Mortar": { "from": Vector2(-5, -18), "shot": "slag" },
 	"Sunspire": { "from": Vector2(0, -34) },
 	"Bellows": { "from": Vector2(0, -17) },
-	"Scorchbolt": { "from": Vector2(-20, -9), "pace": 560.0 },
 	"Pyre Engine": { "from": Vector2(-20, -5) },
 	"Sun Colossus": { "from": Vector2(-18, -35), "shot": "slag", "pace": 230.0 },
 	"Glass Obelisk": { "from": Vector2(0, -27), "shot": "glass" },
 	"Arbalest Nest": { "from": Vector2(-21, -27) },
-	"Siege Mortar": { "from": Vector2(-8, -14), "shot": "bomb" },
 	"Bramble Post": { "from": Vector2(0, -28) },
-	"Thornback": { "from": Vector2(0, -14) },
 	"Stone Sling": { "from": Vector2(-11, -24) },
-	"Harrow Engine": { "from": Vector2(-19, -6) },
 	"Elder Hedge": { "from": Vector2(0, -20) },
 	"Rootwork Mortar": { "from": Vector2(-6, -16), "shot": "acorn" },
 	"Windmill Battery": { "from": Vector2(-10, -18) },
@@ -36,13 +31,11 @@ const TURRET := {
 	"Lock Keeper": { "shot": "water" },
 	"Tide Bell": { "shot": "ring" },
 	"Scythe Wheel": { "shot": "blade" },
-	"Rime Sprayer": { "shot": "ice" },
 	"Snow Mortar": { "shot": "snow" },
 	"Pick Thrower": { "shot": "pick" },
 	"Frost Lance": { "shot": "ice", "pace": 560.0 },
 	"Blast Crew": { "shot": "bomb" },
 	"Motherlode": { "shot": "ice", "pace": 340.0 },
-	"Ballista": { "pace": 560.0 },
 	"Leviathan Ballista": { "pace": 520.0 },
 	"Confluence": { "from": Vector2(0, -32), "shot": "water", "pace": 420.0 },
 	"Twinfire Tower": { "from": Vector2(0, -36) },
@@ -85,10 +78,10 @@ const FLASK := { "soak": Field.AIM, "burn": Color("ff7a3a"), "thorns": Color("a8
 const ELEMENT := { "Water": Field.AIM, "Fire": Color("ff9a4a"), "Earth": Color("a8c66c"), "Frost": Color("bfe4ff") }
 const FLIGHT := Vector2(0.07, 0.5)  ## no shot is quicker or slower than this, in seconds
 ## The picture of a spell in which it comes down on the enemies; the others are there in the 4th.
-const LANDS := { "Tidal Volley": 10, "Firebolt": 8, "Snowball": 10, "Flare Rocket": 9, "Ember Count": 8, "Glass Volley": 8,
-	"Rain of Arrows": 8, "Rockfall": 10, "Landslide": 8, "Avalanche": 7, "Thornburst": 7, "Scatter Seed": 12, "Briar Torch": 6, "Breaker": 7, "Slow Match": 0 }
+const LANDS := { "Tidal Volley": 10, "Firebolt": 8, "Snowball": 10, "Ember Count": 8,
+	"Rain of Arrows": 8, "Rockfall": 10, "Landslide": 8, "Avalanche": 7, "Briar Burst": 7, "Scatter Seed": 12, "Briar Torch": 6, "Breaker": 7, "Long Fuse": 0 }
 ## What only fusion makes looks like another spell on the map.
-const SPELL := { "Cross Current": "Breaker", "Flashover": "Inferno", "Briar Burst": "Thornburst" }
+const SPELL := { "Cross Current": "Breaker", "Flashover": "Inferno" }
 
 
 ## When a spell comes down on the enemies, in seconds after the cast.

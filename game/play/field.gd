@@ -329,8 +329,7 @@ func _draw_floor() -> void:
 		if b == null or s.slots[i] != null: continue
 		var name := Art.art_name(b.card.name)
 		var at := pad_art(i)
-		if not Fx.trap_on(b): pads.trap(under, "Face-down", i, at)
-		elif Art.prop(name).get("flat"): pads.trap(under, name, i, at)
+		if Art.prop(name).get("flat"): pads.trap(under, name, i, at)
 	for p in s.patches: _patch(p)
 	for m in effects.marks:
 		if m.kind == "spell" and m.piece.get("flat"): effects.cast(under, m)
@@ -447,6 +446,11 @@ func _on_the_road() -> Array:
 		for on in range(RealmMap.map_of(s.realm).paths.size()).map(_run.bind(s.ownHedge.y)):
 			all.append([on[0].y, stand.bind(units, piece, mini(HEDGE, int((now - _hedge.y) * FPS)), on[0], 0.6)])
 	else: _hedge.x = -1.0
+	for b in s.blocks:  # Falling Masonry
+		var wall: Dictionary = Art.prop("Stone Wall").clips
+		for path in b.ys:
+			var on := _run(int(path), b.ys[path])
+			all.append([on[0].y, stand.bind(units, wall["i" + on[1]], 0, on[0], 0.8, Color(1, 1, 1) if b.hp > b.max * 0.4 else Color(0.75, 0.72, 0.7))])
 	for h in s.hedges:  # the Hayward's: large, before the turret that stands there, and never cut off by a bridge
 		var clips: Dictionary = Art.prop("Thorn Hedge").clips
 		for on in across(h.y): all.append([on[0].y + 9.0, Art.draw_on.bind(units, clips["i" + on[1]], int(now * FPS) % 24, on[0] + Vector2(0, 7), 1.5,
@@ -455,7 +459,7 @@ func _on_the_road() -> Array:
 		var at := Road.of(s.realm).at(int(h.path), h.at)
 		var by := Road.of(s.realm).at(int(h.path), h.at - 1.0, 0.0) - Road.of(s.realm).at(int(h.path), h.at + 1.0, 0.0)
 		all.append([at.y, stand.bind(units, Art.prop("Thorn Hedge").clips["i" + bend(by)], int(now * FPS) % 24, at, minf(1.15, 0.7 + 0.05 * h.grow))])
-	var fuse := Art.prop("spell:Slow Match")
+	var fuse := Art.prop("spell:Long Fuse")
 	for c in s.hero.get("charges", []):
 		var at := Road.of(s.realm).at(int(c.path), c.at)
 		all.append([at.y, stand.bind(units, fuse, (int(now * 6.0) + int(c.at)) % 3, at, 0.55)])
@@ -550,7 +554,10 @@ func _draw_aim() -> void:
 		"enemy":
 			var e = Lane.enemy_at(s, at)
 			if e: hit = [e]
-		_: air.draw_rect(Rect2(2, 2, 256, 330), Color(AIM, 0.55), false, 1.6)
+		_:
+			var pad := Aim.building(s, aim.name, at)
+			if pad >= 0.0: oval(air, pad_art(int(pad)), Vector2(23, 15), AIM, 1.6, true)
+			else: air.draw_rect(Rect2(2, 2, 256, 330), Color(AIM, 0.55), false, 1.6)
 	aim.count = hit.size() if Aim.spell_aim(s, aim.name) != "map" else Lane.live(s).size()
 	for e in hit:
 		var m = foes.seen.get(e.id)

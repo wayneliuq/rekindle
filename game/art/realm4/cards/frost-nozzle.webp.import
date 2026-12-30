@@ -2,21 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://h0pcb4jki4da"
-path="res://.godot/imported/frost-nozzle.webp-97aa7b38db2cff129cd9d073d47ce04f.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://d0a21cqt3ncr6"
+valid=false
 
 [deps]
 
 source_file="res://art/realm4/cards/frost-nozzle.webp"
-dest_files=["res://.godot/imported/frost-nozzle.webp-97aa7b38db2cff129cd9d073d47ce04f.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

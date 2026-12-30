@@ -2,21 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ye18qdrjw52g"
-path="res://.godot/imported/runaway-cart.webp-da2f0452c4ce00f17fc5df97256ec96a.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://ddbp188hfi5wj"
+valid=false
 
 [deps]
 
 source_file="res://art/realm4/cards/runaway-cart.webp"
-dest_files=["res://.godot/imported/runaway-cart.webp-da2f0452c4ce00f17fc5df97256ec96a.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

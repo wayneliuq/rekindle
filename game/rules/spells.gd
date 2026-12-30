@@ -291,7 +291,8 @@ static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, po
 		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": Flow.now(s), "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
 	if fx.get("sowPatch") and at != null: _patches(s, at, r, fx.sowPatch)
 	if fx.get("block") and at != null: _block(s, c, at, fx.block * pow_)
-	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "until": Flow.now(s) + LINE, "on": Fx.pow_on(fx.line, pow_), "uid": c.uid, "name": c.name })
+	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "until": Flow.now(s) + LINE, "on": Fx.pow_on(fx.line, pow_), "uid": c.uid,
+		"name": c.name })
 	# an aimed damage spell keeps hitting its circle for N.lingerS seconds at N.linger of its hit a second
 	if fx.get("dmg") and at != null and fx.get("rain") == null:
 		s.rains.append({ "name": c.name, "pow": sp, "until": s.t + Num.N.lingerS * oath, "dps": fx.dmg * Num.N.linger, "front": n, "at": at, "r": r })
@@ -302,7 +303,8 @@ static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, po
 		if rain.get("front"):
 			on = at if at != null else { "x": 0.5, "y": 30.0 }
 			wide = r
-		s.rains.append({ "name": c.name, "roams": rain.get("roams", false), "pow": sp, "until": s.t + rain.s * oath * (c.get("x", paid) if rain.get("perMana") else 1.0),
+		s.rains.append({ "name": c.name, "roams": rain.get("roams", false), "pow": sp, "until": s.t + rain.s * oath * (c.get("x",
+			paid) if rain.get("perMana") else 1.0),
 			"dps": rain.dps, "front": rain.get("front"), "soak": rain.get("soak"), "at": on, "r": wide })
 
 
@@ -439,7 +441,7 @@ static func _cast_pays(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float
 	if fx.get("mana"): s.mana = maxf(s.mana, minf(s.manaMax + Num.N.manaOver, s.mana + J.rnd(fx.mana * pow_)))
 	# Scorching Sun rank 3
 	if fx.get("arrive") != null: s.walk.append({ "until": s.t + fx.arrive.s, "on": Fx.pow_on(fx.arrive.on, pow_), "uid": c.uid })
-	if fx.get("tinker"): _tinker(s)
+	if fx.get("tinker"): _tinker(s, c.name)
 	if fx.get("spendAff"): Frost.spend(s, s.aff - fx.get("leaveAff", 0.0))
 	if fx.get("drawIfHits") and hits >= fx.drawIfHits: Piles.draw_one(s)
 	if fx.get("discPer"): s.nextDisc += minf(fx.discMost, floorf(hits / fx.discPer))  # Rising Tide
@@ -551,23 +553,9 @@ static func _dig(s: Dictionary, fx: Dictionary) -> void:
 	s.deck = top.filter(func(x): return x.uid != got.uid) + s.deck
 
 
-## The pad nearest to where a card was dropped, among those that `ok` lets pass. -1 for none, or without an aim.
-static func aimed_pad(s: Dictionary, aim, ok: Callable) -> float:
-	var best := -1.0
-	var least := 1e9
-	if aim == null: return best
-	for j in s.slots.size():
-		if not ok.call(j): continue
-		var d: float = RealmMap.gap(Lane.pad_at(s, j), aim, Num.N.laneWidth)
-		if d >= least: continue
-		least = d
-		best = j
-	return best
-
-
 ## Rot Down: the building it was dropped on, or the dearest one that never got stronger, is dug up for its cost in mana, also past the most.
 static func _rot(s: Dictionary, c: Dictionary) -> void:
-	var pad := aimed_pad(s, s.cast.aim, func(j): return Board.stands(s, j) != null)
+	var pad := Aim.building(s, c.name, s.cast.aim)
 	if pad < 0.0:
 		var most := -INF
 		for i in s.slots.size():
@@ -585,9 +573,9 @@ static func _rot(s: Dictionary, c: Dictionary) -> void:
 
 
 ## Tinker's Bench: every equip of your other turrets moves to the one it was dropped on, or to the strongest.
-static func _tinker(s: Dictionary) -> void:
+static func _tinker(s: Dictionary, name: String) -> void:
 	var ok := func(j): return s.slots[j] != null and s.slots[j].get("sowAt") == null
-	var pad := aimed_pad(s, s.cast.aim, ok)
+	var pad := Aim.building(s, name, s.cast.aim)
 	if pad < 0.0:
 		var most := -1.0
 		for j in range(s.slots.size()).filter(ok):

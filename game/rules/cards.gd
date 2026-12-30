@@ -14,7 +14,8 @@ static var RANKED: Dictionary  ## every card at ranks 1 to 3
 ## What each card does at rank 1. Evo adds its forms.
 static var FX := {
 	"Tide Bell": { "k": "turret", "range": 2.0, "dmg": 14.0, "sps": 1.0, "hit": "single", "bell": true },
-	"Water Cannon": { "k": "turret", "range": 6.0, "dmg": 16.0, "sps": 1.5, "hit": "splash", "on": { "soak": 1.0 }, "nth": { "every": 5.0, "hit": "bigsplash", "on": { "drag": 2.0 } } },
+	"Water Cannon": { "k": "turret", "range": 6.0, "dmg": 16.0, "sps": 1.5, "hit": "splash", "on": { "soak": 1.0 }, "nth": { "every": 5.0,
+		"hit": "bigsplash", "on": { "drag": 2.0 } } },
 	"Lock Keeper": { "k": "turret", "range": 3.0, "dmg": 19.0, "sps": 1.0, "hit": "single", "dearLess": 1.0 },
 	"Reef Turret": { "k": "turret", "range": 2.0, "dmg": 15.0, "sps": 1.0, "hit": "single", "perAff": 2.0, "keepAff": true },
 	"Leviathan Ballista": { "k": "turret", "range": 6.0, "dmg": 24.0, "sps": 0.5, "hit": "pierce", "pierce": 99.0, "on": { "soak": 1.0 }, "grow": true,
@@ -87,7 +88,8 @@ static var FX := {
 	"Thistle Spitter": { "k": "turret", "range": 4.0, "dmg": 6.0, "sps": 3.0, "hit": "single", "grows": true, "on": { "seeded": 1.0 } },
 	"Warden Oak": { "k": "turret", "range": 4.0, "dmg": 40.0, "sps": 1.0, "hit": "splash", "grows": true, "hpMult": 3.0, "strikeOn": { "thorns": 2.0 } },
 	"Scythe Wheel": { "k": "turret", "range": 2.0, "dmg": 12.0, "sps": 2.0, "hit": "multi", "multi": 99.0, "grows": true, "growCrowd": true },
-	"Elder Hedge": { "k": "turret", "range": 3.0, "dmg": 16.0, "sps": 1.0, "hit": "single", "hpMult": 4.0, "stopN": 5.0, "hitGrow": 5.0, "strikeOn": { "thorns": 3.0 } },
+	"Elder Hedge": { "k": "turret", "range": 3.0, "dmg": 16.0, "sps": 1.0, "hit": "single", "hpMult": 4.0, "stopN": 5.0, "hitGrow": 5.0,
+		"strikeOn": { "thorns": 3.0 } },
 	"Rootwork Mortar": { "k": "turret", "range": 6.0, "dmg": 34.0, "sps": 0.5, "hit": "bigsplash", "grows": true, "patch": 1.0, "blow": { "patch": 1.0 } },
 	"Windmill Battery": { "k": "turret", "range": 4.0, "dmg": 12.0, "sps": 2.0, "hit": "single", "drawS": 30.0 },
 	"Thorn Shot": { "k": "equip", "on": { "thorns": 1.0, "seeded": 1.0 } },

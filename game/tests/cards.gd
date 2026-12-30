@@ -168,7 +168,8 @@ func counting_equips() -> void:
 	s.lately = []
 	var rate: float = Turrets.tower_calc(s, x[1]).rate
 	for i in 2: cast(s, "Scout's Report")
-	ok("Tuning Fork: 15%% faster for each card (%d)" % s.lately.size(), near(Turrets.tower_calc(s, x[1]).rate / rate, 1.0 + 0.15 * s.lately.size()) and s.lately.size() >= 2)
+	ok("Tuning Fork: 15%% faster for each card (%d)" % s.lately.size(), near(Turrets.tower_calc(s, x[1]).rate / rate, 1.0 + 0.15 * s.lately.size())
+		and s.lately.size() >= 2)
 
 	x = post("Archer Loft", ["Dress Sword"])
 	var dmg: float = Turrets.tower_calc(x[0], x[1]).shotDmg
@@ -263,7 +264,8 @@ func water_spells() -> void:
 	s.deck = ["Riptide", "Trebuchet", "Tide Pool", "Undertow", "Moat"].map(func(n): return Fx.inst(s, n))
 	s.hand = []
 	cast(s, "Pearl Diver", -1.0, null, { "dig": s.deck[3].uid })
-	ok("Pearl Diver takes the card you chose", s.hand[0].name == "Undertow" and s.deck[0].name in ["Moat", "Tide Pool"] and not s.deck.any(func(c): return c.name == "Undertow"))
+	ok("Pearl Diver takes the card you chose", s.hand[0].name == "Undertow" and s.deck[0].name in ["Moat", "Tide Pool"]
+		and not s.deck.any(func(c): return c.name == "Undertow"))
 
 	s = siege()
 	cast(s, "Spring Tide")
@@ -505,6 +507,7 @@ func monuments() -> void:
 	var x := post("Archer Loft")
 	var bare: float = Turrets.tower_calc(x[0], x[1]).mul
 	var best := -1
-	for i in empty_pads(x[0]).filter(func(i): return Lane.fits(x[0], "Watch Fire", i)): if best < 0 or RealmMap.gap(Lane.pad_at(x[0], i), Lane.pad_at(x[0], x[1]), 1.0) < RealmMap.gap(Lane.pad_at(x[0], best), Lane.pad_at(x[0], x[1]), 1.0): best = i
+	for i in empty_pads(x[0]).filter(func(i): return Lane.fits(x[0], "Watch Fire", i)): if best < 0 or RealmMap.gap(Lane.pad_at(x[0], i),
+		Lane.pad_at(x[0], x[1]), 1.0) < RealmMap.gap(Lane.pad_at(x[0], best), Lane.pad_at(x[0], x[1]), 1.0): best = i
 	give(x[0], "Watch Fire", best)
 	ok("Watch Fire: three times the damage", near(Turrets.tower_calc(x[0], x[1]).mul / bare, 3.0))

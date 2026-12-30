@@ -48,3 +48,19 @@ static func road_spot(s: Dictionary) -> Dictionary:
 			v = n
 			best = p
 	return best
+
+
+## The building a spell for one building goes to when it is dropped at `at`: Tinker's Bench a turret, Rot Down any. -1 for other spells.
+static func building(s: Dictionary, name: String, at: Variant) -> float:
+	var fx := Fx.of(s, name)
+	var best := -1.0
+	var least := INF
+	if at == null or not fx.get("tinker") and not fx.get("rot"): return best
+	for i in s.slots.size():
+		var on = s.slots[i] if s.slots[i] != null or fx.get("tinker") else s.back[i]
+		if on == null or on.get("sowAt") != null and fx.get("tinker"): continue
+		var d := RealmMap.gap(Lane.pad_at(s, i), at, Num.N.laneWidth)
+		if d >= least: continue
+		least = d
+		best = i
+	return best

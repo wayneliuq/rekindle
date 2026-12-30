@@ -286,7 +286,8 @@ static func _spells(s: Dictionary, out: Array) -> void:
 		if l.until >= Num.N.forever: continue
 		_add(out, "lasts:" + l.name, SECONDS, { "card": l.name }, "", Flow.secs_to(s, l.until), Flow.secs(maxf(1.0, l.until - l.from)), { "ends": true })
 	for f in s.fires:
-		_add(out, "burns:%s" % J.s(f.uid), SECONDS, { "card": f.get("name", "Burn Line") }, "", Flow.secs_to(s, f.until), Flow.secs(Spells.LINE), { "ends": true })
+		_add(out, "burns:%s" % J.s(f.uid), SECONDS, { "card": f.get("name", "Burn Line") }, "", Flow.secs_to(s, f.until), Flow.secs(Spells.LINE),
+			{ "ends": true })
 	for r in s.rains: _add(out, "rain:" + r.name, SECONDS, { "card": r.name }, "", r.until - s.t, r.until - s.t, { "ends": true })
 	if s.hornUntil > s.t:
 		var blown: Array = s.recent.filter(func(n): return Fx.of(s, n).get("horn"))

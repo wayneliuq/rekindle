@@ -106,7 +106,8 @@ static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 ## A fortification's strength: its level, times the Stoke/Blaze it was played with.
 static func f_mult(s: Dictionary, f: Dictionary) -> float:
 	var flat = of(s, f.card.name).get("perGrowth")  # The Old Barrow: each wave of growth counts the same
-	return (1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)) * s.eff.fortDmg * Landless.founded(s, f) * f.card.get("pow", 1.0) * (1.0 + flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
+	return (1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)) * s.eff.fortDmg * Landless.founded(s, f) * f.card.get("pow", 1.0) * (1.0
+		+ flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
 
 
 ## Direct fort effects (damage, burns, shields, wall health) are ×N.fortPow: forts crumble after a few waves, so they hit harder per wave.

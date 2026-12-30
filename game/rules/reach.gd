@@ -83,7 +83,8 @@ static func worn_now(s: Dictionary, c: Dictionary, q: Dictionary, n: int, around
 static func near(s: Dictionary, pad: int, far: float) -> Array:
 	var out := []
 	for j in s.slots.size():
-		if j != pad and s.slots[j] != null and s.slots[j].get("sowAt") == null and RealmMap.gap(Lane.pad_at(s, pad), Lane.pad_at(s, j), Num.N.laneWidth) <= far: out.append(j)
+		if j != pad and s.slots[j] != null and s.slots[j].get("sowAt") == null and RealmMap.gap(Lane.pad_at(s, pad), Lane.pad_at(s, j),
+			Num.N.laneWidth) <= far: out.append(j)
 	return out
 
 

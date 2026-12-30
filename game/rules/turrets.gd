@@ -94,7 +94,8 @@ static func _wear(s: Dictionary, i: float, k: Dictionary) -> float:
 	var dmg := 0.0
 	var rate := 0.0
 	var all := Reach.equips_of(s, i)
-	var by: float = Reach.near(s, int(i), Reach.reach_at(s, i)).size() if Lane.placed(s, i) and all.any(func(eq): return Fx.of(s, eq.name).get("perNear")) else 0
+	var by: float = Reach.near(s, int(i), Reach.reach_at(s, i)).size() if Lane.placed(s, i) and all.any(func(eq): return Fx.of(s,
+		eq.name).get("perNear")) else 0
 	for eq in all:
 		var q := Fx.of(s, eq.name)
 		if q.get("k") != "equip": continue
@@ -136,7 +137,8 @@ static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	if s.sp.rallyUntil > s.t: x *= 1.5  # Rally Wine (flask)
 	if s.omen: x *= Omens.strength(s, int(i), tu)
 	if c.moored == i: k.rate *= HeroFights.MOORED
-	if s.lasting: k.rate *= 1.0 + Fx.last_sum(s, "turretRate") + Fx.last_sum(s, "ratePerBig") * s.bigDown + (Fx.last_sum(s, "topRate") if Landless.best_turret(s) == int(i) else 0.0)
+	if s.lasting: k.rate *= 1.0 + Fx.last_sum(s, "turretRate") + Fx.last_sum(s, "ratePerBig") * s.bigDown + (Fx.last_sum(s,
+		"topRate") if Landless.best_turret(s) == int(i) else 0.0)
 	if tu.get("builtAt", -99.0) > s.t - s.eff.freshRate: k.rate *= Trophies.FRESH
 	if s.eff.bestDmg != 1.0 and Landless.best_turret(s) == int(i): x *= s.eff.bestDmg
 	if s.eff.besideDmg != 1.0 and Trophies.beside(s, i): x *= s.eff.besideDmg
@@ -382,7 +384,8 @@ static func _land(s: Dictionary, l: Dictionary) -> void:
 	var crowd: float = 1.0 + own.get("perHit", 0.0) * hit.size()  # Blast Crew
 	for k in hit.size():
 		var e: Dictionary = hit[k][0]
-		var m: float = Hurt.vs_statuses(s, e, l.mul, l) * (l.critMult / 2.0 if l.crit else 1.0) * crowd * (Frost.vs(s, e, own) if own else 1.0) * Hurt.luck(s, e, l, l.uid)
+		var m: float = Hurt.vs_statuses(s, e, l.mul, l) * (l.critMult / 2.0 if l.crit else 1.0) * crowd * (Frost.vs(s, e,
+			own) if own else 1.0) * Hurt.luck(s, e, l, l.uid)
 		var dmg: float = (l.dmg + l.perBurn * Hurt.stacks(s, e, "burn")) * (1.0 if k == 0 else Num.N.splashRatio)
 		if e.dead: continue  # an explosion of this very shot
 		Hurt.damage(s, e, dmg, m, l.crit)

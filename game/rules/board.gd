@@ -221,7 +221,8 @@ static func jumps(s: Dictionary) -> void:
 
 
 ## What an equip only does for attacks, so its Trap has to Burst; and what only a turret can do.
-const FOR_BURSTS := ["bite", "rate", "critEvery", "dice", "firstX", "twice", "refire", "boom", "killMana", "leap", "anyOn", "latelyRate", "rateGrow", "windS", "perNear"]
+const FOR_BURSTS := ["bite", "rate", "critEvery", "dice", "firstX", "twice", "refire", "boom", "killMana", "leap", "anyOn", "latelyRate", "rateGrow",
+	"windS", "perNear"]
 const FOR_TURRETS := ["crown", "stopN", "standS", "jumpS", "volleyS"]
 
 
