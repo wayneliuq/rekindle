@@ -83,12 +83,12 @@ static func _ranks(d: Dictionary, m: Dictionary) -> void:
 
 
 static func _list(l: Variant) -> Array:
-	return J.arr(l).map(func(n): return now(n) if n is String else n)
+	return l.map(func(n): return now(n) if n is String else n) if l is Array else []
 
 
 ## A deck that had all its cards, 30 of them once, gets others for those that are one too many.
 static func _deck(m: Dictionary, l: Variant) -> Array:
-	var was := J.arr(l)
+	var was: Array = l if l is Array else []
 	var cards := []
 	for n in _list(was):
 		if not n is String or not Cards.CARD.has(n) or cards.count(n) < J.nn(m.owned.get(n), 0.0): cards.append(n)

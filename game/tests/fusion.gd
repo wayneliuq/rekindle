@@ -170,9 +170,9 @@ func spending() -> void:
 			s.wave += 1.0
 			ok(what + ": again in the next wave", Spells.castable(s, s.hand[0], Fx.of(s, by), {}))
 	var s := bench()
-	s.hand = [Fx.inst(s, "Kindling")]
+	s.hand = [Fx.inst(s, "Contraband")]
 	CardPlay.play(s, 0)
-	ok("a card for one use is spent", s.ash.size() == 1 and s.ash[0].name == "Kindling" and not s.discard.any(func(c): return c.name == "Kindling"))
+	ok("a card for one use is spent", s.ash.size() == 1 and s.ash[0].name == "Contraband" and not s.discard.any(func(c): return c.name == "Contraband"))
 
 
 ## Mana above 10 is levels, and two of the same showpiece add theirs.

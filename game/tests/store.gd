@@ -77,7 +77,7 @@ func go() -> void:
 	ok("no lock shows in the first realm", not UnlockPage.shows(d))
 	var end: Dictionary = await fell("Drownmother")
 	ok("the first realm boss opens Vulkrave", end.realmOpened == "vulkrave" and d.meta.realms == 2.0 and not end.has("behind"))
-	ok("115 cards are free", Meta.pool(d.meta).size() == 115)
+	ok("82 cards are free", Meta.pool(d.meta).size() == 82)
 	ok("two packs are on sale", Meta.themes_for(d.meta).map(func(t): return t.id) == ["rising-tide", "firebreak"])
 	var met := {}
 	for i in 60:
@@ -113,7 +113,7 @@ func go() -> void:
 	ok("the early bird price names no later one", says("Early bird price", play.tip) and not says("4.99", play.tip))
 	var words: Array = UnlockPage.adds().map(func(x): return x[1])
 	ok("the page counts what is there: %s" % [words],
-		words.has("2 more realms: Thornmarch and Coldharrow") and words.has("88 more cards, in 2 new packs")
+		words.has("2 more realms: Thornmarch and Coldharrow") and words.has("59 more cards, in 2 new packs")
 		and words.has("10 more heroes, with cards of their own") and words.any(func(w): return w.begins_with("8 more Omens")))
 	for other in [{ "price": "$4.99", "amount": 4.99, "early": false }, { "price": "2,99 €", "amount": 2.99, "currency": "EUR", "early": true }]:
 		apple(other)

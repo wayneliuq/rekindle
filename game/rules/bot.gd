@@ -37,18 +37,26 @@ static func auto_play(s: Dictionary) -> bool:
 	return false
 
 
-## Is there a fused card in hand that full mana would pay for, with a place to go? Then the mana waits for it.
+## Is there a fused card in hand that full mana would pay for, with a place to go? Then the mana waits for it. It also waits for the
+## first two turrets: one alone doesn't hold the road.
 static func _saves_up(s: Dictionary) -> bool:
+	var guns: Array = s.hand.filter(func(c): return _first_two(s, c))
+	if guns.any(func(c): return Piles.can_afford(s, c)): return false
 	for c in s.hand:
-		if not Fusion.is_result(c.name) or Piles.can_afford(s, c) or Piles.cost_of(s, c) > s.manaMax: continue
+		if not (Fusion.is_result(c.name) or J.has(guns, c)) or Piles.can_afford(s, c) or Piles.cost_of(s, c) > s.manaMax: continue
 		var kind := Fx.target_kind(c.name)
 		if kind in ["slot", "back", "turret"] and _bot_target(s, c, kind) >= 0.0: return true
 	return false
 
 
-## Spells go first: setups, then payoffs.
+static func _first_two(s: Dictionary, c: Dictionary) -> bool:
+	return Fx.of(s, c.name).get("k") == "turret" and Lane.turrets(s).size() < 2
+
+
+## The first turrets go first, then spells: setups, then payoffs.
 static func _place(s: Dictionary, c: Dictionary) -> float:
 	var fx := Fx.of(s, c.name)
+	if _first_two(s, c): return 4.0
 	if fx.get("k") != "spell": return 0.0
 	if fx.has("third"): return 3.0 if Spells.third(s) else 1.0
 	return 1.0 if fx.get("vsSoaked") or fx.get("perStack") != null or fx.get("perLately") or fx.get("gauge") else 2.0

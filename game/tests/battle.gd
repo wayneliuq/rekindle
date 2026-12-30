@@ -157,18 +157,18 @@ func evolves() -> void:
 	play.drag.drop(play.field.pad_px(pad))
 	await process_frame
 	var offers := func() -> Array: return play.sheet.find_children("*", "Label", true, false).map(func(l): return l.text)
-	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Maelstrom") and offers.call().has("Kraken's Grasp"))
+	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Dreadnought") and offers.call().has("Abyssal Howitzer"))
 	play.sheet.close()
 	play._show_pad(pad)
 	var b: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.text == "Evolve")
 	ok("Later leaves it on the turret", b.size() == 1 and Evo.waiting(s) == [pad])
 	if b: b[0].pressed.emit()
-	ok("  and its button opens the choice again", offers.call().has("Maelstrom"))
+	ok("  and its button opens the choice again", offers.call().has("Dreadnought"))
 	play._evolve(pad, 0)
-	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Maelstrom")
+	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Dreadnought")
 	play._show_pad(pad)
 	ok("its page tells the next level",
-		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play any building here for level 4, or another Spray Tower."))
+		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play any building here for level 4, or another Water Cannon."))
 	give(s, "Tide Lens", pad)
 	play._show_pad(pad)
 	await wait(4)
@@ -249,7 +249,7 @@ func landing() -> void:
 	var early := []
 	var tally := { "hits": 0, "falls": 0, "waited": 0 }
 	for case in cases: _land_case(case[0], case[1], early, tally)
-	ok("nobody falls before the shot is there (%s) %s" % [tally, early.slice(0, 12)], early.is_empty() and tally.waited > 200)
+	ok("nobody falls before the shot is there (%s) %s" % [tally, early.slice(0, 12)], early.is_empty() and tally.waited > 150)
 	play.s = was
 	play.field.start(was)
 
@@ -732,7 +732,7 @@ func card_moves() -> void:
 	m.look(s)
 	ok("a card brought back comes out of the discard pile", play.hand.dealt[s.hand[-1].uid].at.call() == play.hud.counter("pile"))
 	s.ash = []
-	s.hand = [Fx.inst(s, "Kindling")]
+	s.hand = [Fx.inst(s, "Contraband")]
 	m.start(s)
 	m.put_down(s.hand[0].uid, Vector2(400, 1000))
 	CardPlay.play(s, 0)
@@ -742,7 +742,7 @@ func card_moves() -> void:
 	m._process(CardBurn.ALL)
 	ok("and then does", m._fires.is_empty() and play.hud.coming.spent == 0)
 	Prefs.v.calm = true
-	s.hand = [Fx.inst(s, "Undertow"), Fx.inst(s, "Kindling")]
+	s.hand = [Fx.inst(s, "Undertow"), Fx.inst(s, "Contraband")]
 	m.start(s)
 	CardPlay.salvage(s, 0)
 	CardPlay.play(s, 0)

@@ -681,7 +681,7 @@ func cards(s: Dictionary) -> Array:
 
 func whole(id: String) -> void:
 	var plain_: Array = Cards.CARDS.filter(func(c):
-		return not c.get("hero") and ["spent", "fuse", "built"].all(func(k): return not J.g(Cards.FX.get(c.name), k))).map(func(c): return c.name)
+		return not c.get("hero") and ["spent", "fuse", "built", "copy"].all(func(k): return not J.g(Cards.FX.get(c.name), k))).map(func(c): return c.name)
 	var sure: Array = Cards.CARDS.filter(func(c):
 		return c.type == "Turret" and str(c.cost).to_float() == 3.0 and not c.get("hero") and not c.text.contains("Grow")).map(func(c): return c.name)
 	for realm in Cards.REALMS.size():
@@ -706,7 +706,9 @@ func whole(id: String) -> void:
 				x.fx = []
 			if s.t >= next:
 				next = s.t + 1.5
-				if not again and s.t > 150.0: again = SiegeSave.read(SiegeSave.write(s))
+				if not again and s.t > 150.0:
+					_as_saved(s)
+					again = SiegeSave.read(SiegeSave.write(s))
 				if s.hand.size() > s.handMax: wrong = "more cards in hand than fit"
 				elif s.slots.size() != s.padIds.size() or s.back.size() != s.padIds.size(): wrong = "a pad is lost"
 				elif not is_finite(s.mana) or s.mana < 0.0: wrong = "mana %s" % s.mana
@@ -716,6 +718,15 @@ func whole(id: String) -> void:
 		ok("%s, realm %d: a whole castle to Danger %d %s" % [Omens.NAME[id], realm + 1, s.danger, wrong], not wrong and s.danger >= 5.0)
 		if again and not wrong: ok("%s, realm %d: saved half-way it goes on the same" % [Omens.NAME[id], realm + 1],
 			again.wave == s.wave and is_equal_approx(again.fort.hp, s.fort.hp) and is_equal_approx(again.xp, s.xp))
+
+
+## Godot reads a number back with another last digit now and then, and in a long fight that grows. So the siege that goes on without a
+## save gets the same last digits. What a save forgets it still has.
+func _as_saved(x: Variant) -> void:
+	for k in x if x is Dictionary else range(x.size()):
+		if x[k] is Dictionary or x[k] is Array: _as_saved(x[k])
+		elif x[k] is float:
+			for i in 4: x[k] = J.parse(J.json([x[k]]))[0]
 
 
 func _differs(a: Array, b: Array) -> Array:

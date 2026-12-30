@@ -46,11 +46,11 @@ func _filters() -> void:
 	p.elements = ["Fire"]
 	p.spread = true
 	p.draw()
-	var with := p.partners(c, "Water Cannon")
+	var with := p.partners(c, "Water Cannon").filter(func(n): return Decks.open(d).cards.count(n) < d.meta.owned[n])  # a copy is left
 	c.show_card("Water Cannon")
 	await wait()
 	await press("Goes with this")
-	ok("and shows all of those, whatever was filtered before (%d of %d)" % [p.seen.size(), with.size()],
+	ok("and shows all of those, whatever was filtered before (missing: %s)" % [with.filter(func(n): return not p.seen.has(n))],
 		p.hand.visible and with.all(func(n): return p.seen.has(n)))
 	p._clear()
 	p.again()
