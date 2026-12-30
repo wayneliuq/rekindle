@@ -40,7 +40,7 @@ A new card comes with:
 - **Its picture**, on the card and on the map. ✔ `pictures.gd: pieces` A turret that aims turns to its target. ✔ `pictures.gd: turning`
 - **An attack that is seen.** Damage, statuses and death wait until the shot lands. ✔ `battle.gd: landing`
 - **A place in the row on the castle wall**, if it works by the clock or "when" something happens. ✔ `coming.gd: go`
-- **Every rule that changes the card, in its own words.** No bonus works behind the player's back: "+50% damage for each other card you played in the last 10s" stands on the 6 spells that have it, and the other spells know nothing of it. ✔ `shown.gd: lately`
+- **Every rule that changes the card, in its own words.** No bonus works behind the player's back: What the cards played just before do stands on the few spells that care, like "If this is your third card in 10s: Draw 1". ✔ `shown.gd: lately`
 - **True numbers on the card**, also when a Stoke or growth raises them. ✔ `shown.gd: go`
 
 ## Epic cards
@@ -119,7 +119,7 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 - **Tune for an ordinary player who wants to win**: the castle level, skills, research and cards really earned by then, a deck without a clever plan, and every card played that the crystals allow. That siege ends after about 10 minutes. `game/tests/campaign.gd` plays whole games this way. A very strong player is only measured: 30 minutes and more are fine.
 - **When in doubt, harder.** The game is about trying again. A siege that never ends is the worse mistake.
 - **What the player builds grows by an amount, enemies grow by a part.** Turrets, Traps and spells gain the same or less with every step, enemies get about 10% more health every 12 seconds. So they outgrow every ordinary deck, by health and not by coming faster. ✔ `design.gd: growth` A clever combination nobody foresaw may keep going.
-- **Nothing gains without end from being played on**: what adds up from card to card counts the last 10 seconds only. ✔ `design.gd: growth`
+- **Nothing gains without end from being played on**: what adds up from card to card counts the last 10 seconds only. ✔ `design.gd: growth` And it pays in choices (a card, a crystal) before it pays in damage. Only the third card pays, so cards and crystals can't feed each other without end. ✔ `shown.gd: thirds`
 - **Holding enemies is time, not a win.** After 40 seconds on the road an enemy pushes on, faster and faster (`N.calmS`), a boss once its turns are over.
 - **Longer sieges pay more for each minute.** One of 30 minutes pays at least twice what three of 10 minutes pay together, in XP and in Sparks. ✔ `design.gd: rewards`
 - Don't cap what a strong player can upgrade, and don't hold back rewards because strong players finish sooner.

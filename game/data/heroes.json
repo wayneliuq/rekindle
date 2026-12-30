@@ -203,7 +203,7 @@
    {
     "rank": 1,
     "name": "Resonance",
-    "text": "Your spells deal +25% damage for each other card you played in the last 10s."
+    "text": "If your third card in 10s is a spell: Draw 1."
    },
    {
     "rank": 2,

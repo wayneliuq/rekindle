@@ -117,7 +117,7 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Aim. Every enemy in range takes {200} damage and gets Soak 1. +50% damage for each other card you played in the last 10s.",
+  "text": "Aim. Every enemy in range takes {200} damage and gets Soak 1. If this is your third card in 10s: +1 ◆.",
   "lore": "The sea was never on anyone's side. For one wave, it is on yours.",
   "ranks": [
    "+29% range.",
@@ -934,7 +934,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {130} damage and gets Burn 1. +50% damage for each other card you played in the last 10s.",
+  "text": "Aim. Every enemy in range takes {130} damage and gets Burn 1. If this is your third card in 10s: Draw 1.",
   "lore": "A rolling wall of fire down the road. The road was cleared of trees first, and then of everything else.",
   "ranks": [
    "+54% damage.",
@@ -1704,7 +1704,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {70} damage. Burrowing enemies in range come up first. +50% damage for each other card you played in the last 10s.",
+  "text": "Aim. Every enemy in range takes {70} damage. Burrowing enemies in range come up first. +25% damage for each other card you played in the last 10s.",
   "lore": "Alliance signal rockets, still crated. Nobody is left to signal.",
   "ranks": [
    "+43% damage.",
@@ -2617,7 +2617,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {120} damage and gets Chill 2. +50% damage for each other card you played in the last 10s.",
+  "text": "Aim. Every enemy in range takes {120} damage and gets Chill 2. If this is your third card in 10s: Draw 1.",
   "lore": "The bell on the ridge rings itself. That is how you know.",
   "ranks": [
    "+50% damage.",
@@ -3121,7 +3121,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Every enemy takes {40} damage and gets Drag 1. +50% damage for each other card you played in the last 10s.",
+  "text": "Every enemy takes {40} damage and gets Drag 1. If this is your third card in 10s: +1 ◆.",
   "lore": "Nine strokes for a man, six for a woman. Nobody agreed on a number for these.",
   "ranks": [
    "+60% damage.",
@@ -3376,7 +3376,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {120} damage and gets Drag 1. +50% damage for each other card you played in the last 10s.",
+  "text": "Aim. Every enemy in range takes {120} damage and gets Drag 1. +25% damage for each other card you played in the last 10s.",
   "lore": "Three hundred small wheels, none of them turning the right way.",
   "ranks": [
    "+40% damage.",

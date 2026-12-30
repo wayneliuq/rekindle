@@ -55,13 +55,20 @@ static func pad_numbers(s: Dictionary, pad: float):
 
 ## A card of the hand with what playing it now would add, for the numbers it shows: `ready` holds how many times stronger it would be
 ## (x), which part of that a Stoke and a Blaze give, and how many times the damage of a spell the cards played just before it make
-## (lately). The very card itself when nothing would.
+## (lately), and "third" when a spell would pay out as the third card. The very card itself when nothing would.
 static func ready(s: Dictionary, c: Dictionary) -> Dictionary:
 	var next := CardPlay.waiting(s, c)
 	var x: float = Spells.hand_x(s, c) * next.stoke * next.blaze
 	var fx := Fx.of(s, c.name)
 	var lately: float = Spells.lately_x(s, fx) if fx.get("k") == "spell" and "{" in Cards.CARD[c.name].text else 1.0
-	return c if x == 1.0 and lately == 1.0 else c.merged({ "ready": next.merged({ "x": x, "lately": lately }) }, true)
+	var third: bool = fx.has("third") and Spells.third(s)
+	if x == 1.0 and lately == 1.0 and not third: return c
+	return c.merged({ "ready": next.merged({ "x": x, "lately": lately, "third": third }) }, true)
+
+
+## Does playing this very card now pay out as the third card?
+static func pays_third(name: String) -> bool:
+	return _ready_of(name).get("third", false)
 
 
 static func _ready_of(name: String) -> Dictionary:

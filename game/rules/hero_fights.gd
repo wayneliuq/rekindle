@@ -247,9 +247,9 @@ static func _around(fx: Dictionary, statuses: bool) -> Dictionary:
 	return out
 
 
-## Resonance: how much stronger a spell gets by each card played just before it.
+## Resonance: the cards you draw when your third card in a few seconds is a spell.
 static func resonance(s: Dictionary) -> float:
-	return 0.25 if Heroes.has(s, "vesper", 1) and Heroes.here(s) else 0.0
+	return 1.0 if Heroes.has(s, "vesper", 1) and Heroes.here(s) else 0.0
 
 
 ## Pell hits 20% harder for each time they got up.

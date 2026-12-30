@@ -50,6 +50,7 @@ static func _saves_up(s: Dictionary) -> bool:
 static func _place(s: Dictionary, c: Dictionary) -> float:
 	var fx := Fx.of(s, c.name)
 	if fx.get("k") != "spell": return 0.0
+	if fx.has("third"): return 3.0 if Spells.third(s) else 1.0
 	return 1.0 if fx.get("vsSoaked") or fx.get("perStack") != null or fx.get("perLately") or fx.get("gauge") else 2.0
 
 

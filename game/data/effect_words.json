@@ -214,6 +214,7 @@
   "spare": "discards the cheapest turret or equip for this",
   "gauge": "+1 mana for each card you played in the last 10s, at most this much",
   "perLately": "more damage for each other card you played in the last 10s",
+  "third": "what the spell gives as your third card in 10s",
   "revive": "the turret that falls stands again",
   "reflex": "casts itself from your hand: walls, heat, fall or big",
   "vent": "a turret goes to full Heat and burns what is in range",

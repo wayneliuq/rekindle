@@ -4,9 +4,22 @@ class_name Spells
 const SPELL_LIFE := 1.0 / 3.0  ## of a life for each spell, with Full Circle
 
 
-## How many times its damage a spell deals for the cards you played just before it: some spells say so, and Vesper does it for all.
+## How many times its damage a spell deals for the cards you played just before it: some spells say so.
 static func lately_x(s: Dictionary, fx: Dictionary) -> float:
-	return 1.0 + (fx.get("perLately", 0.0) + HeroFights.resonance(s)) * s.lately.size()
+	return 1.0 + fx.get("perLately", 0.0) * s.lately.size()
+
+
+## Would a card played now be the third in N.latelyS seconds? Only the third pays out, never one after it, so cards that draw and cards
+## that give mana cannot feed each other without end.
+static func third(s: Dictionary) -> bool:
+	return s.lately.size() == 2
+
+
+static func _pays_third(s: Dictionary, fx: Dictionary) -> void:
+	if not third(s): return
+	var pays: Dictionary = fx.get("third", {})
+	if pays.get("mana"): Mana.gain_mana(s, pays.mana)
+	for k in int(pays.get("draw", 0.0) + HeroFights.resonance(s)): Piles.draw_one(s)
 
 
 ## How many different cards you have played in this siege.
@@ -102,6 +115,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 		s.firstSpellW = s.wave
 		for k in ceili(Num.N.firstSpellDraw): Piles.draw_one(s)
 	if Imbue.has(c, "draw"): Piles.draw_one(s)
+	_pays_third(s, fx)
 	s.fx.append({ "e": "spell", "name": c.name })
 	if s.kills > kills: Mana.gain_mana(s, Num.N.spellKillMana)
 	if fx.get("spent"): Piles.burn(s, c)
