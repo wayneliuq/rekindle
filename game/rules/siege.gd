@@ -63,9 +63,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"sp": Spoils.new_sp(o.get("spoils")),
 		"wild": null,  ## Wild Spark's two cards: "up" and "down"
 		# the fortress and the hero
-		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0, "wear": 0.0, "mend": 0.0 },  ## lives; the parts of one lost and won so far
-		"fortWas": 0.0,  ## its health a tick ago
-		"alarmUntil": -1.0,
+		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0, "wear": 0.0, "mend": 0.0, "blast": 0.0 },  ## lives; the parts of one lost and won so far; what the Shield deals as it breaks
 		"risen": false,  ## Phoenix Rite has saved it
 		"hero": { "on": o.hero, "hp": hero_hp, "max": hero_hp, "swing": 0.0, "homeUntil": -1.0, "out": 0.0, "soaks": 0.0, "sweeps": 0.0, "x": 0.5,
 			"y": Num.N.heroAt },
@@ -101,9 +99,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"stoke": 0.0,
 		"blaze": 0.0,
 		"blazes": 0.0,
-		"fuel": 0.0,  ## Fire cards that Fuel the Pyre pays for
-		"fallow": 0.0,  ## cards Fallow Field draws
-		"fallowAt": 0.0,
 		# Affinity
 		"aff": 0.0,
 		"affEl": "",
@@ -132,12 +127,13 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"rains": [],
 		"lasting": [],  ## spells that work for some waves
 		"walk": [],  ## statuses that enemies walk in with
-		"matches": [],
 		"fires": [],
+		"matches": [],
 		"patches": [],  ## thorns on the road
 		"ownHedge": null,
+		"blocks": [],  ## of stone (Falling Masonry): "ys", how far down each road, "x" and "y" on the map, "hp", "max"
 		"roads": {},  ## ice, by path
-		"midIce": -1.0,
+		"midIce": -1.0,  ## when Long Winter freezes the next one
 		# the board
 		"padIds": [],  ## the site of each pad
 		"ground": [],  ## what kind of pad it is, as in Pads.KIND
@@ -192,6 +188,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"trophyAt": {},  ## when each trophy works next
 		"kills": 0.0,
 		"bossKills": [],
+		"bigDown": 0.0,  ## elites and bosses you have beaten
 		"told": false,  ## the screen has said that the next realm is open
 		"xp": 0.0,
 		"embers": 0.0,
@@ -374,7 +371,6 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 	Lasting.rain(s, dt)
 	Hurt.source(s, "other")
 	Lasting.echoes(s)
-	Lasting.alarm(s)
 	Trophies.tick(s)
 	Lasting.triggers(s)
 	_auto(s, dt)

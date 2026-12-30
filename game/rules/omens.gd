@@ -165,7 +165,7 @@ static func left(s: Dictionary, e: Dictionary) -> float:
 ## changes when one of the two is gone or a new one draws an earlier place. A Seed waits, and Root Anchor holds its turret.
 static func chairs(s: Dictionary) -> Array:
 	var turn := floorf(s.sp.calls / CHAIRS_EVERY)
-	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and not Board.anchored(s, s.slots[i]))
+	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null)
 	if all.size() < 2: return []
 	var place := func(i): return fposmod(s.slots[i].uid * 0.618034 + turn * 0.414214, 1.0)
 	all.sort_custom(func(a, b): return place.call(a) < place.call(b))

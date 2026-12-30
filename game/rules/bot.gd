@@ -103,11 +103,12 @@ static func _spell_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	var foes := Lane.live(s)
 	var boss: bool = foes.any(func(e): return e.get("boss"))
 	var up: Array = s.slots.filter(func(t): return t != null)
-	# earth: growth and repair want turrets; Ripe Reckoning wants a ripe hand; Fallow Field a thin hand; Patience a full one
+	# earth: growth and repair want turrets; Ripe Reckoning wants a ripe hand; Patience a full one
 	if fx.get("growAll") and up.filter(func(t): return t.get("sowAt") == null).size() < 2: return true
-	if fx.get("towerRepair") and not up.any(func(t): return t.hp < t.max * 0.7): return true
 	if fx.get("perRip") and not boss and J.reduce(s.hand, 0.0, func(a: float, h): return a + h.get("rip", 0.0)) < 6.0: return true
-	if fx.get("fallow") and s.hand.size() > 3: return true
+	if fx.get("shift") and s.hand.size() > 4: return true
+	if fx.get("reburst") and not (foes.size() >= 4 and s.back.any(func(f): return f != null and Cards.bursts(Fx.of(s, f.card.name)))): return true
+	if fx.get("shieldBlast") != null and s.fort.shield > 0.0: return true
 	if fx.get("ripenHand") and s.hand.size() < 4: return true
 	# damage waits for a crowd or a boss
 	if foes.size() < 5 and not boss:
@@ -116,7 +117,7 @@ static func _spell_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	# fire: Stoke right before something worth tripling; Wildfire needs Burning enemies; Tinker needs two turrets; Phoenix Rite when it hurts
 	if fx.get("stoke") and (s.stoke or s.mana - Piles.cost_of(s, c) < 3.0 or s.hand.size() < 2): return true
 	if fx.get("burningOnly") and foes.filter(func(e): return Hurt.stacks(s, e, "burn") > 0.0).size() < 3: return true
-	if fx.get("tinker") and up.size() < 2: return true
+	if fx.get("tinker") and not up.any(func(t): return t.equips) or fx.get("tinker") and up.size() < 2: return true
 	if fx.get("nearWalls") and s.fort.hp > s.fort.max * 0.7 and foes.filter(func(e): return e.y < Num.N.nearWalls).size() < 3: return true
 	# payoffs wait until the front enemy carries their status (a setup card plays first), unless it is a boss
 	if fx.get("vsSoaked") or fx.get("perStack") != null:
@@ -138,6 +139,7 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	var big: bool = foes.any(func(e): return e.get("boss"))
 	if fx.get("next") != null and s.lasting.any(func(l): return l.name == c.name):
 		return false
+	if fx.get("forever"): return true
 	if fx.get("field") != null:
 		return early and not s.lasting.any(func(l): return l.name == c.name) and _wants_field(s, fx.field)
 	if fx.get("fuse") != null:
@@ -147,22 +149,19 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("reflex"):
 		if s.reflexW != s.wave and s.hand.size() < s.handMax - 1.0: return false
 		if fx.get("nearWalls"): return foes.filter(func(e): return e.y < Num.N.nearWalls).size() >= 3
-		return foes.size() >= 3 if fx.get("vent") else foes.size() >= 5 or big
+		return foes.size() >= 5 or big
 	if fx.get("match") != null or fx.get("line") != null:
 		return early or foes.size() >= 4 or big
 	if fx.get("rot"):
-		return s.back.any(func(f): return f != null and Fx.trap_on(f) and not Fx.is_monument(s, f.card.name) and f.lvl <= 1.0) and s.mana < 2.0
-	if fx.get("armSooner"):
-		if s.back.any(func(f): return f != null and not Fx.trap_on(f) and Board.arms_in(s, f) > 1.0): return true
-		return foes.size() >= 4 and s.back.any(func(f): return f != null and Fx.trap_on(f) and not f.get("armed") and _springs(Fx.of(s, f.card.name)))
-	if fx.get("spare") != null:
-		return s.hand.size() <= 6 and (Lane.free_pad(s) < 0.0 or s.hand.filter(func(h): return Fx.is_part(s, h)).size() >= 2)
+		var plain := func(i: int) -> bool: return Board.stands(s, i) != null and Board.stands(s, i).lvl <= 1.0
+		return Lane.free_pad(s) < 0.0 and s.mana < 2.0 and range(s.slots.size()).any(plain)
+	if fx.get("hedge") != null: return s.ownHedge == null and (foes.size() >= 4 or big)
 	if fx.get("gauge"): return s.lately.size() >= 1
 	if fx.get("choose") != null:
 		var mode := Spells.pick_mode(s, c, fx)
 		var m = J.at(fx.choose, mode)
 		return m != null and (not m.get("stoke") or mode >= 0.0) and (m.get("seek") == null or s.hand.size() <= 6)
-	if fx.get("seek") != null or fx.get("dig") or (fx.get("recall") and fx.get("once")):
+	if fx.get("seek") != null or fx.get("dig") or fx.get("recall"):
 		return s.hand.size() <= 6
 	if fx.get("muster"): return Spells.mustered(s) >= 6.0 and (big or foes.size() >= 6)
 	if fx.get("perGrow"):
@@ -173,19 +172,13 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 ## Does the board gain from this lasting spell?
 static func _wants_field(s: Dictionary, f: Dictionary) -> bool:
 	var built: Callable = func(el: String): return s.slots.any(func(t): return t != null and Cards.has_el(t.card.name, el))
-	if f.get("growMore") or f.get("heat"):
+	if f.get("hot"):
 		return s.slots.filter(func(t): return t != null and t.get("sowAt") == null).size() >= 2
-	if f.get("waterReach"):
-		return built.call("Water")
 	if f.get("burnStays"):
 		return built.call("Fire") or s.affEl == "Fire"
 	if f.get("relay"):
 		return (s.hand + s.deck).filter(func(h): return Fx.of(s, h.name).get("k") == "spell").size() >= 6
 	return true
-
-
-static func _springs(fx: Dictionary) -> bool:
-	return fx.get("spikes") or fx.get("floodgate") or fx.get("cinderTrap")
 
 
 ## How much of the road lies within `r` of a pad, and how far up it reaches.
@@ -230,7 +223,7 @@ static func pad_score(s: Dictionary, i: float, name: String) -> float:
 		return guns * 100.0 + pad_cover(s, i, Num.N.rubbleReach).cover
 	if ["moat", "trench", "floodgate", "spikes", "cinderTrap", "caldera", "barrow", "mimic", "zone", "shaft", "cairn"].any(func(k): return fx.get(k)):
 		return guns * 100.0 + pad_cover(s, i, Num.N.moatReach if fx.get("moat") else Num.N.trapReach).cover
-	if fx.get("watchFire") or fx.get("mantlet") or fx.get("lookout"):
+	if fx.get("watchFire"):
 		return near_by
 	return -pad_cover(s, i, Num.N.sight).cover
 

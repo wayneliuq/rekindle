@@ -25,9 +25,66 @@ static func drag_slow(n: float) -> float:
 	return 1.0 / (1.0 + Num.N.dragPer * n)
 
 
-## Ember Coil rank 3: ×(1 + its bonus per Burn stack on the target, up to 5 stacks).
+## What the Burn on an enemy adds to a hit: `per` for each stack.
 static func burn_x(s: Dictionary, e: Dictionary, per: float) -> float:
-	return 1.0 + per * minf(5.0, stacks(s, e, "burn")) if per else 1.0
+	return 1.0 + per * stacks(s, e, "burn") if per else 1.0
+
+
+## The statuses Mortar and Pestle counts, and those that Fever Dose doubles.
+const KINDS := ["soak", "drag", "burn", "thorns", "chill"]
+
+static func kinds_on(s: Dictionary, e: Dictionary) -> float:
+	return KINDS.filter(func(st): return stacks(s, e, st) > 0.0).size() + (1.0 if stacks(s, e, "stun") > 0.0 or Frost.frozen(s, e) else 0.0)
+
+
+## A hit's own luck, and what it does once for each enemy: the die of Loaded Dice; Talon's first strike, which also pulls; a random status.
+static func luck(s: Dictionary, e: Dictionary, g: Dictionary, uid: float) -> float:
+	var x := 1.0
+	for d in g.dice: x *= 1.0 + (d[0][s.r.pick(d[0].size())] - 1.0) * d[1]
+	if g.firstX > 1.0:
+		var known: Array = J.dflt(e, "met", [])
+		if not known.has(uid):
+			known.append(uid)
+			x *= g.firstX
+			apply(s, e, "undertow", 1.0, uid)
+	if g.anyOn: apply(s, e, ["soak", "burn", "thorns", "chill"][s.r.pick(4.0)], g.anyOn, uid + 0.25)
+	return x
+
+
+## A status on an enemy doubles: as much again as all others put there. `src` is who doubles it, so that this never doubles itself.
+static func double(s: Dictionary, e: Dictionary, st: String, src: float, dur: float = Num.N.statusS) -> void:
+	var n: float = 0.0
+	for x in e.st.get(st, []): if x.until > s.t and x.src != src: n += x.n
+	if n > 0.0: apply(s, e, st, n, src, dur)
+
+
+## Fever Dose: every status on an enemy doubles and goes on to those around it.
+static func fever(s: Dictionary, e: Dictionary, src: float) -> void:
+	for st in KINDS: double(s, e, st, src, Num.N.spellStatusS)
+	var now := {}
+	for st in KINDS: if stacks(s, e, st) > 0.0: now[st] = stacks(s, e, st)
+	var at := Lane.ep(s, e)
+	s.fx.append({ "e": "aim", "x": at.x, "y": at.y, "r": 15.0 })
+	for x in Lane.by_distance(s, e): if Lane.dist(s, x, e) < 15.0: apply_on(s, x, now, src, Num.N.spellStatusS)
+
+
+## Tide Lens: a hit on a Soaked enemy goes on to the closest other Soaked one.
+static func leap(s: Dictionary, hit: Array, dmg: float, x: float) -> void:
+	var wet = J.find(hit, func(e): return stacks(s, e, "soak") > 0.0)
+	if wet == null: return
+	var to = J.find(Lane.by_distance(s, wet), func(e): return stacks(s, e, "soak") > 0.0 and not hit.any(func(h): return is_same(h, e)))
+	if to == null: return
+	var a := Lane.ep(s, wet)
+	var b := Lane.ep(s, to)
+	s.fx.append({ "e": "leap", "x": a.x, "y": a.y, "x2": b.x, "y2": b.y })
+	damage(s, to, dmg, x)
+
+
+## A defeated enemy explodes. Those who die of that don't.
+static func boom(s: Dictionary, e: Dictionary, dmg: float, x: float) -> void:
+	var at := Lane.ep(s, e)
+	s.fx.append({ "e": "blast", "x": at.x, "y": at.y, "r": Num.N.splash })
+	for o in Lane.live(s): if Lane.dist(s, o, e) <= Num.N.splash: damage(s, o, dmg, x)
 
 
 ## `x` with what a turret or a lob deals more to an enemy with certain statuses.
@@ -35,6 +92,7 @@ static func vs_statuses(s: Dictionary, e: Dictionary, x: float, more: Dictionary
 	if more.vsDrag and stacks(s, e, "drag") > 0.0: x *= 1.0 + more.vsDrag
 	if more.vsSoak and stacks(s, e, "soak") > 0.0: x *= 1.0 + more.vsSoak
 	if more.get("vsThorn") and stacks(s, e, "thorns") > 0.0: x *= 1.0 + more.vsThorn
+	if more.get("perStatus"): x *= 1.0 + more.perStatus * kinds_on(s, e)
 	x *= burn_x(s, e, more.get("vsBurn", 0.0))
 	var dry := Fx.last_sum(s, "vsBurning")  # Drought
 	return x * (1.0 + dry) if dry and stacks(s, e, "burn") > 0.0 else x
@@ -253,6 +311,7 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	s.kills += 1.0
 	_mourn(s, e)
 	Frost.died(s, e)
+	if e.get("boss") or e.get("elite"): s.bigDown += 1.0
 	Vaelbrine.remembers(s, e)
 	Trophies.killed(s, e)
 	if e.get("boss"):
@@ -334,6 +393,10 @@ static func _spread_burn(s: Dictionary, e: Dictionary) -> void:
 		var to: Array = J.slice(others.filter(func(x): return Lane.dist(s, x, e) < 15.0), 0.0, 4.0) if cinder else []
 		if s.sk.get("Conflagration") and others and not J.has(to, others[0]): to.append(others[0])
 		for x in to: apply(s, x, "burn", burn, -10.0 - e.id)
+	for p in Lane.turrets(s):  # Brazier Tower
+		var n: float = Fx.of(s, p[0].card.name).get("spread", 0.0)
+		if n and RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, p[1]), Num.N.laneWidth) <= Reach.reach_at(s, p[1]):
+			for x in Lane.by_distance(s, e).filter(func(o): return Lane.dist(s, o, e) < 15.0).slice(0, int(n)): apply(s, x, "burn", burn, -10.0 - e.id)
 	if s.eff.burnPass:
 		var others := Lane.by_distance(s, e)
 		if others: apply(s, others[0], "burn", s.eff.burnPass, -11.0)
@@ -381,6 +444,7 @@ static func collect(s: Dictionary, n: float) -> void:
 ## An enemy hits a turret. The Ledger keeps the wear in mana (at the target level turrets should fall a
 ## little faster than 2 mana and 1 card a wave can replace them): the share of its health lost × the mana it cost.
 static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
+	dmg *= 1.0 - J.reduce(p.equips, 0.0, func(a: float, q): return maxf(a, Fx.of(s, q.name).get("tough", 0.0)))  # Buttressed Base
 	var hit: float = minf(maxf(0.0, p.hp), dmg)
 	p.hp -= dmg
 	var worth: float = p.paid
@@ -399,8 +463,20 @@ static func hit_fort(s: Dictionary, n: float) -> void:
 		var kept: float = minf(s.fort.shield, hit)
 		s.fort.shield -= kept
 		hit -= kept
+		if s.fort.shield <= 0.0: _shield_breaks(s)
 	s.fort.hp -= hit
 	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.t
+
+
+## Keystone: the Shield breaks over everyone on the road.
+static func _shield_breaks(s: Dictionary) -> void:
+	if not s.fort.get("blast"): return
+	var was := source(s, "spell:Keystone", "Keystone")
+	s.fx.append({ "e": "shieldblast" })
+	var dmg: float = s.fort.blast
+	s.fort.blast = 0.0
+	for e in Lane.live(s): damage(s, e, dmg)
+	s.cast = was
 
 
 ## A share of the castle's lives, in whole ones, at least 1.

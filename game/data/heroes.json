@@ -156,7 +156,7 @@
    {
     "rank": 1,
     "name": "Short Fuse",
-    "text": "A Trap set near Garrow activates 20s sooner."
+    "text": "Burst Traps near Garrow burst 30% more often."
    },
    {
     "rank": 2,
@@ -166,7 +166,7 @@
    {
     "rank": 3,
     "name": "Leftovers",
-    "text": "An activated Trap leaves 3 charges on the road."
+    "text": "Each Trap you build leaves 3 charges on the road."
    },
    {
     "rank": 4,

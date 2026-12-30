@@ -39,11 +39,10 @@ const LULL := 3.0  ## seconds without an enemy before a hero walks back to their
 const WIDER := 3.0  ## Pierce, for a hero who hits all around
 
 ## What a spell does to your hand, deck or mana: no hero can do that for you.
-const HAND := ["draw", "shift", "hazard", "copy", "mana", "nextDisc", "discountRand", "gainAff", "spendAff", "perAff", "seek", "recall", "dig", "spare",
-	"gauge", "fuse", "ripenHand", "fallow", "perRip", "tinker", "stoke", "fuelPyre", "rot", "revive", "search", "lookKeep", "choose", "allIn",
-	"echoNext", "toll", "muster"]
+const HAND := ["draw", "shift", "hazard", "copy", "mana", "discPer", "gainAff", "spendAff", "perAff", "seek", "recall", "dig",
+	"gauge", "fuse", "ripenHand", "perRip", "tinker", "stoke", "rot", "search", "lookKeep", "choose", "allIn", "echoNext", "toll", "muster", "killBack"]
 ## What an equip can do for a hero.
-const GEAR := ["on", "rate", "mult", "pierce", "crit4", "vsDragged", "vsSoaked", "vsBurn", "vsThorned", "undertowFirst", "giveGrow", "hpAdd"]
+const GEAR := ["on", "rate", "mult", "pierce", "critEvery", "vsBurn", "perStatus", "undertowFirst", "giveGrow", "tough"]
 
 ## What each rank takes: enemies Soaked for Tallis, bosses defeated for Brask, enemies hit by charges for Garrow, spells cast for
 ## Vesper, times Pell got up, enemies stopped by Nye's hedge, shots of Odile's clockwork, turrets Marl brought back to full health,
@@ -120,7 +119,7 @@ static func reach(s: Dictionary, g: Dictionary) -> float:
 ## A hero hits one enemy: damage, then the statuses of the equips.
 static func hit(s: Dictionary, e: Dictionary, base: float, g: Dictionary) -> void:
 	var crit: bool = g.critEvery and fmod(s.hero.get("hits", 0.0), g.critEvery) == 0.0
-	Hurt.damage(s, e, base * power(s, e) * worth(s, e, g) * (g.critMult * 0.5 if crit else 1.0), 1.0, crit)
+	Hurt.damage(s, e, base * power(s) * worth(s, e, g) * (g.critMult * 0.5 if crit else 1.0), 1.0, crit)
 	marks(s, e, g)
 
 
@@ -128,10 +127,8 @@ static func marks(s: Dictionary, e: Dictionary, g: Dictionary) -> void:
 	for k in g.on: Hurt.apply(s, e, k, g.on[k], -8.0)
 
 
-static func power(s: Dictionary, e: Dictionary) -> float:
-	var has_hook := func(t: Variant) -> bool: return t != null and Fx.equip_has(s, t.equips, "heroVsDrag")
-	var hook: bool = Hurt.stacks(s, e, "drag") > 0.0 and s.slots.any(has_hook)
-	return s.eff.heroDmg * (1.45 if hook else 1.0) * Trophies.in_pack(s)
+static func power(s: Dictionary) -> float:
+	return s.eff.heroDmg * Trophies.in_pack(s)
 
 
 ## The enemies within reach of a hero who is ready to attack, and the time to the next attack begins. None: it isn't time yet, or nobody is near.
@@ -434,7 +431,7 @@ static func pack(s: Dictionary, names: Array) -> void:
 	s.hero.mana = 0.0
 	s.hero.turn = 0.0
 	var tough := 1.0
-	for q in s.hero.gear: tough += Fx.of(s, q.name).get("hpAdd", 0.0)
+	for q in s.hero.gear: tough /= 1.0 - Fx.of(s, q.name).get("tough", 0.0)
 	s.hero.max *= tough
 	s.hero.hp = s.hero.max
 	for q in s.hero.gear: s.hero.grow = s.hero.get("grow", 0.0) + Fx.of(s, q.name).get("growNow", 0.0)
@@ -476,7 +473,7 @@ static func _worthwhile(s: Dictionary, name: String) -> bool:
 	if fx.get("horn"): return s.hornUntil <= s.t
 	if fx.get("line"): return s.fires.is_empty()
 	if fx.get("dmg") or fx.get("on") or fx.get("rain") or fx.get("match"): return true
-	if fx.get("towerRepair") or fx.get("repair") or fx.get("shield"):
+	if fx.get("repair") or fx.get("shield"):
 		return s.fort.hp < s.fort.max * 0.95 or s.slots.any(func(t): return t != null and t.hp < t.max * 0.8)
 	return true
 

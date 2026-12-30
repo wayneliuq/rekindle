@@ -1,14 +1,15 @@
 class_name Lasting
 ## What works on by itself: spells that wait, rain or repeat, and cards that cast on their own.
 
+const FLIES := 30.0  ## how far a flock flies in a second, in map units
 
-## What new enemies walk in with: the statuses of Squall, Scarecrow and Spring Tide, and Scorching Sun's.
+
+## What new enemies walk in with: the statuses of Spring Tide, and Scorching Sun's.
 static func walk_in(s: Dictionary, e: Dictionary) -> void:
 	var dur: float = Num.N.spellStatusS * (1.5 if s.sk.get("Tidecaller's Oath") else 1.0)
 	for l in s.lasting:
 		var fx := Fx.of(s, l.name)
-		var on = fx.get("field", {}).get("walkOn")
-		if on == null: on = fx.get("next", {}).get("on")
+		var on = fx.get("next", {}).get("on")
 		if on != null:
 			Hurt.apply_on(s, e, Fx.pow_on(on, l.pow), l.uid, dur)
 	for w in s.walk:
@@ -16,7 +17,7 @@ static func walk_in(s: Dictionary, e: Dictionary) -> void:
 			Hurt.apply_on(s, e, w.on, w.uid, dur)
 
 
-## Spells that wait on the road: Slow Match, Burn Line; and Drought, under which no Burn runs out.
+## Spells that wait on the road: Long Fuse, Burn Line; and Drought, under which no Burn runs out.
 static func road_spells(s: Dictionary) -> void:
 	if Fx.last_sum(s, "burnStays"):
 		for e in s.enemies:
@@ -49,6 +50,11 @@ static func rain(s: Dictionary, dt: float) -> void:
 	for r in s.rains:
 		Hurt.source(s, "spell:" + r.name, r.name, 0.0, { "rain": true })
 		var hit := Lane.live(s)
+		if r.get("roams") and hit:  # Murmuration flies to the biggest crowd
+			var to := Lane.ep(s, Frost.crowded(s, hit))
+			var far := RealmMap.gap(r.at, to, Num.N.laneWidth)
+			var by: float = 1.0 if far <= FLIES * dt else FLIES * dt / far
+			r.at = { "x": lerpf(r.at.x, to.x, by), "y": lerpf(r.at.y, to.y, by) }
 		var focus := 1.0  # fewer enemies than drops: the first one gets the rest
 		if r.get("front"):
 			hit = Lane.in_area(s, r.at, r.get("r", 20.0)) if r.get("at") != null else Lane.front(s, r.front)
@@ -77,10 +83,3 @@ static func triggers(s: Dictionary) -> void:
 		return
 	if l_.size() >= Num.N.reflexCrowd or l_.any(func(e): return e.get("boss") or e.get("elite")):
 		Spells.reflex(s, "big")
-
-
-## Standing Order: is the fortress being damaged now, or was it in the last 5 s?
-static func alarm(s: Dictionary) -> void:
-	var now: float = s.fort.hp + s.fort.shield
-	if now < s.fortWas - 0.01: s.alarmUntil = s.t + 5.0
-	s.fortWas = now

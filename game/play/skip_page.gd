@@ -146,7 +146,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 		if old != null and old.t != x.t and x.icon in ["damage", "spell", "range", "health", "cards"]:
 			changed.append(Parts.line([Look.icon(x.icon, 46), Look.label("%s → %s" % [old.t, x.t], 44, Look.PAPER, Look.bold)], 12))
 	if changed: v.add_child(Parts.line(changed.slice(0, 2), 30))
-	v.add_child(Look.rich(J.orr(Imbue.always(s, c), "Starts in your hand."), 38))
+	v.add_child(Look.rich(Imbue.always(c) if Imbue.kind(s, c.name) == "spell" else "Starts in your hand.", 38))
 	var go := Look.button("Imbue", func():
 		Imbue.imbue(s, at, got)
 		_done(play), true)

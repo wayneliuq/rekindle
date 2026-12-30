@@ -30,8 +30,7 @@ static func tower_hp(s: Dictionary, name: String, lvl := 1.0, equips := 0.0) -> 
 
 
 static func rehp(s: Dictionary, t: Dictionary) -> void:
-	var add: float = J.reduce(t.equips, 0.0, func(a: float, q): return a + Fx.of(s, q.name).get("hpAdd", 0.0))  # Bark Plating
-	t.max = J.rnd(tower_hp(s, t.card.name, t.lvl, t.equips.size()) * Fx.gm(t.get("grow", 0.0)) * (1.0 + add) * (1.0 + 0.15 * t.get("butt", 0.0)))
+	t.max = J.rnd(tower_hp(s, t.card.name, t.lvl, t.equips.size()) * Fx.gm(t.get("grow", 0.0)) * (1.0 + 0.15 * t.get("butt", 0.0)))
 	t.hp = minf(t.hp, t.max)
 
 
@@ -152,11 +151,6 @@ static func grow_tower(s: Dictionary, t: Dictionary, n: float) -> void:
 	t.hp = minf(t.max, t.hp + t.max - was)
 
 
-## Root Anchor: boss skills can't move this turret or strip its growth.
-static func anchored(s: Dictionary, t: Dictionary) -> bool:
-	return t.equips.any(func(q): return Fx.of(s, q.name).get("anchor"))
-
-
 ## Heat Sink rank 3: its turret starts at full Heat, when it is equipped and at each wave.
 static func preheat(s: Dictionary, t: Dictionary) -> void:
 	if t.get("sowAt") == null and t.equips.any(func(q): return Fx.of(s, q.name).get("heatStart")):
@@ -172,21 +166,21 @@ static func heat_of(s: Dictionary) -> Dictionary:
 
 ## Heat (a turret's, or an equipped Trap's): its rate multiplier now, or 0 while it Overheats.
 static func heat_rate(s: Dictionary, h: Dictionary, dt: float, gain: float, over: float, q: Dictionary, spare: Callable) -> float:
+	if h.has("lvl") and Fx.last_sum(s, "hot"):  # Glasshouse
+		h.heat = 1.0
+		h.hot = 0.0
+		return 1.0 + q.heatTop
 	if h.get("hot", 0.0) > 0.0:
 		h.hot -= dt
 		return 0.0
 	if Lane.live(s):
-		# Bellows Pipe: full Heat sooner, but no sooner an Overheat
-		h.heat = minf(1.0, h.get("heat", 0.0) + dt * gain * q.heatFast)
-		h.warm = h.get("warm", 0.0) + dt * gain if q.heatFast > 1.0 else h.heat
-		if h.warm >= 1.0 and not q.noOverheat and not spare.call():
+		h.heat = minf(1.0, h.get("heat", 0.0) + dt * gain)
+		if h.heat >= 1.0 and not q.noOverheat and not spare.call():
 			h.hot = over
-			h.warm = 0.0
 			h.heat = 0.0
 	else:
 		h.heat = maxf(0.0, h.get("heat", 0.0) - dt / Num.N.heatS)
-		h.warm = maxf(0.0, h.get("warm", 0.0) - dt / Num.N.heatS)
-	return 1.0 + h.get("heat", 0.0) * q.heatTop  # Bellows Pipe rank 3: ×3 at full Heat
+	return 1.0 + h.get("heat", 0.0) * q.heatTop  # Heat Sink: 3× at full Heat
 
 
 ## Abyssal Harpoon: an attack that hits a Dragged enemy makes the card stronger, once for each attack.
@@ -198,25 +192,57 @@ static func bite(s: Dictionary, equips: Array, hit: Array) -> bool:
 	return true
 
 
-## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any. What only makes attacks
-## faster or Crits needs a Trap that Bursts. A Linchpin's equips work on every Trap it copies. A Monument wears none.
+## A turret or a Trap defeated this enemy with a hit of `dmg` × `x`: what its equips make of that.
+static func slain(s: Dictionary, on: Dictionary, g: Dictionary, e: Dictionary, dmg: float, x: float) -> void:
+	on.kills = on.get("kills", 0.0) + 1.0
+	if g.killMana:  # Cutpurse
+		if on.get("purseW") != s.wave:
+			on.purseW = s.wave
+			on.purse = 0.0
+		if on.purse < g.killMana:
+			on.purse += 1.0
+			Mana.gain_mana(s, 1.0)
+	if g.refire:  # Steel Feathers
+		if on.has("cd"): on.cd = 0.0
+		else: on.armed = true
+	if g.boom: Hurt.boom(s, e, dmg * g.boom, x)
+
+
+## Loose Screw: by the clock it jumps to another turret.
+static func jumps(s: Dictionary) -> void:
+	for t in s.slots.duplicate():
+		if t == null: continue
+		for q in t.equips.duplicate():
+			var every: float = Fx.of(s, q.name).get("jumpS", 0.0)
+			if not every or s.t - q.get("wornAt", s.t) < every: continue
+			var to: Array = s.slots.filter(func(o): return o != null and o.uid != t.uid and o.get("sowAt") == null)
+			q.wornAt = s.t
+			if to: hand_over(s, t, to[s.r.pick(to.size())], q)
+
+
+## What an equip only does for attacks, so its Trap has to Burst; and what only a turret can do.
+const FOR_BURSTS := ["bite", "rate", "critEvery", "dice", "firstX", "twice", "refire", "boom", "killMana", "leap", "anyOn", "latelyRate", "rateGrow", "windS", "perNear"]
+const FOR_TURRETS := ["crown", "stopN", "standS", "jumpS", "volleyS"]
+
+
+## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any. What only changes attacks needs a
+## Trap that Bursts. A Linchpin's equips work on every Trap it copies. A Monument wears none.
 static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
 	if J.at(s.slots, i) != null:
 		return true
 	var f = J.at(s.back, i)
 	var q := Fx.of(s, name)
-	if f == null or q.get("k") != "equip" or q.get("crown") or Fx.is_monument(s, f.card.name):
+	if f == null or q.get("k") != "equip" or FOR_TURRETS.any(func(k): return q.has(k)) or Fx.is_monument(s, f.card.name):
 		return false
 	var trap := Fx.of(s, f.card.name)
 	if q.get("bite"): return Cards.bursts(trap)
-	if trap.get("mimic") or Cards.bursts(trap): return true
-	var faster_only: bool = (q.get("rate") or q.get("crit4") or q.get("heatFast")) and q.get("on") == null and not q.get("pierce") and not q.get("mult")
-	return not faster_only
+	return trap.get("mimic") or Cards.bursts(trap) or q.get("on") != null or q.get("pierce") or not FOR_BURSTS.any(func(k): return q.has(k))
 
 
 ## An equip attached: each one +25% tower health, the new health added to what it has.
 static func attach(s: Dictionary, tw: Dictionary, c: Dictionary, paid: float) -> void:
 	tw.equips.append(c)
+	c.wornAt = s.t
 	tw.paid += paid
 	var was: float = tw.max
 	rehp(s, tw)
@@ -224,7 +250,7 @@ static func attach(s: Dictionary, tw: Dictionary, c: Dictionary, paid: float) ->
 	preheat(s, tw)
 
 
-## What an equip gives once, as it is put on: Root Anchor's growth.
+## What an equip gives once, as it is put on.
 static func on_worn(s: Dictionary, on: Dictionary, q: Dictionary) -> void:
 	var n: float = Fx.of(s, q.name).get("growNow", 0.0)
 	if not n: return
@@ -235,12 +261,12 @@ static func on_worn(s: Dictionary, on: Dictionary, q: Dictionary) -> void:
 ## An equip on a Trap. Heat Sink rank 3 starts it at full Heat.
 static func attach_trap(s: Dictionary, f: Dictionary, c: Dictionary) -> void:
 	J.dflt(f, "gear", []).append(c)
+	c.wornAt = s.t
 	var e: Dictionary = Fx.of(s, c.name)
-	if e.get("wake"): activate(s, f, s.back.find(f), "armed")  # Tripwire
 	if e.get("heatStart"): f.heat = 1.0
 
 
-## A Graft leaves a pad: it goes to the nearest turret (or Trap, with `traps`) with the growth, at rank 2 with the other equips.
+## A Graft leaves a pad: it goes to the nearest turret (or Trap, with `traps`) with the growth and all other equips.
 ## Gives the equips that stay behind.
 static func _graft(s: Dictionary, i: float, worn: Array, grow: float, traps: bool) -> Array:
 	var graft = J.find(worn, func(q): return Fx.of(s, q.name).get("graft"))
@@ -251,7 +277,8 @@ static func _graft(s: Dictionary, i: float, worn: Array, grow: float, traps: boo
 	var to: float = Lane.nearest_pad(s, i, takes)
 	if to < 0.0: return worn
 	var t = s.slots[to]
-	var go := worn.duplicate() if Fx.of(s, graft.name).get("graftEquips") else [graft]
+	var go := worn.duplicate()
+	grow += Fx.of(s, graft.name).get("graftGrow", 0.0)
 	if t == null: go = go.filter(func(q): return equip_fits(s, q.name, to))
 	for q in go:
 		if t != null: attach(s, t, q, 0.0)
@@ -266,7 +293,6 @@ static func gear_back(s: Dictionary, f: Dictionary, i: float) -> void:
 	var gear: Array = f.get("gear", [])
 	f.gear = []
 	if not gear: return
-	Frost.lost(s, gear)
 	for c in _graft(s, i, gear, f.get("grow", 0.0), true): Piles.to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
 
 
@@ -317,25 +343,20 @@ static func take_down(s: Dictionary, i: float) -> bool:
 ## A tower or fort at 0 health falls: it goes to the discard pile with its copies and equips.
 static func fall_pad(s: Dictionary, i: float) -> void:
 	var lost = J.at(s.slots, i)
-	# Root and Branch (Reflex): the turret doesn't fall
 	if Epic.firm(s, lost):
 		lost.hp = maxf(1.0, lost.hp)
 		return
 	if lost != null and lost.get("sowAt") == null and Spells.reflex(s, "fall", i):
 		return
 	if Landless.falls(s, int(i)): return
-	if lost != null and Trophies.saves(s, lost, int(i)): return
+	if lost != null and (Trophies.saves(s, lost, int(i)) or _stands_up(s, lost, i)): return
 	lost = J.at(s.slots, i)
 	var fort = J.at(s.back, i)
 	if lost != null:
 		lost.card.lost = true
 		Ledger.note(s.led, "tfall")
-		Frost.lost(s, lost.equips)
 		s.lastLost = lost.card.sprout if lost.card.get("sprout") else lost.card.name
 		lost.equips = _graft(s, i, lost.equips, lost.get("grow", 0.0), false)
-		var patch = Fx.of(s, lost.card.name).get("fallPatch")
-		if patch: Lane.add_patch(s, Lane.pad_at(s, i), patch)  # Thornback rank 3
-		Frost.comes_back(s, lost)
 		Epic.home(s, lost)
 		Imbue.fallen(s, lost)
 	clear_tower(s, i)
@@ -344,6 +365,18 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 		var vault = J.find(Lane.forts(s), func(p): return Fx.trap_on(p[0]) and Fx.of(s, p[0].card.name).get("seedVault"))
 		if vault != null: vault_sow(s, Fx.of(s, vault[0].card.name).seedVault, vault[0].lvl)
 	s.fx.append({ "e": "lost", "pad": i, "name": (lost if lost != null else fort).card.name if lost != null or fort != null else "" })
+
+
+## Livery Coat: its turret is whole again, once in a while.
+static func _stands_up(s: Dictionary, t: Dictionary, i: float) -> bool:
+	for q in t.equips:
+		var every: float = Fx.of(s, q.name).get("standS", 0.0)
+		if not every or s.t < q.get("standAt", 0.0): continue
+		q.standAt = s.t + every
+		t.hp = t.max
+		s.fx.append({ "e": "pulledup", "pad": i })
+		return true
+	return false
 
 
 ## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n rounds; it leaves the siege when it falls).
@@ -365,17 +398,9 @@ static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
 	s.fx.append({ "e": "say", "title": "Seed Vault", "text": "Seed Vault planted a Seed of " + name + "." })
 
 
-## Rounds a Trap waits face-down before it arms: its card's delay, 1 sooner at rank 3, never under 1.
-static func arm_of(s: Dictionary, name: String) -> float:
-	var fx := Fx.of(s, name)
-	if fx.get("k") != "fort" or fx.get("monument") or Epic.is_epic(name): return 0.0
-	return maxf(1.0, fx.get("arm", 1.0) - (1.0 if Fx.rank_in(s, name) >= 3.0 else 0.0))
-
-
-## A fort as built (no board effects yet: mk_fort adds a wall's fortress health). A Trap lies face-down (on false) until armAt.
-static func new_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary:
-	var f := { "uid": c.uid, "card": c, "t": 0.0, "lvl": 1.0, "copies": [], "armed": true, "left": Imbue.FOREVER, "on": active,
-		"armAt": Flow.now(s) + arm_of(s, c.name) }
+## A fort as built (no board effects yet: activate() adds a wall's lives and all else it brings).
+static func new_fort(c: Dictionary, active := false) -> Dictionary:
+	var f := { "uid": c.uid, "card": c, "t": 0.0, "lvl": 1.0, "copies": [], "armed": true, "left": Imbue.FOREVER, "on": active }
 	if c.get("grow0"): f.grow = c.grow0
 	if c.get("grows0"): f.grows = true
 	if c.get("lv0"):
@@ -384,30 +409,18 @@ static func new_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionar
 
 
 static func mk_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary:
-	var f: Dictionary = new_fort(s, c, active)
+	var f: Dictionary = new_fort(c, active)
 	if Fx.trap_on(f): _set_wall(s, f, wall_add(s, f), 0.0)
 	for k in ["lv0", "grows0", "grow0", "lost"]: c.erase(k)
 	return f
 
 
-## Rounds until a face-down Trap works, 0 once it does.
-static func arms_in(s: Dictionary, f: Dictionary) -> float:
-	return 0.0 if Fx.trap_on(f) else maxf(0.0, f.get("armAt", 0.0) - Imbue.sooner(s, f) - Flow.now(s))
+## Traps that lay inactive in an older save get to work.
+static func wake_traps(s: Dictionary) -> void:
+	for i in s.back.size(): if s.back[i] != null: activate(s, s.back[i], i, "armed")
 
 
-## Seconds until it works, as the player counts them.
-static func secs_to_go(s: Dictionary, f: Dictionary) -> float:
-	return ceilf(Flow.secs(arms_in(s, f)) - 0.001)
-
-
-## Face-down Traps whose time has come turn up. Traps and Monuments stay until you take them down.
-static func wake_traps(s: Dictionary, at: float) -> void:
-	for i in s.back.size():
-		var f = s.back[i]
-		if f != null and not Fx.trap_on(f) and at >= f.get("armAt", 0.0) - Imbue.sooner(s, f): activate(s, f, i, "armed")
-
-
-## A face-down Trap turns up: its timer, effects and wall health start now.
+## A Trap or Monument starts to work: its timer, effects and wall health.
 static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> void:
 	if Fx.trap_on(f):
 		return
@@ -422,7 +435,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 	var fx = Fx.of(s, f.card.name)
 	if not fx.get("monument"): HeroFights.leftovers(s, int(i))
 	if fx.get("floodgate"):
-		s.nextTurretDisc += fx.get("floodDisc", 1.0)  # Floodgate: Discount 1 on your next turret, when it activates
+		s.nextTurretDisc += fx.get("floodDisc", 1.0)  # Floodgate: your next turret costs 1 less
 	if fx.get("seedVault"):
 		vault_sow(s, fx.seedVault, f.lvl)  # Seed Vault: a Seed of the last turret lost
 

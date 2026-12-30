@@ -448,7 +448,7 @@ func twins() -> void:
 	ok("Two for One: the turret goes to the discard pile with its own cards", s.discard.size() - n == 2.0)
 	# no room
 	s = under("twins")
-	for i in s.slots.size(): if i > 0: s.back[i] = Board.new_fort(s, Fx.inst(s, "Spike Pit"), true)
+	for i in s.slots.size(): if i > 0: s.back[i] = Board.new_fort(Fx.inst(s, "Spike Pit"), true)
 	ok("Two for One: with no free place the drag shows no twin", Omens.twin_spot(s, "Archer Loft", 0) == -1)
 	cast(s, "Archer Loft", 0.0)
 	ok("Two for One: then it is built alone, and no Trap is pushed out",

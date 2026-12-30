@@ -208,6 +208,7 @@ static func boot() -> void:
 		"growTaper": 5.0,
 		# spells: a spell like Squall lasts fieldWaves; a hedge you raise stands at hedgeY with the health of hedgeOwn × towerHp0;
 		# Burn Line burns lineWide map units either side; a turret counts as hot from hotAt Heat; reflexCrowd enemies set off Counterweight
+		"forever": 1e6,  # the round until which a spell for the rest of the siege lasts
 		"fieldWaves": 3.0,
 		"hedgeY": 14.0,
 		"hedgeOwn": 12.0,
@@ -271,5 +272,3 @@ static func heritage_dmg() -> float:
 
 static func heritage_hp() -> float:
 	return J.pw(N.fortPerLevel, N.heritageLevels)
-
-

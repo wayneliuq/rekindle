@@ -162,7 +162,7 @@ static func trips(s: Dictionary, e: Dictionary) -> void:
 static func prey(s: Dictionary) -> Array:
 	var all := Lane.turrets(s)
 	if all.size() < 2: return []
-	return all.filter(func(p): return not Epic.firm(s, p[0]) and not Board.anchored(s, p[0]))
+	return all.filter(func(p): return not Epic.firm(s, p[0]))
 
 
 ## The turret a boss aimed at, if it still stands there and may be taken.

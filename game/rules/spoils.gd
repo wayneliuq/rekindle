@@ -149,7 +149,7 @@ static func _has_word(fx: Variant, word: String) -> bool:
 ## Does this card give enemies the status? One that only gains from enemies who have the status doesn't.
 static func gives(s: Dictionary, name: String, status: String) -> bool:
 	var fx := Fx.of(s, name)
-	if fx.get("k") == "fort" and Reach.fort_hits(s, Board.new_fort(s, Show.probe(s, name))).on.has(status): return true
+	if fx.get("k") == "fort" and Reach.fort_hits(s, Board.new_fort(Show.probe(s, name))).on.has(status): return true
 	return ([status] + GIVES_AS.get(status, [])).any(func(word: String): return _has_word(fx, word))
 
 
@@ -159,7 +159,7 @@ static func gains(s: Dictionary, name: String) -> bool:
 	match fx.get("k"):
 		"turret": return not fx.has("sow") or fx.sow.n == 0.0
 		"fort":
-			var hits := Reach.fort_hits(s, Board.new_fort(s, Show.probe(s, name)))
+			var hits := Reach.fort_hits(s, Board.new_fort(Show.probe(s, name)))
 			return not hits.on.is_empty() or hits.dmg > 0.0 or hits.dps > 0.0 or hits.banner > 0.0
 		"equip":
 			var adds := Reach.equip_adds(fx, 1.0)
