@@ -19,8 +19,8 @@ static func changed(play: Control) -> void:
 	var sheet: Sheet = play.sheet
 	sheet.page(false)
 	sheet.head("Sieges have changed")
-	for line in [["boss", "Enemies keep coming now. An [b]elite or a boss[/b] comes by the countdown, and there are no waves to call."],
-		["mana", "A crystal fills every 5 seconds, and a card comes every 10."],
+	for line in [["boss", "Enemies now come without pause. The countdown shows when the next [b]elite or boss[/b] arrives."],
+		["mana", "You get a crystal every 5 seconds and a card every 10."],
 		["turret", "You choose where to build: drag the [b]white pad card[/b] onto the map."],
 		["cards", "Decks have [b]%s cards[/b]. Your full decks got %s more, change them any time." % [J.s(Meta.DECK_SIZE), J.s(play.d.meta.grew)]]]:
 		sheet.beside(Art.icon(line[0]), line[1], 40, 84.0)

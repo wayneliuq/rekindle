@@ -95,6 +95,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - Name the thing and never say "it". A Trap is active or inactive. No line that says nothing changed. ✔ `words.gd: say`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
+- Say what happens to the player, not the list of mechanics behind it: "resists stun and movement effects", not "no Drag, stun, ice or pull works". A keyword has a capital letter because a tap explains it, so a tutorial hint, which can't be tapped, uses plain words. ✔ `words.gd: hints`
 
 ## A new realm
 

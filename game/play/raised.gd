@@ -165,8 +165,8 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 static func meaning(word: String) -> String:
 	if word.begins_with("Grown "):
 		return "This card Grows in your hand: +%d%% strength for every 20s there, until you play the card." % roundi(Num.N.ripePer * 100.0)
-	if word == THIRD: return "You played 2 other cards in the last %ss, so this spell pays out if you play this card now." % J.s(Num.N.latelyS)
+	if word == THIRD: return "You played 2 other cards in the last %ss. Play this card now to get the bonus." % J.s(Num.N.latelyS)
 	if word.contains("% for "):
-		return "You played so many other cards in the last %ss. Each one raises the damage of this spell." % J.s(Num.N.latelyS)
+		return "Each other card you played in the last %ss raises the damage of this spell." % J.s(Num.N.latelyS)
 	if word.ends_with("× stronger"): return "The next time you play this card, all its effects are this much stronger."
 	return ""
