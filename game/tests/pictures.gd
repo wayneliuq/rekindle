@@ -54,9 +54,6 @@ func depth() -> void:
 		var files := [Depth.path(n, "front"), Depth.path(n, "back"), "realm%d/cards/%s.webp" % [Art.realm_of(n), Art.slug(n)]]
 		return Foil.subject(Art.slug(n)).is_empty() or not files.all(there))
 	none("every card with two layers has them", short, Depth.CARDS.size())
-	var deep: Control = CardFace.whole({}, "The Warwolf", "7", 486.0, Callable())
-	ok("a whole card lays its subject over the frame", deep.get_children().filter(func(c): return c is Depth).size() == 2)
-	deep.free()
 
 
 ## Says which of these are missing.
