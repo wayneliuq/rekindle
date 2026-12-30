@@ -278,7 +278,9 @@ func _foe(words: String, fits: Callable) -> Dictionary:
 	var s := _s()
 	for e in s.enemies:
 		if e.dead or e.spawnAt > s.t or e.y >= 90.0 or not fits.call(e): continue
-		var at: Vector2 = play.field.px(play.field.foes.place_of(e)) - Vector2(0, 40)
+		var m = play.field.foes.seen.get(e.id)  # where it is drawn: a fast one is a little behind its place
+		if m == null: continue
+		var at: Vector2 = play.field.px(m.at) - Vector2(0, 40)
 		return _note(words, _round(at), 999.0)
 	return {}
 

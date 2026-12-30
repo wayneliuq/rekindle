@@ -164,6 +164,7 @@ func go() -> void:
 	ok("an enemy that can still be held is no news", guide.step != "red")
 	old.spawnAt = s.t - Num.N.calmS - 1.0
 	if await comes("red"):
+		ok("  the circle is on it", guide.view.holes[0][0].has_point(play.field.px(play.field.foes.seen[old.id].at) - Vector2(0, 40)))
 		await tap(Vector2(600, 900))
 		ok("  told once", guide.step != "red" and Dynasty.learned(d, "red"))
 	d.level = 30.0
