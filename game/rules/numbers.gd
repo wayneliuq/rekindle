@@ -21,7 +21,7 @@ static func boot() -> void:
 		"undertowPer": 15.0,
 		"calmS": 40.0,  # seconds on the road until an enemy pushes on: ×2 after restlessS more, ×3 after twice that
 		"restlessS": 20.0,
-		"resistS": 3.0,  # seconds an enemy resists stun, ice, pulls and slows after the first of them (Lane.hold); as many more after each next one
+		"resistS": 3.0,  # seconds an enemy resists ice, pulls and slows after the first of them (Lane.hold); as many more after each next one
 		"nearWalls": 25.0,
 		"splashRatio": 0.6,
 		"splash": 7.0,  # the circle a Splash shot hits, in map units; the picture is drawn this big

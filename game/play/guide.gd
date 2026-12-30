@@ -257,7 +257,7 @@ func _view(name_: String) -> Dictionary:
 		"ranged": if not Dynasty.learned(d, "ranged"): return _foe("Ranged enemies shoot your turrets from a distance", func(e): return J.t(e.get("ranged")))
 		"resist":
 			if not Dynasty.learned(d, "resist"):
-				return _foe("For a few seconds, this enemy resists stun and movement effects", func(e): return Lane.resists(s, e) and not Hurt.held(s, e))
+				return _foe("For a few seconds, this enemy resists ice and movement effects", func(e): return Lane.resists(s, e) and not Hurt.held(s, e))
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
 				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Mana.perk_every(s)), play.hud.zone("aff"))

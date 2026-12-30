@@ -163,9 +163,9 @@ func pulls() -> void:
 	ok("a Trap that pulls all the time gets hold of it after 3, 6, 9 s and so on (%s)" % [rests], rests == longer and rests.size() >= 4)
 
 
-## After a stun, freeze or pull an enemy resists them all, and slows, for N.resistS seconds.
+## After a freeze or pull an enemy resists them all, and slows, for N.resistS seconds.
 func resists() -> void:
-	var ways := { "stun": func(s, e): Hurt.apply(s, e, "stun", 2.0, 5.0), "pull": func(s, e): Hurt.apply(s, e, "undertow", 1.0, 5.0),
+	var ways := { "pull": func(s, e): Hurt.apply(s, e, "undertow", 1.0, 5.0),
 		"ice": func(s, e): Frost.freeze(s, e, 1.0, true) }
 	for first in ways:
 		var s := bench()
@@ -206,16 +206,26 @@ func resists() -> void:
 	ok("a boss still trips over its own dash", Hurt.held(s, b))
 
 
-## Turrets that stun with every shot hold an enemy for a small part of the time.
+## Stuns always work, but don't stack: one that comes too early neither adds time nor starts the clock again.
 func stuns() -> void:
 	var s := bench()
 	var e: Dictionary = standing(s, 90.0)[0]
-	var held := 0.0
-	for i in roundi(21.0 / Num.N.tick):
-		for src in [5.0, 6.0]: Hurt.apply(s, e, "stun", 2.0, src)
-		if Hurt.held(s, e): held += Num.N.tick
-		run(s, Num.N.tick)
-	ok("two turrets that stun with every shot hold an enemy for 3 of 21 s (%.1f)" % held, absf(held - 3.0) < 0.3)
+	Hurt.apply(s, e, "undertow", 1.0, 1.0)
+	Hurt.apply(s, e, "stun", 2.0, 5.0)
+	ok("a stun works on an enemy that resists", Lane.resists(s, e) and Hurt.held(s, e))
+	run(s, 0.5)
+	for src in [5.0, 6.0]: Hurt.apply(s, e, "stun", 2.0, src)
+	run(s, 0.6)
+	ok("more stuns don't make it longer", not Hurt.held(s, e))
+	Hurt.apply(s, e, "stun", 2.0, 5.0)
+	ok("then it can be stunned again at once", Hurt.held(s, e))
+	s = bench()
+	e = standing(s, 90.0)[0]
+	Hurt.apply(s, e, "stun", 2.0, 5.0)
+	ok("a stun doesn't make an enemy resist", not Lane.resists(s, e))
+	Frost.freeze(s, e, 5.0, true)
+	Hurt.apply(s, e, "stun", 20.0, 5.0)
+	ok("a stun does nothing to a frozen enemy", Hurt.stacks(s, e, "stun") == 2.0)
 
 
 ## An archer that was frozen has not walked on yet: ice doesn't use up its time to.
