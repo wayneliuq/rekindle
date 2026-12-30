@@ -19,6 +19,7 @@ func go() -> void:
 	Art.boot()
 	manifests()
 	pieces()
+	depth()
 	signs()
 	sounds()
 	turning()
@@ -44,6 +45,15 @@ func exported() -> void:
 		for file in files(folder, ".gd"):
 			for m in find.search_all(FileAccess.get_file_as_string(file)): read.append(m.get_string(1))
 	none("every kind of file the code reads as text is in the app", read.filter(func(kind): return not with.has("*" + kind)), read.size())
+
+
+## A card whose picture has two layers has both, a shine that spares its subject, and the flat picture for small cards.
+func depth() -> void:
+	var there := func(f): return ResourceLoader.exists(Art.ROOT + f)
+	var short := Depth.CARDS.keys().filter(func(n):
+		var files := [Depth.path(n, "front"), Depth.path(n, "back"), "realm%d/cards/%s.webp" % [Art.realm_of(n), Art.slug(n)]]
+		return Foil.subject(Art.slug(n)).is_empty() or not files.all(there))
+	none("every card with two layers has them", short, Depth.CARDS.size())
 
 
 ## Says which of these are missing.

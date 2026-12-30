@@ -181,12 +181,16 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	var root := Control.new()
 	root.custom_minimum_size = WHOLE * u
 	root.mouse_filter = MOUSE_FILTER_IGNORE
-	var pic := Look.picture(Art.card(name), Vector2(752, 676) * u, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
-	pic.position = Vector2(110, 110) * u
-	root.add_child(pic)
+	var deep := Depth.has(Art.art_name(name))
+	if deep: root.add_child(Depth.back(Art.art_name(name), u))
+	else:
+		var pic := Look.picture(Art.card(name), Vector2(752, 676) * u, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+		pic.position = Vector2(110, 110) * u
+		root.add_child(pic)
 	root.add_child(Look.picture(Art.frame(Cards.look(name)), WHOLE * u, TextureRect.STRETCH_SCALE))
 	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
 	if foil: root.add_child(foil)
+	if deep: root.add_child(Depth.front(Art.art_name(name), u))
 	var put := func(l: Label, r: Rect2) -> void:
 		Look.fit(l, r.size.x * u)
 		l.position = r.position * u
