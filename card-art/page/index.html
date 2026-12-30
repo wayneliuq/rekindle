@@ -67,11 +67,7 @@ footer{padding-block:24px 40px;background:var(--deep);color:var(--dim)}
 {
 // Claude fills these in. DONE: cards that are finished. FIX: id -> {was: asset id this is about, why, p: edit prompt}; without p the card's prompt is new and the picture is made again.
 // alt on a card: other ideas for the same picture, each with its own prompt.
-const DONE={'the-drowned-king':1,'the-second-sun':1,'the-world-root':1,'the-warwolf':1,'grand-muster':1,'abyssal-harpoon':1,'moonwheel':1,'caldera':1,'linchpin':1,'the-old-barrow':1,'mother-oak':1,'monsoon':1,'glass-obelisk':1},FIX={
-'crown-gear':{was:'4192bd6bc66dbacde352098153c68f09',why:'The crown was only being held over the gears. Now it is the main wheel of a running machine.'},
-'the-great-fountain':{was:'07f897f1c5186fed86b34ae727a89ec4',why:'It looked like an ordinary fountain. Now it throws a many-headed monster made of water.'},
-'drowned-bastion':{was:'e324dd55b535555aaf9d0f3a3ae053eb',why:'One man in armour was too plain. Now the whole sunken fortress comes up out of the sea.'},
-'sun-colossus':{was:'f4531bcf3cb1cb0f68f70270e9511fb5',why:'The rock man looked cheesy. Now it is the giant you picked, with a sun for a head.'}};
+const DONE={'the-drowned-king':1,'the-second-sun':1,'the-world-root':1,'the-warwolf':1,'grand-muster':1,'abyssal-harpoon':1,'moonwheel':1,'caldera':1,'linchpin':1,'the-old-barrow':1,'mother-oak':1,'monsoon':1,'glass-obelisk':1,'crown-gear':1,'the-great-fountain':1,'drowned-bastion':1,'sun-colossus':1,'inferno':1,'sun-altar':1,'rootwork-mortar':1,'motherlode':1},FIX={};
 // The biggest cards: Claude cuts the subject from the background, so the card gets depth when it tilts.
 const DEEP=['the-drowned-king','the-second-sun','the-world-root','the-warwolf','grand-muster','abyssal-harpoon','moonwheel','caldera','linchpin','the-old-barrow','mother-oak','crown-gear'];
 // The cards on now.webp, ten in a row: what the game shows now.

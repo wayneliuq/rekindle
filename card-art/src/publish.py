@@ -15,7 +15,15 @@ AT={'the-drowned-king':((0,.06,1.),1.24,1.55,None,[([(0,.71),(1,.71),(1,1),(0,1)
 'the-old-barrow':((0,.09,1.),1.20,1.30,None,None),
 'mother-oak':((0,.06,1.),1.16,1.30,None,[([(0,.72),(.62,.72),(.62,1),(0,1)],225)]),
 'monsoon':((0,.10,1.),1.22,1.35,[[(.58,.95),(.60,.86),(.645,.79),(.645,.745),(.705,.74),(.71,.70),(.72,.66),(.76,.66),(.765,.70),(.79,.71),(.83,.72),(.875,.72),(.875,.77),(.97,.80),(1,.85),(1,1),(.58,1)]],[[(0,.05),(1,.05),(1,1),(0,1)]]),
-'glass-obelisk':((0,.05,1.),1.20,1.28,[[(.262,.075),(.325,.18),(.335,.45),(.355,.62),(.36,.70),(.39,.745),(.14,.745),(.165,.67),(.185,.45),(.198,.18)]],[])}  # no polygons: the cutout of layers.py is the subject
+'glass-obelisk':((0,.05,1.),1.20,1.28,[[(.262,.075),(.325,.18),(.335,.45),(.355,.62),(.36,.70),(.39,.745),(.14,.745),(.165,.67),(.185,.45),(.198,.18)]],[]),
+'crown-gear':((0,.04,1.),1.22,1.25,None,[([(0,0),(1,0),(1,1),(0,1)],150)]),
+'the-great-fountain':((0,.02,1.),1.14,1.30,'cut',[([(0,.75),(1,.75),(1,1),(0,1)],215)]),
+'drowned-bastion':((0,.06,1.),1.28,1.30,'cut',[([(0,.30),(.15,.32),(.15,.29),(.31,.30),(.31,.41),(.34,.30),(.34,.21),(.46,.22),(.46,.27),(.55,.25),(.55,.1),(.66,.08),(.79,.14),(.78,.25),(.74,.42),(.77,.41),(.77,.39),(.86,.4),(.85,.6),(.93,.6),(.92,.8),(1,.82),(1,1),(0,1)],235)]),
+'sun-colossus':((0,.04,1.),1.10,1.28,'cut',[([(0,.74),(1,.74),(1,1),(0,1)],190),([(.34,.06),(.5,.06),(.5,.24),(.34,.24)],235)]),
+'inferno':((0,.07,1.),1.16,1.15,[[(0,.69),(1,.69),(1,1),(0,1)]],[[(0,.08),(.85,.08),(.85,1),(0,1)]]),
+'sun-altar':((0,.03,1.),1.12,1.18,'cut',[([(0,.55),(1,.55),(1,1),(0,1)],170),([(.24,.25),(.36,.09),(.62,0),(.72,.2),(.74,.4),(.24,.42)],200)]),
+'rootwork-mortar':((0,.07,1.),1.20,1.28,'cut',[([(0,.70),(1,.70),(1,1),(0,1)],210),([(.45,.27),(.72,.15),(.78,.35),(.66,.48),(.5,.5)],215)]),
+'motherlode':((0,.07,1.),1.24,1.25,'cut',[([(0,.76),(1,.76),(1,1),(0,1)],170),([(0,0),(.3,0),(.28,.8),(0,.8)],150)])}  # no polygons: the cutout of layers.py is the subject
 def vivid(i,light,col):
     l=cv2.cvtColor(i.astype('f4')/255,cv2.COLOR_BGR2Lab); L=np.clip((l[...,0]/100-.02)/.98,0,1)**(1/light); c=np.hypot(l[...,1],l[...,2])+1e-3
     h=np.degrees(np.arctan2(l[...,2],l[...,1])); sk=np.exp(-((h-50)/18)**2)*np.clip((L-.3)/.2,0,1)*np.clip((40-c)/15,0,1); k=1+(col-1)*(1-.55*sk); t=c*k; t=np.where(t>50,50+(t-50)*.5,t); t=np.maximum(t,np.minimum(c,t+c*.0+c))
@@ -24,6 +32,6 @@ if __name__=='__main__':
     for n in sys.argv[1:] or AT:
         (x,y,w),li,co,P,Q=AT[n]; i=cv2.imread(D+f'ai/{n}.jpg'); S=i.shape[1]; a,b,c=int(x*S),int(y*S),int(w*S); h=int(c*.9); assert b+h<=i.shape[0]
         o=vivid(cv2.resize(i[b:b+h,a:a+c],(W,H),interpolation=cv2.INTER_AREA),li,co); cv2.imwrite(D+f'for-game/cards/{n}.webp',cv2.resize(o,(600,540),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,90])
-        if P is None:
-            m=cv2.imread(D+f'layers/{n}-front.png',-1)[...,3]; m=cv2.resize(m,(W,W),interpolation=cv2.INTER_AREA); [cv2.fillPoly(q:=np.zeros((W,W),'u1'),[np.int32([(a*W,b*W) for a,b in g])],v) is None or np.maximum(m,cv2.GaussianBlur(q,(0,0),9),out=m) for g,v in Q or []]; m=m[int(y*W):int(y*W)+H]; cv2.imwrite(D+f'for-game/subjects/{n}.webp',cv2.GaussianBlur(m,(0,0),2),[cv2.IMWRITE_WEBP_QUALITY,90]); continue
+        if P is None or P=='cut':  # 'cut' = one layer, the cutout of cut.py is the subject
+            m=cv2.imread(D+f'layers/{n}-front.png',-1)[...,3] if P is None else cv2.imread(D+f'ai/{n}-mask.png',0); m=cv2.resize(m,(W,W),interpolation=cv2.INTER_AREA); [cv2.fillPoly(q:=np.zeros((W,W),'u1'),[np.int32([(a*W,b*W) for a,b in g])],v) is None or np.maximum(m,cv2.GaussianBlur(q,(0,0),9),out=m) for g,v in Q or []]; m=m[int(y*W):int(y*W)+H]; cv2.imwrite(D+f'for-game/subjects/{n}.webp',cv2.GaussianBlur(m,(0,0),2),[cv2.IMWRITE_WEBP_QUALITY,90]); continue
         m=np.zeros((H,W),'u1'); [cv2.fillPoly(m,[np.int32([((p-x)/w*W,(q-y)/w*W) for p,q in g])],v) for G,v in((Q,130 if n=='monsoon' else 175),(P,255)) for g in G]; cv2.imwrite(D+f'for-game/subjects/{n}.webp',cv2.GaussianBlur(m,(0,0),5),[cv2.IMWRITE_WEBP_QUALITY,90])

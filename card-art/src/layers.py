@@ -6,7 +6,7 @@ Z=924
 # name: top of the card's window in the square, how much larger the front is, the height where it stands (it grows from there), may it rise over the frame
 LAY={'the-world-root':(0,1.03,.9,0),'the-warwolf':(.07,1.04,.95,1),'grand-muster':(.09,1.05,.88,1),'abyssal-harpoon':(.10,1.04,.5,1),'moonwheel':(.08,1.04,.86,1),'caldera':(.03,1.03,.75,0),
      'the-second-sun':(.08,1.04,.9,1),'the-drowned-king':(.06,1.06,.84,1),
-     'linchpin':(.08,1.04,.86,1),'the-old-barrow':(.09,1.03,.72,1),'mother-oak':(.06,1.04,.86,1)}
+     'linchpin':(.08,1.04,.86,1),'the-old-barrow':(.09,1.03,.72,1),'mother-oak':(.06,1.04,.86,1),'crown-gear':(.04,1.03,.80,0)}
 FRONT,BACK=(-50,-140,852,866),(-40,-40,832,756)  # x, y, width, height in card units (the window is 752x676 at 0, 0)
 S=1.15  # pixels to a unit
 def ramp(v,a,b): t=np.clip((v-a)/(b-a),0,1); return t*t*(3-2*t)
@@ -33,12 +33,16 @@ def alpha(n,raw):
     if n=='mother-oak':
         L=cv2.GaussianBlur(R*.3+G*.59+B*.11,(0,0),.7); leaf=np.maximum(ramp(R-B,22,40)*(1-ramp(L,112,140)),1-ramp(L,62,85))*(1-ramp(Y,.735,.765))*ramp(X,.055,.075)*(1-(X<.33)*(Y<.2))*(1-(X<.17)*(Y<.52))*(1-(X>.555)*(Y>.655))*(1-(X<.10)*(Y>.70))*np.maximum(1-ramp(Y,.655,.67),ramp(R-B,58,75))
         a=np.maximum(a,leaf); gl=np.interp(X[0],[0,.25,.40,.47,.56,.70,.86,1],[.95,.93,.89,.855,.85,.84,.80,.79]); a=np.maximum(a,ramp(Y-gl,0,.04))
+    if n=='crown-gear':  # the whole machine in front of the dark hall: its wheels must stay in the crown's teeth
+        p=np.zeros((Z,Z),'u1'); k=Z/1932; [cv2.fillPoly(p,[np.int32([(x*k,y*k) for x,y in g])],255) for g in ([(1328,0),(1492,0),(1800,378),(1932,328),(1932,425),(1800,482),(1690,440),(1560,290)],[(400,0),(580,0),(232,262),(292,352),(215,440),(20,700),(0,730),(0,590),(112,440),(92,350),(0,205),(0,130),(182,250)],[(400,190),(478,128),(860,262),(860,470),(780,425)],[(1075,255),(1290,212),(1290,140),(1390,140),(1395,190),(1932,55),(1932,150),(1530,300),(1155,425),(1075,440)])]
+        for c,r in (((100,1700),(548,625)),((1830,1730),(565,610)),((1950,1000),(345,495))): cv2.ellipse(p,(int(c[0]*k),int(c[1]*k)),(int(r[0]*k),int(r[1]*k)),0,0,360,255,-1)
+        a=np.maximum(np.maximum(a,cv2.GaussianBlur(p,(0,0),1.5)/255.),ramp(Y,.72,.78))
     if n=='the-drowned-king': a=a*(1-ramp(Y,.80,.89))*(1-((X<.28)&(Y>.70)))
     if n=='grand-muster': a=a*(1-((X>.66)&(Y>.6)))
     return a
 def split(n):
     _,li,co,*_r=AT[n]; raw=cv2.resize(cv2.imread(D+f'ai/{n}.jpg'),(Z,Z),interpolation=cv2.INTER_AREA); f=vivid(raw,li,co).astype('f4'); a=alpha(n,raw)
-    hole=cv2.dilate((a>.03).astype('u1'),np.ones((7,7),'u1')); k=(1-hole).astype('f4')[...,None]; P=[(f*k,k)]  # colours pulled in from around the hole, coarse to fine
+    hole=cv2.dilate((a>.03).astype('u1'),np.ones((7,7),'u1')); k=(1-hole).astype('f4')[...,None]; k=k*((f[...,0]>f[...,2]*1.15)&(f.max(2)<95))[...,None].astype('f4') if n=='crown-gear' else k; P=[(f*k,k)]  # colours pulled in from around the hole, coarse to fine
     while min(P[-1][0].shape[:2])>3: c,q=P[-1]; P.append((cv2.resize(c,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),cv2.resize(q,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)[...,None]))
     o=P[-1][0]/np.maximum(P[-1][1],1e-4)
     for c,q in P[-2::-1]: o=c+cv2.resize(o,c.shape[1::-1],interpolation=cv2.INTER_LINEAR)*(1-np.clip(q,0,1))
