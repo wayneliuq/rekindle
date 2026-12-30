@@ -134,7 +134,7 @@ static func _hooks(s: Dictionary, e: Dictionary) -> void:
 ## He pulls himself along the chain instead of walking, and smashes what it holds when he is there.
 static func hauls(s: Dictionary, e: Dictionary, dt: float) -> void:
 	e.tgt = null
-	e.y = maxf(e.hook.to, e.y - e.hook.speed * Hurt.drag_slow(Hurt.stacks(s, e, "drag")) * dt)
+	e.y = maxf(e.hook.to, e.y - e.hook.speed * Hurt.slow(s, e) * dt)
 	if e.y > e.hook.to: return
 	var pad: int = int(e.hook.pad)
 	e.erase("hook")

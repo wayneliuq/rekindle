@@ -178,7 +178,7 @@ static func hunts(s: Dictionary, e: Dictionary, dt: float) -> bool:
 	var to := Heroes.at(s)
 	if e.y > to + NEAR: return false
 	e.tgt = null
-	e.y = move_toward(e.y, to, Num.N.enemySpeed * Lane.gait(e) * Hurt.drag_slow(Hurt.stacks(s, e, "drag")) * dt)
+	e.y = move_toward(e.y, to, Num.N.enemySpeed * Lane.gait(e) * Hurt.slow(s, e) * dt)
 	return true
 
 

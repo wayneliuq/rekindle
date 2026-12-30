@@ -121,7 +121,7 @@ static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	var pow_: float = f.card.get("pow", 1.0)
 	var fp := Fx.f_pow(s, f)
 	if fx.get("moat"):
-		h.on = { "drag": J.rnd((Num.N.moatDrag + f.lvl) * pow_), "soak": J.rnd((Num.N.moatSoak + f.lvl) * pow_) }
+		h.on = { "drag": J.rnd(Num.N.moatDrag * pow_), "soak": J.rnd((Num.N.moatSoak + f.lvl) * pow_) }
 		h.dps = Num.N.moatDps * fp
 	elif fx.get("shaft"):
 		h.dmg = fx.shaft * fp

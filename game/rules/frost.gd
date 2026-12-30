@@ -48,6 +48,7 @@ static func _road(s: Dictionary, e: Dictionary) -> Dictionary:
 ## Can this enemy freeze now? A freeze that was paid for with Affinity doesn't wait for the road.
 static func can(s: Dictionary, e: Dictionary, paid := false) -> bool:
 	if e.dead or Lane.under(s, e) or s.t < e.get("iceFree", 0.0): return false
+	if Lane.loose(s, e): return false
 	if paid: return true
 	var road := _road(s, e)
 	return s.t >= road.open and (road.from == null or s.t - road.from < CLOSED)
@@ -319,7 +320,7 @@ static func valve(s: Dictionary, q: Dictionary) -> float:
 
 
 # ---------------- turrets ----------------
-## What a turret's shot is multiplied by for the ice around its target.
+## What a turret's shot or a Trap's Burst is multiplied by for the ice around its target.
 static func vs(s: Dictionary, e: Dictionary, fx: Dictionary) -> float:
 	var x := 1.0
 	if fx.get("vsFrozen") and frozen(s, e): x *= fx.vsFrozen
@@ -364,6 +365,7 @@ static func through(s: Dictionary, q: Dictionary, hit: Array, shots: float, agai
 # ---------------- the tick ----------------
 static func tick(s: Dictionary, dt: float) -> void:
 	for e in s.enemies.duplicate():  # ice that cracks can kill, and some come back in pieces
+		if not e.dead and frozen(s, e) and Lane.loose(s, e): _thaw(s, e)
 		if e.dead or e.get("iceHeld") == null or frozen(s, e): continue
 		s.fx.append({ "e": "thaw", "id": e.id })
 		_break(s, e)

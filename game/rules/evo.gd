@@ -218,7 +218,7 @@ const FORMS := {
 		{ "name": "Winter's Maw", "say": "Shots inflict 2 more Chill.", "plus": { "on": { "chill": 2.0 } } }],
 	"Snow Mortar": [
 		{ "name": "White Death", "say": "Fires twice as fast, for 30% less damage.", "mul": { "sps": 2.0, "dmg": 0.7 } },
-		{ "name": "Glacierfall", "say": "Shots also inflict Stun 1s.", "plus": { "on": { "stun": 2.0 } } }],
+		{ "name": "Glacierfall", "say": "Double damage to enemies that are frozen or stuck behind ice.", "set": { "vsFrozen": 2.0, "vsStuck": 2.0 } }],
 	"Pick Thrower": [
 		{ "name": "Storm of a Thousand Picks", "say": "Each shot hits 3 enemies, for 40% less damage.", "set": { "hit": "multi", "multi": 3.0 }, "mul": { "dmg": 0.6 } },
 		{ "name": "Vein Reaper", "say": "Every 20s: +2 Affinity.", "set": { "evoAff": 2.0 } }],
@@ -245,7 +245,7 @@ const FORMS := {
 		{ "name": "Frozen Grave", "say": "3× damage.", "set": { "evoDps": 3.0 } }],
 	"Frost Pit": [
 		{ "name": "Winterfang", "say": "60% more damage.", "mul": { "spikes": 1.6 } },
-		{ "name": "Jaws of the Glacier", "say": "Also inflicts Stun 1.5s.", "set": { "evoOn": { "stun": 3.0 } } }],
+		{ "name": "Jaws of the Glacier", "say": "Deals double damage to frozen enemies.", "set": { "vsFrozen": 2.0 } }],
 	"Loose Scree": [
 		{ "name": "The Falling Mountain", "say": "60% more damage.", "set": { "evoDps": 1.6 } },
 		{ "name": "Cairnfall", "say": "Climbing enemies also get Soak 3.", "set": { "evoOn": { "soak": 3.0 } } }],

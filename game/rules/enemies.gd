@@ -91,7 +91,7 @@ static func _dig_on(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -
 	e.blocked = false
 	e.tgt = null
 	if e.get("down") != null: return
-	e.y = maxf(0.0, e.y - Num.N.enemySpeed * Hurt.drag_slow(Hurt.stacks(s, e, "drag")) * Lane.gait(e) * dt)
+	e.y = maxf(0.0, e.y - Num.N.enemySpeed * Hurt.slow(s, e) * Lane.gait(e) * dt)
 
 
 ## The Gleaners eat thorn patches, and Seeds.
@@ -286,14 +286,14 @@ static func strike(s: Dictionary, e: Dictionary, dt: float, on = null) -> void:
 
 
 static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, dt: float) -> void:
-	var speed: float = Num.N.enemySpeed * _haste(s, road, e) * Hurt.drag_slow(Hurt.stacks(s, e, "drag"))
+	var speed: float = Num.N.enemySpeed * _haste(s, road, e) * Hurt.slow(s, e)
 	# Coulter's furrow: enemies just behind him walk faster
 	var ahead_of = road.coulter
 	if ahead_of != null and not is_same(ahead_of, e) and e.y > ahead_of.y and e.y - ahead_of.y < 20.0: speed *= 1.3
 	if e.get("by", -1.0) == s.t: speed *= Num.N.passing
 	speed *= Lane.gait(e) * _restless(s, e)
 	var to: float = maxf(0.0, e.y - speed * dt)
-	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
+	e.y = Frost.held_at(s, e, to, road.ice) if road.ice and not Lane.loose(s, e) else to
 	if e.y > 0.0:
 		return
 	if stroll:
@@ -322,10 +322,10 @@ static func costs(s: Dictionary, e: Dictionary) -> float:
 	return Num.N.leak * (0.3 if e.get("shard") else e.get("pay", 1.0))
 
 
-## Whoever is held on the road for long pushes on, faster and faster, so holding enemies without killing them doesn't last. A boss does once its turns are over.
+## Whoever is on the road for long pushes on, faster and faster. A boss does once its turns are over.
 static func _restless(s: Dictionary, e: Dictionary) -> float:
 	var calm: float = Lane.turns(e.boss) * Num.N.turnS if e.get("boss") else Num.N.calmS
-	return 1.0 + maxf(0.0, s.t - e.spawnAt - calm) / Num.N.restlessS
+	return 1.0 + maxf(0.0, Lane.been(s, e) - calm) / Num.N.restlessS
 
 
 ## A Swift boss has its haste in its turns: slowed, it walks like the others.

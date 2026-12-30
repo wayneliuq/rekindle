@@ -40,6 +40,22 @@ static func vs_statuses(s: Dictionary, e: Dictionary, x: float, more: Dictionary
 	return x * (1.0 + dry) if dry and stacks(s, e, "burn") > 0.0 else x
 
 
+## How much of its speed Drag leaves an enemy.
+static func slow(s: Dictionary, e: Dictionary) -> float:
+	return 1.0 if Lane.loose(s, e) else drag_slow(stacks(s, e, "drag"))
+
+
+## Stuns a boss brings on itself (Auger's jam, a dash that was tripped): they work at any time.
+const ITS_OWN := [-44.0, -45.0]
+
+## Can this stun or pull take hold now? A building has to wait between two stuns of the same enemy; spells and heroes don't.
+static func _takes(s: Dictionary, e: Dictionary, st: String, src: float) -> bool:
+	if src in ITS_OWN: return true
+	if Lane.loose(s, e): return false
+	var building: bool = (src > 0.0 or src < -1000000.0) and not s.cast.src.begins_with("spell:")  # a Linchpin's copies are far below 0
+	return st != "stun" or not building or s.t >= e.get("stunFree", 0.0)
+
+
 ## A source can't push a status past its own number; different sources add up.
 static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float, dur: float = Num.N.statusS) -> void:
 	if e.dead or Lane.under(s, e):
@@ -47,6 +63,7 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 	if e.get("rope") and not Coldharrow.sharing: return Coldharrow.share(s, e, func(x): apply(s, x, st, n, src, dur))
 	if st == "soak" and dur == Num.N.statusS:
 		dur += s.eff.soakSecs  # Deep Drench (deed perk): tower and fort Soak lasts longer
+	if st in ["stun", "undertow"] and not _takes(s, e, st, src): return
 	if st == "undertow":  # each pull on the same enemy is weaker, or nobody would ever get past a Trap that pulls every few seconds
 		n *= pow(Num.N.pullTires, e.get("pulls", 0.0))
 		e.pulls = e.get("pulls", 0.0) + 1.0
@@ -57,6 +74,7 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 		return
 	if st == "stun":
 		dur = 0.5 * n
+		e.stunFree = maxf(e.get("stunFree", 0.0), s.t + dur + Num.N.stunAgain)
 	elif s.sk.get("Long Burn"):
 		dur *= 1.5  # Long Burn (skill): statuses last 50% longer
 	var list: Array = e.st.get(st, []).filter(func(x): return x.until > s.t)

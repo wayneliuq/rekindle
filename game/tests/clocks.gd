@@ -16,6 +16,9 @@ func go() -> void:
 	big_ones()
 	whole_lives()
 	pulls()
+	holds()
+	stuns()
+	moat()
 	hands()
 
 
@@ -150,6 +153,70 @@ func pulls() -> void:
 	ok("a pull brings an enemy back by %s%%" % Num.N.undertowPer, is_equal_approx(e.y, 20.0 + Num.N.undertowPer))
 	for i in 60: Hurt.apply(s, e, "undertow", 1.0, 1.0)
 	ok("all pulls together by less than the whole path (%d%%)" % (e.y - 20.0), e.y < 20.0 + 100.0 and e.y > 20.0 + 60.0)
+
+
+## After 25 seconds on the road nothing holds an enemy: no Drag, stun, ice or pull.
+func holds() -> void:
+	var s := bench()
+	var e: Dictionary = walking(s, 90.0)[0]
+	var born := s.t as float
+	e.spawnAt = born
+	ok("an enemy can be held at first", not Lane.loose(s, e) and Frost.can(s, e))
+	Hurt.apply(s, e, "drag", 9.0, 1.0, 999.0)
+	ok("Drag slows it", Hurt.slow(s, e) < 0.4)
+	Frost.freeze(s, e, 60.0, true)
+	while s.t < born + Num.N.calmS - 0.5: Siege.step(s)
+	ok("the ice lasts", Frost.frozen(s, e))
+	while s.t < born + Num.N.calmS + 0.2: Siege.step(s)
+	ok("until its %d seconds are over" % Num.N.calmS, Lane.loose(s, e) and not Frost.frozen(s, e))
+	ok("then Drag doesn't slow it", Hurt.stacks(s, e, "drag") > 0.0 and Hurt.slow(s, e) == 1.0)
+	var y: float = e.y
+	Hurt.apply(s, e, "stun", 9.0, 1.0)
+	Hurt.apply(s, e, "undertow", 1.0, 1.0)
+	ok("no stun, no pull and no ice, not even paid ice", Hurt.stacks(s, e, "stun") == 0.0 and e.y == y and not Frost.freeze(s, e, 5.0, true))
+	s = bench()
+	var two := walking(s, 60.0, 2)
+	two[0].spawnAt = s.t - Num.N.calmS - 1.0
+	two[1].spawnAt = s.t
+	two[1].y = 58.0
+	Frost.freeze(s, two[1], 9.0, true)
+	for i in 20: Siege.step(s)
+	ok("and it walks past ice", Frost.frozen(s, two[1]) and two[0].y < two[1].y)
+	var b: Dictionary = walking(s, 90.0, 1, { "boss": "Skerrow" })[0]
+	b.spawnAt = s.t - Num.N.calmS - 1.0
+	ok("a boss has the time of its turns on top", not Lane.loose(s, b))
+	b.spawnAt -= Lane.turns("Skerrow") * Num.N.turnS
+	Hurt.apply(s, b, "stun", 8.0, -45.0)
+	ok("later it still trips over its own dash", Lane.loose(s, b) and Hurt.stacks(s, b, "stun") > 0.0)
+
+
+## No turret or Trap stuns an enemy without end; a spell always can.
+func stuns() -> void:
+	var s := bench()
+	var e: Dictionary = standing(s, 90.0)[0]
+	var held := 0.0
+	for i in roundi(20.0 / Num.N.tick):
+		e.spawnAt = s.t
+		Hurt.apply(s, e, "stun", 2.0, 5.0)
+		Hurt.apply(s, e, "stun", 2.0, 6.0)
+		if Hurt.stacks(s, e, "stun") > 0.0: held += Num.N.tick
+		run(s, Num.N.tick)
+	ok("two turrets that stun with every shot hold an enemy for 3 of 20 s (%.1f)" % held, absf(held - 3.0) < 0.3)
+	var was := Hurt.source(s, "spell:Stopped Clock")
+	Hurt.apply(s, e, "stun", 4.0, 7.0)
+	s.cast = was
+	ok("a spell can at once", Hurt.stacks(s, e, "stun") > 0.0)
+
+
+## A Moat's Drag stays as it is; its damage grows with its level.
+func moat() -> void:
+	var s := bench()
+	var pad := free_site(s, "Moat")
+	give(s, "Moat", pad)
+	var one := Reach.fort_hits(s, s.back[pad])
+	s.back[pad].lvl = 12.0
+	var twelve := Reach.fort_hits(s, s.back[pad])
+	ok("a Moat at level 12 has Drag %s as at level 1, and more damage" % one.on.drag, one.on.drag == 3.0 and twelve.on.drag == 3.0 and twelve.dps > one.dps)
 
 
 # ---------------- pads ----------------
