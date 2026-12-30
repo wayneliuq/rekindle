@@ -23,7 +23,7 @@
  {
   "word": "Drag",
   "collection": "vaelbrine",
-  "meaning": "Moves slower: 20% with 1 stack, 33% with 2, 43% with 3. An enemy that has been on the road for 40s glows red, and Drag no longer slows that enemy. Bosses take longer.",
+  "meaning": "Moves slower: 20% with 1 stack, 33% with 2, 43% with 3. After 40s on the road an enemy glows red. Nothing slows, stuns, freezes or pulls back a red enemy. Bosses take longer.",
   "forms": [
    "Dragged"
   ],
@@ -33,7 +33,7 @@
  {
   "word": "Stun",
   "collection": "vaelbrine",
-  "meaning": "Stands still for as long as the number says. Turrets and Traps can't stun the same enemy again for 6s, but spells can. Enemies that glow red can't be stunned.",
+  "meaning": "Stands still for as long as the number says. Turrets and Traps can't stun the same enemy again for 6s, but spells can. After 40s on the road an enemy glows red. Nothing slows, stuns, freezes or pulls back a red enemy. Bosses take longer.",
   "about": "speed",
   "why": "Wayne kept the word: a full stop for a time, where Drag slows by stacks."
  },
@@ -215,7 +215,7 @@
  {
   "word": "Frozen",
   "collection": "coldharrow",
-  "meaning": "Stands still for 5s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. The ice saves the damage the enemy takes. When the ice cracks, the enemy takes all that damage once more. Burn melts the ice at once and gives everyone stuck behind Soak 2. Enemies that glow red can't freeze, and walk past the ice.",
+  "meaning": "Stands still for 5s and blocks the road for everyone behind. Bosses freeze for half as long. Can't freeze again for 6s. The ice saves the damage the enemy takes. When the ice cracks, the enemy takes all that damage once more. Burn melts the ice at once and gives everyone stuck behind Soak 2. After 40s on the road an enemy glows red. Nothing slows, stuns, freezes or pulls back a red enemy. Red enemies also walk past ice. Bosses take longer.",
   "forms": [
    "frozen",
    "freeze",

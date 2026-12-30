@@ -156,6 +156,16 @@ func go() -> void:
 	if await comes("shuffle"):
 		await tap(Vector2(600, 900))
 		ok("  done", guide.step != "shuffle")
+	s.enemies.clear(); s.queue.clear()
+	var old := Lane.mob(s, 5.0, s.t)
+	old.merge({ "id": 5000.0, "y": 50.0, "hp": 1e9, "max": 1e9, "ranged": false, "spawnAt": s.t - 10.0 }, true)
+	s.enemies.append(old)
+	await wait(20)
+	ok("an enemy that can still be held is no news", guide.step != "red")
+	old.spawnAt = s.t - Num.N.calmS - 1.0
+	if await comes("red"):
+		await tap(Vector2(600, 900))
+		ok("  told once", guide.step != "red" and Dynasty.learned(d, "red"))
 	d.level = 30.0
 	s.enemies.clear(); s.queue.clear()
 	d.tut.erase("ranged")
