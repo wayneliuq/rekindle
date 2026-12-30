@@ -78,13 +78,6 @@
   "why": "What Affinity pays at every tenth point, so that three perk names are one."
  },
  {
-  "word": "Chain",
-  "collection": "vaelbrine",
-  "meaning": "Spells of the same element played in a row are linked (Neutral links with any). Each link gives your next spell +100% damage, and your first link every 20s draws 1 card. An unrelated spell, or 8s without a spell, breaks the Chain.",
-  "system": true,
-  "about": "the order of spells"
- },
- {
   "word": "Fuse",
   "collection": "vaelbrine",
   "meaning": "Choose two cards from your hand or the map. Their element and their ◆ together make a new card in your hand. Every total from 0 to 10 always makes the same card. A total above 10 makes that card stronger. Both cards are spent: they are gone until your next siege.",

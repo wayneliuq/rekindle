@@ -186,10 +186,8 @@ func spells() -> void:
 	var hit := func(card: Dictionary) -> float:
 		s.hand = [card]
 		s.mana = 9.0
-		s.chain = 0.0
-		s.chainEl = ""
+		s.lately = []
 		s.firstSpellW = s.wave
-		s.chainDrawW = s.wave
 		var hp: float = e.hp
 		CardPlay.play(s, 0, -1.0, p)
 		return hp - e.hp

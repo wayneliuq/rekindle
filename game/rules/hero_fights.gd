@@ -247,11 +247,9 @@ static func _around(fx: Dictionary, statuses: bool) -> Dictionary:
 	return out
 
 
-## Resonance: once a wave, a spell that would break the Chain doesn't.
-static func keeps_chain(s: Dictionary) -> bool:
-	if not Heroes.has(s, "vesper", 1) or not Heroes.here(s) or s.hero.get("reso", -1.0) == s.wave: return false
-	s.hero.reso = s.wave
-	return true
+## Resonance: the cards you draw when your third card in a few seconds is a spell.
+static func resonance(s: Dictionary) -> float:
+	return 1.0 if Heroes.has(s, "vesper", 1) and Heroes.here(s) else 0.0
 
 
 ## Pell hits 20% harder for each time they got up.

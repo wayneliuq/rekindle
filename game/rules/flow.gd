@@ -122,9 +122,8 @@ static func _minute(s: Dictionary) -> void:
 ## What was waiting for this moment, or lasted until it.
 static func due(s: Dictionary) -> void:
 	var at := now(s) + 0.0001
-	if s.chain > 0.0 and s.t > s.chainAt + Num.N.chainS: s.chain = 0.0
+	while s.lately and s.lately[0] <= s.t - Num.N.latelyS: s.lately.pop_front()
 	if s.ownHedge != null and s.ownHedge.until <= at: s.ownHedge = null
-	if s.gauge != null and s.gauge.until <= at: s.gauge = null
 	if s.lasting: s.lasting = s.lasting.filter(func(l): return l.until > at)
 	if s.fires: s.fires = s.fires.filter(func(f): return f.until > at)
 	if s.walk: s.walk = s.walk.filter(func(w): return w.until > s.t)

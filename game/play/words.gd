@@ -208,6 +208,9 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	elif J.t(fx.get("repair")): out.append(_chip("health", "+" + J.s(Hurt.lives(fx.repair * pow_))))
 	if fx.get("field"): out.append(_chip("timer", time(Flow.secs(J.nn(fx.get("fieldW"), Num.N.fieldWaves)))))
 	if Aim.spell_aim(s, name) == "area": out.append(_chip("range", "%.1f" % (Aim.aim_radius(s, name) / Num.N.rangeUnit)))
+	if Show.pays_third(name):  # first, where the next card of the hand doesn't cover the chip
+		var what: String = fx.third.keys()[0]
+		out.push_front(_chip("mana" if what == "mana" else "cards", "+" + J.s(fx.third[what])))
 	return out.slice(0, 2) + _statuses(Show.spell_on(s, name))
 
 

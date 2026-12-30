@@ -4,15 +4,22 @@ class_name Spells
 const SPELL_LIFE := 1.0 / 3.0  ## of a life for each spell, with Full Circle
 
 
-## Spell damage from the chain (1 = as written on the card).
-static func spell_power(s: Dictionary) -> float:
-	return 1.0 + Num.N.chain * s.chain
+## How many times its damage a spell deals for the cards you played just before it: some spells say so.
+static func lately_x(s: Dictionary, fx: Dictionary) -> float:
+	return 1.0 + fx.get("perLately", 0.0) * s.lately.size()
 
 
-## The chain a spell plays into: the running chain if it is related (same element, or either is Neutral), else 0 (it breaks).
-static func chain_for(s: Dictionary, name: String) -> float:
-	var el: String = Cards.element_of(name)
-	return s.chain if el == "Neutral" or s.chainEl == "Neutral" or Cards.has_el(name, s.chainEl) else 0.0
+## Would a card played now be the third in N.latelyS seconds? Only the third pays out, never one after it, so cards that draw and cards
+## that give mana cannot feed each other without end.
+static func third(s: Dictionary) -> bool:
+	return s.lately.size() == 2
+
+
+static func _pays_third(s: Dictionary, fx: Dictionary) -> void:
+	if not third(s): return
+	var pays: Dictionary = fx.get("third", {})
+	if pays.get("mana"): Mana.gain_mana(s, pays.mana)
+	for k in int(pays.get("draw", 0.0) + HeroFights.resonance(s)): Piles.draw_one(s)
 
 
 ## How many different cards you have played in this siege.
@@ -89,37 +96,26 @@ static func castable(s: Dictionary, c: Dictionary, fx := {}, pick := {}) -> bool
 	return fx.get("choose") == null or pick_mode(s, c, fx) >= 0.0
 
 
-## A spell leaves the hand and is cast: with its echoes, the draws of the first and the linked spell, the mana a kill gives back, and
-## where the card goes.
+## A spell leaves the hand and is cast: with its echoes, the draws of the first spell, the mana a kill gives back, and where
+## the card goes.
 static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, pick := {}, pad := -1.0) -> void:
 	var first: bool = s.firstSpellW != s.wave
-	var breaks: bool = s.chain > 0.0 and chain_for(s, c.name) == 0.0
-	if not (breaks and HeroFights.keeps_chain(s)): s.chain = chain_for(s, c.name)  # an unrelated spell breaks the Chain (other cards don't)
-	var linked: bool = s.chain >= 1.0
 	var kills: float = s.kills
 	var was := Hurt.source(s, "spell:" + c.name, c.name, 0.0, { "aim": aim, "pick": pick, "pad": pad })
 	fx = Frost.delved(s, fx, aim)
 	cast_spell(s, c, fx, paid, pow_)
-	var what := J.lay([{ "name": c.name, "pow": pow_, "fx": fx, "x": c.get("x", paid), "rips": s.cast.get("rips", 0.0), "imb": c.get("imb") }])
+	var what := J.lay([{ "name": c.name, "pow": pow_, "fx": fx, "x": c.get("x", paid), "rips": s.cast.get("rips", 0.0),
+		"imb": c.get("imb"), "lately": s.lately.duplicate() }])
 	_cast_again(s, c, fx, paid, pow_, aim, first)
 	HeroFights.spell(s, what)
 	_rung(s, what, aim)
 	Hurt.source(s, "other")
 	c.held = 0.0
-	if linked and s.chainDrawW != s.wave:  # once a wave
-		s.chainDrawW = s.wave
-		Piles.draw_one(s)
 	if first:
 		s.firstSpellW = s.wave
 		for k in ceili(Num.N.firstSpellDraw): Piles.draw_one(s)
 	if Imbue.has(c, "draw"): Piles.draw_one(s)
-	if linked and s.gauge != null and s.gauge.left > 0.0:  # Pressure Gauge
-		s.gauge.left -= 1.0
-		Mana.gain_mana(s, 1.0)
-	s.chain += 1.0
-	s.chainAt = s.t
-	var el := Cards.element_of(c.name)
-	if el != "Neutral" or not s.chainEl: s.chainEl = el
+	_pays_third(s, fx)
 	s.fx.append({ "e": "spell", "name": c.name })
 	if s.kills > kills: Mana.gain_mana(s, Num.N.spellKillMana)
 	if fx.get("spent"): Piles.burn(s, c)
@@ -165,7 +161,7 @@ static func _rung(s: Dictionary, what: Dictionary, aim) -> void:
 	if Fx.equip_has(s, s.hero.get("gear", []), "ring"): s.hero.swing = maxf(s.hero.swing, 5.0)
 
 
-## Cast a card's spell as a side effect (Clockwork Relay): its own Chain, no Affinity, draws and mana
+## Cast a card's spell as a side effect (Clockwork Relay): no Affinity, draws and mana
 ## rounded down. Without `util` it only lands (see again()).
 static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util := true, aim = null, paid = null) -> void:
 	var f0 := Fx.of(s, name)
@@ -173,28 +169,26 @@ static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util
 	if not util: return again(s, J.lay([{ "name": name, "pow": Fx.card_pow(s, name) * mul, "fx": f0, "x": paid }]), uid, aim)
 	var c: Dictionary = { "uid": uid, "name": name, "disc": 0.0, "vanish": true }
 	if paid != null: c.x = paid
-	var chain: float = s.chain
 	var was := Hurt.source(s, "spell:" + name, name, 0.0, { "aim": aim })
 	var fx: Dictionary = chosen(s, c, f0).duplicate()
 	for k in ["fuse", "fallow", "rot", "spare", "once", "discardAfter", "drawIfHits", "spendAff"]: fx.erase(k)
 	for k in ["draw", "mana"]: if fx.get(k): fx[k] = floorf(fx[k] * minf(1.0, mul))
-	s.chain = 0.0
 	cast_spell(s, c, fx, paid if paid != null else Fx.cost_n(s, name), Fx.card_pow(s, name) * mul)
-	s.chain = chain
 	s.cast = was
 
 
 ## A spell lands once more, as an echo or by a hero or a shot: it hits, stays on the ground and repairs, and does nothing else its card
-## says. `what`: its "name", "pow" and "fx", and of the cast it repeats the mana "x", the growth "rips" and the imbue "imb".
+## says. `what`: its "name", "pow" and "fx", and of the cast it repeats the mana "x", the growth "rips", the imbue "imb" and
+## the cards played just before it, "lately".
 static func again(s: Dictionary, what: Dictionary, uid: float, aim = null) -> void:
-	var chain: float = s.chain
+	var lately: Array = s.lately
 	var was := Hurt.source(s, "spell:" + what.name, what.name, 0.0, { "aim": aim })
 	var from: int = s.fx.size()
 	var c := J.lay([{ "uid": uid, "name": what.name, "disc": 0.0, "vanish": true, "x": what.get("x"), "rips": what.get("rips"), "imb": what.get("imb") }])
-	s.chain = 0.0
+	s.lately = what.get("lately", lately)
 	_cast_spell(s, c, what.fx, what.get("x", Fx.cost_n(s, what.name)), what.pow, true)
 	Hurt.lands(s, from)
-	s.chain = chain
+	s.lately = lately
 	s.cast = was
 
 
@@ -230,6 +224,7 @@ static func reflex(s: Dictionary, on: String, pad := -1.0) -> bool:
 	s.fx.append({ "e": "say", "title": c.name, "text": "Cast for free" })
 	c.disc = 0.0
 	resolve_spell(s, c, fx, 0.0, play_pow(s, c), null, {}, pad)
+	s.lately.append(s.t)
 	Mana.affinity_for(s, c.name)
 	s.cast = was
 	return true
@@ -267,7 +262,7 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 	if fx.get("unburrow"):
 		for e in Lane.alive(s):
 			if Lane.under(s, e) and (fx.get("all") or (at != null and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= r)): Lane.surface(s, e)
-	var sp: float = spell_power(s) * pow_ * s.eff.spellDmg
+	var sp: float = lately_x(s, fx) * pow_ * s.eff.spellDmg
 	var targets := _spell_hits(s, c, fx, paid, pow_, sp, at, r, one, lands)
 	_stays(s, c, fx, paid, pow_, sp, at, r)
 	if lands:
@@ -491,7 +486,7 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> 
 		t.hp = t.max * minf(1.0, fx.revive.hp * pow_)
 	if fx.get("spare") != null and not Fx.once_used(s, c.name): _spare(s, c, fx)
 	if fx.get("gauge"):
-		s.gauge = { "until": Flow.now(s) + 1.0, "left": fx.gauge }
+		Mana.gain_mana(s, minf(fx.gauge, 1.0 + s.lately.size()))
 		s.onceW[c.name] = s.wave
 	if fx.get("fuse") != null and not Fx.once_used(s, c.name):
 		s.onceW[c.name] = s.wave

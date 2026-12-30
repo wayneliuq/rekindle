@@ -1,12 +1,13 @@
 class_name Raised
-## The numbers of a card in the hand that playing it now would raise: by a Stoke, by growing in the hand or by a Recall. They stand out
-## as a raised cost does, and burn when a Stoke raised them. `c.ready` (Show.ready) says how much.
+## The numbers of a card in the hand that playing it now would raise: by a Stoke, by growing in the hand, by a Recall or by the cards
+## played just before. They stand out as a raised cost does, and burn when a Stoke raised them. `c.ready` (Show.ready) says how much.
 
 const COLOR := Color("ffa24a")
 const COST := Color("9c1d0c")  ## a raised cost on the gem
 const HOT := Color("fff0b8")  ## a number that burns
 const EMBER := Color("8a2a10")  ## and what is behind the number
 const GEM := Color(1.0, 0.6, 0.42)  ## tints the gem of a cost that burns
+const THIRD := "Third card"  ## the pill of a spell that would pay out now
 const UP := "\uE000"  ## stand around a raised number in a text until it is drawn
 const END := "\uE001"
 const DONE := "\uE002"
@@ -38,13 +39,16 @@ static func why(s: Dictionary, c: Dictionary) -> Array:
 	for k in ["stoke", "blaze"]: if its[k] > 1.0: out.append("Stoke %s×" % J.s(its[k]))
 	if Piles.ripens(s, c) and c.get("rip"): out.append("Grown for %ss" % J.s(c.rip * Num.N.roundS))
 	if c.get("boost", 1.0) > 1.0: out.append("%s× stronger" % J.s(c.boost))
+	if its.lately > 1.0: out.append("+%d%% for %d card%s" % [roundi((its.lately - 1.0) * 100.0), s.lately.size(), "" if s.lately.size() == 1 else "s"])
+	if its.third: out.append(THIRD)
 	return out
 
 
 ## The number chips, those that differ from the card's usual ones marked.
 static func chips(now: Array, usual: Array, c: Dictionary) -> Array:
-	for i in now.size():
-		if i >= usual.size() or now[i].t != usual[i].t: now[i].up = "hot" if hot(c) else "up"
+	for one in now:
+		var was = J.find(usual, func(x): return x.icon == one.icon)
+		if was == null or one.t != was.t: one.up = "hot" if hot(c) else "up"
 	return now
 
 
@@ -161,5 +165,8 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 static func meaning(word: String) -> String:
 	if word.begins_with("Grown "):
 		return "This card Grows in your hand: +%d%% strength for every 20s there, until you play the card." % roundi(Num.N.ripePer * 100.0)
+	if word == THIRD: return "You played 2 other cards in the last %ss, so this spell pays out if you play this card now." % J.s(Num.N.latelyS)
+	if word.contains("% for "):
+		return "You played so many other cards in the last %ss. Each one raises the damage of this spell." % J.s(Num.N.latelyS)
 	if word.ends_with("× stronger"): return "The next time you play this card, all its effects are this much stronger."
 	return ""

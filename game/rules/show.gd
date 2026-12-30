@@ -54,11 +54,21 @@ static func pad_numbers(s: Dictionary, pad: float):
 
 
 ## A card of the hand with what playing it now would add, for the numbers it shows: `ready` holds how many times stronger it would be
-## (x) and which part of that a Stoke and a Blaze give. The very card itself when nothing would.
+## (x), which part of that a Stoke and a Blaze give, and how many times the damage of a spell the cards played just before it make
+## (lately), and "third" when a spell would pay out as the third card. The very card itself when nothing would.
 static func ready(s: Dictionary, c: Dictionary) -> Dictionary:
 	var next := CardPlay.waiting(s, c)
 	var x: float = Spells.hand_x(s, c) * next.stoke * next.blaze
-	return c if x == 1.0 else c.merged({ "ready": next.merged({ "x": x }) }, true)
+	var fx := Fx.of(s, c.name)
+	var lately: float = Spells.lately_x(s, fx) if fx.get("k") == "spell" and "{" in Cards.CARD[c.name].text else 1.0
+	var third: bool = fx.has("third") and Spells.third(s)
+	if x == 1.0 and lately == 1.0 and not third: return c
+	return c.merged({ "ready": next.merged({ "x": x, "lately": lately, "third": third }) }, true)
+
+
+## Does playing this very card now pay out as the third card?
+static func pays_third(name: String) -> bool:
+	return _ready_of(name).get("third", false)
 
 
 static func _ready_of(name: String) -> Dictionary:
@@ -139,9 +149,11 @@ static func _unit(n: Dictionary) -> String:
 	return "dps" if n.k == "turret" else "dmg"
 
 
-## A spell's damage per enemy hit, as it would land now (its own power, spell power, research, level, Affinity).
+## A spell's damage per enemy hit, as it would land now (its own power, spell power, research, level, Affinity,
+## and the cards played just before it).
 static func spell_hit(s: Dictionary, name: String, base: float) -> float:
-	return base * Fx.card_pow(s, name) * shown_x(name) * (1.0 + Num.N.chain * Spells.chain_for(s, name)) * s.eff.spellDmg * Hurt.all_x(s) * (1.0 + Num.N.affDmg * s.aff)
+	return base * Fx.card_pow(s, name) * shown_x(name) * _ready_of(name).get("lately", 1.0) * s.eff.spellDmg * Hurt.all_x(s) \
+		* (1.0 + Num.N.affDmg * s.aff)
 
 
 ## The statuses a spell puts on each enemy it hits, at its own power.

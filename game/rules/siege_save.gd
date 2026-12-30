@@ -112,7 +112,6 @@ static func _from_waves(o: Dictionary) -> void:
 	o.danger = w
 	o.bossAt = maxf(1.0, ceilf((w + 1.0) / 10.0)) * 10.0
 	o.roundAt = o.t
-	o.chainAt = o.t
 	o.band = w
 	o.bandAt = o.t + Num.N.bandS
 	o.plans = []
@@ -122,7 +121,7 @@ static func _from_waves(o: Dictionary) -> void:
 		for x in J.arr(o.get(k)): x.until = J.nn(x.get("until", x.get("w")), w) + 1.0
 	for x in J.arr(o.get("patches")): x.until = w + J.nn(x.get("left"), 1.0)
 	o.walk = J.arr(o.get("walk")).filter(func(x): return x.get("until"))
-	for k in ["ownHedge", "gauge"]: if o.get(k) != null: o[k].until = w + 1.0
+	if o.get("ownHedge") != null: o.ownHedge.until = w + 1.0
 	for c in o.get("hand", []): if c.get("cheapTo") != null: c.cheapTo += 1.0
 	for f in o.back: if f != null: f.left = Imbue.FOREVER
 	var h = o.get("hero")

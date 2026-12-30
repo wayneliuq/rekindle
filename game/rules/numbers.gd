@@ -124,8 +124,7 @@ static func boot() -> void:
 		"swellEvery": 10.0,
 		"affDmg": 0.03,
 		"turretMult": 0.9,
-		"chain": 1.0,
-		"chainS": 8.0,  # seconds without a spell that break it; with a round it never broke, and the damage climbed all siege
+		"latelyS": 10.0,  # for so many seconds a card counts as played just before
 		# hero Tallis
 		"heroHp0": 260.0,
 		"heroDmg": 22.0,

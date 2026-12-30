@@ -72,7 +72,7 @@ func _after(card: String) -> Array:
 ## Cards of one type whose rules differ only in their numbers.
 const TWINS: Array[String] = ["Trebuchet, Siege Mortar", "Rain of Arrows, Murmuration", "War Horn, Overwind", "Reinforced Mount, Tuning Fork, Jewelled Bearing",
 	"Firebolt, Fever Dose", "Slow Match, Long Fuse", "Powder Pouch, Loose Screw, Dressed Stone", "Blasting Charge, Steeplefall, Falling Masonry",
-	"Caltrops, Cogstorm", "Passing Bell, Battle Cry", "Bronze Clapper, Drumstick", "Livery Coat, Buttressed Base", "Fresh Mortar, Safe Nest",
+	"Bronze Clapper, Drumstick", "Livery Coat, Buttressed Base", "Fresh Mortar, Safe Nest",
 	"Knife in the Dark, Killing Stoop"]
 
 
@@ -135,11 +135,10 @@ func growth() -> void:
 		var early: float = Num.mob_hp(20.0, realm) / Num.mob_hp(10.0, realm)
 		ok("enemies of realm %d grow by a part, not by an amount" % realm, early > 2.0 and near(Num.mob_hp(100.0, realm) / Num.mob_hp(90.0, realm), early))
 	var s := bench()
-	s.chain = 5.0
-	s.chainAt = s.t
-	s.t += Num.N.chainS + 1.0
+	s.lately = [s.t, s.t + 2.0]
+	s.t += Num.N.latelyS + 1.0
 	Flow.due(s)
-	ok("a Chain ends while the siege goes on", s.chain == 0.0)
+	ok("a card counts as played lately for a few seconds only", s.lately == [s.t - Num.N.latelyS + 1.0])
 
 
 ## A siege of 30 minutes pays at least twice what three of 10 minutes pay, also when all of them skip the first 10.
