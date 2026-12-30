@@ -57,6 +57,7 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 	if e.dead: return
 	_walk_zones(s, road, e, at, dt)
 	if e.dead: return
+	if e.has("goOn") and Hurt.held(s, e): e.goOn += dt  # it walks on for its full time
 	if Frost.frozen(s, e):
 		strike(s, e, dt)  # Thorns go on hurting
 		return
@@ -293,7 +294,7 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	if e.get("by", -1.0) == s.t: speed *= Num.N.passing
 	speed *= Lane.gait(e) * _restless(s, e)
 	var to: float = maxf(0.0, e.y - speed * dt)
-	e.y = Frost.held_at(s, e, to, road.ice) if road.ice and not Lane.loose(s, e) else to
+	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
 	if e.y > 0.0:
 		return
 	if stroll:

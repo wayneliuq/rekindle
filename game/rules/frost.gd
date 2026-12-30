@@ -9,9 +9,8 @@ const CHILL_SOAKED := 3.0
 const WEAK := 0.1
 ## What a card's effect has when it spends Affinity.
 const SPENDS := ["delve", "winch", "pump", "store", "valve"]
-## Seconds a freeze lasts, seconds before the same enemy can freeze again, and a boss's share of both a freeze and its bonuses.
+## Seconds a freeze lasts, and a boss's share of both a freeze and its bonuses.
 const SECS := 5.0
-const AGAIN := 6.0
 const BOSS := 0.5
 ## Cold Snap: the Affinity spent for each, seconds of ice for the front enemy, and how many can wait for an enemy to come.
 const SNAP_EVERY := 5.0
@@ -47,8 +46,7 @@ static func _road(s: Dictionary, e: Dictionary) -> Dictionary:
 
 ## Can this enemy freeze now? A freeze that was paid for with Affinity doesn't wait for the road.
 static func can(s: Dictionary, e: Dictionary, paid := false) -> bool:
-	if e.dead or Lane.under(s, e) or s.t < e.get("iceFree", 0.0): return false
-	if Lane.loose(s, e): return false
+	if e.dead or Lane.under(s, e) or Lane.resists(s, e): return false
 	if paid: return true
 	var road := _road(s, e)
 	return s.t >= road.open and (road.from == null or s.t - road.from < CLOSED)
@@ -74,7 +72,9 @@ static func check(s: Dictionary, e: Dictionary) -> void:
 
 
 static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) -> bool:
-	if not can(s, e, paid): return false
+	if not can(s, e, paid):
+		if paid: Lane.shrugs(s, e)
+		return false
 	if e.get("rope") and not Coldharrow.sharing:
 		Coldharrow.share(s, e, func(x): freeze(s, x, secs, paid))
 		return frozen(s, e)
@@ -82,7 +82,7 @@ static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) ->
 	if e.get("boss"): secs *= BOSS
 	e.iceFrom = s.t
 	e.iceUntil = s.t + secs
-	e.iceFree = e.iceUntil + AGAIN
+	Lane.hold(s, e, secs)
 	e.iceHeld = 0.0
 	e.blocked = false
 	e.tgt = null
@@ -139,7 +139,7 @@ static func melt(s: Dictionary, e: Dictionary) -> void:
 
 static func _thaw(s: Dictionary, e: Dictionary) -> void:
 	e.iceUntil = s.t
-	e.iceFree = s.t + AGAIN
+	Lane.hold(s, e, 0.0)
 	s.fx.append({ "e": "thaw", "id": e.id })
 	_break(s, e)
 
@@ -174,16 +174,18 @@ static func walls(s: Dictionary) -> Array:
 	return out.map(func(e): return { "id": e.id, "y": e.y, "path": e.get("path", 0.0), "n": 0.0 })
 
 
-## Where an enemy that wants to walk to `to` gets: ice on its road holds it up.
+## Where an enemy that wants to walk to `to` gets: ice on its road holds it up. One that resists walks past, but not past the ice it stands behind.
 static func held_at(s: Dictionary, e: Dictionary, to: float, ice: Array) -> float:
 	for w in ice:
 		if w.y >= e.y or w.id == e.id or not _same_road(s, e, w): continue
 		var stop: float = w.y + GAP + ROW * floorf(w.n / ABREAST)
 		if to >= stop: return to
+		if Lane.resists(s, e) and not (stuck(s, e) and e.stuck == w.id): continue
 		if e.get("boss") == "Auger" and Coldharrow.drills(s, e, w): return e.y
 		w.n += 1.0
 		e.stuck = w.id
 		e.stuckT = s.t
+		Lane.hold(s, e, 0.0)
 		return minf(e.y, stop)
 	return to
 
@@ -365,7 +367,6 @@ static func through(s: Dictionary, q: Dictionary, hit: Array, shots: float, agai
 # ---------------- the tick ----------------
 static func tick(s: Dictionary, dt: float) -> void:
 	for e in s.enemies.duplicate():  # ice that cracks can kill, and some come back in pieces
-		if not e.dead and frozen(s, e) and Lane.loose(s, e): _thaw(s, e)
 		if e.dead or e.get("iceHeld") == null or frozen(s, e): continue
 		s.fx.append({ "e": "thaw", "id": e.id })
 		_break(s, e)

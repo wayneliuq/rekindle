@@ -6,7 +6,7 @@ extends Control
 
 const TYPE_LESSON := { "Spell": "spells", "Trap": "forts", "Monument": "forts", "Equip": "equips" }  ## card types join the deck with a lesson
 ## The first that can show, shows.
-const STEPS := ["pad", "place", "begin", "draw", "more", "danger", "merge", "cast", "trap", "next", "monument", "equip", "ranged", "red",
+const STEPS := ["pad", "place", "begin", "draw", "more", "danger", "merge", "cast", "trap", "next", "monument", "equip", "ranged", "resist",
 	"affinity", "price", "swap", "shuffle", "menu"]
 const MENU := {  ## what opened -> its tab, the words at the menu button, the words at the tab
 	"realms": ["home", "A new realm is open", "Choose your realm and hero here"],
@@ -158,7 +158,7 @@ func forget() -> void:
 
 ## Shows the moves again, each when it can be made. Nothing the player has is taken away.
 func replay() -> void:
-	for l in ["pad", "begin", "draw", "danger", "merge", "ranged", "red", "affinity", "price0", "price1", "price2", "price3", "swap", "shuffle", "clock"]:
+	for l in ["pad", "begin", "draw", "danger", "merge", "ranged", "resist", "affinity", "price0", "price1", "price2", "price3", "swap", "shuffle", "clock"]:
 		_d().tut.erase(l)
 	for t in ["place", "cast", "trap", "next", "monument", "equip"]: _d().tut["try-" + t] = true
 	clear()
@@ -255,10 +255,9 @@ func _view(name_: String) -> Dictionary:
 			if d.tut.get("try-next") and not d.tut.get("try-trap"):
 				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("signs"))
 		"ranged": if not Dynasty.learned(d, "ranged"): return _foe("Ranged enemies shoot your turrets from a distance", func(e): return J.t(e.get("ranged")))
-		"red":
-			if not Dynasty.learned(d, "red"):
-				return _foe("After %s seconds, this enemy turns red: no Drag, stun, ice or pull works" % J.s(Num.N.calmS),
-					func(e): return not e.get("boss") and Lane.loose(s, e))
+		"resist":
+			if not Dynasty.learned(d, "resist"):
+				return _foe("For a few seconds, this enemy resists stun and movement effects", func(e): return Lane.resists(s, e) and not Hurt.held(s, e))
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
 				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Mana.perk_every(s)), play.hud.zone("aff"))

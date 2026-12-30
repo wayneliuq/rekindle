@@ -162,10 +162,26 @@ static func been(s: Dictionary, e: Dictionary) -> float:
 	return s.t - e.get("anew", e.spawnAt)
 
 
-## After N.calmS seconds on the road nothing holds an enemy any more: no Drag, stun, ice or pull. A boss has the time of its turns on top.
-## So control buys time to deal damage, and never holds a siege for ever.
-static func loose(s: Dictionary, e: Dictionary) -> bool:
-	return been(s, e) > Num.N.calmS + (Lane.turns(e.boss) * Num.N.turnS if e.get("boss") else 0.0)
+const NO_SOURCE := -999.0
+
+
+## Something stopped or pulled this enemy, for `secs`. From now on it resists everything else that would, and slows: until N.resistS after
+## that, and longer by as much each time. Whatever came with the same hit (its source `by`) still works, and counts once.
+static func hold(s: Dictionary, e: Dictionary, secs: float, by := NO_SOURCE) -> void:
+	if not resists(s, e): e.holds = e.get("holds", 0.0) + 1.0
+	e.resist = s.t + secs + Num.N.resistS * e.holds
+	e.heldAt = s.t
+	e.heldBy = by
+
+
+## Does this enemy resist stun, ice, pulls and slows now? So control buys time to deal damage, and never holds a siege for ever.
+static func resists(s: Dictionary, e: Dictionary) -> bool:
+	return s.t < e.get("resist", 0.0)
+
+
+## A spell of the player did nothing to an enemy that resists: that is shown. Buildings try all the time, and theirs would only be noise.
+static func shrugs(s: Dictionary, e: Dictionary) -> void:
+	if not e.dead and resists(s, e) and s.cast.src.begins_with("spell:"): s.fx.append({ "e": "resist", "id": e.id })
 
 
 ## Where an enemy will be after `dt` seconds if it goes on as it went a moment ago.
