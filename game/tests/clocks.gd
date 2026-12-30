@@ -155,7 +155,7 @@ func pulls() -> void:
 	ok("all pulls together by less than the whole path (%d%%)" % (e.y - 20.0), e.y < 20.0 + 100.0 and e.y > 20.0 + 60.0)
 
 
-## After 25 seconds on the road nothing holds an enemy: no Drag, stun, ice or pull.
+## After N.calmS seconds on the road nothing holds an enemy: no Drag, stun, ice or pull.
 func holds() -> void:
 	var s := bench()
 	var e: Dictionary = walking(s, 90.0)[0]
