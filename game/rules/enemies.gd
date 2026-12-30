@@ -56,6 +56,7 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 	if e.dead: return
 	_walk_zones(s, road, e, at, dt)
 	if e.dead: return
+	if e.has("goOn") and Hurt.held(s, e): e.goOn += dt  # it walks on for its full time
 	if Frost.frozen(s, e):
 		strike(s, e, dt)  # Thorns go on hurting
 		return
@@ -166,7 +167,7 @@ static func _blocked(s: Dictionary, road: Dictionary, e: Dictionary, stroll: boo
 
 ## Your own hedge (Hedge Laying) and blocks of stone (Falling Masonry): nothing on foot passes them until they break.
 static func _at_hedge(s: Dictionary, e: Dictionary, dt: float) -> bool:
-	if s.ownHedge == null and not s.blocks or Lane.loose(s, e): return false
+	if s.ownHedge == null and not s.blocks or _pushes_on(s, e): return false
 	var h = s.ownHedge if s.ownHedge != null and _meets(e, s.ownHedge.y) else null
 	if h == null: h = J.find(s.blocks, func(b): return _meets(e, b.ys.get(J.k(e.get("path", 0.0)))))
 	if h == null: return false
@@ -299,7 +300,7 @@ static func _closest(s: Dictionary, i: int, path: float) -> float:
 
 
 static func _stops(s: Dictionary, t: Dictionary, e: Dictionary) -> bool:
-	if Lane.loose(s, e): return false
+	if _pushes_on(s, e): return false
 	var most := stop_n(s, t)
 	if not most: return false
 	if t.get("stopT") != s.t:
@@ -337,7 +338,7 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	if e.get("by", -1.0) == s.t: speed *= Num.N.passing
 	speed *= Lane.gait(e) * _restless(s, e)
 	var to: float = maxf(0.0, e.y - speed * dt)
-	e.y = Frost.held_at(s, e, to, road.ice) if road.ice and not Lane.loose(s, e) else to
+	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
 	if e.y > 0.0:
 		return
 	if stroll:
@@ -370,6 +371,11 @@ static func costs(s: Dictionary, e: Dictionary) -> float:
 static func _restless(s: Dictionary, e: Dictionary) -> float:
 	var calm: float = Lane.turns(e.boss) * Num.N.turnS if e.get("boss") else Num.N.calmS
 	return 1.0 + maxf(0.0, Lane.been(s, e) - calm) / Num.N.restlessS
+
+
+## Nothing you build stops such an enemy any more, or a wall that is repaired all the time would hold a siege for ever.
+static func _pushes_on(s: Dictionary, e: Dictionary) -> bool:
+	return _restless(s, e) > 1.0
 
 
 ## A Swift boss has its haste in its turns: slowed, it walks like the others.

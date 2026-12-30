@@ -64,12 +64,12 @@ func moonwheel() -> void:
 	s.affEl = "Water"
 	var e := standing(s, 60.0, 2)
 	var pad := trap(s, "Moonwheel")
-	for x in e: x.pulls = 0.0
+	for x in e: x.resist = 0.0
 	var y: float = e[0].y
 	Mana.swell(s)
 	ok("a Water Surge pulls every enemy back 10%% of the path: %s" % (e[0].y - y), near(e[0].y - y, 10.0, 0.01) and near(e[1].y - y, 10.0, 0.01))
 	s.back[pad].lvl = 2.0
-	for x in e: x.pulls = 0.0
+	for x in e: x.resist = 0.0
 	y = e[0].y
 	Mana.swell(s)
 	ok("further at level 2", near(e[0].y - y, 15.0, 0.01))

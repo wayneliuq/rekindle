@@ -109,8 +109,11 @@ func turrets() -> void:
 	ok("Bramble Post with 10 Growth hits 3 enemies", x[2].all(func(e): return e.hp < STAND))
 
 	x = post("Trebuchet")
-	run(x[0], 25.0)
-	ok("Trebuchet: the big shot stuns", x[2][0].get("stunFree", 0.0) > 0.0)
+	var stunned := false
+	for i in 250:
+		run(x[0], 0.1)
+		stunned = stunned or Hurt.stacks(x[0], x[2][0], "stun") > 0.0
+	ok("Trebuchet: the big shot stuns", stunned)
 
 	x = post("Frost Lance", [], 3)
 	Frost.freeze(x[0], x[2][2])
@@ -142,7 +145,7 @@ func equips() -> void:
 	run(x[0], 0.6)
 	var first: float = STAND - x[2][0].hp
 	run(x[0], 3.0)
-	ok("Talon: only the first hit pulls", x[2][0].get("pulls", 0.0) == 1.0 and first > 0.0)
+	ok("Talon: only the first hit pulls", x[2][0].get("holds", 0.0) == 1.0 and first > 0.0)
 
 	x = post("Archer Loft", ["Powder Pouch"], 2, { "hp": 1.0, "max": 1.0 })
 	x[2][1].hp = STAND

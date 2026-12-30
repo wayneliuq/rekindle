@@ -70,7 +70,7 @@ func happen(ev: Dictionary) -> void:
 			f.hero.hits(ev.id)
 			var to := f.foes.spot_of(ev) - Vector2(0, 8)
 			f.shots.launch(ev, { "kind": "falcon", "from": f.hero.glove(), "to": to, "life": f.hero.flight(to), "arc": 16.0 })
-		"ice", "thaw", "shatter", "crack": _ice(ev)
+		"ice", "thaw", "shatter", "crack", "resist": _ice(ev)
 		"winch": if f.foes.seen.has(ev.id): marks.append({ "kind": "rope", "at": f.pad_art(int(ev.slot)) - Vector2(0, 20), "id": ev.id, "t": 0.0, "life": 0.7 })
 		"blast": _blast(ev)
 		"leap":
@@ -175,6 +175,7 @@ func _ice(ev: Dictionary) -> void:
 	match ev.e:
 		"ice": if m: _snow(m.at, 12)
 		"thaw": if m: _snow(m.at - Vector2(0, 8), 8)
+		"resist": if m and marks.filter(func(x): return x.get("text") == "Resists").size() < 3: word(m.at - Vector2(0, m.tall * 0.6), "Resists", Look.PAPER)
 		"shatter":  # Halla's
 			f.hero.state.hit = f.now
 			_snow(f.foes.spot_of(ev) - Vector2(0, 8), 34)

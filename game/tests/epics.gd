@@ -137,7 +137,7 @@ func on_everyone() -> void:
 	put_best(s, "The Second Sun")
 	ok("The Second Sun sets everyone on fire", e.all(func(x): return Hurt.stacks(s, x, "burn") == 3.0))
 	e[1].hp *= 2.0
-	for x in e: x.pulls = 0.0
+	for x in e: x.resist = 0.0
 	give(s, "Abyssal Harpoon", int(J.find_ix(s.slots, func(t): return t != null)))
 	ok("the Harpoon hauls the enemy with the most health", near(e[1].y, 85.0, 0.01) and near(e[0].y, 55.0, 0.01))
 

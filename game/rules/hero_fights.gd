@@ -315,6 +315,8 @@ static func last_tide(s: Dictionary) -> bool:
 	s.hero.tide = true
 	for e in Lane.live(s):
 		e.anew = s.t
+		e.resist = 0.0  # nobody resists this one
+		e.holds = 0.0
 		Hurt.apply(s, e, "undertow", 100.0, -1.0)
 	s.fort.hp = Hurt.lives(0.3)
 	s.hero.hp = 0.0
