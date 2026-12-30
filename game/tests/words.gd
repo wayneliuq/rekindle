@@ -13,7 +13,7 @@ const STORY := ["lore", "flavour", "lines", "blurb"]  ## and what heroes say
 const BUDGET := 20
 const LEAST := 5
 const MOST := 4
-const LONGEST := 450  ## letters in what a tap on a keyword says
+const LONGEST := 400  ## letters in what a tap on a keyword says
 const HINT := 80  ## letters in a hint of the tutorial
 ## What was a keyword once, or a second name for one. Plain words with a number took their place.
 const GONE := ("\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neighbours?|Scorch|Cinder|Blaze|All-in|Ripen(s|ed)?|Sow|Sown|Seeded|"
@@ -85,7 +85,7 @@ func hints() -> void:
 	ok("the check finds a keyword in a hint", not plain.call("no Drag, stun, ice or pull works") and plain.call("resists stun"))
 	var n := 0
 	for line in FileAccess.get_file_as_string("res://play/guide.gd").split("\n"):
-		if line.strip_edges().begins_with("#") or line.contains("this enemy turns red"): continue  # that hint goes with its rule, which is changing
+		if line.strip_edges().begins_with("#"): continue
 		for m in quoted.search_all(line.get_slice("  ##", 0)):
 			n += 1
 			ok("a hint is at most %d letters: %s" % [HINT, m.get_string(1)], m.get_string(1).length() <= HINT)

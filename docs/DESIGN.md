@@ -95,7 +95,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - Name the thing and never say "it". A Trap is active or inactive. No line that says nothing changed. ✔ `words.gd: say`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
-- Say what happens to the player, not the list of mechanics behind it: "resists stun and movement effects", not "no Drag, stun, ice or pull works". A keyword has a capital letter because a tap explains it, so a tutorial hint, which can't be tapped, uses plain words. ✔ `words.gd: hints`
+- Say what happens to the player, not the list of mechanics behind it: "resists ice and movement effects", not "no Drag, stun, ice or pull works". A keyword has a capital letter because a tap explains it, so a tutorial hint, which can't be tapped, uses plain words. ✔ `words.gd: hints`
 
 ## A new realm
 
@@ -121,8 +121,7 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 - **When in doubt, harder.** The game is about trying again. A siege that never ends is the worse mistake.
 - **What the player builds grows by an amount, enemies grow by a part.** Turrets, Traps and spells gain the same or less with every step, enemies get about 10% more health every 12 seconds. So they outgrow every ordinary deck, by health and not by coming faster. ✔ `design.gd: growth` A clever combination nobody foresaw may keep going.
 - **Nothing gains without end from being played on**: what adds up from card to card counts the last 10 seconds only. ✔ `design.gd: growth` And it pays in choices (a card, a crystal) before it pays in damage. Only the third card pays, so cards and crystals can't feed each other without end. ✔ `shown.gd: thirds`
-- **Holding enemies is time, not a win.** After 40 seconds on the road (`N.calmS`) an enemy glows red, and nothing holds it any more: no Drag, stun, ice or pull. It also pushes on, faster and faster. A boss can be held for the time of its turns and 40 seconds more. Whatever new holds an enemy has to ask `Lane.loose`. The first red enemy a player meets explains itself, and the words Drag, Stun and Frozen say it too. ✔ `clocks.gd: holds`, `guide.gd`
-- **No building stuns without end.** A turret or Trap can't stun the same enemy again for 6 seconds. Spells can, so a stun at the right moment is the player's own. ✔ `clocks.gd: stuns`
+- **Holding enemies is time, not a win.** Stuns always work, but don't stack: one does nothing to an enemy that is held already. After a freeze or pull, by a building, spell or hero, an enemy resists both, and Drag, for 3 seconds (`N.resistS`), and for 3 seconds longer each time. Being stuck behind ice counts as well. What comes with one hit works together. Whatever new freezes, moves or slows an enemy asks `Lane.resists` and tells `Lane.hold`. ✔ `clocks.gd: resists`, `pulls`, `stuns`
 - **What slows doesn't grow.** Levels raise a card's damage, never its Drag. ✔ `clocks.gd: moat`
 - **Longer sieges pay more for each minute.** One of 30 minutes pays at least twice what three of 10 minutes pay together, in XP and in Sparks. ✔ `design.gd: rewards`
 - Don't cap what a strong player can upgrade, and don't hold back rewards because strong players finish sooner.
