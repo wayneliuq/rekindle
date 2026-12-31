@@ -265,7 +265,7 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 	var pad := -1
 	if kind in ["Turret", "Trap"]:
 		pad = range(s.slots.size()).filter(func(i): return Lane.on_path(s, i))[0] as int
-		for n in (3 if kind == "Turret" else 1): give(s, name, pad)
+		for n in (int(Evo.at) if which >= 0 else 3 if kind == "Turret" else 1): give(s, name, pad)
 		if which >= 0: Evo.evolve(s, pad, which)
 		if s.back[pad] != null: Board.activate(s, s.back[pad], pad, "armed")
 	if kind == "Hero": steps(s, 200)
@@ -708,10 +708,16 @@ func card_moves() -> void:
 	while s.hand: CardPlay.salvage(s, 0)
 	ok("a whole hand flies, card by card", ways.call() == { "pile": hand_size - 1 } and m._air.size() == hand_size - 1)
 	land.call()
-	var pad := put(s, "Water Cannon")
 	m.start(s)
+	var pad := put(s, "Water Cannon")
+	ok("a card that builds a turret flies from its pad to the discard pile",
+		ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	land.call()
+	give(s, "Water Cannon", pad)
+	ok("  and so does one that levels up a turret", ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	land.call()
 	Board.clear_tower(s, float(pad))
-	ok("a turret that falls flies to the discard pile", ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	ok("  when the turret falls no card is left to fly", ways.call().is_empty())
 	land.call()
 	s.hand = [Fx.inst(s, "Undertow")]
 	s.mana = 99.0

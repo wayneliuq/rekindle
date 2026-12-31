@@ -178,7 +178,7 @@ func bin() -> void:
 	s.hand.append(Fx.inst(s, "Archer Loft"))
 	s.mana = 9.0
 	ok("a turret to throw away", CardPlay.play(s, s.hand.size() - 1.0, 0.0))
-	var uid: float = s.slots[0].card.uid
+	var uid: float = s.slots[0].card.of
 	play._show_pad(0)
 	await wait()
 	var b: Button = play.sheet._other
@@ -189,7 +189,7 @@ func bin() -> void:
 	await seconds(0.6)
 	await tap(b)
 	ok("one tap takes the turret down", s.slots[0] == null and not play.sheet.visible)
-	ok("and its card is discarded", s.discard.any(func(c): return c.uid == uid))
+	ok("and its card is in the discard pile", s.discard.any(func(c): return c.uid == uid))
 	play.sheet.page()
 	ok("other pages have no bin", play.sheet._other == null)
 	play.sheet.close()

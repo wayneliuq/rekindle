@@ -221,9 +221,10 @@ func order() -> void:
 	s.sp.cfg = Spoils.spoil_cfg(d)
 	open_pads(s, 6)
 	var pad: int = empty_pads(s)[0]
-	s.hand = [1, 2, 3].map(func(_i): return Fx.inst(s, "Archer Loft"))
-	for i in 3:
-		if i == 2: Spoils.offer_spoils(s, "boss", 10.0)
+	var many := int(Evo.at)
+	s.hand = range(many).map(func(_i): return Fx.inst(s, "Archer Loft"))
+	for i in many:
+		if i == many - 1: Spoils.offer_spoils(s, "boss", 10.0)
 		s.mana = 20.0
 		play.drag.uid = s.hand[0].uid
 		play.drag.drop(play.field.pad_px(pad))
