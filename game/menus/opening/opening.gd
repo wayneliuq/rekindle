@@ -642,6 +642,7 @@ func _tear_rest() -> void:
 
 
 func _process(dt: float) -> void:
+	Frames.wake()
 	_clock += dt
 	_shade("clock", _clock)
 	_sparks.step(dt * lerpf(1.0, _rush, 0.5))

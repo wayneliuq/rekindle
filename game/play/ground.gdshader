@@ -7,14 +7,19 @@ uniform vec2 ends;  // the heights of black and white
 const vec2 MAP = vec2(260.0, 353.0);
 const float LEAN = 0.6428;
 const float SLACK = 1.2;  // so the ground under a foot and low grass don't nibble at it
+uniform float since = 0.0;  // battle time since all this was drawn: who walks goes on until it is drawn again (Field.drift)
 varying vec2 at;
 varying vec4 tint;
 varying vec2 foot;
 
 void vertex() {
+	vec4 more = floor(COLOR / 8.0);
+	tint = COLOR - more * 8.0;
+	foot = more.rg;
+	vec2 way = foot.x > 0.0 ? more.ba : more.bg;  // what has no foot has its way in there
+	if (more.b > 0.0) VERTEX += (way - 512.0) * 0.5 * since;
+	if (foot.x <= 0.0) foot = vec2(0.0);
 	at = VERTEX;
-	foot = floor(COLOR.rg / 8.0);
-	tint = vec4(COLOR.rg - foot * 8.0, COLOR.ba);
 }
 
 void fragment() {
@@ -27,5 +32,7 @@ void fragment() {
 			c.a *= 1.0 - smoothstep(SLACK, SLACK + 0.7, map - mine);
 		}
 		COLOR = c;
+	} else {
+		COLOR = texture(TEXTURE, UV) * tint;
 	}
 }

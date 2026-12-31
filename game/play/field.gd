@@ -15,6 +15,7 @@ const CROWD := 14.0  ## how far before the wall enemies begin to spread out alon
 const CALL := 86.0  ## where on the road the siege is called: so much of it is still to walk there
 const AIM := Color("8fe0ff")
 const HELD := 0.75  ## how much nearer the pad under a held card counts, so that the card does not flicker between two
+const OFTEN := 1.0 / 31.0  ## seconds between two times that what stands on the map is drawn; in between it only moves on (passes)
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 
 var s: Dictionary:
@@ -35,6 +36,11 @@ var hush := false  ## a banner is being read: the map says nothing itself
 var chosen := false  ## the hero is selected
 var now := 0.0  ## battle time
 var pace := 1.0  ## how many times faster than the clock on the wall the battle runs
+var covered := false  ## a page lies over the map: it stands still
+var drift := Vector2.ZERO  ## how fast that walks which is drawn now, in art units a second
+var _dt := 0.0  ## battle time and seconds since all was drawn
+var _real := 0.0
+var _tide := 0.0  ## the clock of the sea
 
 var foes := FieldFoes.new(self)
 var shots := FieldShots.new(self)
@@ -66,6 +72,7 @@ func _ready() -> void:
 	_sea = ShaderMaterial.new()
 	_sea.shader = load("res://play/sea.gdshader")
 	_sea.set_shader_parameter("mask", Art.tex("mask.webp"))
+	_sea.set_shader_parameter("noise", Art.tex("noise.png"))
 	for n in [_ground, bosses.sea, under, units, bosses.mist, air, epics.shine, drops]: _world.add_child(n)
 	over.mouse_filter = MOUSE_FILTER_IGNORE
 	over.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -74,6 +81,8 @@ func _ready() -> void:
 	hide.shader = load("res://play/ground.gdshader")
 	under.material = hide
 	units.material = hide
+	over.material = ShaderMaterial.new()
+	over.material.shader = load("res://play/drift.gdshader")
 	under.draw.connect(_draw_floor)
 	units.draw.connect(_draw_units)
 	air.draw.connect(_draw_air)
@@ -102,6 +111,8 @@ func start(siege: Dictionary) -> void:
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
+	_dt = 0.0
+	_real = OFTEN
 	for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses, bosses.others]: part.start()
 
 
@@ -228,27 +239,89 @@ func reach(r: float) -> Vector2:
 	return Vector2(r * 260.0 * 0.91 / 60.0, r * 3.6867)
 
 
+## One picture. What flies moves in each of them. What stands or walks is worked out and drawn 30 times a second, which is most of the work;
+## in between the walkers only go on the way they went. While the battle holds and nothing happens, the map is left as it is.
 ## `dt` is battle time (0 while the battle holds), `real` is the clock on the wall.
+func passes(dt: float, real: float) -> void:
+	if s.is_empty(): return
+	_dt += dt
+	_real += real
+	if covered and not is_visible_in_tree(): return
+	var often := OFTEN
+	if not running and not lively(): often = 0.5 if covered else 0.1
+	if _real >= often or dt + real > 0.0 and _jumps():
+		dt = _dt if often > OFTEN else dt
+		real = _real if often > OFTEN else real
+		return _all(_dt, dt, real)
+	if often > OFTEN: return
+	_moves(dt, real)
+	air.queue_redraw()
+	_since(_dt)
+
+
+## Everything at once.
 func tick(dt: float, real: float) -> void:
 	if s.is_empty(): return
-	now += dt
+	_dt = dt
+	_real = real
+	_all(dt, dt, real)
+
+
+## `whole` is the battle time since what walks was last worked out, `dt` and `real` the time since the last picture.
+func _all(whole: float, dt: float, real: float) -> void:
 	if dt > 0.0: pace = dt / maxf(real, 0.001)
 	_world.scale = Vector2.ONE * k
+	now += dt
+	foes.tick(whole)
+	if whole > 0.0: pads.aim(whole)
+	hero.tick(whole)
+	_moves(dt, real, false)
+	bosses.tick(whole)
+	pads.count(whole)
+	if not covered:
+		_tide += _real
+		if s.realm == 0.0: _sea.set_shader_parameter("t", _tide)
+	for n in [under, units, air, over]: n.queue_redraw()
+	_dt = 0.0
+	_real = 0.0
+	_since(0.0)
+
+
+## What flies, falls or fades.
+func _moves(dt: float, real: float, clock := true) -> void:
+	if clock: now += dt
 	_world.position = effects.quake(real) + Vector2(left, top)
-	foes.tick(dt)
-	if dt > 0.0: pads.aim(dt)
 	pads.settle(real)
-	hero.tick(dt)
 	shots.tick(dt, real)
 	foes.fall()
 	effects.tick(dt, real)
-	bosses.tick(dt)
 	bursts.tick(real)
 	wall.tick(real)
 	epics.tick(real)
 	drops.tick(dt if running else real)
-	pads.count(dt)
-	for n in [under, units, air, over]: n.queue_redraw()
+
+
+func _since(dt: float) -> void:
+	units.material.set_shader_parameter("since", dt)
+	over.material.set_shader_parameter("since", dt)
+	over.material.set_shader_parameter("k", k)
+
+
+## Something is seen that a 30th of a second is too long for: it is thrown, lands, swaps places or follows the finger.
+func _jumps() -> bool:
+	return not aim.is_empty() or not pad_aim.is_empty() or not pads.fresh.is_empty() or not pads.moves.is_empty() or not epics.list.is_empty() \
+		or not bosses.flying.is_empty() or foes.seen.values().any(func(m): return not m.push.is_empty())
+
+
+## Does anything happen that also goes on while the battle holds?
+func lively() -> bool:
+	return not effects.marks.is_empty() or not bursts.list.is_empty() or drops.any() or effects.shakes() or wall.falls() or _jumps() \
+		or shots.list.any(func(x): return x.has("real") and x.real)
+
+
+## Is anything on its way over the map?
+func moving() -> bool:
+	return lively() or running and (not foes.seen.is_empty() or not shots.list.is_empty() or hero.moves())
 
 
 # ---------------- directions ----------------
@@ -289,6 +362,7 @@ func glow(at: Vector2, r: float, color: Color, on: CanvasItem = air) -> void:
 
 
 func oval(c: CanvasItem, at: Vector2, r: Vector2, color: Color, width := 0.0, dashed := false) -> void:
+	if c == units: color = goes(color, Vector2(drift.x, drift.y * r.x / r.y))
 	c.draw_set_transform(at, 0.0, Vector2(1.0, r.y / r.x))
 	if width <= 0.0: c.draw_circle(Vector2.ZERO, r.x, color)
 	elif dashed:
@@ -296,6 +370,16 @@ func oval(c: CanvasItem, at: Vector2, r: Vector2, color: Color, width := 0.0, da
 		for i in n: c.draw_arc(Vector2.ZERO, r.x, TAU * i / n, TAU * (i + 0.6) / n, 4, color, width, true)
 	else: c.draw_arc(Vector2.ZERO, r.x, 0, TAU, 48, color, width, true)
 	c.draw_set_transform(Vector2.ZERO)
+
+
+## A colour that also tells ground.gdshader and drift.gdshader how fast it goes.
+func goes(color: Color, by := drift) -> Color:
+	if by == Vector2.ZERO: return color
+	return Color(color.r, color.g + 8.0 * _step(by.y), color.b + 8.0 * _step(by.x), color.a)
+
+
+static func _step(v: float) -> float:
+	return clampf(roundf(v * 2.0), -511.0, 511.0) + 512.0
 
 
 ## What asks for the player's eye glows and fades by this, from 0.1 to 1.
@@ -410,6 +494,9 @@ func stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, tin
 	if c != air:  # ground.gdshader takes where the foot is and how high out of the tint again
 		tint.r += 8.0 * (1.0 + (0.0 if c == under else roundf(at.y)))
 		tint.g += 8.0 * roundf((ground(at) + 50.0) * 4.0)
+		if drift != Vector2.ZERO and c == units:
+			tint.b += 8.0 * _step(drift.x)
+			tint.a += 8.0 * _step(drift.y)
 	Art.draw_on(c, piece, i, at, k_, tint, thrown)
 
 
@@ -618,7 +705,9 @@ func arrow(at: Vector2, color: Color) -> void:
 
 func bar(at: Vector2, w: float, h: float, part: float, color: Color) -> void:
 	var r := Rect2(at - Vector2(w * 0.5, 0), Vector2(w, h))
-	over.draw_rect(r.grow(2.5), Color(0.02, 0.05, 0.08, 0.85))
+	var back := Color(0.02, 0.05, 0.08, 0.85)
+	color = goes(color)
+	over.draw_rect(r.grow(2.5), goes(back))
 	r.size.x *= clampf(part, 0.0, 1.0)
 	over.draw_rect(r, color)
 

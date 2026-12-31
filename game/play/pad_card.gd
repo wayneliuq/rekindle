@@ -21,6 +21,8 @@ var out := false  ## and drags it
 var _from := Vector2.ZERO
 var _at := Vector2.ZERO
 var _kind := ""
+var _drawn := 0.0  ## seconds since it was last looked at
+var _shows := []  ## what is on it
 var _turned := 9.0  ## seconds since this card turned up
 
 
@@ -39,7 +41,13 @@ func _process(dt: float) -> void:
 	if now != _kind:
 		if _kind: _turned = 0.0
 		_kind = now
-	queue_redraw()
+	_drawn += dt
+	var glows: bool = play.s.pads.free > 0.0 and not play.held() and not Prefs.v.calm and _drawn > Field.OFTEN
+	if not out and _turned > TURN + 0.1 and not glows and _drawn < 0.1: return
+	var shows := [now, play.s.pads.free, Pads.room(play.s), Pads.payable(play.s), Pads.price(play.s), play.s.affEl]
+	if out or glows or _turned <= TURN + 0.1 or shows != _shows: queue_redraw()
+	_shows = shows
+	_drawn = 0.0
 
 
 func _gui_input(ev: InputEvent) -> void:
@@ -87,6 +95,7 @@ func _move(at: Vector2) -> void:
 func cancel() -> void:
 	held = false
 	out = false
+	_shows = []
 	play.field.pad_aim = {}
 
 

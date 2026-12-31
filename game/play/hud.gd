@@ -25,6 +25,7 @@ var _next := []  ## the next enemies, in words
 var _lit := {}  ## counters that just changed, for a short glow
 var _was := {}
 var _time := 0.0
+var _drawn := 0.0  ## seconds since it was last drawn
 var row := ComingRow.new(self)  ## what is coming, on the castle wall
 var _pale := 0.0  ## the share of the wall's health still drawn pale after a hit
 var _stay := 0.0
@@ -56,14 +57,29 @@ func refresh() -> void:
 	queue_redraw()
 
 
+## Something flies, pops or fades here.
+func moves() -> bool:
+	return is_visible_in_tree() and (not _motes.is_empty() or _pops() or row.moves() or not _lit.is_empty())
+
+
+## A gem that fills or goes, for a blink.
+func _pops() -> bool:
+	return _gems.any(func(n): return n > 0.0 and n < 1.0) or _filled[1] > 0.0 and _time - _filled[1] < 0.6
+
+
 func _process(dt: float) -> void:
 	_time += dt
 	if s.is_empty() or not is_visible_in_tree(): return
-	for key in _lit: _lit[key] = maxf(0.0, _lit[key] - dt * 2.0)
+	for key in _lit.keys():
+		_lit[key] -= dt * 2.0
+		if _lit[key] <= 0.0: _lit.erase(key)
 	row.tick(dt)
 	_glides(dt)
 	var part := Waves.big_part(s)
 	_done = part if part < _done - 0.5 else lerpf(_done, part, minf(1.0, dt * 8.0))
+	_drawn += dt
+	if _drawn < Field.OFTEN and not moves() or not field.running and not moves(): return  # the bars creep: 30 pictures a second are enough
+	_drawn = 0.0
 	queue_redraw()
 
 
@@ -139,6 +155,7 @@ func _gui_input(ev: InputEvent) -> void:
 		elif hit and hit == _held: tapped.emit(hit)
 		elif not hit and _held == "-" and ev.position.y < dock_y(): missed.emit(ev.position)
 		_held = ""
+	queue_redraw()
 	accept_event()
 
 

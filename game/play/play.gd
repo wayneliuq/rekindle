@@ -60,6 +60,7 @@ func _ready() -> void:
 	Words.boot()
 	add_child(Sound.new())
 	Prefs.boot()
+	Frames.boot()
 	theme = Look.theme()
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	RenderingServer.set_default_clear_color(Look.INK)
@@ -484,6 +485,7 @@ func _process(real: float) -> void:
 	var pace := _pace(real)
 	var run := not held()
 	field.running = run
+	field.covered = covered()
 	field.hush = crier.busy() or crier.banner.modulate.a > 0.05
 	if run:
 		_acc = minf(_acc + real * pace, 0.8)
@@ -497,7 +499,7 @@ func _process(real: float) -> void:
 		if ev.e == "bossdown" and field.foes.dying(): _after.append(ev)
 		else: _eat(ev)
 	if s.over and not ended: finish_siege()
-	field.tick(real * pace if run else 0.0, real)
+	field.passes(real * pace if run else 0.0, real)
 	if _after and not field.foes.dying():
 		for ev in _after: _eat(ev)
 		_after.clear()
@@ -528,6 +530,13 @@ func _process(real: float) -> void:
 	if _save_t > 8.0:
 		_save_t = 0.0
 		write()
+	Frames.tick(_moves())
+
+
+## Does anything on the screen move, so that thirty pictures a second are too few?
+func _moves() -> bool:
+	return field.moving() and field.visible or moves.flying() or hud.moves() or hand.moves() or dragging() or summon.t >= 0.0 or warning.t >= 0.0 \
+		or slow() or guide.visible or not get_tree().get_processed_tweens().is_empty()
 
 
 ## Adds what was earned since the last look. After a longer absence the siege is paused, and _welcome() says what came.
