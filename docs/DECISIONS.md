@@ -116,6 +116,8 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **The first start asks for nothing** (2026-12-22; first castle, bonus pick, tutorial): No choice before the player has seen a siege. The tutorial can be skipped.
 - **Skills in any order within a tier** (2026-12-10; skill tree, refund, reset): And the points can be taken back.
 - **A spoil shows its card** (2026-12-25; spoil, temper, remove): The small card with its cost and element, with the sign for tempering; removing shows a card's back.
+- **Mana ahead** (2026-12-31; crystal, forecast, seconds, income): A player who plans sees at a glance how much mana comes and when, from every clock, for 10 seconds; a payday is told from afar. Mana that depends on kills or on cards isn't shown, because nobody knows when it comes. The mana always reads "now/maximum".
+- **The border of a waiting card starts on its left side** (2026-12-31; countdown, ring, once every 20s): Other cards cover its right side. One that is cast for free by itself stays bright, because the player can still play it.
 
 ## Motion
 
