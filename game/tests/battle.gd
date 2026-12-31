@@ -142,7 +142,7 @@ func lifts() -> void:
 	play.field.s = was
 
 
-## The card that brings a turret to level 3 opens the choice of its form. "Later" leaves it on the map.
+## The card that brings a turret to level 5 opens the choice of its form. "Later" leaves it on the map.
 func evolves() -> void:
 	var was: Dictionary = play.s
 	var s := siege()
@@ -150,7 +150,7 @@ func evolves() -> void:
 	play.s = s
 	play.field.s = s
 	var pad := put(s, "Water Cannon")
-	give(s, "Water Cannon", pad)
+	for n in int(Evo.at) - 2: give(s, "Water Cannon", pad)
 	s.hand = [Fx.inst(s, "Water Cannon")]
 	s.mana = 20.0
 	play.sheet.close()
@@ -158,7 +158,7 @@ func evolves() -> void:
 	play.drag.drop(play.field.pad_px(pad))
 	await process_frame
 	var offers := func() -> Array: return play.sheet.find_children("*", "Label", true, false).map(func(l): return l.text)
-	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Dreadnought") and offers.call().has("Abyssal Howitzer"))
+	ok("the copy that makes it level 5 opens the choice", play.sheet.visible and offers.call().has("Dreadnought") and offers.call().has("Abyssal Howitzer"))
 	play.sheet.close()
 	play._show_pad(pad)
 	var b: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.text == "Evolve")
@@ -168,8 +168,9 @@ func evolves() -> void:
 	play._evolve(pad, 0)
 	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Dreadnought")
 	play._show_pad(pad)
-	ok("its page tells the next level",
-		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play any building here for level 4, or another Water Cannon."))
+	var lines: Array = play.sheet.find_children("*", "RichTextLabel", true, false).map(func(r): return r.get_parsed_text())
+	ok("its page tells the next level %s" % [lines],
+		lines.any(func(t): return t.begins_with("Another Water Cannon for level 6: damage a second ")))
 	give(s, "Tide Lens", pad)
 	play._show_pad(pad)
 	await wait(4)
@@ -202,7 +203,7 @@ func firing() -> void:
 			f.pads.fired.clear()
 			f.pads.kicks.clear()
 			var pad := range(s.slots.size()).filter(func(i): return Lane.on_path(s, i))[2] as int
-			for n in 3: give(s, card.name, pad)
+			for n in int(Evo.at): give(s, card.name, pad)
 			if which >= 0: Evo.evolve(s, pad, which)
 			s.hand = []
 			call_wave(s)

@@ -40,7 +40,8 @@ func harpoon() -> void:
 	run(s, 20.0)
 	ok("bonus from a Dragged enemy: +%.0f%%" % (q.get("bite", 0.0) * 100.0), q.get("bite", 0.0) >= 0.05)
 	ok("the bonus is the turret's damage", near(Turrets.tower_calc(s, pad).shotDmg, before * (1.0 + q.bite), 0.01))
-	ok("a second Harpoon starts anew", (s.discard + s.hand + s.deck).filter(func(x): return x.name == "Abyssal Harpoon").map(func(x): return x.has("bite")) == [false])
+	ok("a second Harpoon starts anew",
+		(s.discard + s.hand + s.deck).filter(func(x): return x.name == "Abyssal Harpoon").map(func(x): return x.has("bite")) == [false])
 	s = bench({ "ranks": { "Abyssal Harpoon": 3.0 } })
 	pad = put_best(s, "Trebuchet")
 	give(s, "Abyssal Harpoon", pad)

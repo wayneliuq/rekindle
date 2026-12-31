@@ -165,12 +165,12 @@ static func card_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 		else:
 			h.on = { "drag": J.rnd((Num.N.rubbleDrag + f.lvl - 1.0) * pow_) }
 	elif fx.get("trench"):
-		h.on = J.mix([{ "burn": J.rnd(fp) + fx.get("moreBurn", 0.0) }, fx.get("plusOn")])
+		h.on = J.mix([{ "burn": Fx.whole(s, f, fp) + fx.get("moreBurn", 0.0) }, fx.get("plusOn")])
 	elif fx.get("floodgate"):
 		h.on = { "undertow": 1.0 }
 		h.dmg = Num.N.floodDmg * fp
 	elif fx.get("cinderTrap"):
-		h.on = J.mix([Fx.pow_on({ "burn": fx.trapBurn }, fp), fx.get("plusOn")])
+		h.on = J.mix([{ "burn": Fx.whole(s, f, fx.trapBurn * fp) }, fx.get("plusOn")])
 	elif fx.get("spikes"):
 		h.dmg = fx.spikes * fp * (1.0 + fx.get("killGrow", 0.0) * f.get("kills", 0.0))
 	elif fx.get("caldera"):

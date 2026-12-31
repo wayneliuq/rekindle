@@ -156,7 +156,7 @@ static func fetch(s: Dictionary, c: Dictionary) -> Variant:
 		return c
 	for pile in [s.discard, s.deck, s.hand]:
 		var i := J.find_ix(pile, func(x): return x.uid == c.of)
-		if i >= 0: return pile.pop_at(int(i))
+		if i >= 0: return pile.pop_at(int(i)).duplicate(true)  # a look ahead shares the cards of the piles
 	return null
 
 

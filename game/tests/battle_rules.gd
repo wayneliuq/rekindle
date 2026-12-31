@@ -103,11 +103,14 @@ func remove() -> void:
 	s.hand = [s.deck.pop_back()]
 	s.discard = [s.deck.pop_back()]
 	for p in Spoils.places(s):
+		if p[0] == "On the map":
+			ok("a building's card is in the pile and not on the map", p[1].is_empty())
+			continue
 		ok("cards to remove: %s" % p[0], p[1].size() > 0)
 		var uid: float = p[1][0].uid
 		s.sp.picks = [{ "from": "boss", "label": "", "offers": [{ "t": "burn", "name": "" }], "at": s.t }]
 		ok("  one leaves at once", Spoils.take_pick(s, 0.0, 0.0, { "uid": uid }) and not Spoils.find_card(s, uid))
-	ok("  a turret on the map goes with its card", s.slots[at] == null)
+	ok("  a turret on the map stands on without its card", s.slots[at] != null)
 
 
 ## The spoils of a player with a few sieges behind them.

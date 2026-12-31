@@ -458,7 +458,7 @@ func moved_on() -> void:
 		ok("a Graft moves on, rank %d" % rank, s.slots[0].equips.size() == all and s.slots[0].get("grow", 0.0) == (4.0 if rank == 1.0 else 7.0))
 
 
-## What the player takes down: every card of it is discarded, and nothing comes of it.
+## What the player takes down: its cards are in the discard pile already, and nothing comes of it.
 func taken_down() -> void:
 	var s := bench()
 	give(s, "Archer Loft", 0)
@@ -466,12 +466,13 @@ func taken_down() -> void:
 	for q in ["Graft", "Tide Lens"]: give(s, q, 0)
 	give(s, "Trebuchet", 1)
 	var cards: Array = [s.slots[0].card] + s.slots[0].equips
-	var uids := cards.map(func(c): return c.uid)
+	var uids := cards.map(func(c): return c.of)
 	var was := [s.mana, s.aff, s.hand.size(), s.discard.size(), s.slots[1].equips.size()]
 	s.fx.clear()
 	ok("a turret can be taken down", Board.take_down(s, 0) and s.slots[0] == null)
-	ok("its card and equips are discarded", uids.size() == 3 and uids.all(func(u): return s.discard.any(func(c): return c.uid == u)))
-	ok("nothing is paid back, and no equip moves on", [s.mana, s.aff, s.hand.size(), s.discard.size() - 3, s.slots[1].equips.size()] == was)
+	ok("its card and equips are in the discard pile since they were played",
+		uids.size() == 3 and uids.all(func(u): return s.discard.any(func(c): return c.uid == u)))
+	ok("nothing is paid back, and no equip moves on", [s.mana, s.aff, s.hand.size(), s.discard.size(), s.slots[1].equips.size()] == was)
 	ok("it did not fall", not s.discard.any(func(c): return c.get("lost")) and s.fx.map(func(e): return e.e) == ["down_pad"])
 	ok("an empty pad has nothing to take down", not Board.take_down(s, 0))
 	s = bench()

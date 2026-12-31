@@ -78,7 +78,8 @@ func form(base: String, which: int) -> void:
 	var before := piles(s).count(base)  # every card that built it went on being played
 	if s.slots[pad] != null: Board.clear_tower(s, pad)
 	else: Board.clear_fort(s, pad)
-	ok("%s leaves no card behind, all of %s are in the piles" % [name, base], piles(s).count(base) == before and before > int(Evo.at) and not piles(s).has(name))
+	ok("%s leaves no card behind, all of %s are in the piles" % [name, base],
+		piles(s).count(base) == before and before > int(Evo.at) and not piles(s).has(name))
 
 
 ## A Seed evolves as the turret it grew into, and another Seed levels that turret.

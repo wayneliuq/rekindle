@@ -444,7 +444,7 @@ func twins() -> void:
 	ok("Two for One: alone it still levels up, and brings no new twin", t.lvl == 3.0 and s.slots.filter(func(x): return x != null).size() == 1)
 	n = s.discard.size()
 	Board.fall_pad(s, 0.0)
-	ok("Two for One: the turret goes to the discard pile with its own cards", s.discard.size() - n == 2.0)
+	ok("Two for One: the turret's cards are in the discard pile already", s.discard.size() == n and n > 0.0)
 	# no room
 	s = under("twins")
 	for i in s.slots.size(): if i > 0: s.back[i] = Board.new_fort(Fx.inst(s, "Spike Pit"), true)
@@ -474,18 +474,19 @@ func twins_more() -> void:
 	ok("Two for One: a Seed brings a Seed", j > 0 and s.slots[j].card.name == "Oak Seed" and s.slots[j].sowAt == s.slots[0].sowAt)
 	for i in [0, j]: Board.sprout(s, i)
 	ok("Two for One: both grow, and are still twins", s.slots[j].card.name == s.slots[0].card.name and Omens.other(s, s.slots[j]) == 0)
+	var pile: int = s.discard.size()
 	Board.fall_pad(s, j)
-	ok("Two for One: a grown twin leaves no card", s.discard.is_empty())
+	ok("Two for One: a grown twin leaves no card", s.discard.size() == pile)
 	# different forms still level together
 	s = under("twins")
 	cast(s, "Archer Loft", 0.0)
 	j = Omens.other(s, s.slots[0])
-	for i in 2: cast(s, "Archer Loft", 0.0)
+	for i in int(Evo.at) - 1: cast(s, "Archer Loft", 0.0)
 	Evo.evolve(s, 0, 0)
 	Evo.evolve(s, j, 1)
 	cast(s, "Archer Loft", 0.0)
 	ok("Two for One: twins may take different forms and still level together",
-		s.slots[0].card.name != s.slots[j].card.name and s.slots[0].lvl == 4.0 and s.slots[j].lvl == 4.0)
+		s.slots[0].card.name != s.slots[j].card.name and s.slots[0].lvl == Evo.at + 1.0 and s.slots[j].lvl == Evo.at + 1.0)
 	# built while a head start is spent, and what a skill puts there
 	s = under("twins", { "ahead": 20.0 })
 	s.begun = false

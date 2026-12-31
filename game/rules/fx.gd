@@ -98,7 +98,7 @@ static func once_used(s: Dictionary, name: String) -> bool:
 	return s.onceW.get(name) == s.wave
 
 
-## A merged level's strength: Lv 1 = 1, each level +merge (50%).
+## A merged level's strength: Lv 1 = 1, each level +N.mergeBonus.
 static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 	return 1.0 + Num.N.mergeBonus * (lvl - 1.0)
 
@@ -113,6 +113,12 @@ static func f_mult(s: Dictionary, f: Dictionary) -> float:
 ## Direct fort effects (damage, burns, shields, wall health) are ×N.fortPow: forts crumble after a few waves, so they hit harder per wave.
 static func f_pow(s: Dictionary, f: Dictionary) -> float:
 	return f_mult(s, f) * Num.N.fortPow
+
+
+## What only counts in whole numbers, like lives and stacks: `x` rounded, and at least 1 more with each level.
+static func whole(s: Dictionary, f: Dictionary, x: float) -> float:
+	var first: float = x / (1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0))
+	return maxf(J.rnd(x), J.rnd(first) + f.lvl - 1.0)
 
 
 ## Growth's multiplier: +N.growPer a wave at first, tapering (no cap) so a turret that stands for 80 waves doesn't outrun every

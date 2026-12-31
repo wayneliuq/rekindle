@@ -25,6 +25,7 @@ static func _trap(s: Dictionary, f: Dictionary) -> Dictionary:
 	var h := Reach.fort_hits(s, f)
 	var fx := Fx.of(s, f.card.name)
 	var out := {}
+	if fx.get("wall"): out["lives"] = "+" + J.s(Board.wall_add(s, f))
 	if h.dmg: out["damage"] = _big(h.dmg * Hurt.all_x(s))
 	if h.dps: out["damage a second"] = _big(h.dps * Hurt.all_x(s))
 	for k in h.on: out[k.capitalize()] = J.s(h.on[k])
@@ -73,4 +74,4 @@ static func _secs(x: float) -> String:
 
 
 static func _big(x: float) -> String:
-	return Look.short(x)
+	return J.s(roundf(x)) if x < 100000.0 else Look.short(x)
