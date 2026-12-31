@@ -67,9 +67,7 @@ footer{padding-block:24px 40px;background:var(--deep);color:var(--dim)}
 {
 // Claude fills these in. DONE: cards that are finished. FIX: id -> {was: asset id this is about, why, p: edit prompt}; without p the card's prompt is new and the picture is made again.
 // alt on a card: other ideas for the same picture, each with its own prompt.
-const DONE={'the-drowned-king':1,'the-second-sun':1,'the-world-root':1,'the-warwolf':1,'grand-muster':1,'abyssal-harpoon':1,'moonwheel':1,'caldera':1,'linchpin':1,'the-old-barrow':1,'mother-oak':1,'monsoon':1,'glass-obelisk':1,'crown-gear':1,'the-great-fountain':1,'drowned-bastion':1,'sun-colossus':1,'inferno':1,'sun-altar':1,'rootwork-mortar':1,'motherlode':1,'white-silence':1,'open-shaft':1,'strongroom':1,'still-water':1,'first-green':1,'coalheart':1,'heartwood':1},FIX={
-'riverheart':{was:'86ae9e08c385c1c99ff8088591018170',why:'The ferrywoman took over the picture. Now it is only the stone and its river.'},
-'first-spark':{was:'9410e76beabe6978261845fc7e38ee9e',why:'No more hands. Now the first flame burns in its old tin, and every cold candle around it leans in.'}};
+const DONE={'the-drowned-king':1,'the-second-sun':1,'the-world-root':1,'the-warwolf':1,'grand-muster':1,'abyssal-harpoon':1,'moonwheel':1,'caldera':1,'linchpin':1,'the-old-barrow':1,'mother-oak':1,'monsoon':1,'glass-obelisk':1,'crown-gear':1,'the-great-fountain':1,'drowned-bastion':1,'sun-colossus':1,'inferno':1,'sun-altar':1,'rootwork-mortar':1,'motherlode':1,'white-silence':1,'open-shaft':1,'strongroom':1,'still-water':1,'first-green':1,'coalheart':1,'heartwood':1,'riverheart':1,'first-spark':1,'high-tide-shrine':1,'the-undying-forge':1,'the-elder-grove':1,'leviathan-ballista':1,'breaker':1,'royal-banner':1,'sun-crystal':1},FIX={};
 // The biggest cards: Claude cuts the subject from the background, so the card gets depth when it tilts.
 const DEEP=['the-drowned-king','the-second-sun','the-world-root','the-warwolf','grand-muster','abyssal-harpoon','moonwheel','caldera','linchpin','the-old-barrow','mother-oak','crown-gear'];
 // The cards on now.webp, ten in a row: what the game shows now.
