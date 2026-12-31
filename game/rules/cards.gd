@@ -115,7 +115,7 @@ static var FX := {
 	# Firebreak
 	"Ember Count": { "k": "spell", "front": 5.0, "dmg": 60.0, "perCast": 8.0, "on": { "burn": 1.0 } },
 	"Drought": { "k": "spell", "field": { "burnStays": true, "vsBurning": 0.25 } },
-	"Rekindle": { "k": "spell", "recall": "fire", "recallPow": 1.5, "once": true },
+	"Rekindle": { "k": "spell", "recall": "fire", "recallPow": 1.5, "once": true, "mark": true },
 	"Smelt": { "k": "spell", "fuse": { "el": "Fire", "more": 1.0 }, "once": true },
 	"Glasshouse": { "k": "spell", "field": { "hot": true }, "fieldW": 1.0 },
 	"Burn Line": { "k": "spell", "front": 5.0, "line": { "burn": 4.0, "cinder": 1.0 } },

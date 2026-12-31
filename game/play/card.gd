@@ -7,7 +7,7 @@ const WORDS := Rect2(160, 984, 652, 150)  ## where a whole card's rules text may
 const WORDS_LOW := Rect2(212, 984, 548, 204)
 const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything on a whole card is placed on it
 
-var data := {}  ## name, cost, look (cheap, dear, hot or ""), chips, poor, wait, mark
+var data := {}  ## name, cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, rest (seconds until it can be played again)
 var _sig := ""
 var _foil: Foil
 var _flames: Flames
@@ -46,13 +46,18 @@ func show_card(next: Dictionary) -> void:
 		_foil = Foil.of(next.name, size, Rect2(0.032, 0.032, 0.936, 0.84))
 		if _foil: add_child(_foil)
 	data = next
-	if _foil: _foil.under(next.get("poor", false), 0.68 if next.get("wait") else 9.0)
+	if _foil: _foil.under(faded(), 0.68 if next.get("wait") or next.get("rest") else 9.0)
 	var hot: bool = next.get("look") == "hot" or next.chips.any(func(c): return c.get("up") == "hot")
 	if hot and _flames == null:
 		_flames = Flames.new()
 		add_child(_flames)
 	if _flames: _flames.visible = hot
 	queue_redraw()
+
+
+## Dark: there is not enough mana for it, or it was played and still waits.
+func faded() -> bool:
+	return data.get("poor", false) or data.get("rest", 0.0) > 0.0
 
 
 ## How far the card has burnt away, from 0 (whole) to 1 (gone).
@@ -74,7 +79,7 @@ func _draw() -> void:
 	var card: Dictionary = Cards.CARD.get(data.name, {})
 	var kind: String = card.get("type", "Spell")
 	var edge: Color = Look.TYPE_COLOR.get(kind, Look.BRONZE)
-	var shade := Color(0.5, 0.52, 0.58) if data.get("poor") else Color.WHITE
+	var shade := Color(0.5, 0.52, 0.58) if faded() else Color.WHITE
 	if data.get("imbued"): draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(23 * u)), Rect2(Vector2.ZERO, size).grow(5 * u))
 	if data.get("red"): for i in 3: draw_style_box(Look.flat(Color(1.0, 0.45 - 0.1 * i, 0.15, 0.35), Color.TRANSPARENT, 0, int((20 + 4 * i) * u)),
 		Rect2(Vector2.ZERO, size).grow((4 + 4 * i) * u))
@@ -83,6 +88,8 @@ func _draw() -> void:
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	draw_texture_rect(Art.card(data.name), Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
+	var rest: float = data.get("rest", 0.0)
+	if rest > 0.0: Hud.border(self, Rect2(Vector2.ZERO, size).grow(4 * u), 1.0 - rest / Num.N.roundS, Look.GOLD, 10 * u, 22 * u, true)
 	if _flames: _flames.clear(shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
 	_chips(Vector2(12, 314) * u, u, shade)
@@ -96,6 +103,9 @@ func _draw() -> void:
 	if data.get("wait"):
 		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(226, 40) * u))
 		_center(Look.text, data.wait, Vector2(125, 192) * u, int(26 * u), Look.PAPER)
+	elif rest > 0.0:  # at the left edge, which stays in sight when other cards lie on this one
+		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(76, 40) * u))
+		_center(Look.bold, "%ds" % ceili(rest), Vector2(50, 192) * u, int(30 * u), Look.GOLD)
 	if data.get("crow"): FieldPowers.crow(self, Vector2(128, 120) * u, 58 * u, -1.0)
 
 

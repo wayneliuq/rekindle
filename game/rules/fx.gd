@@ -98,6 +98,11 @@ static func once_used(s: Dictionary, name: String) -> bool:
 	return s.onceW.get(name) == s.wave
 
 
+## The seconds until a card that is playable once every 20s can be played again, and 0 when it can be played now.
+static func rests(s: Dictionary, name: String) -> float:
+	return maxf(0.0, s.roundAt + Num.N.roundS - s.t) if once_used(s, name) else 0.0
+
+
 ## A merged level's strength: Lv 1 = 1, each level +N.mergeBonus.
 static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 	return 1.0 + Num.N.mergeBonus * (lvl - 1.0)

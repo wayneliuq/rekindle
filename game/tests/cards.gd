@@ -13,6 +13,7 @@ func go() -> void:
 	pack_spells()
 	siege_spells()
 	hand_spells()
+	once_cards()
 	traps()
 	monuments()
 
@@ -455,6 +456,27 @@ func hand_spells() -> void:
 	s.aff = 5.0
 	cast(s, "Firebolt")
 	ok("Ice House: another element adds Affinity (%s %s)" % [s.affEl, s.aff], s.aff >= 6.0)
+
+
+## A card that says so is playable once every 20s: it waits after it was played, and its place in the hand says for how long.
+func once_cards() -> void:
+	for x in Cards.CARD.values():
+		if not "Playable once every 20s" in x.text: continue
+		var s := siege()
+		Flow.begin(s)
+		s.still = true
+		put_best(s, "Archer Loft")
+		standing(s, 40.0, 9)
+		s.hand = ["Riptide", "Undertow", "Firebolt", "Firebolt", "Archer Loft", "Archer Loft", "Oak Seed", "Oak Seed"].map(func(n): return Fx.inst(s, n))
+		s.discard = [Fx.inst(s, "Firebolt")]
+		s.deck = s.hand.map(func(c): return Fx.inst(s, c.name))
+		if not Fx.of(s, x.name).get("fuse"): s.hand.clear()
+		if not ok("%s can be played" % x.name, Fx.rests(s, x.name) == 0.0 and cast(s, x.name, -1.0, null, { "mode": 0 })): continue
+		var again := Fx.inst(s, x.name)
+		s.t = s.roundAt + 5.0
+		ok("and then waits 15s", Hand.shown(again, s).rest == 15.0 and not Spells.castable(s, again, {}, { "mode": 0 }))
+		Flow.round_(s)
+		ok("until the 20s are over", Hand.shown(again, s).rest == 0.0)
 
 
 func traps() -> void:

@@ -8,7 +8,7 @@ extends "res://tests/kit.gd"
 
 func go() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.is_empty() or args[0] == "cases": for case in [plain, payday, helping, chairs, slate, giants, toy, sneak, feet, variety, twins, twins_more,
+	if args.is_empty() or args[0] == "cases": for case in [plain, said, payday, helping, chairs, slate, giants, toy, sneak, feet, variety, twins, twins_more,
 		smith, star, prizes]: case.call()
 	for i in Omens.ORDER.size(): if args.is_empty() or (args[0] == "castles" and i % int(args[2]) == int(args[1])): whole(Omens.ORDER[i])
 
@@ -63,6 +63,27 @@ func plain() -> void:
 	for id in Omens.ORDER: ok("%s has a name and a rule" % id, Omens.NAME.has(id) and Omens.SAY.has(id))
 	ok("no hero, no Main Character", Omens.why_not("star", Cards.STARTER_DECK, false) != "" and Omens.why_not("star", Cards.STARTER_DECK, true) == "")
 	ok("no Equips, no Clumsy Smith", Omens.why_not("smith", ["Archer Loft"], true) != "")
+
+
+## The mana said to come next is what comes, and when.
+func said() -> void:
+	for id in ["", "payday", "forge"]:
+		var s := under(id if id != "forge" else "")
+		if not s.begun: Flow.begin(s)
+		s.still = false
+		if id == "forge":
+			open_pads(s)
+			put(s, "The Undying Forge")
+			for f in s.back: if f != null: f.on = true
+			s.wave = 3.0
+			s.crystal = -9.0  # no crystal comes before it
+		steps(s, 7)
+		s.mana = 0.0
+		var next: Dictionary = Flow.mana_ahead(s, 40.0)[0]
+		var had: float = s.mana
+		var t0: float = s.t
+		while s.mana == had and s.t < t0 + 60.0: steps(s, 1)
+		ok("+%s mana in %.1fs %s" % [J.s(next.n), next.left, id], s.mana - had == minf(next.n, s.manaMax - had) and absf(s.t - t0 - next.left) < 0.15)
 
 
 func payday() -> void:
