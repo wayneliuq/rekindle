@@ -109,7 +109,7 @@ func away() -> void:
 	d.lastSeen -= 600.0 * 60000.0
 	play.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	await wait()
-	ok("a siege that was being fought waits for the player", d.away == null and play.paused and says("paused", play.crier))
+	ok("a siege that was being fought waits for the player", d.away == null and play.paused and says("Game is paused", play.crier))
 	play.paused = false
 	d.meta.grew = 10.0
 	settle()

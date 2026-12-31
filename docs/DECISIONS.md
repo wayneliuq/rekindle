@@ -120,6 +120,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Skills in any order within a tier** (2026-12-10; skill tree, refund, reset): And the points can be taken back.
 - **A spoil shows its card** (2026-12-25; spoil, temper, remove): The small card with its cost and element, with the sign for tempering; removing shows a card's back.
 - **Mana ahead** (2026-12-31; crystal, forecast, seconds, income): A player who plans sees at a glance how much mana comes and when, from every clock, for 10 seconds; a payday is told from afar. Mana that depends on kills or on cards isn't shown, because nobody knows when it comes. The mana always reads "now/maximum".
+- **"Game is paused" stands on the map** (2026-12-31; pause, speed, stopped): The gold Pause button alone was easy to miss. The words stay as long as the pause, high on the map and below the health of a boss, and pads and cards under them can still be used. They don't show behind a page, nor before the siege begins, when "Tap to begin" stands there.
 - **The border of a waiting card starts on its left side** (2026-12-31; countdown, ring, once every 20s): Other cards cover its right side. One that is cast for free by itself stays bright, because the player can still play it.
 
 ## Motion
