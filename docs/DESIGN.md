@@ -115,6 +115,8 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **"In range" is always the real range** of the turret, Trap, hero or boss that has the effect, never a distance of its own. Where that says too little, take "the 2 closest turrets", or "the closest turret" for a single one. ✔ `words.gd: say`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap. A menu is about ease, not mood, and never opens a menu inside a menu.
 - **A sign instead of a word** where the meaning stays clear, and one thing has the same sign everywhere. A tap on any sign, number or marked word explains it.
+- **What waits says so where it lies.** A card in the hand that is playable once every 20s is dark while it waits, with a border that fills and the seconds left. ✔ `cards.gd: once_cards` ✔ `feel.gd: counts`
+- **The crystals show the mana of the next 10 seconds**: each one that will fill has its seconds in it. Whatever gives mana by the clock is an entry in `Flow.mana_ahead`. ✔ `omens.gd: said`
 - **Things stand where they are used**: Affinity beside the mana, what waits for a card beside the hand.
 - **Nothing asks twice for what costs little.** A pack opens with one tap on its price; what is inside is behind a small button.
 - **A card is read in full with one tap**: its final text for the rank and level it has now. What later ranks give stands only where a card is ranked up. A swipe goes on to the next card.

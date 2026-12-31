@@ -185,7 +185,7 @@ func _tile(t: Dictionary) -> void:
 	hud.draw_style_box(Look.flat(Look.INK, Color.TRANSPARENT, 0, 18), r)
 	var in_ := r.grow(-7.0)
 	if t.has("more"):
-		hud.border(r, 1.0, Look.SLATE, 7.0, 18.0)
+		Hud.border(hud, r, 1.0, Look.SLATE, 7.0, 18.0)
 		hud._t(r.get_center() + Vector2(0, 15), "+%d" % t.more, 44, Look.PAPER, null, 1)
 		return
 	var calm: bool = J.t(e.get("still"))
@@ -193,7 +193,7 @@ func _tile(t: Dictionary) -> void:
 	if e.many > 1: _count(in_, "×%d" % e.many)
 	if calm: hud.draw_rect(in_, Color(Look.INK, 0.5))
 	if jump > 0.0: hud.draw_rect(in_, Color(1, 1, 1, 0.3 * jump))
-	hud.border(r, _drawn.get(t.key, 0.0), Color(color, 0.55) if calm else color, 7.0, 18.0)
+	Hud.border(hud, r, _drawn.get(t.key, 0.0), Color(color, 0.55) if calm else color, 7.0, 18.0)
 	_label(in_, e, calm, color)
 
 

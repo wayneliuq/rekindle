@@ -446,7 +446,7 @@ func _gem(i: int, at: Vector2, alone: bool, need: float, lit: float) -> void:
 	Art.gem(self, at, 74.0 * (1.0 + 0.35 * pop), tint)
 	if pop > 0.0 and not full: Art.gem(self, at, 74.0 * (1.0 + 0.5 * (1.0 - _gems[i])), Color(1, 1, 1, _gems[i]))
 	if alone or s.still: return
-	if i == int(s.mana) and s.begun and i < int(s.manaMax): _filling(at, clampf(s.crystal, 0.0, 1.0))
+	if i == int(s.mana) and s.begun and i < int(s.manaMax) and not Omens.on(s, "payday"): _filling(at, clampf(s.crystal, 0.0, 1.0))
 	var since: float = _time - _filled[1]
 	if i == int(s.mana) - 1 and since < 0.6: _bling(at, since / 0.6)
 
@@ -471,6 +471,37 @@ func _diamond(at: Vector2, r: float, color: Color, wide: float) -> void:
 	draw_polyline(PackedVector2Array(line.map(func(p): return at + p * r)), color, wide, true)
 
 
+## The mana that comes in the next 10 seconds stands in the crystals it will fill, each with its seconds. With one crystal for all, and for
+## a payday that is still far off, it stands after the number instead. Returns where the mana ends.
+func _mana_ahead(at: Vector2, step: float, alone: bool, x: float) -> float:
+	var room := floorf(s.manaMax) - floorf(s.mana)  # what finds no room becomes Affinity
+	var i := int(s.mana)
+	for next in Coming.mana(s):
+		var secs := str(maxi(1, ceili(next.left)))
+		if alone or next.left > Coming.SOON:
+			var plus := "+%s" % J.s(next.n)
+			var wide := Look.bold.get_string_size(plus, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x + 62.0
+			if room <= 0.0 and next.left <= Coming.SOON or x + wide > deck_at().position.x - 40.0: break
+			_t(Vector2(x, at.y + 40), plus, 34)
+			_ahead(Vector2(x + wide - 28.0, at.y + 26), 60.0, next.left, secs)
+			x += wide + 12.0
+			room -= next.n
+			continue
+		for k in int(minf(next.n, room)):
+			_ahead(at + Vector2(i * step + 28, 26), 74.0, next.left, secs)
+			i += 1
+		room -= minf(next.n, room)
+	return x
+
+
+## A crystal that is still to come, brighter the sooner it does.
+func _ahead(at: Vector2, big: float, left: float, secs: String) -> void:
+	Art.gem(self, at, big, Color(1.0, 0.82, 0.5, lerpf(0.5, 0.3, clampf(left / Coming.SOON, 0.0, 1.0))))
+	draw_string_outline(Look.bold, at + Vector2(-Look.bold.get_string_size(secs, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x * 0.5, 11), secs,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 32, 9, Color(Look.INK, 0.85))
+	_t(at + Vector2(0, 11), secs, 32, Look.PAPER, null, 1)
+
+
 ## Mana as crystals, then the Affinity ring and what else can be tapped.
 func _mana(at: Vector2) -> void:
 	var many := int(maxf(s.mana, s.manaMax))
@@ -484,9 +515,9 @@ func _mana(at: Vector2) -> void:
 		step = 62.0
 	for i in many:
 		_gem(i, at + Vector2(i * step + 28, 26), many == 1, need, lit)
-	var words := "%s/%s" % [J.s(floorf(s.mana)), J.s(s.manaMax)] if s.mana <= 10.0 else J.s(floorf(s.mana))
-	_t(at + Vector2(many * step + 12, 42), words, 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
-	_put(Rect2(0, at.y - 16, at.x + many * step + 110, 84), "mana")
+	var words := at + Vector2(many * step + 12, 42)
+	words.x += _t(words, "%s/%s" % [J.s(floorf(s.mana)), J.s(s.manaMax)], 42, Look.GOLD if s.mana >= 1.0 else Look.DIM)
+	_put(Rect2(0, at.y - 16, _mana_ahead(at, step, many == 1, words.x + 20.0), 84), "mana")
 	var x := at.x
 	var y := at.y + 74
 	if s.affEl or s.aff > 0.0:
@@ -530,8 +561,9 @@ func _mana(at: Vector2) -> void:
 		_put(Rect2(x - 8, y - 8, 76, 84), "bonus")
 
 
-## The border of a tile on the wall fills clockwise from the top.
-func border(r: Rect2, part: float, color: Color, wide: float, corner: float) -> void:
+## The border of a tile on the wall fills clockwise from the top. That of a card that waits starts at the bottom of its left side, the one
+## that stays in sight when other cards lie on it.
+static func border(on: CanvasItem, r: Rect2, part: float, color: Color, wide: float, corner: float, card := false) -> void:
 	var in_ := r.grow(-wide * 0.5)
 	var round_ := corner - wide * 0.5
 	var line := PackedVector2Array([Vector2(in_.get_center().x, in_.position.y)])
@@ -539,8 +571,9 @@ func border(r: Rect2, part: float, color: Color, wide: float, corner: float) -> 
 		Vector2(in_.position.x + round_, in_.end.y - round_), in_.position + Vector2(round_, round_)]
 	for i in 4:
 		for k in 9: line.append(corners[i] + Vector2.from_angle(-PI / 2 + PI / 2 * (i + k / 8.0)) * round_)
+	if card: line = line.slice(19) + line.slice(0, 19)
 	line.append(line[0])
-	draw_polyline(line, Look.INK, wide, true)
+	on.draw_polyline(line, Look.SLATE if card else Look.INK, wide, true)
 	var long := 0.0
 	for i in line.size() - 1: long += line[i].distance_to(line[i + 1])
 	var left := long * part
@@ -552,4 +585,4 @@ func border(r: Rect2, part: float, color: Color, wide: float, corner: float) -> 
 		done.append(line[i].lerp(line[i + 1], minf(1.0, left / step)))
 		left -= step
 		if left <= 0.0: break
-	draw_polyline(done, color, wide, true)
+	on.draw_polyline(done, color, wide, true)

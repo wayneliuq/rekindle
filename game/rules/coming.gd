@@ -14,6 +14,9 @@ const WHEN := "when"
 ## Clocks up to this many seconds are at their building on the map (ring) and not in the list.
 const FAST := 5.0
 
+## The mana of so many seconds shows in the crystals.
+const SOON := 10.0
+
 ## What a clock that stands still waits for.
 const STILL := { "road": "Waits for enemies on the road", "aff": "Waits for Affinity", "hit": "Waits until enemies attack this turret",
 	"ice": "Waits until the ice is gone", "hero": "Waits for your hero", "due": "Any moment now" }
@@ -48,6 +51,15 @@ static func list(s: Dictionary) -> Array:
 	_hero(s, out)
 	_spells(s, out)
 	_relics(s, out)
+	return out
+
+
+## The mana that comes by itself soon, soonest first, what comes in the same second together: "n" and "left". A payday is told from afar.
+static func mana(s: Dictionary) -> Array:
+	var out := []
+	for x in Flow.mana_ahead(s, SOON):
+		if out and ceilf(out[-1].left) == ceilf(x.left): out[-1].n += x.n
+		else: out.append({ "n": x.n, "left": x.left })
 	return out
 
 

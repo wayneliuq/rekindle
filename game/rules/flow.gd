@@ -67,6 +67,11 @@ static func crystal_s(s: Dictionary) -> float:
 	return Num.N.roundS / maxf(1.0, Num.N.roundS / Num.N.crystalS + s.eff.manaPerWave) / faster
 
 
+## How many crystals fill in a second, with what a bargain makes of it.
+static func crystals(s: Dictionary) -> float:
+	return Deals.times(s, "dealFill") / crystal_s(s)
+
+
 ## Ember Vault: how much faster crystals fill.
 static func fills(s: Dictionary, f: Dictionary) -> float:
 	var own: float = Fx.of(s, f.card.name).get("fillFaster", 0.0)
@@ -79,12 +84,32 @@ static func card_s(s: Dictionary) -> float:
 
 ## One crystal at a time. With no room left it becomes Affinity, as all mana does.
 static func _crystals(s: Dictionary, dt: float) -> void:
-	s.crystal += dt / crystal_s(s) * Deals.times(s, "dealFill")
+	s.crystal += dt * crystals(s)
 	if s.crystal < 1.0: return
 	s.crystal -= 1.0
 	Mana.grow_room(s)
 	Mana.gain_mana(s, Omens.crystal(s))
 	s.fx.append({ "e": "crystal" })
+
+
+## The mana that comes by itself within so many seconds, soonest first: how much, "n", and in how many seconds, "left". Whatever gives mana by
+## the clock belongs here, so that the player can plan with it: crystals, buildings, and a payday, which is told from afar.
+static func mana_ahead(s: Dictionary, within: float) -> Array:
+	if not s.begun or s.over: return []
+	var out := []
+	var each := crystals(s)
+	if Omens.on(s, "payday"): out.append({ "n": Omens.pays(s), "left": Omens.pays_in(s), "far": true })
+	elif each > 0.0:
+		for i in ceili(s.crystal + within * each): out.append({ "n": 1.0, "left": maxf(0.0, i + 1.0 - s.crystal) / each })
+	for on in Lane.turrets(s) + Lane.forts(s):
+		var fx := Fx.of(s, on[0].card.name)
+		if on[0].get("sowAt") != null or not (on[0].has("equips") or Fx.trap_on(on[0])): continue
+		if fx.get("evoMana") and fmod(s.wave + 1.0, fx.get("evoEvery", 1.0)) == 0.0:
+			out.append({ "n": fx.evoMana, "left": maxf(0.0, s.roundAt + Num.N.roundS - s.t) })
+		if fx.get("dealTithe"):  # as many as Grow now
+			var n := floorf(fx.dealTithe * Fx.growing(s))
+			if n > 0.0: out.append({ "n": n, "left": maxf(0.0, fx.titheS - on[0].t) })
+	return J.sort(out.filter(func(x): return x.left <= within or x.has("far")), func(a, b): return a.left - b.left)
 
 
 ## With a full hand the card waits until there is room for it.
