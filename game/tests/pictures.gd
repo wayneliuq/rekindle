@@ -25,9 +25,9 @@ func go() -> void:
 	roads()
 
 
-## Every script, also those no other test opens.
+## Every script, also those no other test opens: the gallery once went days without starting, because nothing here had loaded it.
 func compiles() -> void:
-	var all := files("res://", ".gd")
+	var all := files("res://", ".gd") + files(ProjectSettings.globalize_path("res://").path_join("../tools/").simplify_path() + "/", ".gd")
 	none("every script compiles", all.filter(func(f): return not (load(f) as GDScript).can_instantiate()), all.size())
 
 

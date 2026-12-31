@@ -62,6 +62,29 @@ static func ask(pop: Sheet, title_: String, words: String, yes: String, act: Cal
 		act.call())])
 
 
+## A button for what can't be taken back: the first tap asks on the button itself, the second one does it.
+static func twice(words: Array, act: Callable, gold := false, size := 40) -> Button:
+	var b := Look.deal(words, func(): pass, gold, size)
+	var face: Control = b.get_child(0)
+	var sure := Look.label("Sure?", size, Color("2a1a08") if gold else Look.GOLD, Look.bold)
+	sure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sure.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	sure.visible = false
+	inside(b, sure)
+	b.pressed.connect(func():
+		if b.has_meta("sure"): return act.call()
+		if sure.visible: return  # a double tap is no answer
+		sure.visible = true
+		face.visible = false
+		var t := b.create_tween()
+		t.tween_callback(b.set_meta.bind("sure", true)).set_delay(Sheet.CALM)
+		t.tween_callback(func():
+			b.remove_meta("sure")
+			sure.visible = false
+			face.visible = true).set_delay(4.0))
+	return b
+
+
 ## A framed box around something.
 static func plate(what: Control, edge := Color.TRANSPARENT, fill := Color(Look.PANEL, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -149,8 +172,9 @@ static func pill(words: Array, on := true) -> PanelContainer:
 
 
 ## A button of half the page's width: a name, what it gives, and a last line (a pill, a time). It grows with its text.
-static func entry(name: String, bb: String, last: Array, press: Callable, dim := false) -> Button:
-	var b := Look.button("", press)
+static func entry(name: String, bb: String, last: Array, press: Callable, dim := false, tapped := Callable()) -> Button:
+	var b := Look.button("", Look.not_on_word(press) if press.is_valid() else func(): pass)
+	b.disabled = not press.is_valid()
 	Look.fill(b, Color(Look.PANEL, 0.94), 24)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -159,7 +183,7 @@ static func entry(name: String, bb: String, last: Array, press: Callable, dim :=
 	var head := Look.label(name, 40, Look.DIM if dim else Look.PAPER, Look.bold)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(head)
-	var text := Look.rich(bb, 34, Look.DIM if dim else Color(Look.PAPER, 0.85))
+	var text := Look.rich(bb, 34, Look.DIM if dim else Color(Look.PAPER, 0.85), tapped)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(text)
 	if last: v.add_child(line(last, 16))

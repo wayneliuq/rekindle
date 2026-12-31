@@ -98,7 +98,7 @@ func answers() -> void:
 	var hud: Hud = play.hud
 	s.fort.hp = s.fort.max * 0.5
 	await wait(2)
-	ok("a hit on the wall breaks stones off", play.field.drops._p.size() > 0)
+	ok("a hit on the wall breaks stones off", play.field.drops.any())
 	ok("the lost health stays pale for a moment", hud._pale > 0.9)
 	await wait(60)
 	ok("and then drains", is_equal_approx(hud._pale, 0.5))
@@ -137,7 +137,7 @@ func answers() -> void:
 	play.castle.close()
 	Siege.fall(s)
 	await wait(4)
-	ok("the gate burns as the castle falls", play.field.wall._fell > 0.0 and play.field.drops._p.size() > 40)
+	ok("the gate burns as the castle falls", play.field.wall._fell > 0.0 and play.field.drops._shown > 40)
 
 
 ## Every epic card has a moment and a landing of its own. The battle goes slowly for as long as the moment lasts, and the blow

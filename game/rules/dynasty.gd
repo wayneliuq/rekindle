@@ -7,7 +7,7 @@ const LESSONS := ["spells", "draw", "danger", "forts", "shop", "equips", "pad", 
 	"ranks", "ranged", "resist", "spoils", "heirlooms", "dare"]
 const NTH := ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth", "Thirteenth"]
 const KEEP := 30  ## lines of the Chronicle, and lives before this one
-const AWAY_MINS := 5.0  ## a longer absence is collected on a page of its own
+const AWAY_MINS := 5.0  ## the player hears what a longer absence earned
 
 const NEWER := "rekindle-newer"  ## a save this version can't read is kept here
 
@@ -439,7 +439,7 @@ static func note_cleared(d: Dictionary, wave: float, realm_boss_down: bool) -> v
 	if realm_boss_down: d.realmsCleared = maxf(d.realmsCleared, d.realm + 1.0)
 
 
-## Adds the income since lastSeen, up to the hours it is held. A long absence waits in d.away for Collect. Returns what was earned.
+## Adds the income since lastSeen, up to the hours it is held. A long absence waits in d.away until the player can be told. Returns what was earned.
 ## When the clock goes back, lastSeen stays ahead, so no hour is paid twice; but not further than that many hours.
 static func accrue(d: Dictionary, now: float) -> Dictionary:
 	if not d.lastSeen: d.lastSeen = now

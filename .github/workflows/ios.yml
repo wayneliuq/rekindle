@@ -87,7 +87,7 @@ jobs:
             boot
           }
       - name: Play in the simulator
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: |
           mkdir -p build/shots
           app=$(find build/dds/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app')
@@ -96,6 +96,8 @@ jobs:
           # The runner can take minutes to open the app.
           for n in $(seq 48); do grep -q "OpenGL ES" build/shots/log.txt && break; sleep 5; done
           for i in 1 2 3; do sleep 25; xcrun simctl io "$PHONE" screenshot "build/shots/$i.png"; done
+          # The store says so only once Apple's server has answered, which took up to two minutes here.
+          for n in $(seq 48); do grep -q "Rekindle: store started" build/shots/log.txt && break; sleep 5; done
           head -60 build/shots/log.txt
           xcrun simctl spawn "$PHONE" launchctl list > build/running.txt
           grep rekindle build/running.txt  # still running

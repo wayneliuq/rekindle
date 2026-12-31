@@ -6,11 +6,15 @@ extends Control
 
 enum { NONE, METAL, RAINBOW, SUNBURST, HOLOGRAM }
 const DRIFT := 0.045  ## bands of light a second
+const OFTEN := 1.0 / 16.0  ## seconds between two steps of the drift, which is too slow to need more
 const COLUMNS := 9  ## on the sheet of cleared backgrounds
 
+static var _all: Array[Foil] = []  ## every one on a page or in the hand
 static var _names := []
 static var _rest := Vector3.ZERO  ## how the phone is being held
 static var _light := Vector3(0.0, 0.0, 0.1)
+static var _shown := Vector3.ZERO  ## the light as the cards have it
+static var _told := 0.0  ## seconds since they were told
 static var hand := Vector2.ZERO  ## a finger that leans a card adds to the tilt of the phone
 
 
@@ -24,18 +28,27 @@ static func tier(name: String) -> int:
 
 ## Moves the light, for all cards at once.
 static func tick(dt: float) -> void:
-	if Prefs.v.calm or Prefs.v.saver: return
+	if Prefs.v.calm or Prefs.v.saver or not _all.any(func(f): return f.is_visible_in_tree()): return
 	var g := Input.get_gravity() / 9.8
 	if _rest == Vector3.ZERO: _rest = g
 	_rest = _rest.lerp(g, 1.0 - exp(-dt * 0.6))
 	var to := (g - _rest).limit_length(0.8) + Vector3(hand.x, hand.y, 0.0)
 	var ease_ := 1.0 - exp(-dt * 10.0)
 	_light = Vector3(lerpf(_light.x, to.x, ease_), lerpf(_light.y, to.y - to.z, ease_), fposmod(_light.z + dt * DRIFT, 10.0))
+	_told += dt
+	if _told < OFTEN and Vector2(_light.x - _shown.x, _light.y - _shown.y).length() < 0.004: return  # every change draws the screen again
+	_told = 0.0
+	_shown = _light
 	RenderingServer.global_shader_parameter_set("foil_light", _light)
 
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENTER_TREE: _all.append(self)
+	elif what == NOTIFICATION_EXIT_TREE: _all.erase(self)
 
 
 func _draw() -> void:

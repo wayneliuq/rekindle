@@ -171,7 +171,8 @@ func _tried(what: String) -> void:
 ## Called whenever something may have changed.
 func refresh() -> void:
 	if play.ended.is_empty(): _due()
-	var free: bool = not play.castle.pop.visible if play.front() == play.castle else not play.covered() and play.ended.is_empty() and not play.paused
+	var free: bool = not play.castle.pop.visible if play.front() == play.castle else not play.covered() and not play.toll.on() \
+		and play.ended.is_empty() and not play.paused
 	var next := {}
 	var name_ := ""
 	if free and step:
@@ -193,7 +194,7 @@ func refresh() -> void:
 	view = next
 	visible = not view.is_empty()
 	play.hand.lifted = view.get("card", -1.0)
-	z_index = 66 if play.castle.visible else 45
+	if z_index != (66 if play.castle.visible else 45): z_index = 66 if play.castle.visible else 45  # setting it draws the screen again
 	if view: _dress()
 
 

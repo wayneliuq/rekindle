@@ -288,16 +288,24 @@ func go() -> void:
 	await press("Keeper of the Coast", c.pop)
 	ok("title chosen", d.title == "Keeper of the Coast")
 	c.go("lab:skills")
-	await press("Salvager", c._page)
-	ok("skill opens", c.pop.visible)
-	await press("Learn for", c.pop)
-	ok("skill learned", d.meta.skills.get("Salvager") == 1.0 and not c.pop.visible)
+	await reach(entry(c, "Salvager").find_children("*", "Button", true, false)[0])
+	ok("one tap learns a skill, and nothing opens", d.meta.skills.get("Salvager") == 1.0 and not c.pop.visible)
+	await press("Reset", c.bar)
+	ok("Reset asks on its own button", d.meta.skills.get("Salvager") == 1.0 and not c.pop.visible)
+	await seconds(0.6)
+	await press("Sure?", c.bar)
+	ok("and the second tap does it", not d.meta.skills.get("Salvager"))
 	c.go("lab:research")
-	await press("Masonry", c._page)
-	await press("Start free", c.pop)
+	await wait()
+	await tap(entry(c, "Masonry").get_global_rect().position + Vector2(60, 50))
+	ok("a tap on a project says how long it takes, in a bubble by the finger", play.tip.visible and says("Takes", play.tip) and play.tip._dim.color.a == 0.0
+		and play.tip._scroll.get_global_rect().grow(120.0).has_point(Sheet.touched))
+	await tap(Vector2(600, 2300))
+	ok("any tap closes the bubble", not play.tip.visible and d.meta.job == null)
+	await reach(entry(c, "Masonry").find_children("*", "Button", true, false)[0])
 	ok("research runs", d.meta.job != null and d.meta.job.name == "Masonry")
-	await press("Masonry", c._page)
-	await press("Finish now", c.pop)
+	await wait()
+	await reach(entry(c, "Masonry").find_children("*", "Button", true, false)[0])
 	ok("research finished", d.meta.research.get("Masonry") == 1.0)
 	c.go("deck")
 	await wait()
@@ -339,6 +347,7 @@ func go() -> void:
 		ok("no joined words on " + where, not says(" · ", c))
 	await claims(c)
 	await missions(c)
+	await toll()
 	await omens(c)
 	c.go("home")
 	await press("Next castle", c.foot)
@@ -383,6 +392,13 @@ func go() -> void:
 	await fuses()
 
 
+## The entry of a skill or project with this name.
+func entry(c: Castle, name: String) -> Button:
+	var b: Node = all_seen("Label", c._page).filter(func(l): return l.text == name)[0]
+	while not b is Button: b = b.get_parent()
+	return b
+
+
 ## The Shards written in a row or on a page: the number beside their icon.
 func promised(n: Node) -> float:
 	for l in n.find_children("*", "Label", true, false):
@@ -390,7 +406,7 @@ func promised(n: Node) -> float:
 	return 0.0
 
 
-## What the Chronicle promises beside Claim is what the pop-up says and what the wallet gets: every tier of every deed, alone
+## What the Chronicle promises beside Claim is what flies to the purse and what the wallet gets: every tier of every deed, alone
 ## and all tiers at once.
 func claims(c: Castle) -> void:
 	var book: BookPage = c.pages.book
@@ -404,22 +420,75 @@ func claims(c: Castle) -> void:
 			var row := promised(_row(book, keys))
 			var had: float = d.meta.shards
 			book._claim(c, keys)
-			if before != row or row != promised(c.pop._box) or row != d.meta.shards - had: wrong.append(keys)
+			var flew: float = c.gains._came.shards[0] if c.gains._came.has("shards") else 0.0
+			c.gains.done()
+			if before != row or row != flew or row != d.meta.shards - had or c.pop.visible: wrong.append(keys)
 	ok("every deed pays what the Chronicle says %s" % [wrong], wrong.is_empty())
 	# the row itself: two tiers wait while a bigger third one is next
-	c.pop.close()
 	c.go("book:deeds")
 	d.deeds = { "line": 2.0 }
 	d.claim = ["line#1", "line#2"]  # only these, whatever opening the book found
 	c.refresh()
 	await wait()
 	var had: float = d.meta.shards
+	Prefs.v.calm = false
 	await press("Claim", c._page)
-	ok("Claim on a deed pays its finished tiers",
-		c.pop.visible and promised(c.pop._box) == 8.0 and d.meta.shards - had == 8.0 and BookPage._waiting(d, "line").is_empty())
-	c.pop.close()
+	ok("Claim on a deed pays its finished tiers, and nothing opens",
+		not c.pop.visible and d.meta.shards - had == 8.0 and BookPage._waiting(d, "line").is_empty())
+	ok("the purse doesn't count what is still flying", c.gains.busy() and c.gains.purse.shards[1].text == Look.short(floorf(had)))
+	c.go("book:missions")
+	await seconds(1.5)
+	ok("and counts it once it has arrived, also on another page",
+		not c.gains.busy() and c.gains.purse.shards[1].text == Look.short(floorf(d.meta.shards)))
+	Prefs.v.calm = true
 	d.claim = was[0]; d.deeds = was[1]
 	c.go("home")
+
+
+## A pad that costs cards or a building is paid for in the hand or on the map, and no page opens.
+func toll() -> void:
+	castle.close()
+	var was := [d.realm, d.meta.realms]
+	d.meta.realms = 3.0
+	for realm in [1.0, 2.0]:
+		d.realm = realm
+		play.start_siege(false, "", false)
+		var s: Dictionary = play.s
+		s.sp.picks.clear()
+		s.aheadTo = 1.0
+		play.sheet.close()
+		Flow.begin(s)
+		s.still = true
+		for i in 3: Pads.place(s, Pads.open(s)[0])
+		s.pads.bought = 6.0 if realm == 1.0 else 1.0
+		if realm == 2.0: for i in 2: give(s, "Archer Loft", i)
+		play.refresh()
+		await wait(10)
+		var many: int = s.padIds.size()
+		var hand: int = s.hand.size()
+		var pad: PadCard = play.pad
+		var card := pad.global_position + PadCard.AT + PadCard.CARD * 0.5
+		var site: float = Pads.open(s)[0]
+		var to: Vector2 = play.field.px(play.field.site_art(int(site)))
+		await drag(card, to)
+		ok("the pad waits for its price, and nothing opens", play.toll.on() and play.held() and not play.covered() and s.padIds.size() == many)
+		await tap(Vector2(60, 700))
+		ok("a tap elsewhere takes the pad back", not play.toll.on() and s.padIds.size() == many and s.hand.size() == hand)
+		await drag(card, to)
+		if realm == 1.0:
+			var n := int(Pads.price(s).n)
+			var uids: Array = play.hand.cards.map(func(c): return c.uid).slice(0, n)
+			for uid in uids: await tap(play.hand.slot(uid) - Vector2(90, 0))
+			ok("%d taps in the hand pay" % n, n > 1
+				and s.padIds.size() == many + 1 and s.hand.size() == hand - n and not s.hand.any(func(c): return c.uid in uids))
+		else:
+			await tap(play.field.pad_px(1) - Vector2(0, 10))
+			ok("a tap on the building pays", s.padIds.size() == many + 1 and s.slots[1] == null and s.slots[0] != null)
+		ok("and the siege goes on", not play.toll.on() and play.field.pad_aim.is_empty())
+	d.realm = was[0]
+	d.meta.realms = was[1]
+	play.start_siege(false, "", false)
+	castle.open("home")
 
 
 ## Missions: Swap once a day, Claim pays what stands beside the button, the castle page claims all that wait.
@@ -436,7 +505,7 @@ func missions(c: Castle) -> void:
 	ok("Claim pays one mission",
 		[100.0, 500.0].has(roundf(d.embers - had[0]))
 		and d.missions.weekly.filter(func(m): return m.paid).size() + d.missions.daily.filter(func(m): return m.paid).size() == 1)
-	c.pop.close()
+	ok("without a pop-up", not c.pop.visible)
 	had = [d.embers, d.meta.shards, Missions.waiting(d)]
 	var due := [0.0, 0.0]
 	for w in had[2]: due = [due[0] + Missions.PAY[w[0]].sparks, due[1] + Missions.PAY[w[0]].shards]
@@ -446,8 +515,7 @@ func missions(c: Castle) -> void:
 	await wait()
 	ok("the castle page claims all that wait (%d)" % had[2].size(),
 		had[2].size() == 4 and is_equal_approx(d.embers - had[0], due[0]) and d.meta.shards - had[1] == due[1]
-		and Missions.waiting(d).is_empty())
-	c.pop.close()
+		and Missions.waiting(d).is_empty() and not c.pop.visible)
 
 
 ## Before a siege: the relic won, then an Omen or none. Closing the game while the question stands asks again.

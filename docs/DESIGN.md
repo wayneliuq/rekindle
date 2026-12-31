@@ -103,6 +103,11 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 - Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
+- **A pop-up is only for a decision that can't be made on the screen behind it.** Every page is listed with its question in `tools/lint/lint.py`. ✔ `questions.gd: decisions` Everything else stays on the screen:
+  - What was won flies to where it is kept, and the counter goes up as it arrives. What a reward does is read before the claim, on the same row.
+  - News is a line that fades. What a word or a number means is a small bubble beside the finger, and any tap closes it.
+  - What can't be taken back asks on its own button: "Sure?", and a second tap.
+  - A price in cards or buildings is paid by tapping those cards or that building.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
 
 ## A new realm
