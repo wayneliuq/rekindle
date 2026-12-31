@@ -28,7 +28,7 @@
   "lore": "Pulled off a harbour tug whose crew never came back for it. Nobody has asked where they went.",
   "ranks": [
    "This turret deals 50% more damage.",
-   "Every 3rd shot has the bigger Splash and Drag 2, instead of every 5th."
+   "Every 3rd shot has a 70% bigger Splash and inflicts Drag 2, instead of every 5th."
   ]
  },
  {
@@ -58,7 +58,7 @@
   "text": "+{2} damage/second for each Affinity. This turret keeps its highest bonus for the whole siege, even if your Affinity drops.",
   "lore": "Built on the hull of an Alliance supply ship that never reached Mirac. The coral got there first.",
   "ranks": [
-   "This turret has 3× health. The bonus is +{3} damage/second for each Affinity.",
+   "This turret has 3× health. The bonus is +{3} damage/second for each Affinity instead of +{2}.",
    "Range 4 instead of 2."
   ]
  },
@@ -431,7 +431,7 @@
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
    "Every 20s you get a Shield of 2 lives instead of 1.",
-   "Every 20s you also get +1 life. Your turrets heal 1% of their health each second."
+   "Every 20s you also get +1 life. Your turrets heal 1% of their health/second."
   ]
  },
  {
@@ -576,8 +576,8 @@
   "text": "+{12} damage/second for each Burn stack on the target.",
   "lore": "Built in 981 to burn Vulkrave's dead before anything else could get them up. The waiting list was long.",
   "ranks": [
-   "This turret has 3× health. +{14} damage/second for each Burn stack.",
-   "+{18} damage/second for each Burn stack."
+   "This turret has 3× health. +{14} damage/second for each Burn stack instead of +{12}.",
+   "+{18} damage/second for each Burn stack instead of +{14}."
   ]
  },
  {
@@ -1340,7 +1340,7 @@
   "text": "Aim. Every enemy in range takes {60} damage and gets Burn 1. +{8} damage for each spell you have already cast in this siege.",
   "lore": "A child counts the sparks each night. The number has stopped going down.",
   "ranks": [
-   "+{11} damage for each spell you have already cast.",
+   "+{11} damage for each spell you have already cast, instead of +{8}.",
    "Burn 2 instead of Burn 1."
   ]
  },
@@ -2140,8 +2140,8 @@
   "text": "Aim. This spell goes off when 3 enemies or a boss are in range. Every enemy in range takes {240} damage, plus {160} damage for every 20s the spell waited.",
   "lore": "The secret of a long fuse is a very good chair.",
   "ranks": [
-   "{330} damage, plus {160} damage for every 20s the spell waited.",
-   "{330} damage, plus {240} damage for every 20s the spell waited."
+   "{330} damage instead of {240}, plus {160} damage for every 20s the spell waited.",
+   "{330} damage, plus {240} damage instead of {160} for every 20s the spell waited."
   ]
  },
  {

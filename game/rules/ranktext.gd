@@ -40,7 +40,7 @@ static func boot() -> void:
 		"Quartermaster": ["Put 2 copies => Put 3 copies", ""],
 		"War Horn": ["15s => 20s", "twice as fast => 2.5× as fast"],
 		"Iron Sights": ["Every 5th => Every 4th", "5× damage => 6× damage"],
-		"Stone Wall": ["Shield of 1 life => Shield of 2 lives", "+ Every 20s you also get +1 life. Your turrets heal 1% of their health each second."],
+		"Stone Wall": ["Shield of 1 life => Shield of 2 lives", "+ Every 20s you also get +1 life. Your turrets heal 1% of their health/second."],
 		"Spike Pit": ["", "adds 1% => adds 2%"],
 		"Watch Fire": ["+200% => +300%", ""],
 		"Mana Well": ["Every 15s => Every 12s", "Every 12s => Every 10s"],

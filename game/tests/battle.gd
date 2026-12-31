@@ -177,7 +177,7 @@ func evolves() -> void:
 	play._show_pad(pad)
 	var lines: Array = play.sheet.find_children("*", "RichTextLabel", true, false).map(func(r): return r.get_parsed_text())
 	ok("its page tells the next level %s" % [lines],
-		lines.any(func(t): return t.begins_with("Another Water Cannon for level 6: damage a second ")))
+		lines.any(func(t): return t.begins_with("Another Water Cannon for level 6: damage/second ")))
 	give(s, "Tide Lens", pad)
 	play._show_pad(pad)
 	await wait(4)

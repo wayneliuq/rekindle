@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The house rules a text search can hold. The words of the game's texts are in game/tests/words.gd, GDScript's own warnings in project.godot.
+"""The house rules a text search can hold. The words of the game's texts are in wording.py and game/tests/words.gd, GDScript's own warnings in project.godot.
 
   lint.py           checks the game; every hit beyond known.json fails, and so does a number in known.json that is higher than needed
   lint.py --shrink  lowers known.json to what is left. It never raises a number: a new hit is fixed, not written down
@@ -333,7 +333,8 @@ def main():
 	readme = (ROOT / "README.md").read_text()
 	if gone := set(ORDER) - set(rules.values()): return print("ORDER in tools/lint/lint.py names modules that aren't there: %s" % ", ".join(sorted(gone))) or 1
 	if odd := set(rules) ^ set(re.findall(r"(?m)^\| `(\w+\.gd)` \|", readme)): return print("README.md's list of the rules and game/rules differ: %s" % ", ".join(sorted(odd))) or 1
-	if lost := astray((ROOT / "docs" / "DESIGN.md").read_text()): return print("docs/DESIGN.md names what isn't there: %s" % ", ".join(lost)) or 1
+	for page in sorted((ROOT / "docs").glob("*.md")):
+		if lost := astray(page.read_text()): return print("docs/%s names what isn't there: %s" % (page.name, ", ".join(lost))) or 1
 	known = json.loads(KNOWN.read_text())
 	left, wrong = {}, 0
 	for name, r in RULES.items():

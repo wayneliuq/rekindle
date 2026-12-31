@@ -10,10 +10,10 @@ const OF := {
 		{ "name": "Knell of the Deep", "say": "Enemies in range take double damage from everything.",
 			"but": "Enemies out of range walk 20% faster.",
 			"set": { "dealDoom": 2.0, "dealHaste": 1.2 } },
-		{ "name": "The Mad Ringer", "say": "The bell rings every second for 10s.", "but": "After that, the bell is silent for 10s.",
+		{ "name": "The Mad Ringer", "say": "The bell rings every 1s for 10s.", "but": "After that, the bell is silent for 10s.",
 			"set": { "bellEvery": 1.0, "dealBeat": { "on": 10.0, "off": 10.0, "rate": 1.0, "rest": 0.0 } } }],
 	"Water Cannon": [
-		{ "name": "Broadside", "say": "Each shot is a wave that hits every enemy in range for 24× damage.",
+		{ "name": "Broadside", "say": "Each shot hits every enemy in range for 24× damage.",
 			"but": "This turret fires only once every 8s.", "no": ["Every "],
 			"set": { "hit": "multi", "multi": 99.0, "nth": null, "dealEvery": 8.0 }, "mul": { "dmg": 24.0 } },
 		{ "name": "Tide-Drunk", "say": "For 10s after you cast a Water spell, this turret fires 3× as fast.",
@@ -489,7 +489,7 @@ const OF := {
 		{ "name": "The Greedy Pump", "say": "Each Burst can set off up to 5 more Bursts at once, for 2 Affinity each.",
 			"but": "While you have less than 10 Affinity, this Trap deals half damage.",
 			"set": { "dealPumps": { "n": 5.0, "least": 10.0, "else": 0.5 } } },
-		{ "name": "The Deep Sleeper", "say": "For 10s, this Trap Bursts every second.", "but": "For the next 5s, this Trap doesn't Burst.",
+		{ "name": "The Deep Sleeper", "say": "For 10s, this Trap Bursts every 1s.", "but": "For the next 5s, this Trap doesn't Burst.",
 			"set": { "burstEvery": 1.0, "dealBeat": { "on": 10.0, "off": 5.0, "rate": 1.0, "rest": 0.0 } } }],
 	"Open Shaft": [
 		{ "name": "The Price of Passage", "say": "Each enemy that falls gives all your turrets +5% damage for the siege, with no limit.",

@@ -13,7 +13,7 @@ In the editor and in builds for testers there is a small "Test" button at the to
 
 ## How the game is designed
 
-[docs/DESIGN.md](docs/DESIGN.md): what makes a card, a boss and a realm good, and everything a new one has to come with. Read it before adding one.
+[docs/README.md](docs/README.md) says where everything is written down and what to read before which change: the design rules, how texts read, why things are as they are, and ideas for later. `python3 tools/find.py stun boss` searches all of it together with the checks.
 
 ## How the code is laid out
 
@@ -26,7 +26,7 @@ In the editor and in builds for testers there is a small "Test" button at the to
 | `game/ios/` | The parts that are not GDScript: iCloud, the App Store and Apple's age range. `build.sh` compiles them on a Mac. |
 | `game/art/`, `game/sound/`, `game/ui/` | Pictures, sounds, fonts and icons. |
 | `game/tests/` | The tests. `kit.gd` and `kit_app.gd` are what they share. |
-| `tools/` | `lint/` holds the house rules, `gallery/` photographs every screen, `apple.py` talks to App Store Connect, `make_*.py` and `pack_art.py` make sounds, fonts, icons and pictures. Each says at the top how to run it. |
+| `tools/` | `lint/` holds the house rules, `find.py` searches everything written down, `gallery/` photographs every screen, `apple.py` talks to App Store Connect, `make_*.py` and `pack_art.py` make sounds, fonts, icons and pictures. Each says at the top how to run it. |
 
 A siege is one plain dictionary, `s`, that saves as JSON as it stands. `Siege.step` moves it on by one tick and notes in it what happened; the map reads those notes and shows them, and never changes the siege. The castle is another dictionary, `d`, with what lasts from siege to siege. `game/rules/j.gd` holds small helpers for both: stable sorting, rounding, missing values.
 
@@ -143,6 +143,7 @@ godot --headless --path game --import   # once, and after new files
 game/tests/run.sh                       # everything, two at a time
 game/tests/run.sh burn.gd taps.gd       # only these
 python3 tools/lint/lint.py              # the house rules, in a second
+python3 tools/lint/wording.py           # how the texts read, and the pages in docs/
 ```
 
 There are three layers:
@@ -188,7 +189,7 @@ The workflow TestFlight, started by hand, signs a build and sends it to Apple. I
 
 ## Rules of the house
 
-`tools/lint/lint.py`, `game/tests/words.gd` and the warnings in `game/project.godot` hold what a machine can check. The rest:
+`tools/lint/lint.py`, `tools/lint/wording.py`, `game/tests/words.gd` and the warnings in `game/project.godot` hold what a machine can check. The rest:
 
 - **No gambling and no predatory purchases.** Only cosmetics, one fixed price for the full game, or conveniences for keen players.
 - **One purchase, the full game.** Free for good: the first two realms with their packs, one hero from no realm, and four Omens (`FREE_…` in `game/rules/dynasty.gd`). It adds more to play and never strength or speed. The offer opens by itself once, after the last free realm, and otherwise only from something with a lock on it. Never during a battle. Where there is no App Store, and in every test, the whole game is open.

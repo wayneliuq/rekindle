@@ -225,7 +225,7 @@ func numbers() -> void:
 		"brask": ["deal +%s damage to" % pct.call(HeroFights.SPOT - 1.0), "up to %d enemies around" % HeroFights.SHARDS],
 		"odile": ["at %s strength" % pct.call(Landless.COPY), "at %s strength" % pct.call(Landless.TIGHT),
 			"twice as fast for %ss" % J.s(Landless.KEYED), "full strength for %ss" % J.s(Landless.MIDNIGHT)],
-		"marl": ["Heals %s each second" % pct.call(Landless.MEND)],
+		"marl": ["Heals %s health/second" % pct.call(Landless.MEND)],
 		"linnet": ["a flask every %ss" % J.s(Heroes.SWING.linnet), "Chill for ice"],
 		"wren": ["every %ss" % J.s(Heroes.SWING.wren), "takes %s more damage" % pct.call(Landless.PREY - 1.0)],
 		"edda": ["%s faster, up to %s" % [pct.call(Landless.BEAT), pct.call(Landless.LOUD)],

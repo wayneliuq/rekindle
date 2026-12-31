@@ -1,0 +1,150 @@
+# Why the game is as it is
+
+What was decided, why, what was turned down and what was measured, newest rule only. The rules themselves are in [DESIGN.md](DESIGN.md) and [WORDS.md](WORDS.md), and win where this page is behind. One entry is one line: a name, the day it was settled, the words to find it by, then the text. "Reversible" marks a choice nobody asked for: it can be changed without a second thought.
+
+## The whole game
+
+- **Nobody is punished for fun** (2026-12-25; reward, deck, omen): Rules encourage changing the deck and never force it. A small change does better, a complete one best.
+- **Fewer, better cards** (2026-12-28; card, pool, repeat): 100 cards that repeat each other are worse than 25 that are fun. Of 271 ordinary cards 98 went out and 94 got a new rule.
+- **Set-up earns pay-off** (2026-12-28; combo, protection, epic): An effect that took set-up is matching in size, and protected so that it stays. Applies to all cards.
+- **No tracking** (2026-12-27; telemetry, analytics, data): The game collects nothing. It would need consent, a service and other privacy wording. Don't propose it again.
+- **Every fault is fixed as a kind** (2026-12-23; check, lint, test): Fix the case, look for the same fault everywhere, then add a check or a shared system so it can't come back.
+- **No daily pull** (2026-12-22; streak, expire, energy, predatory): Nothing runs out by the day, nothing is sold that makes a player stronger, and nothing random is sold.
+- **Combos are rewarded, never required** (2026-12-14; core rules, wall, build): The deck is the build. No hard walls, few currencies, and an upgrade changes how you play before it changes a number.
+- **One look at everything** (2026-12-24; review, feedback, together): Changes that need an opinion are shown together on one page, with a picture of each, not one by one.
+- **Hold the launch only for the worst** (2026-12-23; release, risk): Crashes, lost saves, wrong charges. Everything else can follow in an update.
+
+## The siege
+
+- **No waves** (2026-12-28; wave, clock, call): Most waves had too little to do. Now enemies keep coming and cards and crystals come by the clock. 1 old wave is about 20 seconds.
+- **Crystals one at a time** (2026-12-28; mana, draw, tempo): One every 5 seconds and a card every 10. All mana at once left half of it unused.
+- **The player starts the siege** (2026-12-29; start, call, pads): A tap on the glowing spot at the top of the road. Pads and buildings can go down before that, spells can't.
+- **A deck of 40** (2026-12-28; deck size, starter): Measured against 30 after cards began to go to the discard pile at once: 40 gave steadier sieges.
+- **One countdown** (2026-12-29; danger, boss, elite): Players didn't know what "Danger 80" meant. It still sets the strength, unseen. Records are in time survived, and time survived has to follow skill.
+- **20 lives** (2026-12-29; health, fortress, gate): In place of fortress health, and not growing with the level. Tried and turned down: a boss at the gate takes every life, which cut an average siege from 10.9 to 8.9 minutes.
+- **A boss that got through comes back whole** (2026-12-29; boss, unfair, roguelike): The second time may be nearly unbeatable, and that is not softened. The game is about trying again.
+- **Pads have their own deck** (2026-12-29; pad, place, price): Always ready beside the hand. Turned down: pad cards mixed into the main deck, a deck that is used up (gone by minute 8), a price that rises by 1 each time (stalls at 7 pads), fixed places on the map.
+- **Pads snap to a grid** (2026-12-29; pad, road, placement): A pad is either exactly on a road or off it. Free placement was turned down.
+- **The first pads are free, then each realm has its price** (2026-12-29; pad, cost): Crystals in Vaelbrine, discarded cards in Vulkrave, a building in Thornmarch, Affinity in Coldharrow. Shuffling the pad cards costs 2 mana everywhere.
+- **Only the same card adds a level** (2026-12-29; level, replace, upgrade): Any card adding a level was confusing: random turrets stacked up to keep the level. A different card replaces, equips stay.
+- **No levels on cards for now** (2026-12-28; card level, new player): It makes the game much harder to learn.
+- **Played cards go to the discard pile at once** (2026-12-31; discard, building, equip, lock): No building locks a card away, so the deck keeps coming round.
+- **The bin** (2026-12-28; destroy, take down, trash): The player can take down anything built, with no refund and no question. "When destroyed" effects don't fire, and the bin works 0.4 seconds after the panel opens. Those two are reversible.
+- **Slow motion at the gate** (2026-12-29; close call, quarter speed): When an enemy is seconds from the gate the game slows to about 0.25×.
+- **Pushing on after 40 seconds** (2026-12-29; stall, jam, road): Enemies who have been on the road that long speed up, so no road stays closed.
+
+## Cards
+
+- **Traps work at once and stay** (2026-12-28; trap, monument, expire, arm): Expiring buildings and waiting for a Trap to arm weren't fun.
+- **"In range" is the real range** (2026-12-31; near, distance, closest): No effect has a distance of its own. Where the range says too little, an effect takes the closest 1 to 3.
+- **A card that boosts something gives it too** (2026-12-21; keyword, growth, heat, equip): An equip that raises growth lets a turret grow that otherwise wouldn't. The same for Heat and the like.
+- **No card counters one kind of enemy** (2026-12-10; counter, trait, armour): A card that only matters against Armoured or Swift is dead in most sieges. The answer to a trait is one part of a card that is good anyway.
+- **Cheap, dear and mixed decks differ** (2026-12-10; cost, balance, mana): Only cheap cards run out of cards, only dear ones run out of mana, and the mix is strongest. That is the test for costs.
+- **The card that comes back dearer** (2026-12-25; Leviathan, copy, favourite): A card that adds a dearer copy of itself to the deck is the model for a fun card.
+- **Shots aim ahead, and Splash hits what its circle shows** (2026-12-10; aim, lead, area): What is drawn is what is hit.
+- **A realm's bonus works for every deck** (2026-12-21; perk, affinity): One that only helps a single kind of deck was turned down.
+- **Turrets cost 3 or more** (2026-12-21; cost, turret, seed): Seeds cost 2. Measured: hardly any change in strength, clearer choices.
+- **Many ways for spells** (2026-12-21; spell, combo, draw): Gimmicks come back in every realm with a spin of their own, may meet on one card and work with turrets and Traps. No deck is locked to one.
+- **Numbers, unless they bury the sentence** (2026-12-31; wording, omen, effect, readable): Exact numbers with the old value beside the new one came first. The first rewording then listed five numbers in one Omen, and the plain sentence without them was better.
+- **Keywords cut from 56 to 19** (2026-12-26; keyword, wording, budget): A test for a new one: it changes one of ten things an enemy has (health, how hard hits land, speed, place, attack, whom it fights, powers, being there, what it leaves, what is on it). Amount, time, target, moment, condition and cost are never a keyword. Stun was cut and put back.
+- **Chain became plain words** (2026-12-30; chain, third card, combo): "If this is your third card in 10s: Draw 1." The first version, +50% damage per card, was raw power without a choice. Only the third card pays, which stops endless loops.
+- **Three Affinities** (2026-12-26; affinity, frost, water, element): Water, Fire, Earth. Ice as a fourth was too many, so Frost cards are Water.
+- **Ice saves up damage** (2026-12-29; frozen, freeze, frost, shatter): An enemy is frozen for 5 seconds and takes the damage it got in the ice once more when the ice goes. Turned down: splash to others (was 90% of all damage, and too much like Fire) and "takes more damage" (the same as Soak).
+- **Burn that builds and catches** (2026-12-25; burn, fire, stoke): Raising plain damage was turned down. Fire was weak because most enemies burned for only 2 seconds. Now Burn grows each second and spreads.
+- **Holding is time, not a win** (2026-12-30; control, stun, drag, pull, resist): Stuns always work and don't stack; ice and pulls are resisted for 3 seconds longer each time. Turned down: nothing holds an enemy after 40 seconds ("not elegant"), resisting stuns too (few land), dearer control cards, fixed resist times (roads still jammed).
+- **Fusion by mana total** (2026-12-28; fuse, spent, showpiece): Two cards' costs add up and pick one of seven cards of the element. A first design with bases and essences was too complex. The results at 0 and 10 help in everything, those at 4 to 6 are common and still good. Each is worth about two cards, with 1 or 2 strong effects.
+- **Raised numbers burn** (2026-12-28; stoke, growth, orange): A card shows what playing it now gives. Orange is raised, flames mean a Stoke.
+- **Nine build-around cards** (2026-12-25; powerhouse, rare, archetype): Each type of card in each element should have 1 or 2 that a deck can be built on.
+
+## Epic cards
+
+- **Playable at any time** (2026-12-28; epic, promise): Fun even when it isn't the best move, and still useful.
+- **A band, not the whole screen** (2026-12-29; summon, landing, animation): The full screen hid the battle. The card's own art zoomed up looked cheap, "just a 3D render". So: a moving sky, a black shape, a few words.
+- **Full once, then quick** (2026-12-29; repeat, boring, summon): In full the first time in a siege, quick after that, nothing when a building only gains a level.
+
+## Evolutions
+
+- **No limit to levels** (2026-12-24; level cap, evolve): A building can always go on, and gets one of two forms at level 5.
+- **Bargains at level 15** (2026-12-31; second evolution, price, drawback): Two for each building, both fitting either form: a power and a price. Level 10 was offered and turned down, although 15 is rare in ordinary sieges.
+- **"Don't evolve" is a choice** (2026-12-31; keep, form): At levels 5 and 15.
+- **A form doesn't repeat a rank** (2026-12-24; rank, form): What ranks 2 and 3 give is no evolution.
+- **A level adds 30%** (2026-12-31; level strength, monument): It was 50%. Every level of a Monument has to be seen.
+
+## Bosses
+
+- **One trick each** (2026-12-29; boss power, memorable): A power that disrupts and fits how the boss looks. More health or speed is not a power.
+- **Turns of 10 seconds** (2026-12-29; pace, speed): One pace for all makes a change of pace part of a boss's character.
+- **Destroyed is destroyed** (2026-12-29; return, turret lost): Giving things back is the gimmick of a single boss.
+- **Acts add up** (2026-12-29; realm boss, health bar, phase): Three bars, one walk. Act 3 has all three powers.
+- **The warning can be read** (2026-12-29; band, boss warning, frantic): Powers land one at a time, and the battle visibly slows. The first version took 1.9 seconds and was too fast. Never for elites, and quick for a boss already beaten.
+
+## Heroes
+
+- **Heroes walk and have habits** (2026-12-24; hero, move, idle): A tap on the hero and one on the road sends the hero there to stay. "Roam" goes back to the habit. When no enemy is in range the hero faces up the road and breathes.
+- **Worn-out heroes heal at home** (2026-12-25; wisp, rest, knocked out): They fly to the castle as a light and come out again, with a bar that shows how long.
+- **Bought with Sparks, one by one** (2026-12-25; hero pack, unlock, random): No conditions and nothing random. One free hero with each realm.
+- **1 spell and 1 equip for each rank** (2026-12-25; hero deck, slot): Measured: 5 and 5 add 4 to 8 old waves. If that is too strong, weaken equips on heroes first and keep the slots.
+- **Heroes are cards of their own kind** (2026-12-25; portrait, back, hologram): Another back, always holographic, each in its own angle and scene. The first set looked like mug shots.
+
+## Omens, relics and rewards
+
+- **Every Omen is about 1.5 times as hard** (2026-12-25; omen, difficulty): Never easier. Gifts with a price attached were too dull to be most of them; simple and funny is better.
+- **Longer sieges pay more** (2026-12-29; sparks, xp, reward): 30 minutes pay at least 6 times what 10 minutes pay. Strong players getting through the content sooner is intended.
+- **Missions wait** (2026-12-25; daily, weekly, streak): Three a day and three a week, no expiry and no streaks. They took the place of the Royal Decrees.
+- **The name Imbue** (2026-12-25; champion, masterwork, artifact): It sounds as short-lived as it is, "this siege only". Champion and Masterwork sounded permanent. Its powers use no keyword that isn't in the game already.
+- **Imbue in place of a row of pop-ups** (2026-12-25; skip, spoils, fuse relics): A start some minutes in fuses relics and strengthens one card. Turned down: the last castle's spoils again, bundles, a market, three starts.
+- **Relics come as often as they do** (2026-12-27; relic rate, drop): Offering more was turned down. Don't propose it again.
+- **10 packs for a realm boss** (2026-12-25; pack, first win).
+- **Fusing pays deeds** (2026-12-28; fusion, deed): By how rarely a hand reaches the total.
+
+## Screens
+
+- **Elegant and simple** (2026-12-23; button, subtitle, row, badge): Nothing takes a whole row unless it needs one. A label and a small pill, or a red dot where the number doesn't matter.
+- **Pop-ups only for decisions** (2026-12-30; popup, reward, claim): What was won flies to where it is kept.
+- **A tap on a keyword only explains** (2026-12-25; choice, tooltip): It never picks the card under it.
+- **The same sign everywhere** (2026-12-24; glyph, icon, element): The sign of an element on the card is the one in the Affinity ring, in the same colour.
+- **The deck lies on a table** (2026-12-25; deck editor, collection): All other cards are a hand below it. No card covers another. A split screen with the deck above was counter-intuitive.
+- **What works by the clock stands on the castle wall** (2026-12-28; coming up, timer, when): Seconds first, then "when". Gold is yours, coral the enemy's, green is running out.
+- **The tutorial lasts 5 minutes at most** (2026-12-24; guide, first castle): One move at a time. Deck editing opens after the first castle.
+- **Skills and research work at once** (2026-12-24; siege, upgrade): Also in the siege that is being fought.
+- **The later price is never shown** (2026-12-26; offer, purchase): Nothing is crossed out. The offer says "Early bird price".
+- **A pack opens with one tap** (2026-12-24; buy, preview, confirm, odds): Never two taps to buy. The list of cards shows the chance of each, puts those that would turn into Shards last, and ten cost as much as nine.
+- **A card is one page** (2026-12-22; detail, swipe, rank effect): The full card with only what it does now. Effects of later ranks belong to the page that ranks it up. A swipe goes through the deck.
+- **Taking a card out shows every card** (2026-12-24; remove, discard, field): Those in the discard pile and on the map too, and it works at once.
+- **The hand** (2026-12-15; hand limit, sort, fan, discard): 8 cards at most, sorted by itself, held like a fan. Discarding is always possible.
+- **The same feel at any speed** (2026-12-22; quick time, slow, 4x): What the player has to time, like a drop or an aimed spell, slows down to the same pace whatever speed the siege runs at.
+- **The first start asks for nothing** (2026-12-22; first castle, bonus pick, tutorial): No choice before the player has seen a siege. The tutorial can be skipped.
+- **Skills in any order within a tier** (2026-12-10; skill tree, refund, reset): And the points can be taken back.
+- **A spoil shows its card** (2026-12-25; spoil, temper, remove): The small card with its cost and element, with the sign for tempering; removing shows a card's back.
+
+## Motion
+
+- **Enemies burst** (2026-12-28; death, explode, topple): Falling over was turned down: a burst has more weight.
+- **Hits land with the shot** (2026-12-26; projectile, damage, delay): The speed of a shot is part of how a turret feels. An attack notes its event first and wraps the block in `Hurt.lands`.
+- **Whatever moves an enemy is seen** (2026-12-24; knockback, pull, teleport): Never a jump.
+- **All sides are drawn** (2026-12-24; turn, heading, rotate, back): Whatever walks or aims is drawn in all headings from the start, and looked at from behind.
+- **Cards fly to their pile** (2026-12-25; discard, deck, shuffle): Small and fast. A new rule needs no code for it, as long as the card keeps its `uid`.
+- **Flourish without delay** (2026-12-28; coyote time, forgiving, drop): A late drop within 0.12 seconds still counts. Left out: a pull back before heavy shots and spells that gather first, since the hit would show late.
+- **Packs open like real ones** (2026-12-26; pack opening, rare, tear): A ten-pack is worth the time without wasting it. A Rare shakes shortly and then lies still, so it can be read. Skip is always there.
+- **Battery** (2026-12-31; heat, frame rate, redraw): At most 60 pictures a second, 30 on calm screens, none when nothing changes. An animation that runs without a touch calls `Frames.wake()`. Setting `z_index` or a shader value in every frame redraws everything.
+
+## Art
+
+- **Grim, not cute** (2026-12-15; tone, gore, look): No gore. The ground is quiet, detail belongs to the road, the pads and the enemies.
+- **The card leads** (2026-12-26; figure, painting, hero): The figure on the map follows the painted card. On the map big shapes and one strong colour carry the likeness.
+- **One strange idea per card** (2026-12-30; painting, stock fantasy, prompt): The story first, then a scene that shows it. The thing the card is named after is in the picture. Turned down as plain or cheesy: a lone knight, a rock golem, a crown held over gears.
+- **No people on cards** (2026-12-31; human, hand, animal): Only where the effect needs one, as with a status on people. Nothing hangs in the air as if somebody held it, every object is known at a glance, and machines have only parts with a job.
+- **Foil by rarity** (2026-12-23; shine, uncommon, rare, tilt): Soft metal for Uncommon, moving foil for Rare, a stronger finish for the biggest cards. The shine never covers the subject.
+- **No black outlines** (2026-12-15; outline, pixel, sprite): Settled for the pixel art of the web game, and the painted look keeps to it: edges come from light and colour.
+- **Cards of a kind belong together** (2026-12-15; card art, spell, element): The pictures of one type share a look, and two spells of one element still can't be mistaken for each other.
+- **Bosses grow more menacing** (2026-12-15; pawn, mini-boss, scale): From pawn to mini-boss to realm boss, in size, detail and light.
+- **The hall shows progress** (2026-12-24; menu, trophies, manuscripts): The menu is inside the castle, with manuscripts for research and a trophy for each kind of deed.
+
+## Balance
+
+- **Tune for the ordinary player** (2026-12-29; test deck, realistic, bot): A deck without a plan, what could really be earned by then, as many cards as the crystals allow. That siege ends after about 10 minutes. The strongest players are only measured.
+- **Rather too hard** (2026-12-29; difficulty, easy, endless): A siege that never ends is boring.
+- **Enemies outgrow everything** (2026-12-29; growth, linear, exponential): By health, not by numbers. A clever combination nobody foresaw may go on.
+- **Last measured** (2026-12-31; siege length, minutes): Ordinary player 10.8 minutes over 37 sieges: Vaelbrine 8, Vulkrave 15, Thornmarch 15, Coldharrow 8. Planned decks 18 to 37 minutes, and all of them fall. Measured before the bargains and with levels that gave more.
+- **What the bot can't tell** (2026-12-28; simulation, noise, trust): Fun, and cards a deck is built around. Check that the bot really played the card. Three sieges are too few: take 12 or more, and compare damage on a set board.
+- **Content by hours** (2026-12-25; how much, cards per hour): The rule in DESIGN.md is an estimate from computer players: about 3,000 Sparks an hour, and every card once takes about 95 packs.
