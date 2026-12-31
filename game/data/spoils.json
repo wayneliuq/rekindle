@@ -100,7 +100,7 @@
    "id": "locket",
    "name": "Ember Locket",
    "icon": "🔥",
-   "text": "When an enemy with Burn dies, the nearest enemy gets Burn 1."
+   "text": "When an enemy with Burn dies, the closest enemy gets Burn 1."
   },
   {
    "id": "cup",
@@ -211,7 +211,7 @@
    "name": "Fangs of the Pack",
    "icon": "🐺",
    "boss": "Sirocco's Pack",
-   "text": "Your hero deals 50% more damage while 3 or more enemies are near."
+   "text": "Your hero deals 50% more damage while 3 or more enemies are in range."
   },
   {
    "id": "sunmask",

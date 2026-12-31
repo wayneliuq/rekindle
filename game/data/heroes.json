@@ -8,7 +8,7 @@
   "deed": "Soak enemies",
   "kit": {
    "Moves": "Walks up the road to meet the enemies.",
-   "Attack": "Hits every enemy nearby with a sweep of the lantern: Soak 2.",
+   "Attack": "Hits every enemy in range with a sweep of the lantern: Soak 2.",
    "Trait": "Holds up to 3 enemies in place.",
    "Mana": "1 every 8s, for the spells Tallis brings along.",
    "Health": "Badly hurt, Tallis flies home as a light to rest. At 0% Tallis sits out for 20s."
@@ -22,7 +22,7 @@
    {
     "rank": 2,
     "name": "Moorings",
-    "text": "The turret nearest to Tallis fires 25% faster while Tallis stands close."
+    "text": "The closest turret in range of Tallis fires 25% faster."
    },
    {
     "rank": 3,
@@ -100,7 +100,7 @@
   "deed": "Stop enemies with the hedge",
   "kit": {
    "Moves": "Walks to your first turret and stays with the hedge. Sent elsewhere, Nye raises a new one there.",
-   "Attack": "Pricks every enemy nearby.",
+   "Attack": "Pricks every enemy in range.",
    "Trait": "The hedge stops enemies, gives them Thorns 1 and Grows every 20s Nye stays. A broken hedge comes back within 20s, small again.",
    "Mana": "1 every 6s, for the spells Nye brings along.",
    "Health": "Badly hurt, Nye flies home as a light to rest. At 0% Nye sits out for 20s."
@@ -114,12 +114,12 @@
    {
     "rank": 2,
     "name": "Windbreak",
-    "text": "Turrets near Nye take 30% less damage."
+    "text": "Turrets in range of Nye take 30% less damage."
    },
    {
     "rank": 3,
     "name": "Good Soil",
-    "text": "Every 60s Nye stays, turrets and Traps nearby gain Grows and 1 extra Growth."
+    "text": "Every 60s Nye stays, turrets and Traps in range gain Grows and 1 extra Growth."
    },
    {
     "rank": 4,
@@ -156,12 +156,12 @@
    {
     "rank": 1,
     "name": "Short Fuse",
-    "text": "Burst Traps near Garrow burst 30% more often."
+    "text": "Burst Traps in range of Garrow burst 30% more often."
    },
    {
     "rank": 2,
     "name": "Packed Powder",
-    "text": "A charge near a Trap also gives that Trap's statuses."
+    "text": "A charge with a Trap in range also gives that Trap's statuses."
    },
    {
     "rank": 3,
@@ -223,7 +223,7 @@
    {
     "rank": 5,
     "name": "The Ninth Bell",
-    "text": "Once per castle, when a boss comes near Vesper, your last 3 aimed spells land there again."
+    "text": "Once per castle, when a boss comes in range of Vesper, your last 3 aimed spells land there again."
    }
   ],
   "lines": {
@@ -354,7 +354,7 @@
    {
     "rank": 3,
     "name": "Good Foundations",
-    "text": "Traps and Monuments near Marl are 25% stronger."
+    "text": "Traps and Monuments in range of Marl are 25% stronger."
    },
    {
     "rank": 4,
@@ -523,7 +523,7 @@
   "deed": "Stand through rushes",
   "kit": {
    "Moves": "Keeps behind your first turret and drums.",
-   "Attack": "The drum hits every enemy nearby.",
+   "Attack": "The drum hits every enemy in range.",
    "Trait": "Each rush of enemies makes all turrets attack 5% faster, up to 30%. Enemies that come onto a clear road end the beat.",
    "Mana": "1 every 9s, for the spells Edda brings along.",
    "Health": "Badly hurt, Edda flies home as a light to rest. At 0% Edda sits out for 20s."
@@ -588,7 +588,7 @@
    {
     "rank": 3,
     "name": "Thick Ice",
-    "text": "Enemies near Halla stay frozen 2s longer."
+    "text": "Enemies in range of Halla stay frozen 2s longer."
    },
    {
     "rank": 4,

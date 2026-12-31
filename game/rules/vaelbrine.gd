@@ -5,12 +5,12 @@ class_name Vaelbrine
 const DOES := {
 	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Breathes a bank of fog. Turrets see enemies in the fog only from right beside them." } },
 	"Barnacus": { "swallow": { "wind": 2.5, "word": "Swallow",
-		"say": "Swallows the nearest turret. That turret shoots from inside and comes out when Barnacus is beaten." } },
+		"say": "Swallows the closest turret. That turret shoots from inside and comes out when Barnacus is beaten." } },
 	"Hullgrim": { "hook": { "wind": 2.0, "word": "Anchor",
 		"say": "Chains a turret, hauls himself there and smashes that turret. Any card you play on that turret snaps the chain." } },
 	"Skerrow's Brood": { "steal": { "wind": 2.0, "word": "Theft", "say": "Snatches a card from your hand. Beat the thief to get the card back." } },
 	"Drownmother": {
-		"tide": { "wind": 2.5, "word": "Tide", "say": "The sea floods the turrets near the shore. They stop shooting for 6s." },
+		"tide": { "wind": 2.5, "word": "Tide", "say": "The sea floods the turrets along the shore. They stop shooting for 6s." },
 		"call": { "wind": 2.5, "word": "The call", "act": "The drowned answer", "say": "The last 6 enemies you beat stand up again where they fell." },
 		"drown": { "wind": 3.0, "heavy": 0.15, "act": "She drags you down", "word": "Undertow",
 			"say": "Drags your strongest turret under. Stun, freeze or hit her hard to stop her." } } }

@@ -80,7 +80,7 @@
   "realm": 0,
   "name": "Barnacus",
   "tag": "the Bloated Tide",
-  "trait": "Very slow. Swallows your nearest turret every 10s, and the turret shoots from inside. All of them come out when he is beaten.",
+  "trait": "Very slow. Swallows your closest turret every 10s, and the turret shoots from inside. All of them come out when he is beaten.",
   "signs": ["Swallows turrets", "Very slow"],
   "boss": true,
   "lore": [
@@ -128,7 +128,7 @@
   "realm": 0,
   "name": "Drownmother",
   "tag": "Queen of the Undertow",
-  "trait": "Three acts that add up. The sea floods turrets near the shore every 10s. Below two thirds of her health she also calls beaten enemies back. Below one third she also drags your strongest turret under.",
+  "trait": "Three acts that add up. The sea floods turrets along the shore every 10s. Below two thirds of her health she also calls beaten enemies back. Below one third she also drags your strongest turret under.",
   "signs": ["Floods the shore", "Calls back the dead", "Drowns a turret"],
   "boss": true,
   "lore": [

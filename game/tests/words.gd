@@ -20,6 +20,7 @@ const GONE := ("\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neig
 var read := 0
 var _it := RegEx.create_from_string("(?i)\\b(it|itself|it['’]s)\\b")
 var _trap := RegEx.create_from_string("(?i)\\bface[- ]?down\\b|(?<!-)\\b(un)?arm(s|ed|ing)\\b")
+var _near := RegEx.create_from_string("(?i)\\bnear(by|er|est)?\\b")
 
 
 func go() -> void:
@@ -41,6 +42,7 @@ func say(text: String, where: String) -> void:
 	read += 1
 	ok("%s says \"it\": %s" % [where, text], _it.search(text) == null)
 	if " " in text: ok("%s: a Trap is \"active\" or \"inactive\": %s" % [where, text], _trap.search(text) == null)  # one word alone is a name in the code
+	if " " in text: ok("%s: say \"in range\", or \"closest\" for the one: %s" % [where, text], _near.search(text) == null)
 	ok("%s joins words with a dot: %s" % [where, text], not text.contains("·") or text == SiegeSave.BY)  # that one joined the names of fused cards in old saves
 
 

@@ -103,6 +103,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 ## Words and screens
 
+- **"In range", never "near" or "nearby"**, as in "no other turret in range". For a single one, "the closest turret". ✔ `words.gd: say`
 - Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.

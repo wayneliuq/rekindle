@@ -2,7 +2,7 @@
  {
   "word": "Aim",
   "collection": "vaelbrine",
-  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in reach. Let go to cast. When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
+  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in range. Let go to cast. When an aimed spell hits only a few enemies, the enemy closest to the centre takes the damage meant for the rest. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
   "forms": [
    "Aimed"
   ],
@@ -115,7 +115,7 @@
  {
   "word": "Burn",
   "collection": "vulkrave",
-  "meaning": "Takes damage/second, more for each stack. Each second an enemy keeps burning, Burn gets 50% stronger, up to 5×, and the nearest enemy that isn't burning catches fire too. Each Fire Affinity makes Burn 3% stronger.",
+  "meaning": "Takes damage/second, more for each stack. Each second an enemy keeps burning, Burn gets 50% stronger, up to 5×, and the closest enemy that isn't burning catches fire too. Each Fire Affinity makes Burn 3% stronger.",
   "forms": [
    "Burning",
    "Burns"

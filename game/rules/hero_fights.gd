@@ -212,7 +212,7 @@ static func vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void
 	var h: Dictionary = s.hero
 	Heroes.pressed(s, foes, dt)
 	if not h.get("ninth") and h.get("last") and Heroes.has(s, "vesper", 5):  # The Ninth Bell
-		if foes.any(func(e): return e.get("boss") and Lane.near(s, e, TOLL)):
+		if foes.any(func(e): return e.get("boss") and Lane.near(s, e, Heroes.reach(s, g))):
 			h.ninth = true
 			for it in h.last.duplicate(): _ring(s, it[2] if it.size() > 2 else { "name": it[0], "pow": it[1] }, 1.0, true)
 			s.fx.append({ "e": "say", "title": "The Ninth Bell", "text": "Your last 3 aimed spells land around Vesper" })

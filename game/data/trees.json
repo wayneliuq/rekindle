@@ -251,7 +251,7 @@
       "name": "Conflagration",
       "points": 3,
       "max": 1,
-      "text": "When an enemy with Burn dies, its Burn stacks move to the nearest enemy."
+      "text": "When an enemy with Burn dies, its Burn stacks move to the closest enemy."
      },
      {
       "name": "Glass Bastion",
