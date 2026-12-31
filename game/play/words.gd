@@ -11,12 +11,12 @@ const PERKS := {
 	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
 	"Earth": { "name": "Earth Surge", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 ## What spending water Affinity gives.
-const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 6 seconds" }
+const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 6s" }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.
 const SPOIL := {
-	"Borrowed": "One copy joins your deck until this castle falls, but is not added to your collection.",
+	"Borrowed": "One copy is added to your deck until this castle falls, but not to your collection.",
 	"Tempered": "Every copy of this card, also those on the map, is 1.5× stronger until this castle falls.",
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
 	"Imbued": "This card has powers of its own until this castle falls.",
@@ -34,7 +34,7 @@ const STACKS := (" Stacks from different cards add up, but one card can't go pas
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
-static var _lasts := RegEx.create_from_string("Lasts \\d+s\\. ?")
+static var _lasts := RegEx.create_from_string("This spell lasts \\d+s\\. ?")
 
 
 static func boot() -> void:
@@ -56,8 +56,13 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
-	return _fill(s, name, Evo.kept(name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name))), 1.0, pad) + (" Evolved: " + form if form else "") + (
-		" Bargain: " + J.nn(J.g(Cards.CARD.get(name), "deal"), "") if Evo.is_deal(name) else "")
+	return _fill(s, name, Evo.kept(name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name))), 1.0, pad) + (" Evolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form) if form else "") + (
+		" Bargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), "")) if Evo.is_deal(name) else "")
+
+
+## What a form or a bargain says, with its numbers in this siege.
+static func told(s: Dictionary, name: String, text: String) -> String:
+	return _fill(s, name, Evo.told(text, name, rank_of(s, name)), 1.0, -1.0)
 
 
 ## The line for rank 2 or 3.
@@ -81,7 +86,7 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 	for m in _number.search_all(text):
 		var n := float(m.get_string(1).replace(",", ""))
 		var v: float
-		if trap: v = Show.trap_damage(s, name, pad)
+		if trap: v = Show.trap_damage(s, name, pad, text.substr(m.get_end()).begins_with(" damage/second"))
 		elif n == Num.N.fountainDmg and fx.get("fountain"): v = n * Hurt.all_x(s)
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))

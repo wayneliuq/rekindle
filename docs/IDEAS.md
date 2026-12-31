@@ -27,6 +27,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Fortress powers** (outlined; castle, active, bell, oil): Abilities the player sets off: a bell that stuns, boiling oil before the gate, a rally for the turrets, a flare that soaks. One slot first, later three.
 - **The Armoury** (outlined; sigil, veteran, craft, rank): One screen for lasting changes to a card: a slot after rank 3, stars for being used, Shards made into a card of one's choice.
 - **Ancestors** (outlined; reincarnate, mutation, slot): Past lives go into slots to choose between, in place of mutations that all add up. Needs a new story, since the player is one person.
+- **Auto play that learns** (idea; auto play, combo, bot): It finds out which cards go together.
 - **Stewards** (outlined; auto play, chores, idle): Orders for Auto play, chores such as research and packs, a marshal who fights on while the player is away.
 - **Omen birds** (idea; raven, spoil, tap): A raven crosses the map, and a tap on it gives a spoil. The deed Birdwatcher is hidden until then.
 - **A trophy for Fusion** (idea; hall, deed): The hall has one for every other kind of deed.
@@ -45,6 +46,11 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **More packs** (planned; pack, collection): Beyond the one for each realm.
 - **Growing spells** (idea; spell, scale): Stronger the more were cast.
 - **Returning spells** (idea; spell, hand, recursion): Go back to the hand.
+- **Lore** (idea; keyword, spell, affinity): Spells make Affinity build faster.
+- **Echo** (idea; keyword, copy, spell): Playing a card puts a free copy of it into the hand.
+- **Two Affinities at once** (idea; affinity, hold, dual): A card or skill that keeps the first when the second begins.
+- **Cards that search** (idea; searcher, draw, find): Take a card of a named kind from the deck.
+- **Creatures as cards** (idea; unit, summon, walk): Units that walk up the road and fight.
 - **Prices other than mana** (idea; cost, affinity, lives): Affinity, lives, turrets.
 - **The cards that were cut** (idea; removed, old cards, reuse): Rules and art of the 98 cards taken out are in git, for later packs.
 
@@ -52,6 +58,11 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 
 Thirteen are planned and four are built. Each brings one idea about how to play, its own pack, a free hero and five bosses.
 
+- **Reactions between all elements** (idea; reaction, combo, steam): Today only some pairs react.
+- **Light and darkness** (idea; element, realm).
+- **Warded enemies** (idea; enemy, spell, trait): Turrets deal half damage until a spell has hit them.
+- **Swarms** (idea; enemy, many, small): A kind of enemy that comes in dozens.
+- **The last realm** (idea; realm 13, map, castle): On the map the enemies pour out of the castle there.
 - **Bone** (idea; realm, dead, summon): Raise the dead to fight for you.
 - **Rot** (idea; realm, lives, price): Pay with the castle's health.
 - **Wind** (idea; realm, move, place): Move turrets and enemies about.

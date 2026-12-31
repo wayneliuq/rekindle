@@ -64,7 +64,7 @@ func go() -> void:
 	var s := ahead()
 	for n in Cards.CARDS: if Imbue.good(s, n.name) and Imbue.kind(s, n.name) == "fort":
 		ok("no imbued %s says two times how long" % n.name,
-			not "Lasts" in Words.now_text(s, n.name, -1.0, { "name": n.name, "fpow": 1.0, "imb": { "p": [], "n": 1.0 } }))
+			not "This spell lasts" in Words.now_text(s, n.name, -1.0, { "name": n.name, "fpow": 1.0, "imb": { "p": [], "n": 1.0 } }))
 
 
 # ---------------- what is offered ----------------

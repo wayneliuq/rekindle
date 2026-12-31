@@ -10,85 +10,85 @@
    "id": "coin",
    "name": "Salt-Crusted Coin",
    "icon": "🪙",
-   "text": "Discarding a card gives +1 more ◆."
+   "text": "Each card you discard gives +2 ◆ instead of +1 ◆."
   },
   {
    "id": "bellrope",
    "name": "Old Bell Rope",
    "icon": "🔔",
-   "text": "Every 60s, draw 1 more card."
+   "text": "Every 60s: Draw 1."
   },
   {
    "id": "spyglass",
    "name": "Captain's Spyglass",
    "icon": "🔭",
-   "text": "Your turrets get +1 range."
+   "text": "All your turrets have +1 range."
   },
   {
    "id": "plumb",
    "name": "Mason's Plumb",
    "icon": "📐",
-   "text": "Traps and Monuments are 15% stronger."
+   "text": "All your Traps and Monuments are 15% stronger."
   },
   {
    "id": "feather",
    "name": "Gull Feather",
    "icon": "🪶",
-   "text": "Swift enemies take +30% damage."
+   "text": "Swift enemies take 30% more damage."
   },
   {
    "id": "barnacle",
    "name": "Barnacle Plate",
    "icon": "🛡",
-   "text": "Your turrets get +30% health."
+   "text": "All your turrets have 30% more health."
   },
   {
    "id": "lamp",
    "name": "Keeper's Lamp",
    "icon": "🕯",
-   "text": "Your hero's attacks give 1 more Soak."
+   "text": "Your hero's attacks inflict 1 more stack of Soak."
   },
   {
    "id": "quivers",
    "name": "Twin Quivers",
    "icon": "🏹",
-   "text": "Turrets that hit one enemy fire an extra shot every 4th volley."
+   "text": "Turrets that hit one enemy per shot hit that enemy twice with every 4th shot."
   },
   {
    "id": "conch",
    "name": "Echoing Conch",
    "icon": "🐚",
-   "text": "Your first spell every 20s is cast again at half power."
+   "text": "The first spell you cast every 20s is cast again at half strength."
   },
   {
    "id": "signet",
    "name": "Apprentice's Signet",
    "icon": "💍",
-   "text": "Levelling up a turret gives back 1 ◆."
+   "text": "Each time you level up a turret: +1 ◆."
   },
   {
    "id": "stormglass",
    "name": "Stormglass",
    "icon": "⚗",
-   "text": "Every 10 Affinity, you also draw 1 card."
+   "text": "Each time you gain 10 Affinity: Draw 1."
   },
   {
    "id": "chain",
    "name": "Undertow Chain",
    "icon": "⛓",
-   "text": "Drag also deals damage/second, more with each stack."
+   "text": "Enemies take 10 damage/second for each Drag stack."
   },
   {
    "id": "drum",
    "name": "War Drum",
    "icon": "🥁",
-   "text": "Each rush of enemies gives +1 ◆."
+   "text": "Each time a new group of enemies arrives: +1 ◆."
   },
   {
    "id": "pin",
    "name": "Cartographer's Pin",
    "icon": "📍",
-   "text": "Open one more pad this siege."
+   "text": "You can open 1 more pad this siege."
   },
   {
    "id": "dice",
@@ -100,54 +100,54 @@
    "id": "locket",
    "name": "Ember Locket",
    "icon": "🔥",
-   "text": "When an enemy with Burn dies, the closest enemy gets Burn 1."
+   "text": "When a Burning enemy dies, the closest enemy gets Burn 1."
   },
   {
    "id": "cup",
    "name": "Wellspring Cup",
    "icon": "🏆",
-   "text": "+1 flask slot."
+   "text": "You can carry 3 flasks instead of 2."
   },
   {
    "id": "thorns",
    "name": "Crown of Thorns",
    "icon": "👑",
-   "text": "You deal 1.5× damage.",
-   "down": "Enemies that get through cost 1.5× the lives."
+   "text": "All your damage is 50% higher.",
+   "down": "Enemies that get through cost you 50% more lives."
   },
   {
    "id": "glassheart",
    "name": "Glass Heart",
    "icon": "💎",
-   "text": "Spells deal double damage.",
-   "down": "Turrets deal 25% less damage."
+   "text": "Your spells deal double damage.",
+   "down": "Your turrets deal 25% less damage."
   },
   {
    "id": "tooth",
    "name": "Leviathan Tooth",
    "icon": "🦷",
-   "text": "Your most expensive turret fires twice as fast.",
+   "text": "Your turret with the highest cost fires twice as fast.",
    "down": "Your other turrets deal 20% less damage."
   },
   {
    "id": "hungry",
    "name": "The Hungry Tide",
    "icon": "🌊",
-   "text": "+1 max ◆.",
-   "down": "You draw a card every 20s, not every 10s."
+   "text": "+1 to your maximum ◆.",
+   "down": "You draw a card every 20s instead of every 10s."
   },
   {
    "id": "oathstone",
    "name": "Oathstone",
    "icon": "🗿",
-   "text": "Traps and Monuments are 40% stronger.",
+   "text": "All your Traps and Monuments are 40% stronger.",
    "down": "Traps and Monuments cost 1 more."
   },
   {
    "id": "sunken",
    "name": "Sunken Crown",
    "icon": "♛",
-   "text": "Every 3 minutes, every card in your hand costs 0.",
+   "text": "Every 3m, every card in your hand costs 0.",
    "down": "The first card you play every 20s costs 1 more."
   },
   {
@@ -155,49 +155,49 @@
    "name": "Skerrow's Fin",
    "icon": "🌫️",
    "boss": "Skerrow",
-   "text": "Every 20s, the enemy in front gets lost and walks back for 2s."
+   "text": "Every 20s, the enemy closest to your gate walks backwards for 2s. Bosses are immune."
   },
   {
    "id": "maw",
    "name": "Maw of Barnacus",
    "icon": "🦪",
    "boss": "Barnacus",
-   "text": "Every 30s, your gate swallows one enemy that would cost you lives. Bosses are too big for this."
+   "text": "Every 30s, one enemy that gets through costs you no lives. Bosses still cost lives."
   },
   {
    "id": "fluke",
    "name": "Hullgrim's Anchor",
    "icon": "⚓",
    "boss": "Hullgrim",
-   "text": "Every 20s, the strongest enemy is chained in place for 3s."
+   "text": "Every 20s, the enemy with the most health gets Stun 3s."
   },
   {
    "id": "jaws",
    "name": "Thieves' Jaws",
    "icon": "🦷",
    "boss": "Skerrow's Brood",
-   "text": "Every 20th enemy you beat draws a card."
+   "text": "Every 20 enemies you kill: Draw 1."
   },
   {
    "id": "wreckcrown",
    "name": "Crown of Shipwrecks",
    "icon": "👑",
    "boss": "Drownmother",
-   "text": "At every surge, the sea drags all enemies a little way back."
+   "text": "Each time a surge of enemies arrives, all enemies on the road are pulled back 6% of the path."
   },
   {
    "id": "sandpaws",
    "name": "Sirocco's Paws",
    "icon": "🐾",
    "boss": "Sirocco",
-   "text": "A turret you build shoots twice as fast for its first 8s."
+   "text": "Each turret you build shoots twice as fast for the first 8s."
   },
   {
    "id": "shardtooth",
    "name": "Shardmaw's Tooth",
    "icon": "💎",
    "boss": "Shardmaw",
-   "text": "An enemy you beat bursts into glass. The enemies around take 10% of that enemy's health as damage."
+   "text": "When an enemy dies, the enemies around take damage equal to 10% of the health of the dead enemy."
   },
   {
    "id": "mirrorplate",
@@ -211,84 +211,84 @@
    "name": "Fangs of the Pack",
    "icon": "🐺",
    "boss": "Sirocco's Pack",
-   "text": "Your hero deals 40% more damage while 2 or more enemies are in range."
+   "text": "Your hero deals 40% more damage while 2 or more enemies are in the hero's range."
   },
   {
    "id": "sunmask",
    "name": "Mask of Solmara",
    "icon": "🎭",
    "boss": "Solmara",
-   "text": "Your strongest turret deals 50% more damage."
+   "text": "Your turret with the most damage/second deals 50% more damage."
   },
   {
    "id": "oxyoke",
    "name": "The Broken Yoke",
    "icon": "🐂",
    "boss": "The Yoke",
-   "text": "Turrets with another turret beside them deal 15% more damage."
+   "text": "Turrets on a pad beside another turret deal 15% more damage."
   },
   {
    "id": "crowcoat",
    "name": "The Tattered Coat",
    "icon": "🐦",
    "boss": "The Tattered Man",
-   "text": "Every 4th card you play, a crow brings back a card from your discard pile."
+   "text": "Every 4th card you play returns a random card from your discard pile to your hand."
   },
   {
    "id": "ploughblade",
    "name": "Coulter's Blade",
    "icon": "🔪",
    "boss": "Coulter the Ploughman",
-   "text": "Your Traps are ready again twice as fast."
+   "text": "Your Burst Traps Burst twice as fast."
   },
   {
    "id": "gleansack",
    "name": "The Gleaners' Sack",
    "icon": "👝",
    "boss": "The Gleaners",
-   "text": "+2 max mana."
+   "text": "+2 to your maximum ◆."
   },
   {
    "id": "billhook",
    "name": "The Hayward's Billhook",
    "icon": "🌿",
    "boss": "The Hayward",
-   "text": "Every 40s, a hedge of your own grows across the road and holds enemies."
+   "text": "Every 40s, a hedge grows across the road and blocks enemies until the hedge breaks."
   },
   {
    "id": "cagekey",
    "name": "Key to The Cage",
    "icon": "🗝️",
    "boss": "The Cage",
-   "text": "Once a minute, a knocked-out hero is back at once."
+   "text": "Once every 60s, your hero comes back at once with full health after being knocked out."
   },
   {
    "id": "driftheart",
    "name": "Heart of The Drift",
    "icon": "❄️",
    "boss": "The Drift",
-   "text": "Every 30s, snow holds all enemies for 2s."
+   "text": "Every 30s, all enemies freeze for 2s."
   },
   {
    "id": "augerbit",
    "name": "Auger's Bit",
    "icon": "🔩",
    "boss": "Auger",
-   "text": "Your turrets shoot through Armour."
+   "text": "Armoured enemies no longer stop your Pierce shots."
   },
   {
    "id": "shiftrope",
    "name": "The Long Rope",
    "icon": "🪢",
    "boss": "The Day Shift",
-   "text": "Once a minute, a turret that is destroyed is pulled back up."
+   "text": "Once every 60s, a turret that would be destroyed stays at full health instead."
   },
   {
    "id": "reevebell",
    "name": "The Pitreeve's Bell",
    "icon": "🔔",
    "boss": "The Pitreeve",
-   "text": "Every 30s, you draw one more card."
+   "text": "Every 30s, you draw 1 extra card."
   }
  ],
  "flasks": [
@@ -296,7 +296,7 @@
    "id": "tide",
    "name": "Tide Draught",
    "icon": "💧",
-   "text": "Fill your mana to the max."
+   "text": "Fill your ◆ to your maximum."
   },
   {
    "id": "ink",
@@ -308,7 +308,7 @@
    "id": "mortar",
    "name": "Mortar Jar",
    "icon": "🏺",
-   "text": "+6 lives. Your turrets heal 30%."
+   "text": "+6 lives. Your turrets heal 30% of their health."
   },
   {
    "id": "storm",

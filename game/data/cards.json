@@ -11,8 +11,8 @@
   "text": "Every 4s, enemies in range get Drag 2. Turrets and Traps in range deal +25% damage to Dragged enemies.",
   "lore": "It rang the fishing fleet home for two hundred years. In 982 the fleet finally answered.",
   "ranks": [
-   "Every 3s. Turrets and Traps in range deal +35% damage.",
-   "The bell also inflicts Soak 1. Every turret deals +35% damage to Dragged enemies."
+   "The bell rings every 3s instead of every 4s. The damage bonus is +35% instead of +25%.",
+   "Enemies in range also get Soak 1. Every turret on the map gets the damage bonus, not only those in range."
   ]
  },
  {
@@ -24,11 +24,11 @@
   "rarity": "Common",
   "starter": true,
   "stats": "16 dmg × 1.5/s = 24 DPS",
-  "text": "Shots Splash and inflict Soak 1. Every 5th shot is a big wave: 70% bigger Splash and Drag 2.",
+  "text": "Shots Splash and inflict Soak 1. Every 5th shot has a 70% bigger Splash and inflicts Drag 2.",
   "lore": "Pulled off a harbour tug whose crew never came back for it. Nobody has asked where they went.",
   "ranks": [
-   "+50% damage.",
-   "Every 3rd shot is a big wave."
+   "This turret deals 50% more damage.",
+   "Every 3rd shot has a 70% bigger Splash and inflicts Drag 2, instead of every 5th."
   ]
  },
  {
@@ -43,8 +43,8 @@
   "text": "Every 20s, the most expensive card in your hand costs 1 less.",
   "lore": "Because of the complex mathematics needed, former professors run this tower from the inside.",
   "ranks": [
-   "2.5× health. +53% damage.",
-   "The 2 most expensive cards in your hand cost 1 less."
+   "This turret has 2.5× health and deals 53% more damage.",
+   "The 2 most expensive cards in your hand cost 1 less, instead of only the most expensive one."
   ]
  },
  {
@@ -55,11 +55,11 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "15 DPS + 2 per water affinity",
-  "text": "+{2} damage/second for each Affinity. Keeps its highest bonus for the whole siege.",
+  "text": "+{2} damage/second for each Affinity. This turret keeps its highest bonus for the whole siege, even if your Affinity drops.",
   "lore": "Built on the hull of an Alliance supply ship that never reached Mirac. The coral got there first.",
   "ranks": [
-   "3× health. +{3} damage/second for each Affinity.",
-   "+2 range."
+   "This turret has 3× health. The bonus is +{3} damage/second for each Affinity instead of +{2}.",
+   "Range 4 instead of 2."
   ]
  },
  {
@@ -71,11 +71,11 @@
   "rarity": "Rare",
   "epic": true,
   "stats": "24 dmg × 0.5/s = 12 DPS",
-  "text": "Shots Pierce all and inflict Soak 1. When played: one shot hits every enemy, and a copy that costs 1 more is added to your deck. This siege only.",
+  "text": "Shots Pierce all and inflict Soak 1. When played: one shot hits every enemy, and a copy of this card that costs 1 more is added to your deck for this siege.",
   "lore": "Pleomane's first apprentice built it to hunt kindled whales for their oil. The whales are gone; the apprentice's work is not.",
   "ranks": [
-   "Range 8. Shots also inflict Drag 2.",
-   "Costs 2."
+   "Range 8 instead of 6. Shots also inflict Drag 2.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -87,11 +87,11 @@
   "rarity": "Rare",
   "epic": true,
   "stats": "10 DPS per water affinity",
-  "text": "+{10} damage/second for each Affinity, and for at least 10. Each Water Surge: every enemy takes {20} damage for each Affinity. When played: a Water Surge.",
+  "text": "+{10} damage/second for each Affinity. Below 10 Affinity, this turret counts 10. Each Water Surge: every enemy takes {20} damage for each Affinity. When played: a Water Surge.",
   "lore": "A wedding gift from the Kings of Mirac to Vaelbrine in 931. The water still tastes faintly of copper.",
   "ranks": [
-   "+{14} damage/second for each Affinity.",
-   "Each Water Surge: every enemy is also pulled back 15% of the path."
+   "+{14} damage/second for each Affinity instead of +{10}.",
+   "Each Water Surge also pulls every enemy back 15% of the path."
   ]
  },
  {
@@ -105,7 +105,7 @@
   "text": "Aim. Every enemy in range takes {200} damage and gets Soak 1. If this is your third card in 10s: +1 ◆.",
   "lore": "The sea was never on anyone's side. For one wave, it is on yours.",
   "ranks": [
-   "+29% range.",
+   "This spell has 29% more range.",
    "If the spell hits 5 or more enemies: Draw 1."
   ]
  },
@@ -120,8 +120,8 @@
   "text": "Aim. Every enemy in range takes {80} damage and is pulled back 15% of the path.",
   "lore": "Mothers on the Sunken Coast once warned their children off the rip. Now they point at it.",
   "ranks": [
-   "+35% range.",
-   "Also inflicts Soak 1."
+   "This spell has 35% more range.",
+   "Enemies hit also get Soak 1."
   ]
  },
  {
@@ -132,11 +132,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Every enemy gets Soak 1. Your next card costs 1 less for every 5 enemies hit, up to 2 less.",
+  "text": "Every enemy gets Soak 1. Your next card costs 1 less for every 5 enemies this spell hits, up to 2 less.",
   "lore": "Saltmarrow paints over its old flood marks every spring. This year the painter needed a longer ladder.",
   "ranks": [
-   "Soak 2.",
-   "Up to 3 less."
+   "Every enemy gets Soak 2 instead of Soak 1.",
+   "Your next card costs up to 3 less instead of up to 2 less."
   ]
  },
  {
@@ -147,11 +147,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Aim. Every enemy in range takes {60} damage. Soaked enemies take triple.",
+  "text": "Aim. Every enemy in range takes {60} damage. Soaked enemies take 3× damage.",
   "lore": "The drowned remember swimming. They don't remember how.",
   "ranks": [
-   "+50% damage.",
-   "Soaked enemies take 4× damage."
+   "This spell deals 50% more damage.",
+   "Soaked enemies take 4× damage instead of 3×."
   ]
  },
  {
@@ -162,11 +162,11 @@
   "cost": 3,
   "rarity": "Common",
   "starter": true,
-  "text": "Aim. Every enemy in range takes {50} damage, plus {70} for each Drag stack.",
+  "text": "Aim. Every enemy in range takes {50} damage, plus {70} damage for each Drag stack on that enemy.",
   "lore": "Most of them have drowned before. It still seems to surprise them.",
   "ranks": [
-   "+36% damage for each Drag stack.",
-   "Enemies are also pulled back 15% of the path."
+   "The damage for each Drag stack is 36% higher.",
+   "Enemies hit are also pulled back 15% of the path."
   ]
  },
  {
@@ -176,11 +176,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Draw 2. Each Water card you draw costs 1 less.",
+  "text": "Draw 2. Each Water card you draw this way costs 1 less.",
   "lore": "Children sent to comb the pools after a wave bring back coins, buttons, and once a wedding ring with a name inside.",
   "ranks": [
-   "Draw 3.",
-   "Costs 1."
+   "Draw 3 instead of 2.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -190,11 +190,11 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "text": "Aim. Every enemy in range takes {25} damage for each Affinity. Spends all your Affinity.",
+  "text": "Aim. Every enemy in range takes {25} damage for each Affinity. This spell spends all your Affinity.",
   "lore": "Admiral Coyle's last beacon from Mirac, in 981, said only: 'Give them to the sea.' The sea took his fleet first.",
   "ranks": [
-   "+40% damage.",
-   "You keep 5 Affinity."
+   "This spell deals 40% more damage.",
+   "You keep 5 of your Affinity."
   ]
  },
  {
@@ -205,10 +205,10 @@
   "cost": "X",
   "rarity": "Rare",
   "epic": true,
-  "text": "Spends all your ◆. Every enemy takes {25} damage/second and gets Soak 1. Lasts 5s for each ◆ spent.",
+  "text": "This spell spends all your ◆. Every enemy takes {25} damage/second and gets Soak 1. The rain lasts 5s for each ◆ spent.",
   "lore": "Pleomane learned to call storm clouds for their lightning. His last apprentice learned to keep the rain.",
   "ranks": [
-   "Lasts 6s for each ◆ spent.",
+   "The rain lasts 6s for each ◆ spent instead of 5s.",
    "When played: a Water Surge."
   ]
  },
@@ -223,8 +223,8 @@
   "text": "Hits inflict Soak 1. A hit on a Soaked enemy also hits the closest other Soaked enemy for half damage.",
   "lore": "Ground from bottle glass by a lens-maker who went blind doing it. He says he sees fine now.",
   "ranks": [
-   "Soak 2.",
-   "For full damage."
+   "Hits inflict Soak 2 instead of Soak 1.",
+   "The other Soaked enemy takes full damage instead of half damage."
   ]
  },
  {
@@ -234,11 +234,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Pierce 5. Turns Splash into a line. The first enemy hit is pulled back 15% of the path.",
+  "text": "Shots Pierce 5. Splash becomes a line. The first enemy each shot hits is pulled back 15% of the path.",
   "lore": "Whalers' gear from before the Long Siege, when the worst thing in the water was a whale.",
   "ranks": [
-   "Pierce 8.",
-   "The first 2 enemies hit are pulled back 15% of the path."
+   "Shots Pierce 8 instead of 5.",
+   "The first 2 enemies each shot hits are pulled back, instead of only the first."
   ]
  },
  {
@@ -252,7 +252,7 @@
   "text": "Zone: enemies in range get Drag 3 and Soak 3, and take {21} damage/second. Swift enemies get double Drag.",
   "lore": "Saltmarrow's children used to swim in it. Nobody swims in it now.",
   "ranks": [
-   "+30% range.",
+   "This Trap has 30% more range.",
    "Every 20s, the first enemy in range is pulled back 15% of the path."
   ]
  },
@@ -264,11 +264,11 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Burst: every 4s, every enemy in range takes {625} damage and is pulled back 15% of the path. With 6 or more enemies in range, deals double damage. When played: your next turret costs 1 less.",
+  "text": "Burst: every 4s, every enemy in range takes {625} damage and is pulled back 15% of the path. With 6 or more enemies in range, the Burst deals double damage. When played: your next turret costs 1 less.",
   "lore": "Built to save the low town from storms. In 983 the low town was given up to save the gate.",
   "ranks": [
-   "+50% damage.",
-   "Your next turret costs 2 less."
+   "This Trap deals 50% more damage.",
+   "Your next turret costs 2 less instead of 1 less."
   ]
  },
  {
@@ -278,11 +278,11 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Each Surge: +2 ◆ (+1 ◆ for each extra level).",
+  "text": "Each Surge: +2 ◆, and 1 ◆ more for each extra level of this Monument.",
   "lore": "Every hold kept rain for a dry year. After 981 they kept it for a long one.",
   "ranks": [
-   "+3 ◆.",
-   "Also Draw 1."
+   "Each Surge gives +3 ◆ instead of +2 ◆.",
+   "Each Surge also draws 1 card."
   ]
  },
  {
@@ -293,11 +293,11 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. When played and every 20s, you get a Shield of 1 life for each Affinity, and at least 4.",
+  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. When played and every 20s, you get a Shield of 1 life for each Affinity, and at least 4 lives.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
-   "Shield is 30% for each Affinity.",
-   "Costs 4."
+   "The Shield is at least 6 lives instead of 4.",
+   "This card costs 4 instead of 5."
   ]
  },
  {
@@ -309,11 +309,11 @@
   "rarity": "Common",
   "starter": true,
   "stats": "11 dmg × 4/s = 44 DPS",
-  "text": "Fires 4 arrows/second. Fires 25% faster for each other Archer Loft on the map.",
+  "text": "This turret fires 4 arrows/second, and 25% faster for each other Archer Loft on the map.",
   "lore": "The militia drills on the cliffs every dawn. Attendance has never been better.",
   "ranks": [
-   "Range 5. +18% damage.",
-   "40% faster for each other Archer Loft."
+   "Range 5 instead of 4. This turret deals 18% more damage.",
+   "This turret fires 40% faster for each other Archer Loft, instead of 25%."
   ]
  },
  {
@@ -328,8 +328,8 @@
   "text": "Shots have a 70% bigger Splash. Every 20s, one shot deals 5× damage and inflicts Stun 1s.",
   "lore": "Built for the Alliance's march on Mirac and left behind as too slow. It has had three years to catch up.",
   "ranks": [
-   "Range 8. +25% damage.",
-   "Costs 3."
+   "Range 8 instead of 6. This turret deals 25% more damage.",
+   "This card costs 3 instead of 4."
   ]
  },
  {
@@ -343,8 +343,8 @@
   "text": "Aim. For 10s, every enemy in range takes {30} damage/second.",
   "lore": "Every household owes the walls twelve arrows a week. Saltmarrow's fletchers have not slept since 983.",
   "ranks": [
-   "+27% damage.",
-   "Lasts 14s."
+   "This spell deals 27% more damage.",
+   "The arrows fall for 14s instead of 10s."
   ]
  },
  {
@@ -355,11 +355,11 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "+3 lives. Your turrets heal 15%. Lives past your full number become Shield.",
+  "text": "+3 lives. Your turrets heal 15% of their health. Lives above your maximum become Shield.",
   "lore": "Mortar, stone and a lot of shouting. The shouting is the only part not rationed.",
   "ranks": [
-   "+5 lives. Turrets heal 25%.",
-   "Your hero comes back at full health."
+   "+5 lives instead of +3. Your turrets heal 25% of their health instead of 15%.",
+   "Your hero also comes back at full health."
   ]
  },
  {
@@ -372,8 +372,8 @@
   "text": "Draw 2.",
   "lore": "Most of it is useful. The rest is about gulls, and lately the gulls are worth hearing about.",
   "ranks": [
-   "Draw 3.",
-   "The first card you draw costs 1 less."
+   "Draw 3 instead of 2.",
+   "The first card you draw this way costs 1 less."
   ]
  },
  {
@@ -383,11 +383,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Put 2 copies of the most expensive card in your hand on top of your deck. The copies cost 1 less this siege.",
+  "text": "Put 2 copies of the most expensive card in your hand on top of your deck. These copies cost 1 less this siege.",
   "lore": "He kept the Alliance's books in the war, and a second set for himself. Both have come in useful.",
   "ranks": [
-   "3 copies.",
-   "Costs 1."
+   "3 copies instead of 2.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -400,8 +400,8 @@
   "text": "All turrets fire twice as fast for 15s.",
   "lore": "Blown at Hollin Ford, they say. The man who sold it swore it never sounded right afterwards.",
   "ranks": [
-   "Lasts 20s.",
-   "2.5× as fast."
+   "All turrets fire faster for 20s instead of 15s.",
+   "All turrets fire 2.5× as fast instead of twice as fast."
   ]
  },
  {
@@ -415,8 +415,8 @@
   "text": "Every 5th hit deals 5× damage. Fits turrets and Burst Traps.",
   "lore": "A notch, a bead and a steady hand. The steady hand is the hardest part to find.",
   "ranks": [
-   "Every 4th hit.",
-   "Those hits deal 6× damage."
+   "Every 4th hit deals 5× damage, instead of every 5th.",
+   "Every 4th hit deals 6× damage instead of 5×."
   ]
  },
  {
@@ -427,11 +427,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. Every 20s you get a Shield of 1 life. What is left adds up, to 10 lives at most.",
+  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. Every 20s you get a Shield of 1 life. New Shield adds to the Shield you still have, up to 10 lives.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
-   "A Shield of 2 lives.",
-   "+1 life every 20s. Your turrets heal 1%/second."
+   "Every 20s you get a Shield of 2 lives instead of 1.",
+   "Every 20s you also get +1 life. Your turrets heal 1% of their health/second."
   ]
  },
  {
@@ -441,11 +441,11 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Burst: every 4s, every enemy in range takes {1,375} damage. Each kill adds 1% damage. No limit.",
+  "text": "Burst: every 4s, every enemy in range takes {1,375} damage. Each kill adds 1% to this Trap's damage, with no limit.",
   "lore": "Covered with sailcloth from the fleet that came home. Nobody wanted those sails back up.",
   "ranks": [
-   "+50% damage.",
-   "Each kill adds 2% damage."
+   "This Trap deals 50% more damage.",
+   "Each kill adds 2% to this Trap's damage instead of 1%."
   ]
  },
  {
@@ -459,8 +459,8 @@
   "text": "Turrets and Traps in range deal +200% damage. Enemies in range lose Swift and can't Burrow.",
   "lore": "One link in the beacon chain, the only road left between holds. If it goes dark, the next hold assumes the worst.",
   "ranks": [
-   "Turrets and Traps in range deal +300% damage.",
-   "Range 5."
+   "Turrets and Traps in range deal +300% damage instead of +200%.",
+   "Range 5 instead of 4."
   ]
  },
  {
@@ -470,11 +470,11 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Every 15s, your next card costs 1 less. For each extra level, one more discount can wait.",
+  "text": "Every 15s, your next card costs 1 less. This Monument saves up 1 such discount, and 1 more for each extra level.",
   "lore": "Dug by Pleomane's apprentices in the trade years to drive kindled pumps. It still hums when you stand on the lid.",
   "ranks": [
-   "Every 12s.",
-   "Every 10s."
+   "Your next card costs 1 less every 12s instead of every 15s.",
+   "Your next card costs 1 less every 10s instead of every 12s."
   ]
  },
  {
@@ -484,11 +484,11 @@
   "type": "Monument",
   "cost": 4,
   "rarity": "Rare",
-  "text": "All turrets deal +30% damage for each different turret you have.",
+  "text": "All turrets deal +30% damage for each different turret you have on the map.",
   "lore": "The King of Mirac's own colours, carried out of the beacon line in 977 by a refugee who would never say how she got them.",
   "ranks": [
-   "+45% damage for each different turret.",
-   "Each different equip counts too."
+   "+45% damage for each different turret instead of +30%.",
+   "Each different equip on the map counts too."
   ]
  },
  {
@@ -498,11 +498,11 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Burst: every 4s, the enemy in range with the most health takes {3,250} damage. Elites and bosses take double.",
+  "text": "Burst: every 4s, the enemy in range with the most health takes {3,250} damage. Elites and bosses take double damage.",
   "lore": "Dug for the larger things that came ashore after 982. The first one cost the whole whaling crew.",
   "ranks": [
-   "+50% damage.",
-   "Bosses take 4× damage."
+   "This Trap deals 50% more damage.",
+   "Bosses take 4× damage instead of double damage."
   ]
  },
  {
@@ -513,11 +513,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "5 dmg × 3/s = 15 DPS",
-  "text": "Shots inflict Burn 1. When a Burning enemy dies in range, its Burn spreads to 2 enemies around.",
+  "text": "Shots inflict Burn 1. When a Burning enemy dies in range, its Burn spreads to the 2 closest enemies.",
   "lore": "Every gate in Vulkrave keeps a brazier lit in case the forest grows back. It won't. Something else might.",
   "ranks": [
-   "+56% damage.",
-   "Spreads to 4 enemies."
+   "This turret deals 56% more damage.",
+   "The Burn spreads to the 4 closest enemies instead of 2."
   ]
  },
  {
@@ -528,11 +528,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "40 dmg × 0.8/s = 32 DPS",
-  "text": "Shots Splash and inflict Burn 1. An enemy killed by a shot explodes and deals the shot's damage to the enemies around.",
+  "text": "Shots Splash and inflict Burn 1. An enemy killed by a shot explodes and deals the damage of that shot to the enemies around.",
   "lore": "Lobs the forge's slag over the walls. The smiths say it is the first time slag has paid its way.",
   "ranks": [
-   "+50% damage. 70% bigger Splash.",
-   "Shots inflict Burn 2."
+   "This turret deals 50% more damage. Splash is 70% bigger.",
+   "Shots inflict Burn 2 instead of Burn 1."
   ]
  },
  {
@@ -543,11 +543,11 @@
   "cost": 4,
   "rarity": "Common",
   "stats": "12 dmg × 4/s = 48 DPS",
-  "text": "Heat: fires faster and faster, then Overheats.",
+  "text": "Heat: this turret fires faster and faster, up to twice as fast, then Overheats.",
   "lore": "Glassblowers built it to light the sun temples. Now it lights whatever walks up the road.",
   "ranks": [
-   "Range 5.",
-   "+50% damage."
+   "Range 6 instead of 4.",
+   "This turret deals 50% more damage."
   ]
  },
  {
@@ -561,8 +561,8 @@
   "text": "When played: +2 ◆.",
   "lore": "The smith who works these was a court harpist before 981. He still keeps perfect time.",
   "ranks": [
-   "When played: +3 ◆.",
-   "Costs 2."
+   "When played: +3 ◆ instead of +2 ◆.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -576,8 +576,8 @@
   "text": "+{12} damage/second for each Burn stack on the target.",
   "lore": "Built in 981 to burn Vulkrave's dead before anything else could get them up. The waiting list was long.",
   "ranks": [
-   "3× health. +{14} damage/second for each Burn stack.",
-   "+{18} damage/second for each Burn stack."
+   "This turret has 3× health. +{14} damage/second for each Burn stack instead of +{12}.",
+   "+{18} damage/second for each Burn stack instead of +{14}."
   ]
  },
  {
@@ -589,11 +589,11 @@
   "rarity": "Rare",
   "epic": true,
   "stats": "50 dmg × 1/s = 50 DPS",
-  "text": "Shots Splash and inflict Burn 2. Heat: fires faster and faster, but never Overheats. Every enemy in range takes {600} damage instead, and also when played. Costs 1 less for each Fire Surge this siege, down to 3.",
+  "text": "Shots Splash and inflict Burn 2. Heat: this turret fires faster and faster. Instead of an Overheat, and also when played, every enemy in range takes {600} damage. This card costs 1 less for each Fire Surge this siege, but at least 3.",
   "lore": "Kindled by Pleomane's first apprentice to quarry temple glass, and bound to whoever holds its Spark. Now that is you.",
   "ranks": [
-   "+50% damage to every enemy in range.",
-   "+50% damage with shots."
+   "The damage to every enemy in range is 50% higher.",
+   "Shots deal 50% more damage."
   ]
  },
  {
@@ -605,11 +605,11 @@
   "rarity": "Rare",
   "epic": true,
   "stats": "45 DPS per mana",
-  "text": "Spends all your ◆: +{45} damage/second for each ◆ spent. Shots Pierce all and inflict Burn 1. When played: one shot hits every enemy.",
+  "text": "This card spends all your ◆: +{45} damage/second for each ◆ spent. Shots Pierce all and inflict Burn 1. When played: one shot hits every enemy.",
   "lore": "Made in Pleomane's workshop as a jar for lightning. It held one bolt for fifty years before anyone tried to empty it.",
   "ranks": [
-   "+42% damage.",
-   "Range 7."
+   "This turret deals 42% more damage for each ◆ spent.",
+   "Range 7 instead of 5."
   ]
  },
  {
@@ -623,8 +623,8 @@
   "text": "Each shot hits 3 enemies, and 1 more for each equip on this turret.",
   "lore": "Three crossbows on one swivel, designed by an Alliance engineer with three sons in the pike line. One came home to crew it.",
   "ranks": [
-   "Each shot hits 4 enemies.",
-   "Range 5."
+   "Each shot hits 4 enemies instead of 3.",
+   "Range 5 instead of 3."
   ]
  },
  {
@@ -634,11 +634,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Hits inflict Burn 1. +10% damage for each Burn stack on the enemy. No limit.",
+  "text": "Hits inflict Burn 1 and deal +10% damage for each Burn stack on the enemy, with no limit.",
   "lore": "Copper is rationed now, so every coil used to be somebody's kettle.",
   "ranks": [
-   "Burn 2.",
-   "+15% damage for each Burn stack."
+   "Hits inflict Burn 2 instead of Burn 1.",
+   "+15% damage for each Burn stack instead of +10%."
   ]
  },
  {
@@ -648,11 +648,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Gains Heat, but never Overheats. At full Heat, attacks 3× as fast.",
+  "text": "This turret or Trap gains Heat, but never Overheats. At full Heat, attacks come 3× as fast instead of twice as fast.",
   "lore": "Black glass from the burned forests. It never cools completely, and the glassblowers prefer not to discuss why.",
   "ranks": [
-   "+20% damage.",
-   "Starts at full Heat. A turret does so every 20s."
+   "This turret or Trap deals +20% damage.",
+   "This turret or Trap starts at full Heat. A turret goes back to full Heat every 20s."
   ]
  },
  {
@@ -662,11 +662,11 @@
   "type": "Equip",
   "cost": 3,
   "rarity": "Rare",
-  "text": "+50% damage, or +150% with Stoke 3×.",
+  "text": "This turret or Trap deals +50% damage, or +150% damage if you play this card with Stoke 3×.",
   "lore": "Cut from the altar of Solmara's temple by its last priest, who carried it out of the firebreak and told no one what it cost.",
   "ranks": [
-   "+75% damage, or +225% with Stoke 3×.",
-   "Costs 2."
+   "+75% damage instead of +50%, or +225% with Stoke 3× instead of +150%.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -676,11 +676,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at an enemy: {150} damage and Burn 2. If the enemy dies, the bolt jumps to the next one.",
+  "text": "Aim at an enemy: {150} damage and Burn 2. If the enemy dies, the bolt jumps to the next enemy.",
   "lore": "Aimed at whoever looks the most trouble. In Vulkrave, that has never been hard to judge.",
   "ranks": [
-   "+67% damage.",
-   "Costs 0."
+   "This spell deals 67% more damage.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -693,8 +693,8 @@
   "text": "Stoke 3× your next card. Draw 1.",
   "lore": "A little more air and the fire does something drastic. Vulkrave learned this the hard way in 981.",
   "ranks": [
-   "Costs 0.",
-   "Stoke 3× your next 2 cards."
+   "This card costs 0 instead of 1.",
+   "Stoke 3× your next 2 cards instead of 1."
   ]
  },
  {
@@ -704,11 +704,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Common",
-  "text": "+2 ◆, up to 10 past your maximum. Once every 20s.",
+  "text": "+2 ◆, up to 10 above your maximum. Playable once every 20s.",
   "lore": "Dry sticks and a spark. The holds no longer say the word aloud, but nobody has found another.",
   "ranks": [
-   "+3 ◆.",
-   "+4 ◆."
+   "+3 ◆ instead of +2 ◆.",
+   "+4 ◆ instead of +3 ◆."
   ]
  },
  {
@@ -718,11 +718,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range gets Soak 1 and Burn 1. Reaction: a burst hits the enemies around.",
+  "text": "Aim. Every enemy in range gets Soak 1 and Burn 1. Reaction: the Soak and Burn are used up in a burst that hits all enemies around.",
   "lore": "Water and fire scald worse together. Vulkrave's bathhouse keepers found this out by accident.",
   "ranks": [
-   "+26% range.",
-   "Soak 2 and Burn 2."
+   "This spell has 26% more range.",
+   "Soak 2 and Burn 2 instead of Soak 1 and Burn 1."
   ]
  },
  {
@@ -735,7 +735,7 @@
   "text": "Every enemy takes {40} damage for each of its Burn stacks. Then every enemy gets Burn 2.",
   "lore": "The sun temples once held a festival on the hottest day of the year. Now every day is the festival.",
   "ranks": [
-   "+50% damage.",
+   "This spell deals 50% more damage.",
    "Enemies that arrive in the next 15s also get Burn 2."
   ]
  },
@@ -746,11 +746,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Every Burning enemy gets Burn 1. When these enemies die, their Burn spreads to 4 enemies around.",
+  "text": "Every Burning enemy gets Burn 1. When these enemies die, their Burn spreads to the 4 closest enemies.",
   "lore": "The firebreak of 981 was meant to burn for a week. It burned until spring, and the Kindled walked out of the ash.",
   "ranks": [
-   "Burn 2.",
-   "Hits every enemy."
+   "Burn 2 instead of Burn 1.",
+   "Every enemy gets Burn 2, not only Burning enemies."
   ]
  },
  {
@@ -761,11 +761,11 @@
   "cost": "X",
   "rarity": "Rare",
   "epic": true,
-  "text": "Spends all your ◆. Every enemy takes {80} damage for each ◆ spent and gets Burn 3.",
+  "text": "This spell spends all your ◆. Every enemy takes {80} damage for each ◆ spent and gets Burn 3.",
   "lore": "Vulkrave's king lit the firebreak with his own torch, then rode north into it. The fire took the forests. Something took him.",
   "ranks": [
-   "+50% damage.",
-   "You keep 2 ◆."
+   "This spell deals 50% more damage.",
+   "You keep 2 of your ◆."
   ]
  },
  {
@@ -775,11 +775,11 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "text": "+6 lives. Your turrets heal 30%. Enemies on the last quarter of the path take {200} damage and get Burn 2. Once per siege, when you lose your last life, this card is cast from your hand, deck or discard pile.",
+  "text": "+6 lives. Your turrets heal 30% of their health. Enemies on the last quarter of the path take {200} damage and get Burn 2. Once per siege, when you lose your last life, this card is cast from your hand, deck or discard pile.",
   "lore": "The sun priests' rite for a king's return, sung for the last time over the old king's empty tomb.",
   "ranks": [
-   "+9 lives. Turrets heal 45%. +50% damage.",
-   "Costs 2."
+   "+9 lives instead of +6. Your turrets heal 45% of their health instead of 30%. This spell deals 50% more damage.",
+   "This card costs 2 instead of 4."
   ]
  },
  {
@@ -789,11 +789,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Choose a turret. All equips of your other turrets move there. Draw 1.",
+  "text": "Choose a turret. All equips of your other turrets move to that turret. Draw 1.",
   "lore": "Left at Vulkrave's gate in 982 with no tinker beside it. The tools were still warm.",
   "ranks": [
-   "Draw 2.",
-   "Costs 0."
+   "Draw 2 instead of 1.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -806,8 +806,8 @@
   "text": "Zone: enemies in range get Burn 3. Swift enemies get double Burn.",
   "lore": "A ditch of lamp oil set alight. The holds have chosen the dark.",
   "ranks": [
-   "Burn 4.",
-   "Burn 5."
+   "Burn 4 instead of Burn 3.",
+   "Burn 5 instead of Burn 4."
   ]
  },
  {
@@ -817,11 +817,11 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "text": "Burst: every 4s, every enemy in range gets Burn 3. Then all Burn on them doubles.",
+  "text": "Burst: every 4s, every enemy in range gets Burn 3. Then all Burn on these enemies doubles.",
   "lore": "The potters sign the bottom of every pot, so you know whom to thank.",
   "ranks": [
-   "Burn 5.",
-   "When these enemies die, their Burn spreads to 4 enemies around."
+   "Burn 5 instead of Burn 3.",
+   "When these enemies die, their Burn spreads to the 4 closest enemies."
   ]
  },
  {
@@ -831,11 +831,11 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "+1 to your maximum ◆ for each level. Your crystals fill 20% faster, and 5% more for each extra level.",
+  "text": "+1 to your maximum ◆ for each level of this Monument. Your ◆ fill 20% faster, plus 5% for each extra level.",
   "lore": "Coals banked by the forge guild before the firebreak. Every hold has a secret like it, and a guard on it.",
   "ranks": [
-   "Costs 2.",
-   "+2 to your maximum ◆."
+   "This card costs 2 instead of 3.",
+   "+2 to your maximum ◆ for each level instead of +1."
   ]
  },
  {
@@ -846,11 +846,11 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "When played and every 20s: Stoke 3× your next card (+0.25× for each extra level). Stoke doesn’t make cards cost more.",
+  "text": "When played and every 20s: Stoke 3× your next card, plus 0.25× for each extra level. Stoked cards no longer cost double.",
   "lore": "Solmara's high altar, dragged out of the burning temple by twelve priests. Three made it out. They say it was worth it.",
   "ranks": [
-   "Costs 4.",
-   "Stoke 3.5× instead of 3×."
+   "This card costs 4 instead of 5.",
+   "Stoke 3.5× instead of Stoke 3×."
   ]
  },
  {
@@ -861,11 +861,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "7 dmg × 4/s = 28 DPS",
-  "text": "Grows. Shots inflict Thorns 1. Each shot hits 1 more enemy for every 5 Growth.",
+  "text": "Grows. Shots inflict Thorns 1. Each shot hits 1 enemy, and 1 more for every 5 Growth.",
   "lore": "Every hedge in Thornmarch has a post in it now. The posts were the farmers’ idea; the thorns grew on their own.",
   "ranks": [
-   "For every 4 Growth.",
-   "Shots inflict Thorns 2."
+   "Each shot hits 1 more enemy for every 4 Growth instead of every 5.",
+   "Shots inflict Thorns 2 instead of Thorns 1."
   ]
  },
  {
@@ -879,7 +879,7 @@
   "text": "Grows, also in your hand. Shots Splash.",
   "lore": "The field stones were always in the way. Now they go back where they came from, at speed.",
   "ranks": [
-   "Range 6.",
+   "Range 6 instead of 5.",
    "Enemies hit leave a thorn patch when they die."
   ]
  },
@@ -891,11 +891,11 @@
   "cost": 2,
   "rarity": "Common",
   "stats": "Sow 1",
-  "text": "In 20s: becomes a Thistle Spitter. Range 4, Grows, enemies hit leave a thorn patch when they die. Enemies ignore Seeds.",
+  "text": "In 20s, this Seed becomes a Thistle Spitter. The Thistle Spitter has range 4, Grows, and enemies hit leave a thorn patch when they die. Enemies ignore Seeds.",
   "lore": "Thistles were a weed once. Weeds were a problem once.",
   "ranks": [
    "The Thistle Spitter deals +20% damage.",
-   "Becomes the turret at once."
+   "This Seed becomes a Thistle Spitter at once instead of in 20s."
   ]
  },
  {
@@ -906,11 +906,11 @@
   "cost": 2,
   "rarity": "Uncommon",
   "stats": "Sow 4",
-  "text": "In 100s: becomes a Warden Oak. Range 4, 3× health, Grows, shots Splash. Enemies that attack the oak get Thorns 2. Enemies ignore Seeds.",
+  "text": "In 100s, this Seed becomes a Warden Oak. The Warden Oak has range 4 and 3× health, Grows, and shots Splash. Enemies that attack the oak get Thorns 2. Enemies ignore Seeds.",
   "lore": "Planting an oak used to be for your grandchildren. Now it has to be up by Thursday.",
   "ranks": [
-   "In 80s.",
-   "The Warden Oak starts at level 2."
+   "This Seed becomes a Warden Oak in 80s instead of 100s.",
+   "The Warden Oak starts at level 2 instead of level 1."
   ]
  },
  {
@@ -921,10 +921,10 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "15 dmg × 2/s, every enemy in range",
-  "text": "Grows. Each shot hits every enemy in range. Grows twice as fast while 3 or more enemies are in range.",
+  "text": "Grows. Each shot hits every enemy in range. This turret Grows twice as fast while 3 or more enemies are in range.",
   "lore": "Harvest week used to mean a dance. The wheel still turns at the same speed.",
   "ranks": [
-   "Range 3.",
+   "Range 3 instead of 2.",
    "Thorned enemies take double damage."
   ]
  },
@@ -936,10 +936,10 @@
   "cost": 4,
   "rarity": "Rare",
   "stats": "20 dmg × 1/s = 20 DPS",
-  "text": "4× health. Up to 5 enemies at a time stop to attack this turret, and get Thorns 3. Only Grows while attacked: once every 5s.",
+  "text": "This turret has 4× health. Up to 5 enemies at a time stop to attack this turret, and get Thorns 3. While attacked, this turret Grows every 5s. Otherwise this turret never Grows.",
   "lore": "The Hayward laid this hedge in his first year. He kindled it in his last, so it would outlive him. It did.",
   "ranks": [
-   "Once every 4s.",
+   "This turret Grows every 4s while attacked, instead of every 5s.",
    "Every 20s, this turret heals 2% of its health for each Growth."
   ]
  },
@@ -955,8 +955,8 @@
   "text": "Grows. Shots have a 70% bigger Splash and leave a thorn patch where they land, for 20s. When played: thorn patches along the whole road, for 20s.",
   "lore": "Pleomane’s first apprentice built it to clear fields. It clears them of everything but thorns.",
   "ranks": [
-   "The patches last 40s.",
-   "Costs 4."
+   "Thorn patches last 40s instead of 20s.",
+   "This card costs 4 instead of 5."
   ]
  },
  {
@@ -969,8 +969,8 @@
   "text": "Hits inflict Thorns 1. Enemies hit leave a thorn patch when they die.",
   "lore": "Blackthorn tips, soaked in something the herbwife won’t name.",
   "ranks": [
-   "Thorns 2.",
-   "+25% damage to Thorned enemies."
+   "Hits inflict Thorns 2 instead of Thorns 1.",
+   "Hits deal +25% damage to Thorned enemies."
   ]
  },
  {
@@ -980,11 +980,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Grows. When its turret is destroyed, the growth and all its equips move to the closest turret.",
+  "text": "Grows. When its turret is destroyed, the Growth and all equips of that turret move to the closest turret.",
   "lore": "The orchard men grafted everything in the trade years: apples to pears, kindled to living. Only the trees took.",
   "ranks": [
-   "The new turret also gets 3 Growth.",
-   "Costs 1."
+   "The closest turret also gets 3 Growth.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -997,7 +997,7 @@
   "text": "Aim, also at an empty road: thorn patches cover the range for 40s.",
   "lore": "Thornmarch sows its fields with the dead now. The harvest is very good.",
   "ranks": [
-   "For 60s.",
+   "The thorn patches last 60s instead of 40s.",
    "Enemies in range also get Thorns 2."
   ]
  },
@@ -1011,8 +1011,8 @@
   "text": "Grows in your hand. Aim. Every enemy in range gets Thorns 2, then takes {60} damage for each Thorns stack.",
   "lore": "Hedge-laying is cutting a stem almost through and bending it down. It works on more than hazel.",
   "ranks": [
-   "+42% damage.",
-   "Thorns 4."
+   "The damage for each Thorns stack is 42% higher.",
+   "Thorns 4 instead of Thorns 2."
   ]
  },
  {
@@ -1025,8 +1025,8 @@
   "text": "Grows in your hand. Every enemy takes {120} damage and gets Drag 2.",
   "lore": "The holloways were cut by a thousand years of carts. One good rain fills them back in.",
   "ranks": [
-   "+33% damage.",
-   "Burrowing enemies come up."
+   "This spell deals 33% more damage.",
+   "Burrowing enemies come up out of the ground."
   ]
  },
  {
@@ -1039,8 +1039,8 @@
   "text": "Aim. Every enemy in range gets Burn 1 and Thorns 1. Reaction: the Burn spreads to every enemy with Thorns.",
   "lore": "Vulkrave’s refugees brought the torches. Thornmarch had the briars.",
   "ranks": [
-   "Burn 2.",
-   "Hits every enemy."
+   "Burn 2 instead of Burn 1.",
+   "Every enemy on the map gets Burn 2 and Thorns 1, not only those in range."
   ]
  },
  {
@@ -1050,11 +1050,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Grows in your hand. All your turrets and Traps gain Grows and get 3 Growth.",
+  "text": "Grows in your hand. All your turrets and Traps on the map gain Grows and get 3 Growth.",
   "lore": "A tonic the herbwives brewed for slow crops. One spoonful too many and the barn grows a hedge.",
   "ranks": [
-   "4 Growth.",
-   "Costs 2."
+   "Your turrets and Traps get 4 Growth instead of 3.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -1064,11 +1064,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Every card in your hand now Grows there, and gets 1 Growth at once. Once every 20s.",
+  "text": "Every card in your hand now Grows there, and gets 1 Growth at once. Playable once every 20s.",
   "lore": "The oldest farming advice there is. Still the hardest.",
   "ranks": [
-   "Every card gets 2 Growth.",
-   "Also Draw 1."
+   "Every card in your hand gets 2 Growth instead of 1.",
+   "You also draw 1 card."
   ]
  },
  {
@@ -1078,11 +1078,11 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "text": "Aim. Every enemy in range takes {30} damage for each Growth of the cards in your hand. Those cards lose that Growth.",
+  "text": "Aim. Every enemy in range takes {30} damage for each Growth of the cards in your hand. These cards then lose all their Growth.",
   "lore": "The Hayward’s tithe was always late and always whole. He brought it all at once.",
   "ranks": [
-   "+50% damage.",
-   "The cards keep half of that Growth."
+   "This spell deals 50% more damage.",
+   "The cards in your hand keep half of their Growth instead of losing all."
   ]
  },
  {
@@ -1092,11 +1092,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Discard your hand and draw as many cards. Each one Grows in your hand and already has 2 Growth.",
+  "text": "Discard your hand and draw the same number of cards. Each card you draw this way Grows in your hand and already has 2 Growth.",
   "lore": "One year in seven the field rests. The year after, it feeds the whole march.",
   "ranks": [
-   "Draw 1 more card.",
-   "Costs 1."
+   "Draw 1 card more than you discard.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -1109,7 +1109,7 @@
   "text": "Grows. Rubble: climbing enemies get Drag 2 and Thorns 2, and take {150} damage/second.",
   "lore": "Laid across the holloway at dusk, chest-high by dawn.",
   "ranks": [
-   "+50% damage.",
+   "This Trap deals 50% more damage.",
    "Climbing enemies leave a thorn patch when they die."
   ]
  },
@@ -1120,11 +1120,11 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "text": "Grows. Burst: every 4s, every enemy in range takes {750} damage and gets Thorns 2. Burrowing enemies come up and take triple damage.",
+  "text": "Grows. Burst: every 4s, every enemy in range takes {750} damage and gets Thorns 2. Burrowing enemies in range come up and take triple damage.",
   "lore": "Dug where the ploughmen surface. They always surface in the same places.",
   "ranks": [
-   "+50% damage and Thorns 3.",
-   "Double damage and Thorns 4."
+   "This Trap deals 50% more damage. Thorns 3 instead of Thorns 2.",
+   "This Trap deals twice the damage of rank 1. Thorns 4 instead of Thorns 3."
   ]
  },
  {
@@ -1137,8 +1137,8 @@
   "text": "Grows. Zone: enemies in range get Drag 2 and Thorns 1, and take {35} damage/second. Enemies that die in range leave a thorn patch.",
   "lore": "Banks of bramble were boundaries once. Now they are the only thing anybody respects.",
   "ranks": [
-   "+30% range. +30% damage and Drag 3.",
-   "+60% damage and Thorns 2."
+   "This Trap has 30% more range and deals 30% more damage. Drag 3 instead of Drag 2.",
+   "This Trap deals 60% more damage than at rank 1. Thorns 2 instead of Thorns 1."
   ]
  },
  {
@@ -1148,11 +1148,11 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "text": "Every 30s, +1 Affinity for each of your turrets and Traps that Grows (+50% for each extra level).",
+  "text": "Every 30s, +1 Affinity for each of your turrets and Traps that Grows. Each extra level of this Monument adds 50%.",
   "lore": "The church took a tenth of every harvest. The barn still takes it, from whoever is left.",
   "ranks": [
-   "+2 Affinity for each.",
-   "+3 Affinity for each."
+   "+2 Affinity instead of +1 for each turret and Trap that Grows.",
+   "+3 Affinity instead of +2 for each turret and Trap that Grows."
   ]
  },
  {
@@ -1162,11 +1162,11 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Rare",
-  "text": "When played, and each time one of your turrets is destroyed: plants a Seed on an empty pad. In 40s, the Seed becomes the last turret you lost, at this Monument's level.",
+  "text": "When played, and each time one of your turrets is destroyed: this Monument plants a Seed on an empty pad. In 40s, the Seed becomes the last turret you lost, at the level of this Monument.",
   "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
   "ranks": [
-   "The Seed takes 20s.",
-   "Costs 2."
+   "The Seed becomes the turret in 20s instead of 40s.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -1180,8 +1180,8 @@
   "text": "Every 30s: Draw 1.",
   "lore": "Built to grind grain, refitted to grind everything else. The sails still turn when there is no wind.",
   "ranks": [
-   "Every 20s.",
-   "+50% damage."
+   "Draw 1 every 20s instead of every 30s.",
+   "This turret deals 50% more damage."
   ]
  },
  {
@@ -1191,11 +1191,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Attacks 10% faster, and 3% more for every 20s on this turret or Trap. No limit. Fits turrets and Burst Traps.",
+  "text": "This turret or Trap attacks 10% faster, and 3% more for every 20s with this equip, with no limit. Fits turrets and Burst Traps.",
   "lore": "Clockwork from the trade years, wound by a kindled hand that never tires.",
   "ranks": [
-   "5% more for every 20s.",
-   "Costs 1."
+   "This turret or Trap attacks 5% faster for every 20s instead of 3%.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -1207,7 +1207,7 @@
   "rarity": "Common",
   "token": true,
   "stats": "10 dmg × 3/s = 30 DPS",
-  "text": "Comes from a Thistle Seed. Grows. Enemies hit leave a thorn patch when they die.",
+  "text": "This turret comes from a Thistle Seed. Grows. Enemies hit leave a thorn patch when they die.",
   "lore": "It spits its own seeds. Every kill plants the next hedge.",
   "ranks": [
    "",
@@ -1223,7 +1223,7 @@
   "rarity": "Common",
   "token": true,
   "stats": "50 dmg × 1/s = 50 DPS, Splash",
-  "text": "Comes from an Oak Seed. Grows. 3× health. Shots Splash. Enemies that attack this turret get Thorns 2.",
+  "text": "This turret comes from an Oak Seed. Grows. This turret has 3× health. Shots Splash. Enemies that attack this turret get Thorns 2.",
   "lore": "Planted at the first wave, standing by the fifth.",
   "ranks": [
    "",
@@ -1237,11 +1237,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Take the last 2 other Water spells you cast from your discard pile. They cost 1 less.",
+  "text": "Take the last 2 other Water spells you cast out of your discard pile. These spells cost 1 less.",
   "lore": "What the sea takes out, it brings back, though not always to the same people.",
   "ranks": [
-   "They cost 2 less.",
-   "Take 3 spells."
+   "These spells cost 2 less instead of 1 less.",
+   "Take the last 3 other Water spells instead of 2."
   ]
  },
  {
@@ -1252,11 +1252,11 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Look at the top 3 cards of your deck and choose one. That card costs 1 less. The rest go to the bottom of your deck.",
+  "text": "Look at the top 3 cards of your deck and choose one. The chosen card costs 1 less. The other cards go to the bottom of your deck.",
   "lore": "She still dives. There are no buyers left, but the pearls are easier to find than bread.",
   "ranks": [
-   "Look at the top 5 cards.",
-   "Costs 0."
+   "Look at the top 5 cards instead of 3.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -1270,8 +1270,8 @@
   "text": "For 60s, enemies walk in with Soak 2 and Drag 2.",
   "lore": "Twice a month the road floods to the knee. The holds plan funerals around it.",
   "ranks": [
-   "Drag 3.",
-   "Works for 80s."
+   "Drag 3 instead of Drag 2.",
+   "Enemies arrive with Soak and Drag for 80s instead of 60s."
   ]
  },
  {
@@ -1281,11 +1281,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "You get a Shield of 3 lives. Enemies on the last quarter of the path get Drag 3 and are pulled back 15% of the path. Cast for free from your hand when an enemy is about to get through, once every 20s.",
+  "text": "You get a Shield of 3 lives. Enemies on the last quarter of the path get Drag 3 and are pulled back 15% of the path. Once every 20s, this card is cast for free from your hand when an enemy is about to get through.",
   "lore": "Built from the harbour the town no longer needed.",
   "ranks": [
-   "Shield of 5 lives.",
-   "Those enemies also get Soak 2."
+   "A Shield of 5 lives instead of 3.",
+   "Enemies on the last quarter of the path also get Soak 2."
   ]
  },
  {
@@ -1298,8 +1298,8 @@
   "text": "All your Burst Traps go off at once, twice.",
   "lore": "A slip of wet paper, one word, no signature. The gate crews never ask.",
   "ranks": [
-   "Three times.",
-   "Costs 0."
+   "Your Burst Traps go off three times instead of twice.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -1309,11 +1309,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Water cards. Their total can count 1 lower. Once every 20s.",
+  "text": "Fuse two Water cards. Their total ◆ can count 1 lower. Playable once every 20s.",
   "lore": "Where the two rivers meet, the mill had to be built twice.",
   "ranks": [
-   "Can count up to 2 lower.",
-   "Also Draw 1."
+   "Their total ◆ can count up to 2 lower instead of 1.",
+   "You also draw 1 card."
   ]
  },
  {
@@ -1326,8 +1326,8 @@
   "text": "For 60s, the first 2 Soaked enemies to die every 20s give +1 ◆ each.",
   "lore": "The line on the chapel wall was cut as a warning. This year it was used as a target.",
   "ranks": [
-   "The first 3 Soaked enemies.",
-   "Costs 2."
+   "The first 3 Soaked enemies give +1 ◆ each, instead of the first 2.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -1340,8 +1340,8 @@
   "text": "Aim. Every enemy in range takes {60} damage and gets Burn 1. +{8} damage for each spell you have already cast in this siege.",
   "lore": "A child counts the sparks each night. The number has stopped going down.",
   "ranks": [
-   "+{11} damage for each spell.",
-   "Burn 2."
+   "+{11} damage for each spell you have already cast, instead of +{8}.",
+   "Burn 2 instead of Burn 1."
   ]
  },
  {
@@ -1351,11 +1351,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Lasts 60s. Burn never runs out. Turrets deal +25% damage to Burning enemies.",
+  "text": "This spell lasts 60s. During this time, Burn on enemies never runs out, and turrets deal +25% damage to Burning enemies.",
   "lore": "The wells went first. After that the fires had no one to argue with.",
   "ranks": [
-   "+40% damage.",
-   "Lasts 80s."
+   "+40% damage instead of +25%.",
+   "This spell lasts 80s instead of 60s."
   ]
  },
  {
@@ -1365,11 +1365,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Take your most expensive other Fire spell from your discard pile. Its next cast is 1.5× stronger. Once every 20s.",
+  "text": "Take your most expensive other Fire spell from your discard pile. The next cast of that spell is 1.5× stronger. Playable once every 20s.",
   "lore": "The holds use this word for one thing only, and lower their voices.",
   "ranks": [
-   "Its next cast is 2× stronger.",
-   "Costs 0."
+   "The next cast of that spell is 2× stronger instead of 1.5×.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -1379,11 +1379,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Fuse two Fire cards. Their total can count 1 higher. Once every 20s.",
+  "text": "Fuse two Fire cards. Their total ◆ can count 1 higher. Playable once every 20s.",
   "lore": "Two broken swords went in. Nobody remembers asking for what came out.",
   "ranks": [
-   "Can count up to 2 higher.",
-   "Also Draw 1."
+   "Their total ◆ can count up to 2 higher instead of 1.",
+   "You also draw 1 card."
   ]
  },
  {
@@ -1396,8 +1396,8 @@
   "text": "Every turret goes to full Heat at once and can't Overheat for 20s.",
   "lore": "It grew lemons once. The panes still hold, and so does the heat.",
   "ranks": [
-   "For those 20s, turrets also inflict Burn 1.",
-   "Lasts 40s."
+   "During this time, turrets also inflict Burn 1.",
+   "Turrets can't Overheat for 40s instead of 20s."
   ]
  },
  {
@@ -1407,11 +1407,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Aim a line across the path. For 30s, enemies that cross the line get Burn 4. When they die, their Burn spreads to 4 enemies around.",
+  "text": "Aim a line across the path. For 30s, enemies that cross the line get Burn 4. When these enemies die, their Burn spreads to the 4 closest enemies.",
   "lore": "The foresters taught it as a way to stop a fire. It works on most things that walk.",
   "ranks": [
-   "Burn 5.",
-   "Costs 2."
+   "Burn 5 instead of Burn 4.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -1421,11 +1421,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Common",
-  "text": "Take 2 Seeds from your deck. They cost 0. Once every 20s.",
+  "text": "Take 2 Seeds from your deck. These Seeds cost 0. Playable once every 20s.",
   "lore": "It plants in straight lines whether or not there is a field.",
   "ranks": [
    "Each Seed gets 2 Growth in your hand.",
-   "Also Draw 1."
+   "You also draw 1 card."
   ]
  },
  {
@@ -1438,8 +1438,8 @@
   "text": "Raise a hedge across the path. The hedge blocks enemies and gives them Thorns 2 until the hedge breaks.",
   "lore": "You cut the stem most of the way through and lay it down. It lives. That is the trick.",
   "ranks": [
-   "+50% hedge health.",
-   "The hedge gives Thorns 3."
+   "The hedge has 50% more health.",
+   "Thorns 3 instead of Thorns 2."
   ]
  },
  {
@@ -1449,11 +1449,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at one of your buildings: that one is taken down. Gain ◆ equal to its cost, also past your maximum. Once every 20s.",
+  "text": "Aim at one of your buildings to take that building down. You get ◆ equal to its cost, even above your maximum. Playable once every 20s.",
   "lore": "Nothing is wasted on a farm. The men who say so are usually thin.",
   "ranks": [
-   "Costs 0.",
-   "Also Draw 1."
+   "This card costs 0 instead of 1.",
+   "You also draw 1 card."
   ]
  },
  {
@@ -1463,11 +1463,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Grows in your hand. Fuse two Earth cards. Their total can count 1 higher for each Growth, up to 3. Once every 20s.",
+  "text": "Grows in your hand. Fuse two Earth cards. Their total ◆ can count 1 higher for each Growth of this card, up to 3 higher. Playable once every 20s.",
   "lore": "Two trees, one cut, a strip of cloth. By spring neither can say which it was.",
   "ranks": [
-   "Starts with 1 Growth.",
-   "Starts with 2 Growth."
+   "This card starts with 1 Growth.",
+   "This card starts with 2 Growth instead of 1."
   ]
  },
  {
@@ -1477,11 +1477,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Take the most expensive turret, Trap or Monument from your discard pile. The card Grows and starts with 2 Growth.",
+  "text": "Take the most expensive turret, Trap or Monument from your discard pile. The card you take Grows and starts with 2 Growth.",
   "lore": "Everything goes on the heap in the end. The heap has never been so high.",
   "ranks": [
-   "3 Growth.",
-   "Costs 0."
+   "The card starts with 3 Growth instead of 2.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -1491,11 +1491,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Aim. Every enemy in range takes {15} damage for each Growth on all your turrets together.",
+  "text": "Aim. Every enemy in range takes {15} damage for each Growth of all your turrets added together.",
   "lore": "Light enough to work all night. Nobody has asked what they are bringing in.",
   "ranks": [
-   "+33% damage.",
-   "Costs 2."
+   "This spell deals 33% more damage.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -1506,11 +1506,11 @@
   "cost": 1,
   "rarity": "Common",
   "shared": true,
-  "text": "Choose one: take a turret, a Trap or a spell from your deck. The card you take costs 1 less. Once every 20s.",
+  "text": "Choose one: take a turret, a Trap or a spell from your deck. The card you take costs 1 less. Playable once every 20s.",
   "lore": "Signed in triplicate. Two of the signatures belong to the dead, which speeds things up.",
   "ranks": [
-   "Costs 0.",
-   "The card you take costs 2 less."
+   "This card costs 0 instead of 1.",
+   "The card you take costs 2 less instead of 1 less."
   ]
  },
  {
@@ -1522,11 +1522,11 @@
   "rarity": "Common",
   "starter": true,
   "shared": true,
-  "text": "Every enemy gets Drag 3 and 1 stack of your element's status (Soak, Burn or Thorns). Cast for free from your hand when a boss or an elite appears, or 6 enemies are on the map, once every 20s.",
+  "text": "Every enemy gets Drag 3 and 1 stack of your element's status (Soak, Burn or Thorns). Once every 20s, this card is cast for free from your hand when a boss or an elite appears, or 6 enemies are on the map.",
   "lore": "A tonne of iron on a rope. It has only two settings.",
   "ranks": [
-   "Drag 4.",
-   "2 stacks of your element's status."
+   "Drag 4 instead of Drag 3.",
+   "2 stacks of your element's status instead of 1."
   ]
  },
  {
@@ -1537,11 +1537,11 @@
   "cost": 1,
   "rarity": "Uncommon",
   "shared": true,
-  "text": "+1 ◆ for each card you played in the last 10s, this one included, up to 3 ◆. Once every 20s.",
+  "text": "+1 ◆ for each card you played in the last 10s, this card included, up to 3 ◆. Playable once every 20s.",
   "lore": "The red part of the dial was painted over to improve morale.",
   "ranks": [
-   "Up to 4 ◆.",
-   "Costs 0."
+   "Up to 4 ◆ instead of 3 ◆.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -1552,11 +1552,11 @@
   "cost": 2,
   "rarity": "Rare",
   "shared": true,
-  "text": "For the rest of the siege, the first spell you cast every 20s is cast again at half strength. One use per siege.",
+  "text": "For the rest of the siege, the first spell you cast every 20s is cast again at half strength. Playable once per siege.",
   "lore": "It repeats whatever it hears. During the long sieges the men stopped talking near it.",
   "ranks": [
-   "At 75% strength.",
-   "Costs 1."
+   "The spell is cast again at 75% strength instead of half.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -1568,11 +1568,11 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "Hits inflict Drag 1. Each attack that hits a Dragged enemy: +1% damage for the rest of the siege. No limit. When played: the enemy with the most health is pulled back 30% of the path. Fits turrets and Burst Traps.",
+  "text": "Hits inflict Drag 1. Each attack that hits a Dragged enemy gives this turret or Trap +1% damage for the rest of the siege, with no limit. When played: the enemy with the most health is pulled back 30% of the path. Fits turrets and Burst Traps.",
   "lore": "The line has never gone slack. Whatever took the first one is still pulling.",
   "ranks": [
-   "+1.5% damage for each attack.",
-   "+2% damage for each attack."
+   "+1.5% damage for each attack instead of +1%.",
+   "+2% damage for each attack instead of +1.5%."
   ]
  },
  {
@@ -1587,8 +1587,8 @@
   "text": "When played and every 12s, while enemies are on the map: a Water Surge. Each Water Surge pulls every enemy back 10% of the path.",
   "lore": "The tide tables stopped being right in 981. The keepers built this to find out who was turning the moon.",
   "ranks": [
-   "Costs 4.",
-   "Pulls them back 15%."
+   "This card costs 4 instead of 5.",
+   "Each Water Surge pulls every enemy back 15% of the path instead of 10%."
   ]
  },
  {
@@ -1601,11 +1601,11 @@
   "epic": true,
   "shared": true,
   "since": "Rekindle",
-  "text": "Every enemy takes {100} damage for each different card you have played in this siege, and gets Stun 2s. Costs 1 less for every 5 of them, down to 3.",
+  "text": "Every enemy takes {100} damage for each different card you have played in this siege, and gets Stun 2s. This card costs 1 less for every 5 different cards, but at least 3.",
   "lore": "Every name on the roll was called. Every name answered, even the ones the clerk had crossed out.",
   "ranks": [
-   "+35% damage.",
-   "Stun 3s."
+   "This spell deals 35% more damage.",
+   "Stun 3s instead of Stun 2s."
   ]
  },
  {
@@ -1617,11 +1617,11 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "Enemies in range get Burn 1. Collects every Burn stack that ends, anywhere on the map. Burst: every 6s, every enemy in range takes {250} damage for each stack collected. When played: collects all Burn on the map and 2 more, and Bursts on every enemy.",
+  "text": "Enemies in range get Burn 1. This Trap collects every Burn stack that ends on the map. Burst: every 6s, enemies in range take {250} damage for each stack collected. When played: this Trap collects all Burn on the map and 2 more, then Bursts on every enemy.",
   "lore": "The desert is glass because of one afternoon. This is where the afternoon went.",
   "ranks": [
-   "+50% damage.",
-   "Bursts inflict Burn 4."
+   "This Trap deals 50% more damage.",
+   "Bursts also inflict Burn 4."
   ]
  },
  {
@@ -1634,11 +1634,11 @@
   "epic": true,
   "shared": true,
   "since": "Rekindle",
-  "text": "Does to enemies in range what each different Trap you have played in this siege does, at 50% strength. When played: all your Traps go off at once.",
+  "text": "This Trap copies the effect of each different Trap you have played in this siege, at 50% strength. When played: all your Traps go off at once.",
   "lore": "The engineers drew the whole road as one machine. Then they drew the part you must never pull out.",
   "ranks": [
-   "At 65% strength.",
-   "At 80% strength."
+   "This Trap copies at 65% strength instead of 50%.",
+   "This Trap copies at 80% strength instead of 65%."
   ]
  },
  {
@@ -1652,11 +1652,11 @@
   "shared": true,
   "since": "Rekindle",
   "stats": "200 dmg × 0.4/s = 80 DPS",
-  "text": "Shots have a 70% bigger Splash. When played: takes down all your other turrets, gains their levels and equips, and throws a boulder for each. Those cards return to your hand and cost 1 for 20s. Costs 1 less for each turret you have, down to 3.",
+  "text": "Shots have a 70% bigger Splash. When played: this turret takes down all your other turrets, gains their levels and equips, and throws a boulder for each turret taken down. Those cards return to your hand and cost 1 for 20s. This card costs 1 less for each turret you have, but at least 3.",
   "lore": "It took thirty wagons to carry and five towers to feed. Nobody who saw it finished asked for the towers back.",
   "ranks": [
-   "+30% damage.",
-   "Throws 2 boulders for each turret."
+   "This turret deals 30% more damage.",
+   "This turret throws 2 boulders for each turret taken down, instead of 1."
   ]
  },
  {
@@ -1668,11 +1668,11 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "Grows. Zone: enemies in range take {250} damage/second, +5% for each Growth. No limit. Each enemy that dies in range is 1 more Growth. When played: 1 Growth for every 10 enemies that died this siege.",
+  "text": "Grows. Zone: enemies in range take {250} damage/second, plus 5% for each Growth, with no limit. Each enemy that dies in range gives this Trap 1 Growth. When played: 1 Growth for every 10 enemies that died this siege.",
   "lore": "Older than the hedges and older than the fields. The plough goes round it, and nobody has to be told.",
   "ranks": [
-   "+50% damage.",
-   "Each enemy that dies in range is 2 Growth."
+   "This Trap deals 50% more damage.",
+   "Each enemy that dies in range gives 2 Growth instead of 1."
   ]
  },
  {
@@ -1684,11 +1684,11 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "All your turrets Grow, twice as fast, and deal +3% damage for each Growth they have. When played: 4 Growth for all your turrets.",
+  "text": "All your turrets Grow, twice as fast as normal, and each turret deals +3% damage for each Growth of that turret. When played: 4 Growth for all your turrets.",
   "lore": "Every oak in the March was an acorn from this one. In a hard winter they still lean toward her.",
   "ranks": [
-   "Costs 4.",
-   "They Grow 3× as fast."
+   "This card costs 4 instead of 5.",
+   "Your turrets Grow 3× as fast as normal instead of twice as fast."
   ]
  },
  {
@@ -1701,11 +1701,11 @@
   "epic": true,
   "shared": true,
   "since": "Rekindle",
-  "text": "+50% damage. This turret also gets every equip on your other turrets. When played: take 2 equips from your deck. Fits turrets only.",
+  "text": "This turret deals +50% damage, and also gets the effect of every equip on your other turrets. When played: take 2 equips from your deck. Fits turrets only.",
   "lore": "Every smaller wheel in the March turns because this one does. Or the other way round; the smiths still argue.",
   "ranks": [
-   "Also every equip on your Traps.",
-   "Costs 3."
+   "This turret also gets the effect of every equip on your Traps.",
+   "This card costs 3 instead of 4."
   ]
  },
  {
@@ -1716,11 +1716,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "30 dmg × 0.75/s = 22 DPS",
-  "text": "Shots Splash and inflict Chill 1. Enemies stuck behind a frozen one take double damage.",
+  "text": "Shots Splash and inflict Chill 1. This turret deals double damage to enemies stuck behind a frozen enemy.",
   "lore": "The shell is only packed snow. Nobody has ever stood under a second one.",
   "ranks": [
-   "30% bigger Splash.",
-   "+50% damage."
+   "Splash is 30% bigger.",
+   "This turret deals 50% more damage."
   ]
  },
  {
@@ -1731,11 +1731,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "10 dmg × 4/s = 40 DPS",
-  "text": "Fires 4% faster for each Affinity you hold. No limit.",
+  "text": "This turret fires 4% faster for each Affinity you hold, with no limit.",
   "lore": "Paid by the pick. He has never once missed a payday.",
   "ranks": [
-   "+25% damage.",
-   "6% faster for each Affinity."
+   "This turret deals 25% more damage.",
+   "This turret fires 6% faster for each Affinity instead of 4%."
   ]
  },
  {
@@ -1746,11 +1746,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "24 dmg × 1.5/s = 36 DPS",
-  "text": "When played, spend all your Affinity: +1 level for every 5 spent.",
+  "text": "When played, spend all your Affinity: this turret gains 1 level for every 5 Affinity spent.",
   "lore": "They weigh the ore, then they weigh you.",
   "ranks": [
-   "For every 4 spent.",
-   "For every 3 spent."
+   "1 level for every 4 Affinity spent instead of 5.",
+   "1 level for every 3 Affinity spent instead of 4."
   ]
  },
  {
@@ -1761,11 +1761,11 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "26 dmg × 1/s = 26 DPS",
-  "text": "Every 12s, spend 2 Affinity: the enemy furthest along is pulled back 15% of the path.",
+  "text": "Every 12s, spend 2 Affinity: the enemy closest to your gate is pulled back 15% of the path.",
   "lore": "It has lowered nine thousand men into the dark. It can raise a few back up.",
   "ranks": [
-   "Every 9s.",
-   "Pulled back 30% of the path."
+   "This turret pulls every 9s instead of every 12s.",
+   "The enemy is pulled back 30% of the path instead of 15%."
   ]
  },
  {
@@ -1776,11 +1776,11 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "60 dmg × 0.8/s = 48 DPS",
-  "text": "Aims at frozen enemies first. Deals double damage to a frozen enemy and hits everyone stuck behind that one.",
+  "text": "This turret aims at frozen enemies first. Shots deal double damage to a frozen enemy and also hit every enemy stuck behind that one.",
   "lore": "The first shot makes the target. The second one breaks it.",
   "ranks": [
-   "+1 range.",
-   "Triple damage to frozen enemies."
+   "Range 6 instead of 5.",
+   "Shots deal triple damage to a frozen enemy instead of double damage."
   ]
  },
  {
@@ -1791,11 +1791,11 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "68 dmg × 0.6/s = 41 DPS",
-  "text": "Shots Splash. +25% damage for each enemy hit by the same shot.",
+  "text": "Shots Splash and deal +25% damage for each enemy hit by the same shot.",
   "lore": "Four men, one fuse, and an argument about who lit it.",
   "ranks": [
-   "+35% for each enemy.",
-   "30% bigger Splash."
+   "+35% damage for each enemy hit instead of +25%.",
+   "Splash is 30% bigger."
   ]
  },
  {
@@ -1807,11 +1807,11 @@
   "rarity": "Rare",
   "epic": true,
   "stats": "120 dmg × 0.8/s = 96 DPS",
-  "text": "Shots Pierce 3. +2% damage for each Affinity you have spent this siege. When played: every enemy takes the damage of 3 shots. Costs 1 less for every 10 Affinity spent, down to 3.",
+  "text": "Shots Pierce 3 and deal +2% damage for each Affinity you have spent this siege. When played: every enemy takes the damage of 3 shots. This card costs 1 less for every 10 Affinity spent, but at least 3.",
   "lore": "They stopped digging when the seam began to glow. The seam did not stop.",
   "ranks": [
-   "Pierce 5.",
-   "+3% damage for each Affinity."
+   "Shots Pierce 5 enemies instead of 3.",
+   "+3% damage for each Affinity spent instead of +2%."
   ]
  },
  {
@@ -1825,8 +1825,8 @@
   "text": "Every 3rd enemy that dies in range: +1 Affinity.",
   "lore": "Eats coal, works all night, kicks.",
   "ranks": [
-   "Every 2nd enemy.",
-   "+50% damage."
+   "+1 Affinity for every 2nd enemy that dies in range, instead of every 3rd.",
+   "This turret deals 50% more damage."
   ]
  },
  {
@@ -1836,11 +1836,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Whenever you spend Affinity, attacks twice as fast for 5s.",
+  "text": "Whenever you spend Affinity, this turret or Trap attacks twice as fast for 5s.",
   "lore": "The needle has been in the red since the day it was fitted.",
   "ranks": [
-   "Lasts 8s.",
-   "3× as fast."
+   "This turret or Trap attacks faster for 8s instead of 5s.",
+   "This turret or Trap attacks 3× as fast instead of twice as fast."
   ]
  },
  {
@@ -1850,11 +1850,11 @@
   "type": "Equip",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Hits inflict Chill 1. Shots at a frozen enemy also hit everyone stuck behind that one.",
+  "text": "Hits inflict Chill 1. Shots at a frozen enemy also hit every enemy stuck behind that one.",
   "lore": "Ground from the oldest ice in the Fells. Look through it and you see the queue.",
   "ranks": [
-   "Chill 2.",
-   "Costs 2."
+   "Hits inflict Chill 2 instead of Chill 1.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -1864,11 +1864,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+2 range. Aims at the biggest crowd first.",
+  "text": "This turret or Trap has +2 range. A turret aims at the biggest crowd first.",
   "lore": "It only shows you what is already coming.",
   "ranks": [
-   "+15% damage.",
-   "+3 range."
+   "This turret or Trap deals +15% damage.",
+   "+3 range instead of +2."
   ]
  },
  {
@@ -1881,8 +1881,8 @@
   "text": "Aim at an enemy: {220} damage and Chill 2. Spend 5 Affinity: the enemy freezes at once.",
   "lore": "There is a stone in it. There is always a stone in it.",
   "ranks": [
-   "+50% damage.",
-   "Costs 4 Affinity instead of 5."
+   "This spell deals 50% more damage.",
+   "The enemy freezes for 4 Affinity instead of 5."
   ]
  },
  {
@@ -1892,11 +1892,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {200} damage. Spend 5 Affinity: triple damage.",
+  "text": "Aim. Every enemy in range takes {200} damage. Spend 5 Affinity: this spell deals triple damage.",
   "lore": "The mountain has been waiting for somebody to ask.",
   "ranks": [
-   "+40% damage.",
-   "Costs 4 Affinity instead of 5."
+   "This spell deals 40% more damage.",
+   "Triple damage costs 4 Affinity instead of 5."
   ]
  },
  {
@@ -1906,11 +1906,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Every enemy gets Chill 1. Spend 5 Affinity: Chill 3 instead.",
+  "text": "Every enemy gets Chill 1. Spend 5 Affinity: Chill 3 instead of Chill 1.",
   "lore": "On a bright day the dead walk with their hands out in front of them.",
   "ranks": [
    "Every enemy also takes {40} damage.",
-   "Costs 4 Affinity instead of 5."
+   "Chill 3 costs 4 Affinity instead of 5."
   ]
  },
  {
@@ -1920,10 +1920,10 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Aim. Every enemy in range takes {90} damage, plus {45} for each other enemy in range.",
+  "text": "Aim. Every enemy in range takes {90} damage, plus {45} damage for each other enemy in range.",
   "lore": "It does not hate you. It is simply on its way down.",
   "ranks": [
-   "+40% damage.",
+   "This spell deals 40% more damage.",
    "Every enemy in range also gets Chill 2."
   ]
  },
@@ -1934,11 +1934,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Draw 1. Spend 5 Affinity: Draw 3 instead. Once every 20s.",
+  "text": "Draw 1. Spend 5 Affinity: Draw 3 instead of 1. Playable once every 20s.",
   "lore": "Nobody was ever late for it.",
   "ranks": [
-   "Costs 0.",
-   "Costs 4 Affinity instead of 5."
+   "This card costs 0 instead of 1.",
+   "Draw 3 costs 4 Affinity instead of 5."
   ]
  },
  {
@@ -1948,11 +1948,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Lasts 60s. Every 10s, the next enemy to reach the middle of the road freezes.",
+  "text": "This spell lasts 60s. Every 10s, the next enemy to reach the middle of the road freezes.",
   "lore": "The almanac has a page for spring. It has never been cut.",
   "ranks": [
-   "Lasts 80s.",
-   "Every 7s."
+   "This spell lasts 80s instead of 60s.",
+   "An enemy freezes every 7s instead of every 10s."
   ]
  },
  {
@@ -1963,11 +1963,11 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Every enemy freezes for 8s. Spend 10 Affinity: 14s instead.",
+  "text": "Every enemy freezes for 8s. Spend 10 Affinity: for 14s instead of 8s.",
   "lore": "When it lifted there were footprints leading in, and that was all.",
   "ranks": [
-   "10s, or 16s.",
-   "Costs 5 Affinity instead of 10."
+   "Every enemy freezes for 10s instead of 8s, or for 16s instead of 14s if you spend Affinity.",
+   "The longer freeze costs 5 Affinity instead of 10."
   ]
  },
  {
@@ -1977,11 +1977,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "+1 ◆ for every 3 enemies on the road, up to 3 ◆. Once every 20s.",
+  "text": "+1 ◆ for every 3 enemies on the road, up to 3 ◆. Playable once every 20s.",
   "lore": "Read the small print. The small print is most of it.",
   "ranks": [
-   "Up to 4 ◆.",
-   "Costs 0."
+   "Up to 4 ◆ instead of 3 ◆.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -1991,11 +1991,11 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Zone: enemies in range get Chill 2, take {75} damage/second and freeze at 1 Chill fewer.",
+  "text": "Zone: enemies in range get Chill 2, take {75} damage/second and freeze with 1 stack of Chill less than normal.",
   "lore": "The road crew salts everything except this.",
   "ranks": [
-   "Chill 3.",
-   "Freeze at 2 Chill fewer."
+   "Chill 3 instead of Chill 2.",
+   "Enemies in range freeze with 2 stacks of Chill less than normal, instead of 1."
   ]
  },
  {
@@ -2005,11 +2005,11 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Enemies in range get Chill 2. Whenever an enemy freezes in range, everyone in range takes {2,500} damage.",
+  "text": "Enemies in range get Chill 2. Whenever an enemy freezes in range, every enemy in range takes {2,500} damage.",
   "lore": "No lamps past this point. No boots with nails. No sudden cold.",
   "ranks": [
-   "+50% damage.",
-   "Chill 3."
+   "This Trap deals 50% more damage.",
+   "Chill 3 instead of Chill 2."
   ]
  },
  {
@@ -2022,8 +2022,8 @@
   "text": "Burst: every 4s, every enemy in range takes {1,125} damage. On each Burst, spend 2 Affinity: another Burst at once.",
   "lore": "One pump for the water. Nobody will say what the other one is for.",
   "ranks": [
-   "+50% damage.",
-   "A Burst every 3s."
+   "This Trap deals 50% more damage.",
+   "This Trap Bursts every 3s instead of every 4s."
   ]
  },
  {
@@ -2034,11 +2034,11 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Every 10s, the closest enemy in range falls, loses half its health and starts the road again. Bosses take {3,250} damage instead. When played: the enemy with the most health falls at once, anywhere on the road.",
+  "text": "Every 10s, the closest enemy in range falls, loses half its health and starts the road again from the beginning. Bosses take {3,250} damage instead of falling. When played: the enemy with the most health falls at once, anywhere on the road.",
   "lore": "They dropped a stone to hear how deep it was. That was in spring.",
   "ranks": [
-   "Every 8s.",
-   "Every 6s."
+   "An enemy falls every 8s instead of every 10s.",
+   "An enemy falls every 6s instead of every 8s."
   ]
  },
  {
@@ -2048,11 +2048,11 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Playing a card of another element no longer costs you Affinity, and gives +1 Affinity.",
+  "text": "Playing a card of another element gives +1 Affinity instead of resetting your Affinity to 0.",
   "lore": "Pack it in sawdust and it keeps until August. There has been no August.",
   "ranks": [
-   "+2 Affinity.",
-   "Costs 2."
+   "+2 Affinity instead of +1.",
+   "This card costs 2 instead of 3."
   ]
  },
  {
@@ -2066,8 +2066,8 @@
   "text": "Your turrets deal +3% damage for each Affinity you hold or have spent this siege. When played: +10 Affinity.",
   "lore": "The door is as thick as a man is tall. They measured with a man.",
   "ranks": [
-   "+4% damage.",
-   "Costs 4."
+   "+4% damage for each Affinity instead of +3%.",
+   "This card costs 4 instead of 5."
   ]
  },
  {
@@ -2077,11 +2077,11 @@
   "type": "Monument",
   "cost": 4,
   "rarity": "Rare",
-  "text": "When you are short of ◆, 2 Affinity pay for each ◆ you’re missing. Every 20s: +1 Affinity for each extra level.",
+  "text": "When a card costs more ◆ than you have, 2 Affinity pay for each missing ◆. Every 20s: +1 Affinity for each extra level of this Monument.",
   "lore": "Everything a miner needs, on credit, at a price, for life.",
   "ranks": [
-   "Costs 1 less.",
-   "3 Affinity pay for 2 ◆."
+   "This card costs 3 instead of 4.",
+   "3 Affinity pay for 2 missing ◆, instead of 4 Affinity."
   ]
  },
  {
@@ -2092,11 +2092,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Each Burst of this Trap goes off twice. On a turret, every 4th shot does. Fits turrets and Burst Traps.",
+  "text": "Each Burst of this Trap goes off twice. On a turret, every 4th shot is fired twice. Fits turrets and Burst Traps.",
   "lore": "Forty feet of piano string. The piano is not missed.",
   "ranks": [
-   "+20% damage.",
-   "The first enemy hit is pulled back 15% of the path."
+   "This turret or Trap deals +20% damage.",
+   "The first enemy each attack hits is pulled back 15% of the path."
   ]
  },
  {
@@ -2107,11 +2107,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "An enemy killed by this turret or Trap explodes and deals the same damage to the enemies around. Fits turrets and Burst Traps.",
+  "text": "An enemy killed by this turret or Trap explodes and deals the damage of that hit to the enemies around. Fits turrets and Burst Traps.",
   "lore": "Keep dry. Keep far from Garrow's pipe.",
   "ranks": [
-   "+20% damage.",
-   "Explosions deal double damage."
+   "This turret or Trap deals +20% damage.",
+   "Explosions deal double the damage of the hit."
   ]
  },
  {
@@ -2125,8 +2125,8 @@
   "text": "Aim. Every enemy in range takes {140} damage and gets Stun 1s. Your Burst Traps in range go off at once.",
   "lore": "He counts to five out loud. He can't hear when he gets there.",
   "ranks": [
-   "+40% damage.",
-   "Bigger range."
+   "This spell deals 40% more damage.",
+   "This spell has 29% more range."
   ]
  },
  {
@@ -2137,11 +2137,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Aim. Goes off when 3 enemies or a boss are in range. They take {240} damage, plus {160} for every 20s the spell waited.",
+  "text": "Aim. This spell goes off when 3 enemies or a boss are in range. Every enemy in range takes {240} damage, plus {160} damage for every 20s the spell waited.",
   "lore": "The secret of a long fuse is a very good chair.",
   "ranks": [
-   "{330} damage, plus {160} for every 20s.",
-   "{330} damage, plus {240} for every 20s."
+   "{330} damage instead of {240}, plus {160} damage for every 20s the spell waited.",
+   "{330} damage, plus {240} damage instead of {160} for every 20s the spell waited."
   ]
  },
  {
@@ -2155,8 +2155,8 @@
   "text": "Your next aimed spell lands again on the same spot 5s later.",
   "lore": "The bell of Osk rang once. The valley did the rest.",
   "ranks": [
-   "Costs 0.",
-   "The spell lands twice more."
+   "This card costs 0 instead of 1.",
+   "The aimed spell lands twice more instead of once."
   ]
  },
  {
@@ -2167,11 +2167,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Attacks at once whenever you cast a spell. Hits inflict Drag 1. Fits turrets and Burst Traps.",
+  "text": "This turret or Trap attacks at once whenever you cast a spell. Hits inflict Drag 1. Fits turrets and Burst Traps.",
   "lore": "Worn smooth by eight ringers. Vesper was the ninth.",
   "ranks": [
-   "Attacks 15% faster.",
-   "Drag 2."
+   "This turret or Trap attacks 15% faster.",
+   "Hits inflict Drag 2 instead of Drag 1."
   ]
  },
  {
@@ -2185,8 +2185,8 @@
   "text": "Every enemy takes {40} damage, once more for each other card you played in the last 10s.",
   "lore": "Nine strokes for a man, six for a woman. Nobody agreed on a number for these.",
   "ranks": [
-   "+60% damage.",
-   "Also inflicts Drag 2."
+   "This spell deals 60% more damage.",
+   "Every enemy also gets Drag 2."
   ]
  },
  {
@@ -2197,11 +2197,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Attacks 15% faster for each card you played in the last 10s. No limit. Fits turrets and Burst Traps.",
+  "text": "This turret or Trap attacks 15% faster for each card you played in the last 10s, with no limit. Fits turrets and Burst Traps.",
   "lore": "Struck on the knee, held to the ear, and argued about.",
   "ranks": [
-   "25% faster for each.",
-   "+20% damage."
+   "25% faster for each card instead of 15%.",
+   "This turret or Trap deals +20% damage."
   ]
  },
  {
@@ -2212,11 +2212,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Rare",
-  "text": "Lose 2 lives. +3 ◆, and your hero is back at full health. Once every 20s.",
+  "text": "You lose 2 lives. +3 ◆, and your hero is back at full health. Playable once every 20s.",
   "lore": "The house of Bremmen settles its accounts. Pell carries the tray.",
   "ranks": [
-   "+4 ◆.",
-   "Lose 1 life instead."
+   "+4 ◆ instead of +3 ◆.",
+   "You lose 1 life instead of 2."
   ]
  },
  {
@@ -2227,11 +2227,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "When this turret would be destroyed, the turret stands at full health again. Once every 30s.",
+  "text": "When this turret would be destroyed, this turret goes back to full health instead. This happens at most once every 30s.",
   "lore": "Mended so often that the coat is mostly thread. So is Pell.",
   "ranks": [
-   "Once every 20s.",
-   "+20% damage."
+   "This happens at most once every 20s instead of every 30s.",
+   "This turret deals +20% damage."
   ]
  },
  {
@@ -2242,11 +2242,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "+10% damage, and 10% more for each life you have lost. Fits turrets and Burst Traps.",
+  "text": "This turret or Trap deals +10% damage, and 10% more for each life you have lost. Fits turrets and Burst Traps.",
   "lore": "Never meant to be drawn. It says so on the blade.",
   "ranks": [
-   "15% more for each life.",
-   "+30% damage."
+   "15% more damage for each life lost instead of 10%.",
+   "+30% damage instead of +10%."
   ]
  },
  {
@@ -2260,8 +2260,8 @@
   "text": "You get a Shield of 2 lives. Enemies on the last quarter of the path take {280} damage and get Drag 2.",
   "lore": "Thirteen places laid. Pell stood.",
   "ranks": [
-   "+45% damage.",
-   "Those enemies are also pulled back 15% of the path."
+   "This spell deals 45% more damage.",
+   "Enemies on the last quarter of the path are also pulled back 15% of the path."
   ]
  },
  {
@@ -2272,11 +2272,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Every 20s, attacks 3× as fast for 5s. Fits turrets and Burst Traps.",
+  "text": "Every 20s, this turret or Trap attacks 3× as fast for 5s. Fits turrets and Burst Traps.",
   "lore": "Wound once, in Harl, by someone who expected to be home by six.",
   "ranks": [
-   "For 7s.",
-   "4× as fast."
+   "This turret or Trap attacks faster for 7s instead of 5s.",
+   "This turret or Trap attacks 4× as fast instead of 3×."
   ]
  },
  {
@@ -2287,11 +2287,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+75% damage. Every 30s, jumps to another of your turrets at random.",
+  "text": "This turret deals +75% damage. Every 30s, this equip jumps to another of your turrets at random.",
   "lore": "There is always one left over. Odile stopped asking where from.",
   "ranks": [
-   "+100% damage.",
-   "+130% damage."
+   "+100% damage instead of +75%.",
+   "+130% damage instead of +100%."
   ]
  },
  {
@@ -2305,8 +2305,8 @@
   "text": "Every enemy gets Stun 2s.",
   "lore": "The great clock of Harl stopped at nine minutes past four. The kingdom took slightly longer.",
   "ranks": [
-   "Stun 3s.",
-   "Also {90} damage."
+   "Stun 3s instead of Stun 2s.",
+   "Every enemy also takes {90} damage."
   ]
  },
  {
@@ -2317,11 +2317,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "For the rest of the siege, your highest-level turret attacks 50% faster. One use per siege.",
+  "text": "For the rest of the siege, your highest-level turret attacks 50% faster. Playable once per siege.",
   "lore": "Take out any part and the rest stops. Harl was built the same way.",
   "ranks": [
-   "75% faster.",
-   "Costs 1."
+   "75% faster instead of 50%.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -2332,11 +2332,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Up to 3 enemies at a time stop to attack this turret. The turret takes 60% less damage.",
+  "text": "Up to 3 enemies at a time stop to attack this turret. This turret takes 60% less damage.",
   "lore": "Ugly, said the architect. Still here, said Marl.",
   "ranks": [
-   "Up to 5 enemies.",
-   "75% less damage."
+   "Up to 5 enemies at a time instead of 3.",
+   "This turret takes 75% less damage instead of 60%."
   ]
  },
  {
@@ -2347,10 +2347,10 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {180} damage. The block stays on the road and holds enemies until the block breaks.",
+  "text": "Aim. Every enemy in range takes {180} damage. The fallen block stays on the road and holds enemies until the block breaks.",
   "lore": "A wall is only a thrown stone that hasn't been asked yet.",
   "ranks": [
-   "+40% damage.",
+   "This spell deals 40% more damage.",
    "The block has double health."
   ]
  },
@@ -2365,8 +2365,8 @@
   "text": "You get a Shield of 5 lives. When your Shield breaks, every enemy takes {300} damage.",
   "lore": "Every arch has one stone that does the arguing.",
   "ranks": [
-   "Shield of 7 lives.",
-   "Double damage."
+   "A Shield of 7 lives instead of 5.",
+   "Double damage when your Shield breaks."
   ]
  },
  {
@@ -2377,11 +2377,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "+30% damage, and 15% more for each other equip here. Fits turrets and Burst Traps.",
+  "text": "This turret or Trap deals +30% damage, and 15% more for each other equip on the same building. Fits turrets and Burst Traps.",
   "lore": "Six flat sides. It takes a day, and one bad temper.",
   "ranks": [
-   "+45% damage.",
-   "25% more for each other equip."
+   "+45% damage instead of +30%.",
+   "25% more damage for each other equip instead of 15%."
   ]
  },
  {
@@ -2392,11 +2392,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Each hit rolls a die: half, 1×, 1.5×, 2×, 3× or 4× damage. Fits turrets and Burst Traps.",
+  "text": "Each hit rolls a die for its damage: half, 1×, 1.5×, 2×, 3× or 4×. Fits turrets and Burst Traps.",
   "lore": "They land on six. They have been told to.",
   "ranks": [
-   "+20% damage.",
-   "From 1× up to 5× damage."
+   "This turret or Trap deals +20% damage.",
+   "The die has 1×, 1×, 2×, 2×, 3× and 5× damage, instead of half up to 4×."
   ]
  },
  {
@@ -2410,8 +2410,8 @@
   "text": "Aim at an enemy: {260} damage. If the enemy dies, this card comes back to your hand.",
   "lore": "Nothing personal. Dace says so every time.",
   "ranks": [
-   "+45% damage.",
-   "Also hits the enemy with the most health."
+   "This spell deals 45% more damage.",
+   "The knife also hits the enemy with the most health."
   ]
  },
  {
@@ -2422,11 +2422,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Rare",
-  "text": "+3 ◆, up to 10 past your maximum. Draw 1. One use per siege.",
+  "text": "+3 ◆, up to 10 above your maximum. Draw 1. Playable once per siege.",
   "lore": "The crate says turnips. The crate has always said turnips.",
   "ranks": [
-   "+4 ◆.",
-   "Draw 2."
+   "+4 ◆ instead of +3 ◆.",
+   "Draw 2 instead of 1."
   ]
  },
  {
@@ -2440,8 +2440,8 @@
   "text": "Every 20s, the first enemy this turret or Trap kills gives +1 ◆. Fits turrets and Burst Traps.",
   "lore": "Slow pockets are easy pockets.",
   "ranks": [
-   "The first 2 enemies.",
-   "+20% damage."
+   "The first 2 enemies killed every 20s give +1 ◆ each, instead of only the first.",
+   "This turret or Trap deals +20% damage."
   ]
  },
  {
@@ -2455,8 +2455,8 @@
   "text": "Aim. Every enemy in range takes {90} damage and gets Soak 1, Burn 1 and Thorns 1.",
   "lore": "Shake before use. Stand back before shaking.",
   "ranks": [
-   "+60% damage.",
-   "Soak 2, Burn 2 and Thorns 2."
+   "This spell deals 60% more damage.",
+   "Soak 2, Burn 2 and Thorns 2 instead of 1 each."
   ]
  },
  {
@@ -2470,8 +2470,8 @@
   "text": "Each hit inflicts 1 stack of a random status: Soak, Burn, Thorns or Chill. Fits turrets and Burst Traps.",
   "lore": "Linnet calls that the dosage.",
   "ranks": [
-   "2 stacks.",
-   "3 stacks."
+   "Each hit inflicts 2 stacks instead of 1.",
+   "Each hit inflicts 3 stacks instead of 2."
   ]
  },
  {
@@ -2485,8 +2485,8 @@
   "text": "Aim at an enemy: Burn 1. Then every status on that enemy doubles and spreads to the enemies around.",
   "lore": "One drop brings a fever down. Nobody asked Linnet about two.",
   "ranks": [
-   "Burn 3.",
-   "Costs 0."
+   "Burn 3 instead of Burn 1.",
+   "This card costs 0 instead of 1."
   ]
  },
  {
@@ -2497,11 +2497,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+25% damage for each different status on the enemy. Fits turrets and Burst Traps.",
+  "text": "Hits deal +25% damage for each different status on the enemy. Fits turrets and Burst Traps.",
   "lore": "Three generations of apothecaries. One licence, long ago.",
   "ranks": [
-   "+35% for each.",
-   "+45% for each."
+   "+35% damage for each status instead of +25%.",
+   "+45% damage for each status instead of +35%."
   ]
  },
  {
@@ -2515,8 +2515,8 @@
   "text": "The first hit on each enemy deals 3× damage and pulls that enemy back 15% of the path. Fits turrets and Burst Traps.",
   "lore": "Shed in spring. Wren keeps them in a tea tin.",
   "ranks": [
-   "4× damage.",
-   "+20% damage."
+   "The first hit on each enemy deals 4× damage instead of 3×.",
+   "This turret or Trap deals +20% damage."
   ]
  },
  {
@@ -2527,11 +2527,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "When this turret or Trap kills an enemy, another attack follows at once. Fits turrets and Burst Traps.",
+  "text": "When this turret or Trap kills an enemy, the same turret or Trap attacks again at once. Fits turrets and Burst Traps.",
   "lore": "Light enough to fly. Not light enough to stop.",
   "ranks": [
-   "+20% damage.",
-   "+40% damage."
+   "This turret or Trap deals +20% damage.",
+   "+40% damage instead of +20%."
   ]
  },
  {
@@ -2545,8 +2545,8 @@
   "text": "For 12s, a flock follows the biggest crowd. Every enemy under the flock takes {45} damage/second.",
   "lore": "Ten thousand starlings with one opinion.",
   "ranks": [
-   "+33% damage.",
-   "Lasts 18s."
+   "This spell deals 33% more damage.",
+   "The flock stays for 18s instead of 12s."
   ]
  },
  {
@@ -2560,8 +2560,8 @@
   "text": "Aim at an enemy: {500} damage.",
   "lore": "The sound comes after.",
   "ranks": [
-   "+45% damage.",
-   "Also hits the enemy with the most health."
+   "This spell deals 45% more damage.",
+   "This spell also hits the enemy with the most health."
   ]
  },
  {
@@ -2572,11 +2572,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "For the rest of the siege, your turrets attack 10% faster, and 5% more for each elite or boss you defeat. One use per siege.",
+  "text": "For the rest of the siege, your turrets attack 10% faster, and 5% more for each elite or boss you defeat. Playable once per siege.",
   "lore": "Forty verses. The army never got past the ninth.",
   "ranks": [
-   "8% more for each.",
-   "Costs 1."
+   "8% more for each elite or boss instead of 5%.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -2587,11 +2587,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Attacks 10% faster for each other turret in range. Fits turrets and Burst Traps.",
+  "text": "This turret or Trap attacks 10% faster for each other turret in range. Fits turrets and Burst Traps.",
   "lore": "Hickory. The other one went to somebody's helmet.",
   "ranks": [
-   "15% faster for each.",
-   "+20% damage."
+   "15% faster for each other turret instead of 10%.",
+   "This turret or Trap deals +20% damage."
   ]
  },
  {
@@ -2605,8 +2605,8 @@
   "text": "Every 6s, this turret and all turrets in range attack at once.",
   "lore": "Gut, wire and one hair from a general.",
   "ranks": [
-   "Every 5s.",
-   "Every 4s."
+   "The turrets attack at once every 5s instead of every 6s.",
+   "The turrets attack at once every 4s instead of every 5s."
   ]
  },
  {
@@ -2620,8 +2620,8 @@
   "text": "Every enemy gets Stun 1s. All turrets fire 50% faster for 20s.",
   "lore": "When the roll ends, something always does.",
   "ranks": [
-   "Lasts 30s.",
-   "Stun 2s."
+   "All turrets fire faster for 30s instead of 20s.",
+   "Stun 2s instead of Stun 1s."
   ]
  },
  {
@@ -2632,11 +2632,11 @@
   "cost": 0,
   "rarity": "Common",
   "shared": true,
-  "text": "Fuse any two cards. The first one sets the element. Once every 20s.",
+  "text": "Fuse any two cards. The first card you choose sets the element. Playable once every 20s.",
   "lore": "Put two things in the fire and leave them alone. The rest is only patience.",
   "ranks": [
-   "Also Draw 1.",
-   "Draw 2 instead of 1."
+   "You also draw 1 card.",
+   "You draw 2 cards instead of 1."
   ]
  },
  {
@@ -2648,7 +2648,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 0,
-  "text": "Draw 3. Your next 3 cards cost 0. Once every 20s.",
+  "text": "Draw 3. Your next 3 cards cost 0. Playable once every 20s.",
   "lore": "Nothing moves on the surface. That is how the old hands know when to be afraid.",
   "ranks": [
    "",
@@ -2664,7 +2664,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 1,
-  "text": "Attacks twice as fast. Hits inflict Soak 2.",
+  "text": "This turret or Trap attacks twice as fast. Hits inflict Soak 2.",
   "lore": "They dammed the river four times. Then the ferrywoman found the stone it was wound around, and picked it up.",
   "ranks": [
    "",
@@ -2763,7 +2763,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 0,
-  "text": "+6 ◆. Stoke 3× your next card. Once every 20s.",
+  "text": "+6 ◆. Stoke 3× your next card. Playable once every 20s.",
   "lore": "Every fire in Vulkrave is a child of this one. Somebody has kept it in a tin.",
   "ranks": [
    "",
@@ -2779,7 +2779,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 1,
-  "text": "+100% damage. Hits inflict Burn 3.",
+  "text": "This turret or Trap deals +100% damage. Hits inflict Burn 3.",
   "lore": "Black on the outside for three hundred years. Do not blow on it.",
   "ranks": [
    "",
@@ -2862,7 +2862,7 @@
   "token": true,
   "total": 10,
   "stats": "222 dmg × 1/s = 222 DPS",
-  "text": "Shots Splash. Gains Heat, but never Overheats. When played: every enemy gets Burn 3.",
+  "text": "Shots Splash. This turret gains Heat, but never Overheats. When played: every enemy gets Burn 3.",
   "lore": "There was one already. Nobody had asked it whether that was enough.",
   "ranks": [
    "",
@@ -2878,7 +2878,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 0,
-  "text": "Choose one: Draw 4, or all your turrets deal +20% damage for the rest of the siege. No limit. Once every 20s.",
+  "text": "Choose one: Draw 4, or all your turrets deal +20% damage for the rest of the siege. Choosing this again adds another +20%, with no limit. Playable once every 20s.",
   "lore": "One leaf, the morning after the fire. The whole March came out to look at it.",
   "ranks": [
    "",
@@ -2894,7 +2894,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 1,
-  "text": "Grows, and gets 8 Growth at once. Hits inflict Thorns 2.",
+  "text": "This equip Grows, and gets 8 Growth at once. Hits inflict Thorns 2.",
   "lore": "Cut from the middle of a tree that was older than the word for tree.",
   "ranks": [
    "",
@@ -2977,7 +2977,7 @@
   "token": true,
   "total": 10,
   "stats": "178 dmg × 1/s = 178 DPS",
-  "text": "Grows. All your other turrets also get its damage bonus from growth. When played: 4 Growth.",
+  "text": "Grows. All your other turrets get the same damage bonus that Growth gives this turret. When played: 4 Growth for this turret.",
   "lore": "Every field, every hedge and every oak in the March is a twig of this.",
   "ranks": [
    "",

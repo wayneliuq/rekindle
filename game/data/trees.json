@@ -23,19 +23,19 @@
       "name": "Deep Coffers",
       "points": 3,
       "max": 1,
-      "text": "+1 max ◆."
+      "text": "+1 to your maximum ◆."
      },
      {
       "name": "Firm Foundations",
       "points": 1,
       "max": 2,
-      "text": "Each siege starts with your cheapest turret already built. Rank 2: your 2 cheapest turrets."
+      "text": "Each siege starts with your cheapest turret already built. Rank 2: with your 2 cheapest turrets."
      },
      {
       "name": "Fresh Orders",
       "points": 1,
       "max": 1,
-      "text": "Once every 20s, shuffle your hand into your deck, then draw the same number of cards."
+      "text": "Once every 20s, you can shuffle your hand into your deck and draw the same number of cards."
      }
     ]
    },
@@ -47,13 +47,13 @@
       "name": "Wellspring",
       "points": 3,
       "max": 1,
-      "text": "You get a ◆ every 4s, not every 5s."
+      "text": "You get 1 ◆ every 4s instead of every 5s."
      },
      {
       "name": "Hoarder",
       "points": 1,
       "max": 1,
-      "text": "You draw a card every 7s, not every 10s, but get a ◆ every 7s, not every 5s."
+      "text": "You draw a card every 7s instead of every 10s, but you get 1 ◆ every 7s instead of every 5s."
      },
      {
       "name": "Two Banners",
@@ -65,7 +65,7 @@
       "name": "Overflow",
       "points": 2,
       "max": 1,
-      "text": "When you gain mana past your max, a volley also hits the front enemies."
+      "text": "When you gain ◆ above your maximum, a volley of shots hits the enemies closest to your gate."
      },
      {
       "name": "Standing Orders",
@@ -83,19 +83,19 @@
       "name": "Tidecaller's Oath",
       "points": 2,
       "max": 1,
-      "text": "Spells last 50% longer, but turrets deal 50% less damage."
+      "text": "Your spells last 50% longer, but your turrets deal 50% less damage."
      },
      {
       "name": "Iron Discipline",
       "points": 2,
       "max": 1,
-      "text": "Turrets fire 50% faster, but spells cost 1 more."
+      "text": "Your turrets fire 50% faster, but your spells cost 1 more."
      },
      {
       "name": "Deep Current",
       "points": 2,
       "max": 1,
-      "text": "While you have 20 or more Affinity, turrets fire 50% faster."
+      "text": "While you have 20 or more Affinity, your turrets fire 50% faster."
      },
      {
       "name": "Common Cause",
@@ -113,19 +113,19 @@
       "name": "Bulwark Doctrine",
       "points": 2,
       "max": 1,
-      "text": "Open 1 more pad each siege, but Traps and Monuments cost 1 more."
+      "text": "You can open 1 more pad each siege, but Traps and Monuments cost 1 more."
      },
      {
       "name": "Wide Walls",
       "points": 3,
       "max": 1,
-      "text": "Open 1 more pad each siege."
+      "text": "You can open 1 more pad each siege."
      },
      {
       "name": "Twin Crowns",
       "points": 3,
       "max": 1,
-      "text": "Keep Affinity for two elements at once. Playing a card of another element no longer resets Affinity to 0."
+      "text": "You keep Affinity for two elements at once. Playing a card of another element no longer resets Affinity to 0."
      }
     ]
    }
@@ -143,7 +143,7 @@
       "name": "Kindled Start",
       "points": 1,
       "max": 1,
-      "text": "Start each siege with full mana and 3 ◆ more."
+      "text": "You start each siege with full ◆, plus 3 ◆."
      },
      {
       "name": "Quick Hands",
@@ -155,13 +155,13 @@
       "name": "Banked Coals",
       "points": 2,
       "max": 1,
-      "text": "+2 max ◆, but discarding a card gives no mana."
+      "text": "+2 to your maximum ◆, but discarding a card gives no ◆."
      },
      {
       "name": "Ash Salvage",
       "points": 1,
       "max": 2,
-      "text": "Each card you discard for mana gives Burn 2 to the 3 front enemies. Rank 2: Burn 3."
+      "text": "Each card you discard gives Burn 2 to the 3 enemies closest to your gate. Rank 2: Burn 3."
      }
     ]
    },
@@ -173,19 +173,19 @@
       "name": "Deep Wounds",
       "points": 2,
       "max": 2,
-      "text": "Statuses can stack 1 higher than the number on the card. Rank 2: 2 higher."
+      "text": "Each status can stack 1 higher than the number on the card. Rank 2: 2 higher."
      },
      {
       "name": "Long Burn",
       "points": 2,
       "max": 1,
-      "text": "Statuses last 50% longer: 6s from turrets and 18s from spells."
+      "text": "Statuses last 50% longer: 6s instead of 4s from turrets, and 18s instead of 12s from spells."
      },
      {
       "name": "Quick Fuse",
       "points": 1,
       "max": 1,
-      "text": "Overheat lasts 1s instead of 3s."
+      "text": "Each Overheat lasts 1s instead of 3s."
      },
      {
       "name": "Stoker's Rhythm",
@@ -197,7 +197,7 @@
       "name": "Glass Hands",
       "points": 1,
       "max": 1,
-      "text": "Equips cost 1 less, but turrets with no equips deal 20% less damage."
+      "text": "Equips cost 1 less, but turrets without equips deal 20% less damage."
      }
     ]
    },
@@ -209,19 +209,19 @@
       "name": "Twin Flames",
       "points": 2,
       "max": 1,
-      "text": "A Fire Surge comes every 8 Affinity instead of 10."
+      "text": "You get a Fire Surge every 8 Affinity instead of every 10."
      },
      {
       "name": "Pyromancer's Pact",
       "points": 2,
       "max": 1,
-      "text": "Burn deals double damage, but turrets fire 25% slower."
+      "text": "Burn deals double damage, but your turrets fire 25% slower."
      },
      {
       "name": "Bellows Doctrine",
       "points": 2,
       "max": 1,
-      "text": "Heat builds twice as fast, but Overheat lasts twice as long."
+      "text": "Heat builds up twice as fast, but each Overheat lasts twice as long."
      },
      {
       "name": "Steamworks",
@@ -233,7 +233,7 @@
       "name": "Last Coin",
       "points": 1,
       "max": 1,
-      "text": "Cards that spend all your ◆ leave you 1 ◆."
+      "text": "Cards that spend all your ◆ leave you with 1 ◆."
      }
     ]
    },
@@ -245,7 +245,7 @@
       "name": "Sunforged",
       "points": 3,
       "max": 1,
-      "text": "Stoke 4× instead of 3×."
+      "text": "Cards that Stoke 3× now Stoke 4×."
      },
      {
       "name": "Conflagration",
@@ -257,7 +257,7 @@
       "name": "Glass Bastion",
       "points": 3,
       "max": 1,
-      "text": "Open 1 more pad each siege, but turrets cost 1 more."
+      "text": "You can open 1 more pad each siege, but turrets cost 1 more."
      }
     ]
    }

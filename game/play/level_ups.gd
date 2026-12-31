@@ -17,7 +17,7 @@ static func next(s: Dictionary, pad: int) -> Array:
 
 static func _gives(s: Dictionary, on: Dictionary, pad: int) -> Dictionary:
 	if on.has("equips"):
-		return { "damage a second": _big(Turrets.tower_dps(s, pad)), "health": _big(Board.tower_hp(s, on.card.name, on.lvl, on.equips.size())) }
+		return { "damage/second": _big(Turrets.tower_dps(s, pad)), "health": _big(Board.tower_hp(s, on.card.name, on.lvl, on.equips.size())) }
 	return _monument(s, on) if Fx.is_monument(s, on.card.name) else _trap(s, on)
 
 
@@ -27,7 +27,7 @@ static func _trap(s: Dictionary, f: Dictionary) -> Dictionary:
 	var out := {}
 	if fx.get("wall"): out["lives"] = "+" + J.s(Board.wall_add(s, f))
 	if h.dmg: out["damage"] = _big(h.dmg * Hurt.all_x(s))
-	if h.dps: out["damage a second"] = _big(h.dps * Hurt.all_x(s))
+	if h.dps: out["damage/second"] = _big(h.dps * Hurt.all_x(s))
 	for k in h.on: out[k.capitalize()] = J.s(h.on[k])
 	if fx.get("bastionPct"): out["Shield"] = _share(Fx.f_pow(s, f))
 	elif fx.get("quarry"): out["Shield"] = _share(Fx.f_pow(s, f))

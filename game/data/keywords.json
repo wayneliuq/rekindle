@@ -2,7 +2,7 @@
  {
   "word": "Aim",
   "collection": "vaelbrine",
-   "meaning": "Hold the spell, slide onto the map and let go to cast. Every enemy in the circle is hit. If there are only a few, the one closest to the centre takes extra damage. Spells that deal damage at once also keep hitting the circle for 6s, for 30% damage/second.",
+   "meaning": "Hold the spell, slide onto the map and let go to cast. Every enemy in range is hit. If there are only a few, the one closest to the centre takes extra damage. Spells that deal damage at once also keep hitting the circle for 6s, for 30% damage/second.",
   "forms": [
    "Aimed"
   ],
@@ -115,7 +115,7 @@
  {
   "word": "Burn",
   "collection": "vulkrave",
-   "meaning": "Takes damage/second, more for each stack. Every second, Burn gets 50% stronger, up to 5×, and spreads to the closest enemy that isn't burning. Each Fire Affinity makes Burn 3% stronger.",
+   "meaning": "Takes damage/second, more for each stack. Every 1s, Burn gets 50% stronger, up to 5×, and spreads to the closest enemy that isn't burning. Each Fire Affinity makes Burn 3% stronger.",
   "forms": [
    "Burning",
    "Burns"
@@ -161,7 +161,7 @@
  {
   "word": "Grows",
   "collection": "thornmarch",
-  "meaning": "Gains 1 Growth every 20s. Each Growth gives a turret about +10% damage and health, or a Trap about +10% strength, a little less each time. Levelling up keeps the Growth, replacing the card doesn't. A card that Grows in your hand gets 15% stronger for each Growth, until played or discarded.",
+  "meaning": "Gains 1 Growth every 20s. 1 Growth gives a turret +9% damage and health, or a Trap +9% strength. 10 Growth give +55%. Levelling up keeps the Growth, replacing the card doesn't. A card that Grows in your hand gets 15% stronger for each Growth, until played or discarded.",
   "forms": [
    "Grow",
    "Growth",

@@ -9,18 +9,21 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 > **x** Mana is added every 40s instead of **y** every 10s. Max Mana increased to **z**.
 
 1. **Give the real number**, and where something is replaced, the old one beside it: "every 40s instead of every 10s". Never "often", "a bit", "many" or "stronger" alone. ✔ `wording: how much`
-2. **Every sentence names the thing it is about.** "You have room for twice as many" leaves the reader to work out what. Say the noun again, never "it". ✔ `words.gd: say`
+   - A rank too: "Range 5 instead of 4", "+{14} damage/second for each Burn stack instead of +{12}". ✔ `words.gd: effects` ✔ `wording: ranks`
+2. **Every sentence says who does what, and stands alone.** "You have room for twice as many" leaves the reader to work out what, and so does "The others sulk". Say "All your other turrets deal 50% less damage". The card itself is "this turret", "this Trap", "this Monument", "this equip" or "this spell", never "it". ✔ `words.gd: effects`, `say`
 3. **When, then what**: "When this turret is destroyed: every enemy in range gets Burn 3."
-4. **A bonus starts with its number**: "+50% damage", "+6 damage/second for each Affinity".
-5. **Say what happens and stop.** No line that tells the player nothing changed, no side note, no comparison with an older rule. ✔ `wording: nothing changed`
-6. **Only what the player can act on.** No numbers of the machinery: how strong enemies are is never shown. ✔ `wording: hidden numbers`
-7. **True at every level and rank.** A number that grows is read from the rules, never typed. ✔ `shown.gd: go` ✔ `words.gd: ranks`
-8. **Clear beats short.** Longer is fine when it takes away a doubt.
+4. **The same shape for the same kind of effect**, so that a player learns to read a handful of sentences: "Every 20s, …", "When played: …", "+2 damage for each …", "Aim. Every enemy in range takes … damage", "… instead of …".
+5. **A bonus starts with its number**: "+50% damage", "+6 damage/second for each Affinity".
+6. **Say what happens and stop.** No line that tells the player nothing changed, no side note, no reason, no comparison with an older rule, and no joke, mood or picture: names and stories are for those. ✔ `wording: nothing changed`
+7. **Only what the player can act on.** No numbers of the machinery: how strong enemies are is never shown. ✔ `wording: hidden numbers`
+8. **True at every level and rank.** A number that grows is read from the rules, never typed: `{40}` for damage, `<banner%>` and `<banner% was>` in an evolution. ✔ `shown.gd: go` ✔ `words.gd: ranks` ✔ `promises.gd: told`
+9. **The result, not the sum.** "Hits inflict 2 Burn", not "Burn from this turret deals double damage". A fused card says what it does now, not what its two cards were.
+10. **Clear beats short.** Longer is fine when it takes away a doubt.
 
 ## Numbers and signs
 
 - Times on cards, Omens, Relics and bargains are "4s", "12m", "12h". In a sentence spoken to the player, like "is coming in 30 seconds", the word is fine. ✔ `wording: times`
-- A rate is "x/second": "20 damage/second", "3% health/second". Never "per second", "a second" or "every second". A clock that strikes is "every 1s". ✔ `wording: rates`
+- A rate is "x/second" or "x/minute": "20 damage/second", "3% health/second", "9 Sparks/minute". Never "per second", "a second" or "every second". A clock that strikes is "every 1s". ✔ `wording: rates`
 - "+30%" for a bonus, "1.5×" with the times sign for a multiplier. ✔ `wording: times sign`
 - "70% bigger Splash", "+29% range". Never "bigger" or "wider" alone. ✔ `wording: how much bigger`
 - The sign for mana goes after its number.
@@ -30,6 +33,7 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 
 - An effect gets a keyword only when it is a new thing. How much, how long, who, when, only if and at what cost are always written out: "costs 1 less", "Stun 1s". ✔ `words.gd: keywords`
 - At most 20 in the game and 4 on a card. A new one takes the place of an old one. ✔ `words.gd: keywords`
+- What a keyword means takes at most 450 letters. ✔ `words.gd: keywords`
 - A keyword has a capital because a tap explains it. Where nothing can be tapped, use plain words. ✔ `words.gd: hints`
 
 ## Hints, buttons and headings
@@ -38,6 +42,7 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 - Say what happens to the player, not the list of mechanics: "This enemy resists stun and movement effects", not "After 40 seconds no Drag, stun, ice or pull works".
 - A line that says no also says what helps: "Not enough mana: discard a card".
 - Don't name what the player hasn't met: "a new realm", not its name.
+- Say it once. What the screen already shows, or what is free, needs no line of text.
 - A button is one label that says what it does. Held by `tools/lint/lint.py`.
 - A choice shows the full card with its full text. Stories stand only on the card's own page.
 - What a thing means has to be reachable by a tap. Phones have no hover.
@@ -53,10 +58,13 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 | pad | build site |
 | enemy | mob, foe |
 | in range, the closest turret | near, nearby, within range, in the circle, in the zone ✔ `words.gd: say` ✔ `wording: range` |
+| is added to your deck; Cancel | joins your deck; Put the card back ✔ `wording: plain words` |
 | activates; active, inactive | arms, armed, face-down ✔ `words.gd: say` |
 | is destroyed (turrets), dies (enemies), falls (the castle), is knocked out (heroes) | |
 | level up | merge |
 | evolve, form, bargain | |
+| Fuse (two cards into one) | confluence |
+| imbue (this siege only) | champion, masterwork |
 | discard | salvage |
 | remove a card | burn a card (Burn is the status) |
 | deck, discard pile, skill tree | used cards, come back |
@@ -74,6 +82,8 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 
 - A hero is always shown with the title: "Tallis, Ancient Lighthouse Keeper". Hero names are short, fit together and start with different letters. ✔ `wording: heroes`
 - An evolved form has a bold name of its own, and no name is used twice. ✔ `evolve.gd: go`
+- The unique name comes first, then the title. No puns.
+- A form's name is bolder than the card's and doesn't repeat it.
 - A pack is named after how it plays: Rising Tide, Firebreak, The Long Furrow, Deep Seam.
 - A place has a plain or grim name, never a cute one.
 - The player is one person who goes on from castle to castle, not a line of heirs.

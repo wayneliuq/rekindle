@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME, DOCS = ROOT / "game", ROOT / "docs"
 STORY = {"lore", "flavour", "lines", "blurb"}  # free, as in docs/WORDS.md
 # Words of the machinery, the tester's own menu, and the names of cards that are gone.
+CODE = {"Foes"}  # a group of deeds, in the names of files too; the player sees "Enemies", see GROUP in menus/book_page.gd
 NOT_TEXT = {"effect_words.json", "maps.json", "tester.gd", "moved.gd"}
 # Where effects stand: cards, evolutions, bargains, Omens, Relics, skills, mutations, realms' bonuses. The rest speaks to the player and may say "30 seconds".
 EFFECTS = ("cards.json", "collections.json", "trees.json", "spoils.json", "bloodlines.json", "heroes.json", "keywords.json",
@@ -27,17 +28,17 @@ def rule(name, why, pattern, bad, good, effects=False):
 
 
 rule("how much", "give the number, never a word for it",
-	r"(?i)\b(?:much|far|a (?:bit|lot|little)|slightly|greatly|significantly|somewhat) (?:more|less|faster|slower|stronger|weaker|harder|longer)\b|(?<!% )\bmore often\b|\b(?:a few seconds|for a (?:while|moment)|twice as many)\b",
+	r"(?i)\b(?:much|far|a (?:bit|lot|little)|slightly|greatly|significantly|somewhat) (?:more|less|faster|slower|stronger|weaker|harder|longer)\b|(?<!% )\bmore often\b|\b(?:a few seconds|for a (?:while|moment)|twice as many(?! \w))\b",
 	["You have room for twice as many.", "Enemies are much stronger.", "◆ comes more often.", "Stuns for a moment."],
-	["Bursts 30% more often.", "Max ◆ increased to 20.", "+50% damage", "Draw 2 more cards."], effects=True)
+	["Bursts 30% more often.", "Max ◆ increased to 20.", "+50% damage", "Draw 2 more cards.", "Twice as many enemies come."], effects=True)
 rule("how much bigger", "a size that changes needs its number: \"+29% range\", \"70% bigger Splash\"",
 	r"(?i)(?<!% )(?<!% as )\b(?:bigger|wider|larger)\b",
 	["Bigger range.", "A wider Splash."], ["70% bigger Splash.", "+29% range."], effects=True)
 rule("times", "\"4s\", \"12m\", \"12h\" in effects",
 	r"\b\d+ (?:seconds?|minutes?|secs?|mins?)\b", ["Freezes for 6 seconds.", "Every 15 seconds: draw 1."], ["Every 15s: draw 1.", "Freezes for 6s."], effects=True)
-rule("rates", "\"20 damage/second\"; a clock that strikes is \"every 1s\"",
-	r"(?i)\b(?:per|each|every) (?:second|sec)\b|\d%? (?:\w+ )?a second\b|(?<!× \d)(?<!× \d\.\d)(?<!× \d\.\d\d)/s\b|(?<!for )(?<!\w)damage a second\b",
-	["Heals 3% each second.", "20 damage a second", "Deals 5 damage per second.", "Bursts every second for 10s."],
+rule("rates", "\"20 damage/second\"; \"9 Sparks/minute\"; a clock that strikes is \"every 1s\"",
+	r"(?i)\b(?:per|each|every) (?:second|sec|minute)\b|\bSparks an? (?:minute|hour)\b|\d%? (?:\w+ )?a second\b|(?<!× \d)(?<!× \d\.\d)(?<!× \d\.\d\d)/s\b|(?<!for )(?<!\w)damage a second\b",
+	["Heals 3% each second.", "20 damage a second", "9 Sparks a minute", "Deals 5 damage per second.", "Bursts every second for 10s."],
 	["Heals 3% health/second.", "14 dmg × 1/s = 14 DPS", "Bursts every 1s for 10s.", "for a second", "20 damage/second"])
 rule("times sign", "the times sign, not the letter: \"1.5×\"", r"(?<![\w#])\d+(?:\.\d+)?x\b", ["Deals 1.5x damage.", "Stoke 3x."], ["Deals 1.5× damage.", "3 extra"])
 rule("nothing changed", "say what happens and stop; no line that tells the player nothing changed",
@@ -48,10 +49,14 @@ rule("old names", "the one name for each thing is in docs/WORDS.md",
 	r"(?i)\b(?:towers?|build sites?|mobs?|foes?|foe-sense|salvag(?:e|es|ed|ing)|heirs?|heirlooms?|embers?|bloodlines?|dynasty|dynasties|respec|forts?|rewind|merg(?:e|es|ed|ing))\b",
 	["Every tower in range", "Salvage a card", "Your next heir", "Merge two turrets", "+5 Embers", "Foe-sense 3"],
 	["Every turret in range", "Discard a card", "The next castle", "The fortress", "Remember", "Emerge"])
-rule("range", "\"in range\", or a number of the closest", r"(?i)\bwithin (?:its |their |the )?range\b|\bin the (?:zone|area)\b|\bclose by\b|\bsurrounding\b|\bnearest\b",
-	["Enemies within range burn.", "Every enemy in the zone.", "The nearest turret."], ["Enemies in range burn.", "The closest turret.", "in the middle"])
-rule("waves", "there are none: count crystals or seconds", r"(?i)\b(?:in|for|every|each|last|next|this|per|a|once a|\d+) waves?\b(?! of\b)",
-	["In 2 waves: becomes a tree.", "Once a wave.", "Every wave, draw 1."], ["Every 40s, draw 1.", "A wave of fire", "Heat Wave"])
+rule("range", "\"in range\", or a number of the closest", r"(?i)\bwithin (?:its |their |the )?range\b|\bin the (?:zone|area|circle)\b|\bclose by\b|\bsurrounding\b|\bnearest\b",
+	["Enemies within range burn.", "Every enemy in the zone.", "Every enemy in the circle.", "The nearest turret."], ["Enemies in range burn.", "The closest turret.", "in the middle"])
+rule("waves", "there are none: count crystals or seconds", r"(?i)\b(?:in|for|every|each|last|next|this|per|once a|\d+) waves?\b(?! of\b)",
+	["In 2 waves: becomes a tree.", "Once a wave.", "Every wave, draw 1."], ["Every 40s, draw 1.", "A wave of fire", "Each shot is a wave that hits all.", "Heat Wave"])
+
+rule("plain words", "the plain one: a card is added to a deck, Cancel puts a card back",
+	r"(?i)\bjoins? (?:your|the) (?:deck|hand|discard pile)\b|\bput the card back\b|\bcome back (?:into|to) your deck\b",
+	["A copy joins your deck.", "Put the card back"], ["A copy is added to your deck.", "Cancel", "Your hero comes back"])
 
 
 def strings(line):
@@ -92,7 +97,7 @@ def texts():
 			for n, line in enumerate(path.read_text().split("\n"), 1):
 				for before, text in strings(line):
 					if re.search(r"\"(?:name|title)\": *$", before): names.add(text)
-					elif " " in text or re.fullmatch(r"[A-Z][a-z]+", text): out.append(("%s:%d" % (path.relative_to(GAME), n), text))
+					elif " " in text or re.fullmatch(r"[A-Z][a-z]+", text) and text not in CODE: out.append(("%s:%d" % (path.relative_to(GAME), n), text))
 	return out, names
 
 
@@ -131,9 +136,27 @@ def pages():
 	out += ["docs/DECISIONS.md:" + e for e in entries((DOCS / "DECISIONS.md").read_text(), DECISION)]
 	out += ["docs/IDEAS.md:" + e for e in entries((DOCS / "IDEAS.md").read_text(), IDEA)]
 	named = set(re.findall(r"`wording: ([^`]+)`", (DOCS / "WORDS.md").read_text())) - {"name"}
-	out += ["docs/WORDS.md and tools/lint/wording.py differ: %s" % name for name in sorted(named ^ (set(RULES) | {"heroes"}))]
+	out += ["docs/WORDS.md and tools/lint/wording.py differ: %s" % name for name in sorted(named ^ (set(RULES) | {"heroes", "ranks"}))]
 	tests = {p.name for p in (GAME / "tests").glob("*.gd")}
 	out += ["docs/README.md names %s, which isn't in game/tests" % f for f in re.findall(r"\w+\.gd", (DOCS / "README.md").read_text()) if f not in tests]
+	return out
+
+
+def kind(text): return re.sub(r"[+−×]?[{<]?\d[\d.,]*[}>]?[%×s]?", "#", text.lower()).strip(" .")
+
+
+def ranks(cards):
+	"""a rank that gives a new number to something the card already said has to give the old one: "+{14} damage instead of +{12}\""""
+	out = []
+	for c in cards:
+		before = [c.get("text") or ""]
+		for line in c.get("ranks") or []:
+			old = {kind(p) for t in before for p in re.split(r"(?<=[.:,]) ", t) if re.search(r"\d", p)}
+			for part in re.split(r"(?<=[.:]) ", line):
+				new = kind(part)
+				if re.search(r"\d", part) and "instead" not in part and any(new == o or min(len(new), len(o)) > 12 and (new in o or o in new) for o in old):
+					out.append("%s: a rank doesn't give the old number: %s" % (c["name"], part))
+			before.append(line)
 	return out
 
 
@@ -153,9 +176,10 @@ def test():
 		broken += ["%s: doesn't find %r" % (name, t) for t in r["bad"] if not wrong(name, t)]
 		broken += ["%s: finds %r, which is fine" % (name, t) for t in r["good"] if wrong(name, t)]
 	if len(heroes([{"name": "Pell", "tag": "x"}, {"name": "Paul", "tag": ""}])) != 2: broken.append("heroes() misses something")
+	if len(ranks([{"name": "A", "text": "+{2} damage for each kill.", "ranks": ["+{3} damage for each kill.", "+{4} damage for each kill instead of +{3}."]}])) != 1: broken.append("ranks() misses something")
 	if len(entries("- **A** (2026-01-01; b): c\n- **A** (2026-01-01): c\n- **B** (soon): c\n- **C**: d", DECISION)) != 3: broken.append("entries() misses something in decisions")
 	if len(entries("- **A** (idea): c\n- **B** (maybe): c\n- **C** (planned; x).", IDEA)) != 1: broken.append("entries() misses something in ideas")
-	print("\n".join(broken + ["wording: %d rules, %d broken" % (len(RULES) + 1, len(broken))]))
+	print("\n".join(broken + ["wording: %d rules, %d broken" % (len(RULES) + 2, len(broken))]))
 	return len(broken)
 
 
@@ -172,8 +196,9 @@ def main():
 			if wrong(name, plain := named.sub("☐", text), where): hits.append("  game/%s  %s  <- %s" % (where, plain[:140], wrong(name, plain, where)[0]))
 		if hits: print("%s: %s. %d found" % (name, r["why"], len(hits)), *hits, sep="\n")
 		found += len(hits)
-	others = ["heroes: " + h for h in heroes(json.loads((GAME / "data" / "heroes.json").read_text()))] + pages()
-	print("\n".join(others + ["wording: %d texts, %d rules, %d WRONG" % (len(all_texts), len(RULES) + 1, found + len(others))]))
+	others = ["ranks: " + r for r in ranks(json.loads((GAME / "data" / "cards.json").read_text()))]
+	others += ["heroes: " + h for h in heroes(json.loads((GAME / "data" / "heroes.json").read_text()))] + pages()
+	print("\n".join(others + ["wording: %d texts, %d rules, %d WRONG" % (len(all_texts), len(RULES) + 2, found + len(others))]))
 	return found + len(others)
 
 

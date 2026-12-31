@@ -20,6 +20,8 @@ func go() -> void:
 	flasks()
 	numbers()
 	changes()
+	payday()
+	told()
 	bot_burns()
 
 
@@ -219,26 +221,60 @@ func numbers() -> void:
 		"vesper": ["Tolls every %ss" % J.s(Heroes.SWING.vesper), "for %s damage" % pct.call(HeroFights.ECHO)],
 		"pell": ["Gets up %ss after" % J.s(HeroFights.UP_AGAIN), "costs you %s life" % J.s(Hurt.lives(HeroFights.FALL_COST))],
 		"tallow": ["fires %s faster" % pct.call(HeroFights.MOORED - 1.0), "Holds up to %d enemies" % Heroes.HOLDS.tallow],
-		"brask": ["deal +%s to" % pct.call(HeroFights.SPOT - 1.0), "up to %d enemies around" % HeroFights.SHARDS],
+		"brask": ["deal +%s damage to" % pct.call(HeroFights.SPOT - 1.0), "up to %d enemies around" % HeroFights.SHARDS],
 		"odile": ["at %s strength" % pct.call(Landless.COPY), "at %s strength" % pct.call(Landless.TIGHT),
 			"twice as fast for %ss" % J.s(Landless.KEYED), "full strength for %ss" % J.s(Landless.MIDNIGHT)],
 		"marl": ["Heals %s each second" % pct.call(Landless.MEND)],
 		"linnet": ["a flask every %ss" % J.s(Heroes.SWING.linnet), "Chill for ice"],
 		"wren": ["every %ss" % J.s(Heroes.SWING.wren), "takes %s more damage" % pct.call(Landless.PREY - 1.0)],
 		"edda": ["%s faster, up to %s" % [pct.call(Landless.BEAT), pct.call(Landless.LOUD)],
-			"%s for each rush, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)], "fast for %ss" % J.s(Landless.ROLL)],
+			"%s faster instead of 5%%, up to %s" % [pct.call(Landless.QUICK), pct.call(Landless.LOUDER)], "fast for %ss" % J.s(Landless.ROLL)],
 		"halla": ["Every %ss, Halla freezes" % J.s(Coldharrow.CUT), "frozen %ss longer" % J.s(Coldharrow.THICK),
 			"loses %s health. At most once every %ss" % [pct.call(Coldharrow.CHIP), J.s(Coldharrow.BREATH)], "loses %s health." % pct.call(Coldharrow.DEEP)] })
 	_says(Omens.SAY, {
-		"chairs": ["%s seconds" % J.s(Omens.BREATH)],
-		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "every %s seconds they walk backwards for %s" % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
-		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0)],
-		"sneak": ["twice"],
+		"helping": ["Every 2nd enemy", "again %ss after" % J.s(Omens.LIE), "with %s of" % pct.call(Omens.REST_HP)],
+		"chairs": ["Every %ss" % J.s(Omens.CHAIRS_EVERY * Num.N.roundS), "shoot for %ss" % J.s(Omens.BREATH)],
+		"giants": ["%s× the health" % J.s(snappedf(Omens.SLIM / Omens.FEW, 0.1)), "with %s of the health" % pct.call(Omens.SLIM / Omens.MANY)],
+		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "Every %ss, all enemies walk backwards for %ss." % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
+		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0), "%s less damage" % pct.call(1.0 - Omens.SULK)],
+		"sneak": ["twice", "up to %s of" % pct.call(1.0 - Omens.HAD_ENOUGH)],
 		"variety": ["and %s more" % J.s(Omens.SAME)],
 		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
 		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
 		"star": ["deal %s less" % pct.call(1.0 - Omens.EXTRAS)] })
-	ok("what all Omens do", Omens.ALWAYS == "Enemies are %s stronger and give %s more XP." % [pct.call(Omens.TOUGH - 1.0), pct.call(Omens.LEARNED - 1.0)])
+	ok("what all Omens do", Omens.ALWAYS == "Enemies have %s more health, deal %s more damage and give %s more XP." % [pct.call(Omens.TOUGH - 1.0),
+		pct.call(Omens.TOUGH - 1.0), pct.call(Omens.LEARNED - 1.0)])
+
+
+
+## Payday says what mana comes in this siege, and that is what comes.
+func payday() -> void:
+	var s := bench()
+	ok("Payday: %s" % Omens.says(s, "payday"), Omens.says(s, "payday")
+		== "9 mana is added every 40s, instead of 1 mana every 5s. Your maximum mana is doubled from 5 to 10.")
+	var quick := bench({ "skills": { "Wellspring": 1.0 }, "omen": "payday" })
+	ok("Payday with a skill, under way: %s" % Omens.says(quick, "payday"), Omens.says(quick, "payday")
+		== "11 mana is added every 40s, instead of 1 mana every 4s. Your maximum mana is doubled from 5 to 10.")
+
+
+## <banner> in the text of a form or a bargain is a word of its effect, and the evolution changes that word.
+func told() -> void:
+	var tag := RegEx.create_from_string("<([^>]*?)( was)?>")
+	var n := 0
+	for name in Evo.FORMS:
+		for form in Evo.FORMS[name]: n += _tags(tag, form.name, form.say)
+		for deal in DealList.OF[name]: n += _tags(tag, Evo.deal_name(name, deal), "%s %s" % [deal.say, deal.but])
+	ok("there were some (%d)" % n, n > 20)
+
+
+func _tags(tag: RegEx, name: String, text: String) -> int:
+	var all := tag.search_all(text)
+	for m in all:
+		for rank in [1.0, 2.0, 3.0]:
+			var now := Evo.told("<%s>" % m.get_string(1), name, rank)
+			var was := Evo.told("<%s was>" % m.get_string(1), name, rank)
+			ok("%s, rank %s: %s goes from %s to %s" % [name, rank, m.get_string(1), was, now], now != was and was.to_float() > 0.0 and now.to_float() > 0.0)
+	return all.size()
 
 
 func _says(texts: Dictionary, parts: Dictionary) -> void:
@@ -249,15 +285,16 @@ func _says(texts: Dictionary, parts: Dictionary) -> void:
 ## times the power of Traps. "1" is left out: words like "+1 more" say no number of the rules.
 func changes() -> void:
 	var number := RegEx.create_from_string("\\d+(\\.\\d+)?")
+	var live := RegEx.create_from_string("\\{[^}]*\\}|<[^>]*>")  # the game puts these in
 	var wrong := func(text: String, now: Array) -> Array:
-		return number.search_all(text).map(func(m): return m.get_string().to_float()).filter(func(n):
+		return number.search_all(live.sub(text, "", true)).map(func(m): return m.get_string().to_float()).filter(func(n):
 			return n != 0.0 and n != 1.0 and n != Num.N.roundS and not now.any(func(v): return [v, v * Num.N.roundS, v * Num.N.roundS / 60.0, v / 2.0, v * 100.0, absf(v - 1.0) * 100.0, v * Num.N.fortPow * 100.0].any(near.bind(n, 0.005))))
 	var no := Effects.no_eff()
 	for h in Spoils.HEIRLOOMS:
 		var e := Effects.no_eff()
 		Spoils.put_on(e, h.id)
 		var now := [Num.N.swellEvery, Trophies.ASTRAY, Trophies.CHAINED, Trophies.SNOWED, float(Trophies.PACK)]
-		for k in e: if e[k] is float and e[k] != no[k]: now.append(e[k])
+		for k in e: if e[k] is float and e[k] != no[k]: now.append_array([e[k], e[k] * Num.N.undertowPer])
 		var off: Array = wrong.call(h.text + " " + J.nn(h.get("down"), ""), now)
 		ok("%s names its own numbers %s" % [h.name, off], off.is_empty())
 	var forms := []
@@ -276,7 +313,8 @@ func changes() -> void:
 			if off: forms.append("%s %s" % [form.name, off])
 	for name in DealList.OF:
 		for deal in DealList.OF[name]:
-			var now := [Num.N.lives / 2.0, Cards.FX[name].get("titheS", 1.0)]
+			var now := [Num.N.lives / 2.0, Num.N.trapEvery, Num.N.swellEvery, 1.0,
+				Num.N.roundS * Cards.FX[name].get("evoEvery", 1.0), Cards.FX[name].get("titheS", 1.0)]
 			_floats([deal.get("set"), deal.get("mul"), deal.get("add"), deal.get("plus")], now)
 			for v in now.duplicate(): now.append(1.0 / v if v else 0.0)
 			var off: Array = wrong.call("%s %s" % [deal.say, deal.but], now)

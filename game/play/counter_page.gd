@@ -7,7 +7,7 @@ static func show(play: Control, what: String) -> void:
 		"level": _level(play)
 		"sparks": play.explain("%s Sparks" % Look.short(play.d.embers + s.embers), [
 			"You get Sparks from enemies you kill. They buy card packs, ranks and research.",
-			"You also earn %.1f Sparks a minute, even with the game closed." % Dynasty.passive_rate(play.d).embers])
+			"You also earn %.1f Sparks/minute, even with the game closed." % Dynasty.passive_rate(play.d).embers])
 		"mana": play.explain("%s / %s mana" % [J.s(s.mana), J.s(s.manaMax)], ["You spend mana to play cards. The number on a card is its cost.",
 			("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday")
 				else "A crystal fills every %s seconds." % J.s(snappedf(Flow.crystal_s(s), 0.1)))
@@ -25,7 +25,7 @@ static func show(play: Control, what: String) -> void:
 			"You can Dare again after %s more." % Parts.plural(maxf(1.0, s.sp.dareNext - s.band), "group")])
 		"omen":
 			var next: String = Omens.next(s)
-			play.explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([next + "."] if next else []))
+			play.explain(Omens.NAME[s.omen], [Omens.says(s, s.omen), Omens.ALWAYS] + ([next + "."] if next else []))
 			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.lived0, OmenPage.prize_page.bind(play)))
 		"relics": _relics(play)
 		"deck": PilePage.show(play, "deck")
@@ -41,7 +41,7 @@ static func _level(play: Control) -> void:
 	var lines := ["Each level makes your turrets, Traps and spells stronger."]
 	if p.gain: lines.append("[b]+%s[/b] earned so far, added when you start your next castle." % J.s(p.gain))
 	lines.append("This is the highest level until you reincarnate." if p.capped else "%s / %s XP to the next level." % [Look.short(p.into), Look.short(p.need)])
-	if away.embers > 0.0: lines.append("While you're away you earn %.1f XP and %.1f Sparks a minute, for up to %s hours." % [away.xp, away.embers,
+	if away.embers > 0.0: lines.append("While you're away you earn %.1f XP and %.1f Sparks/minute, for up to %s hours." % [away.xp, away.embers,
 		J.s(Meta.away_cap_h(d.meta))])
 	play.explain("Level " + J.s(d.level), lines)
 

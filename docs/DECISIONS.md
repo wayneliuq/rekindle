@@ -9,6 +9,9 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Set-up earns pay-off** (2026-12-28; combo, protection, epic): An effect that took set-up is matching in size, and protected so that it stays. Applies to all cards.
 - **No tracking** (2026-12-27; telemetry, analytics, data): The game collects nothing. It would need consent, a service and other privacy wording. Don't propose it again.
 - **Every fault is fixed as a kind** (2026-12-23; check, lint, test): Fix the case, look for the same fault everywhere, then add a check or a shared system so it can't come back.
+- **No daily pull** (2026-12-22; streak, expire, energy, predatory): Nothing runs out by the day, nothing is sold that makes a player stronger, and nothing random is sold.
+- **Combos are rewarded, never required** (2026-12-14; core rules, wall, build): The deck is the build. No hard walls, few currencies, and an upgrade changes how you play before it changes a number.
+- **One look at everything** (2026-12-24; review, feedback, together): Changes that need an opinion are shown together on one page, with a picture of each, not one by one.
 - **Hold the launch only for the worst** (2026-12-23; release, risk): Crashes, lost saves, wrong charges. Everything else can follow in an update.
 
 ## The siege
@@ -35,6 +38,10 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Traps work at once and stay** (2026-12-28; trap, monument, expire, arm): Expiring buildings and waiting for a Trap to arm weren't fun.
 - **"In range" is the real range** (2026-12-31; near, distance, closest): No effect has a distance of its own. Where the range says too little, an effect takes the closest 1 to 3.
 - **A card that boosts something gives it too** (2026-12-21; keyword, growth, heat, equip): An equip that raises growth lets a turret grow that otherwise wouldn't. The same for Heat and the like.
+- **No card counters one kind of enemy** (2026-12-10; counter, trait, armour): A card that only matters against Armoured or Swift is dead in most sieges. The answer to a trait is one part of a card that is good anyway.
+- **Cheap, dear and mixed decks differ** (2026-12-10; cost, balance, mana): Only cheap cards run out of cards, only dear ones run out of mana, and the mix is strongest. That is the test for costs.
+- **The card that comes back dearer** (2026-12-25; Leviathan, copy, favourite): A card that adds a dearer copy of itself to the deck is the model for a fun card.
+- **Shots aim ahead, and Splash hits what its circle shows** (2026-12-10; aim, lead, area): What is drawn is what is hit.
 - **A realm's bonus works for every deck** (2026-12-21; perk, affinity): One that only helps a single kind of deck was turned down.
 - **Turrets cost 3 or more** (2026-12-21; cost, turret, seed): Seeds cost 2. Measured: hardly any change in strength, clearer choices.
 - **Many ways for spells** (2026-12-21; spell, combo, draw): Gimmicks come back in every realm with a spin of their own, may meet on one card and work with turrets and Traps. No deck is locked to one.
@@ -83,6 +90,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Every Omen is about 1.5 times as hard** (2026-12-25; omen, difficulty): Never easier. Gifts with a price attached were too dull to be most of them; simple and funny is better.
 - **Longer sieges pay more** (2026-12-29; sparks, xp, reward): 30 minutes pay at least 6 times what 10 minutes pay. Strong players getting through the content sooner is intended.
 - **Missions wait** (2026-12-25; daily, weekly, streak): Three a day and three a week, no expiry and no streaks. They took the place of the Royal Decrees.
+- **The name Imbue** (2026-12-25; champion, masterwork, artifact): It sounds as short-lived as it is, "this siege only". Champion and Masterwork sounded permanent. Its powers use no keyword that isn't in the game already.
 - **Imbue in place of a row of pop-ups** (2026-12-25; skip, spoils, fuse relics): A start some minutes in fuses relics and strengthens one card. Turned down: the last castle's spoils again, bundles, a market, three starts.
 - **Relics come as often as they do** (2026-12-27; relic rate, drop): Offering more was turned down. Don't propose it again.
 - **10 packs for a realm boss** (2026-12-25; pack, first win).
@@ -99,6 +107,13 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **The tutorial lasts 5 minutes at most** (2026-12-24; guide, first castle): One move at a time. Deck editing opens after the first castle.
 - **Skills and research work at once** (2026-12-24; siege, upgrade): Also in the siege that is being fought.
 - **The later price is never shown** (2026-12-26; offer, purchase): Nothing is crossed out. The offer says "Early bird price".
+- **A pack opens with one tap** (2026-12-24; buy, preview, confirm, odds): Never two taps to buy. The list of cards shows the chance of each, puts those that would turn into Shards last, and ten cost as much as nine.
+- **A card is one page** (2026-12-22; detail, swipe, rank effect): The full card with only what it does now. Effects of later ranks belong to the page that ranks it up. A swipe goes through the deck.
+- **Taking a card out shows every card** (2026-12-24; remove, discard, field): Those in the discard pile and on the map too, and it works at once.
+- **The hand** (2026-12-15; hand limit, sort, fan, discard): 8 cards at most, sorted by itself, held like a fan. Discarding is always possible.
+- **The same feel at any speed** (2026-12-22; quick time, slow, 4x): What the player has to time, like a drop or an aimed spell, slows down to the same pace whatever speed the siege runs at.
+- **The first start asks for nothing** (2026-12-22; first castle, bonus pick, tutorial): No choice before the player has seen a siege. The tutorial can be skipped.
+- **Skills in any order within a tier** (2026-12-10; skill tree, refund, reset): And the points can be taken back.
 - **A spoil shows its card** (2026-12-25; spoil, temper, remove): The small card with its cost and element, with the sign for tempering; removing shows a card's back.
 
 ## Motion
@@ -119,6 +134,9 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **One strange idea per card** (2026-12-30; painting, stock fantasy, prompt): The story first, then a scene that shows it. The thing the card is named after is in the picture. Turned down as plain or cheesy: a lone knight, a rock golem, a crown held over gears.
 - **No people on cards** (2026-12-31; human, hand, animal): Only where the effect needs one, as with a status on people. Nothing hangs in the air as if somebody held it, every object is known at a glance, and machines have only parts with a job.
 - **Foil by rarity** (2026-12-23; shine, uncommon, rare, tilt): Soft metal for Uncommon, moving foil for Rare, a stronger finish for the biggest cards. The shine never covers the subject.
+- **No black outlines** (2026-12-15; outline, pixel, sprite): Settled for the pixel art of the web game, and the painted look keeps to it: edges come from light and colour.
+- **Cards of a kind belong together** (2026-12-15; card art, spell, element): The pictures of one type share a look, and two spells of one element still can't be mistaken for each other.
+- **Bosses grow more menacing** (2026-12-15; pawn, mini-boss, scale): From pawn to mini-boss to realm boss, in size, detail and light.
 - **The hall shows progress** (2026-12-24; menu, trophies, manuscripts): The menu is inside the castle, with manuscripts for research and a trophy for each kind of deed.
 
 ## Balance

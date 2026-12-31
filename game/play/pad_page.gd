@@ -38,7 +38,7 @@ static func _level_up(s: Dictionary, i: int, on: Dictionary) -> String:
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 	if s.slots[i] != null:
 		var n = Show.pad_numbers(s, i)
-		var does := "damage at max speed" if n.fastest else "damage a second"
+		var does := "damage at max speed" if n.fastest else "damage/second"
 		return [[Look.short(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
 			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
 	return []
@@ -73,7 +73,7 @@ static func card(play: Control, cards: Array, at: int) -> void:
 	play.tip.page(true, true, 0.8)
 	CardFace.page(play.tip, play.s, cards, at, named, func(i: int) -> String: return J.s(Cards.CARD[named.call(i)].cost), play.keyword,
 		func(to: int): card(play, cards, to), one)
-	CardFace.evolutions(play.tip, named.call(at), play.keyword)
+	CardFace.evolutions(play.tip, play.s, named.call(at), play.keyword)
 
 
 ## A building at level 5 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow; "Don't evolve" ends the asking.
@@ -87,9 +87,10 @@ static func evolve(play: Control, i: int) -> void:
 	sheet.page(false, false, 0.45)
 	sheet.head("%s evolves" % name if Evo.stage(on) == 1 else name)
 	var forms := Evo.choices(on)
+	var told := func(k: int, what: String) -> String: return Words.told(s, forms[k].name, forms[k][what])
 	if Evo.stage(on) == 2: sheet.say("Choose a bargain: far stronger, at a price.", 36, Look.DIM)
 	for k in 2:
 		var chips = Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i))
-		sheet.offer(Art.card(name), forms[k].title, "", Words.rules(forms[k].say, 35) + ("\n[color=#%s]%s[/color]" % [Look.CORAL.to_html(false),
-			Words.rules(forms[k].but, 35)] if forms[k].has("but") else ""), chips, play._evolve.bind(i, k), play.keyword)
+		sheet.offer(Art.card(name), forms[k].title, "", Words.rules(told.call(k, "say"), 35) + ("\n[color=#%s]%s[/color]" % [Look.CORAL.to_html(false),
+			Words.rules(told.call(k, "but"), 35)] if forms[k].has("but") else ""), chips, play._evolve.bind(i, k), play.keyword)
 	sheet.row([Look.button("Later", sheet.close), Look.button("Don't evolve", play._stay.bind(i))])
