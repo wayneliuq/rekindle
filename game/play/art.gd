@@ -129,8 +129,12 @@ static func hall(realm: float) -> Texture2D:
 
 static func card(name: String) -> Texture2D:
 	var shown := art_name(name)
-	var home := maxi(0, Cards.REALMS.find(Cards.CARD[shown].collection))  # the cards of no realm are with the first one's
-	return tex("realm%d/cards/%s.webp" % [home + 1, slug(shown)])
+	return tex("realm%d/cards/%s.webp" % [realm_of(shown), slug(shown)])
+
+
+## The realm whose folder holds a card's pictures. The cards of no realm are with the first one's.
+static func realm_of(name: String) -> int:
+	return maxi(0, Cards.REALMS.find(Cards.CARD[name].collection)) + 1
 
 
 static func turret(name: String) -> Dictionary:

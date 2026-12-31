@@ -121,6 +121,9 @@ Names in the code stay as they are, because saves hold them.
 
 Change its entry in its realm's `game/art/realm1/manifest.json` (or `realm2` to `realm4`): file, columns and rows, frames, the point where it touches the ground, and its size. No code changes.
 
+A card whose picture has two layers, so that its subject comes out of the frame when the phone tilts, has them in `deep/` in its realm's folder and a line in
+`CARDS` in `game/play/depth.gd`. Its flat picture in `cards/` stays, for small cards.
+
 The band in which an epic card is summoned has a black shape before a moving sky. `tools/make_summons.py` draws the shapes into
 `game/art/summon/`. To show a painting in place of the sky, save a square picture there as `<card>-sky.webp`: no code changes.
 

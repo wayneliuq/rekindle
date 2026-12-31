@@ -322,6 +322,18 @@ def fused():
         r.done()
 
 
+def paintings():
+    """Cards painted anew. The biggest have two layers more, for a whole card (game/play/depth.gd): the subject and what is behind it."""
+    src = PREMIUM.parents[1] / "mobile-game/card-art/for-game"
+    for n in (1, 2, 3, 4):
+        r = Realm(n)
+        later_cards(r, src)
+        for f in (f for f in sorted((src / "deep").glob("*.webp")) if (r.out / f"cards/{f.stem.rsplit('-', 1)[0]}.webp").exists()):
+            (r.out / "deep").mkdir(exist_ok=True)
+            shutil.copy(f, r.out / "deep")
+            r.basis(f"deep/{f.name}", SHRUNK)
+
+
 def heroes():
     """Heroes that turn: a sheet per motion (w walk, i stand, h hit) with a row per direction. The sheets that faced one way go.
     With names after the word heroes, only those."""
@@ -438,6 +450,8 @@ def foil(out: Path):
     for f in sorted((PREMIUM.parents[1] / "mobile-game/hero-cards/heroes").glob("*.webp")):  # the heroes on their own cards
         names.append(f"hero-{f.stem}")
         cells.append(cleared(Image.open(f).convert("L")))
+    for f in sorted((PREMIUM.parents[1] / "mobile-game/card-art/for-game/subjects").glob("*.webp")):  # cards painted anew take the place of the old ones
+        cells[names.index(f.stem)] = cleared(Image.open(f).convert("L"))
     sheet = Image.new("L", (9 * 120, -(-len(cells) // 9) * 108))
     for i, cell in enumerate(cells): sheet.paste(cell, (i % 9 * 120, i // 9 * 108))
     sheet.convert("RGB").save(out / "realm1/ui/foil.webp", quality=92)
@@ -450,9 +464,9 @@ def marks():
     r.done()
 
 
-PARTS = {"1": realm1, "2": realm2, "3": realm3, "4": realm4, "hall": halls, "progress": progress, "relics": relics, "powerhouses": powerhouses, "fused": fused, "heroes": heroes,
+PARTS = {"1": realm1, "2": realm2, "3": realm3, "4": realm4, "hall": halls, "progress": progress, "relics": relics, "powerhouses": powerhouses, "fused": fused, "paintings": paintings, "heroes": heroes,
          "herocards": hero_cards, "turns": turns, "height": height, "turn": turn, "foil": lambda: foil(ROOT / "game/art"), "marks": marks}
-LATER = {"powerhouses", "fused", "heroes", "turns", "turn"}  # these write into a realm's manifest, so a realm made anew needs them again
+LATER = {"powerhouses", "fused", "paintings", "heroes", "turns", "turn"}  # these write into a realm's manifest, so a realm made anew needs them again
 asked = set(sys.argv[3:]) or PARTS.keys() - {"marks"}  # realm 1 makes the marks itself
 if asked & {"1", "2", "3", "4"}: asked |= LATER
 for part, make in PARTS.items():

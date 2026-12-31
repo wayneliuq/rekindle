@@ -14,6 +14,7 @@ func go() -> void:
 	c.open("deck")
 	await wait()
 	await _filters()
+	await _depth()
 	await _undo()
 	await _scrolling()
 	await _drag()
@@ -53,6 +54,17 @@ func _filters() -> void:
 		p.hand.visible and with.all(func(n): return p.seen.has(n)))
 	p._clear()
 	p.again()
+
+
+## A big card's page shows its subject over the frame and its background behind it; an ordinary card has one picture.
+func _depth() -> void:
+	for it in [["The Warwolf", 2], ["Spray Tower", 0]]:
+		c.show_card(it[0])
+		await wait()
+		var layers := c.pop.find_children("*", "Depth", true, false)
+		ok("%s has %d layers" % it, layers.size() == it[1] and (layers.is_empty() or layers[0].get_index() < layers[1].get_index() - 1))
+		c.pop.close()
+		await wait()
 
 
 ## A card with copies left.
