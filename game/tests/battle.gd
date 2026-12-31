@@ -20,6 +20,7 @@ func go() -> void:
 	hero_throws()
 	foes_turn()
 	await winding()
+	await crows()
 	at_the_wall()
 	picks_hero()
 	await card_moves()
@@ -640,6 +641,19 @@ func foes_turn() -> void:
 	var m: Dictionary = field.foes.seen[foe.id]
 	ok("it looks at the hero who stops it", not foe.blocked or absf(angle_difference(m.heading, Field.angle(field.hero.place() - m.at))) < 0.3)
 	field.start(led("tallow"))
+
+
+## A crow is drawn with its wings at every height: a shape that crosses itself is an error.
+func crows() -> void:
+	var on := Control.new()
+	root.add_child(on)
+	var drawn := [0]
+	on.draw.connect(func():
+		drawn[0] += 1
+		for i in 6284: FieldPowers.crow(on, Vector2(200, 300), 7.0, i * 0.001))
+	await wait(2)
+	ok("a crow flaps without a fault", drawn[0] > 0)
+	on.queue_free()
 
 
 ## What a boss gets ready for is drawn, each on its own layer: drawing on another one is an error.
