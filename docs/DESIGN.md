@@ -112,6 +112,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
   - What can't be taken back asks on its own button: "Sure?", and a second tap.
   - A price in cards or buildings is paid by tapping those cards or that building.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
+- Say what happens to the player, not the list of mechanics behind it: "resists ice and movement effects", not "no Drag, stun, ice or pull works". A keyword has a capital letter because a tap explains it, so a tutorial hint, which can't be tapped, uses plain words. ✔ `words.gd: hints`
 
 ## A new realm
 

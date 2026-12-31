@@ -12,14 +12,14 @@ static func show(play: Control, what: String) -> void:
 			("%s: %s." % [Omens.NAME.payday, Omens.next(s)] if Omens.on(s, "payday")
 				else "A crystal fills every %s seconds." % J.s(snappedf(Flow.crystal_s(s), 0.1)))
 				+ " Discarding a card gives +%s." % J.s(CardPlay.salvage_mana(s)),
-			"When all your crystals are full, you gain Affinity instead. There is room for one more about every 3 minutes, up to %s." % J.s(Num.N.manaCap)])
+			"When all your crystals are full, you gain Affinity instead. You get room for 1 more about every 3 minutes, up to %s." % J.s(Num.N.manaCap)])
 		"health": play.explain("%s / %s lives" % [J.s(s.fort.hp), J.s(s.fort.max)], [
 			"The siege ends when you have no lives left. An enemy that gets through your gate takes 1, an elite %s, a boss %s and %s %s." % [
 				J.s(Num.N.leakElite), J.s(Num.N.leakBoss), Lane.REALM_BOSS[int(s.realm)], J.s(Num.N.leakRealmBoss)]]
 			+ (["[b]+%s[/b] Shield: lives that are lost first." % J.s(s.fort.shield)] if s.fort.shield > 0.0 else []))
 		"next": BigPage.show(play)
 		"signs": play.explain("The enemies after these", [
-			"What is special about the groups that come next. Orange means a Trap on the map or in your hand is strong against that."])
+			"The next groups of enemies, and what is special about them. Orange: one of your Traps is strong against them."])
 		"aff": _affinity(play)
 		"dare": play.explain("Dare", ["Makes the next group of enemies elite. Beat them all to choose a spoil.",
 			"You can Dare again after %s more." % Parts.plural(maxf(1.0, s.sp.dareNext - s.band), "group")])
@@ -56,8 +56,8 @@ static func _affinity(play: Control) -> void:
 		"Spells deal +%d%% damage. Playing a card of another element resets the bonus to 0." % roundi(s.aff * Num.N.affDmg * 100.0)]
 	if Frost.can_hold(s):
 		if el == "Water": lines.append("Every %s Affinity you spend: %s." % [J.s(Frost.SNAP_EVERY), Words.SNAP.what])
-		lines.append("[b]Holding on.[/b] Nothing spends your Affinity. Tap your Affinity again to let cards spend." if s.get("hold")
-			else "[b]Cards may spend your Affinity.[/b] Tap your Affinity again to hold on.")
+		lines.append("[b]Saving.[/b] Cards don't spend your Affinity. Tap your Affinity again to let them." if s.get("hold")
+			else "[b]Cards may spend your Affinity.[/b] Tap your Affinity again to save yours.")
 	play.explain("%s Affinity %s" % [el, J.s(s.aff)], lines)
 
 

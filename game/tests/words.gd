@@ -13,6 +13,8 @@ const STORY := ["lore", "flavour", "lines", "blurb"]  ## and what heroes say
 const BUDGET := 20
 const LEAST := 5
 const MOST := 4
+const LONGEST := 400  ## letters in what a tap on a keyword says
+const HINT := 80  ## letters in a hint of the tutorial
 ## What was a keyword once, or a second name for one. Plain words with a number took their place.
 const GONE := ("\\b(Undertow|Criticals?|Repairs?|Discount|Spent|Focus|Swell|Neighbours?|Scorch|Cinder|Blaze|All-in|Ripen(s|ed)?|Sow|Sown|Seeded|"
 	+ "Mire|Briarfire|Early Harvest|Seeks?|Recalls?|Reflex|Countdown|Multi-shots?|Delves?|Stockpile|Cold Snap)\\b")
@@ -32,6 +34,7 @@ func go() -> void:
 	for file in files("res://data", ".json").filter(func(f): return not f.ends_with("effect_words.json")):  # that one no player reads
 		look(JSON.parse_string(FileAccess.get_file_as_string(file)), file)
 	for folder in ["res://rules", "res://play", "res://menus"]: for file in files(folder, ".gd"): code(file)
+	hints()
 	hanging()
 	ranks()
 	keywords()
@@ -72,6 +75,26 @@ func code(path: String) -> void:
 			i += 1
 
 
+## A hint of the tutorial is short, and says what happens in plain words. The player may not have met the keywords yet, and a hint can't be
+## tapped to explain them. Only Affinity has a hint of its own.
+func hints() -> void:
+	Words.boot()
+	var quoted := RegEx.create_from_string("\"([A-Z%][^\"]* [^\"]* [^\"]*)\"")
+	var gesture := RegEx.create_from_string("\\bDrag (a|the|this)\\b")  # with a finger, not the status
+	var plain := func(text: String) -> bool:
+		text = gesture.sub(text, "", true)
+		return Words._finder.search_all(text).all(func(m): return Words._words[m.get_string()].word == "Affinity")
+	ok("the check finds a keyword in a hint", not plain.call("no Drag, stun, ice or pull works") and plain.call("resists stun"))
+	var n := 0
+	for line in FileAccess.get_file_as_string("res://play/guide.gd").split("\n"):
+		if line.strip_edges().begins_with("#"): continue
+		for m in quoted.search_all(line.get_slice("  ##", 0)):
+			n += 1
+			ok("a hint is at most %d letters: %s" % [HINT, m.get_string(1)], m.get_string(1).length() <= HINT)
+			ok("a hint uses no keyword: %s" % m.get_string(1), plain.call(m.get_string(1)))
+	ok("there are hints (%d)" % n, n > 20)
+
+
 ## GDScript gives an `else` to the last `if` of the line above, however far to the left it stands: `if a: if b: x`, then `else`, is never
 ## what was meant.
 func hanging() -> void:
@@ -108,9 +131,6 @@ func card_texts() -> Dictionary:
 	return out
 
 
-## Sentences a keyword needs more than once, because each belongs to another part of the explanation.
-const SAID_AGAIN := { "Reaction": ["At most once every 6s"] }
-
 
 func keywords() -> void:
 	Words.boot()
@@ -139,8 +159,9 @@ func keywords() -> void:
 		var said := {}
 		for part in (k.meaning + (Words.STACKS if k.get("stacks") else "")).split(". ", false):
 			var line: String = part.trim_suffix(".").strip_edges()
-			ok("%s says twice: %s" % [k.word, line], not said.has(line) or line in SAID_AGAIN.get(k.word, []))
+			ok("%s says twice: %s" % [k.word, line], not said.has(line))
 			said[line] = true
+		ok("%s is explained in %d letters, %d is the most" % [k.word, k.meaning.length(), LONGEST], k.meaning.length() <= LONGEST)
 		if k.get("trait") or k.get("type"): continue
 		count += 1
 		ok("%s is on %d cards, %d is the least" % [k.word, on.get(k.word, 0), LEAST], k.get("system") or on.get(k.word, 0) >= LEAST)

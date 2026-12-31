@@ -229,39 +229,39 @@ func _view(name_: String) -> Dictionary:
 				return _point("Tap here when you are ready", _round(play.field.call_px()), 999.0, true)
 		"draw":
 			if s.begun and s.t >= 6.0 and not Dynasty.learned(d, "draw"):
-				return _note("A crystal fills every %s seconds, and a card comes every %s" % [J.s(Num.N.crystalS), J.s(Num.N.cardS)], play.hud.zone("mana"))
+				return _note("You get a crystal every %s seconds and a card every %s" % [J.s(Num.N.crystalS), J.s(Num.N.cardS)], play.hud.zone("mana"))
 		"danger":
 			if s.begun and _turrets() >= 2 and not Dynasty.learned(d, "danger"):
-				return _note("This counts down to the next elite or boss. They come in turns", play.hud.zone("next"))
+				return _note("This is the time until the next elite or boss", play.hud.zone("next"))
 		"more":
 			if d.sieges == 0.0 and _turrets() == 1 and Dynasty.learned(d, "draw") and not Dynasty.learned(d, "spells"):
 				return _drag_to("Turret", "Build a second turret")
 		"merge":
 			if s.begun and _turrets() >= 2 and not Dynasty.learned(d, "merge"):
-				return _drag_to("Turret", "Drop the same card on this one: up a level", true)
+				return _drag_to("Turret", "Drop the same card here to level up", true)
 		"price":
 			if s.begun and d.sieges >= 1.0 and s.pads.free == 0.0 and not Dynasty.learned(d, _price()):
-				return _pad_to("%s. Drag the next pad onto the map" % PadCard.price_words(s).replace("Costs", "The next pad costs"))
+				return _pad_to("%s. Drag the white card onto the map" % PadCard.price_words(s).replace("Costs", "The next pad costs"))
 		"swap":
 			if s.begun and d.sieges >= 1.0 and s.swap and s.hand.size() >= 4 and not Dynasty.learned(d, "swap"):
-				return _to_deck("Drop a card on your deck for another, once for each new card")
+				return _to_deck("Drop a card on your deck to swap. One swap for each new card")
 		"shuffle":
 			if s.begun and Dynasty.learned(d, "swap") and s.mana >= Pads.SHUFFLE and not Dynasty.learned(d, "shuffle"):
-				return _note("Tap your deck to shuffle a new hand for %s crystals" % J.s(Pads.SHUFFLE), play.hud.deck_at().grow(14))
+				return _note("Tap your deck to swap your whole hand for %s crystals" % J.s(Pads.SHUFFLE), play.hud.deck_at().grow(14))
 		"cast": if d.tut.get("try-cast"): return _drag_to("Spell", "")
-		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this Trap onto the path. Traps work after some seconds")
-		"monument": if d.tut.get("try-monument"): return _drag_to("Monument", "Drag this Monument beside the path. Monuments help your turrets")
+		"trap": if d.tut.get("try-trap"): return _drag_to("Trap", "Drag this trap onto the path")
+		"monument": if d.tut.get("try-monument"): return _drag_to("Monument", "Drag this beside the path to help your turrets")
 		"equip": if d.tut.get("try-equip"): return _drag_to("Equip", "Drag this onto a turret for more power")
 		"next":
 			if d.tut.get("try-next") and not d.tut.get("try-trap"):
-				return _note("What comes next. Orange means your Trap is strong against that", play.hud.zone("signs"))
-		"ranged": if not Dynasty.learned(d, "ranged"): return _foe("Ranged enemies shoot your turrets from a distance", func(e): return J.t(e.get("ranged")))
+				return _note("These enemies come next. Orange: your trap is strong against them", play.hud.zone("signs"))
+		"ranged": if not Dynasty.learned(d, "ranged"): return _foe("This enemy shoots your turrets from a distance", func(e): return J.t(e.get("ranged")))
 		"resist":
 			if not Dynasty.learned(d, "resist"):
 				return _foe("For a few seconds, this enemy resists ice and movement effects", func(e): return Lane.resists(s, e) and not Hurt.held(s, e))
 		"affinity":
 			if s.wave >= 4.0 and s.affEl == "Water" and s.aff >= 3.0 and not Dynasty.learned(d, "affinity"):
-				return _note("Water cards build Affinity. Every %s, your hand costs 1 less" % J.s(Mana.perk_every(s)), play.hud.zone("aff"))
+				return _note("Water cards build Affinity. At every %s, all cards in your hand cost 1 less" % J.s(Mana.perk_every(s)), play.hud.zone("aff"))
 		"menu":
 			var due: Array = d.tut.get("menu", [])
 			if due.is_empty(): return {}
