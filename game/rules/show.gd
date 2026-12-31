@@ -54,16 +54,17 @@ static func pad_numbers(s: Dictionary, pad: float):
 
 
 ## A card of the hand with what playing it now would add, for the numbers it shows: `ready` holds how many times stronger it would be
-## (x), which part of that a Stoke and a Blaze give, and how many times the damage of a spell the cards played just before it make
+## (x), how many levels more a building gets (more), what a Stoke and a Blaze are, and how many times the damage of a spell the cards played just before it make
 ## (lately), and "third" when a spell would pay out as the third card. The very card itself when nothing would.
 static func ready(s: Dictionary, c: Dictionary) -> Dictionary:
 	var next := CardPlay.waiting(s, c)
-	var x: float = Spells.hand_x(s, c) * next.stoke * next.blaze
+	var by := CardPlay.raises(s, c)
+	var x: float = Spells.hand_x(s, c) * by.x
 	var fx := Fx.of(s, c.name)
 	var lately: float = Spells.lately_x(s, fx) if fx.get("k") == "spell" and "{" in Cards.CARD[c.name].text else 1.0
 	var third: bool = fx.has("third") and Spells.third(s)
-	if x == 1.0 and lately == 1.0 and not third: return c
-	return c.merged({ "ready": next.merged({ "x": x, "lately": lately, "third": third }) }, true)
+	if x == 1.0 and lately == 1.0 and not third and not by.more: return c
+	return c.merged({ "ready": next.merged({ "x": x, "more": by.more, "lately": lately, "third": third }) }, true)
 
 
 ## Does playing this very card now pay out as the third card?
@@ -80,9 +81,9 @@ static func stoke_of(name: String) -> float:
 	return _ready_of(name).get("stoke", 1.0)
 
 
-## What each mana counts for an All-in card: half when it is Stoked, without a Sun Altar.
+## What each mana counts for an All-in spell: half when it is Stoked, without a Sun Altar.
 static func mana_x(s: Dictionary, name: String) -> float:
-	return 1.0 / Piles.stoke_tax(s) if stoke_of(name) > 1.0 and Fx.of(s, name).get("allIn") else 1.0
+	return 1.0 / Piles.stoke_tax(s) if stoke_of(name) > 1.0 and Fx.of(s, name).get("allIn") and not CardPlay.builds(s, name) else 1.0
 
 
 ## The card as it would be played now: its power, and an All-in card with the mana it would spend.
@@ -94,6 +95,7 @@ static func probe(s: Dictionary, name: String) -> Dictionary:
 		if own.get("imb"): c.imb = own.imb
 		c.pow *= shown_x(name)
 		if stoke_of(name) > 1.0: c.stoke = stoke_of(name)
+		c.more = _ready_of(name).get("more", 0.0)
 		for k in ["lv0", "start", "grow0", "grows0"]: if own.get(k): c[k] = own[k]
 	return c
 

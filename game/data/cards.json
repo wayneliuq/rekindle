@@ -1148,7 +1148,7 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "text": "Every 30s, +1 Affinity for each of your turrets and Traps that Grows. Each extra level of this Monument adds 50%.",
+  "text": "Every 30s, +1 Affinity for each of your turrets and Traps that Grows. Each extra level of this Monument adds 30%.",
   "lore": "The church took a tenth of every harvest. The barn still takes it, from whoever is left.",
   "ranks": [
    "+2 Affinity instead of +1 for each turret and Trap that Grows.",

@@ -342,13 +342,22 @@ func _hint(i: int, on: Dictionary) -> void:
 	var same: bool = p.nowIn == p.afterIn
 	var does := "Attach" if Fx.target_kind(f.aim.name) == "turret" else "Replaces level %s" % J.s(on.lvl)
 	if p.replace: pass
-	elif Evo.same(on, f.aim.name): does = "Evolve" if Evo.ready(J.mix([on, { "lvl": on.lvl + 1.0 }])) else "Level up"
+	elif Evo.same(on, f.aim.name): return _level_up(i, on)
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
 	f.text(y, does, 40, Look.CORAL if p.replace else Look.GOLD)
-	if not p.replace and s.back[i] != null and Fx.is_monument(s, on.card.name):
-		var up := LevelUps.next(s, i)
-		if up: f.text(y + Vector2(0, 46), "%s → %s" % [up[0][1], up[0][2]], 44, Look.GREEN)
-	elif same: f.text(y + Vector2(0, 46), "%s → %s" % [Look.short(p.now), Look.short(p.after)], 44, Look.GREEN if p.after >= p.now else Look.CORAL)
+	if same: f.text(y + Vector2(0, 46), "%s → %s" % [Look.short(p.now), Look.short(p.after)], 44, Look.GREEN if p.after >= p.now else Look.CORAL)
+
+
+## The same numbers as on the building's page, the first two of them.
+func _level_up(i: int, on: Dictionary) -> void:
+	var up: Dictionary = f.aimed(func(): return LevelUps.change(s, i, f.aim.name))
+	var lines: Array = up.lines.slice(0, 1 if on.has("equips") else 2)
+	var at := f.pad_px(i) - Vector2(0, 58 * f.k + 80 * (lines.size() - 1))
+	f.text(at, "Evolve" if Evo.ready(J.mix([on, { "lvl": up.level }])) else "Level %s" % J.s(up.level), 40, Look.GOLD)
+	for line in lines:
+		f.text(at + Vector2(0, 46), "%s → %s" % [line[1], line[2]], 44, Look.GREEN)
+		f.text(at + Vector2(0, 78), line[0], 30, Look.GREEN)
+		at.y += 80
 
 
 ## Rings on the ground around the buildings something is about to happen to, or that the card being dragged is for.

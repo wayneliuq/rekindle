@@ -37,6 +37,7 @@ static func why(s: Dictionary, c: Dictionary) -> Array:
 	if not its: return []
 	var out := []
 	for k in ["stoke", "blaze"]: if its[k] > 1.0: out.append("Stoke %s×" % J.s(its[k]))
+	if its.more: out.append("%s levels" % J.s(its.more + 1.0))
 	if Piles.ripens(s, c) and c.get("rip"): out.append("Grown for %ss" % J.s(c.rip * Num.N.roundS))
 	if c.get("boost", 1.0) > 1.0: out.append("%s× stronger" % J.s(c.boost))
 	if its.lately > 1.0: out.append("+%d%% for %d card%s" % [roundi((its.lately - 1.0) * 100.0), s.lately.size(), "" if s.lately.size() == 1 else "s"])
@@ -54,7 +55,8 @@ static func chips(now: Array, usual: Array, c: Dictionary) -> Array:
 
 ## A card's text with every number that grows with its power, the changed ones between marks. `usual` is the text without `c.ready`.
 static func text(s: Dictionary, c: Dictionary, usual: String, now: String) -> String:
-	now = Imbue.read(c, func(): return _grown(s, c, now))
+	if Fx.of(s, c.name).get("k") != "fort": now = Imbue.read(c, func(): return _grown(s, c, now))
+	elif c.ready.more: usual = LevelUps.without_adds(usual)
 	var was := usual.split(" ")
 	var words := now.split(" ")
 	if was.size() != words.size(): return now
@@ -72,7 +74,7 @@ static func colored(text_: String) -> String:
 static func _grown(s: Dictionary, c: Dictionary, text_: String) -> String:
 	var fx := Fx.of(s, c.name)
 	var x: float = Fx.card_pow(s, c.name) * Show.shown_x(c.name)
-	text_ = _stacks(s, c, fx, x, text_)
+	text_ = _stacks(fx, x, text_)
 	for one in _shares(fx, x) + (_equip(fx, x, Show.stoke_of(c.name)) if fx.get("k") == "equip" else []):
 		# DONE before a new number keeps the next pattern from finding it
 		var find := RegEx.create_from_string(one[0].replace("#", _short(one[1])))
@@ -85,20 +87,14 @@ static func _grown(s: Dictionary, c: Dictionary, text_: String) -> String:
 static func _short(n: float) -> String: return ("%.1f" % n).trim_suffix(".0")
 
 
-static func _stacks(s: Dictionary, c: Dictionary, fx: Dictionary, x: float, text_: String) -> String:
-	var had := {}
-	var has := {}
-	if fx.get("k") == "fort":
-		had = Imbue.read(plain(c), func(): return Show.card_numbers(s, c.name)).on
-		has = Show.card_numbers(s, c.name).on
+static func _stacks(fx: Dictionary, x: float, text_: String) -> String:
 	var out := ""
 	var at := 0
 	for m in _word.search_all(text_):
 		var k: String = STACKS.find_key(m.get_string(1))
 		var n := float(m.get_string(2))
 		var to := n
-		if had.get(k) == n: to = has[k]
-		elif _holds(fx, k, n): to = J.rnd(n * x)
+		if _holds(fx, k, n): to = J.rnd(n * x)
 		out += text_.substr(at, m.get_start(2) - at) + J.s(to)
 		at = m.get_end()
 	return out + text_.substr(at)
@@ -126,17 +122,7 @@ static func _shares(fx: Dictionary, x: float) -> Array:
 	share.call("heal(s?) #%", "heal$1 #%", heal)
 	for d in J.arr(fx.get("delve")): share.call("#% instead", "#% instead", d.get("repair"))
 	life.call("Shield of #", fx.get("shield"))
-	life.call("Shield of #", fx.get("quarry", 0.0) * Num.N.fortPow)
-	if fx.get("bastion"): out.append(["at least #", fx.affLeast, "at least #", J.rnd(fx.affLeast * x)])
-	if fx.get("k") == "fort": life.call("\\+# li", fx.get("wall", 0.0) * Num.N.wallLives * Num.N.fortPow)
-	for k in ["allDmg", "banner", "rich", "strong"]: share.call("\\+#% damage", "+#% damage", fx.get(k))
-	if fx.get("watchFire"): share.call("\\+#% damage", "+#% damage", fx.get("watchPct", Num.N.watchPct))
-	if fx.get("allRate") == 1.0: out.append(["twice as", 0.0, "#× as", 1.0 + x])
 	for k in ["mana", "onPlayMana"]: if fx.get(k): out.append(["\\+# ◆", fx[k], "+# ◆", J.rnd(fx[k] * x)])
-	for k in ["manaWell", "sunAltar"]:
-		if not fx.get(k): continue
-		var every: float = fx.get("wellEvery" if k == "manaWell" else "every", 20.0)
-		out.append(["Every #s", every, "Every #s", every / x])
 	if fx.get("k") == "spell" and fx.get("on"):
 		if fx.on.get("stun"): out.append(["Stun #s", fx.on.stun * 0.5, "Stun #s", J.rnd(fx.on.stun * x) * 0.5])
 		var back: float = fx.on.get("undertow", 0.0)
@@ -162,6 +148,7 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 static func meaning(word: String) -> String:
 	if word.begins_with("Grown "):
 		return "This card Grows in your hand: +%d%% strength for every 20s there, until you play the card." % roundi(Num.N.ripePer * 100.0)
+	if word.ends_with(" levels"): return "This card gives %s instead of 1, because of the Stoke." % word
 	if word == THIRD: return "You played 2 other cards in the last %ss. Play this card now to get the bonus." % J.s(Num.N.latelyS)
 	if word.contains("% for "):
 		return "Each other card you played in the last %ss raises the damage of this spell." % J.s(Num.N.latelyS)

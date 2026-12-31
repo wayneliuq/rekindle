@@ -8,7 +8,7 @@ const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": 
 ## What each element's Affinity gives.
 const PERKS := {
 	"Water": { "name": "Water Surge", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
-	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
+	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and gets Stoke 1.5×" },
 	"Earth": { "name": "Earth Surge", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 ## What spending water Affinity gives.
 const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 6s" }
@@ -56,13 +56,15 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
-	return _fill(s, name, Evo.kept(name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name))), 1.0, pad) + (" Evolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form) if form else "") + (
-		" Bargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), "")) if Evo.is_deal(name) else "")
+	var own := _fill(s, name, Evo.kept(name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name))), 1.0, pad)
+	if Fx.of(s, name).get("k") == "fort": own = LevelUps.write(s, name, pad, own)
+	return own + (" Evolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form, pad) if form else "") + (
+		" Bargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), ""), pad) if Evo.is_deal(name) else "")
 
 
 ## What a form or a bargain says, with its numbers in this siege.
-static func told(s: Dictionary, name: String, text: String) -> String:
-	return _fill(s, name, Evo.told(text, name, rank_of(s, name)), 1.0, -1.0)
+static func told(s: Dictionary, name: String, text: String, pad := -1.0) -> String:
+	return _fill(s, name, Evo.told(text, name, rank_of(s, name)), 1.0, pad)
 
 
 ## The line for rank 2 or 3.
@@ -89,7 +91,7 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 		if trap: v = Show.trap_damage(s, name, pad, text.substr(m.get_end()).begins_with(" damage/second"))
 		elif n == Num.N.fountainDmg and fx.get("fountain"): v = n * Hurt.all_x(s)
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
-		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else Look.short(v))
+		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else LevelUps.big(v) if pad >= 0.0 else Look.short(v))
 		at = m.get_end()
 	return out + text.substr(at)
 

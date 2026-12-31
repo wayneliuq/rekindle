@@ -100,7 +100,7 @@ func eat(ev: Dictionary) -> void:
 		"blaze": _perk(Words.PERKS.Fire.name + "!", Words.PERKS.Fire)
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)
 		"snap": _perk("%s Affinity spent" % J.s(Frost.SNAP_EVERY), Words.SNAP)
-		"stoke": flash("Stoke", "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
+		"stoke": flash("Stoke", "This card gives %s levels" % J.s(ev.levels) if ev.levels > 1.0 else "This card's effects are %s× stronger" % J.s(ev.x), Words.PERKS.Fire.color)
 		"boss_soon": play.warning.begin(ev.name, ev.left, _beaten(ev.name))
 		"boss": _boss(ev)
 		"act": _act(ev)
