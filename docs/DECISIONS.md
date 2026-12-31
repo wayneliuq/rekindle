@@ -45,6 +45,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **A realm's bonus works for every deck** (2026-12-21; perk, affinity): One that only helps a single kind of deck was turned down.
 - **Turrets cost 3 or more** (2026-12-21; cost, turret, seed): Seeds cost 2. Measured: hardly any change in strength, clearer choices.
 - **Many ways for spells** (2026-12-21; spell, combo, draw): Gimmicks come back in every realm with a spin of their own, may meet on one card and work with turrets and Traps. No deck is locked to one.
+- **Numbers, unless they bury the sentence** (2026-12-31; wording, omen, effect, readable): Exact numbers with the old value beside the new one came first. The first rewording then listed five numbers in one Omen, and the plain sentence without them was better.
 - **Keywords cut from 56 to 19** (2026-12-26; keyword, wording, budget): A test for a new one: it changes one of ten things an enemy has (health, how hard hits land, speed, place, attack, whom it fights, powers, being there, what it leaves, what is on it). Amount, time, target, moment, condition and cost are never a keyword. Stun was cut and put back.
 - **Chain became plain words** (2026-12-30; chain, third card, combo): "If this is your third card in 10s: Draw 1." The first version, +50% damage per card, was raw power without a choice. Only the third card pays, which stops endless loops.
 - **Three Affinities** (2026-12-26; affinity, frost, water, element): Water, Fire, Earth. Ice as a fourth was too many, so Frost cards are Water.

@@ -30,7 +30,7 @@ def rule(name, why, pattern, bad, good, effects=False):
 rule("how much", "give the number, never a word for it",
 	r"(?i)\b(?:much|far|a (?:bit|lot|little)|slightly|greatly|significantly|somewhat) (?:more|less|faster|slower|stronger|weaker|harder|longer)\b|(?<!% )\bmore often\b|\b(?:a few seconds|for a (?:while|moment)|twice as many(?! \w))\b",
 	["You have room for twice as many.", "Enemies are much stronger.", "◆ comes more often.", "Stuns for a moment."],
-	["Bursts 30% more often.", "Max ◆ increased to 20.", "+50% damage", "Draw 2 more cards.", "Twice as many enemies come."], effects=True)
+	["Bursts 30% more often.", "Max ◆ increased to 20.", "+50% damage", "Draw 2 more cards.", "Twice as many enemies come.", "A few giants with increased health and damage."], effects=True)
 rule("how much bigger", "a size that changes needs its number: \"+29% range\", \"70% bigger Splash\"",
 	r"(?i)(?<!% )(?<!% as )\b(?:bigger|wider|larger)\b",
 	["Bigger range.", "A wider Splash."], ["70% bigger Splash.", "+29% range."], effects=True)
