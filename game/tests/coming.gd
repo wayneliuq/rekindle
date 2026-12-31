@@ -241,6 +241,8 @@ func once_a_wave() -> void:
 	ok("the row notices when the card casts itself", ComingRow.came(s, was, null))
 	s.hand = [Fx.inst(s, "Breakwater")]
 	ok("another one waits for the next wave", entry(s, "Breakwater").has("used"))
+	var card := Hand.shown(s.hand[0], s)
+	ok("and says so in the hand, where it can still be played", card.recast > 0.0 and card.rest == 0.0)
 	s.hand.clear()
 	s.onceW.clear()
 	ok("a card you play yourself is no news", not ComingRow.came(s, was, null))

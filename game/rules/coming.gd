@@ -6,7 +6,8 @@ class_name Coming
 ## "boss" that does it), "gives" (what comes, in two or three words), "left" and "every" (seconds), "pads" (where it stands).
 ## Some have more: "foe" an enemy does it, "ends" it runs out then, "good" it brings cards, mana or Affinity, "once" it does not come
 ## again, "still" its clock waits, and for what (STILL), "used" it is ready again with the next round, "sign" the icon of what sets it
-## off, "count" how many more of those it takes, "many" how many of the same it stands for.
+## off, "seen" the hand or the crystals show it already, so it has no tile of its own,
+## "count" how many more of those it takes, "many" how many of the same it stands for.
 
 const SECONDS := "seconds"
 const WHEN := "when"
@@ -270,7 +271,8 @@ static func _waves(s: Dictionary, out: Array, on: Dictionary, pad: int, age: flo
 	var each := _each_wave(s, fx)
 	var every: float = fx.get("evoEvery", 1.0)  # rounds
 	if each: _round(s, out, "wave:%s" % J.s(on.uid), of, ", ".join(each), every - fmod(maxf(1.0, s.wave), every), every,
-		{ "pads": [pad], "good": ["evoMana", "evoAff", "evoDraw", "evoFree", "dearLess"].any(func(k): return fx.get(k)) })
+		J.mix([{ "pads": [pad], "good": ["evoMana", "evoAff", "evoDraw", "evoFree", "dearLess"].any(func(k): return fx.get(k)) },
+			{ "seen": true } if fx.get("evoMana") and each.size() == 1 else {}]))
 	if fx.get("drawEvery"): _round(s, out, "draw:%s" % J.s(on.uid), of, "Draw 1", fx.drawEvery - fmod(age, fx.drawEvery), fx.drawEvery,
 		{ "pads": [pad], "good": true })
 
@@ -356,8 +358,7 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	for c in s.hand:
 		var on = Fx.of(s, c.name).get("reflex")
 		if on == null: continue
-		var used: bool = s.onceW.get("reflex:" + c.name) == s.wave
-		_wait(out, "hand:" + c.name, { "card": c.name }, "", REFLEX[on], { "used": true } if used else {})
+		_wait(out, "hand:" + c.name, { "card": c.name }, "", REFLEX[on], J.mix([{ "seen": true }, { "used": true } if Fx.recasts(s, c.name) else {}]))
 	if not s.risen:
 		var rite = J.find(s.hand + s.deck + s.discard, func(c): return Fx.of(s, c.name).get("phoenix"))
 		if rite != null: _wait(out, "rite", { "card": rite.name }, "", "health")

@@ -57,6 +57,9 @@ func full() -> void:
 	s.hand = [Fx.inst(s, "Breakwater"), Fx.inst(s, "Counterweight")]
 	s.lasting = [{ "name": "Spring Tide", "from": 1.0, "until": 3.0, "uid": 1.0, "pow": 1.0 }]
 	s.sp.heirs = ["bellrope", "conch"]
+	s.sp.rallyUntil = s.t + 15.0
+	s.hornUntil = s.t + 15.0
+	s.echoNext = true
 	s.eff.drawEvery = 3.0
 	s.eff.echoHalf = 0.5
 	s.mana = 0.0
@@ -71,6 +74,10 @@ func settle() -> void:
 
 func taps() -> void:
 	var row: ComingRow = play.hud.row
+	for name in ["Breakwater", "Counterweight", "The Undying Forge"]:
+		var its := row.all.filter(func(e): return e.of.get("card") == name)
+		ok("%s has no tile: the hand or the crystals show it" % name, its.size() == 1 and its[0].has("seen")
+			and ComingRow.arrange(its, 9).is_empty())
 	var signs_ := row.tiles.map(func(t): return play.hud.zone("soon:" + t.key))
 	ok("%d tiles, the last one for the rest" % signs_.size(), signs_.size() == 9 and row.tiles[-1].has("more"))
 	var bad_ := 0
