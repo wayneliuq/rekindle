@@ -1,5 +1,5 @@
 class_name PilePage
-## All your cards, or all pad cards, unused and used, with the button that shuffles them; and what pays for a pad. `play` is play.gd.
+## All your cards, or all pad cards, unused and used, with the button that shuffles them. `play` is play.gd.
 
 static func show(play: Control, what: String) -> void:
 	var s: Dictionary = play.s
@@ -62,39 +62,3 @@ static func _cards(play: Control, cards: Array) -> Control:
 	var names := Look.in_order(many.keys())
 	for n in names: f.add_child(CardFace.pile(n, J.s(Cards.CARD[n].cost), Words.chips(s, n), many[n], play._show_card.bind(n, -1.0, names), 176.0))
 	return f
-
-
-# ---------------- what pays for a pad ----------------
-## The player picks the cards, or the building, that pay for the pad on this place.
-static func pay(play: Control, site: float, chosen := []) -> void:
-	var s: Dictionary = play.s
-	var sheet: Sheet = play.sheet
-	var p := Pads.price(s)
-	sheet.page(true, false, 0.5)
-	if p.what == "cards":
-		sheet.head("Discard %s for this pad" % Parts.plural(p.n, "card"))
-		var f := _flow()
-		f.alignment = FlowContainer.ALIGNMENT_CENTER
-		for its in Hand.faces(s):
-			var card := CardFace.small(its.name, its.cost, its.chips, 200.0, its.imbued)
-			if its.uid in chosen: card.show_card(its.merged({ "mark": Look.GOLD }))
-			f.add_child(Parts.tile(card, _choose.bind(play, site, chosen, its.uid)))
-		sheet.add(f)
-		return
-	sheet.head("Take down a building for this pad")
-	for i in s.slots.size():
-		var on = Board.stands(s, i)
-		if on == null or on.lvl < p.n: continue
-		sheet.offer(Art.card(on.card.name), on.card.name, "Level %s" % J.s(on.lvl), "", Words.chips(s, on.card.name, i),
-			_done.bind(play, site, { "pad": float(i) }))
-
-
-static func _choose(play: Control, site: float, chosen: Array, uid: float) -> void:
-	var on := chosen.filter(func(u): return u != uid) if uid in chosen else chosen + [uid]
-	if on.size() >= int(Pads.price(play.s).n): _done(play, site, { "cards": on })
-	else: pay(play, site, on)
-
-
-static func _done(play: Control, site: float, with: Dictionary) -> void:
-	play.sheet.close()
-	play.put_pad(site, with)

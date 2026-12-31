@@ -73,10 +73,8 @@ static func _relics(play: Control) -> void:
 
 static func flask(play: Control, at: int) -> void:
 	var f: Dictionary = Spoils.FLASK[play.s.sp.flasks[at]]
-	play.tip.page()
-	play.tip.pic(Art.spoil("flask", f.id), 260)
-	play.tip.head(f.name, 72)
-	play.tip.say(Words.rules(f.text, 40), 40)
+	play.explain(f.name, [])
+	play.tip.say(Words.rules(f.text, 38), 38)
 	play.tip.act(Look.button("Use", func():
 		Spoils.use_flask(play.s, float(at))
 		play.tip.close()
@@ -124,9 +122,8 @@ static func wallet(play: Control, what: String) -> void:
 static func power(play: Control, name: String) -> void:
 	for p in Words.hero(play.s.heroId).skills:
 		if p.name != name: continue
-		play.tip.page()
-		play.tip.head(p.name, 72)
-		play.tip.say(Words.rules(p.text, 40), 40, Look.PAPER, play.keyword)
+		play.explain(p.name, [])
+		play.tip.say(Words.rules(p.text, 38), 38, Look.PAPER, play.keyword)
 		if Heroes.rank(play.s) < p.rank: play.tip.say("Opens at rank %s" % J.s(p.rank), 36, Look.DIM)
 	var with := Heroes.carried(play.s)
 	if with.has(name): PadPage.card(play, with, with.find(name))

@@ -43,6 +43,7 @@ var tip := Sheet.new()
 var hero := HeroPanel.new()  ## the hero who is selected
 var drag := CardDrag.new()
 var pad := PadCard.new()  ## the next pad, beside the hand
+var toll := Toll.new()  ## paying for a pad with cards or a building
 var close := CloseCall.new()
 var dusk := TextureRect.new()  ## what the slow moment lays over the edges of the map
 var crier := Crier.new()  ## banners, news and what heroes say
@@ -66,10 +67,11 @@ func _ready() -> void:
 	crier.play = self
 	drag.play = self
 	pad.play = self
+	toll.play = self
 	castle.play = self
 	guide.play = self
 	tester.play = self
-	for n in [field, dusk, close, hud, pad, hand, hero, crier, guide, moves, drag.ghost, warning, summon, sheet, castle, tip, tester]: add_child(n)
+	for n in [field, dusk, close, hud, pad, hand, hero, crier, guide, moves, toll, drag.ghost, warning, summon, sheet, castle, tip, tester]: add_child(n)
 	for n in [field, hud, moves, crier, summon, warning]: n.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_make_dusk()
 	moves.hud = hud
@@ -191,6 +193,7 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	ended = {}
 	drag.cancel()
 	pad.cancel()
+	toll.stop()
 	_ask = {}
 	crier.hush()
 	_moment = 0.0
@@ -306,6 +309,7 @@ func finish_siege(moved := false) -> void:
 	_to_cloud()
 	paused = false
 	pad.cancel()
+	toll.stop()
 	crier.hush()
 	Sound.play("learn" if moved else "fallen")
 	await get_tree().create_timer(0.3 if moved else 1.1).timeout
@@ -388,8 +392,11 @@ func _ask_next() -> void:
 ## another.
 func _ask_most_urgent() -> void:
 	if Cloud.on and Cloud.waiting: return BackPage.cloud(self)
-	if d.meta.grew and d.sieges > 0.0: return BackPage.changed(self)
-	if d.away: return BackPage.away(self)
+	if d.away: return _welcome()
+	if d.meta.grew and d.sieges > 0.0:
+		flash("Your decks grew", "Every full deck got %s more cards" % J.s(d.meta.grew), Look.GOLD, 3.0)
+		d.meta.grew = 0.0
+		return write()
 	if _evolving >= 0:
 		PadPage.evolve(self, _evolving)
 		_evolving = -1
@@ -412,12 +419,12 @@ func _can_ask() -> bool:
 
 # ---------------- time ----------------
 func held() -> bool:
-	return paused or covered() or guide.holds() or not ended.is_empty()
+	return paused or covered() or toll.on() or guide.holds() or not ended.is_empty()
 
 
-## Is a card or a pad under the finger?
+## Is a card or a pad under the finger, or a pad being paid for?
 func dragging() -> bool:
-	return drag.on() or pad.on()
+	return drag.on() or pad.on() or toll.on()
 
 
 ## Everything slows down while something is under the finger, and for a moment when a card comes.
@@ -532,18 +539,26 @@ func _moves() -> bool:
 		or slow() or guide.visible or not get_tree().get_processed_tweens().is_empty()
 
 
-## Adds what was earned since the last look. A longer absence waits for Collect.
+## Adds what was earned since the last look. After a longer absence the siege is paused, and _welcome() says what came.
 func _income() -> void:
-	var had: float = d.away.embers if d.away else 0.0
 	var a: Dictionary = Dynasty.accrue(d, J.now())
-	if sheet.about == "away" and d.away and d.away.embers != had: BackPage.away(self)
-	elif not d.away and a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
+	if d.away:
+		if a.mins >= Dynasty.AWAY_MINS and s.begun and ended.is_empty(): paused = true
+	elif a.mins >= 1.0 and a.embers >= 1.0: flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(a.embers), Look.short(a.xp)])
 
 
-func collect() -> void:
+## What a longer absence earned is added at once and flies to its counters.
+func _welcome() -> void:
+	var got: Dictionary = d.away
 	Dynasty.collect_away(d)
 	write()
-	sheet.close()
+	flash("Welcome back", "+%s Sparks, +%s XP%s" % [Look.short(got.embers), Look.short(got.xp), ". The siege is paused" if paused and s.begun else ""],
+		Look.GOLD, 3.0)
+	var from := Vector2(size.x * 0.5, field.top + 700.0)
+	if got.embers >= 1.0: hud.sparks(from, 8)
+	if got.xp >= 1.0: hud.sparks(from, 8, "level")
+	Sound.play("claim")
+	for one in got.research: crier.report("research", "%s is finished" % one)
 
 
 ## What was learned, researched or ranked up works at once in the siege being fought.
@@ -633,10 +648,12 @@ func explain_wallet(what: String) -> void:
 	CounterPage.wallet(self, what)
 
 
+## A few words in a bubble beside what was tapped.
 func explain(title: String, lines: Array) -> void:
 	tip.page()
-	tip.head(title, 72)
-	for l in lines: tip.say(Words.icons(l, 40), 40)
+	tip.bubble()
+	tip.head(title, 56)
+	for l in lines: tip.say(Words.icons(l, 38), 38)
 
 
 ## A hero's card and what the hero does.
@@ -651,9 +668,7 @@ func hero_deeds(id: String) -> float:
 
 func keyword(word: Variant) -> void:
 	explain(str(word), [])
-	Look.clear(tip._box)
-	tip.head(str(word), 72)
-	tip.say(Words.rules(Words.meaning(str(word)), 40, str(word)), 40, Look.PAPER, keyword)
+	tip.say(Words.rules(Words.meaning(str(word)), 38, str(word)), 38, Look.PAPER, keyword)
 
 
 func _on_map(at: Vector2) -> void:
@@ -736,8 +751,8 @@ func _on_closed() -> void:
 
 # ---------------- panels ----------------
 ## A line across the map that fades by itself.
-func flash(big: String, small: String, color := Look.PAPER) -> void:
-	crier.flash(big, small, color)
+func flash(big: String, small: String, color := Look.PAPER, stay := 1.5) -> void:
+	crier.flash(big, small, color, stay)
 
 
 func _explain_counter(what: String) -> void:
@@ -770,12 +785,6 @@ func take_down(i: int) -> void:
 	sheet.close()
 	if Board.take_down(s, i): save()
 	refresh()
-
-
-func seen_change() -> void:
-	d.meta.grew = 0.0
-	sheet.close()
-	write()
 
 
 func _start_at(wave: float) -> void:

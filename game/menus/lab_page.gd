@@ -62,10 +62,12 @@ func _points(c: Castle) -> Control:
 	var free := Meta.points_free(m, c.d.level)
 	var price := Meta.respec_price(m)
 	var each := "You get 1 skill point every %s levels, up to level %s." % [J.s(Num.N.levelsPerPoint), J.s(Meta.level_cap(m))]
-	var explain := func(): c.play.explain(Parts.plural(free, "skill point"), [each, "Skills work at once, also in the battle you are fighting."])
+	var says := [each, "Skills work at once, also in the battle you are fighting."]
+	if Meta.points_spent(m): says.append("Reset gives you all your points back. The next one after this costs %s Sparks." % J.loc(Meta.later_respec_price(m)))
+	var explain := func(): c.play.explain(Parts.plural(free, "skill point"), says)
 	var top := Parts.line([Look.fill(Look.deal([Parts.plural(free, "point")], explain, false, 48)), Parts.grow(Control.new())])
 	if Meta.points_spent(m):
-		var reset := Look.deal(["Reset", J.loc(price), "@embers"] if price else ["Reset"], _reset.bind(c, price), false, 36)
+		var reset := Parts.twice(["Reset", J.loc(price), "@embers"] if price else ["Reset"], func(): if Meta.respec(c.d): c.changed(), false, 36)
 		top.add_child(Look.off(reset, c.d.embers < price))
 	return top
 
@@ -122,18 +124,7 @@ func _entry(c: Castle, sk: Dictionary) -> Button:
 	else:
 		last.append(_spend(["Learn ", J.s(sk.points), "@skills"], _learn.bind(c, sk.name), state[1]))
 		if sk["max"] > 1.0: last.append(Look.label("%s/%s" % [J.s(state[0]), J.s(sk["max"])], 34, Look.DIM))
-	return Parts.entry(sk.name, Words.icons(sk.text, 34), last, _skill.bind(c, sk), not state[2])
-
-
-## One skill: what it does, with its keywords, and the button that learns it.
-func _skill(c: Castle, sk: Dictionary) -> void:
-	c.pop.page()
-	c.pop.head(sk.name, 76)
-	c.pop.say(Words.rules(sk.text, 40), 40, Look.PAPER, c.play.keyword)
-	if c.d.meta.skills.get(sk.name, 0.0) >= sk["max"]: return
-	var no = Meta.can_learn(c.d.meta, c.d.level, sk.name)
-	if no != null: c.pop.say(no, 36, Look.DIM)
-	else: c.pop.act(Look.deal(["Learn for", J.s(sk.points), "@skills"], func(): c.pop.close(); _learn(c, sk.name), true))
+	return Parts.entry(sk.name, Words.rules(sk.text, 34), last, Callable(), not state[2], c.play.keyword)
 
 
 func _learn(c: Castle, name: String) -> void:
@@ -141,12 +132,6 @@ func _learn(c: Castle, name: String) -> void:
 	Prefs.buzz(15)
 	Sound.play("learn")
 	c.changed()
-
-
-func _reset(c: Castle, price: float) -> void:
-	var cost := " for %s Sparks" % J.loc(price) if price else ", free this time"
-	var words := "You get all your points back%s. The next reset costs %s Sparks." % [cost, J.loc(Meta.later_respec_price(c.d.meta))]
-	Parts.ask(c.pop, "Reset your skills?", words, "Reset", func(): if Meta.respec(c.d): c.changed(), 76)
 
 
 # ---------------- research ----------------
@@ -189,24 +174,12 @@ static func _gain(m: Dictionary, name: String) -> String:
 	return "%s [b]%s[/b] → [b][color=#7fe0a0]%s[/color][/b]" % [n.stat, n.now, n.next]
 
 
-## One project: what it gives, how long it takes, and the button that starts or rushes it.
+## How long a project takes, for whoever taps it. All else is on the page.
 func _project(c: Castle, name: String) -> void:
 	var m: Dictionary = c.d.meta
-	c.pop.page()
-	c.pop.head(name, 76)
-	c.pop.say(_gain(m, name), 42)
-	if J.g(m.job, "name") == name:
-		var rush := Meta.rush_price(m)
-		c.pop.act(Look.off(Look.deal(["Finish now", J.loc(rush), "@embers"], func(): c.pop.close(); _rush(c), true), c.d.embers < rush))
-		return
-	var time := Parts.clock(Meta.research_time(m, name))
-	c.pop.say("Takes %s, also while the game is closed. The effect starts as soon as the research is done." % time, 36, Look.DIM)
-	if m.emberEarned < Meta.RESEARCH_UNLOCK: return
-	if m.job != null: c.pop.say("Another project is running.", 36, Look.CORAL)
-	else:
-		var price := Meta.research_price(m, name)
-		var start := Look.deal(["Start for", J.loc(price), "@embers"] if price else ["Start free"], func(): c.pop.close(); _start(c, name), true)
-		c.pop.act(Look.off(start, c.d.embers < price))
+	var says := ["Takes %s, also while the game is closed. The effect starts as soon as the research is done." % Parts.clock(Meta.research_time(m, name))]
+	if m.job != null and m.job.name != name: says.append("%s has to finish first." % m.job.name)
+	c.play.explain(name, says)
 
 
 func _start(c: Castle, name: String) -> void:

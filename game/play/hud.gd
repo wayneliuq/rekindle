@@ -105,10 +105,10 @@ func _glides(dt: float) -> void:
 	_motes = _motes.filter(func(m): return m.t < m.life)
 
 
-## Sparks fly from a place on the screen to their counter.
-func sparks(from: Vector2, many: int) -> void:
-	if Prefs.v.calm: return glow("sparks")
-	for i in many: _motes.append({ "tex": Art.icon("embers"), "from": from + Drops.about(70, 50), "to": "sparks", "big": 44.0,
+## Sparks, or XP, fly from a place on the screen to their counter.
+func sparks(from: Vector2, many: int, to := "sparks") -> void:
+	if Prefs.v.calm: return glow(to)
+	for i in many: _motes.append({ "tex": Art.icon("xp" if to == "level" else "embers"), "from": from + Drops.about(70, 50), "to": to, "big": 44.0,
 		"t": -0.04 * i, "life": 0.5 })
 
 

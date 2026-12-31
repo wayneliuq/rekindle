@@ -5,6 +5,8 @@ extends CastlePage
 const GROUP := { "Foes": "Enemies" }
 
 var _open := { "Siege": true }
+var _parts: Control  ## the buttons of the parts
+var _rewards: Control  ## the heading over what deeds have given
 
 
 func _init() -> void:
@@ -34,7 +36,9 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	var deeds := all.size() - foes
 	var first := [["missions", "Missions", "", Parts.DOT if Missions.waiting(d) else ""]] if Missions.is_open(d) else []
 	var more := [["deeds", "Deeds", "", Parts.DOT if deeds else ""], ["foes", "Enemies", "", Parts.DOT if foes else ""], ["story", "Story", "", ""]]
-	c.bar.add_child(Parts.choices(first + more, part, func(id): c.go("book:" + id)))
+	_parts = Parts.choices(first + more, part, func(id): c.go("book:" + id))
+	_rewards = _parts.get_child(first.size())
+	c.bar.add_child(_parts)
 	match part:
 		"missions": _missions(c, box)
 		"deeds": _deeds(c, box)
@@ -101,13 +105,9 @@ func _claim_missions(c: Castle, which: Array) -> void:
 	Missions.refresh(c.d, _siege(c))
 	Prefs.buzz(20)
 	Sound.play("claim")
-	c.changed()
 	var sum := func(what: String) -> float: return paid.reduce(func(n, p): return n + p[what], 0.0)
-	c.pop.page()
-	c.pop.head("Mission done" if paid.size() == 1 else "%d missions done" % paid.size(), 76)
-	var totals := [["+" + J.loc(sum.call("sparks")), "Sparks", "embers"]]
-	if sum.call("shards"): totals.append(["+" + J.s(sum.call("shards")), "Shards", "shards"])
-	c.pop.totals(totals)
+	c.gains.send({ "embers": sum.call("sparks"), "shards": sum.call("shards") })
+	c.changed()
 
 
 # ---------------- deeds ----------------
@@ -123,7 +123,8 @@ func _deeds(c: Castle, box: VBoxContainer) -> void:
 	if keys: top.add_child(Look.deal(["Claim all"], func(): _claim(c, keys), true))
 	if keys or soon: box.add_child(top)
 	if d.perks or d.foeSense:
-		box.add_child(_fold("rewards", "Your deed rewards", str(d.perks.size() + d.foeSense.size()), c))
+		_rewards = _fold("rewards", "Your deed rewards", str(d.perks.size() + d.foeSense.size()), c)
+		box.add_child(_rewards)
 		if _open.get("rewards"):
 			for p in d.perks: if Effects.PERKS.has(p): box.add_child(Parts.note("[b]%s[/b]  %s" % [Deeds.perk_name(p), Effects.PERKS[p].text], 36, Look.PAPER))
 			for f in Deeds.FOES: if d.foeSense.has(f.id): box.add_child(Parts.note("[b]Foe-sense[/b]  +10%% damage to %s" % f.name, 36, Look.PAPER))
@@ -178,6 +179,9 @@ func _deed(c: Castle, x: Dictionary) -> Control:
 	var counts: bool = not keys and not p.done and not x.cond.get("check")
 	v.add_child(_goal(Deeds.deed_text(x, tier), _count(x, p.v, p.next) if counts else ""))
 	if counts: v.add_child(Parts.bar(p.v / maxf(1.0, p.next)))
+	for k in keys if keys else [] if p.done else [Deeds.key_of(x.id, tier)]:  # what a perk does is read before the claim, on the same page
+		var perk = Deeds.pays(k).get("perk")
+		if perk: v.add_child(Parts.note("[b]%s[/b]  %s" % [Deeds.perk_name(perk), Effects.PERKS[perk].text], 36, Look.SEA))
 	return Parts.plate(v)
 
 
@@ -216,18 +220,18 @@ func _claim(c: Castle, keys: Array) -> void:
 	if not paid: return
 	Prefs.buzz(20)
 	Sound.play("claim")
-	c.changed()
-	var shards := 0.0
 	var more := []
 	for p in paid:
-		shards += p.shards
-		if p.perk: more.append("[b]%s[/b]  %s" % [Deeds.perk_name(p.perk), Words.icons(Effects.PERKS[p.perk].text, 38)])
-		if p.title: more.append("You can now carry the title “%s”. Titles are in the Castle tab." % p.title)
-		if p.foeSense: more.append("[b]Foe-sense[/b]  +10%% damage to %s" % J.find(Deeds.FOES, func(x): return x.id == p.foeSense).name)
-	c.pop.page()
-	c.pop.head(paid[0].name if paid.size() == 1 else "%d deeds claimed" % paid.size(), 76)
-	if shards: c.pop.totals([["+" + J.s(shards), "Shards", "shards"]])
-	for m in more: c.pop.say(m, 38)
+		if p.perk: more.append([Deeds.perk_name(p.perk), _kept.bind(c)])
+		if p.title: more.append(["“%s”" % p.title, c.pages.home.titles.bind(c)])
+		if p.foeSense: more.append(["+10%% damage to %s" % J.find(Deeds.FOES, func(x): return x.id == p.foeSense).name, _kept.bind(c)])
+	c.gains.send({ "shards": paid.reduce(func(n, p): return n + p.shards, 0.0), "more": more })
+	c.changed()
+
+
+## Where on the screen the rewards of deeds are kept: their heading, the way to it, or the tab of the Chronicle.
+func _kept(c: Castle) -> Control:
+	return _rewards if c.tab == "book" and is_instance_valid(_rewards) else c.tab_button("book")
 
 
 # ---------------- enemies ----------------

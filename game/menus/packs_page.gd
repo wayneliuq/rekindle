@@ -6,6 +6,8 @@ extends CastlePage
 const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c"), "deep-seam": Color("a9d3f2") }
 const RARITY := { "Rare": Color("f1c56c"), "Uncommon": Color("9db4ff"), "Common": Color("cfd8dc") }
 
+const ONE := "One of these heroes can join you in the free game, for good."
+
 var _drawn := []  ## what was just drawn
 var _count := 0
 var _from_shelf := false  ## bought without looking inside, so Done goes back to the shelf
@@ -96,12 +98,17 @@ func _today(c: Castle, box: VBoxContainer) -> void:
 # ---------------- heroes ----------------
 ## Who can be hired: a tap on the hero shows everything that is sold with them.
 func _company(c: Castle, box: VBoxContainer) -> void:
-	box.add_child(Parts.title("Heroes"))
+	box.add_child(Parts.title("Heroes", "" if Dynasty.full or not _chooses(c) else ONE))
 	var grid := Parts.grid()
 	for h in Meta.for_sale():
 		var face := HeroCard.small(h.id, Heroes.rank_at(h.id, c.play.hero_deeds(h.id)))
 		grid.add_child(Parts.tile(face, c.go.bind("packs:" + h.id), _hire(c, h.id, 36)))
 	box.add_child(grid)
+
+
+## Is the one hero of the free game still to be chosen?
+static func _chooses(c: Castle) -> bool:
+	return not Dynasty.full and Meta.for_sale().any(func(h): return not Meta.has_hero(c.d.meta, h.id) and not Meta.hero_waits(c.d.meta, h.id))
 
 
 func _hire(c: Castle, id: String, size: int) -> Button:
@@ -119,10 +126,8 @@ func _hire(c: Castle, id: String, size: int) -> Button:
 		Prefs.buzz(25)
 		Sound.play("rare")
 		c.changed()
-	# without the full game only one can join, so that choice is asked about once more
-	var why := "One of these heroes can join you in the free game, for good. The full game opens all of them."
-	var ask := Parts.ask.bind(c.pop, "Choose %s?" % Words.hero(id).name, why, "Choose", hire)
-	var b := Look.deal(words, hire if joined or Dynasty.full else ask, true, size)
+	# without the full game only one can join, so that choice takes two taps
+	var b := Look.deal(words, hire, true, size) if joined or Dynasty.full else Parts.twice(words, hire, true, size)
 	b.custom_minimum_size.y = 92 if size == 36 else 130
 	return Look.off(b, c.d.embers < price)
 
@@ -147,6 +152,7 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 	var foot := Parts.column(14)
 	if not Meta.has_hero(c.d.meta, id):
 		var joins := "%s joins you, with 1 of each card. More copies cost %s Sparks a set." % [h.name, J.loc(Meta.SET_PRICE)]
+		if _chooses(c): joins += " " + ONE
 		foot.add_child(Parts.note("[center]%s[/center]" % joins))
 	foot.add_child(_hire(c, id, 44))
 	c.foot.add_child(foot)

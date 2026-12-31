@@ -17,6 +17,7 @@ var next: Dictionary:  ## a siege as the next castle would start it, so cards sh
 var tab := "home"
 var pages := {}
 var pop := Sheet.new()
+var gains := Gains.new()  ## what was claimed, on its way to where it is kept
 var bar := VBoxContainer.new()  ## stays at the top of a page
 var foot := VBoxContainer.new()  ## stays at the bottom of a page
 var _page := VBoxContainer.new()
@@ -69,6 +70,8 @@ func _ready() -> void:
 	_page.size_flags_vertical = SIZE_EXPAND_FILL
 	_page.mouse_filter = MOUSE_FILTER_PASS
 	_page.add_theme_constant_override("separation", 26)
+	gains.castle = self
+	add_child(gains)
 	add_child(pop)
 
 
@@ -84,6 +87,7 @@ func open(where := "home") -> void:
 
 func close() -> void:
 	pop.close()
+	gains.done()
 	HeroPage.shut(self)
 	PackOpening.shut(self)
 	pages[tab].leave()
@@ -199,14 +203,25 @@ func _head() -> void:
 	var l := Look.label(name_, 84, Look.GOLD, Look.title)
 	l.clip_text = true
 	_top.add_child(Parts.grow(l))
-	for w in [["embers", d.embers, "sparks"], ["shards", d.meta.shards, "shards"]]:
-		if w[2] == "shards" and not d.meta.shards and not Dynasty.learned(d, "shop"): continue
-		var b := Look.deal(["@" + w[0], Look.short(floorf(w[1]))], play.explain_wallet.bind(w[2]))
+	for w in [["embers", "sparks"], ["shards", "shards"]]:
+		if w[1] == "shards" and not d.meta.shards and not Dynasty.learned(d, "shop"): continue
+		var b := Look.deal(["@" + w[0], in_purse(w[0])], play.explain_wallet.bind(w[1]))
+		gains.purse[w[0]] = [b, b.get_child(0).get_child(1)]
 		Look.fill(b)
 		b.custom_minimum_size.y = 92
 		_top.add_child(Parts.middle(b))
 	if tab == "home": return  # its own button leads back
 	_top.add_child(_cross())
+
+
+## What the purse says there is. What still flies there comes later.
+func in_purse(what: String) -> String:
+	return Look.short(floorf(gains.counted(what, d.embers if what == "embers" else d.meta.shards)))
+
+
+## Where the open page begins, under what stays at the top.
+func top_y() -> float:
+	return _all.offset_top
 
 
 func _cross() -> Control:

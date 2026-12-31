@@ -131,12 +131,9 @@ func go() -> void:
 	await page("skills", "lab:skills")
 	await page("research", "lab:research")
 	c._scroll.scroll_vertical = 0
-	c.pages.lab._reset(c, 100.0)
-	await shot("skills-reset", c.pop)
-	c.pages.lab._skill(c, Meta.TIERS[0].skills[1])
-	await shot("skill", c.pop)
 	c.pages.lab._project(c, "Masonry")
-	await shot("project", c.pop)
+	await shot("project", play.tip)
+	play.tip.close()
 	await page("missions", "book:missions")
 	await page("deeds", "book:deeds")
 	await page("enemies", "book:foes")
@@ -155,7 +152,8 @@ func go() -> void:
 	play.s.sp.picks.clear()
 	play.sheet.close()
 	play._income()
-	await shot("away", play.sheet)
+	play.refresh()
+	await shot("away", play.crier)
 	var f := FileAccess.open(to + "/texts.txt", FileAccess.WRITE)
 	f.store_string(texts)
 	f.close()
@@ -252,7 +250,7 @@ func omen(id: String) -> void:
 			e.merge({ "id": 6000.0 + i, "y": 30.0 + 9.0 * i, "size": 0.65 if i % 3 else 1.5, "foe": "vae:mob" }, true)
 			s.enemies.append(e)
 	if id == "sneak":
-		var e := Waves._big(s, 20.0, 0, Lane.boss_at(s.realm, 20.0))
+		var e := Waves._big(s, 0, Lane.boss_at(s.realm, 20.0))
 		e.merge({ "id": 7000.0, "y": 50.0, "stroll": Lane.boss_at(s.realm, 20.0).name, "ox": 0.0, "atk": 0.0, "spawnAt": s.t }, true)
 		s.enemies.append(e)
 	if id in ["twins", "smith"]:
