@@ -154,8 +154,9 @@ func levels() -> void:
 			var none := []
 			for n in range(int(on.lvl), 16):
 				on.lvl = float(n)
-				if LevelUps.next(s, pad).is_empty(): none.append(n)
-			ok("%s gains something with every level up to 15, not with %s" % [on.card.name, none], none.is_empty())
+				var gains := LevelUps.next(s, pad)
+				if gains.is_empty() or gains.any(func(g): return g[1].length() > 8 or g[2].length() > 8): none.append(n)
+			ok("%s gains something short to read with every level up to 15, not with %s" % [on.card.name, none], none.is_empty())
 
 
 ## A siege of 30 minutes pays at least twice what three of 10 minutes pay, also when all of them skip the first 10.

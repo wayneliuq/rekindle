@@ -49,7 +49,7 @@ static func _monument(s: Dictionary, f: Dictionary) -> Dictionary:
 	if fx.get("vault"):
 		out["maximum ◆"] = "+" + J.s(fx.vault * f.lvl)
 		out["crystal speed"] = "+" + _share(Flow.fills(s, f))
-	if fx.get("sunAltar"): out["Stoke"] = J.s(snappedf(Piles.altar_x(s, f), 0.01)) + "×"
+	if fx.get("sunAltar"): out["Stoke"] = ("%.2f" % Piles.altar_x(s, f)).trim_suffix("0").trim_suffix(".0") + "×"
 	if fx.get("tithe"): out["Affinity for each that Grows"] = _tenth(fx.tithe * Fx.lvl_mult(s, f.lvl))
 	if fx.get("seedVault"): out["level of the Seeds"] = J.s(f.lvl)
 	if fx.get("rich"): out["damage for each Growth"] = "+" + _tenth(fx.rich * x * 100.0) + "%"
@@ -66,7 +66,7 @@ static func _share(x: float) -> String:
 
 
 static func _tenth(x: float) -> String:
-	return J.s(snappedf(x, 0.1))
+	return ("%.1f" % x).trim_suffix(".0")
 
 
 static func _secs(x: float) -> String:
