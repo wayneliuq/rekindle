@@ -13,6 +13,7 @@ func go() -> void:
 			form(base, which)
 	seeds()
 	walls()
+	stays()
 	past_four()
 	ok("most stand to the end (%d)" % stood, stood > 100)
 
@@ -114,6 +115,20 @@ func walls() -> void:
 			give(s, base, pad)
 			Board.clear_fort(s, pad)
 			ok("%s leaves the fortress as it was" % base, is_equal_approx(s.fort["max"], whole))
+
+
+## "Don't evolve": no more asking, the levels go on, and its page can still change that.
+func stays() -> void:
+	for base in ["Water Cannon", "Spike Pit", "Mana Well"]:
+		var s := bare()
+		var pad := put(s, base)
+		for i in int(Evo.at) - 1: give(s, base, pad)
+		Evo.stay(s, pad)
+		give(s, base, pad)
+		var saved = SiegeSave.read(SiegeSave.write(s))
+		ok("%s stays as it is and gains levels" % base, at(s, pad).card.name == base and at(s, pad).lvl == Evo.at + 1.0)
+		ok("%s asks no more, also after a save" % base, Evo.waiting(s) == [] and Evo.waiting(saved) == [])
+		ok("%s can still evolve" % base, Evo.evolve(saved, pad, 1) and at(saved, pad).card.name == Evo.forms(base)[1].name)
 
 
 func past_four() -> void:

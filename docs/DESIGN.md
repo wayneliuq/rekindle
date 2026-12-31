@@ -68,7 +68,7 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **20 lives**, and more only from a few small upgrades. An enemy that gets through costs 1, an elite 2, a mini-boss 5, a realm boss 10. A boss that gets through comes back whole, and every boss has to be beaten to open the next realm. ✔ `clocks.gd`
 - **Pads come from a deck of their own**, always ready beside the hand, the first ones free. They snap to a grid, on the road or off it. Each realm asks its own price.
 - **A played card goes to the discard pile at once**, also a building or an equip. What stands on the map works on without the card, so the deck keeps coming round and no building ever locks a card away. What is destroyed or replaced leaves nothing behind. ✔ `clocks.gd: which_stays`
-- **The same card on a building adds a level**, any other card replaces it, and equips stay. At level 5 (`Evo.at`) it takes one of its two forms. ✔ `evolve.gd`
+- **The same card on a building adds a level**, any other card replaces it, and equips stay. At level 5 (`Evo.at`) it takes one of its two forms, or stays as it is with "Don't evolve", keeps gaining levels and never asks again. ✔ `evolve.gd`
 - **Every level does something the player is told**, also on a Monument: a number that counts, on the building's page and beside the dragged card, from `LevelUps`. ✔ `design.gd: levels`
 
 ## Bosses

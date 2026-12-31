@@ -297,9 +297,20 @@ static func same(on: Variant, name: String) -> bool:
 	return on.card.name == name or base(on.card.name) == name or on.card.get("sprout") == name
 
 
-## Can this building choose a form now?
-static func ready(on: Variant) -> bool:
+## Can this building take a form?
+static func can(on: Variant) -> bool:
 	return on != null and on.lvl >= at and on.get("sowAt") == null and FORMS.has(on.card.name)
+
+
+## Does it still ask for one? Not once the player said "Don't evolve".
+static func ready(on: Variant) -> bool:
+	return can(on) and not on.get("stays")
+
+
+## The building on this pad stays as it is and goes on gaining levels. It can still evolve, from its page.
+static func stay(s: Dictionary, pad: int) -> void:
+	var on = J.nn(s.slots[pad], s.back[pad])
+	if ready(on): on.stays = true
 
 
 ## The pads where a form waits to be chosen.
@@ -313,12 +324,13 @@ static func waiting(s: Dictionary) -> Array:
 ## The building on this pad takes its first or second form.
 static func evolve(s: Dictionary, pad: int, which: int) -> bool:
 	var on = J.nn(s.slots[pad], s.back[pad])
-	if s.over or not ready(on): return false
+	if s.over or not can(on): return false
 	var form: Dictionary = FORMS[on.card.name][which]
 	var trap: bool = s.slots[pad] == null
 	var walls := Board.worths(s, [on]) if trap else []
 	if not on.card.get("sprout"): on.card.sprout = on.card.name
 	on.card.name = form.name
+	on.erase("stays")
 	on.card.pow = on.card.get("pow", 1.0) * Cards.FX[form.name].get("evoPow", 1.0)
 	if trap:
 		Board.rewall(s, walls)

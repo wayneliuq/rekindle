@@ -24,7 +24,9 @@ static func show(play: Control, i: int) -> void:
 	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)
 	sheet.add(_cards(play, on))
 	if Evo.ready(on): sheet.act(Look.button("Evolve", evolve.bind(play, i), true))
-	else: sheet.say(_level_up(s, i, on), 34, Look.DIM)
+	else:
+		if Evo.can(on): sheet.act(Look.button("Evolve", evolve.bind(play, i)))
+		sheet.say(_level_up(s, i, on), 34, Look.DIM)
 
 
 ## What the next card of the same name does here.
@@ -73,11 +75,11 @@ static func card(play: Control, cards: Array, at: int) -> void:
 		func(to: int): card(play, cards, to), one)
 
 
-## A building at level 5 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.
+## A building at level 5 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow; "Don't evolve" ends the asking.
 static func evolve(play: Control, i: int) -> void:
 	var s: Dictionary = play.s
 	var on = J.nn(s.slots[i], s.back[i])
-	if not Evo.ready(on): return
+	if not Evo.can(on): return
 	var name: String = on.card.name
 	var sheet: Sheet = play.sheet
 	play.field.picked = i
@@ -87,4 +89,4 @@ static func evolve(play: Control, i: int) -> void:
 	for k in 2:
 		var chips = Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i))
 		sheet.offer(Art.card(name), forms[k].name, "", Words.rules(forms[k].say, 35), chips, play._evolve.bind(i, k), play.keyword)
-	sheet.row([Look.button("Later", sheet.close)])
+	sheet.row([Look.button("Later", sheet.close), Look.button("Don't evolve", play._stay.bind(i))])
