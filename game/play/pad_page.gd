@@ -38,7 +38,7 @@ static func _level_up(s: Dictionary, i: int, on: Dictionary) -> String:
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 	if s.slots[i] != null:
 		var n = Show.pad_numbers(s, i)
-		var does := "damage at max speed" if n.fastest else "damage a second"
+		var does := "damage at max speed" if n.fastest else "damage/second"
 		return [[Look.short(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
 			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
 	return []

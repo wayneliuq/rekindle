@@ -127,7 +127,7 @@ func _deeds(c: Castle, box: VBoxContainer) -> void:
 		box.add_child(_rewards)
 		if _open.get("rewards"):
 			for p in d.perks: if Effects.PERKS.has(p): box.add_child(Parts.note("[b]%s[/b]  %s" % [Deeds.perk_name(p), Effects.PERKS[p].text], 36, Look.PAPER))
-			for f in Deeds.FOES: if d.foeSense.has(f.id): box.add_child(Parts.note("[b]Foe-sense[/b]  +10%% damage to %s" % f.name, 36, Look.PAPER))
+			for f in Deeds.FOES: if d.foeSense.has(f.id): box.add_child(Parts.note("+10%% damage to %s" % f.name, 36, Look.PAPER))
 	for g in Deeds.GROUPS:
 		if g == "Foes": continue
 		var list: Array = Deeds.DEEDS.filter(func(x): return x.group == g and Deeds.deed_visible(d, x))

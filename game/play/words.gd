@@ -11,12 +11,12 @@ const PERKS := {
 	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and its effects are 1.5× stronger" },
 	"Earth": { "name": "Earth Surge", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 ## What spending water Affinity gives.
-const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 6 seconds" }
+const SNAP := { "color": Color("9fd8f4"), "what": "the front enemy freezes for 6s" }
 const SIGNS := { "swift": "Swift", "armour": "Armoured", "ranged": "Ranged", "elite": "Elite", "crowd": "Crowd" }
 
 ## The kinds of spoils, each a pill that explains itself.
 const SPOIL := {
-	"Borrowed": "One copy joins your deck until this castle falls, but is not added to your collection.",
+	"Borrowed": "One copy is added to your deck until this castle falls, but not to your collection.",
 	"Tempered": "Every copy of this card, also those on the map, is 1.5× stronger until this castle falls.",
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
 	"Imbued": "This card has powers of its own until this castle falls.",

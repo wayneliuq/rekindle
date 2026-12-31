@@ -1,6 +1,6 @@
 # How Rekindle is designed
 
-Read this before you add or change a card, boss, enemy, hero, Omen, pack or realm. It says what makes the game fun and everything a new piece has to come with. How the code is laid out is in the [README](../README.md).
+Read this before you add or change a card, boss, enemy, hero, Omen, pack or realm. It says what makes the game fun and everything a new piece has to come with. How texts read is in [WORDS.md](WORDS.md), why a rule is as it is in [DECISIONS.md](DECISIONS.md), what may come later in [IDEAS.md](IDEAS.md). `python3 tools/find.py <words>` searches all of them. How the code is laid out is in the [README](../README.md).
 
 ✔ marks what a test holds: `file: function` in `game/tests/`. The rest is for you to judge. When a decision changes, change this page in the same pull request. When a rule can be checked by a machine, write the check and mark it here.
 
@@ -37,7 +37,8 @@ Then ask whether another card already does its job. Other numbers on the same ru
 What that review settled for every card:
 
 - **Traps work the moment they are built**, and they and Monuments stay for the whole siege.
-- **A bonus that builds up has no limit** where no endless loop comes of it, and the text says "No limit".
+- **A bonus that builds up has no limit** where no endless loop comes of it, and the text says "with no limit".
+- **It works in more than one deck.** Decks of only turrets, only Traps or only spells have to work, and so does a mix of cheap and dear cards. A neutral card leaves Affinity alone.
 - **Once every 20 seconds, not once per siege**, for what would loop. "One use per siege" is for effects that last until its end.
 - **A turret has a trick of its own**, not only its damage: a big shot now and then, a bonus from what stands or happens around it, a discount.
 
@@ -58,6 +59,7 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 
 - **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it strikes the moment you play it ✔ `epics.gd: lands`, it stands firm ✔ `epics.gd: firm`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. The text of the card doesn't repeat them.
 - **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
+- **Of use in any deck**: whoever draws the card can do something great with it, and a deck built around it can do more.
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
 - **Never boring**: in full the first time in a siege, quick after that, nothing when a building only gains a level. A tap ends it. ✔ `feel.gd: _again`
 
@@ -109,21 +111,21 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 ## Words and screens
 
-- **"In range", never "near" or "nearby"**, as in "no other turret in range". It is always the real range of the turret, Trap, hero or boss that has the effect, never a distance of its own. Where that says too little, take "the 2 closest turrets". For a single one, "the closest turret". ✔ `words.gd: say`
-- Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
-- **An effect says who does what, with the number, and what the number was before.** "9 mana is added every 40s, instead of 1 mana every 5s", not "Your crystals wait, and fill all at once". This holds for every card, rank, evolution, Omen, relic, skill and hero power. ✔ `words.gd: effects`
-  - Each sentence stands alone: "All your other turrets deal 50% less damage", not "The others sulk". The card itself is "this turret", "this Trap", "this equip" or "this spell".
-  - Short and natural beats complete: "Every 60s, two random turrets swap places and are stunned for 5s", not three sentences. A turret that can't shoot is "stunned". A number that needs a sentence of its own to explain may stay out: "a few giants with increased health and damage".
-  - No joke, mood or picture in an effect. That is what names and lore are for.
-  - A number that changes with the rank or the siege is looked up, not typed: `{40}` for damage, `<banner%>` and `<banner% was>` in an evolution. ✔ `promises.gd: told`
-- Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
+- **Every text follows [WORDS.md](WORDS.md)**: who does what, with the number and what it was before, and one name for each thing. Held by `tools/lint/wording.py`. ✔ `words.gd: effects`
+- **"In range" is always the real range** of the turret, Trap, hero or boss that has the effect, never a distance of its own. Where that says too little, take "the 2 closest turrets", or "the closest turret" for a single one. ✔ `words.gd: say`
+- Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap. A menu is about ease, not mood, and never opens a menu inside a menu.
+- **A sign instead of a word** where the meaning stays clear, and one thing has the same sign everywhere. A tap on any sign, number or marked word explains it.
+- **Things stand where they are used**: Affinity beside the mana, what waits for a card beside the hand.
+- **Nothing asks twice for what costs little.** A pack opens with one tap on its price; what is inside is behind a small button.
+- **A card is read in full with one tap**: its final text for the rank and level it has now. What later ranks give stands only where a card is ranked up. A swipe goes on to the next card.
+- **Reading stops the clock**: while a page or a card is open, the siege waits.
+- **While a card is dragged**, what it can go on lights up and the range shows from the place under the finger. Every card is played by dragging.
 - **A pop-up is only for a decision that can't be made on the screen behind it.** Every page is listed with its question in `tools/lint/lint.py`. ✔ `questions.gd: decisions` Everything else stays on the screen:
   - What was won flies to where it is kept, and the counter goes up as it arrives. What a reward does is read before the claim, on the same row.
   - News is a line that fades. What a word or a number means is a small bubble beside the finger, and any tap closes it.
   - What can't be taken back asks on its own button: "Sure?", and a second tap.
   - A price in cards or buildings is paid by tapping those cards or that building.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
-- Say what happens to the player, not the list of mechanics behind it: "resists ice and movement effects", not "no Drag, stun, ice or pull works". A keyword has a capital letter because a tap explains it, so a tutorial hint, which can't be tapped, uses plain words. ✔ `words.gd: hints`
 
 ## A new realm
 
@@ -133,6 +135,7 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 - A pack of 25 to 40 cards, about 1 in 10 of them epic. Rather 25 that each pass the rules above than 40 that repeat each other. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
 - One of the three Affinities: Water, Fire or Earth. A fourth is too many.
 - 10 free packs for the first win over its boss.
+- One more kind of enemy than the 4 basic ones, that asks for another answer. Enemies walk side by side, each at its own speed, and turn with the road.
 - A look of its own, with quiet ground, so that the road, the pads and the enemies stand out. Grim, not cute, and no gore.
 - A place in the full game: it is locked by itself, and the offer counts it. See "Rules of the house" in the README.
 
@@ -141,6 +144,8 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 ## Omens, relics and rewards
 
 - An Omen makes a siege at least 1.5 times as hard, and all are about equally hard. It never makes one easier. The hard part fits the joke. A siege without one is always on offer.
+- Spoils come when the fight is over, not in the middle of it.
+- Nothing is missed by staying away: no streaks and no rewards that run out in a day.
 - Everyone gets the early rewards. Later ones are for those who last longer.
 
 ## Balance
@@ -162,4 +167,4 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 ## Not settled yet
 
-Whoever settles something listed here moves it up into its section, with its check. At the moment nothing is open.
+Whoever settles something listed here moves it up into its section, with its check. At the moment nothing is open. What is built and not judged yet stands at the end of [IDEAS.md](IDEAS.md).
