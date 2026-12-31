@@ -128,7 +128,7 @@ static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -
 		var every: float = fx.get("wellEvery", 20.0) / Fx.f_mult(s, f)
 		if f.t >= every:
 			f.t -= every
-			if s.nextDisc < 1.0: s.nextDisc = 1.0
+			s.well = maxf(s.well, minf(f.lvl, s.well + 1.0))
 	if fx.get("regen"):
 		Hurt.repair(s, fx.regen * dt, fx.regen * REGEN_LIVES * dt)
 	if fx.get("tithe"):  # Tithe Barn: Affinity for every building of yours that Grows

@@ -1,11 +1,10 @@
 class_name Evo
-## Evolutions: at level 3 a turret, Trap or Monument takes one of two forms, for as long as it stands. A form is a card of its own
-## (a token, never in a deck): its base card with some effects changed. The building keeps its base card's name in card.sprout, so
-## its cards go back to the deck as they were.
+## Evolutions: at level 5 a turret, Trap or Monument takes one of two forms, for as long as it stands. A form is a card of its own
+## (a token, never in a deck): its base card with some effects changed. The building keeps its base card's name in card.sprout.
 ## A form: name; say = what it changes; set, mul and add change numbers of the card's effect, plus adds statuses to the ones it
 ## has. The words that begin with "evo" work on any card; data/effect_words.json says what each does.
 
-static var at := 3.0  ## the level a building evolves at; a simulation can change it
+static var at := 5.0  ## the level a building evolves at; a simulation can change it
 
 const FORMS := {
 	# ---------------- Water turrets ----------------

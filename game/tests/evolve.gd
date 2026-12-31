@@ -1,6 +1,6 @@
 extends "res://tests/kit.gd"
-## Checks the evolutions: every card's two forms do something, a building takes one at level 3 and keeps levelling, its cards go
-## back as they were, the fortress keeps its health, and a saved castle comes back the same.
+## Checks the evolutions: every card's two forms do something, a building takes one at level 5 and keeps levelling, its cards
+## are in a pile as they were, the fortress keeps its health, and a saved castle comes back the same.
 
 var stood := 0
 
@@ -24,6 +24,7 @@ func bare(ranks := {}) -> Dictionary:
 	open_pads(s)
 	s.hand = []
 	s.deck = []
+	s.hold = true  # Affinity would give the Assay Tower more levels
 	return s
 
 
@@ -54,9 +55,9 @@ func form(base: String, which: int) -> void:
 	var pad := put(s, base)
 	ok("%s can be built" % base, pad >= 0)
 	if pad < 0: return
-	for i in 2: give(s, base, pad)
+	for i in int(Evo.at) - 1: give(s, base, pad)
 	var on := at(s, pad)
-	ok("%s waits at level 3" % base, on.lvl == 3.0 and Evo.ready(on) and Evo.waiting(s) == [pad])
+	ok("%s waits at level 5" % base, on.lvl == Evo.at and Evo.ready(on) and Evo.waiting(s) == [pad])
 	var saved = SiegeSave.read(SiegeSave.write(s))
 	ok("%s still waits after a save" % base, Evo.waiting(saved) == [pad])
 	var shown = Evo.as_form(s, pad, which, func(): return Words.chips(s, name, pad))
@@ -65,7 +66,7 @@ func form(base: String, which: int) -> void:
 	ok("%s was shown with the numbers it has" % name, str(shown) == str(Words.chips(s, name, pad)))
 	ok("%s keeps its rank" % name, Fx.of(s, name) == Cards.RANKED[name][1])
 	give(s, base, pad)
-	ok("%s goes on levelling" % name, on.lvl == 4.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
+	ok("%s goes on levelling" % name, on.lvl == Evo.at + 1.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
 	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Evo.forms(base)[which].say))
 	for i in 6:
 		call_wave(s)
@@ -74,12 +75,10 @@ func form(base: String, which: int) -> void:
 	stood += 1
 	saved = SiegeSave.read(SiegeSave.write(s))
 	ok("%s is itself after a save" % name, at(saved, pad).card.name == name and str(Words.chips(saved, name, pad)) == str(Words.chips(s, name, pad)))
-	s.discard = []
-	s.hand = []
-	var before := piles(s).count(base)  # the cards that made it stronger went on being played
+	var before := piles(s).count(base)  # every card that built it went on being played
 	if s.slots[pad] != null: Board.clear_tower(s, pad)
 	else: Board.clear_fort(s, pad)
-	ok("%s goes back as %s" % [name, base], piles(s).count(base) == before + 1 and not piles(s).has(name))
+	ok("%s leaves no card behind, all of %s are in the piles" % [name, base], piles(s).count(base) == before and before > int(Evo.at) and not piles(s).has(name))
 
 
 ## A Seed evolves as the turret it grew into, and another Seed levels that turret.
@@ -90,14 +89,14 @@ func seeds() -> void:
 		s.wave += 9.0
 		Board.sprout(s, pad)
 		var grown: String = at(s, pad).card.name
-		for i in 2: give(s, seed_name, pad)
-		ok("%s levels its %s" % [seed_name, grown], at(s, pad).lvl == 3.0 and at(s, pad).card.name == grown)
+		for i in int(Evo.at) - 1: give(s, seed_name, pad)
+		ok("%s levels its %s" % [seed_name, grown], at(s, pad).lvl == Evo.at and at(s, pad).card.name == grown)
 		ok("%s evolves" % grown, Evo.evolve(s, pad, 0) and at(s, pad).card.name == Evo.forms(grown)[0].name)
 		give(s, seed_name, pad)
-		ok("%s levels the form too" % seed_name, at(s, pad).lvl == 4.0)
+		ok("%s levels the form too" % seed_name, at(s, pad).lvl == Evo.at + 1.0)
 		s.hand = []
 		Board.clear_tower(s, pad)
-		ok("%s goes back as Seeds" % grown, piles(s).count(seed_name) == 4)
+		ok("%s goes back as Seeds" % grown, piles(s).count(seed_name) == int(Evo.at) + 1)
 
 
 ## What a wall gives the fortress is taken back whole, whatever form it has.
@@ -108,7 +107,7 @@ func walls() -> void:
 			var whole: float = s.fort["max"]
 			var pad := put(s, base)
 			Board.activate(s, s.back[pad], pad, "armed")
-			for i in 2: give(s, base, pad)
+			for i in int(Evo.at) - 1: give(s, base, pad)
 			Evo.evolve(s, pad, which)
 			ok("%s: the fortress is not hurt" % at(s, pad).card.name, s.fort.hp == s.fort["max"] and s.fort["max"] >= whole)
 			give(s, base, pad)

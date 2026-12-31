@@ -215,7 +215,7 @@ static func _heats(s: Dictionary, e: Dictionary) -> void:
 	if pad < 0: return
 	var card: Dictionary = s.slots[pad].card
 	Piles.back_home(s, Board.lift(s, pad))
-	for c in s.hand: if is_same(c, card): c.hotTo = s.t + HOT_S  # a card that vanishes, like a twin's, is not there
+	for c in s.hand: if c.uid == J.nn(card.get("of"), card.uid): c.hotTo = s.t + HOT_S  # one that vanishes, like a twin's, is not there
 	s.fx.append({ "e": "heatwave", "id": e.id, "pad": pad, "name": card.name })
 
 

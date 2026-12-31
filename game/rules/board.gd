@@ -358,7 +358,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 		Ledger.note(s.led, "tfall")
 		s.lastLost = lost.card.sprout if lost.card.get("sprout") else lost.card.name
 		lost.equips = _graft(s, i, lost.equips, lost.get("grow", 0.0), false)
-		Epic.home(s, lost)
+		Epic.home(s, lost, i)
 		Imbue.fallen(s, lost)
 	clear_tower(s, i)
 	clear_fort(s, i)

@@ -93,6 +93,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"manaMax": Num.N.manaMax,
 		"manaBase": Num.N.manaMax,  ## the most mana before what is built adds to it
 		"nextDisc": 0.0,
+		"well": 0.0,  ## how many of the next cards a Mana Well makes 1 cheaper
 		"nextDiscLeft": 0.0,  ## how many cards that is for
 		"nextTurretDisc": 0.0,
 		"quick": 0.0,  ## cards that cost 1 less, left

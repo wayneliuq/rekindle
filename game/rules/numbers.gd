@@ -78,6 +78,8 @@ static func boot() -> void:
 		"openHand": 5.0,
 		"handMax": 8.0,
 		"mergeBonus": 0.5,
+		"altarLevel": 0.25,  # a level of a Sun Altar adds this to its Stoke, and one of an Ember Vault this to the speed of the crystals
+		"vaultLevel": 0.05,
 		"mergeMaxLvl": 4.0,
 		"maxCopies": 3.0,
 		# towers: towers and forts stand on the map's build pads, have health, and enemies attack the highest Threat in sight
