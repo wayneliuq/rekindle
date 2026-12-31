@@ -1,6 +1,6 @@
 # How Rekindle is designed
 
-Read this before you add or change a card, boss, enemy, hero, Omen, pack or realm. It says what makes the game fun and everything a new piece has to come with. How the code is laid out is in the [README](../README.md).
+Read this before you add or change a card, boss, enemy, hero, Omen, pack or realm. It says what makes the game fun and everything a new piece has to come with. How texts read is in [WORDS.md](WORDS.md), why a rule is as it is in [DECISIONS.md](DECISIONS.md), what may come later in [IDEAS.md](IDEAS.md). `python3 tools/find.py <words>` searches all of them. How the code is laid out is in the [README](../README.md).
 
 ✔ marks what a test holds: `file: function` in `game/tests/`. The rest is for you to judge. When a decision changes, change this page in the same pull request. When a rule can be checked by a machine, write the check and mark it here.
 
@@ -109,8 +109,8 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 ## Words and screens
 
-- **"In range", never "near" or "nearby"**, as in "no other turret in range". It is always the real range of the turret, Trap, hero or boss that has the effect, never a distance of its own. Where that says too little, take "the 2 closest turrets". For a single one, "the closest turret". ✔ `words.gd: say`
-- Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
+- **Every text follows [WORDS.md](WORDS.md)**: real numbers, the old value beside the new one, one name for each thing, and every sentence names what it is about. ✔ `words.gd: say` Held by `tools/lint/wording.py`.
+- **"In range" is always the real range** of the turret, Trap, hero or boss that has the effect, never a distance of its own. Where that says too little, take "the 2 closest turrets".
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
 - **A pop-up is only for a decision that can't be made on the screen behind it.** Every page is listed with its question in `tools/lint/lint.py`. ✔ `questions.gd: decisions` Everything else stays on the screen:
   - What was won flies to where it is kept, and the counter goes up as it arrives. What a reward does is read before the claim, on the same row.
@@ -118,7 +118,6 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
   - What can't be taken back asks on its own button: "Sure?", and a second tap.
   - A price in cards or buildings is paid by tapping those cards or that building.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
-- Say what happens to the player, not the list of mechanics behind it: "resists ice and movement effects", not "no Drag, stun, ice or pull works". A keyword has a capital letter because a tap explains it, so a tutorial hint, which can't be tapped, uses plain words. ✔ `words.gd: hints`
 
 ## A new realm
 
@@ -157,4 +156,4 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 ## Not settled yet
 
-Whoever settles something listed here moves it up into its section, with its check. At the moment nothing is open.
+Whoever settles something listed here moves it up into its section, with its check. At the moment nothing is open. What is built and not judged yet stands at the end of [IDEAS.md](IDEAS.md).
