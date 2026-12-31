@@ -355,7 +355,7 @@ static func twin_spot(s: Dictionary, name: String, i: int, site := -1) -> int:
 
 ## The card of the twin, taken before the first turret uses up what the card carries.
 static func double(s: Dictionary, c: Dictionary) -> Dictionary:
-	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]) if _twinned(s, c.name) else {}
+	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true, "of": null }]) if _twinned(s, c.name) else {}
 
 
 static func bring_twin(s: Dictionary, i: int, c: Dictionary, paid: float) -> void:
@@ -381,7 +381,7 @@ static func other(s: Dictionary, t: Dictionary) -> int:
 static func both_up(s: Dictionary, t: Dictionary, c: Dictionary, paid: float) -> void:
 	var j := other(s, t)
 	if j < 0: return
-	Board.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]), paid)
+	Board.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true, "of": null }]), paid)
 	s.fx.append({ "e": "twin", "pad": float(j), "from": float(s.slots.find(t)) })
 
 

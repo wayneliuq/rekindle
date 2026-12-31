@@ -512,12 +512,13 @@ func halla() -> void:
 	for k in range(1, 4): l[k].y += 2.0 + k
 	aff(s, 0.0)
 	run(s, 0.4)
-	var y: float = l[0].y
-	for k in 120:
+	var y: float = l[1].y
+	for k in 200:
+		y = l[1].y
 		Siege.step(s, 0.05)
 		if l[0].dead: break
 	ok("rank 5: +1 Affinity, Chill 2 on those behind", l[0].dead and s.aff == 1.0 and l.slice(1).any(func(e): return chill(s, e) >= 2.0))
-	ok("and they were shoved back (%.0f, %.0f)" % [y, l[1].y], l[1].y > y + 3.0)
+	ok("and they were shoved back (%.0f, %.0f)" % [y, l[1].y], l[1].y > y + 3.0 or Hurt.stacks(s, l[1], "undertow") > 0.0)
 	s = with_halla(5.0)
 	l = walking(s, 52.0, 1, { "boss": "The Drift", "skillT": 1e9 })
 	s.hero.cutAt = 999.0

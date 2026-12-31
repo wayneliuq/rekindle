@@ -8,8 +8,7 @@ const SNOWED := 2.0
 const FRESH := 2.0  ## how much faster a new turret shoots
 const CUTS := 10.0  ## how far glass flies
 const BESIDE := 13.0  ## pads side by side
-const AROUND := 26.0
-const PACK := 3
+const PACK := 2
 
 
 ## The trophy of a boss, "" when it has none or you have it already.
@@ -79,7 +78,9 @@ static func beside(s: Dictionary, i: float) -> bool:
 
 
 static func in_pack(s: Dictionary) -> float:
-	return s.eff.heroPack if s.eff.heroPack != 1.0 and Lane.live(s).filter(func(e): return Lane.near(s, e, AROUND)).size() >= PACK else 1.0
+	if s.eff.heroPack == 1.0: return 1.0
+	var far := Heroes.reach(s, Heroes.gear(s))
+	return s.eff.heroPack if Lane.live(s).filter(func(e): return Lane.near(s, e, far)).size() >= PACK else 1.0
 
 
 ## A knocked-out hero is back at once.

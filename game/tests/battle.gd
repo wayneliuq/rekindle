@@ -143,7 +143,7 @@ func lifts() -> void:
 	play.field.s = was
 
 
-## The card that brings a turret to level 3 opens the choice of its form. "Later" leaves it on the map.
+## The card that brings a turret to level 5 opens the choice of its form. "Later" leaves it on the map.
 func evolves() -> void:
 	var was: Dictionary = play.s
 	var s := siege()
@@ -151,7 +151,7 @@ func evolves() -> void:
 	play.s = s
 	play.field.s = s
 	var pad := put(s, "Water Cannon")
-	give(s, "Water Cannon", pad)
+	for n in int(Evo.at) - 2: give(s, "Water Cannon", pad)
 	s.hand = [Fx.inst(s, "Water Cannon")]
 	s.mana = 20.0
 	play.sheet.close()
@@ -159,18 +159,25 @@ func evolves() -> void:
 	play.drag.drop(play.field.pad_px(pad))
 	await process_frame
 	var offers := func() -> Array: return play.sheet.find_children("*", "Label", true, false).map(func(l): return l.text)
-	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Dreadnought") and offers.call().has("Abyssal Howitzer"))
+	ok("the copy that makes it level 5 opens the choice", play.sheet.visible and offers.call().has("Dreadnought") and offers.call().has("Abyssal Howitzer"))
 	play.sheet.close()
 	play._show_pad(pad)
 	var b: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.text == "Evolve")
 	ok("Later leaves it on the turret", b.size() == 1 and Evo.waiting(s) == [pad])
 	if b: b[0].pressed.emit()
 	ok("  and its button opens the choice again", offers.call().has("Dreadnought"))
+	var stay: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.text == "Don't evolve")
+	if stay: stay[0].pressed.emit()
+	ok("Don't evolve closes the page and stops the asking", stay.size() == 1 and not play.sheet.visible and Evo.waiting(s).is_empty())
+	play._show_pad(pad)
+	b = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.text == "Evolve")
+	ok("  but its page can still evolve it", b.size() == 1)
 	play._evolve(pad, 0)
 	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Dreadnought")
 	play._show_pad(pad)
-	ok("its page tells the next level",
-		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play any building here for level 4, or another Water Cannon."))
+	var lines: Array = play.sheet.find_children("*", "RichTextLabel", true, false).map(func(r): return r.get_parsed_text())
+	ok("its page tells the next level %s" % [lines],
+		lines.any(func(t): return t.begins_with("Another Water Cannon for level 6: damage a second ")))
 	give(s, "Tide Lens", pad)
 	play._show_pad(pad)
 	await wait(4)
@@ -203,7 +210,7 @@ func firing() -> void:
 			f.pads.fired.clear()
 			f.pads.kicks.clear()
 			var pad := range(s.slots.size()).filter(func(i): return Lane.on_path(s, i))[2] as int
-			for n in 3: give(s, card.name, pad)
+			for n in int(Evo.at): give(s, card.name, pad)
 			if which >= 0: Evo.evolve(s, pad, which)
 			s.hand = []
 			call_wave(s)
@@ -265,7 +272,7 @@ func _land_case(name: String, which: int, early: Array, tally: Dictionary) -> vo
 	var pad := -1
 	if kind in ["Turret", "Trap"]:
 		pad = range(s.slots.size()).filter(func(i): return Lane.on_path(s, i))[0] as int
-		for n in (3 if kind == "Turret" else 1): give(s, name, pad)
+		for n in (int(Evo.at) if which >= 0 else 3 if kind == "Turret" else 1): give(s, name, pad)
 		if which >= 0: Evo.evolve(s, pad, which)
 		if s.back[pad] != null: Board.activate(s, s.back[pad], pad, "armed")
 	if kind == "Hero": steps(s, 200)
@@ -721,10 +728,16 @@ func card_moves() -> void:
 	while s.hand: CardPlay.salvage(s, 0)
 	ok("a whole hand flies, card by card", ways.call() == { "pile": hand_size - 1 } and m._air.size() == hand_size - 1)
 	land.call()
-	var pad := put(s, "Water Cannon")
 	m.start(s)
+	var pad := put(s, "Water Cannon")
+	ok("a card that builds a turret flies from its pad to the discard pile",
+		ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	land.call()
+	give(s, "Water Cannon", pad)
+	ok("  one that levels up a turret flies there too", ways.call() == { "pile": 1 })
+	land.call()
 	Board.clear_tower(s, float(pad))
-	ok("a turret that falls flies to the discard pile", ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	ok("  when the turret falls no card is left to fly", ways.call().is_empty())
 	land.call()
 	s.hand = [Fx.inst(s, "Undertow")]
 	s.mana = 99.0

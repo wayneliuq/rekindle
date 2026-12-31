@@ -1,11 +1,10 @@
 class_name Evo
-## Evolutions: at level 3 a turret, Trap or Monument takes one of two forms, for as long as it stands. A form is a card of its own
-## (a token, never in a deck): its base card with some effects changed. The building keeps its base card's name in card.sprout, so
-## its cards go back to the deck as they were.
+## Evolutions: at level 5 a turret, Trap or Monument takes one of two forms, for as long as it stands. A form is a card of its own
+## (a token, never in a deck): its base card with some effects changed. The building keeps its base card's name in card.sprout.
 ## A form: name; say = what it changes; set, mul and add change numbers of the card's effect, plus adds statuses to the ones it
 ## has. The words that begin with "evo" work on any card; data/effect_words.json says what each does.
 
-static var at := 3.0  ## the level a building evolves at; a simulation can change it
+static var at := 5.0  ## the level a building evolves at; a simulation can change it
 
 const FORMS := {
 	# ---------------- Water turrets ----------------
@@ -298,9 +297,20 @@ static func same(on: Variant, name: String) -> bool:
 	return on.card.name == name or base(on.card.name) == name or on.card.get("sprout") == name
 
 
-## Can this building choose a form now?
-static func ready(on: Variant) -> bool:
+## Can this building take a form?
+static func can(on: Variant) -> bool:
 	return on != null and on.lvl >= at and on.get("sowAt") == null and FORMS.has(on.card.name)
+
+
+## Does it still ask for one? Not once the player said "Don't evolve".
+static func ready(on: Variant) -> bool:
+	return can(on) and not on.get("stays")
+
+
+## The building on this pad stays as it is and goes on gaining levels. It can still evolve, from its page.
+static func stay(s: Dictionary, pad: int) -> void:
+	var on = J.nn(s.slots[pad], s.back[pad])
+	if ready(on): on.stays = true
 
 
 ## The pads where a form waits to be chosen.
@@ -314,12 +324,13 @@ static func waiting(s: Dictionary) -> Array:
 ## The building on this pad takes its first or second form.
 static func evolve(s: Dictionary, pad: int, which: int) -> bool:
 	var on = J.nn(s.slots[pad], s.back[pad])
-	if s.over or not ready(on): return false
+	if s.over or not can(on): return false
 	var form: Dictionary = FORMS[on.card.name][which]
 	var trap: bool = s.slots[pad] == null
 	var walls := Board.worths(s, [on]) if trap else []
 	if not on.card.get("sprout"): on.card.sprout = on.card.name
 	on.card.name = form.name
+	on.erase("stays")
 	on.card.pow = on.card.get("pow", 1.0) * Cards.FX[form.name].get("evoPow", 1.0)
 	if trap:
 		Board.rewall(s, walls)

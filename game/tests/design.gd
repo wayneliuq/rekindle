@@ -10,6 +10,7 @@ func go() -> void:
 	twins()
 	epics()
 	growth()
+	levels()
 	rewards()
 	bosses()
 	realms()
@@ -63,7 +64,7 @@ func _after(card: String) -> Array:
 	s.mana = 3.0
 	run(s, 20.0)
 	return [s.enemies.map(func(x): return [snappedf(x.hp, 0.1), snappedf(x.y, 0.1), x.st.keys()]), s.hand.map(func(x): return x.name), s.deck.size(),
-		s.dmgBy, s.mana, s.manaMax, s.nextDisc, s.aff, s.stoke, s.fort.hp, s.fort.shield, s.fort.max,
+		s.dmgBy, s.mana, s.manaMax, s.nextDisc, s.well, s.aff, s.stoke, s.fort.hp, s.fort.shield, s.fort.max,
 		s.slots.map(func(t): return [t.lvl, t.hp, t.get("grow")] if t != null else [])]
 
 
@@ -135,6 +136,27 @@ func growth() -> void:
 	s.t += Num.N.latelyS + 1.0
 	Flow.due(s)
 	ok("a card counts as played lately for a few seconds only", s.lately == [s.t - Num.N.latelyS + 1.0])
+
+
+## Every level of every building, and of both its forms, does something the player is told about.
+func levels() -> void:
+	for card in cards():
+		if not card.type in ["Turret", "Trap", "Monument"]: continue
+		for form in [-1, 0, 1]:
+			if form >= 0 and Evo.forms(card.name).is_empty(): continue
+			var s := bench()
+			var pad: int = free_site(s, card.name)
+			if not ok("%s stands" % card.name, give(s, card.name, pad)): continue
+			var on: Dictionary = J.nn(s.slots[pad], s.back[pad])
+			on.lvl = Evo.at if form >= 0 else 1.0
+			if form >= 0: Evo.evolve(s, pad, form)
+			on = J.nn(s.slots[pad], s.back[pad])
+			var none := []
+			for n in range(int(on.lvl), 16):
+				on.lvl = float(n)
+				var gains := LevelUps.next(s, pad)
+				if gains.is_empty() or gains.any(func(g): return g[1].length() > 8 or g[2].length() > 8): none.append(n)
+			ok("%s gains something short to read with every level up to 15, not with %s" % [on.card.name, none], none.is_empty())
 
 
 ## A siege of 30 minutes pays at least twice what three of 10 minutes pay, also when all of them skip the first 10.

@@ -470,7 +470,7 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Every 15s, your next card costs 1 less. Doesn't stack.",
+  "text": "Every 15s, your next card costs 1 less. For each extra level, one more discount can wait.",
   "lore": "Dug by Pleomane's apprentices in the trade years to drive kindled pumps. It still hums when you stand on the lid.",
   "ranks": [
    "Every 12s.",
@@ -831,7 +831,7 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "+1 to your maximum ◆. Your crystals fill 20% faster.",
+  "text": "+1 to your maximum ◆ for each level. Your crystals fill 20% faster, and 5% more for each extra level.",
   "lore": "Coals banked by the forge guild before the firebreak. Every hold has a secret like it, and a guard on it.",
   "ranks": [
    "Costs 2.",
@@ -846,7 +846,7 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "When played and every 20s: Stoke 3× your next card. Stoke doesn’t make cards cost more.",
+  "text": "When played and every 20s: Stoke 3× your next card (+0.25× for each extra level). Stoke doesn’t make cards cost more.",
   "lore": "Solmara's high altar, dragged out of the burning temple by twelve priests. Three made it out. They say it was worth it.",
   "ranks": [
    "Costs 4.",
@@ -1162,7 +1162,7 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Rare",
-  "text": "When built, and each time one of your turrets is destroyed: plants a Seed on an empty pad. In 40s, the Seed becomes the last turret you lost, at this Monument's level.",
+  "text": "When played, and each time one of your turrets is destroyed: plants a Seed on an empty pad. In 40s, the Seed becomes the last turret you lost, at this Monument's level.",
   "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
   "ranks": [
    "The Seed takes 20s.",
@@ -1991,7 +1991,7 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Zone: enemies in range get Chill 2, and freeze at 1 Chill fewer.",
+  "text": "Zone: enemies in range get Chill 2, take {75} damage/second and freeze at 1 Chill fewer.",
   "lore": "The road crew salts everything except this.",
   "ranks": [
    "Chill 3.",
@@ -2077,7 +2077,7 @@
   "type": "Monument",
   "cost": 4,
   "rarity": "Rare",
-  "text": "When you are short of ◆, 2 Affinity pay for each ◆ you’re missing.",
+  "text": "When you are short of ◆, 2 Affinity pay for each ◆ you’re missing. Every 20s: +1 Affinity for each extra level.",
   "lore": "Everything a miner needs, on credit, at a price, for life.",
   "ranks": [
    "Costs 1 less.",

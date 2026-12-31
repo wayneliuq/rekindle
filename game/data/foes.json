@@ -64,7 +64,7 @@
   "realm": 0,
   "name": "Skerrow",
   "tag": "the Fog Runner",
-  "trait": "Breathes a bank of fog every 10s. Turrets can't see enemies in the fog unless they stand right beside them.",
+  "trait": "Breathes a bank of fog every 10s. Turrets see enemies in the fog only within half their range.",
   "signs": ["Hides in fog", "Stun stops the fog"],
   "boss": true,
   "lore": [
@@ -80,7 +80,7 @@
   "realm": 0,
   "name": "Barnacus",
   "tag": "the Bloated Tide",
-  "trait": "Very slow. Swallows your nearest turret every 10s, and the turret shoots from inside. All of them come out when he is beaten.",
+  "trait": "Very slow. Swallows your closest turret every 10s, and the turret shoots from inside. All of them come out when he is beaten.",
   "signs": ["Swallows turrets", "Very slow"],
   "boss": true,
   "lore": [
@@ -128,7 +128,7 @@
   "realm": 0,
   "name": "Drownmother",
   "tag": "Queen of the Undertow",
-  "trait": "Three acts that add up. The sea floods turrets near the shore every 10s. Below two thirds of her health she also calls beaten enemies back. Below one third she also drags your strongest turret under.",
+  "trait": "Three acts that add up. The sea floods turrets along the shore every 10s. Below two thirds of her health she also calls beaten enemies back. Below one third she also drags your strongest turret under.",
   "signs": ["Floods the shore", "Calls back the dead", "Drowns a turret"],
   "boss": true,
   "lore": [
@@ -544,7 +544,7 @@
   "realm": 3,
   "name": "The Cage",
   "tag": "the pit lift that still runs",
-  "trait": "Huge health. Every 10s, stops and lets 2 miners off. A hero close by is locked in for 8s, and hits The Cage from inside.",
+  "trait": "Huge health. Every 10s, stops and lets 2 miners off. A hero in range is locked in for 8s, and hits The Cage from inside.",
   "signs": ["Locks up your hero", "Brings miners"],
   "boss": true,
   "lore": [

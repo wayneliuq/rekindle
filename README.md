@@ -72,7 +72,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 
 | File | What it holds |
 | --- | --- |
-| `evo.gd` | The two forms a building can take at level 3 |
+| `evo.gd` | The two forms a building can take at level 5 |
 | `fire.gd` | Burn that grows and catches |
 | `frost.gd` | Chill, ice, and Affinity that is spent or kept |
 | `bosses.gd` | What the powers of all bosses have in common: turns, wind-ups, whom they may take |

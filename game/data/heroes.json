@@ -8,10 +8,10 @@
   "deed": "Soak enemies",
   "kit": {
    "Moves": "Walks up the road to meet the enemies.",
-   "Attack": "Hits every enemy nearby with a sweep of the lantern: Soak 2.",
+   "Attack": "Hits every enemy in range with a sweep of the lantern: Soak 2.",
    "Trait": "Holds up to 3 enemies in place.",
    "Mana": "1 every 8s, for the spells Tallis brings along.",
-   "Health": "Badly hurt, Tallis flies home as a light to rest. At 0% Tallis sits out for 20s."
+   "Health": "At low health, Tallis flies home to rest. At 0%, Tallis is out for 20s."
   },
   "skills": [
    {
@@ -22,7 +22,7 @@
    {
     "rank": 2,
     "name": "Moorings",
-    "text": "The turret nearest to Tallis fires 25% faster while Tallis stands close."
+    "text": "The closest turret to Tallis fires 25% faster."
    },
    {
     "rank": 3,
@@ -57,7 +57,7 @@
    "Attack": "Lobs molten glass at the toughest enemy, until that enemy falls: Burn 1.",
    "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
    "Mana": "1 every 7s, for the spells Brask brings along.",
-   "Health": "Badly hurt, Brask flies home as a light to rest. At 0% Brask sits out for 40s."
+   "Health": "At low health, Brask flies home to rest. At 0%, Brask is out for 40s."
   },
   "skills": [
    {
@@ -100,10 +100,10 @@
   "deed": "Stop enemies with the hedge",
   "kit": {
    "Moves": "Walks to your first turret and stays with the hedge. Sent elsewhere, Nye raises a new one there.",
-   "Attack": "Pricks every enemy nearby.",
+   "Attack": "Pricks every enemy in range.",
    "Trait": "The hedge stops enemies, gives them Thorns 1 and Grows every 20s Nye stays. A broken hedge comes back within 20s, small again.",
    "Mana": "1 every 6s, for the spells Nye brings along.",
-   "Health": "Badly hurt, Nye flies home as a light to rest. At 0% Nye sits out for 20s."
+   "Health": "At low health, Nye flies home to rest. At 0%, Nye is out for 20s."
   },
   "skills": [
    {
@@ -114,12 +114,12 @@
    {
     "rank": 2,
     "name": "Windbreak",
-    "text": "Turrets near Nye take 30% less damage."
+    "text": "The 2 closest turrets to Nye take 30% less damage."
    },
    {
     "rank": 3,
     "name": "Good Soil",
-    "text": "Every 60s Nye stays, turrets and Traps nearby gain Grows and 1 extra Growth."
+     "text": "Every 60s Nye stays, the 3 closest turrets and Traps start to Grow and get 1 Growth at once."
    },
    {
     "rank": 4,
@@ -150,18 +150,18 @@
    "Attack": "Lays a charge on the road every 4s, up to 5. An enemy who steps on one sets off a blast.",
    "Trait": "Charges stay on the road.",
    "Mana": "1 every 7s, for the spells Garrow brings along.",
-   "Health": "Badly hurt, Garrow flies home as a light to rest. At 0% Garrow sits out for 20s."
+   "Health": "At low health, Garrow flies home to rest. At 0%, Garrow is out for 20s."
   },
   "skills": [
    {
     "rank": 1,
     "name": "Short Fuse",
-    "text": "Burst Traps near Garrow burst 30% more often."
+    "text": "The closest Burst Trap to Garrow bursts 30% more often."
    },
    {
     "rank": 2,
     "name": "Packed Powder",
-    "text": "A charge near a Trap also gives that Trap's statuses."
+    "text": "A charge with a Trap in range also gives that Trap's statuses."
    },
    {
     "rank": 3,
@@ -197,7 +197,7 @@
    "Attack": "Tolls every 3s and hits every enemy in a wide circle.",
    "Trait": "Each aimed spell you cast also lands around Vesper, for 30% damage.",
    "Mana": "1 every 5s, for the spells Vesper brings along.",
-   "Health": "Badly hurt, Vesper flies home as a light to rest. At 0% Vesper sits out for 20s."
+   "Health": "At low health, Vesper flies home to rest. At 0%, Vesper is out for 20s."
   },
   "skills": [
    {
@@ -223,7 +223,7 @@
    {
     "rank": 5,
     "name": "The Ninth Bell",
-    "text": "Once per castle, when a boss comes near Vesper, your last 3 aimed spells land there again."
+    "text": "Once per castle, when a boss comes in range of Vesper, your last 3 aimed spells land there again."
    }
   ],
   "lines": {
@@ -291,7 +291,7 @@
    "Attack": "Sets down a clockwork that copies your highest-level turret at 40% strength, equips included.",
    "Trait": "Sent elsewhere, Odile takes the clockwork along.",
    "Mana": "1 every 8s, for the spells Odile brings along.",
-   "Health": "Badly hurt, Odile packs up and flies home as a light to rest. At 0% Odile sits out for 20s."
+   "Health": "At low health, Odile flies home to rest. At 0%, Odile is out for 20s."
   },
   "skills": [
    {
@@ -338,7 +338,7 @@
    "Attack": "Never attacks.",
    "Trait": "Heals 3% each second.",
    "Mana": "1 every 6s, for the spells Marl brings along.",
-   "Health": "Badly hurt, Marl flies home as a light to rest. At 0% Marl sits out for 20s."
+   "Health": "At low health, Marl flies home to rest. At 0%, Marl is out for 20s."
   },
   "skills": [
    {
@@ -354,7 +354,7 @@
    {
     "rank": 3,
     "name": "Good Foundations",
-    "text": "Traps and Monuments near Marl are 25% stronger."
+    "text": "The closest Trap or Monument to Marl is 25% stronger."
    },
    {
     "rank": 4,
@@ -385,7 +385,7 @@
    "Attack": "Throws knives at the closest enemy.",
    "Trait": "Throws every card you discard at the enemy with the most health, harder for costly cards. The first one every 20s comes back to your hand when the 20s are over.",
    "Mana": "1 every 7s, for the spells Dace brings along.",
-   "Health": "Badly hurt, Dace flies home as a light to rest. At 0% Dace sits out for 20s."
+   "Health": "At low health, Dace flies home to rest. At 0%, Dace is out for 20s."
   },
   "skills": [
    {
@@ -396,7 +396,7 @@
    {
     "rank": 2,
     "name": "Marked Cards",
-    "text": "A thrown card also hits 2 enemies close by for half."
+    "text": "A thrown card also hits the 2 closest enemies for half."
    },
    {
     "rank": 3,
@@ -432,7 +432,7 @@
    "Attack": "Throws a flask every 2.5s that splashes on enemies.",
    "Trait": "The flask gives what your last card stands for: Soak for Water, Burn for Fire, Thorns for Earth, Chill for ice, Drag for the others.",
    "Mana": "1 every 6s, for the spells Linnet brings along.",
-   "Health": "Badly hurt, Linnet flies home as a light to rest. At 0% Linnet sits out for 20s."
+   "Health": "At low health, Linnet flies home to rest. At 0%, Linnet is out for 20s."
   },
   "skills": [
    {
@@ -479,7 +479,7 @@
    "Attack": "The falcon strikes one enemy anywhere on the map every 1.8s.",
    "Trait": "Swift and ranged enemies come first, then the one closest to your gate.",
    "Mana": "1 every 7s, for the spells Wren brings along.",
-   "Health": "Badly hurt, Wren flies home as a light to rest. At 0% Wren sits out for 20s."
+   "Health": "At low health, Wren flies home to rest. At 0%, Wren is out for 20s."
   },
   "skills": [
    {
@@ -523,10 +523,10 @@
   "deed": "Stand through rushes",
   "kit": {
    "Moves": "Keeps behind your first turret and drums.",
-   "Attack": "The drum hits every enemy nearby.",
-   "Trait": "Each rush of enemies makes all turrets attack 5% faster, up to 30%. Enemies that come onto a clear road end the beat.",
+    "Attack": "The drum hits every enemy in range.",
+    "Trait": "Each rush of enemies makes all turrets attack 5% faster, up to 30%. If you clear the road, the bonus ends when the next enemies come.",
    "Mana": "1 every 9s, for the spells Edda brings along.",
-   "Health": "Badly hurt, Edda flies home as a light to rest. At 0% Edda sits out for 20s."
+   "Health": "At low health, Edda flies home to rest. At 0%, Edda is out for 20s."
   },
   "skills": [
    {
@@ -547,7 +547,7 @@
    {
     "rank": 4,
     "name": "Hold the Beat",
-    "text": "A clear road only halves the beat."
+    "text": "Clearing the road only halves the bonus."
    },
    {
     "rank": 5,
@@ -572,7 +572,7 @@
    "Attack": "Throws chips of ice at the front enemy.",
    "Trait": "Every 12s, Halla freezes the front enemy. When the ice is about to melt, Halla shatters the frozen enemy: a normal enemy dies, a boss or an Elite loses 5% health. At most once every 6s.",
    "Mana": "1 every 7s, for the spells Halla brings along.",
-   "Health": "Badly hurt, Halla flies home as a light to rest. At 0% Halla sits out for 20s."
+   "Health": "At low health, Halla flies home to rest. At 0%, Halla is out for 20s."
   },
   "skills": [
    {
@@ -588,7 +588,7 @@
    {
     "rank": 3,
     "name": "Thick Ice",
-    "text": "Enemies near Halla stay frozen 2s longer."
+    "text": "Enemies in range of Halla stay frozen 2s longer."
    },
    {
     "rank": 4,

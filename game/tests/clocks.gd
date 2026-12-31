@@ -339,17 +339,17 @@ func which_stays() -> void:
 	give(s, "Archer Loft", 0)
 	s.slots[0].lvl = 3.0
 	give(s, "Iron Sights", 0)
-	s.discard = []
 	s.mana = 99.0
 	s.hand = [Fx.inst(s, "Archer Loft")]
 	CardPlay.play(s, 0, 0.0)
+	ok("  and the card itself goes to the discard pile at once", s.discard.map(func(c): return c.name).has("Archer Loft"))
+	var pile: int = s.discard.size()
 	ok("the same card makes it a level higher", s.slots[0].lvl == 4.0 and s.slots[0].equips.size() == 1)
-	s.discard = []
 	s.hand = [Fx.inst(s, "Water Cannon")]
 	CardPlay.play(s, 0, 0.0)
 	ok("another takes its place at level 1 and keeps its equips",
 		s.slots[0].card.name == "Water Cannon" and s.slots[0].lvl == 1.0 and s.slots[0].equips.size() == 1)
-	ok("  the old card is used, not lost", s.discard.map(func(c): return c.name).has("Archer Loft"))
+	ok("  no card is lost and none is doubled: only the new one joins the pile", s.discard.size() == pile + 1)
 
 
 # ---------------- the hand ----------------

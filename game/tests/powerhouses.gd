@@ -40,10 +40,8 @@ func harpoon() -> void:
 	run(s, 20.0)
 	ok("bonus from a Dragged enemy: +%.0f%%" % (q.get("bite", 0.0) * 100.0), q.get("bite", 0.0) >= 0.05)
 	ok("the bonus is the turret's damage", near(Turrets.tower_calc(s, pad).shotDmg, before * (1.0 + q.bite), 0.01))
-	var kept: float = q.bite
-	Board.clear_tower(s, pad)
-	var c = J.find(s.discard + s.hand + s.deck, func(x): return x.name == "Abyssal Harpoon")
-	ok("the card keeps the bonus when the turret goes", c != null and near(c.get("bite", 0.0), kept, 0.01))
+	ok("a second Harpoon starts anew",
+		(s.discard + s.hand + s.deck).filter(func(x): return x.name == "Abyssal Harpoon").map(func(x): return x.has("bite")) == [false])
 	s = bench({ "ranks": { "Abyssal Harpoon": 3.0 } })
 	pad = put_best(s, "Trebuchet")
 	give(s, "Abyssal Harpoon", pad)
@@ -72,7 +70,7 @@ func moonwheel() -> void:
 	for x in e: x.resist = 0.0
 	y = e[0].y
 	Mana.swell(s)
-	ok("further at level 2", near(e[0].y - y, 15.0, 0.01))
+	ok("and no further at level 2", near(e[0].y - y, 10.0, 0.01))
 	ok("the bonus still comes every 10 Affinity", Mana.perk_every(s) == 10.0)
 	var n: float = s.swells
 	s.back[pad].lvl = 1.0

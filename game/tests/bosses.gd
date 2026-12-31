@@ -89,8 +89,8 @@ func fog() -> void:
 	var e := foe_(s)
 	if not ok("it breathes fog", s.fogs.size() == 1): return
 	var at := Lane.ep(s, e)
-	ok("a turret far off can't see it", Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - Vaelbrine.BESIDE - 1.0 }))
-	ok("one beside it can", not Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - Vaelbrine.BESIDE + 1.0 }))
+	ok("a turret that has it further away can't see it", Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - 16.0 }, 30.0))
+	ok("one that has it in half its range can", not Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - 14.0 }, 30.0))
 	pass_(s, Vaelbrine.FOG_S)
 	ok("the fog lifts", s.fogs.is_empty())
 
@@ -126,7 +126,7 @@ func belly() -> void:
 	e.y = 0.01
 	s.slots.fill(null)
 	pass_(s, 0.2)
-	ok("through the gate he digests it: its card is in the discard pile", e.dead and s.discard.size() == had + 1)
+	ok("through the gate he digests it; its card was in the discard pile all along", e.dead and s.discard.size() == had)
 
 
 func chain() -> void:
@@ -328,7 +328,7 @@ func solmara() -> void:
 	while s.hand.size() < s.handMax: s.hand.append(Fx.inst(s, "Trebuchet"))
 	had = s.discard.size()
 	pass_(s, 2.8)
-	ok("with a full hand the turret goes to the discard pile", s.hand.size() == s.handMax and s.discard.size() == had + 1)
+	ok("with a full hand the turret's card stays in the discard pile", s.hand.size() == s.handMax and s.discard.size() == had)
 	s = fight("Solmara", 80.0, 6)
 	put(s, "Mana Well")
 	act_(s, 2)

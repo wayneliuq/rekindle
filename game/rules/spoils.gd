@@ -332,6 +332,7 @@ static func places(s: Dictionary) -> Array:
 		if t != null: on_map.append_array(J.cat([[t.card], t.copies, t.equips]))
 	for f in s.back:
 		if f != null: on_map.append_array(J.cat([[f.card], f.copies, f.get("gear", [])]))
+	on_map = on_map.filter(func(c): return c.get("of") == null and not c.get("twin"))  # the card of a stand-in is in a pile
 	return [["In your hand", s.hand], ["On the map", on_map], ["Draw deck", s.deck], ["Discard pile", s.discard]]
 
 
@@ -427,7 +428,7 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"sandpaws": e.freshRate = 8.0
 		"shardtooth": e.burstGlass = 0.1
 		"mirrorplate": e.spellTwice = 4.0
-		"packfang": e.heroPack = 1.5
+		"packfang": e.heroPack = 1.4
 		"sunmask": e.bestDmg = 1.5
 		"oxyoke": e.besideDmg = 1.15
 		"crowcoat": e.crowBack = 4.0

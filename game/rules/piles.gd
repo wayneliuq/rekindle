@@ -29,7 +29,7 @@ static func counted(s: Dictionary, c: Dictionary, in_hand: bool) -> float:
 static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> float:
 	var fx := Fx.of(s, c.name)
 	base = Epic.price(s, fx, base)
-	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0)
+	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0) + (1.0 if s.well > 0.0 else 0.0)
 	if fx.get("k") == "turret": less += s.nextTurretDisc + (s.eff.firstTowerDisc if s.sp.towerWave != s.wave else 0.0)
 	var fashion := Omens.fashion(s, c.name)
 	less -= minf(0.0, fashion)
@@ -59,9 +59,14 @@ static func can_afford(s: Dictionary, c: Dictionary) -> bool:
 	return s.mana >= 1.0 if Fx.is_x(c) else s.mana >= cost_of(s, c) or Frost.shortfall(s, cost_of(s, c)) >= 0.0
 
 
-## The Sun Altars working now.
+## What the Sun Altars working now multiply a Stoked card by.
 static func sun_altars(s: Dictionary) -> Array:
-	return Lane.forts(s).filter(func(p): return Fx.trap_on(p[0])).map(func(p): return Fx.of(s, p[0].card.name)).filter(func(q): return q.get("sunAltar"))
+	return Lane.forts(s).filter(func(p): return Fx.trap_on(p[0]) and Fx.of(s, p[0].card.name).get("sunAltar")).map(func(p): return altar_x(s, p[0]))
+
+
+## A Sun Altar's own Stoke, stronger with each level.
+static func altar_x(s: Dictionary, f: Dictionary) -> float:
+	return Fx.of(s, f.card.name).get("stokeX", 3.0) + Num.N.altarLevel * (f.lvl - 1.0)
 
 
 ## What a Stoke does to the cost of the next card, and to what an All-in card pays for a point: double, or nothing with a Sun Altar.
@@ -71,7 +76,7 @@ static func stoke_tax(s: Dictionary) -> float:
 
 ## What a Stoke multiplies the next card by: ×3, Sunforged ×4, a rank 3 Sun Altar ×3.5 (the best of them).
 static func stoke_x(s: Dictionary) -> float:
-	return ([4.0 if s.sk.get("Sunforged") else 3.0] + sun_altars(s).map(func(q): return q.get("stokeX", 0.0))).max()
+	return ([4.0 if s.sk.get("Sunforged") else 3.0] + sun_altars(s)).max()
 
 
 ## The n dearest cards in hand cost 1 less.
@@ -134,6 +139,27 @@ static func clean(c: Dictionary) -> Dictionary:
 	return c
 
 
+## A building or equip is played: its card goes to the discard pile at once, and a stand-in for it stays on the map. An imbued one stays
+## itself, or its powers would be in two places.
+static func stand_in(s: Dictionary, c: Dictionary) -> Dictionary:
+	if c.get("vanish") or c.get("imb"): return c
+	var on := J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "of": c.uid }])
+	for k in ["lv0", "grow0", "grows0", "lost"]: c.erase(k)
+	to_pile([c], s.discard)
+	return on
+
+
+## Takes the card of a stand-in out of the pile it is in, or null when it is gone. Any other card is its own.
+static func fetch(s: Dictionary, c: Dictionary) -> Variant:
+	if c.get("of") == null:
+		if c.get("vanish"): return null
+		return c
+	for pile in [s.discard, s.deck, s.hand]:
+		var i := J.find_ix(pile, func(x): return x.uid == c.of)
+		if i >= 0: return pile.pop_at(int(i)).duplicate(true)  # a look ahead shares the cards of the piles
+	return null
+
+
 ## The one way for cards from the hand or the map into a pile, or back into the hand.
 static func to_pile(cards: Array, pile: Array) -> void:
 	for c in cards: if not c.get("vanish"): pile.append(clean(c))
@@ -141,12 +167,15 @@ static func to_pile(cards: Array, pile: Array) -> void:
 
 ## Cards that come back to the hand. Those it has no room for go to the discard pile.
 static func back_home(s: Dictionary, cards: Array) -> void:
-	for c in cards: to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
+	for c in cards:
+		c = fetch(s, c)
+		if c != null: to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
 
 
 ## A card is spent: it is gone until the next siege, and can be seen in the Spent pile. A copy that was never part of the deck is not.
 static func burn(s: Dictionary, c: Dictionary) -> void:
-	if not c.get("vanish"): s.ash.append(clean(c))
+	var card = fetch(s, c)
+	if card != null: s.ash.append(clean(card))
 
 
 ## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).

@@ -1,5 +1,5 @@
 class_name PadPage
-## The pages of a building on the map: what it does, the cards on it, and the form it takes at level 3. `play` is play.gd.
+## The pages of a building on the map: what it does, the cards on it, and the form it takes at level 5. `play` is play.gd.
 
 static func show(play: Control, i: int) -> void:
 	var s: Dictionary = play.s
@@ -24,7 +24,15 @@ static func show(play: Control, i: int) -> void:
 	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)
 	sheet.add(_cards(play, on))
 	if Evo.ready(on): sheet.act(Look.button("Evolve", evolve.bind(play, i), true))
-	else: sheet.say("Play any building here for level %s, or another %s." % [J.s(on.lvl + 1.0), J.orr(on.card.get("sprout"), name)], 34, Look.DIM)
+	else:
+		if Evo.can(on): sheet.act(Look.button("Evolve", evolve.bind(play, i)))
+		sheet.say(_level_up(s, i, on), 34, Look.DIM)
+
+
+## What the next card of the same name does here.
+static func _level_up(s: Dictionary, i: int, on: Dictionary) -> String:
+	var gains := LevelUps.next(s, i).map(func(x): return "%s %s → [b]%s[/b]" % [x[0], x[1], x[2]])
+	return "Another %s for level %s: %s." % [J.orr(on.card.get("sprout"), Evo.base(on.card.name)), J.s(on.lvl + 1.0), ", ".join(gains)]
 
 
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
@@ -67,11 +75,11 @@ static func card(play: Control, cards: Array, at: int) -> void:
 		func(to: int): card(play, cards, to), one)
 
 
-## A building at level 3 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow.
+## A building at level 5 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow; "Don't evolve" ends the asking.
 static func evolve(play: Control, i: int) -> void:
 	var s: Dictionary = play.s
 	var on = J.nn(s.slots[i], s.back[i])
-	if not Evo.ready(on): return
+	if not Evo.can(on): return
 	var name: String = on.card.name
 	var sheet: Sheet = play.sheet
 	play.field.picked = i
@@ -81,4 +89,4 @@ static func evolve(play: Control, i: int) -> void:
 	for k in 2:
 		var chips = Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i))
 		sheet.offer(Art.card(name), forms[k].name, "", Words.rules(forms[k].say, 35), chips, play._evolve.bind(i, k), play.keyword)
-	sheet.row([Look.button("Later", sheet.close)])
+	sheet.row([Look.button("Later", sheet.close), Look.button("Don't evolve", play._stay.bind(i))])

@@ -25,11 +25,11 @@ const SPOIL := {
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
 const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap or Monument works "
-	+ "at once. An equip returns to your hand if its turret is destroyed.")
+	+ "at once. An equip moves to your closest turret if its turret is destroyed.")
 
 ## What is true of every status that stacks.
-const STACKS := (" Different cards add up, but one card can't stack past its own number."
-	+ " Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over.")
+const STACKS := (" Stacks from different cards add up, but one card can't go past its own number."
+	+ " Lasts 4s from turrets and Traps, 12s from spells. New stacks restart the time.")
 
 static var _words := {}
 static var _finder: RegEx

@@ -358,7 +358,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 		Ledger.note(s.led, "tfall")
 		s.lastLost = lost.card.sprout if lost.card.get("sprout") else lost.card.name
 		lost.equips = _graft(s, i, lost.equips, lost.get("grow", 0.0), false)
-		Epic.home(s, lost)
+		Epic.home(s, lost, i)
 		Imbue.fallen(s, lost)
 	clear_tower(s, i)
 	clear_fort(s, i)
@@ -444,7 +444,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 ## The fortress health this wall is worth at its strength now.
 static func wall_add(s: Dictionary, f: Dictionary) -> float:
 	var fx = Fx.of(s, f.card.name)
-	return minf(Num.N.wallMost, J.rnd(Num.N.lives * Num.N.wallLives * fx.wall * Fx.f_pow(s, f))) if fx.get("k") == "fort" and fx.get("wall") else 0.0
+	return minf(Num.N.wallMost, Fx.whole(s, f, Num.N.lives * Num.N.wallLives * fx.wall * Fx.f_pow(s, f))) if fx.get("k") == "fort" and fx.get("wall") else 0.0
 
 
 ## The fortress health this wall added. Known from the wall itself, so it is taken back whole however the wall changed.

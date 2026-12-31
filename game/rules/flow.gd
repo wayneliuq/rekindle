@@ -63,8 +63,14 @@ static func tick(s: Dictionary, dt: float) -> void:
 ## Seconds from one crystal to the next, and from one card to the next.
 static func crystal_s(s: Dictionary) -> float:
 	var faster := 1.0
-	for p in Lane.forts(s): if Fx.trap_on(p[0]): faster += Fx.of(s, p[0].card.name).get("fillFaster", 0.0)  # Ember Vault
+	for p in Lane.forts(s): if Fx.trap_on(p[0]): faster += fills(s, p[0])
 	return Num.N.roundS / maxf(1.0, Num.N.roundS / Num.N.crystalS + s.eff.manaPerWave) / faster
+
+
+## Ember Vault: how much faster crystals fill.
+static func fills(s: Dictionary, f: Dictionary) -> float:
+	var own: float = Fx.of(s, f.card.name).get("fillFaster", 0.0)
+	return own + Num.N.vaultLevel * (f.lvl - 1.0) if own else 0.0
 
 
 static func card_s(s: Dictionary) -> float:

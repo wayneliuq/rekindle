@@ -61,7 +61,8 @@ func from_bosses() -> void:
 	s.slots[pad].hot = 0.0
 	var e: Dictionary = foes(s, [{ "y": Lane.stop_of(s, pad) + 14.0 }])[0]
 	s.fogs = [Lane.ep(s, e).merged({ "from": s.t, "until": s.t + 8.0 })]
-	ok("who sees only fog is blinded", Vaelbrine.hides(s, e, Lane.pad_at(s, pad)) == TurretStatus.of(s, pad).any(func(x): return x.id == "blind"))
+	ok("who sees only fog is blinded",
+		Vaelbrine.hides(s, e, Lane.pad_at(s, pad), Reach.reach_at(s, pad)) == TurretStatus.of(s, pad).any(func(x): return x.id == "blind"))
 	s.fogs = []
 	e.merge({ "wind": "drown", "windTo": s.t + 3.0, "mark": float(pad) }, true)
 	ok("a turret a boss aims at is in danger", TurretStatus.of(s, pad)[0].id == "aimed")

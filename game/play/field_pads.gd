@@ -335,7 +335,10 @@ func _hint(i: int, on: Dictionary) -> void:
 	elif Evo.same(on, f.aim.name): does = "Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up"
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
 	f.text(y, does, 40, Look.CORAL if p.replace else Look.GOLD)
-	if same: f.text(y + Vector2(0, 46), "%s → %s" % [Look.short(p.now), Look.short(p.after)], 44, Look.GREEN if p.after >= p.now else Look.CORAL)
+	if not p.replace and s.back[i] != null and Fx.is_monument(s, on.card.name):
+		var up := LevelUps.next(s, i)
+		if up: f.text(y + Vector2(0, 46), "%s → %s" % [up[0][1], up[0][2]], 44, Look.GREEN)
+	elif same: f.text(y + Vector2(0, 46), "%s → %s" % [Look.short(p.now), Look.short(p.after)], 44, Look.GREEN if p.after >= p.now else Look.CORAL)
 
 
 ## Rings on the ground around the buildings something is about to happen to, or that the card being dragged is for.

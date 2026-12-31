@@ -236,7 +236,7 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 	var reach := Reach.reach_at(s, i)
 	var close := func(e): return RealmMap.gap(Lane.ep(s, e), me, Num.N.laneWidth) <= reach
 	var foes: Array = Lane.live(s).filter(close)
-	if s.fogs: foes = foes.filter(func(e): return not Vaelbrine.hides(s, e, me))
+	if s.fogs: foes = foes.filter(func(e): return not Vaelbrine.hides(s, e, me, reach))
 	if not foes:
 		tu.cd = maxf(tu.cd, 0.0)
 		return

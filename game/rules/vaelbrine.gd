@@ -3,21 +3,21 @@ class_name Vaelbrine
 
 ## Their powers (Bosses).
 const DOES := {
-	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Breathes a bank of fog. Turrets see enemies in the fog only from right beside them." } },
+	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Breathes a bank of fog. Turrets see enemies in the fog only within half their range." } },
 	"Barnacus": { "swallow": { "wind": 2.5, "word": "Swallow",
-		"say": "Swallows the nearest turret. That turret shoots from inside and comes out when Barnacus is beaten." } },
+		"say": "Swallows the closest turret. That turret shoots from inside and comes out when Barnacus is beaten." } },
 	"Hullgrim": { "hook": { "wind": 2.0, "word": "Anchor",
 		"say": "Chains a turret, hauls himself there and smashes that turret. Any card you play on that turret snaps the chain." } },
 	"Skerrow's Brood": { "steal": { "wind": 2.0, "word": "Theft", "say": "Snatches a card from your hand. Beat the thief to get the card back." } },
 	"Drownmother": {
-		"tide": { "wind": 2.5, "word": "Tide", "say": "The sea floods the turrets near the shore. They stop shooting for 6s." },
+		"tide": { "wind": 2.5, "word": "Tide", "say": "The sea floods the turrets along the shore. They stop shooting for 6s." },
 		"call": { "wind": 2.5, "word": "The call", "act": "The drowned answer", "say": "The last 6 enemies you beat stand up again where they fell." },
 		"drown": { "wind": 3.0, "heavy": 0.15, "act": "She drags you down", "word": "Undertow",
 			"say": "Drags your strongest turret under. Stun, freeze or hit her hard to stop her." } } }
 
 const FOG_S := 8.0
 const FOG_R := 15.0
-const BESIDE := 13.0  ## a turret sees an enemy in the fog from this close
+const SEES := 0.5  ## the part of its range in which a turret sees an enemy in the fog
 const GULP := 28.0  ## how far Barnacus reaches for a turret
 const CHAIN := 28.0  ## how much of the road Hullgrim's anchor flies
 const HAUL := 5.0  ## seconds until he is there
@@ -94,11 +94,11 @@ static func lives(s: Dictionary, e: Dictionary) -> void:
 
 
 # ---------------- Skerrow ----------------
-## Can't a turret at `me` see this enemy for fog?
-static func hides(s: Dictionary, e: Dictionary, me: Dictionary) -> bool:
+## Can't a turret at `me` with this range see this enemy for fog?
+static func hides(s: Dictionary, e: Dictionary, me: Dictionary, reach: float) -> bool:
 	if not s.fogs: return false
 	var at := Lane.ep(s, e)
-	return RealmMap.gap(at, me, Num.N.laneWidth) > BESIDE and s.fogs.any(func(x): return RealmMap.gap(at, x, Num.N.laneWidth) <= FOG_R)
+	return RealmMap.gap(at, me, Num.N.laneWidth) > reach * SEES and s.fogs.any(func(x): return RealmMap.gap(at, x, Num.N.laneWidth) <= FOG_R)
 
 
 # ---------------- Barnacus ----------------

@@ -8,9 +8,9 @@ const TOLL := 20.0  ## how far Vesper's bell is heard
 const ECHO := 0.3
 const UP_AGAIN := 6.0  ## seconds until Pell gets up
 const FALL_COST := 0.04
-const TENDS := 16.0  ## how close to Nye the turrets are that Nye looks after
-const MOOR := 16.0  ## how close Tallis must stand to a turret to moor it
-const SHORTER := 1.3  ## how much more often Burst Traps near Garrow burst
+const SHELTERS := 2  ## how many turrets Nye keeps from harm
+const TENDS := 3  ## and how many turrets and Traps Nye makes grow
+const SHORTER := 1.3  ## how much more often the Burst Trap closest to Garrow bursts
 const MOORED := 1.25
 const LOB := 42.0  ## how far Brask throws
 const SHARDS := 6.0
@@ -39,18 +39,18 @@ static func tallis(s: Dictionary, foes: Array, g: Dictionary) -> void:
 		Mana.gain_affinity(s, 1.0)
 
 
-## Moorings: the turret nearest to Tallis, if he stands close to it.
+## The places closest to the hero, of those this says yes to, at most `many`. None while the hero isn't here.
+static func closest(s: Dictionary, ok: Callable, many := 1) -> Array:
+	if not Heroes.here(s): return []
+	var gap := func(i: int) -> float: return RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth)
+	return J.sort(range(s.slots.size()).filter(ok), func(x, y): return gap.call(x) - gap.call(y)).slice(0, many)
+
+
+## Moorings: the turret closest to Tallis.
 static func moored(s: Dictionary) -> int:
-	if not Heroes.has(s, "tallow", 2) or not Heroes.here(s): return -1
-	var best := -1
-	var far := MOOR
-	for i in s.slots.size():
-		if s.slots[i] == null: continue
-		var gap := RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth)
-		if gap <= far:
-			far = gap
-			best = i
-	return best
+	if not Heroes.has(s, "tallow", 2): return -1
+	var at := closest(s, func(i): return s.slots[i] != null)
+	return at[0] if at else -1
 
 
 ## Brask: lobs molten glass at the toughest enemy he can reach, harder with each hit in a row on the same one.
@@ -154,7 +154,7 @@ static func blast(s: Dictionary, foes: Array, c: Dictionary, g: Dictionary, time
 	s.fx.append({ "e": "blast", "x": c.x, "y": c.y })
 	var hit := foes.filter(func(e): return not e.dead and RealmMap.gap(Lane.ep(s, e), c, Num.N.laneWidth) <= BLAST + g.reach * Heroes.WIDER)
 	Heroes.swung(s, hit, g)
-	var more := _powder(s, c) if Heroes.has(s, "garrow", 2) else {}
+	var more := _powder(s, c, BLAST + g.reach * Heroes.WIDER) if Heroes.has(s, "garrow", 2) else {}
 	for e in hit:
 		Heroes.hit(s, e, Heroes.DAMAGE.garrow * times, g)
 		for k in more: Hurt.apply(s, e, k, more[k], -9.0)
@@ -166,9 +166,9 @@ static func blast(s: Dictionary, foes: Array, c: Dictionary, g: Dictionary, time
 
 
 ## Packed Powder: the statuses of the Trap a charge lies beside.
-static func _powder(s: Dictionary, c: Dictionary) -> Dictionary:
+static func _powder(s: Dictionary, c: Dictionary, reach: float) -> Dictionary:
 	for f in Lane.forts(s):
-		if not Fx.trap_on(f[0]) or Fx.is_monument(s, f[0].card.name) or RealmMap.gap(Lane.pad_at(s, f[1]), c, Num.N.laneWidth) > BLAST: continue
+		if not Fx.trap_on(f[0]) or Fx.is_monument(s, f[0].card.name) or RealmMap.gap(Lane.pad_at(s, f[1]), c, Num.N.laneWidth) > reach: continue
 		var on: Dictionary = Reach.fort_hits(s, f[0]).on.duplicate()
 		on.merge(Fx.of(s, f[0].card.name).get("burstOn", {}))
 		if on: return on
@@ -193,10 +193,10 @@ static func last_fuse(s: Dictionary) -> void:
 	s.fx.append({ "e": "say", "title": "Last Fuse", "text": "Every charge and Burst Trap goes off" })
 
 
-## Short Fuse: Burst Traps near Garrow burst more often.
+## Short Fuse: the Burst Trap closest to Garrow bursts more often.
 static func short_fuse(s: Dictionary, pad: float) -> float:
-	var near: bool = Heroes.has(s, "garrow", 1) and Heroes.here(s) and RealmMap.gap(Lane.pad_at(s, pad), s.hero, Num.N.laneWidth) <= MOOR
-	return SHORTER if near else 1.0
+	if not Heroes.has(s, "garrow", 1): return 1.0
+	return SHORTER if closest(s, func(i): return s.back[i] != null and Cards.bursts(Fx.of(s, s.back[i].card.name))).has(int(pad)) else 1.0
 
 
 ## Vesper stands where the bell reaches most enemies, behind the first turret and out of their reach, and moves on only when none hear it.
@@ -212,7 +212,7 @@ static func vesper(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void
 	var h: Dictionary = s.hero
 	Heroes.pressed(s, foes, dt)
 	if not h.get("ninth") and h.get("last") and Heroes.has(s, "vesper", 5):  # The Ninth Bell
-		if foes.any(func(e): return e.get("boss") and Lane.near(s, e, TOLL)):
+		if foes.any(func(e): return e.get("boss") and Lane.near(s, e, Heroes.reach(s, g))):
 			h.ninth = true
 			for it in h.last.duplicate(): _ring(s, it[2] if it.size() > 2 else { "name": it[0], "pow": it[1] }, 1.0, true)
 			s.fx.append({ "e": "say", "title": "The Ninth Bell", "text": "Your last 3 aimed spells land around Vesper" })
@@ -404,8 +404,7 @@ static func wave(s: Dictionary) -> void:
 	h.hedge.hp += more - h.hedge.max
 	h.hedge.max = more
 	if Heroes.has(s, "nye", 3) and fmod(h.hedge.grow, 3.0) == 0.0:  # Good Soil
-		for i in s.slots.size():
-			if not tended(s, i): continue
+		for i in closest(s, func(i): return s.slots[i] != null or s.back[i] != null and not Fx.is_monument(s, s.back[i].card.name), TENDS):
 			if s.slots[i] != null and s.slots[i].get("sowAt") == null:
 				s.slots[i].grows = true
 				Board.grow_tower(s, s.slots[i], 1.0)
@@ -414,14 +413,9 @@ static func wave(s: Dictionary) -> void:
 				s.back[i].grow = s.back[i].get("grow", 0.0) + 1.0
 
 
-## Does the turret or Trap on this pad stand close to Nye?
-static func tended(s: Dictionary, i: int) -> bool:
-	return s.heroId == "nye" and Heroes.here(s) and RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth) <= TENDS
-
-
-## Windbreak: turrets near Nye take less damage.
+## Windbreak: the turrets closest to Nye take less damage.
 static func shelter(s: Dictionary, i: int) -> float:
-	return 0.7 if Heroes.has(s, "nye", 2) and tended(s, i) else 1.0
+	return 0.7 if Heroes.has(s, "nye", 2) and closest(s, func(j): return s.slots[j] != null, SHELTERS).has(i) else 1.0
 
 
 ## Grudge: the enemy that knocked Pell down.
