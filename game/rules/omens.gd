@@ -17,7 +17,7 @@ const SAY := {
 	"toy": "The last turret you built or leveled up deals 50% more damage. All your other turrets deal 50% less damage.",
 	"sneak": "Bosses have 2× health. Bosses first walk down the path without attacking or taking down the fortress, then walk down again.",
 	"feet": "All enemies walk 30% faster, but walk backwards for 3s every 20s.",
-	"variety": "Cards cost 1 less after a card of another type, and 3 more after a card of the same type. Each group of enemies also brings Swift, Armoured, Ranged or 50% more but weaker enemies.",
+	"variety": "A card costs 1 less if the last card you played has another type, and 3 more if the last card has the same type. Each group of enemies also has Swift, Armoured or Ranged enemies, or comes in a swarm.",
 	"twins": "Every turret you build is copied for free onto the closest empty pad. All your turrets have 50% less health and deal 30% less damage.",
 	"smith": "Equips cost 0, but go on random turrets. Turrets without an equip deal 40% less damage.",
 	"star": "Your hero has twice the health and damage, and enemies attack your hero first. Your turrets deal 40% less damage.",

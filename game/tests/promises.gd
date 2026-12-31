@@ -238,7 +238,7 @@ func numbers() -> void:
 		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "backwards for %ss every %ss" % [J.s(Omens.FEET_FOR), J.s(Omens.FEET_EVERY)]],
 		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0), "%s less damage" % pct.call(1.0 - Omens.SULK)],
 		"sneak": ["%s× health" % J.s(Omens.GRAND)],
-		"variety": ["and %s more" % J.s(Omens.SAME), "%s more but weaker" % pct.call(Num.N.crowdMobs - 1.0)],
+		"variety": ["and %s more" % J.s(Omens.SAME)],
 		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
 		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
 		"star": ["deal %s less" % pct.call(1.0 - Omens.EXTRAS)] })
