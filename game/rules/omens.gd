@@ -10,17 +10,17 @@ const NAME := { "payday": "Payday", "helping": "Second Helping", "chairs": "Musi
 	"star": "Main Character" }
 const SAY := {
 	"payday": "%s mana is added every %ss, instead of 1 mana every %ss. Your maximum mana is doubled from %s to %s.",
-	"helping": "Every 2nd enemy and every boss gets up again 1s after dying, once, with 10% of its health.",
-	"chairs": "Every 60s, two of your turrets swap places. After the swap, these two turrets can't shoot for 5s.",
-	"slate": "Every 20s, your whole hand is discarded and you draw the same number of new cards.",
-	"giants": "Groups of enemies take turns. One group has a third as many enemies, each with 2.7× the health and damage. The next group has twice as many enemies, each with 45% of the health and damage.",
-	"toy": "The turret you built or leveled up last deals 50% more damage. All your other turrets deal 50% less damage.",
-	"sneak": "Bosses have twice the health. Before the fight, each boss walks down the road once without attacking. The damage your turrets deal then counts in the fight, up to 60% of the boss's health.",
-	"feet": "All enemies walk 30% faster. Every 20s, all enemies walk backwards for 3s.",
-	"variety": "A card costs 1 less if the last card you played has another type, and 3 more if the last card has the same type. Each group of enemies also has Swift, Armoured or Ranged enemies, or 50% more enemies with 25% less health.",
-	"twins": "Each turret you build places a free copy on the closest empty pad. All your turrets have 50% less health and deal 30% less damage.",
-	"smith": "Equips cost 0, but each equip goes on a random turret. Turrets without an equip deal 40% less damage.",
-	"star": "Your hero has twice the health and deals twice the damage. Enemies attack your hero before your turrets. Your turrets deal 40% less damage.",
+	"helping": "Every 2nd enemy and every boss gets up once more after dying, with 10% of its health.",
+	"chairs": "Every 60s, two random turrets swap places and are stunned for 5s.",
+	"slate": "Every 20s, your hand is replaced with the same number of new cards.",
+	"giants": "Enemies alternate between groups of a few giants with increased health and damage, and swarms of enemies with reduced health and damage.",
+	"toy": "The last turret you built or leveled up deals 50% more damage. All your other turrets deal 50% less damage.",
+	"sneak": "Bosses have 2× health. Bosses first walk down the path without attacking or taking down the fortress, then walk down again.",
+	"feet": "All enemies walk 30% faster, but walk backwards for 3s every 20s.",
+	"variety": "Cards cost 1 less after a card of another type, and 3 more after a card of the same type. Each group of enemies also brings Swift, Armoured, Ranged or 50% more but weaker enemies.",
+	"twins": "Every turret you build is copied for free onto the closest empty pad. All your turrets have 50% less health and deal 30% less damage.",
+	"smith": "Equips cost 0, but go on random turrets. Turrets without an equip deal 40% less damage.",
+	"star": "Your hero has twice the health and damage, and enemies attack your hero first. Your turrets deal 40% less damage.",
 }
 const ALWAYS := "Enemies have 60% more health, deal 60% more damage and give 40% more XP."  ## what all Omens have in common
 
@@ -466,8 +466,8 @@ static func next(s: Dictionary) -> String:
 			return "%s and %s swap in %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _secs(s, CHAIRS_EVERY)]
 		"sneak":
 			var name: String = Lane.boss_at(s.realm, s.bossAt).name
-			return "%s walks down the road without attacking in %ss" % [name, J.s(_stroll_in(s))] if _stroll_in(s) > 0.0 else "%s comes to fight next" % name
-		"giants": return "The next group has %s" % ("few strong enemies" if giants(s.band + 1.0) else "many weak enemies")
+			return "%s walks down the path without attacking in %ss" % [name, J.s(_stroll_in(s))] if _stroll_in(s) > 0.0 else "%s comes to fight next" % name
+		"giants": return "Next: %s" % ("a few giants" if giants(s.band + 1.0) else "a swarm of weaker enemies")
 		"toy":
 			var i := toy(s)
 			return "%s deals 50%% more damage now" % s.slots[i].card.name if i >= 0 else ""

@@ -33,7 +33,7 @@
  {
   "word": "Stun",
   "collection": "vaelbrine",
-  "meaning": "Stands still for as long as the number says. Stuns don't stack: a stun does nothing to an enemy that is already stunned, frozen or stuck behind ice.",
+  "meaning": "Stands still for as long as the number says. A stunned turret can't shoot. Stuns don't stack: a stun does nothing to an enemy that is already stunned, frozen or stuck behind ice.",
   "about": "speed",
   "why": "Wayne kept the word: a full stop for a time, where Drag slows by stacks."
  },

@@ -5,7 +5,8 @@ class_name BigPage
 
 ## One of the big ones: the boss of place `at` (Lane.boss_at), or an elite with -1.
 static func facts(s: Dictionary, at: float) -> Dictionary:
-	if at < 0.0: return { "name": "Elite", "tag": "An ordinary enemy, only bigger", "trait": "No tricks.", "words": [], "boss": false, "realm": false,
+	if at < 0.0: return { "name": "Elite", "tag": "An ordinary enemy, only bigger",
+		"trait": "This enemy has no special power.", "words": [], "boss": false, "realm": false,
 		"hp": Num.N.eliteHp, "lives": Num.N.leakElite }
 	var b := Lane.boss_at(s.realm, at)
 	var foe := Words.boss(b.name)

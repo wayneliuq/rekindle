@@ -4,18 +4,20 @@ class_name Thornmarch
 ## Their powers (Bosses).
 const DOES := {
 	"The Yoke": { "charge": { "wind": 2.0, "word": "Horns",
-		"say": "Charges a turret and tosses that turret onto another pad, or into your hand. Your hero or a Trap on the way stops the charge." } },
+		"say": "This ox charges a turret and tosses that turret onto another pad, or into your hand if no pad is free. Your hero or a Trap on the way "
+			+ "stops the charge." } },
 	"The Tattered Man": { "crow": { "wind": 1.5, "word": "Crow",
 		"say": "A crow lands on a card in your hand. You can't play that card until you play a card beside that one." } },
 	"Coulter the Ploughman": { "plough": { "wind": 2.0, "word": "Plough",
-		"say": "Dives under the road and tears out the next Trap he comes to. That Trap goes off in his face, twice as strong." } },
-	"The Gleaners": { "sack": { "wind": 2.0, "word": "Sack", "say": "Takes a crystal you haven't spent. A beaten gleaner drops double what is in the sack." } },
+		"say": "Coulter dives under the road and destroys the next Trap on the way. That Trap deals double damage to Coulter." } },
+	"The Gleaners": { "sack": { "wind": 2.0, "word": "Sack", "say": "This gleaner takes 1 ◆ you haven't spent. Beat the gleaner to get back twice "
+		+ "the ◆ in the sack." } },
 	"The Hayward": {
-		"hedge": { "wind": 2.0, "word": "Hedge", "say": "Raises a hedge across the road, at most 3. Hedges take your turrets' shots." },
+		"hedge": { "wind": 2.0, "word": "Hedge", "say": "The Hayward raises a hedge across the road, up to 3 at once. Hedges stop your turrets' shots." },
 		"step": { "wind": 2.0, "word": "Hedge step", "act": "In the hedge",
-			"say": "Steps out of the hedge furthest down the road. Each hedge that stands heals him." },
+			"say": "The Hayward jumps to the hedge furthest down the road and heals 3% of his health for each hedge." },
 		"shell": { "wind": 2.5, "word": "Thorns", "act": "The last hedge",
-			"say": "Wears the hedges that stand for 8s. Turrets that hit him are pricked, more for each hedge." } } }
+			"say": "The Hayward wears all hedges for 8s. Each turret that hits him loses 2% of its health for each hedge, at most every 0.5s." } } }
 
 const CHARGE := 34.0
 const CHARGE_V := 36.0

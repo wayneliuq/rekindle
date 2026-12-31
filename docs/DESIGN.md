@@ -113,6 +113,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
 - **An effect says who does what, with the number, and what the number was before.** "9 mana is added every 40s, instead of 1 mana every 5s", not "Your crystals wait, and fill all at once". This holds for every card, rank, evolution, Omen, relic, skill and hero power. ✔ `words.gd: effects`
   - Each sentence stands alone: "All your other turrets deal 50% less damage", not "The others sulk". The card itself is "this turret", "this Trap", "this equip" or "this spell".
+  - Short and natural beats complete: "Every 60s, two random turrets swap places and are stunned for 5s", not three sentences. A turret that can't shoot is "stunned". A number that needs a sentence of its own to explain may stay out: "a few giants with increased health and damage".
   - No joke, mood or picture in an effect. That is what names and lore are for.
   - A number that changes with the rank or the siege is looked up, not typed: `{40}` for damage, `<banner%>` and `<banner% was>` in an evolution. ✔ `promises.gd: told`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.

@@ -20,6 +20,7 @@ func go() -> void:
 	flasks()
 	numbers()
 	changes()
+	bosses()
 	payday()
 	told()
 	bot_burns()
@@ -232,19 +233,45 @@ func numbers() -> void:
 		"halla": ["Every %ss, Halla freezes" % J.s(Coldharrow.CUT), "frozen %ss longer" % J.s(Coldharrow.THICK),
 			"loses %s health. At most once every %ss" % [pct.call(Coldharrow.CHIP), J.s(Coldharrow.BREATH)], "loses %s health." % pct.call(Coldharrow.DEEP)] })
 	_says(Omens.SAY, {
-		"helping": ["Every 2nd enemy", "again %ss after" % J.s(Omens.LIE), "with %s of" % pct.call(Omens.REST_HP)],
-		"chairs": ["Every %ss" % J.s(Omens.CHAIRS_EVERY * Num.N.roundS), "shoot for %ss" % J.s(Omens.BREATH)],
-		"giants": ["%s× the health" % J.s(snappedf(Omens.SLIM / Omens.FEW, 0.1)), "with %s of the health" % pct.call(Omens.SLIM / Omens.MANY)],
-		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "Every %ss, all enemies walk backwards for %ss." % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
+		"helping": ["Every 2nd enemy", "with %s of" % pct.call(Omens.REST_HP)],
+		"chairs": ["Every %ss" % J.s(Omens.CHAIRS_EVERY * Num.N.roundS), "stunned for %ss" % J.s(Omens.BREATH)],
+		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "backwards for %ss every %ss" % [J.s(Omens.FEET_FOR), J.s(Omens.FEET_EVERY)]],
 		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0), "%s less damage" % pct.call(1.0 - Omens.SULK)],
-		"sneak": ["twice", "up to %s of" % pct.call(1.0 - Omens.HAD_ENOUGH)],
-		"variety": ["and %s more" % J.s(Omens.SAME), "%s more enemies with %s less health" % [pct.call(Num.N.crowdMobs - 1.0), pct.call(1.0 - Num.N.crowdHp)]],
+		"sneak": ["%s× health" % J.s(Omens.GRAND)],
+		"variety": ["and %s more" % J.s(Omens.SAME), "%s more but weaker" % pct.call(Num.N.crowdMobs - 1.0)],
 		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
 		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
 		"star": ["deal %s less" % pct.call(1.0 - Omens.EXTRAS)] })
 	ok("what all Omens do", Omens.ALWAYS == "Enemies have %s more health, deal %s more damage and give %s more XP." % [pct.call(Omens.TOUGH - 1.0),
 		pct.call(Omens.TOUGH - 1.0), pct.call(Omens.LEARNED - 1.0)])
 
+
+
+## What the page of a boss says is what the boss does.
+func bosses() -> void:
+	var pct := func(x: float) -> String: return "%s%%" % J.s(J.rnd(x * 100.0))
+	var says := {}
+	for f in Deeds.FOES: if f.boss: says[f.name] = f.trait
+	var walk := func(boss: String) -> String: return "walks %s slower" % pct.call(1.0 - 3.0 / Lane.turns(boss))
+	_says(says, {
+		"Skerrow": ["stays for %ss" % J.s(Vaelbrine.FOG_S)],
+		"Barnacus": [walk.call("Barnacus")],
+		"Hullgrim": ["turret %ss later" % J.s(Vaelbrine.HAUL), "Hullgrim for %ss" % J.s(Vaelbrine.FALL_S)],
+		"Drownmother": ["stunned for %ss" % J.s(Vaelbrine.FLOOD_S), "last %d enemies" % Vaelbrine.CALLS, "with %s of" % pct.call(Vaelbrine.RISEN)],
+		"Sirocco": ["stunned for %ss" % J.s(Vulkrave.SAND_S), "Sirocco for %ss" % J.s(Bosses.LIES)],
+		"Shardmaw": ["%d chunks" % Vulkrave.CHUNKS],
+		"Vitrex": ["mirror for %ss" % J.s(Vulkrave.MIRROR_S), "fired %s" % pct.call(Vulkrave.STING), "every %ss" % J.s(Vulkrave.STING_S),
+			"After %s broken" % J.s(Vulkrave.CRACKS)],
+		"Sirocco's Pack": ["who loses %s" % pct.call(Vulkrave.BITE), "turret loses %s" % pct.call(Vulkrave.GNAW)],
+		"Solmara": ["within %ss" % J.s(Vulkrave.HOT_S), "stunned for %ss" % J.s(Vulkrave.LIT_S)],
+		"The Yoke": ["loses %s of its" % pct.call(Thornmarch.TOSSED), "stunned for %ss" % J.s(Thornmarch.DAZED), "ox for %ss" % J.s(Bosses.LIES)],
+		"The Hayward": ["up to %d hedges" % Thornmarch.HEDGES, "heals %s" % pct.call(Thornmarch.MENDS), "for %ss" % J.s(Thornmarch.SHELL_S),
+			"loses %s" % pct.call(Thornmarch.PRICK), "every %ss" % J.s(Thornmarch.PRICK_S)],
+		"The Cage": ["with %s of" % pct.call(Pit.PASSENGER), "hero in for %ss" % J.s(Pit.LOCKED_S)],
+		"The Drift": [walk.call("The Drift"), "stunned for %ss" % J.s(Pit.SNOW_S), "loses %s" % pct.call(Pit.FALLS)],
+		"Auger": ["up to %d shafts" % Pit.SHAFTS, "take %s of" % pct.call(Pit.DOES.Auger.drill.heavy), "Auger for %ss" % J.s(Pit.JAM)],
+		"The Day Shift": ["after %ss" % J.s(Coldharrow.PULLED), "with %s of" % pct.call(Coldharrow.UP_WITH)],
+		"The Pitreeve": ["within %ss" % J.s(Pit.DOES["The Pitreeve"].two.wind), "turrets for %ss" % J.s(Pit.STOPS_S)] })
 
 
 ## Payday says what mana comes in this siege, and that is what comes.
