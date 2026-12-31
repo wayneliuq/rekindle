@@ -245,10 +245,14 @@ func draw_marks() -> void:
 		var m = _seen(e.id)
 		if m == null: continue
 		if e.has("mends"): _thread(e, m)
-		if e.has("wind"): _winds(e, m, clampf(1.0 - (e.windTo - s.t) / Bosses.power(e).wind, 0.0, 1.0))
+		if e.has("wind"): _winds(e, _wound(e))
 
 
-func _winds(e: Dictionary, m: Dictionary, part: float) -> void:
+## How far a boss is with what it gets ready for, 0 to 1.
+func _wound(e: Dictionary) -> float: return clampf(1.0 - (e.windTo - s.t) / Bosses.power(e).wind, 0.0, 1.0)
+
+
+func _winds(e: Dictionary, part: float) -> void:
 	match e.wind:
 		"dash": _chevrons(e, e.y, maxf(4.0, e.y - Vulkrave.RUSH), part, SAND)
 		"charge": if e.get("mark", -1.0) >= 0.0: _chevrons(e, e.y, Lane.stop_of(s, e.mark), part, FieldBosses.WARN)
@@ -279,7 +283,6 @@ func _winds(e: Dictionary, m: Dictionary, part: float) -> void:
 				f.under.draw_line(p, p + Vector2(e.side * 5.0, 17.0), Color(1, 1, 1, 0.55 * part * sin(u * PI)), 1.6, true)
 		"drill": _shaft(_at(e, maxf(22.0, e.y - Pit.DRILLS)), 0.35 * part)
 		"two": if e.get("mark", -1.0) >= 0.0: _hole(f.pad_art(int(e.mark)), 0.35 + 0.65 * part)
-		"heat", "mask": _rays_at(m.at - Vector2(0, m.tall * 0.7), part, 0.6)
 
 
 ## Arrows along the road, brighter the sooner it runs there.
@@ -325,6 +328,7 @@ func draw() -> void:
 	for e in Lane.alive(s):
 		var m = _seen(e.id)
 		if m == null or not e.get("boss"): continue
+		if e.get("wind") in ["heat", "mask"]: _rays_at(m.at - Vector2(0, m.tall * 0.7), _wound(e), 0.6)
 		if e.has("mirrorTo"): _mirror(e, m)
 		if e.get("sack"): _sack(e, m)
 		if e.has("shellTo"): _shell(e, m)
@@ -364,7 +368,8 @@ func _gem(at: Vector2, r: float) -> void:
 	f.air.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r * 0.75, 0), at]), Color(1.0, 0.95, 0.75))
 
 
-## A crow in flight, or with `flap` under 0 one that sits. Also drawn on cards (CardFace).
+## A crow in flight, or with `flap` under 0 one that sits. Also drawn on cards (CardFace). A wing seen edge-on is left out: a flat shape
+## can't be drawn.
 static func crow(on: CanvasItem, at: Vector2, r: float, flap: float, way := 1.0) -> void:
 	var dark := Color(0.06, 0.06, 0.09)
 	var wing := sin(flap) if flap >= 0.0 else -0.35
@@ -373,8 +378,8 @@ static func crow(on: CanvasItem, at: Vector2, r: float, flap: float, way := 1.0)
 	on.draw_circle(at + Vector2(0.75 * way, -0.3) * r, 0.4 * r, dark, true, -1.0, true)
 	on.draw_colored_polygon(put.call([Vector2(1.05, -0.42), Vector2(1.65, -0.15), Vector2(1.05, -0.08)]), Color("c98a2e"))
 	if flap >= 0.0:
-		on.draw_colored_polygon(put.call([Vector2(-0.55, -0.1), Vector2(0.45, -0.1), Vector2(-0.1, -1.7 * wing), Vector2(-1.1, -1.5 * wing)]), Color(0.13,
-			0.13, 0.18))
+		var up: PackedVector2Array = put.call([Vector2(-0.55, -0.1), Vector2(0.45, -0.1), Vector2(-0.1, -1.7 * wing), Vector2(-1.1, -1.5 * wing)])
+		if absf(wing - 0.063) > 0.03: on.draw_colored_polygon(up, Color(0.13, 0.13, 0.18))
 	else: on.draw_colored_polygon(put.call([Vector2(-1.35, 0.3), Vector2(-0.2, -0.25), Vector2(0.4, 0.05), Vector2(-0.3, 0.35)]), Color(0.15, 0.15, 0.21))
 	on.draw_circle(at + Vector2(0.85 * way, -0.36) * r, 0.11 * r, Color("ffb648"), true, -1.0, true)
 

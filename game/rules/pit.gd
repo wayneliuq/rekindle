@@ -5,7 +5,7 @@ class_name Pit
 ## Their powers (Bosses).
 const DOES := {
 	"The Cage": { "lift": { "wind": 2.0, "still": true, "word": "Going down",
-		"say": "Stops and lets 2 miners off. A hero close by is locked in for 8s, and hits The Cage from inside." } },
+		"say": "Stops and lets 2 miners off. A hero in range is locked in for 8s, and hits The Cage from inside." } },
 	"The Drift": { "slide": { "wind": 3.0, "word": "Avalanche",
 		"say": "Leans to one side of the road, then buries all turrets on that side for 6s. Stun or freeze The Drift to stop that." } },
 	"Auger": { "drill": { "wind": 4.0, "heavy": 0.12, "still": true, "word": "New shaft",

@@ -178,7 +178,7 @@ func bin() -> void:
 	s.hand.append(Fx.inst(s, "Archer Loft"))
 	s.mana = 9.0
 	ok("a turret to throw away", CardPlay.play(s, s.hand.size() - 1.0, 0.0))
-	var uid: float = s.slots[0].card.uid
+	var uid: float = s.slots[0].card.of
 	play._show_pad(0)
 	await wait()
 	var b: Button = play.sheet._other
@@ -189,7 +189,7 @@ func bin() -> void:
 	await seconds(0.6)
 	await tap(b)
 	ok("one tap takes the turret down", s.slots[0] == null and not play.sheet.visible)
-	ok("and its card is discarded", s.discard.any(func(c): return c.uid == uid))
+	ok("and its card is in the discard pile", s.discard.any(func(c): return c.uid == uid))
 	play.sheet.page()
 	ok("other pages have no bin", play.sheet._other == null)
 	play.sheet.close()
@@ -205,7 +205,7 @@ func fuses() -> void:
 	s.sp.picks.clear()
 	var on_map := put(s, "Water Cannon")
 	s.mana = 5.0
-	s.hand = ["Water Fusion", "Undertow", "Spray Tower", "Kindling"].map(func(n): return Fx.inst(s, n))
+	s.hand = ["Water Fusion", "Undertow", "Lock Keeper", "Kindling"].map(func(n): return Fx.inst(s, n))
 	play.paused = true
 	play.refresh()
 	await wait(20)  # the cards come out of the deck
@@ -226,10 +226,11 @@ func fuses() -> void:
 	ok("a tap on a result reads it", says("every enemy is pulled back", play.sheet) and button("Fuse", play.sheet).disabled)
 	await reach(card.call("Undertow"))
 	ok("the first card", parts.call() == ["Undertow", ""])
-	await reach(card.call("Spray Tower"))
-	var total: float = Cards.CARD["Undertow"].cost + Cards.CARD["Spray Tower"].cost
+	await reach(card.call("Lock Keeper"))
+	var total: float = Cards.CARD["Undertow"].cost + Cards.CARD["Lock Keeper"].cost
 	var made := Fusion.result("Water", total)
-	ok("the second, and the card they make is shown", parts.call() == ["Undertow", "Spray Tower"] and says(made, play.sheet) and not button("Fuse", play.sheet).disabled)
+	ok("the second, and the card they make is shown", parts.call() == ["Undertow", "Lock Keeper"] and says(made, play.sheet) and not button("Fuse",
+		play.sheet).disabled)
 	await reach(card.call("Still Water"))
 	ok("no total of theirs makes this one", button("Fuse", play.sheet).disabled)
 	await reach(card.call(made))
@@ -237,8 +238,8 @@ func fuses() -> void:
 	await reach(card.call("Water Cannon"))
 	ok("another card takes the second place, also from the map", parts.call() == ["Undertow", "Water Cannon"])
 	await reach(card.call("Undertow"))
-	await reach(card.call("Spray Tower"))
-	ok("a tap on a slot empties it", parts.call() == ["Spray Tower", "Water Cannon"])
+	await reach(card.call("Lock Keeper"))
+	ok("a tap on a slot empties it", parts.call() == ["Lock Keeper", "Water Cannon"])
 	await reach(card.call("Water Cannon"))
 	await reach(card.call("Undertow"))
 	await press("Fuse", play.sheet)
@@ -248,7 +249,7 @@ func fuses() -> void:
 	await wait()
 	play.hud.tapped.emit("spent")
 	await wait()
-	ok("the two cards are listed as spent", says("Spent (2)", play.sheet) and says("Spray Tower", play.sheet) and says("Undertow", play.sheet))
+	ok("the two cards are listed as spent", says("Spent (2)", play.sheet) and says("Lock Keeper", play.sheet) and says("Undertow", play.sheet))
 	play.sheet.close()
 	play.paused = false
 

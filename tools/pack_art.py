@@ -18,37 +18,37 @@ UNIT = 4.8  # picture pixels per art unit
 HEROES = {"tallow": 1, "brask": 2, "nye": 3, "garrow": 1, "vesper": 1, "pell": 1,
           "odile": 1, "marl": 1, "dace": 1, "linnet": 1, "wren": 1, "edda": 1, "halla": 4, "bird": 1, "clockwork": 1}  # and the realm folder that holds each one's figure
 
-TURRETS = {"spray": "Spray Tower", "bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
-           "fountain": "The Great Fountain", "archer": "Archer Loft", "ballista": "Ballista", "catapult": "Catapult", "treb": "Trebuchet"}
+TURRETS = {"bell": "Tide Bell", "cannon": "Water Cannon", "lock": "Lock Keeper", "reef": "Reef Turret", "levi": "Leviathan Ballista",
+           "fountain": "The Great Fountain", "archer": "Archer Loft", "treb": "Trebuchet"}
 FOES = {"drowned": "Drowned", "harpooner": "Harpooner", "eel": "Mist Eel", "crab": "Reef Crab", "skerrow": "Skerrow", "brood": "Skerrow's Brood", "barnacus": "Barnacus",
         "hullgrim": "Hullgrim", "drown1": "Drownmother", "drown2": "Drownmother II", "drown3": "Drownmother III"}  # she changes shape twice
-TRAPS = {"spikepit": "Spike Pit", "reefspikes": "Reef Spikes", "harpoonpit": "Harpoon Pit", "sinksand": "Sinking Sand", "moat": "Moat", "lid": "Face-down", "cistern": "Cistern",
-         "watchfire": "Watch Fire", "manawell": "Mana Well", "royalbanner": "Royal Banner", "mantlet": "Mantlet", "floodgate": "Floodgate", "stonewall": "Stone Wall", "bastion": "Drowned Bastion"}
-SPELLS = {"undertow": "Undertow", "volley": "Tidal Volley", "riptide": "Riptide", "breaker": "Breaker", "rising": "Rising Tide", "ebb": "Ebb", "pulldown": "Drowning Pull",
+TRAPS = {"spikepit": "Spike Pit", "harpoonpit": "Harpoon Pit", "moat": "Moat", "cistern": "Cistern",
+         "watchfire": "Watch Fire", "manawell": "Mana Well", "royalbanner": "Royal Banner", "floodgate": "Floodgate", "stonewall": "Stone Wall", "bastion": "Drowned Bastion"}
+SPELLS = {"undertow": "Undertow", "volley": "Tidal Volley", "riptide": "Riptide", "breaker": "Breaker", "rising": "Rising Tide", "pulldown": "Drowning Pull",
           "monsoon": "Monsoon", "arrows": "Rain of Arrows"}
-TURRETS2 = {"brazier": "Brazier Tower", "furnace": "Furnace Mortar", "sunspire": "Sunspire", "bellows": "Bellows", "scorch": "Scorchbolt", "pyre": "Pyre Engine",
-            "colossus": "Sun Colossus", "obelisk": "Glass Obelisk", "arbalest": "Arbalest Nest", "smortar": "Siege Mortar"}
+TURRETS2 = {"brazier": "Brazier Tower", "furnace": "Furnace Mortar", "sunspire": "Sunspire", "bellows": "Bellows", "pyre": "Pyre Engine",
+            "colossus": "Sun Colossus", "obelisk": "Glass Obelisk", "arbalest": "Arbalest Nest"}
 FOES2 = {"glassborn": "Glassborn", "skitter": "Dune Skitter", "kiln": "Kiln Guard", "slinger": "Sun Slinger", "shatter": "Shatterling", "shardling": "Shardling",
          "pack": "Sirocco's Pack", "sirocco": "Sirocco", "shardmaw": "Shardmaw", "vitrex": "Vitrex", "solmara": "Solmara"}
-TRAPS2 = {"firetrench": "Fire Trench", "cinder": "Cinder Trap", "slagpit": "Slag Pit", "kilnpit": "Kiln Pit", "quarry": "Quarry Wall", "signalpyre": "Signal Pyre",
-          "embervault": "Ember Vault", "sunaltar": "Sun Altar", "emberhearth": "Ember Hearth"}
-SPELLS2 = {"phoenix": "Phoenix Rite", "inferno": "Inferno", "firebolt": "Firebolt", "flamewave": "Flame Wave", "wildfire": "Wildfire", "scorchsun": "Scorching Sun",
-           "steamvent": "Steam Vent", "heatwave": "Heatwave", "slowmatch": "Slow Match", "embercount": "Ember Count", "glassvolley": "Glass Volley", "burnline": "Burn Line"}
-TURRETS3 = {"bramble": "Bramble Post", "thornback": "Thornback", "sling": "Stone Sling", "bseed": "Bramble Seed", "tseed": "Thistle Seed", "oseed": "Oak Seed", "harrow": "Harrow Engine",
+TRAPS2 = {"firetrench": "Fire Trench", "cinder": "Cinder Trap",
+          "embervault": "Ember Vault", "sunaltar": "Sun Altar"}
+SPELLS2 = {"phoenix": "Phoenix Rite", "inferno": "Inferno", "firebolt": "Firebolt", "wildfire": "Wildfire", "scorchsun": "Scorching Sun",
+           "steamvent": "Steam Vent", "slowmatch": "Long Fuse", "embercount": "Ember Count", "burnline": "Burn Line"}
+TURRETS3 = {"bramble": "Bramble Post", "sling": "Stone Sling", "tseed": "Thistle Seed", "oseed": "Oak Seed",
             "scythe": "Scythe Wheel", "elder": "Elder Hedge", "rootwork": "Rootwork Mortar", "windmill": "Windmill Battery", "spitter": "Thistle Spitter", "woak": "Warden Oak"}
 FOES3 = {"ploughman": "Ploughman", "scarecrow": "Scarecrow", "hare": "Field Hare", "ox": "Plough Ox", "burrow": "Burrow", "yoke": "The Yoke", "tattered": "The Tattered Man",
          "coulter": "Coulter the Ploughman", "gleaner": "The Gleaners", "hayward": "The Hayward"}
-TRAPS3 = {"thornhedge": "Thorn Hedge", "snarepit": "Snare Pit", "bramblebank": "Bramble Bank", "furrowmine": "Furrow Mine", "tithebarn": "Tithe Barn", "seedvault": "Seed Vault", "lookout": "Lookout Post"}
-SPELLS3 = {"ripereckoning": "Ripe Reckoning", "thornburst": "Thornburst", "landslide": "Landslide", "briartorch": "Briar Torch", "hedgelaying": "Hedge Laying", "harvestmoon": "Harvest Moon",
-           "mirepit": "Mire Pit", "scatterseed": "Scatter Seed", "cutandlay": "Cut and Lay", "flarerocket": "Flare Rocket"}
+TRAPS3 = {"thornhedge": "Thorn Hedge", "snarepit": "Snare Pit", "bramblebank": "Bramble Bank", "tithebarn": "Tithe Barn", "seedvault": "Seed Vault"}
+SPELLS3 = {"ripereckoning": "Ripe Reckoning", "thornburst": "Briar Burst", "landslide": "Landslide", "briartorch": "Briar Torch", "hedgelaying": "Hedge Laying", "harvestmoon": "Harvest Moon",
+           "scatterseed": "Scatter Seed", "cutandlay": "Cut and Lay"}
 TURRETS4 = {"assay": "Assay Tower", "winding": "Winding Engine", "donkey": "Donkey Engine"}  # the other six aim, so turn() packs them
 FOES4 = {"picksman": "Picksman", "shotfirer": "Shotfirer", "pithound": "Pit Hound", "propman": "Propman", "roped": "Roped Miner", "cage": "The Cage", "drift": "The Drift", "auger": "Auger",
          "dayshift": "The Day Shift", "pitreeve": "The Pitreeve"}
-TRAPS4 = {"icesheet": "Ice Sheet", "frostpit": "Frost Pit", "scree": "Loose Scree", "powderstore": "Powder Store", "tollgate": "Toll Gate", "twinpump": "Twin Pump", "openshaft": "Open Shaft",
-          "runcart": "Runaway Cart", "coldcairn": "Cold Cairn", "icehouse": "Ice House", "strongroom": "Strongroom", "companystore": "Company Store"}
-SPELLS4 = {"coldfront": "Cold Front", "snowball": "Snowball", "rockfall": "Rockfall", "snowblind": "Snow Blind", "avalanche": "Avalanche", "whitesilence": "White Silence"}
-FLAT = ("spikepit", "reefspikes", "harpoonpit", "sinksand", "moat", "lid", "firetrench", "cinder", "slagpit", "kilnpit", "snarepit", "furrowmine", "icesheet", "frostpit", "openshaft", "undertide", "crucible",  # these Traps lie on the road, so enemies walk over them
-        "undertow", "riptide", "breaker", "rising", "ebb", "mirepit")  # and enemies wade through these spells
+TRAPS4 = {"icesheet": "Ice Sheet", "powderstore": "Powder Store", "twinpump": "Twin Pump", "openshaft": "Open Shaft",
+          "icehouse": "Ice House", "strongroom": "Strongroom", "companystore": "Company Store"}
+SPELLS4 = {"snowball": "Snowball", "rockfall": "Rockfall", "snowblind": "Snow Blind", "avalanche": "Avalanche", "whitesilence": "White Silence"}
+FLAT = ("spikepit", "harpoonpit", "moat", "firetrench", "cinder", "snarepit", "icesheet", "openshaft", "undertide", "crucible",  # these Traps lie on the road, so enemies walk over them
+        "undertow", "riptide", "breaker", "rising", "mirepit")  # and enemies wade through these spells
 COMMON = ("drowned", "harpooner", "eel", "crab", "glassborn", "skitter", "kiln", "slinger", "shatter", "shardling", "ploughman", "scarecrow", "hare", "ox", "burrow", "picksman", "shotfirer", "pithound", "propman", "roped")
 # The powerhouse cards came later and have a folder of their own: which figures belong to each realm. The Warwolf aims, so turn() packs it.
 POWER = {1: {"moonwheel": "Moonwheel"}, 2: {"caldera": "Caldera", "linchpin": "Linchpin"}, 3: {"oldbarrow": "The Old Barrow", "motheroak": "Mother Oak"}}
@@ -56,7 +56,7 @@ POWER = {1: {"moonwheel": "Moonwheel"}, 2: {"caldera": "Caldera", "linchpin": "L
 FUSED = {1: ({"confluence": "Confluence", "drownedking": "The Drowned King"}, {"undertide": "The Undertide", "hightide": "High Tide Shrine"}),
          2: ({"twinfire": "Twinfire Tower", "secondsun": "The Second Sun"}, {"crucible": "The Crucible", "undyingforge": "The Undying Forge"}),
          3: ({"twinoak": "Twin Oak", "worldroot": "The World Root"}, {"deepthicket": "The Deep Thicket", "eldergrove": "The Elder Grove"})}
-NEW_TURRETS = {"The Warwolf": 2} | dict.fromkeys(("Rime Sprayer", "Snow Mortar", "Pick Thrower", "Frost Lance", "Blast Crew", "Motherlode"), 4)
+NEW_TURRETS = {"The Warwolf": 2} | dict.fromkeys(("Snow Mortar", "Pick Thrower", "Frost Lance", "Blast Crew", "Motherlode"), 4)
 MARKS = {"thorntuft": "patch"}  # the others keep their name
 # Bosses are a little under phone sharpness, and loaded shortly before they arrive. They and all sheets of motions are stored in the smaller Basis form, at one size.
 BOSS_SIZE = 0.85

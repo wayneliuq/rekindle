@@ -2,28 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6kndyimi0k5a"
-path="res://.godot/imported/toll-gate-a2.webp-3009f4400b27d996c0efbba6d2f8561a.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://bsaet4f5afqt6"
+valid=false
 
 [deps]
 
 source_file="res://art/realm4/props/toll-gate-a2.webp"
-dest_files=["res://.godot/imported/toll-gate-a2.webp-3009f4400b27d996c0efbba6d2f8561a.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

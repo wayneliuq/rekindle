@@ -3,11 +3,11 @@ extends FieldPart
 ## What events look and sound like on the map: rings, flashes, words, bursts of drops and dust, spells coming down.
 
 const SPRUNG := 5  ## the picture of a Trap in which it strikes
-const KEG := 23.0  ## the picture of Slow Match in which its keg goes off
+const KEG := 23.0  ## the picture of Long Fuse in which its keg goes off
 
 var marks: Array[Dictionary] = []  ## rings, words and puffs that fade
 var _shake := 0.0
-var _kegs: Array = []  ## where Slow Matches wait
+var _kegs: Array = []  ## where Long Fuses burn
 
 
 func start() -> void:
@@ -77,6 +77,14 @@ func happen(ev: Dictionary) -> void:
 		"ice", "thaw", "shatter", "crack", "resist": _ice(ev)
 		"winch": if f.foes.seen.has(ev.id): marks.append({ "kind": "rope", "at": f.pad_art(int(ev.slot)) - Vector2(0, 20), "id": ev.id, "t": 0.0, "life": 0.7 })
 		"blast": _blast(ev)
+		"leap":
+			var from := f.foes.spot_of({ "x": ev.x, "y": ev.y }) - Vector2(0, 8)
+			var to := f.foes.spot_of({ "x": ev.x2, "y": ev.y2 }) - Vector2(0, 8)
+			f.shots.launch(ev, { "kind": "ember" if ev.get("fire") else "water", "from": from, "to": to, "life": 0.16, "arc": 6.0 })
+		"shieldblast":
+			for r in 3: ring(Vector2(130, 325), Vector2(150, 100) * (1.0 + r), 0.7 + 0.2 * r, Look.GOLD)
+			Sound.play("spell")
+			shake(0.9)
 		"shard":
 			var from := f.foes.spot_of({ "x": ev.x, "y": ev.y }) - Vector2(0, 8)
 			var to := f.foes.spot_of({ "x": ev.x2, "y": ev.y2, "id": ev.id }) - Vector2(0, 8)
@@ -135,7 +143,7 @@ func _comes_down(ev: Dictionary) -> void:
 	var here := func(x): return x.x == ev.x and x.y == ev.y
 	var name: String = ev.get("name", "")
 	var waits: bool = name == "Burn Line" or s.matches.any(here)  # these stay on the road, and are drawn with what stands there
-	if not waits and _kegs.any(here): name = "Slow Match"
+	if not waits and _kegs.any(here): name = "Long Fuse"
 	_kegs = s.matches.duplicate()
 	ring(at, r, 0.6, Arms.ELEMENT.get(Cards.look(name), Field.AIM))
 	if waits: return
@@ -206,7 +214,7 @@ func _through(ev: Dictionary) -> void:
 
 ## A Powder Store tells how far it reaches; one of Garrow's charges does not.
 func _blast(ev: Dictionary) -> void:
-	var piece := Art.prop("spell:Slow Match")
+	var piece := Art.prop("spell:Long Fuse")
 	var r := f.reach(ev.get("r", HeroFights.BLAST))
 	marks.append({ "kind": "spell", "piece": piece, "at": f.placed(ev), "t": KEG / float(piece.fps),
 		"life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
@@ -287,7 +295,7 @@ func _burst(name: String, at: Vector2, r: Vector2) -> void:
 	var piece := Art.prop("spell:" + Arms.SPELL.get(name, name))
 	if piece.has("fps"):
 		if not s.rains.any(func(x): return x.name == name):
-			marks.append({ "kind": "spell", "piece": piece, "at": at, "t": KEG / float(piece.fps) if name == "Slow Match" else 0.0,
+			marks.append({ "kind": "spell", "piece": piece, "at": at, "t": KEG / float(piece.fps) if name == "Long Fuse" else 0.0,
 				"life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
 		return
 	if piece: marks.append({ "kind": "spell", "piece": piece, "at": at, "t": 0.0, "life": piece.frames * 0.11 })

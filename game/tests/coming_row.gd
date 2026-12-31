@@ -52,10 +52,10 @@ func many() -> void:
 ## Builds a battle with something of every kind.
 func full() -> void:
 	open_pads(s)
-	for n in ["Donkey Engine", "Winding Engine", "Signal Pyre", "Windmill Battery", "The Elder Grove", "The Undying Forge", "Oak Seed", "Tide Bell"]:
+	for n in ["Donkey Engine", "Winding Engine", "Mana Well", "Windmill Battery", "The Elder Grove", "The Undying Forge", "Oak Seed", "Tide Bell"]:
 		if not ok("%s stands" % n, put(s, n) >= 0): return
 	s.hand = [Fx.inst(s, "Breakwater"), Fx.inst(s, "Counterweight")]
-	s.lasting = [{ "name": "Squall", "from": 1.0, "until": 3.0, "uid": 1.0, "pow": 1.0 }]
+	s.lasting = [{ "name": "Spring Tide", "from": 1.0, "until": 3.0, "uid": 1.0, "pow": 1.0 }]
 	s.sp.heirs = ["bellrope", "conch"]
 	s.eff.drawEvery = 3.0
 	s.eff.echoHalf = 0.5
@@ -92,15 +92,14 @@ func taps() -> void:
 ## An effect that comes: its tile jumps and its word floats up.
 func tells() -> void:
 	standing(s, 60.0, 1)
-	for t in s.slots: if t != null and t.card.name == "Donkey Engine": t.clock = 14.8
+	for f in s.back: if f != null and f.card.name == "Mana Well": f.t = 14.8
 	play.refresh()
-	var had: float = s.aff
-	var told := func() -> bool: return play.hud.row._words.any(func(w): return w.say == "+1 Affinity")
+	var told := func() -> bool: return play.hud.row._words.any(func(w): return w.say == "Next card −1")
 	for i in 60:
 		if told.call(): break
 		s.enemies[0].y = 60.0
 		await wait(1)
-	ok("the word is there as the Affinity comes", s.aff > had and told.call())
+	ok("the word is there as the Mana Well works", told.call())
 	s.enemies.clear()
 
 

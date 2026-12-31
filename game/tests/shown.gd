@@ -12,7 +12,7 @@ func go() -> void:
 	if "list" in OS.get_cmdline_user_args(): return listed()
 	quiet = true
 	var all: Array = Cards.CARDS.filter(func(c): return not Fx.of(siege(), c.name).is_empty()).map(func(c): return c.name)
-	ok("there are cards to look at (%d)" % all.size(), all.size() > 200)
+	ok("there are cards to look at (%d)" % all.size(), all.size() > 150)
 	for name in all: for way in WAYS: power(name, way)
 	for name in all: for way in WAYS: played(name, way)
 	texts()
@@ -66,7 +66,7 @@ func played(name: String, way: String) -> void:
 			var there := Words.chips(s, name, float(pads[0]))
 			for icon in ["spell", "burn", "soak", "thorns", "chill", "drag"]:
 				ok("%s: %s %s, shown %s" % [said, icon, chip(there, icon), chip(chips, icon)], chip(there, icon) == chip(chips, icon))
-			if fx.k == "turret" and not fx.get("perAff"):  # playing it gains Affinity
+			if fx.k == "turret" and not (fx.get("perAff") or fx.get("affRate")):  # playing it gains Affinity
 				ok("%s: %s DPS, shown %s" % [said, chip(there, "damage"), chip(chips, "damage")], chip(there, "damage") == chip(chips, "damage"))
 		"equip":
 			put(s, "Archer Loft")
@@ -103,7 +103,7 @@ func _cast(s: Dictionary, fx: Dictionary, said: String) -> void:
 		var hit: float = s.fx.filter(func(x): return x.e == "hit" and x.get("id") == e.id).reduce(func(a, x): return a + x.dmg, 0.0)
 		if hit: ok("%s: %s damage, shown %s" % [said, Look.short(hit), chip(chips, "spell")], Look.short(hit) == chip(chips, "spell"))
 	for k in fx.get("on", {}):
-		if not Raised.STACKS.has(k) or fx.on.size() > 1 and not fx.get("dmg"): continue  # a Reaction uses stacks up
+		if not Raised.STACKS.has(k) or fx.on.size() > 1 and not fx.get("dmg") or fx.get("fever"): continue  # a Reaction uses stacks up
 		var got := Hurt.stacks(s, e, k)
 		if k == "chill" and not got: continue  # so much that the enemy froze at once
 		ok("%s: %s %s, shown %s" % [said, k, J.s(got), chip(chips, k)], J.s(got) == chip(chips, k))
@@ -119,25 +119,22 @@ func text_of(name: String, way: String) -> String:
 
 ## Every kind of number a text writes out.
 func texts() -> void:
-	for t in [["Flame Wave", "Aim. Every enemy in range takes <390> damage and gets Burn <3>."],
-			["Safe Nest", "+<5> lives. All your turrets heal <69>%."],
-			["Mana Well", "Every <1.7>s,"],
+	for t in [["Firebolt", "Aim at an enemy: <450> damage and Burn <6>."],
+			["Mana Well", "Every <5>s,"],
 			["Mason's Repair", "+<9> lives. Your turrets heal <45>%."],
 			["Undertow", "Aim. Every enemy in range takes <240> damage and is pulled back <45>% of the path."],
-			["Silver Tray", "You get a Shield of <7> lives."],
+			["Last Supper", "You get a Shield of <6> lives. Enemies on the last quarter of the path take <840> damage and get Drag <6>."],
 			["Stopped Clock", "Every enemy gets Stun <6>s."],
-			["Tuning Fork", "Attacks <45>% faster. Fits turrets and Burst Traps."],
+			["Tuning Fork", "Attacks <45>% faster for each card you played in the last 10s."],
 			["Sun Crystal", "+<150>% damage with your Stoke 3× now."],
-			["Loose Screw", "+<45>% damage. Fits turrets and Burst Traps."],
-			["Bellows", "When played: +<9> ◆."],
+			["Loose Screw", "+<225>% damage. Every 30s,"],
+			["Bellows", "When played: +<6> ◆."],
 			["Inferno", "Spends all your ◆. Every enemy takes <120> damage for each ◆ spent and gets Burn <9>."],
 			["Burn Line", "enemies that cross the line get Burn <12>."],
-			["Squall", "Lasts 60s. Enemies walk in with Soak <3>."],
-			["Scout's Report", "Draw 2, then discard the cheapest card in your hand."],
+			["Spring Tide", "For 60s, enemies walk in with Soak <6> and Drag <6>."],
+			["Scout's Report", "Draw 2."],
 			["Watch Fire", "Turrets and Traps in range deal +<600>% damage."],
-			["Mantlet", "Turrets in range take <80>% less damage, or <80>% less from ranged enemies."],
-			["Fire Trench", "Zone: enemies in range get Burn <"],
-			["Signal Pyre", "Every <6.7>s, Stoke 1.5× your next card."]]:
+			["Fire Trench", "Zone: enemies in range get Burn <"]]:
 		var text := text_of(t[0], "Stoke 3×")
 		ok("%s says \"%s\": %s" % [t[0], t[1], text], t[1] in text)
 	for c in Cards.CARDS: ok("%s keeps its text without a Stoke" % c.name, not "<" in text_of(c.name, "nothing"))
@@ -148,10 +145,10 @@ func marks() -> void:
 	var up := func(name: String, way: String) -> Array:
 		var s := held(name, way)
 		return Hand.shown(s.hand[0], s).chips.map(func(c): return c.get("up", ""))
-	ok("a Stoke makes damage and Burn burn, not the range", up.call("Flame Wave", "Stoke 3×") == ["hot", "", "hot"])
-	ok("growth marks them", up.call("Thornburst", "growth") == ["up", "", "up"])
-	ok("nothing marks nothing", up.call("Flame Wave", "nothing") == ["", "", ""])
-	var s := held("Thornburst", "growth and Stoke")
+	ok("a Stoke makes damage and Burn burn, not the range", up.call("Ember Count", "Stoke 3×") == ["hot", "", "hot"])
+	ok("growth marks them", up.call("Cut and Lay", "growth") == ["", "up"])
+	ok("nothing marks nothing", up.call("Ember Count", "nothing") == ["", "", ""])
+	var s := held("Cut and Lay", "growth and Stoke")
 	ok("the cost burns", Hand.shown(s.hand[0], s).look == "hot")
 	var why := Raised.why(s, Show.ready(s, s.hand[0]))
 	ok("the pills say why: %s" % [why], why == ["Stoke 3×", "Grown for 40s"])
@@ -160,12 +157,11 @@ func marks() -> void:
 
 ## Cards played just before raise the spells that say so, and no other. The number on the card is the one that hits.
 func lately() -> void:
-	var says := "for each other card you played in the last %ss." % J.s(Num.N.latelyS)
+	var says := "Every enemy takes {40} damage, once more for each other card you played in the last %ss." % J.s(Num.N.latelyS)
 	for c in Cards.CARDS:
 		var fx := Fx.of(siege(), c.name)
 		ok("%s says that it counts the cards before it" % c.name, fx.has("perLately") == (says in c.text))
-		if fx.get("perLately"): ok("%s says how much" % c.name, "+%d%% damage %s" % [roundi(fx.perLately * 100.0), says] in c.text)
-	for t in [["Cogstorm", 1.5], ["Riptide", 1.0]]:
+	for t in [["Passing Bell", 3.0], ["Riptide", 1.0]]:
 		var hits := []
 		for before in [0, 2]:
 			var s := bench({ "deck": ["Archer Loft", t[0]] })
@@ -175,7 +171,7 @@ func lately() -> void:
 			for i in before: s.lately.append(s.t)
 			s.hand = [Fx.inst(s, t[0])]
 			var card := Show.ready(s, s.hand[0])
-			ok("%s after %d cards: a pill says so" % [t[0], before], Raised.why(s, card) == (["+50% for 2 cards"] if before and t[1] > 1.0 else []))
+			ok("%s after %d cards: a pill says so" % [t[0], before], Raised.why(s, card) == (["+200% for 2 cards"] if before and t[1] > 1.0 else []))
 			var shown := chip(Words.chips(s, t[0], -1.0, card), "spell")
 			s.fx.clear()
 			ok("%s can be cast" % t[0], CardPlay.play(s, 0, -1.0, Lane.ep(s, s.enemies[0])))
@@ -184,7 +180,7 @@ func lately() -> void:
 			ok("  and counts for the next card", s.lately.size() == before + 1)
 			hits.append(hit)
 		ok("%s: %s times the damage after two cards" % [t[0], hits[1] / hits[0]], near(hits[1] / hits[0], t[1], 0.01))
-	ok("the pill explains itself", Words.meaning("+50% for 2 cards") != "")
+	ok("the pill explains itself", Words.meaning("+200% for 2 cards") != "")
 	thirds()
 	for n in [[0, 1.0], [1, 2.0], [5, 3.0]]:
 		var s := bench({ "deck": ["Archer Loft", "Pressure Gauge"] })
@@ -198,7 +194,7 @@ func lately() -> void:
 func thirds() -> void:
 	var gives := { "mana": "+1 ◆", "draw": "Draw 1" }
 	var paying := Cards.CARDS.filter(func(c): return Fx.of(siege(), c.name).has("third"))
-	ok("some spells pay out as the third card", paying.size() >= 4)
+	ok("some spells pay out as the third card", not paying.is_empty())
 	for c in paying:
 		var what: String = Fx.of(siege(), c.name).third.keys()[0]
 		ok("%s says so" % c.name, "If this is your third card in %ss: %s." % [J.s(Num.N.latelyS), gives[what]] in c.text)
@@ -218,9 +214,10 @@ func thirds() -> void:
 			ok("  and the card in the hand shows that", Raised.why(s, card) == ([Raised.THIRD] if before == 2 else [])
 				and marked == ([{ "mana": "mana", "draw": "cards" }[what]] if before == 2 else []))
 	# a deck of nothing else, with the best cards for mana beside them, still comes to an end
-	var names := paying.map(func(c): return c.name) + ["Pressure Gauge", "Tide Pool", "Rising Tide", "Ebb"]
+	var names := paying.map(func(c): return c.name) + ["Pressure Gauge", "Tide Pool", "Rising Tide", "Hazard Pay", "Kindling"]
 	var deck := (names + names + names).slice(0, 24)
-	var s := bench({ "deck": deck, "ranks": { "Tide Pool": 3.0, "Pressure Gauge": 3.0, "Ebb": 3.0 }, "heroId": "vesper", "heroDeeds": 9999.0 })
+	var s := bench({ "deck": deck, "ranks": { "Tide Pool": 3.0, "Pressure Gauge": 3.0, "Hazard Pay": 3.0, "Kindling": 3.0 }, "heroId": "vesper",
+		"heroDeeds": 9999.0 })
 	foes(s, [{ "y": 40.0, "x": 0.5, "stay": 40.0 }])
 	s.deck = deck.map(func(n): return Fx.inst(s, n))
 	s.hand = range(8).map(func(_i): return s.deck.pop_back())

@@ -2,7 +2,7 @@
  {
   "word": "Aim",
   "collection": "vaelbrine",
-  "meaning": "Hold the spell and slide onto the map. The circle shows the spell's range and rings every enemy in reach. Let go to cast. When an aimed spell hits only a few enemies, the enemy nearest the centre takes the damage meant for the rest. A spell that deals damage at once also keeps hitting every enemy in range for 6s, for 30% damage/second.",
+   "meaning": "Hold the spell, slide onto the map and let go to cast. Every enemy in the circle is hit. If there are only a few, the one closest to the centre takes extra damage. Spells that deal damage at once also keep hitting the circle for 6s, for 30% damage/second.",
   "forms": [
    "Aimed"
   ],
@@ -12,7 +12,7 @@
  {
   "word": "Soak",
   "collection": "vaelbrine",
-  "meaning": "Takes +25% damage from everything, per stack.",
+  "meaning": "Takes 25% more damage for each stack.",
   "forms": [
    "Soaked",
    "Soaks"
@@ -40,7 +40,7 @@
  {
   "word": "Pierce",
   "collection": "vaelbrine",
-  "meaning": "Shots pass through enemies: Pierce 3 hits up to 3. An Armoured enemy stops them, unless that enemy is Burning. On a Trap, Pierce adds 1 to its range, or 2 from Pierce 4.",
+  "meaning": "Shots pass through enemies: Pierce 3 hits up to 3. Armoured enemies stop the shot, unless Burning. On a Trap, Pierce adds 1 range, or 2 from Pierce 4.",
   "about": "which enemies are hit",
   "why": "A line of enemies."
  },
@@ -63,13 +63,13 @@
  {
   "word": "Affinity",
   "collection": "vaelbrine",
-  "meaning": "You gain 1 for each card of your element you play, and 1 for each ◆ gained while your mana is full. Each point gives spells +3% damage. Playing a card of another element resets Affinity to 0, but Neutral cards don't. Some cards spend Affinity, and only if you have enough. Tap your Affinity to hold on, and no card spends any. Every 5 water Affinity you spend, the front enemy freezes for 6s. Up to 3 freezes wait for an enemy to come.",
+  "meaning": "Each card of your element you play gives 1, and so does each ◆ you gain while your mana is full. Each point gives spells +3% damage. Playing another element resets Affinity to 0, but Neutral cards don't. Some cards spend Affinity. Tap your Affinity to save yours instead. Every 5 water Affinity you spend, the front enemy freezes for 6s.",
   "about": "your element"
  },
  {
   "word": "Surge",
   "collection": "vaelbrine",
-  "meaning": "Comes every 10 Affinity you earn, also if you spend them. Water: every card in your hand costs 1 less. Fire: Stoke 1.5× your next card. Earth: +2 ◆ and Draw 1.",
+  "meaning": "A bonus for every 10 Affinity you earn, even if you spend some. Water: every card in your hand costs 1 less. Fire: your next card costs 1 more and is 1.5× stronger. Earth: +2 ◆ and Draw 1.",
   "forms": [
    "Surges"
   ],
@@ -80,17 +80,18 @@
  {
   "word": "Fuse",
   "collection": "vaelbrine",
-  "meaning": "Choose two cards from your hand or the map. Their element and their ◆ together make a new card in your hand. Every total from 0 to 10 always makes the same card. A total above 10 makes that card stronger. Both cards are spent: they are gone until your next siege.",
+  "meaning": "Turns two cards from your hand or the map into one new card. Their element and total ◆ decide which one, and a total above 10 makes a stronger card. The two cards are gone until your next siege.",
   "forms": [
    "fused",
    "Fused"
   ],
-  "about": "two cards"
+  "about": "two cards",
+  "system": true
  },
  {
   "word": "Trap",
   "collection": "vaelbrine",
-  "meaning": "Stands on the path. \"Activates in 40s\": works 40s after you play the card. Burst: hits every enemy in range every 4s, unless the card says otherwise. Stays until you replace the Trap. Drop another building on the pad to choose which of the two stays, one level stronger.",
+  "meaning": "Stands on the path. Burst: hits every enemy in range every 4s, unless the card says otherwise. Stays until you replace the Trap. Drop another building on the pad to choose which of the two stays, one level stronger.",
   "type": true
  },
  {
@@ -114,7 +115,7 @@
  {
   "word": "Burn",
   "collection": "vulkrave",
-  "meaning": "Takes damage/second, more for each stack. Each second an enemy keeps burning, Burn gets 50% stronger, up to 5×, and the nearest enemy that isn't burning catches fire too. Each Fire Affinity makes Burn 3% stronger.",
+   "meaning": "Takes damage/second, more for each stack. Every second, Burn gets 50% stronger, up to 5×, and spreads to the closest enemy that isn't burning. Each Fire Affinity makes Burn 3% stronger.",
   "forms": [
    "Burning",
    "Burns"
@@ -125,7 +126,7 @@
  {
   "word": "Reaction",
   "collection": "vulkrave",
-  "meaning": "Two statuses on the same enemy set each other off. Burn and Soak: a burst of Steam hits the enemies around, harder with more stacks, and uses up both. At most once every 4s. Soak and Thorns: Stun 2s. At most once every 6s. Burn and Thorns: the Burn spreads to every enemy with Thorns. At most once every 6s.",
+  "meaning": "Two statuses on one enemy set each other off. Burn and Soak: both are used up in a burst that hits all enemies around, once every 4s. Soak and Thorns: Stun 2s, once every 6s. Burn and Thorns: the Burn spreads to every enemy with Thorns, once every 6s.",
   "forms": [
    "Reactions"
   ],
@@ -135,13 +136,13 @@
  {
   "word": "Stoke",
   "collection": "vulkrave",
-  "meaning": "The number says how much stronger your next card's effects are. Stoke 3× doubles the card's cost and brings Burn on every enemy to 5× at once. Stoke 1.5× makes the card cost 1 more. Both work together. With Stoke 3×, a card that spends all your ◆ counts only half of them.",
+  "meaning": "Makes your next card as many times stronger as the number says. Stoke 1.5×: the card costs 1 more. Stoke 3×: the card costs double, and Burn on every enemy goes to 5× at once. Both work together. With Stoke 3×, a card that spends all your ◆ counts only half of them.",
   "about": "your next card"
  },
  {
   "word": "Heat",
   "collection": "vulkrave",
-  "meaning": "A turret with Heat fires faster and faster, up to twice as fast after 8s, then Overheats and stops for 3s. On a Trap, Heat makes its Burst come faster in the same way.",
+  "meaning": "Fires faster and faster, up to twice as fast after 8s, then Overheats and stops for 3s. A Trap with Heat Bursts faster in the same way.",
   "forms": [
    "Overheats",
    "Overheat"
@@ -160,7 +161,7 @@
  {
   "word": "Grows",
   "collection": "thornmarch",
-  "meaning": "Gains 1 Growth every 20s: about +10% damage and health for a turret, or strength for a Trap. Each new Growth adds a little less than the last. Levelling up keeps the Growth. Replacing the card loses the Growth. A card that Grows in your hand gains +15% strength for each Growth, until played or discarded.",
+  "meaning": "Gains 1 Growth every 20s. Each Growth gives a turret about +10% damage and health, or a Trap about +10% strength, a little less each time. Levelling up keeps the Growth, replacing the card doesn't. A card that Grows in your hand gets 15% stronger for each Growth, until played or discarded.",
   "forms": [
    "Grow",
    "Growth",
@@ -172,7 +173,7 @@
  {
   "word": "Thorns",
   "collection": "thornmarch",
-  "meaning": "Takes damage/second while hitting a turret or your hero, more for each stack.",
+  "meaning": "Takes damage/second while attacking a turret or your hero, more for each stack.",
   "forms": [
    "Thorned"
   ],

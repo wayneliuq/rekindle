@@ -251,9 +251,10 @@ func order() -> void:
 	s.sp.cfg = Spoils.spoil_cfg(d)
 	open_pads(s, 6)
 	var pad: int = empty_pads(s)[0]
-	s.hand = [1, 2, 3].map(func(_i): return Fx.inst(s, "Archer Loft"))
-	for i in 3:
-		if i == 2: Spoils.offer_spoils(s, "boss", 10.0)
+	var many := int(Evo.at)
+	s.hand = range(many).map(func(_i): return Fx.inst(s, "Archer Loft"))
+	for i in many:
+		if i == many - 1: Spoils.offer_spoils(s, "boss", 10.0)
 		s.mana = 20.0
 		play.drag.uid = s.hand[0].uid
 		play.drag.drop(play.field.pad_px(pad))
@@ -268,7 +269,7 @@ func order() -> void:
 
 
 func lessons() -> void:
-	var deck: Array = Cards.STARTER_DECK.filter(func(n): return Cards.CARD[n].type != "Spell") + ["Tidewash", "Tidewash", "Tidewash"]
+	var deck: Array = Cards.STARTER_DECK.filter(func(n): return Cards.CARD[n].type != "Spell") + ["Riptide", "Riptide", "Riptide"]
 	while deck.size() < Meta.DECK_SIZE: deck.append("Archer Loft")
 	for n in deck: d.meta.owned[n] = 30.0
 	d.meta.deck = deck
@@ -279,7 +280,7 @@ func lessons() -> void:
 	var spells := func() -> Array: return play.s.deck.filter(func(c): return Cards.CARD[c.name].type == "Spell").map(func(c): return c.name)
 	ok("a kind of card waits for its lesson", spells.call().is_empty() and play.s.hand.all(func(c): return Cards.CARD[c.name].type != "Spell"))
 	play.skip_lessons()
-	ok("and then the player's own cards join %s" % [spells.call()], spells.call() == ["Tidewash", "Tidewash", "Tidewash"])
+	ok("and then the player's own cards join %s" % [spells.call()], spells.call() == ["Riptide", "Riptide", "Riptide"])
 	ok("a hero that was seen stays seen", d.tut.get("hero:tallow") == true)
 
 

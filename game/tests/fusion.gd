@@ -81,17 +81,16 @@ func elements() -> void:
 		s.deck = deck.map(func(x): return Fx.inst(s, x))
 		s.aff = 0.0
 		return s.hand[-1].name if _fuse(s) else ""
-	ok("Fusion takes two of one element", made.call("Fusion", ["Spray Tower", "Undertow"]) in LISTS.Water
+	ok("Fusion: two of one element", made.call("Fusion", ["Water Cannon", "Undertow"]) in LISTS.Water
 		and made.call("Fusion", ["Brazier Tower", "Firebolt"]) in LISTS.Fire)
-	ok("  and not two elements", made.call("Fusion", ["Spray Tower", "Firebolt"]) == "" and made.call("Fusion", ["Spray Tower", "Archer Loft"]) == "")
 	for el in LISTS:
 		var own: String = J.find(Cards.cards_in(4.0), func(c): return c.element == el).name
 		ok("two Neutral cards in a deck of %s" % el, made.call("Fusion", ["Archer Loft", "Archer Loft"], [own, own, own]) in LISTS[el])
-	ok("Welding Rig: the first card sets the element", made.call("Welding Rig", ["Spray Tower", "Firebolt"]) in LISTS.Water
-		and made.call("Welding Rig", ["Firebolt", "Spray Tower"]) in LISTS.Fire)
-	ok("  a Neutral one leaves that to the other", made.call("Welding Rig", ["Archer Loft", "Firebolt"]) in LISTS.Fire
-		and made.call("Welding Rig", ["Firebolt", "Archer Loft"]) in LISTS.Fire)
-	ok("a Water Fuse card takes Water only", made.call("Water Fusion", ["Spray Tower", "Undertow"]) in LISTS.Water
+	ok("Fusion: the first card sets the element", made.call("Fusion", ["Water Cannon", "Firebolt"]) in LISTS.Water
+		and made.call("Fusion", ["Firebolt", "Water Cannon"]) in LISTS.Fire)
+	ok("  a Neutral one leaves that to the other", made.call("Fusion", ["Archer Loft", "Firebolt"]) in LISTS.Fire
+		and made.call("Fusion", ["Firebolt", "Archer Loft"]) in LISTS.Fire)
+	ok("a Water Fuse card takes Water only", made.call("Water Fusion", ["Water Cannon", "Undertow"]) in LISTS.Water
 		and made.call("Water Fusion", ["Firebolt", "Firebolt"]) == "")
 
 
@@ -105,12 +104,12 @@ func fuse_cards() -> void:
 	for rank in [1.0, 2.0, 3.0]:
 		var ranks := { "ranks": _ranks(rank) }
 		var draws: float = rank - 1.0
-		var s := _with("Fusion", ["Undertow", "Spray Tower"], ranks)
+		var s := _with("Fusion", ["Undertow", "Water Cannon"], ranks)
 		var base: float = Fusion.part_list(s, s.hand[0])[0].cost + Fusion.part_list(s, s.hand[0])[1].cost
 		ok("Fusion counts as it is", _can(s) == [[base, 0.0]])
 		_fuse(s)
 		ok("  and draws %d" % draws, s.hand.size() == 1 + int(draws))
-		s = _with("Water Fusion", ["Undertow", "Spray Tower"], ranks)
+		s = _with("Water Fusion", ["Undertow", "Water Cannon"], ranks)
 		var lowest: float = base - minf(rank, 2.0)
 		var got := _can(s)
 		var makes := func(n: float) -> String: return Fusion.result("Water", n)
@@ -122,7 +121,7 @@ func fuse_cards() -> void:
 		base = Fusion.part_list(s, s.hand[0])[0].cost + Fusion.part_list(s, s.hand[0])[1].cost
 		got = _can(s)
 		ok("Smelt can count higher, rank %d: %s" % [rank, got], got[0][0] == base and got[-1][0] == base + minf(rank, 2.0))
-		s = _with("Graftwork", ["Thornburst", "Thornburst"], ranks)
+		s = _with("Graftwork", ["Cut and Lay", "Cut and Lay"], ranks)
 		s.hand[1].pdisc = -3.0
 		s.hand[2].pdisc = -4.0
 		base = Fusion.part_list(s, s.hand[0])[0].cost + Fusion.part_list(s, s.hand[0])[1].cost
@@ -131,24 +130,14 @@ func fuse_cards() -> void:
 			var top: float = base + minf(3.0, rank - 1.0 + grown)
 			ok("Graftwork after %d waves, rank %d: %s" % [grown, rank, _can(s)], _can(s)[-1][0] == top
 				or Fusion.result("Earth", top) == Fusion.result("Earth", base) and top <= 10.0)
-		s = _with("Cold Weld", ["Undertow", "Spray Tower"], ranks)
-		s.affEl = "Water"
-		var needs := 5.0 if rank == 1.0 else 3.0
-		s.aff = needs - 1.0
-		ok("Cold Weld without the Affinity", _can(s).size() == 1)
-		s.aff = needs
-		got = _can(s)
-		ok("Cold Weld with it: %s" % [got], got.size() > 1 and got.slice(1).all(func(o): return o[1] == needs))
-		var into: String = Fusion.result("Water", got[1][0])
-		ok("  pays only when that is chosen", _fuse(s, { "into": into }) and s.aff <= 1.0 and s.hand.any(func(c): return c.name == into))
-	var s := _with("Fusion", ["Undertow", "Spray Tower"])
+	var s := _with("Fusion", ["Undertow", "Water Cannon"])
 	ok("a result that the total doesn't make can't be chosen", not _fuse(s, { "into": "The Drowned King" }) and s.hand.size() == 3 and s.ash.is_empty())
 
 
 ## Each Fuse card spends both cards, wherever they were, goes to the discard pile and works once a wave.
 func spending() -> void:
-	var pairs := { "Fusion": ["Spray Tower", "Undertow"], "Water Fusion": ["Spray Tower", "Undertow"], "Cold Weld": ["Spray Tower", "Undertow"],
-		"Smelt": ["Brazier Tower", "Firebolt"], "Graftwork": ["Bramble Post", "Thornburst"], "Welding Rig": ["Spray Tower", "Thornburst"] }
+	var pairs := { "Fusion": ["Water Cannon", "Undertow"], "Water Fusion": ["Water Cannon", "Undertow"],
+		"Smelt": ["Brazier Tower", "Firebolt"], "Graftwork": ["Bramble Post", "Cut and Lay"] }
 	for by in Cards.CARD.keys().filter(func(n): return Fx.of(siege(), n).get("fuse") and not Evo.is_form(n)):
 		if not ok("%s is tried" % by, pairs.has(by)): continue
 		for from_map in [false, true]:
@@ -181,9 +170,9 @@ func spending() -> void:
 			s.wave += 1.0
 			ok(what + ": again in the next wave", Spells.castable(s, s.hand[0], Fx.of(s, by), {}))
 	var s := bench()
-	s.hand = [Fx.inst(s, "Kindling")]
+	s.hand = [Fx.inst(s, "Contraband")]
 	CardPlay.play(s, 0)
-	ok("a card for one use is spent", s.ash.size() == 1 and s.ash[0].name == "Kindling" and not s.discard.any(func(c): return c.name == "Kindling"))
+	ok("a card for one use is spent", s.ash.size() == 1 and s.ash[0].name == "Contraband" and not s.discard.any(func(c): return c.name == "Contraband"))
 
 
 ## Mana above 10 is levels, and two of the same showpiece add theirs.
@@ -231,7 +220,7 @@ func older() -> void:
 	for name in cases:
 		var s := bench()
 		s.hand = [J.mix([Fx.inst(s, "Undertow"), { "vanish": true }])]
-		s.slots[0] = Board.mk_tower(s, Fx.inst(s, "Spray Tower"), 3.0)
+		s.slots[0] = Board.mk_tower(s, Fx.inst(s, "Water Cannon"), 3.0)
 		var o: Dictionary = J.parse(SiegeSave.write(s)).siege
 		o.hand[0].name = name
 		o.slots[0].card.name = name
@@ -294,10 +283,11 @@ func monuments() -> void:
 		return { "s": s, "bare": bare, "now": Turrets.tower_calc(s, 0) }
 	var r: Dictionary = up.call("High Tide Shrine")
 	ok("High Tide Shrine: all turrets twice as fast", near(r.now.rate, r.bare.rate * 2.0))
+	r.s.wave = 1.0  # it works every second wave
 	call_wave(r.s)
 	r.s.hand = [Fx.inst(r.s, "Trebuchet"), Fx.inst(r.s, "Trebuchet")]
 	r.s.mana = 0.0
-	ok("  the first card of a wave is free, the next isn't", CardPlay.play(r.s, 0, empty_pads(r.s)[0]) and Piles.cost_of(r.s, r.s.hand[0]) > 0.0)
+	ok("  every 40 s a card is free, the next isn't", CardPlay.play(r.s, 0, empty_pads(r.s)[0]) and Piles.cost_of(r.s, r.s.hand[0]) > 0.0)
 	r = up.call("The Undying Forge")
 	ok("The Undying Forge: +120%", near(r.now.power, r.bare.power * 2.2))
 	r = up.call("The Elder Grove")
@@ -306,8 +296,10 @@ func monuments() -> void:
 	plain.deck = range(9).map(func(_k): return Fx.inst(plain, "Oak Seed"))
 	plain.hand = []
 	r.s.hand = []
-	for s in [plain, r.s]: call_wave(s)
-	ok("  and 2 cards a wave", r.s.hand.size() == plain.hand.size() + 2)
+	for s in [plain, r.s]:
+		s.wave = 1.0
+		call_wave(s)
+	ok("  and 2 cards every 40 s", r.s.hand.size() == plain.hand.size() + 2)
 
 
 func showpieces() -> void:
@@ -320,7 +312,7 @@ func showpieces() -> void:
 	ok("The Drowned King pulls everyone back after 10 s (%.1f, %.1f)" % [before, e.y], e.y > before + 5.0 and s.fx.any(func(ev): return ev.e == "tide"))
 	s = bench()
 	give(s, "The Second Sun", 0)
-	give(s, "Catapult", 1)
+	give(s, "Archer Loft", 1)
 	standing(s, 50.0, 4)
 	run(s, 60.0)
 	ok("The Second Sun gets hotter and never stops (%s)" % s.slots[0].get("heat"), s.slots[0].get("heat", 0.0) == 1.0 and not s.fx.any(func(ev): return ev.e == "overheat"))
@@ -339,6 +331,7 @@ func showpieces() -> void:
 ## Auto play waits with its mana for a fused card that full mana would pay for, instead of spending each point as it comes.
 func saving() -> void:
 	var s := bench({})
+	for i in 2: give(s, "Thistle Spitter", i)  # the first two turrets don't wait
 	s.hand = [Fx.inst(s, "The World Root"), Fx.inst(s, "Thistle Spitter")]
 	s.mana = s.manaMax - 1.0
 	Bot.think(s)
@@ -366,7 +359,7 @@ func deeds() -> void:
 		var p := pay.map(func(r): return r[k])
 		ok("tier %d: 0 and 10 pay most, then 1 and 9, 2-3 and 7-8, 4-6 %s" % [k + 1, p],
 			p[0] == p[6] and p[0] > p[1] and p[1] == p[5] and p[1] > p[2] and p[2] == p[4] and p[2] > p[3])
-	var s := _with("Fusion", ["Undertow", "Spray Tower"])
+	var s := _with("Fusion", ["Undertow", "Water Cannon"])
 	_fuse(s)
 	var x: Dictionary = Deeds.DEED["fuse:Water:4"]
 	ok("a fusion counts for the deed of its card and for all fusions", Deeds.deed_value(d, x, s) == 1.0 and Deeds.deed_value(d, Deeds.DEED.fuse, s) == 1.0)

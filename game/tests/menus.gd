@@ -46,11 +46,11 @@ func _filters() -> void:
 	p.elements = ["Fire"]
 	p.spread = true
 	p.draw()
-	var with := p.partners(c, "Spray Tower")
-	c.show_card("Spray Tower")
+	var with := p.partners(c, "Water Cannon").filter(func(n): return Decks.open(d).cards.count(n) < d.meta.owned[n])  # a copy is left
+	c.show_card("Water Cannon")
 	await wait()
 	await press("Goes with this")
-	ok("and shows all of those, whatever was filtered before (%d of %d)" % [p.seen.size(), with.size()],
+	ok("and shows all of those, whatever was filtered before (missing: %s)" % [with.filter(func(n): return not p.seen.has(n))],
 		p.hand.visible and with.all(func(n): return p.seen.has(n)))
 	p._clear()
 	p.again()
@@ -58,7 +58,7 @@ func _filters() -> void:
 
 ## A big card's page shows its subject over the frame and its background behind it; an ordinary card has one picture.
 func _depth() -> void:
-	for it in [["The Warwolf", 2], ["Spray Tower", 0]]:
+	for it in [["The Warwolf", 2], ["Water Cannon", 0]]:
 		c.show_card(it[0])
 		await wait()
 		var layers := c.pop.find_children("*", "Depth", true, false)

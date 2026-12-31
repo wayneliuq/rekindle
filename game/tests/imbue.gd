@@ -250,21 +250,20 @@ func traps() -> void:
 	ok("an enemy in range has Drag (%s)" % Hurt.stacks(s, e, "drag"), Hurt.stacks(s, e, "drag") >= 1.0)
 	CardPlay.play(s, add(s, "Spike Pit"), at)
 	ok("a level more does not end it", Imbue.lasts(s.back[at]))
-	s = with("Spike Pit", ["soon"])
-	at = pads(s, "Spike Pit")[0]
-	few(s, 1)
-	s.mana = 99.0
-	s.roundAt = s.t
-	var to: int = pads(s, "Harpoon Pit")[1]
-	CardPlay.play(s, add(s, "Harpoon Pit"), to)
-	var wait: float = Board.arms_in(s, s.back[to])
-	CardPlay.play(s, J.find_ix(s.hand, func(c): return c.get("imb")), at)
-	ok("other Traps activate a wave sooner (%s, then %s)" % [wait, Board.arms_in(s, s.back[to])], Board.arms_in(s, s.back[to]) == wait - 1.0)
-	ok("not the Trap itself", Board.arms_in(s, s.back[at]) == Board.arm_of(s, "Spike Pit"))
-	for k in int(wait) - 2: next_wave(s)
-	ok("not at once", not Fx.trap_on(s.back[to]))
-	next_wave(s)
-	ok("and really do", Fx.trap_on(s.back[to]))
+	var bursts := []
+	for power in ["broad", "soon"]:
+		s = with("Spike Pit", [power])
+		at = pads(s, "Spike Pit")[0]
+		few(s, 1)
+		s.mana = 99.0
+		var to: int = pads(s, "Twin Pump")[1]
+		CardPlay.play(s, add(s, "Twin Pump"), to)
+		CardPlay.play(s, J.find_ix(s.hand, func(c): return c.get("imb")), at)
+		s.back[to].armed = false
+		s.back[to].t = 0.0
+		Traps.run(s, 1.0)
+		bursts.append(s.back[to].t)
+	ok("another Trap bursts 30%% more often %s" % [bursts], is_equal_approx(bursts[1], bursts[0] * 1.3))
 
 
 # ---------------- saves and bots ----------------

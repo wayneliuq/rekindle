@@ -1,5 +1,5 @@
 class_name ChoicePage
-## A card that asks: choose one of its effects, or two cards to fuse (FusePage). It is played, and paid for,
+## A card that asks: choose one of its effects, a card of your deck, or two cards to fuse (FusePage). It is played, and paid for,
 ## only once that is settled.
 ## `play` is play.gd; `play._ask` holds the card, where it was dropped, and the two cards picked so far.
 
@@ -15,6 +15,7 @@ static func show(play: Control) -> void:
 	play.sheet.head(c.name)
 	var fx: Dictionary = Fx.of(play.s, c.name)
 	if fx.get("choose"): _effects(play, c, fx)
+	elif fx.get("dig"): _finds(play, fx)
 	elif Spells.castable(play.s, c): FusePage.show(play, c, fx)
 	else: play.sheet.say(CardDrag.why_not(play.s, c) if Fx.once_used(play.s, c.name) else "You don't have two cards to fuse.", 40)
 
@@ -31,6 +32,12 @@ static func _effects(play: Control, c: Dictionary, fx: Dictionary) -> void:
 		if mode.get("draw") or mode.get("green"): text = ""  # the label says everything
 		play.sheet.offer(Art.card(got.name) if got else Art.icon(_sign(mode)), "Hit every Soaked enemy" if mode.get("dmg") else mode.label, "", text, [],
 			play._play_ask.bind({ "mode": float(m) }), Callable(), r == null)
+
+
+## Pearl Diver: the cards on top of the deck.
+static func _finds(play: Control, fx: Dictionary) -> void:
+	for d in Spells.dug(play.s, fx):
+		play.sheet.offer(Art.card(d.name), d.name, "", Words.rules(Words.now_text(play.s, d.name), 35), [], play._play_ask.bind({ "dig": d.uid }))
 
 
 static func _sign(mode: Dictionary) -> String:

@@ -53,7 +53,7 @@ const BY := " · "
 
 
 static func _result(s: Dictionary, c: Dictionary) -> void:
-	var two: Array = c.name.left(c.name.find(BY)).split(" + ")
+	var two: Array = Array(c.name.left(c.name.find(BY)).split(" + ")).map(Moved.now)
 	var total := 0.0
 	for n in two: total += J.num(Cards.ranked_cost(n, Fx.rank_in(s, n))) if not Fx.costs_x(n) else 0.0
 	var el = J.find(two.map(Cards.element_of), func(x): return x != "Neutral")
@@ -68,7 +68,7 @@ static func read(json: String):
 	if not (o is Dictionary and o.has_all(["over", "wave", "r", "slots", "back"])): return null
 	if o.over or not o.wave is float or o.r == null or not o.slots is Array or not o.back is Array or o.slots.size() != o.back.size(): return null
 	if o.slots.any(func(t): return t != null and not t.hp is float): return null
-	o = _named(o, _name_now)
+	o = Moved.names(_named(o, _name_now))
 	# what sieges got after this one was saved starts as in a new siege
 	var fresh := Siege.new_siege({ "seed": 1.0, "level": o.get("level", 1.0), "hero": false, "deck": [] })
 	fresh.manaBase = o.get("manaMax", fresh.manaBase)
@@ -80,7 +80,9 @@ static func read(json: String):
 	s.eff = Effects.fill_eff(s.eff)
 	s.sp = J.mix([Spoils.new_sp(), s.sp])
 	if not s.fort.has("wear"): _to_lives(s)
+	s.fort = J.mix([fresh.fort, s.fort])
 	_unfuse(s)
+	Moved.settle(s)
 	Waves.refill_plans(s)
 	return s
 
@@ -90,7 +92,7 @@ static func _to_lives(s: Dictionary) -> void:
 	var part: float = clampf(s.fort.hp / maxf(1.0, s.fort.max), 0.0, 1.0)
 	for f in s.back: if f != null: f.erase("wall")
 	var most: float = Num.N.lives + s.eff.lives + Board.walls(s)
-	s.fort = { "hp": maxf(1.0, ceilf(part * most)), "max": most, "shield": 0.0, "wear": 0.0, "mend": 0.0 }
+	s.fort = { "hp": maxf(1.0, ceilf(part * most)), "max": most, "shield": 0.0, "wear": 0.0, "mend": 0.0, "blast": 0.0 }
 
 
 ## A siege from when enemies came in waves that the player called: the waves are its Danger and its rounds, all that lasted waves lasts
@@ -121,7 +123,6 @@ static func _from_waves(o: Dictionary) -> void:
 		for x in J.arr(o.get(k)): x.until = J.nn(x.get("until", x.get("w")), w) + 1.0
 	for x in J.arr(o.get("patches")): x.until = w + J.nn(x.get("left"), 1.0)
 	o.walk = J.arr(o.get("walk")).filter(func(x): return x.get("until"))
-	if o.get("ownHedge") != null: o.ownHedge.until = w + 1.0
 	for c in o.get("hand", []): if c.get("cheapTo") != null: c.cheapTo += 1.0
 	for f in o.back: if f != null: f.left = Imbue.FOREVER
 	var h = o.get("hero")

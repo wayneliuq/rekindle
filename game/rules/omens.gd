@@ -162,10 +162,10 @@ static func left(s: Dictionary, e: Dictionary) -> float:
 
 # ---------------- Musical Chairs ----------------
 ## The two turrets that swap next. It is settled by which turrets stand there, so it can be shown before it happens: it only
-## changes when one of the two is gone or a new one draws an earlier place. A Seed waits, and Root Anchor holds its turret.
+## changes when one of the two is gone or a new one draws an earlier place. A Seed waits.
 static func chairs(s: Dictionary) -> Array:
 	var turn := floorf(s.sp.calls / CHAIRS_EVERY)
-	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null and not Board.anchored(s, s.slots[i]))
+	var all := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null)
 	if all.size() < 2: return []
 	var place := func(i): return fposmod(s.slots[i].uid * 0.618034 + turn * 0.414214, 1.0)
 	all.sort_custom(func(a, b): return place.call(a) < place.call(b))
@@ -355,7 +355,7 @@ static func twin_spot(s: Dictionary, name: String, i: int, site := -1) -> int:
 
 ## The card of the twin, taken before the first turret uses up what the card carries.
 static func double(s: Dictionary, c: Dictionary) -> Dictionary:
-	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]) if _twinned(s, c.name) else {}
+	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true, "of": null }]) if _twinned(s, c.name) else {}
 
 
 static func bring_twin(s: Dictionary, i: int, c: Dictionary, paid: float) -> void:
@@ -381,7 +381,7 @@ static func other(s: Dictionary, t: Dictionary) -> int:
 static func both_up(s: Dictionary, t: Dictionary, c: Dictionary, paid: float) -> void:
 	var j := other(s, t)
 	if j < 0: return
-	Board.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true }]), paid)
+	Board.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true, "of": null }]), paid)
 	s.fx.append({ "e": "twin", "pad": float(j), "from": float(s.slots.find(t)) })
 
 

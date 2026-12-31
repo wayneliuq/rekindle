@@ -24,8 +24,8 @@ func go() -> void:
 
 func pack() -> void:
 	var mine: Array = Cards.CARDS.filter(func(c): return c.collection == "coldharrow" and not c.get("hero"))
-	ok("40 cards", mine.size() == 40)
-	ok("20 Common, 14 Uncommon, 6 Rare", ["Common", "Uncommon", "Rare"].map(func(r): return mine.filter(func(c): return c.rarity == r).size()) == [20, 14, 6])
+	ok("26 cards", mine.size() == 26)
+	ok("9 Common, 11 Uncommon, 6 Rare", ["Common", "Uncommon", "Rare"].map(func(r): return mine.filter(func(c): return c.rarity == r).size()) == [9, 11, 6])
 	ok("turrets cost 3 or more", mine.all(func(c): return c.type != "Tower" and c.type != "Turret" or c.cost >= 3.0))
 	ok("the pack is in the shop", Meta.THEMES.any(func(t): return t.name == "Deep Seam" and mine.all(func(c): return t.has.call(c))))
 
@@ -155,17 +155,17 @@ func perk() -> void:
 	standing(s, 60.0)
 	aff(s, 6.0)
 	give(s, "Tidal Volley")
-	give(s, "Cold Front")
+	give(s, "Avalanche")
 	ok("the sea's cards and the ice's share one Affinity", s.affEl == "Water" and s.aff == 8.0)
 	ok("ice cards are Water, and look like ice",
-		Cards.element_of("Cold Front") == "Water" and Cards.look("Cold Front") == "Frost" and Cards.look("Tidal Volley") == "Water"
-		and Cards.look("Shift Change") == "Neutral")
+		Cards.element_of("Snow Blind") == "Water" and Cards.look("Snow Blind") == "Frost" and Cards.look("Tidal Volley") == "Water"
+		and Cards.look("Hazard Pay") == "Neutral")
 	s.affEl = "Frost"
 	var old = SiegeSave.read(SiegeSave.write(s))
 	ok("a siege saved on Frost Affinity goes on with Water's", old.affEl == "Water" and old.aff == 8.0)
 	s = bench({ "hero": true, "heroId": "linnet" })
 	standing(s, 60.0)
-	give(s, "Cold Front")
+	give(s, "Snow Blind")
 	ok("Linnet's flask holds Chill after a card of ice", Landless.in_flask(s).has("chill"))
 
 
@@ -202,7 +202,7 @@ func calc(s: Dictionary, i: int) -> Dictionary: return Turrets.tower_calc(s, i)
 
 func turrets() -> void:
 	for rank in [0.0, 3.0]:
-		var r := { "Rime Sprayer": rank, "Frost Lance": rank, "Snow Mortar": rank }
+		var r := { "Snow Mortar": rank }
 		for card in r:
 			var s := bench({ "ranks": r })
 			var i := put_best(s, card)
@@ -211,7 +211,7 @@ func turrets() -> void:
 			ok("%s rank %d hurts and chills" % [card, rank], hurt(e[0]) > 0.0 and e.any(func(x): return chill(s, x) > 0.0))
 	var s := bench()
 	var i := put_best(s, "Pick Thrower")
-	aff(s, 9.0)
+	aff(s, 0.0)
 	var slow: float = calc(s, i).rate
 	s.aff = 10.0
 	ok("Pick Thrower: 40%% faster at 10 (%.2f)" % (calc(s, i).rate / slow), near(calc(s, i).rate / slow, 1.4, 0.06))
@@ -219,16 +219,16 @@ func turrets() -> void:
 	i = put_best(s, "Pick Thrower")
 	aff(s, 0.0)
 	slow = calc(s, i).rate
-	s.aff = 20.0
-	ok("rank 3: 80%% faster at 20 (%.2f)" % (calc(s, i).rate / slow), near(calc(s, i).rate / slow, 1.8, 0.1))
+	s.aff = 40.0
+	ok("rank 3: 240%% faster at 40 (%.2f)" % (calc(s, i).rate / slow), near(calc(s, i).rate / slow, 3.4, 0.1))
 	s = bench()
 	aff(s, 6.0)
 	i = put_best(s, "Assay Tower")
-	ok("Assay Tower pays 5 for level 2", s.slots[i].lvl == 2.0 and s.aff == 2.0)
+	ok("Assay Tower pays all, 5 for each level", s.slots[i].lvl == 2.0 and s.aff <= 1.0)
 	s = bench({ "ranks": { "Assay Tower": 3.0 } })
 	aff(s, 12.0)
 	i = put_best(s, "Assay Tower")
-	ok("rank 3 pays 10 for level 3", s.slots[i].lvl == 3.0 and s.aff == 3.0)
+	ok("rank 3 pays 12 for level 5", s.slots[i].lvl == 5.0 and s.aff == 1.0)
 	s = bench()
 	aff(s, 6.0)
 	i = put_best(s, "Winding Engine")
@@ -269,57 +269,31 @@ func turrets() -> void:
 	ok("and spends none itself", s.spent == 0.0)
 	s = bench()
 	i = put_best(s, "Donkey Engine")
-	var a: float = s.aff
-	run(s, 20.0)
-	var idle: float = s.aff
-	standing(s, 60.0)
-	var wave: float = s.aff
-	run(s, 15.2)
-	ok("Donkey Engine: +1 after 15 s, but not on an empty road", idle == a and s.aff == wave + 1.0)
+	e = standing(s, beside(s, i), 6)
+	aff(s, 0.0)
+	var got := []
+	for x in e:
+		Hurt.kill(s, x)
+		got.append(s.aff)
+	ok("Donkey Engine: every 3rd that dies in range pays 1 %s" % [got], got == [0.0, 0.0, 1.0, 1.0, 1.0, 2.0])
 
 
 func equips() -> void:
 	var s := bench()
 	var i := put_best(s, "Archer Loft")
-	give(s, "Frost Nozzle", i)
+	give(s, "Ice Lens", i)
 	var e := standing(s, beside(s, i))
 	run(s, 3.0)
-	ok("Frost Nozzle gives Chill", chill(s, e[0]) > 0.0 or e[0].has("iceUntil"))
-	s = bench()
-	i = trap(s, "Spike Pit")
-	give(s, "Frost Nozzle", i)
-	e = standing(s, beside(s, i))
-	run(s, 6.0)
-	ok("on a Trap too", chill(s, e[0]) > 0.0 or e[0].has("iceUntil"))
-	s = bench()
-	i = put_best(s, "Archer Loft")
-	aff(s, 0.0)
-	var was: float = calc(s, i).shotDmg
-	give(s, "Snow Chains", i)
-	aff(s, 0.0)
-	var low: float = calc(s, i).shotDmg / was
-	aff(s, 10.0)
-	ok("Snow Chains: +15%%, or +35%% at 10 (%.2f, %.2f)" % [low, calc(s, i).shotDmg / was], near(low, 1.15) and calc(s, i).shotDmg / was >= 1.34)
+	ok("Ice Lens gives Chill", chill(s, e[0]) > 0.0 or e[0].has("iceUntil"))
 	s = bench()
 	i = put_best(s, "Archer Loft")
 	give(s, "Pressure Valve", i)
 	aff(s, 10.0)
 	var rate: float = calc(s, i).rate
 	Frost.spend(s, 1.0)
-	ok("Pressure Valve: 50%% faster (%.2f)" % (calc(s, i).rate / rate), near(calc(s, i).rate / rate, 1.5, 0.05))
+	ok("Pressure Valve: twice as fast (%.2f)" % (calc(s, i).rate / rate), near(calc(s, i).rate / rate, 2.0, 0.05))
 	run(s, 5.1)
-	standing(s, 60.0)
-	aff(s, 5.0)
-	run(s, 12.1)
-	ok("and spends 1 by itself", s.aff == 4.0)
-	s = bench({ "ranks": { "Cold Storage": 3.0 } })
-	i = put_best(s, "Archer Loft")
-	give(s, "Cold Storage", i)
-	s.hand = []
-	aff(s, 1.0)
-	Frost.lost(s, s.slots[i].equips)
-	Frost.comes_back(s, s.slots[i])
-	ok("Cold Storage: +8, and back in the hand", s.aff == 9.0 and s.hand.any(func(c): return c.name == "Cold Storage"))
+	ok("for 5 s", near(calc(s, i).rate, rate, 0.05))
 	s = bench()
 	i = put_best(s, "Archer Loft")
 	give(s, "Ice Lens", i)
@@ -344,32 +318,16 @@ func spell(card: String, ranks := {}, a := 0.0, n := 1) -> Dictionary:
 
 
 func spells() -> void:
-	var s := spell("Cold Front", {}, 0.0, 3)
-	ok("Cold Front: damage and Chill 2", s.enemies.all(func(e): return hurt(e) > 0.0 and chill(s, e) == 2.0))
-	s = spell("Dig In", { "Dig In": 2.0 })
-	ok("Dig In: +4 (%.0f)" % s.aff, s.aff == 5.0)
-	ok("once a wave", not give(s, "Dig In"))
 	var plain := hurt(spell("Rockfall").enemies[0])
-	s = spell("Rockfall", {}, 5.0)
+	var s := spell("Rockfall", {}, 5.0)
 	ok("Rockfall: triple for 5 (%.2f)" % (hurt(s.enemies[0]) / plain), s.aff == 1.0 and hurt(s.enemies[0]) > plain * 2.9)
 	s = spell("Snow Blind", {}, 0.0, 3)
 	ok("Snow Blind: Chill 1", s.enemies.all(func(e): return chill(s, e) == 1.0))
 	s = spell("Snow Blind", {}, 5.0, 3)
 	ok("or Chill 3", s.enemies.all(func(e): return chill(s, e) == 3.0))
-	s = bench()
-	var hp: float = s.fort.max * 0.5
-	s.fort.hp = hp
-	aff(s, 5.0)
-	give(s, "Rum Ration")
-	var more: float = s.fort.hp - hp
-	s.fort.hp = hp
-	aff(s, 0.0)
-	give(s, "Rum Ration")
-	var less: float = s.fort.hp - hp
-	ok("Rum Ration: 5 lives instead of 2", more == 5.0 and less == 2.0)
 	var one := hurt(spell("Avalanche").enemies[0])
 	var many := hurt(spell("Avalanche", {}, 0.0, 4).enemies[0])
-	ok("Avalanche: 90 alone, 180 in a group of four (%.2f)" % (many / one), near(many / one, 2.0))
+	ok("Avalanche: 90 alone, 225 in a group of four (%.2f)" % (many / one), near(many / one, 2.5))
 	for a in [0.0, 5.0]:
 		s = bench()
 		s.deck = range(6).map(func(_k): return Fx.inst(s, "Archer Loft"))
@@ -380,27 +338,13 @@ func spells() -> void:
 	ok("Payday once a wave", not give(s, "Payday"))
 	s = bench()
 	give(s, "Long Winter")
-	var e: Dictionary = standing(s, 60.0)[0]
-	Frost.freeze(s, e)
-	ok("Long Winter: 2 s longer", near(e.iceUntil - s.t, 7.0))
-	s = bench()
-	give(s, "Long Winter")
-	e = walking(s, 53.0)[0]
+	var e: Dictionary = walking(s, 53.0)[0]
 	run(s, 6.0)
-	ok("and freezes the first at the middle", e.has("iceUntil"))
-	s = bench()
-	s.hand = [Fx.inst(s, "Cold Weld"), Fx.inst(s, "Rockfall"), Fx.inst(s, "Snowball")]
-	ok("Cold Weld can be played", CardPlay.play(s, 0))
+	ok("Long Winter freezes the first at the middle", e.has("iceUntil"))
 	s = spell("White Silence", {}, 0.0, 5)
 	ok("White Silence: everyone freezes for 8 s", s.enemies.all(func(x): return near(x.iceUntil - s.t, 8.0)))
 	s = spell("White Silence", {}, 10.0, 5)
 	ok("or for 14 s, for 10 Affinity", s.enemies.all(func(x): return near(x.iceUntil - s.t, 14.0)) and s.aff <= 5.0)
-	s = bench()
-	s.deck = range(8).map(func(_k): return Fx.inst(s, "Spike Pit"))
-	s.firstSpellW = s.wave
-	s.hand = [Fx.inst(s, "Shift Change"), Fx.inst(s, "Archer Loft"), Fx.inst(s, "Archer Loft")]
-	CardPlay.play(s, 0)
-	ok("Shift Change: two for two", s.hand.map(func(c): return c.name) == ["Spike Pit", "Spike Pit"])
 	s = bench()
 	standing(s, 60.0, 9)
 	s.hand = [Fx.inst(s, "Hazard Pay")]
@@ -410,31 +354,20 @@ func spells() -> void:
 
 
 func traps() -> void:
-	for card in ["Ice Sheet", "Frost Pit", "Powder Store", "Toll Gate", "Twin Pump", "Runaway Cart"]:
+	for card in ["Ice Sheet", "Powder Store", "Twin Pump"]:
 		var s := bench()
 		var i := trap(s, card)
 		var l := standing(s, beside(s, i), 6)
 		aff(s, 0.0)
 		run(s, 9.0)
 		var cold: bool = l.any(func(e): return chill(s, e) > 0.0 or e.has("iceUntil"))
-		if card in ["Ice Sheet", "Frost Pit", "Powder Store"]: ok(card + " gives Chill", cold)
-		if card in ["Ice Sheet", "Frost Pit", "Toll Gate", "Twin Pump", "Runaway Cart"]: ok(card + " hurts", l.all(func(e): return hurt(e) > 0.0))
+		if card in ["Ice Sheet", "Powder Store"]: ok(card + " gives Chill", cold)
+		if card == "Twin Pump": ok(card + " hurts", l.all(func(e): return hurt(e) > 0.0))
 	var s := bench()
-	var i := trap(s, "Loose Scree")
-	var l := walking(s, 80.0, 3)
-	run(s, 40.0)
-	ok("Loose Scree hurts those who climb", l.any(func(e): return hurt(e) > 0.0))
-	s = bench()
-	i = trap(s, "Powder Store")
-	l = standing(s, beside(s, i), 4)
+	var i := trap(s, "Powder Store")
+	var l := standing(s, beside(s, i), 4)
 	Frost.freeze(s, l[0])
 	ok("Powder Store blows up when one freezes", l.all(func(e): return hurt(e) > 0.0))
-	s = bench()
-	i = trap(s, "Toll Gate")
-	l = standing(s, beside(s, i), 8)
-	aff(s, 0.0)
-	for e in l: Hurt.kill(s, e)
-	ok("Toll Gate: 4 a wave (%.0f)" % s.aff, s.aff == 4.0)
 	var hits := []
 	for a in [0.0, 50.0]:
 		s = bench()
@@ -448,24 +381,20 @@ func traps() -> void:
 
 func monuments() -> void:
 	var s := bench()
-	var i := trap(s, "Cold Cairn")
-	ok("Cold Cairn stands", i >= 0)
-	var e: Dictionary = standing(s, beside(s, i))[0]
-	ok("Cold Cairn: freezes at 4", Frost.needs(s, e) == 4.0)
-	run(s, 2.0)
-	ok("and gives Chill 1", chill(s, e) == 1.0)
+	var i := trap(s, "Ice Sheet")
+	ok("Ice Sheet: freezes at 1 fewer", Frost.needs(s, standing(s, beside(s, i))[0]) == 4.0)
 	s = bench()
 	trap(s, "Ice House")
 	aff(s, 20.0)
-	Mana.set_element(s, "Fire")
-	ok("Ice House: half stays (%.0f)" % s.aff, s.aff == 10.0)
+	give(s, "Kindling")
+	ok("Ice House: all of it stays, and 1 more (%.0f)" % s.aff, s.aff == 21.0)
 	s = bench()
 	i = put_best(s, "Archer Loft")
 	aff(s, 10.0)
 	var was: float = calc(s, i).shotDmg
 	trap(s, "Strongroom")
 	aff(s, 10.0)
-	ok("Strongroom: +30%% for 10 (%.2f)" % (calc(s, i).shotDmg / was), near(calc(s, i).shotDmg / was, 1.3))
+	ok("Strongroom: +30%% for each 10 (%.2f)" % (calc(s, i).shotDmg / was), near(calc(s, i).shotDmg / was, 1.3))
 	s = bench()
 	trap(s, "Company Store")
 	aff(s, 6.0)
@@ -583,12 +512,13 @@ func halla() -> void:
 	for k in range(1, 4): l[k].y += 2.0 + k
 	aff(s, 0.0)
 	run(s, 0.4)
-	var y: float = l[0].y
-	for k in 120:
+	var y: float = l[1].y
+	for k in 200:
+		y = l[1].y
 		Siege.step(s, 0.05)
 		if l[0].dead: break
 	ok("rank 5: +1 Affinity, Chill 2 on those behind", l[0].dead and s.aff == 1.0 and l.slice(1).any(func(e): return chill(s, e) >= 2.0))
-	ok("and they were shoved back (%.0f, %.0f)" % [y, l[1].y], l[1].y > y + 3.0)
+	ok("and they were shoved back (%.0f, %.0f)" % [y, l[1].y], l[1].y > y + 3.0 or Hurt.stacks(s, l[1], "undertow") > 0.0)
 	s = with_halla(5.0)
 	l = walking(s, 52.0, 1, { "boss": "The Drift", "skillT": 1e9 })
 	s.hero.cutAt = 999.0
@@ -609,10 +539,12 @@ func places() -> void:
 			ok("  room for %d pads" % s.padIds.size(), s.padIds.size() == Pads.MOST)
 
 
-## Auto plays a frost deck in Coldharrow. How the cards come decides a lot, so one of eight sieges has to get past the first boss.
+## Auto plays the frost cards in Coldharrow. How the cards come decides a lot, so one of eight sieges has to get past the first boss.
 func castles() -> void:
 	var deck: Array = []
 	for c in Cards.CARDS: if c.collection == "coldharrow" and not c.get("hero"): deck.append(c.name)
+	deck.append_array(["Archer Loft", "Archer Loft", "Trebuchet", "Trebuchet", "Water Cannon", "Water Cannon", "Moat", "Moat", "Stone Wall", "Watch Fire",
+		"Undertow", "Tide Lens", "Iron Sights", "Rain of Arrows"])
 	var far := [0.0]
 	for seed_ in 8:
 		if far.max() > 10.0: break
@@ -623,5 +555,5 @@ func castles() -> void:
 			Flow.begin(s)
 			s.fx.clear()
 		far.append(s.danger)
-	print("     Auto with one of each card: Danger %s" % [far.slice(1)])
-	ok("and it gets past the first boss, with a frost deck of single cards", far.max() > 10.0)
+	print("     Auto with one of each frost card: Danger %s" % [far.slice(1)])
+	ok("and it gets past the first boss, with the frost cards and a few from home", far.max() > 10.0)

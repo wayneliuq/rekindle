@@ -2,28 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://douocr1cfaom2"
-path="res://.godot/imported/fx-coldfront.webp-ef8d76f795d0a7e7f220a7a2febb0fe3.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://b572rw3wqida7"
+valid=false
 
 [deps]
 
 source_file="res://art/realm4/props/fx-coldfront.webp"
-dest_files=["res://.godot/imported/fx-coldfront.webp-ef8d76f795d0a7e7f220a7a2febb0fe3.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

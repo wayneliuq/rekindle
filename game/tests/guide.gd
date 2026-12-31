@@ -108,6 +108,9 @@ func go() -> void:
 	if await comes("danger"):
 		await tap(Vector2(600, 900))
 		ok("  done", guide.step != "danger" and Dynasty.learned(d, "danger"))
+	# leveling up is shown further on: until then no card in the siege is one that stands
+	var stands := func(c: Dictionary) -> bool: return s.slots.any(func(x): return x != null and x.card.name == c.name)
+	for at in ["hand", "deck", "discard"]: s[at] = s[at].filter(func(c): return not stands.call(c))
 	deal("Spell")
 	if await comes("cast"):
 		await follow()

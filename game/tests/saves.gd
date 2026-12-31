@@ -78,9 +78,12 @@ func go() -> void:
 		var o: Dictionary = J.parse(old)
 		if of_siege:
 			# what those builds fused has left the map
-			var names := func(row: Array) -> Array: return row.map(func(t): return t.card.name if t != null and not t.card.name.contains(SiegeSave.BY) else "")
+			var names := func(row: Array) -> Array: return row.map(func(t):
+				return Moved.now(t.card.name) if t != null and not t.card.name.contains(SiegeSave.BY) else "")
 			ok("the same castle stands", names.call(play.s.slots) == names.call(o.slots) and names.call(play.s.back) == names.call(o.back))
-		else: ok("the same dynasty", d.sieges == o.sieges and d.level >= o.level and o.meta.owned.keys().all(func(n): return d.meta.owned[n] >= o.meta.owned[n]) and Meta.deck_problems(d.meta, d.meta.deck) == null and d.meta.ranks == o.meta.ranks)
+		else: ok("the same dynasty", d.sieges == o.sieges and d.level >= o.level
+			and o.meta.owned.keys().all(func(n): return J.nn(d.meta.owned.get(Moved.now(n)), 0.0) >= o.meta.owned[n])
+			and Meta.deck_problems(d.meta, d.meta.deck) == null and o.meta.ranks.keys().all(func(n): return d.meta.ranks[Moved.now(n)] >= o.meta.ranks[n]))
 
 	for k in J.parse(dynasty):
 		await loads("dynasty without %s" % k, _without(dynasty, k), siege)

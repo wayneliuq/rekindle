@@ -84,13 +84,13 @@ func catches() -> void:
 
 
 func stokes() -> void:
-	for card in ["Fan the Flames", "Stoke the Forge", "Stoker's Choice"]:
+	for card in ["Fan the Flames"]:
 		var s := fires([50.0, 95.0])
 		burn(s, s.enemies[0])
 		run(s, 0.5)
 		s.hand = [Fx.inst(s, card)]
 		s.mana = 99.0
-		ok("%s is played" % card, CardPlay.play(s, 0, -1.0, null, { "mode": 0.0 }) if card == "Stoker's Choice" else CardPlay.play(s, 0))
+		ok("%s is played" % card, CardPlay.play(s, 0))
 		ok("%s: every fire at its hottest" % card, s.stoke > 0.0 and Fire.heat(s, s.enemies[0]) == 5.0)
 		run(s, 0.1)
 		ok("%s: and stays so" % card, Fire.heat(s, s.enemies[0]) == 5.0)

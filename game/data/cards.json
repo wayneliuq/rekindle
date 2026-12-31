@@ -1,27 +1,12 @@
 [
  {
-  "name": "Spray Tower",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Turret",
-  "cost": 3,
-  "rarity": "Common",
-  "starter": true,
-  "stats": "8 dmg × 4/s = 32 DPS",
-  "text": "Shots inflict Soak 1.",
-  "lore": "Saltmarrow's old fire pump, from back when fire was the worst thing that came to the door.",
-  "ranks": [
-   "Range 3. +25% damage.",
-   "A Splash shot with Drag 2 is triggered every 5s."
-  ]
- },
- {
   "name": "Tide Bell",
   "collection": "vaelbrine",
   "element": "Water",
   "type": "Turret",
   "cost": 3,
   "rarity": "Common",
+  "starter": true,
   "stats": "14 dmg × 1/s = 14 DPS",
   "text": "Every 4s, enemies in range get Drag 2. Turrets and Traps in range deal +25% damage to Dragged enemies.",
   "lore": "It rang the fishing fleet home for two hundred years. In 982 the fleet finally answered.",
@@ -39,11 +24,11 @@
   "rarity": "Common",
   "starter": true,
   "stats": "16 dmg × 1.5/s = 24 DPS",
-  "text": "Shots Splash and inflict Soak 1.",
+  "text": "Shots Splash and inflict Soak 1. Every 5th shot is a big wave: 70% bigger Splash and Drag 2.",
   "lore": "Pulled off a harbour tug whose crew never came back for it. Nobody has asked where they went.",
   "ranks": [
-   "+50% damage. 70% bigger Splash.",
-   "Double health."
+   "+50% damage.",
+   "Every 3rd shot is a big wave."
   ]
  },
  {
@@ -55,11 +40,11 @@
   "rarity": "Common",
   "starter": true,
   "stats": "19 dmg × 1/s = 19 DPS",
-  "text": "When played: the most expensive card in your hand costs 1 less.",
+  "text": "Every 20s, the most expensive card in your hand costs 1 less.",
   "lore": "Because of the complex mathematics needed, former professors run this tower from the inside.",
   "ranks": [
    "2.5× health. +53% damage.",
-   "When played: the 2 most expensive cards in your hand cost 1 less."
+   "The 2 most expensive cards in your hand cost 1 less."
   ]
  },
  {
@@ -70,11 +55,11 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "15 DPS + 2 per water affinity",
-  "text": "+{2} damage/second for each Affinity.",
+  "text": "+{2} damage/second for each Affinity. Keeps its highest bonus for the whole siege.",
   "lore": "Built on the hull of an Alliance supply ship that never reached Mirac. The coral got there first.",
   "ranks": [
    "3× health. +{3} damage/second for each Affinity.",
-   "When you lose or spend Affinity, this turret keeps half of its highest bonus."
+   "+2 range."
   ]
  },
  {
@@ -140,21 +125,6 @@
   ]
  },
  {
-  "name": "Ebb",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "starter": true,
-  "text": "Aim. Every enemy in range takes {90} damage and gets Drag 2. A random card in your hand that costs 2 or more costs 1 less.",
-  "lore": "The tide goes out, and for once something else goes out with it.",
-  "ranks": [
-   "+24% range.",
-   "Twice, a random card costs 1 less."
-  ]
- },
- {
   "name": "Rising Tide",
   "collection": "vaelbrine",
   "element": "Water",
@@ -162,11 +132,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Every enemy takes {60} damage and gets Soak 1. Your next card costs 1 less.",
+  "text": "Every enemy gets Soak 1. Your next card costs 1 less for every 5 enemies hit, up to 2 less.",
   "lore": "Saltmarrow paints over its old flood marks every spring. This year the painter needed a longer ladder.",
   "ranks": [
    "Soak 2.",
-   "Your next 2 cards cost 1 less."
+   "Up to 3 less."
   ]
  },
  {
@@ -200,21 +170,6 @@
   ]
  },
  {
-  "name": "Tidewash",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "starter": true,
-  "text": "+2 lives. Your turrets heal 8%, plus 2% for each Dragged enemy.",
-  "lore": "The masons mix seawater into the mortar now. Fresh water is for drinking, and there isn't much.",
-  "ranks": [
-   "Turrets heal 12%, plus 3% for each Dragged enemy.",
-   "Your hero heals to full health, and returns if knocked out."
-  ]
- },
- {
   "name": "Tide Pool",
   "collection": "vaelbrine",
   "element": "Water",
@@ -226,20 +181,6 @@
   "ranks": [
    "Draw 3.",
    "Costs 1."
-  ]
- },
- {
-  "name": "Wellspring",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Add a copy of the most expensive Water card in your hand to your deck. The copy lasts this siege. One use per siege.",
-  "lore": "The holds share their springs by beacon code. Nobody shares the good ones.",
-  "ranks": [
-   "Adds 2 copies.",
-   "No longer limited to one use."
   ]
  },
  {
@@ -279,11 +220,11 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Hits inflict Soak 1.",
+  "text": "Hits inflict Soak 1. A hit on a Soaked enemy also hits the closest other Soaked enemy for half damage.",
   "lore": "Ground from bottle glass by a lens-maker who went blind doing it. He says he sees fine now.",
   "ranks": [
    "Soak 2.",
-   "+10% damage to Soaked enemies."
+   "For full damage."
   ]
  },
  {
@@ -293,39 +234,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Pierce 3. Turns Splash into a line. The first enemy hit is pulled back 15% of the path.",
+  "text": "Pierce 5. Turns Splash into a line. The first enemy hit is pulled back 15% of the path.",
   "lore": "Whalers' gear from before the Long Siege, when the worst thing in the water was a whale.",
   "ranks": [
-   "Pierce 5.",
+   "Pierce 8.",
    "The first 2 enemies hit are pulled back 15% of the path."
-  ]
- },
- {
-  "name": "Siphon Valve",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "Attacks 10% faster. When played: a random card in your hand that costs 2 or more costs 1 less. Fits turrets and Burst Traps.",
-  "lore": "Salvaged from a mill that ran on kindled hands until the First Demand. The new crew has to be paid.",
-  "ranks": [
-   "Attacks 20% faster.",
-   "Twice, a random card costs 1 less."
-  ]
- },
- {
-  "name": "Undercurrent",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Equip",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "+30% damage to Dragged enemies, for this turret or Trap and all others in range.",
-  "lore": "The drainage guild laid pipes under every road in Vaelbrine. Its ledgers call them sewers, for tax reasons.",
-  "ranks": [
-   "+45% damage.",
-   "Your hero also deals +45% damage to Dragged enemies."
   ]
  },
  {
@@ -336,11 +249,11 @@
   "cost": 3,
   "rarity": "Common",
   "starter": true,
-  "text": "Activates in 40s. Zone: enemies in range get Drag 3 and Soak 3, and take {21} damage/second. Swift enemies get double Drag.",
+  "text": "Zone: enemies in range get Drag 3 and Soak 3, and take {21} damage/second. Swift enemies get double Drag.",
   "lore": "Saltmarrow's children used to swim in it. Nobody swims in it now.",
   "ranks": [
    "+30% range.",
-   "Every 20s, the first enemy in range is pulled back 15% of the path. Activates 20s sooner."
+   "Every 20s, the first enemy in range is pulled back 15% of the path."
   ]
  },
  {
@@ -351,7 +264,7 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {625} damage and is pulled back 15% of the path. With 6 or more enemies in range, deals double damage. When the Trap activates: your next turret costs 1 less.",
+  "text": "Burst: every 4s, every enemy in range takes {625} damage and is pulled back 15% of the path. With 6 or more enemies in range, deals double damage. When played: your next turret costs 1 less.",
   "lore": "Built to save the low town from storms. In 983 the low town was given up to save the gate.",
   "ranks": [
    "+50% damage.",
@@ -396,42 +309,11 @@
   "rarity": "Common",
   "starter": true,
   "stats": "11 dmg × 4/s = 44 DPS",
-  "text": "Fires 4 arrows/second.",
+  "text": "Fires 4 arrows/second. Fires 25% faster for each other Archer Loft on the map.",
   "lore": "The militia drills on the cliffs every dawn. Attendance has never been better.",
   "ranks": [
    "Range 5. +18% damage.",
-   "Every 3s, a shot hits 3 enemies."
-  ]
- },
- {
-  "name": "Ballista",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Turret",
-  "cost": 3,
-  "rarity": "Common",
-  "starter": true,
-  "stats": "24 dmg × 1/s = 24 DPS",
-  "text": "Shots Pierce 3.",
-  "lore": "The masons swear they built it for whales. The whales stopped coming in 982, and so did the questions.",
-  "ranks": [
-   "+79% damage.",
-   "Pierce ignores Armoured enemies."
-  ]
- },
- {
-  "name": "Catapult",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Turret",
-  "cost": 3,
-  "rarity": "Uncommon",
-  "stats": "36 dmg × 0.75/s = 27 DPS",
-  "text": "Shots Splash.",
-  "lore": "Throws whatever the masons leave lying around, which since 983 includes most of the old town.",
-  "ranks": [
-   "Double health. +25% damage.",
-   "Shots inflict Stun 0.5s."
+   "40% faster for each other Archer Loft."
   ]
  },
  {
@@ -441,8 +323,9 @@
   "type": "Turret",
   "cost": 4,
   "rarity": "Uncommon",
+  "starter": true,
   "stats": "80 dmg × 0.5/s = 40 DPS",
-  "text": "Shots have a 70% bigger Splash.",
+  "text": "Shots have a 70% bigger Splash. Every 20s, one shot deals 5× damage and inflicts Stun 1s.",
   "lore": "Built for the Alliance's march on Mirac and left behind as too slow. It has had three years to catch up.",
   "ranks": [
    "Range 8. +25% damage.",
@@ -471,11 +354,12 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "+3 lives. Your turrets heal 15%.",
+  "starter": true,
+  "text": "+3 lives. Your turrets heal 15%. Lives past your full number become Shield.",
   "lore": "Mortar, stone and a lot of shouting. The shouting is the only part not rationed.",
   "ranks": [
    "+5 lives. Turrets heal 25%.",
-   "Lives past your full number become Shield."
+   "Your hero comes back at full health."
   ]
  },
  {
@@ -485,11 +369,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Draw 2, then discard the cheapest card in your hand.",
+  "text": "Draw 2.",
   "lore": "Most of it is useful. The rest is about gulls, and lately the gulls are worth hearing about.",
   "ranks": [
-   "Draw 3, then discard the cheapest card in your hand.",
-   "Draw 3. No discard."
+   "Draw 3.",
+   "The first card you draw costs 1 less."
   ]
  },
  {
@@ -499,11 +383,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Add a copy of the most expensive card in your hand to your deck. The copy lasts this siege. One use per siege.",
+  "text": "Put 2 copies of the most expensive card in your hand on top of your deck. The copies cost 1 less this siege.",
   "lore": "He kept the Alliance's books in the war, and a second set for himself. Both have come in useful.",
   "ranks": [
-   "Adds 2 copies.",
-   "The copies cost 1 less in this siege."
+   "3 copies.",
+   "Costs 1."
   ]
  },
  {
@@ -513,11 +397,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "All turrets fire 50% faster for 30s.",
+  "text": "All turrets fire twice as fast for 15s.",
   "lore": "Blown at Hollin Ford, they say. The man who sold it swore it never sounded right afterwards.",
   "ranks": [
-   "Lasts 45s.",
-   "All turrets fire 75% faster."
+   "Lasts 20s.",
+   "2.5× as fast."
   ]
  },
  {
@@ -528,25 +412,11 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "Every 4th hit deals double damage. A turret also aims at Swift enemies first. Fits turrets and Burst Traps.",
+  "text": "Every 5th hit deals 5× damage. Fits turrets and Burst Traps.",
   "lore": "A notch, a bead and a steady hand. The steady hand is the hardest part to find.",
   "ranks": [
-   "Every 3rd hit deals double damage.",
-   "Those hits deal triple damage."
-  ]
- },
- {
-  "name": "Reinforced Mount",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Equip",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Attacks 20% faster. Quakes can't knock out this turret. Fits turrets and Burst Traps.",
-  "lore": "Bolted down by a gunner who lost his first tower to a shrug from something very large.",
-  "ranks": [
-   "Attacks 30% faster.",
-   "When you replace this turret, its equips move to the new turret."
+   "Every 4th hit.",
+   "Those hits deal 6× damage."
   ]
  },
  {
@@ -557,11 +427,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. +5 lives while the Trap is active.",
+  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. Every 20s you get a Shield of 1 life. What is left adds up, to 10 lives at most.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
-   "+7 lives.",
-   "+1 life every 20s. Turrets heal 1%/second. Activates 20s sooner."
+   "A Shield of 2 lives.",
+   "+1 life every 20s. Your turrets heal 1%/second."
   ]
  },
  {
@@ -571,11 +441,11 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,375} damage. Armoured enemies take double.",
+  "text": "Burst: every 4s, every enemy in range takes {1,375} damage. Each kill adds 1% damage. No limit.",
   "lore": "Covered with sailcloth from the fleet that came home. Nobody wanted those sails back up.",
   "ranks": [
    "+50% damage.",
-   "Bosses take double damage."
+   "Each kill adds 2% damage."
   ]
  },
  {
@@ -586,7 +456,7 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Turrets and Traps in range deal +200% damage. Enemies in range lose Swift.",
+  "text": "Turrets and Traps in range deal +200% damage. Enemies in range lose Swift and can't Burrow.",
   "lore": "One link in the beacon chain, the only road left between holds. If it goes dark, the next hold assumes the worst.",
   "ranks": [
    "Turrets and Traps in range deal +300% damage.",
@@ -600,11 +470,11 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Every 5s, your next card costs 1 less. Doesn't stack.",
+  "text": "Every 15s, your next card costs 1 less. For each extra level, one more discount can wait.",
   "lore": "Dug by Pleomane's apprentices in the trade years to drive kindled pumps. It still hums when you stand on the lid.",
   "ranks": [
-   "Every 4s.",
-   "Every 3s."
+   "Every 12s.",
+   "Every 10s."
   ]
  },
  {
@@ -622,59 +492,17 @@
   ]
  },
  {
-  "name": "Reef Spikes",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {875} damage and gets Soak 2. Armoured enemies take double damage.",
-  "lore": "Coral grown sharp around old hulls. The hulls still have their names painted on.",
-  "ranks": [
-   "+50% damage and Soak 3.",
-   "Soak 5 and Drag 3."
-  ]
- },
- {
-  "name": "Mantlet",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Monument",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Turrets in range take 50% less damage, or 75% less from ranged enemies.",
-  "lore": "Wet hides on a wheeled frame. Saltmarrow's tanners are the only guild that has never been busier.",
-  "ranks": [
-   "65% less damage, or 80% less from ranged enemies.",
-   "Range 5."
-  ]
- },
- {
   "name": "Harpoon Pit",
   "collection": "vaelbrine",
   "element": "Neutral",
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Activates in 40s. Burst: every 4s, the enemy in range with the most health takes {3,250} damage. Elites and bosses take double.",
+  "text": "Burst: every 4s, the enemy in range with the most health takes {3,250} damage. Elites and bosses take double.",
   "lore": "Dug for the larger things that came ashore after 982. The first one cost the whole whaling crew.",
   "ranks": [
    "+50% damage.",
-   "Bosses take 4× damage. Activates 20s sooner."
-  ]
- },
- {
-  "name": "Sinking Sand",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Activates in 20s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. With 6 or more enemies in range, they get double Drag.",
-  "lore": "Saltmarrow's children were warned about the soft patch for generations. The Kindled were not.",
-  "ranks": [
-   "+50% damage.",
-   "+50% damage and Drag 5."
+   "Bosses take 4× damage."
   ]
  },
  {
@@ -685,11 +513,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "5 dmg × 3/s = 15 DPS",
-  "text": "Shots inflict Burn 1.",
+  "text": "Shots inflict Burn 1. When a Burning enemy dies in range, its Burn spreads to 2 enemies around.",
   "lore": "Every gate in Vulkrave keeps a brazier lit in case the forest grows back. It won't. Something else might.",
   "ranks": [
    "+56% damage.",
-   "Shots inflict Burn 2."
+   "Spreads to 4 enemies."
   ]
  },
  {
@@ -700,7 +528,7 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "40 dmg × 0.8/s = 32 DPS",
-  "text": "Shots Splash and inflict Burn 1.",
+  "text": "Shots Splash and inflict Burn 1. An enemy killed by a shot explodes and deals the shot's damage to the enemies around.",
   "lore": "Lobs the forge's slag over the walls. The smiths say it is the first time slag has paid its way.",
   "ranks": [
    "+50% damage. 70% bigger Splash.",
@@ -730,26 +558,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "10 dmg × 1/s = 10 DPS",
-  "text": "When played: +3 ◆.",
+  "text": "When played: +2 ◆.",
   "lore": "The smith who works these was a court harpist before 981. He still keeps perfect time.",
   "ranks": [
-   "When played: +4 ◆.",
+   "When played: +3 ◆.",
    "Costs 2."
-  ]
- },
- {
-  "name": "Scorchbolt",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Turret",
-  "cost": 3,
-  "rarity": "Uncommon",
-  "stats": "45 dmg × 0.7/s = 32 DPS",
-  "text": "Shots Pierce 3 and inflict Burn 1.",
-  "lore": "Heated in the same forges that made Vulkrave's pikes for the Alliance. Fewer pikes came back than went.",
-  "ranks": [
-   "+50% damage. Pierce 5.",
-   "Shots inflict Burn 2."
   ]
  },
  {
@@ -807,26 +620,11 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "12 dmg × 2/s × 3 targets = 72 max",
-  "text": "Each shot hits 3 enemies.",
+  "text": "Each shot hits 3 enemies, and 1 more for each equip on this turret.",
   "lore": "Three crossbows on one swivel, designed by an Alliance engineer with three sons in the pike line. One came home to crew it.",
   "ranks": [
    "Each shot hits 4 enemies.",
    "Range 5."
-  ]
- },
- {
-  "name": "Siege Mortar",
-  "collection": "vulkrave",
-  "element": "Neutral",
-  "type": "Turret",
-  "cost": 5,
-  "rarity": "Common",
-  "stats": "100 dmg × 0.5/s = 50 DPS",
-  "text": "Shots have a 70% bigger Splash.",
-  "lore": "Built to crack the walls of Mirac. Now it is aimed the other way.",
-  "ranks": [
-   "+50% damage.",
-   "Range 8."
   ]
  },
  {
@@ -836,11 +634,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Hits inflict Burn 1.",
+  "text": "Hits inflict Burn 1. +10% damage for each Burn stack on the enemy. No limit.",
   "lore": "Copper is rationed now, so every coil used to be somebody's kettle.",
   "ranks": [
    "Burn 2.",
-   "+10% damage for each Burn stack on the enemy, up to +50%."
+   "+15% damage for each Burn stack."
   ]
  },
  {
@@ -850,39 +648,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+15% damage. Gains Heat, but never Overheats.",
+  "text": "Gains Heat, but never Overheats. At full Heat, attacks 3× as fast.",
   "lore": "Black glass from the burned forests. It never cools completely, and the glassblowers prefer not to discuss why.",
   "ranks": [
-   "+25% damage.",
+   "+20% damage.",
    "Starts at full Heat. A turret does so every 20s."
-  ]
- },
- {
-  "name": "Fused Glass",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Equip",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Pierce 2. Turns Splash into a line. Hits inflict Burn 1.",
-  "lore": "Melted sand from the firebreak of 981, where the forests burned hot enough to glaze the ground.",
-  "ranks": [
-   "Pierce 4.",
-   "Burn 2."
-  ]
- },
- {
-  "name": "Bellows Pipe",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Equip",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Gains Heat, which builds twice as fast but doesn't Overheat any sooner. Fits turrets and Burst Traps.",
-  "lore": "The smiths' guild voted it in by a show of hands in 982. It was the last vote they ever held.",
-  "ranks": [
-   "Heat builds three times as fast.",
-   "At full Heat, attacks 3× as fast."
   ]
  },
  {
@@ -906,11 +676,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at an enemy: {150} damage and Burn 2.",
+  "text": "Aim at an enemy: {150} damage and Burn 2. If the enemy dies, the bolt jumps to the next one.",
   "lore": "Aimed at whoever looks the most trouble. In Vulkrave, that has never been hard to judge.",
   "ranks": [
    "+67% damage.",
-   "Also hits the enemy with the most health."
+   "Costs 0."
   ]
  },
  {
@@ -920,25 +690,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Stoke 3× your next card.",
+  "text": "Stoke 3× your next card. Draw 1.",
   "lore": "A little more air and the fire does something drastic. Vulkrave learned this the hard way in 981.",
   "ranks": [
-   "Also Draw 1.",
-   "Costs 0."
-  ]
- },
- {
-  "name": "Flame Wave",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Spell",
-  "cost": 3,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {130} damage and gets Burn 1. If this is your third card in 10s: Draw 1.",
-  "lore": "A rolling wall of fire down the road. The road was cleared of trees first, and then of everything else.",
-  "ranks": [
-   "+54% damage.",
-   "Hits every enemy."
+   "Costs 0.",
+   "Stoke 3× your next 2 cards."
   ]
  },
  {
@@ -948,25 +704,11 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Common",
-  "text": "+2 ◆, up to 10 past your maximum. One use per siege.",
+  "text": "+2 ◆, up to 10 past your maximum. Once every 20s.",
   "lore": "Dry sticks and a spark. The holds no longer say the word aloud, but nobody has found another.",
   "ranks": [
    "+3 ◆.",
-   "No longer limited to one use."
-  ]
- },
- {
-  "name": "Heatwave",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Every enemy gets Burn 2.",
-  "lore": "The road shimmers and smells of hot iron. The Kindled don't sweat. Perhaps they should.",
-  "ranks": [
-   "Burn 3.",
-   "When these enemies die, their Burn spreads to 4 enemies around."
+   "+4 ◆."
   ]
  },
  {
@@ -990,25 +732,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Enemies that are Burning take {90} damage. Then every enemy gets Burn 2.",
+  "text": "Every enemy takes {40} damage for each of its Burn stacks. Then every enemy gets Burn 2.",
   "lore": "The sun temples once held a festival on the hottest day of the year. Now every day is the festival.",
   "ranks": [
-   "Burn 3. +56% damage.",
-   "Enemies that arrive in the next 15s also get Burn 3."
-  ]
- },
- {
-  "name": "Fuel the Pyre",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Spell",
-  "cost": 0,
-  "rarity": "Uncommon",
-  "text": "The next Fire card you discard for ◆ gives 1 extra ◆.",
-  "lore": "Nothing in the forge is wasted. Since 981 that has included old doors, old chairs and old grudges.",
-  "ranks": [
-   "Gives 2 extra ◆.",
-   "Works on your next 2 Fire cards."
+   "+50% damage.",
+   "Enemies that arrive in the next 15s also get Burn 2."
   ]
  },
  {
@@ -1023,20 +751,6 @@
   "ranks": [
    "Burn 2.",
    "Hits every enemy."
-  ]
- },
- {
-  "name": "Stoke the Forge",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Stoke 3× your next card. Draw 1, and Stoke 1.5× the card you draw.",
-  "lore": "Vulkrave's forges made pikes for the Alliance day and night for three years. Nobody has let them go cold since.",
-  "ranks": [
-   "Draw 2, and Stoke 1.5× both cards.",
-   "Costs 1."
   ]
  },
  {
@@ -1061,25 +775,11 @@
   "type": "Spell",
   "cost": 4,
   "rarity": "Rare",
-  "text": "+6 lives. Your turrets heal 30%. Enemies on the last quarter of the path take {200} damage and get Burn 2.",
+  "text": "+6 lives. Your turrets heal 30%. Enemies on the last quarter of the path take {200} damage and get Burn 2. Once per siege, when you lose your last life, this card is cast from your hand, deck or discard pile.",
   "lore": "The sun priests' rite for a king's return, sung for the last time over the old king's empty tomb.",
   "ranks": [
    "+9 lives. Turrets heal 45%. +50% damage.",
-   "Once per siege, when you lose your last life, this card is cast from your deck or discard pile."
-  ]
- },
- {
-  "name": "Glass Volley",
-  "collection": "vulkrave",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {30} damage. Shardlings hit die at once.",
-  "lore": "Shards of the ridge itself, hurled down the road. Three years ago the ridge was a forest.",
-  "ranks": [
-   "+50% damage.",
-   "Hits every enemy."
+   "Costs 2."
   ]
  },
  {
@@ -1089,7 +789,7 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Move an equip from your weakest turret to your strongest turret. Draw 1.",
+  "text": "Choose a turret. All equips of your other turrets move there. Draw 1.",
   "lore": "Left at Vulkrave's gate in 982 with no tinker beside it. The tools were still warm.",
   "ranks": [
    "Draw 2.",
@@ -1103,11 +803,11 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Zone: enemies in range get Burn 3. Swift enemies get double Burn.",
+  "text": "Zone: enemies in range get Burn 3. Swift enemies get double Burn.",
   "lore": "A ditch of lamp oil set alight. The holds have chosen the dark.",
   "ranks": [
    "Burn 4.",
-   "Burn 5. Activates 20s sooner."
+   "Burn 5."
   ]
  },
  {
@@ -1117,25 +817,11 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range gets Burn 7. With 6 or more enemies in range, they get double.",
+  "text": "Burst: every 4s, every enemy in range gets Burn 3. Then all Burn on them doubles.",
   "lore": "The potters sign the bottom of every pot, so you know whom to thank.",
   "ranks": [
-   "Burn 11.",
+   "Burn 5.",
    "When these enemies die, their Burn spreads to 4 enemies around."
-  ]
- },
- {
-  "name": "Signal Pyre",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Monument",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Every 20s, Stoke 1.5× your next card.",
-  "lore": "One fire in the chain from Vulkrave to the coast. It sends only one message: still here.",
-  "ranks": [
-   "Every 15s.",
-   "Every 10s."
   ]
  },
  {
@@ -1145,7 +831,7 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "+1 to your maximum ◆.",
+  "text": "+1 to your maximum ◆ for each level. Your crystals fill 20% faster, and 5% more for each extra level.",
   "lore": "Coals banked by the forge guild before the firebreak. Every hold has a secret like it, and a guard on it.",
   "ranks": [
    "Costs 2.",
@@ -1160,67 +846,11 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "When played and every 20s: Stoke 3× your next card. Stoke doesn’t make cards cost more.",
+  "text": "When played and every 20s: Stoke 3× your next card (+0.25× for each extra level). Stoke doesn’t make cards cost more.",
   "lore": "Solmara's high altar, dragged out of the burning temple by twelve priests. Three made it out. They say it was worth it.",
   "ranks": [
    "Costs 4.",
    "Stoke 3.5× instead of 3×."
-  ]
- },
- {
-  "name": "Ember Hearth",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Monument",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Every 20s, +1 ◆, up to 5 past your maximum.",
-  "lore": "It has not gone out since the trade years, when it warmed a kindled household that never needed warming.",
-  "ranks": [
-   "Every 15s.",
-   "+2 ◆."
-  ]
- },
- {
-  "name": "Quarry Wall",
-  "collection": "vulkrave",
-  "element": "Neutral",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. Every 20s, you get a Shield of 2 lives.",
-  "lore": "Cut from the temple quarries. The masons left the carvings on, facing in.",
-  "ranks": [
-   "Shield of 3 lives.",
-   "What is left of the Shield is added to the next one, up to 3 lives. Activates 20s sooner."
-  ]
- },
- {
-  "name": "Slag Pit",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {875} damage and gets Burn 3. Armoured enemies take double damage.",
-  "lore": "Molten waste, crusted over just enough to stand on. Once.",
-  "ranks": [
-   "+50% damage and Burn 5.",
-   "Double damage and Burn 6."
-  ]
- },
- {
-  "name": "Kiln Pit",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Trap",
-  "cost": 3,
-  "rarity": "Uncommon",
-  "text": "Activates in 40s. Burst: every 4s, the enemy in range with the most health takes {3,250} damage and gets Burn 4. Elites and bosses take double damage.",
-  "lore": "The potters melted down their own kilns to build this one, and kept the recipe.",
-  "ranks": [
-   "+50% damage and Burn 6.",
-   "Double damage and Burn 8. Activates 20s sooner."
   ]
  },
  {
@@ -1231,26 +861,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "7 dmg × 4/s = 28 DPS",
-  "text": "Grows. Shots inflict Thorns 1.",
+  "text": "Grows. Shots inflict Thorns 1. Each shot hits 1 more enemy for every 5 Growth.",
   "lore": "Every hedge in Thornmarch has a post in it now. The posts were the farmers’ idea; the thorns grew on their own.",
   "ranks": [
-   "+17% damage.",
+   "For every 4 Growth.",
    "Shots inflict Thorns 2."
-  ]
- },
- {
-  "name": "Thornback",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Turret",
-  "cost": 3,
-  "rarity": "Common",
-  "stats": "16 dmg × 1/s = 16 DPS",
-  "text": "Grows. 3× health. Enemies attack this turret first. Enemies that attack this turret get Thorns 2.",
-  "lore": "A hedge you can wheel into place, if you have six oxen and no fear.",
-  "ranks": [
-   "4× health.",
-   "When this turret is destroyed, a thorn patch covers its pad for 60s."
   ]
  },
  {
@@ -1266,21 +881,6 @@
   "ranks": [
    "Range 6.",
    "Enemies hit leave a thorn patch when they die."
-  ]
- },
- {
-  "name": "Bramble Seed",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Turret",
-  "cost": 2,
-  "rarity": "Common",
-  "stats": "Sow 2",
-  "text": "In 40s: becomes a Bramble Post. Enemies ignore Seeds.",
-  "lore": "Thornmarch children are paid a penny a seed. It is the only paid work left.",
-  "ranks": [
-   "In 20s.",
-   "The Bramble Post starts with 2 Growth."
   ]
  },
  {
@@ -1314,21 +914,6 @@
   ]
  },
  {
-  "name": "Harrow Engine",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Turret",
-  "cost": 4,
-  "rarity": "Uncommon",
-  "stats": "40 DPS, Pierce 4",
-  "text": "Grows, also in your hand. Shots Pierce 3 and inflict Drag 1 and Thorns 1.",
-  "lore": "A steam plough turned on its side. It still drags a furrow through whatever it hits.",
-  "ranks": [
-   "Pierce 5.",
-   "Burrowing enemies in range come up."
-  ]
- },
- {
   "name": "Scythe Wheel",
   "collection": "thornmarch",
   "element": "Earth",
@@ -1351,10 +936,10 @@
   "cost": 4,
   "rarity": "Rare",
   "stats": "20 dmg × 1/s = 20 DPS",
-  "text": "4× health. Enemies attack this turret first. Enemies that attack this turret get Thorns 3. Only Grows while attacked: once every 10s.",
+  "text": "4× health. Up to 5 enemies at a time stop to attack this turret, and get Thorns 3. Only Grows while attacked: once every 5s.",
   "lore": "The Hayward laid this hedge in his first year. He kindled it in his last, so it would outlive him. It did.",
   "ranks": [
-   "Once every 7s.",
+   "Once every 4s.",
    "Every 20s, this turret heals 2% of its health for each Growth."
   ]
  },
@@ -1375,45 +960,17 @@
   ]
  },
  {
-  "name": "Bark Plating",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Grows. A turret gets +50% health. A Trap deals +25% damage. Grows twice as fast above half health.",
-  "lore": "Oak bark, three fingers thick, nailed on wet so it shrinks tight.",
-  "ranks": [
-   "+80% health, or +40% damage for a Trap.",
-   "Enemies that attack this turret get Thorns 1."
-  ]
- },
- {
   "name": "Thorn Shot",
   "collection": "thornmarch",
   "element": "Earth",
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Hits inflict Thorns 1.",
+  "text": "Hits inflict Thorns 1. Enemies hit leave a thorn patch when they die.",
   "lore": "Blackthorn tips, soaked in something the herbwife won’t name.",
   "ranks": [
    "Thorns 2.",
-   "+15% damage to Thorned enemies."
-  ]
- },
- {
-  "name": "Root Anchor",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Equip",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Grows, and gets 1 Growth at once. Boss skills can't move this turret or remove its growth.",
-  "lore": "The roots go down further than the turret is tall. Nobody has dug far enough to find the end.",
-  "ranks": [
-   "Gets 2 Growth at once.",
-   "Costs 1."
+   "+25% damage to Thorned enemies."
   ]
  },
  {
@@ -1423,25 +980,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Grows. When its turret is destroyed or its Trap runs out, the growth and the Graft move to the closest turret or Trap.",
+  "text": "Grows. When its turret is destroyed, the growth and all its equips move to the closest turret.",
   "lore": "The orchard men grafted everything in the trade years: apples to pears, kindled to living. Only the trees took.",
   "ranks": [
-   "The other equips move too.",
+   "The new turret also gets 3 Growth.",
    "Costs 1."
-  ]
- },
- {
-  "name": "Thornburst",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Grows in your hand. Aim. Every enemy in range takes {60} damage and gets Thorns 2.",
-  "lore": "A sack of thorns and a lit fuse: the old way to clear a hedge, the new way to clear a lane.",
-  "ranks": [
-   "+50% damage.",
-   "+29% range."
   ]
  },
  {
@@ -1451,11 +994,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {40} damage and leaves a thorn patch on death.",
+  "text": "Aim, also at an empty road: thorn patches cover the range for 40s.",
   "lore": "Thornmarch sows its fields with the dead now. The harvest is very good.",
   "ranks": [
-   "+50% damage.",
-   "Also inflicts Thorns 1."
+   "For 60s.",
+   "Enemies in range also get Thorns 2."
   ]
  },
  {
@@ -1465,11 +1008,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Grows in your hand. Aim. Every enemy in range takes {50} damage, plus {60} for each Thorns stack.",
+  "text": "Grows in your hand. Aim. Every enemy in range gets Thorns 2, then takes {60} damage for each Thorns stack.",
   "lore": "Hedge-laying is cutting a stem almost through and bending it down. It works on more than hazel.",
   "ranks": [
-   "+42% damage for each Thorns stack.",
-   "Also inflicts Drag 2."
+   "+42% damage.",
+   "Thorns 4."
   ]
  },
  {
@@ -1484,34 +1027,6 @@
   "ranks": [
    "+33% damage.",
    "Burrowing enemies come up."
-  ]
- },
- {
-  "name": "Mend the Hedge",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "All your turrets heal 20%, gain Grows and get 1 Growth.",
-  "lore": "Every hold keeps a hedger. It is the one job nobody argues with.",
-  "ranks": [
-   "Heal 30%.",
-   "Turrets heal 35%. +1 life."
-  ]
- },
- {
-  "name": "Mire Pit",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Aim. Every enemy in range gets Soak 1 and Thorns 1. Reaction: these enemies stop for 2s.",
-  "lore": "Flood a thorn field and you get a mire. Thornmarch learned that by accident and kept doing it on purpose.",
-  "ranks": [
-   "+26% range.",
-   "Soak 2 and Thorns 2."
   ]
  },
  {
@@ -1535,10 +1050,10 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Grows in your hand. All your turrets and Traps gain Grows and get 2 Growth.",
+  "text": "Grows in your hand. All your turrets and Traps gain Grows and get 3 Growth.",
   "lore": "A tonic the herbwives brewed for slow crops. One spoonful too many and the barn grows a hedge.",
   "ranks": [
-   "3 Growth.",
+   "4 Growth.",
    "Costs 2."
   ]
  },
@@ -1549,7 +1064,7 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Uncommon",
-  "text": "Every card in your hand now Grows there, and gets 1 Growth at once. One use per siege.",
+  "text": "Every card in your hand now Grows there, and gets 1 Growth at once. Once every 20s.",
   "lore": "The oldest farming advice there is. Still the hardest.",
   "ranks": [
    "Every card gets 2 Growth.",
@@ -1577,10 +1092,10 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Discard your hand. After 10s, draw that many cards plus 2. Each one already has 2 Growth.",
+  "text": "Discard your hand and draw as many cards. Each one Grows in your hand and already has 2 Growth.",
   "lore": "One year in seven the field rests. The year after, it feeds the whole march.",
   "ranks": [
-   "Plus 3 cards.",
+   "Draw 1 more card.",
    "Costs 1."
   ]
  },
@@ -1591,11 +1106,11 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Grows. Rubble: climbing enemies get Drag 2 and Thorns 2, and take {150} damage/second.",
+  "text": "Grows. Rubble: climbing enemies get Drag 2 and Thorns 2, and take {150} damage/second.",
   "lore": "Laid across the holloway at dusk, chest-high by dawn.",
   "ranks": [
    "+50% damage.",
-   "Climbing enemies leave a thorn patch when they die. Activates 20s sooner."
+   "Climbing enemies leave a thorn patch when they die."
   ]
  },
  {
@@ -1605,7 +1120,7 @@
   "type": "Trap",
   "cost": 1,
   "rarity": "Common",
-  "text": "Activates in 20s. Grows. Burst: every 4s, every enemy in range takes {750} damage and gets Thorns 2. Burrowing enemies come up and take double damage.",
+  "text": "Grows. Burst: every 4s, every enemy in range takes {750} damage and gets Thorns 2. Burrowing enemies come up and take triple damage.",
   "lore": "Dug where the ploughmen surface. They always surface in the same places.",
   "ranks": [
    "+50% damage and Thorns 3.",
@@ -1619,11 +1134,11 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Common",
-  "text": "Activates in 40s. Grows. Zone: enemies in range get Drag 2 and Thorns 1, and take {35} damage/second. Enemies that die in range leave a thorn patch.",
+  "text": "Grows. Zone: enemies in range get Drag 2 and Thorns 1, and take {35} damage/second. Enemies that die in range leave a thorn patch.",
   "lore": "Banks of bramble were boundaries once. Now they are the only thing anybody respects.",
   "ranks": [
    "+30% range. +30% damage and Drag 3.",
-   "+60% damage and Thorns 2. Activates 20s sooner."
+   "+60% damage and Thorns 2."
   ]
  },
  {
@@ -1633,25 +1148,11 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Common",
-  "text": "Every 20s, +1 Affinity for each of your turrets and Traps that Grows (+50% for each extra level).",
+  "text": "Every 30s, +1 Affinity for each of your turrets and Traps that Grows (+50% for each extra level).",
   "lore": "The church took a tenth of every harvest. The barn still takes it, from whoever is left.",
   "ranks": [
    "+2 Affinity for each.",
    "+3 Affinity for each."
-  ]
- },
- {
-  "name": "Furrow Mine",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Activates in 20s. Grows. Burst: every 4s, every enemy in range takes {1,125} damage. Armoured enemies take double damage. Burrowing enemies come up and take 3× damage.",
-  "lore": "A steam boiler buried under the furrow, valve rusted open. The ploughmen dig right into it.",
-  "ranks": [
-   "+50% damage.",
-   "Also inflicts Thorns 3."
   ]
  },
  {
@@ -1661,7 +1162,7 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Rare",
-  "text": "When built, and each time one of your turrets is destroyed: plants a Seed on an empty pad. In 40s, the Seed becomes the last turret you lost, at this Monument's level.",
+  "text": "When played, and each time one of your turrets is destroyed: plants a Seed on an empty pad. In 40s, the Seed becomes the last turret you lost, at this Monument's level.",
   "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
   "ranks": [
    "The Seed takes 20s.",
@@ -1676,10 +1177,10 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "12 dmg × 2/s = 24 DPS",
-  "text": "Every 60s: Draw 1.",
+  "text": "Every 30s: Draw 1.",
   "lore": "Built to grind grain, refitted to grind everything else. The sails still turn when there is no wind.",
   "ranks": [
-   "Every 40s.",
+   "Every 20s.",
    "+50% damage."
   ]
  },
@@ -1690,53 +1191,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Attacks 10% faster. Grows, and every 60s gets 1 extra Growth. Fits turrets and Burst Traps.",
+  "text": "Attacks 10% faster, and 3% more for every 20s on this turret or Trap. No limit. Fits turrets and Burst Traps.",
   "lore": "Clockwork from the trade years, wound by a kindled hand that never tires.",
   "ranks": [
-   "Attacks 20% faster.",
+   "5% more for every 20s.",
    "Costs 1."
-  ]
- },
- {
-  "name": "Flare Rocket",
-  "collection": "thornmarch",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {70} damage. Burrowing enemies in range come up first. +25% damage for each other card you played in the last 10s.",
-  "lore": "Alliance signal rockets, still crated. Nobody is left to signal.",
-  "ranks": [
-   "+43% damage.",
-   "+29% range."
-  ]
- },
- {
-  "name": "Farmer's Almanac",
-  "collection": "thornmarch",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "Draw 2. One use per siege.",
-  "lore": "The almanac for 981 predicted a mild spring. It was right.",
-  "ranks": [
-   "The first card you draw now Grows in your hand, and gets 1 Growth at once.",
-   "Costs 0."
-  ]
- },
- {
-  "name": "Lookout Post",
-  "collection": "thornmarch",
-  "element": "Neutral",
-  "type": "Monument",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Burrowing enemies in range come up. Turrets in range deal +15% damage.",
-  "lore": "Somebody has to watch the ground. The ground has started watching back.",
-  "ranks": [
-   "+25% damage.",
-   "Range 6."
   ]
  },
  {
@@ -1772,31 +1231,17 @@
   ]
  },
  {
-  "name": "Squall",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Lasts 60s. Enemies walk in with Soak 1.",
-  "lore": "The lookouts used to curse this weather. Now they write down when it comes.",
-  "ranks": [
-   "Soak 2.",
-   "Enemies also walk in with Drag 1."
-  ]
- },
- {
   "name": "Backwash",
   "collection": "vaelbrine",
   "element": "Water",
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {120} damage and is pulled back 15% of the path. Take the last other Water spell you cast from your discard pile, once every 20s.",
+  "text": "Take the last 2 other Water spells you cast from your discard pile. They cost 1 less.",
   "lore": "What the sea takes out, it brings back, though not always to the same people.",
   "ranks": [
-   "+33% damage.",
-   "The card you take costs 1 less."
+   "They cost 2 less.",
+   "Take 3 spells."
   ]
  },
  {
@@ -1806,7 +1251,8 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Look at the top 3 cards of your deck. The most expensive one goes to your hand and costs 1 less. The rest go to the bottom of your deck.",
+  "starter": true,
+  "text": "Look at the top 3 cards of your deck and choose one. That card costs 1 less. The rest go to the bottom of your deck.",
   "lore": "She still dives. There are no buyers left, but the pearls are easier to find than bread.",
   "ranks": [
    "Look at the top 5 cards.",
@@ -1821,11 +1267,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "For 20s, enemies walk in with Soak 2 and Drag 2.",
+  "text": "For 60s, enemies walk in with Soak 2 and Drag 2.",
   "lore": "Twice a month the road floods to the knee. The holds plan funerals around it.",
   "ranks": [
    "Drag 3.",
-   "Works for 40s."
+   "Works for 80s."
   ]
  },
  {
@@ -1843,30 +1289,16 @@
   ]
  },
  {
-  "name": "Tidecaller's Choice",
-  "collection": "vaelbrine",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "Choose one: take a Water turret or a Water spell from your deck (once every 20s), or every Soaked enemy takes {80} damage.",
-  "lore": "Three bells hang in the tower. The old hands never say what the third is for.",
-  "ranks": [
-   "+50% damage.",
-   "The card you take costs 1 less."
-  ]
- },
- {
   "name": "Sluice Order",
   "collection": "vaelbrine",
   "element": "Water",
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Your inactive Traps activate 20s sooner. Your active Burst Traps burst again at once.",
+  "text": "All your Burst Traps go off at once, twice.",
   "lore": "A slip of wet paper, one word, no signature. The gate crews never ask.",
   "ranks": [
-   "40s sooner.",
+   "Three times.",
    "Costs 0."
   ]
  },
@@ -1891,25 +1323,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Lasts 60s. Your Water turrets get +1 range and inflict Soak 1. The first Soaked enemy to die every 20s gives +1 ◆.",
+  "text": "For 60s, the first 2 Soaked enemies to die every 20s give +1 ◆ each.",
   "lore": "The line on the chapel wall was cut as a warning. This year it was used as a target.",
   "ranks": [
-   "The first 2 Soaked enemies give +1 ◆ each.",
+   "The first 3 Soaked enemies.",
    "Costs 2."
-  ]
- },
- {
-  "name": "Slow Match",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Aim. Goes off when 3 enemies or a boss are in range. They take {150} damage, plus {100} for every 20s the spell waited.",
-  "lore": "The fuse crews were paid by the hour, which explains the fuses.",
-  "ranks": [
-   "{200} damage, plus {100} for every 20s.",
-   "{200} damage, plus {150} for every 20s."
   ]
  },
  {
@@ -1927,20 +1345,6 @@
   ]
  },
  {
-  "name": "Stoker's Choice",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Choose one: Stoke 3× your next card, or take a Fire turret from your deck (once every 20s), or every Burning enemy takes {60} damage.",
-  "lore": "More coal, fresh hands, or open the doors and stand back.",
-  "ranks": [
-   "+50% damage.",
-   "The card you take costs 1 less."
-  ]
- },
- {
   "name": "Drought",
   "collection": "vulkrave",
   "element": "Fire",
@@ -1952,20 +1356,6 @@
   "ranks": [
    "+40% damage.",
    "Lasts 80s."
-  ]
- },
- {
-  "name": "Backdraft",
-  "collection": "vulkrave",
-  "element": "Fire",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "A turret goes to full Heat and can't Overheat for 20s. Enemies in its range get Burn 2. Cast for free from your hand when a turret would Overheat, once every 20s.",
-  "lore": "Every stoker knows not to open that door. Every siege, one of them does.",
-  "ranks": [
-   "Burn 3.",
-   "Costs 0."
   ]
  },
  {
@@ -2003,11 +1393,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Lasts 60s. Every turret gains Heat. Turrets at half Heat or more inflict Burn 1.",
+  "text": "Every turret goes to full Heat at once and can't Overheat for 20s.",
   "lore": "It grew lemons once. The panes still hold, and so does the heat.",
   "ranks": [
-   "Burn 2.",
-   "Lasts 80s."
+   "For those 20s, turrets also inflict Burn 1.",
+   "Lasts 40s."
   ]
  },
  {
@@ -2017,7 +1407,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Aim a line across the path. For 20s, enemies that cross the line get Burn 4. When they die, their Burn spreads to 4 enemies around.",
+  "text": "Aim a line across the path. For 30s, enemies that cross the line get Burn 4. When they die, their Burn spreads to 4 enemies around.",
   "lore": "The foresters taught it as a way to stop a fire. It works on most things that walk.",
   "ranks": [
    "Burn 5.",
@@ -2031,10 +1421,10 @@
   "type": "Spell",
   "cost": 0,
   "rarity": "Common",
-  "text": "Take a Seed from your deck. The Seed gets 1 Growth in your hand. Once every 20s.",
+  "text": "Take 2 Seeds from your deck. They cost 0. Once every 20s.",
   "lore": "It plants in straight lines whether or not there is a field.",
   "ranks": [
-   "2 Growth.",
+   "Each Seed gets 2 Growth in your hand.",
    "Also Draw 1."
   ]
  },
@@ -2045,7 +1435,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Choose one: take a Trap from your deck (once every 20s), or raise a hedge across the path. The hedge blocks enemies and gives them Thorns 2, for 20s or until broken.",
+  "text": "Raise a hedge across the path. The hedge blocks enemies and gives them Thorns 2 until the hedge breaks.",
   "lore": "You cut the stem most of the way through and lay it down. It lives. That is the trick.",
   "ranks": [
    "+50% hedge health.",
@@ -2059,53 +1449,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Discard one of your active Traps. Gain ◆ equal to its cost, up to 3 ◆. Once every 20s.",
+  "text": "Aim at one of your buildings: that one is taken down. Gain ◆ equal to its cost, also past your maximum. Once every 20s.",
   "lore": "Nothing is wasted on a farm. The men who say so are usually thin.",
   "ranks": [
-   "Up to 4 ◆.",
-   "Costs 0."
-  ]
- },
- {
-  "name": "Long Rain",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Lasts 60s. All your turrets gain Grows and get 1 extra Growth every 20s. Seeds become turrets 20s sooner.",
-  "lore": "Eleven weeks of it. The wheat drowned, and the hedges reached the eaves.",
-  "ranks": [
-   "2 extra Growth.",
-   "Lasts 80s."
-  ]
- },
- {
-  "name": "Scarecrow",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Lasts 60s. Enemies can't Burrow, and they walk in with Thorns 1.",
-  "lore": "They stuffed it with the coat of a man the ploughmen used to know.",
-  "ranks": [
-   "Thorns 2.",
-   "Enemies also walk in with Drag 1."
-  ]
- },
- {
-  "name": "Root and Branch",
-  "collection": "thornmarch",
-  "element": "Earth",
-  "type": "Spell",
-  "cost": 0,
-  "rarity": "Uncommon",
-  "text": "Cast for free from your hand when a turret would be destroyed: the turret stays at half health and keeps its growth. You can't cast this card yourself. One use per siege.",
-  "lore": "They felled it twice. The third time they sent someone to apologise.",
-  "ranks": [
-   "The turret stays at 75% health.",
-   "The turret also gets 2 Growth."
+   "Costs 0.",
+   "Also Draw 1."
   ]
  },
  {
@@ -2129,10 +1477,10 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Take your most expensive turret or Trap that was destroyed or replaced from your discard pile. The card Grows and starts with 1 Growth. Once every 20s.",
+  "text": "Take the most expensive turret, Trap or Monument from your discard pile. The card Grows and starts with 2 Growth.",
   "lore": "Everything goes on the heap in the end. The heap has never been so high.",
   "ranks": [
-   "2 Growth.",
+   "3 Growth.",
    "Costs 0."
   ]
  },
@@ -2151,21 +1499,6 @@
   ]
  },
  {
-  "name": "Spare Parts",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 0,
-  "rarity": "Common",
-  "shared": true,
-  "text": "Discard the cheapest turret or equip in your hand: Draw 2. Once every 20s.",
-  "lore": "The crate is labelled MISCELLANEOUS, in the handwriting of four different engineers.",
-  "ranks": [
-   "Draw 3.",
-   "Also gain 1 ◆."
-  ]
- },
- {
   "name": "Requisition",
   "collection": "vaelbrine",
   "element": "Neutral",
@@ -2173,11 +1506,11 @@
   "cost": 1,
   "rarity": "Common",
   "shared": true,
-  "text": "Choose one: take a turret, a Trap or a spell from your deck. Once every 20s.",
+  "text": "Choose one: take a turret, a Trap or a spell from your deck. The card you take costs 1 less. Once every 20s.",
   "lore": "Signed in triplicate. Two of the signatures belong to the dead, which speeds things up.",
   "ranks": [
-   "The card you take costs 1 less.",
-   "Costs 0."
+   "Costs 0.",
+   "The card you take costs 2 less."
   ]
  },
  {
@@ -2212,21 +1545,6 @@
   ]
  },
  {
-  "name": "Welding Rig",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 0,
-  "rarity": "Uncommon",
-  "shared": true,
-  "text": "Fuse any two cards. The first one sets the element. Once every 20s.",
-  "lore": "It will join anything to anything. The guild asked them to stop proving it.",
-  "ranks": [
-   "Also Draw 1.",
-   "Draw 2 instead of 1."
-  ]
- },
- {
   "name": "Clockwork Relay",
   "collection": "vaelbrine",
   "element": "Neutral",
@@ -2234,11 +1552,11 @@
   "cost": 2,
   "rarity": "Rare",
   "shared": true,
-  "text": "Lasts 60s. The first spell you cast every 20s is cast again at half strength.",
+  "text": "For the rest of the siege, the first spell you cast every 20s is cast again at half strength. One use per siege.",
   "lore": "It repeats whatever it hears. During the long sieges the men stopped talking near it.",
   "ranks": [
    "At 75% strength.",
-   "Lasts 80s."
+   "Costs 1."
   ]
  },
  {
@@ -2391,21 +1709,6 @@
   ]
  },
  {
-  "name": "Rime Sprayer",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Turret",
-  "cost": 3,
-  "rarity": "Common",
-  "stats": "8 dmg × 4/s = 32 DPS",
-  "text": "Shots inflict Chill 1.",
-  "lore": "It was built to keep the dust down. The dust is no longer the problem.",
-  "ranks": [
-   "+25% damage.",
-   "Every 5th shot inflicts Chill 2."
-  ]
- },
- {
   "name": "Snow Mortar",
   "collection": "coldharrow",
   "element": "Water",
@@ -2413,11 +1716,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "30 dmg × 0.75/s = 22 DPS",
-  "text": "Shots Splash and inflict Chill 1.",
+  "text": "Shots Splash and inflict Chill 1. Enemies stuck behind a frozen one take double damage.",
   "lore": "The shell is only packed snow. Nobody has ever stood under a second one.",
   "ranks": [
    "30% bigger Splash.",
-   "Double damage to enemies stuck behind a frozen one."
+   "+50% damage."
   ]
  },
  {
@@ -2427,12 +1730,12 @@
   "type": "Turret",
   "cost": 3,
   "rarity": "Common",
-  "stats": "10 dmg × 5.6/s = 56 DPS",
-  "text": "With 10 Affinity: fires 40% faster.",
+  "stats": "10 dmg × 4/s = 40 DPS",
+  "text": "Fires 4% faster for each Affinity you hold. No limit.",
   "lore": "Paid by the pick. He has never once missed a payday.",
   "ranks": [
    "+25% damage.",
-   "With 20 Affinity: fires 80% faster."
+   "6% faster for each Affinity."
   ]
  },
  {
@@ -2443,11 +1746,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "24 dmg × 1.5/s = 36 DPS",
-  "text": "When played, spend 5 Affinity: starts at level 2.",
+  "text": "When played, spend all your Affinity: +1 level for every 5 spent.",
   "lore": "They weigh the ore, then they weigh you.",
   "ranks": [
-   "Costs 4 Affinity instead of 5.",
-   "Spend 10 Affinity: starts at level 3."
+   "For every 4 spent.",
+   "For every 3 spent."
   ]
  },
  {
@@ -2472,12 +1775,12 @@
   "type": "Turret",
   "cost": 4,
   "rarity": "Uncommon",
-  "stats": "44 dmg × 0.8/s = 35 DPS",
-  "text": "Shots Pierce 2, inflict Chill 1 and deal double damage to frozen enemies.",
+  "stats": "60 dmg × 0.8/s = 48 DPS",
+  "text": "Aims at frozen enemies first. Deals double damage to a frozen enemy and hits everyone stuck behind that one.",
   "lore": "The first shot makes the target. The second one breaks it.",
   "ranks": [
    "+1 range.",
-   "Pierce 4."
+   "Triple damage to frozen enemies."
   ]
  },
  {
@@ -2488,10 +1791,10 @@
   "cost": 4,
   "rarity": "Uncommon",
   "stats": "68 dmg × 0.6/s = 41 DPS",
-  "text": "Shots Splash. +10% damage for each enemy hit by the same shot.",
+  "text": "Shots Splash. +25% damage for each enemy hit by the same shot.",
   "lore": "Four men, one fuse, and an argument about who lit it.",
   "ranks": [
-   "+15% for each enemy.",
+   "+35% for each enemy.",
    "30% bigger Splash."
   ]
  },
@@ -2519,39 +1822,11 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "20 dmg × 1.5/s = 30 DPS",
-  "text": "Every 15s while enemies are on the road: +1 Affinity.",
+  "text": "Every 3rd enemy that dies in range: +1 Affinity.",
   "lore": "Eats coal, works all night, kicks.",
   "ranks": [
-   "Every 12s.",
-   "+25% damage."
-  ]
- },
- {
-  "name": "Frost Nozzle",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Hits inflict Chill 1.",
-  "lore": "Screw it on, stand back, do not lick it.",
-  "ranks": [
-   "+10% damage.",
-   "Every 4th hit inflicts Chill 2."
-  ]
- },
- {
-  "name": "Snow Chains",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "+15% damage. With 10 Affinity: +35% instead.",
-  "lore": "Good grip is mostly a matter of what you have saved up.",
-  "ranks": [
-   "+20%, or +45%.",
-   "With 20 Affinity: +70%."
+   "Every 2nd enemy.",
+   "+50% damage."
   ]
  },
  {
@@ -2561,25 +1836,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Whenever you spend Affinity, attacks 50% faster for 5s. Every 12s, spend 1 Affinity.",
+  "text": "Whenever you spend Affinity, attacks twice as fast for 5s.",
   "lore": "The needle has been in the red since the day it was fitted.",
   "ranks": [
    "Lasts 8s.",
-   "Attacks 100% faster."
-  ]
- },
- {
-  "name": "Cold Storage",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Equip",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "+10% damage. When this turret is destroyed or this Trap runs out: +5 Affinity.",
-  "lore": "Label everything. You will want to know whose this was.",
-  "ranks": [
-   "+8 Affinity.",
-   "This card also returns to your hand."
+   "3× as fast."
   ]
  },
  {
@@ -2589,11 +1850,11 @@
   "type": "Equip",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Shots at a frozen enemy also hit everyone stuck behind that enemy. Every 8th hit freezes the target.",
+  "text": "Hits inflict Chill 1. Shots at a frozen enemy also hit everyone stuck behind that one.",
   "lore": "Ground from the oldest ice in the Fells. Look through it and you see the queue.",
   "ranks": [
-   "Those hits also inflict Chill 1.",
-   "Every 6th hit freezes."
+   "Chill 2.",
+   "Costs 2."
   ]
  },
  {
@@ -2603,25 +1864,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+1 range. Aims at the biggest crowd first.",
+  "text": "+2 range. Aims at the biggest crowd first.",
   "lore": "It only shows you what is already coming.",
   "ranks": [
-   "+10% damage.",
-   "+2 range."
-  ]
- },
- {
-  "name": "Cold Front",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {120} damage and gets Chill 2. If this is your third card in 10s: Draw 1.",
-  "lore": "The bell on the ridge rings itself. That is how you know.",
-  "ranks": [
-   "+50% damage.",
-   "Chill 3."
+   "+15% damage.",
+   "+3 range."
   ]
  },
  {
@@ -2636,20 +1883,6 @@
   "ranks": [
    "+50% damage.",
    "Costs 4 Affinity instead of 5."
-  ]
- },
- {
-  "name": "Dig In",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "+3 Affinity. Once every 20s.",
-  "lore": "The first rule of the Fells: be under something when the weather starts.",
-  "ranks": [
-   "+4 Affinity.",
-   "Draw 1."
   ]
  },
  {
@@ -2681,27 +1914,13 @@
   ]
  },
  {
-  "name": "Rum Ration",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "+2 lives. Your turrets heal 10%. Spend 5 Affinity: +5 lives and 25% instead.",
-  "lore": "Medicinal. The doctor has two.",
-  "ranks": [
-   "Heal 15%, or 30%.",
-   "Costs 3 Affinity instead of 5."
-  ]
- },
- {
   "name": "Avalanche",
   "collection": "coldharrow",
   "element": "Water",
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Aim. Every enemy in range takes {140} damage, plus {45} for each other enemy in range.",
+  "text": "Aim. Every enemy in range takes {90} damage, plus {45} for each other enemy in range.",
   "lore": "It does not hate you. It is simply on its way down.",
   "ranks": [
    "+40% damage.",
@@ -2729,25 +1948,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Lasts 60s. Frozen enemies stay frozen 2s longer. Every 20s, the first enemy to reach the middle of the road freezes.",
+  "text": "Lasts 60s. Every 10s, the next enemy to reach the middle of the road freezes.",
   "lore": "The almanac has a page for spring. It has never been cut.",
   "ranks": [
    "Lasts 80s.",
-   "3s longer."
-  ]
- },
- {
-  "name": "Cold Weld",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Spell",
-  "cost": 0,
-  "rarity": "Uncommon",
-  "text": "Fuse two Water cards. You can spend 5 Affinity: one of them counts as 0. Once every 20s.",
-  "lore": "Hold the two halves together and wait. Up here you will not wait long.",
-  "ranks": [
-   "Spend 3 Affinity instead of 5.",
-   "Also Draw 1."
+   "Every 7s."
   ]
  },
  {
@@ -2763,20 +1968,6 @@
   "ranks": [
    "10s, or 16s.",
    "Costs 5 Affinity instead of 10."
-  ]
- },
- {
-  "name": "Shift Change",
-  "collection": "coldharrow",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Discard your hand, then draw as many cards. Once every 20s.",
-  "lore": "The whistle goes. Everyone who can still stand goes with it.",
-  "ranks": [
-   "Draw 1 more.",
-   "The first card drawn costs 1 less."
   ]
  },
  {
@@ -2800,39 +1991,11 @@
   "type": "Trap",
   "cost": 2,
   "rarity": "Common",
-  "text": "Activates in 40s. Zone: enemies in range get Chill 2 and take {21} damage/second.",
+  "text": "Zone: enemies in range get Chill 2, take {75} damage/second and freeze at 1 Chill fewer.",
   "lore": "The road crew salts everything except this.",
   "ranks": [
-   "+50% damage.",
-   "Chill 3. Activates 20s sooner."
-  ]
- },
- {
-  "name": "Frost Pit",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Trap",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {625} damage and gets Chill 1. With 6 or more enemies in range: Chill 3.",
-  "lore": "Dug in an afternoon. It has been getting deeper by itself.",
-  "ranks": [
-   "+50% damage.",
-   "Chill 2."
-  ]
- },
- {
-  "name": "Loose Scree",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Activates in 40s. Rubble: climbing enemies get Drag 3 and take {125} damage/second. With 10 Affinity: double damage.",
-  "lore": "Every stone up there has somewhere to be.",
-  "ranks": [
-   "+50% damage.",
-   "Climbing enemies also get Chill 1. Activates 20s sooner."
+   "Chill 3.",
+   "Freeze at 2 Chill fewer."
   ]
  },
  {
@@ -2842,25 +2005,11 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Activates in 40s. Enemies in range get Chill 1. Whenever an enemy freezes in range, everyone in range takes {2,500} damage.",
+  "text": "Enemies in range get Chill 2. Whenever an enemy freezes in range, everyone in range takes {2,500} damage.",
   "lore": "No lamps past this point. No boots with nails. No sudden cold.",
   "ranks": [
    "+50% damage.",
-   "Activates 20s sooner."
-  ]
- },
- {
-  "name": "Toll Gate",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {750} damage. An enemy that dies in range gives +1 Affinity, up to 4 every 20s.",
-  "lore": "Everybody pays on the way in. Nobody has asked about the way out.",
-  "ranks": [
-   "Up to 6 every 20s.",
-   "+50% damage."
+   "Chill 3."
   ]
  },
  {
@@ -2870,7 +2019,7 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {1,125} damage. On each Burst, spend 2 Affinity: another Burst at once.",
+  "text": "Burst: every 4s, every enemy in range takes {1,125} damage. On each Burst, spend 2 Affinity: another Burst at once.",
   "lore": "One pump for the water. Nobody will say what the other one is for.",
   "ranks": [
    "+50% damage.",
@@ -2893,45 +2042,17 @@
   ]
  },
  {
-  "name": "Runaway Cart",
-  "collection": "coldharrow",
-  "element": "Neutral",
-  "type": "Trap",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Activates in 20s. Burst: every 8s, every enemy in range takes {750} damage, plus a third of that for each other enemy in range.",
-  "lore": "The brake was next on the list.",
-  "ranks": [
-   "+50% damage.",
-   "Every 6s."
-  ]
- },
- {
-  "name": "Cold Cairn",
-  "collection": "coldharrow",
-  "element": "Water",
-  "type": "Monument",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Enemies in range get Chill 1, and freeze at 1 Chill fewer.",
-  "lore": "Add a stone when you pass. Do not count them.",
-  "ranks": [
-   "Chill 2.",
-   "+1 range."
-  ]
- },
- {
   "name": "Ice House",
   "collection": "coldharrow",
   "element": "Water",
   "type": "Monument",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Playing a card of another element costs you only half your Affinity, not everything.",
+  "text": "Playing a card of another element no longer costs you Affinity, and gives +1 Affinity.",
   "lore": "Pack it in sawdust and it keeps until August. There has been no August.",
   "ranks": [
-   "Only a third of your Affinity.",
-   "You lose a quarter."
+   "+2 Affinity.",
+   "Costs 2."
   ]
  },
  {
@@ -2956,7 +2077,7 @@
   "type": "Monument",
   "cost": 4,
   "rarity": "Rare",
-  "text": "When you are short of ◆, 2 Affinity pay for each ◆ you’re missing.",
+  "text": "When you are short of ◆, 2 Affinity pay for each ◆ you’re missing. Every 20s: +1 Affinity for each extra level.",
   "lore": "Everything a miner needs, on credit, at a price, for life.",
   "ranks": [
    "Costs 1 less.",
@@ -2971,26 +2092,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Attacks 10% faster. A Trap with this equip activates at once. Fits turrets and Burst Traps.",
+  "text": "Each Burst of this Trap goes off twice. On a turret, every 4th shot does. Fits turrets and Burst Traps.",
   "lore": "Forty feet of piano string. The piano is not missed.",
   "ranks": [
-   "Attacks 20% faster.",
+   "+20% damage.",
    "The first enemy hit is pulled back 15% of the path."
-  ]
- },
- {
-  "name": "False Floor",
-  "collection": "landless",
-  "hero": "garrow",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "Inactive Traps activate 20s sooner. Draw 1. Once every 20s.",
-  "lore": "Harl's drawbridge had one. It was the only part of Harl that worked as drawn.",
-  "ranks": [
-   "Traps activate 40s sooner.",
-   "Costs 0."
   ]
  },
  {
@@ -3001,11 +2107,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "+25% damage. Fits turrets and Burst Traps.",
+  "text": "An enemy killed by this turret or Trap explodes and deals the same damage to the enemies around. Fits turrets and Burst Traps.",
   "lore": "Keep dry. Keep far from Garrow's pipe.",
   "ranks": [
-   "+40% damage.",
-   "Every 4th hit deals double damage."
+   "+20% damage.",
+   "Explosions deal double damage."
   ]
  },
  {
@@ -3016,56 +2122,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {140} damage and gets Stun 1s.",
+  "text": "Aim. Every enemy in range takes {140} damage and gets Stun 1s. Your Burst Traps in range go off at once.",
   "lore": "He counts to five out loud. He can't hear when he gets there.",
   "ranks": [
    "+40% damage.",
    "Bigger range."
-  ]
- },
- {
-  "name": "Caltrops",
-  "collection": "landless",
-  "hero": "garrow",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {30} damage and gets Drag 2.",
-  "lore": "Cheap, and they never miss a night shift.",
-  "ranks": [
-   "Drag 3.",
-   "Bigger range."
-  ]
- },
- {
-  "name": "Sapper's Hook",
-  "collection": "landless",
-  "hero": "garrow",
-  "element": "Neutral",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Hits inflict Drag 1. Fits turrets and Burst Traps.",
-  "lore": "For pulling props out of tunnels. Preferably somebody else's.",
-  "ranks": [
-   "Drag 2.",
-   "+15% damage to Dragged enemies, for this turret or Trap and all others in range."
-  ]
- },
- {
-  "name": "Undermine",
-  "collection": "landless",
-  "hero": "garrow",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 3,
-  "rarity": "Rare",
-  "text": "Burrowing enemies come up. Every enemy takes {110} damage and gets Stun 1s.",
-  "lore": "Three weeks of digging, and one very short evening.",
-  "ranks": [
-   "+40% damage.",
-   "Also Drag 2."
   ]
  },
  {
@@ -3121,26 +2182,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Every enemy takes {40} damage and gets Drag 1. If this is your third card in 10s: +1 ◆.",
+  "text": "Every enemy takes {40} damage, once more for each other card you played in the last 10s.",
   "lore": "Nine strokes for a man, six for a woman. Nobody agreed on a number for these.",
   "ranks": [
    "+60% damage.",
-   "Drag 2."
-  ]
- },
- {
-  "name": "Steeplefall",
-  "collection": "landless",
-  "hero": "vesper",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 3,
-  "rarity": "Uncommon",
-  "text": "Aim. Every enemy in range takes {260} damage and gets Stun 1s.",
-  "lore": "It stood four hundred years, and picked its moment.",
-  "ranks": [
-   "+45% damage.",
-   "Stun 2s."
+   "Also inflicts Drag 2."
   ]
  },
  {
@@ -3151,56 +2197,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Attacks 15% faster. Fits turrets and Burst Traps.",
+  "text": "Attacks 15% faster for each card you played in the last 10s. No limit. Fits turrets and Burst Traps.",
   "lore": "Struck on the knee, held to the ear, and argued about.",
   "ranks": [
-   "Attacks 25% faster.",
-   "Every 4th hit deals double damage."
-  ]
- },
- {
-  "name": "Evensong",
-  "collection": "landless",
-  "hero": "vesper",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "+1 life. Your turrets heal 6%. All turrets fire 50% faster for 15s.",
-  "lore": "Sung at dusk, when there was a dusk to sing at.",
-  "ranks": [
-   "Lasts 25s.",
-   "Heal 12%."
-  ]
- },
- {
-  "name": "Bronze Clapper",
-  "collection": "landless",
-  "hero": "vesper",
-  "element": "Neutral",
-  "type": "Equip",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Pierce 3. Turns Splash into a line. Attacks 10% faster. Fits turrets and Burst Traps.",
-  "lore": "The tongue of the great bell. They took it out so it couldn't tell.",
-  "ranks": [
-   "Pierce 5.",
-   "Attacks 25% faster."
-  ]
- },
- {
-  "name": "Full Circle",
-  "collection": "landless",
-  "hero": "vesper",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Rare",
-  "text": "Lasts 60s. Each spell you cast heals your turrets 2%. Every third one gives +1 life.",
-  "lore": "A bell swung full circle rings on the way back as well.",
-  "ranks": [
-   "Heals 3%.",
-   "Lasts 80s."
+   "25% faster for each.",
+   "+20% damage."
   ]
  },
  {
@@ -3219,51 +2220,6 @@
   ]
  },
  {
-  "name": "Standing Order",
-  "collection": "landless",
-  "hero": "pell",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Lasts 60s. When an enemy gets through, turrets fire 25% faster for 5s.",
-  "lore": "In the event of the master's death, tea is at four as usual.",
-  "ranks": [
-   "Turrets fire 40% faster.",
-   "Lasts 80s."
-  ]
- },
- {
-  "name": "Silver Tray",
-  "collection": "landless",
-  "hero": "pell",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "You get a Shield of 2 lives.",
-  "lore": "Dented in eleven places. Each dent has a name.",
-  "ranks": [
-   "Shield of 4 lives.",
-   "+1 life. Turrets heal 5%."
-  ]
- },
- {
-  "name": "Second Wind",
-  "collection": "landless",
-  "hero": "pell",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "+2 lives. Your turrets heal 10%. Your hero is back at full health.",
-  "lore": "“Third, sir,” says Pell. “But who's counting.”",
-  "ranks": [
-   "+3 lives. Turrets heal 15%.",
-   "Lives past your full number become Shield."
-  ]
- },
- {
   "name": "Livery Coat",
   "collection": "landless",
   "hero": "pell",
@@ -3271,11 +2227,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+10% damage. A turret or hero gets +50% health. A Trap deals +25% damage.",
+  "text": "When this turret would be destroyed, the turret stands at full health again. Once every 30s.",
   "lore": "Mended so often that the coat is mostly thread. So is Pell.",
   "ranks": [
-   "+80% health, or +40% damage for a Trap.",
-   "+25% damage."
+   "Once every 20s.",
+   "+20% damage."
   ]
  },
  {
@@ -3286,26 +2242,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "+20% damage. Every 4th hit deals double damage. Fits turrets and Burst Traps.",
+  "text": "+10% damage, and 10% more for each life you have lost. Fits turrets and Burst Traps.",
   "lore": "Never meant to be drawn. It says so on the blade.",
   "ranks": [
-   "+35% damage.",
-   "Every 3rd hit deals double damage."
-  ]
- },
- {
-  "name": "Show the Door",
-  "collection": "landless",
-  "hero": "pell",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Aim at an enemy: {220} damage, and the enemy is pulled back 15% of the path.",
-  "lore": "Politely, the first time.",
-  "ranks": [
-   "+45% damage.",
-   "Also hits the enemy with the most health."
+   "15% more for each life.",
+   "+30% damage."
   ]
  },
  {
@@ -3331,11 +2272,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Attacks 20% faster. Every 4th hit deals double damage. Fits turrets and Burst Traps.",
+  "text": "Every 20s, attacks 3× as fast for 5s. Fits turrets and Burst Traps.",
   "lore": "Wound once, in Harl, by someone who expected to be home by six.",
   "ranks": [
-   "Attacks 30% faster.",
-   "Every 3rd hit deals double damage."
+   "For 7s.",
+   "4× as fast."
   ]
  },
  {
@@ -3346,41 +2287,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+15% damage. Fits turrets and Burst Traps.",
+  "text": "+75% damage. Every 30s, jumps to another of your turrets at random.",
   "lore": "There is always one left over. Odile stopped asking where from.",
   "ranks": [
-   "+25% damage.",
-   "Pierce 2."
-  ]
- },
- {
-  "name": "Overwind",
-  "collection": "landless",
-  "hero": "odile",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "All turrets fire 50% faster for 12s.",
-  "lore": "One more turn than the manual allows. The manual was Odile's too.",
-  "ranks": [
-   "Lasts 18s.",
-   "Costs 0."
-  ]
- },
- {
-  "name": "Cogstorm",
-  "collection": "landless",
-  "hero": "odile",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {120} damage and gets Drag 1. +25% damage for each other card you played in the last 10s.",
-  "lore": "Three hundred small wheels, none of them turning the right way.",
-  "ranks": [
-   "+40% damage.",
-   "Drag 2."
+   "+100% damage.",
+   "+130% damage."
   ]
  },
  {
@@ -3406,71 +2317,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Lasts 60s. Your highest-level turret attacks 50% faster.",
+  "text": "For the rest of the siege, your highest-level turret attacks 50% faster. One use per siege.",
   "lore": "Take out any part and the rest stops. Harl was built the same way.",
   "ranks": [
    "75% faster.",
-   "Lasts 80s."
-  ]
- },
- {
-  "name": "Repair Bench",
-  "collection": "landless",
-  "hero": "odile",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "All your turrets heal 20%.",
-  "lore": "Everything on the bench is broken, or about to be better.",
-  "ranks": [
-   "Heal 30%.",
-   "All turrets also fire 50% faster for 8s."
-  ]
- },
- {
-  "name": "Jewelled Bearing",
-  "collection": "landless",
-  "hero": "odile",
-  "element": "Neutral",
-  "type": "Equip",
-  "cost": 3,
-  "rarity": "Rare",
-  "text": "Attacks 35% faster. Fits turrets and Burst Traps.",
-  "lore": "A ruby the size of a lentil. The crown it came from never noticed.",
-  "ranks": [
-   "Attacks 50% faster.",
-   "+20% damage."
-  ]
- },
- {
-  "name": "Plumb Line",
-  "collection": "landless",
-  "hero": "marl",
-  "element": "Neutral",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "+10% damage. Attacks 10% faster. Fits turrets and Burst Traps.",
-  "lore": "The only thing in the war that has never leaned.",
-  "ranks": [
-   "+20% damage.",
-   "Attacks 20% faster."
-  ]
- },
- {
-  "name": "Fresh Mortar",
-  "collection": "landless",
-  "hero": "marl",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "+1 life. All your turrets heal 20%.",
-  "lore": "Sand, lime, and a word Marl won't repeat in front of the Regent.",
-  "ranks": [
-   "Turrets heal 30%.",
-   "+2 lives. Turrets heal 35%."
+   "Costs 1."
   ]
  },
  {
@@ -3481,11 +2332,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "+10% damage. A turret or hero gets +80% health. A Trap deals +40% damage.",
+  "text": "Up to 3 enemies at a time stop to attack this turret. The turret takes 60% less damage.",
   "lore": "Ugly, said the architect. Still here, said Marl.",
   "ranks": [
-   "+120% health, or +60% damage for a Trap.",
-   "+25% damage."
+   "Up to 5 enemies.",
+   "75% less damage."
   ]
  },
  {
@@ -3496,11 +2347,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {180} damage and gets Stun 0.5s.",
+  "text": "Aim. Every enemy in range takes {180} damage. The block stays on the road and holds enemies until the block breaks.",
   "lore": "A wall is only a thrown stone that hasn't been asked yet.",
   "ranks": [
    "+40% damage.",
-   "Stun 1s."
+   "The block has double health."
   ]
  },
  {
@@ -3511,41 +2362,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "You get a Shield of 5 lives. All your turrets heal 30%.",
+  "text": "You get a Shield of 5 lives. When your Shield breaks, every enemy takes {300} damage.",
   "lore": "Every arch has one stone that does the arguing.",
   "ranks": [
    "Shield of 7 lives.",
-   "Turrets heal 50%."
-  ]
- },
- {
-  "name": "Rubble Slide",
-  "collection": "landless",
-  "hero": "marl",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Enemies on the last quarter of the path take {120} damage and get Drag 2.",
-  "lore": "Yesterday's wall, put to work.",
-  "ranks": [
-   "+50% damage.",
-   "Drag 3."
-  ]
- },
- {
-  "name": "Long Lease",
-  "collection": "landless",
-  "hero": "marl",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "Lasts 60s. Traps and Monuments are 30% stronger.",
-  "lore": "Signed by Marl, and by the wall, with a crack.",
-  "ranks": [
-   "50% stronger.",
-   "Costs 0."
+   "Double damage."
   ]
  },
  {
@@ -3556,11 +2377,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "+30% damage. Fits turrets and Burst Traps.",
+  "text": "+30% damage, and 15% more for each other equip here. Fits turrets and Burst Traps.",
   "lore": "Six flat sides. It takes a day, and one bad temper.",
   "ranks": [
    "+45% damage.",
-   "Every 4th hit deals double damage."
+   "25% more for each other equip."
   ]
  },
  {
@@ -3571,41 +2392,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Every 3rd hit deals double damage. Fits turrets and Burst Traps.",
+  "text": "Each hit rolls a die: half, 1×, 1.5×, 2×, 3× or 4× damage. Fits turrets and Burst Traps.",
   "lore": "They land on six. They have been told to.",
   "ranks": [
-   "+15% damage.",
-   "Those hits deal triple damage."
-  ]
- },
- {
-  "name": "Up the Sleeve",
-  "collection": "landless",
-  "hero": "dace",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 0,
-  "rarity": "Uncommon",
-  "text": "Draw 1. Once every 20s.",
-  "lore": "Dace has very good sleeves. The left one has a door.",
-  "ranks": [
-   "Draw 2.",
-   "+1 ◆."
-  ]
- },
- {
-  "name": "Smoke Bomb",
-  "collection": "landless",
-  "hero": "dace",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range gets Stun 1s and Drag 1.",
-  "lore": "Now you see a smuggler.",
-  "ranks": [
-   "Stun 1.5s.",
-   "Bigger range."
+   "+20% damage.",
+   "From 1× up to 5× damage."
   ]
  },
  {
@@ -3616,7 +2407,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Aim at an enemy: {260} damage.",
+  "text": "Aim at an enemy: {260} damage. If the enemy dies, this card comes back to your hand.",
   "lore": "Nothing personal. Dace says so every time.",
   "ranks": [
    "+45% damage.",
@@ -3639,21 +2430,6 @@
   ]
  },
  {
-  "name": "Patched Coat",
-  "collection": "landless",
-  "hero": "dace",
-  "element": "Neutral",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Attacks 10% faster. A turret or hero gets +50% health. A Trap deals +25% damage.",
-  "lore": "Forty pockets. Osk is in one of them, folded small.",
-  "ranks": [
-   "+80% health, or +40% damage for a Trap.",
-   "Attacks 20% faster."
-  ]
- },
- {
   "name": "Cutpurse",
   "collection": "landless",
   "hero": "dace",
@@ -3661,41 +2437,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "+20% damage. +30% damage to Dragged enemies, for this turret or Trap and all others in range. Fits turrets and Burst Traps.",
+  "text": "Every 20s, the first enemy this turret or Trap kills gives +1 ◆. Fits turrets and Burst Traps.",
   "lore": "Slow pockets are easy pockets.",
   "ranks": [
-   "+35% damage.",
-   "+45% damage to Dragged enemies."
-  ]
- },
- {
-  "name": "Fire Sale",
-  "collection": "landless",
-  "hero": "dace",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 3,
-  "rarity": "Rare",
-  "text": "Every enemy takes {160} damage and gets Burn 1.",
-  "lore": "Everything must go. Dace went first.",
-  "ranks": [
-   "+40% damage.",
-   "Burn 2."
-  ]
- },
- {
-  "name": "Smelling Salts",
-  "collection": "landless",
-  "hero": "linnet",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "All your turrets heal 10%. Your hero is back at full health.",
-  "lore": "Up. Up. There we are. No, don't look down.",
-  "ranks": [
-   "Turrets heal 20%.",
-   "All turrets also fire 50% faster for 8s."
+   "The first 2 enemies.",
+   "+20% damage."
   ]
  },
  {
@@ -3721,26 +2467,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Hits inflict Soak 1 and Drag 1. Fits turrets and Burst Traps.",
+  "text": "Each hit inflicts 1 stack of a random status: Soak, Burn, Thorns or Chill. Fits turrets and Burst Traps.",
   "lore": "Linnet calls that the dosage.",
   "ranks": [
-   "Soak 2.",
-   "Drag 2."
-  ]
- },
- {
-  "name": "Nettle Tea",
-  "collection": "landless",
-  "hero": "linnet",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {50} damage and gets Thorns 2.",
-  "lore": "Good for the joints. Bad for whoever they belong to.",
-  "ranks": [
-   "+60% damage.",
-   "Thorns 3."
+   "2 stacks.",
+   "3 stacks."
   ]
  },
  {
@@ -3751,11 +2482,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at an enemy: {90} damage and Burn 3.",
+  "text": "Aim at an enemy: Burn 1. Then every status on that enemy doubles and spreads to the enemies around.",
   "lore": "One drop brings a fever down. Nobody asked Linnet about two.",
   "ranks": [
-   "+60% damage.",
-   "Burn 5."
+   "Burn 3.",
+   "Costs 0."
   ]
  },
  {
@@ -3766,86 +2497,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "+10% damage. +25% damage to Soaked enemies. Fits turrets and Burst Traps.",
+  "text": "+25% damage for each different status on the enemy. Fits turrets and Burst Traps.",
   "lore": "Three generations of apothecaries. One licence, long ago.",
   "ranks": [
-   "+20% damage.",
-   "+40% damage to Soaked enemies."
-  ]
- },
- {
-  "name": "Bed Rest",
-  "collection": "landless",
-  "hero": "linnet",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "+2 lives. Your turrets heal 12%. You get a Shield of 2 lives.",
-  "lore": "Two weeks, no visitors. The visitors have been told with arrows.",
-  "ranks": [
-   "+4 lives. Turrets heal 18%.",
-   "Shield of 3 lives."
-  ]
- },
- {
-  "name": "Sleeping Draught",
-  "collection": "landless",
-  "hero": "linnet",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Rare",
-  "text": "Every enemy gets Stun 1s and Drag 2.",
-  "lore": "Works on horses, dukes and most of an army.",
-  "ranks": [
-   "Stun 2s.",
-   "Drag 4."
-  ]
- },
- {
-  "name": "Hunting Lure",
-  "collection": "landless",
-  "hero": "wren",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Aim at an enemy: {150} damage and Drag 2.",
-  "lore": "Feathers on a string. Everything looks up once.",
-  "ranks": [
-   "+40% damage.",
-   "Drag 4."
-  ]
- },
- {
-  "name": "Barbed Jess",
-  "collection": "landless",
-  "hero": "wren",
-  "element": "Neutral",
-  "type": "Equip",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Hits inflict Drag 1. Attacks 5% faster. Fits turrets and Burst Traps.",
-  "lore": "Made to hold a falcon. The falcon has other ideas.",
-  "ranks": [
-   "Attacks 15% faster.",
-   "Drag 2."
-  ]
- },
- {
-  "name": "Bird's Eye",
-  "collection": "landless",
-  "hero": "wren",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Uncommon",
-  "text": "Burrowing enemies come up. Every enemy takes {60} damage.",
-  "lore": "From up there, every secret has a shadow.",
-  "ranks": [
-   "+60% damage.",
-   "Also Drag 1."
+   "+35% for each.",
+   "+45% for each."
   ]
  },
  {
@@ -3856,11 +2512,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "+25% damage. The first enemy hit is pulled back 15% of the path. Fits turrets and Burst Traps.",
+  "text": "The first hit on each enemy deals 3× damage and pulls that enemy back 15% of the path. Fits turrets and Burst Traps.",
   "lore": "Shed in spring. Wren keeps them in a tea tin.",
   "ranks": [
-   "+40% damage.",
-   "Every 4th hit deals double damage."
+   "4× damage.",
+   "+20% damage."
   ]
  },
  {
@@ -3871,11 +2527,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Common",
-  "text": "Pierce 4. Turns Splash into a line. Fits turrets and Burst Traps.",
+  "text": "When this turret or Trap kills an enemy, another attack follows at once. Fits turrets and Burst Traps.",
   "lore": "Light enough to fly. Not light enough to stop.",
   "ranks": [
-   "Pierce 6.",
-   "+20% damage."
+   "+20% damage.",
+   "+40% damage."
   ]
  },
  {
@@ -3886,26 +2542,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "Aim. For 8s, every enemy in range takes {45} damage/second.",
+  "text": "For 12s, a flock follows the biggest crowd. Every enemy under the flock takes {45} damage/second.",
   "lore": "Ten thousand starlings with one opinion.",
   "ranks": [
    "+33% damage.",
-   "Lasts 12s."
-  ]
- },
- {
-  "name": "Safe Nest",
-  "collection": "landless",
-  "hero": "wren",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "+2 lives. All your turrets heal 23%.",
-  "lore": "Built in the tallest tower Bremmen had left. It was not very tall.",
-  "ranks": [
-   "+3 lives. Turrets heal 29%.",
-   "Turrets heal 39%."
+   "Lasts 18s."
   ]
  },
  {
@@ -3931,11 +2572,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Rare",
-  "text": "Lasts 60s. All turrets attack 15% faster.",
+  "text": "For the rest of the siege, your turrets attack 10% faster, and 5% more for each elite or boss you defeat. One use per siege.",
   "lore": "Forty verses. The army never got past the ninth.",
   "ranks": [
-   "Attack 25% faster.",
-   "Lasts 80s."
+   "8% more for each.",
+   "Costs 1."
   ]
  },
  {
@@ -3946,41 +2587,11 @@
   "type": "Equip",
   "cost": 1,
   "rarity": "Common",
-  "text": "Pierce 2. Turns Splash into a line. Attacks 10% faster. Fits turrets and Burst Traps.",
+  "text": "Attacks 10% faster for each other turret in range. Fits turrets and Burst Traps.",
   "lore": "Hickory. The other one went to somebody's helmet.",
   "ranks": [
-   "Pierce 4.",
-   "Attacks 25% faster."
-  ]
- },
- {
-  "name": "Reveille",
-  "collection": "landless",
-  "hero": "edda",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "Your hero is back at full health. All turrets fire 50% faster for 8s.",
-  "lore": "Edda has never slept through one. Edda has never slept.",
-  "ranks": [
-   "Lasts 14s.",
-   "Costs 0."
-  ]
- },
- {
-  "name": "Stamping Feet",
-  "collection": "landless",
-  "hero": "edda",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Common",
-  "text": "Aim. Every enemy in range takes {110} damage and gets Stun 0.5s and Drag 1.",
-  "lore": "A thousand boots, one floor. The floor lost.",
-  "ranks": [
-   "+40% damage.",
-   "Stun 1s."
+   "15% faster for each.",
+   "+20% damage."
   ]
  },
  {
@@ -3991,26 +2602,11 @@
   "type": "Equip",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Attacks at once whenever you cast a spell. Attacks 10% faster. Fits turrets and Burst Traps.",
+  "text": "Every 6s, this turret and all turrets in range attack at once.",
   "lore": "Gut, wire and one hair from a general.",
   "ranks": [
-   "Attacks 20% faster.",
-   "+15% damage."
-  ]
- },
- {
-  "name": "Battle Cry",
-  "collection": "landless",
-  "hero": "edda",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 2,
-  "rarity": "Uncommon",
-  "text": "Every enemy takes {50} damage and gets Drag 3.",
-  "lore": "There were words in it once.",
-  "ranks": [
-   "+60% damage.",
-   "Drag 5."
+   "Every 5s.",
+   "Every 4s."
   ]
  },
  {
@@ -4029,21 +2625,6 @@
   ]
  },
  {
-  "name": "Victory March",
-  "collection": "landless",
-  "hero": "edda",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "text": "+1 life. Your turrets heal 6%. Draw 1.",
-  "lore": "Played early, for luck, and often.",
-  "ranks": [
-   "+2 lives. Turrets heal 10%.",
-   "Draw 2."
-  ]
- },
- {
   "name": "Fusion",
   "collection": "vaelbrine",
   "element": "Neutral",
@@ -4051,7 +2632,7 @@
   "cost": 0,
   "rarity": "Common",
   "shared": true,
-  "text": "Fuse two cards of the same element. Once every 20s.",
+  "text": "Fuse any two cards. The first one sets the element. Once every 20s.",
   "lore": "Put two things in the fire and leave them alone. The rest is only patience.",
   "ranks": [
    "Also Draw 1.",
@@ -4132,7 +2713,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 7,
-  "text": "Activates in 20s. Burst: every 4s, every enemy in range takes {3,500} damage and is pulled back 20% of the path.",
+  "text": "Burst: every 4s, every enemy in range takes {3,500} damage and is pulled back 20% of the path.",
   "lore": "The sea found its way under the road years ago. It has been waiting for company.",
   "ranks": [
    "",
@@ -4148,7 +2729,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 9,
-  "text": "All your turrets attack twice as fast. Every 20s, your first card costs 0.",
+  "text": "All your turrets attack twice as fast. Every 40s, your next card costs 0.",
   "lore": "The tide comes up to the third step and stops. It has never once come up to the fourth.",
   "ranks": [
    "",
@@ -4247,7 +2828,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 7,
-  "text": "Activates in 20s. Zone: enemies in range take {750} damage/second and get Burn 3.",
+  "text": "Zone: enemies in range take {750} damage/second and get Burn 3.",
   "lore": "The smiths poured the road out and never let it set.",
   "ranks": [
    "",
@@ -4263,7 +2844,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 9,
-  "text": "All your turrets deal +120% damage. Every 20s: +3 ◆.",
+  "text": "All your turrets deal +120% damage. Every 40s: +3 ◆.",
   "lore": "The last smith died at the anvil. The hammer did not notice.",
   "ranks": [
    "",
@@ -4362,7 +2943,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 7,
-  "text": "Activates in 20s. Grows. Zone: enemies in range take {500} damage/second and get Thorns 3.",
+  "text": "Grows. Zone: enemies in range take {500} damage/second and get Thorns 3.",
   "lore": "The road goes in on this side. Nobody has mapped the other one.",
   "ranks": [
    "",
@@ -4378,7 +2959,7 @@
   "rarity": "Fused",
   "token": true,
   "total": 9,
-  "text": "All your turrets deal +100% damage. Every 20s: Draw 2.",
+  "text": "All your turrets deal +100% damage. Every 40s: Draw 2.",
   "lore": "Nine trees in a ring, all leaning in. They stop talking when you arrive.",
   "ranks": [
    "",

@@ -62,7 +62,15 @@ static func tick(s: Dictionary, dt: float) -> void:
 # ---------------- crystals and cards ----------------
 ## Seconds from one crystal to the next, and from one card to the next.
 static func crystal_s(s: Dictionary) -> float:
-	return Num.N.roundS / maxf(1.0, Num.N.roundS / Num.N.crystalS + s.eff.manaPerWave)
+	var faster := 1.0
+	for p in Lane.forts(s): if Fx.trap_on(p[0]): faster += fills(s, p[0])
+	return Num.N.roundS / maxf(1.0, Num.N.roundS / Num.N.crystalS + s.eff.manaPerWave) / faster
+
+
+## Ember Vault: how much faster crystals fill.
+static func fills(s: Dictionary, f: Dictionary) -> float:
+	var own: float = Fx.of(s, f.card.name).get("fillFaster", 0.0)
+	return own + Num.N.vaultLevel * (f.lvl - 1.0) if own else 0.0
 
 
 static func card_s(s: Dictionary) -> float:
@@ -123,15 +131,14 @@ static func _minute(s: Dictionary) -> void:
 static func due(s: Dictionary) -> void:
 	var at := now(s) + 0.0001
 	while s.lately and s.lately[0] <= s.t - Num.N.latelyS: s.lately.pop_front()
-	if s.ownHedge != null and s.ownHedge.until <= at: s.ownHedge = null
+	if s.ownHedge != null and s.ownHedge.get("until") != null and s.ownHedge.until <= at: s.ownHedge = null
 	if s.lasting: s.lasting = s.lasting.filter(func(l): return l.until > at)
 	if s.fires: s.fires = s.fires.filter(func(f): return f.until > at)
 	if s.walk: s.walk = s.walk.filter(func(w): return w.until > s.t)
 	if s.patches: s.patches = s.patches.filter(func(p): return p.until > at)
-	if s.fallow and at >= s.fallowAt: Waves.fallow(s)
 	Waves.hero_back(s, at)
 	Waves.sprouts(s, at)
-	Board.wake_traps(s, at)
+	Board.wake_traps(s)
 
 
 # ---------------- Danger ----------------

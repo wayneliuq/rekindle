@@ -15,7 +15,6 @@ const DEEP := 0.15
 const SHOVE := 8.0
 const THICK := 2.0
 const CHIP_FAR := 34.0  ## how far Halla throws ice
-const NEAR := 24.0
 
 static var sharing := false
 
@@ -170,6 +169,6 @@ static func _more(s: Dictionary, e: Dictionary) -> float:
 	return Fx.last_sum(s, "iceLonger") + thick(s, e)
 
 
-## Thick Ice: seconds more for an enemy that freezes close to Halla.
+## Thick Ice: seconds more for an enemy that freezes in range of Halla.
 static func thick(s: Dictionary, e: Dictionary) -> float:
-	return THICK if Heroes.has(s, "halla", 3) and Heroes.here(s) and Lane.near(s, e, NEAR) else 0.0
+	return THICK if Heroes.has(s, "halla", 3) and Heroes.here(s) and Lane.near(s, e, Heroes.reach(s, Heroes.gear(s))) else 0.0

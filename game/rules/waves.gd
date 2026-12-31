@@ -212,17 +212,6 @@ static func gives(s: Dictionary) -> void:
 	if s.eff.freeEvery and fmod(s.wave, s.eff.freeEvery) == 0.0: for h in s.hand: h.disc += 99.0  # Sunken Crown (heirloom)
 
 
-## Fallow Field pays: cards that have Ripened already.
-static func fallow(s: Dictionary) -> void:
-	var n: float = s.fallow
-	s.fallow = 0.0
-	for i in ceili(n):
-		var d = Piles.draw_one(s)
-		if d == null: continue
-		d.ripen = true
-		d.rip = d.get("rip", 0.0) + 2.0
-
-
 ## The Dare (Spoils): this band is elite, mobs +100% health and one trait; when it is gone there is a pick.
 static func dare_wave(s: Dictionary) -> void:
 	s.sp.dareOn = false
@@ -247,21 +236,21 @@ static func hero_back(s: Dictionary, at: float) -> void:
 	s.fx.append({ "e": "hero", "what": "back" })
 
 
-## Seeds whose time has come (Long Rain: sooner).
+## Seeds whose time has come.
 static func sprouts(s: Dictionary, at: float) -> void:
-	var sooner: float = Fx.last_sum(s, "seedSooner")
 	for i in s.slots.size():
-		if s.slots[i] != null and s.slots[i].get("sowAt") != null and at >= s.slots[i].sowAt - sooner: Board.sprout(s, i)
+		if s.slots[i] != null and s.slots[i].get("sowAt") != null and at >= s.slots[i].sowAt: Board.sprout(s, i)
 
 
 ## What a building does "every 20s".
 static func on_each_wave(s: Dictionary) -> void:
 	var aff: float = s.aff
-	var kept: float = s.fort.shield
 	for t in s.slots: if t != null: Board.preheat(s, t)
 	for pair in Lane.forts(s): if Fx.gear_fx(s, pair[0]).any(func(q): return q.get("heatStart")): pair[0].heat = 1.0
 	for t in s.slots:
-		if t != null and t.get("sowAt") == null: evo_wave(s, t)
+		if t == null or t.get("sowAt") != null: continue
+		evo_wave(s, t)
+		if Fx.of(s, t.card.name).get("dearLess"): Piles.discount_max(s, Fx.of(s, t.card.name).dearLess)  # Lock Keeper
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
 		if not Fx.trap_on(f): continue
@@ -272,22 +261,19 @@ static func on_each_wave(s: Dictionary) -> void:
 		if fx.get("moatUndertow"):
 			f.t = 0.0  # arms the moat's Undertow for this round
 		if fx.get("quarry"):
-			# Quarry Wall (rank 3: unbroken Shield adds to it)
-			s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.quarry * Fx.f_pow(s, f)) + minf(kept, Num.N.lives * fx.get("shieldKeep", 0.0)))
+			# a Stone Wall's Shields add up, others bring the Shield back to what they give
+			var more: float = Hurt.lives(fx.quarry * Fx.f_pow(s, f))
+			s.fort.shield = maxf(s.fort.shield, minf(Num.N.lives * Num.N.shieldMost, s.fort.shield + more) if fx.get("quarryAdds") else more)
 		evo_wave(s, f)
-		if fx.get("tithe"):
-			Mana.gain_affinity(s, J.rnd(fx.tithe * growing(s) * Fx.lvl_mult(s, f.lvl)))  # Tithe Barn: +Affinity for every card of yours that Grows
 	s.trapsArmed = true
 	for pair in Lane.forts(s): pair[0].armed = true
 
 
-## Each round turrets and Traps that Grow grow (Scythe Wheel twice after a crowd, Bark Plating twice above half health,
-## Gearwork Loader 1 more every 3 rounds), Windmill Battery draws, Elder Hedge mends, patches age and grow.
+## Each round turrets and Traps that Grow grow (Scythe Wheel twice after a crowd), Elder Hedge mends, patches age and grow.
 static func earth_wave(s: Dictionary) -> void:
-	var more: float = Fx.last_sum(s, "growMore")  # Long Rain
 	var lush: float = 0.0
 	for p in Lane.forts(s):
-		if Fx.trap_on(p[0]): lush += Fx.of(s, p[0].card.name).get("evoGrow", 0.0)
+		if Fx.trap_on(p[0]) and _evo_now(s, Fx.of(s, p[0].card.name)): lush += Fx.of(s, p[0].card.name).get("evoGrow", 0.0)
 	var oak := Epic.oak(s)
 	for i in s.slots.size():
 		var t = s.slots[i]
@@ -295,12 +281,8 @@ static func earth_wave(s: Dictionary) -> void:
 		var fx = Fx.of(s, t.card.name)
 		var age: float = floorf(s.wave - t.get("builtW", 0.0))
 		if Fx.grows_t(s, t) or oak and not fx.get("hitGrow"):
-			var own := Reach.equips_of(s, i)
 			var n: float = 1.0 + (1.0 if t.get("crowdW") and fx.get("growCrowd") else 0.0)
-			if t.hp > t.max / 2.0 and Fx.equip_has(s, own, "growFast"): n += 1.0
-			if age > 0.0 and fmod(age, 3.0) == 0.0 and Fx.equip_has(s, own, "growEvery3"): n += 1.0
-			Board.grow_tower(s, t, (n + more + lush) * maxf(1.0, oak))
-			if more: t.grows = true
+			Board.grow_tower(s, t, (n + lush) * maxf(1.0, oak))
 		t.crowdW = false
 		if fx.get("repairPerGrow") and t.get("grow"):
 			t.hp = minf(t.max, t.hp + t.max * fx.repairPerGrow * t.grow)
@@ -308,12 +290,7 @@ static func earth_wave(s: Dictionary) -> void:
 			Piles.draw_one(s)
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
-		if not Fx.grows_f(s, f): continue
-		var gear := Fx.gear_fx(s, f)
-		var age: float = floorf(s.wave - f.get("armAt", s.wave))
-		f.grow = f.get("grow", 0.0) + 1.0
-		if gear.any(func(q): return q.get("growFast")): f.grow += 1.0
-		if age > 0.0 and fmod(age, 3.0) == 0.0 and gear.any(func(q): return q.get("growEvery3")): f.grow += 1.0
+		if Fx.grows_f(s, f): f.grow = f.get("grow", 0.0) + 1.0
 	for p in s.patches: p.grow += 1.0
 	Pads.grows(s)
 
@@ -321,11 +298,14 @@ static func earth_wave(s: Dictionary) -> void:
 ## What some evolved buildings give each round.
 static func evo_wave(s: Dictionary, on: Dictionary) -> void:
 	var fx = Fx.of(s, on.card.name)
+	if fx.get("store") and on.lvl > 1.0: Mana.gain_affinity(s, on.lvl - 1.0)
+	if not _evo_now(s, fx): return
+	if fx.get("evoFree"): s.free = maxf(s.free, fx.evoFree)  # High Tide Shrine
 	if fx.get("evoMana"): Mana.gain_mana(s, fx.evoMana)
 	if fx.get("evoAff"): Mana.gain_affinity(s, fx.evoAff)
 	for i in int(fx.get("evoDraw", 0.0)): Piles.draw_one(s)
 
 
-## Cards of yours that Grow (Tithe Barn).
-static func growing(s: Dictionary) -> float:
-	return s.slots.filter(func(t): return t != null and Fx.grows_t(s, t)).size() + Lane.forts(s).filter(func(p): return Fx.grows_f(s, p[0])).size()
+## The three great Monuments give only every other round.
+static func _evo_now(s: Dictionary, fx: Dictionary) -> bool:
+	return fmod(s.wave, fx.get("evoEvery", 1.0)) == 0.0

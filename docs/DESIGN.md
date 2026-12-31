@@ -32,6 +32,15 @@ A common card must pass 1, 4, 5 and 8. An epic card must pass all ten.
 
 Then ask whether another card already does its job. Other numbers on the same rule are not a new card. ✔ `design.gd: twins` Neither is a card that only matters against one kind of enemy.
 
+**A card that isn't fun goes out, or its rule moves into a better one.** The review of December 2026 took out 98 cards and gave 94 others a new rule. Nobody loses anything by it: copies, ranks, decks and saved sieges go to the card that takes over, listed in `game/rules/moved.gd`. ✔ `moved.gd`
+
+What that review settled for every card:
+
+- **Traps work the moment they are built**, and they and Monuments stay for the whole siege.
+- **A bonus that builds up has no limit** where no endless loop comes of it, and the text says "No limit".
+- **Once every 20 seconds, not once per siege**, for what would loop. "One use per siege" is for effects that last until its end.
+- **A turret has a trick of its own**, not only its damage: a big shot now and then, a bonus from what stands or happens around it, a discount.
+
 A new card comes with:
 
 - **Its row** in `game/data/cards.json` and in `game/rules/cards.gd`, with ranks 2 and 3. ✔ `words.gd: ranks`
@@ -58,7 +67,9 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **One countdown** to the elite, mini-boss or boss that comes next. How strong enemies are ("Danger" in the code) is never shown. Records are in time survived. A tap on the countdown tells what is special about the next ones.
 - **20 lives**, and more only from a few small upgrades. An enemy that gets through costs 1, an elite 2, a mini-boss 5, a realm boss 10. A boss that gets through comes back whole, and every boss has to be beaten to open the next realm. ✔ `clocks.gd`
 - **Pads come from a deck of their own**, always ready beside the hand, the first ones free. They snap to a grid, on the road or off it. Each realm asks its own price.
-- **The same card on a building adds a level**, any other card replaces it, and equips stay.
+- **A played card goes to the discard pile at once**, also a building or an equip. What stands on the map works on without the card, so the deck keeps coming round and no building ever locks a card away. What is destroyed or replaced leaves nothing behind. ✔ `clocks.gd: which_stays`
+- **The same card on a building adds a level**, any other card replaces it, and equips stay. At level 5 (`Evo.at`) it takes one of its two forms, or stays as it is with "Don't evolve", keeps gaining levels and never asks again. ✔ `evolve.gd`
+- **Every level does something the player is told**, also on a Monument: a number that counts, on the building's page and beside the dragged card, from `LevelUps`. ✔ `design.gd: levels`
 
 ## Bosses
 
@@ -69,8 +80,8 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **It winds up for 1.5 to 4 seconds**, longer the more it does, with a mark on the map where it will strike. Stun or freeze it in that time and nothing happens. ✔ `bosses.gd`
 - **One that runs at you can be tripped.** Stop a boss while it dashes or charges, and it lies on its back for 4 seconds. ✔ `bosses.gd`
 - **What it does to a turret shows on that turret**, as every status does (see Motion).
-- **What it takes is destroyed.** The cards of a turret go to the discard pile. Giving things back is the gimmick of a single boss, like Barnacus, who bursts, or the Brood, who drops the card it stole.
-- **It never takes** the last turret, a Seed, an epic card that still stands firm, or a turret with a Root Anchor (`Bosses.prey`). ✔ `bosses.gd`
+- **What it takes is destroyed.** The cards are in the player's piles already. Giving things back is the gimmick of a single boss, like Barnacus, who bursts, or the Brood, who drops the card it stole.
+- **It never takes** the last turret, a Seed or an epic card that still stands firm (`Bosses.prey`). ✔ `bosses.gd`
 - **A realm boss has three health bars, one for each act.** All three acts happen in one walk. Emptying a bar starts the next act at once, and no hit goes past the end of a bar. Powers add up: act 2 has those of acts 1 and 2, act 3 has all three. ✔ `bosses.gd`
 - **One pace for all**: 3 turns for the whole road, 4 for a realm boss ("turns" in `Lane.BOSSES`). Only a boss that is known for it takes more or less, like The Drift with 6, Barnacus with 5, and Sirocco or the Gleaners with 2.
 - **A fall of its own and a trophy**: a Relic that puts the boss's power on the player's side. A mini-boss's trophy is the first of three spoils, a realm boss's is simply given. ✔ `bosses.gd` ✔ `pictures.gd`
@@ -92,7 +103,8 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 ## Words and screens
 
-- Name the thing and never say "it". A Trap is active or inactive. No line that says nothing changed. ✔ `words.gd: say`
+- **"In range", never "near" or "nearby"**, as in "no other turret in range". It is always the real range of the turret, Trap, hero or boss that has the effect, never a distance of its own. Where that says too little, take "the 2 closest turrets". For a single one, "the closest turret". ✔ `words.gd: say`
+- Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
 - **A pop-up is only for a decision that can't be made on the screen behind it.** Every page is listed with its question in `tools/lint/lint.py`. ✔ `questions.gd: decisions` Everything else stays on the screen:
   - What was won flies to where it is kept, and the counter goes up as it arrives. What a reward does is read before the claim, on the same row.
@@ -100,13 +112,14 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
   - What can't be taken back asks on its own button: "Sure?", and a second tap.
   - A price in cards or buildings is paid by tapping those cards or that building.
 - A screen shows what the rules pay out and never works it out itself. Held by `tools/lint/lint.py`.
+- Say what happens to the player, not the list of mechanics behind it: "resists ice and movement effects", not "no Drag, stun, ice or pull works". A keyword has a capital letter because a tap explains it, so a tutorial hint, which can't be tapped, uses plain words. ✔ `words.gd: hints`
 
 ## A new realm
 
 The realm is one idea about how to play, like Coldharrow's "save up, then spend". It has:
 
 - An entry in every list that has one per realm, a map, a hall, music, names for castles, the 4 basic enemies, one enemy met only there, 5 bosses, and a hero who joins there. ✔ `design.gd: realms` ✔ `pictures.gd: pieces`
-- A pack of about 40 cards, about 1 in 10 of them epic. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
+- A pack of 25 to 40 cards, about 1 in 10 of them epic. Rather 25 that each pass the rules above than 40 that repeat each other. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
 - One of the three Affinities: Water, Fire or Earth. A fourth is too many.
 - 10 free packs for the first win over its boss.
 - A look of its own, with quiet ground, so that the road, the pads and the enemies stand out. Grim, not cute, and no gore.
@@ -125,7 +138,8 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 - **When in doubt, harder.** The game is about trying again. A siege that never ends is the worse mistake.
 - **What the player builds grows by an amount, enemies grow by a part.** Turrets, Traps and spells gain the same or less with every step, enemies get about 10% more health every 12 seconds. So they outgrow every ordinary deck, by health and not by coming faster. ✔ `design.gd: growth` A clever combination nobody foresaw may keep going.
 - **Nothing gains without end from being played on**: what adds up from card to card counts the last 10 seconds only. ✔ `design.gd: growth` And it pays in choices (a card, a crystal) before it pays in damage. Only the third card pays, so cards and crystals can't feed each other without end. ✔ `shown.gd: thirds`
-- **Holding enemies is time, not a win.** Stuns always work, but don't stack: one does nothing to an enemy that is held already. After a freeze or pull, by a building, spell or hero, an enemy resists both, and Drag, for 3 seconds (`N.resistS`), and for 3 seconds longer each time. Being stuck behind ice counts as well. What comes with one hit works together. Whatever new freezes, moves or slows an enemy asks `Lane.resists` and tells `Lane.hold`. ✔ `clocks.gd: resists`, `pulls`, `stuns`
+- **Holding enemies is time, not a win.** Stuns always work, but don't stack: one does nothing to an enemy that is held already. After a freeze or pull, by a building, spell or hero, an enemy resists both, and Drag, for 3 seconds (`N.resistS`), and for 3 seconds longer each time. Being stuck behind ice counts as well. What comes with one hit works together. What you build to stop enemies (a wall of stone, a hedge, a turret that draws them) stops nobody who has been on the road for more than 40 seconds, and no boss after its turns. Whatever new freezes, moves or slows an enemy asks `Lane.resists` and tells `Lane.hold`. ✔ `clocks.gd: resists`, `pulls`, `stuns`
+- **A level adds 30% of the first level's strength** (`N.mergeBonus`), because played cards come round again and one building can climb past level 10. Monuments that would give too much gain less: a Sun Altar 0.25×, an Ember Vault 5% crystal speed.
 - **What slows doesn't grow.** Levels raise a card's damage, never its Drag. ✔ `clocks.gd: moat`
 - **Longer sieges pay more for each minute.** One of 30 minutes pays at least twice what three of 10 minutes pay together, in XP and in Sparks. ✔ `design.gd: rewards`
 - Don't cap what a strong player can upgrade, and don't hold back rewards because strong players finish sooner.
@@ -137,8 +151,4 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 ## Not settled yet
 
-Whoever settles one of these moves it up into its section, with its check.
-
-| What | Where it stands |
-| --- | --- |
-| The other cards | Proposed: 271 cards become 173. The lists of exceptions in `game/tests/design.gd` name many of them. |
+Whoever settles something listed here moves it up into its section, with its check. At the moment nothing is open.

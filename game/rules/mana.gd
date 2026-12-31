@@ -58,7 +58,7 @@ static func set_element(s: Dictionary, el: String) -> void:
 		s.spent = s.spentOther
 		s.spentOther = spent
 	else:
-		s.aff = floorf(s.aff * Frost.kept(s))
+		s.aff = 0.0
 		s.spent = 0.0
 	s.affEl = el
 
@@ -67,6 +67,8 @@ static func set_element(s: Dictionary, el: String) -> void:
 static func affinity_for(s: Dictionary, name: String) -> void:
 	var el: String = s.affEl if s.affEl and Cards.has_el(name, s.affEl) else Cards.element_of(name)
 	if Cards.AFF_ELEMENTS.has(el):
+		var more := Frost.other_gives(s) if s.affEl and el != s.affEl else 0.0
+		if more: return gain_affinity(s, more)  # Ice House: you stay on your element
 		set_element(s, el)
 		gain_affinity(s, 1.0)
 

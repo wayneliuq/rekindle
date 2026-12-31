@@ -390,6 +390,7 @@ static func load_dynasty(text: Variant = null) -> Dictionary:
 		if mine: J.save_text(NEWER, mine)
 		return new_dynasty()
 	var out := _fit(new_dynasty(), d)
+	Moved.castle(out)
 	out.missions = Missions.restore(d.get("missions"))
 	if d.get("decrees") is Dictionary:  # Royal Decrees became Missions: pay what they still owed on unclaimed deeds
 		for n in J.vals(d.decrees.get("bonus")): if n is float: out.meta.shards += n

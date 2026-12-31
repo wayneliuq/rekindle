@@ -49,7 +49,7 @@ static func pad_numbers(s: Dictionary, pad: float):
 	if f != null:
 		var h := Reach.fort_hits(s, f)
 		return { "k": "fort", "dps": 0.0, "reach": Reach.reach_of(s, f.card.name), "pierce": 0.0, "on": h.on, "hp": 0.0, "threat": 0.0,
-			"dmg": h.dmg, "banner": h.banner }
+			"dmg": h.dmg, "zone": h.dps, "banner": h.banner }
 	return null
 
 
@@ -115,6 +115,7 @@ static func after(s: Dictionary, name: String, pad: float) -> Dictionary:
 	if pad >= out.slots.size():
 		out.slots.append(null)
 		out.back.append(null)
+	out.lately.append(s.t)  # Tuning Fork counts the card itself
 	CardPlay.build(out, probe(s, name), Fx.of(s, name), pad, 0.0)
 	return out
 
@@ -184,5 +185,5 @@ static func _turret_scale(s: Dictionary, pad: float) -> float:
 ## its growth and equips included, else one set now).
 static func trap_damage(s: Dictionary, name: String, pad := -1.0) -> float:
 	var built = s.back[pad] if pad >= 0.0 else null
-	var h := Reach.fort_hits(s, built if built != null and built.card.name == name else Board.new_fort(s, probe(s, name)))
+	var h := Reach.fort_hits(s, built if built != null and built.card.name == name else Board.new_fort(probe(s, name)))
 	return (h.dmg if h.dmg else h.dps) * Hurt.all_x(s)

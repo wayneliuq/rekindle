@@ -780,6 +780,13 @@ func _evolve(i: int, which: int) -> void:
 	refresh()
 
 
+func _stay(i: int) -> void:
+	sheet.close()
+	Evo.stay(s, i)
+	save()
+	refresh()
+
+
 ## The player takes down a building, without a question.
 func take_down(i: int) -> void:
 	sheet.close()

@@ -12,7 +12,7 @@ const UP := "\uE000"  ## stand around a raised number in a text until it is draw
 const END := "\uE001"
 const DONE := "\uE002"
 ## Where effects keep the stacks that grow with a card's power. The others stay as printed.
-const GROWS := ["on", "line", "walkOn", "hotOn", "burstOn", "crowdOn", "hedge", "delve", "next", "field", "arrive"]
+const GROWS := ["on", "line", "hotOn", "burstOn", "hedge", "delve", "next", "field", "arrive"]
 const STACKS := { "soak": "Soak", "drag": "Drag", "burn": "Burn", "thorns": "Thorns", "chill": "Chill" }
 
 static var _word := RegEx.create_from_string("\\b(Soak|Drag|Burn|Thorns|Chill) (\\d+)\\b")
@@ -108,7 +108,6 @@ static func _stacks(s: Dictionary, c: Dictionary, fx: Dictionary, x: float, text
 static func _holds(fx: Variant, k: String, n: float) -> bool:
 	if fx is Array: return fx.any(func(one): return _holds(one, k, n))
 	if not fx is Dictionary: return false
-	if fx.get("vent") == n and k == "burn": return true
 	return GROWS.any(func(key):
 		var v = fx.get(key)
 		return v is Dictionary and v.get(k) == n or _holds(v, k, n))
@@ -125,21 +124,16 @@ static func _shares(fx: Dictionary, x: float) -> Array:
 	life.call("\\+# li", heal)
 	for d in J.arr(fx.get("delve")): life.call("\\+# lives and", d.get("repair"))
 	share.call("heal(s?) #%", "heal$1 #%", heal)
-	if fx.get("towerRepair"): share.call("heal(s?) #%", "heal$1 #%", heal + fx.towerRepair)  # turrets get both
-	share.call("plus #% for", "plus #% for", fx.get("repairPerDrag"))
 	for d in J.arr(fx.get("delve")): share.call("#% instead", "#% instead", d.get("repair"))
 	life.call("Shield of #", fx.get("shield"))
 	life.call("Shield of #", fx.get("quarry", 0.0) * Num.N.fortPow)
 	if fx.get("bastion"): out.append(["at least #", fx.affLeast, "at least #", J.rnd(fx.affLeast * x)])
 	if fx.get("k") == "fort": life.call("\\+# li", fx.get("wall", 0.0) * Num.N.wallLives * Num.N.fortPow)
-	for k in ["lookout", "allDmg", "banner", "rich", "strong"]: share.call("\\+#% damage", "+#% damage", fx.get(k))
+	for k in ["allDmg", "banner", "rich", "strong"]: share.call("\\+#% damage", "+#% damage", fx.get(k))
 	if fx.get("watchFire"): share.call("\\+#% damage", "+#% damage", fx.get("watchPct", Num.N.watchPct))
 	if fx.get("allRate") == 1.0: out.append(["twice as", 0.0, "#× as", 1.0 + x])
-	if fx.get("mantlet"):  # as Traps.guard_at
-		for k in [1.0, Num.N.mantletRanged]:
-			out.append(["#% less", fx.mantlet * k * 100.0, "#% less", minf(0.8, fx.mantlet * k * minf(1.6, x)) * 100.0])
 	for k in ["mana", "onPlayMana"]: if fx.get(k): out.append(["\\+# ◆", fx[k], "+# ◆", J.rnd(fx[k] * x)])
-	for k in ["manaWell", "signalPyre", "sunAltar", "hearth"]:
+	for k in ["manaWell", "sunAltar"]:
 		if not fx.get(k): continue
 		var every: float = fx.get("wellEvery" if k == "manaWell" else "every", 20.0)
 		out.append(["Every #s", every, "Every #s", every / x])
@@ -157,7 +151,9 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 		out.append(["\\+#% damage, or .*", (fx.mult - 1.0) * 100.0, "+#%% damage with your Stoke %s× now." % J.s(stoke), adds.dmg * 100.0])
 	elif fx.get("mult"): out.append(["\\+#% damage(?! to)", (fx.mult - 1.0) * 100.0, "+#% damage", adds.dmg * 100.0])
 	if fx.get("rate") == 2.0: out.append(["twice as", 0.0, "#× as", 1.0 + adds.rate])
-	elif fx.get("rate"): out.append(["#% faster", (fx.rate - 1.0) * 100.0, "#% faster", adds.rate * 100.0])
+	for k in ["latelyRate", "perNear"]: if fx.get(k): out.append(["#% faster", fx[k] * 100.0, "#% faster", fx[k] * x * 100.0])
+	for k in ["rateGrow", "perOtherEquip", "perLost"]: if fx.get(k): out.append(["#% more", fx[k] * 100.0, "#% more", fx[k] * x * 100.0])
+	if fx.get("rate", 2.0) != 2.0: out.append(["#% faster", (fx.rate - 1.0) * 100.0, "#% faster", adds.rate * 100.0])
 	return out
 
 
@@ -165,8 +161,8 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 static func meaning(word: String) -> String:
 	if word.begins_with("Grown "):
 		return "This card Grows in your hand: +%d%% strength for every 20s there, until you play the card." % roundi(Num.N.ripePer * 100.0)
-	if word == THIRD: return "You played 2 other cards in the last %ss, so this spell pays out if you play this card now." % J.s(Num.N.latelyS)
+	if word == THIRD: return "You played 2 other cards in the last %ss. Play this card now to get the bonus." % J.s(Num.N.latelyS)
 	if word.contains("% for "):
-		return "You played so many other cards in the last %ss. Each one raises the damage of this spell." % J.s(Num.N.latelyS)
+		return "Each other card you played in the last %ss raises the damage of this spell." % J.s(Num.N.latelyS)
 	if word.ends_with("× stronger"): return "The next time you play this card, all its effects are this much stronger."
 	return ""

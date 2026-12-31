@@ -100,7 +100,7 @@
    "id": "locket",
    "name": "Ember Locket",
    "icon": "🔥",
-   "text": "When an enemy with Burn dies, the nearest enemy gets Burn 1."
+   "text": "When an enemy with Burn dies, the closest enemy gets Burn 1."
   },
   {
    "id": "cup",
@@ -197,7 +197,7 @@
    "name": "Shardmaw's Tooth",
    "icon": "💎",
    "boss": "Shardmaw",
-   "text": "An enemy you beat bursts into glass. Enemies close by take 10% of that enemy's health as damage."
+   "text": "An enemy you beat bursts into glass. The enemies around take 10% of that enemy's health as damage."
   },
   {
    "id": "mirrorplate",
@@ -211,7 +211,7 @@
    "name": "Fangs of the Pack",
    "icon": "🐺",
    "boss": "Sirocco's Pack",
-   "text": "Your hero deals 50% more damage while 3 or more enemies are near."
+   "text": "Your hero deals 40% more damage while 2 or more enemies are in range."
   },
   {
    "id": "sunmask",

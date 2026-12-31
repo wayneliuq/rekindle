@@ -65,13 +65,14 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `bot.gd` | Autoplay |
 | `siege.gd` | A siege's state, its start, and one step of time |
 | `siege_save.gd` | A siege as text, and back |
+| `moved.gd` | Cards that left the game, and the ones that take over in old saves |
 | `show.gd` | Numbers that only the screens ask for |
 
 What one realm, hero or feature adds. The files above call these at fixed points.
 
 | File | What it holds |
 | --- | --- |
-| `evo.gd` | The two forms a building can take at level 3 |
+| `evo.gd` | The two forms a building can take at level 5 |
 | `fire.gd` | Burn that grows and catches |
 | `frost.gd` | Chill, ice, and Affinity that is spent or kept |
 | `bosses.gd` | What the powers of all bosses have in common: turns, wind-ups, whom they may take |

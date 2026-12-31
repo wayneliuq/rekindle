@@ -78,14 +78,14 @@ func walls() -> void:
 func raised() -> void:
 	for how in ["grown", "Tempered"]:
 		var s := bench()
-		var i := put(s, "Stone Wall")
+		var i := put(s, "Ironwood Rampart")
 		if not Fx.trap_on(s.back[i]): Board.activate(s, s.back[i], i, "armed")
 		var gave := Board.walls(s)
 		s.fort.hp -= 2.0
 		var hurt: float = s.fort.max - s.fort.hp
 		var bare: float = s.fort.max - gave
 		if how == "grown": s.back[i].grow = 9.0
-		else: Spoils.temper(s, "Stone Wall")
+		else: Spoils.temper(s, "Ironwood Rampart")
 		Siege.step(s)
 		ok("a standing wall that is %s gives more (%d, was %d)" % [how, Board.walls(s), gave],
 			Board.walls(s) > gave and near(Board.walls(s), Board.wall_add(s, s.back[i]), 0.0) and near(s.fort.max, bare + Board.walls(s), 0.0))
@@ -170,7 +170,7 @@ func fastest() -> void:
 func _states() -> Dictionary:
 	var rich := func(more := {}) -> Dictionary:
 		var s := bench(more)
-		for card in ["Archer Loft", "Spray Tower", "Stone Wall"]: put(s, card)
+		for card in ["Archer Loft", "Water Cannon", "Stone Wall"]: put(s, card)
 		s.aff = 20.0
 		s.affEl = "Water"
 		return s
@@ -208,11 +208,12 @@ func previews() -> void:
 				s.hand = [Fx.inst(s, card)]
 				s.mana = 99.0
 				s.aff = 20.0
+				s.affMax = 20.0
 				var was := SiegeSave.write(s)
 				var shown = Show.drop_preview(s, pad, card)
 				ok("%s, %s on %s: looking changes nothing" % [at, card, onto], SiegeSave.write(s) == was)
 				if shown == null or not CardPlay.play(s, 0, pad): continue
-				s.aff = minf(20.0, s.aff)  # what the play itself gives comes after
+				for k in ["aff", "affMax"]: s[k] = minf(20.0, s[k])  # what the play itself gives comes after
 				var is_now := Show._head(Show.pad_numbers(s, pad))
 				ok("%s, %s on %s: shown %s, is %s" % [at, card, onto, shown.after, is_now], near(shown.after, is_now, 0.0001))
 
@@ -281,8 +282,8 @@ func stacking() -> void:
 
 ## The extra shot of a rank 3 turret carries its own statuses and those of its equips, the higher of each.
 func pulses() -> void:
-	var s := bench({ "ranks": { "Spray Tower": 3.0 } })
-	var i := put_best(s, "Spray Tower")
+	var s := bench({ "ranks": { "Water Cannon": 3.0 } })
+	var i := put_best(s, "Water Cannon")
 	give(s, "Tide Lens", i)
 	standing(s, beside(s, i), 3)
 	s.slots[i].builtAt = s.t
@@ -398,26 +399,23 @@ func left_behind() -> void:
 			s.sk["Fresh Orders"] = 1.0
 			CardPlay.fresh_orders(s),
 		"replaced by Clean Slate": func(s): Omens.slate(s),
-		"put aside by Fallow Field": func(s): Spells._cast_on_hand(s, { "fallow": 1.0 }),
-		"put aside by Shift Change": func(s): Frost.cast(s, {}, { "shift": true }, []),
-		"dropped after a draw": func(s): Spells._cast_draws(s, { "draw": 0.0, "discardAfter": 1.0 }),
-		"used as Spare Parts": func(s): Spells._spare(s, { "name": "" }, { "spare": { "draw": 0.0 } }),
+		"put aside by Fallow Field": func(s): Frost.cast(s, {}, { "shift": true }, []),
 		"fused": func(s):
-			s.hand.append(Fx.inst(s, "Catapult"))
+			s.hand.append(Fx.inst(s, "Trebuchet"))
 			Hurt.source(s, "other", "", 0.0, { "pick": { "parts": [{ "hand": 0.0 }, { "hand": 1.0 }] } })
-			Fusion.fuse(s, Fx.inst(s, "Welding Rig"), { "fuse": { "el": "any" } }),
-		"replaced on the map": from_map.call(func(s): give(s, "Catapult", 0)),
+			Fusion.fuse(s, Fx.inst(s, "Fusion"), { "fuse": { "el": "any" } }),
+		"replaced on the map": from_map.call(func(s): give(s, "Trebuchet", 0)),
 		"taken down": from_map.call(func(s): Board.take_down(s, 0)),
 		"fallen": from_map.call(func(s): Board.fall_pad(s, 0)),
 		"blown back by the Heat Wave": from_map.call(func(s):
-			s.slots[1] = Board.mk_tower(s, Fx.inst(s, "Ballista"), 3.0)
+			s.slots[1] = Board.mk_tower(s, Fx.inst(s, "Trebuchet"), 3.0)
 			Vulkrave._heats(s, { "id": 1.0, "boss": "Solmara", "mark": 0.0, "markUid": s.slots[0].uid })
 			for c in s.hand: c.erase("hotTo")) }
 	for way in ways:
 		var s := bench({ "deck": ["Firebolt"] })
 		var c: Dictionary = J.mix([Fx.inst(s, "Lock Keeper"), own, passing])
 		s.hand = [c]
-		s.deck = [Fx.inst(s, "Catapult")]
+		s.deck = [Fx.inst(s, "Trebuchet")]
 		s.discard = []
 		ways[way].call(s)
 		var now = J.find(s.hand + s.deck + s.discard + s.ash, func(x): return x.uid == c.uid)
@@ -431,11 +429,11 @@ func moved_on() -> void:
 	# a wall that another Trap replaces
 	var s := bench()
 	var bare: float = s.fort.max
-	var i := trap(s, "Stone Wall")
+	var i := trap(s, "Ironwood Rampart")
 	give(s, "Spike Pit", i)
 	ok("a wall that another Trap replaces takes its health with it", s.fort.max == bare and s.back[i].card.name == "Spike Pit")
 	# equips that move: the health they give moves with them
-	for equip in ["Tide Lens", "Reinforced Mount"]:
+	for equip in ["Tide Lens", "Buttressed Base"]:
 		s = bench()
 		give(s, "Archer Loft", 0)
 		give(s, "Oak Seed", 1)
@@ -445,47 +443,41 @@ func moved_on() -> void:
 		var plain := [s.slots[0].max, s.slots[2].max]
 		give(s, equip, 2)
 		var worn: int = s.slots[2].equips.size()
-		Spells.tinker(s)
+		Spells._tinker(s, "Tinker's Bench")
 		ok("Tinker's Bench moves %s whole" % equip, s.slots[0].equips.size() == worn and s.slots[2].equips.is_empty())
 		ok("  with the health it gives", s.slots[2].max == plain[1] and s.slots[0].max > plain[0] and s.slots[2].hp <= s.slots[2].max)
 	for rank in [1.0, 3.0]:
 		s = bench({ "ranks": _ranks(rank) })
 		give(s, "Trebuchet", 0)
 		give(s, "Archer Loft", 1)
-		for q in ["Graft", "Reinforced Mount", "Tide Lens"]:
+		for q in ["Graft", "Iron Sights", "Tide Lens"]:
 			give(s, q, 1)
 		s.slots[1].grow = 4.0
-		var all: float = s.slots[1].equips.size() if rank == 3.0 else 1.0
+		var all: float = s.slots[1].equips.size()
 		Board.fall_pad(s, 1)
-		ok("a Graft moves on, rank %d" % rank, s.slots[0].equips.size() == all and s.slots[0].get("grow", 0.0) == 4.0)
-	# Vent looks for a turret
-	s = bench()
-	give(s, "Oak Seed", 0)
-	give(s, "Archer Loft", 1)
-	Hurt.source(s, "other", "", 0.0, { "aim": Lane.pad_at(s, 0) })
-	Spells._vent(s, Fx.inst(s, "Vent"), { "vent": 2.0 }, 1.0)
-	ok("Vent aimed at a Seed heats the turret nearest to it", s.slots[1].get("heat") == 1.0 and not s.slots[0].get("heat"))
+		ok("a Graft moves on, rank %d" % rank, s.slots[0].equips.size() == all and s.slots[0].get("grow", 0.0) == (4.0 if rank == 1.0 else 7.0))
 
 
-## What the player takes down: every card of it is discarded, and nothing comes of it.
+## What the player takes down: its cards are in the discard pile already, and nothing comes of it.
 func taken_down() -> void:
 	var s := bench()
 	give(s, "Archer Loft", 0)
 	give(s, "Archer Loft", 0)
-	for q in ["Graft", "Cold Storage"]: give(s, q, 0)
+	for q in ["Graft", "Tide Lens"]: give(s, q, 0)
 	give(s, "Trebuchet", 1)
 	var cards: Array = [s.slots[0].card] + s.slots[0].equips
-	var uids := cards.map(func(c): return c.uid)
+	var uids := cards.map(func(c): return c.of)
 	var was := [s.mana, s.aff, s.hand.size(), s.discard.size(), s.slots[1].equips.size()]
 	s.fx.clear()
 	ok("a turret can be taken down", Board.take_down(s, 0) and s.slots[0] == null)
-	ok("its card and equips are discarded", uids.size() == 3 and uids.all(func(u): return s.discard.any(func(c): return c.uid == u)))
-	ok("nothing is paid back, and no equip moves on", [s.mana, s.aff, s.hand.size(), s.discard.size() - 3, s.slots[1].equips.size()] == was)
+	ok("its card and equips are in the discard pile since they were played",
+		uids.size() == 3 and uids.all(func(u): return s.discard.any(func(c): return c.uid == u)))
+	ok("nothing is paid back, and no equip moves on", [s.mana, s.aff, s.hand.size(), s.discard.size(), s.slots[1].equips.size()] == was)
 	ok("it did not fall", not s.discard.any(func(c): return c.get("lost")) and s.fx.map(func(e): return e.e) == ["down_pad"])
 	ok("an empty pad has nothing to take down", not Board.take_down(s, 0))
 	s = bench()
 	var bare: float = s.fort.max
-	var i := trap(s, "Stone Wall")
+	var i := trap(s, "Ironwood Rampart")
 	ok("a wall that is taken down takes its health with it", s.fort.max > bare and Board.take_down(s, i) and s.back[i] == null and s.fort.max == bare)
 	i = trap(s, "Royal Banner")
 	ok("a Monument can be taken down", Board.take_down(s, i) and s.back[i] == null and s.discard[-1].name == "Royal Banner")
@@ -538,27 +530,27 @@ func skipped() -> void:
 ## A turret that is on the map from the start is as good as one you play.
 func gifts() -> void:
 	for skill in [{ "Firm Foundations": 2.0 }, {}]:
-		var s := siege({ "deck": ["Oak Seed", "Bramble Seed", "Monsoon", "Monsoon"], "skills": skill, "bloodlines": [] if skill else ["Old Habits"] })
+		var s := siege({ "deck": ["Oak Seed", "Thistle Seed", "Monsoon", "Monsoon"], "skills": skill, "bloodlines": [] if skill else ["Old Habits"] })
 		var seeds: Array = s.slots.filter(func(t): return t != null)
 		ok("a Seed that starts built sprouts in its time", seeds and seeds.all(func(t): return t.get("sowAt", 0.0) > 0.0))
 	var s := siege({ "deck": ["Oak Seed"], "bloodlines": ["Old Habits"], "realm": 1.0 })
 	ok("Old Habits loses no card", s.hand.size() + s.deck.size() + s.slots.filter(func(t): return t != null).size() == 1)
 	# what is the card's own stays its own
 	s = bench()
-	s.hand = [J.mix([Fx.inst(s, "Bramble Seed"), { "pdisc": 1.0 }])]
+	s.hand = [J.mix([Fx.inst(s, "Thistle Seed"), { "pdisc": 1.0 }])]
 	CardPlay.play(s, 0, 0)
 	Board.sprout(s, 0)
-	ok("a Seed grew", s.slots[0].card.name != "Bramble Seed")
+	ok("a Seed grew", s.slots[0].card.name != "Thistle Seed")
 	Board.clear_tower(s, 0)
-	ok("a Seed that was cheaper for the siege still is when it comes back", s.discard[-1].name == "Bramble Seed" and s.discard[-1].get("pdisc") == 1.0)
+	ok("a Seed that was cheaper for the siege still is when it comes back", s.discard[-1].name == "Thistle Seed" and s.discard[-1].get("pdisc") == 1.0)
 
 
 ## Nobody is hit by a turret without a shot to see, and the circle around a pad is what the thing on it reaches.
 func drawn() -> void:
-	for gun in ["Catapult", "Trebuchet", "Archer Loft"]:
+	for gun in ["Trebuchet", "Archer Loft"]:
 		var s := bench()
 		var at := put_best(s, gun)
-		give(s, "Fused Glass", at)
+		give(s, "Harpoon Rig", at)
 		var foe: Dictionary = standing(s, Lane.pad_at(s, at).y)[0]
 		var seen := false
 		for tick in 300:
@@ -568,14 +560,14 @@ func drawn() -> void:
 			s.t += Num.N.tick
 			if foe.hp == hp: continue
 			seen = true
-			ok("%s with Fused Glass: the shot is drawn" % gun, s.fx.slice(from).any(func(ev): return ev.e in ["shot", "lob"]))
+			ok("%s with Harpoon Rig: the shot is drawn" % gun, s.fx.slice(from).any(func(ev): return ev.e in ["shot", "lob"]))
 			break
-		ok("%s with Fused Glass hits" % gun, seen)
+		ok("%s with Harpoon Rig hits" % gun, seen)
 	var s := bench()
 	var at := put(s, "Archer Loft")
 	var bare := Reach.circle_at(s, at)
 	give(s, "Miner's Lamp", at)
-	ok("the circle grows with Miner's Lamp", Reach.circle_at(s, at) == bare + Num.N.rangeUnit and Reach.circle_at(s, at) == Reach.reach_at(s, at))
+	ok("the circle grows with Miner's Lamp", Reach.circle_at(s, at) == bare + 2.0 * Num.N.rangeUnit and Reach.circle_at(s, at) == Reach.reach_at(s, at))
 	for fort in Cards.CARD.keys().filter(func(n): return Fx.of(s, n).get("k") == "fort"):
 		var pad := put(s, fort)
 		if pad < 0: continue

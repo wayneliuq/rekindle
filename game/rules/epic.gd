@@ -4,7 +4,7 @@ class_name Epic
 ## The three promises, which no epic card repeats in its text (a tap on the word Epic tells them):
 ## 1. It lands with a blow: its "blow" in cards.gd happens each time it is played.
 ## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once, an equip
-##    comes back to your hand when its turret is destroyed.
+##    moves to your closest turret when its own is destroyed.
 ## 3. What costs 6 or more gets cheaper as you play its "theme".
 
 const FIRM := 5.0
@@ -39,12 +39,13 @@ static func firm_for(s: Dictionary, t: Dictionary) -> float:
 	return maxf(0.0, t.get("firmTo", 0.0) - Flow.now(s))
 
 
-## Its turret was destroyed: an epic equip is back in the hand, if there is room.
-static func home(s: Dictionary, t: Dictionary) -> void:
+## Its turret was destroyed: an epic equip moves to the closest other turret, with all it has gained.
+static func home(s: Dictionary, t: Dictionary, i: float) -> void:
+	var to: float = Lane.nearest_pad(s, i, func(j: int): return s.slots[j] != null and not is_same(s.slots[j], t) and s.slots[j].get("sowAt") == null)
+	if to < 0.0: return
 	for q in t.equips.filter(func(x): return is_epic(x.name)):
-		if s.hand.size() >= s.handMax: return
 		t.equips.erase(q)
-		Piles.to_pile([q], s.hand)
+		Board.attach(s, s.slots[to], q, 0.0)
 
 
 # ---------------- the blow ----------------
@@ -158,9 +159,9 @@ static func dawn(s: Dictionary, fx: Dictionary) -> void:
 	Fire.stoke(s)
 
 
-## Moonwheel: what a Water Surge does to every enemy, stronger with its level.
+## Moonwheel: what a Water Surge does to every enemy. Levels make the surges come faster, not stronger.
 static func wash(s: Dictionary, f: Dictionary, on: Dictionary) -> void:
-	for e in Lane.live(s): for st in on: Hurt.apply(s, e, st, on[st] * Fx.f_mult(s, f), f.uid)
+	for e in Lane.live(s): for st in on: Hurt.apply(s, e, st, on[st] * f.card.get("pow", 1.0), f.uid)
 	f.t = maxf(0.0, f.t - 0.05)  # the map shows it at work when its clock goes back
 
 
@@ -173,10 +174,11 @@ static func tide(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -> voi
 	Mana.swell(s)
 
 
-## How many times as fast the turrets Grow, or 0 without a Mother Oak.
+## How many times as fast the turrets Grow, or 0 without a Mother Oak. Her levels raise the damage for each Growth: both at once would
+## multiply.
 static func oak(s: Dictionary) -> float:
 	var more := 0.0
-	for p in Lane.forts(s): if Fx.trap_on(p[0]): more += Fx.of(s, p[0].card.name).get("oak", 0.0) * Fx.f_mult(s, p[0])
+	for p in Lane.forts(s): if Fx.trap_on(p[0]): more += Fx.of(s, p[0].card.name).get("oak", 0.0) * p[0].card.get("pow", 1.0)
 	return 1.0 + more if more else 0.0
 
 

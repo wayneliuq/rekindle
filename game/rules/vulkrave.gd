@@ -9,7 +9,7 @@ const DOES := {
 		"say": "Half the health Shardmaw lost since the last time breaks off in 3 chunks. Each chunk that crawls back mends Shardmaw." } },
 	"Vitrex": { "mirror": { "wind": 1.5, "word": "Mirror",
 		"say": "Raises a mirror for 4s that turns shots back on your turrets. Spells crack the mirror, and the third crack breaks the glass for good." } },
-	"Sirocco's Pack": { "pounce": { "wind": 1.5, "word": "Pounce", "say": "Leaps at your hero, wherever that is. Without a hero, at the nearest turret." } },
+	"Sirocco's Pack": { "pounce": { "wind": 1.5, "word": "Pounce", "say": "Leaps at your hero, wherever that is. Without a hero, at the closest turret." } },
 	"Solmara": {
 		"heat": { "wind": 2.5, "word": "Heat Wave",
 			"say": "Your strongest turret flies back to your hand, red hot. Play that card within 10s, or the card is lost." },
@@ -215,7 +215,7 @@ static func _heats(s: Dictionary, e: Dictionary) -> void:
 	if pad < 0: return
 	var card: Dictionary = s.slots[pad].card
 	Piles.back_home(s, Board.lift(s, pad))
-	for c in s.hand: if is_same(c, card): c.hotTo = s.t + HOT_S  # a card that vanishes, like a twin's, is not there
+	for c in s.hand: if c.uid == J.nn(card.get("of"), card.uid): c.hotTo = s.t + HOT_S  # one that vanishes, like a twin's, is not there
 	s.fx.append({ "e": "heatwave", "id": e.id, "pad": pad, "name": card.name })
 
 

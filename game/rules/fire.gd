@@ -13,13 +13,8 @@ const CAUGHT := -41.0
 
 ## The cards of fire that burn, as patches for rank 1, 2 and 3 (each builds on the one before).
 const NOW := {
-	"Scorchbolt": [{ "on": { "burn": 1.0 } }, {}, { "on": { "burn": 2.0 } }],
 	"Glass Obelisk": [{ "on": { "burn": 1.0 } }, {}, {}],
-	"Fused Glass": [{ "on": { "burn": 1.0 } }, {}, { "on": { "burn": 2.0 } }],
-	"Scorching Sun": [{ "on": { "burn": 2.0 } }, { "on": { "burn": 3.0 } }, { "arrive": { "on": { "burn": 3.0 }, "s": 15.0 } }],
 	"Fire Trench": [{}, {}, { "plusOn": null, "moreBurn": 1.0 }],
-	"Cinder Trap": [{ "trapBurn": 2.82 }, {}, {}],
-	"Burn Line": [{ "line": { "burn": 4.0, "cinder": 1.0 } }, { "line": { "burn": 5.0, "cinder": 1.0 } }, {}],
 }
 static var cards := {}  ## name -> its effect at rank 1, 2 and 3, with those patches
 

@@ -77,7 +77,9 @@ static func boot() -> void:
 		"manaMax": 5.0,
 		"openHand": 5.0,
 		"handMax": 8.0,
-		"mergeBonus": 0.5,
+		"mergeBonus": 0.3,
+		"altarLevel": 0.25,  # a level of a Sun Altar adds this to its Stoke, and one of an Ember Vault this to the speed of the crystals
+		"vaultLevel": 0.05,
 		"mergeMaxLvl": 4.0,
 		"maxCopies": 3.0,
 		# towers: towers and forts stand on the map's build pads, have health, and enemies attack the highest Threat in sight
@@ -177,11 +179,10 @@ static func boot() -> void:
 		# autoplay: one card every 120 s at first
 		"autoplayEvery": 120.0,
 		# Traps: set face-down, they arm after their card's seconds and stay. A Trap with a sign is ×trapBonus against it (Crowd: with
-		# N.crowdAt+ enemies within range); Mantlet ×mantletRanged against ranged. The preview shows N.previewWaves. Signs from wave N.signsFrom;
+		# N.crowdAt+ enemies within range). The preview shows N.previewWaves. Signs from wave N.signsFrom;
 		# a Crowd wave brings ×crowdMobs mobs at ×crowdHp health; an Elite is one mob at ×eliteHp
 		"crowdAt": 6.0,
 		"trapBonus": 2.0,
-		"mantletRanged": 1.5,
 		"previewWaves": 3.0,
 		"signsFrom": 5.0,
 		"crowdMobs": 1.5,
@@ -205,8 +206,9 @@ static func boot() -> void:
 		# Thornmarch mobs dig under burrowLen of road from burrowFrom; taunting turrets draw threatTaunt
 		"growPer": 0.1,
 		"growTaper": 5.0,
-		# spells: a spell like Squall lasts fieldWaves; a hedge you raise stands at hedgeY with the health of hedgeOwn × towerHp0;
+		# spells: a spell like Spring Tide lasts fieldWaves; a hedge you raise stands at hedgeY with the health of hedgeOwn × towerHp0;
 		# Burn Line burns lineWide map units either side; a turret counts as hot from hotAt Heat; reflexCrowd enemies set off Counterweight
+		"forever": 1e6,  # the round until which a spell for the rest of the siege lasts
 		"fieldWaves": 3.0,
 		"hedgeY": 14.0,
 		"hedgeOwn": 12.0,
@@ -270,5 +272,3 @@ static func heritage_dmg() -> float:
 
 static func heritage_hp() -> float:
 	return J.pw(N.fortPerLevel, N.heritageLevels)
-
-

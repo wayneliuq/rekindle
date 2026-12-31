@@ -147,7 +147,7 @@ func _cast(i: int, c: Dictionary, at: Vector2, seen: Vector2) -> bool:
 	var spot = play.field.spot(at)
 	if spot == null: return false
 	var fx = Fx.of(play.s, c.name)
-	if fx.k == "spell" and play.s.begun and (fx.get("choose") or fx.get("fuse")):
+	if fx.k == "spell" and play.s.begun and (fx.get("choose") or fx.get("fuse") or fx.get("dig") and Spells.castable(play.s, c)):
 		play._ask = { "uid": c.uid, "at": spot, "px": at, "parts": [null, null] }
 		ChoicePage.show(play)
 		return false
@@ -180,6 +180,7 @@ func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
 	var bare: bool = Board.stands(play.s, pad) == null
 	var ok: bool = CardPlay.play(play.s, i, pad)
 	if ok:
+		play.moves.put_down(c.uid, play.field.pad_px(int(pad)) - Vector2(0, 60))
 		play.field.pads.landed(int(pad), bare)
 		Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
 		if Evo.ready(J.nn(play.s.slots[pad], play.s.back[pad])): play._evolving = int(pad)

@@ -40,12 +40,10 @@ func harpoon() -> void:
 	run(s, 20.0)
 	ok("bonus from a Dragged enemy: +%.0f%%" % (q.get("bite", 0.0) * 100.0), q.get("bite", 0.0) >= 0.05)
 	ok("the bonus is the turret's damage", near(Turrets.tower_calc(s, pad).shotDmg, before * (1.0 + q.bite), 0.01))
-	var kept: float = q.bite
-	Board.clear_tower(s, pad)
-	var c = J.find(s.discard + s.hand + s.deck, func(x): return x.name == "Abyssal Harpoon")
-	ok("the card keeps the bonus when the turret goes", c != null and near(c.get("bite", 0.0), kept, 0.01))
+	ok("a second Harpoon starts anew",
+		(s.discard + s.hand + s.deck).filter(func(x): return x.name == "Abyssal Harpoon").map(func(x): return x.has("bite")) == [false])
 	s = bench({ "ranks": { "Abyssal Harpoon": 3.0 } })
-	pad = put_best(s, "Catapult")
+	pad = put_best(s, "Trebuchet")
 	give(s, "Abyssal Harpoon", pad)
 	standing(s, beside(s, pad))
 	run(s, 20.0)
@@ -72,7 +70,7 @@ func moonwheel() -> void:
 	for x in e: x.resist = 0.0
 	y = e[0].y
 	Mana.swell(s)
-	ok("further at level 2", near(e[0].y - y, 15.0, 0.01))
+	ok("and no further at level 2", near(e[0].y - y, 10.0, 0.01))
 	ok("the bonus still comes every 10 Affinity", Mana.perk_every(s) == 10.0)
 	var n: float = s.swells
 	s.back[pad].lvl = 1.0
@@ -98,7 +96,7 @@ func muster() -> void:
 		var s := bench({ "ranks": { "Grand Muster": rank } })
 		var pad := put_best(s, "Archer Loft")
 		put_best(s, "Archer Loft")
-		put_best(s, "Catapult")
+		put_best(s, "Trebuchet")
 		var e := standing(s, beside(s, pad), 2)
 		var hp: float = e[0].hp
 		ok("Grand Muster is cast", give(s, "Grand Muster"))
@@ -197,7 +195,7 @@ func warwolf() -> void:
 	for rank in [1.0, 3.0]:
 		var s := bench({ "ranks": { "The Warwolf": rank } })
 		var a := put_best(s, "Archer Loft")
-		put_best(s, "Catapult")
+		put_best(s, "Trebuchet")
 		give(s, "Archer Loft", a)
 		give(s, "Powder Pouch", a)
 		var worn: int = s.slots[a].equips.size()
@@ -213,13 +211,13 @@ func warwolf() -> void:
 		var w: Dictionary = s.slots[to]
 		ok("the others are gone", s.slots.filter(func(t): return t != null).size() == 1)
 		ok("it has their levels: %s" % w.lvl, w.lvl == 1.0 + lv + 1.0)
-		ok("their cards are in the hand", ["Catapult", "Archer Loft"].all(func(n): return s.hand.any(func(c): return c.name == n)))
-		ok("and cost 1 this wave", s.hand.filter(func(c): return c.name == "Catapult").all(func(c): return Piles.cost_of(s, c) == 1.0))
+		ok("their cards are in the hand", ["Trebuchet", "Archer Loft"].all(func(n): return s.hand.any(func(c): return c.name == n)))
+		ok("and cost 1 this wave", s.hand.filter(func(c): return c.name == "Trebuchet").all(func(c): return Piles.cost_of(s, c) == 1.0))
 		ok("their equips move", w.equips.size() == worn)
 		ok("the preview showed the levels", near(told.dps, Turrets.tower_dps(s, to), 0.5))
 		ok("rank %d: %d boulders" % [rank, s.lobs.size()], s.lobs.size() == (2 if rank == 1.0 else 4))
 		s.wave += 2.0
-		ok("later they cost what they did", s.hand.filter(func(c): return c.name == "Catapult").all(func(c): return Piles.cost_of(s, c) > 1.0))
+		ok("later they cost what they did", s.hand.filter(func(c): return c.name == "Trebuchet").all(func(c): return Piles.cost_of(s, c) > 1.0))
 		put_best(s, "Archer Loft")
 		give(s, "The Warwolf", to)
 		ok("played again on itself: one more and theirs (%s)" % w.lvl, s.slots[to].lvl == 1.0 + lv + 1.0 + 2.0)
@@ -273,7 +271,7 @@ func oak() -> void:
 func crown() -> void:
 	var s := bench()
 	var a := put_best(s, "Archer Loft")
-	var b := put_best(s, "Catapult")
+	var b := put_best(s, "Trebuchet")
 	var plain: float = Turrets.tower_dps(s, b)
 	give(s, "Powder Pouch", a)
 	give(s, "Crown Gear", b)
@@ -288,7 +286,7 @@ func crown() -> void:
 		if J.g(Cards.FX.get(name), "k") != "equip" or name == "Crown Gear": continue
 		s = bench()
 		a = put_best(s, "Archer Loft")
-		b = put_best(s, "Catapult")
+		b = put_best(s, "Trebuchet")
 		give(s, "Crown Gear", b)
 		var bare: float = Turrets.tower_dps(s, b)
 		s.slots[a].equips.append(Fx.inst(s, name))
@@ -313,7 +311,7 @@ func together() -> void:
 	var s := bench()
 	s.affEl = "Water"
 	var a := put_best(s, "The Warwolf")
-	var b := put_best(s, "Catapult")
+	var b := put_best(s, "Trebuchet")
 	for n in ["Caldera", "Spike Pit", "The Old Barrow", "Linchpin", "Moonwheel", "Mother Oak"]: trap(s, n)
 	give(s, "Abyssal Harpoon", a)
 	give(s, "Crown Gear", b)

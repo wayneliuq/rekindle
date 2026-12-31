@@ -62,7 +62,7 @@ static func part_list(s: Dictionary, self_: Dictionary) -> Array:
 ## No result, no Fuse card and no copy that isn't part of the deck.
 static func _can(s: Dictionary, c: Dictionary) -> bool:
 	var fx := Fx.of(s, c.name)
-	return not c.get("vanish") and not fx.is_empty() and fx.get("fuse") == null and not is_result(c.name)
+	return (not c.get("vanish") or c.get("of") != null) and not fx.is_empty() and fx.get("fuse") == null and not is_result(c.name)
 
 
 static func part_at(all: Array, at: Variant) -> Variant:

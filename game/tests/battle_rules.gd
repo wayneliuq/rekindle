@@ -69,7 +69,7 @@ func ranged() -> void:
 
 
 func lobs() -> void:
-	for card in ["Catapult", "Trebuchet"]:
+	for card in ["Trebuchet"]:
 		var s := siege()
 		if put(s, card) < 0: ok("%s can be placed" % card, false); continue
 		var e := crowd(s, [{ "y": 75.0, "x": 0.5, "swift": true, "id": 100.0 }])
@@ -103,11 +103,14 @@ func remove() -> void:
 	s.hand = [s.deck.pop_back()]
 	s.discard = [s.deck.pop_back()]
 	for p in Spoils.places(s):
+		if p[0] == "On the map":
+			ok("a building's card is in the pile and not on the map", p[1].is_empty())
+			continue
 		ok("cards to remove: %s" % p[0], p[1].size() > 0)
 		var uid: float = p[1][0].uid
 		s.sp.picks = [{ "from": "boss", "label": "", "offers": [{ "t": "burn", "name": "" }], "at": s.t }]
 		ok("  one leaves at once", Spoils.take_pick(s, 0.0, 0.0, { "uid": uid }) and not Spoils.find_card(s, uid))
-	ok("  a turret on the map goes with its card", s.slots[at] == null)
+	ok("  a turret on the map stands on without its card", s.slots[at] != null)
 
 
 ## The spoils of a player with a few sieges behind them.
@@ -119,13 +122,13 @@ func played() -> Dictionary:
 
 ## No spoil is offered that would do nothing.
 func tempered() -> void:
-	var s := siege({ "deck": ["Wellspring", "Tidal Volley", "Archer Loft"], "spoils": played() })
+	var s := siege({ "deck": ["Quartermaster", "Tidal Volley", "Archer Loft"], "spoils": played() })
 	ok("Temper is offered only where a number grows",
-		Words.tempers(s, "Wellspring").is_empty() and not Words.tempers(s, "Tidal Volley").is_empty()
+		Words.tempers(s, "Quartermaster").is_empty() and not Words.tempers(s, "Tidal Volley").is_empty()
 		and not Words.tempers(s, "Archer Loft").is_empty())
 	for i in 60:
 		var o = Spoils.roll_temper_burn(s)
-		if o and o.name == "Wellspring": ok("Wellspring is never tempered", false)
+		if o and o.name == "Quartermaster": ok("Quartermaster is never tempered", false)
 	ok("a relic for the hero waits until there is one", not Spoils.works(s, "lamp") and Spoils.works(s, "coin"))
 	s.sp.tempered = ["Tidal Volley"]
 	var on := Words.tempers(s, "Tidal Volley")
@@ -180,7 +183,7 @@ func ahead() -> void:
 	ok("it counts as the minutes and the bosses that it skips", Flow.lived(s) == 0.0 and s.lived0 == 288.0 and s.bossAt == 30.0)
 	ok("it pays no XP or Sparks by itself", s.xp == 0.0 and s.embers == 0.0)
 	Imbue.auto(s)
-	put(s, "Ballista")
+	put(s, "Trebuchet")
 	ok("a card played while building is replaced by a new one", s.hand.size() == 1)
 	var paid := 0.0
 	for i in 20: paid += HeadStart.pay_ahead(s).xp
@@ -245,11 +248,13 @@ func heroes() -> void:
 	ok("Riptide Hook throws them back", far > foes[0].wasY + 1.0)
 	s = led("tallow", 0.0, 2)
 	var pad := put(s, "Archer Loft")
+	s.hero.on = false
 	var plain: float = Turrets.tower_calc(s, pad).rate
+	s.hero.on = true
 	Heroes.send(s, 0.0, RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at)
 	ok("sent to a turret, a hero stands beside it", absf(s.hero.order.at - RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at) >= Heroes.STEP - 0.01)
 	steps(s, 200)
-	ok("Moorings: the turret beside Tallis fires faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * HeroFights.MOORED))
+	ok("Moorings: the turret closest to Tallis fires faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * HeroFights.MOORED))
 	s = led("tallow")
 	foes = crowd(s, [{ "y": 1.0 }, { "y": 30.0 }])
 	s.fort.hp = 0.0
@@ -306,6 +311,30 @@ func heroes() -> void:
 		var again: Dictionary = SiegeSave.read(SiegeSave.write(s))
 		ok("%s: place, order and rank are in the save" % id,
 			is_equal_approx(Heroes.at(again), Heroes.at(s)) and again.hero.order.at == 30.0 and Heroes.rank(again) == 5)
+
+
+## Who helps what is closest helps that many and no more, however far away.
+func closest_ones() -> void:
+	var s := led("nye", 0.0, 2)
+	for n in 4: put(s, "Archer Loft")
+	ok("Windbreak: Nye shelters the 2 closest turrets", range(s.slots.size()).filter(func(i): return HeroFights.shelter(s, i) < 1.0).size() == 2)
+	s = led("tallow", 0.0, 2)
+	put(s, "Archer Loft")
+	s.hero.at = 90.0
+	ok("Moorings: also a turret far away, when no other is closer", HeroFights.moored(s) >= 0)
+	s = led("garrow", 0.0, 1)
+	for n in 3: put(s, "Spike Pit")
+	ok("Short Fuse: the closest Burst Trap", range(s.back.size()).filter(func(i): return HeroFights.short_fuse(s, float(i)) > 1.0).size() == 1)
+	s = led("marl", 0.0, 3)
+	for n in 3: put(s, "Spike Pit")
+	ok("Good Foundations: the closest Trap or Monument", s.back.filter(func(f): return f != null and Landless.founded(s, f) > 1.0).size() == 1)
+	s = led("garrow", 0.0, 1)
+	s.eff.heroPack = 1.4
+	var e := crowd(s, [{ "y": 1.0 }, { "y": 1.0 }])
+	for x in e: x.y = s.hero.at + 1.0
+	ok("Fangs of the Pack: 2 enemies in range", Trophies.in_pack(s) == 1.4)
+	e[1].y = 100.0
+	ok("  and not one", Trophies.in_pack(s) == 1.0)
 
 
 ## Garrow, Vesper, Pell and Nye: what they do, and each of their powers.
@@ -446,6 +475,7 @@ func later_heroes() -> void:
 	Board.activate(s, s.back[pad], pad, "armed")
 	s.hero.merge(Lane.pad_at(s, pad), true)
 
+	closest_ones()
 	s = led("dace")
 	put(s, "Archer Loft")
 	foes = crowd(s, [{ "y": 40.0 }, { "y": 41.0 }, { "y": 95.0, "hp": 2e9, "max": 2e9 }])
@@ -529,7 +559,7 @@ func later_heroes() -> void:
 		s.hand = [J.mix([s.deck[0], { "name": card, "uid": J.post(s, "uid", 1.0) + 9000.0 }])]
 		s.mana = 99.0
 		CardPlay.play(s, 0)
-	ok("Marching Song and Master Movement add up", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.65))
+	ok("Marching Song and Master Movement add up", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.6))
 
 
 ## The cards that come with a bought hero and do what no other card does.
@@ -542,27 +572,16 @@ func hero_cards() -> void:
 		s.mana = 99.0
 		return CardPlay.play(s, 0)
 	ok("Long Echo is played", cast.call("Long Echo") and s.echoNext == 1.0)
-	cast.call("Caltrops")
+	cast.call("Blasting Charge")
 	var was: float = foes[0].hp
 	ok("the next aimed spell waits to land again", s.later.size() == 1 and s.echoNext == 0.0)
 	s.slots[pad].cd = 99.0
 	steps(s, int(5.0 / Num.N.tick) + 2)
 	ok("and lands 5s later", s.later.is_empty() and foes[0].hp < was)
-	cast.call("Full Circle")
-	s.fort.hp = s.fort.max * 0.5
-	for i in 3: cast.call("Caltrops")
-	ok("Full Circle gives a life with every third spell", s.fort.hp == s.fort.max * 0.5 + 1.0)
 	s.slots[pad].equips.append({ "name": "Bell Rope", "uid": 1.0 })
 	s.slots[pad].cd = 5.0
-	cast.call("Caltrops")
+	cast.call("Blasting Charge")
 	ok("Bell Rope: the turret attacks at once", s.slots[pad].cd <= 0.0)
-	var plain: float = Turrets.tower_calc(s, pad).rate
-	cast.call("Standing Order")
-	ok("Standing Order waits for damage", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain))
-	Siege.step(s)
-	s.fort.hp -= 1.0
-	Siege.step(s)
-	ok("and then turrets fire 25% faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * 1.25))
 	s.fort.hp = 10.0
 	s.hero.hp = 1.0
 	s.hand = [J.mix([s.deck[0], { "name": "Paid in Full", "uid": 9800.0 }])]
@@ -570,19 +589,10 @@ func hero_cards() -> void:
 	CardPlay.play(s, 0)
 	ok("Paid in Full never ends the castle and heals the hero", s.fort.hp >= 1.0 and s.hero.hp == s.hero.max and s.mana == 3.0)
 	s = led("tallow", 0.0, 1)
-	pad = put(s, "Moat")
-	ok("a Trap is set", pad >= 0 and s.back[pad] != null and not Fx.trap_on(s.back[pad]))
-	var left: float = s.back[pad].armAt
-	s.hand = [J.mix([s.deck[0], { "name": "False Floor", "uid": 9900.0 }])]
-	s.mana = 99.0
-	CardPlay.play(s, 0)
-	ok("False Floor: a Trap activates sooner", Fx.trap_on(s.back[pad]) or s.back[pad].armAt < left)
-	s = led("tallow", 0.0, 1)
 	pad = put(s, "Spike Pit")
 	s.hand = [J.mix([s.deck[0], { "name": "Tripwire", "uid": 9901.0 }])]
 	s.mana = 99.0
 	ok("Tripwire goes on a Trap", CardPlay.play(s, 0, float(pad)))
-	ok("and it activates at once", Fx.trap_on(s.back[pad]))
 
 
 ## What a hero carries: spells are cast with the hero's own mana, equips work for the hero.
@@ -591,8 +601,7 @@ func hero_kits() -> void:
 		var all := Cards.CARDS.filter(func(c): return Heroes.fits(c.name) != "").map(func(c): return c.name)
 		ok("%s: the page tells the right mana speed" % id,
 			Words.hero(id).kit.Mana == "1 every %ss, for the spells %s brings along." % [J.s(Heroes.MANA[id]), Words.hero(id).name])
-		if Words.hero(id).get("pack"): ok("%s: 8 cards, and most of them fit a hero" % id,
-			Cards.of_hero(id).size() == 8 and Cards.of_hero(id).filter(func(c): return Heroes.fits(c.name) != "").size() >= 5)
+		if Words.hero(id).get("pack"): ok("%s: 4 cards" % id, Cards.of_hero(id).size() == 4)
 		var cast := {}
 		for at in range(0, all.size(), 6):  # every card once, a few at a time
 			var s := led(id, 0.0, 5)
@@ -608,9 +617,9 @@ func hero_kits() -> void:
 		ok("%s: casts what they carry (%d spells)" % [id, cast.size()], cast.size() > 25)
 	var s := led("pell", 0.0, 5)
 	var plain := Heroes.attack(s)
-	Heroes.pack(s, ["Dress Sword", "Livery Coat"])
-	ok("equips make the hero stronger", Heroes.attack(s) > plain * 1.25 and is_equal_approx(s.hero.max, led("pell").hero.max * 1.5))
-	Heroes.pack(s, ["Silver Tray"])
+	Heroes.pack(s, ["Dress Sword", "Buttressed Base"])
+	ok("equips make the hero stronger", is_equal_approx(Heroes.attack(s), plain * 1.1) and is_equal_approx(s.hero.max, led("pell").hero.max * 2.5))
+	Heroes.pack(s, ["Mason's Repair"])
 	crowd(s, [{ "y": 60.0 }])
 	s.fort.hp = s.fort.max * 0.5
 	var n := 0

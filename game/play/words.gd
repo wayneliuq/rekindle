@@ -25,11 +25,11 @@ const SPOIL := {
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
 const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap or Monument works "
-	+ "at once. An equip returns to your hand if its turret is destroyed.")
+	+ "at once. An equip moves to your closest turret if its turret is destroyed.")
 
 ## What is true of every status that stacks.
-const STACKS := (" Different cards add up, but one card can't stack past its own number."
-	+ " Lasts 4s from turrets and Traps, 12s from spells, and new stacks start the time over.")
+const STACKS := (" Stacks from different cards add up, but one card can't go past its own number."
+	+ " Lasts 4s from turrets and Traps, 12s from spells. New stacks restart the time.")
 
 static var _words := {}
 static var _finder: RegEx
@@ -185,8 +185,8 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 		if n.k == "turret":
 			return ([_chip("damage", Look.short(n.dps))] if n.dps else []) + [_chip("range", str(roundi(n.reach / Num.N.rangeUnit)))] + _statuses(n.on)
 		var out := []
-		if not Fx.is_monument(s, name) and pad < 0.0: out.append(_chip("asleep", time(Flow.secs(Board.arm_of(s, name)))))
 		if n.dmg: out.append(_chip("spell", Look.short(n.dmg * Hurt.all_x(s))))
+		if n.zone: out.append(_chip("damage", Look.short(n.zone * Hurt.all_x(s))))
 		if n.banner: out.append(_chip("damage", "+%d%%" % roundi(n.banner * 100.0)))
 		return out + _statuses(n.on)
 	var pow_: float = Fx.card_pow(s, name) * Show.shown_x(name)

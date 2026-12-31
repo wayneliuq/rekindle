@@ -197,5 +197,6 @@ static func read(d: Dictionary, text: String) -> Dictionary:
 	var cards := []
 	for p in parts.slice(2):
 		var name: String = by.get(p.get_slice("-", 0), "")
+		if not name: name = J.nn(J.find(by.values(), func(n): return Moved.OLD.get(n, []).any(func(was): return _short(was) == p.get_slice("-", 0))), "")
 		if name: for i in clampi(int(p.get_slice("-", 1)), 0, int(Num.N.maxCopies)): cards.append(name)
 	return { "hero": _hero(d, parts[1]), "cards": _owned(d.meta, cards) }

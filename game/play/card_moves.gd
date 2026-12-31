@@ -65,6 +65,17 @@ static func places(s: Dictionary) -> Dictionary:
 	return out
 
 
+## Where the cards are that were just built with or put on something: their stand-ins are new on a pad, so they leave from there.
+func _built(s: Dictionary, now: Dictionary) -> Dictionary:
+	var out := {}
+	for i in s.slots.size():
+		for on in [s.slots[i], s.back[i]]:
+			if on == null: continue
+			for c in [on.card] + J.arr(on.get("copies")) + J.arr(on.get("equips")) + J.arr(on.get("gear")):
+				if c.get("of") != null and not _was.has(c.uid) and now.get(c.of) == "pile": out[c.of] = _spot(c.uid, "pad:%d" % i)
+	return out
+
+
 ## Sends off the cards that left, from where they still lie in the hand; then the hand shows `faces`.
 func deal(s: Dictionary, faces: Array) -> void:
 	look(s)
@@ -75,6 +86,7 @@ func deal(s: Dictionary, faces: Array) -> void:
 func look(s: Dictionary) -> void:
 	var now := places(s)
 	var mixed: bool = s.get("shuffleWave") != _mixed
+	_from.merge(_built(s, now))
 	var ways := {}  # [from, to] -> uids
 	var back := []  # what the reshuffle brought back
 	for uid in now:
