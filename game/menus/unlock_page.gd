@@ -89,16 +89,14 @@ static func heard(play: Control, how: String) -> void:
 	elif how == "waiting": play.flash("Waiting for approval", "The full game opens as soon as Apple says yes", Look.GOLD)
 
 
+## The locks are gone, and one line over whatever is open says so.
 static func thanks(play: Control) -> void:
-	var box: VBoxContainer = play.tip.page()
-	_mark(box)
-	play.tip.head("The full game is open", 84)
-	_faces(play, box)
+	if shown(play): play.tip.close()
 	var next := Words.realm(Dynasty.FREE_REALMS).name as String
 	var boss: String = Lane.REALM_BOSS[int(Dynasty.FREE_REALMS) - 1]
 	var then := "%s is ready for your next castle." % next if play.d.meta.realms > Dynasty.FREE_REALMS else "Defeat %s to reach %s." % [boss, next]
-	play.tip.say("Thank you for supporting Rekindle. " + then, 42)
-	play.tip.act(Look.button("Close", play.tip.close))
+	play.crier.over("The full game is open", "Thank you for supporting Rekindle. " + then, Look.GOLD, 5.0)
+	Sound.play("claim")
 
 
 ## Two heroes and a Rare card of each new pack.

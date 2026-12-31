@@ -14,6 +14,7 @@ var cards: Array = []  ## uid + what CardFace shows, in order
 var front := -1.0  ## the card held up
 var out := -1.0  ## the card pulled out of the hand
 var lifted := -1.0  ## a card held up for the player to take
+var chosen: Array[float] = []  ## cards that are about to pay for a pad (toll.gd): they stand up, on gold
 var dealt := {}  ## uid -> { at, wait }: where a new card comes from, and after how many seconds (card_moves.gd)
 var deck := Callable()  ## the deck on the screen; a new card comes from there if nothing else is known
 var _faces := {}
@@ -62,7 +63,7 @@ func set_cards(list: Array) -> void:
 			f.visible = false
 			f.set_meta("deal", dealt.get(c.uid, { "at": func(): return deck.call().get_center(), "wait": 0.0 }).duplicate())
 			add_child(f)
-		f.show_card(c)
+		f.show_card(c.merged({ "mark": Look.GOLD }) if c.uid in chosen else c)
 		here[c.uid] = f
 	for uid in _faces:
 		if not here.has(uid): _faces[uid].queue_free()
@@ -89,7 +90,7 @@ func _process(dt: float) -> void:
 		var to := _spot(i)
 		if not f.visible and not _deal(f, to, dt): continue
 		var up: bool = cards[i].uid == front or (cards[i].uid == lifted and front < 0.0)
-		var at := Vector2(_held_x(to.x) if cards[i].uid == lifted else to.x, to.y - (90.0 if up else 0.0))
+		var at := Vector2(_held_x(to.x) if cards[i].uid == lifted else to.x, to.y - (90.0 if up else 56.0 if cards[i].uid in chosen else 0.0))
 		if held >= 0 and absi(i - held) == 1: at.x += 26.0 * (i - held)  # the cards beside a held one make room
 		_spring(f, at, dt, ease_)
 		f.rotation = lerp_angle(f.rotation, 0.0 if up else to.turn, ease_)
@@ -157,6 +158,11 @@ func _at(x: float) -> float:
 	for i in cards.size():
 		if _spot(i).x <= x: best = i  # cards overlap to the left, so the last one that starts before the finger is the one seen
 	return cards[best].uid
+
+
+## The card at this place on the screen, or -1.
+func card_at(at: Vector2) -> float:
+	return _at(at.x - global_position.x) if Rect2(global_position, size).has_point(at) else -1.0
 
 
 func _gui_input(ev: InputEvent) -> void:
