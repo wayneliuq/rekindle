@@ -368,7 +368,8 @@ func _gem(at: Vector2, r: float) -> void:
 	f.air.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r * 0.75, 0), at]), Color(1.0, 0.95, 0.75))
 
 
-## A crow in flight, whose wing isn't seen when it is edge-on (a flat shape can't be drawn), or with `flap` under 0 one that sits. Also drawn on cards (CardFace).
+## A crow in flight, or with `flap` under 0 one that sits. Also drawn on cards (CardFace). A wing seen edge-on is left out: a flat shape
+## can't be drawn.
 static func crow(on: CanvasItem, at: Vector2, r: float, flap: float, way := 1.0) -> void:
 	var dark := Color(0.06, 0.06, 0.09)
 	var wing := sin(flap) if flap >= 0.0 else -0.35
