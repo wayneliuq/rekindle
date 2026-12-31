@@ -56,7 +56,8 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
-	return _fill(s, name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name)), 1.0, pad) + (" Evolved: " + form if form else "")
+	return _fill(s, name, Evo.kept(name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name))), 1.0, pad) + (" Evolved: " + form if form else "") + (
+		" Bargain: " + J.nn(J.g(Cards.CARD.get(name), "deal"), "") if Evo.is_deal(name) else "")
 
 
 ## The line for rank 2 or 3.

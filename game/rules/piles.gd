@@ -29,7 +29,7 @@ static func counted(s: Dictionary, c: Dictionary, in_hand: bool) -> float:
 static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> float:
 	var fx := Fx.of(s, c.name)
 	base = Epic.price(s, fx, base)
-	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0) + (1.0 if s.well > 0.0 else 0.0)
+	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0) + (1.0 if s.well > 0.0 else 0.0) + Deals.cheaper(s, c.name)
 	if fx.get("k") == "turret": less += s.nextTurretDisc + (s.eff.firstTowerDisc if s.sp.towerWave != s.wave else 0.0)
 	var fashion := Omens.fashion(s, c.name)
 	less -= minf(0.0, fashion)
@@ -56,7 +56,7 @@ static func x_paid(s: Dictionary) -> float:
 
 static func can_afford(s: Dictionary, c: Dictionary) -> bool:
 	if c.get("crow"): return false  # the Tattered Man's
-	return s.mana >= 1.0 if Fx.is_x(c) else s.mana >= cost_of(s, c) or Frost.shortfall(s, cost_of(s, c)) >= 0.0
+	return s.mana >= 1.0 if Fx.is_x(c) else s.mana >= cost_of(s, c) or Frost.shortfall(s, cost_of(s, c)) >= 0.0 or Deals.ledger(s, cost_of(s, c)) >= 0.0
 
 
 ## What the Sun Altars working now multiply a Stoked card by.
@@ -176,6 +176,11 @@ static func back_home(s: Dictionary, cards: Array) -> void:
 static func burn(s: Dictionary, c: Dictionary) -> void:
 	var card = fetch(s, c)
 	if card != null: s.ash.append(clean(card))
+
+
+## The same for a card that is on its way somewhere: a copy of it lies in the Spent pile.
+static func gone(s: Dictionary, c: Dictionary) -> void:
+	s.ash.append(clean(c.duplicate(true)))
 
 
 ## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).

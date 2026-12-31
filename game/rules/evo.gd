@@ -246,9 +246,10 @@ const FORMS := {
 }
 
 ## What a number is when the card's effect leaves it out.
-const ELSE := { "watchPct": 2.0, "bellBonus": 0.25, "bastionPct": 0.04, "hpMult": 1.0, "spikesBoss": 1.0 }
+const ELSE := { "watchPct": 2.0, "bellBonus": 0.25, "bastionPct": 0.04, "hpMult": 1.0, "spikesBoss": 1.0, "stokeX": 3.0 }
 
 static var _base := {}
+static var _deals := {}  ## the bargains among them: name -> [the card it was, its row in DealList]
 
 
 static func boot() -> void:
@@ -263,6 +264,45 @@ static func boot() -> void:
 			var card: Dictionary = Cards.CARD[b].duplicate(true)
 			card.merge({ "name": form.name, "token": true, "starter": false, "say": form.say }, true)
 			Cards.CARD[form.name] = card
+	for b in DealList.OF: for was in [b] + FORMS[b].map(func(f): return f.name): for deal in DealList.OF[b]: _bargain(b, was, deal)
+
+
+## A bargain of a building in the form it has: a card of its own again, "Dreadnought: Broadside".
+static func _bargain(b: String, was: String, deal: Dictionary) -> void:
+	var name := deal_name(was, deal)
+	_base[name] = b
+	_deals[name] = [was, deal]
+	Cards.RANKED[name] = (Cards.RANKED[was] if was != b else Fire.cards.get(b, Cards.RANKED[b])).map(func(fx):
+		var now := _changed(fx, deal)
+		# "every 8s", in the pace of its form
+		if now.get("dealEvery"): now.sps = fx.sps / Cards.FX[b].sps / now.dealEvery
+		return now)
+	Cards.FX[name] = Cards.RANKED[name][0]
+	if Cards.RANK_COST.has(b): Cards.RANK_COST[name] = Cards.RANK_COST[b]
+	for kind in [Fx.WALLS, Fx.LOW]: if kind.has(b): kind[name] = true
+	var card: Dictionary = Cards.CARD[was].duplicate(true)
+	card.merge({ "name": name, "token": true, "starter": false, "deal": "%s %s" % [deal.say, deal.but] }, true)
+	Cards.CARD[name] = card
+
+
+static func deal_name(was: String, deal: Dictionary) -> String:
+	return "%s: %s" % [was, deal.name]
+
+
+static func is_deal(name: Variant) -> bool:
+	return _deals.has(name)
+
+
+## The row of DealList this name was made of.
+static func deal_of(name: String) -> Dictionary:
+	return _deals[name][1]
+
+
+## The sentences of a card that still hold with its bargain.
+static func kept(name: String, text: String) -> String:
+	if not is_deal(name): return text
+	var no: Array = deal_of(name).get("no", [])
+	return ". ".join(Array(text.trim_suffix(".").split(". ")).filter(func(l): return not no.any(func(x): return l.begins_with(x)))) + "." if no else text
 
 
 static func _changed(fx: Dictionary, form: Dictionary) -> Dictionary:
@@ -282,6 +322,13 @@ static func base(name: String) -> String:
 	return _base.get(name, name)
 
 
+## The building whose forms and bargains a card leads to: itself, or what its Seed becomes. "" for a card that never evolves.
+static func grown(name: String) -> String:
+	var of := base(name)
+	if Cards.FX.get(of, {}).has("sow"): of = Cards.FX[of].sow.into
+	return of if FORMS.has(of) else ""
+
+
 static func is_form(name: String) -> bool:
 	return _base.has(name)
 
@@ -297,20 +344,38 @@ static func same(on: Variant, name: String) -> bool:
 	return on.card.name == name or base(on.card.name) == name or on.card.get("sprout") == name
 
 
-## Can this building take a form?
+## The evolution a building can take now: 1 = a form, 2 = a bargain, 0 = none.
+static func stage(on: Variant) -> int:
+	if on == null or on.lvl < at or on.get("sowAt") != null or is_deal(on.card.name): return 0
+	var name: String = on.card.name
+	var form: bool = FORMS.has(name)
+	if on.lvl >= Deals.at and DealList.OF.has(base(name)) and (not form or on.get("stays")): return 2
+	return 1 if form else 0
+
+
+## The two it chooses from: { "name": the card it becomes, "title", "say", "but": the price of a bargain }.
+static func choices(on: Dictionary) -> Array:
+	var was: String = on.card.name
+	match stage(on):
+		1: return FORMS[was].map(func(f): return { "name": f.name, "title": f.name, "say": f.say })
+		2: return DealList.OF[base(was)].map(func(d): return { "name": deal_name(was, d), "title": d.name, "say": d.say, "but": d.but })
+	return []
+
+
+## Can this building evolve?
 static func can(on: Variant) -> bool:
-	return on != null and on.lvl >= at and on.get("sowAt") == null and FORMS.has(on.card.name)
+	return stage(on) > 0
 
 
-## Does it still ask for one? Not once the player said "Don't evolve".
+## Does it still ask? Not once the player said "Don't evolve" to this evolution.
 static func ready(on: Variant) -> bool:
-	return can(on) and not on.get("stays")
+	return can(on) and stage(on) > int(J.num(on.get("stays", 0.0)))
 
 
 ## The building on this pad stays as it is and goes on gaining levels. It can still evolve, from its page.
 static func stay(s: Dictionary, pad: int) -> void:
 	var on = J.nn(s.slots[pad], s.back[pad])
-	if ready(on): on.stays = true
+	if ready(on): on.stays = float(stage(on))
 
 
 ## The pads where a form waits to be chosen.
@@ -325,30 +390,44 @@ static func waiting(s: Dictionary) -> Array:
 static func evolve(s: Dictionary, pad: int, which: int) -> bool:
 	var on = J.nn(s.slots[pad], s.back[pad])
 	if s.over or not can(on): return false
-	var form: Dictionary = FORMS[on.card.name][which]
+	var form: Dictionary = choices(on)[which]
 	var trap: bool = s.slots[pad] == null
 	var walls := Board.worths(s, [on]) if trap else []
 	if not on.card.get("sprout"): on.card.sprout = on.card.name
 	on.card.name = form.name
 	on.erase("stays")
-	on.card.pow = on.card.get("pow", 1.0) * Cards.FX[form.name].get("evoPow", 1.0)
+	if is_deal(form.name): _strike(s, on, form.name)
+	on.card.pow = on.card.get("pow", 1.0) * _gains(form.name)
 	if trap:
 		Board.rewall(s, walls)
 		Mana.forts_changed(s)
 	else:
 		Board.rehp(s, on)
 		on.hp = on.max
+	Deals.settle(s)
 	Ledger.note(s.led, "evolve")
 	s.fx.append({ "e": "evolve", "pad": pad, "name": form.name })
 	return true
+
+
+## The power a form brings with it. A bargain keeps that of its form.
+static func _gains(name: String) -> float:
+	return 1.0 if is_deal(name) else Cards.FX[name].get("evoPow", 1.0)
+
+
+## What a bargain does the moment it is made: its clock starts, and a hermit takes off all equips but the best.
+static func _strike(s: Dictionary, on: Dictionary, name: String) -> void:
+	on.dealT = s.t
+	if Fx.of(s, name).get("dealHermit") and on.equips.size() > 1:
+		on.equips = [J.sort(on.equips.duplicate(), func(a, b): return Fx.cost_n(s, b.name) * b.get("pow", 1.0) - Fx.cost_n(s, a.name) * a.get("pow", 1.0))[0]]
 
 
 ## Reads something as if this building had taken a form already.
 static func as_form(s: Dictionary, pad: int, which: int, read: Callable) -> Variant:
 	var row: Array = s.back if s.slots[pad] == null else s.slots
 	var on: Dictionary = row[pad]
-	var form: String = FORMS[on.card.name][which].name
-	row[pad] = J.mix([on, { "card": J.mix([on.card, { "name": form, "pow": on.card.get("pow", 1.0) * Cards.FX[form].get("evoPow", 1.0) }]) }])
+	var form: String = choices(on)[which].name
+	row[pad] = J.mix([on, { "card": J.mix([on.card, { "name": form, "pow": on.card.get("pow", 1.0) * _gains(form) }]) }])
 	var out = read.call()
 	row[pad] = on
 	return out

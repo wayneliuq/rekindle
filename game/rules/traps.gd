@@ -41,7 +41,7 @@ static func guard_at(s: Dictionary, i) -> float:
 		var m = Fx.of(s, f.card.name).get("mantlet")
 		if m and RealmMap.gap(Lane.pad_at(s, i), Lane.pad_at(s, j), Num.N.laneWidth) <= Num.N.monReach:
 			g = minf(g, 1.0 - m * minf(1.6, Fx.f_mult(s, f)))
-	g *= HeroFights.shelter(s, int(i)) * Landless.mortar(s, int(i))
+	g *= Deals.ruin(s, int(i)) * HeroFights.shelter(s, int(i)) * Landless.mortar(s, int(i))
 	return maxf(0.2, g)
 
 
@@ -54,6 +54,9 @@ static func at_work(s: Dictionary) -> Array:
 		var pin: Dictionary = p[0]
 		var fx: Dictionary = Fx.of(s, pin.card.name)
 		if not fx.get("mimic") or not Fx.trap_on(pin): continue
+		if fx.get("dealUnlike") and Deals.alike(s):
+			pin.mimics = []
+			continue
 		var had: Array = pin.get("mimics", [])
 		pin.mimics = []
 		var kinds := _kinds(s, all)
@@ -98,12 +101,12 @@ static func run(s: Dictionary, dt: float) -> void:
 	var quick := Imbue.sooner(s)
 	for pair in at_work(s):
 		var f: Dictionary = pair[0]
-		if not Fx.trap_on(f): continue
+		if not Fx.trap_on(f) or Deals.rests(s, f): continue
 		var fx := Fx.of(s, f.card.name)
 		if fx.get("k") != "fort": continue
 		if Cards.bursts(fx): _re_arm(s, f, fx, heat, dt * quick * HeroFights.short_fuse(s, pair[1]))
 		if fx.get("shaft"): Epic.dig(s, f, fx, pair[1], dt)
-		if fx.get("moonEvery"): Epic.tide(s, f, fx, dt)
+		if fx.get("moonEvery") and Deals.awake(s, f, fx.get("dealBeat", { "on": 1.0, "off": 0.0 })): Epic.tide(s, f, fx, dt)
 		if not f.has("of"): _monument(s, f, fx, dt)  # a Linchpin copies only what a Trap does to enemies
 
 
@@ -116,7 +119,7 @@ static func _re_arm(s: Dictionary, f: Dictionary, fx: Dictionary, heat: Dictiona
 		f.armed = true
 		return
 	f.t += dt * g.rate * hot * s.eff.trapFast
-	if f.t >= fx.get("burstEvery", Num.N.trapEvery) and (not fx.get("caldera") or f.get("heap")):
+	if f.t >= fx.get("burstEvery", Num.N.trapEvery) and (not fx.get("caldera") or Deals.full(f, fx)):
 		f.armed = true
 		f.t = 0.0
 		s.trapsArmed = true
@@ -135,6 +138,7 @@ static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -
 		f.t += dt
 		if f.t < fx.titheS: return
 		f.t -= fx.titheS
+		if fx.has("dealTithe"): Deals.tithes(s, fx.dealTithe)
 		Mana.gain_affinity(s, J.rnd(fx.tithe * Fx.growing(s) * Fx.lvl_mult(s, f.lvl)))
 
 
@@ -149,13 +153,14 @@ static func go_off(s: Dictionary, pads: Array, more := 0.0) -> void:
 
 ## An armed Trap goes off when enemies come close to its pad.
 static func spring(s: Dictionary, f: Dictionary, pad: float) -> void:
-	if not f.get("armed") or not Fx.trap_on(f) or f.get("hot", 0.0) > 0.0: return
+	if not f.get("armed") or not Fx.trap_on(f) or Deals.rests(s, f) or f.get("hot", 0.0) > 0.0: return
 	var fx := Fx.of(s, f.card.name)
-	if fx.get("k") != "fort" or not Cards.bursts(fx) or (fx.get("caldera") and not f.get("heap")): return
+	if fx.get("k") != "fort" or not Cards.bursts(fx) or (fx.get("caldera") and not Deals.full(f, fx)): return
 	var at := Lane.pad_at(s, pad)
 	var reach := Reach.trap_reach_of(s, f)
 	var foes: Array = Lane.alive(s) if fx.get("burrowX") else Lane.live(s)
 	var hit: Array = foes.filter(func(e): return not Omens.away(s, e) and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= reach)
+	if hit and fx.get("dealAll"): hit = foes
 	if hit: burst(s, f, fx, pad, J.sort(hit, func(a, b): return a.y - b.y))
 
 
@@ -170,22 +175,24 @@ static func burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit:
 	var g := Reach.gear_of(s, f)
 	f.shots = f.get("shots", 0.0) + 1.0
 	var crit: bool = g.critEvery and fmod(f.shots, g.critEvery) == 0.0  # damage() doubles a crit
-	var times: float = 3.0 if f.get("triple") else 1.0  # Last Fuse
+	var times: float = (3.0 if f.get("triple") else 1.0) * Deals.thirsty(s, f, fx)  # Last Fuse
 	f.erase("triple")
 	var hard: float = (g.critMult / 2.0 if crit else 1.0) * times
 	var strikes := func(e: Dictionary, dmg: float) -> void:
 		if e.dead: return
-		var x: float = gear_vs(s, e, g) * Frost.vs(s, e, fx) * hard * Hurt.luck(s, e, g, f.uid)
+		var x: float = gear_vs(s, e, g) * Frost.vs(s, e, fx) * Deals.vs(fx, e) * hard * Hurt.luck(s, e, g, f.uid)
 		Hurt.damage(s, e, dmg, x, crit)
 		if e.dead: Board.slain(s, f, g, e, dmg, x * (2.0 if crit else 1.0))
 	# the Trap bonus: against a crowd, or against enemies with the Trap's own sign
 	var sign_ = fx.get("sign")
 	var crowd_x: float = Num.N.trapBonus if sign_ == "crowd" and hit.size() >= Num.N.crowdAt else 1.0
+	crowd_x *= Deals.mob(fx, hit.size())
 	if fx.get("floodgate"):
 		for e in hit:
 			strikes.call(e, h.dmg * crowd_x)
 			Hurt.apply_on(s, e, h.on, f.uid)
 	Board.bite(s, f.get("gear", []), hit)
+	Deals.went_off(f, fx)
 	if fx.get("caldera"):
 		for e in hit:
 			strikes.call(e, h.dmg * f.heap)
@@ -196,18 +203,18 @@ static func burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit:
 		for e in hit:
 			Hurt.apply_on(s, e, h.on, f.uid)
 			if fx.get("burnDouble"): Hurt.double(s, e, "burn", -60.0)
+			if fx.get("dealEmbers"): strikes.call(e, DealActs.embers(s, e, fx))
+	if fx.get("dealSwallow"): Deals.swallows(s, f, hit)
 	if fx.get("single"): hit = J.sort(hit.duplicate(), func(a, b): return b.hp - a.hp).slice(0, 1)  # the toughest one
 	if fx.get("spikes"):
 		var crowd: float = 1.0 + fx.get("perOther", 0.0) * (hit.size() - 1.0)
 		for e in hit:
 			var own: float = Num.N.trapBonus if sign_ and sign_ != "crowd" and Fx.has_sign(e, sign_) else 1.0
 			strikes.call(e, h.dmg * crowd * own * (fx.get("spikesBoss", 1.0) if e.get("boss") else 1.0) * (fx.get("burrowX", 0.0) if J.has(dug, e) else 1.0))
-			if fx.get("burstOn") != null: Hurt.apply_on(s, e, Fx.pow_on(fx.burstOn, Fx.f_mult(s, f)), f.uid)
+			if fx.get("burstOn") != null: Hurt.apply_on(s, e, Deals.pulls(fx, Fx.pow_on(fx.burstOn, Fx.f_mult(s, f))), f.uid)
 			Hurt.apply_on(s, e, fx.get("evoOn", {}), f.uid)
 			Hurt.apply_on(s, e, g.on, f.uid)
-		if fx.get("pump"):  # Twin Pump: once more at once, for its price
-			f.armed = not f.get("again") and Frost.delve(s, fx.pump)
-			f.again = f.armed
+		if fx.get("pump"): _pumps(s, f, fx)
 	if Frost.lens(s, f.get("gear", [])): Frost.through(s, hit.duplicate(), func(e): strikes.call(e, h.dmg))
 	if g.leap: Hurt.leap(s, hit, h.dmg * g.leap, hard * (2.0 if crit else 1.0))
 	for e in hit.slice(0, int(g.under)): Hurt.apply(s, e, "undertow", 1.0, f.uid)  # Harpoon Rig
@@ -215,3 +222,10 @@ static func burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit:
 		f.echo = not f.get("echo")
 		if f.echo: f.armed = true
 	Hurt.lands(s, from)
+
+
+## Twin Pump: once more at once, for its price.
+static func _pumps(s: Dictionary, f: Dictionary, fx: Dictionary) -> void:
+	f.more = f.get("more", 0.0) + 1.0
+	f.armed = f.more <= fx.get("dealPumps", { "n": 1.0 }).n and Frost.delve(s, fx.pump)
+	if not f.armed: f.more = 0.0

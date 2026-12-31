@@ -10,7 +10,7 @@ static func survey(s: Dictionary) -> Dictionary:
 	var road := { "foes": foes, "watches": [], "zones": [], "walls": [], "trenches": [], "pulls": [], "held": 0.0 }
 	for pair in Traps.at_work(s):
 		var f: Dictionary = pair[0]
-		if not Fx.trap_on(f): continue
+		if not Fx.trap_on(f) or Deals.rests(s, f): continue
 		var fx := Fx.of(s, f.card.name)
 		var on := { "f": f, "fx": fx, "p": Lane.pad_at(s, pair[1]), "g": Reach.gear_of(s, f), "r": Reach.trap_reach_of(s, f) }
 		if fx.get("watchFire"): road.watches.append(on)
@@ -80,6 +80,7 @@ static func _move(s: Dictionary, road: Dictionary, e: Dictionary, dt: float) -> 
 		if Omens.shot_at(s, e, dt): return
 		if not e.get("boss") and _shoots(s, road, e, at, dt): return
 	if _fights(s, road, e, at, stroll, dt): return
+	if s.get("deals") and Deals.shut(s, e): return
 	_walk(s, road, e, stroll, dt)
 
 
@@ -128,11 +129,12 @@ static func _walk_zones(s: Dictionary, road: Dictionary, e: Dictionary, at: Dict
 		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
 		var h := _hits(s, on)
 		Traps.zone_under(s, on.f, e, on.g)
+		var bare: bool = on.fx.get("dealMirror") and not Frost.frozen(s, e)  # The Cruel Mirror
 		Hurt.apply_on(s, e, _twice_drag(h.on) if e.swift else h.on, on.f.uid, 1.5)
 		if not e.moated and on.fx.get("moatUndertow") and on.f.t == 0.0:
 			on.f.t = 1.0
 			Hurt.apply(s, e, "undertow", 1.0, on.f.uid)
-		Traps.fort_damage(s, e, h.dps * dt, Traps.gear_vs(s, e, on.g))
+		if not bare: Traps.fort_damage(s, e, h.dps * dt, Traps.gear_vs(s, e, on.g))
 		e.moated = true
 	for on in road.pulls:
 		if RealmMap.gap(at, on.p, Num.N.laneWidth) <= on.r: Hurt.apply(s, e, "drag", 1.0, on.f.uid + 0.5, 1.5)
@@ -146,7 +148,7 @@ static func _walk_zones(s: Dictionary, road: Dictionary, e: Dictionary, at: Dict
 		if RealmMap.gap(at, on.p, Num.N.laneWidth) > on.r: continue
 		var h: Dictionary = _hits(s, on).on
 		var burn: float = h.burn * (Num.N.trapBonus if e.swift else 1.0)
-		if Hurt.stacks(s, e, "burn") < burn: Hurt.apply(s, e, "burn", burn, on.f.uid)
+		if Hurt.stacks(s, e, "burn") < burn: Hurt.apply(s, e, "burn", burn, on.f.uid, 9999.0 if on.fx.get("dealForever") else Num.N.statusS)
 		for k in h: if k != "burn": Hurt.apply(s, e, k, h[k], on.f.uid)
 		Traps.zone_under(s, on.f, e, on.g)
 
@@ -337,6 +339,7 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	if ahead_of != null and not is_same(ahead_of, e) and e.y > ahead_of.y and e.y - ahead_of.y < 20.0: speed *= 1.3
 	if e.get("by", -1.0) == s.t: speed *= Num.N.passing
 	speed *= Lane.gait(e) * _restless(s, e)
+	if s.get("deals"): speed *= Deals.haste(s, e)
 	var to: float = maxf(0.0, e.y - speed * dt)
 	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
 	if e.y > 0.0:

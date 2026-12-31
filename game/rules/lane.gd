@@ -59,6 +59,9 @@ static func _site(s: Dictionary, i: float) -> Dictionary:
 
 
 static func pad_at(s: Dictionary, i: float) -> Dictionary:
+	if s.get("deals"):  # what walks is not where its pad is
+		var on = J.nn(J.at(s.slots, i), J.at(s.back, i))
+		if on != null and on.get("at") != null: return on.at
 	return _site(s, i).pt
 
 
@@ -290,6 +293,24 @@ static func is_lasting(s: Dictionary, name: String) -> bool:
 
 ## A thorn patch where a Seeded enemy fell or a Rootwork shell landed (the oldest goes when there are N.patchMax).
 static func add_patch(s: Dictionary, p: Dictionary, waves: float) -> void:
-	if s.patches.size() >= Num.N.patchMax:
+	var stays: bool = Deals.with(s, "dealStays") != null  # The Choking Field: for the siege, and twice as many
+	if s.patches.size() >= Num.N.patchMax * (2.0 if stays else 1.0):
 		s.patches.pop_front()
-	s.patches.append({ "x": p.x, "y": p.y, "until": Flow.now(s) + waves, "grow": 0.0, "uid": -100.0 - J.post(s, "uid", 1.0) })
+	s.patches.append({ "x": p.x, "y": p.y, "until": Flow.now(s) + (9999.0 if stays else waves), "grow": 0.0, "uid": -100.0 - J.post(s, "uid", 1.0) })
+
+
+## Thorn patches over every stretch of road in a circle.
+static func patches(s: Dictionary, at: Dictionary, r: float, waves: float) -> void:
+	for path in RealmMap.map_of(s.realm).paths:
+		var last = null
+		for y in range(2, int(Num.N.lane), 2):
+			var p: Dictionary = RealmMap.point_at(path, y, 0.0, Num.N.laneWidth)
+			if RealmMap.gap(p, at, Num.N.laneWidth) > r or last != null and RealmMap.gap(p, last, Num.N.laneWidth) < Num.N.patchR * 1.4: continue
+			add_patch(s, p, waves)
+			last = p
+	Ledger.note(s.led, "patch")
+
+
+## An elite or a boss.
+static func large(e: Dictionary) -> bool:
+	return J.t(e.get("boss")) or J.t(e.get("elite"))

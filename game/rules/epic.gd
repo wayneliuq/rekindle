@@ -81,7 +81,7 @@ static func _on_foes(s: Dictionary, on: Dictionary, pad: float, blow: Dictionary
 	if blow.get("flare"): flare(s, pad, Turrets.tower_calc(s, pad))
 	if blow.get("boulders"): _boulders(s, on, pad, blow.boulders * maxf(1.0, on.get("ate", 0.0)))
 	on.erase("ate")
-	if blow.get("patch"): _patches(s, blow.patch)
+	if blow.get("patch"): patches(s, blow.patch)
 
 
 ## What only a Trap does.
@@ -121,8 +121,13 @@ static func _volley(s: Dictionary, t: Dictionary, pad: float, times: float) -> v
 static func flare(s: Dictionary, pad: float, k: Dictionary) -> void:
 	var at := Lane.pad_at(s, pad)
 	var r := Reach.reach_at(s, pad)
-	s.fx.append({ "e": "quake", "pad": pad, "r": r })
-	for e in Lane.in_area(s, at, r): Hurt.damage(s, e, k.fx.flare * k.power, k.mul)
+	var star: float = k.fx.get("dealStar", 0.0)
+	s.fx.append({ "e": "quake", "pad": pad, "r": 200.0 if star else r })
+	for e in Lane.live(s) if star else Lane.in_area(s, at, r):
+		Hurt.damage(s, e, J.nn(k.fx.get("flare"), k.fx.get("dealNova", 0.0)) * k.power * (star if star else 1.0), k.mul)
+	if not star: return
+	k.tu.hp -= k.tu.max * k.fx.dealStarCost
+	if k.tu.hp <= 0.0: Board.fall_pad(s, pad)
 
 
 ## The Warwolf: boulders fall on the enemies with the most health, one after the other.
@@ -136,7 +141,7 @@ static func _boulders(s: Dictionary, t: Dictionary, pad: float, n: float) -> voi
 
 
 ## Rootwork Mortar: thorns along every road, as many patches as there can be.
-static func _patches(s: Dictionary, waves: float) -> void:
+static func patches(s: Dictionary, waves: float) -> void:
 	var roads: int = RealmMap.map_of(s.realm).paths.size()
 	for i in int(Num.N.patchMax):
 		Lane.add_patch(s, Lane.ep(s, { "path": float(i % roads), "x": 0.5, "y": 92.0 - 84.0 * i / Num.N.patchMax }), waves)
@@ -151,6 +156,7 @@ static func aff(fx: Dictionary, held: float) -> float:
 ## Drowned Bastion's Shield.
 static func shield(s: Dictionary, f: Dictionary, fx: Dictionary, held: float) -> void:
 	s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.get("bastionPct", 0.04) * aff(fx, held) * Fx.f_pow(s, f)))
+	if fx.get("dealWrath"): s.fort.blast = fx.dealWrath * s.fort.shield
 
 
 ## A Sun Altar gives its Stoke.
@@ -161,7 +167,7 @@ static func dawn(s: Dictionary, fx: Dictionary) -> void:
 
 ## Moonwheel: what a Water Surge does to every enemy. Levels make the surges come faster, not stronger.
 static func wash(s: Dictionary, f: Dictionary, on: Dictionary) -> void:
-	for e in Lane.live(s): for st in on: Hurt.apply(s, e, st, on[st] * f.card.get("pow", 1.0), f.uid)
+	for e in Lane.live(s): for st in on: Hurt.apply(s, e, st, on[st] * Fx.of(s, f.card.name).get("dealPull", 1.0) * f.card.get("pow", 1.0), f.uid)
 	f.t = maxf(0.0, f.t - 0.05)  # the map shows it at work when its clock goes back
 
 
@@ -218,7 +224,8 @@ static func dig(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, dt: fl
 	f.t = minf(fx.shaftEvery, f.t + dt * Fx.f_mult(s, f))
 	if f.t < fx.shaftEvery: return
 	var at := Lane.pad_at(s, pad)
-	var foe = J.find(Lane.front(s, INF), func(e): return RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= Reach.trap_reach_of(s, f))
+	var foes := Lane.front(s, INF).filter(func(e): return Lane.large(e)) if fx.get("dealKings") else Lane.front(s, INF)
+	var foe = J.find(foes, func(e): return RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= Reach.trap_reach_of(s, f))
 	if foe == null: return
 	f.t = 0.0
 	var was := Hurt.source(s, "fort", f.card.name, f.uid)
@@ -227,5 +234,5 @@ static func dig(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, dt: fl
 
 
 static func _drop(s: Dictionary, f: Dictionary, fx: Dictionary, e: Dictionary) -> void:
-	if e.get("boss"): Hurt.damage(s, e, Reach.fort_hits(s, f).dmg, Traps.gear_vs(s, e, Reach.gear_of(s, f)))
-	else: Frost.fall(s, e, fx)
+	if e.get("boss"): Hurt.damage(s, e, Reach.fort_hits(s, f).dmg * fx.get("dealKings", 1.0), Traps.gear_vs(s, e, Reach.gear_of(s, f)))
+	elif not DealActs.drops(s, f, fx, e): Frost.fall(s, e, fx)

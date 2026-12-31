@@ -59,6 +59,7 @@ func shows(name: String, rank: float) -> bool:
 	s.wave = 1.0
 	s.affEl = "Water"
 	s.aff = 20.0
+	if Evo.is_deal(name): s.deals = 1.0
 	match Fx.of(s, name).k:
 		"turret", "fort":
 			var at := put(s, name)
@@ -92,7 +93,7 @@ func cards() -> void:
 	for c in Cards.CARDS + Cards.CARD.values().filter(func(x): return x.has("say")):
 		if excused(c.name): continue
 		for rank in [1.0, 2.0, 3.0]:
-			var text: String = RankText.ranked_text(Evo.base(c.name), J.nn(c.get("text"), ""), rank) + " " + J.nn(c.get("say"), "")
+			var text: String = Evo.kept(c.name, RankText.ranked_text(Evo.base(c.name), J.nn(c.get("text"), ""), rank)) + " " + J.nn(c.get("say"), "")
 			if not timed.search(text) or mends(c.name, rank): continue
 			many += 1
 			if not shows(c.name, rank): missed.append("%s, rank %d: %s" % [c.name, rank, text])

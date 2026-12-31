@@ -128,6 +128,7 @@ func card_texts() -> Dictionary:
 	for c in Cards.CARDS: if c.get("text"):
 		out[c.name] = [1.0, 2.0, 3.0].map(func(r): return RankText.ranked_text(c.name, c.text, r)) + J.arr(c.get("ranks")).filter(func(l): return l)
 	for b in Evo.FORMS: for form in Evo.FORMS[b]: out[form.name] = [form.say]
+	for b in DealList.OF: for deal in DealList.OF[b]: out[deal.name] = [deal.say, deal.but]
 	return out
 
 

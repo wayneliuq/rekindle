@@ -7,8 +7,10 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 	var names := {}
 	var equips := {}
 	var roots := []  # The World Root: what each gives the other turrets
+	var count := 0
 	for t in s.slots:
 		if t == null: continue
+		count += 1
 		names[Evo.base(t.card.name)] = true
 		var share = Fx.of(s, t.card.name).get("share")
 		if share: roots.append([t.uid, share * (Fx.gm(t.get("grow", 0.0)) - 1.0)])
@@ -16,24 +18,30 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 	var banner := 0.0
 	var all: float = s.green  # First Green, The Undying Forge, The Elder Grove
 	var quick := 1.0  # High Tide Shrine
+	var armed := 0.0  # Forge of Broken Swords: for turrets with an equip
 	var rich := 0.0  # Mother Oak: damage for each wave of growth
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
 		if not Fx.trap_on(f): continue
 		var fx := Fx.of(s, f.card.name)
+		if fx.get("dealUnlike") and names.size() < count: continue
 		banner += Reach.fort_hits(s, f).banner * (names.size() + (equips.size() if fx.get("bannerEquips") else 0))
 		rich += fx.get("rich", 0.0) * Fx.f_mult(s, f)
-		all += fx.get("allDmg", 0.0) * Fx.f_mult(s, f)
-		quick += fx.get("allRate", 0.0) * Fx.f_mult(s, f)
+		var more: float = fx.get("allDmg", 0.0) * Fx.f_mult(s, f)
+		if fx.has("dealArmed"): armed += more * fx.dealArmed
+		elif not fx.has("dealQuiet") or s.t - s.get("castAt", -99.0) >= fx.dealQuiet: all += more
+		quick += fx.get("allRate", 0.0) * Fx.f_mult(s, f) * Deals.pulse(s, f, fx)
 	var heat := Board.heat_of(s)
 	var rush: float = 1.5 if s.sk.get("Deep Current") and s.aff >= 20.0 else 1.0
 	var stand: float = 1.5 if Fx.has_line(s, "Last Stand") and s.fort.hp < s.fort.max * 0.25 else 1.0
-	return {
-		"banner": banner, "rich": rich, "all": all, "roots": roots, "heatGain": heat.heatGain, "overheat": heat.overheat,
+	var c := {
+		"banner": banner, "rich": rich, "all": all, "armed": armed, "roots": roots, "heatGain": heat.heatGain, "overheat": heat.overheat,
 		"horn": Landless.beat(s) * (s.hornRate if s.hornUntil > s.t else 1.0),
 		"skillRate": s.eff.towerRate * rush * stand * quick,
 		"moored": HeroFights.moored(s), "strong": Frost.strong(s),
 	}
+	Deals.shared(s, c)
+	return c
 
 
 ## How much more a turret deals beside a Watch Fire.
@@ -46,7 +54,7 @@ static func watch_x(s: Dictionary, pad: float) -> float:
 		var fx := Fx.of(s, f.card.name)
 		if not fx.get("watchFire"): continue
 		var d := RealmMap.gap(Lane.pad_at(s, pad), Lane.pad_at(s, pair[1]), Num.N.laneWidth)
-		if d <= fx.get("watchReach", Num.N.monReach): x += fx.get("watchPct", Num.N.watchPct) * Fx.f_mult(s, f)
+		if d <= fx.get("watchReach", Num.N.monReach): x += fx.get("watchPct", Num.N.watchPct) * Fx.f_mult(s, f) * Deals.warms(s, f, pair[1], int(pad))
 	return x
 
 
@@ -69,7 +77,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 	var worn: float = (1.0 if tu.equips else s.eff.bareTowerDmg) * (1.0 + _wear(s, i, k))
 	if Lane.placed(s, i): _neighbours(s, i, k)
 	var own := _turret_x(s, i, k, c)
-	var aff: float = s.affMax if fx.get("keepAff") else Epic.aff(fx, s.aff)  # Reef Turret
+	var aff: float = s.affMax if fx.get("keepAff") else Epic.aff(fx, s.aff) + Deals.aff(s, fx)  # Reef Turret
 	var base: float = fx.dmg + fx.get("perAff", 0.0) * aff / fx.sps + fx.get("allIn", 0.0) * tu.card.get("x", 0.0) / fx.sps
 	var strong: float = own * Num.N.turretMult * s.eff.towerDmg * worn * tu.card.get("pow", 1.0)
 	k.power = (strong * (1.0 + Num.N.mergeBonus * (tu.lvl - 1.0)) * Fx.gm(tu.get("grow", 0.0)))
@@ -79,6 +87,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 	if fx.get("perBurn"):
 		k.perBurn = own * fx.perBurn * Num.N.turretMult * s.eff.towerDmg * worn * tu.card.get("pow", 1.0) * Fx.lvl_mult(s, tu.lvl) / fx.sps
 	k.mul = (1.0 + c.banner) * (1.0 + watch_x(s, i))
+	if s.get("deals"): Deals.on_turret(s, i, k, c)
 	return k
 
 
@@ -145,7 +154,8 @@ static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	if s.eff.besideDmg != 1.0 and Trophies.beside(s, i): x *= s.eff.besideDmg
 	if c.strong: x *= 1.0 + c.strong
 	if k.fx.get("lode"): x *= 1.0 + k.fx.lode * s.spentAll
-	if c.all: x *= 1.0 + c.all
+	var all: float = c.all + (c.armed if tu.equips else 0.0)
+	if all: x *= 1.0 + all
 	for r in c.roots: if r[0] != tu.uid: x *= 1.0 + r[1]
 	if c.rich: x *= 1.0 + c.rich * tu.get("grow", 0.0)
 	return x
@@ -211,11 +221,15 @@ static func _volleys(s: Dictionary, dt: float) -> void:
 static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt: float) -> void:
 	var tu: Dictionary = k.tu
 	var fx: Dictionary = k.fx
-	if fx.get("bell"): _ring(s, i, tu, fx, dt)
+	if fx.get("bell") and Deals.pulse(s, tu, fx): _ring(s, i, tu, fx, dt)
 	if fx.get("drawS"):  # Windmill Battery
 		tu.drawT = tu.get("drawT", 0.0) + dt
-		if tu.drawT >= fx.drawS and Piles.draw_one(s) != null: tu.drawT = 0.0
-	if k.shotDmg <= 0.0 and not fx.get("perBurn"): return
+		if tu.drawT >= fx.drawS:
+			var c_ = Piles.draw_one(s)
+			if c_ != null:
+				tu.drawT = 0.0
+				if fx.has("dealMill"): c_.hotTo = s.t + fx.dealMill
+	if k.shotDmg <= 0.0 and not fx.get("perBurn") or c.quiet.has(i) or k.rate <= 0.0: return
 	if TurretStatus.stops(s, tu, i): return
 	var rate: float = k.rate
 	if fx.get("heat") or k.noOverheat or Fx.last_sum(s, "hot"):
@@ -226,7 +240,14 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 			tu.hot = 0.0
 			Hurt.source(s, "turret", tu.card.name, tu.uid)
 			Epic.flare(s, i, k)
-		if not hot: return
+		if not hot:
+			if fx.has("dealNova") and not tu.get("nova"):
+				tu.hot = tu.get("hot", 0.0) * fx.dealNap
+				Hurt.source(s, "turret", tu.card.name, tu.uid)
+				Epic.flare(s, i, k)
+			tu.nova = true
+			return
+		tu.nova = false
 		rate *= hot
 	tu.cd = maxf(tu.cd - dt, -dt)  # one shot a step at most, and what is over that is not saved up
 	if tu.cd > 0.0: return
@@ -265,10 +286,14 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 	var tu: Dictionary = k.tu
 	var fx: Dictionary = k.fx
 	var target: Dictionary = foes[0]
+	if fx.get("dealBlind"): target = foes[s.r.pick(foes.size())]
+	if fx.get("dealToughest"): target = J.sort(foes.duplicate(), func(a, b): return b.hp - a.hp)[0]
 	if fx.get("iceAim"): target = J.nn(J.find(foes, func(e): return Frost.frozen(s, e)), target)
 	if Fx.equip_has(s, tu.equips, "crowdAim"): target = Frost.crowded(s, foes)
 	tu.shots += 1.0
 	var shot := k.duplicate()
+	if fx.has("dealSpends"): shot.shotDmg *= fx.dealSpends.x if Frost.delve(s, 1.0) else fx.dealSpends.else
+	if fx.has("dealBothEnds"): tu.hp = maxf(1.0, tu.hp - tu.max * fx.dealBothEnds.shot)
 	var nth: bool = fx.get("nth") and fmod(tu.shots, fx.nth.every) == 0.0  # Water Cannon's big wave
 	if nth: shot.on = J.higher(shot.on, fx.nth.on)
 	# Glasshouse
@@ -316,8 +341,10 @@ static func _fire(s: Dictionary, shot: Dictionary, target: Dictionary, foes: Arr
 	var hit: Array = [target]
 	if many: hit = foes.slice(0, int(many))
 	elif shot.pierce > 0.0: hit = foes.filter(func(e): return e.y >= target.y and e.y - target.y < 24.0).slice(0, int(shot.pierce))
-	for e in hit:
-		_hit(s, shot, e)
+	var fork = fx.get("dealFork")
+	for n in hit.size():
+		var e: Dictionary = hit[n]
+		_hit(s, shot if fork == null else shot.merged({ "x": shot.x * fork.first * pow(fork.each, n) }, true), e)
 		if not many and shot.pierce > 0.0 and e.armoured and not s.eff.noArmour and not Fire.melts(s, e): break
 	# Twin Quivers (heirloom)
 	if not many and shot.pierce <= 0.0 and s.eff.volleyEvery and fx.hit == "single" and fmod(shot.tu.shots, s.eff.volleyEvery) == 0.0: _hit(s, shot, target)
@@ -328,10 +355,13 @@ static func _fire(s: Dictionary, shot: Dictionary, target: Dictionary, foes: Arr
 static func _hit(s: Dictionary, shot: Dictionary, e: Dictionary) -> void:
 	var tu: Dictionary = shot.tu
 	if not shot.bit: shot.bit = Board.bite(s, tu.equips, [e])
-	if e.dead: return
-	var x: float = Hurt.vs_statuses(s, e, shot.x, shot) * (shot.critMult / 2.0 if shot.crit else 1.0) * Frost.vs(s, e, shot.fx) * Hurt.luck(s, e, shot, tu.uid)
-	var dmg: float = shot.shotDmg + shot.perBurn * Hurt.stacks(s, e, "burn")
+	if e.dead or Deals.executes(s, shot.fx, e): return
+	var x: float = Hurt.vs_statuses(s, e, shot.x, shot) * (shot.critMult / 2.0 if shot.crit else 1.0) * Frost.vs(s, e, shot.fx)
+	x *= Deals.vs(shot.fx, e) * Hurt.luck(s, e, shot, tu.uid)
+	var dmg: float = shot.shotDmg + shot.perBurn * Hurt.stacks(s, e, "burn") * Deals.burning(shot.fx, e)
 	Hurt.damage(s, e, dmg, x, shot.crit)
+	Deals.burnt(s, shot.fx, e)
+	if shot.fx.get("dealIce"): Frost.freeze(s, e, Frost.SECS, true)
 	if e.dead: return Board.slain(s, tu, shot, e, dmg, x * (2.0 if shot.crit else 1.0))
 	Hurt.apply_on(s, e, shot.on, tu.uid)
 	if shot.hotOn != null: Hurt.apply_on(s, e, shot.hotOn, -30.0)
@@ -348,6 +378,9 @@ static func lob(s: Dictionary, i: int, shot: Dictionary, target: Dictionary, big
 	var there := Lane.ahead(target, flight)
 	var at := Lane.ep(s, there)
 	var wide: float = (Num.N.bigSplash if big else Num.N.splash) * shot.fx.get("splashX", 1.0)
+	if shot.fx.get("dealWide"):  # all of its range at once
+		at = Lane.pad_at(s, i)
+		wide = Reach.reach_at(s, i)
 	var on := J.higher(shot.on, shot.pulse.get("on"))
 	if shot.hotOn != null: on.burn = on.get("burn", 0.0) + shot.hotOn.burn
 	var l := {
@@ -386,10 +419,12 @@ static func _land(s: Dictionary, l: Dictionary) -> void:
 	for k in hit.size():
 		var e: Dictionary = hit[k][0]
 		var m: float = Hurt.vs_statuses(s, e, l.mul, l) * (l.critMult / 2.0 if l.crit else 1.0) * crowd * (Frost.vs(s, e,
-			own) if own else 1.0) * Hurt.luck(s, e, l, l.uid)
-		var dmg: float = (l.dmg + l.perBurn * Hurt.stacks(s, e, "burn")) * (1.0 if k == 0 else Num.N.splashRatio)
+			own) * Deals.vs(own, e) if own else 1.0) * Hurt.luck(s, e, l, l.uid)
+		var dmg: float = (l.dmg + l.perBurn * Hurt.stacks(s, e, "burn") * Deals.burning(own, e)) * (1.0 if k == 0 or own.get("dealWide") else Num.N.splashRatio)
 		if e.dead: continue  # an explosion of this very shot
 		Hurt.damage(s, e, dmg, m, l.crit)
+		Deals.burnt(s, own, e)
+		if own.get("dealIce"): Frost.freeze(s, e, Frost.SECS, true)
 		if e.dead:
 			if from != null: Board.slain(s, from, l, e, l.dmg, m * (2.0 if l.crit else 1.0))
 			continue
@@ -398,4 +433,5 @@ static func _land(s: Dictionary, l: Dictionary) -> void:
 			Hurt.apply(s, e, "undertow", 1.0, l.uid)
 	if l.leap: Hurt.leap(s, hit.map(func(h): return h[0]), l.dmg * l.leap, l.mul)
 	if l.get("patch"):
-		Lane.add_patch(s, at, l.patch)
+		if own.get("dealWide"): Lane.patches(s, at, l.r, l.patch)
+		else: Lane.add_patch(s, at, l.patch)

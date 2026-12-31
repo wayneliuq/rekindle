@@ -26,7 +26,8 @@ static func stronger(s: Dictionary, b: Dictionary, n: float) -> void:
 static func tower_hp(s: Dictionary, name: String, lvl := 1.0, equips := 0.0) -> float:
 	var cost = Cards.CARD.get(name, {}).get("cost", 2.0)
 	var base: float = Num.N.towerHp0 * Fx.of(s, name).get("hpMult", 1.0) * ((3.0 if cost is String else cost) + 1.0)
-	return J.rnd(base * Fx.hp_scale(s) * Fx.lvl_mult(s, lvl) * (1.0 + Num.N.equipHp * equips) * s.eff.towerHp * (Omens.FRAIL if Omens.on(s, "twins") else 1.0))
+	var frail: float = Deals.frail(s, name) * (Omens.FRAIL if Omens.on(s, "twins") else 1.0)
+	return J.rnd(base * Fx.hp_scale(s) * Fx.lvl_mult(s, lvl) * (1.0 + Num.N.equipHp * equips) * s.eff.towerHp * frail)
 
 
 static func rehp(s: Dictionary, t: Dictionary) -> void:
@@ -145,6 +146,10 @@ static func sprout(s: Dictionary, i: float) -> void:
 static func grow_tower(s: Dictionary, t: Dictionary, n: float) -> void:
 	if n <= 0.0:
 		return
+	var root = Deals.with(s, "dealRoots")
+	if root != null and not is_same(root[0], t):  # Rootbound takes it
+		n *= root[2].dealRoots
+		t = root[0]
 	var was: float = t.max
 	t.grow = t.get("grow", 0.0) + n
 	rehp(s, t)
@@ -205,7 +210,10 @@ static func slain(s: Dictionary, on: Dictionary, g: Dictionary, e: Dictionary, d
 	if g.refire:  # Steel Feathers
 		if on.has("cd"): on.cd = 0.0
 		else: on.armed = true
-	if g.boom: Hurt.boom(s, e, dmg * g.boom, x)
+	var own := Fx.of(s, on.card.name)
+	if own.has("dealBothEnds"): on.hp = minf(on.max, on.hp + on.max * own.dealBothEnds.kill)
+	if g.boom and own.has("dealChain"): DealActs.chain(s, e, dmg * g.boom, x, own.dealChain)
+	elif g.boom: Hurt.boom(s, e, dmg * g.boom, x)
 
 
 ## Loose Screw: by the clock it jumps to another turret.
@@ -230,7 +238,7 @@ const FOR_TURRETS := ["crown", "stopN", "standS", "jumpS", "volleyS"]
 ## Trap that Bursts. A Linchpin's equips work on every Trap it copies. A Monument wears none.
 static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
 	if J.at(s.slots, i) != null:
-		return true
+		return not s.slots[i].equips or not Fx.of(s, s.slots[i].card.name).get("dealHermit")
 	var f = J.at(s.back, i)
 	var q := Fx.of(s, name)
 	if f == null or q.get("k") != "equip" or FOR_TURRETS.any(func(k): return q.has(k)) or Fx.is_monument(s, f.card.name):
@@ -353,6 +361,9 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	if lost != null and (Trophies.saves(s, lost, int(i)) or _stands_up(s, lost, i)): return
 	lost = J.at(s.slots, i)
 	var fort = J.at(s.back, i)
+	if lost != null and s.get("deals"):
+		DealActs.last_blow(s, lost, int(i))
+		if DealActs.returns(s, lost, int(i)): return
 	if lost != null:
 		lost.card.lost = true
 		Ledger.note(s.led, "tfall")
@@ -363,6 +374,7 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 	clear_tower(s, i)
 	clear_fort(s, i)
 	if lost != null:
+		DealActs.fell(s, lost)
 		var vault = J.find(Lane.forts(s), func(p): return Fx.trap_on(p[0]) and Fx.of(s, p[0].card.name).get("seedVault"))
 		if vault != null: vault_sow(s, Fx.of(s, vault[0].card.name).seedVault, vault[0].lvl)
 	s.fx.append({ "e": "lost", "pad": i, "name": (lost if lost != null else fort).card.name if lost != null or fort != null else "" })
@@ -508,3 +520,14 @@ static func note_full(s: Dictionary) -> void:
 		if s.slots[i] == null and s.back[i] == null: return
 	s.led["f:full"] = 1.0
 	Ledger.note(s.led, "full")
+
+
+## Lives paid for good: the castle has fewer from now on.
+static func shrink(s: Dictionary, n: float) -> void:
+	s.fort.hp -= n
+	s.fort.max -= n
+
+
+## A turret appears on an empty pad without being played.
+static func stand(s: Dictionary, pad: float, t: Dictionary) -> void:
+	s.slots[pad] = t

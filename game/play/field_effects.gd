@@ -96,6 +96,7 @@ func happen(ev: Dictionary) -> void:
 		"steam":
 			var at := f.foes.spot_of(ev) - Vector2(0, 8)
 			for i in 8: f.drops.cloud(at, Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 12.0)
+		"eaten", "drinks": _fed(ev)
 		"lost", "down_pad", "evolve", "swap", "twin", "smith": _building(ev)
 		"hedge":  # one of Nye's breaks
 			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)),
@@ -220,6 +221,15 @@ func _blast(ev: Dictionary) -> void:
 		"life": piece.frames / float(piece.fps), "k": _fit(piece, r) })
 	Sound.play("fire-spell")
 	shake(0.3 if ev.has("r") else 0.15)
+
+
+## A building took a card, or your mana, for its bargain.
+func _fed(ev: Dictionary) -> void:
+	for i in s.slots.size():
+		var on = J.nn(s.slots[i], s.back[i])
+		if on == null or on.uid != ev.by: continue
+		word(f.pad_art(i) - Vector2(0, 14), ev.name + " is gone" if ev.e == "eaten" else "-%s mana" % J.s(ev.n), Look.CORAL)
+		flash(f.pad_art(i), 20.0, 0.5, Color(Look.CORAL, 0.7))
 
 
 func _building(ev: Dictionary) -> void:
