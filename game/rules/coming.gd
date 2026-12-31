@@ -7,7 +7,8 @@ class_name Coming
 ## Some have more: "foe" an enemy does it, "ends" it runs out then, "good" it brings cards, mana or Affinity, "once" it does not come
 ## again, "still" its clock waits, and for what (STILL), "used" it is ready again with the next round, "sign" the icon of what sets it
 ## off, "seen" the hand or the crystals show it already, so it has no tile of its own,
-## "count" how many more of those it takes, "many" how many of the same it stands for. 
+## "count" how many more of those it takes, "many" how many of the same it stands for.
+
 const SECONDS := "seconds"
 const WHEN := "when"
 
