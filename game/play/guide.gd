@@ -193,7 +193,7 @@ func refresh() -> void:
 	view = next
 	visible = not view.is_empty()
 	play.hand.lifted = view.get("card", -1.0)
-	z_index = 66 if play.castle.visible else 45
+	if z_index != (66 if play.castle.visible else 45): z_index = 66 if play.castle.visible else 45  # setting it draws the screen again
 	if view: _dress()
 
 

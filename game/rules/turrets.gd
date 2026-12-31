@@ -129,6 +129,7 @@ static func _neighbours(s: Dictionary, i: float, k: Dictionary) -> void:
 		var nb = s.slots[j]
 		if nb == null or j == i: continue
 		var fx := Fx.of(s, nb.card.name)
+		if not fx.get("bell") and nb.equips.is_empty() and not Imbue.on_has(s, nb, "rally"): continue  # it gives its neighbours nothing
 		var close: bool = fx.get("k") == "turret" and RealmMap.gap(Lane.pad_at(s, i), Lane.pad_at(s, j), Num.N.laneWidth) <= Reach.reach_t(s, nb)
 		if close and Imbue.on_has(s, nb, "rally"): k.rate *= 1.0 + Imbue.RALLY
 		if fx.get("bell") and (close or fx.get("bellAll")): k.vsDrag += fx.get("bellBonus", 0.25)

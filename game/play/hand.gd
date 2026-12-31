@@ -19,6 +19,7 @@ var deck := Callable()  ## the deck on the screen; a new card comes from there i
 var _faces := {}
 var _from := Vector2.ZERO
 var _mode := ""  ## "", down, slide, drag
+var _stirs := false
 
 
 ## The cards of the hand in their order, as set_cards() takes them.
@@ -81,7 +82,13 @@ func _spot(i: int) -> Dictionary:
 	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 6.0 + off * off * 9.0 * bend, "turn": deg_to_rad(off * 5.4 * bend) }
 
 
+## Is a card on its way to its place?
+func moves() -> bool:
+	return _stirs and is_visible_in_tree()
+
+
 func _process(dt: float) -> void:
+	_stirs = false
 	var ease_ := 1.0 - exp(-dt * 14.0)
 	var held := cards.find_custom(func(c): return c.uid == front)
 	for i in cards.size():
@@ -91,11 +98,24 @@ func _process(dt: float) -> void:
 		var up: bool = cards[i].uid == front or (cards[i].uid == lifted and front < 0.0)
 		var at := Vector2(_held_x(to.x) if cards[i].uid == lifted else to.x, to.y - (90.0 if up else 0.0))
 		if held >= 0 and absi(i - held) == 1: at.x += 26.0 * (i - held)  # the cards beside a held one make room
-		_spring(f, at, dt, ease_)
-		f.rotation = lerp_angle(f.rotation, 0.0 if up else to.turn, ease_)
-		f.scale = f.scale.lerp(Vector2.ONE * (1.22 if up else 1.0), ease_)
+		var turn: float = 0.0 if up else to.turn
+		var big := Vector2.ONE * (1.22 if up else 1.0)
 		f.modulate.a = move_toward(f.modulate.a, 0.0 if cards[i].uid == out else 1.0, dt * 10.0)
-		f.z_index = 20 if up else i
+		if f.z_index != (20 if up else i): f.z_index = 20 if up else i  # the engine draws the screen again even for the same value
+		if f.position.distance_to(at) < 0.1 and f.get_meta("v", Vector2.ZERO).length() < 2.0 and f.scale.distance_to(big) < 0.001 \
+			and absf(f.rotation - turn) < 0.0005:  # it lies still, and nothing has to be drawn again for it
+			if f.get_meta("lies", false): continue
+			f.position = at
+			f.scale = big
+			f.rotation = turn
+			f.set_meta("v", Vector2.ZERO)
+			f.set_meta("lies", true)
+			continue
+		f.set_meta("lies", false)
+		_stirs = true
+		_spring(f, at, dt, ease_)
+		f.rotation = lerp_angle(f.rotation, turn, ease_)
+		f.scale = f.scale.lerp(big, ease_)
 
 
 ## The card goes past its place a little and settles.

@@ -15,6 +15,10 @@ func start() -> void:
 	_kegs = s.matches.duplicate()
 
 
+func shakes() -> bool:
+	return _shake > 0.0
+
+
 ## How far the map is off its place while the ground shakes.
 func quake(real: float) -> Vector2:
 	_shake = maxf(0.0, _shake - real * 2.2)

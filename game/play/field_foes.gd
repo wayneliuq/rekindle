@@ -28,7 +28,9 @@ func tick(dt: float) -> void:
 		if not m.has("kill") or here.has(id): continue
 		if not m.push and not m.get("hits", false): m.y = maxf(minf(m.y, 1.0), m.y - m.v * dt)
 		var at := place_of(m.e, m.y)
+		var from: Vector2 = m.at
 		m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
+		if dt > 0.0: m.way = (m.at - from) / dt
 		_stride(m.e, m, at, dt)
 		_calms(m, dt)
 		here[id] = m
@@ -65,14 +67,16 @@ func _move(e: Dictionary, dt: float) -> Dictionary:
 	var at := place_of(e, y)
 	if m == null:
 		Art.warm(Art.foe(e, s.realm))  # all its directions, before the first bend
-		m = { "y": y, "now": y, "push": {}, "at": at, "heading": 0.0, "step": randf() * 24.0, "still": 0.0, "flash": 0.0, "owed": 0.0, "v": 0.0,
-			"on": {}, "held": {}, "from": _parent(e), "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at,
+		m = { "y": y, "now": y, "push": {}, "at": at, "way": Vector2.ZERO, "heading": 0.0, "step": randf() * 24.0, "still": 0.0,
+			"flash": 0.0, "owed": 0.0, "v": 0.0, "on": {}, "held": {}, "from": _parent(e), "sum": 0.0, "sum_t": 0.0, "crit": false, "was": at,
 			"lit": 9.0, "struck": 9.0 }
 	m.e = e
 	var move: Vector2 = (at - m.was) * (-1.0 if Omens.cold(s) else 1.0)
 	m.was = m.was.lerp(at, minf(1.0, dt * 6.0))
 	m.tall = Art.foe(e, s.realm).tall * scale_of(e)
+	var from: Vector2 = m.at
 	m.at = m.at.lerp(at, 1.0 - exp(-dt * 14.0))
+	if dt > 0.0: m.way = (m.at - from) / dt if not m.push else Vector2.ZERO
 	if not m.push: _turn(e, m, move, dt)
 	_stride(e, m, at, dt)
 	_calms(m, dt)
@@ -237,6 +241,12 @@ func _bosses() -> void:
 
 
 func draw(e: Dictionary, m: Dictionary) -> void:
+	f.drift = m.way
+	_draw(e, m)
+	f.drift = Vector2.ZERO
+
+
+func _draw(e: Dictionary, m: Dictionary) -> void:
 	var deep := Lane.under(s, e) and not Omens.away(s, e)
 	var piece: Dictionary = Art.man.foes["Burrow"] if deep and e.get("down") == null else Art.foe(e, s.realm)
 	var frame := int(f.now * 6.0 + e.id) % int(piece.frames)
@@ -344,6 +354,7 @@ func draw_over() -> void:
 	for e in standing():
 		var m = seen.get(e.id)
 		if m == null or hidden(m) or Lane.big(e) or Lane.under(s, e) and (m.on.lies or not Omens.down(s, e)): continue
+		f.drift = m.way
 		var tall: float = Art.foe(e, s.realm).tall * scale_of(e)
 		var at := f.px(m.at - Vector2(0, tall + 3.0))
 		var wide := 92.0 if e.get("elite") else 62.0
@@ -351,4 +362,9 @@ func draw_over() -> void:
 		var pips := []
 		for st in Words.STATUS:
 			if m.on.get(st): pips.append(st)
-		for i in pips.size(): f.over.draw_texture_rect(Art.icon(pips[i]), Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28)), false)
+		if pips:
+			var goes := f.goes(Color.WHITE)
+			for i in pips.size():
+				var box := Rect2(at + Vector2((i - pips.size() * 0.5) * 30.0, -38), Vector2(28, 28))
+				f.over.draw_texture_rect(Art.icon(pips[i]), box, false, goes)
+	f.drift = Vector2.ZERO

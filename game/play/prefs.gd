@@ -24,7 +24,6 @@ static func put(key: String, to: Variant) -> void:
 
 
 static func _apply() -> void:
-	Engine.max_fps = 30 if v.saver else 0
 	Sound.level("Music", v.music)
 	Sound.level("Sounds", v.sound)
 

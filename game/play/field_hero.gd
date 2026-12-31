@@ -12,7 +12,8 @@ const WIND_UP := 3.0  ## pictures of a hero's blow that are seen before it hits
 ## Where the hero is drawn, how far their legs and their turn are, when they last hit whom and saw an enemy within reach, and how much at
 ## rest they are.
 var state := { "at": Vector2.INF, "hit": -9.0, "foe": -1.0, "walk": 0.0, "step": 0.0, "clip": "w0", "row": 4.0, "want": 4.0,
-	"saw": -9.0, "calm": 0.0, "before": -INF, "fell": -9.0 }
+	"saw": -9.0, "calm": 0.0, "before": -INF, "fell": -9.0,
+	"way": Vector2.ZERO }  ## and how fast they go
 var wisp := { "home": false, "from": KEEP, "t": 1.0, "life": 1.0 }  ## the light a worn-out hero turns into, on its way to the fortress or back
 var _clock := { "hit": -9.0, "row": 0.0 }  ## Odile's clockwork
 
@@ -123,6 +124,7 @@ func _walk(dt: float) -> void:
 	var was: Vector2 = state.at
 	state.at = was.lerp(to, 1.0 - exp(-dt * 14.0))
 	if dt <= 0.0: return
+	state.way = (state.at - was) / dt
 	var by: Vector2 = state.at - was
 	var pace: float = by.length() / dt
 	state.walk = move_toward(state.walk, 1.0 if pace > 3.0 else 0.0, dt * 8.0)
@@ -142,6 +144,10 @@ func _walk(dt: float) -> void:
 	state.row = fposmod(state.row + clampf(off * (1.0 - exp(-dt * fast)), -dt * fast, dt * fast), 8.0)
 	state.calm = move_toward(state.calm, 1.0 if state.walk <= 0.0 and f.now - state.hit > 1.0 else 0.0, dt * 2.0)
 	if pace > 3.0: state.clip = "w0" if absf(by.x) < absf(by.y) * 0.75 else "w1" if by.x < 0.0 else "w2"
+
+
+func moves() -> bool:
+	return flies() or state.walk > 0.0 or f.now - state.hit < 1.0
 
 
 func flies() -> bool:
@@ -211,8 +217,10 @@ func draw(at: Vector2) -> void:
 	var sheet = piece.get("turn", {}).get(motion)
 	if sheet and strikes: frame += maxf(0.0, sheet.frames[sheet.shot] - WIND_UP)  # the last of the swing; then it hits
 	_breathe(at)
+	f.drift = state.way
 	if sheet: f.stand(f.units, sheet, roundi(state.row * sheet.rows / 8.0) % int(sheet.rows) * int(sheet.cols) + Field.column(sheet, frame), at, big)
 	else: f.stand(f.units, piece.clips[state.clip if motion == "w" else motion], int(frame) % 24, at, big)
+	f.drift = Vector2.ZERO
 	f.units.draw_set_transform(Vector2.ZERO)
 
 

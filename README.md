@@ -184,6 +184,7 @@ The workflow TestFlight, started by hand, signs a build and sends it to Apple. I
 
 - **No gambling and no predatory purchases.** Only cosmetics, one fixed price for the full game, or conveniences for keen players.
 - **One purchase, the full game.** Free for good: the first two realms with their packs, one hero from no realm, and four Omens (`FREE_…` in `game/rules/dynasty.gd`). It adds more to play and never strength or speed. The offer opens by itself once, after the last free realm, and otherwise only from something with a lock on it. Never during a battle. Where there is no App Store, and in every test, the whole game is open.
+- **Cool phones.** Every picture drawn costs battery, so a screen on which nothing moves draws none (`game/play/frames.gd`). What only glows or drifts asks for 30 a second at most and stops behind a page. Don't call `queue_redraw()`, set a `z_index` or set a shader's value in every `_process` without looking whether it changed, and keep `TIME` out of shaders that stay on the screen. `game/tests/frames.gd` checks the screens that stand still.
 - **Simple screens.** What waits behind a button is a red dot, or a small pill when the word matters. Explanations open on a tap. Nothing takes a whole row unless it fills it.
 
 ## License
