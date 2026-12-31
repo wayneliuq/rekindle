@@ -111,6 +111,10 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 - **"In range", never "near" or "nearby"**, as in "no other turret in range". It is always the real range of the turret, Trap, hero or boss that has the effect, never a distance of its own. Where that says too little, take "the 2 closest turrets". For a single one, "the closest turret". ✔ `words.gd: say`
 - Name the thing and never say "it". No line that says nothing changed. ✔ `words.gd: say`
+- **An effect says who does what, with the number, and what the number was before.** "9 mana is added every 40s, instead of 1 mana every 5s", not "Your crystals wait, and fill all at once". This holds for every card, rank, evolution, Omen, relic, skill and hero power. ✔ `words.gd: effects`
+  - Each sentence stands alone: "All your other turrets deal 50% less damage", not "The others sulk". The card itself is "this turret", "this Trap", "this equip" or "this spell".
+  - No joke, mood or picture in an effect. That is what names and lore are for.
+  - A number that changes with the rank or the siege is looked up, not typed: `{40}` for damage, `<banner%>` and `<banner% was>` in an evolution. ✔ `promises.gd: told`
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap.
 - **A pop-up is only for a decision that can't be made on the screen behind it.** Every page is listed with its question in `tools/lint/lint.py`. ✔ `questions.gd: decisions` Everything else stays on the screen:
   - What was won flies to where it is kept, and the counter goes up as it arrives. What a reward does is read before the claim, on the same row.

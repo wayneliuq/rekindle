@@ -69,7 +69,7 @@ func form(base: String, which: int) -> void:
 	ok("%s keeps its rank" % name, Fx.of(s, name) == Cards.RANKED[name][1])
 	give(s, base, pad)
 	ok("%s goes on levelling" % name, on.lvl == Evo.at + 1.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
-	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Evo.forms(base)[which].say))
+	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Words.told(s, name, Evo.forms(base)[which].say)))
 	for i in 6:
 		call_wave(s)
 		for t in 60: Siege.step(s)

@@ -27,12 +27,12 @@
    {
     "rank": 3,
     "name": "Riptide Hook",
-    "text": "Every third sweep pulls enemies back 30% of the path."
+    "text": "Every 3rd sweep of the lantern pulls enemies back 30% of the path."
    },
    {
     "rank": 4,
     "name": "Breakwater",
-    "text": "Tallis holds 6 enemies instead of 3, and they get Drag 2."
+    "text": "Tallis holds up to 6 enemies instead of 3, and these enemies get Drag 2."
    },
    {
     "rank": 5,
@@ -55,7 +55,7 @@
   "kit": {
    "Moves": "Follows the fight from behind your turrets, and steps back when enemies come close.",
    "Attack": "Lobs molten glass at the toughest enemy, until that enemy falls: Burn 1.",
-   "Trait": "Each hit in a row on the same enemy deals +10%, up to +100%.",
+   "Trait": "Each hit in a row on the same enemy deals 10% more damage, up to 100% more.",
    "Mana": "1 every 7s, for the spells Brask brings along.",
    "Health": "At low health, Brask flies home to rest. At 0%, Brask is out for 40s."
   },
@@ -68,17 +68,17 @@
    {
     "rank": 2,
     "name": "Glass Rain",
-    "text": "Every 15 seconds a lob bursts and hits up to 6 enemies around its target for half damage."
+    "text": "Every 15 seconds, one lob bursts and hits up to 6 enemies around the target for half damage."
    },
    {
     "rank": 3,
     "name": "Spotter",
-    "text": "Your turrets deal +20% to the enemy Brask is hitting."
+    "text": "Your turrets deal +20% damage to the enemy Brask is hitting."
    },
    {
     "rank": 4,
     "name": "Annealing",
-    "text": "A card that costs 4 or more makes the next lob stronger: +50% for each mana spent."
+    "text": "When you play a card that costs 4 or more, the next lob deals +50% damage for each ◆ spent."
    },
    {
     "rank": 5,
@@ -109,7 +109,7 @@
    {
     "rank": 1,
     "name": "Deep Roots",
-    "text": "A broken hedge comes back with half its growth."
+    "text": "A broken hedge comes back with half of its Growth instead of none."
    },
    {
     "rank": 2,
@@ -119,12 +119,12 @@
    {
     "rank": 3,
     "name": "Good Soil",
-     "text": "Every 60s Nye stays, the 3 closest turrets and Traps start to Grow and get 1 Growth at once."
+     "text": "For every 60s Nye stays in one place, the 3 closest turrets and Traps start to Grow and get 1 Growth at once."
    },
    {
     "rank": 4,
     "name": "Cuttings",
-    "text": "When Nye moves on, the old hedge stands for 60s more."
+    "text": "When Nye moves to another place, the old hedge stays for 60s."
    },
    {
     "rank": 5,
@@ -161,7 +161,7 @@
    {
     "rank": 2,
     "name": "Packed Powder",
-    "text": "A charge with a Trap in range also gives that Trap's statuses."
+    "text": "Each charge in range of a Trap also inflicts the statuses of that Trap."
    },
    {
     "rank": 3,
@@ -171,7 +171,7 @@
    {
     "rank": 4,
     "name": "Chain Blast",
-    "text": "Charges that lie together go off one after another, each 25% stronger than the last."
+    "text": "Charges that lie close together go off one after another, each 25% stronger than the last."
    },
    {
     "rank": 5,
@@ -208,17 +208,17 @@
    {
     "rank": 2,
     "name": "Low Bell",
-    "text": "The bell gives Drag 1."
+    "text": "Each toll of the bell also inflicts Drag 1."
    },
    {
     "rank": 3,
     "name": "Overtone",
-    "text": "Repeated spells also give their statuses."
+    "text": "Spells that also land around Vesper inflict their statuses there too."
    },
    {
     "rank": 4,
     "name": "Full Peal",
-    "text": "Every 5th spell you cast is repeated at full damage."
+    "text": "Every 5th spell you cast also lands around Vesper at full damage instead of 30%."
    },
    {
     "rank": 5,
@@ -242,7 +242,7 @@
   "kit": {
    "Moves": "Runs up the road to meet the enemies.",
    "Attack": "Fights one enemy at a time with fast blows.",
-   "Trait": "Gets up 6s after every fall and hits 20% harder each time. Every 20s this starts over.",
+   "Trait": "Gets up 6s after every fall and deals 20% more damage each time. Every 20s, the bonus damage goes back to 0.",
    "Mana": "1 every 10s, for the spells Pell brings along.",
    "Health": "Never rests. Each fall costs you 1 life, but never the last."
   },
@@ -250,7 +250,7 @@
    {
     "rank": 1,
     "name": "At Your Service",
-    "text": "The first 2 falls every 20s give +1 ◆."
+    "text": "The first 2 times Pell falls every 20s, you get +1 ◆."
    },
    {
     "rank": 2,
@@ -260,12 +260,12 @@
    {
     "rank": 3,
     "name": "House Silver",
-    "text": "Shield pays for the fall before your lives do."
+    "text": "When Pell falls, your Shield pays the life before your own lives do."
    },
    {
     "rank": 4,
     "name": "Long Memory",
-    "text": "Half of the strength from falls is kept when the 20s are over."
+    "text": "Every 20s, Pell keeps half of the bonus damage from falls instead of losing all."
    },
    {
     "rank": 5,
@@ -297,12 +297,12 @@
    {
     "rank": 1,
     "name": "Spare Key",
-    "text": "When that turret gains a level, the clockwork attacks twice as fast for 10s."
+    "text": "When the copied turret gains a level, the clockwork attacks twice as fast for 10s."
    },
    {
     "rank": 2,
     "name": "Tight Spring",
-    "text": "The clockwork copies at 55% strength."
+    "text": "The clockwork copies at 55% strength instead of 40%."
    },
    {
     "rank": 3,
@@ -312,7 +312,7 @@
    {
     "rank": 4,
     "name": "Twin Movement",
-    "text": "The clockwork also copies your second-best turret, at half that strength."
+    "text": "The clockwork also copies your second-highest-level turret, at half that strength."
    },
    {
     "rank": 5,
@@ -349,7 +349,7 @@
    {
     "rank": 2,
     "name": "Buttress",
-    "text": "A turret Marl brings to full health gets +15% health, up to 3 times."
+    "text": "When Marl heals a turret to full health, that turret gets +15% health, up to 3 times."
    },
    {
     "rank": 3,
@@ -359,12 +359,12 @@
    {
     "rank": 4,
     "name": "Salvaged Stone",
-    "text": "The first turret that falls every 20s gives +3 ◆."
+    "text": "The first turret destroyed every 20s gives you +3 ◆."
    },
    {
     "rank": 5,
     "name": "Not Today",
-    "text": "Once per castle, a turret that would fall is back at full health instead."
+    "text": "Once per castle, a turret that would be destroyed is back at full health instead."
    }
   ],
   "lines": {
@@ -383,7 +383,7 @@
   "kit": {
    "Moves": "Keeps behind your first turret, out of reach.",
    "Attack": "Throws knives at the closest enemy.",
-   "Trait": "Throws every card you discard at the enemy with the most health, harder for costly cards. The first one every 20s comes back to your hand when the 20s are over.",
+   "Trait": "Throws every card you discard at the enemy with the most health. Cards that cost more deal more damage. The first card thrown every 20s comes back to your hand when the 20s are over.",
    "Mana": "1 every 7s, for the spells Dace brings along.",
    "Health": "At low health, Dace flies home to rest. At 0%, Dace is out for 20s."
   },
@@ -391,22 +391,22 @@
    {
     "rank": 1,
     "name": "Deep Pockets",
-    "text": "The card that comes back costs 1 less."
+    "text": "The card that comes back to your hand costs 1 less."
    },
    {
     "rank": 2,
     "name": "Marked Cards",
-    "text": "A thrown card also hits the 2 closest enemies for half."
+    "text": "Each card Dace throws also hits the 2 closest enemies for half damage."
    },
    {
     "rank": 3,
     "name": "Cut the Deck",
-    "text": "The first card you discard every 20s gives +1 ◆ more."
+    "text": "The first card you discard every 20s gives 1 ◆ more."
    },
    {
     "rank": 4,
     "name": "Contraband",
-    "text": "A thrown card that costs 4 or more gives Stun 1s."
+    "text": "Each thrown card that costs 4 or more also inflicts Stun 1s."
    },
    {
     "rank": 5,
@@ -438,22 +438,22 @@
    {
     "rank": 1,
     "name": "Shake Well",
-    "text": "Playing a card makes Linnet throw at once."
+    "text": "Each time you play a card, Linnet throws a flask at once."
    },
    {
     "rank": 2,
     "name": "Double Dose",
-    "text": "Flasks give 2 stacks."
+    "text": "Flasks inflict 2 stacks of a status instead of 1."
    },
    {
     "rank": 3,
     "name": "Mixed Drinks",
-    "text": "Flasks carry your last 2 elements."
+    "text": "Flasks inflict the statuses of the last 2 elements you played instead of only the last one."
    },
    {
     "rank": 4,
     "name": "House Call",
-    "text": "Every flask heals the turret that is hurt most by 2%."
+    "text": "Every flask heals your most damaged turret by 2% of its health."
    },
    {
     "rank": 5,
@@ -485,17 +485,17 @@
    {
     "rank": 1,
     "name": "Hood Off",
-    "text": "The first strike on each enemy hits twice as hard."
+    "text": "The first strike on each enemy deals double damage."
    },
    {
     "rank": 2,
     "name": "Sharp Eyes",
-    "text": "The falcon finds Burrowing enemies and drags them up."
+    "text": "The falcon can hit Burrowing enemies and drags them up out of the ground."
    },
    {
     "rank": 3,
     "name": "Second Bird",
-    "text": "Two falcons, two enemies at once."
+    "text": "Wren has two falcons, which strike two enemies at once."
    },
    {
     "rank": 4,
@@ -524,7 +524,7 @@
   "kit": {
    "Moves": "Keeps behind your first turret and drums.",
     "Attack": "The drum hits every enemy in range.",
-    "Trait": "Each rush of enemies makes all turrets attack 5% faster, up to 30%. If you clear the road, the bonus ends when the next enemies come.",
+    "Trait": "Each new group of enemies makes all turrets attack 5% faster, up to 30%. If you clear the road, the bonus ends when the next enemies come.",
    "Mana": "1 every 9s, for the spells Edda brings along.",
    "Health": "At low health, Edda flies home to rest. At 0%, Edda is out for 20s."
   },
@@ -532,22 +532,22 @@
    {
     "rank": 1,
     "name": "Downbeat",
-    "text": "With each rush of enemies, all turrets attack at once."
+    "text": "Each time a new group of enemies arrives, all your turrets attack at once."
    },
    {
     "rank": 2,
     "name": "Quick March",
-    "text": "8% for each rush, up to 40%."
+    "text": "Each new group of enemies makes your turrets attack 8% faster instead of 5%, up to 40% instead of 30%."
    },
    {
     "rank": 3,
     "name": "Marching Pay",
-    "text": "Every 2nd rush gives +1 ◆."
+    "text": "Every 2nd new group of enemies gives +1 ◆."
    },
    {
     "rank": 4,
     "name": "Hold the Beat",
-    "text": "Clearing the road only halves the bonus."
+    "text": "When you clear the road, the attack speed bonus is halved instead of lost."
    },
    {
     "rank": 5,
@@ -578,7 +578,7 @@
    {
     "rank": 1,
     "name": "Splinters",
-    "text": "A shattered enemy gives everyone stuck behind Chill 2."
+    "text": "When Halla shatters an enemy, every enemy stuck behind that one gets Chill 2."
    },
    {
     "rank": 2,
@@ -593,7 +593,7 @@
    {
     "rank": 4,
     "name": "Heave",
-    "text": "Before the ice breaks, Halla shoves the frozen enemy and everyone stuck behind back up the road."
+    "text": "Before the ice breaks, Halla pushes the frozen enemy and every enemy stuck behind that one back up the road."
    },
    {
     "rank": 5,

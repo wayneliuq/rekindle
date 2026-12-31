@@ -18,7 +18,7 @@ static func _choose(play: Control, on: String) -> void:
 	play.sheet.say(Omens.ALWAYS, 38, Look.DIM)
 	for id in ids:
 		var so_far := "Not finished yet" if d.omens.marks.has(id) and not Prizes.finished(d, id) else ""
-		var b: Button = play.sheet.offer(null, Omens.NAME[id], so_far, Omens.SAY[id], [], _choose.bind(play, id))
+		var b: Button = play.sheet.offer(null, Omens.NAME[id], so_far, Omens.says(play.castle.next, id), [], _choose.bind(play, id))
 		var h: HBoxContainer = b.get_child(0).get_child(0)
 		h.add_child(Look.icon("omen-" + id, 130))
 		h.move_child(h.get_child(-1), 0)
@@ -111,9 +111,9 @@ static func _look(play: Control, id: String, on: String) -> void:
 	play.explain(h.name, [])
 	play.tip.say(Words.relic(id, 38, false), 38)
 	if d.omens.relics.size() <= Prizes.CARRY: return
-	if d.omens.carry.has(id): play.tip.say("Comes along into the next siege.", 38, Look.DIM)
+	if d.omens.carry.has(id): play.tip.say("This relic comes along into the next siege.", 38, Look.DIM)
 	else:
-		play.tip.say("%s stays at home then." % Spoils.HEIR[d.omens.carry[0]].name, 38, Look.DIM)
+		play.tip.say("If you take this relic, %s stays at home." % Spoils.HEIR[d.omens.carry[0]].name, 38, Look.DIM)
 		play.tip.act(Look.button("Take along", func(): Prizes.swap(d, id); play.tip.close(); _choose(play, on)))
 
 
