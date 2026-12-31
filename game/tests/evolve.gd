@@ -15,6 +15,7 @@ func go() -> void:
 	walls()
 	stays()
 	past_four()
+	pays()
 	ok("most stand to the end (%d)" % stood, stood > 100)
 
 
@@ -31,6 +32,13 @@ func bare(ranks := {}) -> Dictionary:
 
 func at(s: Dictionary, pad: int) -> Dictionary:
 	return J.nn(s.slots[pad], s.back[pad])
+
+
+## Levels it up by one, without a Stoke that the building itself gave.
+func _plain(s: Dictionary, name: String, pad: int) -> void:
+	s.stoke = 0.0
+	s.blaze = 0.0
+	give(s, name, pad)
 
 
 ## Every name in a pile or on the map, as they would go back to the deck.
@@ -57,7 +65,7 @@ func form(base: String, which: int) -> void:
 	var pad := put(s, base)
 	ok("%s can be built" % base, pad >= 0)
 	if pad < 0: return
-	for i in int(Evo.at) - 1: give(s, base, pad)
+	for i in int(Evo.at) - 1: _plain(s, base, pad)
 	var on := at(s, pad)
 	ok("%s waits at level 5" % base, on.lvl == Evo.at and Evo.ready(on) and Evo.waiting(s) == [pad])
 	var saved = SiegeSave.read(SiegeSave.write(s))
@@ -67,9 +75,9 @@ func form(base: String, which: int) -> void:
 	ok("%s evolves once" % name, Evo.evolve(s, pad, which) and not Evo.evolve(s, pad, which) and on.card.name == name)
 	ok("%s was shown with the numbers it has" % name, str(shown) == str(Words.chips(s, name, pad)))
 	ok("%s keeps its rank" % name, Fx.of(s, name) == Cards.RANKED[name][1])
-	give(s, base, pad)
+	_plain(s, base, pad)
 	ok("%s goes on levelling" % name, on.lvl == Evo.at + 1.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
-	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Words.told(s, name, Evo.forms(base)[which].say)))
+	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Words.told(s, name, Evo.forms(base)[which].say, pad)))
 	for i in 6:
 		call_wave(s)
 		for t in 60: Siege.step(s)
@@ -137,3 +145,41 @@ func past_four() -> void:
 	var pad := put(s, "Water Cannon")
 	for i in 8: give(s, "Water Cannon", pad)
 	ok("levels go on past 4", at(s, pad).lvl == 9.0)
+
+
+## What is paid for a level-up counts as on a new building: the mana of an All-in card and a Stoke, the first time and every time after.
+func pays() -> void:
+	var s := bare()
+	var pad := -1
+	var last := 0.0
+	for mana in [8.0, 6.0, 1.0]:
+		pad = _pay(s, "Glass Obelisk", pad, 0.0, mana)
+		var now := Turrets.tower_dps(s, pad)
+		var new := bare()
+		var alone := Turrets.tower_dps(new, _pay(new, "Glass Obelisk", -1, 0.0, mana))
+		ok("Glass Obelisk: %s mana adds at least what it gives a new one (%.0f to %.0f)" % [mana, last, now], now >= last + alone * 0.99)
+		last = now
+	for c in Cards.CARDS:
+		if Evo.is_form(c.name) or not CardPlay.builds(s, c.name): continue
+		var one: float = _level(c.name, [0.0])
+		ok("%s: a Stoke is 3 levels for a new one" % c.name, _level(c.name, [1.0]) == one + 2.0)
+		ok("%s: and 3 on a level-up, each time" % c.name, _level(c.name, [0.0, 1.0]) == one + 3.0 and _level(c.name, [1.0, 1.0]) == one + 5.0)
+
+
+## Plays the card with or without a Stoke, for this much mana. Gives the pad.
+func _pay(s: Dictionary, name: String, pad: int, stoke: float, mana := 99.0) -> int:
+	if pad < 0: pad = free_site(s, name)
+	s.hand = [Fx.inst(s, name)]
+	s.mana = mana
+	s.stoke = stoke
+	ok("%s is played" % name, CardPlay.play(s, 0, float(pad)))
+	return pad
+
+
+## The level of a building made by one play after another, each with this Stoke. Its strength is that of its level.
+func _level(name: String, stokes: Array) -> float:
+	var s := bare()
+	var pad := -1
+	for x in stokes: pad = _pay(s, name, pad, x)
+	ok("%s: a Stoke is no strength besides" % name, at(s, pad).card.get("pow", 1.0) == Fx.card_pow(s, name))
+	return at(s, pad).lvl

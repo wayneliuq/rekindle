@@ -128,7 +128,7 @@ static func as_seed(c: Dictionary) -> Dictionary:
 
 
 ## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
-const PASSING := ["rip", "blaze", "boost", "held", "pow", "stoke", "x", "cheapTo", "crow", "hotTo"]
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo"]
 
 
 ## A card as it leaves the hand or the map.

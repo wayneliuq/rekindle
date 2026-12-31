@@ -58,11 +58,14 @@ static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
 ## A card with growth or levels of its own is built with them (Compost, an imbued card that fell, a fused showpiece).
 static func fit_tower(s: Dictionary, t: Dictionary, c: Dictionary) -> void:
 	var fx = Fx.of(s, t.card.name)
+	var more: float = c.get("more", 0.0)  # from a Stoke
+	c.erase("more")
 	if fx.get("sow") != null:
-		return  # a Seed keeps them for the turret it becomes
+		t.lvl += more
+		return  # a Seed keeps the rest for the turret it becomes
 	if c.get("lv0"):
 		t.lvl = maxf(t.lvl, c.lv0)
-	t.lvl = maxf(t.lvl, c.get("start", 1.0))
+	t.lvl = maxf(t.lvl, c.get("start", 1.0)) + more
 	if c.get("grows0"):
 		t.grows = true
 	if c.get("grow0"):
@@ -82,22 +85,24 @@ static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictio
 
 
 # What a play does to the pad it lands on, shared by play() and the drop preview, so the preview is the pad after the drop.
-## The same card merged on: one level up, the stronger power kept, full health.
+## The same card merged on: a level up or more, the stronger power kept, full health. The mana of an All-in card is added: each counts
+## as much as on a new building, and the level raises only what was there.
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
 	var pow_: float = maxf(on.card.get("pow", 1.0), c.get("pow", 1.0) * Fx.of(s, on.card.name).get("evoPow", 1.0))
+	var more: float = c.get("more", 0.0)
 	if on.has("equips"):
-		on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + c.get("start", 1.0) + Imbue.levels(c)  # showpieces add their levels
+		on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + c.get("start", 1.0) + Imbue.levels(c) + more  # showpieces add their levels
 		c.erase("lv0")
+		if c.get("x"): on.card.x = on.card.get("x", 0.0) + c.x / Fx.lvl_mult(s, on.lvl)
 		Omens.stamp(s, on)
 		_spare(s, on, c)
 		on.paid += paid
 		on.card.pow = pow_
-		if c.get("x"): on.card.x = maxf(on.card.get("x", 0.0), c.x)
 		rehp(s, on)
 		on.hp = on.max
 		return
 	var walls_were := worths(s, [on])
-	on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + 1.0
+	on.lvl = maxf(on.lvl, c.get("lv0", 0.0)) + 1.0 + more
 	c.erase("lv0")
 	_spare(s, on, c)
 	on.card.pow = pow_
@@ -418,13 +423,14 @@ static func new_fort(c: Dictionary, active := false) -> Dictionary:
 	if c.get("grows0"): f.grows = true
 	if c.get("lv0"):
 		f.lvl = c.lv0
+	f.lvl += c.get("more", 0.0)
 	return f
 
 
 static func mk_fort(s: Dictionary, c: Dictionary, active := false) -> Dictionary:
 	var f: Dictionary = new_fort(c, active)
 	if Fx.trap_on(f): _set_wall(s, f, wall_add(s, f), 0.0)
-	for k in ["lv0", "grows0", "grow0", "lost"]: c.erase(k)
+	for k in ["lv0", "grows0", "grow0", "lost", "more"]: c.erase(k)
 	return f
 
 

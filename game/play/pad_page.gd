@@ -31,15 +31,16 @@ static func show(play: Control, i: int) -> void:
 
 ## What the next card of the same name does here.
 static func _level_up(s: Dictionary, i: int, on: Dictionary) -> String:
-	var gains := LevelUps.next(s, i).map(func(x): return "%s %s → [b]%s[/b]" % [x[0], x[1], x[2]])
-	return "Another %s for level %s: %s." % [J.orr(on.card.get("sprout"), Evo.base(on.card.name)), J.s(on.lvl + 1.0), ", ".join(gains)]
+	var again := LevelUps.card_of(on)
+	var up: Dictionary = Imbue.read(Show.ready(s, { "name": again }), func(): return LevelUps.change(s, i, again))
+	return "Another %s for level %s: %s." % [again, J.s(up.level), ", ".join(up.lines.map(func(x): return "%s %s → [b]%s[/b]" % x))]
 
 
 static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 	if s.slots[i] != null:
 		var n = Show.pad_numbers(s, i)
 		var does := "damage at max speed" if n.fastest else "damage/second"
-		return [[Look.short(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
+		return [[LevelUps.big(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
 			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
 	return []
 

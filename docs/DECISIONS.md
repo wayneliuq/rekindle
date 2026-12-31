@@ -69,6 +69,9 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **"Don't evolve" is a choice** (2026-12-31; keep, form): At levels 5 and 15.
 - **A form doesn't repeat a rank** (2026-12-24; rank, form): What ranks 2 and 3 give is no evolution.
 - **A level adds 30%** (2026-12-31; level strength, monument): It was 50%. Every level of a Monument has to be seen.
+- **A Stoke is 3 levels on a building** (2026-12-31; level-up, turret, Trap, Monument): It was 3× strength, which a second Stoke couldn't raise and seven Monuments never felt. Turned down: 3× first and levels after that, two rules where one will do. A Stoke 1.5× gives 2 levels, and a bigger Stoke still 3, or a Sun Altar would raise its own without end.
+- **Mana spent on a level-up counts** (2026-12-31; All-in, Glass Obelisk, X): Each ◆ is worth what it is on a new turret, and the level raises only what was there. Raising both would multiply twice.
+- **One source for what a building gives** (2026-12-31; drag, page, text, mismatch): The page printed level 1 numbers while a dragged card showed the real ones. `LevelUps.gives` now writes both.
 
 ## Bosses
 

@@ -19,6 +19,7 @@ func go() -> void:
 	marks()
 	lately()
 	dragged()
+	levels()
 
 
 func held(name: String, way: String) -> Dictionary:
@@ -120,7 +121,7 @@ func text_of(name: String, way: String) -> String:
 ## Every kind of number a text writes out.
 func texts() -> void:
 	for t in [["Firebolt", "Aim at an enemy: <450> damage and Burn <6>."],
-			["Mana Well", "Every <5>s,"],
+			["Mana Well", "Every <9.4>s,"],
 			["Mason's Repair", "+<9> lives. Your turrets heal <45>% of their health."],
 			["Undertow", "Aim. Every enemy in range takes <240> damage and is pulled back <45>% of the path."],
 			["Last Supper", "You get a Shield of <6> lives. Enemies on the last quarter of the path take <840> damage and get Drag <6>."],
@@ -128,12 +129,12 @@ func texts() -> void:
 			["Tuning Fork", "attacks <45>% faster for each card you played in the last 10s,"],
 			["Sun Crystal", "+<150>% damage instead of +50%, because you play this card with Stoke 3×."],
 			["Loose Screw", "+<225>% damage. Every 30s,"],
-			["Bellows", "When played: +<6> ◆."],
+			["Bellows", "When played: +2 ◆."],
 			["Inferno", "This spell spends all your ◆. Every enemy takes <120> damage for each ◆ spent and gets Burn <9>."],
 			["Burn Line", "enemies that cross the line get Burn <12>."],
 			["Spring Tide", "For 60s, enemies walk in with Soak <6> and Drag <6>."],
 			["Scout's Report", "Draw 2."],
-			["Watch Fire", "Turrets and Traps in range deal +<600>% damage."],
+			["Watch Fire", "Turrets and Traps in range deal +<320>% damage."],
 			["Fire Trench", "Zone: enemies in range get Burn <"]]:
 		var text := text_of(t[0], "Stoke 3×")
 		ok("%s says \"%s\": %s" % [t[0], t[1], text], t[1] in text)
@@ -247,3 +248,37 @@ func dragged() -> void:
 
 func listed() -> void:
 	for c in Cards.CARDS: if not Fx.of(siege(), c.name).is_empty(): print(c.name, " | ", text_of(c.name, "Stoke 3×"))
+
+
+## A building's text says what it does at its level, the same as its page and what a card dragged onto it says; a new one's is as printed.
+func levels() -> void:
+	for c in Cards.CARDS:
+		var name: String = c.name
+		if Fx.of(siege(), name).get("k") != "fort" or Evo.is_form(name): continue
+		for rank in [1.0, 2.0, 3.0]:
+			var s := bench({ "deck": ["Archer Loft"], "ranks": { name: rank } })
+			var pad := put_best(s, name)
+			if not ok("%s stands" % name, pad >= 0): continue
+			var on: Dictionary = s.back[pad]
+			var printed := RankText.ranked_text(name, c.text, rank)
+			var says := func() -> String: return Words.now_text(s, name, pad)
+			if not "{" in printed: ok("%s at rank %s: a new one says what is printed:\n  %s\n  %s" % [name, rank, printed, says.call()], says.call() == printed)
+			var new: String = says.call()
+			var gave := LevelUps.gives(s, pad)
+			on.lvl = 4.0
+			var gives := LevelUps.gives(s, pad)
+			for what in gives:
+				if gives[what] == gave.get(what): continue
+				var n: String = gives[what].trim_prefix("+")
+				ok("%s at level 4 says %s %s: %s" % [name, what, n, says.call()], n in says.call() and new != says.call())
+			ok("%s at level 4 no longer says what a level adds: %s" % [name, says.call()], not "each extra level" in says.call())
+			for way in ["nothing", "Stoke 3×", "Stoke 1.5×"]:
+				s.merge({ "stoke": 0.0, "blaze": 0.0 }, true)
+				s.merge(WAYS[way], true)
+				s.hand = [Fx.inst(s, name)]
+				s.mana = 99.0
+				var drag: Dictionary = Imbue.read(Show.ready(s, s.hand[0]), func(): return LevelUps.change(s, pad, name))
+				if not ok("%s with %s is played" % [name, way], CardPlay.play(s, 0, float(pad))): continue
+				var is_now := LevelUps.gives(s, pad)
+				ok("%s with %s: the level the drag said" % [name, way], drag.level == on.lvl)
+				for l in drag.lines: ok("%s with %s: %s is %s, the drag said %s" % [name, way, l[0], is_now[l[0]], l[2]], is_now[l[0]] == l[2])

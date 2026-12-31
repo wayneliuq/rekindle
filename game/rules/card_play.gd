@@ -76,14 +76,29 @@ static func waiting(s: Dictionary, c: Dictionary) -> Dictionary:
 	return { "stoke": Piles.stoke_x(s) if s.stoke > 0.0 else 1.0, "blaze": 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0 }
 
 
-## The power a card is played with. A Stoked All-in card counts half its mana, without a Sun Altar.
+## What those do for `c`: `x` times the strength, and for a turret, Trap or Monument `more` levels instead. A Stoke is always worth the
+## same 2 more, however strong it is, or a Sun Altar would raise its own Stoke faster and faster.
+static func raises(s: Dictionary, c: Dictionary) -> Dictionary:
+	var next := waiting(s, c)
+	if not builds(s, c.name): return { "x": next.stoke * next.blaze, "more": 0.0 }
+	return { "x": 1.0, "more": (2.0 if next.stoke > 1.0 else 0.0) + (1.0 if next.blaze > 1.0 else 0.0) }
+
+
+## Is this a card with levels: a turret, a Trap or a Monument?
+static func builds(s: Dictionary, name: String) -> bool:
+	return Fx.of(s, name).get("k") in ["turret", "fort"]
+
+
+## The power a card is played with. A Stoked All-in spell counts half its mana, without a Sun Altar.
 static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 	var stoked: bool = s.stoke > 0.0
 	var next := waiting(s, c)
-	var pow_ := Spells.play_pow(s, c, next.stoke * next.blaze)
+	var by := raises(s, c)
+	var pow_ := Spells.play_pow(s, c, by.x)
+	c.more = by.more
 	if stoked: c.stoke = next.stoke
 	else: c.erase("stoke")
-	c.x = (paid / Piles.stoke_tax(s) if stoked else paid) if Fx.is_x(c) else 0.0
+	c.x = (paid / Piles.stoke_tax(s) if stoked and not builds(s, c.name) else paid) if Fx.is_x(c) else 0.0
 	return pow_
 
 
@@ -99,7 +114,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	if s.stoke > 0.0:
 		s.stoke = maxf(0.0, s.stoke - 1.0)
 		Deals.spent(s, c, "dealKnife")
-		s.fx.append({ "e": "stoke", "x": c.stoke })
+		s.fx.append({ "e": "stoke", "x": c.stoke, "levels": c.more + 1.0 })
 		if s.sk.get("Stoker's Rhythm"): Piles.draw_one(s)
 	if s.blaze > 0.0: s.blaze -= 1.0
 	c.blaze = false
