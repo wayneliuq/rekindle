@@ -238,7 +238,7 @@ func numbers() -> void:
 		"feet": ["%s faster" % pct.call(Omens.HURRY - 1.0), "Every %ss, all enemies walk backwards for %ss." % [J.s(Omens.FEET_EVERY), J.s(Omens.FEET_FOR)]],
 		"toy": ["%s more damage" % pct.call(Omens.TOY - 1.0), "%s less damage" % pct.call(1.0 - Omens.SULK)],
 		"sneak": ["twice", "up to %s of" % pct.call(1.0 - Omens.HAD_ENOUGH)],
-		"variety": ["and %s more" % J.s(Omens.SAME)],
+		"variety": ["and %s more" % J.s(Omens.SAME), "%s more enemies with %s less health" % [pct.call(Num.N.crowdMobs - 1.0), pct.call(1.0 - Num.N.crowdHp)]],
 		"twins": ["deal %s less" % pct.call(1.0 - Omens.SHARED)],
 		"smith": ["deal %s less" % pct.call(1.0 - Omens.BARE)],
 		"star": ["deal %s less" % pct.call(1.0 - Omens.EXTRAS)] })
