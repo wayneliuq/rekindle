@@ -16,12 +16,12 @@ const VEIN := 0.5  ## Affinity with every card that comes
 ## Every pad card: its name, and what it gives, on the card and in full.
 const KIND := {
 	"plain": { "name": "Pad", "gives": "No bonus", "say": "A place for one building." },
-	"found": { "name": "Foundation", "gives": "+1 level", "say": "What you build here starts one level higher." },
-	"high": { "name": "High Ground", "gives": "+20% range", "say": "+20% range for what stands here." },
-	"spring": { "name": "Spring", "gives": "Room for\n+1 crystal", "say": "Room for 1 more mana crystal." },
+	"found": { "name": "Foundation", "gives": "+1 level", "say": "What you build here starts at level 2 instead of level 1." },
+	"high": { "name": "High Ground", "gives": "+20% range", "say": "What stands here has 20% more range." },
+	"spring": { "name": "Spring", "gives": "Room for\n+1 crystal", "say": "Your maximum mana goes up by 1." },
 	"kiln": { "name": "Kiln", "gives": "4 Growth\nat once", "say": "What you build here starts with 4 Growth." },
 	"root": { "name": "Rootbed", "gives": "Buildings\ngrow here", "say": "What stands here Grows." },
-	"vein": { "name": "Vein", "gives": "+1 Affinity,\n2 cards", "say": "+1 Affinity with every 2nd card you get while something stands here." } }
+	"vein": { "name": "Vein", "gives": "+1 Affinity,\n2 cards", "say": "While something stands here, every 2nd card you get gives you +1 Affinity." } }
 const DECK := [["plain", "found", "high", "spring"], ["plain", "found", "high", "kiln"], ["plain", "found", "high", "root"],
 	["plain", "found", "high", "vein"]]
 

@@ -290,7 +290,7 @@ func sneak() -> void:
 	var s := under("sneak")
 	call_(s, 4)
 	s.comesAt = s.t + Omens.EARLY + 5.0
-	ok("Sneak Preview: its page says when", Omens.next(s) == "Skerrow strolls past in 5s" and Omens.count(s) == "5s")
+	ok("Sneak Preview: its page says when", Omens.next(s) == "Skerrow walks down the path without attacking in 5s" and Omens.count(s) == "5s")
 	s.comesAt = s.t + Omens.EARLY
 	Waves.run(s)
 	var e: Dictionary = s.queue.filter(func(x): return x.get("stroll"))[0]

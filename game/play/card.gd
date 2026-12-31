@@ -292,7 +292,7 @@ static func _plate(sheet: Sheet) -> VBoxContainer:
 
 
 ## What a building can become: its two forms and its two bargains, the price in red. The last thing on a card's page, below its buttons.
-static func evolutions(sheet: Sheet, name: String, tapped: Callable) -> void:
+static func evolutions(sheet: Sheet, s: Dictionary, name: String, tapped: Callable) -> void:
 	var of := Evo.grown(name)
 	if not of: return
 	var v := _plate(sheet)
@@ -301,5 +301,6 @@ static func evolutions(sheet: Sheet, name: String, tapped: Callable) -> void:
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		v.add_child(title)
 		for x in step[1]:
-			var price := " [color=#%s]%s[/color]" % [Look.CORAL.to_html(false), Words.rules(x.but, 34)] if x.has("but") else ""
-			v.add_child(Look.rich("[b]%s[/b]  %s" % [x.name, Words.rules(x.say, 34) + price], 34, Look.PAPER, tapped))
+			var becomes: String = Evo.deal_name(of, x) if x.has("but") else x.name
+			var price := " [color=#%s]%s[/color]" % [Look.CORAL.to_html(false), Words.rules(Words.told(s, becomes, x.but), 34)] if x.has("but") else ""
+			v.add_child(Look.rich("[b]%s[/b]  %s" % [x.name, Words.rules(Words.told(s, becomes, x.say), 34) + price], 34, Look.PAPER, tapped))

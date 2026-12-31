@@ -6,10 +6,11 @@ const FOE_SENSE := 0.1  ## more damage against a foe whose last tier was claimed
 
 ## What deeds give, by id.
 static var PERKS := {
-	"startMana": { "name": "Early Muster", "text": "Start each siege with +1 ◆.", "add": func(e): e.startMana += 1.0 },
+	"startMana": { "name": "Early Muster", "text": "You start each siege with 1 more ◆.", "add": func(e): e.startMana += 1.0 },
 	"firstSpellFree": { "name": "First Words", "text": "Your first spell each siege costs 0.", "add": func(e): e.firstSpellFree = true },
 	"openTurrets3": { "name": "Ready Engines", "text": "Your first hand each siege has 3 cheap turrets instead of 2.", "add": func(e): e.openTurrets += 1.0 },
-	"fortMergeDur": { "name": "Mason's Mortar", "text": "Levels of Traps and Monuments give 20% more.", "add": func(e): e.fortLevel += 0.2 },
+	"fortMergeDur": { "name": "Mason's Mortar", "text": "Each level above 1 makes a Trap or Monument 36% stronger "
+		+ "instead of 30%.", "add": func(e): e.fortLevel += 0.2 },
 	"soakLonger": { "name": "Deep Drench", "text": "Soak from turrets and Traps lasts 1s longer.", "add": func(e): e.soakSecs += 1.0 },
 	"bossDrag": { "name": "Heavy Tides", "text": "Bosses arrive with Drag 1.", "add": func(e): e.bossEnter.drag = e.bossEnter.get("drag", 0.0) + 1.0 },
 	"heirHand": { "name": "Well Taught", "text": "Your first hand each siege has 1 more card.", "add": func(e): e.openHand += 1.0 },

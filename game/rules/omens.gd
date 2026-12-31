@@ -9,20 +9,20 @@ const NAME := { "payday": "Payday", "helping": "Second Helping", "chairs": "Musi
 	"toy": "New Toy", "sneak": "Sneak Preview", "feet": "Cold Feet", "variety": "Variety Show", "twins": "Two for One", "smith": "Clumsy Smith",
 	"star": "Main Character" }
 const SAY := {
-	"payday": "Your crystals wait, and fill all at once every 40s, with 1 extra. You have room for twice as many.",
-	"helping": "Every other enemy gets up once more, with a tenth of its health. Bosses always do.",
-	"chairs": "Every 60s, two of your turrets swap places and need 5 seconds to catch their breath.",
-	"slate": "Every 20s, your whole hand is swapped for new cards.",
-	"giants": "Enemies come as a few giants, then as a swarm of mice, in turns.",
-	"toy": "The turret you built or leveled up last deals 50% more damage. The others sulk and deal half.",
-	"sneak": "Every boss has twice the health, but strolls past once before the fight. The damage you deal then stays.",
-	"feet": "All enemies walk 30% faster, but every 20 seconds they walk backwards for 3.",
-	"variety": "A card costs 1 less if the last one was of another type, and 3 more if the type is the same. The enemies join in: every group is also Swift, Armoured, Ranged or a Crowd.",
-	"twins": "Every turret you build brings a free twin, if a place is free. All turrets have half the health and deal 30% less damage.",
-	"smith": "Equips cost 0, but each lands on a random turret. Turrets without one deal 40% less damage.",
-	"star": "Your hero is twice as big and twice as strong, and enemies go for the hero first. Your turrets deal 40% less damage.",
+	"payday": "%s mana is added every %ss, instead of 1 mana every %ss. Your maximum mana is doubled from %s to %s.",
+	"helping": "Every 2nd enemy and every boss gets up once more after dying, with 10% of its health.",
+	"chairs": "Every 60s, two random turrets swap places and are stunned for 5s.",
+	"slate": "Every 20s, your hand is replaced with the same number of new cards.",
+	"giants": "Enemies alternate between groups of a few giants with increased health and damage, and swarms of enemies with reduced health and damage.",
+	"toy": "The last turret you built or leveled up deals 50% more damage. All your other turrets deal 50% less damage.",
+	"sneak": "Bosses have 2× health. Bosses first walk down the path without attacking or taking down the fortress, then walk down again.",
+	"feet": "All enemies walk 30% faster, but walk backwards for 3s every 20s.",
+	"variety": "A card costs 1 less if the last card you played has another type, and 3 more if the last card has the same type. Each group of enemies also has Swift, Armoured or Ranged enemies, or comes in a swarm.",
+	"twins": "Every turret you build is copied for free onto the closest empty pad. All your turrets have 50% less health and deal 30% less damage.",
+	"smith": "Equips cost 0, but go on random turrets. Turrets without an equip deal 40% less damage.",
+	"star": "Your hero has twice the health and damage, and enemies attack your hero first. Your turrets deal 40% less damage.",
 }
-const ALWAYS := "Enemies are 60% stronger and give 40% more XP."  ## what all Omens have in common
+const ALWAYS := "Enemies have 60% more health, deal 60% more damage and give 40% more XP."  ## what all Omens have in common
 
 
 const TOUGH := 1.6  ## times the health and attack of every enemy, whatever the Omen
@@ -54,6 +54,15 @@ const STAR := 2.0
 const EXTRAS := 0.6  ## the damage of the turrets beside the hero
 const STAR_REACH := 2.0
 const TALL := 1.7  ## how big the hero is drawn; twice as tall would hide the road
+
+
+## What an Omen does, in words. Payday's numbers are those of this siege: how fast mana comes, and the most you hold.
+static func says(s: Dictionary, id: String) -> String:
+	if id != "payday": return SAY[id]
+	var each := Flow.crystal_s(s)
+	var secs: float = PAY_EVERY * Num.N.roundS
+	var most: float = s.manaMax / purse(s)
+	return SAY.payday % [J.s(floorf(secs / each) + TIP), J.s(secs), J.s(snappedf(each, 0.1)), J.s(most), J.s(most * PURSE)]
 
 
 static func on(s: Dictionary, id: String) -> bool:
@@ -450,19 +459,19 @@ static func count(s: Dictionary) -> String:
 static func next(s: Dictionary) -> String:
 	match s.omen:
 		"payday":
-			return "+%s crystals in %s" % [J.s(s.om.get("saved", 0.0) + TIP), _secs(s, PAY_EVERY)]
+			return "+%s mana in %s" % [J.s(s.om.get("saved", 0.0) + TIP), _secs(s, PAY_EVERY)]
 		"chairs":
 			var two := chairs(s)
-			if two.is_empty(): return "With fewer than two turrets, nothing moves."
+			if two.is_empty(): return "With fewer than two turrets, no turrets swap"
 			return "%s and %s swap in %s" % [s.slots[two[0]].card.name, s.slots[two[1]].card.name, _secs(s, CHAIRS_EVERY)]
 		"sneak":
 			var name: String = Lane.boss_at(s.realm, s.bossAt).name
-			return "%s strolls past in %ss" % [name, J.s(_stroll_in(s))] if _stroll_in(s) > 0.0 else "%s comes to fight next" % name
-		"giants": return "Next: %s" % ("giants" if giants(s.band + 1.0) else "mice")
+			return "%s walks down the path without attacking in %ss" % [name, J.s(_stroll_in(s))] if _stroll_in(s) > 0.0 else "%s comes to fight next" % name
+		"giants": return "Next: %s" % ("a few giants" if giants(s.band + 1.0) else "a swarm of weaker enemies")
 		"toy":
 			var i := toy(s)
-			return "Now: %s" % s.slots[i].card.name if i >= 0 else ""
-		"variety": return "Your last card: %s" % s.om.kind if s.om.get("kind") else ""
+			return "%s deals 50%% more damage now" % s.slots[i].card.name if i >= 0 else ""
+		"variety": return "The last card you played: %s" % s.om.kind if s.om.get("kind") else ""
 	return ""
 
 

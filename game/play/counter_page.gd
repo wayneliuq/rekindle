@@ -25,7 +25,7 @@ static func show(play: Control, what: String) -> void:
 			"You can Dare again after %s more." % Parts.plural(maxf(1.0, s.sp.dareNext - s.band), "group")])
 		"omen":
 			var next: String = Omens.next(s)
-			play.explain(Omens.NAME[s.omen], [Omens.SAY[s.omen], Omens.ALWAYS] + ([next + "."] if next else []))
+			play.explain(Omens.NAME[s.omen], [Omens.says(s, s.omen), Omens.ALWAYS] + ([next + "."] if next else []))
 			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.lived0, OmenPage.prize_page.bind(play)))
 		"relics": _relics(play)
 		"deck": PilePage.show(play, "deck")

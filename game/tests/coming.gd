@@ -10,15 +10,15 @@ const TIMED := "(?i)\\b(when(?! played| they d| these enemies die| you lose)|whe
 
 ## Texts with such words that nobody has to wait for.
 const ELSEWHERE := {
-	"at once, when you do it": ["Assay Tower", "White Silence"],
-	"what happens to an enemy that dies": ["Conflagration", "locket", "Brazier Tower", "Donkey Engine", "Cutpurse", "Steel Feathers"],
+	"at once, when you do it": ["Assay Tower", "White Silence", "signet", "Hold the Beat", "House Silver"],
+	"what happens to an enemy that dies": ["Conflagration", "locket", "Brazier Tower", "Donkey Engine", "Cutpurse", "Steel Feathers", "shardtooth"],
 	"counted on the building": ["The Old Barrow", "Heat Sink", "Gearwork Loader"],
 	"the Affinity ring shows it": ["stormglass", "Overflow"],
 	"the cost on the cards in the hand shows it": ["Two Banners", "The Warwolf"],
 	"always so, or with each hit": ["Tripwire", "Wellspring", "Hoarder", "Stoker's Rhythm", "Ash Salvage", "Annealing", "Contraband", "House Call",
 		"Shake Well",
 		"Hood Off", "Marked Prey", "Clean Cut", "Spare Key", "Downbeat", "Cuttings", "At Your Service", "Long Memory", "Quick March", "Riptide Hook",
-		"Heave", "quivers"],
+		"Heave", "quivers", "Buttress", "Splinters"],
 	"a button of its own": ["Fresh Orders"],
 	"seen on the map": ["Rootwork Mortar", "Scatter Seed"],
 	"autoplay's own business": ["Standing Orders"] }

@@ -18,7 +18,7 @@ static func show(play: Control, name: String, uid: float, among: Array) -> void:
 	var own: Dictionary = card.call(all.find(this))
 	sheet.tags(Words.spoiled(s, name, own) + Raised.why(s, own), play.keyword)
 	if held: _acts(play, s, own, uid)
-	CardFace.evolutions(sheet, name, play.keyword)
+	CardFace.evolutions(sheet, s, name, play.keyword)
 
 
 static func _acts(play: Control, s: Dictionary, own: Dictionary, uid: float) -> void:

@@ -183,7 +183,7 @@ static func _turret_scale(s: Dictionary, pad: float) -> float:
 
 ## The damage a Trap's text names, as it lands now: each Burst's, or a second's on a Zone or Rubble (the Trap built on pad `pad`,
 ## its growth and equips included, else one set now).
-static func trap_damage(s: Dictionary, name: String, pad := -1.0) -> float:
+static func trap_damage(s: Dictionary, name: String, pad := -1.0, each_s := false) -> float:
 	var built = s.back[pad] if pad >= 0.0 else null
 	var h := Reach.fort_hits(s, built if built != null and built.card.name == name else Board.new_fort(probe(s, name)))
-	return (h.dmg if h.dmg else h.dps) * Hurt.all_x(s)
+	return (h.dps if each_s and h.dps or not h.dmg else h.dmg) * Hurt.all_x(s)
