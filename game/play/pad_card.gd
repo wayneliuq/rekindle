@@ -99,8 +99,8 @@ func _drop(at: Vector2, site: float) -> void:
 	if site < 0.0:
 		play.flash("Drop the pad on one of the rings", "", Look.CORAL)
 		return
-	if Pads.price(play.s).what in PAYS: return PilePage.pay(play, site)
-	play.put_pad(site)
+	if Pads.price(play.s).what in PAYS: play.toll.ask(site)
+	else: play.put_pad(site)
 
 
 ## What the next pad costs, in words.

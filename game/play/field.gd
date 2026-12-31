@@ -26,7 +26,7 @@ var top := 0.0  ## where the map starts, in screen pixels
 var k := 1.0  ## screen pixels per art unit
 var sill := INF  ## the signs of buildings stay above this
 var aim: Dictionary = {}  ## the card being dragged: name, pad, at (screen pixels)
-var pad_aim := {}  ## the pad card being dragged: kind, site (-1 for none), ok (it can be paid), at (screen pixels)
+var pad_aim := {}  ## the pad card being dragged: kind, site (-1 for none), ok (it can be paid), at (screen pixels), only (the other places are hidden)
 var picked := -1  ## a tapped pad shows its reach
 var loose := Vector2.INF  ## where an Equip was let go that finds its own turret
 var focus: Array = []  ## pads a Fuse card can take
@@ -351,7 +351,7 @@ func _draw_sites() -> void:
 	var sites: Array = RealmMap.map_of(s.realm).sites
 	for site in Pads.open(s):
 		var i := int(site)
-		if i == int(pad_aim.site): continue
+		if i == int(pad_aim.site) or pad_aim.has("only"): continue
 		oval(under, site_art(i), Vector2(6.4, 4.4), Color(Look.INK, 0.35))
 		oval(under, site_art(i), Vector2(6.4, 4.4), Color(Color("ffd873") if sites[i].on else Color.WHITE, 0.8), 1.0)
 	if pad_aim.site < 0: return
@@ -567,6 +567,7 @@ func _draw_over() -> void:
 	if Heroes.here(s) and not hero.flies() and s.hero.hp < s.hero.max:
 		var high := 36.0 * (Omens.TALL if Omens.on(s, "star") else 1.0)
 		bar(px(hero.place() - Vector2(0, high)), 84.0, 11.0, s.hero.hp / s.hero.max, Look.GOLD)
+	if pad_aim.has("only"): for i in focus: _bin(pad_px(i) - Vector2(0, bob()))
 	effects.draw_words()
 	if not s.begun and not s.over: _call_words()
 	if pad_aim and pad_aim.site >= 0:
@@ -579,6 +580,13 @@ func _draw_over() -> void:
 	if aim and aim.get("count", -1) >= 0 and Fx.target_kind(aim.name) == "none" and spot(aim.at) != null:
 		var chip: Array = Words.chips(s, aim.name, -1.0, aim.get("card", {})).filter(func(c): return c.icon == "spell")
 		if chip: text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)
+
+
+## The sign over a building that can be taken down to pay for a pad.
+func _bin(at: Vector2) -> void:
+	over.draw_circle(at, 34.0, Look.INK, true, -1, true)
+	over.draw_arc(at, 34.0, 0, TAU, 40, Look.GOLD, 4.0, true)
+	over.draw_texture_rect(Art.icon("trash"), Rect2(at - Vector2(23, 23), Vector2(46, 46)), false)
 
 
 ## What the player can do before the siege, and where it begins.

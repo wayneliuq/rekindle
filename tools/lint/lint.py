@@ -50,6 +50,32 @@ STATE = {
 CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd")
 OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate merge merged clear append any".split())
 
+# Every page that may cover the screen. Those that open by themselves, or in the way of what the player just did, ask something that
+# can't be asked on the screen behind them: what stands here is the question. The others open because the player wants a closer look.
+ASKS = {
+	"play/back_page.gd: cloud": "which of two castles to keep",
+	"play/choice_page.gd: show": "what the card just played should do, or which two cards become one",
+	"play/fall_page.gd: show": "what to do after the siege; it is over, so nothing is covered",
+	"play/omen_page.gd: _choose": "under which Omen the next siege stands",
+	"play/omen_page.gd: _relic": "which relic comes along",
+	"play/pad_page.gd: evolve": "which of two forms",
+	"play/realm_page.gd: show": "go to the new realm or stay",
+	"play/skip_page.gd: start": "where the siege starts",
+	"play/skip_page.gd: _relics": "which relics",
+	"play/skip_page.gd: _card": "which card gets which powers",
+	"play/spoil_page.gd: show": "which spoil",
+	"play/spoil_page.gd: remove": "which card leaves",
+	"menus/home_page.gd: move_on": "end the siege that is being fought",
+	"menus/home_page.gd: _rebirth": "start over, and with which mutation",
+	"menus/parts.gd: ask": "erase everything",
+	"menus/deck_sheet.gd: fresh": "which hero leads the new deck",
+	"menus/deck_sheet.gd: rename": "the name of the deck",
+	"menus/unlock_page.gd: open": "buy the full game",
+}
+LOOKS = """play/big_page.gd: show, play/card_page.gd: show, play/coming_page.gd: list, play/counter_page.gd: _relics, play/counter_page.gd: list,
+	play/hero_card.gd: page, play/pad_page.gd: show, play/pad_page.gd: card, play/pile_page.gd: show, play/play.gd: explain_hero, menus/castle.gd: show_card,
+	menus/deck_sheet.gd: summary, menus/home_page.gd: settings, menus/home_page.gd: _flashes, menus/home_page.gd: _credits""".replace("\n\t", " ").split(", ")
+
 RULES = {}
 
 
@@ -209,6 +235,22 @@ def rewards(files):
 def button(files):
 	for f in files:
 		if f.folder in SCREEN and f.name not in ("look.gd", "parts.gd"): yield from f.find(r"\bButton\.new\(")
+
+
+@rule("a page asks something", "a pop-up is only for a decision that can't be made on the screen behind it. What was won flies to where it is kept (gains.gd, "
+	"Hud.sparks), news is a line (crier.gd), an explanation is a bubble() beside the finger, and a second thought is Parts.twice. A page that really asks "
+	"goes into ASKS in tools/lint/lint.py, with its question",
+	[("play/x.gd", "static func won(play: Control) -> void:\n	play.sheet.page()\n	play.sheet.head(\"You won\")"), ("menus/x.gd", "func done(c: Castle) -> void:\n	var box := c.pop.page(true)")],
+	[("play/x.gd", "func about(word: String) -> void:\n	tip.page()\n	tip.bubble()"), ("play/spoil_page.gd", "static func show(play: Control) -> void:\n	sheet.page(false)"),
+		("play/tester.gd", "func _over() -> void:\n	sheet.page()"), ("menus/x.gd", "func go() -> void:\n	c.pages.home.enter()")])
+def asks(files):
+	for f in files:
+		if f.folder not in SCREEN or f.name == "tester.gd": continue
+		at = ""
+		for n, line in enumerate(f.code, 1):
+			if m := re.match(r"(?:static )?func (\w+)", line): at = m[1]
+			name = "%s: %s" % (f.path, at)
+			if re.search(r"\b(?:sheet|tip|pop)\.page\(", line) and name not in ASKS and name not in LOOKS and ".bubble()" not in "".join(f.code[n:n + 1]): yield f, n, name
 
 
 @rule("the later price stays hidden", "Store.LATER is only for store.gd's own sums",

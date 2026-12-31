@@ -14,6 +14,8 @@ const NOISE := { "swell": "perk", "tide": "perk", "blaze": "perk", "harvest": "p
 	"shaftdown": "crash", "whistle": "harpoon" }
 const RISES := ["A boss rises from the shallows", "A boss rises from the glass", "A boss breaks through the hedge", "A boss comes up from the mine"]
 
+const OVER := 72  ## the banner lies on top of every page
+
 var play: Control
 var banner := VBoxContainer.new()
 var line := PanelContainer.new()  ## what a hero says
@@ -30,6 +32,7 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	banner.mouse_filter = MOUSE_FILTER_IGNORE
 	banner.alignment = BoxContainer.ALIGNMENT_CENTER
+	banner.draw.connect(_ground)
 	line.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.92), Color.TRANSPARENT, 0, 30, 28))
 	line.visible = false
 	line.gui_input.connect(func(ev): if Look.let_go(ev): _line_done())
@@ -47,8 +50,9 @@ func tick(real: float) -> void:
 
 # ---------------- the banner ----------------
 ## A line across the map that fades by itself.
-func flash(big: String, small: String, color := Look.PAPER) -> void:
+func flash(big: String, small: String, color := Look.PAPER, stay := 1.5) -> void:
 	Look.clear(banner)
+	banner.z_index = 0
 	for l in [[big, 92, color, Look.title], [small, 40, Look.PAPER, Look.bold]]:
 		if not l[0]: continue
 		var x := Look.label(l[0], l[1], l[2], l[3])
@@ -64,9 +68,20 @@ func flash(big: String, small: String, color := Look.PAPER) -> void:
 	_tween = create_tween()
 	_tween.tween_property(banner, "modulate:a", 1.0, 0.15)
 	_tween.parallel().tween_property(banner, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.tween_interval(1.5)
+	_tween.tween_interval(stay)
 	_tween.tween_property(banner, "modulate:a", 0.0, 0.4)
-	_until = Time.get_ticks_msec() + 1700.0
+	_until = Time.get_ticks_msec() + 200.0 + stay * 1000.0
+
+
+## The same over whatever page is open, on a dark ground so that nothing behind the words disturbs them.
+func over(big: String, small: String, color := Look.PAPER, stay := 3.0) -> void:
+	flash(big, small, color, stay)
+	banner.z_index = OVER
+	banner.queue_redraw()
+
+
+func _ground() -> void:
+	if banner.z_index == OVER: banner.draw_style_box(Look.flat(Color(Look.INK, 0.94), Look.GOLD, 3, 30), Rect2(Vector2.ZERO, banner.size).grow(44))
 
 
 ## Is a banner being read? Nothing opens over it by itself.

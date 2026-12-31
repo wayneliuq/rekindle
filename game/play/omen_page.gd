@@ -108,10 +108,8 @@ static func _relics(play: Control, on: String) -> HFlowContainer:
 static func _look(play: Control, id: String, on: String) -> void:
 	var d: Dictionary = play.d
 	var h: Dictionary = Spoils.HEIR[id]
-	play.tip.page()
-	play.tip.pic(Art.spoil("relic", id), 260)
-	play.tip.head(h.name, 72)
-	play.tip.say(Words.relic(id, 38, false), 40)
+	play.explain(h.name, [])
+	play.tip.say(Words.relic(id, 38, false), 38)
 	if d.omens.relics.size() <= Prizes.CARRY: return
 	if d.omens.carry.has(id): play.tip.say("Comes along into the next siege.", 38, Look.DIM)
 	else:
