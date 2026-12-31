@@ -68,9 +68,9 @@ static func in_order(list: Array) -> Array:
 		return rank.call(a) - rank.call(b))
 
 
-## Which entries get a tile. What has happened in these 20 seconds already is only in the full list.
+## Which entries get a tile. What the hand or the crystals show, and what has happened in these 20 seconds already is only in the full list.
 static func arrange(list: Array, most: int) -> Array:
-	var ready := list.filter(func(e): return not e.has("used"))
+	var ready := list.filter(func(e): return not e.has("used") and not e.has("seen"))
 	var groups := {}
 	for k in KINDS: groups[k] = ready.filter(func(e): return e.kind == k).map(func(e): return { "list": [e] })
 	var many: int = KINDS.reduce(func(n, k): return n + groups[k].size(), 0)

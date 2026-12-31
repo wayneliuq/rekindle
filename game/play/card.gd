@@ -7,7 +7,7 @@ const WORDS := Rect2(160, 984, 652, 150)  ## where a whole card's rules text may
 const WORDS_LOW := Rect2(212, 984, 548, 204)
 const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything on a whole card is placed on it
 
-var data := {}  ## name, cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, rest (seconds until it can be played again)
+var data := {}  ## name, cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, seconds to "rest" or until it is cast by itself again, "recast"
 var _sig := ""
 var _foil: Foil
 var _flames: Flames
@@ -46,7 +46,7 @@ func show_card(next: Dictionary) -> void:
 		_foil = Foil.of(next.name, size, Rect2(0.032, 0.032, 0.936, 0.84))
 		if _foil: add_child(_foil)
 	data = next
-	if _foil: _foil.under(faded(), 0.68 if next.get("wait") or next.get("rest") else 9.0)
+	if _foil: _foil.under(faded(), 0.68 if next.get("wait") or next.get("rest") or next.get("recast") else 9.0)
 	var hot: bool = next.get("look") == "hot" or next.chips.any(func(c): return c.get("up") == "hot")
 	if hot and _flames == null:
 		_flames = Flames.new()
@@ -88,7 +88,7 @@ func _draw() -> void:
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	draw_texture_rect(Art.card(data.name), Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
-	var rest: float = data.get("rest", 0.0)
+	var rest: float = maxf(data.get("rest", 0.0), data.get("recast", 0.0))
 	if rest > 0.0: Hud.border(self, Rect2(Vector2.ZERO, size).grow(4 * u), 1.0 - rest / Num.N.roundS, Look.GOLD, 10 * u, 22 * u, true)
 	if _flames: _flames.clear(shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)

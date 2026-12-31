@@ -103,6 +103,11 @@ static func rests(s: Dictionary, name: String) -> float:
 	return maxf(0.0, s.roundAt + Num.N.roundS - s.t) if once_used(s, name) else 0.0
 
 
+## The same for a card that is cast for free from the hand by itself: until it can do that again. The player can play it meanwhile.
+static func recasts(s: Dictionary, name: String) -> float:
+	return rests(s, "reflex:" + name)
+
+
 ## A merged level's strength: Lv 1 = 1, each level +N.mergeBonus.
 static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 	return 1.0 + Num.N.mergeBonus * (lvl - 1.0)

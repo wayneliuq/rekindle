@@ -49,7 +49,7 @@ A new card comes with:
 - **Two evolved forms**, if it is a building. One rule each, not a bigger number.
 - **Its picture**, on the card and on the map. ✔ `pictures.gd: pieces` A turret that aims turns to its target. ✔ `pictures.gd: turning`
 - **An attack that is seen.** Damage, statuses and death wait until the shot lands. ✔ `battle.gd: landing`
-- **A place in the row on the castle wall**, if it works by the clock or "when" something happens. ✔ `coming.gd: go`
+- **A place in the row on the castle wall**, if it works by the clock or "when" something happens, unless the hand or the crystals show that already. ✔ `coming.gd: go` ✔ `coming_row.gd: taps`
 - **Every rule that changes the card, in its own words.** No bonus works behind the player's back: What the cards played just before do stands on the few spells that care, like "If this is your third card in 10s: Draw 1". ✔ `shown.gd: lately`
 - **True numbers on the card**, also when a Stoke or growth raises them. ✔ `shown.gd: go`
 
