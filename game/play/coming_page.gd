@@ -17,11 +17,11 @@ static func one(play: Control, e: Dictionary) -> void:
 		play._pick_hero(not play.field.chosen)
 		return
 	var sheet: Sheet = play.sheet
-	sheet.page(true, false, 0.35)
-	sheet.add(_face(play, e, 230.0))
-	sheet.head(title(play.s, e), 72)
-	sheet.say(time(e), 42, Look.CORAL if e.has("foe") else Look.SEA if e.has("ends") else Look.GOLD)
-	sheet.say(says(play.s, e, 40), 40, Look.PAPER, play.keyword)
+	sheet.page()
+	sheet.bubble()
+	sheet.head(title(play.s, e), 56)
+	sheet.say(time(e), 40, Look.CORAL if e.has("foe") else Look.SEA if e.has("ends") else Look.GOLD)
+	sheet.say(says(play.s, e, 38), 38, Look.PAPER, play.keyword)
 	play.field.focus = e.pads
 
 

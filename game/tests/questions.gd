@@ -53,6 +53,7 @@ func go() -> void:
 	await first_win()
 	await fingers()
 	await order()
+	await decisions()
 	lessons()
 	pictures()
 	await reading()
@@ -65,8 +66,7 @@ func cloud() -> void:
 	copy("x-1", Cloud._me.seen, 25.0)
 	await again(60.0)
 	if d.level != 25.0:  # the page of the absence came first
-		if button("Collect"): await press("Collect")
-		await seconds(1.5)
+		await seconds(5.0)
 	ok("a castle that was only looked at follows the one played on elsewhere", d.level == 25.0 and not shows(ASKED))
 	settle()
 	await tap(Vector2(600, 900))
@@ -102,13 +102,19 @@ func away() -> void:
 	d.lastSeen -= 60.0 * 60000.0
 	play.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	await wait()
-	ok("a long absence has its page", shows("While you were away"))
+	ok("a long absence is paid at once and opens nothing", d.away == null and not play.covered() and d.embers - had > paid * 10.0)
+	ok("a line says what came", says("Welcome back", play.crier) and says("Sparks", play.crier))
+	settle()
+	Flow.begin(play.s)
 	d.lastSeen -= 600.0 * 60000.0
 	play.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	await wait()
-	ok("a second absence is on it too", shows("+" + Look.short(d.away.embers)))
-	await press("Collect")
-	ok("collected", d.away == null and not play.sheet.visible)
+	ok("a siege that was being fought waits for the player", d.away == null and play.paused and says("paused", play.crier))
+	play.paused = false
+	d.meta.grew = 10.0
+	settle()
+	await seconds(0.5)
+	ok("bigger decks are a line too", d.meta.grew == 0.0 and not play.covered() and says("Your decks grew", play.crier))
 
 
 ## The game can be ended between the two files of a fallen castle: the dynasty is paid already, the siege is still there.
@@ -176,6 +182,29 @@ func first_win() -> void:
 	play.next_castle()
 
 
+## Every page that opens by itself asks something: there are at least two answers to press. A page with one button is only in the way.
+func decisions() -> void:
+	settle()
+	var s: Dictionary = play.s
+	Spoils.offer_spoils(s, "boss", 10.0)
+	s.slots[0] = null
+	var pages := { "a spoil": func(): SpoilPage.show(play), "the realm": func(): RealmPage.show(play), "the Omen": func(): OmenPage.show(play),
+		"the start": func():
+			s.aheadTo = 30.0
+			SkipPage.start(play),
+		"another device": func():
+			Cloud.waiting = { "level": 3.0, "sieges": 2.0 }
+			BackPage.cloud(play) }
+	for name in pages:
+		pages[name].call()
+		await wait()
+		var answers := all_seen("Button", play.sheet).filter(func(b): return not b.disabled and not b is Tag and b != play.sheet._x)
+		ok("%s is a decision (%d answers)" % [name, answers.size()], play.sheet.visible and answers.size() >= 2)
+		play.sheet.close()
+	Cloud.waiting = {}
+	settle()
+
+
 func fingers() -> void:
 	settle()
 	await seconds(1.5)
@@ -183,12 +212,13 @@ func fingers() -> void:
 	var at: Vector2 = play.hand.rect(uid).get_center()
 	finger(at, true)
 	await seconds(0.3)
-	d.away = { "xp": 10.0, "embers": 20.0, "mins": 60.0, "research": [] }
-	await seconds(0.3)
+	play.s.askOmen = true
+	play.crier._until = 0.0
+	await seconds(0.5)
 	finger(at, false)
 	await seconds(0.3)
-	ok("a finger lifted from a card under a page opens nothing", shows("While you were away"))
-	d.away = null
+	ok("a finger lifted from a card under a page opens nothing", shows("Choose an Omen"))
+	play.s.erase("askOmen")
 	play.sheet.close()
 	var uids: Array = play.hand.cards.map(func(c): return c.uid)
 	play._show_card(play.s.hand[play._index(uids[0])].name, uids[0], uids)
@@ -197,7 +227,7 @@ func fingers() -> void:
 	var front: int = play.sheet._fan.front()
 	await drag(Vector2(900, 1200), Vector2(200, 1200))
 	await seconds(1.0)
-	ok("a swipe on a page in front moves no card behind it", play.tip.visible and play.sheet._fan.front() == front)
+	ok("a swipe on a page in front moves no card behind it", play.sheet.visible and play.sheet._fan.front() == front)
 	play.tip.close()
 	await drag(Vector2(900, 1200), Vector2(200, 1200))
 	await seconds(1.0)

@@ -1,14 +1,20 @@
 class_name Sheet
 extends Control
 ## A panel over the battle. The battle holds while one is open. Pages scroll when they are longer than the screen.
+## A page is for what the player has to decide, or opened to look closer. What only has to be said is a line on the map (crier.gd), what
+## was won flies to where it is kept (gains.gd, hud.gd), and what a word or number means is a bubble() beside the finger.
+## Every page is listed in tools/lint/lint.py with what it asks.
 
 signal closed
 
 const RISE := 70.0
+const BUBBLE := 860.0  ## how wide a bubble is
+const GAP := 60.0  ## between a bubble and the finger
+const TOP := 110.0  ## what stays free at the top and the bottom of the screen
 const CALM := 0.4  ## seconds until a button that can't be undone works
 
 var shut := true  ## a tap beside the panel closes it
-var about := ""  ## what the open page is about, where somebody has to know
+static var touched := Vector2.INF  ## where a finger last came down
 var _dim := ColorRect.new()
 var _scroll := ScrollContainer.new()
 var _panel := PanelContainer.new()
@@ -23,6 +29,7 @@ var _from := Vector2.INF
 var _last := Vector2.ZERO
 var _sliding := false
 var _rise := 0.0  ## how far below its place the page still is
+var _by := Vector2.INF  ## the place on the screen a bubble is about
 var _deaf := 0.0  ## seconds in which the page doesn't take a finger yet
 var _moved := false  ## the page changes because the cards were slid, not because the card did
 
@@ -38,12 +45,19 @@ func _ready() -> void:
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_panel.size_flags_horizontal = SIZE_EXPAND_FILL
 	_panel.mouse_filter = MOUSE_FILTER_PASS
+	_panel.gui_input.connect(_on_bubble)
 	_scroll.add_child(_panel)
 	_box.add_theme_constant_override("separation", 26)
 	_box.mouse_filter = MOUSE_FILTER_PASS
 	_panel.add_child(_box)
 	_in_corner(_x, "close", 44)
 	add_to_group("sheets")
+
+
+## A tap on a bubble closes it too, unless it was on a word or a button in it.
+func _on_bubble(ev: InputEvent) -> void:
+	if _by != Vector2.INF and Look.let_go(ev):
+		if (_panel.get_global_transform() * ev.position).distance_to(touched) < 30.0: Look.not_on_word(close).call()
 
 
 func _in_corner(b: Button, icon: String, wide: float) -> void:
@@ -76,7 +90,7 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	_drop_fan.call_deferred()
 	Look.clear(_box)
 	shut = can_shut
-	about = ""
+	_by = Vector2.INF
 	_cross = can_shut and cross
 	if _other: _other.queue_free()
 	_other = null
@@ -92,6 +106,15 @@ func page(can_shut := true, bare := false, dark := 0.72, cross := true) -> VBoxC
 	_scroll.scroll_vertical = 0
 	_fit.call_deferred()
 	return _box
+
+
+## Makes the page that was just started a bubble beside the finger, for a few words about what was tapped. Nothing goes dark, and a tap
+## anywhere closes it.
+func bubble() -> void:
+	_by = touched if touched != Vector2.INF else size * 0.5
+	_cross = false
+	_dim.color.a = 0.0
+	_panel.add_theme_stylebox_override("panel", Look.box(Color("1b2b3b"), Color(Look.GOLD, 0.7), 3, 28, 32))
 
 
 ## How far the open page is scrolled. A page that is built again after a tap goes back there with scroll_to().
@@ -114,7 +137,21 @@ func _process(dt: float) -> void:
 	if visible: _fit()
 
 
+## A bubble stands above the finger, or below when there is more room.
+func _fit_bubble() -> void:
+	var w := minf(BUBBLE, size.x - Look.EDGE * 2)
+	var up := _by.y - GAP - TOP
+	var down := size.y - _by.y - GAP - TOP
+	var h := _panel.get_combined_minimum_size().y
+	var under := h > up and down > up
+	h = minf(h, down if under else up)
+	_scroll.size = Vector2(w, h)
+	_scroll.position = Vector2(clampf(_by.x - w * 0.5, Look.EDGE, size.x - Look.EDGE - w), _by.y + GAP if under else _by.y - GAP - h)
+	_x.visible = false
+
+
 func _fit() -> void:
+	if _by != Vector2.INF: return _fit_bubble()
 	var fan := _fan != null and _fan.is_inside_tree()
 	var side := 0.0 if fan else Look.EDGE  # cards beside the front one reach the edge of the screen
 	var w := size.x - side * 2
@@ -156,6 +193,7 @@ func _drop_fan(always := false) -> void:
 
 ## A finger that moves to the side slides the cards; a tap on one beside the front card brings it to the front.
 func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: touched = ev.position
 	if _deaf > 0.0 and visible and ev is InputEventMouseButton and ev.pressed: return get_viewport().set_input_as_handled()
 	if _fan == null or not _fan.is_inside_tree() or not is_visible_in_tree() or not _in_front(): return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -187,7 +225,6 @@ func _input(ev: InputEvent) -> void:
 func close() -> void:
 	_from = Vector2.INF
 	_sliding = false
-	about = ""
 	if not visible: return
 	if not Prefs.v.calm: _drops_away()
 	visible = false
