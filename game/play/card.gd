@@ -267,12 +267,7 @@ static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Call
 	sheet.cards(among, at, func(i: int) -> Control: return whole(s, named.call(i), cost.call(i), CardFan.WIDE, tapped, own.call(i) if own else {}), go)
 	var card: Dictionary = own.call(at) if own else {}
 	var name: String = named.call(at)
-	var more := PanelContainer.new()
-	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color.TRANSPARENT, 0, 24, 28))
-	more.mouse_filter = MOUSE_FILTER_IGNORE
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	more.add_child(v)
+	var v := _plate(sheet)
 	v.add_child(numbers(Words.chips(s, name, -1.0, card)))
 	for l in Imbue.lines(s, card):
 		var says := Look.rich(Words.rules(l[1], 36), 36, Look.GOLD, tapped)
@@ -280,6 +275,31 @@ static func page(sheet: Sheet, s: Dictionary, among: Array, at: int, named: Call
 	for r in [2.0, 3.0]:
 		var line := Words.rank_line(s, name, r)
 		if line: v.add_child(Look.rich("[b]Rank %d[/b]  %s" % [r, Words.icons(line, 34)], 34, Look.PAPER if Words.rank_of(s, name) >= r else Look.DIM))
+
+
+## A dark plate on a card's page, and the column in it.
+static func _plate(sheet: Sheet) -> VBoxContainer:
+	var more := PanelContainer.new()
+	more.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.96), Color.TRANSPARENT, 0, 24, 28))
+	more.mouse_filter = MOUSE_FILTER_IGNORE
 	more.size_flags_horizontal = SIZE_SHRINK_CENTER
 	more.custom_minimum_size.x = 1000.0
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	more.add_child(v)
 	sheet.add(more)
+	return v
+
+
+## What a building can become: its two forms and its two bargains, the price in red. The last thing on a card's page, below its buttons.
+static func evolutions(sheet: Sheet, name: String, tapped: Callable) -> void:
+	var of := Evo.grown(name)
+	if not of: return
+	var v := _plate(sheet)
+	for step in [[Evo.at, Evo.FORMS[of]], [Deals.at, DealList.OF[of]]]:
+		var title := Look.label("Level %d on the map: choose one" % step[0], 38, Look.GOLD, Look.bold)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		v.add_child(title)
+		for x in step[1]:
+			var price := " [color=#%s]%s[/color]" % [Look.CORAL.to_html(false), Words.rules(x.but, 34)] if x.has("but") else ""
+			v.add_child(Look.rich("[b]%s[/b]  %s" % [x.name, Words.rules(x.say, 34) + price], 34, Look.PAPER, tapped))

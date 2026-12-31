@@ -17,7 +17,12 @@ static func show(play: Control, name: String, uid: float, among: Array) -> void:
 	CardFace.page(sheet, s, all, all.find(this), named, cost, play.keyword, turn, card)
 	var own: Dictionary = card.call(all.find(this))
 	sheet.tags(Words.spoiled(s, name, own) + Raised.why(s, own), play.keyword)
-	if not held: return
+	if held: _acts(play, s, own, uid)
+	CardFace.evolutions(sheet, name, play.keyword)
+
+
+static func _acts(play: Control, s: Dictionary, own: Dictionary, uid: float) -> void:
+	var sheet: Sheet = play.sheet
 	if not Piles.can_afford(s, own):
 		sheet.say("Not enough mana: this card costs %s %s" % [Hand.cost(s, own), Words.icons("◆", 38)], 38, Look.CORAL)
 	sheet.act(Look.deal(["Discard for +" + J.s(CardPlay.salvage_mana(s)), "@mana"], _discard.bind(play, uid)))

@@ -73,6 +73,7 @@ static func card(play: Control, cards: Array, at: int) -> void:
 	play.tip.page(true, true, 0.8)
 	CardFace.page(play.tip, play.s, cards, at, named, func(i: int) -> String: return J.s(Cards.CARD[named.call(i)].cost), play.keyword,
 		func(to: int): card(play, cards, to), one)
+	CardFace.evolutions(play.tip, named.call(at), play.keyword)
 
 
 ## A building at level 5 takes one of two forms. "Later" leaves the choice on the map, under a gold arrow; "Don't evolve" ends the asking.

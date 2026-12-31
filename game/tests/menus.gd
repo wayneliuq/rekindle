@@ -15,6 +15,7 @@ func go() -> void:
 	await wait()
 	await _filters()
 	await _depth()
+	await _evolutions()
 	await _undo()
 	await _scrolling()
 	await _drag()
@@ -63,6 +64,19 @@ func _depth() -> void:
 		await wait()
 		var layers := c.pop.find_children("*", "Depth", true, false)
 		ok("%s has %d layers" % it, layers.size() == it[1] and (layers.is_empty() or layers[0].get_index() < layers[1].get_index() - 1))
+		c.pop.close()
+		await wait()
+
+
+## A building's page tells what it can become, also that of a Seed; a spell's has nothing of the kind.
+func _evolutions() -> void:
+	for it in [["Water Cannon", "Water Cannon"], ["Oak Seed", "Warden Oak"], ["Undertow", ""]]:
+		c.show_card(it[0])
+		await wait()
+		var says: String = " ".join(c.pop.find_children("*", "RichTextLabel", true, false).map(func(l): return l.get_parsed_text()))
+		var all: Array = Evo.FORMS.get(it[1], []) + DealList.OF.get(it[1], [])
+		ok("the page of %s names its %d evolutions" % [it[0], all.size()], all.size() == (4 if it[1] else 0) and says.contains("Rank 2")
+			and all.all(func(x): return says.contains(x.name)) and (it[1] != "" or not says.contains("on the map: choose")))
 		c.pop.close()
 		await wait()
 

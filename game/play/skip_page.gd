@@ -130,7 +130,8 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	var face := CardFace.small(name, Hand.cost(s, c), Words.chips(s, name, -1.0, c), 250, true)
 	h.add_child(_pick(face, Vector2(262, 357), false, func():
 		play.tip.page(true, true, 0.8)
-		CardFace.page(play.tip, s, [name], 0, func(_i): return name, func(_i): return Hand.cost(s, c), play.keyword, Callable(), func(_i): return c)))
+		CardFace.page(play.tip, s, [name], 0, func(_i): return name, func(_i): return Hand.cost(s, c), play.keyword, Callable(), func(_i): return c)
+		CardFace.evolutions(play.tip, name, play.keyword)))
 	var v := Parts.column(16)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -73,6 +73,7 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
   - One sentence for the power, one for the price, printed in red. Each has a check of its own that both are true.
   - About 3 times as strong when played to its strength, about as strong as before when the price is ignored. Never an upkeep.
   - It changes how the player builds or plays: where the turret stands, what stands beside it, which cards are kept, how much risk the castle takes.
+  - A card's own page names both forms and both bargains, so a player can plan for them. ✔ `menus.gd: _evolutions`
   - What it does shows on the map. A turret that sleeps, reloads or is silenced says so, and what works by the clock has its clock.
 - **Every level does something the player is told**, also on a Monument: a number that counts, on the building's page and beside the dragged card, from `LevelUps`. ✔ `design.gd: levels`
 

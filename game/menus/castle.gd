@@ -311,6 +311,7 @@ func show_card(name: String, among := []) -> void:
 				have.alignment = BoxContainer.ALIGNMENT_CENTER
 				box.add_child(have)
 			else: pop.act(up)
+	CardFace.evolutions(pop, name, play.keyword)
 
 
 func _rank_up(name: String, among: Array) -> void:

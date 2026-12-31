@@ -322,6 +322,13 @@ static func base(name: String) -> String:
 	return _base.get(name, name)
 
 
+## The building whose forms and bargains a card leads to: itself, or what its Seed becomes. "" for a card that never evolves.
+static func grown(name: String) -> String:
+	var of := base(name)
+	if Cards.FX.get(of, {}).has("sow"): of = Cards.FX[of].sow.into
+	return of if FORMS.has(of) else ""
+
+
 static func is_form(name: String) -> bool:
 	return _base.has(name)
 
