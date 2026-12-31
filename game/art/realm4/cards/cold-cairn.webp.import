@@ -2,21 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbal7ad5rk5kk"
-path="res://.godot/imported/cold-cairn.webp-eca7449e0b0c69c8e94a451d140e0593.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://dute7x15st6nw"
+valid=false
 
 [deps]
 
 source_file="res://art/realm4/cards/cold-cairn.webp"
-dest_files=["res://.godot/imported/cold-cairn.webp-eca7449e0b0c69c8e94a451d140e0593.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

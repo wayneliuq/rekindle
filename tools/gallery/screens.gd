@@ -183,7 +183,7 @@ func rich() -> void:
 	Meta.buy_hero(m, "garrow")
 	m.heroes = { "garrow": 3000.0, "tallow": 700.0 }
 	Decks.open(d).hero = "garrow"
-	Decks.open(d).kits = { "garrow": ["Caltrops", "Undermine", "Powder Pouch", "Sapper's Hook"] }
+	Decks.open(d).kits = { "garrow": ["Blasting Charge", "Tripwire", "Powder Pouch"] }
 	Decks.touch(d)
 	d.titles = ["Keeper of the Coast"]
 	d.claims = 6.0

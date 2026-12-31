@@ -25,9 +25,8 @@ const READY := { "maw": "health", "cagekey": "hero", "shiftrope": "turret" }
 const REFLEX := { "walls": "health", "heat": "burn", "fall": "turret", "big": "boss" }
 
 ## Words of buildings and equips that wait for something, the icon of what it is, and what then comes.
-const WAITS := { "powder": ["chill", "Blast"], "gate": ["damage", "+1 Affinity"], "seedVault": ["turret", "Seed"],
-	"store": ["mana", "Affinity pays"], "bank": ["turret", "+5 Affinity"], "graft": ["turret", "Growth moves"], "fallPatch": ["turret", "Thorns"],
-	"ring": ["spell", "Attacks"] }
+const WAITS := { "powder": ["chill", "Blast"], "seedVault": ["turret", "Seed"],
+	"store": ["mana", "Affinity pays"], "graft": ["turret", "Growth moves"], "ring": ["spell", "Attacks"] }
 
 ## Powers of heroes that wait: rank, the icon of what sets it off, the field of s.hero that says it has happened. "wave": the field holds
 ## the round in which it did, and it is ready again with the next one. "count": it is every so many of what the field counts.
@@ -102,25 +101,22 @@ static func _buildings(s: Dictionary, out: Array) -> void:
 	for p in Lane.turrets(s):
 		var t: Dictionary = p[0]
 		_clocks(s, out, t, p[1], road)
-		_waves(s, out, t, p[1], floorf(s.wave - t.get("builtW", 0.0)), t.equips)
+		_waves(s, out, t, p[1], floorf(s.wave - t.get("builtW", 0.0)))
 		_waiting(s, out, t, p[1], t.equips)
-		_valves(s, out, t.equips, p[1], road)
+		_worn(s, out, t.equips, p[1])
 	for i in s.slots.size():
 		var t = s.slots[i]
 		if t == null or t.get("sowAt") == null: continue
 		var sow: Dictionary = Fx.of(s, t.card.name).get("sow", {})
-		_add(out, "sow:%s" % J.s(t.uid), SECONDS, { "card": t.card.name }, sow.get("into", ""), Flow.secs_to(s, t.sowAt - Fx.last_sum(s, "seedSooner")),
+		_add(out, "sow:%s" % J.s(t.uid), SECONDS, { "card": t.card.name }, sow.get("into", ""), Flow.secs_to(s, t.sowAt),
 			Flow.secs(maxf(1.0, sow.get("n", 1.0))), { "pads": [i], "once": true })
 	for p in Lane.forts(s):
 		var f: Dictionary = p[0]
-		if Fx.trap_on(f):
-			_monument(s, out, f, p[1])
-			_waves(s, out, f, p[1], floorf(s.wave - f.get("armAt", s.wave)), f.get("gear", []))
-			_waiting(s, out, f, p[1], f.get("gear", []))
-			_valves(s, out, f.get("gear", []), p[1], road)
-		else: _add(out, "trap:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, "Active", Board.secs_to_go(s, f),
-			Flow.secs(maxf(1.0, Board.arm_of(s, f.card.name))),
-			{ "pads": [p[1]], "once": true })
+		if not Fx.trap_on(f): continue
+		_monument(s, out, f, p[1])
+		_waves(s, out, f, p[1], 0.0)
+		_waiting(s, out, f, p[1], f.get("gear", []))
+		_worn(s, out, f.get("gear", []), p[1])
 
 
 ## Turrets that work by the clock (Frost.tick).
@@ -132,8 +128,12 @@ static func _clocks(s: Dictionary, out: Array, t: Dictionary, pad: int, road: bo
 	if fx.get("winch"): _add(out, id, SECONDS, of, "Pull", fx.winch.every - clock, fx.winch.every,
 		{ "pads": [pad], "still": _stands(s, road, clock >= fx.winch.every, fx.winch.n) })
 	if fx.get("tide"): _add(out, id, SECONDS, of, "Pull", fx.tide - clock, fx.tide, { "pads": [pad], "still": "" if road else "road" })
-	if fx.get("donkey"): _add(out, id, SECONDS, of, "+%s Affinity" % J.s(fx.get("donkeyN", 1.0)), fx.donkey - clock, fx.donkey,
-		{ "pads": [pad], "still": "" if road else "road", "good": true })
+	if fx.get("drawS"): _add(out, id, SECONDS, of, "Draw 1", fx.drawS - t.get("drawT", 0.0), fx.drawS, { "pads": [pad], "good": true })
+	if fx.get("pulse") != null and fx.pulse.every > FAST:
+		var age: float = s.t - t.builtAt
+		var due: bool = floorf(age / fx.pulse.every) > t.get("pulses", 0.0)
+		_add(out, id, SECONDS, of, "%s× damage" % J.s(fx.pulse.get("x", 1.0)), 0.0 if due else fx.pulse.every - fposmod(age, fx.pulse.every), fx.pulse.every,
+			{ "pads": [pad], "still": "road" if due else "" })
 	if fx.get("hitGrow"):
 		var hit: bool = s.enemies.any(func(e): return not e.dead and e.get("tgt") != null and float(e.tgt) == float(pad))
 		_add(out, id, SECONDS, of, "Growth", fx.hitGrow - t.get("hitT", 0.0), fx.hitGrow, { "pads": [pad], "still": "" if hit else "hit" })
@@ -148,13 +148,26 @@ static func _pays(s: Dictionary, n: float) -> bool:
 	return not s.hold and s.aff >= n
 
 
-static func _valves(s: Dictionary, out: Array, equips: Array, pad: int, road: bool) -> void:
+## Equips that work by the clock.
+static func _worn(s: Dictionary, out: Array, equips: Array, pad: int) -> void:
 	for q in equips:
 		var fx := Fx.of(s, q.name)
-		if not fx.get("valve"): continue
-		var clock: float = q.get("clock", 0.0)
-		_add(out, "valve:%s" % J.s(q.uid), SECONDS, { "card": q.name }, "Faster", fx.valveEvery - clock, fx.valveEvery,
-			{ "pads": [pad], "still": _stands(s, road, clock >= fx.valveEvery, 1.0) })
+		var id := "worn:%s" % J.s(q.uid)
+		var of := { "card": q.name }
+		if fx.get("jumpS"): _add(out, id, SECONDS, of, "Jumps", fx.jumpS - (s.t - q.get("wornAt", s.t)), fx.jumpS, { "pads": [pad] })
+		if fx.get("volleyS"): _add(out, id, SECONDS, of, "All fire", fx.volleyS - fposmod(s.t, fx.volleyS), fx.volleyS, { "pads": [pad] })
+		if fx.get("windS"):
+			var winds: float = fx.windS - (s.t - s.roundAt)
+			if winds > 0.0: _add(out, id, SECONDS, of, "", winds, fx.windS, { "pads": [pad], "ends": true })
+			else: _round(s, out, id, of, "Fires %s× as fast" % J.s(fx.windX), 1.0, 1.0, { "pads": [pad] })
+		if fx.get("valve"):
+			var fast: float = fx.valveS - (s.t - s.spentAt)
+			if fast > 0.0: _add(out, id, SECONDS, of, "", fast, fx.valveS, { "pads": [pad], "ends": true })
+			else: _wait(out, "wait:" + q.name, of, "Fires %s× as fast" % J.s(1.0 + fx.valve), "soak", { "pads": [pad] })
+		if fx.get("standS"):
+			var left: float = q.get("standAt", 0.0) - s.t
+			if left > 0.0: _add(out, id, SECONDS, of, "Ready", left, fx.standS, { "pads": [pad] })
+			else: _wait(out, "wait:" + q.name, of, "Full health", "turret", { "pads": [pad] })
 
 
 ## Monuments that work by the clock (Traps.run).
@@ -163,10 +176,9 @@ static func _monument(s: Dictionary, out: Array, f: Dictionary, pad: int) -> voi
 	if beat.is_empty() or beat.every <= FAST: return
 	var fx := Fx.of(s, f.card.name)
 	var gives := "Next card −1"
-	if fx.get("signalPyre"): gives = "Stoke 1.5×"
-	elif fx.get("shaft"): gives = "Falls"
+	if fx.get("shaft"): gives = "Falls"
 	elif fx.get("moonEvery"): gives = "Water Surge"
-	elif fx.get("hearth"): gives = "+%s mana" % J.s(fx.get("hearthMana", 1.0))
+	elif fx.get("tithe"): gives = "+%s Affinity" % J.s(J.rnd(fx.tithe * Fx.growing(s) * Fx.lvl_mult(s, f.lvl)))
 	_add(out, "clock:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, gives, beat.left, beat.every, { "pads": [pad], "good": true })
 
 
@@ -175,8 +187,7 @@ static func _beat(s: Dictionary, f: Dictionary) -> Dictionary:
 	var fx := Fx.of(s, f.card.name)
 	var fast := Fx.f_mult(s, f)
 	if fx.get("manaWell"): return { "left": fx.get("wellEvery", 20.0) / fast - f.t, "every": fx.get("wellEvery", 20.0) / fast }
-	if fx.get("signalPyre") or fx.get("hearth"):
-		return { "left": (fx.get("every", 20.0) - f.t) / fast, "every": fx.get("every", 20.0) / fast }
+	if fx.get("tithe"): return { "left": fx.titheS - f.t, "every": fx.titheS }
 	if fx.get("shaft"): return { "left": (fx.shaftEvery - f.t) / fast, "every": fx.shaftEvery / fast }
 	if fx.get("moonEvery"): return { "left": (fx.moonEvery - f.t) / fast, "every": fx.moonEvery / fast }
 	return {}
@@ -190,7 +201,7 @@ static func ring(s: Dictionary, pad: int) -> float:
 		if t.get("sowAt") != null: return -1.0
 		var fx := Fx.of(s, t.card.name)
 		var every: float = fx.get("bellEvery", 4.0) if fx.get("bell") else fx.pulse.every if fx.get("pulse") != null else 0.0
-		if every <= 0.0: return -1.0
+		if every <= 0.0 or every > FAST: return -1.0
 		if fx.get("pulse") != null and floorf((s.t - t.builtAt) / every) > t.get("pulses", 0.0): return 1.0  # goes with the next shot
 		return fposmod(s.t - t.builtAt, every) / every
 	var f = s.back[pad]
@@ -204,26 +215,24 @@ static func ring(s: Dictionary, pad: int) -> float:
 
 
 ## What a building brings with a round (Waves.on_each_wave, Waves.earth_wave). `age`: the rounds it has been at work.
-static func _waves(s: Dictionary, out: Array, on: Dictionary, pad: int, age: float, equips: Array) -> void:
+static func _waves(s: Dictionary, out: Array, on: Dictionary, pad: int, age: float) -> void:
 	var fx := Fx.of(s, on.card.name)
 	var of := { "card": on.card.name }
-	var each := _each_wave(s, fx, on)
-	if each: _round(s, out, "wave:%s" % J.s(on.uid), of, ", ".join(each), 1.0, 1.0,
-		{ "pads": [pad], "good": ["evoMana", "evoAff", "evoDraw", "tithe", "firstFree"].any(func(k): return fx.get(k)) })
+	var each := _each_wave(s, fx)
+	var every: float = fx.get("evoEvery", 1.0)  # rounds
+	if each: _round(s, out, "wave:%s" % J.s(on.uid), of, ", ".join(each), every - fmod(maxf(1.0, s.wave), every), every,
+		{ "pads": [pad], "good": ["evoMana", "evoAff", "evoDraw", "evoFree", "dearLess"].any(func(k): return fx.get(k)) })
 	if fx.get("drawEvery"): _round(s, out, "draw:%s" % J.s(on.uid), of, "Draw 1", fx.drawEvery - fmod(age, fx.drawEvery), fx.drawEvery,
 		{ "pads": [pad], "good": true })
-	for q in equips:
-		if not Fx.of(s, q.name).get("growEvery3"): continue
-		_round(s, out, "grow:%s" % J.s(q.uid), { "card": q.name }, "Growth", 3.0 - fmod(age, 3.0), 3.0, { "pads": [pad] })
 
 
-static func _each_wave(s: Dictionary, fx: Dictionary, on: Dictionary) -> Array:
+static func _each_wave(s: Dictionary, fx: Dictionary) -> Array:
 	var out := []
 	if fx.get("evoMana"): out.append("+%s mana" % J.s(fx.evoMana))
 	if fx.get("evoAff"): out.append("+%s Affinity" % J.s(fx.evoAff))
 	if fx.get("evoDraw"): out.append("Draw %s" % J.s(fx.evoDraw))
-	if fx.get("tithe"): out.append("+%s Affinity" % J.s(J.rnd(fx.tithe * Waves.growing(s) * Fx.lvl_mult(s, on.lvl))))
-	if fx.get("firstFree"): out.append("First card 0")
+	if fx.get("evoFree"): out.append("Next card 0")
+	if fx.get("dearLess"): out.append("Dearest card −%s" % J.s(fx.dearLess))
 	if fx.get("sunAltar"): out.append("Stoke %s×" % J.s(Piles.stoke_x(s)))
 	if fx.get("quarry") or fx.get("bastion"): out.append("Shield")
 	if fx.get("moatUndertow"): out.append("Pull")
@@ -238,9 +247,7 @@ static func _waiting(s: Dictionary, out: Array, on: Dictionary, pad: int, equips
 		var fx := Fx.of(s, c.name)
 		for k in WAITS:
 			if not fx.get(k): continue
-			var more := { "pads": [pad] }
-			if k == "gate" and on.get("gateW") == s.wave and on.get("gateN", 0.0) >= fx.gate: more.used = true
-			_wait(out, "wait:" + c.name + (":used" if more.has("used") else ""), { "card": c.name }, WAITS[k][1], WAITS[k][0], more)
+			_wait(out, "wait:" + c.name, { "card": c.name }, WAITS[k][1], WAITS[k][0], { "pads": [pad] })
 
 
 # ---------------- the hero ----------------
@@ -278,10 +285,15 @@ static func _hero(s: Dictionary, out: Array) -> void:
 # ---------------- spells ----------------
 static func _spells(s: Dictionary, out: Array) -> void:
 	for l in s.lasting:
+		if Fx.of(s, l.name).get("field", {}).get("midIce"): _add(out, "ice:" + l.name, SECONDS, { "card": l.name }, "Freeze", s.midIce - s.t,
+			Fx.of(s, l.name).field.midIce, { "still": "" if s.midIce > s.t else "road" })
+		if Fx.of(s, l.name).get("field", {}).get("relay"): _wait(out, "relay", { "card": l.name }, "Cast again", "spell",
+			{ "used": true } if s.firstSpellW == s.wave else {})
+		if l.until >= Num.N.forever: continue
 		_add(out, "lasts:" + l.name, SECONDS, { "card": l.name }, "", Flow.secs_to(s, l.until), Flow.secs(maxf(1.0, l.until - l.from)), { "ends": true })
 	for f in s.fires:
-		_add(out, "burns:%s" % J.s(f.uid), SECONDS, { "card": f.get("name", "Burn Line") }, "", Flow.secs_to(s, f.until), Flow.secs(1.0), { "ends": true })
-	if s.ownHedge != null: _add(out, "hedge", SECONDS, { "card": "Hedge Laying" }, "", Flow.secs_to(s, s.ownHedge.until), Flow.secs(1.0), { "ends": true })
+		_add(out, "burns:%s" % J.s(f.uid), SECONDS, { "card": f.get("name", "Burn Line") }, "", Flow.secs_to(s, f.until), Flow.secs(Spells.LINE),
+			{ "ends": true })
 	for r in s.rains: _add(out, "rain:" + r.name, SECONDS, { "card": r.name }, "", r.until - s.t, r.until - s.t, { "ends": true })
 	if s.hornUntil > s.t:
 		var blown: Array = s.recent.filter(func(n): return Fx.of(s, n).get("horn"))
@@ -289,11 +301,8 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	if s.sp.rallyUntil > s.t: _add(out, "rally", SECONDS, { "flask": "wine" }, "", s.sp.rallyUntil - s.t, 15.0, { "ends": true })
 	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name }, "Lands again",
 		s.later[i].t - s.t, 5.0, { "once": true })
+	if s.fort.get("blast"): _wait(out, "blast", { "card": "Keystone" }, "Blast", "health")
 	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Lands again", "spell")
-	if s.fallow:
-		var draw := "Draw %s" % J.s(s.fallow)
-		_add(out, "fallow", SECONDS, { "card": "Fallow Field" }, draw, Flow.secs_to(s, s.fallowAt), Flow.secs(1.0), { "good": true, "once": true })
-	if s.fuel: _wait(out, "fuel", { "card": "Fuel the Pyre" }, "+%s mana" % J.s(Fx.of(s, "Fuel the Pyre").get("fuelMana", 1.0)), "cards")
 	for m in s.matches: _wait(out, "match:" + m.name, { "card": m.name }, "Blast", "range")
 	for c in s.hand:
 		var on = Fx.of(s, c.name).get("reflex")
@@ -301,7 +310,7 @@ static func _spells(s: Dictionary, out: Array) -> void:
 		var used: bool = s.onceW.get("reflex:" + c.name) == s.wave
 		_wait(out, "hand:" + c.name, { "card": c.name }, "", REFLEX[on], { "used": true } if used else {})
 	if not s.risen:
-		var rite = J.find(s.deck + s.discard, func(c): return Fx.of(s, c.name).get("phoenix"))
+		var rite = J.find(s.hand + s.deck + s.discard, func(c): return Fx.of(s, c.name).get("phoenix"))
 		if rite != null: _wait(out, "rite", { "card": rite.name }, "", "health")
 
 

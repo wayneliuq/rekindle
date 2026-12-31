@@ -170,7 +170,7 @@ static func _clockwork(s: Dictionary, foes: Array, dt: float, g: Dictionary, n: 
 	var p := Lane.ep(s, first)
 	s.fx.append({ "e": "shot", "slot": -2.0, "x": p.x, "y": p.y, "id": first.id, "way": "line" if k.pierce else "one", "big": crit })
 	for e in hit:
-		Hurt.damage(s, e, k.shotDmg * k.mul * part * (Heroes.power(s, e) * Heroes.worth(s, e, g)), k.critMult * 0.5 if crit else 1.0, crit)
+		Hurt.damage(s, e, k.shotDmg * k.mul * part * (Heroes.power(s) * Heroes.worth(s, e, g)), k.critMult * 0.5 if crit else 1.0, crit)
 		for st in k.on: Hurt.apply(s, e, st, k.on[st], -8.0)
 	Heroes.did(s, "odile")
 

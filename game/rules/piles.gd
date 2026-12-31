@@ -15,7 +15,7 @@ static func _free(s: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0: return true  # First Words (deed perk)
 	if Omens.on(s, "smith") and fx.get("k") == "equip": return true
 	if s.sp.freeNext or s.free > 0.0: return true  # Quicklime (flask), Still Water
-	return s.sp.cardWave != s.wave and Lane.forts(s).any(func(p): return Fx.of(s, p[0].card.name).get("firstFree") and Fx.trap_on(p[0]))
+	return false
 
 
 ## What a card counts in a fusion: its cost now (an X is 0), without what waits for the next card you play. On the map only its own.
@@ -78,13 +78,6 @@ static func stoke_x(s: Dictionary) -> float:
 static func discount_max(s: Dictionary, n: float) -> void:
 	var list: Array = J.sort(s.hand.filter(func(h): return not Fx.is_x(h)), func(a, b): return cost_of(s, b) - cost_of(s, a))
 	for c in list.slice(0, int(n)): c.disc += 1.0
-
-
-## A random card in hand that the Discount can still lower (cost 2 or more: no card gets cheaper than 1).
-static func discount_rand(s: Dictionary) -> void:
-	var pick: Array = s.hand.filter(func(h): return not Fx.is_x(h) and cost_of(s, h) > 1.0)
-	if pick:
-		pick[s.r.pick(pick.size())].disc += 1.0
 
 
 static func draw_one(s: Dictionary):
@@ -185,26 +178,21 @@ static func seek_ix(s: Dictionary, q: Dictionary, self_: String) -> float:
 	return best
 
 
-## What a Recall takes from the discard pile: your last other Water spell; the dearest Fire spell; the dearest turret or Trap you lost. Never another Recall card.
+## What a Recall takes from the discard pile: your last other Water spell; the dearest Fire spell; the dearest building. Never another Recall card.
 static func recall_ix(s: Dictionary, what: String, self_: String) -> float:
 	var ok: Callable = func(d):
 		var fx = Fx.of(s, d.name)
 		return d.name != self_ and not (fx.get("k") == "spell" and fx.get("recall"))
 	if what == "lastWater":
-		for k in range(s.recent.size() - 1, -1, -1):
-			var n: String = s.recent[k]
-			if not Cards.has_el(n, "Water"):
-				continue
-			var i: float = J.find_ix(s.discard, func(d): return d.name == n and ok.call(d))
-			if i >= 0.0:
-				return i
+		for i in range(s.discard.size() - 1, -1, -1):
+			if Cards.has_el(s.discard[i].name, "Water") and Fx.of(s, s.discard[i].name).get("k") == "spell" and ok.call(s.discard[i]): return i
 		return -1.0
 	var best: float = -1.0
 	var v: float = -1.0
 	for i in s.discard.size():
 		var d = s.discard[i]
 		var fx = Fx.of(s, d.name)
-		if not ok.call(d) or (fx.get("k") != "spell" or not Cards.has_el(d.name, "Fire") if what == "fire" else not d.get("lost")):
+		if not ok.call(d) or (fx.get("k") != "spell" or not Cards.has_el(d.name, "Fire") if what == "fire" else not fx.get("k") in ["turret", "fort"]):
 			continue
 		var c: float = Fx.cost_n(s, d.name)
 		if c > v:

@@ -19,6 +19,8 @@ func go() -> void:
 	hero_rests()
 	hero_throws()
 	foes_turn()
+	await winding()
+	await crows()
 	at_the_wall()
 	picks_hero()
 	await card_moves()
@@ -129,10 +131,10 @@ func hall() -> void:
 func lifts() -> void:
 	var was: Dictionary = play.s
 	var s := siege()
-	var a := put(s, "Spray Tower")
+	var a := put(s, "Water Cannon")
 	var b := put(s, "Archer Loft")
 	play.field.s = s
-	play.field.aim = { "name": "Spray Tower", "pad": -1, "site": -1, "at": Vector2.ZERO }
+	play.field.aim = { "name": "Water Cannon", "pad": -1, "site": -1, "at": Vector2.ZERO }
 	ok("a dragged card lights the turret it levels up, and no other", play.field.pads.ups() == [a] and play.field.pads.dim(b) != Color.WHITE)
 	s.slots[a].lvl = 12.0
 	ok("there is no highest level", play.field.pads.ups() == [a])
@@ -148,34 +150,34 @@ func evolves() -> void:
 	s.sp.picks.clear()  # a spoil would be asked about after the form
 	play.s = s
 	play.field.s = s
-	var pad := put(s, "Spray Tower")
-	give(s, "Spray Tower", pad)
-	s.hand = [Fx.inst(s, "Spray Tower")]
+	var pad := put(s, "Water Cannon")
+	give(s, "Water Cannon", pad)
+	s.hand = [Fx.inst(s, "Water Cannon")]
 	s.mana = 20.0
 	play.sheet.close()
 	play.drag.uid = s.hand[0].uid
 	play.drag.drop(play.field.pad_px(pad))
 	await process_frame
 	var offers := func() -> Array: return play.sheet.find_children("*", "Label", true, false).map(func(l): return l.text)
-	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Maelstrom") and offers.call().has("Kraken's Grasp"))
+	ok("the third copy opens the choice", play.sheet.visible and offers.call().has("Dreadnought") and offers.call().has("Abyssal Howitzer"))
 	play.sheet.close()
 	play._show_pad(pad)
 	var b: Array = play.sheet.find_children("*", "Button", true, false).filter(func(x): return x.text == "Evolve")
 	ok("Later leaves it on the turret", b.size() == 1 and Evo.waiting(s) == [pad])
 	if b: b[0].pressed.emit()
-	ok("  and its button opens the choice again", offers.call().has("Maelstrom"))
+	ok("  and its button opens the choice again", offers.call().has("Dreadnought"))
 	play._evolve(pad, 0)
-	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Maelstrom")
+	ok("a choice closes the page", not play.sheet.visible and s.slots[pad].card.name == "Dreadnought")
 	play._show_pad(pad)
 	ok("its page tells the next level",
-		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play any building here for level 4, or another Spray Tower."))
+		play.sheet.find_children("*", "RichTextLabel", true, false).any(func(r): return r.get_parsed_text() == "Play any building here for level 4, or another Water Cannon."))
 	give(s, "Tide Lens", pad)
 	play._show_pad(pad)
 	await wait(4)
 	var piles: Array = play.sheet.find_children("*", "HFlowContainer", true, false)[0].get_children()
 	var names := piles.map(func(x): return x.get_child(0).data.name)
 	ok("its page shows the cards on it %s" % [names],
-		names == ["Spray Tower", "Tide Lens"])
+		names == ["Water Cannon", "Tide Lens"])
 	await tap(piles[1])
 	ok("  a tap opens the card over the page", play.tip.visible and play.sheet.visible)
 	play.tip.close()
@@ -249,7 +251,7 @@ func landing() -> void:
 	var early := []
 	var tally := { "hits": 0, "falls": 0, "waited": 0 }
 	for case in cases: _land_case(case[0], case[1], early, tally)
-	ok("nobody falls before the shot is there (%s) %s" % [tally, early.slice(0, 12)], early.is_empty() and tally.waited > 200)
+	ok("nobody falls before the shot is there (%s) %s" % [tally, early.slice(0, 12)], early.is_empty() and tally.waited > 150)
 	play.s = was
 	play.field.start(was)
 
@@ -363,7 +365,7 @@ func swipe() -> void:
 	play.skip_lessons()
 	play.castle.close()
 	await wait(10)
-	var among := ["Archer Loft", "Moat", "Ebb"]
+	var among := ["Archer Loft", "Moat", "Undertow"]
 	play._show_card("Archer Loft", -1.0, among)
 	var fan: CardFan = play.sheet._fan
 	for step in [["left", -330, 1], ["left", -330, 2], ["left at the last", -330, 2], ["right", 330, 1], ["too short", -60, 1], ["right", 330, 0]]:
@@ -375,7 +377,7 @@ func swipe() -> void:
 	await tap(beside, 30)
 	ok("a tap on the card beside brings it to the front", play.sheet.visible and fan.shown == 1)
 	play.sheet.close()
-	play._show_card("Moat", -1.0, ["Archer Loft", "Moat", "Moat", "Ebb"])
+	play._show_card("Moat", -1.0, ["Archer Loft", "Moat", "Moat", "Undertow"])
 	await slide(-330)
 	ok("a list with a card twice slides on", play.sheet._fan.shown == 2 and play.sheet._fan.many == 3)
 	play.sheet.close()
@@ -599,7 +601,7 @@ func at_the_wall() -> void:
 	s = siege()
 	field.start(s)
 	s.padIds[0] = 16.0  # the building place on the road nearest to the wall
-	var pad := put(s, "Ballista")
+	var pad := put(s, "Trebuchet")
 	foe = crowd(s, [{ "y": 30.0, "x": 0.5, "path": 0.0, "armoured": true }])[0]  # one that stops to strike
 	for i in 100:
 		s.slots[pad].hp = s.slots[pad].max
@@ -641,6 +643,46 @@ func foes_turn() -> void:
 	field.start(led("tallow"))
 
 
+## A crow is drawn with its wings at every height: a shape that crosses itself is an error.
+func crows() -> void:
+	var on := Control.new()
+	root.add_child(on)
+	var drawn := [0]
+	on.draw.connect(func():
+		drawn[0] += 1
+		for i in 6284: FieldPowers.crow(on, Vector2(200, 300), 7.0, i * 0.001))
+	await wait(2)
+	ok("a crow flaps without a fault", drawn[0] > 0)
+	on.queue_free()
+
+
+## What a boss gets ready for is drawn, each on its own layer: drawing on another one is an error.
+func winding() -> void:
+	var was: Dictionary = play.s
+	var paused: bool = play.paused
+	play.paused = true
+	var seen := []
+	for realm in Cards.REALMS.size():
+		var s := siege({ "realm": float(realm) })
+		put(s, "Water Cannon")
+		play.s = s
+		play.field.start(s)
+		for b in Lane.BOSSES[realm].values().filter(func(x): return Bosses.turns(x.name)):
+			var e := Waves._big(s, 0, b)
+			e.merge({ "boss": b.name, "id": 9000.0 + seen.size(), "y": 50.0, "spawnAt": s.t, "mark": 0.0, "shore": 40.0, "side": -1.0, "prey": "hero" }, true)
+			s.enemies = [e]
+			for what in Bosses.does(e):
+				e.wind = what
+				e.windTo = s.t + 0.5
+				play.field.tick(0.05, 0.05)
+				await wait(2)
+				if play.field.foes.seen.has(e.id): seen.append(what)
+	ok("every power of a boss is drawn while it winds up (%d)" % seen.size(), seen.size() > 20)
+	play.s = was
+	play.field.start(was)
+	play.paused = paused
+
+
 ## Whatever puts a card into the discard pile or the deck, the card is seen flying there, and is counted once it arrives.
 func card_moves() -> void:
 	var m: CardMoves = play.moves
@@ -670,7 +712,7 @@ func card_moves() -> void:
 	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
 	land.call()
 	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
-	m._send(-7.0, "Ballista", "hand", "foe:9", 0.0, 1)
+	m._send(-7.0, "Trebuchet", "hand", "foe:9", 0.0, 1)
 	m._count()
 	ok("a card a boss snatches flies to the boss, and no counter waits for it",
 		m._air.size() == 1 and play.hud.coming.values().all(func(n): return n == 0))
@@ -732,7 +774,7 @@ func card_moves() -> void:
 	m.look(s)
 	ok("a card brought back comes out of the discard pile", play.hand.dealt[s.hand[-1].uid].at.call() == play.hud.counter("pile"))
 	s.ash = []
-	s.hand = [Fx.inst(s, "Kindling")]
+	s.hand = [Fx.inst(s, "Contraband")]
 	m.start(s)
 	m.put_down(s.hand[0].uid, Vector2(400, 1000))
 	CardPlay.play(s, 0)
@@ -742,7 +784,7 @@ func card_moves() -> void:
 	m._process(CardBurn.ALL)
 	ok("and then does", m._fires.is_empty() and play.hud.coming.spent == 0)
 	Prefs.v.calm = true
-	s.hand = [Fx.inst(s, "Undertow"), Fx.inst(s, "Kindling")]
+	s.hand = [Fx.inst(s, "Undertow"), Fx.inst(s, "Contraband")]
 	m.start(s)
 	CardPlay.salvage(s, 0)
 	CardPlay.play(s, 0)

@@ -15,7 +15,7 @@ const FAR := 3.0
 const WIDE := 1.5
 const RALLY := 0.2
 const ECHO := 0.5
-const SOONER := 1.0
+const SOONER := 1.3
 
 ## A power: the kind of card that can have it ("" = any), its icon and its text.
 const POWER := {
@@ -30,7 +30,7 @@ const POWER := {
 	"draw": ["spell", "cards", "Draw 1."],
 	"broad": ["fort", "range", "+50% range."],
 	"drag": ["fort", "drag", "Enemies in range get Drag 1."],
-	"soon": ["fort", "timer", "Your other Traps activate 20s sooner."] }
+	"soon": ["fort", "timer", "Your Burst Traps burst 30% more often."] }
 
 ## Two or three relics as one: each gives a word, the last one what it is.
 const NAMES := {
@@ -301,18 +301,10 @@ static func called(s: Dictionary) -> void:
 	for c in s.hand: c.erase("back")
 
 
-## How many waves sooner this Trap activates.
-static func sooner(s: Dictionary, f: Dictionary) -> float:
-	if not s.sp.imbued: return 0.0
-	return SOONER if s.back.any(func(b): return b != null and b.uid != f.uid and has(on(b), "soon")) else 0.0
-
-
-## Traps whose time has come because another one stands there now.
-static func wake(s: Dictionary) -> void:
-	if not s.sp.imbued: return
-	for i in s.back.size():
-		var f = s.back[i]
-		if f != null and not Fx.trap_on(f) and sooner(s, f) and Flow.now(s) >= f.armAt - sooner(s, f): Board.activate(s, f, i, "armed")
+## How much more often your Traps burst.
+static func sooner(s: Dictionary) -> float:
+	if not s.sp.imbued: return 1.0
+	return SOONER if s.back.any(func(b): return b != null and has(on(b), "soon")) else 1.0
 
 
 ## Reads numbers as this very card has them: its strength, levels and range, and what playing it now would add (Show.ready).
@@ -332,14 +324,11 @@ static func now(name: String) -> Dictionary:
 static func lines(s: Dictionary, c: Dictionary) -> Array:
 	if not c.get("imb"): return []
 	var out := []
-	if always(s, c): out.append([{ "spell": "rewind", "fort": "timer" }[kind(s, c.name)], always(s, c)])
+	if kind(s, c.name) == "spell": out.append(["rewind", always(c)])
 	for id in c.imb.p: if id != "copy": out.append(POWER[id].slice(1))
 	return out
 
 
-## What the kind of card does when it is imbued.
-static func always(s: Dictionary, c: Dictionary) -> String:
-	match kind(s, c.name):
-		"spell": return "Returns to your hand every 20s." + (" Can be cast %s times every 20s." % J.s(c.imb.n) if c.imb.n >= 2.0 else "")
-		"fort": return "Works at once."
-	return ""
+## What every imbued spell does.
+static func always(c: Dictionary) -> String:
+	return "Returns to your hand every 20s." + (" Can be cast %s times every 20s." % J.s(c.imb.n) if c.imb.n >= 2.0 else "")

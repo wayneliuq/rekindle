@@ -47,7 +47,8 @@ func begin(realm: int) -> Dictionary:
 	var own := Cards.CARDS.filter(func(c): return c.collection == Cards.REALMS[realm] and not c.get("token") and Cards.FX.has(c.name))
 	var turrets := own.filter(func(c): return c.type == "Turret").slice(0, 9)
 	var rest := own.filter(func(c): return c.type != "Turret").slice(0, 21)
-	return siege({ "seed": 77.0, "level": 60.0, "deck": (turrets + rest).map(func(c): return c.name), "hero": true, "autoplay": true,
+	var names := (turrets + rest).map(func(c): return c.name)
+	return siege({ "seed": 77.0, "level": 60.0, "deck": (names + names).slice(0, 40), "hero": true, "autoplay": true,
 		"realm": float(realm), "heroId": "tallow",
 		"ranks": m.ranks, "skills": m.skills, "research": m.research, "bloodlines": m.bloodlines,
 		"eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
@@ -86,6 +87,7 @@ func play(realm: int) -> void:
 			for e in Lane.live(s): Hurt.damage(s, e, e.max * 0.6)
 		if s.danger >= check:
 			check += 10.0
+			s.fx.clear()  # what a card just played shows is no part of a save
 			var text := SiegeSave.write(s)
 			ok("realm %d, Danger %d: every number is a decimal %s" % [realm + 1, s.danger, whole(s)], whole(s).is_empty())
 			var again = SiegeSave.read(text)
@@ -106,4 +108,3 @@ func whole(x: Variant, where := "s") -> Array:
 
 func sorted(text: String) -> String:
 	return JSON.stringify(JSON.parse_string(text), "", true)
-

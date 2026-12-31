@@ -260,7 +260,7 @@ func storm() -> void:
 func gifts() -> void:
 	var s := bench()
 	var a := put_best(s, "Archer Loft")
-	s.deck = ["Archer Loft", "Powder Pouch", "Catapult", "Tide Lens", "Powder Pouch"].map(func(n): return Fx.inst(s, n))
+	s.deck = ["Archer Loft", "Powder Pouch", "Trebuchet", "Tide Lens", "Powder Pouch"].map(func(n): return Fx.inst(s, n))
 	give(s, "Crown Gear", a)
 	ok("Crown Gear takes two equips from the deck", s.hand.size() == 2 and s.hand.all(func(c): return Fx.of(s, c.name).k == "equip") and s.deck.size() == 3)
 	s = bench()

@@ -33,8 +33,7 @@ static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 		var does := "damage at max speed" if n.fastest else "damage a second"
 		return [[Look.short(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
 			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
-	if Fx.trap_on(on): return []
-	return [[J.s(Board.secs_to_go(s, on)) + "s", "until active", "asleep"]]
+	return []
 
 
 ## The cards that lie on this building, one pile for each name. A tap shows the card whole, and closing that comes back here.

@@ -296,7 +296,6 @@ func draw_over(i: int) -> void:
 	var ill = J.find(ills.get(i, []), func(x): return TurretStatus.ALL[x.id].get("stops")) if t else null
 	if ill != null: parts = [[TurretStatus.ALL[ill.id].icon, "%ds" % ceili(ill.left) if ill.left >= 0.0 else TurretStatus.ALL[ill.id].word]]
 	elif t: parts = [["damage", _nums.get(i, ""), Look.GOLD if Omens.toy(s) == i else Look.PAPER]]
-	elif not Fx.trap_on(b): parts = [["asleep", J.s(Board.secs_to_go(s, b)) + "s"]]
 	var gear: Array = t.equips if t else J.arr(b.get("gear"))
 	if gear: parts.append(["equip", str(gear.size())])
 	var at := f.pad_px(i) + Vector2(0, 13 * f.k)

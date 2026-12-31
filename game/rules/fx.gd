@@ -4,10 +4,10 @@ class_name Fx
 const REALM_LEN := 50.0
 
 ## See is_low() and is_wall(). Evo.boot() adds the evolved ones to both.
-static var LOW := J.set_of(["Ballista", "Leviathan Ballista", "Trebuchet", "Catapult", "Scorchbolt", "Siege Mortar", "Glass Obelisk",
+static var LOW := J.set_of(["Leviathan Ballista", "Trebuchet", "Glass Obelisk",
 	"Furnace Mortar", "The Warwolf", "Snow Mortar", "Frost Lance", "Blast Crew", "Motherlode"])
 
-static var WALLS := J.set_of(["Stone Wall", "Quarry Wall", "Drowned Bastion", "Sinking Sand", "Thorn Hedge", "Loose Scree"])
+static var WALLS := J.set_of(["Stone Wall", "Drowned Bastion", "Thorn Hedge", ])
 
 
 static func has_line(s: Dictionary, name: String) -> bool:
@@ -32,7 +32,7 @@ static func of(s: Dictionary, name: String) -> Dictionary:
 	if fx == null:
 		fx = J.nn(Cards.ranked_fx(name, rank_in(s, name)), {})
 		_known[name] = fx
-	return Frost.stocked(s, fx) if fx.get("stock") else fx
+	return fx
 
 
 ## A card's own power in this siege: its rank's stand-in power, Wild Spark (×2 / ×0.5) and Temper (×1.5). Play adds the
@@ -85,11 +85,12 @@ static func equip_has(s: Dictionary, equips: Array, key: String) -> bool:
 	return equips.any(func(q): return of(s, q.name).get(key))
 
 
-## One number of the lasting spells at work, added up over all of them (a yes or no counts 1 for each yes).
+## One number of the lasting spells at work, added up over all of them (a yes or no counts 1 for each yes). Those that last for the
+## rest of the siege hold every copy you cast as `n`.
 static func last_sum(s: Dictionary, k: String) -> float:
 	var n: float = 0.0
 	for l in s.lasting:
-		n += J.num(of(s, l.name).get("field", {}).get(k, 0.0))
+		n += J.num(of(s, l.name).get("field", {}).get(k, 0.0)) * l.get("n", 1.0)
 	return n
 
 
@@ -105,7 +106,8 @@ static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 ## A fortification's strength: its level, times the Stoke/Blaze it was played with.
 static func f_mult(s: Dictionary, f: Dictionary) -> float:
 	var flat = of(s, f.card.name).get("perGrowth")  # The Old Barrow: each wave of growth counts the same
-	return (1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)) * s.eff.fortDmg * (1.0 + last_sum(s, "fortMore")) * Landless.founded(s, f) * f.card.get("pow", 1.0) * (1.0 + flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
+	return (1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)) * s.eff.fortDmg * Landless.founded(s, f) * f.card.get("pow", 1.0) * (1.0
+		+ flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
 
 
 ## Direct fort effects (damage, burns, shields, wall health) are ×N.fortPow: forts crumble after a few waves, so they hit harder per wave.
@@ -172,7 +174,12 @@ static func grows_t(s: Dictionary, t: Dictionary) -> bool:
 	var fx = of(s, t.card.name)
 	if t.get("sowAt") != null or fx.get("hitGrow"):
 		return false
-	return fx.get("grows") or t.get("grows") or last_sum(s, "growMore") or t.equips.any(func(q): return of(s, q.name).get("giveGrow"))
+	return fx.get("grows") or t.get("grows") or t.equips.any(func(q): return of(s, q.name).get("giveGrow"))
+
+
+## Buildings of yours that Grow (Tithe Barn).
+static func growing(s: Dictionary) -> float:
+	return s.slots.filter(func(t): return t != null and grows_t(s, t)).size() + s.back.filter(func(f): return f != null and grows_f(s, f)).size()
 
 
 static func grows_f(s: Dictionary, f: Dictionary) -> bool:

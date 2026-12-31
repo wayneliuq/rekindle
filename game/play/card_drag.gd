@@ -147,7 +147,7 @@ func _cast(i: int, c: Dictionary, at: Vector2, seen: Vector2) -> bool:
 	var spot = play.field.spot(at)
 	if spot == null: return false
 	var fx = Fx.of(play.s, c.name)
-	if fx.k == "spell" and play.s.begun and (fx.get("choose") or fx.get("fuse")):
+	if fx.k == "spell" and play.s.begun and (fx.get("choose") or fx.get("fuse") or fx.get("dig") and Spells.castable(play.s, c)):
 		play._ask = { "uid": c.uid, "at": spot, "px": at, "parts": [null, null] }
 		ChoicePage.show(play)
 		return false

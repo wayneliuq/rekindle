@@ -2,21 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0afx8vc3h6e0"
-path="res://.godot/imported/rum-ration.webp-c9125fa2d524bc14d641c41b9c78ed8d.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://dha185khboas7"
+valid=false
 
 [deps]
 
 source_file="res://art/realm4/cards/rum-ration.webp"
-dest_files=["res://.godot/imported/rum-ration.webp-c9125fa2d524bc14d641c41b9c78ed8d.ctex"]
 
 [params]
 
 compress/mode=4
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=1
 compress/rdo_quality_loss=2.0

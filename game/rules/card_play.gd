@@ -136,14 +136,12 @@ static func _built(s: Dictionary, fx: Dictionary, pad: float, merges: bool) -> v
 
 ## "When played" of a turret or an equip.
 static func _on_play(s: Dictionary, fx: Dictionary, pow_: float) -> void:
-	if fx.get("onPlay") == "discountMax": Piles.discount_max(s, fx.get("discountMaxN", 1.0))
 	if fx.get("onPlayMana"): Mana.gain_mana(s, J.rnd(fx.onPlayMana * pow_))
-	if fx.k == "equip" and fx.get("discountRand"): for k in ceili(fx.get("discountN", 1.0)): Piles.discount_rand(s)
 
 
 static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
 	var meal := _devour(s, pad, c.name) if fx.get("devour") else {}
-	if fx.get("delve"): meal = { "lvl": Frost.delved(s, fx).get("lvl", 0.0), "equips": [] }
+	if fx.get("delve") or fx.get("delveAll"): meal = { "lvl": Frost.delved(s, fx).get("lvl", 0.0), "equips": [] }
 	var old = s.slots[pad]
 	if Evo.same(old, c.name):
 		Board.level_up(s, old, c, paid)
@@ -194,20 +192,15 @@ static func _build_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float
 		if under != null: under.card.lost = true
 		Board.clear_fort(s, pad)
 		Board.clear_tower(s, pad)
-		var f := Board.mk_fort(s, c, Piles.building_ahead(s))
+		var f := Board.mk_fort(s, c)
 		s.back[pad] = f
 		for q in worn:
 			if Board.equip_fits(s, q.name, pad): J.dflt(f, "gear", []).append(q)
 			else: Piles.to_pile([q], s.discard)
 		Pads.built(s, pad)
-		if not Fx.trap_on(f) and not fx.get("monument") and HeroFights.short_fuse(s, int(pad)):
-			f.armAt -= 1.0
-			if f.armAt <= Flow.now(s): Board.activate(s, f, pad, "armed")
-		if fx.get("monument") or Epic.is_epic(c.name): Board.activate(s, f, pad, "armed")
+		Board.activate(s, f, pad, "armed")
 		Ledger.note(s.led, "fb")
-		if not Fx.trap_on(f): Ledger.note(s.led, "trap:set")
 		if not fx.get("monument") and not s.trapNames.has(Evo.base(c.name)): s.trapNames.append(Evo.base(c.name))
-	Imbue.wake(s)
 	Mana.forts_changed(s)
 
 
@@ -270,12 +263,7 @@ static func salvage(s: Dictionary, hand_ix: float) -> bool:
 	var mana: float = salvage_mana(s)
 	if s.sk.get("Salvager"):
 		s.salvWave = s.wave
-	# Fuel the Pyre: the next fire card salvaged gives +1 more (rank 2: +2)
-	var fuel: float = Fx.of(s, "Fuel the Pyre").get("fuelMana", 1.0) if s.fuel > 0.0 and Cards.element_of(c.name) == "Fire" else 0.0
-	if fuel:
-		s.fuel -= 1.0
-	if mana + fuel:
-		Mana.gain_mana(s, mana + fuel)
+	if mana: Mana.gain_mana(s, mana)
 	# Ash Salvage (skill): salvaging Burns the front 3
 	if s.sk.get("Ash Salvage"):
 		var was := Hurt.source(s, "skill")

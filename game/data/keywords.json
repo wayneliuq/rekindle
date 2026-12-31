@@ -85,12 +85,13 @@
    "fused",
    "Fused"
   ],
-  "about": "two cards"
+  "about": "two cards",
+  "system": true
  },
  {
   "word": "Trap",
   "collection": "vaelbrine",
-  "meaning": "Stands on the path. \"Activates in 40s\": works 40s after you play the card. Burst: hits every enemy in range every 4s, unless the card says otherwise. Stays until you replace the Trap. Drop another building on the pad to choose which of the two stays, one level stronger.",
+  "meaning": "Stands on the path. Burst: hits every enemy in range every 4s, unless the card says otherwise. Stays until you replace the Trap. Drop another building on the pad to choose which of the two stays, one level stronger.",
   "type": true
  },
  {

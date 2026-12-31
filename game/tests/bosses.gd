@@ -155,21 +155,21 @@ func thieves() -> void:
 	for beaten in [true, false]:
 		var s := fight("Skerrow's Brood", 60.0)
 		var e := foe_(s)
-		s.hand = [Fx.inst(s, "Ballista"), Fx.inst(s, "Ballista"), Fx.inst(s, "Ballista")]
+		s.hand = [Fx.inst(s, "Trebuchet"), Fx.inst(s, "Trebuchet"), Fx.inst(s, "Trebuchet")]
 		pass_(s, 2.3)
 		if not ok("a thief takes a card", e.has("loot") and s.hand.size() == 2): return
 		pass_(s, 12.0)
-		ok("and no second one", s.hand.filter(func(c): return c.name == "Ballista").size() == 2)
+		ok("and no second one", s.hand.filter(func(c): return c.name == "Trebuchet").size() == 2)
 		if beaten:
 			kills(s, e)
-			ok("beaten, it drops the card, free to play", s.hand.any(func(c): return c.name == "Ballista" and Piles.cost_of(s, c) == 0.0))
+			ok("beaten, it drops the card, free to play", s.hand.any(func(c): return c.name == "Trebuchet" and Piles.cost_of(s, c) == 0.0))
 		else:
 			e.y = 0.01
 			s.slots.fill(null)
 			pass_(s, 0.2)
-			ok("through the gate, the card is spent", e.dead and s.ash.any(func(c): return c.name == "Ballista"))
+			ok("through the gate, the card is spent", e.dead and s.ash.any(func(c): return c.name == "Trebuchet"))
 	var bare := fight("Skerrow's Brood", 60.0)
-	bare.hand = [Fx.inst(bare, "Ballista")]
+	bare.hand = [Fx.inst(bare, "Trebuchet")]
 	pass_(bare, 3.0)
 	ok("the last card stays", bare.hand.size() == 1)
 
@@ -325,7 +325,7 @@ func solmara() -> void:
 	pass_(s, Vulkrave.HOT_S)
 	ok("and lost when it isn't played", s.hand.is_empty() and s.discard.size() == had + 1)
 	s = fight("Solmara", 80.0, 5)
-	while s.hand.size() < s.handMax: s.hand.append(Fx.inst(s, "Ballista"))
+	while s.hand.size() < s.handMax: s.hand.append(Fx.inst(s, "Trebuchet"))
 	had = s.discard.size()
 	pass_(s, 2.8)
 	ok("with a full hand the turret goes to the discard pile", s.hand.size() == s.handMax and s.discard.size() == had + 1)
@@ -357,7 +357,7 @@ func harvest() -> void:
 	kills(s, e)
 	ok("the last ox runs twice as fast", twin.hurry == Thornmarch.FURY)
 	s = fight("The Tattered Man", 60.0)
-	s.hand = [Fx.inst(s, "Ballista"), Fx.inst(s, "Ballista"), Fx.inst(s, "Ballista")]
+	s.hand = [Fx.inst(s, "Trebuchet"), Fx.inst(s, "Trebuchet"), Fx.inst(s, "Trebuchet")]
 	s.mana = 99.0
 	pass_(s, 1.8)
 	var on: Array = range(s.hand.size()).filter(func(i): return s.hand[i].get("crow"))
@@ -581,12 +581,12 @@ func others() -> void:
 	ok("The Hayward's Billhook: a hedge of your own", s.ownHedge != null)
 	Spoils.add_heir(s, "reevebell")
 	s.hand = []
-	s.deck = [Fx.inst(s, "Ballista")]
+	s.deck = [Fx.inst(s, "Trebuchet")]
 	s.trophyAt.reevebell = s.t
 	Trophies.tick(s)
 	ok("The Pitreeve's Bell: a card", s.hand.size() == 1)
 	Spoils.add_heir(s, "crowcoat")
-	s.discard = [Fx.inst(s, "Ballista")]
+	s.discard = [Fx.inst(s, "Trebuchet")]
 	s.plays = 4.0
 	Trophies.played(s)
 	ok("The Tattered Coat: one comes back", s.hand.size() == 2 and s.discard.is_empty())

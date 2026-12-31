@@ -10,6 +10,7 @@ const UP_AGAIN := 6.0  ## seconds until Pell gets up
 const FALL_COST := 0.04
 const TENDS := 16.0  ## how close to Nye the turrets are that Nye looks after
 const MOOR := 16.0  ## how close Tallis must stand to a turret to moor it
+const SHORTER := 1.3  ## how much more often Burst Traps near Garrow burst
 const MOORED := 1.25
 const LOB := 42.0  ## how far Brask throws
 const SHARDS := 6.0
@@ -76,7 +77,7 @@ static func brask(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 	s.fx.append({ "e": "shot", "slot": -1.0, "x": p.x, "y": p.y, "id": target.id, "big": tempered })
 	Heroes.swung(s, [target], g)
 	if g.critEvery and fmod(h.hits, g.critEvery) == 0.0: lob *= g.critMult
-	Hurt.damage(s, target, lob * Heroes.power(s, target) * Heroes.worth(s, target, g), 1.0, tempered)
+	Hurt.damage(s, target, lob * Heroes.power(s) * Heroes.worth(s, target, g), 1.0, tempered)
 	Heroes.marks(s, target, g)
 	for e in Heroes.behind(s, foes, target, g): Heroes.hit(s, e, lob * 0.5, g)
 	Hurt.apply(s, target, "burn", 1.0, -4.0)
@@ -192,9 +193,10 @@ static func last_fuse(s: Dictionary) -> void:
 	s.fx.append({ "e": "say", "title": "Last Fuse", "text": "Every charge and Burst Trap goes off" })
 
 
-## Short Fuse: a Trap set close to Garrow activates 1 wave sooner.
-static func short_fuse(s: Dictionary, i: int) -> bool:
-	return Heroes.has(s, "garrow", 1) and Heroes.here(s) and RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth) <= MOOR
+## Short Fuse: Burst Traps near Garrow burst more often.
+static func short_fuse(s: Dictionary, pad: float) -> float:
+	var near: bool = Heroes.has(s, "garrow", 1) and Heroes.here(s) and RealmMap.gap(Lane.pad_at(s, pad), s.hero, Num.N.laneWidth) <= MOOR
+	return SHORTER if near else 1.0
 
 
 ## Vesper stands where the bell reaches most enemies, behind the first turret and out of their reach, and moves on only when none hear it.

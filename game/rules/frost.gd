@@ -8,7 +8,7 @@ const CHILL_SOAKED := 3.0
 ## Each Chill stack makes an enemy hit this much weaker, up to CHILL stacks.
 const WEAK := 0.1
 ## What a card's effect has when it spends Affinity.
-const SPENDS := ["delve", "winch", "pump", "store", "valve"]
+const SPENDS := ["delve", "delveAll", "winch", "pump", "store"]
 ## Seconds a freeze lasts, and a boss's share of both a freeze and its bonuses.
 const SECS := 5.0
 const BOSS := 0.5
@@ -78,7 +78,7 @@ static func freeze(s: Dictionary, e: Dictionary, secs := SECS, paid := false) ->
 	if e.get("rope") and not Coldharrow.sharing:
 		Coldharrow.share(s, e, func(x): freeze(s, x, secs, paid))
 		return frozen(s, e)
-	secs += Fx.last_sum(s, "iceLonger") + Coldharrow.thick(s, e)
+	secs += Coldharrow.thick(s, e)
 	if e.get("boss"): secs *= BOSS
 	e.iceFrom = s.t
 	e.iceUntil = s.t + secs
@@ -254,6 +254,9 @@ static func delve(s: Dictionary, n: float) -> bool:
 
 ## A card's effect as it is played: the dearest Delve you can pay changes it.
 static func delved(s: Dictionary, fx: Dictionary, aim: Variant = null) -> Dictionary:
+	if fx.get("delveAll"):  # Assay Tower: all of it, a level for every few
+		var up := floorf(s.aff / fx.delveAll)
+		return J.mix([fx, { "lvl": up }]) if up and delve(s, s.aff) else fx
 	for d in fx.get("delve", []):
 		if d.get("ice") and not _ice_target(s, fx, aim): continue  # nobody there can freeze: the Affinity stays
 		if delve(s, d.n): return J.mix([fx, d])
@@ -270,20 +273,12 @@ static func _toughest(s: Dictionary, aim: Variant) -> Variant:
 	return Lane.enemy_at(s, aim) if aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
 
 
-## Stockpile: the card's effect while you hold enough. The highest step you reach counts.
-static func stocked(s: Dictionary, fx: Dictionary) -> Dictionary:
-	for step in fx.stock:
-		if s.aff < step.at: continue
-		return J.mix([fx, step.fx])
-	return fx
-
-
-## Ice House: the share of your Affinity that stays when you play another element.
-static func kept(s: Dictionary) -> float:
+## Ice House: the Affinity a card of another element gives, or 0 without one.
+static func other_gives(s: Dictionary) -> float:
 	var best := 0.0
 	for p in Lane.forts(s):
-		var loss = Fx.of(s, p[0].card.name).get("loss")
-		if loss and Fx.trap_on(p[0]): best = maxf(best, 1.0 - loss / Fx.lvl_mult(s, p[0].lvl))
+		var n: float = Fx.of(s, p[0].card.name).get("otherAff", 0.0)
+		if n and Fx.trap_on(p[0]): best = maxf(best, n + p[0].lvl - 1.0)
 	return best
 
 
@@ -344,24 +339,19 @@ static func crowded(s: Dictionary, l_: Array) -> Dictionary:
 	return best
 
 
-## The Ice Lens among these equips, as its effect.
-static func lens(s: Dictionary, equips: Array) -> Variant:
-	for q in equips:
-		var fx = Fx.of(s, q.name)
-		if fx.get("lens"): return fx
-	return null
+## Does a turret or Trap with these equips hit on through ice: an Ice Lens, or a Frost Lance?
+static func lens(s: Dictionary, equips: Array, own := {}) -> bool:
+	return own.get("lens", false) or Fx.equip_has(s, equips, "lens")
 
 
-## Ice Lens: a hit on a frozen enemy goes on to everyone behind it. `again` hits one more enemy. Every few hits freeze the target.
-static func through(s: Dictionary, q: Dictionary, hit: Array, shots: float, again: Callable) -> void:
+## A hit on a frozen enemy goes on to everyone behind it. `again` hits one more enemy.
+static func through(s: Dictionary, hit: Array, again: Callable) -> void:
 	for e in hit.duplicate():
 		if not frozen(s, e): continue
 		for x in pile(s, e):
 			if hit.any(func(h): return is_same(h, x)): continue
 			hit.append(x)
 			again.call(x)
-			if q.get("lensOn"): Hurt.apply_on(s, x, q.lensOn, -43.0)
-	if fmod(shots, q.iceEvery) == 0.0 and not hit.is_empty() and not hit[0].dead: freeze(s, hit[0])
 
 
 # ---------------- the tick ----------------
@@ -381,10 +371,11 @@ static func tick(s: Dictionary, dt: float) -> void:
 	if s.snaps > 0.0 and not foes.any(func(e): return frozen(s, e)):
 		var e = _front(s)
 		if e != null and freeze(s, e, SNAP): s.snaps -= 1.0
-	if s.midIce != s.wave and Fx.last_sum(s, "midIce"):
+	var winter = J.find(s.lasting, func(l): return Fx.of(s, l.name).get("field", {}).get("midIce"))
+	if winter != null and s.t >= s.midIce:
 		for e in foes:
 			if e.y <= Num.N.lane / 2.0 and freeze(s, e):
-				s.midIce = s.wave
+				s.midIce = s.t + Fx.of(s, winter.name).field.midIce
 				break
 	# buildings that work by the clock do so while there are enemies on the road
 	for p in Lane.turrets(s):
@@ -392,10 +383,10 @@ static func tick(s: Dictionary, dt: float) -> void:
 		var fx = Fx.of(s, t.card.name)
 		if fx.get("winch"):
 			t.clock = t.get("clock", 0.0) + dt
-			var pull := Lane.front(s, 1.0)  # the ice of this tick may have killed the last enemy
-			if pull and t.clock >= fx.winch.every and s.aff >= fx.winch.n and delve(s, fx.winch.n):
+			var pull = J.find(Lane.front(s, 99.0), func(e): return not Lane.resists(s, e))  # no Affinity goes to one that resists
+			if pull != null and t.clock >= fx.winch.every and s.aff >= fx.winch.n and delve(s, fx.winch.n):
 				t.clock = 0.0
-				var e: Dictionary = pull[0]
+				var e: Dictionary = pull
 				Hurt.apply_on(s, e, fx.winchOn, t.uid)
 				s.fx.append({ "e": "winch", "slot": p[1], "id": e.id })
 		if fx.get("tide"):  # The Drowned King
@@ -404,53 +395,20 @@ static func tick(s: Dictionary, dt: float) -> void:
 				t.clock -= fx.tide
 				s.fx.append({ "e": "tide", "slot": p[1] })
 				for e in Lane.live(s): Hurt.apply(s, e, "undertow", 1.0, t.uid)
-		if fx.get("donkey"):
-			t.clock = t.get("clock", 0.0) + dt
-			if t.clock >= fx.donkey:
-				t.clock -= fx.donkey
-				Mana.gain_affinity(s, fx.get("donkeyN", 1.0))
-		_valves(s, t.equips, dt)
-	for f in s.back: if f != null and Fx.trap_on(f): _valves(s, f.get("gear", []), dt)
-
-
-static func _valves(s: Dictionary, equips: Array, dt: float) -> void:
-	for c in equips:
-		var q = Fx.of(s, c.name)
-		if not q.get("valve"): continue
-		c.clock = c.get("clock", 0.0) + dt
-		if c.clock >= q.valveEvery and delve(s, 1.0): c.clock = 0.0
 
 
 # ---------------- Traps ----------------
-## An enemy died: its ice is gone, and a Toll Gate in range takes its toll.
+## An enemy died: its ice is gone, and a Donkey Engine in range hauls.
 static func died(s: Dictionary, e: Dictionary) -> void:
 	_break(s, e)
-	for p in Lane.forts(s):
-		var gate = Fx.of(s, p[0].card.name).get("gate")
-		if not gate or not Fx.trap_on(p[0]) or not _in_reach(s, p, e): continue
-		var f: Dictionary = p[0]
-		if f.get("gateW") != s.wave:
-			f.gateW = s.wave
-			f.gateN = 0.0
-		if f.gateN >= gate: continue
-		f.gateN += 1.0
-		f.t -= 0.01
-		Mana.gain_affinity(s, 1.0)
-
-
-## Cold Storage: its turret was destroyed.
-static func lost(s: Dictionary, equips: Array) -> void:
-	for c in equips:
-		var bank = Fx.of(s, c.name).get("bank")
-		if bank: Mana.gain_affinity(s, bank)
-
-
-## Rank 3: Cold Storage comes back to your hand when its turret is destroyed.
-static func comes_back(s: Dictionary, t: Dictionary) -> void:
-	for c in t.equips.filter(func(q): return Fx.of(s, q.name).get("comeback")):
-		if s.hand.size() >= s.handMax: return
-		t.equips.erase(c)
-		Piles.to_pile([c], s.hand)
+	for p in Lane.turrets(s):
+		var t: Dictionary = p[0]
+		var fx := Fx.of(s, t.card.name)
+		if not fx.get("tollEvery") or RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, p[1]), Num.N.laneWidth) > Reach.reach_at(s, p[1]): continue
+		t.toll = t.get("toll", 0.0) + 1.0
+		if t.toll < fx.tollEvery: continue
+		t.toll = 0.0
+		Mana.gain_affinity(s, fx.get("donkeyN", 1.0))
 
 
 # ---------------- spells ----------------
@@ -463,7 +421,9 @@ static func cast(s: Dictionary, c: Dictionary, fx: Dictionary, targets: Array) -
 		s.hand = []
 		for k in int(n):
 			var d = Piles.draw_one(s)
-			if k == 0 and d != null and fx.get("shiftDisc"): d.disc += fx.shiftDisc
+			if d != null and fx.get("shiftRip"):  # Fallow Field
+				d.ripen = true
+				d.rip = d.get("rip", 0.0) + fx.shiftRip
 	if fx.get("hazard"): Mana.gain_mana(s, minf(fx.hazard, floorf(Lane.live(s).size() / 3.0)))
 	if fx.get("mark"): s.onceW[c.name] = s.wave
 

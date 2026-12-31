@@ -10,16 +10,17 @@ const TIMED := "(?i)\\b(when(?! played| they d| these enemies die| you lose)|whe
 
 ## Texts with such words that nobody has to wait for.
 const ELSEWHERE := {
-	"at once, when you do it": ["Assay Tower", "Reinforced Mount", "Mire Pit", "White Silence"],
-	"what happens to an enemy that dies": ["Conflagration", "locket"],
-	"counted on the building": ["The Old Barrow", "Heat Sink"],
+	"at once, when you do it": ["Assay Tower", "White Silence"],
+	"what happens to an enemy that dies": ["Conflagration", "locket", "Brazier Tower", "Donkey Engine", "Cutpurse", "Steel Feathers"],
+	"counted on the building": ["The Old Barrow", "Heat Sink", "Gearwork Loader"],
 	"the Affinity ring shows it": ["stormglass", "Overflow"],
 	"the cost on the cards in the hand shows it": ["Two Banners", "The Warwolf"],
-	"always so, or with each hit": ["Wellspring", "Hoarder", "Stoker's Rhythm", "Ash Salvage", "Annealing", "Contraband", "House Call", "Shake Well",
+	"always so, or with each hit": ["Tripwire", "Wellspring", "Hoarder", "Stoker's Rhythm", "Ash Salvage", "Annealing", "Contraband", "House Call",
+		"Shake Well",
 		"Hood Off", "Marked Prey", "Clean Cut", "Spare Key", "Downbeat", "Cuttings", "At Your Service", "Long Memory", "Quick March", "Riptide Hook",
 		"Heave", "quivers"],
 	"a button of its own": ["Fresh Orders"],
-	"seen on the map": ["Rootwork Mortar"],
+	"seen on the map": ["Rootwork Mortar", "Scatter Seed"],
 	"autoplay's own business": ["Standing Orders"] }
 
 var timed := RegEx.create_from_string(TIMED)
@@ -142,14 +143,15 @@ func until_again(s: Dictionary, name: String, most := 60.0) -> float:
 
 
 func seconds() -> void:
-	var given := { "Donkey Engine": func(s): return s.aff, "Winding Engine": func(s): return -s.aff, "Signal Pyre": func(s): return s.blaze,
-		"Ember Hearth": func(s): return s.mana, "The Drowned King": func(_s): return 0.0 }
+	var given := { "Winding Engine": func(s): return -s.aff, "Windmill Battery": func(s): return float(s.hand.size()),
+		"The Drowned King": func(_s): return 0.0 }
 	for name in given:
 		var s := bench()
 		var at := put(s, name)
 		if not ok("%s stands" % name, at >= 0): continue
 		if name.contains("Engine") or name.contains("King"): ok("%s waits while the road is empty" % name, entry(s, name).still == "road")
 		standing(s, 90.0, 1)
+		s.deck = range(3).map(func(_i): return Fx.inst(s, "Archer Loft"))
 		s.affEl = "Water"
 		s.aff = 5.0
 		s.mana = 1.0
@@ -163,7 +165,7 @@ func seconds() -> void:
 	standing(s, 90.0, 1)
 	give(s, "War Horn")
 	var left: float = entry(s, "War Horn").left
-	ok("War Horn runs out after %.0fs" % left, near(left, 30.0) and entry(s, "War Horn").ends)
+	ok("War Horn runs out after %.0fs" % left, near(left, 15.0) and entry(s, "War Horn").ends)
 	run(s, 30.2)
 	ok("and then has no tile", entry(s, "War Horn").is_empty())
 
@@ -199,7 +201,7 @@ func calls_until(s: Dictionary, what: Callable, most := 12) -> int:
 func waves() -> void:
 	var drawn := func(s: Dictionary) -> bool: return not s.hand.is_empty()
 	for passed in 4:
-		for name in ["Windmill Battery", "Oak Seed", "Harpoon Pit", "Squall"]:
+		for name in ["Oak Seed", "Spring Tide"]:
 			var s := bench({ "deck": Cards.STARTER_DECK })
 			call_wave(s)  # a siege begins with its first round
 			if Fx.of(s, name).k == "spell":
@@ -210,8 +212,8 @@ func waves() -> void:
 			calls_until(s, func(_s): return 0, passed)
 			var e := entry(s, name)
 			if e.is_empty(): continue  # already over, or a Trap that is further away
-			var changes := { "Windmill Battery": drawn, "Oak Seed": func(x): return x.slots.any(func(t): return t != null and t.card.name == "Warden Oak"),
-				"Harpoon Pit": func(x): return x.back.any(func(f): return f != null and Fx.trap_on(f)), "Squall": func(x): return x.lasting.is_empty() }
+			var changes := { "Oak Seed": func(x): return x.slots.any(func(t): return t != null and t.card.name == "Warden Oak"),
+				"Spring Tide": func(x): return x.lasting.is_empty() }
 			var n := calls_until(s, changes[name])
 			ok("%s after %d waves: said %s, came with %d" % [name, passed, J.s(e.left), n], n == roundi(e.left / Num.N.roundS))
 	for x in [["bellrope", drawn], ["sunken", func(s):
