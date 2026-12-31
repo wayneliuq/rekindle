@@ -27,6 +27,10 @@ func tick(real: float) -> void:
 	if _fell >= 0.0 and _fell < FALL: _burns(real)
 
 
+func falls() -> bool:
+	return _fell >= 0.0 and _fell < FALL
+
+
 ## Stones where the enemies at the wall stand; `part` is how much of its health the blow took.
 func _hit(part: float) -> void:
 	_calm = OFTEN

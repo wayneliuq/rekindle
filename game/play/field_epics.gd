@@ -158,8 +158,8 @@ func tick(real: float) -> void:
 		if x.t >= x.its.hit and not x.hit: _hits(x)
 		if Prefs.v.calm: continue
 		for d in x.its.does: if x.t >= d[1] and x.t < d[2]: scenes.throws(d[0], x, inverse_lerp(d[1], d[2], x.t), real * x.fast, d)
+	if list: shine.queue_redraw()
 	list = list.filter(func(x): return x.t < LIFE)
-	shine.queue_redraw()
 
 
 ## The enemy an Abyssal Harpoon goes for.

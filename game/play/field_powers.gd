@@ -368,7 +368,8 @@ func _gem(at: Vector2, r: float) -> void:
 	f.air.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r * 0.75, 0), at]), Color(1.0, 0.95, 0.75))
 
 
-## A crow in flight, or with `flap` under 0 one that sits. Also drawn on cards (CardFace).
+## A crow in flight, or with `flap` under 0 one that sits. Also drawn on cards (CardFace). A wing seen edge-on is left out: a flat shape
+## can't be drawn.
 static func crow(on: CanvasItem, at: Vector2, r: float, flap: float, way := 1.0) -> void:
 	var dark := Color(0.06, 0.06, 0.09)
 	var wing := sin(flap) if flap >= 0.0 else -0.35
@@ -377,8 +378,8 @@ static func crow(on: CanvasItem, at: Vector2, r: float, flap: float, way := 1.0)
 	on.draw_circle(at + Vector2(0.75 * way, -0.3) * r, 0.4 * r, dark, true, -1.0, true)
 	on.draw_colored_polygon(put.call([Vector2(1.05, -0.42), Vector2(1.65, -0.15), Vector2(1.05, -0.08)]), Color("c98a2e"))
 	if flap >= 0.0:
-		on.draw_colored_polygon(put.call([Vector2(-0.55, -0.1), Vector2(0.45, -0.1), Vector2(-0.1, -1.7 * wing), Vector2(-1.1, -1.5 * wing)]), Color(0.13,
-			0.13, 0.18))
+		var up: PackedVector2Array = put.call([Vector2(-0.55, -0.1), Vector2(0.45, -0.1), Vector2(-0.1, -1.7 * wing), Vector2(-1.1, -1.5 * wing)])
+		if absf(wing - 0.063) > 0.03: on.draw_colored_polygon(up, Color(0.13, 0.13, 0.18))
 	else: on.draw_colored_polygon(put.call([Vector2(-1.35, 0.3), Vector2(-0.2, -0.25), Vector2(0.4, 0.05), Vector2(-0.3, 0.35)]), Color(0.15, 0.15, 0.21))
 	on.draw_circle(at + Vector2(0.85 * way, -0.36) * r, 0.11 * r, Color("ffb648"), true, -1.0, true)
 

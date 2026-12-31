@@ -152,6 +152,10 @@ func tick(dt: float) -> void:
 	_words = _words.filter(func(w): return w.t < FLOAT)
 
 
+func moves() -> bool:
+	return not _jumps.is_empty() or not _words.is_empty()
+
+
 func _part(t: Dictionary) -> float:
 	var e: Dictionary = t.list[0]
 	if t.has("more"): return 1.0

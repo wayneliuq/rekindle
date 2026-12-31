@@ -202,6 +202,10 @@ func _launch(node: Control, at: Vector2, big: float, turn: float, to: String, wa
 	_put(f)
 
 
+func flying() -> bool:
+	return not _air.is_empty() or not _fires.is_empty() or not _drew.is_empty()
+
+
 ## Runs in real time: a card flies also while the battle is held.
 func _process(dt: float) -> void:
 	for f in _fires.duplicate():

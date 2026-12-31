@@ -5,6 +5,9 @@ extends CastlePage
 
 const PAGES := "https://github.com/wayneliuq/rekindle/blob/main/docs/"  ## what anyone can read about the game
 
+var _title: Control  ## the button with the title
+
+
 func build(c: Castle, box: VBoxContainer) -> void:
 	var d := c.d
 	var play := c.play
@@ -18,6 +21,7 @@ func build(c: Castle, box: VBoxContainer) -> void:
 		b.custom_minimum_size.y = 80
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		box.add_child(b)
+		_title = b
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -208,9 +212,14 @@ func _credits(c: Castle) -> void:
 			c.pop.act(Look.button("Back", _credits.bind(c)))))
 
 
+## Where on the screen the titles are kept.
+func titles(c: Castle) -> Control:
+	return _title if c.tab == "home" and is_instance_valid(_title) else c.tab_button("home")
+
+
 func _titles(c: Castle) -> void:
 	c.pop.page()
-	c.pop.head("Title")
+	c.pop.bubble()
 	for t in [""] + c.d.titles:
 		c.pop.row([Look.button(t if t else "No title", func(): c.d.title = t; c.pop.close(); c.changed())])
 

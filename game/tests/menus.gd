@@ -185,6 +185,7 @@ func _by_itself() -> void:
 	ok("nothing is swapped under a finger", is_instance_valid(first) and not first.is_queued_for_deletion() and first.is_inside_tree())
 	finger(at, false)
 	await seconds(0.6)
+	play.tip.close()  # that tap was on a project, which says how long it takes
 	ok("the page follows once the finger is up", not is_instance_valid(first) or not first.is_inside_tree())
 
 
