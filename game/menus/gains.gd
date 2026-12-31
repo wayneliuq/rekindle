@@ -66,6 +66,7 @@ func _land(what: String, n: float) -> void:
 
 func _process(dt: float) -> void:
 	if _air.is_empty() and _came.is_empty(): return
+	Frames.wake()
 	for x in _air:
 		x.t += dt
 		if x.t < FLY: continue
