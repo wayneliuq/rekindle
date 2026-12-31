@@ -136,6 +136,8 @@ func _fit() -> void:
 	hero.size = Vector2(size.x - 48, 390)
 	crier.banner.position = Vector2(130, field.top + 560.0)
 	crier.banner.size = Vector2(size.x - 260.0, 260)
+	crier.pause.position = Vector2(0, 370.0)  # below the health of a boss
+	crier.pause.size.x = size.x
 
 
 func _notification(what: int) -> void:
@@ -552,8 +554,7 @@ func _welcome() -> void:
 	var got: Dictionary = d.away
 	Dynasty.collect_away(d)
 	write()
-	flash("Welcome back", "+%s Sparks, +%s XP%s" % [Look.short(got.embers), Look.short(got.xp), ". The siege is paused" if paused and s.begun else ""],
-		Look.GOLD, 3.0)
+	flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(got.embers), Look.short(got.xp)], Look.GOLD, 3.0)
 	var from := Vector2(size.x * 0.5, field.top + 700.0)
 	if got.embers >= 1.0: hud.sparks(from, 8)
 	if got.xp >= 1.0: hud.sparks(from, 8, "level")

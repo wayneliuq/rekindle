@@ -122,6 +122,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **Nothing asks twice for what costs little.** A pack opens with one tap on its price; what is inside is behind a small button.
 - **A card is read in full with one tap**: its final text for the rank and level it has now. What later ranks give stands only where a card is ranked up. A swipe goes on to the next card.
 - **Reading stops the clock**: while a page or a card is open, the siege waits.
+- **A paused game says so on the map**: "Game is paused" stays there until the siege goes on, whatever paused it. ✔ `taps.gd: pauses`
 - **While a card is dragged**, what it can go on lights up and the range shows from the place under the finger. Every card is played by dragging.
 - **A pop-up is only for a decision that can't be made on the screen behind it.** Every page is listed with its question in `tools/lint/lint.py`. ✔ `questions.gd: decisions` Everything else stays on the screen:
   - What was won flies to where it is kept, and the counter goes up as it arrives. What a reward does is read before the claim, on the same row.

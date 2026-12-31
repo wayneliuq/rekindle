@@ -254,6 +254,31 @@ func fuses() -> void:
 	play.paused = false
 
 
+## The words on the map for as long as the game is paused. They need a siege of their own.
+func pauses() -> void:
+	var words: Label = play.crier.pause
+	play.start_siege(false, "", false)
+	play.paused = true
+	await seconds(0.3)
+	ok("before the siege begins the map says how to begin", not words.is_visible_in_tree())
+	play.paused = false
+	Flow.begin(play.s)
+	play.s.sp.picks.clear()
+	await seconds(0.3)
+	ok("no word of a pause while the game runs", not words.is_visible_in_tree())
+	await tap(play.hud.zone("speed:0").get_center())
+	await seconds(0.3)
+	ok("Pause says so on the map", says("Game is paused", play.crier) and words.is_visible_in_tree())
+	ok("below a boss's health, in the middle", words.position.y >= 352.0 and absf(middle(words).x - play.size.x * 0.5) < 2.0)
+	play.hud.tapped.emit("deck")
+	await seconds(0.3)
+	ok("not behind a page", play.covered() and not words.is_visible_in_tree())
+	play.sheet.close()
+	await tap(play.hud.zone("speed:3").get_center())
+	await seconds(0.3)
+	ok("the words go when it goes on", not play.paused and not words.is_visible_in_tree())
+
+
 func go() -> void:
 	await start_calm()
 	var c := castle
@@ -261,6 +286,7 @@ func go() -> void:
 	await bin()
 	await skip()
 	await keywords()
+	await pauses()
 	d.level = 24.0; d.sieges = 6.0; d.embers = 5000.0; d.meta.emberEarned = 5000.0; d.meta.realms = 3.0; d.meta.shards = 90.0
 	d.titles = ["Keeper of the Coast"]
 	c.open("home")

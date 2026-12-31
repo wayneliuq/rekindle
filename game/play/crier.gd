@@ -20,6 +20,7 @@ var play: Control
 var banner := VBoxContainer.new()
 var line := PanelContainer.new()  ## what a hero says
 var news := PanelContainer.new()
+var pause: Label  ## stands on the map while the siege is paused; before it begins, the map says how to begin
 var _told: Array = []  ## lines a hero still has to say
 var _line_t := 0.0
 var _news: Array = []  ## deeds just done, waiting for their line on screen
@@ -39,11 +40,15 @@ func _ready() -> void:
 	news.add_theme_stylebox_override("panel", Look.box(Color(Look.PANEL, 0.95), Look.GOLD, 3, 22, 18))
 	news.mouse_filter = MOUSE_FILTER_IGNORE
 	news.modulate.a = 0.0
-	for n in [banner, line, news]: add_child(n)
+	pause = Look.label("Game is paused", 84, Look.PAPER, Look.title)
+	_outline(pause)
+	pause.visible = false
+	for n in [pause, banner, line, news]: add_child(n)
 
 
 ## Shows what waits, once nothing else needs the player.
 func tick(real: float) -> void:
+	pause.visible = play.paused and play.s.begun and play.ended.is_empty() and not play.covered()
 	_tell_news(real)
 	_tell_line(real)
 
@@ -56,10 +61,8 @@ func flash(big: String, small: String, color := Look.PAPER, stay := 1.5) -> void
 	for l in [[big, 92, color, Look.title], [small, 40, Look.PAPER, Look.bold]]:
 		if not l[0]: continue
 		var x := Look.label(l[0], l[1], l[2], l[3])
-		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		x.add_theme_constant_override("outline_size", 18)
-		x.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.08, 0.9))
+		_outline(x)
 		banner.add_child(x)
 	banner.modulate.a = 0.0
 	banner.pivot_offset = banner.size * 0.5
@@ -71,6 +74,13 @@ func flash(big: String, small: String, color := Look.PAPER, stay := 1.5) -> void
 	_tween.tween_interval(stay)
 	_tween.tween_property(banner, "modulate:a", 0.0, 0.4)
 	_until = Time.get_ticks_msec() + 200.0 + stay * 1000.0
+
+
+## Words in the middle that can be read on any ground.
+func _outline(x: Label) -> void:
+	x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	x.add_theme_constant_override("outline_size", 18)
+	x.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.08, 0.9))
 
 
 ## The same over whatever page is open, on a dark ground so that nothing behind the words disturbs them.
