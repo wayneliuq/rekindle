@@ -81,7 +81,8 @@ static func part(e: Dictionary) -> float:
 static func _bosses(s: Dictionary, out: Array) -> void:
 	for e in s.enemies:
 		if e.dead or not e.get("boss"): continue
-		if e.get("down") != null: _add(out, "back:%s" % J.s(e.id), SECONDS, { "boss": e, "say": "Is pulled back up, unless all three are down." }, "Back up",
+		if e.get("down") != null: _add(out, "back:%s" % J.s(e.id), SECONDS, { "boss": e, "say": "This miner is pulled back up with 40% of his health, "
+			+ "unless all three are down." }, "Back up",
 			e.down + Coldharrow.PULLED - s.t, Coldharrow.PULLED, { "foe": true })
 		if e.spawnAt > s.t: continue
 		if Bosses.turns(e.boss): _turn(s, out, e)

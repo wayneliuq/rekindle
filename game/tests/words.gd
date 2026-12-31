@@ -126,7 +126,8 @@ func ranks() -> void:
 ## EFFECTS. Whoever reads one sentence of an effect knows who does what, without the sentence before: "All your other turrets deal 50% less
 ## damage", not "The others sulk". So a sentence doesn't begin with a verb that has nobody who does it, or with a word for something named
 ## before. The line of a rank gives the number that was there too: "Range 5 instead of 4", not "Range 5".
-const VAGUE := ("^(Keeps?|Costs?|Deals?|Fires?|Attacks|Gains?|Takes(?! up)|Also|Starts?|Lasts?|Comes?|Turns|Does|Collects|Gives?|Helps?|Reaches|Stops?|Spends|"
+const VAGUE := ("^(Keeps?|Costs?|Deals?|Fires?(?! Surge)|Attacks|"
+	+ "Gains?|Takes(?! up)|Also|Starts?|Lasts?|Comes?|Turns|Does|Collects|Gives?|Helps?|Reaches|Stops?|Spends|"
 	+ "Works?|Only|Once\\.|One use|No limit|They|Those (?=(take|stop|are|die|get)\\b)|The (others|rest)|Then (?!all|every))\\b"
 	+ "|\\b([Tt]he others|[Tt]he rest(?! of)|on top(?! of)|a little|twice as many\\.|^Once every \\d+s\\.|the damage bonus is \\d)")
 const BARE := "^(Range|Pierce|Burn|Soak|Drag|Thorns|Chill|Stun|Draw|Shield of|Up to) ?[\\d.]+s?\\.$"
@@ -144,6 +145,13 @@ func effects() -> void:
 	for x in Spoils.HEIRLOOMS + Spoils.FLASKS: texts[x.name] = [x.text, J.nn(x.get("down"), "")]
 	for name in Meta.SKILL: texts[name] = [Meta.SKILL[name].text]
 	for h in J.data("heroes.json"): for k in h.skills: texts[k.name] = [k.text]
+	for f in Deeds.FOES: texts[f.name] = [f.trait]
+	for realm in Bosses._files_of(): for boss in realm.DOES: for k in realm.DOES[boss]: texts["%s: %s" % [boss, k]] = [realm.DOES[boss][k].say]
+	for x in Dynasty.BLOODLINES: texts[x.name] = [x.boon, J.nn(x.get("cost"), "")]
+	for x in J.data("collections.json"): texts["The Surge of " + x.name] = [x.perk]
+	for k in Effects.PERKS: texts[Effects.PERKS[k].name] = [Effects.PERKS[k].text]
+	for k in Pads.KIND: texts["Pad: " + k] = [Pads.KIND[k].say]
+	for k in TurretStatus.ALL: texts["Status: " + k] = [TurretStatus.ALL[k].say]
 	var n := 0
 	for name in texts: for text in texts[name]: for part in text.split(". ", false):
 		n += 1

@@ -4,7 +4,7 @@
   "realm": 0,
   "name": "Drowned",
   "tag": "Sailors of the Sunken Coast",
-  "trait": "No tricks. Just many.",
+  "trait": "This enemy has no special power.",
   "boss": false,
   "lore": [
    "They walk out of the surf in their old coats.",
@@ -19,7 +19,7 @@
   "realm": 0,
   "name": "Mist Eel",
   "tag": "Fast and slippery",
-  "trait": "Swift: runs past turrets to your gate.",
+  "trait": "Swift: this enemy moves 70% faster and runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "Long as a rowboat, quick as a gull.",
@@ -34,7 +34,7 @@
   "realm": 0,
   "name": "Reef Crab",
   "tag": "Shelled and stubborn",
-  "trait": "Armoured: stops Pierce shots.",
+  "trait": "Armoured: Pierce shots stop at this enemy, unless this enemy has Burn.",
   "boss": false,
   "lore": [
    "Their shells are older than the castle.",
@@ -49,7 +49,7 @@
   "realm": 0,
   "name": "Harpooner",
   "tag": "Throws from a distance",
-  "trait": "Ranged: stops to shoot turrets in range.",
+  "trait": "Ranged: this enemy stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "They kept their harpoons when they drowned.",
@@ -64,7 +64,7 @@
   "realm": 0,
   "name": "Skerrow",
   "tag": "the Fog Runner",
-  "trait": "Breathes a bank of fog every 10s. Turrets see enemies in the fog only within half their range.",
+  "trait": "Every 10s, Skerrow breathes a bank of fog that stays for 8s. Turrets see enemies in the fog only within half the turret's range. To stop the fog, stun or freeze Skerrow in the 2s before.",
   "signs": ["Hides in fog", "Stun stops the fog"],
   "boss": true,
   "lore": [
@@ -80,7 +80,7 @@
   "realm": 0,
   "name": "Barnacus",
   "tag": "the Bloated Tide",
-  "trait": "Very slow. Swallows your closest turret every 10s, and the turret shoots from inside. All of them come out when he is beaten.",
+  "trait": "Barnacus walks 40% slower than other bosses. Every 10s, Barnacus swallows your closest turret, up to a third of your turrets. Swallowed turrets shoot from inside and return when Barnacus is beaten.",
   "signs": ["Swallows turrets", "Very slow"],
   "boss": true,
   "lore": [
@@ -96,7 +96,7 @@
   "realm": 0,
   "name": "Hullgrim",
   "tag": "the Barnacled Knight",
-  "trait": "Armoured. Chains a turret every 10s, hauls himself there and smashes that turret. Any card you play on that turret snaps the chain.",
+  "trait": "Armoured. Every 10s, Hullgrim chains a turret, reaches that turret 5s later and destroys that turret. Any card you play on the chained turret snaps the chain, and stuns Hullgrim for 5s.",
   "signs": ["Chains a turret", "Armoured", "Cards snap the chain"],
   "boss": true,
   "lore": [
@@ -112,7 +112,7 @@
   "realm": 0,
   "name": "Skerrow's Brood",
   "tag": "Fog Runners",
-  "trait": "Three Swift thieves. Each snatches a card from your hand. Beat the thief to get the card back, free to play.",
+  "trait": "Three Swift thieves. Every 10s, each thief without a card steals one from your hand. Beat the thief to get the card back for 0 ◆, or lose the card for this siege.",
   "signs": ["Steal your cards", "Swift", "Three at once"],
   "boss": true,
   "lore": [
@@ -128,7 +128,7 @@
   "realm": 0,
   "name": "Drownmother",
   "tag": "Queen of the Undertow",
-  "trait": "Three acts that add up. The sea floods turrets along the shore every 10s. Below two thirds of her health she also calls beaten enemies back. Below one third she also drags your strongest turret under.",
+  "trait": "One power every 10s. From the start: the sea floods the shore, and turrets there are stunned for 6s. Below two thirds of her health, also: the last 6 enemies you beat come back with 40% of their health. Below one third, also: Drownmother destroys your strongest turret.",
   "signs": ["Floods the shore", "Calls back the dead", "Drowns a turret"],
   "boss": true,
   "lore": [
@@ -144,7 +144,7 @@
   "realm": 1,
   "name": "Glassborn",
   "tag": "Walkers of the dunes",
-  "trait": "No tricks. Just many.",
+  "trait": "This enemy has no special power.",
   "boss": false,
   "lore": [
    "Sand fused by an old sun into people-shapes.",
@@ -159,7 +159,7 @@
   "realm": 1,
   "name": "Dune Skitter",
   "tag": "Quick across hot sand",
-  "trait": "Swift: runs past turrets to your gate.",
+  "trait": "Swift: this enemy moves 70% faster and runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "Six legs, no shadow.",
@@ -174,7 +174,7 @@
   "realm": 1,
   "name": "Kiln Guard",
   "tag": "Fired twice",
-  "trait": "Armoured: stops Pierce shots.",
+  "trait": "Armoured: Pierce shots stop at this enemy, unless this enemy has Burn.",
   "boss": false,
   "lore": [
    "Baked in the temple kilns until hard as iron.",
@@ -189,7 +189,7 @@
   "realm": 1,
   "name": "Sun Slinger",
   "tag": "Hurls molten glass",
-  "trait": "Ranged: stops to shoot turrets in range.",
+  "trait": "Ranged: this enemy stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "They lob droplets of liquid glass.",
@@ -204,7 +204,7 @@
   "realm": 1,
   "name": "Shatterling",
   "tag": "Breaks into pieces",
-  "trait": "Shattering: splits into 2 Shardlings on death.",
+  "trait": "Shattering: this enemy splits into 2 Shardlings on death.",
   "boss": false,
   "lore": [
    "Too brittle to die all at once.",
@@ -219,7 +219,7 @@
   "realm": 1,
   "name": "Shardling",
   "tag": "What's left",
-  "trait": "Small, weak, and many.",
+  "trait": "A Shardling has 30% of the health of the enemy that broke apart.",
   "boss": false,
   "lore": [
    "A shard with legs.",
@@ -234,7 +234,7 @@
   "realm": 1,
   "name": "Sirocco",
   "tag": "the Sand Runner",
-  "trait": "Swift. Every 10s, dashes down the road and jams the turrets beside the road with sand for 4s. Stun, ice, your hero or a Trap on the way trips Sirocco.",
+  "trait": "Swift. Every 10s, Sirocco dashes down the road. Turrets beside that part of the road are stunned for 4s. Stun, ice, your hero or a Trap on the way stops the dash and stuns Sirocco for 4s.",
   "signs": ["Jams turrets", "Swift", "Traps trip Sirocco"],
   "boss": true,
   "lore": [
@@ -250,7 +250,7 @@
   "realm": 1,
   "name": "Shardmaw",
   "tag": "the Glass Colossus",
-  "trait": "Huge health. Every 10s, half the health Shardmaw has lost breaks off in 3 chunks that crawl back and heal. Smash the chunks first.",
+  "trait": "Every 10s, half the health that Shardmaw lost since the last time breaks off as 3 chunks. Each chunk that reaches Shardmaw heals Shardmaw by a third of that health. Destroy the chunks before they get there.",
   "signs": ["Falls apart", "Chunks mend Shardmaw"],
   "boss": true,
   "lore": [
@@ -266,7 +266,7 @@
   "realm": 1,
   "name": "Vitrex",
   "tag": "the Mirror Knight",
-  "trait": "Armoured. Every 10s, raises a mirror for 4s that turns shots back on your turrets. Spells crack the mirror, and the third crack breaks the glass for good.",
+  "trait": "Armoured. Every 10s, Vitrex raises a mirror for 4s. Shots at the mirror don't hurt Vitrex, but cost the turret that fired 5% of its health, at most every 0.5s. A spell breaks the mirror. After 3 broken mirrors, Vitrex raises no more and is no longer Armoured.",
   "signs": ["Throws shots back", "Armoured", "Spells crack glass"],
   "boss": true,
   "lore": [
@@ -282,7 +282,7 @@
   "realm": 1,
   "name": "Sirocco's Pack",
   "tag": "Sand Runners",
-  "trait": "Three Swift hunters. They go for your hero, even back up the road, and leave your gate alone while the hero stands.",
+  "trait": "Three Swift hunters chase your hero instead of walking to your gate. Every 10s, each hunter leaps at your hero, who loses 15% health. Without a hero, the closest turret loses 30% health.",
   "signs": ["Hunt your hero", "Swift", "Three at once"],
   "boss": true,
   "lore": [
@@ -298,7 +298,7 @@
   "realm": 1,
   "name": "Solmara",
   "tag": "the Sun Tyrant",
-  "trait": "Three acts that add up. Her Heat Wave sends your strongest turret back to your hand, red hot: play that card within 10s, or the card is lost. Below two thirds of her health a beam of sun also overheats turrets. Below one third Heat Wave takes two, but hits on her count double.",
+  "trait": "One power every 10s. From the start: Heat Wave returns your strongest turret to your hand. Play that card within 10s, or the card goes to your discard pile. Below two thirds of her health, also: turrets in a sunbeam are stunned for 4s. Below one third, also: Heat Wave returns two turrets at once, and Solmara takes double damage from then on.",
   "signs": ["Burns a turret off", "A sweeping sunbeam", "Her mask breaks"],
   "boss": true,
   "lore": [
@@ -314,7 +314,7 @@
   "realm": 2,
   "name": "Ploughhand",
   "tag": "Labourers of the Hedge Country",
-  "trait": "No tricks. Just many.",
+  "trait": "This enemy has no special power.",
   "boss": false,
   "lore": [
    "They still walk the furrows at dawn.",
@@ -329,7 +329,7 @@
   "realm": 2,
   "name": "Hare",
   "tag": "Fast, low, many",
-  "trait": "Swift: runs past turrets to your gate.",
+  "trait": "Swift: this enemy moves 70% faster and runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "The hares were kindled for the coursing.",
@@ -344,7 +344,7 @@
   "realm": 2,
   "name": "Ox",
   "tag": "Draught beasts in yoke-iron",
-  "trait": "Armoured: stops Pierce shots.",
+  "trait": "Armoured: Pierce shots stop at this enemy, unless this enemy has Burn.",
   "boss": false,
   "lore": [
    "Shod in iron for the heavy clay.",
@@ -359,7 +359,7 @@
   "realm": 2,
   "name": "Stone-Picker",
   "tag": "They clear the fields",
-  "trait": "Ranged: stops to shoot turrets in range.",
+  "trait": "Ranged: this enemy stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "Every child picked stones from the fields once.",
@@ -374,7 +374,7 @@
   "realm": 2,
   "name": "Furrower",
   "tag": "Ploughmen who never stopped ploughing",
-  "trait": "Burrowing: digs under the path, out of reach, and comes up further down.",
+  "trait": "Burrowing: this enemy digs under the path, where nothing can hit this enemy, and comes up further down the road.",
   "boss": false,
   "lore": [
    "They plough under the road now.",
@@ -389,7 +389,7 @@
   "realm": 2,
   "name": "The Yoke",
   "tag": "two plough oxen chained together",
-  "trait": "Two oxen at once. Every 10s, each charges a turret and tosses that turret onto another pad. Your hero or a Trap stops the charge. When one ox dies, the other runs twice as fast.",
+  "trait": "Two oxen at once. Every 10s, each ox charges a turret and tosses that turret onto another pad. The tossed turret loses 30% of its health and is stunned for 3s. Your hero or a Trap on the way stops the charge and stuns the ox for 4s. When one ox dies, the other ox runs twice as fast.",
   "signs": ["Tosses turrets", "Two at once", "The last one rages"],
   "boss": true,
   "lore": [
@@ -405,7 +405,7 @@
   "realm": 2,
   "name": "The Tattered Man",
   "tag": "the scarecrow of Long Acre",
-  "trait": "Huge health. Every 10s, a crow lands on a card in your hand. You can't play that card until you play a card beside that one.",
+  "trait": "Every 10s, a crow lands on a card in your hand. You can't play that card until you play a card beside that card.",
   "signs": ["Crows on your cards", "Huge health"],
   "boss": true,
   "lore": [
@@ -421,7 +421,7 @@
   "realm": 2,
   "name": "Coulter",
   "tag": "the Ploughman",
-  "trait": "Armoured. Every 10s, dives under the road and tears out the next Trap, which goes off in his face twice as strong. Enemies around him walk faster.",
+  "trait": "Armoured. Every 10s, Coulter dives under the road and destroys the next Trap on the way. That Trap deals double damage to Coulter. Enemies just behind Coulter walk 30% faster.",
   "signs": ["Tears out Traps", "Armoured", "Leads faster"],
   "boss": true,
   "lore": [
@@ -437,7 +437,7 @@
   "realm": 2,
   "name": "The Gleaners",
   "tag": "what follows the harvest",
-  "trait": "Three Swift gleaners. Every 10s, each takes a crystal you haven't spent. Beaten, each drops double. They also eat Seeds.",
+  "trait": "Three Swift gleaners. Every 10s, each gleaner takes 1 ◆ that you haven't spent. A gleaner that you beat gives you back twice the ◆ that this gleaner took. Gleaners also eat Seeds.",
   "signs": ["Take your crystals", "Swift", "Three at once"],
   "boss": true,
   "lore": [
@@ -453,7 +453,7 @@
   "realm": 2,
   "name": "The Hayward",
   "tag": "keeper of the hedges",
-  "trait": "Three acts that add up. Every 10s, he raises a hedge that takes your turrets' shots. Below two thirds of his health he also steps through his hedges and heals. Below one third he also wears them as Thorns.",
+  "trait": "One power every 10s. From the start: a hedge rises across the road and stops your turrets' shots, up to 3 hedges at once. Below two thirds of his health, also: the Hayward jumps to the hedge furthest down the road and heals 3% of his health for each hedge. Below one third, also: the Hayward wears all hedges for 8s. Each turret that hits him loses 2% of its health for each hedge, at most every 0.5s.",
   "signs": ["Hedges block shots", "Steps through hedges", "Wears Thorns"],
   "boss": true,
   "lore": [
@@ -469,7 +469,7 @@
   "realm": 3,
   "name": "Picksman",
   "tag": "The night shift, still digging",
-  "trait": "No tricks. Just many.",
+  "trait": "This enemy has no special power.",
   "boss": false,
   "lore": [
    "They went in at dusk and dusk never ended.",
@@ -484,7 +484,7 @@
   "realm": 3,
   "name": "Pit Hound",
   "tag": "Ratters loosed from the shafts",
-  "trait": "Swift: runs past turrets to your gate.",
+  "trait": "Swift: this enemy moves 70% faster and runs past turrets to your gate.",
   "boss": false,
   "lore": [
    "Bred small, for the low galleries.",
@@ -499,7 +499,7 @@
   "realm": 3,
   "name": "Propman",
   "tag": "He carries the roof with him",
-  "trait": "Armoured: stops Pierce shots.",
+  "trait": "Armoured: Pierce shots stop at this enemy, unless this enemy has Burn.",
   "boss": false,
   "lore": [
    "Four inches of oak and an iron band.",
@@ -514,7 +514,7 @@
   "realm": 3,
   "name": "Shotfirer",
   "tag": "Short fuses, long memory",
-  "trait": "Ranged: stops to shoot turrets in range.",
+  "trait": "Ranged: this enemy stops to shoot turrets in range.",
   "boss": false,
   "lore": [
    "He used to shout a warning.",
@@ -529,7 +529,7 @@
   "realm": 3,
   "name": "Roped Miner",
   "tag": "Three to a rope",
-  "trait": "Roped: three on one rope split the damage they take, and a status on one goes to all three.",
+  "trait": "Roped: three enemies on one rope split the damage they take. A status on one of the three goes to all three.",
   "boss": false,
   "lore": [
    "You rope up so nobody goes missing.",
@@ -544,7 +544,7 @@
   "realm": 3,
   "name": "The Cage",
   "tag": "the pit lift that still runs",
-  "trait": "Huge health. Every 10s, stops and lets 2 miners off. A hero in range is locked in for 8s, and hits The Cage from inside.",
+  "trait": "Every 10s, The Cage stops and lets out 2 miners with 40% of the health of an ordinary enemy. If your hero is in range, The Cage locks your hero in for 8s. From inside, your hero deals double damage to The Cage.",
   "signs": ["Locks up your hero", "Brings miners"],
   "boss": true,
   "lore": [
@@ -560,7 +560,7 @@
   "realm": 3,
   "name": "The Drift",
   "tag": "the snow that walks",
-  "trait": "Huge health, very slow. Every 10s, leans to one side of the road and buries all turrets there for 6s. Stun or freeze The Drift in that moment, and the snow falls on The Drift instead.",
+  "trait": "The Drift walks 50% slower than other bosses. Every 10s, The Drift leans to one side of the road for 3s, then all turrets on that side are stunned for 6s. Stun or freeze The Drift while The Drift leans, and The Drift loses 12% of its health instead.",
   "signs": ["Avalanches", "Very slow"],
   "boss": true,
   "lore": [
@@ -576,7 +576,7 @@
   "realm": 3,
   "name": "Auger",
   "tag": "the driller",
-  "trait": "Armoured. Every 10s, drills a shaft further down the road where enemies climb out. Stun, freeze or hit him hard to jam the drill. Ice on the road jams the drill too.",
+  "trait": "Armoured. Every 10s, Auger drills a shaft further down the road, up to 2 shafts. Half of all new enemies climb out there. Ice on the road stops the drill. To stop the drill and stun Auger for 5s, stun or freeze Auger while drilling, or take 12% of Auger's health.",
   "signs": ["Drills shafts", "Armoured", "Hit him to jam him"],
   "boss": true,
   "lore": [
@@ -592,7 +592,7 @@
   "realm": 3,
   "name": "The Day Shift",
   "tag": "three who never clocked off",
-  "trait": "Three at once, Roped. Whoever falls is pulled back up after 10s, unless all three are down.",
+  "trait": "Three miners at once, Roped. A miner that you beat is pulled back up after 10s with 40% of his health, unless all three are down.",
   "signs": ["Three at once", "Kill all together"],
   "boss": true,
   "lore": [
@@ -608,7 +608,7 @@
   "realm": 3,
   "name": "The Pitreeve",
   "tag": "overseer of the fells",
-  "trait": "Three acts that add up. One ring of his bell calls 3 miners up out of the road. Below two thirds of his health two rings also send a turret down the shaft for good. Below one third his whistle also stops all turrets for 3s.",
+  "trait": "One power every 10s. From the start: one ring of his bell brings 3 miners up out of the road. Below two thirds of his health, also: two rings remove the marked turret for this siege, unless you play a card on that turret within 4s. Below one third, also: his whistle stuns all your turrets for 3s.",
   "signs": ["Calls miners", "Takes a turret down", "Ends the shift"],
   "boss": true,
   "lore": [

@@ -3,17 +3,20 @@ class_name Vaelbrine
 
 ## Their powers (Bosses).
 const DOES := {
-	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Breathes a bank of fog. Turrets see enemies in the fog only within half their range." } },
+	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Skerrow breathes a bank of fog for 8s. Turrets see enemies in the fog only within half "
+		+ "the turret's range." } },
 	"Barnacus": { "swallow": { "wind": 2.5, "word": "Swallow",
-		"say": "Swallows the closest turret. That turret shoots from inside and comes out when Barnacus is beaten." } },
+		"say": "Barnacus swallows the closest turret. That turret shoots Barnacus from inside and returns when Barnacus is beaten." } },
 	"Hullgrim": { "hook": { "wind": 2.0, "word": "Anchor",
-		"say": "Chains a turret, hauls himself there and smashes that turret. Any card you play on that turret snaps the chain." } },
-	"Skerrow's Brood": { "steal": { "wind": 2.0, "word": "Theft", "say": "Snatches a card from your hand. Beat the thief to get the card back." } },
+		"say": "Hullgrim chains a turret and destroys that turret 5s later. Any card you play on that turret snaps the chain." } },
+	"Skerrow's Brood": { "steal": { "wind": 2.0, "word": "Theft", "say": "This thief steals a card from your hand. Beat the thief to get the card "
+		+ "back at a cost of 0." } },
 	"Drownmother": {
-		"tide": { "wind": 2.5, "word": "Tide", "say": "The sea floods the turrets along the shore. They stop shooting for 6s." },
-		"call": { "wind": 2.5, "word": "The call", "act": "The drowned answer", "say": "The last 6 enemies you beat stand up again where they fell." },
+		"tide": { "wind": 2.5, "word": "Tide", "say": "The sea floods the shore. Turrets there are stunned for 6s." },
+		"call": { "wind": 2.5, "word": "The call", "act": "The drowned answer", "say": "The last 6 enemies you beat stand up again where they fell, "
+			+ "with 40% of their health." },
 		"drown": { "wind": 3.0, "heavy": 0.15, "act": "She drags you down", "word": "Undertow",
-			"say": "Drags your strongest turret under. Stun, freeze or hit her hard to stop her." } } }
+			"say": "Drownmother destroys your strongest turret in 3s. To stop her, stun or freeze her, or take 15% of her health before that." } } }
 
 const FOG_S := 8.0
 const FOG_R := 15.0

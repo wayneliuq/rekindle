@@ -7,15 +7,18 @@ class_name TurretStatus
 ## By id: "icon", "word" of at most 11 letters, what it means, and the colour the turret blinks in. "stops": the turret can't shoot.
 const ALL := {
 	"chained": { "icon": "chain", "word": "Chained", "stops": true, "color": Color(0.50, 0.52, 0.60),
-		"say": "Can't shoot, and Hullgrim is coming to smash this turret. Play any card on this turret to snap the chain." },
-	"flooded": { "icon": "flood", "word": "Flooded", "stops": true, "color": Color(0.30, 0.58, 0.95), "say": "Can't shoot until the sea goes back." },
-	"asleep": { "icon": "asleep", "word": "Resting", "stops": true, "color": Color(0.50, 0.50, 0.70), "say": "Can't shoot for a moment." },
-	"hot": { "icon": "burn", "word": "Overheated", "stops": true, "color": Color(1.0, 0.50, 0.32), "say": "Can't shoot until this turret has cooled down." },
-	"blind": { "icon": "blind", "word": "Blinded", "stops": true, "color": Color(0.58, 0.68, 0.74), "say": "Can't see the enemies in the fog." },
-	"snowed": { "icon": "chill", "word": "Buried", "stops": true, "color": Color(0.62, 0.84, 1.0), "say": "Can't shoot until the snow has slid off." },
-	"sanded": { "icon": "sand", "word": "Jammed", "stops": true, "color": Color(0.90, 0.72, 0.42), "say": "Can't shoot with sand in the works." },
+		"say": "This turret can't shoot, and Hullgrim is coming to destroy this turret. Play any card on this turret to snap the chain." },
+	"flooded": { "icon": "flood", "word": "Flooded", "stops": true, "color": Color(0.30, 0.58, 0.95), "say": "This turret can't shoot until "
+		+ "the sea goes back." },
+	"asleep": { "icon": "asleep", "word": "Stunned", "stops": true, "color": Color(0.50, 0.50, 0.70), "say": "This turret is stunned." },
+	"hot": { "icon": "burn", "word": "Overheated", "stops": true, "color": Color(1.0, 0.50, 0.32), "say": "This turret can't shoot until this turret "
+		+ "has cooled down." },
+	"blind": { "icon": "blind", "word": "Blinded", "stops": true, "color": Color(0.58, 0.68, 0.74), "say": "This turret can't see the enemies in the fog." },
+	"snowed": { "icon": "chill", "word": "Buried", "stops": true, "color": Color(0.62, 0.84, 1.0), "say": "This turret can't shoot until the "
+		+ "snow has slid off." },
+	"sanded": { "icon": "sand", "word": "Jammed", "stops": true, "color": Color(0.90, 0.72, 0.42), "say": "This turret can't shoot until the sand is gone." },
 	"ruled": { "icon": "asleep", "word": "Silenced", "stops": true, "color": Color(0.55, 0.45, 0.62),
-		"say": "Can't shoot: a stronger turret in range has taken its damage." },
+		"say": "This turret can't shoot, because a stronger turret in range has taken its damage." },
 	"aimed": { "icon": "aimed", "word": "In danger", "color": Color(1.0, 0.42, 0.36), "say": "A boss is about to strike this turret." } }
 
 ## Fields on a turret with the time a status ends, and which one that is.

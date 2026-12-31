@@ -19,8 +19,8 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 8. **True at every level and rank.** A number that grows is read from the rules, never typed: `{40}` for damage, `<banner%>` and `<banner% was>` in an evolution. ✔ `shown.gd: go` ✔ `words.gd: ranks` ✔ `promises.gd: told`
 9. **The result, not the sum.** "Hits inflict 2 Burn", not "Burn from this turret deals double damage". A fused card says what it does now, not what its two cards were.
 10. **A known word beats its description.** "Two random turrets swap places and are stunned for 5s", not "these two turrets can't shoot for 5s".
-11. **One plain sentence beats a list of numbers.** Rule 1 gives way where several numbers together make a text hard to read: "Enemies alternate between groups of a few giants with increased health and damage, and swarms of enemies with reduced health and damage", without the five numbers behind it. A single number is always given.
-12. **Clear beats short.** Longer is fine when it takes away a doubt.
+11. **Short and natural beats complete.** "Every 60s, two random turrets swap places and are stunned for 5s", not three sentences. Rule 1 gives way where a number needs a sentence of its own: "Enemies alternate between groups of a few giants with increased health and damage, and swarms of enemies with reduced health and damage". A single number is always given.
+12. **Longer only to take away a doubt.** Then clear beats short.
 
 ## Numbers and signs
 

@@ -1,64 +1,64 @@
 [
  {
   "name": "Slow Burn",
-  "boon": "Keep earning 4 hours longer while away.",
-  "cost": "−10% XP while you play."
+  "boon": "While the game is closed, you keep earning for up to 4h longer: 16h instead of 12h, plus what your research adds.",
+  "cost": "You get 10% less XP in sieges."
  },
  {
   "name": "Hard Bargainer",
-  "boon": "Today's offer has 1 more card and every card costs 20% less.",
-  "cost": "A Rare is guaranteed within 13 packs instead of 10."
+  "boon": "Today's offer has 6 cards instead of 5, and every card there costs 20% less.",
+  "cost": "You are sure to get a Rare within 13 packs instead of 10."
  },
  {
   "name": "Iron Will",
-  "boon": "You have 10 more lives.",
-  "cost": "A knocked-out hero sits out 20s longer."
+  "boon": "You have 10 more lives in each siege.",
+  "cost": "After being knocked out, your hero comes back 20s later than usual."
  },
  {
   "name": "Old Stories",
-  "boon": "Hero deeds count ×2.",
-  "cost": "Hero starts each siege at 60% health.",
+  "boon": "Everything that counts for a hero deed counts twice.",
+  "cost": "Your hero starts each siege with 60% of full health.",
   "later": true
  },
  {
   "name": "Pleomane's Notes",
   "boon": "Research takes 30% less time.",
-  "cost": "Rushing costs twice as much."
+  "cost": "Finishing research at once costs twice as many Sparks."
  },
  {
   "name": "Wild Spark",
   "boon": "Each siege, one random card in your deck is 2× stronger.",
-  "cost": "Another random card is half as strong."
+  "cost": "Each siege, another random card in your deck is half as strong."
  },
  {
   "name": "Stormborn",
-  "boon": "Bosses and mini-bosses drop double Sparks.",
-  "cost": "Bosses and mini-bosses have +20% health."
+  "boon": "Bosses and mini-bosses give twice as many Sparks.",
+  "cost": "Bosses and mini-bosses have 20% more health."
  },
  {
   "name": "Last Stand",
-  "boon": "With 5 lives or fewer, turrets fire 50% faster.",
-  "cost": "You have 2 fewer lives."
+  "boon": "While you have less than a quarter of your maximum lives, your turrets attack 50% faster.",
+  "cost": "You have 2 fewer lives in each siege."
  },
  {
   "name": "Shard Hoarder",
-  "boon": "+50% Shards from extra copies that melt.",
+  "boon": "Extra copies of cards give 50% more Shards.",
   "cost": "Packs cost 15% more."
  },
  {
   "name": "Spark-Hungry",
-  "boon": "+25% Sparks.",
-  "cost": "Resetting your skill points costs double."
+  "boon": "You get 25% more Sparks in sieges.",
+  "cost": "Resetting your skill points costs twice as much."
  },
  {
   "name": "Second Sight",
-  "boon": "See the next 3 cards in your deck.",
+  "boon": "You see the next 3 cards in your deck.",
   "cost": "When your discard pile is shuffled back into your deck, you lose 2 ◆."
  },
  {
   "name": "Split Spark",
-  "boon": "Two heroes in each siege.",
-  "cost": "Each has 60% health and 60% damage.",
+  "boon": "You have two heroes in each siege.",
+  "cost": "Each hero has 40% less health and deals 40% less damage.",
   "later": true
  },
  {
@@ -67,7 +67,7 @@
  },
  {
   "name": "Long Memory",
-  "boon": "Enemies have half health for the first 2 minutes.",
-  "cost": "After that, enemies have +10% health."
+  "boon": "Enemies have 50% less health during the first 2m of each siege.",
+  "cost": "After the first 2m, enemies have 10% more health."
  }
 ]

@@ -5,16 +5,18 @@ class_name Pit
 ## Their powers (Bosses).
 const DOES := {
 	"The Cage": { "lift": { "wind": 2.0, "still": true, "word": "Going down",
-		"say": "Stops and lets 2 miners off. A hero in range is locked in for 8s, and hits The Cage from inside." } },
+		"say": "The Cage stops and lets out 2 miners. A hero in range is locked in for 8s, and deals double damage to The Cage from inside." } },
 	"The Drift": { "slide": { "wind": 3.0, "word": "Avalanche",
-		"say": "Leans to one side of the road, then buries all turrets on that side for 6s. Stun or freeze The Drift to stop that." } },
+		"say": "The Drift leans to one side of the road, then all turrets on that side are stunned for 6s. "
+			+ "Stun or freeze The Drift to stop the avalanche." } },
 	"Auger": { "drill": { "wind": 4.0, "heavy": 0.12, "still": true, "word": "New shaft",
-		"say": "Drills a shaft further down the road, and enemies climb out there. Stun, freeze or hit Auger hard to jam the drill." } },
+		"say": "Auger drills a shaft further down the road, where enemies climb out. To stop the drill, stun or freeze Auger, or take 12% of "
+			+ "Auger's health in 4s." } },
 	"The Pitreeve": {
 		"one": { "wind": 2.0, "word": "One ring", "say": "One ring: 3 miners climb out of the road." },
 		"two": { "wind": 4.0, "word": "Two rings", "act": "Ring twice for down",
-			"say": "Two rings: the marked turret goes down the shaft for good. Play a card on that turret first to stop that." },
-		"shift": { "wind": 2.5, "word": "Shift's over", "act": "The shift is over", "say": "The whistle blows, and all your turrets stop for 3s." } } }
+			"say": "Two rings: the marked turret is removed for this siege, unless you play a card on that turret within 4s." },
+		"shift": { "wind": 2.5, "word": "Shift's over", "act": "The shift is over", "say": "The whistle blows, and all your turrets are stunned for 3s." } } }
 
 const RIDES := 20.0  ## stops of The Cage until nobody is left to let off
 const LOCKS := 16.0  ## how close the hero must be to be locked in

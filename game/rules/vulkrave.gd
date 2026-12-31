@@ -4,19 +4,22 @@ class_name Vulkrave
 ## Their powers (Bosses).
 const DOES := {
 	"Sirocco": { "dash": { "wind": 2.0, "word": "Sand dash",
-		"say": "Dashes down the road and jams turrets with sand for 4s. Stun, ice, your hero or a Trap on the way trips Sirocco." } },
+		"say": "Sirocco dashes down the road. Turrets beside that part of the road are stunned for 4s. Stun, ice, your hero or a Trap on the way "
+			+ "stops the dash." } },
 	"Shardmaw": { "shed": { "wind": 2.0, "word": "Falls apart",
-		"say": "Half the health Shardmaw lost since the last time breaks off in 3 chunks. Each chunk that crawls back mends Shardmaw." } },
+		"say": "Half the health Shardmaw lost since the last time breaks off as 3 chunks. Each chunk that reaches Shardmaw heals a third of that health." } },
 	"Vitrex": { "mirror": { "wind": 1.5, "word": "Mirror",
-		"say": "Raises a mirror for 4s that turns shots back on your turrets. Spells crack the mirror, and the third crack breaks the glass for good." } },
-	"Sirocco's Pack": { "pounce": { "wind": 1.5, "word": "Pounce", "say": "Leaps at your hero, wherever that is. Without a hero, at the closest turret." } },
+		"say": "Vitrex raises a mirror for 4s. Shots at the mirror hurt the turret that fired instead of Vitrex. A spell breaks the mirror. After 3 "
+			+ "broken mirrors, Vitrex raises no more." } },
+	"Sirocco's Pack": { "pounce": { "wind": 1.5, "word": "Pounce", "say": "This hunter leaps at your hero, who loses 15% health. Without a hero, the "
+		+ "closest turret loses 30% health." } },
 	"Solmara": {
 		"heat": { "wind": 2.5, "word": "Heat Wave",
-			"say": "Your strongest turret flies back to your hand, red hot. Play that card within 10s, or the card is lost." },
+			"say": "Your strongest turret returns to your hand. Play that card within 10s, or the card goes to your discard pile." },
 		"noon": { "wind": 2.0, "word": "High noon", "act": "High noon",
-			"say": "A beam of sun sweeps from left to right. Turrets in the beam overheat for 4s, except beside a Monument or a wall." },
+			"say": "A sunbeam sweeps from left to right. Turrets in the beam are stunned for 4s, except beside a Monument or a wall." },
 		"mask": { "wind": 3.0, "heavy": 0.15, "word": "Two suns", "act": "Her mask breaks",
-			"say": "Two turrets fly back to your hand at once. Now every hit on her counts double." } } }
+			"say": "Your two strongest turrets return to your hand. From now on, Solmara takes double damage." } } }
 
 const RUSH := 34.0  ## how far Sirocco dashes
 const RUSH_V := 42.0  ## road a second

@@ -82,7 +82,7 @@ static func goes_down(s: Dictionary, e: Dictionary) -> bool:
 		e.hp = 1.0
 		for k in e.st: e.st[k] = []  # the lists stay: the rest of the rules read them
 		e.iceUntil = -1.0
-		s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One is down. The others pull him back up in 10s." })
+		s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One miner is down. The others pull this miner back up in 10s." })
 		return true
 	for x in crew:
 		if is_same(x, e): continue
@@ -101,7 +101,7 @@ static func _pulled_up(s: Dictionary, e: Dictionary) -> void:
 	e.y = minf(Num.N.lane, other.y + 2.0)
 	e.path = other.get("path")
 	Ledger.note(s.led, "f:pulled")
-	s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One of them is back on his feet." })
+	s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One miner is back up with 40% of his health." })
 
 
 ## A boss of the realm is dead: was it done the clever way?
