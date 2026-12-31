@@ -47,4 +47,4 @@ static func _blind(s: Dictionary, t: Dictionary, i: int) -> bool:
 	var me := Lane.pad_at(s, i)
 	var reach := Reach.reach_t(s, t)
 	var near: Array = Lane.live(s).filter(func(e): return RealmMap.gap(Lane.ep(s, e), me, Num.N.laneWidth) <= reach)
-	return not near.is_empty() and near.all(func(e): return Vaelbrine.hides(s, e, me))
+	return not near.is_empty() and near.all(func(e): return Vaelbrine.hides(s, e, me, reach))

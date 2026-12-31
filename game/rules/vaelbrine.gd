@@ -3,7 +3,7 @@ class_name Vaelbrine
 
 ## Their powers (Bosses).
 const DOES := {
-	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Breathes a bank of fog. Turrets see enemies in the fog only from right beside them." } },
+	"Skerrow": { "fog": { "wind": 2.0, "word": "Fog", "say": "Breathes a bank of fog. Turrets see enemies in the fog only within half their range." } },
 	"Barnacus": { "swallow": { "wind": 2.5, "word": "Swallow",
 		"say": "Swallows the closest turret. That turret shoots from inside and comes out when Barnacus is beaten." } },
 	"Hullgrim": { "hook": { "wind": 2.0, "word": "Anchor",
@@ -17,7 +17,7 @@ const DOES := {
 
 const FOG_S := 8.0
 const FOG_R := 15.0
-const BESIDE := 13.0  ## a turret sees an enemy in the fog from this close
+const SEES := 0.5  ## the part of its range in which a turret sees an enemy in the fog
 const GULP := 28.0  ## how far Barnacus reaches for a turret
 const CHAIN := 28.0  ## how much of the road Hullgrim's anchor flies
 const HAUL := 5.0  ## seconds until he is there
@@ -94,11 +94,11 @@ static func lives(s: Dictionary, e: Dictionary) -> void:
 
 
 # ---------------- Skerrow ----------------
-## Can't a turret at `me` see this enemy for fog?
-static func hides(s: Dictionary, e: Dictionary, me: Dictionary) -> bool:
+## Can't a turret at `me` with this range see this enemy for fog?
+static func hides(s: Dictionary, e: Dictionary, me: Dictionary, reach: float) -> bool:
 	if not s.fogs: return false
 	var at := Lane.ep(s, e)
-	return RealmMap.gap(at, me, Num.N.laneWidth) > BESIDE and s.fogs.any(func(x): return RealmMap.gap(at, x, Num.N.laneWidth) <= FOG_R)
+	return RealmMap.gap(at, me, Num.N.laneWidth) > reach * SEES and s.fogs.any(func(x): return RealmMap.gap(at, x, Num.N.laneWidth) <= FOG_R)
 
 
 # ---------------- Barnacus ----------------

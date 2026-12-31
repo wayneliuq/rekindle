@@ -22,7 +22,7 @@
    {
     "rank": 2,
     "name": "Moorings",
-    "text": "The closest turret in range of Tallis fires 25% faster."
+    "text": "The closest turret to Tallis fires 25% faster."
    },
    {
     "rank": 3,
@@ -114,12 +114,12 @@
    {
     "rank": 2,
     "name": "Windbreak",
-    "text": "Turrets in range of Nye take 30% less damage."
+    "text": "The 2 closest turrets to Nye take 30% less damage."
    },
    {
     "rank": 3,
     "name": "Good Soil",
-    "text": "Every 60s Nye stays, turrets and Traps in range gain Grows and 1 extra Growth."
+    "text": "Every 60s Nye stays, the 3 closest turrets and Traps gain Grows and 1 extra Growth."
    },
    {
     "rank": 4,
@@ -156,7 +156,7 @@
    {
     "rank": 1,
     "name": "Short Fuse",
-    "text": "Burst Traps in range of Garrow burst 30% more often."
+    "text": "The closest Burst Trap to Garrow bursts 30% more often."
    },
    {
     "rank": 2,
@@ -354,7 +354,7 @@
    {
     "rank": 3,
     "name": "Good Foundations",
-    "text": "Traps and Monuments in range of Marl are 25% stronger."
+    "text": "The closest Trap or Monument to Marl is 25% stronger."
    },
    {
     "rank": 4,
@@ -396,7 +396,7 @@
    {
     "rank": 2,
     "name": "Marked Cards",
-    "text": "A thrown card also hits 2 enemies close by for half."
+    "text": "A thrown card also hits the 2 closest enemies for half."
    },
    {
     "rank": 3,

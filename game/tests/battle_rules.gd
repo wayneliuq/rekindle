@@ -248,11 +248,13 @@ func heroes() -> void:
 	ok("Riptide Hook throws them back", far > foes[0].wasY + 1.0)
 	s = led("tallow", 0.0, 2)
 	var pad := put(s, "Archer Loft")
+	s.hero.on = false
 	var plain: float = Turrets.tower_calc(s, pad).rate
+	s.hero.on = true
 	Heroes.send(s, 0.0, RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at)
 	ok("sent to a turret, a hero stands beside it", absf(s.hero.order.at - RealmMap.pad_stops(RealmMap.map_of(0.0))[s.padIds[pad]][0].at) >= Heroes.STEP - 0.01)
 	steps(s, 200)
-	ok("Moorings: the turret beside Tallis fires faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * HeroFights.MOORED))
+	ok("Moorings: the turret closest to Tallis fires faster", is_equal_approx(Turrets.tower_calc(s, pad).rate, plain * HeroFights.MOORED))
 	s = led("tallow")
 	foes = crowd(s, [{ "y": 1.0 }, { "y": 30.0 }])
 	s.fort.hp = 0.0
@@ -309,6 +311,30 @@ func heroes() -> void:
 		var again: Dictionary = SiegeSave.read(SiegeSave.write(s))
 		ok("%s: place, order and rank are in the save" % id,
 			is_equal_approx(Heroes.at(again), Heroes.at(s)) and again.hero.order.at == 30.0 and Heroes.rank(again) == 5)
+
+
+## Who helps what is closest helps that many and no more, however far away.
+func closest_ones() -> void:
+	var s := led("nye", 0.0, 2)
+	for n in 4: put(s, "Archer Loft")
+	ok("Windbreak: Nye shelters the 2 closest turrets", range(s.slots.size()).filter(func(i): return HeroFights.shelter(s, i) < 1.0).size() == 2)
+	s = led("tallow", 0.0, 2)
+	put(s, "Archer Loft")
+	s.hero.at = 90.0
+	ok("Moorings: also a turret far away, when no other is closer", HeroFights.moored(s) >= 0)
+	s = led("garrow", 0.0, 1)
+	for n in 3: put(s, "Spike Pit")
+	ok("Short Fuse: the closest Burst Trap", range(s.back.size()).filter(func(i): return HeroFights.short_fuse(s, float(i)) > 1.0).size() == 1)
+	s = led("marl", 0.0, 3)
+	for n in 3: put(s, "Spike Pit")
+	ok("Good Foundations: the closest Trap or Monument", s.back.filter(func(f): return f != null and Landless.founded(s, f) > 1.0).size() == 1)
+	s = led("garrow", 0.0, 1)
+	s.eff.heroPack = 1.4
+	var e := crowd(s, [{ "y": 1.0 }, { "y": 1.0 }])
+	for x in e: x.y = s.hero.at + 1.0
+	ok("Fangs of the Pack: 2 enemies in range", Trophies.in_pack(s) == 1.4)
+	e[1].y = 100.0
+	ok("  and not one", Trophies.in_pack(s) == 1.0)
 
 
 ## Garrow, Vesper, Pell and Nye: what they do, and each of their powers.
@@ -449,6 +475,7 @@ func later_heroes() -> void:
 	Board.activate(s, s.back[pad], pad, "armed")
 	s.hero.merge(Lane.pad_at(s, pad), true)
 
+	closest_ones()
 	s = led("dace")
 	put(s, "Archer Loft")
 	foes = crowd(s, [{ "y": 40.0 }, { "y": 41.0 }, { "y": 95.0, "hp": 2e9, "max": 2e9 }])

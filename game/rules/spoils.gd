@@ -428,7 +428,7 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"sandpaws": e.freshRate = 8.0
 		"shardtooth": e.burstGlass = 0.1
 		"mirrorplate": e.spellTwice = 4.0
-		"packfang": e.heroPack = 1.5
+		"packfang": e.heroPack = 1.4
 		"sunmask": e.bestDmg = 1.5
 		"oxyoke": e.besideDmg = 1.15
 		"crowcoat": e.crowBack = 4.0

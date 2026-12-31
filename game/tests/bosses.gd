@@ -89,8 +89,8 @@ func fog() -> void:
 	var e := foe_(s)
 	if not ok("it breathes fog", s.fogs.size() == 1): return
 	var at := Lane.ep(s, e)
-	ok("a turret far off can't see it", Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - Vaelbrine.BESIDE - 1.0 }))
-	ok("one beside it can", not Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - Vaelbrine.BESIDE + 1.0 }))
+	ok("a turret that has it further away can't see it", Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - 16.0 }, 30.0))
+	ok("one that has it in half its range can", not Vaelbrine.hides(s, e, { "x": at.x, "y": at.y - 14.0 }, 30.0))
 	pass_(s, Vaelbrine.FOG_S)
 	ok("the fog lifts", s.fogs.is_empty())
 

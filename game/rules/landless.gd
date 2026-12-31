@@ -82,7 +82,7 @@ static func _boss_comes(s: Dictionary, boss: Dictionary, foes: Array, g: Diction
 			s.fx.append({ "e": "say", "title": "Midnight", "text": "The clockwork runs at full strength for 12s" })
 		"dace":
 			if boss.y > 80.0: return false
-			for c in s.discard.slice(0, 20): _throw(s, foes, c.name, boss, g)
+			for c in s.discard.slice(0, 20): _throw(s, c.name, boss, g)
 			s.fx.append({ "e": "say", "title": "Clean Getaway", "text": "Dace throws your whole discard pile" })
 		"linnet":
 			if not Lane.near(s, boss, FLASK_FAR): return false
@@ -218,11 +218,10 @@ static func mortar(s: Dictionary, i: int) -> float:
 	return 0.75 if Heroes.has(s, "marl", 1) and s.hero.get("works") and s.hero.get("job", -1) == i else 1.0
 
 
-## Good Foundations: how much stronger a Trap or Monument near Marl is.
+## Good Foundations: how much stronger the Trap or Monument closest to Marl is.
 static func founded(s: Dictionary, f: Dictionary) -> float:
-	if s.heroId != "marl" or not Heroes.has(s, "marl", 3) or not Heroes.here(s): return 1.0
-	var i: int = s.back.find(f)
-	return 1.25 if i >= 0 and RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth) <= NEAR else 1.0
+	if s.heroId != "marl" or not Heroes.has(s, "marl", 3): return 1.0
+	return 1.25 if HeroFights.closest(s, func(i): return s.back[i] != null).any(func(i): return is_same(s.back[i], f)) else 1.0
 
 
 ## A turret falls. True if Marl holds it up: Not Today, once a castle.
@@ -262,17 +261,15 @@ static func discarded(s: Dictionary, c: Dictionary) -> void:
 	if foes.is_empty(): return
 	var was := Hurt.source(s, "hero")
 	var from: int = s.fx.size()
-	_throw(s, foes, c.name, Heroes.toughest(foes), Heroes.gear(s))
+	_throw(s, c.name, Heroes.toughest(foes), Heroes.gear(s))
 	Hurt.lands(s, from)
 	s.cast = was
 
 
-static func _throw(s: Dictionary, foes: Array, name: String, foe: Dictionary, g: Dictionary) -> void:
+static func _throw(s: Dictionary, name: String, foe: Dictionary, g: Dictionary) -> void:
 	var cost: float = 6.0 if Cards.CARD[name].cost is String else Cards.CARD[name].cost
 	var hit := [foe]
-	if Heroes.has(s, "dace", 2):  # Marked Cards
-		var at := Lane.ep(s, foe)
-		hit += foes.filter(func(e): return e.id != foe.id and not e.dead and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= 14.0).slice(0, 2)
+	if Heroes.has(s, "dace", 2): hit += Lane.by_distance(s, foe).slice(0, 2)  # Marked Cards
 	s.fx.append(J.mix([_shot(s, foe, cost >= 4.0), { "card": name }]))
 	for e in hit:
 		if e.dead: continue
