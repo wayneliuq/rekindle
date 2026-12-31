@@ -180,6 +180,7 @@ func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
 	var bare: bool = Board.stands(play.s, pad) == null
 	var ok: bool = CardPlay.play(play.s, i, pad)
 	if ok:
+		play.moves.put_down(c.uid, play.field.pad_px(int(pad)) - Vector2(0, 60))
 		play.field.pads.landed(int(pad), bare)
 		Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
 		if Evo.ready(J.nn(play.s.slots[pad], play.s.back[pad])): play._evolving = int(pad)

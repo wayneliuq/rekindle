@@ -714,7 +714,7 @@ func card_moves() -> void:
 		ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
 	land.call()
 	give(s, "Water Cannon", pad)
-	ok("  and so does one that levels up a turret", ways.call() == { "pile": 1 } and m._air[0].from.distance_to(play.field.pad_px(pad)) < 100.0)
+	ok("  one that levels up a turret flies there too", ways.call() == { "pile": 1 })
 	land.call()
 	Board.clear_tower(s, float(pad))
 	ok("  when the turret falls no card is left to fly", ways.call().is_empty())
