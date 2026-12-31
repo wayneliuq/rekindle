@@ -88,6 +88,7 @@ func go() -> void:
 
 	await answers()
 	await landings()
+	await counts()
 
 
 ## The wall, the boss and every button answer, and nobody waits for any of that.
@@ -138,6 +139,29 @@ func answers() -> void:
 	Siege.fall(s)
 	await wait(4)
 	ok("the gate burns as the castle falls", play.field.wall._fell > 0.0 and play.field.drops._shown > 40)
+
+
+## What the dock counts down: a card that waits, and the next mana.
+func counts() -> void:
+	var s := await hold(["Kindling", "Kindling", "Water Cannon"], 3.0)
+	CardPlay.play(s, 0)
+	play.refresh()
+	var face: CardFace = play.hand.face(s.hand[0].uid)
+	ok("a second Kindling is faded and counts down", face.faded() and face.data.rest > 0.0)
+	ok("another card isn't", not play.hand.face(s.hand[1].uid).faded())
+	Flow.round_(s)
+	play.refresh()
+	ok("until it can be played again", not face.faded())
+	s.omen = "payday"
+	for most in [6.0, 10.0, 12.0, 20.0]:
+		for have in [0.0, most - 1.0, most]:
+			s.manaMax = most
+			s.mana = have
+			s.om.saved = 12.0
+			play.refresh()
+			await wait(3)
+			var room: Rect2 = play.hud.zone("mana")
+			ok("%s/%s mana and the next stand beside the deck" % [J.s(have), J.s(most)], room.end.x > 200.0 and room.end.x <= play.hud.zone("deck").position.x)
 
 
 ## Every epic card has a moment and a landing of its own. The battle goes slowly for as long as the moment lasts, and the blow

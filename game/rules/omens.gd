@@ -123,6 +123,16 @@ static func crystal(s: Dictionary) -> float:
 	return 0.0
 
 
+## The seconds until the next payday.
+static func pays_in(s: Dictionary) -> float:
+	return maxf(0.0, (PAY_EVERY - fmod(s.sp.calls, PAY_EVERY)) * Num.N.roundS - (s.t - s.roundAt))
+
+
+## What the next payday gives: all that has been saved by then, and 1 more.
+static func pays(s: Dictionary) -> float:
+	return s.om.get("saved", 0.0) + TIP + (floorf(s.crystal + pays_in(s) * Flow.crystals(s) + 0.001) if s.begun else 0.0)
+
+
 static func payday(s: Dictionary) -> void:
 	if not on(s, "payday") or fmod(s.sp.calls, PAY_EVERY) != 0.0: return
 	var n: float = s.om.get("saved", 0.0) + TIP
@@ -459,7 +469,7 @@ static func count(s: Dictionary) -> String:
 static func next(s: Dictionary) -> String:
 	match s.omen:
 		"payday":
-			return "+%s mana in %s" % [J.s(s.om.get("saved", 0.0) + TIP), _secs(s, PAY_EVERY)]
+			return "+%s mana in %s" % [J.s(pays(s)), _secs(s, PAY_EVERY)]
 		"chairs":
 			var two := chairs(s)
 			if two.is_empty(): return "With fewer than two turrets, no turrets swap"
