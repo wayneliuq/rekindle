@@ -289,7 +289,7 @@ static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, po
 	if fx.get("match") != null and at != null:
 		var lit: Dictionary = fx["match"]
 		s.matches.append({ "x": at.x, "y": at.y, "r": r, "w": Flow.now(s), "dmg": lit.dmg, "per": lit.per, "at": lit.at, "pow": sp, "name": c.name })
-	if fx.get("sowPatch") and at != null: _patches(s, at, r, fx.sowPatch)
+	if fx.get("sowPatch") and at != null: Lane.patches(s, at, r, fx.sowPatch)
 	if fx.get("block") and at != null: _block(s, c, at, fx.block * pow_)
 	if fx.get("line") != null and at != null: s.fires.append({ "y": at.y, "until": Flow.now(s) + LINE, "on": Fx.pow_on(fx.line, pow_), "uid": c.uid,
 		"name": c.name })
@@ -306,18 +306,6 @@ static func _stays(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, po
 		s.rains.append({ "name": c.name, "roams": rain.get("roams", false), "pow": sp, "until": s.t + rain.s * oath * (c.get("x",
 			paid) if rain.get("perMana") else 1.0),
 			"dps": rain.dps, "front": rain.get("front"), "soak": rain.get("soak"), "at": on, "r": wide })
-
-
-## Thorn patches over every stretch of road in a circle.
-static func _patches(s: Dictionary, at: Dictionary, r: float, waves: float) -> void:
-	for path in RealmMap.map_of(s.realm).paths:
-		var last = null
-		for y in range(2, int(Num.N.lane), 2):
-			var p: Dictionary = RealmMap.point_at(path, y, 0.0, Num.N.laneWidth)
-			if RealmMap.gap(p, at, Num.N.laneWidth) > r or last != null and RealmMap.gap(p, last, Num.N.laneWidth) < Num.N.patchR * 1.4: continue
-			Lane.add_patch(s, p, waves)
-			last = p
-	Ledger.note(s.led, "patch")
 
 
 ## Falling Masonry: the block lies across each road that passes where it fell.
@@ -610,6 +598,7 @@ static func rise(s: Dictionary) -> bool:
 
 
 static func noteplay(s: Dictionary, name: String, k: String, paid: float) -> void:
+	DealActs.played(s, name, k == "spell")
 	var led: Dictionary = s.led
 	Ledger.note(led, "p")
 	Ledger.note(led, "p:" + { "turret": "t", "equip": "e", "spell": "s" }.get(k, "f"))

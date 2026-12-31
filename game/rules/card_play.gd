@@ -62,7 +62,9 @@ static func _pay(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 	if Fx.is_x(c):
 		s.mana = maxf(s.mana - paid, minf(paid, fx.get("leaveMana", 0.0)))
 	else:
-		if s.mana < paid: Frost.spend(s, Frost.shortfall(s, paid))  # Company Store
+		if s.mana < paid:  # Company Store
+			if Frost.shortfall(s, paid) >= 0.0: Frost.spend(s, Frost.shortfall(s, paid))
+			else: Deals.owes(s, Deals.ledger(s, paid))
 		s.mana = maxf(0.0, s.mana - paid)
 	Heroes.played(s, paid)
 	Landless.played(s, c.name)
@@ -89,11 +91,14 @@ static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	if not Fx.is_x(c):  # an All-in card spends all mana whatever it costs, so what makes a card free waits for the next one
 		if s.sp.freeNext: s.sp.freeNext = false
-		elif s.free > 0.0: s.free -= 1.0
+		elif s.free > 0.0:
+			s.free -= 1.0
+			Deals.spent(s, c, "dealGone")
 		s.sp.cardWave = s.wave
 		if fx.k == "spell" and s.eff.firstSpellFree: s.spell0 = true
 	if s.stoke > 0.0:
 		s.stoke = maxf(0.0, s.stoke - 1.0)
+		Deals.spent(s, c, "dealKnife")
 		s.fx.append({ "e": "stoke", "x": c.stoke })
 		if s.sk.get("Stoker's Rhythm"): Piles.draw_one(s)
 	if s.blaze > 0.0: s.blaze -= 1.0

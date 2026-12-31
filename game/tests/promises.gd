@@ -274,6 +274,13 @@ func changes() -> void:
 			if form.get("set", {}).has("fallOn"): now.append(60.0)  # seconds, in Hurt
 			var off: Array = wrong.call(form.say, now)
 			if off: forms.append("%s %s" % [form.name, off])
+	for name in DealList.OF:
+		for deal in DealList.OF[name]:
+			var now := [Num.N.lives / 2.0, Cards.FX[name].get("titheS", 1.0)]
+			_floats([deal.get("set"), deal.get("mul"), deal.get("add"), deal.get("plus")], now)
+			for v in now.duplicate(): now.append(1.0 / v if v else 0.0)
+			var off: Array = wrong.call("%s %s" % [deal.say, deal.but], now)
+			if off: forms.append("%s %s" % [deal.name, off])
 	ok("evolved cards name their own numbers %s" % [forms], forms.is_empty())
 
 

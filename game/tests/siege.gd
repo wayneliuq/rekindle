@@ -574,6 +574,7 @@ func drawn() -> void:
 		ok("%s has the circle standing that was shown while dragging" % fort, Reach.circle_at(s, pad) == Reach.circle_of(s, fort))
 		Board.clear_fort(s, pad)
 	var trap := put(s, "Linchpin")
+	s.back[trap].lvl = Evo.at
 	Evo.as_form(s, trap, 1, func():
 		ok("the Hand of the Architect reaches 2 further", Reach.circle_at(s, trap) == Num.N.trapReach + 2.0 * Num.N.rangeUnit))
 

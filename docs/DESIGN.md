@@ -69,6 +69,11 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **Pads come from a deck of their own**, always ready beside the hand, the first ones free. They snap to a grid, on the road or off it. Each realm asks its own price.
 - **A played card goes to the discard pile at once**, also a building or an equip. What stands on the map works on without the card, so the deck keeps coming round and no building ever locks a card away. What is destroyed or replaced leaves nothing behind. ✔ `clocks.gd: which_stays`
 - **The same card on a building adds a level**, any other card replaces it, and equips stay. At level 5 (`Evo.at`) it takes one of its two forms, or stays as it is with "Don't evolve", keeps gaining levels and never asks again. ✔ `evolve.gd`
+- **At level 15 it may take one of two bargains** (`game/rules/deal_list.gd`), and keeps the form it had. ✔ `bargains.gd`
+  - One sentence for the power, one for the price, printed in red. Each has a check of its own that both are true.
+  - About 3 times as strong when played to its strength, about as strong as before when the price is ignored. Never an upkeep.
+  - It changes how the player builds or plays: where the turret stands, what stands beside it, which cards are kept, how much risk the castle takes.
+  - What it does shows on the map. A turret that sleeps, reloads or is silenced says so, and what works by the clock has its clock.
 - **Every level does something the player is told**, also on a Monument: a number that counts, on the building's page and beside the dragged card, from `LevelUps`. ✔ `design.gd: levels`
 
 ## Bosses

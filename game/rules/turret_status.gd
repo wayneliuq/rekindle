@@ -14,6 +14,8 @@ const ALL := {
 	"blind": { "icon": "blind", "word": "Blinded", "stops": true, "color": Color(0.58, 0.68, 0.74), "say": "Can't see the enemies in the fog." },
 	"snowed": { "icon": "chill", "word": "Buried", "stops": true, "color": Color(0.62, 0.84, 1.0), "say": "Can't shoot until the snow has slid off." },
 	"sanded": { "icon": "sand", "word": "Jammed", "stops": true, "color": Color(0.90, 0.72, 0.42), "say": "Can't shoot with sand in the works." },
+	"ruled": { "icon": "asleep", "word": "Silenced", "stops": true, "color": Color(0.55, 0.45, 0.62),
+		"say": "Can't shoot: a stronger turret in range has taken its damage." },
 	"aimed": { "icon": "aimed", "word": "In danger", "color": Color(1.0, 0.42, 0.36), "say": "A boss is about to strike this turret." } }
 
 ## Fields on a turret with the time a status ends, and which one that is.
@@ -30,6 +32,7 @@ static func of(s: Dictionary, i: int) -> Array:
 	if Vaelbrine.flooded(s, i): left.flooded = s.flood.until - s.t
 	if t.get("hot", 0.0) > 0.0: left.hot = t.hot
 	if _blind(s, t, i): left.blind = -1.0
+	if s.get("deals") and Deals.silenced(s).has(i): left.ruled = -1.0
 	if not left.has("chained"):
 		for e in Lane.alive(s): if e.has("wind") and int(e.get("mark", -1.0)) == i: left.aimed = e.windTo - s.t
 	return ALL.keys().filter(func(id): return left.has(id)).map(func(id): return { "id": id, "left": left[id] })

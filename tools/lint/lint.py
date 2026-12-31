@@ -47,7 +47,7 @@ STATE = {
 	"s.eff": ("rules/effects.gd", "no_eff"),
 }
 # The files with the tables of what cards do: "word": value.
-CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd")
+CARD_TABLES = ("rules/cards.gd", "rules/evo.gd", "rules/fire.gd", "rules/deal_list.gd")
 OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate merge merged clear append any".split())
 
 # Every page that may cover the screen. Those that open by themselves, or in the way of what the player just did, ask something that

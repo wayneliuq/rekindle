@@ -105,6 +105,9 @@ static func _on_ice(s: Dictionary, e: Dictionary) -> void:
 		var f: Dictionary = p[0]
 		var fx = Fx.of(s, f.card.name)
 		if not fx.get("powder") or not Fx.trap_on(f) or not _in_reach(s, p, e): continue
+		if fx.has("dealHolds"):
+			f.saved = f.get("saved", 0.0) + 1.0
+			continue
 		var h: Dictionary = Reach.fort_hits(s, f)
 		var g: Dictionary = Reach.gear_of(s, f)
 		f.t -= 1.0  # seen at work
@@ -246,7 +249,7 @@ static func can_hold(s: Dictionary) -> bool:
 
 ## Delve: spends n Affinity if you have it and don't hold it.
 static func delve(s: Dictionary, n: float) -> bool:
-	if s.hold or s.aff < n: return false
+	if s.hold or s.aff < n or Deals.with(s, "dealMiser") != null: return false
 	spend(s, n)
 	Ledger.note(s.led, "delve")
 	return true
@@ -284,7 +287,7 @@ static func other_gives(s: Dictionary) -> float:
 
 ## Company Store: the Affinity that pays for one missing mana, or 0 without a store.
 static func store(s: Dictionary) -> float:
-	if s.hold: return 0.0
+	if s.hold or Deals.with(s, "dealMiser") != null: return 0.0
 	var best := 0.0
 	for p in Lane.forts(s):
 		var rate = Fx.of(s, p[0].card.name).get("store")
@@ -307,7 +310,7 @@ static func strong(s: Dictionary) -> float:
 	for p in Lane.forts(s):
 		var fx = Fx.of(s, p[0].card.name)
 		if not fx.get("strong") or not Fx.trap_on(p[0]): continue
-		sum += fx.strong * (s.aff + s.spentAll) * Fx.f_mult(s, p[0])
+		sum += fx.strong * (s.aff * fx.get("dealHeld", 1.0) + s.spentAll * fx.get("dealSpent", 1.0)) * Fx.f_mult(s, p[0])
 	return sum
 
 
@@ -383,12 +386,13 @@ static func tick(s: Dictionary, dt: float) -> void:
 		var fx = Fx.of(s, t.card.name)
 		if fx.get("winch"):
 			t.clock = t.get("clock", 0.0) + dt
-			var pull = J.find(Lane.front(s, 99.0), func(e): return not Lane.resists(s, e))  # no Affinity goes to one that resists
+			var ahead: Array = Lane.front(s, 99.0).filter(func(e): return Lane.large(e)) if fx.has("dealNoose") else Lane.front(s, 99.0)
+			var pull = J.find(ahead, func(e): return not Lane.resists(s, e))  # no Affinity goes to one that resists
 			if pull != null and t.clock >= fx.winch.every and s.aff >= fx.winch.n and delve(s, fx.winch.n):
 				t.clock = 0.0
-				var e: Dictionary = pull
-				Hurt.apply_on(s, e, fx.winchOn, t.uid)
-				s.fx.append({ "e": "winch", "slot": p[1], "id": e.id })
+				for e in Lane.live(s).filter(func(x): return not Lane.resists(s, x)) if fx.get("dealAll") else [pull]:
+					Hurt.apply_on(s, e, Deals.pulls({ "dealPull": fx.get("dealNoose", 1.0) }, fx.winchOn), t.uid)
+					s.fx.append({ "e": "winch", "slot": p[1], "id": e.id })
 		if fx.get("tide"):  # The Drowned King
 			t.clock = t.get("clock", 0.0) + dt
 			if t.clock >= fx.tide:

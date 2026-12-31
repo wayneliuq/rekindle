@@ -122,6 +122,8 @@ func px(at: Vector2) -> Vector2:
 
 
 func pad_art(i: int) -> Vector2:
+	var on = J.nn(s.slots[i], s.back[i])
+	if on != null and on.get("at") != null: return pads.strolls.get(on.uid, Road.art(on.at))  # it walks (Walkers)
 	return site_art(int(s.padIds[i]))
 
 
@@ -513,6 +515,7 @@ func _draw_units() -> void:
 		var m = foes.seen.get(e.id)
 		if m and not foes.hidden(m): all.append([m.at.y, foes.draw.bind(e, m)])
 	all.append_array(_on_the_road())
+	for r in s.get("undead", []): all.append([foes.grave(r).y, foes.draw_risen.bind(r)])
 	for m in effects.marks: if m.get("low"): all.append([m.at.y, effects.cast.bind(units, m)])  # where a shot lands: behind what stands in front of it
 	if s.hero.get("clock"):
 		var at := hero.clock_place()

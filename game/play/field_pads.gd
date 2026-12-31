@@ -13,6 +13,7 @@ var kicks := {}  ## turret uid -> how its last shot threw it back, and when
 var fired := {}  ## turret uid -> when it last fired
 var traps := {}  ## Trap id -> whether it was active, its timer, when it last worked
 var fresh := {}  ## pad -> seconds since something was placed there, and whether it fell from the finger
+var strolls := {}  ## uid -> where a building that walks is drawn
 var moves := {}  ## pad -> where its turret comes from, and since when
 var ills := {}  ## pad -> what is wrong with its turret (TurretStatus), and since when it shows
 var _ills_in := 0.0
@@ -133,6 +134,7 @@ func _bounce(i: int, at: Vector2) -> Transform2D:
 
 ## Turrets with something that aims keep it on the enemy they will shoot next, and turn there step by step.
 func aim(dt: float) -> void:
+	_stroll(dt)
 	var foes := Lane.live(s)
 	for i in s.slots.size():
 		var t = s.slots[i]
@@ -146,6 +148,14 @@ func aim(dt: float) -> void:
 		if first != null: turn.want = Field.facing(f.foes.place_of(first) - f.pad_art(i))
 		var by := fposmod(turn.want - turn.row + 4.0, 8.0) - 4.0
 		turn.row = fposmod(turn.row + clampf(by * (1.0 - exp(-dt * 16.0)), -dt * 14.0, dt * 14.0), 8.0)
+
+
+## Buildings that walk glide between two steps of the rules.
+func _stroll(dt: float) -> void:
+	for on in s.slots + s.back:
+		if on == null or on.get("at") == null: continue
+		var to := Road.art(on.at)
+		strolls[on.uid] = strolls.get(on.uid, to).lerp(to, 1.0 - exp(-dt * 10.0))
 
 
 ## The column of a turning sheet at a frame of its shot: `frames` says when each one begins. At rest it is the first.
@@ -332,7 +342,7 @@ func _hint(i: int, on: Dictionary) -> void:
 	var same: bool = p.nowIn == p.afterIn
 	var does := "Attach" if Fx.target_kind(f.aim.name) == "turret" else "Replaces level %s" % J.s(on.lvl)
 	if p.replace: pass
-	elif Evo.same(on, f.aim.name): does = "Evolve" if on.lvl + 1.0 >= Evo.at and Evo.forms(on.card.name) else "Level up"
+	elif Evo.same(on, f.aim.name): does = "Evolve" if Evo.ready(J.mix([on, { "lvl": on.lvl + 1.0 }])) else "Level up"
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
 	f.text(y, does, 40, Look.CORAL if p.replace else Look.GOLD)
 	if not p.replace and s.back[i] != null and Fx.is_monument(s, on.card.name):

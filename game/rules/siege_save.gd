@@ -76,13 +76,13 @@ static func read(json: String):
 	for k in fresh: if not o.has(k): o[k] = fresh[k]
 	var s: Dictionary = J.mix([o, { "r": Rng.new(o.r.seed, o.r.state), "fx": [] }])
 	if s.affEl == "Frost": s.affEl = "Water"  # an element of its own in some saves
-	s.handMax = Num.N.handMax
 	s.eff = Effects.fill_eff(s.eff)
 	s.sp = J.mix([Spoils.new_sp(), s.sp])
 	if not s.fort.has("wear"): _to_lives(s)
 	s.fort = J.mix([fresh.fort, s.fort])
 	_unfuse(s)
 	Moved.settle(s)
+	Deals.settle(s)
 	Waves.refill_plans(s)
 	return s
 

@@ -44,6 +44,7 @@ static func list(s: Dictionary) -> Array:
 	var out: Array = []
 	_bosses(s, out)
 	_buildings(s, out)
+	if s.get("deals"): for d in Deals.made(s): _deal(s, out, d[0], d[1], d[2])
 	_hero(s, out)
 	_spells(s, out)
 	_relics(s, out)
@@ -170,6 +171,41 @@ static func _worn(s: Dictionary, out: Array, equips: Array, pad: int) -> void:
 			else: _wait(out, "wait:" + q.name, of, "Full health", "turret", { "pads": [pad] })
 
 
+## What the bargain of a building does every 20 seconds (DealActs.round_), and what then comes.
+const DEAL_ROUND := { "dealEats": "Eats a card", "dealGate": "Dearest card −4", "dealGreed": "Burns a card", "dealMelts": "Melts an equip",
+	"dealThrows": "Throws a card", "dealAudit": "Levels", "dealReaps": "Thorns torn out", "dealQuake": "10 shots" }
+
+## Those with a clock of their own: the word, the field in it with the seconds (or "" when the word is the seconds), and what comes.
+const DEAL_CLOCK := [["dealDrinks", "", "Drinks your ◆"], ["dealHunger", "every", "Eats a turret"], ["dealDay", "every", "Burn for all"],
+	["dealMoot", "every", "Draw 2"], ["dealDen", "every", "The beast"]]
+
+
+## The bargains of level 15 that work by the clock.
+static func _deal(s: Dictionary, out: Array, on: Dictionary, pad: int, fx: Dictionary) -> void:
+	var id := "deal:%s" % J.s(on.uid)
+	var of := { "card": on.card.name }
+	var at := { "pads": [pad] }
+	for k in DEAL_ROUND: if fx.get(k): _round(s, out, id, of, DEAL_ROUND[k], 1.0, 1.0, at)
+	for x in DEAL_CLOCK:
+		if not fx.get(x[0]): continue
+		var every: float = fx[x[0]][x[1]] if x[1] else fx[x[0]]
+		_add(out, id, SECONDS, of, x[2], every - on.get("dealC", 0.0), every, at)
+	if fx.has("dealClose"):
+		if Deals.rests(s, on): _add(out, id, SECONDS, of, "Back", on.restTo - s.t, fx.dealClose.rest, at)
+		elif fx.dealClose.every: _add(out, id, SECONDS, of, "Closes", fx.dealClose.every - on.get("sea", 0.0), fx.dealClose.every,
+			at.merged({ "still": "" if on.get("sea", 0.0) < fx.dealClose.every else "road" }))
+	if fx.has("dealShuts"):
+		var every: float = fx.dealShuts.every
+		_add(out, id, SECONDS, of, "Closes", every - fposmod(s.t - on.get("dealT", 0.0), every), every, at)
+	if fx.has("dealBeat") and not on.has("equips"):
+		var beat: Dictionary = fx.dealBeat
+		var into: float = fposmod(s.t - on.get("dealT", 0.0), beat.on + beat.off)
+		if into < beat.on: _add(out, id, SECONDS, of, "", beat.on - into, beat.on, at.merged({ "ends": true }))
+		else: _add(out, id, SECONDS, of, "Awake", beat.on + beat.off - into, beat.off, at)
+	if fx.has("dealHolds"): _wait(out, "wait:" + on.card.name, of, "%d× blast" % (on.get("saved", 0.0) * fx.dealHolds), "spell", at)
+	if fx.has("dealReturns"): _wait(out, "wait:" + on.card.name, of, "Comes back", "turret", at)
+
+
 ## Monuments that work by the clock (Traps.run).
 static func _monument(s: Dictionary, out: Array, f: Dictionary, pad: int) -> void:
 	var beat := _beat(s, f)
@@ -246,7 +282,7 @@ static func _waiting(s: Dictionary, out: Array, on: Dictionary, pad: int, equips
 	for c in [on.card] + equips:
 		var fx := Fx.of(s, c.name)
 		for k in WAITS:
-			if not fx.get(k): continue
+			if not fx.get(k) or fx.has("dealHolds"): continue
 			_wait(out, "wait:" + c.name, { "card": c.name }, WAITS[k][1], WAITS[k][0], { "pads": [pad] })
 
 

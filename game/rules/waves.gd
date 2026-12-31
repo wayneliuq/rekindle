@@ -244,6 +244,7 @@ static func sprouts(s: Dictionary, at: float) -> void:
 
 ## What a building does "every 20s".
 static func on_each_wave(s: Dictionary) -> void:
+	DealActs.round_(s)
 	var aff: float = s.aff
 	for t in s.slots: if t != null: Board.preheat(s, t)
 	for pair in Lane.forts(s): if Fx.gear_fx(s, pair[0]).any(func(q): return q.get("heatStart")): pair[0].heat = 1.0
@@ -255,15 +256,16 @@ static func on_each_wave(s: Dictionary) -> void:
 		var f: Dictionary = pair[0]
 		if not Fx.trap_on(f): continue
 		var fx := Fx.of(s, f.card.name)
-		if fx.get("bastion"):
+		if fx.get("bastion") and fmod(s.wave, fx.get("dealSlowShield", 1.0)) == 0.0:
 			Epic.shield(s, f, fx, aff)
-		if fx.get("sunAltar"): Epic.dawn(s, fx)
+		if fx.get("sunAltar") and not fx.get("dealNoon"): Epic.dawn(s, fx)
 		if fx.get("moatUndertow"):
 			f.t = 0.0  # arms the moat's Undertow for this round
 		if fx.get("quarry"):
 			# a Stone Wall's Shields add up, others bring the Shield back to what they give
 			var more: float = Hurt.lives(fx.quarry * Fx.f_pow(s, f))
-			s.fort.shield = maxf(s.fort.shield, minf(Num.N.lives * Num.N.shieldMost, s.fort.shield + more) if fx.get("quarryAdds") else more)
+			var room: float = Num.N.lives * Num.N.shieldMost + fx.get("dealRoom", 0.0) * f.get("ate", 0.0)
+			s.fort.shield = maxf(s.fort.shield, minf(room, s.fort.shield + more) if fx.get("quarryAdds") else more)
 		evo_wave(s, f)
 	s.trapsArmed = true
 	for pair in Lane.forts(s): pair[0].armed = true
@@ -282,15 +284,15 @@ static func earth_wave(s: Dictionary) -> void:
 		var age: float = floorf(s.wave - t.get("builtW", 0.0))
 		if Fx.grows_t(s, t) or oak and not fx.get("hitGrow"):
 			var n: float = 1.0 + (1.0 if t.get("crowdW") and fx.get("growCrowd") else 0.0)
-			Board.grow_tower(s, t, (n + lush) * maxf(1.0, oak))
+			Board.grow_tower(s, t, (n + lush) * maxf(1.0, oak) * fx.get("dealGrowX", 1.0))
 		t.crowdW = false
-		if fx.get("repairPerGrow") and t.get("grow"):
+		if fx.get("repairPerGrow") and t.get("grow") and DealActs.heals(s, t):
 			t.hp = minf(t.max, t.hp + t.max * fx.repairPerGrow * t.grow)
 		if fx.get("drawEvery") and age > 0.0 and fmod(age, fx.drawEvery) == 0.0:
 			Piles.draw_one(s)
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
-		if Fx.grows_f(s, f): f.grow = f.get("grow", 0.0) + 1.0
+		if Fx.grows_f(s, f): f.grow = f.get("grow", 0.0) + Fx.of(s, f.card.name).get("dealGrowX", 1.0)
 	for p in s.patches: p.grow += 1.0
 	Pads.grows(s)
 

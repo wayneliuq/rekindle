@@ -79,7 +79,7 @@ static func card_s(s: Dictionary) -> float:
 
 ## One crystal at a time. With no room left it becomes Affinity, as all mana does.
 static func _crystals(s: Dictionary, dt: float) -> void:
-	s.crystal += dt / crystal_s(s)
+	s.crystal += dt / crystal_s(s) * Deals.times(s, "dealFill")
 	if s.crystal < 1.0: return
 	s.crystal -= 1.0
 	Mana.grow_room(s)

@@ -136,6 +136,7 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 		dur = 0.5 * n
 	elif s.sk.get("Long Burn"):
 		dur *= 1.5  # Long Burn (skill): statuses last 50% longer
+	if st == "burn" and s.get("deals"): dur *= Deals.times(s, "dealBurnS")
 	var list: Array = e.st.get(st, []).filter(func(x): return x.until > s.t)
 	e.st[st] = list
 	var mine = J.find(list, func(x): return x.src == src)
@@ -217,6 +218,7 @@ static func _hit_mult(s: Dictionary, e: Dictionary, extra: float) -> float:
 	if s.cast.src == "turret" and HeroFights.spotted(s, e): extra *= HeroFights.SPOT
 	if HeroFights.grudge(s, e): extra *= 1.5
 	if s.cast.src == "turret" and Landless.marked(s, e): extra *= Landless.PREY
+	if s.get("deals"): extra *= Deals.doomed(s, e)
 	extra *= Vulkrave.bare(e)
 	return extra
 
@@ -311,6 +313,7 @@ static func kill(s: Dictionary, e: Dictionary) -> void:
 	e.dead = true
 	s.kills += 1.0
 	_mourn(s, e)
+	DealActs.died(s, e)
 	Frost.died(s, e)
 	if e.get("boss") or e.get("elite"): s.bigDown += 1.0
 	Vaelbrine.remembers(s, e)
@@ -397,7 +400,10 @@ static func _spread_burn(s: Dictionary, e: Dictionary) -> void:
 	for p in Lane.turrets(s):  # Brazier Tower
 		var n: float = Fx.of(s, p[0].card.name).get("spread", 0.0)
 		if n and RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, p[1]), Num.N.laneWidth) <= Reach.reach_at(s, p[1]):
-			for x in Lane.by_distance(s, e).filter(func(o): return Lane.dist(s, o, e) < 15.0).slice(0, int(n)): apply(s, x, "burn", burn, -10.0 - e.id)
+			var plague: bool = Fx.of(s, p[0].card.name).get("dealPlague", false)
+			var next: Array = Deals.in_reach(s, p[0], p[1]) if plague \
+		else Lane.by_distance(s, e).filter(func(o): return Lane.dist(s, o, e) < 15.0).slice(0, int(n))
+			for x in next: apply(s, x, "burn", burn, -10.0 - e.id)
 	if s.eff.burnPass:
 		var others := Lane.by_distance(s, e)
 		if others: apply(s, others[0], "burn", s.eff.burnPass, -11.0)
@@ -445,6 +451,7 @@ static func collect(s: Dictionary, n: float) -> void:
 ## An enemy hits a turret. The Ledger keeps the wear in mana (at the target level turrets should fall a
 ## little faster than 2 mana and 1 card a wave can replace them): the share of its health lost × the mana it cost.
 static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
+	if Evo.is_deal(p.card.name): dmg = DealActs.hurt(s, p, dmg)
 	dmg *= 1.0 - J.reduce(p.equips, 0.0, func(a: float, q): return maxf(a, Fx.of(s, q.name).get("tough", 0.0)))  # Buttressed Base
 	var hit: float = minf(maxf(0.0, p.hp), dmg)
 	p.hp -= dmg
@@ -466,6 +473,7 @@ static func hit_fort(s: Dictionary, n: float) -> void:
 		hit -= kept
 		if s.fort.shield <= 0.0: _shield_breaks(s)
 	s.fort.hp -= hit
+	if hit > 0.0: DealActs.lives_lost(s, hit)
 	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.t
 
 
@@ -500,7 +508,7 @@ static func repair(s: Dictionary, frac: float, n: float, shield := false) -> voi
 	if n: gain_lives(s, n, shield)
 	# turrets never heal on their own
 	for p in s.slots:
-		if p != null:
+		if p != null and DealActs.heals(s, p):
 			p.hp = minf(p.max, p.hp + p.max * frac)
 
 

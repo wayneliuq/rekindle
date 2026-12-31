@@ -65,6 +65,14 @@ static func _blank(o: Dictionary) -> Dictionary:
 		# the fortress and the hero
 		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0, "wear": 0.0, "mend": 0.0, "blast": 0.0 },  ## lives; the parts of one lost and won so far; what the Shield deals as it breaks
 		"risen": false,  ## Phoenix Rite has saved it
+		# the bargains of level 15 (Deals, DealActs)
+		"deals": 0.0,  ## how many stand
+		"bled": 0.0,  ## lives lost in the siege
+		"frail": 1.0,  ## the part of their health that turrets have
+		"els": {},  ## element -> when a card of it was last played
+		"castAt": -99.0,  ## when the last spell was cast
+		"undead": [],  ## the Restless Dead that stand on the road
+		"orchard": [],  ## turrets on their way back
 		"hero": { "on": o.hero, "hp": hero_hp, "max": hero_hp, "swing": 0.0, "homeUntil": -1.0, "out": 0.0, "soaks": 0.0, "sweeps": 0.0, "x": 0.5,
 			"y": Num.N.heroAt },
 		"heroFocus": { "id": -1.0, "n": 0.0, "lobs": 0.0 },  ## Brask's target
@@ -346,6 +354,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 		_auto(s, dt)
 		return
 	s.t += dt
+	DealActs.tick(s, dt)
 	Flow.tick(s, dt)
 	_owed_spoils(s)
 	_open_won(s)

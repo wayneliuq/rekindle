@@ -349,6 +349,21 @@ func mark(name: String, at: Vector2, size: float) -> void:
 	f.stand(f.units, piece, int(f.now * Field.FPS + at.x) % int(piece.frames), at, size)
 
 
+## One of the Restless Dead: a pale one of its kind, that fades as its time runs out.
+func grave(r: Dictionary) -> Vector2:
+	return Road.of(s.realm).at(int(r.path), r.y, lane(r.x))
+
+
+func draw_risen(r: Dictionary) -> void:
+	var piece: Dictionary = Art.foe(r.like, s.realm)
+	var step := int(f.now * 24.0 + r.id * 5.0)
+	if piece.has("clips"):
+		piece = piece.clips["w0"]
+		if not Art.tex_soon(piece.file): return
+	var frame := int(step % 24 * piece.get("frames", 24.0) / 24.0)
+	f.stand(f.units, piece, frame, grave(r), scale_of(r.like), Color(0.65, 1.5, 1.6, 0.8 * clampf(r.until - s.t, 0.0, 1.0)))
+
+
 ## Health bars and the signs of what is on them, in screen pixels.
 func draw_over() -> void:
 	for e in standing():

@@ -72,7 +72,11 @@ What one realm, hero or feature adds. The files above call these at fixed points
 
 | File | What it holds |
 | --- | --- |
-| `evo.gd` | The two forms a building can take at level 5 |
+| `evo.gd` | The two forms a building can take at level 5, and the choice it has at 5 and 15 |
+| `deal_list.gd` | The two bargains of each building at level 15, as data |
+| `deals.gd` | What the bargains make of numbers: damage, speed, costs, ranges |
+| `deal_acts.gd` | What the bargains do by the clock, and when a life is lost, a spell is cast or something falls |
+| `walkers.gd` | Bargains that leave their pad and walk |
 | `fire.gd` | Burn that grows and catches |
 | `frost.gd` | Chill, ice, and Affinity that is spent or kept |
 | `bosses.gd` | What the powers of all bosses have in common: turns, wind-ups, whom they may take |

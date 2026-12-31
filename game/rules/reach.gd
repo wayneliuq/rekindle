@@ -16,6 +16,7 @@ static func tower_range(fx: Dictionary) -> float:
 ## The equips that work on the turret on pad i: its own, and what a Crown Gear among them brings.
 static func equips_of(s: Dictionary, i: float) -> Array:
 	var own: Array = J.nn(J.g(J.at(s.slots, i), "equips"), [])
+	if own and Evo.is_deal(s.slots[i].card.name): own = Deals.worn(s, s.slots[i], own)
 	return own + _crowned(s, int(i), own) if own and Lane.placed(s, i) else own
 
 
@@ -135,6 +136,10 @@ static func bare_hits(s: Dictionary, f: Dictionary) -> Dictionary:
 	h.dmg *= Num.N.trapDmg
 	h.on = h.on.duplicate()
 	for k in fx.get("evoOn", {}): h.on[k] = h.on.get(k, 0.0) + fx.evoOn[k]
+	if Evo.is_deal(f.card.name): Deals.on_trap(s, f, h)
+	elif s.get("deals") and not Fx.is_monument(s, f.card.name):
+		h.dps *= Deals.ruled(s, f)
+		h.dmg *= Deals.ruled(s, f)
 	return h
 
 
@@ -214,6 +219,7 @@ static func trap_reach_of(s: Dictionary, f: Dictionary) -> float:
 	var own: float = Num.N.trapReach
 	if fx.get("moat") or fx.get("bank") or fx.get("trench"): own = reach_of(s, f.card.name)
 	elif Fx.is_wall(f.card.name): own = Num.N.rubbleReach
+	if s.get("deals"): own = maxf(own, Deals.wide(s, f))
 	return (own + f.get("wide", 0.0) + gear_of(s, f).reach * Num.N.rangeUnit) * (Imbue.WIDE if Imbue.on_has(s, f, "broad") else 1.0) * Pads.far(f)
 
 

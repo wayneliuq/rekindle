@@ -84,9 +84,11 @@ static func evolve(play: Control, i: int) -> void:
 	var sheet: Sheet = play.sheet
 	play.field.picked = i
 	sheet.page(false, false, 0.45)
-	sheet.head("%s evolves" % name)
-	var forms := Evo.forms(name)
+	sheet.head("%s evolves" % name if Evo.stage(on) == 1 else name)
+	var forms := Evo.choices(on)
+	if Evo.stage(on) == 2: sheet.say("Choose a bargain: far stronger, at a price.", 36, Look.DIM)
 	for k in 2:
 		var chips = Evo.as_form(s, i, k, func(): return Words.chips(s, forms[k].name, i))
-		sheet.offer(Art.card(name), forms[k].name, "", Words.rules(forms[k].say, 35), chips, play._evolve.bind(i, k), play.keyword)
+		sheet.offer(Art.card(name), forms[k].title, "", Words.rules(forms[k].say, 35) + ("\n[color=#%s]%s[/color]" % [Look.CORAL.to_html(false),
+			Words.rules(forms[k].but, 35)] if forms[k].has("but") else ""), chips, play._evolve.bind(i, k), play.keyword)
 	sheet.row([Look.button("Later", sheet.close), Look.button("Don't evolve", play._stay.bind(i))])

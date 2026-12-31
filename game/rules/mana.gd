@@ -75,14 +75,14 @@ static func affinity_for(s: Dictionary, name: String) -> void:
 
 ## Affinity between the element's perks: 10, or 8 for Fire's Blaze with Twin Flames.
 static func perk_every(s: Dictionary) -> float:
-	return 8.0 if s.affEl == "Fire" and s.sk.get("Twin Flames") else Num.N.swellEvery
+	return (8.0 if s.affEl == "Fire" and s.sk.get("Twin Flames") else Num.N.swellEvery) * Deals.times(s, "dealThirst")
 
 
 ## The element's perk fires every perkEvery Affinity: Water's Swell, Fire's Blaze.
 static func gain_affinity(s: Dictionary, n: float) -> void:
 	var every: float = perk_every(s)
 	var before: float = floorf(Frost.earned(s) / every)
-	s.aff += n
+	s.aff = minf(s.aff + n, maxf(s.aff, Deals.aff_most(s)))
 	s.affMax = maxf(s.affMax, s.aff)
 	var perks: float = floorf(Frost.earned(s) / every) - before
 	for i in int(perks):
@@ -126,7 +126,9 @@ static func cistern_pay(s: Dictionary) -> void:
 		var fx := Fx.of(s, f.card.name)
 		if Fx.trap_on(f) and fx.get("cistern"):
 			# +1 a level, not ×level: that paid enough for a loop
-			gain_mana(s, fx.get("cisternMana", 1.0) + f.lvl - 1.0)
+			var gives: float = fx.get("cisternMana", 1.0) + f.lvl - 1.0
+			if fx.get("dealPast"): s.mana += gives
+			elif not fx.get("dealTears") or s.fort.hp < s.fort.max: gain_mana(s, gives)
 			if fx.get("cisternDraw"):
 				Piles.draw_one(s)
 	swelling = false
@@ -145,6 +147,7 @@ static func swell(s: Dictionary) -> void:
 		var tu: Dictionary = p[0]
 		var fx := Fx.of(s, tu.card.name)
 		if not fx.get("fountain"): continue
+		var saved := Deals.surge_x(tu, fx)
 		for e in Lane.live(s):
-			Hurt.damage(s, e, Num.N.fountainDmg * Epic.aff(fx, s.aff))
+			Hurt.damage(s, e, saved * Num.N.fountainDmg * Epic.aff(fx, s.aff))
 			if fx.get("fountainOn") != null: Hurt.apply_on(s, e, fx.fountainOn, tu.uid)
