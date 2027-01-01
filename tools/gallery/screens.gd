@@ -92,6 +92,8 @@ func go() -> void:
 	d.meta.wonPacks = 0.0
 	play.sheet.close()
 	play.start_siege()
+	await omen_marks(c)
+	c.close()
 	await fall("fall", 31.0)
 	await page("home-fallen", "home")
 	play.explain_hero("tallow")
@@ -266,6 +268,23 @@ func omen(id: String) -> void:
 		play._on_hud("omen")
 		await shot("omen-page", play.tip)
 		play.tip.close()
+
+
+## How far the Omens are, on the castle page and in the Chronicle.
+func omen_marks(c: Castle) -> void:
+	c.pop.close()
+	var was := [d.sieges, d.omens, play.s.omen, play.s.om, play.s.beganAt]
+	d.sieges = 9.0
+	d.omens = Prizes.fresh()
+	d.omens.last = "feet"
+	d.omens.marks = { "feet": 2.0, "giants": 1.0, "toy": 5.0 }
+	play.s.omen = "feet"
+	play.s.om = { "from": 1.0 }
+	play.s.begun = true
+	play.s.beganAt = play.s.t - Prizes.MARKS[1].at - 72.0
+	await page("home-omen", "home")
+	await page("omens", "book:omens")
+	d.sieges = was[0]; d.omens = was[1]; play.s.omen = was[2]; play.s.om = was[3]; play.s.beganAt = was[4]
 
 
 func fall(what: String, wave: float) -> void:

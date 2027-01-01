@@ -92,6 +92,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 ## Omens, relics and rewards
 
 - **Every Omen is about 1.5 times as hard** (2026-12-25; omen, difficulty): Never easier. Gifts with a price attached were too dull to be most of them; simple and funny is better.
+- **Omen marks on the castle page** (2027-01-01; progress, chronicle, castle screen): They showed only before, during and after a siege, so nobody could look them up between sieges. The castle page has one row for the last Omen; all twelve would bury the page, so they are a part of the Chronicle.
 - **Longer sieges pay more** (2026-12-29; sparks, xp, reward): 30 minutes pay at least 6 times what 10 minutes pay. Strong players getting through the content sooner is intended.
 - **Missions wait** (2026-12-25; daily, weekly, streak): Three a day and three a week, no expiry and no streaks. They took the place of the Royal Decrees.
 - **The name Imbue** (2026-12-25; champion, masterwork, artifact): It sounds as short-lived as it is, "this siege only". Champion and Masterwork sounded permanent. Its powers use no keyword that isn't in the game already.
