@@ -367,7 +367,8 @@ func go() -> void:
 	await skip_opening()
 	await press("Done", c.foot)
 	ok("then packs cost Sparks again", button("Free pack", c.foot) == null)
-	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:missions", "book:deeds", "book:foes", "book:story"]:
+	for where in ["home", "deck", "packs:", "packs:rising-tide", "lab:skills", "lab:research", "book:missions", "book:deeds", "book:omens", "book:foes",
+			"book:story"]:
 		c.go(where)
 		await wait()
 		ok("no joined words on " + where, not says(" · ", c))
@@ -560,7 +561,7 @@ func omens(c: Castle) -> void:
 	var won: String = Prizes.relic_offer(d)[1]
 	await press(Spoils.HEIR[won].name, play.sheet)
 	ok("a tap chooses the relic", d.omens.relics == [won] and d.omens.carry == [won] and Prizes.relic_offer(d).is_empty())
-	ok("then come the Omens, the unfinished one first", button("Cold Feet", play.sheet) != null and button("Not finished yet", play.sheet) != null)
+	ok("then come the Omens, the unfinished one first", button("Cold Feet", play.sheet) != null and button("0/5 marks", play.sheet) != null)
 	ok("Begin waits for a choice", button("Begin", play.sheet).disabled)
 	await press("Cold Feet", play.sheet)
 	await press("Begin", play.sheet)
@@ -571,9 +572,27 @@ func omens(c: Castle) -> void:
 	OmenPage.show(play)
 	await press("No Omen", play.sheet)
 	ok("No Omen starts without one, with the relic", play.s.get("omen", "") == "" and play.s.sp.heirs == [won] and not play.s.get("askOmen"))
+	await _omen_row(c)
 	d.sieges = was[0]; d.omens = was[1]
 	play.start_siege()
 	c.open("home")
+
+
+## Outside a siege: the castle shows the last Omen, and a tap shows how far all of them are.
+func _omen_row(c: Castle) -> void:
+	d.omens.marks = { "feet": 2.0, "toy": 5.0, "twins": 1.0 }
+	ok("the last Omen comes first, finished ones last", Prizes.met(d) == ["feet", "twins", "toy"])
+	play.start_siege(false, "feet", false)
+	play.s.begun = true
+	play.s.t = play.s.beganAt + Prizes.MARKS[2].at - 60.0
+	ok("a minute is left to the next mark", is_equal_approx(Prizes.to_next(d, play.s), 60.0) and is_equal_approx(Prizes.part(d, play.s), 8.0 / 9.0))
+	c.open("home")
+	await wait()
+	ok("the castle names the last Omen", says("Cold Feet", c))
+	await tap(c._page.get_node("OmenRow"))
+	ok("its row leads to all Omens", c.tab == "book" and c.pages.book.part == "omens" and says("2/5 marks", c) and says("5/5 marks", c)
+		and says("1:00 to the next mark", c) and says("Not chosen yet", c))
+	c.close()
 
 
 func _row(book: BookPage, keys: Array) -> Control:

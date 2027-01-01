@@ -150,6 +150,7 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 - An Omen makes a siege at least 1.5 times as hard, and all are about equally hard. It never makes one easier. The hard part fits the joke. A siege without one is always on offer.
 - Spoils come when the fight is over, not in the middle of it.
 - Nothing is missed by staying away: no streaks and no rewards that run out in a day.
+- **What a player works toward over several sieges shows on the castle page**: how far it is and what comes next, with a tap to the whole list. An Omen shows its five marks there and in the Chronicle. ✔ `taps.gd: _omen_row`
 - Everyone gets the early rewards. Later ones are for those who last longer.
 
 ## Balance

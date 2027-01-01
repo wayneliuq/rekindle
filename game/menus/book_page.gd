@@ -1,6 +1,6 @@
 class_name BookPage
 extends CastlePage
-## The Chronicle: missions, deeds and their rewards, the enemies met, and the story so far.
+## The Chronicle: missions, deeds and their rewards, how far each Omen is, the enemies met, and the story so far.
 
 const GROUP := { "Foes": "Enemies" }
 
@@ -18,6 +18,7 @@ func enter(c: Castle) -> void:
 	Missions.check(c.d, _siege(c))
 	Missions.refresh(c.d, _siege(c))
 	if part == "missions" and not Missions.is_open(c.d): part = "deeds"
+	if part == "omens" and not Prizes.due(c.d): part = "deeds"
 	for k in Deeds.waiting(c.d): _open[Deeds.DEED[Deeds.parse_key(k).id].group] = true
 
 
@@ -35,13 +36,15 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	var foes := all.filter(func(k): return k.begins_with("foe:")).size()
 	var deeds := all.size() - foes
 	var first := [["missions", "Missions", "", Parts.DOT if Missions.waiting(d) else ""]] if Missions.is_open(d) else []
-	var more := [["deeds", "Deeds", "", Parts.DOT if deeds else ""], ["foes", "Enemies", "", Parts.DOT if foes else ""], ["story", "Story", "", ""]]
+	var omens := [["omens", "Omens", "", ""]] if Prizes.due(d) else []
+	var more := [["deeds", "Deeds", "", Parts.DOT if deeds else ""]] + omens + [["foes", "Enemies", "", Parts.DOT if foes else ""], ["story", "Story", "", ""]]
 	_parts = Parts.choices(first + more, part, func(id): c.go("book:" + id))
 	_rewards = _parts.get_child(first.size())
 	c.bar.add_child(_parts)
 	match part:
 		"missions": _missions(c, box)
 		"deeds": _deeds(c, box)
+		"omens": OmenList.build(c, box)
 		"foes": _foes(c, box)
 		"story": _story(c, box)
 
