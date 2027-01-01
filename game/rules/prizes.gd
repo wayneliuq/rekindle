@@ -34,12 +34,25 @@ static func finished(d: Dictionary, id: String) -> bool:
 	return marks(d, id) >= MARKS.size()
 
 
+## Can it be played, or does it come with the full game?
+static func is_open(id: String) -> bool:
+	return Dynasty.full or Dynasty.FREE_OMENS.has(id)
+
+
+## The Omens chosen in this life: the last one, then those with marks left to win, then the finished ones.
+static func met(d: Dictionary) -> Array:
+	var all := Omens.ORDER.filter(func(id): return d.omens.marks.has(id))
+	var out := all.filter(func(id): return id == d.omens.last)
+	for done in [false, true]: out += all.filter(func(id): return not out.has(id) and finished(d, id) == done)
+	return out
+
+
 # ---------------- which Omens are on offer ----------------
 ## The one that isn't finished yet first, then 3 that are new in this life. With fewer than 3 new ones left, those that were left behind
 ## unfinished come back, then the finished ones. What is offered stays until the next siege, except an Omen that this deck can't have.
 static func offer(d: Dictionary, deck: Array, hero: bool) -> Array:
 	var o: Dictionary = d.omens
-	var can := Omens.ORDER.filter(func(id): return (Dynasty.full or Dynasty.FREE_OMENS.has(id)) and Omens.why_not(id, deck, hero) == "")
+	var can := Omens.ORDER.filter(func(id): return is_open(id) and Omens.why_not(id, deck, hero) == "")
 	var again: Array = [o.last] if can.has(o.last) and not finished(d, o.last) else []
 	if o.for != d.sieges:
 		o.for = d.sieges
@@ -67,6 +80,17 @@ static func choose(d: Dictionary, id: String) -> void:
 ## The seconds to survive for mark i, in a siege that starts after `from` of them.
 static func wave(i: int, from: float) -> float:
 	return from + MARKS[i].at
+
+
+## The seconds this siege still has to survive for the next mark of its Omen.
+static func to_next(d: Dictionary, s: Dictionary) -> float:
+	if finished(d, s.omen): return 0.0
+	return maxf(0.0, wave(marks(d, s.omen), s.lived0) - maxf(Flow.lived(s), s.lived0))
+
+
+## How much of the way to that mark is done, counted from the start of the siege: 0 to 1.
+static func part(d: Dictionary, s: Dictionary) -> float:
+	return 1.0 if finished(d, s.omen) else 1.0 - to_next(d, s) / MARKS[marks(d, s.omen)].at
 
 
 ## Pays the marks this siege has reached and the Omen hasn't paid in this life. Gives them.

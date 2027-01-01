@@ -17,16 +17,13 @@ static func _choose(play: Control, on: String) -> void:
 	play.sheet.head("Choose an Omen", 80)
 	play.sheet.say(Omens.ALWAYS, 38, Look.DIM)
 	for id in ids:
-		var so_far := "Not finished yet" if d.omens.marks.has(id) and not Prizes.finished(d, id) else ""
-		var b: Button = play.sheet.offer(null, Omens.NAME[id], so_far, Omens.says(play.castle.next, id), [], _choose.bind(play, id))
+		var far := so_far(d, id) if d.omens.marks.has(id) else ""
+		var b: Button = play.sheet.offer(null, Omens.NAME[id], far, Omens.says(play.castle.next, id), [], _choose.bind(play, id))
 		var h: HBoxContainer = b.get_child(0).get_child(0)
 		h.add_child(Look.icon("omen-" + id, 130))
 		h.move_child(h.get_child(-1), 0)
 		if id == on: for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.GOLD, 0.14), Look.GOLD, 5, 22))
-	if UnlockPage.shows(d):
-		var more := UnlockPage.lock("%d more Omens" % (Omens.ORDER.size() - Dynasty.FREE_OMENS.size()), play)
-		more.name = "MoreOmens"
-		box.add_child(more)
+	if UnlockPage.shows(d): box.add_child(more(play))
 	box.add_child(marks(d, on, 0.0, prize_page.bind(play)))
 	if d.omens.relics:
 		box.add_child(Parts.title("Your relics", "%d/%d" % [d.omens.carry.size(), Prizes.CARRY] if d.omens.relics.size() > Prizes.CARRY else ""))
@@ -37,20 +34,37 @@ static func _choose(play: Control, on: String) -> void:
 	play.sheet.scroll_to(at)
 
 
-## The five marks of an Omen: the minutes to survive and what that wins. Those that are won glow.
+## The way to the Omens of the full game.
+static func more(play: Control) -> Control:
+	var b := UnlockPage.lock("%d more Omens" % (Omens.ORDER.size() - Dynasty.FREE_OMENS.size()), play)
+	b.name = "MoreOmens"
+	return b
+
+
+static func so_far(d: Dictionary, id: String) -> String:
+	return "%d/%d marks" % [Prizes.marks(d, id), Prizes.MARKS.size()]
+
+
+## What a mark lies on: green once it is won, with a gold edge when it is the next one.
+static func mark_box(won: bool, next: bool) -> StyleBoxFlat:
+	return Look.box(Color(Look.GREEN, 0.18) if won else Color(Look.INK, 0.6), Look.GOLD if next else Color.TRANSPARENT, 4 if next else 0, 18)
+
+
+## The five marks of an Omen: the minutes to survive and what that wins. Those that are won glow, and the next one has a gold edge.
 static func marks(d: Dictionary, id: String, from: float, tapped: Callable) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	for i in Prizes.MARKS.size():
 		var won := i < Prizes.marks(d, id)
-		var b := Look.fill(Look.button("", tapped.bind(i)), Color(Look.GREEN, 0.18) if won else Color(Look.INK, 0.6), 18)
+		var b := Look.button("", tapped.bind(i))
+		for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state, mark_box(won, id != "" and i == Prizes.marks(d, id)))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 168
 		var v := Parts.column(6)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var top := Parts.line([Look.icon("timer", 28), Look.label(Flow.clock(Prizes.wave(i, from)), 38, Look.GREEN if won else Look.PAPER, Look.bold)], 8)
-		var low := Parts.line(_prize(Prizes.MARKS[i]), 6)
+		var low := Parts.line(prize(Prizes.MARKS[i]), 6)
 		for l in [top, low]:
 			l.alignment = BoxContainer.ALIGNMENT_CENTER
 			v.add_child(l)
@@ -60,13 +74,14 @@ static func marks(d: Dictionary, id: String, from: float, tapped: Callable) -> H
 	return h
 
 
-static func _prize(m: Dictionary) -> Array:
+## The sign of what a mark wins, `k` times the usual size.
+static func prize(m: Dictionary, k := 1.0) -> Array:
 	if m.get("relic"):
-		var t := Look.icon("spoils", 76)
+		var t := Look.icon("spoils", 76 * k)
 		t.texture = Art.relic("signet")
 		return [t]
-	if m.get("pack"): return [Look.icon("spoils", 62)] + ([Look.label("Rare", 34, Look.GOLD, Look.bold)] if m.get("rare") else [])
-	return [Look.icon("shards", 44), Look.label(J.s(m.shards), 38, Look.PAPER, Look.bold)]
+	if m.get("pack"): return [Look.icon("spoils", 62 * k)] + ([Look.label("Rare", roundi(34 * k), Look.GOLD, Look.bold)] if m.get("rare") else [])
+	return [Look.icon("shards", 44 * k), Look.label(J.s(m.shards), roundi(38 * k), Look.PAPER, Look.bold)]
 
 
 ## What a mark wins, in words.

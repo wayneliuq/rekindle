@@ -32,6 +32,8 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	box.add_child(gap)
 
 	_now(c, box)
+	var omen := OmenList.row(c)
+	if omen: box.add_child(omen)
 	_level(c, box)
 	if play.ended:
 		_next(c, box)

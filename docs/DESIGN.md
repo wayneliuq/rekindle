@@ -154,6 +154,7 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
   - It is a card like any other, without a bar, a button or a limit of its own. It takes a place in the hand, so waiting for the right moment costs something.
   - It can't be played where it would do nothing, and nothing copies it, fuses it or brings it back.
 - Nothing is missed by staying away: no streaks and no rewards that run out in a day.
+- **What a player works toward over several sieges shows on the castle page**: how far it is and what comes next, with a tap to the whole list. An Omen shows its five marks there and in the Chronicle. ✔ `taps.gd: _omen_row`
 - Everyone gets the early rewards. Later ones are for those who last longer.
 
 ## Balance
