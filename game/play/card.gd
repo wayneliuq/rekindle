@@ -7,7 +7,9 @@ const WORDS := Rect2(160, 984, 652, 150)  ## where a whole card's rules text may
 const WORDS_LOW := Rect2(212, 984, 548, 204)
 const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything on a whole card is placed on it
 
-var data := {}  ## name, cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, seconds to "rest" or until it is cast by itself again, "recast"
+const RANKS := 3
+
+var data := {}  ## name, rank (stones), cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, seconds to "rest" or to "recast"
 var _sig := ""
 var _foil: Foil
 var _flames: Flames
@@ -15,10 +17,10 @@ static var _picture := RegEx.create_from_string("\\[img[^\\]]*\\][^\\[]*\\[/img\
 static var _tag := RegEx.create_from_string("\\[[^\\]]*\\]")
 
 
-static func small(name: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
+static func small(s: Dictionary, name: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
 	var c := new()
 	c.set_width(width)
-	c.show_card({ "name": name, "cost": cost, "chips": chips, "imbued": imbued })
+	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": cost, "chips": chips, "imbued": imbued })
 	return c
 
 
@@ -100,13 +102,21 @@ func _draw() -> void:
 	if card.get("element", "Neutral") != "Neutral": Art.element_sign(self, card.element, Vector2(29, 100) * u, 56 * u, shade)
 	if look == "hot": _center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), Raised.COST, int(14 * u))
 	_center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), cost_color(look))
+	if data.get("rank"): ranks(self, Vector2(46, 196) * u, u, data.rank, shade)
 	if data.get("wait"):
-		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(226, 40) * u))
-		_center(Look.text, data.wait, Vector2(125, 192) * u, int(26 * u), Look.PAPER)
+		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 134) * u, Vector2(226, 40) * u))
+		_center(Look.text, data.wait, Vector2(125, 154) * u, int(26 * u), Look.PAPER)
 	elif rest > 0.0:  # at the left edge, which stays in sight when other cards lie on this one
-		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 172) * u, Vector2(76, 40) * u))
-		_center(Look.bold, "%ds" % ceili(rest), Vector2(50, 192) * u, int(30 * u), Look.GOLD)
+		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 134) * u, Vector2(76, 40) * u))
+		_center(Look.bold, "%ds" % ceili(rest), Vector2(50, 154) * u, int(30 * u), Look.GOLD)
 	if data.get("crow"): FieldPowers.crow(self, Vector2(128, 120) * u, 58 * u, -1.0)
+
+
+## The rank as on a hero's card: stones in settings, on a dark plate because they lie on the picture.
+static func ranks(c: CanvasItem, middle: Vector2, u: float, n: int, shade := Color.WHITE) -> void:
+	var plate := Vector2(76, 32) * u
+	c.draw_style_box(Look.flat(Color(0.04, 0.03, 0.07, 0.82), Color.TRANSPARENT, 0, int(12 * u)), Rect2(middle - plate * 0.5, plate))
+	HeroCard.stones(c, middle, 24 * u, 23 * u, n, RANKS, shade)
 
 
 static func cost_color(look: String) -> Color:
@@ -161,7 +171,7 @@ func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, rim 
 
 
 ## Copies of one card as a small pile: at most five edges, and how many there are when that is more than one.
-static func pile(name: String, cost: String, chips: Array, n: int, press: Callable, width := 176.0, imbued := false) -> Button:
+static func pile(s: Dictionary, name: String, cost: String, chips: Array, n: int, press: Callable, width := 176.0, imbued := false) -> Button:
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = FOCUS_NONE
@@ -169,7 +179,7 @@ static func pile(name: String, cost: String, chips: Array, n: int, press: Callab
 	b.pressed.connect(press)
 	var seen := mini(n, 5)
 	for k in seen:
-		var c := small(name, cost, chips, width, imbued)
+		var c := small(s, name, cost, chips, width, imbued)
 		c.position = Vector2(14.0 * k, 22.0 + 6.0 * (seen - 1 - k))
 		b.add_child(c)
 	var wide := width + 14.0 * (seen - 1)
@@ -229,6 +239,12 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		kind.size = Vector2(692, 52) * u
 		root.add_child(kind)
 	else: put.call(Look.label(line, int(36 * u), color, Look.bold), Rect2(140, 928, 692, 48))
+	var n := Words.stones(s, name)
+	if n:
+		var row := Control.new()
+		row.mouse_filter = MOUSE_FILTER_IGNORE
+		row.draw.connect(func(): HeroCard.stones(row, Vector2(486, 1242) * u, 58 * u, 70 * u, n, RANKS))
+		root.add_child(row)
 	var text := Words.now_text(s, name, -1.0, own)
 	# the rules text, as large as fits: wide above the scrolls in the corners, or narrow and down between them
 	var fit := words_fit(text, u)

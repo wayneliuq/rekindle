@@ -34,7 +34,7 @@ static func faces(s: Dictionary) -> Array:
 
 static func shown(c: Dictionary, s: Dictionary) -> Dictionary:
 	var chips := Words.chips(s, c.name, -1.0, Show.ready(s, c))
-	return { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": cost_look(s, c), "chips": chips,
+	return { "uid": c.uid, "name": c.name, "rank": Words.stones(s, c.name), "cost": cost(s, c), "look": cost_look(s, c), "chips": chips,
 		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c), "rest": snappedf(Fx.rests(s, c.name), 0.1), "recast": snappedf(Fx.recasts(s, c.name), 0.1),
 		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "", "crow": c.get("crow", false), "red": c.has("hotTo") }
 

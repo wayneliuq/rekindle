@@ -109,6 +109,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Pop-ups only for decisions** (2026-12-30; popup, reward, claim): What was won flies to where it is kept.
 - **A tap on a keyword only explains** (2026-12-25; choice, tooltip): It never picks the card under it.
 - **The same sign everywhere** (2026-12-24; glyph, icon, element): The sign of an element on the card is the one in the Affinity ring, in the same colour.
+- **Stones for the rank of a card** (2027-01-01; rank, mark, gem): The sign heroes already had. They lie at the lower left of the picture, which stays in sight in a full hand; the seconds of a waiting card moved up above them.
 - **The deck lies on a table** (2026-12-25; deck editor, collection): All other cards are a hand below it. No card covers another. A split screen with the deck above was counter-intuitive.
 - **What works by the clock stands on the castle wall** (2026-12-28; coming up, timer, when): Seconds first, then "when". Gold is yours, coral the enemy's, green is running out. Since 2026-12-31 nothing stands there that shows elsewhere: cards in the hand count down on the card, timed mana in the crystals. The full list behind the last tile still has them.
 - **The tutorial lasts 5 minutes at most** (2026-12-24; guide, first castle): One move at a time. Deck editing opens after the first castle.

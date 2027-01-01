@@ -121,6 +121,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **Things stand where they are used**: Affinity beside the mana, what waits for a card beside the hand.
 - **Nothing asks twice for what costs little.** A pack opens with one tap on its price; what is inside is behind a small button.
 - **A card is read in full with one tap**: its final text for the rank and level it has now. What later ranks give stands only where a card is ranked up. A swipe goes on to the next card.
+- **Every card wears its rank**: three settings with a gold stone for each rank it has, as on a hero's card, wherever the card is drawn. A card that has no higher ranks, like a fused one, has none. ✔ `shown.gd: stones`
 - **Reading stops the clock**: while a page or a card is open, the siege waits.
 - **A paused game says so on the map**: "Game is paused" stays there until the siege goes on, whatever paused it. ✔ `taps.gd: pauses`
 - **While a card is dragged**, what it can go on lights up and the range shows from the place under the finger. Every card is played by dragging.

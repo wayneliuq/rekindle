@@ -20,6 +20,7 @@ func go() -> void:
 	lately()
 	dragged()
 	levels()
+	stones()
 
 
 func held(name: String, way: String) -> Dictionary:
@@ -282,3 +283,17 @@ func levels() -> void:
 				var is_now := LevelUps.gives(s, pad)
 				ok("%s with %s: the level the drag said" % [name, way], drag.level == on.lvl)
 				for l in drag.lines: ok("%s with %s: %s is %s, the drag said %s" % [name, way, l[0], is_now[l[0]], l[2]], is_now[l[0]] == l[2])
+
+
+## A card wears a stone for each rank it has, in the hand and everywhere else, and none when it has no higher rank to reach.
+func stones() -> void:
+	var s := siege()
+	s.ranks = { "Water Cannon": 2.0, "Archer Loft": 3.0 }
+	for it in [["Water Cannon", 2], ["Archer Loft", 3], ["Tide Bell", 1], ["Still Water", 0], ["Dead Stop", 0], ["Tripwire", 1]]:
+		var small := CardFace.small(s, it[0], "1", [])
+		ok("%s has %d stones" % it, Hand.shown(Fx.inst(s, it[0]), s).rank == it[1] and small.data.rank == it[1])
+		small.free()
+	for of in Evo.FORMS: for form in Evo.FORMS[of]:
+		ok("%s has the stones of %s" % [form.name, of], Words.stones(s, form.name) == Words.stones(s, of))
+	var can: Array = Cards.CARDS.filter(func(c): return not Evo.is_form(c.name) and (not c.get("token") or c.get("hero")))
+	ok("every card that can be owned has a stone", can.all(func(c): return Words.stones(s, c.name) >= 1))

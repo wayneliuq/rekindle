@@ -91,7 +91,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	var h := _row(sheet, 34)
 	for k in w.cards.size():
 		var n: String = w.cards[k].name
-		h.add_child(_pick(CardFace.small(n, J.s(Cards.ranked_cost(n, Fx.rank_in(s, n))), Words.chips(s, n), 230), Vector2(250, 337), k == at,
+		h.add_child(_pick(CardFace.small(s, n, J.s(Cards.ranked_cost(n, Fx.rank_in(s, n))), Words.chips(s, n), 230), Vector2(250, 337), k == at,
 			func(): _card(play, k, _first(w, k))))
 	sheet.say("Choose [b]%d[/b] %s" % [many, "power" if many == 1 else "powers"], 42, Look.GOLD)
 	var g := GridContainer.new()
@@ -104,7 +104,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	h = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 34)
 	sheet.add(Parts.plate(h, Color.TRANSPARENT, Color(Look.SLATE, 0.55)))
-	var face := CardFace.small(name, Hand.cost(s, c), Words.chips(s, name, -1.0, c), 250, true)
+	var face := CardFace.small(s, name, Hand.cost(s, c), Words.chips(s, name, -1.0, c), 250, true)
 	h.add_child(_pick(face, Vector2(262, 357), false, func():
 		play.tip.page(true, true, 0.8)
 		CardFace.page(play.tip, s, [name], 0, func(_i): return name, func(_i): return Hand.cost(s, c), play.keyword, Callable(), func(_i): return c)

@@ -195,7 +195,7 @@ static func _next_offer() -> String:
 
 
 func _face(c: Castle, name: String) -> CardFace:
-	return CardFace.small(name, J.s(Cards.ranked_cost(name, Meta.rank_of(c.d.meta, name))), Words.chips(c.next, name))
+	return CardFace.small(c.next, name, J.s(Cards.ranked_cost(name, Meta.rank_of(c.d.meta, name))), Words.chips(c.next, name))
 
 
 func _buy(c: Castle, i: int) -> void:

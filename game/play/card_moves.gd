@@ -107,7 +107,7 @@ func look(s: Dictionary) -> void:
 			_send_pile(way[0], way[1], ways[way].size(), 0.0)
 			continue
 		for uid in ways[way].filter(func(id): return id in names):  # some went on to a turret at once
-			_send(uid, names[uid], way[0], way[1], wait, 0 if back.has(uid) else 1)
+			_send(s, uid, names[uid], way[0], way[1], wait, 0 if back.has(uid) else 1)
 			wait += NEXT
 	var next := wait + FLY * 2.0 if back else 0.0  # drawn cards come after the reshuffle
 	for uid in now:
@@ -115,7 +115,7 @@ func look(s: Dictionary) -> void:
 		if now[uid] != "hand" or from == "hand": continue
 		if uid == _drew.get("uid") and not Prefs.v.calm:
 			_drew.t = 0.0
-			_drew.face = CardFace.small(names[uid], J.s(Cards.CARD[names[uid]].cost), Words.chips(s, names[uid]), BIG)
+			_drew.face = CardFace.small(s, names[uid], J.s(Cards.CARD[names[uid]].cost), Words.chips(s, names[uid]), BIG)
 			_drew.face.pivot_offset = _drew.face.size * 0.5
 			_drew.face.visible = false
 			add_child(_drew.face)
@@ -132,11 +132,11 @@ func look(s: Dictionary) -> void:
 
 
 ## One card, from where it is seen: it shrinks at once, then whips into its counter.
-func _send(uid: float, name: String, from: String, to: String, wait: float, many: int) -> void:
+func _send(s: Dictionary, uid: float, name: String, from: String, to: String, wait: float, many: int) -> void:
 	var c := CardFace.new()
 	c.set_width(250.0)
 	c.pivot_offset = c.size * 0.5
-	c.show_card({ "name": name, "cost": J.s(Cards.CARD[name].cost), "chips": [] })
+	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": J.s(Cards.CARD[name].cost), "chips": [] })
 	var at := _spot(uid, from)
 	var big := 0.6
 	var turn := 0.0

@@ -64,8 +64,8 @@ static func _cards(play: Control, on: Dictionary) -> HFlowContainer:
 	piles.mouse_filter = Control.MOUSE_FILTER_PASS
 	for i in cards.size():
 		var c: Dictionary = cards[i]
-		piles.add_child(CardFace.pile(c.name, J.s(Cards.CARD[c.name].cost), Words.chips(play.s, c.name, -1.0, c), count[i], card.bind(play, cards, i), 176.0,
-			c.has("imb")))
+		piles.add_child(CardFace.pile(play.s, c.name, J.s(Cards.CARD[c.name].cost), Words.chips(play.s, c.name, -1.0, c), count[i],
+			card.bind(play, cards, i), 176.0, c.has("imb")))
 	return piles
 
 
