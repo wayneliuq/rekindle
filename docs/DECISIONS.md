@@ -119,6 +119,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **A card is one page** (2026-12-22; detail, swipe, rank effect): The full card with only what it does now. Effects of later ranks belong to the page that ranks it up. A swipe goes through the deck.
 - **Taking a card out shows every card** (2026-12-24; remove, discard, field): Those in the discard pile and on the map too, and it works at once.
 - **The hand** (2026-12-15; hand limit, sort, fan, discard): 8 cards at most, sorted by itself, held like a fan. Discarding is always possible.
+- **A full hand is told beside the deck** (2027-01-01; hand limit, draw, discard): The ring around the deck is full and nothing comes, so the reason stands right there. Quiet words without a plate: it happens often and nothing is wrong.
 - **The same feel at any speed** (2026-12-22; quick time, slow, 4x): What the player has to time, like a drop or an aimed spell, slows down to the same pace whatever speed the siege runs at.
 - **The first start asks for nothing** (2026-12-22; first castle, bonus pick, tutorial): No choice before the player has seen a siege. The tutorial can be skipped.
 - **Skills in any order within a tier** (2026-12-10; skill tree, refund, reset): And the points can be taken back.
