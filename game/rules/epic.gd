@@ -92,7 +92,7 @@ static func _on_traps(s: Dictionary, on: Dictionary, pad: float, blow: Dictionar
 	if blow.get("fall"):
 		var foes := _toughest(Lane.live(s))
 		if foes: _drop(s, on, fx, foes[0])
-	if blow.get("shield"): shield(s, on, fx, s.aff)
+	if blow.get("shield"): Shields.bastion(s, on, fx, s.aff)
 	if blow.get("perKill"): on.grow = on.get("grow", 0.0) + floorf(s.kills * blow.perKill)
 
 
@@ -151,12 +151,6 @@ static func patches(s: Dictionary, waves: float) -> void:
 ## The Affinity a card counts: what you hold, and at least what its text says.
 static func aff(fx: Dictionary, held: float) -> float:
 	return maxf(held, fx.get("affLeast", 0.0))
-
-
-## Drowned Bastion's Shield.
-static func shield(s: Dictionary, f: Dictionary, fx: Dictionary, held: float) -> void:
-	s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.get("bastionPct", 0.04) * aff(fx, held) * Fx.f_pow(s, f)))
-	if fx.get("dealWrath"): s.fort.blast = fx.dealWrath * s.fort.shield
 
 
 ## A Sun Altar gives its Stoke.

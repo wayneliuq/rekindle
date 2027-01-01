@@ -124,7 +124,7 @@ func texts() -> void:
 			["Mana Well", "Every <18.2>s,"],
 			["Mason's Repair", "+<9> lives. Your turrets heal <45>% of their health."],
 			["Undertow", "Aim. Every enemy in range takes <240> damage and is pulled back <45>% of the path."],
-			["Last Supper", "You get a Shield of <6> lives. Enemies on the last quarter of the path take <840> damage and get Drag <6>."],
+			["Last Supper", "Your turrets get a Shield of <60>% of their health. Enemies on the last quarter of the path take <840> damage and get Drag <6>."],
 			["Stopped Clock", "Every enemy gets Stun <6>s."],
 			["Tuning Fork", "attacks <45>% faster for each card you played in the last 10s,"],
 			["Sun Crystal", "+<150>% damage instead of +50%, because you play this card with Stoke 3×."],

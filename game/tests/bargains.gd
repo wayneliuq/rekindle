@@ -259,15 +259,15 @@ func _all() -> void:
 			return none == 0.0 and s.mana == 4.0,
 		"Bulwark of the Damned": func():
 			var i := other()
-			s.fort.shield = 0.0
-			return near(grows(func(): return Turrets.tower_dps(s, i), func(): s.fort.shield = 2.0), 2.0 / 0.75),
+			return near(grows(func(): return Turrets.tower_dps(s, i), func(): s.slots[i].shield = 2.0), 2.5 / 0.75),
 		"Wrath of the Bastion": func():
-			s.aff = 20.0
-			Epic.shield(s, on, Fx.of(s, on.card.name), s.aff)
+			var t: Dictionary = s.slots[next_to()]
 			var e: Dictionary = near_it()[0]
-			var n: float = s.fort.shield
-			bleed(n)
-			return is_([n, e.max - e.hp], n > 0.0 and (e.max - e.hp) / Hurt.all_x(s) >= 15.0 * n),
+			t.shield = 5.0
+			Hurt.hurt_turret(s, t, 4.0)
+			var whole: bool = e.hp == e.max
+			Hurt.hurt_turret(s, t, 4.0)
+			return is_([whole, e.max - e.hp], whole and near((e.max - e.hp) / Hurt.all_x(s), 3.0 * hits().dps)),
 		"Giantsbane": _big,
 		"Carrion Court": func():
 			hold(["Landslide", "Kindling"])

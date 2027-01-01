@@ -69,7 +69,7 @@ static func boot() -> void:
 		"easeS": 300.0,
 		"atk0": 2.5,
 		"atkGrowth": 1.06,
-		# who gets through the gate takes this part of its health; and a Shield is at most this part of it
+		# the lives of the castle, and how many of them who gets through the gate takes
 		"lives": 20.0,
 		"leak": 1.0,
 		"leakElite": 2.0,
@@ -77,7 +77,7 @@ static func boot() -> void:
 		"leakRealmBoss": 10.0,
 		"wallMost": 10.0,  # lives one wall adds, whatever its level
 		"wallLives": 0.1,  # what a wall of worth 1 adds, as a part of the lives
-		"shieldMost": 0.5,
+		"shieldMost": 0.5,  # the most Shield a turret holds, as a part of its health
 		"passing": 0.6,
 		"bossHp": 2.0,
 		"turnS": 10.0,  # a turn: the time from one card to the next. Bosses act once a turn, and Lane.BOSSES counts their walk in them

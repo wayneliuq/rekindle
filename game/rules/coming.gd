@@ -355,7 +355,8 @@ static func _spells(s: Dictionary, out: Array) -> void:
 		if left > 0.0: _add(out, "gift:" + g, SECONDS, { "card": g }, "", left, fx.get("rallyS", fx.get("safeS")), { "ends": true })
 	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name }, "Lands again",
 		s.later[i].t - s.t, 5.0, { "once": true })
-	if s.fort.get("blast"): _wait(out, "blast", { "card": "Keystone" }, "Blast", "health")
+	var laden := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("blast"))
+	if laden: _wait(out, "blast", { "card": "Keystone" }, "Blast", "turret", { "pads": laden })
 	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Lands again", "spell")
 	for m in s.matches: _wait(out, "match:" + m.name, { "card": m.name }, "Blast", "range")
 	for c in s.hand:

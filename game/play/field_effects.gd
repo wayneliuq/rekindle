@@ -81,10 +81,7 @@ func happen(ev: Dictionary) -> void:
 			var from := f.foes.spot_of({ "x": ev.x, "y": ev.y }) - Vector2(0, 8)
 			var to := f.foes.spot_of({ "x": ev.x2, "y": ev.y2 }) - Vector2(0, 8)
 			f.shots.launch(ev, { "kind": "ember" if ev.get("fire") else "water", "from": from, "to": to, "life": 0.16, "arc": 6.0 })
-		"shieldblast":
-			for r in 3: ring(Vector2(130, 325), Vector2(150, 100) * (1.0 + r), 0.7 + 0.2 * r, Look.GOLD)
-			Sound.play("spell")
-			shake(0.9)
+		"shield", "shieldbreak": _guard(f.pad_art(int(ev.pad)), ev.e == "shieldbreak")
 		"shard":
 			var from := f.foes.spot_of({ "x": ev.x, "y": ev.y }) - Vector2(0, 8)
 			var to := f.foes.spot_of({ "x": ev.x2, "y": ev.y2, "id": ev.id }) - Vector2(0, 8)
@@ -111,6 +108,15 @@ func happen(ev: Dictionary) -> void:
 		"through": _through(ev)
 		"tolls": Sound.play("discard")
 		_: f.bosses.happen(ev)
+
+
+## A turret gets a Shield, or loses the last of it.
+func _guard(at: Vector2, broken: bool) -> void:
+	if broken: flash(at - Vector2(0, 8), 18.0, 0.3, Look.SHIELD)
+	if Prefs.v.calm: return
+	if not broken: return ring(at, Vector2(24, 20), 0.45, Look.SHIELD)
+	for i in 8: f.drops.drop(at - Vector2(0, 8) + Drops.about(8, 8), Vector2.from_angle(randf() * TAU) * randf_range(20, 50),
+		randf_range(0.3, 0.5), randf_range(1.6, 2.8), 90.0, 1.0, Drops.SNOW)
 
 
 ## An enemy shoots at the wall or a turret.

@@ -389,10 +389,22 @@ func pack_spells() -> void:
 
 	s = siege()
 	e = standing(s, 40.0)
+	var loft := put_best(s, "Archer Loft")
+	e = standing(s, beside(s, loft), 2)
+	for y in range(1, 100):  # the second one stands where the turret doesn't reach
+		e[1].y = float(y)
+		e[1].stay = e[1].y
+		if Lane.in_area(s, Lane.pad_at(s, loft), Reach.reach_at(s, loft)).size() == 1: break
 	cast(s, "Keystone")
-	ok("Keystone: a Shield of 5 lives", near(s.fort.shield, 5.0))
-	Hurt.hit_fort(s, 6.0)
-	ok("that hits everyone as it breaks", e[0].hp < STAND)
+	var t: Dictionary = s.slots[loft]
+	ok("Keystone: a Shield of 30%", near(Shields.of(t), t.max * 0.3))
+	Hurt.hurt_turret(s, t, t.max * 0.4)
+	ok("the turret loses what the Shield doesn't take", near(t.hp, t.max * 0.9) and not Shields.of(t))
+	ok("everyone in range is hit as it breaks, and nobody else", e[0].hp < STAND and e[1].hp == STAND)
+	var hp: float = e[0].hp
+	t.shield = 1.0
+	Hurt.hurt_turret(s, t, 2.0)
+	ok("once", e[0].hp == hp)
 
 	s = siege()
 	e = walking(s, 50.0, 1, { "atk": 1.0 })
@@ -504,8 +516,16 @@ func traps() -> void:
 
 	s = siege()
 	pad = put_best(s, "Stone Wall")
+	for i in 3: put(s, "Archer Loft")
+	var lives: float = s.fort.hp
+	Waves.on_each_wave(s)
+	var guards := func() -> Array: return J.sort(Lane.turrets(s).map(func(p): return snappedf(Shields.of(p[0]) / p[0].max, 0.001)), func(a, b): return a - b)
+	ok("Stone Wall: a Shield of 10%% for 2 turrets: %s" % [guards.call()], guards.call() == [0.0, 0.1, 0.1])
 	for i in 14: Waves.on_each_wave(s)
-	ok("Stone Wall: its Shields add up to 10 lives", s.fort.shield == 10.0)
+	ok("its Shields add up to 50%% of a turret's health: %s" % [guards.call()], guards.call() == [0.0, 0.5, 0.5])
+	s.fort.hp -= 3.0
+	run(s, 30.0)
+	ok("and the castle gets nothing", s.fort.hp == lives - 3.0)
 
 
 func monuments() -> void:

@@ -109,10 +109,10 @@ const FORMS := {
 		{ "name": "Cataclysm", "say": "This Trap deals 75% more damage.", "set": { "evoPow": 1.75 } },
 		{ "name": "Jaws of the Sea", "say": "Each Burst also inflicts Drag 3 and Soak 2.", "set": { "evoOn": { "drag": 3.0, "soak": 2.0 } } }],
 	"Drowned Bastion": [
-		{ "name": "Sunken Throne", "say": "The Shield you get for each Affinity is 50% bigger.", "mul": { "bastionPct": 1.5 } },
+		{ "name": "Sunken Throne", "say": "The Shield your turrets get for each Affinity is 50% bigger.", "mul": { "bastionPct": 1.5 } },
 		{ "name": "Shipbreaker", "say": "Climbing enemies also get Soak 2.", "set": { "evoOn": { "soak": 2.0 } } }],
 	"Stone Wall": [
-		{ "name": "Titan's Aegis", "say": "The Shield you get every 20s is twice as big.", "mul": { "quarry": 2.0 } },
+		{ "name": "Titan's Aegis", "say": "The Shield the 2 closest turrets get every 20s is twice as big.", "mul": { "quarry": 2.0 } },
 		{ "name": "Wall of Blades", "say": "Climbing enemies also get Thorns 3, and take 50% more damage.",
 			"set": { "evoOn": { "thorns": 3.0 }, "evoDps": 1.5 } }],
 	"Spike Pit": [

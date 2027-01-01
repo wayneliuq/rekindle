@@ -65,8 +65,8 @@ func _after(card: String) -> Array:
 	s.mana = 3.0
 	run(s, 20.0)
 	return [s.enemies.map(func(x): return [snappedf(x.hp, 0.1), snappedf(x.y, 0.1), x.st.keys()]), s.hand.map(func(x): return x.name), s.deck.size(),
-		s.dmgBy, s.mana, s.manaMax, s.nextDisc, s.well, s.aff, s.stoke, s.fort.hp, s.fort.shield, s.fort.max,
-		s.slots.map(func(t): return [t.lvl, t.hp, t.get("grow")] if t != null else [])]
+		s.dmgBy, s.mana, s.manaMax, s.nextDisc, s.well, s.aff, s.stoke, s.fort.hp, s.fort.max,
+		s.slots.map(func(t): return [t.lvl, t.hp, Shields.of(t), t.get("grow")] if t != null else [])]
 
 
 # ---------- no card twice ----------

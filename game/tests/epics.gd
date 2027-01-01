@@ -55,7 +55,7 @@ func lands() -> void:
 
 func _seen(s: Dictionary) -> Array:
 	return [s.enemies.map(func(e): return [e.hp, e.y, e.st.get("burn", []).size(), Frost.frozen(s, e)]),
-		s.fort.shield, s.swells, s.patches.size(), s.stoke, s.aff > 6.0,
+		s.slots.map(func(t): return Shields.of(t) if t != null else 0.0), s.swells, s.patches.size(), s.stoke, s.aff > 6.0,
 		s.hand.size() > 1, s.slots.map(func(t): return t.get("grow", 0.0) if t != null else 0.0),
 		s.back.map(func(f): return f != null and f.get("grow", 0.0) > 0.0)]
 
@@ -154,8 +154,14 @@ func water() -> void:
 	ok("and more with more", near(Turrets.tower_dps(s, pad), least * 2.0))
 	s = bench()
 	s.affEl = "Water"
+	for i in 2: put_best(s, "Archer Loft")
 	give(s, "Drowned Bastion", free_site(s, "Drowned Bastion"))
-	ok("Drowned Bastion: a Shield at once, for 4 Affinity: %d" % s.fort.shield, s.fort.shield == 4.0)
+	var guards: Array = Lane.turrets(s).map(func(p): return Shields.of(p[0]) / p[0].max)
+	ok("Drowned Bastion: every turret has a Shield at once, as for 5 Affinity: %s" % [guards], guards and guards.all(func(x): return near(x, 0.1)))
+	var at: int = Lane.turrets(s)[0][1]
+	var more := Turrets.tower_dps(s, at)
+	s.slots[at].shield = 0.0
+	ok("and deals 30% more damage while it has one", near(more / Turrets.tower_dps(s, at), 1.3))
 
 
 func altar() -> void:

@@ -315,7 +315,9 @@ func draw_over(i: int) -> void:
 		_level(f.pad_px(i) + Vector2(-15 * f.k, -4 * f.k), J.s(on.lvl), Evo.is_form(on.card.name))
 	if not f.aim and Evo.ready(on): f.arrow(f.pad_px(i) - Vector2(0, f.bob()), Look.GOLD)
 	if t: _signs(i)
-	if t and t.hp < t.max: f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
+	var guard: float = Shields.of(t) if t else 0.0
+	if t and (t.hp < t.max or guard): f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
+	if guard: f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k - 11.0), 110.0, 8.0, guard / t.max, Look.SHIELD)
 	if f.aim and f.aim.pad == i: _hint(i, on)
 
 

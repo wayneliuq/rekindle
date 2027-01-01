@@ -15,8 +15,7 @@ static func show(play: Control, what: String) -> void:
 			"When all your crystals are full, you gain Affinity instead. You get room for 1 more about every 3 minutes, up to %s." % J.s(Num.N.manaCap)])
 		"health": play.explain("%s / %s lives" % [J.s(s.fort.hp), J.s(s.fort.max)], [
 			"The siege ends when you have no lives left. An enemy that gets through your gate takes 1, an elite %s, a boss %s and %s %s." % [
-				J.s(Num.N.leakElite), J.s(Num.N.leakBoss), Lane.REALM_BOSS[int(s.realm)], J.s(Num.N.leakRealmBoss)]]
-			+ (["[b]+%s[/b] Shield: lives that are lost first." % J.s(s.fort.shield)] if s.fort.shield > 0.0 else []))
+				J.s(Num.N.leakElite), J.s(Num.N.leakBoss), Lane.REALM_BOSS[int(s.realm)], J.s(Num.N.leakRealmBoss)]])
 		"next": BigPage.show(play)
 		"signs": play.explain("The enemies after these", [
 			"The next groups of enemies, and what is special about them. Orange: one of your Traps is strong against them."])

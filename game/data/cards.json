@@ -293,10 +293,10 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. When played and every 20s, you get a Shield of 1 life for each Affinity, and at least 4 lives.",
+  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. When played and every 20s, all your turrets get a Shield of 2% of their health for each Affinity, and at least 10%. Turrets with a Shield deal +30% damage.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
-   "The Shield is at least 6 lives instead of 4.",
+   "The Shield is at least 20% of a turret's health instead of 10%.",
    "This card costs 4 instead of 5."
   ]
  },
@@ -355,7 +355,7 @@
   "cost": 1,
   "rarity": "Common",
   "starter": true,
-  "text": "+3 lives. Your turrets heal 15% of their health. Lives above your maximum become Shield.",
+  "text": "+3 lives. Your turrets heal 15% of their health. Healing above a turret's full health becomes Shield.",
   "lore": "Mortar, stone and a lot of shouting. The shouting is the only part not rationed.",
   "ranks": [
    "+5 lives instead of +3. Your turrets heal 25% of their health instead of 15%.",
@@ -427,11 +427,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. Every 20s you get a Shield of 1 life. New Shield adds to the Shield you still have, up to 10 lives.",
+  "text": "Rubble: climbing enemies get Drag 3 and take {125} damage/second. Every 20s, the 2 closest turrets get a Shield of 10% of their health.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
-   "Every 20s you get a Shield of 2 lives instead of 1.",
-   "Every 20s you also get +1 life. Your turrets heal 1% of their health/second."
+   "Every 20s, the 2 closest turrets get a Shield of 20% of their health instead of 10%.",
+   "Your turrets heal 1% of their health/second."
   ]
  },
  {
@@ -1281,11 +1281,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "You get a Shield of 3 lives. Enemies on the last quarter of the path get Drag 3 and are pulled back 15% of the path. Once every 20s, this card is cast for free from your hand when an enemy is about to get through.",
+  "text": "Enemies on the last quarter of the path get Drag 3 and are pulled back 30% of the path. Once every 20s, this card is cast for free from your hand when an enemy is about to get through.",
   "lore": "Built from the harbour the town no longer needed.",
   "ranks": [
-   "A Shield of 5 lives instead of 3.",
-   "Enemies on the last quarter of the path also get Soak 2."
+   "Enemies on the last quarter of the path also get Soak 2.",
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -2257,7 +2257,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "You get a Shield of 2 lives. Enemies on the last quarter of the path take {280} damage and get Drag 2.",
+  "text": "Your turrets get a Shield of 20% of their health. Enemies on the last quarter of the path take {280} damage and get Drag 2.",
   "lore": "Thirteen places laid. Pell stood.",
   "ranks": [
    "This spell deals 45% more damage.",
@@ -2362,11 +2362,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "You get a Shield of 5 lives. When your Shield breaks, every enemy takes {300} damage.",
+  "text": "Your turrets get a Shield of 30% of their health. When one of these Shields breaks, every enemy in range of that turret takes {200} damage.",
   "lore": "Every arch has one stone that does the arguing.",
   "ranks": [
-   "A Shield of 7 lives instead of 5.",
-   "Double damage when your Shield breaks."
+   "A Shield of 45% of their health instead of 30%.",
+   "Double damage when a Shield breaks."
   ]
  },
  {

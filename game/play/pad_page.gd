@@ -43,7 +43,8 @@ static func _facts(s: Dictionary, i: int, on: Dictionary) -> Array:
 		var n = Show.pad_numbers(s, i)
 		var does := "damage at max speed" if n.fastest else "damage/second"
 		return [[LevelUps.big(n.dps), does, "damage"], [J.s(roundf(n.reach / Num.N.rangeUnit)), "range", "range"],
-			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]]
+			["%s / %s" % [Look.short(on.hp), Look.short(on.max)], "health", "health"]] + (
+				[[Look.short(Shields.of(on)), "Shield", "health"]] if Shields.of(on) else [])
 	return []
 
 

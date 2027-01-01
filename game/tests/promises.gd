@@ -311,9 +311,7 @@ func changes() -> void:
 	for name in Evo.FORMS:
 		for form in Evo.FORMS[name]:
 			var now := [Num.N.undertowPer, Cards.FX[name].get("evoEvery", 1.0)]
-			if form.get("set", {}).has("quarry"): now.append(Hurt.lives(form.set.quarry * Num.N.fortPow))
 			if form.get("set", {}).has("wall"): now.append(Hurt.lives(form.set.wall * Num.N.wallLives * Num.N.fortPow))
-			if form.get("set", {}).has("regen"): now.append(1.0 / (form.set.regen * Traps.REGEN_LIVES))
 			if form.get("set", {}).get("hit") == "bigsplash": now.append(snappedf(Num.N.bigSplash / Num.N.splash, 0.1))
 			_floats([form.get("set"), form.get("mul"), form.get("add"), form.get("plus")], now)
 			if form.get("set", {}).has("evoOn") and form.set.evoOn.has("stun"): now.append(form.set.evoOn.stun / 2.0)
