@@ -131,7 +131,8 @@ static func settle(s: Dictionary) -> void:
 		if f != null and (_kind(s, f.card.name) != "fort" or not _stands(s, f, i)): Board.clear_fort(s, i)
 		elif f != null and f.get("gear"): f.gear = _worn(s, f.gear)
 	s.lasting = s.lasting.filter(func(l): return Fx.of(s, l.name).get("field") or Fx.of(s, l.name).get("next"))
-	s.rains = s.rains.filter(func(r): return Fx.of(s, r.name).get("rain"))
+	# an aimed damage spell also keeps hitting where it landed
+	s.rains = s.rains.filter(func(r): return Fx.of(s, r.name).get("rain") or (r.get("at") != null and Fx.of(s, r.name).get("dmg")))
 	s.later = s.later.filter(func(x): return _kind(s, x.name) == "spell")
 	s.trapNames = J.once(s.trapNames)
 	if s.lastLost and _kind(s, s.lastLost) != "turret": s.lastLost = ""
