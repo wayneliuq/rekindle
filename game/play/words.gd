@@ -29,7 +29,7 @@ const EPIC := ("Strikes the moment you play the card, then stands firm. A turret
 	+ "The copy is gone once you play or discard the copy.")
 
 ## The same in a few words, behind the type of an epic card.
-const EPIC_LINE := { "Turret": "indestructible for %ds", "Trap": "active at once", "Monument": "active at once", "Equip": "returns to hand when destroyed",
+const EPIC_LINE := { "Turret": "indestructible for %ds", "Trap": "active at once", "Monument": "active at once", "Equip": "returns to hand if destroyed",
 	"Spell": "adds a 0-cost copy that Fades" }
 
 ## What is true of every status that stacks.
