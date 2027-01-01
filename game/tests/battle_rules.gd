@@ -619,7 +619,7 @@ func hero_kits() -> void:
 	var plain := Heroes.attack(s)
 	Heroes.pack(s, ["Dress Sword", "Buttressed Base"])
 	ok("equips make the hero stronger", is_equal_approx(Heroes.attack(s), plain * 1.1) and is_equal_approx(s.hero.max, led("pell").hero.max * 2.5))
-	Heroes.pack(s, ["Mason's Repair"])
+	Heroes.pack(s, ["Counterweight"])
 	crowd(s, [{ "y": 60.0 }])
 	s.fort.hp = s.fort.max * 0.5
 	var n := 0

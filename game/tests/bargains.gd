@@ -267,7 +267,7 @@ func _all() -> void:
 			Hurt.hurt_turret(s, t, 4.0)
 			var whole: bool = e.hp == e.max
 			Hurt.hurt_turret(s, t, 4.0)
-			return is_([whole, e.max - e.hp], whole and near((e.max - e.hp) / Hurt.all_x(s), 3.0 * hits().dps)),
+			return is_([whole, e.max - e.hp], whole and near((e.max - e.hp) / Hurt.all_x(s), 10.0 * hits().dps)),
 		"Giantsbane": _big,
 		"Carrion Court": func():
 			hold(["Landslide", "Kindling"])

@@ -453,7 +453,7 @@ static func _cast_on_fort(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: fl
 
 static func _repair(s: Dictionary, fx: Dictionary, pow_: float) -> void:
 	if not fx.get("repair"): return
-	Hurt.repair(s, fx.repair * pow_, Hurt.lives(fx.repair * pow_), fx.get("repairShield", false))
+	Hurt.repair(s, fx.repair * pow_, Hurt.lives(fx.repair * pow_))
 
 
 static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:

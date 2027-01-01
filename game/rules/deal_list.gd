@@ -72,9 +72,9 @@ const OF := {
 			"but": "Turrets without a Shield deal 25% less damage.",
 			"no": ["Turrets with"],
 			"set": { "guardDmg": 1.5, "dealShielded": 0.75 } },
-		{ "name": "Wrath of the Bastion", "say": "When a turret's Shield breaks, every enemy in range of that turret takes 3× this Trap's damage/second.",
+		{ "name": "Wrath of the Bastion", "say": "When a turret's Shield breaks, every enemy in range of that turret takes 10× this Trap's damage/second.",
 			"but": "This Trap gives your turrets a Shield every 40s instead of every 20s.",
-			"set": { "dealWrath": 3.0, "dealSlowShield": 2.0 } }],
+			"set": { "dealWrath": 10.0, "dealSlowShield": 2.0 } }],
 	"Archer Loft": [
 		{ "name": "Giantsbane", "say": "This turret deals 6× damage to elites and bosses.",
 			"but": "This turret deals half damage to all other enemies.",
@@ -93,9 +93,9 @@ const OF := {
 		{ "name": "The Final Rampart", "say": "While you have fewer than 10 lives, climbing enemies take 6× damage.",
 			"but": "While you have 10 lives or more, climbing enemies take half damage.",
 			"set": { "dealBrink": { "under": 10.0, "x": 6.0, "else": 0.5 } } },
-		{ "name": "Wall of Skulls", "say": "For each card this Trap has eaten, this Trap deals +20% damage and turrets can hold 2% more Shield, with no limit.",
+		{ "name": "Wall of Skulls", "say": "For each card this Trap has eaten, this Trap deals +20% damage and turrets can hold 10% more Shield, with no limit.",
 			"but": "Every 20s, this Trap eats the cheapest card in your hand. That card is gone for the siege.",
-			"set": { "dealEats": 0.2, "dealRoom": 0.02 } }],
+			"set": { "dealEats": 0.2, "dealRoom": 0.1 } }],
 	"Spike Pit": [
 		{ "name": "The Long Drop", "say": "Every 4s, this Trap kills the enemy in range with the most health. Bosses can't be killed this way.",
 			"but": "All other enemies in range take half damage.", "no": ["Burst"],

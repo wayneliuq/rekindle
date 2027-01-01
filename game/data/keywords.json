@@ -57,7 +57,7 @@
  {
   "word": "Shield",
   "collection": "vaelbrine",
-  "meaning": "Health a turret loses before its own. New Shield adds to what is left of the old, up to 50% of the turret's health.",
+  "meaning": "Health a turret loses before its own. New Shield adds to what is left of the old, up to 3× the turret's health.",
   "about": "a turret's health"
  },
  {

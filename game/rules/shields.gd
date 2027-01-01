@@ -1,5 +1,5 @@
 class_name Shields
-## A turret's Shield: health that is lost before its own. New Shield adds to what is left of the old, up to a part of the turret's full
+## A turret's Shield: health that is lost before its own. New Shield adds to what is left of the old, up to several times its full
 ## health. The castle never has one: a Shield that kept coming back made it free to let a boss through.
 
 

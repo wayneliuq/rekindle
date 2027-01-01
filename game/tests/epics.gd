@@ -157,7 +157,7 @@ func water() -> void:
 	for i in 2: put_best(s, "Archer Loft")
 	give(s, "Drowned Bastion", free_site(s, "Drowned Bastion"))
 	var guards: Array = Lane.turrets(s).map(func(p): return Shields.of(p[0]) / p[0].max)
-	ok("Drowned Bastion: every turret has a Shield at once, as for 5 Affinity: %s" % [guards], guards and guards.all(func(x): return near(x, 0.1)))
+	ok("Drowned Bastion: every turret has a Shield at once, as for 5 Affinity: %s" % [guards], guards and guards.all(func(x): return near(x, 1.0)))
 	var at: int = Lane.turrets(s)[0][1]
 	var more := Turrets.tower_dps(s, at)
 	s.slots[at].shield = 0.0

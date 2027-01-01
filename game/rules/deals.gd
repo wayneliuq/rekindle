@@ -204,7 +204,8 @@ static func aff(s: Dictionary, fx: Dictionary) -> float:
 	return fx.get("dealBledAff", 0.0) * bled(s)
 
 
-## What all turrets share: { dealt: times their damage, bare: without a Shield, king: [pad, times], jealous: { pad: times }, quiet: who doesn't shoot, taken: their damage }.
+## What all turrets share: { dealt: times their damage, bare: without a Shield, king: [pad, times], jealous: { pad: times },
+## quiet: who doesn't shoot, taken: their damage }.
 static func shared(s: Dictionary, c: Dictionary) -> void:
 	c.merge({ "dealt": 1.0, "bare": 1.0, "king": [-1, 1.0], "quiet": {}, "taken": {}, "breath": {}, "law": null, "frozen": 0.0 })
 	if not any(s): return

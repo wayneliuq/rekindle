@@ -77,7 +77,7 @@ static func boot() -> void:
 		"leakRealmBoss": 10.0,
 		"wallMost": 10.0,  # lives one wall adds, whatever its level
 		"wallLives": 0.1,  # what a wall of worth 1 adds, as a part of the lives
-		"shieldMost": 0.5,  # the most Shield a turret holds, as a part of its health
+		"shieldMost": 3.0,  # the most Shield a turret holds, in times its health
 		"passing": 0.6,
 		"bossHp": 2.0,
 		"turnS": 10.0,  # a turn: the time from one card to the next. Bosses act once a turn, and Lane.BOSSES counts their walk in them

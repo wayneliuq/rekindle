@@ -12,7 +12,7 @@ func go() -> void:
 
 func names() -> void:
 	var olds: Array = J.vals(Moved.OLD).reduce(func(a, b): return a + b, [])
-	ok("%d cards left" % olds.size(), olds.size() == 98 and J.once(olds).size() == 98)
+	ok("%d cards left" % olds.size(), olds.size() == 99 and J.once(olds).size() == 99)
 	ok("none is still a card", not olds.any(func(n): return Cards.CARD.has(n)))
 	ok("each has one that takes over", J.keys(Moved.OLD).all(func(n): return Cards.CARD.has(n) and not Cards.CARD[n].get("token")))
 	ok("so has each form", J.vals(Moved.FORMS).all(func(two): return two.all(func(n): return Cards.CARD.has(Moved.now(n)))))
@@ -22,7 +22,7 @@ func castle() -> void:
 	var d := Dynasty.new_dynasty()
 	var m: Dictionary = d.meta
 	m.owned = { "Spray Tower": 3.0, "Water Cannon": 2.0, "Squall": 1.0, "Riptide": 3.0, "Moat": 3.0, "Undertow": 3.0, "Archer Loft": 3.0,
-		"Trebuchet": 3.0, "Stone Wall": 3.0, "Spike Pit": 3.0, "Tide Lens": 3.0, "Iron Sights": 3.0, "Tide Pool": 3.0, "Mason's Repair": 3.0,
+		"Trebuchet": 3.0, "Stone Wall": 3.0, "Spike Pit": 3.0, "Tide Lens": 3.0, "Iron Sights": 3.0, "Tide Pool": 3.0, "Kindling": 3.0,
 		"Floodgate": 3.0, "Scout's Report": 3.0, "Tidal Volley": 3.0, "Rain of Arrows": 3.0 }
 	m.ranks = { "Spray Tower": 3.0, "Water Cannon": 2.0, "Squall": 2.0 }
 	m.shards = 0.0
@@ -59,7 +59,7 @@ func siege_goes_on() -> void:
 	s = SiegeSave.read(text)
 	ok("an evolved turret is the new card", s.slots[pad].card.name == "Water Cannon")
 	ok("a building whose card is a spell now is in the discard pile", s.back[wall] == null and s.discard.any(func(c): return c.name == "Fan the Flames"))
-	ok("so is a Monument", s.back[fire] == null and s.discard.any(func(c): return c.name == "Mason's Repair"))
+	ok("so is a Monument", s.back[fire] == null and s.discard.any(func(c): return c.name == "Scout's Report"))
 	ok("and an equip that is a turret now", s.slots[pad].equips.size() == 1 and s.discard.any(func(c): return c.name == "Pick Thrower"))
 	run(s, 5.0)
 	ok("the siege goes on", not s.over)

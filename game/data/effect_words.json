@@ -169,7 +169,6 @@
   "mana": "gains mana",
   "hazard": "mana for enemies on the road, at most this much",
   "repair": "heals the turrets by this share, and gives as much of the 20 lives",
-  "repairShield": "healing past the full health turns into a Shield",
   "heroHeal": "the hero is back at full health",
   "shield": "a Shield for all turrets, as a share of their health",
   "toll": "takes this share of the 20 lives",

@@ -487,17 +487,13 @@ static func gain_lives(s: Dictionary, n: float) -> void:
 	s.fort.hp = minf(s.fort.max, s.fort.hp + whole)
 
 
-## Heals every turret by this share of its health, and the castle by `n` lives. `shield`: what a turret has no
-## room for becomes its Shield.
-static func repair(s: Dictionary, frac: float, n: float, shield := false) -> void:
+## Heals every turret by this share of its health, and the castle by `n` lives.
+static func repair(s: Dictionary, frac: float, n: float) -> void:
 	if n: gain_lives(s, n)
 	# turrets never heal on their own
-	for i in s.slots.size():
-		var p = s.slots[i]
-		if p == null or not DealActs.heals(s, p): continue
-		var over: float = p.hp + p.max * frac - p.max
-		p.hp = minf(p.max, p.hp + p.max * frac)
-		if shield and over > 0.0 and p.get("sowAt") == null: Shields.give(s, i, over / p.max)
+	for p in s.slots:
+		if p != null and DealActs.heals(s, p):
+			p.hp = minf(p.max, p.hp + p.max * frac)
 
 
 ## The hero was knocked out (during a realm-boss fight that spoils "Flawless").
