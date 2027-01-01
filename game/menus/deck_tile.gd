@@ -65,6 +65,7 @@ func _draw() -> void:
 	if pic: draw_texture_rect_region(pic, Rect2(Vector2(6, 6), inside), part(pic, inside, 0.12 if hero else 0.5))
 	if hero: return
 	var small := minf(1.0, minf(size.x, size.y) / 130.0)
+	RankEdge.over(self, all, small * 0.62, rank, Color.WHITE, 24.0)
 	Art.gem(self, Vector2(22, 25) * small, 82 * small)
 	_words(cost, Vector2(22, 24) * small, 42 * small, Color("2a1706"))
 	if rank: CardFace.ranks(self, Vector2(8 + 42 * small, size.y - 28 * small - (BAND if named else 0.0)), small, rank)

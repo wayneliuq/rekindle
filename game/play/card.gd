@@ -87,6 +87,7 @@ func _draw() -> void:
 		Rect2(Vector2.ZERO, size).grow((4 + 4 * i) * u))
 	if data.get("mark"): draw_style_box(Look.flat(data.mark, Color.TRANSPARENT, 0, int(26 * u)), Rect2(Vector2.ZERO, size).grow(9 * u))
 	var rim := edge.darkened(0.6) if Foil.tier(data.name) > Foil.METAL else edge  # a foil has its own colours there; the bar under the picture keeps the type's
+	RankEdge.under(self, Rect2(Vector2.ZERO, size), u, data.get("rank", 0))
 	draw_style_box(Look.flat(Look.INK, rim * shade, int(5 * u), int(18 * u)), Rect2(Vector2.ZERO, size))
 	draw_texture_rect(Art.card(data.name), Rect2(Vector2(8, 8) * u, Vector2(234, 210) * u), false, shade)
 	draw_rect(Rect2(Vector2(5, 216) * u, Vector2(240, 5) * u), edge * shade)
@@ -95,6 +96,7 @@ func _draw() -> void:
 	if _flames: _flames.clear(shade)
 	_name(Rect2(Vector2(10, 222) * u, Vector2(230, 70) * u), u, shade)
 	_chips(Vector2(12, 314) * u, u, shade)
+	RankEdge.over(self, Rect2(Vector2.ZERO, size), u, data.get("rank", 0), shade)
 	# the cost gem and the element, cut from the card frame, both where a card stays in sight when others lie on it
 	var look: String = data.get("look", "")
 	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade * (Raised.GEM if look == "hot" else Color.WHITE))
@@ -114,7 +116,7 @@ func _draw() -> void:
 
 ## The rank as on a hero's card: stones in settings, on a dark plate because they lie on the picture.
 static func ranks(c: CanvasItem, middle: Vector2, u: float, n: int, shade := Color.WHITE) -> void:
-	var plate := Vector2(76, 32) * u
+	var plate := Vector2(23 * RANKS + 7, 32) * u
 	c.draw_style_box(Look.flat(Color(0.04, 0.03, 0.07, 0.82), Color.TRANSPARENT, 0, int(12 * u)), Rect2(middle - plate * 0.5, plate))
 	HeroCard.stones(c, middle, 24 * u, 23 * u, n, RANKS, shade)
 
@@ -218,6 +220,14 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		root.add_child(l)
+	var n := Words.stones(s, name)
+	if n:
+		var row := Control.new()
+		row.mouse_filter = MOUSE_FILTER_IGNORE
+		row.draw.connect(func(): RankEdge.over(row, Rect2(Vector2(28, 28) * u, (WHOLE - Vector2(56, 56)) * u), u * 2.6, n, Color.WHITE, 8.0))
+		row.draw.connect(func(): if n > 1: Art.gem(row, Vector2(130, 138) * u, 292 * u))  # the cost stays in front
+		row.draw.connect(func(): HeroCard.stones(row, Vector2(486, 1242) * u, 58 * u, 70 * u, n, RANKS))
+		root.add_child(row)
 	var price := Look.label(cost, int(118 * u), cost_color(own.get("look", "")), Look.bold)
 	if own.get("look") == "hot":
 		price.add_theme_constant_override("outline_size", int(30 * u))
@@ -239,12 +249,6 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		kind.size = Vector2(692, 52) * u
 		root.add_child(kind)
 	else: put.call(Look.label(line, int(36 * u), color, Look.bold), Rect2(140, 928, 692, 48))
-	var n := Words.stones(s, name)
-	if n:
-		var row := Control.new()
-		row.mouse_filter = MOUSE_FILTER_IGNORE
-		row.draw.connect(func(): HeroCard.stones(row, Vector2(486, 1242) * u, 58 * u, 70 * u, n, RANKS))
-		root.add_child(row)
 	var text := Words.now_text(s, name, -1.0, own)
 	# the rules text, as large as fits: wide above the scrolls in the corners, or narrow and down between them
 	var fit := words_fit(text, u)

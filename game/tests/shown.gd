@@ -295,3 +295,5 @@ func stones() -> void:
 		ok("%s has the stones of %s" % [form.name, of], Words.stones(s, form.name) == Words.stones(s, of))
 	var can: Array = Cards.CARDS.filter(func(c): return not Evo.is_form(c.name) and (not c.get("token") or c.get("hero")))
 	ok("every card that can be owned has a stone", can.all(func(c): return Words.stones(s, c.name) >= 1))
+	var looks := range(1, CardFace.RANKS + 1).map(func(r): return RankEdge.of(r))
+	ok("every rank has a border of its own", RankEdge.STEPS.size() >= CardFace.RANKS and looks.all(func(l): return looks.count(l) == 1))
