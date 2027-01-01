@@ -97,7 +97,7 @@ func hurries() -> void:
 			s.enemies.clear()
 			s.queue.clear()
 			Siege.step(s)
-	alone.call(Num.N.calmMidS - 1.0)
+	alone.call(Num.N.calmFrom - 1.0)
 	ok("the clock waits before it runs faster", s.haste == 1.0 and s.hurried == 0.0)
 	alone.call(120.0)
 	ok("then it runs as fast as it can (%s×)" % s.haste, s.haste == Num.N.hasteMost)

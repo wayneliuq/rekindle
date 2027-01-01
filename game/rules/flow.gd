@@ -68,7 +68,7 @@ static func _hurry(s: Dictionary, dt: float) -> void:
 	for e in Lane.alive(s):
 		if e.y < Num.N.calmNear: s.nearAt = s.t
 		if e.y < Num.N.calmMid: s.midAt = s.t
-	if s.t - s.nearAt < Num.N.calmNearS or s.t - s.midAt < Num.N.calmMidS: s.haste = 1.0
+	if s.t < Num.N.calmFrom or s.t - s.nearAt < Num.N.calmNearS or s.t - s.midAt < Num.N.calmMidS: s.haste = 1.0
 	else: s.haste = minf(Num.N.hasteMost, s.haste * (1.0 + Num.N.hasteUp * dt))
 	s.hurried += (s.haste - 1.0) * dt
 

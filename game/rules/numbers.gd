@@ -43,6 +43,7 @@ static func boot() -> void:
 		"bigS": 30.0,  # seconds from the end of an elite or a boss to the next one
 		"riseS": [12.0, 12.0, 12.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
 		# the siege's clock speeds up (Flow._hurry) when no enemy came past calmMid for calmMidS seconds and past calmNear for calmNearS
+		"calmFrom": 300.0,  # never in the first seconds of a siege: an ordinary one is calm there too
 		"calmMid": 50.0,
 		"calmMidS": 90.0,
 		"calmNear": 75.0,
