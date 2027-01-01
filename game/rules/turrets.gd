@@ -144,7 +144,7 @@ static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	if s.eff.topTowerRate != 1.0 or s.eff.otherTowers != 1.0:
 		if top_tower(s) == i: k.rate *= s.eff.topTowerRate
 		else: x *= s.eff.otherTowers
-	if s.sp.rallyUntil > s.t: x *= 1.5  # Rally Wine (flask)
+	if s.sp.rallyUntil > s.t: x *= Gifts.RALLY
 	if s.omen: x *= Omens.strength(s, int(i), tu)
 	if c.moored == i: k.rate *= HeroFights.MOORED
 	if s.lasting: k.rate *= 1.0 + Fx.last_sum(s, "turretRate") + Fx.last_sum(s, "ratePerBig") * s.bigDown + (Fx.last_sum(s,

@@ -165,7 +165,7 @@ static func apply_on(s: Dictionary, e: Dictionary, on: Dictionary, src: float, d
 	for k in on: apply(s, e, k, on[k], src, dur)
 
 
-## Bottled Storm (flask): stun every enemy.
+## Stuns every enemy.
 static func freeze_all(s: Dictionary, secs: float) -> void:
 	for e in Lane.live(s):
 		apply(s, e, "stun", J.rnd(secs / 0.5), -30.0)
@@ -451,6 +451,7 @@ static func collect(s: Dictionary, n: float) -> void:
 ## An enemy hits a turret. The Ledger keeps the wear in mana (at the target level turrets should fall a
 ## little faster than 2 mana and 1 card a wave can replace them): the share of its health lost × the mana it cost.
 static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
+	if Gifts.safe(s): return
 	if Evo.is_deal(p.card.name): dmg = DealActs.hurt(s, p, dmg)
 	dmg *= 1.0 - J.reduce(p.equips, 0.0, func(a: float, q): return maxf(a, Fx.of(s, q.name).get("tough", 0.0)))  # Buttressed Base
 	var hit: float = minf(maxf(0.0, p.hp), dmg)

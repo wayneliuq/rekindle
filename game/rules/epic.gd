@@ -29,9 +29,9 @@ static func price(s: Dictionary, fx: Dictionary, base: float) -> float:
 	return maxf(theme.least, base - floorf(n / theme.each))
 
 
-## A turret that can't be destroyed yet.
+## A turret that can't be destroyed yet, or not while you Hold the Line.
 static func firm(s: Dictionary, t: Variant) -> bool:
-	return t != null and t.get("firmTo", 0.0) > Flow.now(s)
+	return t != null and (t.get("firmTo", 0.0) > Flow.now(s) or Gifts.safe(s))
 
 
 ## The rounds for which it still can't.
@@ -126,7 +126,7 @@ static func flare(s: Dictionary, pad: float, k: Dictionary) -> void:
 	for e in Lane.live(s) if star else Lane.in_area(s, at, r):
 		Hurt.damage(s, e, J.nn(k.fx.get("flare"), k.fx.get("dealNova", 0.0)) * k.power * (star if star else 1.0), k.mul)
 	if not star: return
-	k.tu.hp -= k.tu.max * k.fx.dealStarCost
+	if not Gifts.safe(s): k.tu.hp -= k.tu.max * k.fx.dealStarCost
 	if k.tu.hp <= 0.0: Board.fall_pad(s, pad)
 
 

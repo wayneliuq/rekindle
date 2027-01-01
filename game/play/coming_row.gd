@@ -234,7 +234,7 @@ static func face(on: CanvasItem, e: Dictionary, r: Rect2, s: Dictionary) -> void
 	var t := ComingPage.picture(s, e)
 	var from := t.get_size()
 	if e.of.has("skill"): return on.draw_texture_rect(t, Rect2(r.position + Vector2(18, 2), Vector2(58, 58)), false)
-	if e.of.has("relic") or e.of.has("flask"): return on.draw_texture_rect(t, Rect2(r.position + Vector2(10, -3), Vector2(74, 74)), false)
+	if e.of.has("relic"): return on.draw_texture_rect(t, Rect2(r.position + Vector2(10, -3), Vector2(74, 74)), false)
 	var part := Rect2(Vector2.ZERO, from)
 	if e.of.has("hero"): part = Rect2(from.x * 0.14, from.y * 0.02, from.x * 0.72, from.x * 0.72)
 	else:

@@ -349,7 +349,10 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	if s.hornUntil > s.t:
 		var blown: Array = s.recent.filter(func(n): return Fx.of(s, n).get("horn"))
 		_add(out, "horn", SECONDS, { "card": blown[-1] if blown else "War Horn" }, "", s.hornUntil - s.t, s.hornUntil - s.t, { "ends": true })
-	if s.sp.rallyUntil > s.t: _add(out, "rally", SECONDS, { "flask": "wine" }, "", s.sp.rallyUntil - s.t, 15.0, { "ends": true })
+	for g in Gifts.names():
+		var fx := Fx.of(s, g)
+		var left: float = (s.sp.rallyUntil if fx.get("rallyS") else s.sp.safeUntil if fx.get("safeS") else -1.0) - s.t
+		if left > 0.0: _add(out, "gift:" + g, SECONDS, { "card": g }, "", left, fx.get("rallyS", fx.get("safeS")), { "ends": true })
 	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name }, "Lands again",
 		s.later[i].t - s.t, 5.0, { "once": true })
 	if s.fort.get("blast"): _wait(out, "blast", { "card": "Keystone" }, "Blast", "health")

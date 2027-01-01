@@ -2,24 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dokxvqq54gjkp"
-path="res://.godot/imported/flask-mortar.webp-45bf27af7a22cb52d278d8ed9fb53f2f.ctex"
+uid="uid://0ltjvjwa1sx4"
+path="res://.godot/imported/day-of-reckoning.webp-3dd1ccab7c4477e5a1a873b9df3240c6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relics/flask-mortar.webp"
-dest_files=["res://.godot/imported/flask-mortar.webp-45bf27af7a22cb52d278d8ed9fb53f2f.ctex"]
+source_file="res://art/realm1/cards/day-of-reckoning.webp"
+dest_files=["res://.godot/imported/day-of-reckoning.webp-3dd1ccab7c4477e5a1a873b9df3240c6.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=4
+compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

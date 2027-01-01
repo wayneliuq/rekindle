@@ -88,8 +88,7 @@ static func _play(s: Dictionary, look: float) -> void:
 		if s.begun and s.t < next: continue
 		next = s.t + look
 		if Bot.think(s) == 0.0: Bot.change(s)
-		if s.begun: Spoils.auto_flask(s)
-		else: Flow.begin(s)
+		if not s.begun: Flow.begin(s)
 		while J.at(s.sp.picks, 0) != null and not s.over: if not Spoils.auto_pick(s): Spoils.take_pick(s, 0.0, -1.0)
 
 

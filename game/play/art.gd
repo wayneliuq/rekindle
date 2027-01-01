@@ -117,9 +117,9 @@ static func icon(name: String) -> Texture2D:
 	return tex("icons/%s.png" % name)
 
 
-## The picture of one relic or flask, by its id.
-static func spoil(kind: String, id: String) -> Texture2D:
-	return tex("relics/%s-%s.webp" % [kind, id])
+## The picture of one relic, by its id.
+static func relic(id: String) -> Texture2D:
+	return tex("relics/relic-%s.webp" % id)
 
 
 ## The hall inside a realm's castle, behind the menus.

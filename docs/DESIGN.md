@@ -149,6 +149,10 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 - An Omen makes a siege at least 1.5 times as hard, and all are about equally hard. It never makes one easier. The hard part fits the joke. A siege without one is always on offer.
 - Spoils come when the fight is over, not in the middle of it.
+- **One spoil of every three is a one-time card**: it comes to the hand, costs 0, has one strong effect and is gone for the siege once played. The rules are in `game/rules/gifts.gd`. ✔ `gifts.gd`
+  - It has to save a bad moment or make a good one: about twice what a card of the deck does, and never a small bonus.
+  - It is a card like any other, without a bar, a button or a limit of its own. It takes a place in the hand, so waiting for the right moment costs something.
+  - It can't be played where it would do nothing, and nothing copies it, fuses it or brings it back.
 - Nothing is missed by staying away: no streaks and no rewards that run out in a day.
 - Everyone gets the early rewards. Later ones are for those who last longer.
 

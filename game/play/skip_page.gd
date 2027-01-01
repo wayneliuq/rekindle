@@ -60,7 +60,7 @@ static func _relics(play: Control, on: Array) -> void:
 	sheet.say("This siege only.", 40, Look.DIM)
 	var h := _row(sheet, 14)
 	for id in w.relics:
-		h.add_child(_pick(Look.picture(Art.spoil("relic", id), Vector2(170, 170)), Vector2(190, 190), id in on, func(): _relics(play, _with(on, id, w.take))))
+		h.add_child(_pick(Look.picture(Art.relic(id), Vector2(170, 170)), Vector2(190, 190), id in on, func(): _relics(play, _with(on, id, w.take))))
 	var v := Parts.column(18)
 	sheet.add(Parts.plate(v, Color.TRANSPARENT, Color(Look.SLATE, 0.55)))
 	v.add_child(together(on, 330.0))
@@ -92,7 +92,7 @@ static func together(ids: Array, n: float) -> Control:
 		var at: Array = [[Vector2.ZERO], [Vector2(0.17, 0.04), Vector2(-0.2, -0.05)],
 			[Vector2(0, -0.17), Vector2(0.27, 0.12), Vector2(-0.27, 0.12)]][ids.size() - 1]
 		var w: float = n * [0.95, 0.8, 0.64][ids.size() - 1]
-		for i in ids.size(): c.draw_texture_rect(Art.spoil("relic", ids[ids.size() - 1 - i]), Rect2(m + at[i] * n - Vector2(w, w) * 0.5, Vector2(w, w)), false))
+		for i in ids.size(): c.draw_texture_rect(Art.relic(ids[ids.size() - 1 - i]), Rect2(m + at[i] * n - Vector2(w, w) * 0.5, Vector2(w, w)), false))
 	return c
 
 

@@ -54,6 +54,7 @@ A siege, in layers. Each file uses only those above it, and the few calls that g
 | `traps.gd` | Traps and Monuments at work |
 | `enemies.gd` | What enemies and bosses do in a step |
 | `aim.gd` | What a spell is aimed at |
+| `gifts.gd` | One-time cards: how a spoil offers one, what they do, and when autoplay plays them |
 | `fusion.gd` | Two cards become one: what each counts, and which card their total makes |
 | `spells.gd` | Casting, and every word a spell can have |
 | `lasting.gd` | Spells that wait, rain or repeat |

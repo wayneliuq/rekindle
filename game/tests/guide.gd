@@ -183,7 +183,7 @@ func go() -> void:
 			ok("the tab is open, and its hint is gone", play.castle.tab == Guide.MENU[due][0] and not d.tut.get("menu", []).has(due))
 	play.castle.close()
 	# spoils explain themselves on their own page
-	s.sp.cfg = Spoils.spoil_cfg(d) if Spoils.spoil_cfg(d) else { "owned": d.meta.owned, "heirs": [], "flasks": false }
+	s.sp.cfg = Spoils.spoil_cfg(d) if Spoils.spoil_cfg(d) else { "owned": d.meta.owned, "heirs": [] }
 	Spoils.offer_spoils(s, "boss", 10.0)
 	play._show_bonus()
 	await wait(10)

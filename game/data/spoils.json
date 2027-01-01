@@ -103,12 +103,6 @@
    "text": "When a Burning enemy dies, the closest enemy gets Burn 1."
   },
   {
-   "id": "cup",
-   "name": "Wellspring Cup",
-   "icon": "🏆",
-   "text": "You can carry 3 flasks instead of 2."
-  },
-  {
    "id": "thorns",
    "name": "Crown of Thorns",
    "icon": "👑",
@@ -289,57 +283,6 @@
    "icon": "🔔",
    "boss": "The Pitreeve",
    "text": "Every 30s, you draw 1 extra card."
-  }
- ],
- "flasks": [
-  {
-   "id": "tide",
-   "name": "Tide Draught",
-   "icon": "💧",
-   "text": "Fill your ◆ to your maximum."
-  },
-  {
-   "id": "ink",
-   "name": "Seer's Ink",
-   "icon": "✒",
-   "text": "Draw 3 cards."
-  },
-  {
-   "id": "mortar",
-   "name": "Mortar Jar",
-   "icon": "🏺",
-   "text": "+6 lives. Your turrets heal 30% of their health."
-  },
-  {
-   "id": "storm",
-   "name": "Bottled Storm",
-   "icon": "⚡",
-   "text": "Stun every enemy for 2s."
-  },
-  {
-   "id": "lime",
-   "name": "Quicklime",
-   "icon": "🧂",
-   "text": "Your next card costs 0."
-  },
-  {
-   "id": "wine",
-   "name": "Rally Wine",
-   "icon": "🍷",
-   "text": "Your turrets deal +50% damage for 15s."
-  },
-  {
-   "id": "oil",
-   "name": "Lamp Oil",
-   "icon": "🪔",
-   "text": "Your hero is back at full health, even if knocked out."
-  },
-  {
-   "id": "spirit",
-   "name": "Forge Spirit",
-   "icon": "🔥",
-   "text": "Your next card costs 0 and is 3× stronger.",
-   "realm": 1
   }
  ]
 }

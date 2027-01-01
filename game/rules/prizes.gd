@@ -80,7 +80,7 @@ static func reach(d: Dictionary, s: Dictionary) -> Array:
 		d.meta.shards += m.get("shards", 0.0)
 		d.meta.wonPacks += m.get("pack", 0.0)
 		d.meta.rarePacks += m.get("rare", 0.0)
-		if m.get("relic"): _win_relic(d)
+		if m.get("relic"): win_relic(d)
 		got.append(m)
 	return got
 
@@ -93,7 +93,7 @@ static func pool(d: Dictionary) -> Array:
 	return open.filter(func(id): return not NEVER.has(id) and not d.omens.relics.has(id))
 
 
-static func _win_relic(d: Dictionary) -> void:
+static func win_relic(d: Dictionary) -> void:
 	d.omens.picks.append(J.u32(J.xor(J.now(), d.meta.shards * 7919.0 + d.omens.picks.size())))
 
 

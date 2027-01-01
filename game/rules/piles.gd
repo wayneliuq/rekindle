@@ -14,7 +14,7 @@ static func cost_of(s: Dictionary, c: Dictionary) -> float:
 static func _free(s: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0: return true  # First Words (deed perk)
 	if Omens.on(s, "smith") and fx.get("k") == "equip": return true
-	if s.sp.freeNext or s.free > 0.0: return true  # Quicklime (flask), Still Water
+	if s.sp.freeNext or s.free > 0.0: return true  # Still Water, The Deep Spring
 	return false
 
 

@@ -45,7 +45,7 @@ static func _words(s: Dictionary, o: Dictionary) -> Dictionary:
 		"burn": return { "pill": "Remove", "name": o.name if o.name else "A card you choose",
 			"text": "Take one copy out, so you draw your best cards more often." }
 		"heir": return { "pill": "Relic", "name": Spoils.HEIR[o.id].name, "text": Words.relic(o.id, 35) }
-	return { "pill": "Flask", "name": Spoils.FLASK[o.id].name, "text": Words.rules(Spoils.FLASK[o.id].text, 35) }
+	return { "pill": "One-time", "name": o.name, "kind": Words.type_line(s, o.name), "text": Words.rules(Words.now_text(s, o.name), 35) }
 
 
 ## Every card of this siege, by where it is. The one tapped leaves at once.
