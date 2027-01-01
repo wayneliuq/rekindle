@@ -28,6 +28,10 @@ const EPIC := ("Strikes the moment you play the card, then stands firm. A turret
 	+ "at once. An equip comes back to your hand when its turret is destroyed, at its full cost. A spell adds a copy to your hand that costs 0. "
 	+ "The copy is gone once you play or discard the copy.")
 
+## The same in a few words, behind the type of an epic card.
+const EPIC_LINE := { "Turret": "indestructible for %ds", "Trap": "active at once", "Monument": "active at once", "Equip": "returns to hand when destroyed",
+	"Spell": "adds a 0-cost copy that Fades" }
+
 ## What is true of every status that stacks.
 const STACKS := (" Stacks from different cards add up, but one card can't go past its own number."
 	+ " Lasts 4s from turrets and Traps, 12s from spells. New stacks restart the time.")
@@ -36,7 +40,8 @@ static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
 static var _spends := RegEx.create_from_string("[^.]*[Ss]pends? all your ◆[^.]*\\.")
-static var _lasts := RegEx.create_from_string("This spell lasts \\d+s\\. ?")
+static var _count := RegEx.create_from_string("\\b(Soak|Drag|Burn|Thorns|Chill|Pierce|Stun|Draw) (\\d)")  ## stays on one line
+static var _lasts := RegEx.create_from_string("^Lasts \\d+s\\.( |\\n)?")
 
 
 static func boot() -> void:
@@ -61,13 +66,13 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
 	var own := _fill(s, name, Evo.kept(name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name))), 1.0, pad)
 	if Fx.of(s, name).get("k") == "fort": own = LevelUps.write(s, name, pad, own)
-	return own + (" Evolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form, pad) if form else "") + (
-		" Bargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), ""), pad) if Evo.is_deal(name) else "")
+	return own + ("\nEvolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form, pad) if form else "") + (
+		"\nBargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), ""), pad) if Evo.is_deal(name) else "")
 
 
 ## What the free copy of an epic spell says: that it Fades, and how much mana it counts where the card itself would spend yours.
 static func _faded(c: Dictionary, text: String) -> String:
-	return "Fade. " + (_spends.sub(text, "Counts as %s ◆ spent." % J.s(c.counts)) if c.has("counts") else text)
+	return "Fade." + ("\n" if text.begins_with("Enemies:") else " ") + (_spends.sub(text, "Counts as %s ◆ spent." % J.s(c.counts)) if c.has("counts") else text)
 
 
 ## What a form or a bargain says, with its numbers in this siege.
@@ -124,6 +129,7 @@ static func _path(fx: Variant, n: float) -> Variant:
 
 ## Rules text as rich text: glyphs become icons, and each keyword can be tapped the first time it appears.
 static func rules(text: String, size := 36, skip := "") -> String:
+	text = _count.sub(text, "$1\u00A0$2", true)
 	var seen := { skip: true }
 	var out := ""
 	var at := 0
@@ -138,7 +144,7 @@ static func rules(text: String, size := 36, skip := "") -> String:
 
 static func icons(text: String, size := 36) -> String:
 	for g in GLYPHS: text = text.replace(g, "[img=%d]%sicons/%s.png[/img]" % [size, Art.DIR, GLYPHS[g]])
-	return Raised.colored(text)
+	return Raised.colored(text.replace(RankText.ENEMIES, "[b][color=#ff9a7a]%s[/color][/b]" % RankText.ENEMIES))
 
 
 static func meaning(word: String) -> String:
@@ -253,6 +259,13 @@ static func type_line(s: Dictionary, name: String) -> String:
 	var rank := rank_of(s, name)
 	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
 	return ("Epic " if c.get("epic") else "") + element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
+
+
+## What its being epic means for this card, or "".
+static func epic_line(name: String) -> String:
+	if not Epic.is_epic(name): return ""
+	var line: String = EPIC_LINE.get(Cards.CARD[name].type, "")
+	return line % int(Epic.FIRM * Num.N.roundS) if "%" in line else line
 
 
 ## What the game tells of a boss, by its name in Lane.BOSSES: "name", "tag", "trait" and "signs", which are its powers in a few words.

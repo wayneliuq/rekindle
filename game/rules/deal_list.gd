@@ -28,7 +28,7 @@ const OF := {
 			"set": { "dealBled": 0.2, "dealX": 0.5 } }],
 	"Reef Turret": [
 		{ "name": "Blood in the Water", "say": "Each life you lose in this siege counts as 5 Affinity for this turret.",
-			"but": "This turret no longer keeps its highest bonus: the bonus drops when your Affinity drops.", "no": ["This turret keeps"],
+			"but": "This turret no longer keeps its highest bonus: the bonus drops when your Affinity drops.", "no": ["Keeps"],
 			"set": { "keepAff": false, "dealBledAff": 5.0 } },
 		{ "name": "Barnacle God", "say": "The best equip on this turret counts three times.", "but": "This turret has no other equips.",
 			"set": { "dealHermit": 3.0 } }],
@@ -116,7 +116,7 @@ const OF := {
 			"set": { "dealCheap": 1.0, "dealHold": 5.0 } }],
 	"Royal Banner": [
 		{ "name": "The Lone King", "say": "Your highest-level turret deals 4× damage.",
-			"but": "All other turrets lose the damage bonus of this Monument.", "no": ["All turrets"],
+			"but": "All other turrets lose the damage bonus of this Monument.", "no": ["All your turrets"],
 			"set": { "banner": 0.0, "dealKing": 4.0 } },
 		{ "name": "Banner of the Betrayer", "say": "Turrets deal +<banner%>% damage for each different turret instead of +<banner% was>%.",
 			"but": "While you have two of the same turret, this Monument gives no damage bonus.",

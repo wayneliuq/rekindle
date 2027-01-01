@@ -41,6 +41,9 @@ func words() -> void:
 			var fit := CardFace.words_fit(Words.now_text(s, name), 900.0 / CardFace.WHOLE.x)
 			least = mini(least, fit.size)
 			if fit.has("over"): over.append(name)
+	for name in Cards.CARD: if Words.epic_line(name):  # the line of the type, with what Epic means for this card in smaller letters
+		var size := CardFace.means_size(Words.type_line(s, name), Words.epic_line(name))
+		ok("%s: what Epic means fits behind the type (%d)" % [name, size], size >= 25.0)
 	ok("every card's text fits on it (smallest letters %d) %s" % [least, over], over.is_empty() and least >= 25)
 
 

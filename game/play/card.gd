@@ -3,8 +3,8 @@ extends Control
 ## One card. Small in the hand (picture, cost, name, numbers), or whole with its rules text.
 
 const SMALL := Vector2(250, 345)
-const WORDS := Rect2(160, 984, 652, 150)  ## where a whole card's rules text may lie: above the scrolls in the corners, or narrower and between them
-const WORDS_LOW := Rect2(212, 984, 548, 204)
+const WORDS := Rect2(160, 976, 652, 220)  ## where a whole card's rules text may lie
+const SCROLLS := Vector2(548, 158)  ## the room between the scrolls in the corners below, and how far down they begin
 const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything on a whole card is placed on it
 
 var data := {}  ## name, cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, seconds to "rest" or until it is cast by itself again, "recast"
@@ -224,37 +224,55 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		var words := line.trim_prefix("Epic ")
 		if Words.meaning(card.type): words = "[url=%s]%s[/url]" % [card.type, words]
 		if card.get("epic"): words = "[url=Epic][color=#ffd27a]Epic[/color][/url] " + words
+		var means := "" if own.get("fade") else Words.epic_line(name)  # a free copy makes no copy
+		if means: words += "[url=Epic][color=#ffd27a]: [font_size=%d]%s[/font_size][/color][/url]" % [int(means_size(line, means) * u), means]
 		var kind := Look.rich("[center][b]%s[/b][/center]" % words, int(36 * u), color, tapped)
-		kind.position = Vector2(140, 926) * u
-		kind.size = Vector2(692, 52) * u
+		kind.position = Vector2(110, 926) * u
+		kind.size = Vector2(752, 52) * u
 		root.add_child(kind)
 	else: put.call(Look.label(line, int(36 * u), color, Look.bold), Rect2(140, 928, 692, 48))
 	var text := Words.now_text(s, name, -1.0, own)
-	# the rules text, as large as fits: wide above the scrolls in the corners, or narrow and down between them
 	var fit := words_fit(text, u)
-	var rules := Look.rich("[center]" + Words.rules(text, fit.size) + "[/center]", fit.size, Look.PAPER, tapped)
+	var rules := Look.rich(("%s" if two_blocks(text) else "[center]%s[/center]") % Words.rules(text, fit.size), fit.size, Look.PAPER, tapped)
 	rules.position = fit.box.position * u
 	rules.size = fit.box.size * u
 	root.add_child(rules)
 	return root
 
 
-## The largest letters at which a rules text stays inside the card, and the box it goes in. `size` 0 would mean that none fits.
+## The largest letters at which a rules text stays inside the card, and the box it goes in. Two blocks start at the left, one is centred.
+## Lines that come down to the scrolls in the corners have to fit between them. "over" means that no letters were small enough.
 static func words_fit(text: String, u: float) -> Dictionary:
 	var plain := _picture.sub(Words.rules(text, 40), "WW", true)
-	plain = _tag.sub(plain, "", true)
+	plain = _tag.sub(plain, "", true).replace(RankText.ENEMIES, RankText.ENEMIES + "n")  # its letters are bold
+	var side := (WORDS.size.x - SCROLLS.x) / 2.0
+	var between := WORDS.grow_individual(-side, 0, -side, 0)
 	for fs in range(48, 23, -1):
-		for box in [WORDS, WORDS_LOW]:
+		for box in [WORDS, between.grow_side(SIDE_RIGHT, side), between] if two_blocks(text) else [WORDS]:
 			var p := TextParagraph.new()
 			p.width = box.size.x * u
 			p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
 			p.add_string(plain, Look.text, int(fs * u))
-			var high: float = p.get_size().y
-			if high > box.size.y * u: continue
+			var high := 0.0
+			var fits := true
+			for i in p.get_line_count():
+				high += p.get_line_size(i).y
+				if high > SCROLLS.y * u and (p.get_line_size(i).x > SCROLLS.x * u or box == WORDS and two_blocks(text)): fits = false
+			if not fits or high > box.size.y * u: continue
 			var at: Rect2 = box
-			at.position.y += maxf(0.0, WORDS.size.y * u - high) * 0.4 / u
+			at.position.y += maxf(0.0, SCROLLS.y * u - high) * 0.4 / u
 			return { "size": int(fs * u), "box": at }
-	return { "size": int(24 * u), "box": WORDS_LOW, "over": true }
+	return { "size": int(24 * u), "box": between, "over": true }
+
+
+## How large what Epic means is written behind the type: smaller than the type, and as small as the line needs.
+static func means_size(type: String, means: String) -> float:
+	var wide := func(text: String, size: int) -> float: return Look.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return minf(30.0, 30.0 * (735.0 - wide.call(type + ": ", 36)) / wide.call(means, 30))
+
+
+static func two_blocks(text: String) -> bool:
+	return text.contains("\n")
 
 
 ## The numbers of a card side by side, for a page.

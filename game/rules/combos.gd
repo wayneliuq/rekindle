@@ -32,17 +32,17 @@ static func traits(name: String) -> Array:
 	for k in STATUS:
 		if _says(t, "\\b%s \\d" % k): gives.append(k)
 		if _says(t, "\\b%s\\b" % STATUS[k]) or _says(t, "(each|every) %s stack|%s never" % [k, k]): likes.append(k)
-	if _says(t, "(?<!This card )costs? 1 less"): gives.append("Discount")
+	if _says(t, "\\bcosts? 1 less"): gives.append("Discount")
 	if cost(name) >= 4.0: likes.append("Discount")
 	if _says(t, "Stoke 3× your next"): gives.append("Stoke")
-	if c.element == "Fire" and (cost(name) >= 4.0 or t.contains("with Stoke 3×")): likes.append("Stoke")
-	if _says(t, "[Gg]ains? Heat|full Heat"): gives.append("Heat")
-	if t.contains("Heat: this turret fires"): likes.append("Heat")
+	if c.element == "Fire" and (cost(name) >= 4.0 or t.contains("played with Stoke 3×")): likes.append("Stoke")
+	if _says(t, "never Overheats|full Heat at once"): gives.append("Heat")
+	if _says(t, "^Heat\\."): likes.append("Heat")
 	if _says(t, "(?<!that |never )\\bGrows([.]|,(?! also in your hand,))"): gives.append("Growth")
 	if _says(t, "Grows in your hand\\.|Grows, also in your hand\\."): gives.append("Ripen")
 	if _says(t, "Grows there|Growth of the cards in your hand|Growth in your hand|already has \\d Growth"): likes.append("Ripen")
 	elif _says(t, "that Grows|gain Grows|\\d (extra |more )?Growth|each Growth"): likes.append("Growth")
-	if _says(t, "Enemies ignore Seeds") and c.type == "Turret": gives.append("Seeds")
+	if _says(t, "Ignore Seeds") and c.type == "Turret": gives.append("Seeds")
 	if _says(t, "\\bSeeds?\\b") and c.type != "Turret": likes.append("Seeds")
 	var affinity: String = c.element + " Affinity"
 	if c.collection == "coldharrow" and c.element != "Neutral":  # Coldharrow saves Affinity up to spend a lot at once

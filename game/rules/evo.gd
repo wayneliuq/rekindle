@@ -323,9 +323,14 @@ static func deal_of(name: String) -> Dictionary:
 
 ## The sentences of a card that still hold with its bargain.
 static func kept(name: String, text: String) -> String:
-	if not is_deal(name): return text
-	var no: Array = deal_of(name).get("no", [])
-	return ". ".join(Array(text.trim_suffix(".").split(". ")).filter(func(l): return not no.any(func(x): return l.begins_with(x)))) + "." if no else text
+	var no: Array = deal_of(name).get("no", []) if is_deal(name) else []
+	if not no: return text
+	var out := []
+	for block in text.split("\n"):
+		var label := RankText.ENEMIES + " " if block.begins_with(RankText.ENEMIES) else ""
+		var left := Array(block.trim_prefix(label).trim_suffix(".").split(". ")).filter(func(l): return not no.any(func(x): return l.begins_with(x)))
+		if left: out.append(label + ". ".join(left) + ".")
+	return "\n".join(out)
 
 
 ## What a form or a bargain says, with its numbers at this rank. <banner> is that word of the card's effect now, <banner was> before it evolved;

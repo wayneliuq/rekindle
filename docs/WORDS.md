@@ -10,7 +10,7 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 
 1. **Give the real number**, and where something is replaced, the old one beside it: "every 40s instead of every 10s". Never "often", "a bit", "many" or "stronger" alone. ✔ `wording: how much`
    - A rank too: "Range 5 instead of 4", "+{14} damage/second for each Burn stack instead of +{12}". ✔ `words.gd: effects` ✔ `wording: ranks`
-2. **Every sentence says who does what, and stands alone.** "You have room for twice as many" leaves the reader to work out what, and so does "The others sulk". Say "All your other turrets deal 50% less damage". The card itself is "this turret", "this Trap", "this Monument", "this equip" or "this spell", never "it". ✔ `words.gd: effects`, `say`
+2. **Every sentence says who does what, and stands alone.** "You have room for twice as many" leaves the reader to work out what, and so does "The others sulk". Say "All your other turrets deal 50% less damage". A card's own text is shorter, because its two blocks say who: see below. In evolutions, bargains and everywhere else the card itself is "this turret", "this Trap", "this Monument", "this equip" or "this spell", never "it". ✔ `words.gd: effects`, `say`
 3. **When, then what**: "When this turret is destroyed: every enemy in range gets Burn 3."
 4. **The same shape for the same kind of effect**, so that a player learns to read a handful of sentences: "Every 20s, …", "When played: …", "+2 damage for each …", "Aim. Every enemy in range takes … damage", "… instead of …".
 5. **A bonus starts with its number**: "+50% damage", "+6 damage/second for each Affinity".
@@ -21,6 +21,26 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 10. **A known word beats its description.** "Two random turrets swap places and are stunned for 5s", not "these two turrets can't shoot for 5s".
 11. **Short and natural beats complete.** "Every 60s, two random turrets swap places and are stunned for 5s", not three sentences. Rule 1 gives way where a number needs a sentence of its own: "Enemies alternate between groups of a few giants with increased health and damage, and swarms of enemies with reduced health and damage". A single number is always given.
 12. **Longer only to take away a doubt.** Then clear beats short.
+
+## The text of a card
+
+A fixed form, so that a player reads every card the same way: two blocks, and signs that always mean the same. ✔ `words.gd: grammar`
+
+> **Epic Fire Turret**: indestructible for 100s
+> Heat. Costs 1 less for each Fire Surge, down to 3.
+> **Enemies:** Splash, Burn 2. When played and at full Heat: 600 damage to all in range.
+
+- **The upper block is your own side** and has no label: this card, your other buildings, your hand and your ◆. **The lower block starts with "Enemies:"**, the only label, and says what happens to them. A card that does only one of the two has one block. In `cards.json` a line break parts them.
+- **No name means the obvious one**: this card above, every enemy hit below. For a Trap that is every enemy in range. Anyone else is named: "All your turrets: +30% damage", "Bosses: double damage". "To all" is every enemy on the map.
+- **A colon stands after when or who**, and what happens comes after it: "Every 20s: Draw 1."
+- **A semicolon stands after a cost**: "Spend 5 Affinity; triple damage."
+- **A comma adds an effect of the same cause**: "{80} damage, pulled back 15% of the path."
+- **A full stop ends the cause.** What comes next has nothing to do with what came before.
+- **The order above**: keywords that say what the card is (Aim, Grows, Heat), what always holds, its own cost, what happens when it is played or later, where it fits, how often it can be played.
+- **A keyword is named, never explained.** A tap does that.
+- **A limit is named only where there is one**: "up to 3 ◆", "down to 3".
+- A rank line is as short, with the old number beside the new one: "Range 8 instead of 6. +25% damage."
+- A card's rank changes its text through `game/rules/ranktext.gd`: "+" adds to the lower block, "^" to the upper one.
 
 ## Numbers and signs
 

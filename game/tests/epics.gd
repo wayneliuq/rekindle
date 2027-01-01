@@ -8,6 +8,7 @@ func go() -> void:
 	ok("none of them is common", epics().all(func(n): return Cards.CARD[n].rarity in ["Rare", "Fused"]))
 	lands()
 	firm()
+	behind()
 	forever()
 	home()
 	copies()
@@ -82,6 +83,17 @@ func firm() -> void:
 		ok("then it can be destroyed", s.slots[pad] == null)
 
 
+
+## What stands behind the type says what the word Epic means for this card.
+func behind() -> void:
+	for name in epics():
+		var line := Words.epic_line(name)
+		var kind: String = Cards.CARD[name].type
+		ok("%s: %s" % [name, line], line != "")
+		if kind == "Turret": ok("with the right time", line == "indestructible for %ss" % J.s(Epic.FIRM * Num.N.roundS))
+	ok("no other card has one", Cards.CARD.keys().all(func(n): return Epic.is_epic(n) or Words.epic_line(n) == ""))
+
+
 func forever() -> void:
 	for name in epics():
 		if J.g(Cards.FX.get(name), "k") != "fort": continue
@@ -142,7 +154,7 @@ func copies() -> void:
 		var at: float = J.find_ix(s.hand, func(c): return c.name == name)
 		if not ok("  a copy is in the hand", at >= 0 and s.hand.size() == s.handMax): continue
 		var says := Words.now_text(s, name, -1.0, s.hand[at])
-		ok("  which says so: %s" % says, says.begins_with("Fade. ") and not says.contains("all your ◆") and says.contains("6 ◆ spent") == Fx.costs_x(name))
+		ok("  which says so: %s" % says, says.begins_with("Fade.") and not says.contains("all your ◆") and says.contains("6 ◆ spent") == Fx.costs_x(name))
 		if name == "Inferno": ok("  and how much damage it deals", float(Words.chips(s, name, -1.0, s.hand[at])[0].t) >= 480.0)
 		ok("  for nothing", Piles.cost_of(s, s.hand[at]) == 0.0)
 		s = SiegeSave.read(SiegeSave.write(s))

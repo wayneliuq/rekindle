@@ -7,7 +7,7 @@ class_name LevelUps
 const SAID := {
 	"◆ each Surge": ["\\+[\\d.]+ ◆", "+# ◆"],
 	"seconds between discounts": ["Every [\\d.]+s", "Every #"],
-	"discounts that can wait": ["saves up [\\d.]+ such discounts?", "saves up # such discount"],
+	"discounts that can wait": ["Saves up [\\d.]+ discounts?", "Saves up # discount"],
 	"seconds between Water Surges": ["every [\\d.]+s", "every #"],
 	"maximum ◆": ["\\+[\\d.]+ to your maximum", "# to your maximum"],
 	"crystal speed": ["[\\d.]+% faster", "# faster"],
@@ -23,9 +23,8 @@ const SAID := {
 	"pull": ["back [\\d.]+%", "back #"],
 }
 ## What a text says about levels, true at level 1 only.
-const ADDS := ["(,? and|, plus) [^,.]*(\\.\\d+[^,.]*)? for each extra level( of this Monument)?", " Each extra level of this Monument adds [\\d.]+%\\.",
-	" Discounts come [\\d.]+% faster for each extra level\\.",
-	" for each (extra )?level of this Monument"]
+const ADDS := ["(,? and|, plus) [^,.]*(\\.\\d+[^,.]*)? for each extra level( of this Monument)?", " Each extra level: [\\d.]+% faster\\.",
+	" for each (extra )?level"]
 
 static var _finds := {}
 
