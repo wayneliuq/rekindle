@@ -192,7 +192,6 @@ func relics() -> void:
 		var e := Effects.no_eff()
 		Spoils.put_on(e, h.id)
 		ok("%s has a text and changes something" % h.name, h.text != "" and e != Effects.no_eff())
-	ok("and a word for the relics it is fused with", Spoils.HEIRLOOMS.all(func(h): return Imbue.NAMES.has(h.id)))
 
 
 ## Numbers in texts against the numbers the rules use.

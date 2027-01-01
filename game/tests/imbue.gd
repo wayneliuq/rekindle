@@ -1,5 +1,5 @@
 extends "res://tests/kit.gd"
-## What a skip gives: relics that become one and a card with powers of its own. Every power, the refresh, saves, and sieges by the bot.
+## What a skip gives: relics and a card with powers of its own. Every power, the refresh, saves, and sieges by the bot.
 
 
 func ahead(to := 45.0, more := {}) -> Dictionary:
@@ -14,7 +14,7 @@ func ahead(to := 45.0, more := {}) -> Dictionary:
 func with(name: String, powers: Array, to := 45.0) -> Dictionary:
 	var s := ahead(to)
 	HeadStart.skip_ahead(s, to)
-	Imbue.fuse(s, s.sp.skip.relics.slice(0, s.sp.skip.take))
+	Imbue.take_relics(s, s.sp.skip.relics.slice(0, s.sp.skip.take))
 	s.eff = Effects.fill_eff({})  # no relic changes what is measured
 	s.sp.heirs = []
 	s.sp.skip.cards = [{ "name": name, "powers": powers }]
@@ -77,7 +77,7 @@ func choices() -> void:
 		var said := Imbue.relics(s, row[0])
 		HeadStart.skip_ahead(s, row[0])
 		var w := Imbue.waiting(s)
-		ok("wave %d: %d relics become one, %d powers, three different cards" % [row[0], row[1], row[2]],
+		ok("wave %d: %d relics, %d powers, three different cards" % [row[0], row[1], row[2]],
 			w.take == row[1] and said == row[1] and w.pick == row[2] and w.cards.size() == 3
 			and J.once(w.cards.map(func(c): return c.name)).size() == 3)
 		ok("the relic of the opening is one of them, so no other page waits", s.sp.picks.is_empty() and not s.sp.owed)
@@ -86,8 +86,8 @@ func choices() -> void:
 		ok("enough powers for each (%s)" % str(w.cards.map(func(c): return c.powers.size())),
 			w.cards.all(func(c): return c.powers.size() >= mini(row[3], 3) and c.powers.size() >= w.pick))
 		ok("no card before the relics", not Imbue.imbue(s, 0, w.cards[0].powers.slice(0, w.pick)))
-		ok("not too many or few relics", not Imbue.fuse(s, w.relics.slice(0, w.take + 1)) and not Imbue.fuse(s, []))
-		ok("the relics work", Imbue.fuse(s, w.relics.slice(0, w.take)) and s.sp.heirs.size() == row[1] and Imbue.listed(s).size() == 1)
+		ok("not too many or few relics", not Imbue.take_relics(s, w.relics.slice(0, w.take + 1)) and not Imbue.take_relics(s, []))
+		ok("the relics work", Imbue.take_relics(s, w.relics.slice(0, w.take)) and s.sp.heirs.size() == row[1])
 		var had: Array = w.cards.map(func(c): return c.name)
 		ok("one refresh, with other cards",
 			Imbue.refresh(s) and not w.cards.any(func(c): return c.name in had) and not Imbue.refresh(s) and not Imbue.can_refresh(s))
@@ -208,7 +208,11 @@ func spells() -> void:
 	ok("with two casts again", s.hand.has(c))
 	s = with("Tidal Volley", ["cheap", "wide"])
 	c = s.hand[0]
-	ok("costs 1", Piles.cost_of(s, c) == 1.0)
+	var can: Array = Cards.CARDS.map(func(x): return x.name).filter(func(n): return Imbue.good(s, n) and Imbue.fits(s, n, "cheap"))
+	var costs := func(n: String) -> float: return Cards.ranked_cost(n, Fx.rank_in(s, n))
+	ok("only spells that cost 3 or more are offered 2 less (%d)" % can.size(), can and can.all(func(n): return costs.call(n) >= 3.0))
+	var dear := with(can[0], ["cheap"])
+	ok("%s costs 2 less" % can[0], Piles.cost_of(dear, dear.hand[0]) == costs.call(can[0]) - 2.0)
 	c = J.mix([c, { "imb": { "p": ["cheap"], "n": 1.0 } }])
 	var r: float = Aim.aim_radius(s, "Tidal Volley")
 	ok("half as much range again, on the map and on the card", Imbue.read(s.hand[0], func(): return Aim.aim_radius(s, "Tidal Volley")) == r * 1.5)
@@ -273,11 +277,11 @@ func saved() -> void:
 	var again = SiegeSave.read(SiegeSave.write(s))
 	ok("a save keeps what waits",
 		Imbue.waiting(again).keys().all(func(k): return str(Imbue.waiting(again)[k]).replace(".0", "") == str(Imbue.waiting(s)[k]).replace(".0", "")))
-	Imbue.fuse(again, Imbue.waiting(again).relics.slice(0, 3))
+	Imbue.take_relics(again, Imbue.waiting(again).relics.slice(0, 3))
 	again = SiegeSave.read(SiegeSave.write(again))
 	var w := Imbue.waiting(again)
 	ok("also between the relics and the card",
-		w.relics.is_empty() and Imbue.listed(again).size() == 1 and Imbue.imbue(again, 0, w.cards[0].powers.slice(0, w.pick)))
+		w.relics.is_empty() and again.sp.heirs.size() == 3 and Imbue.imbue(again, 0, w.cards[0].powers.slice(0, w.pick)))
 	again = SiegeSave.read(SiegeSave.write(again))
 	var c: Dictionary = J.find(again.hand, func(x): return x.get("imb"))
 	ok("and the imbued card", c != null and c.imb.p.size() == 3 and c.fpow == Imbue.strength(88.0) and again.sp.imbued)
