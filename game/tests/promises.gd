@@ -340,7 +340,7 @@ func changes() -> void:
 			if off: forms.append("%s %s" % [form.name, off])
 	for name in DealList.OF:
 		for deal in DealList.OF[name]:
-			var now := [Num.N.lives / 2.0, Num.N.trapEvery, Num.N.swellEvery, 1.0,
+			var now := [Num.N.lives / 2.0, Num.N.trapEvery, Num.N.swellEvery, 1.0, Deals.CHEAP_FROM,
 				Num.N.roundS * Cards.FX[name].get("evoEvery", 1.0), Cards.FX[name].get("titheS", 1.0)]
 			_floats([deal.get("set"), deal.get("mul"), deal.get("add"), deal.get("plus")], now)
 			for v in now.duplicate(): now.append(1.0 / v if v else 0.0)

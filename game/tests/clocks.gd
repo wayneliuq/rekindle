@@ -8,6 +8,7 @@ func go() -> void:
 	clock()
 	full_hand()
 	danger()
+	hurries()
 	deck_of_pads()
 	for realm in 4: spots(realm)
 	for realm in 4: prices(realm)
@@ -85,6 +86,26 @@ func danger() -> void:
 	pass_(s, 1.0)
 	ok("they get stronger every %s s" % step, s.danger == 2.0)
 	ok("the time survived is what the clock says", absf(Flow.lived(s) - step - 0.5) < 0.2 and Flow.clock(605.4) == "10:05")
+
+
+## With nobody near, the siege's clock runs faster and faster; the first enemy past the first quarter of the road puts it back.
+func hurries() -> void:
+	var s := ready()
+	Flow.begin(s)
+	var alone := func(secs: float):
+		for i in roundi(secs / Num.N.tick):
+			s.enemies.clear()
+			s.queue.clear()
+			Siege.step(s)
+	alone.call(Num.N.calmMidS - 1.0)
+	ok("the clock waits before it runs faster", s.haste == 1.0 and s.hurried == 0.0)
+	alone.call(120.0)
+	ok("then it runs as fast as it can (%s×)" % s.haste, s.haste == Num.N.hasteMost)
+	ok("and that time counts as survived", absf(Flow.lived(s) - s.t - s.hurried) < 0.1 and s.hurried > 120.0)
+	ok("enemies are as strong as the clock says", absf(s.danger - 1.0 - Flow.lived(s) / Num.of_realm("riseS", s.realm)) < 1.1)
+	standing(s, Num.N.calmNear - 5.0)
+	Siege.step(s)
+	ok("a threat puts it back at once", s.haste == 1.0)
 
 
 # ---------------- elites and bosses ----------------

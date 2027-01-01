@@ -44,7 +44,7 @@
   "lore": "Because of the complex mathematics needed, former professors run this tower from the inside.",
   "ranks": [
    "This turret has 2.5× health and deals 53% more damage.",
-   "The 2 most expensive cards in your hand cost 1 less, instead of only the most expensive one."
+   "This turret deals 52% more damage."
   ]
  },
  {
@@ -132,7 +132,7 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Every enemy gets Soak 1. Your next card costs 1 less for every 5 enemies this spell hits, up to 2 less.",
+  "text": "Every enemy gets Soak 1. Your next card costs 1 less for every 8 enemies this spell hits, up to 2 less.",
   "lore": "Saltmarrow paints over its old flood marks every spring. This year the painter needed a longer ladder.",
   "ranks": [
    "Every enemy gets Soak 2 instead of Soak 1.",
@@ -176,7 +176,7 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Draw 2. Each Water card you draw this way costs 1 less.",
+  "text": "Draw 2. The most expensive card you draw this way costs 1 less.",
   "lore": "Children sent to comb the pools after a wave bring back coins, buttons, and once a wedding ring with a name inside.",
   "ranks": [
    "Draw 3 instead of 2.",
@@ -278,11 +278,11 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Each Surge: +2 ◆, and 1 ◆ more for each extra level of this Monument.",
+  "text": "The first Surge every 20s: +2 ◆, and 0.25 ◆ more for each extra level of this Monument.",
   "lore": "Every hold kept rain for a dry year. After 981 they kept it for a long one.",
   "ranks": [
-   "Each Surge gives +3 ◆ instead of +2 ◆.",
-   "Each Surge also draws 1 card."
+   "The first Surge every 20s gives +3 ◆ instead of +2 ◆.",
+   "The first Surge every 20s also draws 1 card."
   ]
  },
  {
@@ -470,11 +470,11 @@
   "type": "Monument",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "Every 15s, your next card costs 1 less. This Monument saves up 1 such discount, and 1 more for each extra level.",
+  "text": "Every 20s, your next card costs 1 less. This Monument saves up 1 such discount, and 1 more for each extra level. Discounts come 5% faster for each extra level.",
   "lore": "Dug by Pleomane's apprentices in the trade years to drive kindled pumps. It still hums when you stand on the lid.",
   "ranks": [
-   "Your next card costs 1 less every 12s instead of every 15s.",
-   "Your next card costs 1 less every 10s instead of every 12s."
+   "Your next card costs 1 less every 16s instead of every 20s.",
+   "Your next card costs 1 less every 12s instead of every 16s."
   ]
  },
  {
@@ -835,7 +835,7 @@
   "lore": "Coals banked by the forge guild before the firebreak. Every hold has a secret like it, and a guard on it.",
   "ranks": [
    "This card costs 2 instead of 3.",
-   "+2 to your maximum ◆ for each level instead of +1."
+   "Your ◆ fill 30% faster instead of 20%."
   ]
  },
  {
@@ -1237,10 +1237,10 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Take the last 2 other Water spells you cast out of your discard pile. These spells cost 1 less.",
+  "text": "Take the last 2 other Water spells you cast out of your discard pile.",
   "lore": "What the sea takes out, it brings back, though not always to the same people.",
   "ranks": [
-   "These spells cost 2 less instead of 1 less.",
+   "These spells cost 1 less.",
    "Take the last 3 other Water spells instead of 2."
   ]
  },
@@ -1363,13 +1363,13 @@
   "collection": "vulkrave",
   "element": "Fire",
   "type": "Spell",
-  "cost": 1,
+  "cost": 2,
   "rarity": "Uncommon",
   "text": "Take your most expensive other Fire spell from your discard pile. The next cast of that spell is 1.5× stronger. Playable once every 20s.",
   "lore": "The holds use this word for one thing only, and lower their voices.",
   "ranks": [
    "The next cast of that spell is 2× stronger instead of 1.5×.",
-   "This card costs 0 instead of 1."
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -1475,13 +1475,13 @@
   "collection": "thornmarch",
   "element": "Earth",
   "type": "Spell",
-  "cost": 1,
+  "cost": 2,
   "rarity": "Common",
   "text": "Take the most expensive turret, Trap or Monument from your discard pile. The card you take Grows and starts with 2 Growth.",
   "lore": "Everything goes on the heap in the end. The heap has never been so high.",
   "ranks": [
    "The card starts with 3 Growth instead of 2.",
-   "This card costs 0 instead of 1."
+   "This card costs 1 instead of 2."
   ]
  },
  {
@@ -1503,14 +1503,14 @@
   "collection": "vaelbrine",
   "element": "Neutral",
   "type": "Spell",
-  "cost": 1,
+  "cost": 2,
   "rarity": "Common",
   "shared": true,
-  "text": "Choose one: take a turret, a Trap or a spell from your deck. The card you take costs 1 less. Playable once every 20s.",
+  "text": "Choose one: take a turret, a Trap or a spell from your deck. Playable once every 20s.",
   "lore": "Signed in triplicate. Two of the signatures belong to the dead, which speeds things up.",
   "ranks": [
-   "This card costs 0 instead of 1.",
-   "The card you take costs 2 less instead of 1 less."
+   "This card costs 1 instead of 2.",
+   "The card you take costs 1 less."
   ]
  },
  {
@@ -2077,7 +2077,7 @@
   "type": "Monument",
   "cost": 4,
   "rarity": "Rare",
-  "text": "When a card costs more ◆ than you have, 2 Affinity pay for each missing ◆. Every 20s: +1 Affinity for each extra level of this Monument.",
+  "text": "When a card costs more ◆ than you have, 2 Affinity pay for each missing ◆. Every 40s: +1 Affinity for each extra level of this Monument.",
   "lore": "Everything a miner needs, on credit, at a price, for life.",
   "ranks": [
    "This card costs 3 instead of 4.",

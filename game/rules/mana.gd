@@ -120,13 +120,15 @@ static func harvest(s: Dictionary) -> void:
 ## Cistern: when your element's bonus triggers (Swell, Blaze or Early Harvest), +2 mana.
 static func cistern_pay(s: Dictionary) -> void:
 	if swelling: return
+	if s.t < s.cisternAt: return
 	swelling = true
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
 		var fx := Fx.of(s, f.card.name)
 		if Fx.trap_on(f) and fx.get("cistern"):
-			# +1 a level, not ×level: that paid enough for a loop
-			var gives: float = fx.get("cisternMana", 1.0) + f.lvl - 1.0
+			# once in a round, and little more with each level: else Surges pay for the next Surge
+			var gives := cistern_gives(f, fx)
+			s.cisternAt = s.t + Num.N.roundS
 			if fx.get("dealPast"): s.mana += gives
 			elif not fx.get("dealTears") or s.fort.hp < s.fort.max: gain_mana(s, gives)
 			if fx.get("cisternDraw"):
@@ -134,11 +136,15 @@ static func cistern_pay(s: Dictionary) -> void:
 	swelling = false
 
 
+static func cistern_gives(f: Dictionary, fx: Dictionary) -> float:
+	return fx.get("cisternMana", 1.0) + Num.N.cisternLevel * (f.lvl - 1.0)
+
+
 static func swell(s: Dictionary) -> void:
 	s.swells += 1.0
 	Ledger.note(s.led, "perk")
 	s.fx.append({ "e": "swell", "n": s.swells })
-	for h in s.hand: h.disc += 1.0
+	Piles.discount_max(s, 1.0)
 	cistern_pay(s)
 	for f in Lane.forts(s):
 		var wash = Fx.of(s, f[0].card.name).get("swellOn")

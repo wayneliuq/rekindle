@@ -7,7 +7,7 @@ const STATUS := { "soak": Color("2c54aa"), "drag": Color("1e6e6e"), "undertow": 
 	"scorch": Color("8c2f1a"), "cinder": Color("5a4a48"), "thorns": Color("4c6a22"), "seeded": Color("5d6a1e"), "chill": Color("2f6f96") }
 ## What each element's Affinity gives.
 const PERKS := {
-	"Water": { "name": "Water Surge", "color": Color("6fe0c4"), "what": "every card in your hand costs 1 less" },
+	"Water": { "name": "Water Surge", "color": Color("6fe0c4"), "what": "the most expensive card in your hand costs 1 less" },
 	"Fire": { "name": "Fire Surge", "color": Color("ff9a4a"), "what": "your next card costs 1 more and gets Stoke 1.5×" },
 	"Earth": { "name": "Earth Surge", "color": Color("a8c66c"), "what": "+2 mana and Draw 1" } }
 ## What spending water Affinity gives.

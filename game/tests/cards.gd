@@ -252,9 +252,9 @@ func clock_equips() -> void:
 
 func water_spells() -> void:
 	var s := siege()
-	var e := standing(s, 40.0, 11)
+	var e := standing(s, 40.0, 17)
 	cast(s, "Rising Tide")
-	ok("Rising Tide: 11 enemies are 2 mana", s.nextDisc == 2.0 and Hurt.stacks(s, e[0], "soak") == 1.0)
+	ok("Rising Tide: 17 enemies are 2 mana", s.nextDisc == 2.0 and Hurt.stacks(s, e[0], "soak") == 1.0)
 
 	s = siege()
 	standing(s, 40.0)
@@ -262,7 +262,7 @@ func water_spells() -> void:
 	s.hand = []
 	cast(s, "Backwash")
 	ok("Backwash: the last two come back", s.hand.map(func(c): return c.name) == ["Drowning Pull", "Undertow"])
-	ok("for 1 less", s.hand.all(func(c): return c.disc >= 1.0))
+	ok("for their own price at rank 1", s.hand.all(func(c): return c.disc == 0.0))
 
 	s = siege()
 	s.deck = ["Riptide", "Trebuchet", "Tide Pool", "Undertow", "Moat"].map(func(n): return Fx.inst(s, n))

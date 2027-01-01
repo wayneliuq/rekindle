@@ -20,9 +20,9 @@ const OF := {
 			"but": "At all other times, this turret fires half as fast.",
 			"set": { "dealDrunk": { "el": "Water", "secs": 10.0, "rate": 3.0, "rest": 0.5 } } }],
 	"Lock Keeper": [
-		{ "name": "Keeper of the Black Gate", "say": "Every 20s, the most expensive card in your hand costs 4 less.",
+		{ "name": "Keeper of the Black Gate", "say": "Every 20s, the most expensive card in your hand costs 3 less.",
 			"but": "At the same time, the cheapest card in your hand is discarded.", "no": ["Every 20s"],
-			"set": { "dearLess": null, "dealGate": 4.0 } },
+			"set": { "dearLess": null, "dealGate": 3.0 } },
 		{ "name": "The Gatekeeper's Grudge", "say": "This turret deals +20% damage for each life you lose in this siege.",
 			"but": "Before that, this turret deals half damage.",
 			"set": { "dealBled": 0.2, "dealX": 0.5 } }],
@@ -112,7 +112,8 @@ const OF := {
 	"Mana Well": [
 		{ "name": "The Kill Price", "say": "Every 8 kills: +1 ◆.", "but": "Your ◆ no longer fill over time.",
 			"set": { "dealKillMana": 8.0, "dealFill": 0.0 } },
-		{ "name": "The Narrow Cup", "say": "Every card costs 1 less.", "but": "You can hold only 5 cards.", "set": { "dealCheap": 1.0, "dealHold": 5.0 } }],
+		{ "name": "The Narrow Cup", "say": "Every card that costs 3 ◆ or more costs 1 less.", "but": "You can hold only 5 cards.",
+			"set": { "dealCheap": 1.0, "dealHold": 5.0 } }],
 	"Royal Banner": [
 		{ "name": "The Lone King", "say": "Your highest-level turret deals 4× damage.",
 			"but": "All other turrets lose the damage bonus of this Monument.", "no": ["All turrets"],
@@ -512,7 +513,7 @@ const OF := {
 	"Company Store": [
 		{ "name": "The Last Payday", "say": "<store> Affinity pay for each missing ◆ instead of <store was>.",
 			"but": "Your ◆ fill half as fast.",
-			"mul": { "store": 0.5 }, "set": { "dealFill": 0.5 } },
+			"mul": { "store": 0.75 }, "set": { "dealFill": 0.5 } },
 		{ "name": "The Red Ledger", "say": "When a card costs more ◆ than you have, each life you give pays for 3 missing ◆.",
 			"but": "The lives you give can't be healed.",
 			"set": { "dealLedger": 3.0 } }],

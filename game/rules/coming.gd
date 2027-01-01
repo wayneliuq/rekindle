@@ -186,7 +186,7 @@ static func _worn(s: Dictionary, out: Array, equips: Array, pad: int) -> void:
 
 
 ## What the bargain of a building does every 20 seconds (DealActs.round_), and what then comes.
-const DEAL_ROUND := { "dealEats": "Eats a card", "dealGate": "Dearest card −4", "dealGreed": "Burns a card", "dealMelts": "Melts an equip",
+const DEAL_ROUND := { "dealEats": "Eats a card", "dealGate": "Dearest card −3", "dealGreed": "Burns a card", "dealMelts": "Melts an equip",
 	"dealThrows": "Throws a card", "dealAudit": "Levels", "dealReaps": "Thorns torn out", "dealQuake": "10 shots" }
 
 ## Those with a clock of their own: the word, the field in it with the seconds (or "" when the word is the seconds), and what comes.
@@ -236,7 +236,7 @@ static func _monument(s: Dictionary, out: Array, f: Dictionary, pad: int) -> voi
 static func _beat(s: Dictionary, f: Dictionary) -> Dictionary:
 	var fx := Fx.of(s, f.card.name)
 	var fast := Fx.f_mult(s, f)
-	if fx.get("manaWell"): return { "left": fx.get("wellEvery", 20.0) / fast - f.t, "every": fx.get("wellEvery", 20.0) / fast }
+	if fx.get("manaWell"): return { "left": Traps.well_s(f, fx) - f.t, "every": Traps.well_s(f, fx) }
 	if fx.get("tithe"): return { "left": fx.titheS - f.t, "every": fx.titheS }
 	if fx.get("shaft"): return { "left": (fx.shaftEvery - f.t) / fast, "every": fx.shaftEvery / fast }
 	if fx.get("moonEvery"): return { "left": (fx.moonEvery - f.t) / fast, "every": fx.moonEvery / fast }

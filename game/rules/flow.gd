@@ -24,7 +24,7 @@ static func secs_to(s: Dictionary, at: float) -> float:
 
 ## The seconds this castle has survived. Those a head start skipped count too.
 static func lived(s: Dictionary) -> float:
-	return s.lived0 + s.t - s.beganAt if s.begun else 0.0
+	return s.lived0 + s.t - s.beganAt + s.hurried if s.begun else 0.0
 
 
 ## The player calls the siege: from here on all clocks run.
@@ -40,7 +40,9 @@ static func begin(s: Dictionary) -> bool:
 	s.danger = maxf(1.0, s.danger)
 	s.bandAt = s.t
 	s.beganAt = s.t
-	s.roseAt = s.t
+	s.roseAt = s.t + s.hurried
+	s.nearAt = s.t
+	s.midAt = s.t
 	s.comesAt = s.t + Num.N.bigS
 	s.fx.append({ "e": "begin" })
 	round_(s)
@@ -53,10 +55,22 @@ static func tick(s: Dictionary, dt: float) -> void:
 	_cards(s, dt)
 	if s.t >= s.roundAt + Num.N.roundS - 0.001: round_(s)
 	due(s)
-	if s.t >= s.roseAt + Num.of_realm("riseS", s.realm) - 0.001:
-		s.roseAt = s.t
+	_hurry(s, dt)
+	if s.t + s.hurried >= s.roseAt + Num.of_realm("riseS", s.realm) - 0.001:
+		s.roseAt = s.t + s.hurried
 		rise(s)
 	Waves.run(s)
+
+
+## The siege's clock runs faster and faster while nothing threatens the castle: no enemy past the middle of the road for N.calmMidS and none
+## past its first quarter for N.calmNearS. The first who comes that far puts it back to normal. Time gained that way counts as survived.
+static func _hurry(s: Dictionary, dt: float) -> void:
+	for e in Lane.alive(s):
+		if e.y < Num.N.calmNear: s.nearAt = s.t
+		if e.y < Num.N.calmMid: s.midAt = s.t
+	if s.t - s.nearAt < Num.N.calmNearS or s.t - s.midAt < Num.N.calmMidS: s.haste = 1.0
+	else: s.haste = minf(Num.N.hasteMost, s.haste * (1.0 + Num.N.hasteUp * dt))
+	s.hurried += (s.haste - 1.0) * dt
 
 
 # ---------------- crystals and cards ----------------

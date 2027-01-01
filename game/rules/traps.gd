@@ -125,10 +125,15 @@ static func _re_arm(s: Dictionary, f: Dictionary, fx: Dictionary, heat: Dictiona
 		s.trapsArmed = true
 
 
+## Mana Well: the seconds from one discount to the next.
+static func well_s(f: Dictionary, fx: Dictionary) -> float:
+	return fx.get("wellEvery", 20.0) / (1.0 + Num.N.wellLevel * (f.lvl - 1.0))
+
+
 static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -> void:
 	if fx.get("manaWell"):
 		f.t += dt
-		var every: float = fx.get("wellEvery", 20.0) / Fx.f_mult(s, f)
+		var every: float = well_s(f, fx)
 		if f.t >= every:
 			f.t -= every
 			s.well = maxf(s.well, minf(f.lvl, s.well + 1.0))
