@@ -197,4 +197,6 @@ func _place(name: String) -> String:
 
 static func why_not(s: Dictionary, c: Dictionary) -> String:
 	if not s.begun: return "Spells wait until the siege begins"
+	var waste := Gifts.wasted(s, Fx.of(s, c.name)) if Gifts.is_gift(c.name) else ""
+	if waste: return waste
 	return "Only once every 20 seconds" if Fx.once_used(s, c.name) else "Nothing to do right now"

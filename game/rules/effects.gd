@@ -66,7 +66,6 @@ static func no_eff() -> Dictionary:
 		"earlyMana": 0.0,  # mana for a wave called early
 		"randFree": false,  # each wave a random card in hand costs 0
 		"burnPass": 0.0,  # Burn an enemy passes on at death
-		"flaskSlots": 0.0,
 		"fortTaken": 1.0,
 		"topTowerRate": 1.0,  # fire rate × of the turret that cost most
 		"otherTowers": 1.0,  # damage × of all other turrets

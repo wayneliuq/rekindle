@@ -142,7 +142,7 @@ func effects() -> void:
 	ok("the check finds a number alone", bare.search("Range 5.") != null and bare.search("Range 5 instead of 4.") == null)
 	var texts := card_texts()
 	for id in Omens.SAY: texts[id] = [Omens.SAY[id], Omens.ALWAYS]
-	for x in Spoils.HEIRLOOMS + Spoils.FLASKS: texts[x.name] = [x.text, J.nn(x.get("down"), "")]
+	for x in Spoils.HEIRLOOMS: texts[x.name] = [x.text, J.nn(x.get("down"), "")]
 	for name in Meta.SKILL: texts[name] = [Meta.SKILL[name].text]
 	for h in J.data("heroes.json"): for k in h.skills: texts[k.name] = [k.text]
 	for f in Deeds.FOES: texts[f.name] = [f.trait]

@@ -38,6 +38,11 @@ const FORMS := {
 	"Loose Scree": ["The Falling Mountain", "Cairnfall"], "Toll Gate": ["The King's Share", "Gate of the Dead"],
 	"Runaway Cart": ["Hellbound Express", "The Midnight Haul"], "Cold Cairn": ["Tomb of Winter", "Crown of the Fells"] }
 
+## Flasks are gone, and so is the relic that made room for more of them. A saved siege gets the one-time card that does the most like it.
+const FLASKS := { "tide": "The Deep Spring", "lime": "The Deep Spring", "spirit": "The Deep Spring", "ink": "The Deep Spring", "mortar": "New Dawn",
+	"oil": "New Dawn", "storm": "Dead Stop", "wine": "Finest Hour" }
+const CUP := "cup"
+
 ## What isn't about cards in a saved siege, though a name may be the same: Scarecrow is an enemy too, and Wellspring a skill.
 const OTHER := ["enemies", "queue", "plans", "sk", "eff", "led", "batch"]
 
@@ -67,6 +72,11 @@ static func castle(d: Dictionary) -> void:
 	for x in J.arr(m.get("decks")): if x is Dictionary: x.cards = _deck(m, x.get("cards"))
 	var offer = m.get("offer")
 	if offer is Dictionary and J.arr(offer.get("cards")).any(func(c): return c is Dictionary and now(str(c.get("name"))) != c.get("name")): m.offer = null
+
+	if d.omens.relics.has(CUP):  # the player chooses another one
+		for l in [d.omens.relics, d.omens.carry]: l.erase(CUP)
+		Prizes.win_relic(d)
+	d.led.life.erase("hl:" + CUP)
 
 
 static func _ranks(d: Dictionary, m: Dictionary) -> void:
@@ -137,6 +147,7 @@ static func settle(s: Dictionary) -> void:
 	s.trapNames = J.once(s.trapNames)
 	if s.lastLost and _kind(s, s.lastLost) != "turret": s.lastLost = ""
 	Board.wake_traps(s)
+	_spoils(s)
 
 
 static func _kind(s: Dictionary, name: String) -> String:
@@ -150,3 +161,16 @@ static func _stands(s: Dictionary, f: Dictionary, i: int) -> bool:
 static func _worn(s: Dictionary, all: Array) -> Array:
 	Piles.to_pile(all.filter(func(q): return _kind(s, q.name) != "equip"), s.discard)
 	return all.filter(func(q): return _kind(s, q.name) == "equip")
+
+
+## Flasks become one-time cards, also those on offer, and the relic for them leaves.
+static func _spoils(s: Dictionary) -> void:
+	var was: Dictionary = s.sp  # with the fields of then
+	for id in J.arr(was.get("flasks")): if FLASKS.has(id): Gifts.take(s, FLASKS[id])
+	was.erase("flasks")
+	for l in [s.sp.heirs, s.sp.fused] + ([s.sp.cfg.heirs] if s.sp.cfg else []): l.erase(CUP)
+	for p in s.sp.picks:
+		p.offers = p.offers.filter(func(o): return o.get("id") != CUP)
+		for i in p.offers.size():
+			if p.offers[i].t == "flask": p.offers[i] = { "t": "gift", "name": FLASKS[p.offers[i].id] }
+	s.sp.picks = s.sp.picks.filter(func(p): return not p.offers.is_empty())

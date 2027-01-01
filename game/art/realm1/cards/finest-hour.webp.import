@@ -2,24 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boo5tknw7271o"
-path="res://.godot/imported/flask-ink.webp-72231390df3c65c3d910bef31524f0bb.ctex"
+uid="uid://dv7enea3ffp4e"
+path="res://.godot/imported/finest-hour.webp-9fdb586763ceded98f13279e5fd78e23.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relics/flask-ink.webp"
-dest_files=["res://.godot/imported/flask-ink.webp-72231390df3c65c3d910bef31524f0bb.ctex"]
+source_file="res://art/realm1/cards/finest-hour.webp"
+dest_files=["res://.godot/imported/finest-hour.webp-9fdb586763ceded98f13279e5fd78e23.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

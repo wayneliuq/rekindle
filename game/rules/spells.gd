@@ -73,6 +73,7 @@ static func castable(s: Dictionary, c: Dictionary, fx := {}, pick := {}) -> bool
 	if fx.is_empty(): fx = Fx.of(s, c.name)
 	if fx.get("once") and Fx.once_used(s, c.name):
 		return false
+	if Gifts.is_gift(c.name) and Gifts.wasted(s, fx): return false
 	if fx.get("fuse") != null:
 		return Fusion.settle(s, c, fx, pick) != null
 	if fx.get("seek") != null and fx.get("once"):
@@ -273,6 +274,7 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 	_cast_on_hand(s, fx)
 	_cast_pays(s, c, fx, pow_, targets.size())
 	_cast_on_fort(s, c, fx, pow_)
+	if Gifts.is_gift(c.name): Gifts.cast(s, fx, pow_)
 	if fx.get("draw"): _cast_draws(s, fx)
 	if fx.get("copy"): _cast_copies(s, fx)
 	var oath := Fx.oath(s)
@@ -468,7 +470,7 @@ static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:
 static func _cast_copies(s: Dictionary, fx: Dictionary) -> void:
 	var best = null
 	for h in s.hand:
-		if h.get("vanish") or not (fx.copy == "any" or Cards.is_water(h.name)): continue
+		if h.get("vanish") or Gifts.is_gift(h.name) or not (fx.copy == "any" or Cards.is_water(h.name)): continue
 		if best == null or (9.0 if Fx.is_x(h) else Piles.cost_of(s, h)) > Piles.cost_of(s, best): best = h
 	if best == null: return
 	for k in ceili(fx.get("copyN", 1.0)):

@@ -17,7 +17,6 @@ func go() -> void:
 	words()
 	named()
 	relics()
-	flasks()
 	numbers()
 	changes()
 	bosses()
@@ -194,21 +193,6 @@ func relics() -> void:
 		Spoils.put_on(e, h.id)
 		ok("%s has a text and changes something" % h.name, h.text != "" and e != Effects.no_eff())
 	ok("and a word for the relics it is fused with", Spoils.HEIRLOOMS.all(func(h): return Imbue.NAMES.has(h.id)))
-
-
-func flasks() -> void:
-	for f in Spoils.FLASKS:
-		var s := bench({ "hero": true, "deck": Cards.STARTER_DECK.duplicate() })
-		crowd(s, [{ "y": 50.0 }])
-		s.mana = 0.0
-		s.hand = []
-		s.fort.hp = 1.0
-		s.hero.hp = 1.0
-		s.sp.flasks = [f.id]
-		var state := func() -> String:
-			return J.json([s.mana, s.hand.size(), s.fort.hp, s.hero.hp, s.enemies[0].st, s.sp.freeNext, s.sp.rallyUntil, s.stoke])
-		var before: String = state.call()
-		ok("%s does something" % f.name, Spoils.use_flask(s, 0.0) and state.call() != before)
 
 
 ## Numbers in texts against the numbers the rules use.

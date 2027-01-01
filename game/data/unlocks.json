@@ -24,7 +24,7 @@
  {
   "id": "spoils",
   "name": "Spoils",
-  "blurb": "Every boss lets you choose a spoil: a new card, a stronger card or a card to remove. Spoils last until the castle falls.",
+  "blurb": "Every boss lets you choose a spoil: a new card, a one-time card with a strong effect, a stronger card or a card to remove. Spoils last until the castle falls.",
   "when": {
    "keys": [
     "b"
@@ -50,8 +50,8 @@
  },
  {
   "id": "dare",
-  "name": "The Dare and flasks",
-  "blurb": "Dare to fight elite enemies to choose a spoil, and carry flasks that work once.",
+  "name": "The Dare",
+  "blurb": "Dare to fight elite enemies, and choose a spoil when you have beaten them all.",
   "when": {
    "keys": [
     "sp:heir"

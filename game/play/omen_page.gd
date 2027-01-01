@@ -78,7 +78,7 @@ static func marks(d: Dictionary, id: String, from: float, tapped: Callable) -> H
 static func prize(m: Dictionary, k := 1.0) -> Array:
 	if m.get("relic"):
 		var t := Look.icon("spoils", 76 * k)
-		t.texture = Art.spoil("relic", "signet")
+		t.texture = Art.relic("signet")
 		return [t]
 	if m.get("pack"): return [Look.icon("spoils", 62 * k)] + ([Look.label("Rare", roundi(34 * k), Look.GOLD, Look.bold)] if m.get("rare") else [])
 	return [Look.icon("shards", 44 * k), Look.label(J.s(m.shards), roundi(38 * k), Look.PAPER, Look.bold)]
@@ -112,7 +112,7 @@ static func _relics(play: Control, on: String) -> HFlowContainer:
 		b.custom_minimum_size = Vector2(150, 150)
 		b.add_theme_stylebox_override("normal", Look.box(Color(Look.INK, 0.6), Look.GOLD if along else Color.TRANSPARENT, 5 if along else 0, 18))
 		var t := Look.icon("spoils", 130)
-		t.texture = Art.spoil("relic", id)
+		t.texture = Art.relic(id)
 		t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
 		if not along: t.modulate.a = 0.55
 		b.add_child(t)
@@ -138,4 +138,4 @@ static func _relic(play: Control) -> void:
 	play.sheet.say("The relic comes along into every siege until you reincarnate.", 38, Look.DIM)
 	for id in Prizes.relic_offer(play.d):
 		var h: Dictionary = Spoils.HEIR[id]
-		play.sheet.offer(Art.spoil("relic", id), h.name, "", Words.relic(id, 38, false), [], func(): Prizes.take_relic(play.d, id); play.save(); show(play))
+		play.sheet.offer(Art.relic(id), h.name, "", Words.relic(id, 38, false), [], func(): Prizes.take_relic(play.d, id); play.save(); show(play))

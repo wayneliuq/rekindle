@@ -102,9 +102,8 @@ func signs() -> void:
 	none("every sign asked for is there", asked.filter(func(x): return not ResourceLoader.exists(Art.DIR + "icons/%s.png" % x)), asked.size())
 	var marks := named("(?:_mark\\(\"|\"mark:)(\\w+)\"")
 	none("every mark on an enemy is there", marks.filter(func(x): return Art.prop("mark:" + x).is_empty()), marks.size())
-	var plain := Spoils.HEIRLOOMS.filter(func(h): return Art.spoil("relic", h.id) == null)
-	plain += Spoils.FLASKS.filter(func(f): return Art.spoil("flask", f.id) == null)
-	none("every relic and flask has its picture", plain.map(func(x): return x.id), Spoils.HEIRLOOMS.size())
+	var plain := Spoils.HEIRLOOMS.filter(func(h): return Art.relic(h.id) == null)
+	none("every relic has its picture", plain.map(func(x): return x.id), Spoils.HEIRLOOMS.size())
 
 
 func sounds() -> void:

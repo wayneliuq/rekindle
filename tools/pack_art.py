@@ -219,11 +219,11 @@ def progress():
 
 
 def relics():
-    """One cut-out for each relic and flask, by its id in data/spoils.json. Small copies are stored too, because the battle bar shows them small."""
+    """One cut-out for each relic, by its id in data/spoils.json. Small copies are stored too, because the battle bar shows them small."""
     src, out = PREMIUM.parents[1] / "mobile-game/relics", ROOT / "game/art/relics"
     spoils = json.loads((ROOT / "game/data/spoils.json").read_text())
     out.mkdir(exist_ok=True)
-    for name in [f"relic-{h['id']}" for h in spoils["heirlooms"]] + [f"flask-{f['id']}" for f in spoils["flasks"]]:
+    for name in [f"relic-{h['id']}" for h in spoils["heirlooms"]]:
         shutil.copy(src / f"{name}.webp", out)
         (out / f"{name}.webp.import").write_text(BASIS.split("compress/mode")[0] % f"relics/{name}.webp" + "compress/mode=0\nmipmaps/generate=true\ndetect_3d/compress_to=0\n")
 

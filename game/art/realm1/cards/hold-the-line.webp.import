@@ -2,24 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk717nuicjvjj"
-path="res://.godot/imported/flask-lime.webp-fe8239447139b2291efae5b8d34f871b.ctex"
+uid="uid://dct62uan1bp77"
+path="res://.godot/imported/hold-the-line.webp-a498f37930b0400fbeb3bfdf21dfd0c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relics/flask-lime.webp"
-dest_files=["res://.godot/imported/flask-lime.webp-fe8239447139b2291efae5b8d34f871b.ctex"]
+source_file="res://art/realm1/cards/hold-the-line.webp"
+dest_files=["res://.godot/imported/hold-the-line.webp-a498f37930b0400fbeb3bfdf21dfd0c1.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=4
+compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

@@ -251,6 +251,12 @@ func _building(ev: Dictionary) -> void:
 			for i in 24: _dust(at + Vector2(randf_range(-10, 10), randf_range(-20, 2)), Vector2(randf_range(-18, 18), randf_range(-50, -15)), Vector2(0.6, 1.1),
 				Vector2(4, 8))
 			word(at, ev.name, Look.GOLD)
+		"raised":
+			var spot := f.pad_art(ev.pad)
+			ring(spot, Vector2(28, 18), 0.8, Look.GOLD)
+			flash(spot - Vector2(0, 12), 30.0, 0.35, Look.GOLD)
+			f.pads.landed(int(ev.pad))
+			word(spot, "+%s levels" % J.s(ev.n), Look.GOLD)
 		"swap":
 			f.pads.moves[int(ev.a)] = { "from": int(ev.b), "t": f.now }
 			f.pads.moves[int(ev.b)] = { "from": int(ev.a), "t": f.now }

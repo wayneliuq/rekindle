@@ -123,7 +123,7 @@ static func after(s: Dictionary, name: String, pad: float) -> Dictionary:
 
 
 ## The numbers of the pad a tower or fort card makes when built now on a free pad (no Neighbours or Watch Fire yet; Banners,
-## flasks, heirlooms, Temper and rank all count). Equips and spells: null.
+## heirlooms, Temper and rank all count). Equips and spells: null.
 static func card_numbers(s: Dictionary, name: String):
 	return pad_numbers(after(s, name, s.slots.size()), s.slots.size()) if Fx.of(s, name).get("k") in ["turret", "fort"] else null
 

@@ -38,7 +38,7 @@ const NAMES := {
 	"plumb": ["Steady", "Plumb"], "feather": ["Feathered", "Quill"], "barnacle": ["Barnacled", "Plate"], "lamp": ["Glowing", "Lamp"],
 	"quivers": ["Twin", "Quivers"], "conch": ["Echoing", "Conch"], "signet": ["Gilded", "Signet"], "stormglass": ["Stormy", "Hourglass"],
 	"chain": ["Sunken", "Chain"], "drum": ["Thundering", "Drum"], "pin": ["Wandering", "Pin"], "dice": ["Lucky", "Dice"],
-	"locket": ["Burning", "Locket"], "cup": ["Brimming", "Cup"], "thorns": ["Thorny", "Crown"], "glassheart": ["Fragile", "Heart"],
+	"locket": ["Burning", "Locket"], "thorns": ["Thorny", "Crown"], "glassheart": ["Fragile", "Heart"],
 	"tooth": ["Biting", "Tooth"], "hungry": ["Hungry", "Tide"], "oathstone": ["Sworn", "Stone"], "sunken": ["Drowned", "Crown"],
 	"fogfin": ["Foggy", "Fin"], "maw": ["Swallowing", "Maw"], "fluke": ["Chained", "Fluke"], "jaws": ["Thieving", "Jaws"], "wreckcrown": ["Wrecked", "Crown"],
 	"sandpaws": ["Sandy", "Paws"], "shardtooth": ["Jagged", "Shard"], "mirrorplate": ["Mirrored", "Mirror"], "packfang": ["Howling", "Fang"],

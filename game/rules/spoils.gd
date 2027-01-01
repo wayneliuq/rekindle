@@ -4,7 +4,6 @@ class_name Spoils
 
 const QUEUE_MAX := 3.0  ## picks that wait at most
 const AUTO_PICK_S := 30.0  ## autoplay takes a pick after this long
-const FLASK_SLOTS := 2.0
 const TEMPER := 1.5  ## a Tempered card's power
 const RSCORE := { "Common": 1.0, "Uncommon": 2.0, "Rare": 3.0 }  ## what autoplay thinks of a card's rarity
 ## Words of card effects (Cards.WORDS) that give a status without naming it.
@@ -13,9 +12,7 @@ const GIVES_AS := { "burn": ["vent", "elOn"], "drag": ["bell"] }
 const SPELL_GAINS := ["dmg", "on", "rain", "muster", "match", "allIn", "perAff", "perRip", "perGrow"]
 
 static var HEIRLOOMS: Array
-static var FLASKS: Array
 static var HEIR := {}  ## heirlooms by id
-static var FLASK := {}  ## flasks by id
 
 static var _ready := false
 
@@ -24,9 +21,7 @@ static func boot() -> void:
 	if _ready: return
 	_ready = true
 	HEIRLOOMS = J.data("spoils.json").heirlooms
-	FLASKS = J.data("spoils.json").flasks
 	for h in HEIRLOOMS: HEIR[h.id] = h
-	for f in FLASKS: FLASK[f.id] = f
 
 
 static func new_sp(cfg: Variant = null) -> Dictionary:
@@ -34,7 +29,6 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"cfg": cfg,
 		"picks": [],
 		"heirs": [],
-		"flasks": [],
 		"tempered": [],
 		"borrowed": [],
 		"burned": 0.0,
@@ -48,6 +42,7 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"towerWave": -1.0,
 		"echoWave": -1.0,
 		"rallyUntil": -1.0,
+		"safeUntil": -1.0,
 		"freeNext": false,
 		"cardWave": -1.0,  # the wave of the last card played
 		"won": [],  # what the fight has won and the next cleared wave offers: [what gave it, wave, boss]
@@ -56,10 +51,6 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"imbued": false,  # there is an imbued card
 		"owed": [],  # spoils that older saves still wait for
 	}
-
-
-static func flask_slots(s: Dictionary) -> float:
-	return FLASK_SLOTS + s.eff.flaskSlots
 
 
 # ---------------- what the dynasty has opened ----------------
@@ -80,7 +71,6 @@ static func spoil_cfg(d: Dictionary) -> Variant:
 		"birds": false,  # TestFlight build 40 asks for it, and may get this siege through iCloud
 		"heirs": heir_pool(d),
 		"dare": Unlocks.is_open(d, "dare"),
-		"flasks": Unlocks.is_open(d, "dare"),
 		"pool": Cards.cards_in(d.meta.realms).map(func(c): return c.name),
 		"owned": d.meta.owned.duplicate(),
 		"noDraft": d.sieges == 0.0 and d.meta.rebirths == 0.0,
@@ -117,8 +107,8 @@ static func siege_names(s: Dictionary) -> Array:
 	return J.once(all.map(func(c): return c.sprout if c.get("sprout") else c.name))
 
 
-## What the picks that wait already offer of this kind ("heir", "temper"): taken twice, the second would do nothing.
-static func _offered(s: Dictionary, kind: String, key: String) -> Array:
+## What the picks that wait already offer of this kind ("heir", "temper", "gift"): taken twice, the second would do nothing.
+static func offered(s: Dictionary, kind: String, key: String) -> Array:
 	var out := []
 	for p in s.sp.picks: for o in p.offers: if o.t == kind: out.append(o[key])
 	return out
@@ -129,16 +119,10 @@ static func roll_temper_burn(s: Dictionary) -> Variant:
 	if s.r.next() < Num.N.burnShare:
 		if s.deck.size() + s.discard.size() + s.hand.size() <= 1: return null
 		return { "t": "burn", "name": "" }
-	var had: Array = s.sp.tempered + _offered(s, "temper", "name")
+	var had: Array = s.sp.tempered + offered(s, "temper", "name")
 	var names: Array = siege_names(s).filter(func(n: String): return not had.has(n) and gains(s, n))
 	if not names: return null
 	return { "t": "temper", "name": names[s.r.pick(names.size())] }
-
-
-static func roll_flask(s: Dictionary) -> Variant:
-	var fl: Array = FLASKS.filter(func(f): return f.get("realm", 0.0) <= s.realm)
-	if not fl: return null
-	return { "t": "flask", "id": fl[s.r.pick(fl.size())].id }
 
 
 static func _has_word(fx: Variant, word: String) -> bool:
@@ -173,7 +157,6 @@ static func works(s: Dictionary, id: String) -> bool:
 	var own := siege_names(s)
 	match id:
 		"lamp": return s.hero.on
-		"cup": return s.sp.cfg.get("flasks", false)
 		"plumb", "oathstone": return own.any(func(n): return Fx.of(s, n).get("k") == "fort")
 		"locket": return own.any(func(n): return gives(s, n, "burn"))
 		"chain": return own.any(func(n): return gives(s, n, "drag"))
@@ -182,7 +165,7 @@ static func works(s: Dictionary, id: String) -> bool:
 
 
 static func roll_heirs(s: Dictionary) -> Array:
-	var had: Array = s.sp.heirs + _offered(s, "heir", "id")
+	var had: Array = s.sp.heirs + offered(s, "heir", "id")
 	var pool: Array = s.sp.cfg.heirs.filter(func(id: String): return not had.has(id) and works(s, id))
 	var out := []
 	var cursed := false  # one with a downside at most
@@ -211,7 +194,7 @@ static func burn_choice(s: Dictionary) -> String:
 	var names := burnable(s)
 	var score := func(n: String) -> float:
 		var kind: float = { "turret": 3.0, "fort": 2.0, "equip": 1.5 }.get(Fx.of(s, n).get("k"), 1.0)
-		return kind + Fx.cost_n(s, n) * 0.5 + (5.0 if s.sp.tempered.has(n) else 0.0)
+		return kind + Fx.cost_n(s, n) * 0.5 + (5.0 if s.sp.tempered.has(n) or Gifts.is_gift(n) else 0.0)
 	J.sort(names, func(a: String, b: String): return score.call(a) - score.call(b))
 	return names[0] if names else ""
 
@@ -232,13 +215,10 @@ static func offer_spoils(s: Dictionary, from: String, wave: float = s.danger, bo
 		offers = roll_heirs(s)
 		from = "hoard"
 	if from == "dare":
-		offers = [roll_card(s, []), roll_temper_burn(s)]
-		if cfg.flasks: offers.append(roll_flask(s))
+		offers = [roll_card(s, []), Gifts.roll(s), roll_temper_burn(s)]
 		label = "Dare won: choose a spoil"
 	elif not offers:
-		var first = roll_card(s, [])
-		var second = roll_card(s, [first.name] if first != null else [])
-		offers = [first, second, roll_temper_burn(s)]
+		offers = [roll_card(s, []), Gifts.roll(s), roll_temper_burn(s)]
 		from = "boss"
 	offers = offers.filter(func(x): return x != null)
 	if trophy: offers = [{ "t": "heir", "id": trophy }] + offers.slice(0, 2)
@@ -290,10 +270,9 @@ static func take_pick(s: Dictionary, pi: float, oi: float, burn: Variant = "") -
 			else: burn_card(s, o.name if o.name else burn)
 		"heir":
 			add_heir(s, o.id)
-		"flask":
-			if s.sp.flasks.size() >= flask_slots(s): s.sp.flasks.pop_front()
-			s.sp.flasks.append(o.id)
-			Ledger.note(s.led, "sp:flask")
+		"gift":
+			Gifts.take(s, o.name)
+			Ledger.note(s.led, "sp:gift")
 	return true
 
 
@@ -404,7 +383,6 @@ static func put_on(e: Dictionary, id: String) -> void:
 		"pin": e.padPicks += 1.0
 		"dice": e.randFree = true
 		"locket": e.burnPass += 1.0
-		"cup": e.flaskSlots += 1.0
 		"thorns":
 			e.dmgAll *= 1.5
 			e.fortTaken *= 1.5
@@ -445,33 +423,6 @@ static func put_on(e: Dictionary, id: String) -> void:
 			e.firstCardTax += 1.0
 
 
-# ---------------- flasks ----------------
-static func use_flask(s: Dictionary, i: float) -> bool:
-	var id = J.at(s.sp.flasks, i)
-	if not id or s.over:
-		return false
-	s.sp.flasks.remove_at(int(i))
-	Ledger.note(s.led, "flaskUsed")
-	match id:
-		"tide": s.mana = maxf(s.mana, s.manaMax)
-		"ink": for k in 3: Piles.draw_one(s)
-		"mortar": Hurt.repair(s, 0.3, Hurt.lives(0.3))
-		"storm": Hurt.freeze_all(s, 2.0)
-		"lime": s.sp.freeNext = true
-		"wine": s.sp.rallyUntil = s.t + 15.0
-		"oil":
-			if s.hero.on:
-				s.hero.hp = s.hero.max
-				if s.hero.out > 0.0:
-					s.hero.out = 0.0
-					s.hero.homeUntil = -1.0
-					s.fx.append({ "e": "hero", "what": "back" })
-		"spirit":
-			s.stoke = maxf(s.stoke, 1.0)
-			s.sp.freeNext = true
-	return true
-
-
 # ---------------- the Dare ----------------
 ## Can the next enemies be Dared? Once every 5 bands.
 static func can_dare(s: Dictionary) -> bool:
@@ -485,7 +436,7 @@ static func toggle_dare(s: Dictionary) -> bool:
 	return true
 
 
-## Every tick: Dare cleared, autoplay picks and flasks.
+## Every tick: Dare cleared, and what autoplay picks.
 static func spoils_tick(s: Dictionary) -> void:
 	var sp: Dictionary = s.sp
 	if sp.cfg == null:
@@ -498,7 +449,6 @@ static func spoils_tick(s: Dictionary) -> void:
 		if Imbue.waiting(s) and s.t >= AUTO_PICK_S: Imbue.auto(s)
 		if sp.picks and s.t - sp.picks[0].at >= AUTO_PICK_S:
 			auto_pick(s)
-		auto_flask(s)
 
 
 ## How much autoplay wants an offer.
@@ -507,7 +457,7 @@ static func offer_score(s: Dictionary, o: Dictionary) -> float:
 		"heir": return 1.0 if HEIR.get(o.id, {}).get("down") else 10.0
 		"temper": return 5.5 + (1.0 if o.name == most_played(s) else 0.0)
 		"burn": return 4.5
-		"flask": return 4.0
+		"gift": return 4.0
 	var kind = Fx.of(s, o.name).get("k")
 	var few: bool = s.slots.filter(func(t): return t != null).size() < 4
 	var fits := 0.3 if kind == "turret" and few or kind == "spell" and not few else 0.0
@@ -536,22 +486,3 @@ static func auto_pick(s: Dictionary) -> bool:
 			most = v
 			best = i
 	return take_pick(s, 0.0, best, burn_choice(s))
-
-
-## Uses the first flask that helps now.
-static func auto_flask(s: Dictionary) -> bool:
-	var foes := Lane.live(s)
-	for i in s.sp.flasks.size():
-		var want := false
-		match s.sp.flasks[i]:
-			"mortar": want = s.fort.hp < s.fort.max * 0.4
-			"tide": want = s.mana == 0.0 and s.hand.any(func(c): return Piles.cost_of(s, c) >= 3.0)
-			"storm": want = foes.filter(func(e): return e.y < 30.0).size() >= 5
-			"oil": want = s.hero.on and s.hero.out > 0.0
-			"ink": want = s.hand.size() <= 1
-			"wine", "lime", "spirit": want = foes.any(func(e): return e.get("boss"))
-		if want:
-			return use_flask(s, i)
-	return false
-
-
