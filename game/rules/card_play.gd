@@ -129,7 +129,9 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		s.nextTurretDisc = 0.0
 		s.sp.towerWave = s.wave
 	if fx.k != "turret" and fx.k != "spell": return
-	if s.sk.get("Two Banners") and s.lastKind and fx.k != s.lastKind: s.nextDisc += 1.0
+	if s.sk.get("Two Banners") and s.lastKind and fx.k != s.lastKind and s.bannersW != s.wave:
+		s.bannersW = s.wave
+		s.nextDisc += 1.0
 	s.lastKind = fx.k
 
 

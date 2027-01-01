@@ -174,6 +174,12 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"came": 0.0,  ## how many elites and bosses have come, in turns
 		"comesAt": 0.0,  ## when the next of them does
 		"roseAt": 0.0,
+		"haste": 1.0,  ## how many times as fast the siege's clock runs (Flow._hurry)
+		"hurried": 0.0,  ## the seconds it gained that way
+		"nearAt": 0.0,  ## when an enemy was last past the first quarter of the road
+		"midAt": 0.0,  ## and past the middle
+		"cisternAt": 0.0,  ## when Cisterns pay again
+		"bannersW": -1.0,  ## Two Banners: the round of its last discount
 		"lived0": 0.0,  ## the seconds survived when it began: those a head start skipped
 		"beganAt": 0.0,
 		"aheadTo": 1.0,  ## the Danger it may skip to

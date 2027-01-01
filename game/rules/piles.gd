@@ -29,7 +29,7 @@ static func counted(s: Dictionary, c: Dictionary, in_hand: bool) -> float:
 static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> float:
 	var fx := Fx.of(s, c.name)
 	base = Epic.price(s, fx, base)
-	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0) + (1.0 if s.well > 0.0 else 0.0) + Deals.cheaper(s, c.name)
+	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0) + (1.0 if s.well > 0.0 else 0.0) + Deals.cheaper(s, c.name, base)
 	if fx.get("k") == "turret": less += s.nextTurretDisc + (s.eff.firstTowerDisc if s.sp.towerWave != s.wave else 0.0)
 	var fashion := Omens.fashion(s, c.name)
 	less -= minf(0.0, fashion)
@@ -79,9 +79,13 @@ static func stoke_x(s: Dictionary) -> float:
 	return ([4.0 if s.sk.get("Sunforged") else 3.0] + sun_altars(s)).max()
 
 
-## The n dearest cards in hand cost 1 less.
+## The n dearest cards in hand cost 1 less. A discount is for one card, never for the whole hand (docs/DESIGN.md, Balance).
 static func discount_max(s: Dictionary, n: float) -> void:
-	var list: Array = J.sort(s.hand.filter(func(h): return not Fx.is_x(h)), func(a, b): return cost_of(s, b) - cost_of(s, a))
+	discount_dearest(s, s.hand, n)
+
+
+static func discount_dearest(s: Dictionary, among: Array, n: float) -> void:
+	var list: Array = J.sort(among.filter(func(h): return not Fx.is_x(h)), func(a, b): return cost_of(s, b) - cost_of(s, a))
 	for c in list.slice(0, int(n)): c.disc += 1.0
 
 

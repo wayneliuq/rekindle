@@ -13,7 +13,7 @@ const ELSEWHERE := {
 	"at once, when you do it": ["Assay Tower", "White Silence", "signet", "Hold the Beat", "House Silver"],
 	"what happens to an enemy that dies": ["Conflagration", "locket", "Brazier Tower", "Donkey Engine", "Cutpurse", "Steel Feathers", "shardtooth"],
 	"counted on the building": ["The Old Barrow", "Heat Sink", "Gearwork Loader"],
-	"the Affinity ring shows it": ["stormglass", "Overflow"],
+	"the Affinity ring shows it": ["Cistern", "stormglass", "Overflow"],
 	"the cost on the cards in the hand shows it": ["Two Banners", "The Warwolf"],
 	"always so, or with each hit": ["Tripwire", "Wellspring", "Hoarder", "Stoker's Rhythm", "Ash Salvage", "Annealing", "Contraband", "House Call",
 		"Shake Well",

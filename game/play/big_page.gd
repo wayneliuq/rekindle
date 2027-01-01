@@ -39,6 +39,9 @@ static func show(play: Control) -> void:
 		J.s(one.lives), back], 38)
 	_after(play, one)
 	var goal := RealmPage.goal(play)
+	if s.haste >= 1.5:
+		tip.say("No enemy comes close, so time runs %d× as fast and enemies grow stronger sooner. Your ◆ and cards don't come faster. " % roundi(s.haste)
+			+ "Time slows down again as soon as an enemy gets past the first quarter of the road.", 38)
 	tip.say("%s survived. Your longest siege here: %s.%s" % [Flow.clock(Flow.lived(s)),
 		Flow.clock(maxf(Dynasty.longest(play.d, s.realm), Flow.lived(s))), " %s." % goal if goal else ""], 34, Look.DIM)
 

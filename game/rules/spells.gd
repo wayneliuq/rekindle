@@ -457,11 +457,13 @@ static func _repair(s: Dictionary, fx: Dictionary, pow_: float) -> void:
 
 
 static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:
+	var got := []
 	for i in ceili(fx.draw):
 		var d = Piles.draw_one(s)
 		if d == null: continue
-		if fx.get("waterDrawDisc") and Cards.is_water(d.name): d.disc += 1.0
+		got.append(d)
 		if i == 0: d.disc += fx.get("drawDisc", 0.0)
+	if got and fx.get("dearDrawDisc"): Piles.discount_dearest(s, got, 1.0)
 
 
 ## Copies of the dearest card in hand go into the deck, or on top of it.

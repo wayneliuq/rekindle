@@ -414,6 +414,13 @@ func _next_big(y: float, right: float) -> void:
 	_i("boss", r.position + Vector2(12, 6), 46)
 	_t(r.position + Vector2(64, 43), words, 38)
 	var x := r.end.x + 14.0
+	if s.haste >= 1.5:  # nothing threatens the castle, so the siege's clock runs faster
+		var fast := "Time %d×" % roundi(s.haste)
+		var wide := Look.bold.get_string_size(fast, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 28.0
+		draw_style_box(Look.flat(Color(Look.SLATE, 0.6), Look.GOLD, 3, 14), Rect2(x, y + 2, wide, 54))
+		_t(Vector2(x + 14, y + 41), fast, 32, Look.GOLD)
+		r.size.x += wide + 14.0
+		x += wide + 12.0
 	for next in _next:
 		var long := Look.text.get_string_size(next[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 28.0
 		if x + long > right: break

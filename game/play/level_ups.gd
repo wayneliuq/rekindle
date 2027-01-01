@@ -15,7 +15,7 @@ const SAID := {
 	"Affinity for each that Grows": ["\\+[\\d.]+ Affinity", "+# Affinity"],
 	"level of the Seeds": ["at the level of this Monument", "at level #"],
 	"Affinity for each": ["\\+[\\d.]+ Affinity", "# Affinity"],
-	"Affinity every 20s": ["\\+[\\d.]+ Affinity", "# Affinity"],
+	"Affinity every 40s": ["\\+[\\d.]+ Affinity", "# Affinity"],
 	"attack speed": ["attack (twice|[\\d.]+×) as", "attack # as"],
 	"strength of the copies": ["at [\\d.]+% strength", "at # strength"],
 	"Shield": ["Shield of [\\d.]+ (life|lives)", "Shield of # lives"],
@@ -24,6 +24,7 @@ const SAID := {
 }
 ## What a text says about levels, true at level 1 only.
 const ADDS := ["(,? and|, plus) [^,.]*(\\.\\d+[^,.]*)? for each extra level( of this Monument)?", " Each extra level of this Monument adds [\\d.]+%\\.",
+	" Discounts come [\\d.]+% faster for each extra level\\.",
 	" for each (extra )?level of this Monument"]
 
 static var _finds := {}
@@ -42,7 +43,7 @@ static func write(s: Dictionary, name: String, pad: float, text: String) -> Stri
 		var said = SAID.get(what)
 		if what.begins_with("damage") and Fx.is_monument(s, name): said = ["\\+[\\d.]+% damage", "# damage"]
 		elif what in Raised.STACKS.values(): said = ["\\b%s \\d+(\\.\\d+)?" % what, "%s #" % what]
-		if said == null or what in ["level of the Seeds", "Affinity every 20s"] and on.lvl == 1.0: continue
+		if said == null or what in ["level of the Seeds", "Affinity every 40s"] and on.lvl == 1.0: continue
 		var put: String = said[1].replace("#", "twice" if now[what] == "2×" and what == "attack speed" else now[what])
 		if now[what] == "1": put = put.trim_suffix("lives") + ("life" if put.ends_with("lives") else "")
 		elif put.ends_with("discount"): put += "s"
@@ -110,9 +111,9 @@ static func _monument(s: Dictionary, f: Dictionary) -> Dictionary:
 	var fx := Fx.of(s, f.card.name)
 	var x := Fx.f_mult(s, f)
 	var out := {}
-	if fx.get("cistern"): out["◆ each Surge"] = J.s(fx.cisternMana + f.lvl - 1.0)
+	if fx.get("cistern"): out["◆ each Surge"] = J.s(Mana.cistern_gives(f, fx))
 	if fx.get("manaWell"):
-		out["seconds between discounts"] = _secs(fx.wellEvery / x)
+		out["seconds between discounts"] = _secs(Traps.well_s(f, fx))
 		out["discounts that can wait"] = J.s(f.lvl)
 	if fx.get("moonEvery"): out["seconds between Water Surges"] = _secs(fx.moonEvery / x)
 	if fx.get("watchFire"): out["damage"] = "+" + _share(fx.get("watchPct", Num.N.watchPct) * x)
@@ -126,7 +127,7 @@ static func _monument(s: Dictionary, f: Dictionary) -> Dictionary:
 	if fx.get("rich"): out["damage for each Growth"] = "+" + _tenth(fx.rich * x * 100.0) + "%"
 	if fx.get("otherAff"): out["Affinity for each"] = "+" + J.s(fx.otherAff + f.lvl - 1.0)
 	if fx.get("strong"): out["damage for each Affinity"] = "+" + _tenth(fx.strong * x * 100.0) + "%"
-	if fx.get("store"): out["Affinity every 20s"] = "+" + J.s(f.lvl - 1.0)
+	if fx.get("store"): out["Affinity every 40s"] = "+" + J.s(f.lvl - 1.0)
 	if fx.get("allRate"): out["attack speed"] = _tenth(1.0 + fx.allRate * x) + "×"
 	if fx.get("allDmg"): out["damage"] = "+" + _share(fx.allDmg * x)
 	return out

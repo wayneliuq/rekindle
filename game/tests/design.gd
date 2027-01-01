@@ -11,6 +11,7 @@ func go() -> void:
 	epics()
 	growth()
 	levels()
+	discounts()
 	rewards()
 	bosses()
 	realms()
@@ -157,6 +158,18 @@ func levels() -> void:
 				var gains := LevelUps.next(s, pad)
 				if gains.is_empty() or gains.any(func(g): return g[1].length() > 8 or g[2].length() > 8): none.append(n)
 			ok("%s gains something short to read with every level up to 15, not with %s" % [on.card.name, none], none.is_empty())
+
+
+## A discount is for one card: nothing that comes again and again makes a whole hand cheaper.
+func discounts() -> void:
+	for what in ["a Surge", "Lock Keeper"]:
+		var s := bench()
+		s.affEl = "Water"
+		if what == "Lock Keeper": give(s, what, free_site(s, what))
+		s.hand = ["Trebuchet", "Leviathan Ballista", "Rain of Arrows"].map(func(n): return Fx.inst(s, n))
+		if what == "a Surge": Mana.swell(s)
+		else: Waves.on_each_wave(s)
+		ok("%s makes one card cheaper" % what, s.hand.map(func(c): return c.disc) == [1.0, 0.0, 0.0])
 
 
 ## A siege of 30 minutes pays at least twice what three of 10 minutes pay, also when all of them skip the first 10.

@@ -121,7 +121,7 @@ func text_of(name: String, way: String) -> String:
 ## Every kind of number a text writes out.
 func texts() -> void:
 	for t in [["Firebolt", "Aim at an enemy: <450> damage and Burn <6>."],
-			["Mana Well", "Every <9.4>s,"],
+			["Mana Well", "Every <18.2>s,"],
 			["Mason's Repair", "+<9> lives. Your turrets heal <45>% of their health."],
 			["Undertow", "Aim. Every enemy in range takes <240> damage and is pulled back <45>% of the path."],
 			["Last Supper", "You get a Shield of <6> lives. Enemies on the last quarter of the path take <840> damage and get Drag <6>."],

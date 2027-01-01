@@ -196,7 +196,7 @@ func _all() -> void:
 		"Keeper of the Black Gate": func():
 			hold(["Spike Pit", "Wildfire", "Landslide", "Kindling"])
 			Waves.on_each_wave(s)
-			return is_(s.hand.size(), s.hand.size() == 3 and s.hand.any(func(c): return c.disc == 4.0) and s.discard.size() == 1),
+			return is_(s.hand.size(), s.hand.size() == 3 and s.hand.any(func(c): return c.disc == 3.0) and s.discard.size() == 1),
 		"The Gatekeeper's Grudge": func(): return near(grows(shot, bleed.bind(5.0)), 3.0),
 		"Blood in the Water": func():
 			var was := shot()
@@ -250,7 +250,7 @@ func _all() -> void:
 		"The Black Reservoir": func():
 			s.mana = s.manaMax
 			Mana.cistern_pay(s)
-			return s.mana == s.manaMax + 8.0 + on.lvl - 1.0 and Mana.perk_every(s) == Num.N.swellEvery * 2.0,
+			return s.mana == s.manaMax + 8.0 + Num.N.cisternLevel * (on.lvl - 1.0) and Mana.perk_every(s) == Num.N.swellEvery * 2.0,
 		"Cup of Tears": func():
 			s.mana = 0.0
 			Mana.cistern_pay(s)
@@ -850,7 +850,7 @@ func _all() -> void:
 			s.aff = 0.0
 			s.spentAll = 10.0
 			return got == 20.0 and near(Frost.strong(s), 0.03 * 5.0 * Fx.f_mult(s, on)),
-		"The Last Payday": func(): return Frost.store(bare_hold()) == 1.0 and Deals.times(s, "dealFill") == 0.5,
+		"The Last Payday": func(): return Frost.store(bare_hold()) == 1.5 and Deals.times(s, "dealFill") == 0.5,
 		"The Red Ledger": func():
 			s.mana = 0.0
 			s.aff = 0.0

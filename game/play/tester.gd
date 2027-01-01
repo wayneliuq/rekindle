@@ -265,7 +265,7 @@ static func jump(s: Dictionary, to: float) -> void:
 	if not s.begun: Flow.begin(s)
 	clear_road(s)
 	s.lived0 = maxf(0.0, s.lived0 + (to - s.danger) * Num.of_realm("riseS", s.realm))
-	s.roseAt = s.t
+	s.roseAt = s.t + s.hurried
 	s.danger = to
 	s.bossAt = maxf(10.0, ceilf(to / 10.0) * 10.0)
 	s.came = s.bossAt / 5.0 - 2.0

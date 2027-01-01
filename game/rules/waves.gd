@@ -300,7 +300,7 @@ static func earth_wave(s: Dictionary) -> void:
 ## What some evolved buildings give each round.
 static func evo_wave(s: Dictionary, on: Dictionary) -> void:
 	var fx = Fx.of(s, on.card.name)
-	if fx.get("store") and on.lvl > 1.0: Mana.gain_affinity(s, on.lvl - 1.0)
+	if fx.get("store") and on.lvl > 1.0 and fmod(s.wave * Num.N.roundS, Num.N.storeS) == 0.0: Mana.gain_affinity(s, on.lvl - 1.0)
 	if not _evo_now(s, fx): return
 	if fx.get("evoFree"): s.free = maxf(s.free, fx.evoFree)  # High Tide Shrine
 	if fx.get("evoMana"): Mana.gain_mana(s, fx.evoMana)

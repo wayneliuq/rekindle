@@ -325,11 +325,13 @@ static func aff_most(s: Dictionary) -> float:
 	return n
 
 
-## What cards cost less.
-static func cheaper(s: Dictionary, name: String) -> float:
+const CHEAP_FROM := 3.0  ## The Narrow Cup: cards that cost so much
+
+## What a card of this cost costs less.
+static func cheaper(s: Dictionary, name: String, cost: float) -> float:
 	var n := 0.0
 	if any(s): for d in made(s):
-		n += d[2].get("dealCheap", 0.0)
+		if cost >= CHEAP_FROM: n += d[2].get("dealCheap", 0.0)
 		if d[2].has("dealHouse") and Cards.element_of(name) != "Neutral": n += -d[2].dealHouse if Cards.has_el(name, "Water") else d[2].dealHouse
 	return n
 

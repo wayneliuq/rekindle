@@ -42,7 +42,7 @@ static func boot() -> void:
 
 ## The minutes this castle has fought. What a head start skipped is not in it.
 static func _mins(s: Dictionary) -> float:
-	return (Flow.lived(s) - s.lived0) / 60.0
+	return (s.t - s.beganAt) / 60.0
 
 
 static func _only(s: Dictionary, element: String) -> bool:

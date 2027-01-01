@@ -7,6 +7,7 @@ func go() -> void:
 	castle()
 	siege_goes_on()
 	old_saves()
+	still_falling()
 
 
 func names() -> void:
@@ -78,3 +79,12 @@ func old_saves() -> void:
 		for on in s.slots + s.back: if on != null: ok("  %s stands" % on.card.name, Cards.FX.has(on.card.name))
 		s.begun = true
 		run(s, 20.0)
+
+
+## An aimed damage spell still hits where it landed after the siege was saved and read back.
+func still_falling() -> void:
+	var s := Siege.new_siege({ "seed": 5.0, "level": 9.0, "deck": [], "hero": false })
+	for n in ["Tidal Volley", "Monsoon", "Compost"]:
+		s.rains.append({ "name": n, "pow": 1.0, "until": 6.0, "dps": 9.0, "front": 3.0, "at": { "x": 0.5, "y": 40.0 }, "r": 20.0 })
+	ok("spells that rain or keep hitting are still there, others are not",
+		SiegeSave.read(SiegeSave.write(s)).rains.map(func(r): return r.name) == ["Tidal Volley", "Monsoon"])

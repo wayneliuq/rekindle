@@ -180,7 +180,7 @@
   "stoke": "your next card is stronger and dearer",
   "draw": "cards drawn",
   "drawIfHits": "draws one when it hits this many",
-  "waterDrawDisc": "Water cards among them cost less",
+  "dearDrawDisc": "the most expensive of them costs less",
   "copy": "a copy of a card in your hand: water or any",
   "copyN": "copies",
   "copyDisc": "what they cost less",

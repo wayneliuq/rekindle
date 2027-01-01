@@ -454,7 +454,7 @@ static func activate(s: Dictionary, f: Dictionary, i: float, why: String) -> voi
 	var fx = Fx.of(s, f.card.name)
 	if not fx.get("monument"): HeroFights.leftovers(s, int(i))
 	if fx.get("floodgate"):
-		s.nextTurretDisc += fx.get("floodDisc", 1.0)  # Floodgate: your next turret costs 1 less
+		s.nextTurretDisc = maxf(s.nextTurretDisc, fx.get("floodDisc", 1.0))  # Floodgate: your next turret costs 1 less
 	if fx.get("seedVault"):
 		vault_sow(s, fx.seedVault, f.lvl)  # Seed Vault: a Seed of the last turret lost
 

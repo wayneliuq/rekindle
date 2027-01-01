@@ -11,7 +11,7 @@ static func boot() -> void:
 	N = {
 		"tick": 0.05,
 		"lane": 100.0,
-		"enemySpeed": 7.0,
+		"enemySpeed": 6.0,
 		"swiftMult": 1.7,
 		# statuses
 		"statusS": 4.0,
@@ -42,15 +42,27 @@ static func boot() -> void:
 		"warnS": 30.0,  # the seconds a boss is announced ahead
 		"bigS": 30.0,  # seconds from the end of an elite or a boss to the next one
 		"riseS": [12.0, 12.0, 12.0, 12.0],  # seconds until enemies are a Danger stronger, in each realm
+		# the siege's clock speeds up (Flow._hurry) when no enemy came past calmMid for calmMidS seconds and past calmNear for calmNearS
+		"calmFrom": 300.0,  # never in the first seconds of a siege: an ordinary one is calm there too
+		"calmMid": 50.0,
+		"calmMidS": 90.0,
+		"calmNear": 75.0,
+		"calmNearS": 45.0,
+		"hasteUp": 0.02,  # so much more each second
+		"hasteMost": 6.0,
 		"fewMost": 12.0,
 		"pullS": 0.5,
 		"surgeEvery": 3.0,
 		"surgeX": 2.2,
 		"lullX": 0.6,
 		# strength, by Danger; what differs by realm is a list. "ease" times the health at the start, growing to all of it in easeS seconds
-		"mobsBase": 12.0,
+		"mobsBase": 16.0,
 		"mobsPer4": 1.0,
-		"mobsMax": 24.0,
+		"mobsMax": 32.0,
+		"lateMobs": 12.0,  # from Danger crowdFrom on one more for every latePer, and hits grow by atkLate instead of atkGrowth
+		"crowdFrom": 50.0,
+		"latePer": 5.0,
+		"atkLate": 1.01,
 		"hp0": [500.0, 1050.0, 3000.0, 4000.0],
 		"hpGrowth": [1.105, 1.105, 1.105, 1.105],
 		"ease": [0.2, 0.35, 0.25, 0.35],
@@ -80,6 +92,9 @@ static func boot() -> void:
 		"mergeBonus": 0.3,
 		"altarLevel": 0.25,  # a level of a Sun Altar adds this to its Stoke, and one of an Ember Vault this to the speed of the crystals
 		"vaultLevel": 0.05,
+		"wellLevel": 0.05,  # a level makes a Mana Well this much faster, and a Cistern give this much more mana
+		"cisternLevel": 0.25,
+		"storeS": 40.0,  # a Company Store gives Affinity for its levels this often
 		"mergeMaxLvl": 4.0,
 		"maxCopies": 3.0,
 		# towers: towers and forts stand on the map's build pads, have health, and enemies attack the highest Threat in sight
@@ -248,11 +263,11 @@ static func mob_hp(w: float, realm := 0.0) -> float:
 
 
 static func mob_atk(w: float) -> float:
-	return N.atk0 * J.pw(N.atkGrowth, (w - 1.0))
+	return N.atk0 * J.pw(N.atkGrowth, minf(w, N.crowdFrom) - 1.0) * J.pw(N.atkLate, maxf(0.0, w - N.crowdFrom))
 
 
 static func mobs_in(w: float) -> float:
-	return minf(N.mobsMax, (N.mobsBase + (floorf(w / 4.0) * N.mobsPer4)))
+	return minf(N.mobsMax, N.mobsBase + floorf(w / 4.0) * N.mobsPer4) + clampf(floorf((w - N.crowdFrom) / N.latePer), 0.0, N.lateMobs)
 
 
 ## Level n costs lvlCost0 × lvlGrowth^n, and past level N.lateFrom each level costs another ×N.lateGrowth more (
