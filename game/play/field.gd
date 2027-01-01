@@ -428,7 +428,7 @@ func _draw_floor() -> void:
 	pads.draw_signs()
 	bosses.draw_marks()
 	if chosen: hero.draw_ways()
-	if Gifts.safe(s): for p in Lane.turrets(s): oval(under, pad_art(p[1]), Vector2(20, 13), Color(Look.GOLD, 0.3 + 0.3 * light))
+	if Gifts.safe(s): for p in Lane.turrets(s): oval(under, pad_art(p[1]), Vector2(31, 20), Color(Look.GOLD, 0.3 + 0.3 * light))
 	for i in focus: oval(under, pad_art(i), Vector2(20, 13), Color(AIM, 0.3 + 0.3 * light))
 
 
