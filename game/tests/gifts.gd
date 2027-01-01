@@ -131,14 +131,13 @@ func saves() -> void:
 	s.hand = []
 	s.sp.flasks = ["storm", "oil"]
 	s.sp.heirs = ["coin", "cup"]
-	s.sp.fused = ["coin", "cup"]
 	s.sp.cfg.heirs = ["cup", "coin"]
 	s.sp.picks = [{ "from": "dare", "label": "", "at": 0.0, "offers": [{ "t": "flask", "id": "wine" }, { "t": "heir", "id": "cup" }] },
 		{ "from": "hoard", "label": "", "at": 0.0, "offers": [{ "t": "heir", "id": "cup" }] }]
 	var now: Dictionary = SiegeSave.read(SiegeSave.write(s))
 	ok("flasks are one-time cards in the hand", now.hand.map(func(c): return c.name) == ["Dead Stop", "New Dawn"] and not now.sp.has("flasks"))
 	ok("the one on offer too", now.sp.picks.size() == 1 and now.sp.picks[0].offers == [{ "t": "gift", "name": "Finest Hour" }])
-	ok("the relic for flasks is gone", now.sp.heirs == ["coin"] and now.sp.fused == ["coin"] and now.sp.cfg.heirs == ["coin"])
+	ok("the relic for flasks is gone", now.sp.heirs == ["coin"] and now.sp.cfg.heirs == ["coin"])
 	var d := Dynasty.new_dynasty()
 	d.omens.relics = ["cup", "coin"]
 	d.omens.carry = ["cup"]

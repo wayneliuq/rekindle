@@ -1,7 +1,7 @@
 class_name SkipPage
-## The pages of a castle that may start some minutes into a siege: where to start, which relics become one, which card is imbued. `play` is play.gd.
+## The pages of a castle that may start some minutes into a siege: where to start, which relics, which card is imbued. `play` is play.gd.
 
-const STEPS := [[5.0, "1 power"], [15.0, "Fuse 2"], [35.0, "2 powers"], [60.0, "Fuse 3"], [80.0, "3 powers"]]
+const STEPS := [[5.0, "1 power"], [15.0, "2 relics"], [35.0, "2 powers"], [60.0, "3 relics"], [80.0, "3 powers"]]
 
 
 # ---------------- where to start ----------------
@@ -15,7 +15,7 @@ static func start(play: Control) -> void:
 	sheet.say("Start at %s and get" % at, 40)
 	var many := Imbue.relics(s, to)
 	var gets := [["up to %s×" % J.s(Imbue.strength(to)), "a card", "temper"]] if Imbue.is_open(s) else []
-	if many: gets.push_front([str(many), "relic" if many == 1 else "relics to fuse", "spoils"])
+	if many: gets.push_front([str(many), "relic" if many == 1 else "relics", "spoils"])
 	sheet.totals(gets + [[J.s(HeadStart.ahead_mana(to)), "mana", "mana"], [J.s(HeadStart.ahead_draws(to)), "new cards", "cards"]])
 	if gets: sheet.add(_steps(s, to))
 	sheet.row([Look.button("From the start", play._start_at.bind(1.0)), Look.button("From %s" % at, play._start_at.bind(to), true)])
@@ -56,21 +56,14 @@ static func _relics(play: Control, on: Array) -> void:
 	var w := Imbue.waiting(play.s)
 	var sheet: Sheet = play.sheet
 	sheet.page(false)
-	sheet.head("Choose a relic" if w.take == 1 else "Fuse %s relics" % ["", "", "two", "three"][int(w.take)])
+	sheet.head("Choose a relic" if w.take == 1 else "Choose %s relics" % ["", "", "two", "three"][int(w.take)])
 	sheet.say("This siege only.", 40, Look.DIM)
 	var h := _row(sheet, 14)
 	for id in w.relics:
 		h.add_child(_pick(Look.picture(Art.relic(id), Vector2(170, 170)), Vector2(190, 190), id in on, func(): _relics(play, _with(on, id, w.take))))
-	var v := Parts.column(18)
-	sheet.add(Parts.plate(v, Color.TRANSPARENT, Color(Look.SLATE, 0.55)))
-	v.add_child(together(on, 330.0))
-	var name_ := Look.label(Imbue.relic_name(on), 72, Look.GOLD, Look.title)
-	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(name_)
-	for id in on: v.add_child(Look.rich("[center]%s[/center]" % Words.relic(id), 38, Look.PAPER, play.keyword))
-	sheet.act(Look.button("Take" if w.take == 1 else "Fuse", func():
-		Imbue.fuse(play.s, on)
+	for id in on: sheet.beside(Art.relic(id), "[b]%s[/b]\n%s" % [Spoils.HEIR[id].name, Words.relic(id)], 38, 150.0, play.keyword)
+	sheet.act(Look.button("Take", func():
+		Imbue.take_relics(play.s, on)
 		_done(play), true))
 
 
@@ -78,22 +71,6 @@ static func _relics(play: Control, on: Array) -> void:
 static func _with(on: Array, id: Variant, most: int) -> Array:
 	if id in on: return on
 	return (on + [id]).slice(-most)
-
-
-## Relics as one: their pictures in one glow.
-static func together(ids: Array, n: float) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(n, n * (1.05 if ids.size() > 1 else 0.95))
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.draw.connect(func():
-		var m := c.size * 0.5
-		if ids.size() > 1: for i in 12: c.draw_circle(m, n * (0.52 - i * 0.03), Color(1.0, 0.72, 0.3, 0.035), true, -1, true)
-		var at: Array = [[Vector2.ZERO], [Vector2(0.17, 0.04), Vector2(-0.2, -0.05)],
-			[Vector2(0, -0.17), Vector2(0.27, 0.12), Vector2(-0.27, 0.12)]][ids.size() - 1]
-		var w: float = n * [0.95, 0.8, 0.64][ids.size() - 1]
-		for i in ids.size(): c.draw_texture_rect(Art.relic(ids[ids.size() - 1 - i]), Rect2(m + at[i] * n - Vector2(w, w) * 0.5, Vector2(w, w)), false))
-	return c
 
 
 # ---------------- the card ----------------

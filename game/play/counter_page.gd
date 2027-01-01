@@ -64,11 +64,7 @@ static func _affinity(play: Control) -> void:
 static func _relics(play: Control) -> void:
 	play.tip.page()
 	play.tip.head("Relics", 72)
-	for ids in Imbue.listed(play.s):
-		var face: Variant = null
-		if ids.size() == 1: face = Art.relic(ids[0])
-		else: face = SkipPage.together(ids, 150.0)
-		play.tip.beside(face, "[b]%s[/b]\n%s" % [Imbue.relic_name(ids), "\n".join(ids.map(func(id): return Words.relic(id)))], 38)
+	for id in play.s.sp.heirs: play.tip.beside(Art.relic(id), "[b]%s[/b]\n%s" % [Spoils.HEIR[id].name, Words.relic(id)], 38)
 
 
 ## Fresh Orders: what the power does, and the button to use it.

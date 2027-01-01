@@ -168,7 +168,7 @@ static func _spoils(s: Dictionary) -> void:
 	var was: Dictionary = s.sp  # with the fields of then
 	for id in J.arr(was.get("flasks")): if FLASKS.has(id): Gifts.take(s, FLASKS[id])
 	was.erase("flasks")
-	for l in [s.sp.heirs, s.sp.fused] + ([s.sp.cfg.heirs] if s.sp.cfg else []): l.erase(CUP)
+	for l in [s.sp.heirs] + ([s.sp.cfg.heirs] if s.sp.cfg else []): l.erase(CUP)
 	for p in s.sp.picks:
 		p.offers = p.offers.filter(func(o): return o.get("id") != CUP)
 		for i in p.offers.size():

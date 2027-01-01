@@ -552,9 +552,9 @@ func _mana(at: Vector2) -> void:
 		var w := _t(Vector2(x + 50, y + 46), str(maxi(0, c[2] - coming[c[0]])), 38, Look.DIM)
 		_put(Rect2(x - 8, y - 8, w + 72, 84), c[0])
 		x += w + 82
-	var relics := Imbue.listed(s)
+	var relics: Array = s.sp.heirs
 	if relics:
-		_pic(Art.relic(relics[-1][0]), Vector2(x - 6, y + 2), 60)  # the newest one
+		_pic(Art.relic(relics[-1]), Vector2(x - 6, y + 2), 60)  # the newest one
 		_t(Vector2(x + 58, y + 46), str(relics.size()), 36)
 		_put(Rect2(x - 8, y - 8, 96, 84), "relics")
 		x += 96

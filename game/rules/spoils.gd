@@ -47,7 +47,6 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"cardWave": -1.0,  # the wave of the last card played
 		"won": [],  # what the fight has won and the next cleared wave offers: [what gave it, wave, boss]
 		"skip": {},  # what a head start still asks for (Imbue)
-		"fused": [],  # the relics that a head start fused into one
 		"imbued": false,  # there is an imbued card
 		"owed": [],  # spoils that older saves still wait for
 	}
