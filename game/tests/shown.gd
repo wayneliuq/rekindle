@@ -290,9 +290,7 @@ func stones() -> void:
 	var s := siege()
 	s.ranks = { "Water Cannon": 2.0, "Archer Loft": 3.0 }
 	for it in [["Water Cannon", 2], ["Archer Loft", 3], ["Tide Bell", 1], ["Still Water", 0], ["Dead Stop", 0], ["Tripwire", 1]]:
-		var small := CardFace.small(s, it[0], "1", [])
-		ok("%s has %d stones" % it, Hand.shown(Fx.inst(s, it[0]), s).rank == it[1] and small.data.rank == it[1])
-		small.free()
+		ok("%s has %d stones" % it, Words.stones(s, it[0]) == it[1] and Hand.shown(Fx.inst(s, it[0]), s).rank == it[1])
 	for of in Evo.FORMS: for form in Evo.FORMS[of]:
 		ok("%s has the stones of %s" % [form.name, of], Words.stones(s, form.name) == Words.stones(s, of))
 	var can: Array = Cards.CARDS.filter(func(c): return not Evo.is_form(c.name) and (not c.get("token") or c.get("hero")))
