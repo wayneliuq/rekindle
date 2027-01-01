@@ -10,7 +10,7 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 
 1. **Give the real number**, and where something is replaced, the old one beside it: "every 40s instead of every 10s". Never "often", "a bit", "many" or "stronger" alone. ✔ `wording: how much`
    - A rank too: "Range 5 instead of 4", "+{14} damage/second for each Burn stack instead of +{12}". ✔ `words.gd: effects` ✔ `wording: ranks`
-2. **Every sentence says who does what, and stands alone.** "You have room for twice as many" leaves the reader to work out what, and so does "The others sulk". Say "All your other turrets deal 50% less damage". A card's own text is shorter, because its two blocks say who: see below. In evolutions, bargains and everywhere else the card itself is "this turret", "this Trap", "this Monument", "this equip" or "this spell", never "it". ✔ `words.gd: effects`, `say`
+2. **Every sentence says who does what, and stands alone.** "You have room for twice as many" leaves the reader to work out what, and so does "The others sulk". Say "All your other turrets deal 50% less damage". The text of a card, an evolved form or a bargain is shorter, because its form says who: see below. Everywhere else the card itself is "this turret", "this Trap", "this Monument", "this equip" or "this spell", never "it". ✔ `words.gd: effects`, `say`
 3. **When, then what**: "When this turret is destroyed: every enemy in range gets Burn 3."
 4. **The same shape for the same kind of effect**, so that a player learns to read a handful of sentences: "Every 20s, …", "When played: …", "+2 damage for each …", "Aim. Every enemy in range takes … damage", "… instead of …".
 5. **A bonus starts with its number**: "+50% damage", "+6 damage/second for each Affinity".
@@ -40,6 +40,7 @@ A fixed form, so that a player reads every card the same way: two blocks, and si
 - **A keyword is named, never explained.** A tap does that.
 - **A limit is named only where there is one**: "up to 3 ◆", "down to 3".
 - A rank line is as short, with the old number beside the new one: "Range 8 instead of 6. +25% damage."
+- **An evolved form and both halves of a bargain** use the same signs, in one line: "Fires twice as fast, 25% less damage." They tell only what changes, so they have no blocks. "Also Stun 1s" adds to what the card inflicts. "Each Affinity adds 80% more damage" raises a bonus the card already has, "+80% damage for each Affinity" would be a new one.
 - A card's rank changes its text through `game/rules/ranktext.gd`: "+" adds to the lower block, "^" to the upper one.
 
 ## Numbers and signs

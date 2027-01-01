@@ -141,7 +141,7 @@ func effects() -> void:
 	for good in ["This card costs 1 less.", "Then every enemy gets Burn 2.", "Those cards cost 1 more.", "Take 2 Seeds from your deck.", "Draw 2."]:
 		ok("the check leaves alone: %s" % good, vague.search(good) == null)
 	ok("the check finds a number alone", bare.search("Range 5.") != null and bare.search("Range 5 instead of 4.") == null)
-	var texts := form_texts()
+	var texts := {}
 	for id in Omens.SAY: texts[id] = [Omens.SAY[id], Omens.ALWAYS]
 	for x in Spoils.HEIRLOOMS: texts[x.name] = [x.text, J.nn(x.get("down"), "")]
 	for name in Meta.SKILL: texts[name] = [Meta.SKILL[name].text]
@@ -158,13 +158,13 @@ func effects() -> void:
 		n += 1
 		ok("%s: who does what in \"%s\"?" % [name, part], vague.search(part.trim_suffix(".") + ".") == null)
 	for c in Cards.CARDS: for line in J.arr(c.get("ranks")): ok("%s: a rank says what the number was: %s" % [c.name, line], bare.search(line) == null)
-	ok("there were effects to read (%d)" % n, n > 800)
+	ok("there were effects to read (%d)" % n, n > 350)
 
 
 ## GRAMMAR. A card's text has two blocks with fixed signs, see "The text of a card" in docs/WORDS.md. What is wrong with a text, or "".
 const OPENS := "^(Aim\\b|Heat\\b|Grows(, also| in your hand|\\.?$))"  ## keywords that say what the card is come first
 const CLOSES := "^(Fits|Playable)\\b"  ## where a card fits and how often it can be played come last
-const PAYS := "(?i)\\b(spends? [^.:;]*|you lose [^.:;]*|discard [^.:;]*|take [^.:;]* down);"  ## a cost stands before a semicolon
+const PAYS := "(?i)\\b(spends? [^.:;]*|you lose [^.:;]*|discard [^.:;]*|take [^.:;]* down|(burns|melts) [^.:;]*);"  ## a cost stands before a semicolon
 
 func ungrammatical(text: String) -> String:
 	var is_in := func(pattern: String, line: String) -> bool: return RegEx.create_from_string(pattern).search(line) != null
@@ -195,6 +195,8 @@ func grammar() -> void:
 	for c in Cards.CARDS: if c.get("text"): for r in [1.0, 2.0, 3.0]:
 		var text := RankText.ranked_text(c.name, c.text, r)
 		ok("%s, rank %d: %s: %s" % [c.name, r, ungrammatical(text), text], ungrammatical(text) == "")
+	var forms := form_texts()
+	for name in forms: for text in forms[name]: ok("%s: %s: %s" % [name, ungrammatical(text), text], ungrammatical(text) == "")
 
 
 ## Every text a card can show: at each rank, and what each evolved form says.
