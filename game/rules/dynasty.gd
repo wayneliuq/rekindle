@@ -395,11 +395,26 @@ static func load_dynasty(text: Variant = null) -> Dictionary:
 	if d.get("decrees") is Dictionary:  # Royal Decrees became Missions: pay what they still owed on unclaimed deeds
 		for n in J.vals(d.decrees.get("bonus")): if n is float: out.meta.shards += n
 	out.erase("decrees")
+	_true_times(out)
 	boss_packs(out)  # saves from before realm bosses gave packs
 	gate(out)
 	if not (d.get("meta") is Dictionary and d.meta.get("deckOf") is float and d.meta.deckOf == Meta.DECK_SIZE): Decks.grow(out)
 	Decks.restore(out)
 	return out
+
+
+## Until 2027 a head start counted its time once for every Danger it skipped, so a record could be hours. No siege lasts longer than its
+## Danger takes to rise; a time far over that becomes that time.
+static func _true_times(d: Dictionary) -> void:
+	for i in d.longest.size():
+		var most: float = best_in(d, i) * Num.of_realm("riseS", i)
+		if most > 0.0 and d.longest[i] > most * 2.0: d.longest[i] = most
+	for k in d.lastFall:
+		var last = d.lastFall[k]
+		if not last is Dictionary or not last.get("lived") is float: continue
+		if last.lived > last.wave * Num.of_realm("riseS", float(k)) * 2.0:
+			last.lived = last.wave * Num.of_realm("riseS", float(k))
+			last.bosses = minf(J.nn(last.get("bosses"), 0.0), floorf(last.wave / 10.0))
 
 
 ## The saved values in the shape of a new dynasty. What is missing, null or of another type starts new; what only a newer version knows

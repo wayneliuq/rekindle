@@ -134,6 +134,8 @@ func skip() -> void:
 	await press(from, play.sheet)
 	await seconds(0.4)
 	var s: Dictionary = play.s
+	ok("the siege starts at the time that was offered (%s)" % Flow.clock(s.lived0), from == "From %s" % Flow.clock(s.lived0))
+	ok("and at the boss of then (%s)" % s.bossAt, s.bossAt <= ceilf((to + 1.0) / 10.0) * 10.0)
 	var w := Imbue.waiting(s)
 	ok("then the relics", button("Fuse", play.sheet) != null and w.take == 2)
 	var relics: Array = w.relics.duplicate()

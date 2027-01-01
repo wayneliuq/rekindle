@@ -6,6 +6,7 @@ const NOW := 1.8e12
 
 
 func go() -> void:
+	true_times()
 	purchases()
 	packs()
 	research()
@@ -254,3 +255,15 @@ func saves() -> void:
 				if fits: Deeds.check_deeds(got)
 				if not fits: ok("a save where %s is %s loads" % ["/".join(path + [key]), junk], false)
 	ok("a save with any one part damaged loads", true)
+
+
+## A head start once counted its time many times over. Such a record is put right, and a true one stays.
+func true_times() -> void:
+	var d := Dynasty.new_dynasty()
+	d.realmBest = [80.0, 50.0]
+	d.longest = [23232.0, 640.0]
+	d.lastFall = { "0": { "wave": 80.0, "level": 24.0, "lived": 23232.0, "bosses": 350.0 },
+		"1": { "wave": 50.0, "level": 24.0, "lived": 640.0, "bosses": 3.0 } }
+	var now := Dynasty.load_dynasty(J.json(d))
+	ok("a record of hours becomes the time its Danger takes", now.longest == [960.0, 640.0])
+	ok("so does the last siege", now.lastFall["0"].lived == 960.0 and now.lastFall["0"].bosses == 8.0 and now.lastFall["1"].lived == 640.0)

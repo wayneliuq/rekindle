@@ -795,8 +795,8 @@ func take_down(i: int) -> void:
 
 
 func _start_at(wave: float) -> void:
-	s.aheadTo = 1.0
 	HeadStart.skip_ahead(s, wave)
+	s.aheadTo = 1.0  # after the skip, which reads it
 	sheet.close()
 	save()
 	refresh()
