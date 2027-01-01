@@ -120,6 +120,7 @@ func eat(ev: Dictionary) -> void:
 		"elite": flash("An elite comes", "Beat this one for a spoil" if play.s.sp.cfg != null else "Stronger than the others", Look.GOLD)
 		"surge": flash("A rush of enemies", "", Look.CORAL)
 		"todeck": flash(ev.name, "Added to your deck")
+		"comeback": report("cards", ev.name + (" is back in your hand" if ev.room else " is the next card you draw"))
 		"hero": _hero(ev)
 
 

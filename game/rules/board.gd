@@ -333,7 +333,7 @@ static func put_back(s: Dictionary, i: float, t: Dictionary, hp: float = t.max) 
 
 
 static func clear_tower(s: Dictionary, i: float) -> void:
-	Piles.to_pile(lift(s, i), s.discard)
+	Piles.to_pile(Epic.home(s, lift(s, i), i), s.discard)
 
 
 static func clear_fort(s: Dictionary, i: float) -> void:
@@ -341,7 +341,7 @@ static func clear_fort(s: Dictionary, i: float) -> void:
 	if f == null: return
 	s.back[i] = null
 	unwall(s, f)
-	Piles.to_pile([f.card] + f.copies + f.get("gear", []), s.discard)
+	Piles.to_pile(Epic.home(s, [f.card] + f.copies + f.get("gear", []), i), s.discard)
 	Mana.forts_changed(s)
 
 
@@ -374,7 +374,6 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 		Ledger.note(s.led, "tfall")
 		s.lastLost = lost.card.sprout if lost.card.get("sprout") else lost.card.name
 		lost.equips = _graft(s, i, lost.equips, lost.get("grow", 0.0), false)
-		Epic.home(s, lost, i)
 		Imbue.fallen(s, lost)
 	clear_tower(s, i)
 	clear_fort(s, i)

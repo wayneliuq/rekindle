@@ -36,7 +36,8 @@ static func shown(c: Dictionary, s: Dictionary) -> Dictionary:
 	var chips := Words.chips(s, c.name, -1.0, Show.ready(s, c))
 	return { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": cost_look(s, c), "chips": chips,
 		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c), "rest": snappedf(Fx.rests(s, c.name), 0.1), "recast": snappedf(Fx.recasts(s, c.name), 0.1),
-		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "", "crow": c.get("crow", false), "red": c.has("hotTo") }
+		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "Fades" if Piles.fades(c) else "",
+		"crow": c.get("crow", false), "red": c.has("hotTo") }
 
 
 static func cost(s: Dictionary, c: Dictionary) -> String:
@@ -46,6 +47,7 @@ static func cost(s: Dictionary, c: Dictionary) -> String:
 ## How the cost is drawn: cheap, dear, or hot when a Stoke raised it.
 static func cost_look(s: Dictionary, c: Dictionary) -> String:
 	if Fx.is_x(c): return ""
+	if c.get("fade"): return "cheap"
 	var now := Piles.cost_of(s, c)
 	var was: float = Piles.printed_cost(s, c)
 	if now > was: return "hot" if Raised.hot(Show.ready(s, c)) else "dear"

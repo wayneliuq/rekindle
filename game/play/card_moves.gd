@@ -15,6 +15,7 @@ var hud: Hud
 var hand: Hand
 var field: Field
 var _was := {}  ## uid -> hand, deck, pile, spent, hero or pad:<number>
+var _lay := {}  ## uid of a card in a pile -> the pad where its stand-in was seen
 var _mixed = null  ## the round of the last reshuffle
 var _from := {}  ## uid -> where on the screen a card was just put down
 var _air: Array[Dictionary] = []
@@ -35,6 +36,7 @@ func start(s: Dictionary) -> void:
 	_from.clear()
 	_done_drawing()
 	_was = places(s)
+	_lay = _stand_ins(s)
 	_mixed = s.get("shuffleWave")
 	_count()
 
@@ -62,6 +64,16 @@ static func places(s: Dictionary) -> Dictionary:
 	if s.hero.get("coat"): out[s.hero.coat.uid] = "hero"
 	for at in [["hand", s.hand], ["deck", s.deck], ["pile", s.discard], ["spent", s.ash]]:
 		for c in at[1]: out[c.uid] = at[0]
+	return out
+
+
+## The cards that something on the map stands in for, and where that is.
+static func _stand_ins(s: Dictionary) -> Dictionary:
+	var out := {}
+	for i in s.slots.size():
+		for on in [s.slots[i], s.back[i]]:
+			if on == null: continue
+			for c in [on.card] + J.arr(on.get("equips")) + J.arr(on.get("gear")): if c.get("of") != null: out[c.of] = "pad:%d" % i
 	return out
 
 
@@ -109,10 +121,12 @@ func look(s: Dictionary) -> void:
 		for uid in ways[way].filter(func(id): return id in names):  # some went on to a turret at once
 			_send(uid, names[uid], way[0], way[1], wait, 0 if back.has(uid) else 1)
 			wait += NEXT
+	var lay := _stand_ins(s)
 	var next := wait + FLY * 2.0 if back else 0.0  # drawn cards come after the reshuffle
 	for uid in now:
 		var from: String = _was.get(uid, "new")
 		if now[uid] != "hand" or from == "hand": continue
+		if _lay.has(uid) and not lay.has(uid): from = _lay[uid]  # what stood on the map for it is gone: it comes back from there
 		if uid == _drew.get("uid") and not Prefs.v.calm:
 			_drew.t = 0.0
 			_drew.face = CardFace.small(names[uid], J.s(Cards.CARD[names[uid]].cost), Words.chips(s, names[uid]), BIG)
@@ -126,6 +140,7 @@ func look(s: Dictionary) -> void:
 		hand.dealt[uid] = { "at": _spot.bind(uid, "deck" if from == "new" or mixed and from == "pile" else from), "wait": next }
 		next += NEXT
 	_was = now
+	_lay = lay
 	if back: _send_pile("pile", "deck", back.filter(func(uid): return now[uid] == "deck").size(), wait + FLY if wait else 0.0)
 	_from.clear()
 	_count()

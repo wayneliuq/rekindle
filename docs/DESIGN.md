@@ -45,7 +45,7 @@ What that review settled for every card:
 A new card comes with:
 
 - **Its row** in `game/data/cards.json` and in `game/rules/cards.gd`, with ranks 2 and 3. ✔ `words.gd: ranks`
-- **A text of plain words with their numbers.** At most 4 keywords on a card and 20 in the game. There are 19, so one place is free. After that a new keyword replaces an old one. ✔ `words.gd: keywords`
+- **A text of plain words with their numbers.** At most 4 keywords on a card and 20 in the game. There are 20, so a new keyword replaces an old one. ✔ `words.gd: keywords`
 - **Two evolved forms**, if it is a building. One rule each, not a bigger number.
 - **Its picture**, on the card and on the map. ✔ `pictures.gd: pieces` A turret that aims turns to its target. ✔ `pictures.gd: turning`
 - **An attack that is seen.** Damage, statuses and death wait until the shot lands. ✔ `battle.gd: landing`
@@ -57,7 +57,8 @@ A new card comes with:
 
 Epic is a promise: you want to play it at any time, even when it isn't the best move. Epic cards come in two kinds. Up to 5 mana, it is good on its own and about three times as good in its deck. From 6 mana, it may need set-up, and is then the strongest thing on the map.
 
-- **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it strikes the moment you play it ✔ `epics.gd: lands`, it stands firm ✔ `epics.gd: firm`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. The text of the card doesn't repeat them.
+- **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it strikes the moment you play it ✔ `epics.gd: lands`, it stands firm ✔ `epics.gd: firm` `home` `copies`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. The text of the card doesn't repeat them.
+- **Standing firm, for each type**: a turret can't be destroyed for 100 seconds. A Trap or Monument works at once. An equip comes back to your hand, at its full cost and with the damage it gained, when what wears it is destroyed, taken down or replaced by something that can't wear it; with a full hand it is the next card you draw. A spell adds a copy to your hand that costs 0, has Fade and makes no copy of its own. The copy of a spell that spends all mana counts what the first one spent. ✔ `epics.gd: home` `copies`
 - **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
 - **Of use in any deck**: whoever draws the card can do something great with it, and a deck built around it can do more.
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
@@ -149,7 +150,7 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 - An Omen makes a siege at least 1.5 times as hard, and all are about equally hard. It never makes one easier. The hard part fits the joke. A siege without one is always on offer.
 - Spoils come when the fight is over, not in the middle of it.
-- **One spoil of every three is a one-time card**: it comes to the hand, costs 0, has one strong effect and is gone for the siege once played. The rules are in `game/rules/gifts.gd`. ✔ `gifts.gd`
+- **One spoil of every three is a one-time card**: it comes to the hand, costs 0, has one strong effect and has Fade: it is gone for the siege once played or discarded, and a discard gives no mana. The rules are in `game/rules/gifts.gd`. ✔ `gifts.gd`
   - It has to save a bad moment or make a good one: about twice what a card of the deck does, and never a small bonus.
   - It is a card like any other, without a bar, a button or a limit of its own. It takes a place in the hand, so waiting for the right moment costs something.
   - It can't be played where it would do nothing, and nothing copies it, fuses it or brings it back.

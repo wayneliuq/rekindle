@@ -2993,7 +2993,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Your turrets take no damage and can't be destroyed for 30s. Playable once.",
+  "text": "Your turrets take no damage and can't be destroyed for 30s. Fade.",
   "lore": "Nobody gave the order. Nobody moved, either.",
   "ranks": [
    "",
@@ -3009,7 +3009,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Every enemy gets Stun 8s. Playable once.",
+  "text": "Every enemy gets Stun 8s. Fade.",
   "lore": "Every clock in the valley missed the same eight beats.",
   "ranks": [
    "",
@@ -3025,7 +3025,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Every enemy is pulled back 45% of the path. Playable once.",
+  "text": "Every enemy is pulled back 45% of the path. Fade.",
   "lore": "The sea owed the castle one favour.",
   "ranks": [
    "",
@@ -3041,7 +3041,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Fill your ◆ to your maximum. Your next 3 cards cost 0. Playable once.",
+  "text": "Fill your ◆ to your maximum. Your next 3 cards cost 0. Fade.",
   "lore": "It comes up once in a lifetime, and never asks whose.",
   "ranks": [
    "",
@@ -3057,7 +3057,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Your turrets deal 3× damage for 20s. Playable once.",
+  "text": "Your turrets deal 3× damage for 20s. Fade.",
   "lore": "They will sing about this one. Someone has to be left to sing.",
   "ranks": [
    "",
@@ -3073,7 +3073,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Your turret with the most damage/second gains 5 levels. Playable once.",
+  "text": "Your turret with the most damage/second gains 5 levels. Fade.",
   "lore": "An old hand, one bolt, a quarter turn.",
   "ranks": [
    "",
@@ -3089,7 +3089,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "+8 lives. Your turrets and your hero are back at full health. Playable once.",
+  "text": "+8 lives. Your turrets and your hero are back at full health. Fade.",
   "lore": "The bells rang for the dead. The dead were early.",
   "ranks": [
    "",
@@ -3105,7 +3105,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Every enemy loses 50% of its health. A boss loses 15% of its health instead. Playable once.",
+  "text": "Every enemy loses 50% of its health. A boss loses 15% of its health instead. Fade.",
   "lore": "The ledger was open the whole time.",
   "ranks": [
    "",

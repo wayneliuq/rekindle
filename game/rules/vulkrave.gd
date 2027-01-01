@@ -91,7 +91,7 @@ static func arrives(s: Dictionary, e: Dictionary, _dash: Dictionary) -> void:
 static func passes(s: Dictionary) -> void:
 	for c in s.hand.filter(func(c): return c.get("hotTo", INF) <= s.t):
 		s.hand.erase(c)
-		Piles.to_pile([c], s.discard)
+		Piles.discard(s, c)
 		s.fx.append({ "e": "scorch", "name": c.name })
 	if s.realm != 1.0: return
 	for e in s.enemies: if e.has("mends") and not e.dead: _crawls(s, e)

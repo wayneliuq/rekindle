@@ -103,6 +103,8 @@ func all_in() -> void:
 	s.mana = 5.0
 	standing(s, 40.0)
 	CardPlay.play(s, 0.0)
+	CardPlay.play(s, 2.0)
+	ok("its free copy was cast too", s.spellsCast == 2.0)
 	ok("All-in leaves Quicklime and First Words to the next card", s.hand.size() == 2 and s.sp.freeNext and not s.spell0 and Piles.cost_of(s, s.hand[0]) == 0.0)
 	CardPlay.play(s, 0.0)
 	ok("which uses them up", s.hand.size() == 1 and not s.sp.freeNext and s.spell0 and Piles.cost_of(s, s.hand[0]) > 0.0)

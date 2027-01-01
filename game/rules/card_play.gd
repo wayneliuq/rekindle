@@ -35,6 +35,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	c.erase("hotTo")
 	c.disc = 0.0
 	c.erase("back")
+	if fx.k == "spell": Epic.copies(s, c, paid)
 	s.plays += 1.0
 	if s.omen: Omens.played(s, c.name)
 	var epic := Epic.is_epic(c.name)
@@ -98,13 +99,15 @@ static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
 	c.more = by.more
 	if stoked: c.stoke = next.stoke
 	else: c.erase("stoke")
-	c.x = (paid / Piles.stoke_tax(s) if stoked and not builds(s, c.name) else paid) if Fx.is_x(c) else 0.0
+	var counts: float = c.get("counts", paid if Fx.is_x(c) else 0.0)  # a free copy counts the mana that its original spent
+	c.x = counts / Piles.stoke_tax(s) if stoked and not builds(s, c.name) else counts
 	return pow_
 
 
 ## What waited for the next card is used up, and what this one leaves for the card after it starts to wait.
 static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
-	if not Fx.is_x(c):  # an All-in card spends all mana whatever it costs, so what makes a card free waits for the next one
+	var priced: bool = not Fx.is_x(c) and not c.get("fade")  # an All-in card or a free copy costs what it does, so what makes a card free waits
+	if priced:
 		if s.sp.freeNext: s.sp.freeNext = false
 		elif s.free > 0.0:
 			s.free -= 1.0
@@ -119,7 +122,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	if s.blaze > 0.0: s.blaze -= 1.0
 	c.blaze = false
 	if s.quick > 0.0: s.quick -= 1.0
-	if s.well > 0.0 and not Fx.is_x(c): s.well -= 1.0
+	if s.well > 0.0 and priced: s.well -= 1.0
 	if s.nextDiscLeft > 1.0:
 		s.nextDiscLeft -= 1.0
 	else:
@@ -276,18 +279,18 @@ static func salvage_mana(s: Dictionary) -> float:
 	return s.eff.salvMana + (1.0 if s.sk.get("Salvager") and s.salvWave != s.wave else 0.0)
 
 
-## Discard a card from hand for +1 mana (past max it becomes Affinity).
+## Discard a card from hand for +1 mana (past max it becomes Affinity). One that Fades gives none.
 static func salvage(s: Dictionary, hand_ix: float) -> bool:
 	var c = J.at(s.hand, hand_ix)
 	if c == null or s.over:
 		return false
 	s.hand.remove_at(int(hand_ix))
-	Piles.to_pile([c], s.discard)
+	Piles.discard(s, c)
 	Landless.discarded(s, c)
 	Ledger.note(s.led, "salv")
 	# Salvager: the first salvage each wave gives +2
-	var mana: float = salvage_mana(s)
-	if s.sk.get("Salvager"):
+	var mana: float = 0.0 if Piles.fades(c) else salvage_mana(s)
+	if s.sk.get("Salvager") and mana:
 		s.salvWave = s.wave
 	if mana: Mana.gain_mana(s, mana)
 	# Ash Salvage (skill): salvaging Burns the front 3
@@ -305,8 +308,7 @@ static func fresh_orders(s: Dictionary) -> bool:
 		return false
 	s.freshWave = s.wave
 	var n: float = s.hand.size()
-	s.deck = Piles.shuffle(s, s.deck + s.hand.map(Piles.clean))
-	s.hand = []
-	for i in ceili(n):
-		Piles.draw_one(s)
+	s.deck = Piles.shuffle(s, s.deck + s.hand.filter(func(c): return not Piles.fades(c)).map(Piles.clean))
+	s.hand = s.hand.filter(Piles.fades)
+	while s.hand.size() < n and Piles.draw_one(s) != null: pass
 	return true

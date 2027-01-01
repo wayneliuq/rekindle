@@ -152,7 +152,9 @@ func _cast(i: int, c: Dictionary, at: Vector2, seen: Vector2) -> bool:
 		ChoicePage.show(play)
 		return false
 	var ok: bool = CardPlay.play(play.s, i, -1.0, spot)
-	if ok: play.moves.put_down(c.uid, seen if fx.get("spent") else at)
+	if ok:
+		play.moves.put_down(c.uid, seen if fx.get("spent") else at)
+		for x in play.s.hand: if x.get("fade") and x.name == c.name: play.moves.put_down(x.uid, at)  # the copy it leaves you
 	else: play.flash("You can't cast that now", why_not(play.s, c), Look.CORAL)
 	return ok
 

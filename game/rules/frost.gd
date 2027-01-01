@@ -421,7 +421,7 @@ static func cast(s: Dictionary, c: Dictionary, fx: Dictionary, targets: Array) -
 	if fx.get("ice"): for e in targets: freeze(s, e, fx.ice, true)
 	if fx.get("shift"):
 		var n: float = s.hand.size() + fx.get("shiftMore", 0.0)
-		Piles.to_pile(s.hand, s.discard)
+		for h in s.hand: Piles.discard(s, h)
 		s.hand = []
 		for k in int(n):
 			var d = Piles.draw_one(s)

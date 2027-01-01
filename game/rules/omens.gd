@@ -218,8 +218,8 @@ static func swap(s: Dictionary, a: int, b: int) -> void:
 ## As many new cards as you held. The old ones go to the discard pile, only then, so none comes straight back. If the deck runs
 ## out, the rest stay in hand, and so does a card that isn't part of your deck, which a discard would lose.
 static func slate(s: Dictionary) -> void:
-	var keep: Array = s.hand.filter(func(c): return c.get("vanish"))
-	var old: Array = s.hand.filter(func(c): return not c.get("vanish"))
+	var keep: Array = s.hand.filter(func(c): return c.get("vanish") or Piles.fades(c))
+	var old: Array = s.hand.filter(func(c): return not J.has(keep, c))
 	s.hand = []
 	for i in old.size(): if Piles.draw_one(s) == null: break
 	var gone := old.slice(0, s.hand.size())

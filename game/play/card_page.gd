@@ -25,7 +25,8 @@ static func _acts(play: Control, s: Dictionary, own: Dictionary, uid: float) -> 
 	var sheet: Sheet = play.sheet
 	if not Piles.can_afford(s, own):
 		sheet.say("Not enough mana: this card costs %s %s" % [Hand.cost(s, own), Words.icons("◆", 38)], 38, Look.CORAL)
-	sheet.act(Look.deal(["Discard for +" + J.s(CardPlay.salvage_mana(s)), "@mana"], _discard.bind(play, uid)))
+	var gives: Array = ["Discard for no mana"] if Piles.fades(own) else ["Discard for +" + J.s(CardPlay.salvage_mana(s)), "@mana"]
+	sheet.act(Look.deal(gives, _discard.bind(play, uid)))
 
 
 ## A card of the hand as playing it now would have it, with how its cost is drawn.

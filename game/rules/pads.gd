@@ -97,7 +97,7 @@ static func _pay(s: Dictionary, with: Dictionary) -> void:
 		"cards":
 			var gone := _tolls(s, int(p.n), with.get("cards", []))
 			s.hand = s.hand.filter(func(c): return not J.has(gone, c))
-			Piles.to_pile(gone, s.discard)
+			for c in gone: Piles.discard(s, c)
 			s.fx.append({ "e": "tolls", "names": gone.map(func(c): return c.name) })
 	if s.pads.free > 0.0: s.pads.free -= 1.0
 	else: s.pads.bought += 1.0

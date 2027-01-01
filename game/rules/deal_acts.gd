@@ -242,7 +242,7 @@ static func _throws(s: Dictionary, on: Dictionary) -> void:
 	if i < 0: return
 	var n: float = Piles.cost_of(s, s.hand[i])
 	var c: Dictionary = s.hand.pop_at(i)
-	Piles.to_pile([c], s.discard)
+	Piles.discard(s, c)
 	s.fx.append({ "e": "eaten", "uid": c.uid, "name": c.name, "by": on.uid })
 	Board.grow_tower(s, on, n)
 
@@ -253,7 +253,7 @@ static func _gate(s: Dictionary, less: float) -> void:
 	var best: Dictionary = s.hand[dear]
 	best.disc += less
 	var i := _cheapest(s)
-	if i >= 0 and not is_same(s.hand[i], best): Piles.to_pile([s.hand.pop_at(i)], s.discard)
+	if i >= 0 and not is_same(s.hand[i], best): Piles.discard(s, s.hand.pop_at(i))
 
 
 static func _audit(s: Dictionary, on: Dictionary, each: float) -> void:

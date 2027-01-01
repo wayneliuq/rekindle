@@ -60,6 +60,9 @@ What was decided, why, what was turned down and what was measured, newest rule o
 
 - **Playable at any time** (2026-12-28; epic, promise): Fun even when it isn't the best move, and still useful.
 - **A band, not the whole screen** (2026-12-29; summon, landing, animation): The full screen hid the battle. The card's own art zoomed up looked cheap, "just a 3D render". So: a moving sky, a black shape, a few words.
+- **An epic equip returns to the hand** (2027-01-01; equip, destroyed, closest turret, inherit): At its full cost. Before, it moved to the closest turret for free. "Survives its turret" says nothing to a player, and a turret is rarely replaced on purpose. Another turret built in its place still keeps every equip. Reversible: that it keeps the damage it gained, and that with a full hand it goes on top of the deck.
+- **An epic spell adds a free copy that Fades** (2027-01-01; spell, echo, copy, stacking): Spells felt weaker than turrets, which stack. Two casts for one card, and the player chooses when. Reversible: that the copy of a spell that spends all mana counts the mana of the first cast.
+- **Fade** (2027-01-01; keyword, one-time card, discard, spent): A card that is gone when it is played or discarded, and gives no mana. The one-time cards have it too: before, a discarded one gave mana and came back with the next shuffle. Reversible: that it stays when you take a new hand.
 - **Full once, then quick** (2026-12-29; repeat, boring, summon): In full the first time in a siege, quick after that, nothing when a building only gains a level.
 
 ## Evolutions

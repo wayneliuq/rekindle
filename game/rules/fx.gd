@@ -53,8 +53,9 @@ static func inst(s: Dictionary, name: String) -> Dictionary:
 	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0 }
 
 
+## Does this card spend all your mana? A free copy of one doesn't.
 static func is_x(c: Dictionary) -> bool:
-	return costs_x(c.name)
+	return costs_x(c.name) and not c.get("fade")
 
 
 static func costs_x(name: String) -> bool:

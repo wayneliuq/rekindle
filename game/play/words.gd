@@ -21,11 +21,12 @@ const SPOIL := {
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
 	"Imbued": "This card has powers of its own until this castle falls.",
 	"Relic": "Works until this castle falls. Your Relics are above your hand.",
-	"One-time": "This card is added to your hand for free. Once you play this card, the card is gone for the rest of this siege." }
+	"One-time": "This card is added to your hand and costs 0. The card is gone for the rest of this siege once you play or discard the card." }
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
 const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap or Monument works "
-	+ "at once. An equip moves to your closest turret if its turret is destroyed.")
+	+ "at once. An equip comes back to your hand when its turret is destroyed, at its full cost. A spell adds a copy to your hand that costs 0. "
+	+ "The copy is gone once you play or discard the copy.")
 
 ## What is true of every status that stacks.
 const STACKS := (" Stacks from different cards add up, but one card can't go past its own number."
@@ -34,6 +35,7 @@ const STACKS := (" Stacks from different cards add up, but one card can't go pas
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
+static var _spends := RegEx.create_from_string("[^.]*[Ss]pends? all your ◆[^.]*\\.")
 static var _lasts := RegEx.create_from_string("This spell lasts \\d+s\\. ?")
 
 
@@ -52,6 +54,7 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 	if c:
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
 		if c.get("ready"): text = Raised.text(s, c, now_text(s, name, pad, Raised.plain(c)), text)
+		if c.get("fade"): text = _faded(c, text)
 		if c.get("start"): text += " Starts at level %s." % J.s(c.start)
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
@@ -60,6 +63,11 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 	if Fx.of(s, name).get("k") == "fort": own = LevelUps.write(s, name, pad, own)
 	return own + (" Evolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form, pad) if form else "") + (
 		" Bargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), ""), pad) if Evo.is_deal(name) else "")
+
+
+## What the free copy of an epic spell says: that it Fades, and how much mana it counts where the card itself would spend yours.
+static func _faded(c: Dictionary, text: String) -> String:
+	return "Fade. " + (_spends.sub(text, "Counts as %s ◆ spent." % J.s(c.counts)) if c.has("counts") else text)
 
 
 ## What a form or a bargain says, with its numbers in this siege.
@@ -210,7 +218,9 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
 	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Spells.mustered(s)))))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
-	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn * Show.mana_x(s, name)) + "×"))
+	elif J.t(fx.get("allIn")):
+		var counts: float = Imbue.now(name).get("counts", 0.0)  # a free copy knows its mana, so its damage is known
+		out.append(_chip("spell", hit.call(fx.allIn * Show.mana_x(s, name) * maxf(1.0, counts)) + ("" if counts else "×")))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "+" + J.s(Hurt.lives(fx.repair * pow_))))

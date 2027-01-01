@@ -229,5 +229,14 @@
   "collection": "coldharrow",
   "meaning": "Three enemies on one rope split the damage they take. A status on one goes to all three.",
   "trait": true
+ },
+ {
+  "word": "Fade",
+  "collection": "vaelbrine",
+  "meaning": "A card with Fade is gone for the rest of this siege once you play or discard the card. Discarding the card gives no ◆. The card stays when you take a new hand.",
+  "forms": [
+   "Fades"
+  ],
+  "about": "your hand"
  }
 ]

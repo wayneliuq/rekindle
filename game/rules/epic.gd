@@ -3,8 +3,8 @@ class_name Epic
 ##
 ## The three promises, which no epic card repeats in its text (a tap on the word Epic tells them):
 ## 1. It lands with a blow: its "blow" in cards.gd happens each time it is played.
-## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once, an equip
-##    moves to your closest turret when its own is destroyed.
+## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once, an equip comes back
+##    to your hand when what wears it is gone, and a spell adds a free copy of itself that Fades.
 ## 3. What costs 6 or more gets cheaper as you play its "theme".
 
 const FIRM := 5.0
@@ -39,13 +39,33 @@ static func firm_for(s: Dictionary, t: Dictionary) -> float:
 	return maxf(0.0, t.get("firmTo", 0.0) - Flow.now(s))
 
 
-## Its turret was destroyed: an epic equip moves to the closest other turret, with all it has gained.
-static func home(s: Dictionary, t: Dictionary, i: float) -> void:
-	var to: float = Lane.nearest_pad(s, i, func(j: int): return s.slots[j] != null and not is_same(s.slots[j], t) and s.slots[j].get("sowAt") == null)
-	if to < 0.0: return
-	for q in t.equips.filter(func(x): return is_epic(x.name)):
-		t.equips.erase(q)
-		Board.attach(s, s.slots[to], q, 0.0)
+## What wore them is gone: the epic equips among `worn` come back to the hand at their full cost, with the damage they gained. With a
+## full hand one goes on top of the deck: then it is the next card you draw. Gives the rest.
+static func home(s: Dictionary, worn: Array, pad: float) -> Array:
+	for q in worn:
+		if not comes_back(q.name): continue
+		var c = Piles.fetch(s, q)
+		if c == null: continue  # a twin's or a Vault's leaves with it
+		var bite: float = q.get("bite", 0.0) + (c.get("bite", 0.0) if c.uid != q.uid else 0.0)
+		c = Piles.clean(c)
+		if bite: c.bite = bite
+		var room: bool = s.hand.size() < s.handMax
+		(s.hand if room else s.deck).append(c)
+		s.fx.append({ "e": "comeback", "pad": pad, "name": c.name, "room": room })
+	return worn.filter(func(q): return not comes_back(q.name))
+
+
+static func comes_back(name: String) -> bool:
+	return is_epic(name) and Cards.FX[name].k == "equip"
+
+
+## You cast an epic spell: a copy comes to the hand that costs nothing and Fades. It counts the mana that this one spent, and makes no
+## copy of its own. It takes the place the spell left in the hand, before the spell draws anything.
+static func copies(s: Dictionary, c: Dictionary, paid: float) -> void:
+	if not is_epic(c.name) or c.get("fade"): return
+	var copy := Piles.clean(c.duplicate(true)).merged({ "uid": J.post(s, "uid", 1.0), "vanish": true, "fade": true }, true)
+	if Fx.is_x(c): copy.counts = paid
+	Piles.to_hand(s, copy)
 
 
 # ---------------- the blow ----------------

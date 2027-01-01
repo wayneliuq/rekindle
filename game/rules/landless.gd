@@ -252,7 +252,7 @@ static func _dace(s: Dictionary, foes: Array, g: Dictionary) -> void:
 static func discarded(s: Dictionary, c: Dictionary) -> void:
 	if s.heroId != "dace" or not Heroes.here(s): return
 	var h: Dictionary = s.hero
-	if h.get("coatW") != s.wave and not h.get("coat"):
+	if h.get("coatW") != s.wave and not h.get("coat") and not Piles.fades(c):
 		h.coatW = s.wave
 		h.coat = c
 		s.discard.erase(c)

@@ -4,7 +4,7 @@ class_name Piles
 
 static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var printed = printed_cost(s, c)
-	if printed is String or _free(s, Fx.of(s, c.name)): return 0.0
+	if printed is String or c.get("fade") or _free(s, Fx.of(s, c.name)): return 0.0
 	# Blaze: the next card costs 1 more. Stoke: double
 	var cost := _price(s, c, J.nn(printed, 0.0), 1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
 	return cost * stoke_tax(s) if s.stoke > 0.0 else cost
@@ -121,6 +121,17 @@ static func own_name(c: Dictionary) -> String:
 	return J.orr(c.get("sprout"), c.name)
 
 
+## Does this card Fade: is it gone for this siege once it is discarded, for no mana? One-time cards and the free copies of epic spells do.
+static func fades(c: Dictionary) -> bool:
+	return c.get("fade", false) or Gifts.is_gift(c.name)
+
+
+## A card from the hand is discarded.
+static func discard(s: Dictionary, c: Dictionary) -> void:
+	if fades(c): burn(s, c)
+	else: to_pile([c], s.discard)
+
+
 ## A card that something made goes to the hand.
 static func to_hand(s: Dictionary, c: Dictionary) -> void:
 	s.hand.append(c)
@@ -148,7 +159,7 @@ static func clean(c: Dictionary) -> Dictionary:
 static func stand_in(s: Dictionary, c: Dictionary) -> Dictionary:
 	if c.get("vanish") or c.get("imb"): return c
 	var on := J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "of": c.uid }])
-	for k in ["lv0", "grow0", "grows0", "lost"]: c.erase(k)
+	for k in ["lv0", "grow0", "grows0", "lost", "bite"]: c.erase(k)
 	to_pile([c], s.discard)
 	return on
 
@@ -257,27 +268,28 @@ static func shuffle_in(s: Dictionary, names: Array) -> void:
 ## One card a draw can go back for a new one.
 static func swap(s: Dictionary, i: int) -> bool:
 	if s.over or not s.swap or i < 0 or i >= s.hand.size() or s.deck.size() + s.discard.size() == 0: return false
+	if fades(s.hand[i]) and not s.deck and (not s.discard or s.shuffleWave == s.wave): return false  # it can't go under the deck to come back
 	s.swap = false
 	var c: Dictionary = s.hand.pop_at(i)
 	var got = draw_one(s)
 	if got == null: s.deck.insert(0, clean(c))
-	else: to_pile([c], s.discard)
+	else: discard(s, c)
 	if got == null: got = draw_one(s)
 	Ledger.note(s.led, "swap")
 	s.fx.append({ "e": "swapped", "uid": got.uid if got != null else 0.0, "name": c.name })
 	return true
 
 
-## A new hand for 2 crystals: as many cards as it held, from the whole deck, shuffled.
+## A new hand for 2 crystals: as many cards as it held, from the whole deck, shuffled. Cards that Fade stay in it.
 static func reshuffle(s: Dictionary) -> bool:
-	if s.over or s.mana < Pads.SHUFFLE or not s.hand: return false
+	var old: Array = s.hand.filter(func(c): return not fades(c))
+	if s.over or s.mana < Pads.SHUFFLE or not old: return false
 	s.mana -= Pads.SHUFFLE
 	var n: int = s.hand.size()
-	var old: Array = s.hand
-	s.hand = []
+	s.hand = s.hand.filter(fades)
 	s.deck = shuffle(s, s.deck + s.discard.map(clean))
 	s.discard = []
-	for i in n: if s.deck: s.hand.append(s.deck.pop_back())
+	while s.hand.size() < n and s.deck: s.hand.append(s.deck.pop_back())
 	to_pile(old, s.discard)
 	while s.hand.size() < n and s.discard: s.hand.append(s.discard.pop_back())
 	Ledger.note(s.led, "shuffle")

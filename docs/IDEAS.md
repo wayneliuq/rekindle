@@ -50,7 +50,6 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Growing spells** (idea; spell, scale): Stronger the more were cast.
 - **Returning spells** (idea; spell, hand, recursion): Go back to the hand.
 - **Lore** (idea; keyword, spell, affinity): Spells make Affinity build faster.
-- **Echo** (idea; keyword, copy, spell): Playing a card puts a free copy of it into the hand.
 - **Two Affinities at once** (idea; affinity, hold, dual): A card or skill that keeps the first when the second begins.
 - **Cards that search** (idea; searcher, draw, find): Take a card of a named kind from the deck.
 - **Creatures as cards** (idea; unit, summon, walk): Units that walk up the road and fight.
@@ -101,5 +100,6 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **The row on the castle wall** (not judged; coming up, timer).
 - **Fused cards and their screen** (not judged; fusion).
 - **The bargains in play** (not judged; level 15, evolution): Weakest in careless hands: the ones that fall at the first hit, Supernova. Strongest: The Bottomless Prism, Red Harvest, Ashes to Ashes.
+- **Free copies of epic spells** (not judged; Fade, echo): Whether twice is enough to make a spell deck feel as strong as turrets. A spell that gets stronger with every cast in a siege is the next step if not.
 - **One-time cards** (not judged; spoil, one use): How strong each of the eight feels, and whether one in every spoil is too many.
 - **Coldharrow's boss** (not judged; realm boss, too hard).

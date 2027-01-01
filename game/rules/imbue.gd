@@ -282,7 +282,7 @@ static func sooner(s: Dictionary) -> float:
 ## Reads numbers as this very card has them: its strength, levels and range, and what playing it now would add (Show.ready).
 static func read(c: Dictionary, what: Callable) -> Variant:
 	var was := shown
-	shown = c if c.get("imb") or c.get("start") or c.get("ready") else {}
+	shown = c if c.get("imb") or c.get("start") or c.get("ready") or c.has("counts") else {}
 	var out = what.call()
 	shown = was
 	return out
