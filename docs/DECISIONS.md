@@ -145,6 +145,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Cards of a kind belong together** (2026-12-15; card art, spell, element): The pictures of one type share a look, and two spells of one element still can't be mistaken for each other.
 - **Bosses grow more menacing** (2026-12-15; pawn, mini-boss, scale): From pawn to mini-boss to realm boss, in size, detail and light.
 - **The hall shows progress** (2026-12-24; menu, trophies, manuscripts): The menu is inside the castle, with manuscripts for research and a trophy for each kind of deed.
+- **No new kinds of ordinary enemies** (2027-01-01; enemy, art, reuse): After the first seconds nobody can tell them apart in a crowd. More enemies use the pictures there are. Turned down: fewer and tougher enemies, because more enemies are more fun.
 
 ## Balance
 

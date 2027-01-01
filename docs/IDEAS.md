@@ -22,6 +22,8 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Houses** (outlined; banner, starting deck): A banner before the siege: another starting deck, one twist to the rules, a castle style. Different, not stronger.
 - **The Ages** (outlined; reincarnate, endgame): After about five reincarnations the realms come back harder, each with one new rule and new boss acts.
 
+- **A longer road** (idea; map, top, terrain, pads): About a third more map at the top, with other ground and no pads. Turrets shoot up into it, spells hit enemies before they reach the turrets, and the hero goes up there or stays with the turrets. The rest of the map stays as it is. Measured with the top third of today's road left without turrets: enemies got past the middle 44% of the time instead of 35%.
+
 ## Castle and progress
 
 - **Fortress powers** (outlined; castle, active, bell, oil): Abilities the player sets off: a bell that stuns, boiling oil before the gate, a rally for the turrets, a flare that soaks. One slot first, later three.
@@ -37,6 +39,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 
 - **Expeditions** (outlined; hero, rest, trip): Heroes who aren't fighting go on trips of 1 to 12 hours and bring back Shards or a card.
 - **A second hero in the siege** (outlined; hero): Weaker than the first, or only a lasting bonus.
+- **Hero spells in their own slots** (idea; hero, spell, slot, equip): Heroes wear no equips. Their spells sit in slots outside the deck, can be swapped during the siege, and the hero casts them at full strength, perhaps for ◆. It gives the hero something to do late in a siege.
 - **Heroes with their own mana** (idea; hero, regen, cast): Each regains it at an own speed and casts the hero's spells with it. The corner of the hero card is kept free for that number.
 
 ## Cards
