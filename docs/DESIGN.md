@@ -57,7 +57,7 @@ A new card comes with:
 
 Epic is a promise: you want to play it at any time, even when it isn't the best move. Epic cards come in two kinds. Up to 5 mana, it is good on its own and about three times as good in its deck. From 6 mana, it may need set-up, and is then the strongest thing on the map.
 
-- **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it strikes the moment you play it ✔ `epics.gd: lands`, it stands firm ✔ `epics.gd: firm`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. The text of the card doesn't repeat them.
+- **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it strikes the moment you play it ✔ `epics.gd: lands`, it stands firm ✔ `epics.gd: firm`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. What it means for this card stands in a few words behind its type: "Epic Fire Turret: indestructible for 100s". Nobody thinks of tapping the word Epic. ✔ `battle.gd: words` ✔ `epics.gd: behind` The text of the card doesn't repeat them.
 - **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
 - **Of use in any deck**: whoever draws the card can do something great with it, and a deck built around it can do more.
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.

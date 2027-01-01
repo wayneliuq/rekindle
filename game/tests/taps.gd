@@ -225,7 +225,7 @@ func fuses() -> void:
 	await reach(card.call("Kindling"))
 	ok("a card that can't be fused stays where it is", parts.call() == ["", ""])
 	await reach(card.call("The Drowned King"))
-	ok("a tap on a result reads it", says("every enemy is pulled back", play.sheet) and button("Fuse", play.sheet).disabled)
+	ok("a tap on a result reads it", says("all are pulled back", play.sheet) and button("Fuse", play.sheet).disabled)
 	await reach(card.call("Undertow"))
 	ok("the first card", parts.call() == ["Undertow", ""])
 	await reach(card.call("Lock Keeper"))

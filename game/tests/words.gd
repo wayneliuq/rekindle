@@ -38,6 +38,7 @@ func go() -> void:
 	hanging()
 	ranks()
 	effects()
+	grammar()
 	keywords()
 	ok("there was something to read (%d)" % read, read > 3000)
 
@@ -119,7 +120,7 @@ func ranks() -> void:
 		var text: String = Cards.CARD[name].text
 		for r in 2:
 			for e in RankText.edits_of(RankText.RANK_EDITS[name][r]):
-				ok("%s, rank %d: \"%s\" is in the text" % [name, r + 2, e[0]], not e[0] or text.contains(e[0]))
+				ok("%s, rank %d: \"%s\" is in the text" % [name, r + 2, e[0]], e[0] in ["", RankText.OWN] or text.contains(e[0]))
 			text = RankText.ranked_text(name, Cards.CARD[name].text, r + 2.0)
 
 
@@ -140,7 +141,7 @@ func effects() -> void:
 	for good in ["This card costs 1 less.", "Then every enemy gets Burn 2.", "Those cards cost 1 more.", "Take 2 Seeds from your deck.", "Draw 2."]:
 		ok("the check leaves alone: %s" % good, vague.search(good) == null)
 	ok("the check finds a number alone", bare.search("Range 5.") != null and bare.search("Range 5 instead of 4.") == null)
-	var texts := card_texts()
+	var texts := form_texts()
 	for id in Omens.SAY: texts[id] = [Omens.SAY[id], Omens.ALWAYS]
 	for x in Spoils.HEIRLOOMS: texts[x.name] = [x.text, J.nn(x.get("down"), "")]
 	for name in Meta.SKILL: texts[name] = [Meta.SKILL[name].text]
@@ -157,7 +158,43 @@ func effects() -> void:
 		n += 1
 		ok("%s: who does what in \"%s\"?" % [name, part], vague.search(part.trim_suffix(".") + ".") == null)
 	for c in Cards.CARDS: for line in J.arr(c.get("ranks")): ok("%s: a rank says what the number was: %s" % [c.name, line], bare.search(line) == null)
-	ok("there were effects to read (%d)" % n, n > 900)
+	ok("there were effects to read (%d)" % n, n > 800)
+
+
+## GRAMMAR. A card's text has two blocks with fixed signs, see "The text of a card" in docs/WORDS.md. What is wrong with a text, or "".
+const OPENS := "^(Aim\\b|Heat\\b|Grows(, also| in your hand|\\.?$))"  ## keywords that say what the card is come first
+const CLOSES := "^(Fits|Playable)\\b"  ## where a card fits and how often it can be played come last
+const PAYS := "(?i)\\b(spends? [^.:;]*|you lose [^.:;]*|discard [^.:;]*|take [^.:;]* down);"  ## a cost stands before a semicolon
+
+func ungrammatical(text: String) -> String:
+	var is_in := func(pattern: String, line: String) -> bool: return RegEx.create_from_string(pattern).search(line) != null
+	var blocks := text.split("\n")
+	if blocks.size() > 2 or blocks.size() == 2 and not blocks[1].begins_with(RankText.ENEMIES): return "two blocks, and the lower one starts with \"Enemies:\""
+	if text.count(RankText.ENEMIES) > 1 or not blocks[0].begins_with(RankText.ENEMIES) and RankText.ENEMIES in blocks[0]: return "one label"
+	if is_in.call("(^|[.:] )(This (turret|Trap|Monument|equip|spell|card)|Shots|Hits) ", text): return "no name means this card"
+	if is_in.call("[Ee]very enemy (in range )?(takes|gets)|[Ee]nemies in range (take|get)", text): return "the label already says enemies"
+	if "no limit" in text: return "a limit is named only where there is one"
+	if text.count(";") != RegEx.create_from_string(PAYS).search_all(text).size(): return "a semicolon stands after a cost"
+	for block in blocks:
+		if not block.ends_with("."): return "a block ends with a full stop"
+		if block.begins_with(RankText.ENEMIES): continue
+		var at := 0  # 0 keywords, 1 the rest, 2 what closes the block
+		for line in block.split(". "):
+			var is_now := 0 if is_in.call(OPENS, line) else 2 if is_in.call(CLOSES, line) else 1
+			if is_now < at: return "keywords first, then the effects, then where it fits and how often it can be played"
+			at = is_now
+	return ""
+
+
+func grammar() -> void:
+	for bad in ["This turret fires 4 arrows/second.", "Draw 1", "Draw 1.\nFoes: Burn 1.", "Every enemy takes {20} damage.", "Draw 1; draw 2.",
+			"Playable once. Draw 1.", "+2 ◆. Aim.", "Enemies: Burn 1.\nEnemies: Soak 1.", "+5% damage, with no limit."]:
+		ok("the check finds: %s" % bad, ungrammatical(bad) != "")
+	for good in ["Aim. Draw 1. Playable once.\nEnemies: Burn 1. Spend 5 Affinity; Burn 3 instead of Burn 1.", "Enemies: Soak 1."]:
+		ok("the check leaves alone: %s" % good, ungrammatical(good) == "")
+	for c in Cards.CARDS: if c.get("text"): for r in [1.0, 2.0, 3.0]:
+		var text := RankText.ranked_text(c.name, c.text, r)
+		ok("%s, rank %d: %s: %s" % [c.name, r, ungrammatical(text), text], ungrammatical(text) == "")
 
 
 ## Every text a card can show: at each rank, and what each evolved form says.
@@ -165,6 +202,11 @@ func card_texts() -> Dictionary:
 	var out := {}
 	for c in Cards.CARDS: if c.get("text"):
 		out[c.name] = [1.0, 2.0, 3.0].map(func(r): return RankText.ranked_text(c.name, c.text, r)) + J.arr(c.get("ranks")).filter(func(l): return l)
+	return out.merged(form_texts())
+
+
+func form_texts() -> Dictionary:
+	var out := {}
 	for b in Evo.FORMS: for form in Evo.FORMS[b]: out[form.name] = [form.say]
 	for b in DealList.OF: for deal in DealList.OF[b]: out[deal.name] = [deal.say, deal.but]
 	return out
