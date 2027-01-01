@@ -21,7 +21,7 @@ const SPOIL := {
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
 	"Imbued": "This card has powers of its own until this castle falls.",
 	"Relic": "Works until this castle falls. Your Relics are above your hand.",
-	"Flask": "Works once. Tap a Flask above your hand to use one." }
+	"One-time": "This card is added to your hand for free. Once you play this card, the card is gone for the rest of this siege." }
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
 const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap or Monument works "

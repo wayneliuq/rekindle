@@ -313,7 +313,6 @@ func reading() -> void:
 	s.aff = 3.0
 	s.affEl = "Fire"
 	s.sp.picks.clear()
-	s.sp.flasks = [Spoils.FLASK.keys()[0]]
 	play.paused = true
 	shut()
 	await wait()

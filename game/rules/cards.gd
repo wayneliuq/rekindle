@@ -237,6 +237,15 @@ static var FX := {
 	"The Deep Thicket": { "k": "fort", "grows": true, "zone": { "on": { "thorns": 3.0 }, "dps": 400.0 } },
 	"The Elder Grove": { "k": "fort", "monument": true, "allDmg": 1.0, "evoDraw": 2.0, "evoEvery": 2.0 },
 	"The World Root": { "k": "turret", "range": 5.0, "dmg": 178.0, "sps": 1.0, "hit": "single", "grows": true, "share": 1.0, "blow": { "growNow": 4.0 } },
+	# one-time cards (gifts.gd)
+	"Hold the Line": { "k": "spell", "safeS": 30.0, "spent": true },
+	"Dead Stop": { "k": "spell", "all": true, "on": { "stun": 16.0 }, "spent": true },
+	"Turn the Tide": { "k": "spell", "all": true, "on": { "undertow": 3.0 }, "spent": true },
+	"The Deep Spring": { "k": "spell", "fill": true, "free": 3.0, "spent": true },
+	"Finest Hour": { "k": "spell", "rallyS": 20.0, "spent": true },
+	"Master's Touch": { "k": "spell", "raise": 5.0, "spent": true },
+	"New Dawn": { "k": "spell", "dawn": 8.0, "heroHeal": true, "spent": true },
+	"Day of Reckoning": { "k": "spell", "all": true, "reckon": 0.5, "reckonBoss": 0.15, "spent": true },
 }
 
 ## What rank 2 changes, and rank 3 on top of that. A null takes the word away.

@@ -18,7 +18,9 @@ static func show(play: Control, i: int) -> void:
 		var its: Dictionary = TurretStatus.ALL[ill.id]
 		sheet.say("[b]%s%s.[/b] %s" % [its.word, ", %ds" % ceili(ill.left) if ill.left >= 0.0 else "", its.say], 36, Look.CORAL)
 	var firm := Epic.firm_for(s, on)
-	if firm: sheet.say("Can't be destroyed for %s." % Words.time(Flow.secs(firm)), 36, Look.GOLD)
+	var held := Gifts.safe(s) and s.slots[i] != null
+	if held: sheet.say("This turret takes no damage for %ds." % ceili(s.sp.safeUntil - s.t), 36, Look.GOLD)
+	elif firm: sheet.say("Can't be destroyed for %s." % Words.time(Flow.secs(firm)), 36, Look.GOLD)
 	var ground := Pads.kind(s, i)
 	if ground != "plain": sheet.say("[b]%s.[/b] %s" % [Pads.KIND[ground].name, Pads.KIND[ground].say], 36, PadCard.LIGHT[ground])
 	if imbued != null: SkipPage.powers(sheet, s, imbued, play.keyword)

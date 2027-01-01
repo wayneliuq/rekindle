@@ -66,19 +66,9 @@ static func _relics(play: Control) -> void:
 	play.tip.head("Relics", 72)
 	for ids in Imbue.listed(play.s):
 		var face: Variant = null
-		if ids.size() == 1: face = Art.spoil("relic", ids[0])
+		if ids.size() == 1: face = Art.relic(ids[0])
 		else: face = SkipPage.together(ids, 150.0)
 		play.tip.beside(face, "[b]%s[/b]\n%s" % [Imbue.relic_name(ids), "\n".join(ids.map(func(id): return Words.relic(id)))], 38)
-
-
-static func flask(play: Control, at: int) -> void:
-	var f: Dictionary = Spoils.FLASK[play.s.sp.flasks[at]]
-	play.explain(f.name, [])
-	play.tip.say(Words.rules(f.text, 38), 38)
-	play.tip.act(Look.button("Use", func():
-		Spoils.use_flask(play.s, float(at))
-		play.tip.close()
-		play.save()))
 
 
 ## Fresh Orders: what the power does, and the button to use it.

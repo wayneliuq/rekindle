@@ -1,7 +1,7 @@
 class_name SpoilFace
 extends Control
 ## What a spoil is, as a picture. A card you get is the small card itself. Temper is that card with the anvil on its corner, Remove
-## a card back with its sign, since any card can go. A relic or a flask is its own picture.
+## a card back with its sign, since any card can go. A relic is its own picture.
 
 const SIGN := { "temper": "temper", "burn": "remove" }
 
@@ -12,8 +12,8 @@ static func of(s: Dictionary, o: Dictionary, width := 190.0) -> Control:
 	f.custom_minimum_size = CardFace.SMALL * width / CardFace.SMALL.x
 	f.size = f.custom_minimum_size
 	f.size_flags_vertical = SIZE_SHRINK_CENTER
-	if o.t in ["heir", "flask"]:
-		var pic := Look.picture(Art.spoil("relic" if o.t == "heir" else "flask", o.id), Vector2(width, width))
+	if o.t == "heir":
+		var pic := Look.picture(Art.relic(o.id), Vector2(width, width))
 		f.custom_minimum_size.y = width
 		f.size = f.custom_minimum_size
 		f.add_child(pic)

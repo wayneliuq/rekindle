@@ -112,7 +112,7 @@ func sparks(from: Vector2, many: int, to := "sparks") -> void:
 		"t": -0.04 * i, "life": 0.5 })
 
 
-## A flask or relic flies from a place on the screen to where the player finds it from now on.
+## A relic flies from a place on the screen to where the player finds it from now on.
 func gift(tex: Texture2D, from: Vector2, what: String) -> void:
 	if not Prefs.v.calm: _motes.append({ "tex": tex, "from": from, "to": what, "big": 170.0, "t": 0.0, "life": 0.45 })
 
@@ -120,7 +120,7 @@ func gift(tex: Texture2D, from: Vector2, what: String) -> void:
 func _draw_motes() -> void:
 	for m in _motes:
 		if m.t < 0.0: continue
-		var goal := zone("relics" if m.to == "heir" else "flask:%d" % (s.sp.flasks.size() - 1) if m.to == "flask" else m.to)
+		var goal := zone("relics" if m.to == "heir" else m.to)
 		if not goal.has_area(): continue
 		var e := pow(m.t / m.life, 1.8)
 		var at: Vector2 = m.from.lerp(goal.get_center(), e) + Vector2(0, -160.0 * sin(PI * e))
@@ -545,13 +545,9 @@ func _mana(at: Vector2) -> void:
 		var w := _t(Vector2(x + 50, y + 46), str(maxi(0, c[2] - coming[c[0]])), 38, Look.DIM)
 		_put(Rect2(x - 8, y - 8, w + 72, 84), c[0])
 		x += w + 82
-	for i in s.sp.flasks.size():
-		_pic(Art.spoil("flask", s.sp.flasks[i]), Vector2(x, y + 2), 60)
-		_put(Rect2(x - 8, y - 8, 72, 84), "flask:%d" % i)
-		x += 74
 	var relics := Imbue.listed(s)
 	if relics:
-		_pic(Art.spoil("relic", relics[-1][0]), Vector2(x - 6, y + 2), 60)  # the newest one
+		_pic(Art.relic(relics[-1][0]), Vector2(x - 6, y + 2), 60)  # the newest one
 		_t(Vector2(x + 58, y + 46), str(relics.size()), 36)
 		_put(Rect2(x - 8, y - 8, 96, 84), "relics")
 		x += 96

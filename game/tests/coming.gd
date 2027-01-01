@@ -72,6 +72,7 @@ func shows(name: String, rank: float) -> bool:
 	for pile in ["hand", "discard"]:
 		s[pile] = [Fx.inst(s, name)]
 		if entry(s, name): return true
+	if Gifts.is_gift(name): put(s, "Archer Loft")  # it is kept while it would do nothing
 	standing(s, 50.0, 2)
 	for mode in Fx.of(s, name).get("choose", [null]).size():
 		s.hand = [Fx.inst(s, name)]

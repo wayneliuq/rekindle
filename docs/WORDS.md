@@ -78,6 +78,7 @@ For every text a player sees: cards, ranks, evolved forms, bargains, Omens, Reli
 | Laboratory | House |
 | time survived | waves ✔ `wording: waves` |
 | this siege only | borrowed |
+| one-time card | flask, potion (only Linnet throws flasks) |
 | closest | nearest, near |
 
 ## Names

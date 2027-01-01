@@ -2983,5 +2983,133 @@
    "",
    ""
   ]
+ },
+ {
+  "name": "Hold the Line",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "Your turrets take no damage and can't be destroyed for 30s. Playable once.",
+  "lore": "Nobody gave the order. Nobody moved, either.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Dead Stop",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "Every enemy gets Stun 8s. Playable once.",
+  "lore": "Every clock in the valley missed the same eight beats.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Turn the Tide",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "Every enemy is pulled back 45% of the path. Playable once.",
+  "lore": "The sea owed the castle one favour.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "The Deep Spring",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "Fill your ◆ to your maximum. Your next 3 cards cost 0. Playable once.",
+  "lore": "It comes up once in a lifetime, and never asks whose.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Finest Hour",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "Your turrets deal 3× damage for 20s. Playable once.",
+  "lore": "They will sing about this one. Someone has to be left to sing.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Master's Touch",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "Your turret with the most damage/second gains 5 levels. Playable once.",
+  "lore": "An old hand, one bolt, a quarter turn.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "New Dawn",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "+8 lives. Your turrets and your hero are back at full health. Playable once.",
+  "lore": "The bells rang for the dead. The dead were early.",
+  "ranks": [
+   "",
+   ""
+  ]
+ },
+ {
+  "name": "Day of Reckoning",
+  "collection": "vaelbrine",
+  "element": "Neutral",
+  "type": "Spell",
+  "cost": 0,
+  "rarity": "Rare",
+  "token": true,
+  "gift": true,
+  "text": "Every enemy loses 50% of its health. A boss loses 15% of its health instead. Playable once.",
+  "lore": "The ledger was open the whole time.",
+  "ranks": [
+   "",
+   ""
+  ]
  }
 ]

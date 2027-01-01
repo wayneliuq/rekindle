@@ -2,24 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c76avqvi7rl5h"
-path="res://.godot/imported/flask-oil.webp-631c1c3a7d69a65788bab1213abddbe3.ctex"
+uid="uid://b142yofar4ttr"
+path="res://.godot/imported/turn-the-tide.webp-0b490159d1e2b99d70d6b647ddf8594e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relics/flask-oil.webp"
-dest_files=["res://.godot/imported/flask-oil.webp-631c1c3a7d69a65788bab1213abddbe3.ctex"]
+source_file="res://art/realm1/cards/turn-the-tide.webp"
+dest_files=["res://.godot/imported/turn-the-tide.webp-0b490159d1e2b99d70d6b647ddf8594e.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=4
+compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

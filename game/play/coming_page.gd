@@ -41,7 +41,6 @@ static func list(play: Control, words: String, all: Array) -> void:
 static func title(s: Dictionary, e: Dictionary) -> String:
 	if e.of.has("card"): return e.of.card
 	if e.of.has("relic"): return Spoils.HEIR[e.of.relic].name
-	if e.of.has("flask"): return J.find(Spoils.FLASKS, func(f): return f.id == e.of.flask).name
 	if e.of.has("skill"): return e.of.skill
 	if e.of.has("boss"): return e.of.boss.boss
 	var hero := Words.hero(s.heroId)
@@ -51,7 +50,6 @@ static func title(s: Dictionary, e: Dictionary) -> String:
 static func says(s: Dictionary, e: Dictionary, size: int) -> String:
 	if e.of.has("card"): return Words.rules(Words.now_text(s, e.of.card, float(e.pads[0]) if _stands(s, e) else -1.0), size)
 	if e.of.has("relic"): return Words.relic(e.of.relic, size)
-	if e.of.has("flask"): return Words.rules(Spoils.FLASK[e.of.flask].text, size)
 	if e.of.has("skill"): return Words.rules(Meta.SKILL[e.of.skill].text, size)
 	if e.of.has("boss"): return Words.rules(e.of.say, size)
 	var hero := Words.hero(s.heroId)
@@ -79,8 +77,7 @@ static func time(e: Dictionary) -> String:
 # ---------------- in pictures ----------------
 static func picture(s: Dictionary, e: Dictionary) -> Texture2D:
 	if e.of.has("card"): return Art.card(e.of.card)
-	if e.of.has("relic"): return Art.spoil("relic", e.of.relic)
-	if e.of.has("flask"): return Art.spoil("flask", e.of.flask)
+	if e.of.has("relic"): return Art.relic(e.of.relic)
 	return HeroCard.portrait(s.heroId) if e.of.has("hero") else Art.icon("skills")
 
 

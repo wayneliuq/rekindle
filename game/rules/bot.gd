@@ -101,7 +101,7 @@ static func change(s: Dictionary) -> bool:
 
 ## Is this a card that should stay in hand for now?
 static func _bot_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
-	if fx.get("k") == "spell" and (not wants(s, c, fx) or _spell_waits(s, c, fx)):
+	if fx.get("k") == "spell" and (not wants(s, c, fx) or not Gifts.is_gift(c.name) and _spell_waits(s, c, fx)):
 		return true
 	if fx.get("devour") and Lane.turrets(s).size() < 3: return true  # The Warwolf waits for turrets to take down
 	return fx.get("mimic") and s.trapNames.is_empty()
@@ -142,6 +142,7 @@ static func _spell_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if not Spells.castable(s, c, fx):
 		return false
+	if Gifts.is_gift(c.name): return Gifts.wants(s, fx)
 	var foes := Lane.live(s)
 	var early: bool = not foes or s.queue.size() > s.batch.total / 2.0
 	var big: bool = foes.any(func(e): return e.get("boss"))

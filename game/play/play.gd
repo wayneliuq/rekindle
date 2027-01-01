@@ -636,7 +636,6 @@ func _on_hud(what: String) -> void:
 			if Spoils.toggle_dare(s): flash("The Dare is on" if s.sp.dareOn else "The Dare is off",
 				"The next enemies have double health and one trait. Beat them all to choose a spoil." if s.sp.dareOn else "")
 			else: CounterPage.show(self, what)
-		"flask": CounterPage.flask(self, int(arg))
 		"aff":
 			if Frost.can_hold(s): s.hold = not s.get("hold")
 			_explain_counter(what)
@@ -808,8 +807,10 @@ func _take(oi: int, burn: Variant = null) -> void:
 	if o and o.t == "burn" and not o.name and not burn:
 		SpoilPage.remove(self, oi)
 		return
-	if o and o.t in ["flask", "heir"]: hud.gift(Art.spoil("flask" if o.t == "flask" else "relic", o.id), size * 0.5, o.t)
+	if o and o.t == "heir": hud.gift(Art.relic(o.id), size * 0.5, o.t)
+	var next: float = s.uid
 	Spoils.take_pick(s, 0.0, oi, burn)
+	if o and o.t == "gift": moves.put_down(next, size * 0.5)  # it comes to the hand from the page
 	sheet.close()
 	_bonus_seen = 0
 	save()

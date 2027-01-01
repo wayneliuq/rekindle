@@ -2,24 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ds473kdvgk2t5"
-path="res://.godot/imported/flask-spirit.webp-fe7334b264e8829b21c7512f7e5e324e.ctex"
+uid="uid://bg2l6t2fkn0cp"
+path="res://.godot/imported/new-dawn.webp-f9f771a52cad9be2243f1e5be243af54.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relics/flask-spirit.webp"
-dest_files=["res://.godot/imported/flask-spirit.webp-fe7334b264e8829b21c7512f7e5e324e.ctex"]
+source_file="res://art/realm1/cards/new-dawn.webp"
+dest_files=["res://.godot/imported/new-dawn.webp-f9f771a52cad9be2243f1e5be243af54.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
