@@ -96,6 +96,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Heroes walk and have habits** (2026-12-24; hero, move, idle): A tap on the hero and one on the road sends the hero there to stay. "Roam" goes back to the habit. When no enemy is in range the hero faces up the road and breathes.
 - **Worn-out heroes heal at home** (2026-12-25; wisp, rest, knocked out): They fly to the castle as a light and come out again, with a bar that shows how long.
 - **Bought with Sparks, one by one** (2026-12-25; hero pack, unlock, random): No conditions and nothing random. One free hero with each realm.
+- **Heroes sell cards for Shards** (2027-01-02; shop, craft, copies, set price): Players had Shards left over while Sparks ran short. Dealing with a character was preferred to plain crafting. 10 Shards for a Common card, 30 Uncommon, 100 Rare, 200 Epic: ten times what a fourth copy melts into. The second and third set of a hero's cards, 500 Sparks each before, are bought here card by card. Turned down: Shards in place of missing Sparks for a rank. Reversible: each neutral card is sold by one hero, so that every hero who joins opens something new.
 - **1 spell and 1 equip for each rank** (2026-12-25; hero deck, slot): Measured: 5 and 5 add 4 to 8 old waves. If that is too strong, weaken equips on heroes first and keep the slots.
 - **Heroes are cards of their own kind** (2026-12-25; portrait, back, hologram): Another back, always holographic, each in its own angle and scene. The first set looked like mug shots.
 

@@ -82,9 +82,28 @@ func kits(c: Castle) -> void:
 	ok("a hero is bought with Sparks and brings one of each card",
 		Meta.has_hero(m, "garrow") and d.embers < 1.0 and Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 1.0))
 	ok("and can be chosen", Dynasty.heroes_open(d).has("garrow"))
-	d.embers = 1e6
-	for i in 4: if Meta.hero_price(m, "garrow"): Meta.buy_hero(m, "garrow")
-	ok("three of each card at most", Cards.of_hero("garrow").all(func(x): return m.owned.get(x.name) == 3.0) and not Meta.hero_price(m, "garrow"))
+	await shop(c)
+
+
+## Every hero who is with you sells cards for Shards: one tap buys a copy, and the page says when there is nothing more to buy.
+func shop(c: Castle) -> void:
+	var m: Dictionary = d.meta
+	var had: float = m.shards
+	m.shards = 30.0
+	HeroPage.open(c, "garrow")
+	await wait()
+	await press("Shop", c.get_node("HeroPage"))
+	ok("a hero's page leads to the shop", c.tab == "packs" and c.pages.packs.part == "garrow" and c.get_node_or_null("HeroPage") == null)
+	var offers := func(words: String) -> Array: return c._page.find_children("*", "Button", true, false).filter(func(b):
+		return not b.is_queued_for_deletion() and b.find_children("*", "Label", true, false).any(func(l): return l.text == words))
+	ok("everything in stock has a price", ["10", "30", "100", "200"].reduce(func(n, p): return n + offers.call(p).size(), 0)
+		+ offers.call("Complete").size() == Meta.stock(m, "garrow").size())
+	ok("what costs too many Shards can't be tapped", offers.call("100").all(func(b): return b.disabled) and not offers.call("10")[0].disabled)
+	await tap(offers.call("10")[0])
+	await tap(offers.call("10")[0])
+	ok("a tap buys one copy, and a second tap the same card", m.shards == 10.0
+		and Cards.of_hero("garrow").filter(func(x): return m.owned[x.name] == 3.0).size() == 1 and offers.call("Complete").size() >= 1)
+	m.shards = had
 
 
 ## The Dare: a button of a finger's size beside the next waves; one tap turns it on, another off, and one too early explains.

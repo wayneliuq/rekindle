@@ -15,6 +15,7 @@ func go() -> void:
 	rewards()
 	bosses()
 	realms()
+	shops()
 
 
 ## What is wrong and not known, and what is known and no longer wrong.
@@ -202,6 +203,20 @@ func bosses() -> void:
 
 # ---------- a new realm ----------
 ## Everything that has one entry for each realm has one for each.
+func shops() -> void:
+	var m := Meta.new_meta()
+	m.realms = float(Cards.REALMS.size())
+	var heroes: Array = J.data("heroes.json")
+	var sold := {}
+	for h in heroes:
+		ok("%s says something in the shop" % h.name, h.lines.get("shop", "") != "")
+		var all := Meta.stock(m, h.id).map(func(c): return c.name)
+		for n in h.get("sells", []): ok("%s can sell %s" % [h.name, n], all.count(n) == 1)
+		for n in all: sold[n] = sold.get(n, []) + [h.name]
+	for c in Cards.cards_in(m.realms) + Cards.CARDS.filter(func(x): return x.get("hero")):
+		ok("one hero sells %s, not %s: a neutral card goes into \"sells\" in heroes.json" % [c.name, sold.get(c.name, [])], sold.get(c.name, []).size() == 1)
+
+
 func realms() -> void:
 	var n := Cards.REALMS.size()
 	for list in [["Lane.BOSSES", Lane.BOSSES], ["Lane.REALM_BOSS", Lane.REALM_BOSS], ["RealmMap.MAPS", RealmMap.MAPS],

@@ -1,6 +1,6 @@
 class_name PacksPage
 extends CastlePage
-## Card packs and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a tap on its cards
+## Card packs, heroes and today's offer, paid with Sparks, which are only ever earned by playing. One tap buys; a tap on its cards
 ## shows every card a pack can hold with its chance per draw. `part` is the pack or the hero that is open.
 
 const COLOR := { "rising-tide": Color("6fe0c4"), "firebreak": Color("ff9a4a"), "long-furrow": Color("a8c66c"), "deep-seam": Color("a9d3f2") }
@@ -25,6 +25,7 @@ func tick(c: Castle) -> void:
 
 func build(c: Castle, box: VBoxContainer) -> void:
 	if part == "": _shelf(c, box)
+	elif Dynasty.heroes_open(c.d).has(part): HeroShop.build(c, box, part)
 	elif Meta.for_sale().any(func(h): return h.id == part): _hero(c, box)
 	elif _drawn: _opened(c, box)
 	else: _pack(c, box)
@@ -96,13 +97,14 @@ func _today(c: Castle, box: VBoxContainer) -> void:
 
 
 # ---------------- heroes ----------------
-## Who can be hired: a tap on the hero shows everything that is sold with them.
+## First the heroes who are with you, each with a shop, then who can be hired: a tap on those shows everything that comes along.
 func _company(c: Castle, box: VBoxContainer) -> void:
 	box.add_child(Parts.title("Heroes", "" if Dynasty.full or not _chooses(c) else ONE))
 	var grid := Parts.grid()
-	for h in Meta.for_sale():
-		var face := HeroCard.small(h.id, Heroes.rank_at(h.id, c.play.hero_deeds(h.id)))
-		grid.add_child(Parts.tile(face, c.go.bind("packs:" + h.id), _hire(c, h.id, 36)))
+	var here := Dynasty.heroes_open(c.d)
+	for id in here + Meta.for_sale().map(func(h): return h.id).filter(func(x): return not here.has(x)):
+		var face := HeroCard.small(id, Heroes.rank_at(id, c.play.hero_deeds(id)))
+		grid.add_child(Parts.tile(face, c.go.bind("packs:" + id), HeroShop.door(c, id, 36) if here.has(id) else _hire(c, id, 36)))
 	box.add_child(grid)
 
 
@@ -113,26 +115,23 @@ static func _chooses(c: Castle) -> bool:
 
 func _hire(c: Castle, id: String, size: int) -> Button:
 	var m: Dictionary = c.d.meta
-	var price := Meta.hero_price(m, id)
-	if not price: return Look.off(Look.deal(["Complete"], func(): pass, false, size))
-	var joined := Meta.has_hero(m, id)
 	if Meta.hero_waits(m, id):
 		var shut := UnlockPage.lock("Full game" if size > 36 else "", c.play)
 		shut.custom_minimum_size.y = 92 if size == 36 else 130
 		return shut
-	var words := [("Buy  " if not joined else "+8 cards  ") if size > 36 else "", J.loc(price), "@embers"].filter(func(w): return w != "")
+	var words := ["Buy  " if size > 36 else "", J.loc(Meta.HERO_PRICE), "@embers"].filter(func(w): return w != "")
 	var hire := func():
 		if not Meta.hire(c.d, id): return
 		Prefs.buzz(25)
 		Sound.play("rare")
 		c.changed()
 	# without the full game only one can join, so that choice takes two taps
-	var b := Look.deal(words, hire, true, size) if joined or Dynasty.full else Parts.twice(words, hire, true, size)
+	var b := Look.deal(words, hire, true, size) if Dynasty.full else Parts.twice(words, hire, true, size)
 	b.custom_minimum_size.y = 92 if size == 36 else 130
-	return Look.off(b, c.d.embers < price)
+	return Look.off(b, c.d.embers < Meta.HERO_PRICE)
 
 
-## One hero and the 8 cards that come along. All of it is on the page, and nothing is left to chance.
+## A hero who can be hired and the cards that come along. All of it is on the page, and nothing is left to chance.
 func _hero(c: Castle, box: VBoxContainer) -> void:
 	var h := Words.hero(part)
 	var id := part
@@ -149,11 +148,16 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 	var grid := Parts.grid()
 	for x in list: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, names), Parts.dots(_have(c, x.name))))
 	box.add_child(grid)
+	var also := Meta.stock(c.d.meta, id).slice(list.size()).map(func(x): return x.name)
+	if also:
+		box.add_child(Parts.title("Also in %s's shop" % h.name))
+		var more := Parts.grid()
+		for n in also: more.add_child(Parts.tile(_face(c, n), c.show_card.bind(n, also), Parts.dots(_have(c, n))))
+		box.add_child(more)
 	var foot := Parts.column(14)
-	if not Meta.has_hero(c.d.meta, id):
-		var joins := "%s joins you, with 1 of each card. More copies cost %s Sparks a set." % [h.name, J.loc(Meta.SET_PRICE)]
-		if _chooses(c): joins += " " + ONE
-		foot.add_child(Parts.note("[center]%s[/center]" % joins))
+	var joins := "%s joins you, with 1 of each card, and opens a shop that sells cards for Shards." % h.name
+	if _chooses(c): joins += " " + ONE
+	foot.add_child(Parts.note("[center]%s[/center]" % joins))
 	foot.add_child(_hire(c, id, 44))
 	c.foot.add_child(foot)
 

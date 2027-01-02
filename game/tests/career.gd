@@ -82,11 +82,36 @@ func purchases() -> void:
 	later = Meta.later_respec_price(d.meta)
 	Meta.respec(d)
 	ok("and the one after that too", Meta.respec_price(d.meta) == later and later == 2.0 * Meta.RESPEC_PRICE)
+	shops()
 	Dynasty.full = false
 	Meta.hire(d, Meta.for_sale()[0].id)
 	before = J.json(d)
 	ok("a second hero waits for the full game", not Meta.hire(d, Meta.for_sale()[1].id) and J.json(d) == before)
 	Dynasty.full = true
+
+
+## What heroes sell for Shards.
+func shops() -> void:
+	var d := rich()
+	var own: Dictionary = Cards.of_hero("garrow")[0]
+	var before := J.json(d)
+	ok("a hero who isn't with you sells nothing", not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
+	Meta.hire(d, "garrow")
+	ok("a hero brings one of each card, and comes once", Meta.owned(d.meta, own.name) == 1.0 and not Meta.hire(d, "garrow"))
+	d.meta.shards = Meta.shard_price(own.name) - 1.0
+	before = J.json(d)
+	ok("1 Shard short changes nothing", not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
+	d.meta.shards += 1.0
+	var sparks: float = d.embers
+	ok("a card for exactly the price, and no Sparks", Meta.buy_from(d, "garrow", own.name) and d.meta.shards == 0.0 and d.embers == sparks
+		and Meta.owned(d.meta, own.name) == 2.0)
+	d.meta.shards = 1000.0
+	Meta.buy_from(d, "garrow", own.name)
+	before = J.json(d)
+	ok("never a fourth copy", Meta.owned(d.meta, own.name) == 3.0 and not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
+	ok("only what the hero sells", not Meta.buy_from(d, "garrow", "Royal Banner") and not Meta.buy_from(d, "garrow", "no such card"))
+	ok("nothing from a realm that isn't open", not Meta.buy_from(d, "nye", "Bramble Post")
+		and not Meta.stock(d.meta, "odile").any(func(c): return c.name == "Crown Gear"))
 
 
 func packs() -> void:
