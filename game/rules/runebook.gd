@@ -3,7 +3,7 @@ class_name Runebook
 ## of its own. `meta.runes` = loose runes by name, `meta.runed` = copies that carry one, by "Card@Rune"; `meta.owned` counts those too.
 ## Each function checks, takes what it costs and gives what was made, or does nothing at all.
 
-const PRICE := 12.0  ## Shards for a random rune of level 1
+const PRICE := 100.0  ## Shards for a random rune of level 1. Everything a rune costs follows from this number
 const TRADE := 3.0  ## runes of level 1 that give one of your choice
 
 

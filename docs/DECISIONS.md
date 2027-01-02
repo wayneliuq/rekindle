@@ -75,7 +75,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 ## Runes
 
 - **Runes for cards of rank 3** (2027-01-02; rune, slot, rank 3, late game, customise): They change how one copy of a card plays, always, for a price. Turned down: once per siege (a rune has to be felt in every play), cheaper ranks, and pressing a button for a finished rune.
-- **Shards buy them, recipes make them** (2027-01-02; craft, recipe, Shards, level): No random drops, so a player always knows how to get the next one. A rune of level 3 takes 6 to 12 of level 1, about 107 ◈. Trading 3 for 1 keeps bad luck short.
+- **Shards buy them, recipes make them** (2027-01-02; craft, recipe, Shards, level): No random drops, so a player always knows how to get the next one. A random one costs 100 ◈: the first price, 12 ◈, was far too low. A rune of level 3 takes 6 to 12 of level 1, about 890 ◈. The price is one number, `Runebook.PRICE`, to be set again once real sieges show how many Shards come in. Trading 3 for 1 keeps bad luck short.
 - **Three of level 1 for one of level 2** (2027-01-02; recipe, cost): Two were too few for what they gave, and some took 3 ◆ off a card.
 - **Four elements at level 1** (2027-01-02; Aqua, Ignis, Terra, Fulgur, lightning): As the sign on the cards, with lightning as the fourth. Turned down: Aether as the fourth; a Terra that heals ("too boring"); a Fulgur that draws a card.
 - **Four of the same turn the element** (2027-01-02; Mare, Flamma, Tellus, affinity): No price, since it is a choice and no strength. The sign on the card changes with it.

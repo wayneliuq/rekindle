@@ -543,9 +543,9 @@ func elements() -> void:
 func crafting() -> void:
 	var m := Meta.new_meta()
 	ok("nothing without Shards", Runebook.buy(m) == "" and not Runebook.is_open(m))
-	m.shards = 12.0 * 400.0
+	m.shards = Runebook.PRICE * 400.0
 	for i in 400: Runebook.buy(m)
-	ok("12 Shards each", m.shards == 0.0)
+	ok("each costs its price", m.shards == 0.0)
 	for r in Runebook.level(1.0): ok("%s came %d times in 400" % [r.name, Runebook.loose(m, r.name)], absf(Runebook.loose(m, r.name) - 100.0) < 40.0)
 	m.runes = { "Aqua": 3.0 }
 	ok("three merge into one", Runebook.merge(m, "Unda") and m.runes == { "Unda": 1.0 })
