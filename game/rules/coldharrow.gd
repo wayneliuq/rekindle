@@ -93,13 +93,16 @@ static func goes_down(s: Dictionary, e: Dictionary) -> bool:
 	return false
 
 
+## Beside the one who pulls. If the others all went through the gate meanwhile, he gets up where he lies: else he would lie there for ever, and no
+## other boss would come.
 static func _pulled_up(s: Dictionary, e: Dictionary) -> void:
 	var other = J.find(s.enemies, func(x): return not x.dead and x.get("boss") == e.boss and x.get("down") == null)
-	if other == null: return
+	if other == null and s.queue.any(func(x): return x.get("boss") == e.boss): return
 	e.erase("down")
 	e.hp = e.max * UP_WITH
-	e.y = minf(Num.N.lane, other.y + 2.0)
-	e.path = other.get("path")
+	if other:
+		e.y = minf(Num.N.lane, other.y + 2.0)
+		e.path = other.get("path")
 	Ledger.note(s.led, "f:pulled")
 	s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One miner is back up with 40% of his health." })
 
