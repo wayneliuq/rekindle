@@ -6,6 +6,7 @@ extends Control
 const BAND := 82.0  ## the height of the name
 
 var id := ""
+var rank := 0
 var copies := 1
 var named := false
 var hero := false
@@ -19,9 +20,10 @@ var over := false:  ## a card is held over this one
 var chosen := false  ## the card whose partners are shown
 
 
-static func of(name: String, cost_: String, n: int, room: Vector2) -> DeckTile:
+static func of(name: String, rank_: int, cost_: String, n: int, room: Vector2) -> DeckTile:
 	var t := new()
 	t.id = name
+	t.rank = rank_
 	t.cost = cost_
 	t.copies = n
 	t.custom_minimum_size = room
@@ -29,13 +31,13 @@ static func of(name: String, cost_: String, n: int, room: Vector2) -> DeckTile:
 
 
 static func face(hero_: String, room: Vector2) -> DeckTile:
-	var t := of(hero_, "", 1, room)
+	var t := of(hero_, 0, "", 1, room)
 	t.hero = true
 	return t
 
 
 static func empty(kind_: String, room: Vector2) -> DeckTile:
-	var t := of("", "", 1, room)
+	var t := of("", 0, "", 1, room)
 	t.kind = kind_
 	return t
 
@@ -63,8 +65,10 @@ func _draw() -> void:
 	if pic: draw_texture_rect_region(pic, Rect2(Vector2(6, 6), inside), part(pic, inside, 0.12 if hero else 0.5))
 	if hero: return
 	var small := minf(1.0, minf(size.x, size.y) / 130.0)
+	RankEdge.over(self, all, small * 0.62, rank, Color.WHITE, 24.0)
 	Art.gem(self, Vector2(22, 25) * small, 82 * small)
 	_words(cost, Vector2(22, 24) * small, 42 * small, Color("2a1706"))
+	if rank: CardFace.ranks(self, Vector2(8 + 42 * small, size.y - 28 * small - (BAND if named else 0.0)), small, rank)
 	if copies > 1:
 		var words := "×%d" % copies
 		var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(38 * small)).x + 22 * small

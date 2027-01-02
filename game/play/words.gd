@@ -89,6 +89,12 @@ static func rank_of(s: Dictionary, name: String) -> float:
 	return Fx.rank_in(s, name)
 
 
+## The stones a card shows for its rank: 0 for a card that has no higher ranks, like a fused one.
+static func stones(s: Dictionary, name: String) -> int:
+	var ranks: Array = J.nn(J.g(Cards.CARD.get(Evo.base(name)), "ranks"), [])
+	return int(rank_of(s, name)) if ranks.any(func(line): return line != "") else 0
+
+
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
 static func _fill(s: Dictionary, name: String, text: String, line: float, pad: float) -> String:
 	if not text.contains("{"): return text

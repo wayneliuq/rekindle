@@ -722,7 +722,7 @@ func card_moves() -> void:
 	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
 	land.call()
 	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
-	m._send(-7.0, "Trebuchet", "hand", "foe:9", 0.0, 1)
+	m._send(play.s, -7.0, "Trebuchet", "hand", "foe:9", 0.0, 1)
 	m._count()
 	ok("a card a boss snatches flies to the boss, and no counter waits for it",
 		m._air.size() == 1 and play.hud.coming.values().all(func(n): return n == 0))

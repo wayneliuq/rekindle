@@ -89,6 +89,11 @@ static func discount_dearest(s: Dictionary, among: Array, n: float) -> void:
 	for c in list.slice(0, int(n)): c.disc += 1.0
 
 
+## How many cards have to leave the hand before the next one can come: 0 while there is room.
+static func over(s: Dictionary) -> int:
+	return maxi(0, s.hand.size() - int(s.handMax) + 1)
+
+
 ## The card that comes with the clock: the only one that waits while the hand is full.
 static func draw_one(s: Dictionary) -> Variant:
 	return draw(s) if s.hand.size() < s.handMax else null

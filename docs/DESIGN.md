@@ -120,10 +120,13 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap. A menu is about ease, not mood, and never opens a menu inside a menu.
 - **A sign instead of a word** where the meaning stays clear, and one thing has the same sign everywhere. A tap on any sign, number or marked word explains it.
 - **What waits says so where it lies.** A card in the hand that is playable once every 20s is dark while it waits, with a border that fills and the seconds left. ✔ `cards.gd: once_cards` ✔ `feel.gd: counts`
+- **A full hand says so at the deck**, in small dim words: "Hand full, discard 1 to draw", with the number of cards that have to go. ✔ `clocks.gd: full_hand`
 - **The crystals show the mana of the next 10 seconds**: each one that will fill has its seconds in it. Whatever gives mana by the clock is an entry in `Flow.mana_ahead`. ✔ `omens.gd: said`
 - **Things stand where they are used**: Affinity beside the mana, what waits for a card beside the hand.
 - **Nothing asks twice for what costs little.** A pack opens with one tap on its price; what is inside is behind a small button.
 - **A card is read in full with one tap**: its final text for the rank and level it has now. What later ranks give stands only where a card is ranked up. A swipe goes on to the next card.
+- **Every card wears its rank**: three settings with a gold stone for each rank it has, as on a hero's card, wherever the card is drawn. A card that has no higher ranks, like a fused one, has none. ✔ `shown.gd: stones`
+- **The border gets grander with every rank**: plain in the colour of its type, then silver, then gold with a crest. Each rank is a line in `game/play/rank_edge.gd`; two more are ready there. Rarity stays the business of the foil. ✔ `shown.gd: stones`
 - **Reading stops the clock**: while a page or a card is open, the siege waits.
 - **A paused game says so on the map**: "Game is paused" stays there until the siege goes on, whatever paused it. ✔ `taps.gd: pauses`
 - **While a card is dragged**, what it can go on lights up and the range shows from the place under the finger. Every card is played by dragging.

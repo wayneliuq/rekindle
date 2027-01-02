@@ -76,7 +76,7 @@ func _make() -> void:
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 6)
 	var wide := 84.0 if with.size() <= 8 else 72.0
-	for name in with: row.add_child(Parts.tile(CardFace.small(name, "", [], wide), func(): asked.emit(name)))
+	for name in with: row.add_child(Parts.tile(CardFace.small(s, name, "", [], wide), func(): asked.emit(name)))
 	v.add_child(row)
 
 

@@ -366,15 +366,20 @@ func _deck(r: Rect2) -> void:
 	if view.get("swap"):
 		draw_circle(c, 76.0 + 6.0 * sin(_time * 7.0), Color(Field.AIM, 0.35), true, -1, true)
 		_t(Vector2(c.x, r.end.y + 40), "Swap", 34, Field.AIM, null, 1)
-	else: pill(self, Vector2(minf(c.x, size.x - Look.EDGE - 70.0), r.end.y + 32), "%d unused" % maxi(0, s.deck.size() - coming.deck))
+	else:
+		var left := pill(self, Vector2(minf(c.x, size.x - Look.EDGE - 70.0), r.end.y + 32), "%d unused" % maxi(0, s.deck.size() - coming.deck))
+		var over := Piles.over(s)
+		var why := "Hand full, discard %d to draw" % over
+		if over: _t(Vector2(left - 16.0 - Look.bold.get_string_size(why, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, r.end.y + 42), why, 30, Look.DIM)
 	_put(r.grow_individual(30, 14, 40, 62), "deck")
 
 
-## A few words on a small dark plate, their middle at `at`.
-static func pill(c: CanvasItem, at: Vector2, words: String) -> void:
+## A few words on a small dark plate, their middle at `at`. Returns where the plate begins.
+static func pill(c: CanvasItem, at: Vector2, words: String) -> float:
 	var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	c.draw_style_box(Look.flat(Look.SLATE, Color.TRANSPARENT, 0, 21), Rect2(at - Vector2(w * 0.5 + 16.0, 21), Vector2(w + 32.0, 42)))
 	c.draw_string(Look.bold, at + Vector2(-w * 0.5, 10), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Look.PAPER)
+	return at.x - w * 0.5 - 16.0
 
 
 ## What is special about the enemies that come next: the words, and their colour. Orange means one of your Traps is strong against it.

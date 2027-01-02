@@ -71,6 +71,14 @@ func full_hand() -> void:
 	while s.hand.size() < s.handMax: s.hand.append(Fx.inst(s, "Archer Loft"))
 	pass_(s, 25.0)
 	ok("a full hand gets no more", s.hand.size() == s.handMax and s.card == 1.0)
+	var less: Dictionary = s.duplicate(true)
+	less.handMax -= 3.0
+	for it in [[s, 1], [less, 4]]:
+		ok("the deck says that %d must go" % it[1], Piles.over(it[0]) == it[1])
+		for i in it[1] - 1: it[0].hand.pop_back()
+		ok("no card comes with one less gone", Piles.draw_one(it[0]) == null)
+		it[0].hand.pop_back()
+		ok("and one comes after that", Piles.over(it[0]) == 0 and Piles.draw_one(it[0]) != null and Piles.over(it[0]) == 1)
 	s.hand.pop_back()
 	pass_(s, 0.1)
 	ok("the card that waited comes as soon as there is room", s.hand.size() == s.handMax and s.card < 0.1)

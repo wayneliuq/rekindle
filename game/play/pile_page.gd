@@ -60,5 +60,5 @@ static func _cards(play: Control, cards: Array) -> Control:
 	var many := {}
 	for c in cards: many[c.name] = many.get(c.name, 0) + 1
 	var names := Look.in_order(many.keys())
-	for n in names: f.add_child(CardFace.pile(n, J.s(Cards.CARD[n].cost), Words.chips(s, n), many[n], play._show_card.bind(n, -1.0, names), 176.0))
+	for n in names: f.add_child(CardFace.pile(s, n, J.s(Cards.CARD[n].cost), Words.chips(s, n), many[n], play._show_card.bind(n, -1.0, names), 176.0))
 	return f

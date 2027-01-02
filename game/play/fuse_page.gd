@@ -82,7 +82,7 @@ static func _results(play: Control, el: String, can: Array, way: Variant) -> voi
 		var l := Look.label(Fusion.span(el, k), 40, Look.GOLD if lit else Look.PAPER if open else Look.DIM, Look.bold)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
-		var face := CardFace.small(name, J.s(Cards.CARD[name].cost), [], ROW / names.size() - 10.0)
+		var face := CardFace.small(play.s, name, J.s(Cards.CARD[name].cost), [], ROW / names.size() - 10.0)
 		if lit: face.show_card(J.mix([face.data, { "mark": Look.GOLD }]))
 		elif open: face.show_card(J.mix([face.data, { "mark": Look.SEA }]))
 		elif can or play._ask.get("into", "") != name: face.modulate.a = 0.55
@@ -134,7 +134,7 @@ static func slot_for(s: Dictionary, c: Dictionary, fx: Dictionary, all: Array, p
 
 ## A card as a small face, with what it counts in the fusion.
 static func _face(s: Dictionary, card: Dictionary, part: Variant, width: float) -> CardFace:
-	return CardFace.small(card.name, J.s(part.cost) if part != null else Hand.cost(s, card), Words.chips(s, card.name, -1.0, card), width)
+	return CardFace.small(s, card.name, J.s(part.cost) if part != null else Hand.cost(s, card), Words.chips(s, card.name, -1.0, card), width)
 
 
 static func _put(play: Control, slot: int, at: Variant) -> void:

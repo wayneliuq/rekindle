@@ -117,6 +117,8 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Pop-ups only for decisions** (2026-12-30; popup, reward, claim): What was won flies to where it is kept.
 - **A tap on a keyword only explains** (2026-12-25; choice, tooltip): It never picks the card under it.
 - **The same sign everywhere** (2026-12-24; glyph, icon, element): The sign of an element on the card is the one in the Affinity ring, in the same colour.
+- **Stones for the rank of a card** (2027-01-01; rank, mark, gem): The sign heroes already had. They lie at the lower left of the picture, which stays in sight in a full hand; the seconds of a waiting card moved up above them.
+- **Metal borders by rank** (2027-01-01; rank, frame, silver, gold): They cover the colour of the type from rank 2 on; the bar under the picture keeps it. Keeping the type's colour and only turning the corners to metal was turned down: the rank is seen less well in a full hand.
 - **The deck lies on a table** (2026-12-25; deck editor, collection): All other cards are a hand below it. No card covers another. A split screen with the deck above was counter-intuitive.
 - **What works by the clock stands on the castle wall** (2026-12-28; coming up, timer, when): Seconds first, then "when". Gold is yours, coral the enemy's, green is running out. Since 2026-12-31 nothing stands there that shows elsewhere: cards in the hand count down on the card, timed mana in the crystals. The full list behind the last tile still has them.
 - **The tutorial lasts 5 minutes at most** (2026-12-24; guide, first castle): One move at a time. Deck editing opens after the first castle.
@@ -126,6 +128,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **A card is one page** (2026-12-22; detail, swipe, rank effect): The full card with only what it does now. Effects of later ranks belong to the page that ranks it up. A swipe goes through the deck.
 - **Taking a card out shows every card** (2026-12-24; remove, discard, field): Those in the discard pile and on the map too, and it works at once.
 - **The hand** (2026-12-15; hand limit, sort, fan, discard): Sorted by itself, held like a fan. Discarding is always possible. At 8 cards the clock stops dealing; since 2027-01-02 whatever else gives a card goes past that, where the card used to be lost or to wait. Reversible: that this holds for relics, skills and Surges too, not only for cards. One rule is easier to remember than two.
+- **A full hand is told beside the deck** (2027-01-01; hand limit, draw, discard): The ring around the deck is full and nothing comes, so the reason stands right there. Quiet words without a plate: it happens often and nothing is wrong.
 - **The same feel at any speed** (2026-12-22; quick time, slow, 4x): What the player has to time, like a drop or an aimed spell, slows down to the same pace whatever speed the siege runs at.
 - **The first start asks for nothing** (2026-12-22; first castle, bonus pick, tutorial): No choice before the player has seen a siege. The tutorial can be skipped.
 - **Skills in any order within a tier** (2026-12-10; skill tree, refund, reset): And the points can be taken back.
