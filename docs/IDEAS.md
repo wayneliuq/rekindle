@@ -22,7 +22,6 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Houses** (outlined; banner, starting deck): A banner before the siege: another starting deck, one twist to the rules, a castle style. Different, not stronger.
 - **The Ages** (outlined; reincarnate, endgame): After about five reincarnations the realms come back harder, each with one new rule and new boss acts.
 
-- **A longer road** (idea; map, top, terrain, pads): About a third more map at the top, with other ground and no pads. Turrets shoot up into it, spells hit enemies before they reach the turrets, and the hero goes up there or stays with the turrets. The rest of the map stays as it is. Measured with the top third of today's road left without turrets: enemies got past the middle 44% of the time instead of 35%.
 
 ## Castle and progress
 

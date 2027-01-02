@@ -42,7 +42,7 @@ func shown() -> Vector2: return guide.view.holes[0][0].get_center()
 
 
 ## Does what the finger of the guide shows.
-func follow() -> void: await drag(guide.view.from, guide.view.to, 12)
+func follow() -> void: await drag(guide.view.from, guide.view.to)
 
 
 func shot(what: String) -> void: if to: await photo("%s/%s.png" % [to, what])
