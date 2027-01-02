@@ -101,10 +101,23 @@ static func change(s: Dictionary) -> bool:
 
 ## Is this a card that should stay in hand for now?
 static func _bot_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
+	if c.get("rune") and _rune_waits(s, c): return true
 	if fx.get("k") == "spell" and (not wants(s, c, fx) or not Gifts.is_gift(c.name) and _spell_waits(s, c, fx)):
 		return true
 	if fx.get("devour") and Lane.turrets(s).size() < 3: return true  # The Warwolf waits for turrets to take down
 	return fx.get("mimic") and s.trapNames.is_empty()
+
+
+## A rune whose price is small at the right moment: a debt once the mana is spent, the hand once nothing in it can be paid for, a life
+## while there are plenty.
+static func _rune_waits(s: Dictionary, c: Dictionary) -> bool:
+	match c.rune:
+		"Debitum": return s.mana >= 2.0 or Lane.turrets(s).size() < 2
+		"Vorax": return s.hand.any(func(h): return h.uid != c.uid and not Runes.has(h, "Vorax") and Piles.can_afford(s, h))
+		"Sanguis": return s.fort.hp <= 8.0
+		"Finis": return s.hand.size() > 1 and s.hand.size() < s.handMax
+		"Rubus": return Runes.here(s, c) < Runes.RIPE and s.hand.size() < s.handMax and not _first_two(s, c)
+	return false
 
 
 static func _spell_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:

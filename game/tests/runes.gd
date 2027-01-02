@@ -24,6 +24,7 @@ func go() -> void:
 			crafting()
 			wearing()
 			saved()
+			by_itself()
 
 
 ## A siege with nothing in hand and 10 mana.
@@ -396,6 +397,26 @@ func wearing() -> void:
 	ok("a rune that its card can't carry is loose again", again.meta.runed.is_empty() and again.meta.runes.Aqua == 2.0)
 	m.ranks[name] = 3.0
 	ok("taken off", Runebook.put(d, name + "@Aqua", "") == name and m.runed.is_empty() and m.runes.Aqua == 2.0 and m.deck.count(name) == had)
+
+
+## Auto play pays the price of a rune when it is small.
+func by_itself() -> void:
+	var s := bare()
+	s.hand = []
+	var debt := rune(s, "Archer Loft", "Debitum")
+	ok("Auto play takes no debt at the start", Bot._rune_waits(s, debt))
+	for p in empty_pads(s).slice(0, 2): give(s, "Archer Loft", p)
+	s.mana = 1.0
+	ok("  but does once two turrets stand and the mana is spent", not Bot._rune_waits(s, debt))
+	var all := rune(s, "Archer Loft", "Vorax")
+	rune(s, "Firebolt")
+	s.mana = 10.0
+	ok("it keeps a hand it can still play", Bot._rune_waits(s, all))
+	var life := rune(s, "Archer Loft", "Sanguis")
+	s.fort.hp = 20.0
+	ok("it gives lives while there are plenty", not Bot._rune_waits(s, life))
+	s.fort.hp = 5.0
+	ok("  and keeps the last ones", Bot._rune_waits(s, life))
 
 
 func saved() -> void:

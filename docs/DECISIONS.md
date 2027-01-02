@@ -83,6 +83,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Everything twice became Echo** (2027-01-02; echo, twice, copy, Fade): Effects that happened twice by themselves were missed or came at the wrong moment. A free copy in the hand is seen, and the player chooses when. Long Echo and the like kept their strength in the new form.
 - **Thorn patch is no keyword any more** (2027-01-02; keyword, budget, Thorns): Echo needed its place among the 20. What a patch is stands under Thorns.
 - **Where runes can't go** (2027-01-02; endless, loop, Reditus, Sanguis, Debitum, Finis): Reditus, Gemini, Sanguis and Debitum not on cards that give ◆ or lives; Sanguis and Debitum not on epic equips, which come back by themselves; Finis only on spells and equips. With them Inferno could be played without end.
+- **Runes measured** (2027-01-02; strength, siege length, Auto play): Nine sieges of Auto play lasted 9.3 minutes on average without runes, and 9.3 with a random rune of level 3 on every card. So runes are no strength by themselves. Not measured: a deck built around them, and six runes only, where nine sieges gave 7.6 and chance is as likely a reason as the runes.
 
 ## Evolutions
 
