@@ -281,7 +281,7 @@ func omen_marks(c: Castle) -> void:
 	d.sieges = 9.0
 	d.omens = Prizes.fresh()
 	d.omens.last = "feet"
-	d.omens.marks = { "feet": 2.0, "giants": 1.0, "toy": 5.0 }
+	d.omens.marks = { "feet": 2.0, "giants": 1.0, "toy": 5.0, "slate": 5.0, "payday": 5.0, "helping": 5.0, "chairs": 5.0 }
 	play.s.omen = "feet"
 	play.s.om = {}
 	play.s.begun = true

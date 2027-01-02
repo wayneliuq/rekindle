@@ -65,7 +65,7 @@ static func marks(d: Dictionary, id: String, tapped: Callable) -> HBoxContainer:
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var top := Parts.line([Look.label("Won", 36, Look.GREEN, Look.bold)] if won
 			else [Look.icon("damage", 30), Look.label(Look.short(Prizes.needs(d, i)), 36, Look.PAPER, Look.bold)], 8)
-		var low := Parts.line(prize(Prizes.MARKS[i]), 6)
+		var low := Parts.line(prize(Prizes.prize(d, i), 1.0, won), 6)
 		for l in [top, low]:
 			l.alignment = BoxContainer.ALIGNMENT_CENTER
 			v.add_child(l)
@@ -75,21 +75,38 @@ static func marks(d: Dictionary, id: String, tapped: Callable) -> HBoxContainer:
 	return h
 
 
-## The sign of what a mark wins, `k` times the usual size.
-static func prize(m: Dictionary, k := 1.0) -> Array:
+## The sign of what a mark wins, `k` times the usual size. One that is `won` has no amount: it grows, and was another one then.
+static func prize(m: Dictionary, k := 1.0, won := false) -> Array:
 	if m.get("relic"):
 		var t := Look.icon("spoils", 76 * k)
 		t.texture = Art.relic("signet")
 		return [t]
-	if m.get("pack"): return [Look.icon("spoils", 62 * k)] + ([Look.label("Rare", roundi(34 * k), Look.GOLD, Look.bold)] if m.get("rare") else [])
+	if m.get("pack"): return [_packs(1.0 if won else m.pack, k)] + ([Look.label("Rare", roundi(34 * k), Look.GOLD, Look.bold)] if m.get("rare") else [])
+	if won: return [Look.icon("shards", 44 * k)]
 	return [Look.icon("shards", 44 * k), Look.label(J.s(m.shards), roundi(38 * k), Look.PAPER, Look.bold)]
+
+
+## A pack, with how many there are in its corner.
+static func _packs(n: float, k: float) -> Control:
+	var t := Look.icon("spoils", 62 * k)
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if n > 1.0:
+		var l := Look.label("×" + J.s(n), roundi(34 * k), Look.PAPER, Look.bold)
+		l.add_theme_constant_override("outline_size", 10)
+		l.add_theme_color_override("font_outline_color", Look.INK)
+		l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		t.add_child(l)
+	return t
 
 
 ## What a mark wins, in words.
 static func prize_page(i: int, play: Control) -> void:
-	var m: Dictionary = Prizes.MARKS[i]
+	var m := Prizes.prize(play.d, i)
 	play.explain(title(m), [words(m), "Deal %s damage in one siege to win this." % Look.short(Prizes.needs(play.d, i)),
-		"Each mark pays once until you reincarnate. Each finished Omen makes the marks of all others need %s× as much damage." % J.s(Prizes.HARDER)])
+		"Each mark pays once until you reincarnate. Each finished Omen adds %d%% to the Shards and packs of all others. " % roundi(Prizes.MORE * 100.0)
+			+ "Their marks then need %s× as much damage." % J.s(Prizes.HARDER)])
 
 
 ## How far the next mark of the Omen being fought is.
@@ -98,12 +115,18 @@ static func left(d: Dictionary, s: Dictionary) -> String:
 
 
 static func title(m: Dictionary) -> String:
-	return "A relic" if m.get("relic") else "A pack with a Rare" if m.get("rare") else "A free pack" if m.get("pack") else "%s Shards" % J.s(m.shards)
+	return "A relic" if m.get("relic") else _packs_won(m) if m.get("pack") else "%s Shards" % J.s(m.shards)
+
+
+static func _packs_won(m: Dictionary) -> String:
+	if m.pack > 1.0: return "%s packs, one with a Rare" % J.s(m.pack) if m.get("rare") else "%s free packs" % J.s(m.pack)
+	return "A pack with a Rare" if m.get("rare") else "A free pack"
 
 
 static func words(m: Dictionary) -> String:
 	if m.get("relic"): return "After the siege you choose 1 of 3 relics. The relic comes along into every siege until you reincarnate."
-	if m.get("pack"): return "Open the pack in Packs, for any set you like." + (" At least one card is a Rare." if m.get("rare") else "")
+	if m.get("pack"): return ("Open the packs" if m.pack > 1.0 else "Open the pack") + " in Packs, for any set you like." \
+		+ (" At least one card is a Rare." if m.get("rare") else "")
 	return "Shards rank your cards up."
 
 

@@ -28,7 +28,7 @@ static func _chip(c: Castle, id: String, i: int) -> Control:
 	p.add_theme_stylebox_override("panel", OmenPage.mark_box(i < at, i == at))
 	p.custom_minimum_size = Vector2(116, 88)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var prize := Parts.line(OmenPage.prize(Prizes.MARKS[i], 0.72), 4)
+	var prize := Parts.line(OmenPage.prize(Prizes.prize(c.d, i), 0.72, i < at), 4)
 	prize.alignment = BoxContainer.ALIGNMENT_CENTER
 	prize.modulate.a = 0.45 if i < at else 1.0
 	p.add_child(prize)

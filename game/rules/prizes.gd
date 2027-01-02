@@ -15,6 +15,8 @@ const MARKS := [
 	{ "danger": 70.0, "relic": 1.0 },
 ]
 const HARDER := 2.5  ## times the damage for every Omen that is finished in this life
+const MORE := 0.2  ## of the first prize, added to Shards and packs for every Omen that is finished in this life
+const RICHER := 0.5  ## and the part by which every reincarnation raises all of them, as it does with XP
 const CARRY := 3  ## relics that come along at once
 const FIRST := 8  ## relics that can be won before any are open in Spoils
 ## No use from the first wave on: without a new card each wave a siege ends far sooner.
@@ -99,6 +101,15 @@ static func harder(d: Dictionary) -> float:
 	return J.pw(HARDER, finished_all(d)) * J.pw(Num.heritage_dmg(), d.meta.rebirths)
 
 
+## What mark i wins now: Shards and packs grow with every Omen finished, and a new life starts over from a higher first prize. A relic stays
+## one relic, and one pack has the sure Rare.
+static func prize(d: Dictionary, i: int) -> Dictionary:
+	var m: Dictionary = MARKS[i].duplicate()
+	var size: float = (1.0 + MORE * finished_all(d)) * (1.0 + RICHER * d.meta.rebirths)
+	for k in ["shards", "pack"]: if m.has(k): m[k] = floorf(m[k] * size + 0.001)
+	return m
+
+
 ## How many Omens are finished in this life.
 static func finished_all(d: Dictionary) -> float:
 	return float(Omens.ORDER.filter(func(id): return finished(d, id)).size())
@@ -120,7 +131,7 @@ static func reach(d: Dictionary, s: Dictionary) -> Array:
 	if not id: return []
 	var got := []
 	while not finished(d, id) and s.dealt >= needs(d, marks(d, id)):
-		var m: Dictionary = MARKS[marks(d, id)]
+		var m := prize(d, marks(d, id))
 		d.omens.marks[id] = marks(d, id) + 1.0
 		d.meta.shards += m.get("shards", 0.0)
 		d.meta.wonPacks += m.get("pack", 0.0)

@@ -666,7 +666,10 @@ func prizes() -> void:
 		Prizes.reach(d, s).size() == 4 and Prizes.finished(d, "toy") and d.meta.wonPacks == 2.0 and d.meta.rarePacks == 1.0
 		and d.omens.picks.size() == 2)
 	ok("Prizes: a finished Omen makes the others need more", is_equal_approx(Prizes.needs(d, 0), need * Prizes.HARDER))
+	ok("Prizes: and the prizes of the others larger", Prizes.prize(d, 0).shards == 12.0 and Prizes.prize(d, 1).pack == 1.0)
 	d.meta.rebirths = 2.0
+	ok("Prizes: each reincarnation raises the first prize", Prizes.prize(d, 0).shards == 24.0 and Prizes.prize(d, 3).pack == 2.0
+		and Prizes.prize(d, 3).rare == 1.0 and Prizes.prize(d, 4).relic == 1.0)
 	ok("Prizes: and a reincarnation as much as it adds to the damage",
 		is_equal_approx(Prizes.needs(d, 0), need * Prizes.HARDER * Dynasty.rebirth_boost(d).dmg / Num.heritage_dmg()))
 	d.meta.rebirths = 0.0
