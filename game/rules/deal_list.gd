@@ -50,7 +50,7 @@ const OF := {
 		{ "name": "The Hungry Strait", "say": "+15% damage for each enemy in range.",
 			"but": "With fewer than 5 enemies in range: half damage.",
 			"set": { "dealCrowd": { "each": 0.15, "few": 5.0, "x": 0.5 } } },
-		{ "name": "The Closing Sea", "say": "Every 20s: all in range lose half their health. Bosses: 10%.",
+		{ "name": "The Closing Sea", "say": "Every 20s: all in range lose half their health. Bosses: lose 10%.",
 			"but": "For the next 5s: no effect.",
 			"set": { "dealClose": { "part": 0.5, "boss": 0.1, "every": 20.0, "rest": 5.0 } } }],
 	"Floodgate": [
@@ -129,7 +129,7 @@ const OF := {
 			"but": "Until the first of these kills: half damage.",
 			"set": { "dealButcher": 1.0 } }],
 	"Moonwheel": [
-		{ "name": "The Broken Moon", "say": "For 20s: a Water Surge every 3s.", "but": "For the next 20s: none.",
+		{ "name": "The Broken Moon", "say": "For 20s: a Water Surge every 3s.", "but": "For the next 20s: no Water Surges.",
 			"no": ["When played"],
 			"set": { "moonEvery": 3.0, "dealBeat": { "on": 20.0, "off": 20.0, "rate": 1.0, "rest": 1.0 } } },
 		{ "name": "The Hungry Moon", "say": "Each Water Surge: pulls back twice as far.", "but": "Enemies walk 20% faster.",
@@ -473,7 +473,7 @@ const OF := {
 			"but": "Half damage while another turret is in range.",
 			"set": { "dealAlone": { "x": 3.0, "else": 0.5 } } }],
 	"Ice Sheet": [
-		{ "name": "Thin Ice", "say": "When 8 enemies are in range: they lose half their health. Bosses: 10%.",
+		{ "name": "Thin Ice", "say": "When 8 enemies are in range: they lose half their health. Bosses: lose 10%.",
 			"but": "For the next 6s: no effect.",
 			"set": { "dealClose": { "part": 0.5, "boss": 0.1, "every": 0.0, "rest": 6.0, "few": 8.0 } } },
 		{ "name": "The Cruel Mirror", "say": "Frozen enemies in range: 3× damage from everything.",

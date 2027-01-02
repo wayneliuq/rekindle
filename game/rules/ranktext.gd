@@ -185,7 +185,7 @@ static func boot() -> void:
 		"Avalanche": ["", "damage, => damage, Chill 2,"],
 		"Payday": ["", "5 Affinity => 4 Affinity"],
 		"Long Winter": ["Lasts 60s => Lasts 80s", "Every 10s => Every 7s"],
-		"White Silence": ["freeze for 8s => freeze for 10s | 14s instead of 8s => 16s instead of 10s", "10 Affinity => 5 Affinity"],
+		"White Silence": ["freeze for 8s => freeze for 10s | freeze for 14s => freeze for 16s", "10 Affinity => 5 Affinity"],
 		"Hazard Pay": ["up to 3 ◆ => up to 4 ◆", ""],
 		"Ice Sheet": ["Chill 2 => Chill 3", "with 1 stack of => with 2 stacks of"],
 		"Powder Store": ["", "Chill 2 => Chill 3"],

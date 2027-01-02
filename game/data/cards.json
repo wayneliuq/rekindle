@@ -1963,7 +1963,7 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Enemies: All freeze for 8s. Spend 10 Affinity; 14s instead of 8s.",
+  "text": "Enemies: All freeze for 8s. Spend 10 Affinity; freeze for 14s.",
   "lore": "When it lifted there were footprints leading in, and that was all.",
   "ranks": [
    "Every enemy freezes for 10s instead of 8s, or for 16s instead of 14s if you spend Affinity.",
@@ -3105,7 +3105,7 @@
   "rarity": "Rare",
   "token": true,
   "gift": true,
-  "text": "Fade.\nEnemies: All lose 50% of their health. Bosses: 15% instead.",
+  "text": "Fade.\nEnemies: All lose 50% of their health. Bosses: lose 15%.",
   "lore": "The ledger was open the whole time.",
   "ranks": [
    "",
