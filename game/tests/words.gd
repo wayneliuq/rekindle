@@ -175,6 +175,7 @@ func ungrammatical(text: String) -> String:
 	if is_in.call("[Ee]very enemy (in range )?(takes|gets)|[Ee]nemies in range (take|get)", text): return "the label already says enemies"
 	if is_in.call("[;:] [\\d.]+(s|%)?( instead\\b|\\.$|\\. )|[;:] none\\.", text): return "a number says what it is the number of"
 	if "no limit" in text: return "a limit is named only where there is one"
+	if is_in.call("[Ss]pends? \\d+ Affinity|Enemies:[^\n]*-\\d+ Affinity", text): return "what a card takes by itself is \"-5 Affinity:\", on your own side"
 	if text.count(";") != RegEx.create_from_string(PAYS).search_all(text).size(): return "a semicolon stands after a cost"
 	for block in blocks:
 		if not block.ends_with("."): return "a block ends with a full stop"
@@ -190,9 +191,9 @@ func ungrammatical(text: String) -> String:
 func grammar() -> void:
 	for bad in ["This turret fires 4 arrows/second.", "Draw 1", "Draw 1.\nFoes: Burn 1.", "Every enemy takes {20} damage.", "Draw 1; draw 2.",
 			"Playable once. Draw 1.", "+2 ◆. Aim.", "Enemies: Burn 1.\nEnemies: Soak 1.", "+5% damage, with no limit.",
-			"All freeze for 8s. Spend 10 Affinity; 14s instead of 8s.", "Bosses: 10%."]:
+			"All freeze for 8s, -10 Affinity; 14s instead of 8s.", "Spend 5 Affinity; Draw 1.", "Enemies: -5 Affinity: Burn 3.", "Bosses: 10%."]:
 		ok("the check finds: %s" % bad, ungrammatical(bad) != "")
-	for good in ["Aim. Draw 1. Playable once.\nEnemies: Burn 1. Spend 5 Affinity; Burn 3 instead of Burn 1.", "Enemies: Soak 1."]:
+	for good in ["Aim. Draw 1. -5 Affinity: Draw 3, otherwise Draw 1. Playable once.\nEnemies: Burn 1.", "Enemies: Soak 1."]:
 		ok("the check leaves alone: %s" % good, ungrammatical(good) == "")
 	for c in Cards.CARDS: if c.get("text"): for r in [1.0, 2.0, 3.0]:
 		var text := RankText.ranked_text(c.name, c.text, r)

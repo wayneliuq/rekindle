@@ -1746,7 +1746,7 @@
   "cost": 3,
   "rarity": "Common",
   "stats": "24 dmg × 1.5/s = 36 DPS",
-  "text": "When played: spend all your Affinity; gains 1 level for every 5 Affinity spent.",
+  "text": "When played: spends all your Affinity; 1 level for every 5 Affinity spent.",
   "lore": "They weigh the ore, then they weigh you.",
   "ranks": [
    "1 level for every 4 Affinity spent instead of 5.",
@@ -1761,7 +1761,7 @@
   "cost": 3,
   "rarity": "Uncommon",
   "stats": "26 dmg × 1/s = 26 DPS",
-  "text": "Enemies: Every 12s: spend 2 Affinity; the one closest to your gate is pulled back 15% of the path.",
+  "text": "Every 12s, -2 Affinity: the enemy closest to your gate is pulled back 15% of the path.",
   "lore": "It has lowered nine thousand men into the dark. It can raise a few back up.",
   "ranks": [
    "Pulls every 9s instead of every 12s.",
@@ -1878,11 +1878,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
-  "text": "Aim at an enemy.\nEnemies: {220} damage, Chill 2. Spend 5 Affinity; freezes at once.",
+  "text": "Aim at an enemy. -5 Affinity: that enemy freezes at once.\nEnemies: {220} damage, Chill 2.",
   "lore": "There is a stone in it. There is always a stone in it.",
   "ranks": [
    "+50% damage.",
-   "The enemy freezes for 4 Affinity instead of 5."
+   "-4 Affinity instead of -5."
   ]
  },
  {
@@ -1892,11 +1892,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Common",
-  "text": "Aim.\nEnemies: {200} damage. Spend 5 Affinity; triple damage.",
+  "text": "Aim. -5 Affinity: {600} damage, otherwise {200}.",
   "lore": "The mountain has been waiting for somebody to ask.",
   "ranks": [
    "+40% damage.",
-   "Triple damage costs 4 Affinity instead of 5."
+   "-4 Affinity instead of -5."
   ]
  },
  {
@@ -1906,11 +1906,11 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Common",
-  "text": "Enemies: Chill 1 to all. Spend 5 Affinity; Chill 3 instead of Chill 1.",
+  "text": "-5 Affinity: Chill 3 to all enemies, otherwise Chill 1.",
   "lore": "On a bright day the dead walk with their hands out in front of them.",
   "ranks": [
    "Every enemy also takes {40} damage.",
-   "Chill 3 costs 4 Affinity instead of 5."
+   "-4 Affinity instead of -5."
   ]
  },
  {
@@ -1934,11 +1934,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Uncommon",
-  "text": "Draw 1. Spend 5 Affinity; Draw 3 instead of 1. Playable once every 20s.",
+  "text": "-5 Affinity: Draw 3, otherwise Draw 1. Playable once every 20s.",
   "lore": "Nobody was ever late for it.",
   "ranks": [
    "Costs 0 instead of 1.",
-   "Draw 3 costs 4 Affinity instead of 5."
+   "-4 Affinity instead of -5."
   ]
  },
  {
@@ -1963,11 +1963,11 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "Enemies: All freeze for 8s. Spend 10 Affinity; freeze for 14s.",
+  "text": "-10 Affinity: all enemies freeze for 14s, otherwise 8s.",
   "lore": "When it lifted there were footprints leading in, and that was all.",
   "ranks": [
-   "Every enemy freezes for 10s instead of 8s, or for 16s instead of 14s if you spend Affinity.",
-   "The longer freeze costs 5 Affinity instead of 10."
+   "All enemies freeze for 16s instead of 14s, otherwise 10s instead of 8s.",
+   "-5 Affinity instead of -10."
   ]
  },
  {
@@ -2019,7 +2019,7 @@
   "type": "Trap",
   "cost": 3,
   "rarity": "Uncommon",
-  "text": "Enemies: Burst every 4s: {1,125} damage. On each Burst: spend 2 Affinity; another Burst at once.",
+  "text": "Each Burst, -2 Affinity: another Burst at once.\nEnemies: Burst every 4s: {1,125} damage.",
   "lore": "One pump for the water. Nobody will say what the other one is for.",
   "ranks": [
    "+50% damage.",
