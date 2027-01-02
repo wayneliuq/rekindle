@@ -647,19 +647,43 @@ func prizes() -> void:
 	d = Dynasty.new_dynasty()
 	d.sieges = 2.0
 	Prizes.choose(d, "toy")
-	var s := under("toy", { "ahead": 31.0 })
+	var s := under("toy")
 	s.begun = true
-	s.lived0 = 300.0
-	s.t = 179.0
-	ok("Prizes: 2:59 is too early", Prizes.reach(d, s).is_empty())
-	s.t = 180.0
-	ok("Prizes: 3 minutes past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
+	s.t = 3000.0
+	s.lived0 = 3000.0
+	ok("Prizes: neither time nor a head start pays", Prizes.reach(d, s).is_empty() and Prizes.part(d, s) == 0.0)
+	s.dealt = Prizes.needs(d, 0) - 1.0
+	ok("Prizes: a little less damage than needed pays nothing", Prizes.reach(d, s).is_empty() and is_equal_approx(Prizes.to_next(d, s), 1.0))
+	s.dealt += 1.0
+	ok("Prizes: the damage of the first mark pays Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
 	ok("Prizes: once", Prizes.reach(d, s).is_empty())
 	s = SiegeSave.read(SiegeSave.write(s))
-	s.t = 2000.0
+	s.dealt = Prizes.needs(d, 1) / 2.0
+	ok("Prizes: the bar shows the part of the damage that is dealt", is_equal_approx(Prizes.part(d, s), 0.5))
+	s.dealt = Prizes.needs(d, 4)
+	var need := Prizes.needs(d, 0)
 	ok("Prizes: the others all at once, if need be",
 		Prizes.reach(d, s).size() == 4 and Prizes.finished(d, "toy") and d.meta.wonPacks == 2.0 and d.meta.rarePacks == 1.0
 		and d.omens.picks.size() == 2)
+	ok("Prizes: a finished Omen makes the others need more", is_equal_approx(Prizes.needs(d, 0), need * Prizes.HARDER))
+	ok("Prizes: and the prizes of the others larger", Prizes.prize(d, 0).shards == 12.0 and Prizes.prize(d, 1).pack == 1.0)
+	d.meta.rebirths = 2.0
+	ok("Prizes: each reincarnation raises the first prize", Prizes.prize(d, 0).shards == 24.0 and Prizes.prize(d, 3).pack == 2.0
+		and Prizes.prize(d, 3).rare == 1.0 and Prizes.prize(d, 4).relic == 1.0)
+	ok("Prizes: and a reincarnation as much as it adds to the damage",
+		is_equal_approx(Prizes.needs(d, 0), need * Prizes.HARDER * Dynasty.rebirth_boost(d).dmg / Num.heritage_dmg()))
+	d.meta.rebirths = 0.0
+	# a mark is as far from the one before as that is from its own: the same time of fighting
+	var steps := range(4).map(func(i): return log(Prizes.needs(d, i + 1) / Prizes.needs(d, i)) / log(Num.of_realm("hpGrowth", 0.0)))
+	ok("Prizes: every mark is about 10 Danger (2 minutes) after the last %s" % [steps], steps.all(func(x): return x > 9.5 and x < 12.5))
+	# what counts as damage
+	s = under("helping")
+	var e := foe(s, { "y": 50.0, "hp": 100.0, "max": 100.0, "again": true })
+	Hurt.damage(s, e, 1e9)
+	ok("Prizes: a hit counts for no more than the enemy has health", s.dealt == 100.0)
+	s.t += 2.0
+	Hurt.damage(s, e, 1e9)
+	ok("Prizes: and no enemy for more than its full health, even if it gets up again", e.dead and s.dealt == 100.0)
 	d.omens.for = -1.0
 	ok("Prizes: a finished one isn't offered again", not Prizes.offer(d, deck, true).has("toy"))
 	# relics

@@ -170,7 +170,10 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 - **All there is to do before a siege is on the castle page or one tap from it**: what can be collected, the realm, the deck, the hero, the Omen and its relics, where the siege starts, and a first spoil. Each can be chosen again until the siege is called, and never brings other cards or offers. What was left open is asked on the map, as ever. ✔ `taps.gd: chooses`
 - **At the highest level Reincarnate stands in the middle of the castle page**, and another castle is asked about first, because it brings no more levels. ✔ `taps.gd: at_the_cap`
 - **What a player works toward over several sieges shows on the castle page**: how far it is and what comes next, with a tap to the whole list. An Omen shows its five marks there and in the Chronicle. ✔ `taps.gd: _omen_row`
-- Everyone gets the early rewards. Later ones are for those who last longer.
+- **The marks of an Omen count damage, not time**: all damage of one siege, and no enemy counts for more than its full health. A mark takes as much damage as all enemies have health that come until Danger 30, 40, 50, 60 and 70 in the first realm, so the marks are about 2 minutes of fighting apart. Every Omen finished makes the others take 2.5× as much, and a reincarnation makes all take as many times more as it adds to your damage. A head start changes nothing: what it skips is not given. All of it is in `game/rules/prizes.gd`. ✔ `omens.gd: prizes`
+- **The prizes of the marks grow too**: every Omen finished adds 20% of the first prize to the Shards and packs of all others. A reincarnation starts that over from a first prize 50% larger, the same step as for XP. Packs are whole, rounded down. A relic stays one relic, and one pack has the sure Rare. ✔ `omens.gd: prizes`
+- **During a siege the Omen's sign shows the way to the next mark**: a bar that fills, what the mark wins, and a dot for each of the five. It takes less room than the sign alone did, so the damage left is behind a tap. ✔ `taps.gd: _omen_row`
+- Everyone gets the early rewards. Later ones are for those who are stronger.
 
 ## Balance
 

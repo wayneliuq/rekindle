@@ -6,7 +6,7 @@ class_name Siege
 ## A new castle with its opening hand. `o` says who fights: "seed", "level", "deck", "hero", and what the dynasty brings along.
 static func new_siege(o: Dictionary) -> Dictionary:
 	var s := _blank(o)
-	if o.get("omen"): Omens.begin(s, o.omen, o.get("ahead", 1.0))
+	if o.get("omen"): Omens.begin(s, o.omen)
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
 	Omens.effects(s)
 	Prizes.bring(s, J.arr(o.get("relics")))
@@ -152,6 +152,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"lobs": [],  ## shots in the air
 		"cast": { "src": "other", "card": "", "uid": 0.0, "aim": null, "pick": {}, "pad": -1.0 },  ## who acts now (Hurt.source)
 		"dmgBy": {},  ## the damage done, by source
+		"dealt": 0.0,  ## and in all, never more of an enemy than its health
 		# the clocks (Flow)
 		"begun": false,  ## the player has called the siege
 		"still": false,  ## testers and tests only: no clock runs and nobody comes

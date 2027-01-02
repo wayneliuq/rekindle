@@ -25,7 +25,8 @@ static func show(play: Control, what: String) -> void:
 		"omen":
 			var next: String = Omens.next(s)
 			play.explain(Omens.NAME[s.omen], [Omens.says(s, s.omen), Omens.ALWAYS] + ([next + "."] if next else []))
-			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.lived0, OmenPage.prize_page.bind(play)))
+			if not Prizes.finished(play.d, s.omen): play.tip.say(OmenPage.left(play.d, s), 38, Look.GOLD)
+			play.tip.add(OmenPage.marks(play.d, s.omen, OmenPage.prize_page.bind(play)))
 		"relics": _relics(play)
 		"deck": PilePage.show(play, "deck")
 		"spent": list(play, "Spent", s.ash, false, "Out of this siege. They are back for the next one.")
