@@ -37,7 +37,7 @@ static func shown(c: Dictionary, s: Dictionary) -> Dictionary:
 	return { "uid": c.uid, "name": c.name, "rank": Words.stones(s, c.name), "cost": cost(s, c), "look": cost_look(s, c), "chips": chips,
 		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c), "rest": snappedf(Fx.rests(s, c.name), 0.1), "recast": snappedf(Fx.recasts(s, c.name), 0.1),
 		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "Fades" if Piles.fades(c) else "",
-		"crow": c.get("crow", false), "red": c.has("hotTo") }
+		"crow": c.get("crow", false), "ghost": Piles.fades(c), "red": c.has("hotTo") }
 
 
 static func cost(s: Dictionary, c: Dictionary) -> String:

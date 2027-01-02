@@ -1,6 +1,7 @@
 class_name CardBurn
 extends Control
 ## A card that is spent: it burns away where it was let go, and what is left of it flies to the sign of the spent cards as an ember.
+## One that Fades comes apart in mist, and its sparks and its ember are pale.
 
 const SMOULDER := 0.2  ## how far a card with one use has burnt while it is dragged over the map
 const BURN := 0.65  ## seconds
@@ -60,10 +61,11 @@ func _spark(burnt: float) -> void:
 
 
 func _draw() -> void:
+	var cold: bool = card.data.get("ghost", false)
 	for one in _sparks:
 		var k: float = 1.0 - one.t / one.life
-		draw_circle(one.at, one.r * (0.4 + k) * 2.4, Color(1.0, 0.45, 0.1, 0.22 * k), true, -1, true)
-		draw_circle(one.at, one.r * (0.4 + k), Color(1.0, 0.6 + 0.3 * k, 0.25 + 0.4 * k, k), true, -1, true)
+		draw_circle(one.at, one.r * (0.4 + k) * 2.4, Color(Color(0.5, 0.75, 1.0) if cold else Color(1.0, 0.45, 0.1), 0.22 * k), true, -1, true)
+		draw_circle(one.at, one.r * (0.4 + k), Color(0.7 + 0.2 * k, 0.9, 1.0, k) if cold else Color(1.0, 0.6 + 0.3 * k, 0.25 + 0.4 * k, k), true, -1, true)
 	var fly := (t - (ALL - EMBER)) / EMBER
 	if fly <= 0.0: return
 	var top := from - Vector2(0, card.size.y * 0.35)
@@ -73,6 +75,7 @@ func _draw() -> void:
 	for i in range(9, -1, -1):  # a streak behind it, so that the eye can follow
 		var e := pow(clampf(fly - i * 0.03, 0.0, 1.0), 1.7)
 		var here := top.lerp(over, e).lerp(over.lerp(end, e), e)
-		if tail != Vector2.INF: draw_line(tail, here, Color(1.0, 0.72 - i * 0.04, 0.3, 0.8 - i * 0.08), 26.0 - i * 2.6, true)
+		var glow := Color(0.62, 0.86, 1.0) if cold else Color(1.0, 0.72 - i * 0.04, 0.3)
+		if tail != Vector2.INF: draw_line(tail, here, Color(glow, 0.8 - i * 0.08), 26.0 - i * 2.6, true)
 		tail = here
-	draw_circle(tail, 19.0, Color(1.0, 0.86, 0.5), true, -1, true)
+	draw_circle(tail, 19.0, Color(0.86, 0.96, 1.0) if cold else Color(1.0, 0.86, 0.5), true, -1, true)

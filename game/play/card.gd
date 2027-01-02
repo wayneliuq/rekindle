@@ -9,7 +9,7 @@ const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything o
 
 const RANKS := 3
 
-var data := {}  ## name, rank (stones), cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, seconds to "rest" or to "recast"
+var data := {}  ## name, rank (stones), cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, ghost (it Fades), seconds to "rest" or to "recast"
 var _sig := ""
 var _foil: Foil
 var _flames: Flames
@@ -20,7 +20,7 @@ static var _tag := RegEx.create_from_string("\\[[^\\]]*\\]")
 static func small(s: Dictionary, name: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
 	var c := new()
 	c.set_width(width)
-	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": cost, "chips": chips, "imbued": imbued })
+	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": cost, "chips": chips, "imbued": imbued, "ghost": Gifts.is_gift(name) })
 	return c
 
 
@@ -35,7 +35,9 @@ func _init() -> void:
 
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_RESIZED, NOTIFICATION_ENTER_TREE] and _foil: _foil.fit(size)  # no word of a new size reaches a card outside the tree
+	if what in [NOTIFICATION_RESIZED, NOTIFICATION_ENTER_TREE] and _foil:  # no word of a new size reaches a card outside the tree
+		_foil.fit(size)
+		if data.get("ghost"): material.set_shader_parameter("width", size.x)
 
 
 ## Redraws only when something on the card changed.
@@ -43,12 +45,15 @@ func show_card(next: Dictionary) -> void:
 	var sig := str(next)
 	if sig == _sig: return
 	_sig = sig
-	if data.get("name") != next.name:
+	if data.get("name") != next.name or data.get("ghost", false) != next.get("ghost", false):
 		if _foil: _foil.queue_free()
-		_foil = Foil.of(next.name, size, Rect2(0.032, 0.032, 0.936, 0.84))
+		_foil = Ghost.around(size) if next.get("ghost") else Foil.of(next.name, size, Rect2(0.032, 0.032, 0.936, 0.84))
+		material = Ghost.skin(size.x) if next.get("ghost") else null
+		if material: material.set_shader_parameter("signed_", Cards.CARD[next.name].get("element", "Neutral") != "Neutral")
 		if _foil: add_child(_foil)
 	data = next
 	if _foil: _foil.under(faded(), 0.68 if next.get("wait") or next.get("rest") or next.get("recast") else 9.0)
+	if next.get("ghost"): material.set_shader_parameter("dim", 0.55 if faded() else 1.0)
 	var hot: bool = next.get("look") == "hot" or next.chips.any(func(c): return c.get("up") == "hot")
 	if hot and _flames == null:
 		_flames = Flames.new()
@@ -62,10 +67,13 @@ func faded() -> bool:
 	return data.get("poor", false) or data.get("rest", 0.0) > 0.0
 
 
-## How far the card has burnt away, from 0 (whole) to 1 (gone).
+## How far the card has burnt away, from 0 (whole) to 1 (gone). One that Fades goes up in mist instead.
 func burn(part: float) -> void:
 	if _foil: _foil.visible = part <= 0.0
 	if _flames: _flames.modulate.a = 1.0 if part <= 0.0 else 0.0
+	if data.get("ghost"):
+		material.set_shader_parameter("gone", part)
+		return
 	if part <= 0.0:
 		material = null
 		return
@@ -105,7 +113,10 @@ func _draw() -> void:
 	if look == "hot": _center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), Raised.COST, int(14 * u))
 	_center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), cost_color(look))
 	if data.get("rank"): ranks(self, Vector2(46, 196) * u, u, data.rank, shade)
-	if data.get("wait"):
+	if data.get("ghost") and data.get("wait"):  # no plate: it would be the one firm thing on the picture
+		_center(Look.bold, data.wait, Vector2(190, 194) * u, int(28 * u), Look.INK, int(12 * u))
+		_center(Look.bold, data.wait, Vector2(190, 194) * u, int(28 * u), Look.PAPER * shade)
+	elif data.get("wait"):
 		draw_style_box(Look.flat(Color(0.04, 0.08, 0.12, 0.82), Color.TRANSPARENT, 0, int(10 * u)), Rect2(Vector2(12, 134) * u, Vector2(226, 40) * u))
 		_center(Look.text, data.wait, Vector2(125, 154) * u, int(26 * u), Look.PAPER)
 	elif rest > 0.0:  # at the left edge, which stays in sight when other cards lie on this one
@@ -203,14 +214,19 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	var root := Control.new()
 	root.custom_minimum_size = WHOLE * u
 	root.mouse_filter = MOUSE_FILTER_IGNORE
-	var deep := Depth.has(Art.art_name(name))
+	var ghost: bool = own.get("fade", false) or Gifts.is_gift(name)
+	var deep := Depth.has(Art.art_name(name)) and not ghost
 	if deep: root.add_child(Depth.back(Art.art_name(name), u))
 	else:
 		var pic := Look.picture(Art.card(name), Vector2(752, 676) * u, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 		pic.position = Vector2(110, 110) * u
+		if ghost: pic.material = Ghost.skin(width, true, pic.position)
 		root.add_child(pic)
-	root.add_child(Look.picture(Art.frame(Cards.look(name)), WHOLE * u, TextureRect.STRETCH_SCALE))
-	var foil := Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
+	var frame := Look.picture(Art.frame(Cards.look(name)), WHOLE * u, TextureRect.STRETCH_SCALE)
+	if ghost: frame.material = Ghost.skin(width, true)
+	root.add_child(frame)
+	var foil := Ghost.around(WHOLE * u, true) if ghost \
+		else Foil.of(name, WHOLE * u, Rect2(110.0 / WHOLE.x, 110.0 / WHOLE.x, 752.0 / WHOLE.x, 676.0 / WHOLE.x), true)
 	if foil: root.add_child(foil)
 	if deep: root.add_child(Depth.front(Art.art_name(name), u))
 	var put := func(l: Label, r: Rect2) -> void:

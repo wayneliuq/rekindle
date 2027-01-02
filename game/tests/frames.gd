@@ -19,7 +19,7 @@ func changes(pictures: int) -> int:
 func go() -> void:
 	ok("the iPhone Pro's screen stays at 60 pictures a second", ProjectSettings.get_setting("display/window/ios/allow_high_refresh_rate") == false)
 	for f in DirAccess.get_files_at("res://play"):
-		if f.get_extension() == "gdshader" and f.get_basename() not in BY_THEMSELVES:
+		if f.get_extension().begins_with("gdshader") and f.get_basename() not in BY_THEMSELVES:
 			ok("%s moves only when told to" % f, not RegEx.create_from_string("\\bTIME\\b").search(FileAccess.get_file_as_string("res://play/" + f)))
 	await start()
 	play.skip_lessons()

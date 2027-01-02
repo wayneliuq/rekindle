@@ -53,6 +53,7 @@ func go() -> void:
 	await wait(2)
 	ok("slipping off the pad in the last blink still builds there", s.slots[pad] != null)
 	ok("the new building falls onto its pad", play.field.pads.fresh.has(pad))
+	ghosts()
 	await wait(16)
 	ok("and comes to rest while the battle holds", play.field.pads.fresh.is_empty())
 
@@ -358,3 +359,21 @@ func close_calls() -> void:
 	ok("later an ordinary one does again", its.slows())
 	s.enemies.clear()
 	play.paused = true
+
+
+## A card that Fades looks as if it were only half here, and no other card does, also when a face shows one card after the other.
+func ghosts() -> void:
+	var s: Dictionary = play.s
+	var plain := Hand.shown(Fx.inst(s, "Monsoon"), s)
+	var copy := Hand.shown(Fx.inst(s, "Monsoon").merged({ "fade": true }), s)
+	var f := CardFace.new()
+	var pale := func() -> bool: return f.material != null and f.material.shader.resource_path.ends_with("/ghost.gdshader") and f._foil is Ghost
+	for it in [[plain, false], [copy, true], [plain, false]]:
+		f.show_card(it[0])
+		ok("Monsoon%s looks it" % (", which Fades," if it[1] else ""), it[0].ghost == it[1] and pale.call() == it[1])
+	for n in Gifts.names():
+		f.show_card(Hand.shown(Fx.inst(s, n), s))
+		ok("%s Fades and looks it" % n, pale.call())
+	f.burn(0.5)
+	ok("it goes in mist, not in fire", pale.call())
+	f.free()
