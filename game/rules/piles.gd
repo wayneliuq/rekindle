@@ -4,16 +4,17 @@ class_name Piles
 
 static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var printed = printed_cost(s, c)
-	if printed is String or c.get("fade") or _free(s, Fx.of(s, c.name)): return 0.0
+	if printed is String or c.get("fade") or _free(s, c, Fx.of(s, c.name)): return 0.0
 	# Blaze: the next card costs 1 more. Stoke: double
 	var cost := _price(s, c, J.nn(printed, 0.0), 1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
 	return cost * stoke_tax(s) if s.stoke > 0.0 else cost
 
 
-## Does the next card cost nothing?
-static func _free(s: Dictionary, fx: Dictionary) -> bool:
+## Does this card cost nothing if it is the next one? An epic equip that came back costs its mana also under the Clumsy Smith, or one
+## card could be played without end.
+static func _free(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0: return true  # First Words (deed perk)
-	if Omens.on(s, "smith") and fx.get("k") == "equip": return true
+	if Omens.on(s, "smith") and fx.get("k") == "equip" and not c.get("home"): return true
 	if s.sp.freeNext or s.free > 0.0: return true  # Still Water, The Deep Spring
 	return false
 
@@ -152,7 +153,7 @@ static func as_seed(c: Dictionary) -> Dictionary:
 
 
 ## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
-const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo"]
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo", "home"]
 
 
 ## A card as it leaves the hand or the map.
@@ -171,6 +172,7 @@ static func stand_in(s: Dictionary, c: Dictionary) -> Dictionary:
 	var on := J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "of": c.uid }])
 	for k in ["lv0", "grow0", "grows0", "lost", "bite"]: c.erase(k)
 	to_pile([c], s.hand if again else s.discard)
+	if again: s.hand[-1].home = true
 	return on
 
 

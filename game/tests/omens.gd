@@ -558,6 +558,13 @@ func smith() -> void:
 	cast(s, "Tide Lens", 0.0, 0.0)
 	ok("Clumsy Smith: then it is the Trap", J.arr(s.back[trap].get("gear")).size() == 1)
 	ok("Clumsy Smith: the screen hears where it landed", s.fx.filter(func(f): return f.e == "smith")[-1].pad == trap)
+	s.hand = []
+	cast(s, "Archer Loft", 0.0)
+	ok("Clumsy Smith: an epic Equip costs 0", cast(s, "Crown Gear", 0.0, 0.0))
+	var back := J.find_ixi(s.hand, func(c, _i): return c.name == "Crown Gear")
+	ok("Clumsy Smith: back in the hand it costs its mana, so it can't be played without end",
+		Piles.cost_of(s, s.hand[back]) == Cards.CARD["Crown Gear"].cost and not CardPlay.play(s, back, 0.0))
+	ok("Clumsy Smith: drawn from the deck again it costs 0", Piles.cost_of(s, Piles.clean(s.hand[back])) == 0.0)
 
 
 func star() -> void:

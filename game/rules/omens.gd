@@ -19,7 +19,7 @@ const SAY := {
 	"feet": "All enemies walk 30% faster, but walk backwards for 3s every 20s.",
 	"variety": "A card costs 1 less if the last card you played has another type, and 3 more if the last card has the same type. Each group of enemies also has Swift, Armoured or Ranged enemies, or comes in a swarm.",
 	"twins": "Every turret you build is copied for free onto the closest empty pad. All your turrets have 50% less health and deal 30% less damage.",
-	"smith": "Equips cost 0, but go on random turrets. Turrets without an equip deal 40% less damage.",
+	"smith": "Equips cost 0, but go on random turrets. An epic Equip back in your hand has its full cost. Turrets without an equip deal 40% less damage.",
 	"star": "Your hero has twice the health and damage, and enemies attack your hero first. Your turrets deal 40% less damage.",
 }
 const ALWAYS := "Enemies have 60% more health, deal 60% more damage and give 40% more XP."  ## what all Omens have in common
