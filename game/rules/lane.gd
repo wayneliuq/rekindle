@@ -44,6 +44,7 @@ static func boss_at(realm: float, w: float) -> Dictionary:
 
 
 static var _turns := {}  ## by the boss's name
+static var _eps := {}  ## where each enemy was when last asked (ep)
 
 ## The turns a boss takes for the whole road.
 static func turns(name: String) -> float:
@@ -199,10 +200,17 @@ static func ahead(e: Dictionary, dt: float) -> Dictionary:
 	return J.mix([e, { "y": maxf(0.0, e.y - e.get("v", 0.0) * dt) }])
 
 
-## Where an enemy is on the map (its path, how far it still has to walk, a small sideways offset).
+## Where an enemy is on the map (its path, how far it still has to walk, a small sideways offset). Asked many times a step, so it is
+## remembered. Everyone gets a new one, because some are kept and changed.
 static func ep(s: Dictionary, e: Dictionary) -> Dictionary:
+	var path: float = J.nn(e.get("path"), 0.0)
+	var known = _eps.get(e.get("id"))
+	if known and known[0] == e.y and known[1] == e.x and known[2] == path and known[3] == s.realm: return { "x": known[4], "y": known[5] }
 	var paths: Array = RealmMap.map_of(s.realm).paths
-	return RealmMap.point_at(J.nn(J.at(paths, e.get("path", 0.0)), paths[0]), e.y, (e.x - 0.5) * (RealmMap.PATH_WIDTH - 2.0), Num.N.laneWidth)
+	var at := RealmMap.point_at(J.nn(J.at(paths, path), paths[0]), e.y, (e.x - 0.5) * (RealmMap.PATH_WIDTH - 2.0), Num.N.laneWidth)
+	if _eps.size() > 500: _eps.clear()
+	_eps[e.get("id")] = [e.y, e.x, path, s.realm, at.x, at.y]
+	return at
 
 
 ## Enemies on the field that can be seen, hit and targeted (a Burrowing enemy under the road is not one).
