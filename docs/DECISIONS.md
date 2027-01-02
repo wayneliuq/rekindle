@@ -65,6 +65,8 @@ What was decided, why, what was turned down and what was measured, newest rule o
 
 ## Epic cards
 
+- **Shuffling the discard pile is no epic** (2027-01-02; lightning, epic spell, copy, discard pile): The first cast would take all the damage and the free copy would do nothing. It is an ordinary card. The epic Lightning spell grows for the siege with each other card discarded while it is in the hand, in damage and a little in time.
+- **Small steps, no limit** (2027-01-02; growth, duration, cap): Of the two ways to keep growth in check, a smaller step is the better one.
 - **Playable at any time** (2026-12-28; epic, promise): Fun even when it isn't the best move, and still useful.
 - **A band, not the whole screen** (2026-12-29; summon, landing, animation): The full screen hid the battle. The card's own art zoomed up looked cheap, "just a 3D render". So: a moving sky, a black shape, a few words.
 - **Every play of an epic card gives something** (2027-01-02; epic Trap, epic Monument, level, draw): "Active immediately" was no reason to play one again. A Trap gives all your Traps a level, a Monument draws a card. Reversible: that the new Trap counts itself, and that only the building you played asks for its evolution at once (the others wait under their gold arrow, or one card could open five pages).

@@ -38,6 +38,7 @@ What that review settled for every card:
 
 - **Traps work the moment they are built**, and they and Monuments stay for the whole siege.
 - **A bonus that builds up has no limit** where no endless loop comes of it, and the text says "with no limit".
+- **Small steps before a limit.** What would grow too strong gets a smaller step, like +0.2s instead of +1s, and keeps growing.
 - **It works in more than one deck.** Decks of only turrets, only Traps or only spells have to work, and so does a mix of cheap and dear cards. A neutral card leaves Affinity alone.
 - **Once every 20 seconds, not once per siege**, for what would loop. "One use per siege" is for effects that last until its end.
 - **A turret has a trick of its own**, not only its damage: a big shot now and then, a bonus from what stands or happens around it, a discount.
@@ -61,6 +62,7 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **Each time it is played, for each type**: a Trap gives all your Traps a level, itself too. A Monument draws a card. An equip comes back to your hand at once and at its full cost, so that only mana limits it; its effect stays on the map until what wears it is gone. A spell adds a copy to your hand that costs 0, has Fade and makes no copy of its own. The copy of a spell that spends all mana counts what the first one spent. A turret has its own "When played". The numbers on the card and the map count what a play gives, so a new epic Trap shows those of level 2. ✔ `epics.gd: always` `home` `copies`
 - **Standing firm**: a turret can't be destroyed for 100 seconds, each play starts them again. A Trap or Monument works at once. ✔ `epics.gd: firm` `forever`
 - **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
+- **The free copy of an epic spell does as much as the first cast.** No epic spell uses up what its copy would need: one that empties the discard pile leaves nothing for the second. Such an effect belongs on an ordinary card.
 - **Of use in any deck**: whoever draws the card can do something great with it, and a deck built around it can do more.
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
 - **Never boring**: in full the first time in a siege, quick after that, nothing when a building only gains a level. A tap ends it. ✔ `feel.gd: _again`
