@@ -48,7 +48,7 @@ static func _shelf(c: Castle, box: VBoxContainer, id: String, words: String, car
 
 static func _price(c: Castle, id: String, name: String) -> Button:
 	var price := Meta.shard_price(name)
-	var done := Meta.owned(c.d.meta, name) >= Num.N.maxCopies
+	var done: bool = Meta.owned(c.d.meta, name) >= Num.N.maxCopies
 	var buy := Look.deal(["Complete"] if done else [J.s(price), "@shards"], func():
 		if not Meta.buy_from(c.d, id, name): return
 		Prefs.buzz(20)

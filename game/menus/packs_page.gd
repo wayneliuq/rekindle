@@ -147,6 +147,7 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 	var names := list.map(func(x): return x.name)
 	var grid := Parts.grid()
 	for x in list: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, names), Parts.dots(_have(c, x.name))))
+	box.add_child(Parts.title("%s brings 1 of each" % h.name))
 	box.add_child(grid)
 	var also := Meta.stock(c.d.meta, id).slice(list.size()).map(func(x): return x.name)
 	if also:
@@ -155,7 +156,7 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 		for n in also: more.add_child(Parts.tile(_face(c, n), c.show_card.bind(n, also), Parts.dots(_have(c, n))))
 		box.add_child(more)
 	var foot := Parts.column(14)
-	var joins := "%s joins you, with 1 of each card, and opens a shop that sells cards for Shards." % h.name
+	var joins := "%s joins you and opens a shop that sells cards for Shards." % h.name
 	if _chooses(c): joins += " " + ONE
 	foot.add_child(Parts.note("[center]%s[/center]" % joins))
 	foot.add_child(_hire(c, id, 44))
