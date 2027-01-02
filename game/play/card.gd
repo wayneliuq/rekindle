@@ -243,13 +243,7 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		root.add_child(l)
 	if Words.stones(s, name): root.add_child(_rank_marks(Words.stones(s, name), u))
 	var price := Look.label(cost, int(118 * u), cost_color(own.get("look", "")), Look.bold)
-	if own.get("look") == "hot":
-		price.add_theme_constant_override("outline_size", int(30 * u))
-		price.add_theme_color_override("font_outline_color", Raised.COST)
-		var flames := Flames.new()
-		root.add_child(flames)
-		flames.clear()
-		flames.gem(Vector2(130, 138) * u, 292 * u, true)
+	if own.get("look") == "hot": _hot(root, price, u)
 	put.call(price, Rect2(30, 60, 200, 140))
 	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
 	var line := Words.type_line(s, name, own)
@@ -275,6 +269,16 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	root.add_child(rules)
 	if rune: root.add_child(_stone(rune, u))
 	return root
+
+
+## Flames around a price that was raised.
+static func _hot(root: Control, price: Label, u: float) -> void:
+	price.add_theme_constant_override("outline_size", int(30 * u))
+	price.add_theme_color_override("font_outline_color", Raised.COST)
+	var flames := Flames.new()
+	root.add_child(flames)
+	flames.clear()
+	flames.gem(Vector2(130, 138) * u, 292 * u, true)
 
 
 ## The stone of a rune in the corner of a whole card, with the sign of the element it gives the card.
