@@ -162,7 +162,7 @@ func skip() -> void:
 	await wait()
 	ok("its page names its powers",
 		play.sheet._box.find_children("*", "RichTextLabel", true,
-			false).any(func(r): return want.any(func(p): return r.get_parsed_text() == Imbue.POWER[p][2])))
+			false).any(func(r): return want.any(func(p): return r.get_parsed_text().replace("\u00a0", " ") == Imbue.POWER[p][2])))
 	play.sheet.close()
 	d.level = before[0]; d.realmBest = before[1]; d.sieges = before[3]
 	if before[2] == null: d.erase("lastFall")
