@@ -4,7 +4,7 @@
  {"name": "Terra", "level": 1, "gives": "Costs 1 less, never below 1.", "pays": "When played: gone until your next siege.", "on": "spare"},
  {"name": "Fulgur", "level": 1, "gives": "Costs 1 less, never below 1.", "pays": "30% weaker.", "on": "cheap"},
  {"name": "Unda", "level": 2, "of": ["Aqua", "Aqua", "Aqua"], "gives": "When discarded: +2 ◆ more, once every 10s.", "pays": "", "on": "any"},
- {"name": "Rogus", "level": 2, "of": ["Ignis", "Ignis", "Ignis"], "gives": "Always has Stoke 3×.", "pays": "Costs double, at least 2 more.", "on": "lifts"},
+ {"name": "Rogus", "level": 2, "of": ["Ignis", "Ignis", "Ignis"], "gives": "Always has Stoke 3×.", "pays": "Costs double, minimum 2 more.", "on": "lifts"},
  {"name": "Radix", "level": 2, "of": ["Terra", "Terra", "Terra"], "gives": "Costs 1 less, never below 1. When played: Draw 1.", "pays": "When played: gone until your next siege.", "on": "spare"},
  {"name": "Celer", "level": 2, "of": ["Fulgur", "Fulgur", "Fulgur"], "gives": "Attacks twice as fast.", "pays": "40% less damage.", "on": "guns"},
  {"name": "Vapor", "level": 2, "of": ["Aqua", "Aqua", "Ignis"], "gives": "When discarded: Stoke 3× your next card, once every 20s.", "pays": "", "on": "any"},
