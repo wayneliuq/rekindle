@@ -310,7 +310,6 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 	shot.watch = watch_x(s, i)
 	shot.x = (1.0 + c.banner) * (1.0 + shot.watch)
 	shot.hits = 0.0
-	shot.bit = false
 	var more: float = fx.get("perEquip", 0.0) * tu.equips.size() + (floorf(tu.get("grow", 0.0) / fx.aimGrow) if fx.get("aimGrow") else 0.0)
 	shot.many = maxf(shot.pulse.get("multi", 0.0), fx.get("multi", 1.0) + more)
 	if shot.many < 2.0: shot.many = 0.0
@@ -354,7 +353,7 @@ static func _fire(s: Dictionary, shot: Dictionary, target: Dictionary, foes: Arr
 
 static func _hit(s: Dictionary, shot: Dictionary, e: Dictionary) -> void:
 	var tu: Dictionary = shot.tu
-	if not shot.bit: shot.bit = Board.bite(s, tu.equips, [e])
+	Board.bite(s, tu.equips, [e], tu.uid)
 	if e.dead or Deals.executes(s, shot.fx, e): return
 	var x: float = Hurt.vs_statuses(s, e, shot.x, shot) * (shot.critMult / 2.0 if shot.crit else 1.0) * Frost.vs(s, e, shot.fx)
 	x *= Deals.vs(shot.fx, e) * Hurt.luck(s, e, shot, tu.uid)
@@ -412,8 +411,8 @@ static func _land(s: Dictionary, l: Dictionary) -> void:
 	J.sort(hit, func(a, b): return a[1] - b[1])
 	var from = J.find(s.slots, func(t): return t != null and t.uid == l.uid)
 	if from != null:
-		Board.bite(s, from.equips, hit.map(func(h): return h[0]))
 		if Frost.lens(s, from.equips): Frost.through(s, hit.map(func(h): return h[0]), func(e): hit.append([e, l.r]))
+		Board.bite(s, from.equips, hit.map(func(h): return h[0]), l.uid)
 	var own := Fx.of(s, l.card)
 	var crowd: float = 1.0 + own.get("perHit", 0.0) * hit.size()  # Blast Crew
 	for k in hit.size():

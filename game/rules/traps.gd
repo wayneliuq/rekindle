@@ -192,11 +192,11 @@ static func burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit:
 	var sign_ = fx.get("sign")
 	var crowd_x: float = Num.N.trapBonus if sign_ == "crowd" and hit.size() >= Num.N.crowdAt else 1.0
 	crowd_x *= Deals.mob(fx, hit.size())
+	Board.bite(s, f.get("gear", []), hit, f.uid)
 	if fx.get("floodgate"):
 		for e in hit:
 			strikes.call(e, h.dmg * crowd_x)
 			Hurt.apply_on(s, e, h.on, f.uid)
-	Board.bite(s, f.get("gear", []), hit)
 	Deals.went_off(f, fx)
 	if fx.get("caldera"):
 		for e in hit:

@@ -122,7 +122,7 @@ static func boot() -> void:
 		"Counterweight": ["Drag 3 => Drag 4", "1 stack of => 2 stacks of"],
 		"Pressure Gauge": ["up to 3 ◆ => up to 4 ◆", ""],
 		"Clockwork Relay": ["half strength => 75% strength", ""],
-		"Abyssal Harpoon": ["+1% => +1.5%", "+1.5% => +2%"],
+		"Abyssal Harpoon": ["+1.5% => +2%", "+2% => +2.5%"],
 		"Moonwheel": ["", "10% => 15%"],
 		"Grand Muster": ["", "Stun 2s => Stun 3s"],
 		"Caldera": ["", "+ Bursts also: Burn 4."],

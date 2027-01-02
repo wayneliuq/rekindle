@@ -137,7 +137,7 @@ static var FX := {
 	"Tithe Barn": { "k": "fort", "monument": true, "tithe": 1.0, "titheS": 30.0 },
 	"Seed Vault": { "k": "fort", "monument": true, "seedVault": 2.0 },
 	# ---------------- powerhouses: a deck is built around each ----------------
-	"Abyssal Harpoon": { "k": "equip", "bite": 0.01, "on": { "drag": 1.0 }, "blow": { "haul": { "undertow": 2.0 } } },
+	"Abyssal Harpoon": { "k": "equip", "bite": 0.015, "on": { "drag": 1.0 }, "blow": { "haul": { "undertow": 2.0 } } },
 	"Moonwheel": { "k": "fort", "monument": true, "moonEvery": 12.0, "swellOn": { "undertow": 10.0 / 15.0 }, "blow": { "surge": true } },
 	"Grand Muster": { "k": "spell", "all": true, "muster": 100.0, "on": { "stun": 4.0 }, "theme": { "by": "cards", "each": 5.0, "least": 3.0 } },
 	"Caldera": { "k": "fort", "caldera": 200.0, "burstEvery": 6.0, "on": { "burn": 1.0 }, "blow": { "gather": 2.0 } },
@@ -360,7 +360,7 @@ static var RANK_FX := {
 	"Pressure Gauge": [{ "gauge": 4.0 }, {}],
 	"Clockwork Relay": [{ "field": { "relay": 0.75 } }, {}],
 	# powerhouses
-	"Abyssal Harpoon": [{ "bite": 0.015 }, { "bite": 0.02 }],
+	"Abyssal Harpoon": [{ "bite": 0.02 }, { "bite": 0.025 }],
 	"Moonwheel": [{}, { "swellOn": { "undertow": 1.0 } }],
 	"Grand Muster": [{ "muster": 135.0 }, { "on": { "stun": 6.0 } }],
 	"Caldera": [{ "caldera": 300.0 }, { "burstOn": { "burn": 4.0 } }],

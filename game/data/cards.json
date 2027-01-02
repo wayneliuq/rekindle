@@ -1568,11 +1568,11 @@
   "rarity": "Rare",
   "epic": true,
   "since": "Rekindle",
-  "text": "Each attack on a Dragged enemy: +1% damage. Fits turrets and Burst Traps.\nEnemies: Drag 1. When played: the one with the most health is pulled back 30% of the path.",
+  "text": "Each enemy hit without Drag from this card: +1.5% damage. Fits turrets and Burst Traps.\nEnemies: Drag 1. When played: the one with the most health is pulled back 30% of the path.",
   "lore": "The line has never gone slack. Whatever took the first one is still pulling.",
   "ranks": [
-   "+1.5% damage for each attack instead of +1%.",
-   "+2% damage for each attack instead of +1.5%."
+   "+2% damage for each enemy instead of +1.5%.",
+   "+2.5% damage for each enemy instead of +2%."
   ]
  },
  {

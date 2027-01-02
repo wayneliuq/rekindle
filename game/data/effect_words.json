@@ -102,7 +102,7 @@
   "growNow": "Growth at once",
   "graft": "moves on with its growth when the turret falls",
   "ring": "attacks at once when you cast a spell",
-  "bite": "damage share for each attack on a Dragged enemy, for good",
+  "bite": "damage share for each enemy hit without the Drag of the turret that wears it, for good",
   "crown": "the share it has of every other turret's equips",
   "crownTraps": "and of those on Traps",
   "reach": "more range",
