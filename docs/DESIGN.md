@@ -168,6 +168,7 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
   - It has to save a bad moment or make a good one: about twice what a card of the deck does, and never a small bonus.
   - It is a card like any other, without a bar, a button or a limit of its own. It takes a place in the hand, so waiting for the right moment costs something.
   - It can't be played where it would do nothing, and nothing copies it, fuses it or brings it back.
+- **Every hero who is with you sells cards for Shards**: their own 4 as one set, and one by one the cards of their realm in its element and the neutral ones that suit them. All of it is always in stock with its price, nothing is random and nothing runs out. A new pack card belongs to exactly one hero; a neutral one goes into `sells` in `game/data/heroes.json`. ✔ `design.gd: shops` ✔ `career.gd: shops` ✔ `taps.gd: shop`
 - Nothing is missed by staying away: no streaks and no rewards that run out in a day.
 - **All there is to do before a siege is on the castle page or one tap from it**: what can be collected, the realm, the deck, the hero, the Omen and its relics, where the siege starts, and a first spoil. Each can be chosen again until the siege is called, and never brings other cards or offers. What was left open is asked on the map, as ever. ✔ `taps.gd: chooses`
 - **At the highest level Reincarnate stands in the middle of the castle page**, and another castle is asked about first, because it brings no more levels. ✔ `taps.gd: at_the_cap`

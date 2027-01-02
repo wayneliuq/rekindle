@@ -26,7 +26,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 ## Castle and progress
 
 - **Fortress powers** (outlined; castle, active, bell, oil): Abilities the player sets off: a bell that stuns, boiling oil before the gate, a rally for the turrets, a flare that soaks. One slot first, later three.
-- **The Armoury** (outlined; sigil, veteran, craft, rank): One screen for lasting changes to a card: a slot after rank 3, stars for being used, Shards made into a card of one's choice.
+- **The Armoury** (outlined; sigil, veteran, rank): One screen for lasting changes to a card: a slot after rank 3, stars for being used.
 - **Ancestors** (outlined; reincarnate, mutation, slot): Past lives go into slots to choose between, in place of mutations that all add up. Needs a new story, since the player is one person.
 - **Auto play that learns** (idea; auto play, combo, bot): It finds out which cards go together.
 - **Stewards** (outlined; auto play, chores, idle): Orders for Auto play, chores such as research and packs, a marshal who fights on while the player is away.
@@ -37,6 +37,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 ## Heroes
 
 - **Expeditions** (outlined; hero, rest, trip): Heroes who aren't fighting go on trips of 1 to 12 hours and bring back Shards or a card.
+- **A card only one hero sells** (idea; shop, shards, trust): Each hero's shop gets one card nobody else has, once enough sieges were won with that hero.
 - **A second hero in the siege** (outlined; hero): Weaker than the first, or only a lasting bonus.
 - **Hero spells in their own slots** (idea; hero, spell, slot, equip): Heroes wear no equips. Their spells sit in slots outside the deck, can be swapped during the siege, and the hero casts them at full strength, perhaps for ◆. It gives the hero something to do late in a siege.
 - **Heroes with their own mana** (idea; hero, regen, cast): Each regains it at an own speed and casts the hero's spells with it. The corner of the hero card is kept free for that number.

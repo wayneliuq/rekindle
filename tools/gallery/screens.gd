@@ -127,6 +127,13 @@ func go() -> void:
 	d.meta.freePack = true
 	await page("deck-hero", "deck:hero")
 	await page("hero-pack", "packs:pell")
+	d.meta.joined.append("wren")
+	d.meta.shards = 1250.0
+	await page("hero-shop", "packs:tallow")
+	await page("hero-shop-own", "packs:wren")
+	HeroPage.open(c, "wren")
+	await shot("hero-page-shop")
+	HeroPage.shut(c)
 	await page("packs", "packs:")
 	await page("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1, "rising-tide")
