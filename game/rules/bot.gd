@@ -103,7 +103,7 @@ static func _bot_target(s: Dictionary, c: Dictionary, kind: String) -> float:
 	var row: Array = s.slots if kind == "slot" else s.back
 	var same: float = J.find_ixi(row, func(_x, j): return CardPlay.levels_up(s, c.name, j))
 	if same >= 0.0 and (target < 0.0 or row[same].lvl < Num.N.mergeMaxLvl):  # past this level it fills the empty pads first
-		target = same
+		if target < 0.0 or not c.get("fade") or s.slots.filter(func(t): return t != null).size() >= 3: target = same  # early on a free copy is another turret
 	return target if target >= 0.0 else over_pad(s, c)
 
 
