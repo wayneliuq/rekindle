@@ -5,6 +5,7 @@ extends Control
 
 const FLY := 0.6  ## seconds from the finger to the purse
 const NEXT := 0.05  ## seconds between two that leave together
+const OPENS := 0.4  ## seconds the castle has to open before what a siege brought leaves
 const STAY := 1.4  ## seconds for which the purse says how much came
 const EACH := { "embers": 50.0, "shards": 2.0 }  ## one picture flies for so many
 
@@ -21,8 +22,10 @@ func _ready() -> void:
 
 
 ## Sends off what was just paid out: "embers", "shards", and "more", a list of [words, a function that finds the piece of the screen where
-## they are kept].
+## they are kept]. They start at the finger, or where "from" says once the page is there.
 func send(got: Dictionary) -> void:
+	var from: Callable = got.get("from", _finger)
+	var wait := OPENS if got.has("from") else 0.0
 	for what in EACH:
 		var n: float = got.get(what, 0.0)
 		if not n: continue
@@ -31,10 +34,10 @@ func send(got: Dictionary) -> void:
 			_land(what, n)
 			continue
 		var many := clampi(ceili(n / EACH[what]), 3, 8)
-		for i in many: _air.append({ "t": -NEXT * i, "what": what, "n": n if i == many - 1 else 0.0, "from": _finger() + Drops.about(60, 40) })
+		for i in many: _air.append({ "t": -NEXT * i - wait, "what": what, "n": n if i == many - 1 else 0.0, "from": from, "off": Drops.about(60, 40) })
 	var more: Array = got.get("more", [])
 	if Prefs.v.calm: return
-	for i in more.size(): _air.append({ "t": -0.25 * i, "words": more[i][0], "to": more[i][1], "from": _finger() })
+	for i in more.size(): _air.append({ "t": -0.25 * i - wait, "words": more[i][0], "to": more[i][1], "from": from })
 
 
 func busy() -> bool:
@@ -55,7 +58,11 @@ func done() -> void:
 
 
 func _finger() -> Vector2:
-	return Sheet.touched if Sheet.touched != Vector2.INF else size * 0.5
+	return Sheet.touched
+
+
+func _place(at: Vector2) -> Vector2:
+	return at if at != Vector2.INF else size * 0.5
 
 
 func _land(what: String, n: float) -> void:
@@ -69,6 +76,7 @@ func _process(dt: float) -> void:
 	Frames.wake()
 	for x in _air:
 		x.t += dt
+		if x.from is Callable and x.t >= 0.0: x.from = _place(x.from.call()) + x.get("off", Vector2.ZERO)
 		if x.t < FLY: continue
 		if x.get("n"): _land(x.what, x.n)
 		_answer(_goal(x))
@@ -94,7 +102,7 @@ func _answer(to: Control) -> void:
 
 func _draw() -> void:
 	for x in _air:
-		if x.t < 0.0: continue
+		if x.from is Callable: continue
 		var part: float = x.t / FLY
 		var e := pow(part, 1.8)
 		var goal := _goal(x)
