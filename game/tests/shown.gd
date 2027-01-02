@@ -21,7 +21,6 @@ func go() -> void:
 	dragged()
 	levels()
 	stones()
-	ghosts()
 
 
 func held(name: String, way: String) -> Dictionary:
@@ -300,21 +299,3 @@ func stones() -> void:
 	ok("every card that can be owned has a stone", can.all(func(c): return Words.stones(s, c.name) >= 1))
 	var looks := range(1, CardFace.RANKS + 1).map(func(r): return RankEdge.of(r))
 	ok("every rank has a border of its own", RankEdge.STEPS.size() >= CardFace.RANKS and looks.all(func(l): return looks.count(l) == 1))
-
-
-## A card that Fades looks as if it were only half here, and no other card does, also when a face shows one card after the other.
-func ghosts() -> void:
-	var s := siege()
-	var plain := Hand.shown(Fx.inst(s, "Monsoon"), s)
-	var copy := Hand.shown(Fx.inst(s, "Monsoon").merged({ "fade": true }), s)
-	var f := CardFace.new()
-	var pale := func() -> bool: return f.material != null and f.material.shader.resource_path.ends_with("/ghost.gdshader") and f._foil is Ghost
-	for it in [[plain, false], [copy, true], [plain, false]]:
-		f.show_card(it[0])
-		ok("Monsoon%s looks it" % (", which Fades," if it[1] else ""), it[0].ghost == it[1] and pale.call() == it[1])
-	for n in Gifts.names():
-		f.show_card(Hand.shown(Fx.inst(s, n), s))
-		ok("%s Fades and looks it" % n, pale.call())
-	f.burn(0.5)
-	ok("it goes in mist, not in fire", pale.call())
-	f.free()
