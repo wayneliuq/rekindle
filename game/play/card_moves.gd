@@ -151,7 +151,7 @@ func _send(s: Dictionary, uid: float, name: String, from: String, to: String, wa
 	var c := CardFace.new()
 	c.set_width(250.0)
 	c.pivot_offset = c.size * 0.5
-	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": J.s(Cards.CARD[name].cost), "chips": [] })
+	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": J.s(Cards.CARD[name].cost), "chips": [], "ghost": Gifts.is_gift(name) })
 	var at := _spot(uid, from)
 	var big := 0.6
 	var turn := 0.0
