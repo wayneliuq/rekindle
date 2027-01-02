@@ -25,7 +25,7 @@ const POWER := {
 	"far": ["turret", "range", "+3 range."],
 	"rally": ["turret", "call-wave", "Turrets in range attack 20% faster."],
 	"back": ["turret", "rewind", "When destroyed, returns to your hand within 20s at the same level."],
-	"echo": ["spell", "spell", "Is cast again at half strength."],
+	"echo": ["spell", "spell", "Echo at half strength."],
 	"cheap": ["spell", "mana", "This spell costs 2 less."],
 	"wide": ["spell", "range", "+50% range."],
 	"draw": ["spell", "cards", "Draw 1."],
@@ -183,11 +183,12 @@ static func imbue(s: Dictionary, at: int, powers: Array) -> bool:
 	for pile in [s.hand, s.deck, s.discard]:
 		if c != null: break
 		for x in pile:
-			if x.name == o.name:
+			if x.name == o.name and (not x.get("rune") or not _plain(s, x.name)):
 				c = x
 				pile.erase(x)
 				break
 	if c == null: c = Fx.inst(s, o.name)
+	c.erase("rune")  # its powers take the place of a rune
 	c = J.mix([c, made(s, o.name, powers), { "uid": c.uid }])
 	s.sp.imbued = true
 	Piles.to_hand(s, c)
@@ -196,6 +197,11 @@ static func imbue(s: Dictionary, at: int, powers: Array) -> bool:
 	Ledger.note(s.led, "sp")
 	s.sp.skip = {}
 	return true
+
+
+## Is there a copy of this card without a rune?
+static func _plain(s: Dictionary, name: String) -> bool:
+	return [s.hand, s.deck, s.discard].any(func(pile): return pile.any(func(x): return x.name == name and not x.get("rune")))
 
 
 ## Chooses for the player: autoplay after a while, bots, and a wave that is called without choosing.
@@ -276,7 +282,7 @@ static func sooner(s: Dictionary) -> float:
 ## Reads numbers as this very card has them: its strength, levels and range, and what playing it now would add (Show.ready).
 static func read(c: Dictionary, what: Callable) -> Variant:
 	var was := shown
-	shown = c if c.get("imb") or c.get("start") or c.get("ready") or c.has("counts") else {}
+	shown = c if c.get("imb") or c.get("start") or c.get("ready") or c.has("counts") or c.has("fpow") or c.get("rune") else {}
 	var out = what.call()
 	shown = was
 	return out

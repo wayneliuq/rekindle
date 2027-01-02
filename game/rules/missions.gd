@@ -86,7 +86,7 @@ static func fits(d: Dictionary, x: Dictionary) -> bool:
 		var copies := 0.0
 		for n in d.meta.owned: if Cards.CARD.has(n) and Cards.element_of(n) == need.owned: copies += d.meta.owned[n]
 		return copies >= need.n
-	var fit := func(n): return need.type.has(Cards.CARD[n].type) if need.has("type") else Cards.element_of(n) == need.element
+	var fit := func(n): return need.type.has(Cards.CARD[Runes.card_of(n)].type) if need.has("type") else Runes.el_of(n) == need.element
 	return _deck(d).filter(fit).size() >= need.n
 
 

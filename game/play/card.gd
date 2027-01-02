@@ -9,7 +9,7 @@ const WHOLE := Vector2(972, 1332)  ## the frame picture's own size; everything o
 
 const RANKS := 3
 
-var data := {}  ## name, rank (stones), cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, ghost (it Fades), seconds to "rest" or to "recast"
+var data := {}  ## name, rune, rank (stones), cost, look (cheap, dear, hot or ""), chips, poor, wait, mark, ghost (it Fades), seconds to "rest" or to "recast"
 var _sig := ""
 var _foil: Foil
 var _flames: Flames
@@ -17,10 +17,13 @@ static var _picture := RegEx.create_from_string("\\[img[^\\]]*\\][^\\[]*\\[/img\
 static var _tag := RegEx.create_from_string("\\[[^\\]]*\\]")
 
 
-static func small(s: Dictionary, name: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
+## `key` is the card's name, with its rune if it has one (see runes.gd).
+static func small(s: Dictionary, key: String, cost: String, chips: Array, width := 250.0, imbued := false) -> CardFace:
+	var name := Runes.card_of(key)
 	var c := new()
 	c.set_width(width)
-	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": cost, "chips": chips, "imbued": imbued, "ghost": Gifts.is_gift(name) })
+	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": cost, "chips": chips, "imbued": imbued, "rune": Runes.rune_of(key),
+		"ghost": Gifts.is_gift(name) })
 	return c
 
 
@@ -109,7 +112,9 @@ func _draw() -> void:
 	var look: String = data.get("look", "")
 	Art.gem(self, Vector2(29, 30) * u, 100 * u, shade * (Raised.GEM if look == "hot" else Color.WHITE))
 	if look == "hot": _flames.gem(Vector2(29, 30) * u, 100 * u)
-	if card.get("element", "Neutral") != "Neutral": Art.element_sign(self, card.element, Vector2(29, 100) * u, 56 * u, shade)
+	var element: String = Runes.TURNS.get(data.get("rune", ""), card.get("element", "Neutral"))
+	if element != "Neutral": Art.element_sign(self, element, Vector2(29, 100) * u, 56 * u, shade)
+	if data.get("rune"): RuneStone.draw(self, data.rune, Vector2(32, 153) * u, 72 * u, shade)
 	if look == "hot": _center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), Raised.COST, int(14 * u))
 	_center(Look.bold, data.cost, Vector2(29, 28) * u, int(50 * u), cost_color(look))
 	if data.get("rank"): ranks(self, Vector2(46, 196) * u, u, data.rank, shade)
@@ -184,7 +189,7 @@ func _center(font: Font, words: String, at: Vector2, fs: int, color: Color, rim 
 
 
 ## Copies of one card as a small pile: at most five edges, and how many there are when that is more than one.
-static func pile(s: Dictionary, name: String, cost: String, chips: Array, n: int, press: Callable, width := 176.0, imbued := false) -> Button:
+static func pile(s: Dictionary, key: String, cost: String, chips: Array, n: int, press: Callable, width := 176.0, imbued := false) -> Button:
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = FOCUS_NONE
@@ -192,7 +197,7 @@ static func pile(s: Dictionary, name: String, cost: String, chips: Array, n: int
 	b.pressed.connect(press)
 	var seen := mini(n, 5)
 	for k in seen:
-		var c := small(s, name, cost, chips, width, imbued)
+		var c := small(s, key, cost, chips, width, imbued)
 		c.position = Vector2(14.0 * k, 22.0 + 6.0 * (seen - 1 - k))
 		b.add_child(c)
 	var wide := width + 14.0 * (seen - 1)
@@ -247,7 +252,7 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		flames.gem(Vector2(130, 138) * u, 292 * u, true)
 	put.call(price, Rect2(30, 60, 200, 140))
 	put.call(Look.label(("Imbued " if own.get("imb") else "") + name, int(68 * u), Look.PAPER, Look.title), Rect2(125, 797, 722, 94))
-	var line := Words.type_line(s, name)
+	var line := Words.type_line(s, name, own)
 	var color: Color = Look.TYPE_COLOR.get(card.get("type"), Look.BRONZE)
 	if tapped.is_valid() and (Words.meaning(card.get("type", "")) or card.get("epic")):  # Epic, a Trap or a Monument explains itself
 		var words := line.trim_prefix("Epic ")
@@ -261,12 +266,25 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		root.add_child(kind)
 	else: put.call(Look.label(line, int(36 * u), color, Look.bold), Rect2(140, 928, 692, 48))
 	var text := Words.now_text(s, name, -1.0, own)
+	var rune: String = own.get("rune", "")
+	if rune: text += "\n" + RuneStone.line(rune)
 	var fit := words_fit(text, u)
 	var rules := Look.rich(("%s" if two_blocks(text) else "[center]%s[/center]") % Words.rules(text, fit.size), fit.size, Look.PAPER, tapped)
 	rules.position = fit.box.position * u
 	rules.size = fit.box.size * u
 	root.add_child(rules)
+	if rune: root.add_child(_stone(rune, u))
 	return root
+
+
+## The stone of a rune in the corner of a whole card, with the sign of the element it gives the card.
+static func _stone(rune: String, u: float) -> Control:
+	var c := Control.new()
+	c.mouse_filter = MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		if Runes.TURNS.has(rune): Art.element_sign(c, Runes.TURNS[rune], Vector2(842, 129) * u, 190 * u)
+		RuneStone.draw(c, rune, Vector2(828, 300 if Runes.TURNS.has(rune) else 282) * u, 200 * u))
+	return c
 
 
 ## The border and the stones of its rank, `n` of them, over a whole card.

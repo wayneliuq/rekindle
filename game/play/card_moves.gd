@@ -112,7 +112,7 @@ func look(s: Dictionary) -> void:
 		elif from != to and (to in ["deck", "pile", "spent"] or from == "hand" and to.begins_with("foe:")): ways.get_or_add([from, to], []).append(uid)
 	_mixed = s.get("shuffleWave")
 	var names := {}
-	for c in s.hand + s.deck + s.discard + s.ash + Bosses.carried(s): names[c.uid] = c.name
+	for c in s.hand + s.deck + s.discard + s.ash + Bosses.carried(s): names[c.uid] = Runes.key(c.name, c.get("rune", ""))
 	var wait := 0.0
 	for way in ways:
 		if way[0] in ["deck", "pile"] and ways[way].size() > 1:
@@ -129,7 +129,7 @@ func look(s: Dictionary) -> void:
 		if _lay.has(uid) and not lay.has(uid): from = _lay[uid]  # what stood on the map for it is gone: it comes back from there
 		if uid == _drew.get("uid") and not Prefs.v.calm:
 			_drew.t = 0.0
-			_drew.face = CardFace.small(s, names[uid], J.s(Cards.CARD[names[uid]].cost), Words.chips(s, names[uid]), BIG)
+			_drew.face = CardFace.small(s, names[uid], Runes.printed(names[uid]), Words.chips(s, Runes.card_of(names[uid]), -1.0, Runes.seen(names[uid])), BIG)
 			_drew.face.pivot_offset = _drew.face.size * 0.5
 			_drew.face.visible = false
 			add_child(_drew.face)
@@ -147,11 +147,9 @@ func look(s: Dictionary) -> void:
 
 
 ## One card, from where it is seen: it shrinks at once, then whips into its counter.
-func _send(s: Dictionary, uid: float, name: String, from: String, to: String, wait: float, many: int) -> void:
-	var c := CardFace.new()
-	c.set_width(250.0)
+func _send(s: Dictionary, uid: float, key: String, from: String, to: String, wait: float, many: int) -> void:
+	var c := CardFace.small(s, key, Runes.printed(key), [], 250.0)
 	c.pivot_offset = c.size * 0.5
-	c.show_card({ "name": name, "rank": Words.stones(s, name), "cost": J.s(Cards.CARD[name].cost), "chips": [], "ghost": Gifts.is_gift(name) })
 	var at := _spot(uid, from)
 	var big := 0.6
 	var turn := 0.0

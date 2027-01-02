@@ -7,6 +7,7 @@ static var swelling := false  ## a Cistern's mana may overflow into another Swel
 
 ## Gain mana; anything past max turns into Affinity, 1 to 1.
 static func gain_mana(s: Dictionary, n: float) -> void:
+	if Runes.in_debt(s): return
 	var room: float = maxf(0.0, s.manaMax - s.mana)
 	var add: float = minf(room, n)
 	s.mana += add
@@ -30,7 +31,7 @@ static func forts_changed(s: Dictionary) -> void:
 		var f = pair[0]
 		var fx = Fx.of(s, f.card.name)
 		if Fx.trap_on(f) and fx.get("k") == "fort" and fx.get("vault"):
-			add += fx.vault * f.lvl
+			add += fx.vault * f.lvl * Runes.solo(s, f.card)
 	var own: float = s.manaBase + s.room + Pads.springs(s)
 	s.manaMax = (minf(own, maxf(Num.N.manaCap, s.manaBase)) + add) * Omens.purse(s)
 
@@ -64,8 +65,8 @@ static func set_element(s: Dictionary, el: String) -> void:
 
 
 ## Playing an element's card: +1 Affinity (a card of two elements counts as the one you are on, so it never wipes Affinity).
-static func affinity_for(s: Dictionary, name: String) -> void:
-	var el: String = s.affEl if s.affEl and Cards.has_el(name, s.affEl) else Cards.element_of(name)
+static func affinity_for(s: Dictionary, c: Dictionary) -> void:
+	var el: String = s.affEl if s.affEl and Runes.has_el(s, c, s.affEl) else Runes.element(s, c)
 	if Cards.AFF_ELEMENTS.has(el):
 		var more := Frost.other_gives(s) if s.affEl and el != s.affEl else 0.0
 		if more: return gain_affinity(s, more)  # Ice House: you stay on your element
@@ -125,7 +126,7 @@ static func cistern_pay(s: Dictionary) -> void:
 		var fx := Fx.of(s, f.card.name)
 		if Fx.trap_on(f) and fx.get("cistern"):
 			# once in a round, and little more with each level: else Surges pay for the next Surge
-			var gives := cistern_gives(f, fx)
+			var gives := cistern_gives(s, f, fx)
 			s.cisternAt = s.t + Num.N.roundS
 			if fx.get("dealPast"): s.mana += gives
 			elif not fx.get("dealTears") or s.fort.hp < s.fort.max: gain_mana(s, gives)
@@ -134,8 +135,8 @@ static func cistern_pay(s: Dictionary) -> void:
 	swelling = false
 
 
-static func cistern_gives(f: Dictionary, fx: Dictionary) -> float:
-	return fx.get("cisternMana", 1.0) + Num.N.cisternLevel * (f.lvl - 1.0)
+static func cistern_gives(s: Dictionary, f: Dictionary, fx: Dictionary) -> float:
+	return (fx.get("cisternMana", 1.0) + Num.N.cisternLevel * (f.lvl - 1.0)) * Runes.solo(s, f.card)
 
 
 static func swell(s: Dictionary) -> void:

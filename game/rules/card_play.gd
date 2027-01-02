@@ -2,7 +2,8 @@ class_name CardPlay
 ## Playing or salvaging a card from the hand.
 
 
-## Plays a card from the hand on a pad (or, for a spell, at `aim`). False when that is not possible: then nothing has changed.
+## Plays a card from the hand on a pad (or, for a spell, at `aim`). False when that is not possible: then nothing has changed. `pick` has
+## what the player chose, and with Praedium the "site" that gets a pad.
 static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick := {}) -> bool:
 	var c = J.at(s.hand, hand_ix)
 	if c == null or s.over:
@@ -10,32 +11,34 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	var fx := Fx.of(s, c.name)
 	if fx.is_empty() or not Piles.can_afford(s, c) or (fx.k == "spell" and not Spells.castable(s, c, fx, pick)):
 		return false
-	var kind := Fx.target_kind(c.name)
-	if (kind == "slot" or kind == "back") and (target < 0.0 or target >= s.slots.size()):
+	var kind := Fx.target_kind(c.name, c)
+	var brings: bool = target < 0.0 and pick.has("site") and Pads.brought(s, c).has(pick.site)
+	if (kind == "slot" or kind == "back") and not brings and (target < 0.0 or target >= s.slots.size()):
 		return false
-	if kind == "turret" and Omens.on(s, "smith"):
+	if fx.k == "equip" and Omens.on(s, "smith"):
 		target = Omens.smith(s, c.name)
 		if target < 0.0: return false
 		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
-	if fx.k == "spell" and not s.begun: return false  # nothing to cast at before the siege is called
-	if kind != "turret" and not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
+	if kind == "none" and not s.begun: return false  # nothing to cast at before the siege is called
+	if not brings and not (Board.equip_fits(s, c.name, target, c) if kind == "turret" else Lane.fits(s, c.name, target)):
 		return false
+	if brings: target = Pads.add(s, pick.site, "plain")
 	if fx.get("fuse") != null: pick = { "fusion": Fusion.settle(s, c, fx, pick) }  # as the hand is now
+	var third := Spells.third(s)
+	var would: float = Piles.cost_without(s, c) if c.get("rune", "") in ["Debitum", "Devotus"] else 0.0
+	if Runes.has(c, "Cumulus"): c.over = Runes.spare(s, c)
 	var paid := _pay(s, c, fx)
 	var pow_ := _charge(s, c, paid)
 	_use_up(s, c, fx)
-	Spells.noteplay(s, c.name, fx.k, paid)
-	if fx.k == "turret" and fx.get("grow"):  # Leviathan Ballista: every play adds a copy that costs 1 more, for this siege only
-		var copy := Fx.inst(s, c.name)
-		copy.pdisc = c.get("pdisc", 0.0) - 1.0
-		copy.grown = true
-		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
+	if would: RuneActs.owes(s, c, would)
+	Spells.noteplay(s, c, fx.k, paid)
+	if fx.k == "turret" and fx.get("grow"): _another(s, c)
 	Thornmarch.scares(s, int(hand_ix))
 	s.hand.remove_at(int(hand_ix))
+	RuneActs.takes(s, c)
 	c.erase("hotTo")
 	c.disc = 0.0
 	c.erase("back")
-	if fx.k == "spell": Epic.copies(s, c, paid)
 	s.plays += 1.0
 	if s.omen: Omens.played(s, c.name)
 	var epic := Epic.is_epic(c.name)
@@ -43,18 +46,30 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		if epic: Epic.land(s, c, fx)
 		Spells.resolve_spell(s, c, fx, paid, pow_, aim, pick)
 	else:
+		RuneActs.walks(s, c, target)
 		var merges := levels_up(s, c.name, target)
 		c = Piles.stand_in(s, c)
 		build(s, c, fx, target, paid)
 		_built(s, fx, target, merges)
 		Bosses.touched(s, target)
+		Echo.building(s, c, fx, paid)
 	s.lately.append(s.t)
 	_on_play(s, fx, pow_)
 	Trophies.played(s)
-	Mana.affinity_for(s, c.name)
+	Mana.affinity_for(s, c)
+	RuneActs.played(s, c, { "third": third, "pick": pick })
 	if epic and (kind == "turret" or kind != "none" and levels_up(s, c.name, target)): Epic.land(s, c, fx, target)  # it stands there now
+	RuneActs.beats(s)
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
+
+
+## Leviathan Ballista: every play adds a copy that costs 1 more, for this siege only.
+static func _another(s: Dictionary, c: Dictionary) -> void:
+	var copy := Fx.inst(s, c.name)
+	copy.pdisc = c.get("pdisc", 0.0) - 1.0
+	copy.grown = true
+	s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
 
 
 ## Takes the card's price from the mana, and returns it.
@@ -74,39 +89,37 @@ static func _pay(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 
 ## What waits for the next card, if that is `c`: a Stoke and a Blaze, each 1 when there is none.
 static func waiting(s: Dictionary, c: Dictionary) -> Dictionary:
-	return { "stoke": Piles.stoke_x(s) if s.stoke > 0.0 else 1.0, "blaze": 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0 }
+	return { "stoke": Piles.stoke_x(s) if s.stoke > 0.0 else 3.0 if Runes.has(c, "Rogus") else 1.0, "blaze": 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0 }
 
 
 ## What those do for `c`: `x` times the strength, and for a turret, Trap or Monument `more` levels instead. A Stoke is always worth the
 ## same 2 more, however strong it is, or a Sun Altar would raise its own Stoke faster and faster.
 static func raises(s: Dictionary, c: Dictionary) -> Dictionary:
 	var next := waiting(s, c)
-	if not builds(s, c.name): return { "x": next.stoke * next.blaze, "more": 0.0 }
-	return { "x": 1.0, "more": (2.0 if next.stoke > 1.0 else 0.0) + (1.0 if next.blaze > 1.0 else 0.0) }
-
-
-## Is this a card with levels: a turret, a Trap or a Monument?
-static func builds(s: Dictionary, name: String) -> bool:
-	return Fx.of(s, name).get("k") in ["turret", "fort"]
+	var rune := Runes.raises(s, c)
+	if not Fx.builds(s, c.name): return { "x": next.stoke * next.blaze * rune.x, "more": 0.0 }
+	return { "x": 1.0, "more": rune.more + (2.0 if next.stoke > 1.0 else 0.0) + (1.0 if next.blaze > 1.0 else 0.0) }
 
 
 ## The power a card is played with. A Stoked All-in spell counts half its mana, without a Sun Altar.
 static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
-	var stoked: bool = s.stoke > 0.0
+	var stoked: bool = s.stoke > 0.0 or Runes.has(c, "Rogus")
 	var next := waiting(s, c)
 	var by := raises(s, c)
 	var pow_ := Spells.play_pow(s, c, by.x)
 	c.more = by.more
 	if stoked: c.stoke = next.stoke
 	else: c.erase("stoke")
-	var counts: float = c.get("counts", paid if Fx.is_x(c) else 0.0)  # a free copy counts the mana that its original spent
-	c.x = counts / Piles.stoke_tax(s) if stoked and not builds(s, c.name) else counts
+	# what its rune costs doesn't count, and a free copy counts the mana that its original spent
+	var counts: float = c.get("counts", paid - Runes.toll(s, c) if Fx.is_x(c) else 0.0)
+	c.x = counts / Piles.stoke_tax(s) if stoked and not Fx.builds(s, c.name) else counts
 	return pow_
 
 
 ## What waited for the next card is used up, and what this one leaves for the card after it starts to wait.
 static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
-	var priced: bool = not Fx.is_x(c) and not c.get("fade")  # an All-in card or a free copy costs what it does, so what makes a card free waits
+	# an All-in card or a free copy costs what it does, so what makes a card free waits
+	var priced: bool = not Fx.is_x(c) and not c.get("fade") and not c.get("rune", "") in Runes.ZERO
 	if priced:
 		if s.sp.freeNext: s.sp.freeNext = false
 		elif s.free > 0.0:
@@ -143,7 +156,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 static func build(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
 	match fx.k:
 		"turret": _build_turret(s, c, fx, pad, paid)
-		"equip": _attach(s, c, pad, paid)
+		"equip", "spell": _attach(s, c, pad, paid)
 		"fort": _build_fort(s, c, fx, pad)
 	Epic.gives(s, Evo.base(c.name), fx)
 
@@ -174,7 +187,6 @@ static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: flo
 	var old = s.slots[pad]
 	if Evo.same(old, c.name):
 		Board.level_up(s, old, c, paid)
-		Omens.both_up(s, old, c, paid)
 		Board.note_merge(s, old.lvl, true)
 	else:
 		_new_turret(s, c, pad, paid, old)
@@ -190,16 +202,15 @@ static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, o
 		old.card.lost = true
 	Board.clear_tower(s, pad)
 	Board.clear_fort(s, pad)
-	var twin := Omens.double(s, c)
 	var t := Board.mk_tower(s, c, paid)
 	s.slots[pad] = t
 	if keep:
 		t.equips.append_array(keep)
+		for q in keep: Runes.ties(q, t.lvl)
 		Board.rehp(s, t)
 		t.hp = t.max
 	Pads.built(s, pad)
 	Board.plant(s, pad)
-	Omens.bring_twin(s, int(pad), twin, paid)
 
 
 static func _attach(s: Dictionary, c: Dictionary, pad: float, paid: float) -> void:
@@ -293,6 +304,7 @@ static func salvage(s: Dictionary, hand_ix: float) -> bool:
 	var mana: float = 0.0 if Piles.fades(c) else salvage_mana(s)
 	if s.sk.get("Salvager") and mana:
 		s.salvWave = s.wave
+	if not Piles.fades(c): mana += RuneActs.discarded(s, c)
 	if mana: Mana.gain_mana(s, mana)
 	# Ash Salvage (skill): salvaging Burns the front 3
 	if s.sk.get("Ash Salvage"):

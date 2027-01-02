@@ -36,7 +36,7 @@ static func boot() -> void:
 
 static func tex(file: String) -> Texture2D:
 	if not _kept.has(file):
-		var path := (ROOT if file.begins_with("realm") or file.begins_with("relics/") or file.begins_with("summon/") else DIR) + file
+		var path := (ROOT if ["realm", "relics/", "runes/", "summon/"].any(file.begins_with) else DIR) + file
 		_kept[file] = load(path)
 	return _kept[file]
 
@@ -120,6 +120,11 @@ static func icon(name: String) -> Texture2D:
 ## The picture of one relic, by its id.
 static func relic(id: String) -> Texture2D:
 	return tex("relics/relic-%s.webp" % id)
+
+
+## The stone of a rune. tools/make_runes.py draws them.
+static func rune(id: String) -> Texture2D:
+	return tex("runes/%s.webp" % id.to_lower())
 
 
 ## The hall inside a realm's castle, behind the menus.

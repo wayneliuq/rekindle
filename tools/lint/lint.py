@@ -37,6 +37,7 @@ OWNED = [
 	("discard a card", r"\bs\.discard\.append(?:_array)?\(", "piles.gd"),
 	("spend a card", r"\bs\.ash\.append(?:_array)?\(", "piles.gd"),
 	("put on or clear a pad", r"\bs\.(?:slots|back)\[[^\]]*\] *= ", "board.gd"),
+	("build a turret, Trap or Monument, which only a card does that the player drops", r"\bBoard\.mk_(?:tower|fort)\(", "card_play.gd"),
 ]
 
 # The dictionaries whose fields all stand in one literal: the name in the code, the file and the function that has the literal.
@@ -53,6 +54,7 @@ OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate m
 # Every page that may cover the screen. Those that open by themselves, or in the way of what the player just did, ask something that
 # can't be asked on the screen behind them: what stands here is the question. The others open because the player wants a closer look.
 ASKS = {
+	"menus/rune_table.gd: choose": "which card the rune goes on",
 	"play/back_page.gd: cloud": "which of two castles to keep",
 	"play/choice_page.gd: show": "what the card just played should do, or which two cards become one",
 	"play/omen_page.gd: _choose": "under which Omen the next siege stands",
@@ -174,7 +176,8 @@ def stable(files):
 
 
 @rule("one file does each of these", "; ".join("%s: %s" % (what, where) for what, _, where in OWNED) + ". The rest that belongs to the change is there too",
-	["	s.over = true", "	s.hand.append(c)", "	s.discard.append_array(cards)", ("play/x.gd", "	s.fort.max += 1.0"), "	s.slots[i] = null"],
+	["	s.over = true", "	s.hand.append(c)", "	s.discard.append_array(cards)", ("play/x.gd", "	s.fort.max += 1.0"), "	s.slots[i] = null",
+		"	var t := Board.mk_tower(s, c, 0.0)"],
 	[("rules/siege.gd", "	s.over = true"), "	if s.over == true: return", ("rules/piles.gd", "	s.hand.append(c)"), "	var t = s.slots[i]"])
 def owners(files):
 	for f in files:

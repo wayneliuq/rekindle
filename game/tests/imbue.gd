@@ -194,8 +194,14 @@ func spells() -> void:
 	var plain: float = hit.call(Fx.inst(s, "Riptide"))
 	e.hp = 1e12
 	var mine: float = hit.call(c)
-	ok("cast again at half strength: 2x, then 1x (%.2f)" % (mine / plain), absf(mine / plain - 3.0) < 0.2)
-	ok("back in the hand at once, and a card drawn", s.hand.size() == 2 and s.hand.has(c))
+	ok("twice as strong (%.2f)" % (mine / plain), absf(mine / plain - 2.0) < 0.2)
+	ok("back in the hand at once, its Echo too, and a card drawn", s.hand.size() == 3 and s.hand.has(c))
+	var twin: Dictionary = s.hand.filter(func(x): return x.get("fade"))[0]
+	s.hand.erase(twin)
+	e.hp = 1e12
+	var half: float = hit.call(twin)
+	ok("the Echo is half as strong (%.2f)" % (half / plain), absf(half / plain - 1.0) < 0.2)
+	s.hand = [c]
 	hit.call(c)
 	ok("not a third time", not s.hand.has(c) and s.discard.has(c))
 	next_wave(s)

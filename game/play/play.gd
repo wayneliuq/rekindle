@@ -339,7 +339,7 @@ func _whole_deck() -> Array:
 ## The cards of the deck that join with a lesson the player has not had yet: this one, or any.
 func held_back(lesson := "") -> Array:
 	return _whole_deck().filter(func(n):
-		var l: String = Guide.TYPE_LESSON.get(Cards.CARD[n].type, "")
+		var l: String = Guide.TYPE_LESSON.get(Cards.CARD[Runes.card_of(n)].type, "")
 		return l and not Dynasty.learned(d, l) and lesson in ["", l])
 
 
@@ -741,6 +741,7 @@ func _on_map(at: Vector2) -> void:
 	if field.on_call(at): return _begin()
 	var i := field.pad_near(at)
 	field.picked = -1
+	if i >= 0 and RuneActs.pull(s, i): return Prefs.buzz(15)
 	if i >= 0 and (s.slots[i] != null or s.back[i] != null): _show_pad(i)
 	elif i >= 0: flash(Pads.KIND[Pads.kind(s, i)].name, Pads.KIND[Pads.kind(s, i)].say)
 
@@ -892,8 +893,11 @@ func _play_ask(pick: Dictionary) -> void:
 	var at = _ask.at
 	var uid: float = _ask.uid
 	var px: Vector2 = _ask.px
+	var near: Dictionary = _ask.get("near", {})
 	sheet.close()
-	if i >= 0 and CardPlay.play(s, i, -1.0, at, pick):
+	if i >= 0 and near:
+		if drag._build(i, s.hand[i], near, pick): save()
+	elif i >= 0 and CardPlay.play(s, i, -1.0, at, pick):
 		moves.put_down(uid, px)
 		save()
 	refresh()
