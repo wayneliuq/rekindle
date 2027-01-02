@@ -36,8 +36,11 @@ jobs:
         include:
           - name: cards, realms and heroes
             tests: words.gd design.gd battle_rules.gd coming.gd siege.gd clocks.gd bosses.gd status.gd promises.gd burn.gd evolve.gd bargains.gd frost.gd fusion.gd epics.gd imbue.gd missions.gd powerhouses.gd cards.gd gifts.gd moved.gd wilds.gd shown.gd play.gd "omens.gd -- cases" maths.gd career.gd
+          # the same castles take 9 minutes on one of GitHub's machines and over 15 on another, so two machines share the 12 Omens, one Omen to a test
           - name: castles under every Omen
-            tests: '"omens.gd -- castles 0 4" "omens.gd -- castles 1 4" "omens.gd -- castles 2 4" "omens.gd -- castles 3 4"'
+            tests: '"omens.gd -- castles 0 12" "omens.gd -- castles 1 12" "omens.gd -- castles 2 12" "omens.gd -- castles 3 12" "omens.gd -- castles 4 12" "omens.gd -- castles 5 12"'
+          - name: more castles under every Omen
+            tests: '"omens.gd -- castles 6 12" "omens.gd -- castles 7 12" "omens.gd -- castles 8 12" "omens.gd -- castles 9 12" "omens.gd -- castles 10 12" "omens.gd -- castles 11 12"'
     name: rules (${{ matrix.name }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

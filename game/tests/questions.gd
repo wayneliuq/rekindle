@@ -9,7 +9,7 @@ func boot() -> void: Cloud.HERE = true
 
 ## These words stand on the page in front of the battle.
 func shows(words: String) -> bool:
-	return all_seen("Label", play.sheet).any(func(l): return l.text == words)
+	return play.covered() and all_seen("Label", play.front()).any(func(l): return l.text == words)
 
 
 ## Leaves the game and comes back to it after some time.
@@ -164,7 +164,7 @@ func realm_opens() -> void:
 	ok("and the next castle stands there", play.s.realm == 1.0)
 
 
-## Beating a realm's boss for the first time is what the page of the fall is about, also in the last realm, which opens no other.
+## Beating a realm's boss for the first time is what the castle page says first, also in the last realm, which opens no other.
 func first_win() -> void:
 	await realm_opens()
 	d.meta.realms = 4.0
