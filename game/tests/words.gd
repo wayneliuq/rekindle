@@ -173,6 +173,7 @@ func ungrammatical(text: String) -> String:
 	if text.count(RankText.ENEMIES) > 1 or not blocks[0].begins_with(RankText.ENEMIES) and RankText.ENEMIES in blocks[0]: return "one label"
 	if is_in.call("(^|[.:] )(This (turret|Trap|Monument|equip|spell|card)|Shots|Hits) ", text): return "no name means this card"
 	if is_in.call("[Ee]very enemy (in range )?(takes|gets)|[Ee]nemies in range (take|get)", text): return "the label already says enemies"
+	if is_in.call("[;:] [\\d.]+(s|%)?( instead\\b|\\.$|\\. )|[;:] none\\.", text): return "a number says what it is the number of"
 	if "no limit" in text: return "a limit is named only where there is one"
 	if text.count(";") != RegEx.create_from_string(PAYS).search_all(text).size(): return "a semicolon stands after a cost"
 	for block in blocks:
@@ -188,7 +189,8 @@ func ungrammatical(text: String) -> String:
 
 func grammar() -> void:
 	for bad in ["This turret fires 4 arrows/second.", "Draw 1", "Draw 1.\nFoes: Burn 1.", "Every enemy takes {20} damage.", "Draw 1; draw 2.",
-			"Playable once. Draw 1.", "+2 ◆. Aim.", "Enemies: Burn 1.\nEnemies: Soak 1.", "+5% damage, with no limit."]:
+			"Playable once. Draw 1.", "+2 ◆. Aim.", "Enemies: Burn 1.\nEnemies: Soak 1.", "+5% damage, with no limit.",
+			"All freeze for 8s. Spend 10 Affinity; 14s instead of 8s.", "Bosses: 10%."]:
 		ok("the check finds: %s" % bad, ungrammatical(bad) != "")
 	for good in ["Aim. Draw 1. Playable once.\nEnemies: Burn 1. Spend 5 Affinity; Burn 3 instead of Burn 1.", "Enemies: Soak 1."]:
 		ok("the check leaves alone: %s" % good, ungrammatical(good) == "")
