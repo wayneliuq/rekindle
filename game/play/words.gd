@@ -106,10 +106,13 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 	var at := 0
 	for m in _number.search_all(text):
 		var n := float(m.get_string(1).replace(",", ""))
+		var least: float = fx.get("affLeast", 1.0) if text.substr(0, m.get_start()).ends_with("minimum ") else 1.0
+		n /= least  # what the least Affinity gives: as many times the number for one
 		var v: float
 		if trap: v = Show.trap_damage(s, name, pad, text.substr(m.get_end()).begins_with(" damage/second"))
 		elif n == Num.N.fountainDmg and fx.get("fountain"): v = n * Hurt.all_x(s)
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
+		v *= least
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else LevelUps.big(v) if pad >= 0.0 else Look.short(v))
 		at = m.get_end()
 	return out + text.substr(at)

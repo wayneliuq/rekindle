@@ -19,7 +19,7 @@ const SAID := {
 	"attack speed": ["attack (twice|[\\d.]+×) as", "attack # as"],
 	"strength of the copies": ["at [\\d.]+% strength", "at # strength"],
 	"Shield": ["Shield of [\\d.]+%", "Shield of #"],
-	"least Shield": ["at least [\\d.]+%", "at least #"],
+	"minimum Shield": ["minimum [\\d.]+%", "minimum #"],
 	"pull": ["back [\\d.]+%", "back #"],
 }
 ## What a text says about levels, true at level 1 only.
@@ -99,7 +99,7 @@ static func _trap(s: Dictionary, f: Dictionary) -> Dictionary:
 		else: out[k.capitalize()] = J.s(h.on[k])
 	if fx.get("bastionPct"):
 		out["Shield"] = _tenth(100.0 * fx.bastionPct * Fx.f_mult(s, f)) + "%"
-		out["least Shield"] = _share(fx.bastionPct * fx.affLeast * Fx.f_mult(s, f))
+		out["minimum Shield"] = _share(fx.bastionPct * fx.affLeast * Fx.f_mult(s, f))
 	elif fx.get("quarry"): out["Shield"] = _share(fx.quarry * Fx.f_mult(s, f))
 	elif fx.get("mimic"): out["strength of the copies"] = _share(fx.mimic * Fx.f_mult(s, f))
 	return out
