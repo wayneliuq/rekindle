@@ -164,7 +164,7 @@ func go() -> void:
 	t.open()
 	await push("Fall")
 	await seconds(1.6)
-	ok("the castle falls and pays", not play.ended.is_empty() and play.sheet.visible)
+	ok("the castle falls and pays", play.last and play.castle.visible and not play.s.begun)
 	await tap(play.tester.pill)
 	ok("the menu opens after a fall, without the battle's buttons", t.sheet.visible)
 	play.tester.realm(1.0)

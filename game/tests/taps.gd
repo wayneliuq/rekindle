@@ -378,13 +378,14 @@ func go() -> void:
 	await missions(c)
 	await toll()
 	await omens(c)
-	c.go("home")
+	c.close()
+	play.s.sp.picks.clear()
+	play._begin()
+	c.open("home")
 	await press("Next castle", c.foot)
 	await press("Move on", c.pop)
 	await seconds(1.6)
-	ok("the castle fell", play.sheet.visible)
-	await press("Prepare your next castle", play.sheet)
-	ok("prepare opens", c.visible)
+	await ends_at_castle(c)
 	ok("the castle page has no hero to pick", c._page.find_children("*", "Control", true, false).all(func(n): return not n is HeroCard))
 	c.go("deck:hero")
 	await tap(hero_card(c, "brask"))
@@ -416,9 +417,107 @@ func go() -> void:
 	await press("Vulkrave", c._page)
 	ok("realm chosen", d.realm == 1.0)
 	await press("Rekindle", c.foot)
-	ok("next castle", play.ended.is_empty() and play.s.heroId == "brask" and play.s.realm == 1.0)
+	ok("next castle", not c.visible and play.s.heroId == "brask" and play.s.realm == 1.0)
 	c.close()
 	await fuses()
+
+
+## Every siege ends on the castle page, with what it brought on its way to where it is kept, and the next castle is ready behind it.
+func ends_at_castle(c: Castle) -> void:
+	ok("a siege ends at the castle", play.last and c.visible and c.tab == "home" and not play.sheet.visible and says("You moved on", c._page))
+	ok("and the next one waits", play.ended.is_empty() and not play.s.begun)
+	c.go("deck")
+	await tap(c._cross_button)
+	ok("the cross leads back to the castle page", c.visible and c.tab == "home")
+	Prefs.v.calm = false
+	var was: Dictionary = play.last
+	play.last = was.merged({ "xp": 500.0, "embers": 120.0, "shards": 6.0, "packs": 10.0 }, true)
+	c.pages.home.brought.send(c, play.last)
+	c.open("home", true)
+	ok("the purse counts what comes only as it arrives", c.in_purse("embers") == Look.short(floorf(d.embers - 120.0)))
+	await seconds(0.6)
+	var flying: Array = c.gains._air.filter(func(x): return not x.from is Callable)
+	var plate: Rect2 = c.pages.home.brought._sums.get_global_rect().grow(80.0)
+	ok("it starts at the numbers of the siege (%d)" % flying.size(), flying and flying.all(func(x): return plate.has_point(x.from)))
+	ok("XP flies to the level and packs to their tab", c.gains._air.filter(func(x): return x.has("to")).map(func(x): return x.to.call())
+		== [c.pages.home._level_row, c.tab_button("packs")])
+	await seconds(1.2)
+	ok("and all of it arrives", not c.gains.busy() and c.in_purse("embers") == Look.short(floorf(d.embers))
+		and c.in_purse("shards") == Look.short(floorf(d.meta.shards)))
+	play.last = was
+	Prefs.v.calm = true
+	await at_the_cap(c)
+	await chooses(c)
+
+
+## At the highest level Reincarnate stands in the middle, and another castle is asked about first.
+func at_the_cap(c: Castle) -> void:
+	var level: float = d.level
+	d.level = Meta.level_cap(d.meta)
+	c.go("home")
+	await wait()
+	var again := button("Reincarnate", c._page)
+	ok("Reincarnate stands in the middle %s" % [middle(again)], absf(middle(again).x - play.size.x * 0.5) < 4.0
+		and absf(middle(again).y - play.size.y * 0.5) < 400.0 and again.size.y >= 160.0)
+	await press("Rekindle", c.foot)
+	ok("another castle is asked about first", c.visible and c.pop.visible and says("You can't gain levels until you reincarnate", c.pop))
+	await press("Reincarnate", c.pop)
+	ok("and the question leads to Reincarnate", c.pop.visible and says("Choose a mutation", c.pop))
+	c.pop.close()
+	await press("Rekindle", c.foot)
+	await press("Rekindle anyway", c.pop)
+	ok("or to the next castle", not c.visible and not play.s.begun)
+	d.level = level
+	c.open()
+	await wait()
+	ok("below that level nothing is in the way", button("Reincarnate", c._page) == null)
+
+
+## All there is to choose for a siege can be chosen on the castle page, and changed again until the siege is called.
+func chooses(c: Castle) -> void:
+	var was := [d.level, d.realmBest, d.lastFall, d.sieges, d.omens, d.hero, d.realm]
+	d.level = 24.0; d.sieges = 6.0; d.realm = 0.0
+	d.realmBest = [90.0]
+	d.lastFall = { "0": { "wave": 80.0, "level": 24.0 } }
+	d.omens = Prizes.fresh()
+	c.close()
+	play.next_castle()
+	play.s.sp.picks.clear()
+	c.open("home")
+	await press("Omen", c._page)
+	ok("the Omen is asked over the castle page", c.visible and play.front() == play.sheet and says("Choose an Omen", play.sheet))
+	await tap(play.sheet._x)
+	ok("and can wait", c.visible and play.front() == c and play.s.askOmen)
+	await press("Omen", c._page)
+	var id: String = Prizes.offer(d, play._deck(), true)[0]
+	await press(Omens.NAME[id], play.sheet)
+	await press("Choose", play.sheet)
+	await wait()
+	ok("the next question follows", play.s.omen == id and play.front() == play.sheet and says("Where do you start?", play.sheet))
+	ok("an Omen counts as met only once the siege begins", not d.omens.marks.has(id))
+	await press("From the start", play.sheet)
+	while play.sheet.visible and play.s.sp.picks: await press("Later", play.sheet)
+	await wait()
+	ok("then the castle page says what was chosen", play.front() == c and not play.preparing and says(Omens.NAME[id], c._page)
+		and says("Start at 0:00", c._page))
+	var hand: Array = play.s.hand.map(func(x): return x.name)
+	await press("Start at 0:00", c._page)
+	ok("an answer can be changed", says("Where do you start?", play.sheet) and play.s.omen == id)
+	ok("without other cards", play.s.hand.map(func(x): return x.name) == hand)
+	await press("From the start", play.sheet)
+	while play.sheet.visible and play.s.sp.picks: await press("Later", play.sheet)
+	await wait()
+	await press("Vulkrave", c._page)
+	ok("another realm makes the castle again, under the same Omen", play.s.realm == 1.0 and play.s.omen == id and not play.s.begun)
+	await press("Rekindle", c.foot)
+	await seconds(0.5)
+	ok("no question is left on the map", not play.covered())
+	play._begin()
+	ok("now the Omen is met, and the last siege is no longer news", d.omens.marks.has(id) and d.omens.last == id and play.last.is_empty())
+	d.level = was[0]; d.realmBest = was[1]; d.lastFall = was[2]; d.sieges = was[3]; d.omens = was[4]; d.hero = was[5]; d.realm = was[6]
+	play.next_castle()
+	play.home = true
+	c.open("home")
 
 
 ## The entry of a skill or project with this name.

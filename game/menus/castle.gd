@@ -22,6 +22,7 @@ var bar := VBoxContainer.new()  ## stays at the top of a page
 var foot := VBoxContainer.new()  ## stays at the bottom of a page
 var _page := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
+var _cross_button: Button
 var _top := HBoxContainer.new()
 var _tabs := HBoxContainer.new()
 var _tabbar: PanelContainer
@@ -76,11 +77,13 @@ func _ready() -> void:
 
 
 # ---------------- opening and moving about ----------------
-func open(where := "home") -> void:
+## `at_once`: nothing of the battle shines through any more, only the page itself comes up.
+func open(where := "home", at_once := false) -> void:
 	visible = true
-	_view.texture = Art.hall(play.s.realm)
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.14)
+	var comes: CanvasItem = self
+	if at_once: comes = _all
+	comes.modulate.a = 0.0
+	create_tween().tween_property(comes, "modulate:a", 1.0, 0.3 if at_once else 0.14)
 	renew()
 	go(where)
 
@@ -92,7 +95,15 @@ func close() -> void:
 	PackOpening.shut(self)
 	pages[tab].leave()
 	visible = false
+	play.home = false
+	play.prepare()
 	left.emit()
+
+
+## Away from a page: to where the player came from, the battle or the castle page after a siege.
+func back() -> void:
+	if play.home: go("home")
+	else: close()
 
 
 ## Goes to a tab, or to a part of one ("lab:research").
@@ -102,6 +113,7 @@ func go(where: String) -> void:
 	pages[tab].leave()
 	var was := _place(tab)
 	tab = where.get_slice(":", 0)
+	if tab == "home": play.prepare()
 	if where.contains(":"): pages[tab].part = where.get_slice(":", 1)
 	pages[tab].enter(self)
 	refresh(0)
@@ -125,6 +137,7 @@ func refresh(at := _scroll.scroll_vertical) -> void:
 	for n in [_page, bar, foot]: Look.clear(n)
 	_view.modulate = Color.WHITE if tab == "home" else Color(0.16, 0.19, 0.24)
 	_head()
+	_view.texture = Art.hall(play.s.realm)
 	earned.fill(d, play.s.realm)
 	pages[tab].build(self, _page)
 	_draw_tabs()
@@ -140,6 +153,7 @@ func changed(at := _scroll.scroll_vertical) -> void:
 	Deeds.check_deeds(d)
 	Missions.check(d, null if play.ended else play.s)
 	play.study()
+	if tab == "home": play.prepare()
 	play.save()
 	renew()
 	if not pages[tab].update(self):
@@ -225,8 +239,9 @@ func top_y() -> float:
 
 
 func _cross() -> Control:
-	var x := Look.fill(Look.deal(["@close"], close))
+	var x := Look.fill(Look.deal(["@close"], back))
 	x.custom_minimum_size = Vector2(100, 92)
+	_cross_button = x
 	return Parts.middle(x)
 
 

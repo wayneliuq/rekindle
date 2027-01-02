@@ -134,6 +134,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **While a card is dragged**, what it can go on lights up and the range shows from the place under the finger. Every card is played by dragging.
 - **A pop-up is only for a decision that can't be made on the screen behind it.** Every page is listed with its question in `tools/lint/lint.py`. ✔ `questions.gd: decisions` Everything else stays on the screen:
   - What was won flies to where it is kept, and the counter goes up as it arrives. What a reward does is read before the claim, on the same row.
+  - Every siege ends on the castle page. It says there how the siege went, and what the siege paid flies to where it is kept. ✔ `taps.gd: ends_at_castle`
   - News is a line that fades. What a word or a number means is a small bubble beside the finger, and any tap closes it.
   - What can't be taken back asks on its own button: "Sure?", and a second tap.
   - A price in cards or buildings is paid by tapping those cards or that building.
@@ -163,6 +164,8 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
   - It is a card like any other, without a bar, a button or a limit of its own. It takes a place in the hand, so waiting for the right moment costs something.
   - It can't be played where it would do nothing, and nothing copies it, fuses it or brings it back.
 - Nothing is missed by staying away: no streaks and no rewards that run out in a day.
+- **All there is to do before a siege is on the castle page or one tap from it**: what can be collected, the realm, the deck, the hero, the Omen and its relics, where the siege starts, and a first spoil. Each can be chosen again until the siege is called, and never brings other cards or offers. What was left open is asked on the map, as ever. ✔ `taps.gd: chooses`
+- **At the highest level Reincarnate stands in the middle of the castle page**, and another castle is asked about first, because it brings no more levels. ✔ `taps.gd: at_the_cap`
 - **What a player works toward over several sieges shows on the castle page**: how far it is and what comes next, with a tap to the whole list. An Omen shows its five marks there and in the Chronicle. ✔ `taps.gd: _omen_row`
 - **The marks of an Omen count damage, not time**: all damage of one siege, and no enemy counts for more than its full health. A mark takes as much damage as all enemies have health that come until Danger 30, 40, 50, 60 and 70 in the first realm, so the marks are about 2 minutes of fighting apart. Every Omen finished makes the others take 2.5× as much, and a reincarnation makes all take as many times more as it adds to your damage. A head start changes nothing: what it skips is not given. All of it is in `game/rules/prizes.gd`. ✔ `omens.gd: prizes`
 - **The prizes of the marks grow too**: every Omen finished adds 20% of the first prize to the Shards and packs of all others. A reincarnation starts that over from a first prize 50% larger, the same step as for XP. Packs are whole, rounded down. A relic stays one relic, and one pack has the sure Rare. ✔ `omens.gd: prizes`

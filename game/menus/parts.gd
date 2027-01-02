@@ -108,6 +108,22 @@ static func note(words: String, size := 34, color := Look.DIM) -> RichTextLabel:
 	return Look.rich(Words.icons(words, size), size, color)
 
 
+## Numbers side by side. Each: [the number, what it counts, its icon or ""].
+static func totals(list: Array) -> HBoxContainer:
+	var h := line([], 24)
+	for t in list:
+		var v := column(4)
+		var top := line([Look.icon(t[2], 54)] if t[2] else [], 4)
+		top.alignment = BoxContainer.ALIGNMENT_CENTER
+		top.add_child(Look.label(t[0], 60, Look.PAPER, Look.bold))
+		v.add_child(top)
+		var l := Look.label(t[1], 32, Look.DIM)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+		h.add_child(v)
+	return h
+
+
 ## A thin bar, `share` of it filled.
 static func bar(share: float, color := Look.GREEN, height := 14.0) -> ProgressBar:
 	var b := ProgressBar.new()

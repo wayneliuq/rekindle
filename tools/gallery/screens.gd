@@ -97,6 +97,10 @@ func go() -> void:
 	c.close()
 	await fall("fall", 31.0)
 	await page("home-fallen", "home")
+	play.s.askOmen = true
+	play.ask_from_castle("omen")
+	await shot("home-asks", play.sheet)
+	play.sheet.close()
 	play.explain_hero("tallow")
 	await shot("hero", play.tip)
 	play.tip.close()
@@ -146,6 +150,8 @@ func go() -> void:
 	play.tip.close()
 	d.level = Meta.level_cap(d.meta)
 	await page("home-cap", "home")
+	c.pages.home.rekindle(c)
+	await shot("rekindle-cap", c.pop)
 	c.pages.home._rebirth(c)
 	await shot("reincarnate", c.pop)
 	c.close()
@@ -299,7 +305,7 @@ func fall(what: String, wave: float) -> void:
 	play.s.embers = 3.0
 	play.finish_siege()
 	await seconds(1.6)
-	await shot(what, play.sheet)
+	await shot(what, play.castle)
 
 
 func page(what: String, where: String) -> void:

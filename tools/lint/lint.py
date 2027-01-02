@@ -55,7 +55,6 @@ OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate m
 ASKS = {
 	"play/back_page.gd: cloud": "which of two castles to keep",
 	"play/choice_page.gd: show": "what the card just played should do, or which two cards become one",
-	"play/fall_page.gd: show": "what to do after the siege; it is over, so nothing is covered",
 	"play/omen_page.gd: _choose": "under which Omen the next siege stands",
 	"play/omen_page.gd: _relic": "which relic comes along",
 	"play/pad_page.gd: evolve": "which of two forms",
@@ -66,6 +65,7 @@ ASKS = {
 	"play/spoil_page.gd: show": "which spoil",
 	"play/spoil_page.gd: remove": "which card leaves",
 	"menus/home_page.gd: move_on": "end the siege that is being fought",
+	"menus/home_page.gd: _sure": "build a castle at the highest level, or reincarnate",
 	"menus/home_page.gd: _rebirth": "start over, and with which mutation",
 	"menus/parts.gd: ask": "erase everything",
 	"menus/deck_sheet.gd: fresh": "which hero leads the new deck",
