@@ -21,11 +21,16 @@ const SPOIL := {
 	"Remove": "One copy leaves your deck until this castle falls. The card stays in your collection.",
 	"Imbued": "This card has powers of its own until this castle falls.",
 	"Relic": "Works until this castle falls. Your Relics are above your hand.",
-	"One-time": "This card is added to your hand for free. Once you play this card, the card is gone for the rest of this siege." }
+	"One-time": "This card is added to your hand and costs 0. The card is gone for the rest of this siege once you play or discard the card." }
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
-const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap or Monument works "
-	+ "at once. An equip moves to your closest turret if its turret is destroyed.")
+const EPIC := ("Does something each time you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap gives all "
+	+ "your Traps a level. A Monument draws a card. Both are active immediately. An equip comes back to your hand at its full cost as soon "
+	+ "as you play the equip. A spell adds a copy to your hand that costs 0. The copy is gone once you play or discard the copy.")
+
+## The same in a few words, behind the type of an epic card.
+const EPIC_LINE := { "Turret": "indestructible for %ds", "Trap": "+1 level to all your Traps", "Monument": "+1 card each play",
+	"Equip": "returns to hand when played", "Spell": "adds a 0-cost copy that Fades" }
 
 ## What is true of every status that stacks.
 const STACKS := (" Stacks from different cards add up, but one card can't go past its own number."
@@ -34,7 +39,9 @@ const STACKS := (" Stacks from different cards add up, but one card can't go pas
 static var _words := {}
 static var _finder: RegEx
 static var _number: RegEx
-static var _lasts := RegEx.create_from_string("This spell lasts \\d+s\\. ?")
+static var _spends := RegEx.create_from_string("[^.]*[Ss]pends? all your ◆[^.]*\\.")
+static var _count := RegEx.create_from_string("\\b(Soak|Drag|Burn|Thorns|Chill|Pierce|Stun|Draw) (\\d)")  ## stays on one line
+static var _lasts := RegEx.create_from_string("^Lasts \\d+s\\.( |\\n)?")
 
 
 static func boot() -> void:
@@ -52,14 +59,20 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 	if c:
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
 		if c.get("ready"): text = Raised.text(s, c, now_text(s, name, pad, Raised.plain(c)), text)
+		if c.get("fade"): text = _faded(c, text)
 		if c.get("start"): text += " Starts at level %s." % J.s(c.start)
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
 	var own := _fill(s, name, Evo.kept(name, RankText.ranked_text(Evo.base(name), printed, rank_of(s, name))), 1.0, pad)
 	if Fx.of(s, name).get("k") == "fort": own = LevelUps.write(s, name, pad, own)
-	return own + (" Evolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form, pad) if form else "") + (
-		" Bargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), ""), pad) if Evo.is_deal(name) else "")
+	return own + ("\nEvolved: " + told(s, Evo.before(name) if Evo.is_deal(name) else name, form, pad) if form else "") + (
+		"\nBargain: " + told(s, name, J.nn(J.g(Cards.CARD.get(name), "deal"), ""), pad) if Evo.is_deal(name) else "")
+
+
+## What the free copy of an epic spell says: that it Fades, and how much mana it counts where the card itself would spend yours.
+static func _faded(c: Dictionary, text: String) -> String:
+	return "Fade." + ("\n" if text.begins_with("Enemies:") else " ") + (_spends.sub(text, "Counts as %s ◆ spent." % J.s(c.counts)) if c.has("counts") else text)
 
 
 ## What a form or a bargain says, with its numbers in this siege.
@@ -74,6 +87,12 @@ static func rank_line(s: Dictionary, name: String, rank: float) -> String:
 
 static func rank_of(s: Dictionary, name: String) -> float:
 	return Fx.rank_in(s, name)
+
+
+## The stones a card shows for its rank: 0 for a card that has no higher ranks, like a fused one.
+static func stones(s: Dictionary, name: String) -> int:
+	var ranks: Array = J.nn(J.g(Cards.CARD.get(Evo.base(name)), "ranks"), [])
+	return int(rank_of(s, name)) if ranks.any(func(line): return line != "") else 0
 
 
 ## A number in braces is the card's own damage: it is looked up in the card's effect and shown as it lands now.
@@ -116,6 +135,7 @@ static func _path(fx: Variant, n: float) -> Variant:
 
 ## Rules text as rich text: glyphs become icons, and each keyword can be tapped the first time it appears.
 static func rules(text: String, size := 36, skip := "") -> String:
+	text = _count.sub(text, "$1\u00A0$2", true)
 	var seen := { skip: true }
 	var out := ""
 	var at := 0
@@ -130,7 +150,7 @@ static func rules(text: String, size := 36, skip := "") -> String:
 
 static func icons(text: String, size := 36) -> String:
 	for g in GLYPHS: text = text.replace(g, "[img=%d]%sicons/%s.png[/img]" % [size, Art.DIR, GLYPHS[g]])
-	return Raised.colored(text)
+	return Raised.colored(text.replace(RankText.ENEMIES, "[b][color=#ff9a7a]%s[/color][/b]" % RankText.ENEMIES))
 
 
 static func meaning(word: String) -> String:
@@ -210,7 +230,9 @@ static func chips(s: Dictionary, name: String, pad := -1.0, c := {}) -> Array:
 	if J.t(fx.get("dmg")): out.append(_chip("spell", hit.call(fx.dmg)))
 	elif J.t(fx.get("muster")): out.append(_chip("spell", hit.call(fx.muster * maxf(1.0, Spells.mustered(s)))))
 	elif fx.get("rain"): out.append(_chip("spell", hit.call(fx.rain.dps) + "/s"))
-	elif J.t(fx.get("allIn")): out.append(_chip("spell", hit.call(fx.allIn * Show.mana_x(s, name)) + "×"))
+	elif J.t(fx.get("allIn")):
+		var counts: float = Imbue.now(name).get("counts", 0.0)  # a free copy knows its mana, so its damage is known
+		out.append(_chip("spell", hit.call(fx.allIn * Show.mana_x(s, name) * maxf(1.0, counts)) + ("" if counts else "×")))
 	elif J.t(fx.get("perAff")) and s.aff: out.append(_chip("spell", hit.call(fx.perAff * s.aff)))
 	elif J.t(fx.get("draw")): out.append(_chip("cards", "+" + J.s(fx.draw)))
 	elif J.t(fx.get("repair")): out.append(_chip("health", "+" + J.s(Hurt.lives(fx.repair * pow_))))
@@ -243,6 +265,13 @@ static func type_line(s: Dictionary, name: String) -> String:
 	var rank := rank_of(s, name)
 	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
 	return ("Epic " if c.get("epic") else "") + element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
+
+
+## What its being epic means for this card, or "".
+static func epic_line(name: String) -> String:
+	if not Epic.is_epic(name): return ""
+	var line: String = EPIC_LINE.get(Cards.CARD[name].type, "")
+	return line % int(Epic.FIRM * Num.N.roundS) if "%" in line else line
 
 
 ## What the game tells of a boss, by its name in Lane.BOSSES: "name", "tag", "trait" and "signs", which are its powers in a few words.

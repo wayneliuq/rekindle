@@ -4,8 +4,9 @@ class_name Moved
 ## The new card: the ones it stands for now.
 const OLD := {
 	"Water Cannon": ["Spray Tower"], "Trebuchet": ["Ballista", "Catapult", "Siege Mortar"], "Rising Tide": ["Ebb"],
-	"Mason's Repair": ["Tidewash", "Mantlet", "Rum Ration"], "Quartermaster": ["Wellspring"], "Spring Tide": ["Squall"],
-	"Requisition": ["Tidecaller's Choice", "Stoker's Choice"], "Scout's Report": ["Spare Parts", "Farmer's Almanac", "Shift Change"],
+	"Quartermaster": ["Wellspring"], "Spring Tide": ["Squall"],
+	"Requisition": ["Tidecaller's Choice", "Stoker's Choice"],
+	"Scout's Report": ["Spare Parts", "Farmer's Almanac", "Shift Change", "Mason's Repair", "Tidewash", "Mantlet", "Rum Ration"],
 	"Fusion": ["Welding Rig"], "Lock Keeper": ["Siphon Valve"], "Tide Bell": ["Undercurrent"], "Gearwork Loader": ["Reinforced Mount"],
 	"Spike Pit": ["Reef Spikes"], "Stone Wall": ["Sinking Sand", "Quarry Wall", "Loose Scree"], "Brazier Tower": ["Scorchbolt"],
 	"Harpoon Rig": ["Fused Glass"], "Heat Sink": ["Bellows Pipe"], "Scorching Sun": ["Flame Wave", "Heatwave"], "Kindling": ["Fuel the Pyre"],

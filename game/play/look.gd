@@ -10,6 +10,7 @@ const PAPER := Color("efe3c8")
 const DIM := Color("9fb0b8")
 const SEA := Color("6fe0d0")
 const CORAL := Color("f0785a")
+const SHIELD := Color("8fb8ff")
 const GREEN := Color("7fe0a0")
 const HERO := Color("8a6bb0")  ## the violet of hero cards
 const HERO_DARK := Color("1c1026")

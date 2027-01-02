@@ -53,8 +53,9 @@ static func inst(s: Dictionary, name: String) -> Dictionary:
 	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0 }
 
 
+## Does this card spend all your mana? A free copy of one doesn't.
 static func is_x(c: Dictionary) -> bool:
-	return costs_x(c.name)
+	return costs_x(c.name) and not c.get("fade")
 
 
 static func costs_x(name: String) -> bool:
@@ -120,7 +121,7 @@ static func f_mult(s: Dictionary, f: Dictionary) -> float:
 		+ flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
 
 
-## Direct fort effects (damage, burns, shields, wall health) are ×N.fortPow: forts crumble after a few waves, so they hit harder per wave.
+## Direct fort effects (damage, burns, wall health) are ×N.fortPow: forts crumble after a few waves, so they hit harder per wave.
 static func f_pow(s: Dictionary, f: Dictionary) -> float:
 	return f_mult(s, f) * Num.N.fortPow
 

@@ -92,12 +92,12 @@ func _center(font: Font, words: String, at: Vector2, fs: float, color: Color) ->
 	draw_string(font, at + Vector2(-w * 0.5, fs * 0.33), words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs), color)
 
 
-## Five settings in a row, the first `n` with a stone.
-static func stones(c: CanvasItem, middle: Vector2, high: float, step: float, n: int) -> void:
-	for i in RANKS:
-		var at := middle + Vector2((i - (RANKS - 1) * 0.5) * step, 0)
+## A setting in a row for each rank there is, the first `n` with a stone.
+static func stones(c: CanvasItem, middle: Vector2, high: float, step: float, n: int, most := RANKS, tint := Color.WHITE) -> void:
+	for i in most:
+		var at := middle + Vector2((i - (most - 1) * 0.5) * step, 0)
 		if i < n:
-			Art.gem(c, at, high * 1.22)
+			Art.gem(c, at, high * 1.22, tint)
 			continue
 		var p := PackedVector2Array()
 		for q in [Vector2(0, -0.44), Vector2(0.34, 0), Vector2(0, 0.44), Vector2(-0.34, 0), Vector2(0, -0.44)]: p.append(at + q * high)

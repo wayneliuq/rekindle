@@ -80,7 +80,7 @@ static func _grown(s: Dictionary, c: Dictionary, text_: String) -> String:
 		var find := RegEx.create_from_string(one[0].replace("#", _short(one[1])))
 		text_ = find.sub(text_, one[2].replace("#", DONE + _short(one[3])), true)
 	if fx.get("rain", {}).get("perMana") and Show.stoke_of(c.name) > 1.0:  # a Stoked All-in card counts half its mana
-		text_ = text_.replace("lasts %ss" % J.s(fx.rain.s), "lasts %ss" % J.s(fx.rain.s * 0.5))
+		text_ = text_.replace("Rain for %ss" % J.s(fx.rain.s), "Rain for %ss" % J.s(fx.rain.s * 0.5))
 	return text_.replace(DONE, "")
 
 
@@ -121,7 +121,7 @@ static func _shares(fx: Dictionary, x: float) -> Array:
 	for d in J.arr(fx.get("delve")): life.call("\\+# lives and", d.get("repair"))
 	share.call("heal(s?) #%", "heal$1 #%", heal)
 	for d in J.arr(fx.get("delve")): share.call("#% instead", "#% instead", d.get("repair"))
-	life.call("Shield of #", fx.get("shield"))
+	share.call("Shield of #%", "Shield of #%", fx.get("shield"))
 	for k in ["mana", "onPlayMana"]: if fx.get(k): out.append(["\\+# ◆", fx[k], "+# ◆", J.rnd(fx[k] * x)])
 	if fx.get("k") == "spell" and fx.get("on"):
 		if fx.on.get("stun"): out.append(["Stun #s", fx.on.stun * 0.5, "Stun #s", J.rnd(fx.on.stun * x) * 0.5])
@@ -134,7 +134,7 @@ static func _equip(fx: Dictionary, x: float, stoke: float) -> Array:
 	var adds := Reach.equip_adds(fx, x, stoke)
 	var out := []
 	if fx.get("stokedMult") and stoke > 1.0:  # Sun Crystal: the Stoke swaps its bonus
-		out.append(["\\+#% damage, or .*", (fx.mult - 1.0) * 100.0, "+#%% damage instead of +%s%%, because you play this card with Stoke %s×."
+		out.append(["\\+#% damage, or .*", (fx.mult - 1.0) * 100.0, "+#%% damage instead of +%s%%, thanks to Stoke %s×."
 			% [J.s((fx.mult - 1.0) * 100.0), J.s(stoke)], adds.dmg * 100.0])
 	elif fx.get("mult"): out.append(["\\+#% damage(?! to)", (fx.mult - 1.0) * 100.0, "+#% damage", adds.dmg * 100.0])
 	if fx.get("rate") == 2.0: out.append(["twice as", 0.0, "#× as", 1.0 + adds.rate])

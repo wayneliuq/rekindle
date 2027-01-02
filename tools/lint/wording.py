@@ -142,7 +142,7 @@ def pages():
 	return out
 
 
-def kind(text): return re.sub(r"[+−×]?[{<]?\d[\d.,]*[}>]?[%×s]?", "#", text.lower()).strip(" .")
+def kind(text): return re.sub(r"[+−×]?[{<]?\d[\d.,]*[}>]?([%×s]?)", r"#\1", text.lower()).strip(" .")
 
 
 def ranks(cards):
@@ -153,6 +153,7 @@ def ranks(cards):
 		for line in c.get("ranks") or []:
 			old = {kind(p) for t in before for p in re.split(r"(?<=[.:,]) ", t) if re.search(r"\d", p)}
 			for part in re.split(r"(?<=[.:]) ", line):
+				if re.fullmatch(r"\+\d+% (?:damage|range)\.", part): continue  # over what the rank before gave, which no number on the card says
 				new = kind(part)
 				if re.search(r"\d", part) and "instead" not in part and any(new == o or min(len(new), len(o)) > 12 and (new in o or o in new) for o in old):
 					out.append("%s: a rank doesn't give the old number: %s" % (c["name"], part))

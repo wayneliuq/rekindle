@@ -35,19 +35,27 @@ func harpoon() -> void:
 	ok("Harpoon does nothing at first", near(Turrets.tower_calc(s, pad).shotDmg, before, 0.01))
 	var e := standing(s, beside(s, pad))
 	var q: Dictionary = s.slots[pad].equips[0]
+	Hurt.apply_on(s, e[0], { "drag": 1.0 }, 1.0, 999.0)
 	run(s, 5.0)
-	ok("its hits Drag", Hurt.stacks(s, e[0], "drag") > 0.0)
+	ok("its hits Drag", Hurt.stacks(s, e[0], "drag") == 2.0)
 	run(s, 20.0)
-	ok("bonus from a Dragged enemy: +%.0f%%" % (q.get("bite", 0.0) * 100.0), q.get("bite", 0.0) >= 0.05)
+	ok("one enemy counts once, also with Drag from elsewhere: %s" % q.bite, near(q.bite, 0.01, 0.001))
+	s.slots[pad].restUntil = s.t + 6.0
+	run(s, 9.0)
+	ok("and again once that Drag has worn off: %s" % q.bite, near(q.bite, 0.02, 0.001))
+	e = standing(s, beside(s, pad), 3, { "hp": 1.0, "max": 1.0 })
+	for x in e: x.st.drag = []
+	run(s, 5.0)
+	ok("so does each that dies of the hit: %s" % q.bite, q.bite >= 0.0499)
 	ok("the bonus is the turret's damage", near(Turrets.tower_calc(s, pad).shotDmg, before * (1.0 + q.bite), 0.01))
 	ok("a second Harpoon starts anew",
 		(s.discard + s.hand + s.deck).filter(func(x): return x.name == "Abyssal Harpoon").map(func(x): return x.has("bite")) == [false])
 	s = bench({ "ranks": { "Abyssal Harpoon": 3.0 } })
 	pad = put_best(s, "Trebuchet")
 	give(s, "Abyssal Harpoon", pad)
-	standing(s, beside(s, pad))
-	run(s, 20.0)
-	ok("shells count", s.slots[pad].equips[0].get("bite", 0.0) > 0.0)
+	standing(s, beside(s, pad), 4, { "hp": 1e9, "max": 1e9 })
+	run(s, 6.0)
+	ok("a shell counts each enemy it hits", near(s.slots[pad].equips[0].get("bite", 0.0), 0.08, 0.001))
 	s = bench()
 	pad = trap(s, "Spike Pit")
 	ok("Harpoon goes on a Burst Trap", give(s, "Abyssal Harpoon", pad))
@@ -133,7 +141,7 @@ func caldera() -> void:
 	Hurt.apply_on(s, e[0], { "burn": 5.0 }, 1.0, 99.0)
 	hp = e[1].hp
 	ok("Caldera is played", give(s, "Caldera", free_site(s, "Caldera")))
-	ok("it Bursts with 5 stacks and 2 more: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 1750.0, 0.1))
+	ok("it Bursts with 5 stacks and 2 more, at level 2: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 1750.0 * 1.3, 0.1))
 	ok("and took the Burn", Hurt.stacks(s, e[0], "burn") <= 1.0)
 
 
@@ -152,7 +160,7 @@ func linchpin() -> void:
 		worth.append(e[0].max - e[0].hp)
 		if with:
 			ok("copies one Trap", s.back[pin].mimics.size() == 1)
-			ok("at half strength", near(Fx.f_mult(s, s.back[pin].mimics[0]), Fx.f_mult(s, s.back[far]) * 0.5, 0.01))
+			ok("at half strength, and 30% more at level 2", near(Fx.f_mult(s, s.back[pin].mimics[0]), Fx.f_mult(s, s.back[far]) * 0.5 * 1.3, 0.01))
 			give(s, "Spike Pit", free_site(s, "Spike Pit"))
 			Traps.at_work(s)
 			ok("two of the same count once", s.back[pin].mimics.size() == 1)

@@ -18,7 +18,7 @@ static func of(s: Dictionary, o: Dictionary, width := 190.0) -> Control:
 		f.size = f.custom_minimum_size
 		f.add_child(pic)
 		return f
-	if o.name: f.add_child(CardFace.small(o.name, J.s(Cards.CARD[o.name].cost), Words.chips(s, o.name), width))
+	if o.name: f.add_child(CardFace.small(s, o.name, J.s(Cards.CARD[o.name].cost), Words.chips(s, o.name), width))
 	else: f.add_child(back(width))
 	if SIGN.has(o.t):
 		var n := width * (0.54 if o.name else 0.62)

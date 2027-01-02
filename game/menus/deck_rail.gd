@@ -131,7 +131,7 @@ func _chip() -> Button:
 		_page.again(), true, 36)
 	if not _page.word:
 		var room := Vector2(76, 76)
-		var f := DeckTile.of(_page.mate, "", 1, room) if _page.mate else DeckTile.face(Decks.open(_page.c.d).hero, room)
+		var f := DeckTile.of(_page.mate, 0, "", 1, room) if _page.mate else DeckTile.face(Decks.open(_page.c.d).hero, room)
 		f.mouse_filter = MOUSE_FILTER_IGNORE
 		f.size_flags_vertical = SIZE_SHRINK_CENTER
 		chip.get_child(0).get_child(0).replace_by(f)

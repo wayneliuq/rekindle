@@ -333,7 +333,7 @@ func build(castle: Castle, box: VBoxContainer) -> void:
 
 
 func face(n: String, wide: float) -> CardFace:
-	return CardFace.small(n, _cost(n), Words.chips(c.next, n), wide)
+	return CardFace.small(c.next, n, _cost(n), Words.chips(c.next, n), wide)
 
 
 func _cost(n: String) -> String:
@@ -484,7 +484,7 @@ func _is_tap(ev: InputEvent) -> bool:
 
 
 func _tile(n: String, copies: int, from: String, room: Vector2) -> DeckTile:
-	var t := DeckTile.of(n, _cost(n), copies, room)
+	var t := DeckTile.of(n, Words.stones(c.next, n), _cost(n), copies, room)
 	t.modulate.a = 1.0 if shows(n) else 0.25
 	t.gui_input.connect(drag.on_tile.bind(t, from))
 	return t

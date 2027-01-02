@@ -38,7 +38,13 @@ func at(s: Dictionary, pad: int) -> Dictionary:
 func _plain(s: Dictionary, name: String, pad: int) -> void:
 	s.stoke = 0.0
 	s.blaze = 0.0
+	Piles.to_pile(s.hand, s.discard)  # what an epic Monument drew
 	give(s, name, pad)
+
+
+## The levels a play gives besides its own: an epic Trap gives one to every Trap.
+func _gift(name: String) -> float:
+	return 1.0 if Epic.is_epic(name) and Fx.of(siege(), name).k == "fort" and not Fx.is_monument(siege(), name) else 0.0
 
 
 ## Every name in a pile or on the map, as they would go back to the deck.
@@ -67,6 +73,7 @@ func form(base: String, which: int) -> void:
 	if pad < 0: return
 	for i in int(Evo.at) - 1: _plain(s, base, pad)
 	var on := at(s, pad)
+	if _gift(base): on.lvl = Evo.at
 	ok("%s waits at level 5" % base, on.lvl == Evo.at and Evo.ready(on) and Evo.waiting(s) == [pad])
 	var saved = SiegeSave.read(SiegeSave.write(s))
 	ok("%s still waits after a save" % base, Evo.waiting(saved) == [pad])
@@ -76,7 +83,7 @@ func form(base: String, which: int) -> void:
 	ok("%s was shown with the numbers it has" % name, str(shown) == str(Words.chips(s, name, pad)))
 	ok("%s keeps its rank" % name, Fx.of(s, name) == Cards.RANKED[name][1])
 	_plain(s, base, pad)
-	ok("%s goes on levelling" % name, on.lvl == Evo.at + 1.0 and on.card.name == name and CardPlay.levels_up(s, base, pad))
+	ok("%s goes on levelling" % name, on.lvl == Evo.at + 1.0 + _gift(base) and on.card.name == name and CardPlay.levels_up(s, base, pad))
 	ok("%s shows its text" % name, Words.now_text(s, name, pad).ends_with("Evolved: " + Words.told(s, name, Evo.forms(base)[which].say, pad)))
 	for i in 6:
 		call_wave(s)
@@ -163,7 +170,8 @@ func pays() -> void:
 		if Evo.is_form(c.name) or not CardPlay.builds(s, c.name): continue
 		var one: float = _level(c.name, [0.0])
 		ok("%s: a Stoke is 3 levels for a new one" % c.name, _level(c.name, [1.0]) == one + 2.0)
-		ok("%s: and 3 on a level-up, each time" % c.name, _level(c.name, [0.0, 1.0]) == one + 3.0 and _level(c.name, [1.0, 1.0]) == one + 5.0)
+		ok("%s: and 3 on a level-up, each time" % c.name, 
+			_level(c.name, [0.0, 1.0]) == one + 3.0 + _gift(c.name) and _level(c.name, [1.0, 1.0]) == one + 5.0 + _gift(c.name))
 
 
 ## Plays the card with or without a Stoke, for this much mana. Gives the pad.

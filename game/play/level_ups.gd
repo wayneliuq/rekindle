@@ -7,7 +7,7 @@ class_name LevelUps
 const SAID := {
 	"◆ each Surge": ["\\+[\\d.]+ ◆", "+# ◆"],
 	"seconds between discounts": ["Every [\\d.]+s", "Every #"],
-	"discounts that can wait": ["saves up [\\d.]+ such discounts?", "saves up # such discount"],
+	"discounts that can wait": ["Saves up [\\d.]+ discounts?", "Saves up # discount"],
 	"seconds between Water Surges": ["every [\\d.]+s", "every #"],
 	"maximum ◆": ["\\+[\\d.]+ to your maximum", "# to your maximum"],
 	"crystal speed": ["[\\d.]+% faster", "# faster"],
@@ -18,14 +18,13 @@ const SAID := {
 	"Affinity every 40s": ["\\+[\\d.]+ Affinity", "# Affinity"],
 	"attack speed": ["attack (twice|[\\d.]+×) as", "attack # as"],
 	"strength of the copies": ["at [\\d.]+% strength", "at # strength"],
-	"Shield": ["Shield of [\\d.]+ (life|lives)", "Shield of # lives"],
-	"least Shield": ["at least [\\d.]+ (life|lives)", "at least # lives"],
+	"Shield": ["Shield of [\\d.]+%", "Shield of #"],
+	"least Shield": ["at least [\\d.]+%", "at least #"],
 	"pull": ["back [\\d.]+%", "back #"],
 }
 ## What a text says about levels, true at level 1 only.
-const ADDS := ["(,? and|, plus) [^,.]*(\\.\\d+[^,.]*)? for each extra level( of this Monument)?", " Each extra level of this Monument adds [\\d.]+%\\.",
-	" Discounts come [\\d.]+% faster for each extra level\\.",
-	" for each (extra )?level of this Monument"]
+const ADDS := ["(,? and|, plus) [^,.]*(\\.\\d+[^,.]*)? for each extra level( of this Monument)?", " Each extra level: [\\d.]+% faster\\.",
+	" for each (extra )?level"]
 
 static var _finds := {}
 
@@ -45,8 +44,7 @@ static func write(s: Dictionary, name: String, pad: float, text: String) -> Stri
 		elif what in Raised.STACKS.values(): said = ["\\b%s \\d+(\\.\\d+)?" % what, "%s #" % what]
 		if said == null or what in ["level of the Seeds", "Affinity every 40s"] and on.lvl == 1.0: continue
 		var put: String = said[1].replace("#", "twice" if now[what] == "2×" and what == "attack speed" else now[what])
-		if now[what] == "1": put = put.trim_suffix("lives") + ("life" if put.ends_with("lives") else "")
-		elif put.ends_with("discount"): put += "s"
+		if put.ends_with("discount") and now[what] != "1": put += "s"
 		text = _find(said[0]).sub(text, put)
 	return text
 
@@ -100,9 +98,9 @@ static func _trap(s: Dictionary, f: Dictionary) -> Dictionary:
 		if k == "undertow": out["pull"] = _share(h.on[k] * Num.N.undertowPer / 100.0)
 		else: out[k.capitalize()] = J.s(h.on[k])
 	if fx.get("bastionPct"):
-		out["Shield"] = _tenth(Num.N.lives * fx.bastionPct * Fx.f_pow(s, f))
-		out["least Shield"] = J.s(Hurt.lives(fx.bastionPct * fx.affLeast * Fx.f_pow(s, f)))
-	elif fx.get("quarry"): out["Shield"] = J.s(Hurt.lives(fx.quarry * Fx.f_pow(s, f)))
+		out["Shield"] = _tenth(100.0 * fx.bastionPct * Fx.f_mult(s, f)) + "%"
+		out["least Shield"] = _share(fx.bastionPct * fx.affLeast * Fx.f_mult(s, f))
+	elif fx.get("quarry"): out["Shield"] = _share(fx.quarry * Fx.f_mult(s, f))
 	elif fx.get("mimic"): out["strength of the copies"] = _share(fx.mimic * Fx.f_mult(s, f))
 	return out
 

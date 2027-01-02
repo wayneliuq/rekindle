@@ -496,7 +496,7 @@ func later_heroes() -> void:
 	while s.hand.size() < s.handMax: s.hand.append(s.hand[0].duplicate())
 	var piled: int = s.discard.size()
 	HeroFights.wave(s)
-	ok("or goes to the discard pile when the hand is full", s.hero.coat == null and s.discard.size() == piled + 1 and s.hand.size() == s.handMax)
+	ok("also into a full hand", s.hero.coat == null and s.discard.size() == piled and s.hand.size() == s.handMax + 1)
 	foes = crowd(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
 	var pile: int = s.discard.size()
 	was = foes[0].hp
@@ -619,7 +619,7 @@ func hero_kits() -> void:
 	var plain := Heroes.attack(s)
 	Heroes.pack(s, ["Dress Sword", "Buttressed Base"])
 	ok("equips make the hero stronger", is_equal_approx(Heroes.attack(s), plain * 1.1) and is_equal_approx(s.hero.max, led("pell").hero.max * 2.5))
-	Heroes.pack(s, ["Mason's Repair"])
+	Heroes.pack(s, ["Counterweight"])
 	crowd(s, [{ "y": 60.0 }])
 	s.fort.hp = s.fort.max * 0.5
 	var n := 0

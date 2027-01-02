@@ -77,7 +77,7 @@ func go() -> void:
 	ok("no lock shows in the first realm", not UnlockPage.shows(d))
 	var end: Dictionary = await fell("Drownmother")
 	ok("the first realm boss opens Vulkrave", end.realmOpened == "vulkrave" and d.meta.realms == 2.0 and not end.has("behind"))
-	ok("82 cards are free", Meta.pool(d.meta).size() == 82)
+	ok("81 cards are free", Meta.pool(d.meta).size() == 81)
 	ok("two packs are on sale", Meta.themes_for(d.meta).map(func(t): return t.id) == ["rising-tide", "firebreak"])
 	var met := {}
 	for i in 60:

@@ -193,13 +193,13 @@ static func heat_rate(s: Dictionary, h: Dictionary, dt: float, gain: float, over
 	return 1.0 + h.get("heat", 0.0) * q.heatTop  # Heat Sink: 3× at full Heat
 
 
-## Abyssal Harpoon: an attack that hits a Dragged enemy makes the card stronger, once for each attack.
-static func bite(s: Dictionary, equips: Array, hit: Array) -> bool:
-	if not Fx.equip_has(s, equips, "bite") or not hit.any(func(e): return Hurt.stacks(s, e, "drag") > 0.0): return false
-	for q in equips:
-		var gain = Fx.of(s, q.name).get("bite")
-		if gain: q.bite = q.get("bite", 0.0) + gain * q.get("pow", 1.0)
-	return true
+## Abyssal Harpoon: each enemy that is hit without the Drag of `uid`, the turret or Trap that wears it, makes the card stronger. One
+## counts again once that Drag has worn off. Called before the hit gives its Drag.
+static func bite(s: Dictionary, equips: Array, hit: Array, uid: float) -> void:
+	if not Fx.equip_has(s, equips, "bite"): return
+	var free := func(e: Dictionary) -> bool: return not e.dead and not e.st.get("drag", []).any(func(x): return x.src == uid and x.until > s.t)
+	var fresh := hit.filter(free).size()
+	for q in equips: if Fx.of(s, q.name).get("bite"): q.bite = q.get("bite", 0.0) + Fx.of(s, q.name).bite * q.get("pow", 1.0) * fresh
 
 
 ## A turret or a Trap defeated this enemy with a hit of `dmg` × `x`: what its equips make of that.
@@ -302,12 +302,12 @@ static func _graft(s: Dictionary, i: float, worn: Array, grow: float, traps: boo
 	return worn.filter(func(q): return not J.has(go, q))
 
 
-## A Trap crumbles: its equips come back to your hand (the discard pile takes what doesn't fit), but a Graft moves on.
+## A Trap crumbles: its equips come back to your hand, but a Graft moves on.
 static func gear_back(s: Dictionary, f: Dictionary, i: float) -> void:
 	var gear: Array = f.get("gear", [])
 	f.gear = []
 	if not gear: return
-	for c in _graft(s, i, gear, f.get("grow", 0.0), true): Piles.to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
+	for c in _graft(s, i, gear, f.get("grow", 0.0), true): Piles.to_pile([c], s.hand)
 
 
 ## Pad i has no turret any more. Gives the cards that lay there.
@@ -374,7 +374,6 @@ static func fall_pad(s: Dictionary, i: float) -> void:
 		Ledger.note(s.led, "tfall")
 		s.lastLost = lost.card.sprout if lost.card.get("sprout") else lost.card.name
 		lost.equips = _graft(s, i, lost.equips, lost.get("grow", 0.0), false)
-		Epic.home(s, lost, i)
 		Imbue.fallen(s, lost)
 	clear_tower(s, i)
 	clear_fort(s, i)

@@ -41,6 +41,9 @@ func words() -> void:
 			var fit := CardFace.words_fit(Words.now_text(s, name), 900.0 / CardFace.WHOLE.x)
 			least = mini(least, fit.size)
 			if fit.has("over"): over.append(name)
+	for name in Cards.CARD: if Words.epic_line(name):  # the line of the type, with what Epic means for this card in smaller letters
+		var size := CardFace.means_size(Words.type_line(s, name), Words.epic_line(name))
+		ok("%s: what Epic means fits behind the type (%d)" % [name, size], size >= 25.0)
 	ok("every card's text fits on it (smallest letters %d) %s" % [least, over], over.is_empty() and least >= 25)
 
 
@@ -719,7 +722,7 @@ func card_moves() -> void:
 	ok("the pile counts it once it is there", play.hud.coming.pile == 1)
 	land.call()
 	ok("and then does", play.hud.coming.pile == 0 and m._air.is_empty())
-	m._send(-7.0, "Trebuchet", "hand", "foe:9", 0.0, 1)
+	m._send(play.s, -7.0, "Trebuchet", "hand", "foe:9", 0.0, 1)
 	m._count()
 	ok("a card a boss snatches flies to the boss, and no counter waits for it",
 		m._air.size() == 1 and play.hud.coming.values().all(func(n): return n == 0))

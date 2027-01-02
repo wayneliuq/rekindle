@@ -106,6 +106,7 @@ func eat(ev: Dictionary) -> void:
 	match ev.e:
 		"say": flash(ev.title, ev.text)
 		"trap": if not Epic.is_epic(ev.name): play.field.effects.word(play.field.pad_art(int(ev.pad)) - Vector2(0, 14), "Active", Look.GOLD)
+		"leveled": for pad in ev.pads: play.field.effects.word(play.field.pad_art(int(pad)) - Vector2(0, 14), "+1 level", Look.GOLD)
 		"swell": flash(Words.PERKS.Water.name + "!", "Every card in your hand costs 1 less")
 		"blaze": _perk(Words.PERKS.Fire.name + "!", Words.PERKS.Fire)
 		"harvest": _perk(Words.PERKS.Earth.name + "!", Words.PERKS.Earth)

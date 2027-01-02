@@ -80,6 +80,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `walkers.gd` | Bargains that leave their pad and walk |
 | `fire.gd` | Burn that grows and catches |
 | `frost.gd` | Chill, ice, and Affinity that is spent or kept |
+| `shields.gd` | The Shield of a turret: what gives it, what it takes, and what breaks with it |
 | `bosses.gd` | What the powers of all bosses have in common: turns, wind-ups, whom they may take |
 | `vaelbrine.gd` | The five bosses of Vaelbrine |
 | `vulkrave.gd` | The five bosses of Vulkrave |
@@ -129,6 +130,8 @@ Change its entry in its realm's `game/art/realm1/manifest.json` (or `realm2` to 
 
 A card whose picture has two layers, so that its subject comes out of the frame when the phone tilts, has them in `deep/` in its realm's folder and a line in
 `CARDS` in `game/play/depth.gd`. Its flat picture in `cards/` stays, for small cards.
+
+The pictures of the one-time cards are flasks that `tools/flasks.py` draws: color, shape and bubbles are one line per card in `FLASKS`.
 
 The band in which an epic card is summoned has a black shape before a moving sky. `tools/make_summons.py` draws the shapes into
 `game/art/summon/`. To show a painting in place of the sky, save a square picture there as `<card>-sky.webp`: no code changes.

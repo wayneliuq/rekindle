@@ -20,6 +20,7 @@ func go() -> void:
 	lately()
 	dragged()
 	levels()
+	stones()
 
 
 func held(name: String, way: String) -> Dictionary:
@@ -120,22 +121,22 @@ func text_of(name: String, way: String) -> String:
 
 ## Every kind of number a text writes out.
 func texts() -> void:
-	for t in [["Firebolt", "Aim at an enemy: <450> damage and Burn <6>."],
-			["Mana Well", "Every <18.2>s,"],
-			["Mason's Repair", "+<9> lives. Your turrets heal <45>% of their health."],
-			["Undertow", "Aim. Every enemy in range takes <240> damage and is pulled back <45>% of the path."],
-			["Last Supper", "You get a Shield of <6> lives. Enemies on the last quarter of the path take <840> damage and get Drag <6>."],
-			["Stopped Clock", "Every enemy gets Stun <6>s."],
-			["Tuning Fork", "attacks <45>% faster for each card you played in the last 10s,"],
-			["Sun Crystal", "+<150>% damage instead of +50%, because you play this card with Stoke 3×."],
-			["Loose Screw", "+<225>% damage. Every 30s,"],
+	for t in [["Firebolt", "Enemies: <450> damage, Burn <6>."],
+			["Mana Well", "Every <18.2>s:"],
+			["Phoenix Rite", "+<18> lives. All your turrets: heal <90>% of their health."],
+			["Undertow", "Enemies: <240> damage, pulled back <45>% of the path."],
+			["Last Supper", "All your turrets: a Shield of <300>% of their health.\nEnemies: on the last quarter of the path: <840> damage, Drag <6>."],
+			["Stopped Clock", "Stun <6>s to all."],
+			["Tuning Fork", "Attacks <45>% faster for each card you played in the last 10s."],
+			["Sun Crystal", "+<150>% damage instead of +50%, thanks to Stoke 3×."],
+			["Loose Screw", "+<225>% damage. Every 30s:"],
 			["Bellows", "When played: +2 ◆."],
-			["Inferno", "This spell spends all your ◆. Every enemy takes <120> damage for each ◆ spent and gets Burn <9>."],
-			["Burn Line", "enemies that cross the line get Burn <12>."],
-			["Spring Tide", "For 60s, enemies walk in with Soak <6> and Drag <6>."],
+			["Inferno", "<120> damage to all for each ◆ spent, Burn <9>."],
+			["Burn Line", "Crossing the line: Burn <12>."],
+			["Spring Tide", "For 60s, as they walk in: Soak <6>, Drag <6>."],
 			["Scout's Report", "Draw 2."],
-			["Watch Fire", "Turrets and Traps in range deal +<320>% damage."],
-			["Fire Trench", "Zone: enemies in range get Burn <"]]:
+			["Watch Fire", "Turrets and Traps in range: +<320>% damage."],
+			["Fire Trench", "Enemies: Burn <"]]:
 		var text := text_of(t[0], "Stoke 3×")
 		ok("%s says \"%s\": %s" % [t[0], t[1], text], t[1] in text)
 	for c in Cards.CARDS: ok("%s keeps its text without a Stoke" % c.name, not "<" in text_of(c.name, "nothing"))
@@ -158,7 +159,7 @@ func marks() -> void:
 
 ## Cards played just before raise the spells that say so, and no other. The number on the card is the one that hits.
 func lately() -> void:
-	var says := "Every enemy takes {40} damage, once more for each other card you played in the last %ss." % J.s(Num.N.latelyS)
+	var says := "{40} damage to all, once more for each other card you played in the last %ss." % J.s(Num.N.latelyS)
 	for c in Cards.CARDS:
 		var fx := Fx.of(siege(), c.name)
 		ok("%s says that it counts the cards before it" % c.name, fx.has("perLately") == (says in c.text))
@@ -250,7 +251,8 @@ func listed() -> void:
 	for c in Cards.CARDS: if not Fx.of(siege(), c.name).is_empty(): print(c.name, " | ", text_of(c.name, "Stoke 3×"))
 
 
-## A building's text says what it does at its level, the same as its page and what a card dragged onto it says; a new one's is as printed.
+## A building's text says what it does at its level, the same as its page and what a card dragged onto it says; a new one's is as printed, but
+## for an epic Trap, which starts at level 2.
 func levels() -> void:
 	for c in Cards.CARDS:
 		var name: String = c.name
@@ -262,7 +264,8 @@ func levels() -> void:
 			var on: Dictionary = s.back[pad]
 			var printed := RankText.ranked_text(name, c.text, rank)
 			var says := func() -> String: return Words.now_text(s, name, pad)
-			if not "{" in printed: ok("%s at rank %s: a new one says what is printed:\n  %s\n  %s" % [name, rank, printed, says.call()], says.call() == printed)
+			if not "{" in printed and on.lvl == 1.0:
+				ok("%s at rank %s: a new one says what is printed:\n  %s\n  %s" % [name, rank, printed, says.call()], says.call() == printed)
 			var new: String = says.call()
 			var gave := LevelUps.gives(s, pad)
 			on.lvl = 4.0
@@ -282,3 +285,17 @@ func levels() -> void:
 				var is_now := LevelUps.gives(s, pad)
 				ok("%s with %s: the level the drag said" % [name, way], drag.level == on.lvl)
 				for l in drag.lines: ok("%s with %s: %s is %s, the drag said %s" % [name, way, l[0], is_now[l[0]], l[2]], is_now[l[0]] == l[2])
+
+
+## A card wears a stone for each rank it has, in the hand and everywhere else, and none when it has no higher rank to reach.
+func stones() -> void:
+	var s := siege()
+	s.ranks = { "Water Cannon": 2.0, "Archer Loft": 3.0 }
+	for it in [["Water Cannon", 2], ["Archer Loft", 3], ["Tide Bell", 1], ["Still Water", 0], ["Dead Stop", 0], ["Tripwire", 1]]:
+		ok("%s has %d stones" % it, Words.stones(s, it[0]) == it[1] and Hand.shown(Fx.inst(s, it[0]), s).rank == it[1])
+	for of in Evo.FORMS: for form in Evo.FORMS[of]:
+		ok("%s has the stones of %s" % [form.name, of], Words.stones(s, form.name) == Words.stones(s, of))
+	var can: Array = Cards.CARDS.filter(func(c): return not Evo.is_form(c.name) and (not c.get("token") or c.get("hero")))
+	ok("every card that can be owned has a stone", can.all(func(c): return Words.stones(s, c.name) >= 1))
+	var looks := range(1, CardFace.RANKS + 1).map(func(r): return RankEdge.of(r))
+	ok("every rank has a border of its own", RankEdge.STEPS.size() >= CardFace.RANKS and looks.all(func(l): return looks.count(l) == 1))

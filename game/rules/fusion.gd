@@ -173,7 +173,7 @@ static func fuse(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 	Piles.to_hand(s, out)
 	Ledger.note(s.led, "fuse")
 	Ledger.note(s.led, "fu:" + count_key(way.into))
-	for k in int(fx.fuse.get("draw", 0.0)): Piles.draw_one(s)
+	for k in int(fx.fuse.get("draw", 0.0)): Piles.draw(s)
 
 
 static func _spend(s: Dictionary, p: Dictionary) -> void:

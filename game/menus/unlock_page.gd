@@ -107,7 +107,7 @@ static func _faces(play: Control, box: VBoxContainer) -> void:
 	for r in range(int(Dynasty.FREE_REALMS), Cards.REALMS.size()).slice(0, 2):
 		h.add_child(HeroCard.small(heroes[r - int(Dynasty.FREE_REALMS)], 1, 220.0))
 		var best: Dictionary = J.find(Cards.CARDS, func(x): return x.collection == Cards.REALMS[r] and x.get("rarity") == "Rare" and not x.get("token"))
-		h.add_child(CardFace.small(best.name, J.s(best.cost), Words.chips(play.s, best.name), 220.0))
+		h.add_child(CardFace.small(play.s, best.name, J.s(best.cost), Words.chips(play.s, best.name), 220.0))
 	for n in h.get_children(): n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(h)
 

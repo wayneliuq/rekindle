@@ -45,7 +45,7 @@ What that review settled for every card:
 A new card comes with:
 
 - **Its row** in `game/data/cards.json` and in `game/rules/cards.gd`, with ranks 2 and 3. ✔ `words.gd: ranks`
-- **A text of plain words with their numbers.** At most 4 keywords on a card and 20 in the game. There are 19, so one place is free. After that a new keyword replaces an old one. ✔ `words.gd: keywords`
+- **A text of plain words with their numbers.** At most 4 keywords on a card and 20 in the game. There are 20, so a new keyword replaces an old one. ✔ `words.gd: keywords`
 - **Two evolved forms**, if it is a building. One rule each, not a bigger number.
 - **Its picture**, on the card and on the map. ✔ `pictures.gd: pieces` A turret that aims turns to its target. ✔ `pictures.gd: turning`
 - **An attack that is seen.** Damage, statuses and death wait until the shot lands. ✔ `battle.gd: landing`
@@ -57,7 +57,9 @@ A new card comes with:
 
 Epic is a promise: you want to play it at any time, even when it isn't the best move. Epic cards come in two kinds. Up to 5 mana, it is good on its own and about three times as good in its deck. From 6 mana, it may need set-up, and is then the strongest thing on the map.
 
-- **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it strikes the moment you play it ✔ `epics.gd: lands`, it stands firm ✔ `epics.gd: firm`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. The text of the card doesn't repeat them.
+- **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it does something each time you play it, a level-up too ✔ `epics.gd: lands` `always` `home` `copies`, it stands firm ✔ `epics.gd: firm` `forever`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. What it means for this card stands in a few words behind its type: "Epic Fire Turret: indestructible for 100s". Nobody thinks of tapping the word Epic. ✔ `battle.gd: words` ✔ `epics.gd: behind` The text of the card doesn't repeat them.
+- **Each time it is played, for each type**: a Trap gives all your Traps a level, itself too. A Monument draws a card. An equip comes back to your hand at once and at its full cost, so that only mana limits it; its effect stays on the map until what wears it is gone. A spell adds a copy to your hand that costs 0, has Fade and makes no copy of its own. The copy of a spell that spends all mana counts what the first one spent. A turret has its own "When played". The numbers on the card and the map count what a play gives, so a new epic Trap shows those of level 2. ✔ `epics.gd: always` `home` `copies`
+- **Standing firm**: a turret can't be destroyed for 100 seconds, each play starts them again. A Trap or Monument works at once. ✔ `epics.gd: firm` `forever`
 - **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
 - **Of use in any deck**: whoever draws the card can do something great with it, and a deck built around it can do more.
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
@@ -68,8 +70,11 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **No waves.** Enemies keep coming, and the siege starts when the player calls it. A crystal comes every 5 seconds, one at a time, and a card every 10. Cards and rules count in rounds of 20 seconds. ✔ `clocks.gd`
 - **One countdown** to the elite, mini-boss or boss that comes next. How strong enemies are ("Danger" in the code) is never shown. Records are in time survived. A tap on the countdown tells what is special about the next ones.
 - **20 lives**, and more only from a few small upgrades. An enemy that gets through costs 1, an elite 2, a mini-boss 5, a realm boss 10. A boss that gets through comes back whole, and every boss has to be beaten to open the next realm. ✔ `clocks.gd`
+- **Letting a boss through always costs lives.** No card, hero or Relic gives the castle a Shield, and no building gives lives back again and again. ✔ `siege.gd: blows`
+- **A Shield belongs to a turret**: health that is lost before its own. New Shield adds to what is left, up to 3 times the turret's health, so that it is felt. Everything about it is in `game/rules/shields.gd`. ✔ `siege.gd: blows`
 - **Pads come from a deck of their own**, always ready beside the hand, the first ones free. They snap to a grid, on the road or off it. Each realm asks its own price.
-- **A played card goes to the discard pile at once**, also a building or an equip. What stands on the map works on without the card, so the deck keeps coming round and no building ever locks a card away. What is destroyed or replaced leaves nothing behind. ✔ `clocks.gd: which_stays`
+- **Only the card that comes with the clock waits for room in the hand**: at 8 cards it stays in the deck. Whatever else gives a card goes past 8: cards that draw or take one, relics, skills, Surges, spoils and what comes back from the map. ✔ `epics.gd: past_the_limit`
+- **A played card goes to the discard pile at once**, also a building or an equip (an epic equip goes back to the hand). What stands on the map works on without the card, so the deck keeps coming round and no building ever locks a card away. What is destroyed or replaced leaves nothing behind. ✔ `clocks.gd: which_stays`
 - **The same card on a building adds a level**, any other card replaces it, and equips stay. At level 5 (`Evo.at`) it takes one of its two forms, or stays as it is with "Don't evolve", keeps gaining levels and never asks again. ✔ `evolve.gd`
 - **What you pay for a level-up counts as it does for a new building.** All ◆ of an All-in turret are added to those already in it, each worth as much as on a new one. A Stoke is always worth 3 levels on a turret, Trap or Monument (a Stoke 1.5× is worth 2), new or not, and never strength; spells and equips have no levels and get its 3×. ✔ `evolve.gd: pays`
 - **At level 15 it may take one of two bargains** (`game/rules/deal_list.gd`), and keeps the form it had. ✔ `bargains.gd`
@@ -117,10 +122,13 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - Simple screens: no row for what doesn't need one, no second line on a button, explanations on a tap. A menu is about ease, not mood, and never opens a menu inside a menu.
 - **A sign instead of a word** where the meaning stays clear, and one thing has the same sign everywhere. A tap on any sign, number or marked word explains it.
 - **What waits says so where it lies.** A card in the hand that is playable once every 20s is dark while it waits, with a border that fills and the seconds left. ✔ `cards.gd: once_cards` ✔ `feel.gd: counts`
+- **A full hand says so at the deck**, in small dim words: "Hand full, discard 1 to draw", with the number of cards that have to go. ✔ `clocks.gd: full_hand`
 - **The crystals show the mana of the next 10 seconds**: each one that will fill has its seconds in it. Whatever gives mana by the clock is an entry in `Flow.mana_ahead`. ✔ `omens.gd: said`
 - **Things stand where they are used**: Affinity beside the mana, what waits for a card beside the hand.
 - **Nothing asks twice for what costs little.** A pack opens with one tap on its price; what is inside is behind a small button.
 - **A card is read in full with one tap**: its final text for the rank and level it has now. What later ranks give stands only where a card is ranked up. A swipe goes on to the next card.
+- **Every card wears its rank**: three settings with a gold stone for each rank it has, as on a hero's card, wherever the card is drawn. A card that has no higher ranks, like a fused one, has none. ✔ `shown.gd: stones`
+- **The border gets grander with every rank**: plain in the colour of its type, then silver, then gold with a crest. Each rank is a line in `game/play/rank_edge.gd`; two more are ready there. Rarity stays the business of the foil. ✔ `shown.gd: stones`
 - **Reading stops the clock**: while a page or a card is open, the siege waits.
 - **A paused game says so on the map**: "Game is paused" stays there until the siege goes on, whatever paused it. ✔ `taps.gd: pauses`
 - **While a card is dragged**, what it can go on lights up and the range shows from the place under the finger. Every card is played by dragging.
@@ -149,7 +157,8 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
 
 - An Omen makes a siege at least 1.5 times as hard, and all are about equally hard. It never makes one easier. The hard part fits the joke. A siege without one is always on offer.
 - Spoils come when the fight is over, not in the middle of it.
-- **One spoil of every three is a one-time card**: it comes to the hand, costs 0, has one strong effect and is gone for the siege once played. The rules are in `game/rules/gifts.gd`. ✔ `gifts.gd`
+- **One spoil of every three is a one-time card**: it comes to the hand, costs 0, has one strong effect and has Fade: it is gone for the siege once played or discarded, and a discard gives no mana. The rules are in `game/rules/gifts.gd`. ✔ `gifts.gd`
+- **The picture of a one-time card is a flask**, so a player knows the kind at once. Each has its own color, one of four bottle shapes, and bubbles or none. `tools/flasks.py` draws them: a new card is one line there.
   - It has to save a bad moment or make a good one: about twice what a card of the deck does, and never a small bonus.
   - It is a card like any other, without a bar, a button or a limit of its own. It takes a place in the hand, so waiting for the right moment costs something.
   - It can't be played where it would do nothing, and nothing copies it, fuses it or brings it back.

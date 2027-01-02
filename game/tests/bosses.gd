@@ -328,7 +328,7 @@ func solmara() -> void:
 	while s.hand.size() < s.handMax: s.hand.append(Fx.inst(s, "Trebuchet"))
 	had = s.discard.size()
 	pass_(s, 2.8)
-	ok("with a full hand the turret's card stays in the discard pile", s.hand.size() == s.handMax and s.discard.size() == had)
+	ok("also into a full hand", s.hand.size() == s.handMax + 1 and s.discard.size() == had - 1)
 	s = fight("Solmara", 80.0, 6)
 	put(s, "Mana Well")
 	act_(s, 2)

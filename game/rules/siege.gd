@@ -18,7 +18,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	_cheap_first(s)
 	for k in ceili(s.sk.get("Firm Foundations", 0.0)): _found(s)
 	if Fx.has_line(s, "Old Habits"): _old_habit(s)
-	for i in ceili(Num.N.openHand + s.eff.openHand): Piles.draw_one(s)
+	for i in ceili(Num.N.openHand + s.eff.openHand): Piles.draw(s)
 	s.mana += s.eff.startMana
 	s.aheadTo = maxf(1.0, o.get("ahead", 1.0))
 	s.aheadS = o.get("aheadS", 0.0)
@@ -63,7 +63,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"sp": Spoils.new_sp(o.get("spoils")),
 		"wild": null,  ## Wild Spark's two cards: "up" and "down"
 		# the fortress and the hero
-		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0, "wear": 0.0, "mend": 0.0, "blast": 0.0 },  ## lives; the parts of one lost and won so far; what the Shield deals as it breaks
+		"fort": { "hp": 0.0, "max": 0.0, "wear": 0.0, "mend": 0.0 },  ## lives; the parts of one lost and won so far
 		"risen": false,  ## Phoenix Rite has saved it
 		# the bargains of level 15 (Deals, DealActs)
 		"deals": 0.0,  ## how many stand
@@ -331,7 +331,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 		var more_now: float = maxf(0.0, s.sk.get(n, 0.0) - s.gave.get(n, 0.0))
 		s.gave[n] = maxf(s.sk.get(n, 0.0), s.gave.get(n, 0.0))
 		return more_now
-	if fresh.call("Steady Hand"): for i in 2: if s.hand.size() < s.handMax: Piles.draw_one(s)
+	if fresh.call("Steady Hand"): for i in 2: Piles.draw(s)
 	if fresh.call("Kindled Start"): s.mana = maxf(s.mana, s.manaBase) + 3.0
 	if fresh.call("Quick Hands"): s.quick = 3.0
 	for k in int(fresh.call("Firm Foundations")):

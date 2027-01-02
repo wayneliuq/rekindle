@@ -4,16 +4,17 @@ class_name Piles
 
 static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var printed = printed_cost(s, c)
-	if printed is String or _free(s, Fx.of(s, c.name)): return 0.0
+	if printed is String or c.get("fade") or _free(s, c, Fx.of(s, c.name)): return 0.0
 	# Blaze: the next card costs 1 more. Stoke: double
 	var cost := _price(s, c, J.nn(printed, 0.0), 1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
 	return cost * stoke_tax(s) if s.stoke > 0.0 else cost
 
 
-## Does the next card cost nothing?
-static func _free(s: Dictionary, fx: Dictionary) -> bool:
+## Does this card cost nothing if it is the next one? An epic equip that came back costs its mana also under the Clumsy Smith, or one
+## card could be played without end.
+static func _free(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("k") == "spell" and s.eff.firstSpellFree and not s.spell0: return true  # First Words (deed perk)
-	if Omens.on(s, "smith") and fx.get("k") == "equip": return true
+	if Omens.on(s, "smith") and fx.get("k") == "equip" and not c.get("home"): return true
 	if s.sp.freeNext or s.free > 0.0: return true  # Still Water, The Deep Spring
 	return false
 
@@ -89,9 +90,18 @@ static func discount_dearest(s: Dictionary, among: Array, n: float) -> void:
 	for c in list.slice(0, int(n)): c.disc += 1.0
 
 
-static func draw_one(s: Dictionary):
-	if s.hand.size() >= s.handMax:
-		return null
+## How many cards have to leave the hand before the next one can come: 0 while there is room.
+static func over(s: Dictionary) -> int:
+	return maxi(0, s.hand.size() - int(s.handMax) + 1)
+
+
+## The card that comes with the clock: the only one that waits while the hand is full.
+static func draw_one(s: Dictionary) -> Variant:
+	return draw(s) if s.hand.size() < s.handMax else null
+
+
+## A card, a relic, a skill or a Surge draws: a full hand doesn't stop it, and neither does it stop anything else that gives a card.
+static func draw(s: Dictionary) -> Variant:
 	if not s.deck:
 		# the discard pile reshuffles once a wave: a draw engine can run through the deck, not around it forever
 		if not s.discard or s.shuffleWave == s.wave:
@@ -106,9 +116,9 @@ static func draw_one(s: Dictionary):
 	return c
 
 
-## Take a card to the hand (Seek, Recall, Pearl Diver); with a full hand it stays where it was.
+## Take a card to the hand (Seek, Recall, Pearl Diver).
 static func take(s: Dictionary, from: Array, i: float):
-	if i < 0.0 or s.hand.size() >= s.handMax:
+	if i < 0.0:
 		return null
 	var c = from.pop_at(int(i))
 	c.disc = 0.0
@@ -119,6 +129,17 @@ static func take(s: Dictionary, from: Array, i: float):
 ## The name of a card that stands: that of the Seed it grew from, or without the form it took.
 static func own_name(c: Dictionary) -> String:
 	return J.orr(c.get("sprout"), c.name)
+
+
+## Does this card Fade: is it gone for this siege once it is discarded, for no mana? One-time cards and the free copies of epic spells do.
+static func fades(c: Dictionary) -> bool:
+	return c.get("fade", false) or Gifts.is_gift(c.name)
+
+
+## A card from the hand is discarded.
+static func discard(s: Dictionary, c: Dictionary) -> void:
+	if fades(c): burn(s, c)
+	else: to_pile([c], s.discard)
 
 
 ## A card that something made goes to the hand.
@@ -132,7 +153,7 @@ static func as_seed(c: Dictionary) -> Dictionary:
 
 
 ## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
-const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo"]
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo", "home"]
 
 
 ## A card as it leaves the hand or the map.
@@ -144,12 +165,14 @@ static func clean(c: Dictionary) -> Dictionary:
 
 
 ## A building or equip is played: its card goes to the discard pile at once, and a stand-in for it stays on the map. An imbued one stays
-## itself, or its powers would be in two places.
+## itself, or its powers would be in two places. An epic equip goes back to the hand instead, also an imbued one.
 static func stand_in(s: Dictionary, c: Dictionary) -> Dictionary:
-	if c.get("vanish") or c.get("imb"): return c
+	var again := Epic.comes_back(c.name)
+	if c.get("vanish") or c.get("imb") and not again: return c
 	var on := J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "of": c.uid }])
-	for k in ["lv0", "grow0", "grows0", "lost"]: c.erase(k)
-	to_pile([c], s.discard)
+	for k in ["lv0", "grow0", "grows0", "lost", "bite"]: c.erase(k)
+	to_pile([c], s.hand if again else s.discard)
+	if again: s.hand[-1].home = true
 	return on
 
 
@@ -169,11 +192,11 @@ static func to_pile(cards: Array, pile: Array) -> void:
 	for c in cards: if not c.get("vanish"): pile.append(clean(c))
 
 
-## Cards that come back to the hand. Those it has no room for go to the discard pile.
+## Cards that come back to the hand.
 static func back_home(s: Dictionary, cards: Array) -> void:
 	for c in cards:
 		c = fetch(s, c)
-		if c != null: to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
+		if c != null: to_pile([c], s.hand)
 
 
 ## A card is spent: it is gone until the next siege, and can be seen in the Spent pile. A copy that was never part of the deck is not.
@@ -257,27 +280,28 @@ static func shuffle_in(s: Dictionary, names: Array) -> void:
 ## One card a draw can go back for a new one.
 static func swap(s: Dictionary, i: int) -> bool:
 	if s.over or not s.swap or i < 0 or i >= s.hand.size() or s.deck.size() + s.discard.size() == 0: return false
+	if fades(s.hand[i]) and not s.deck and (not s.discard or s.shuffleWave == s.wave): return false  # it can't go under the deck to come back
 	s.swap = false
 	var c: Dictionary = s.hand.pop_at(i)
-	var got = draw_one(s)
+	var got = draw(s)
 	if got == null: s.deck.insert(0, clean(c))
-	else: to_pile([c], s.discard)
-	if got == null: got = draw_one(s)
+	else: discard(s, c)
+	if got == null: got = draw(s)
 	Ledger.note(s.led, "swap")
 	s.fx.append({ "e": "swapped", "uid": got.uid if got != null else 0.0, "name": c.name })
 	return true
 
 
-## A new hand for 2 crystals: as many cards as it held, from the whole deck, shuffled.
+## A new hand for 2 crystals: as many cards as it held, from the whole deck, shuffled. Cards that Fade stay in it.
 static func reshuffle(s: Dictionary) -> bool:
-	if s.over or s.mana < Pads.SHUFFLE or not s.hand: return false
+	var old: Array = s.hand.filter(func(c): return not fades(c))
+	if s.over or s.mana < Pads.SHUFFLE or not old: return false
 	s.mana -= Pads.SHUFFLE
 	var n: int = s.hand.size()
-	var old: Array = s.hand
-	s.hand = []
+	s.hand = s.hand.filter(fades)
 	s.deck = shuffle(s, s.deck + s.discard.map(clean))
 	s.discard = []
-	for i in n: if s.deck: s.hand.append(s.deck.pop_back())
+	while s.hand.size() < n and s.deck: s.hand.append(s.deck.pop_back())
 	to_pile(old, s.discard)
 	while s.hand.size() < n and s.discard: s.hand.append(s.discard.pop_back())
 	Ledger.note(s.led, "shuffle")

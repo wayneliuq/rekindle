@@ -1,7 +1,6 @@
 class_name Traps
 ## Traps and Monuments at work.
 
-const REGEN_LIVES := 5.0  ## a Trap that heals 1% a second gives a life every 20 seconds
 
 
 ## A hit's bonus against the statuses on an enemy.
@@ -137,8 +136,7 @@ static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -
 		if f.t >= every:
 			f.t -= every
 			s.well = maxf(s.well, minf(f.lvl, s.well + 1.0))
-	if fx.get("regen"):
-		Hurt.repair(s, fx.regen * dt, fx.regen * REGEN_LIVES * dt)
+	if fx.get("regen"): Hurt.repair(s, fx.regen * dt, 0.0)
 	if fx.get("tithe"):  # Tithe Barn: Affinity for every building of yours that Grows
 		f.t += dt
 		if f.t < fx.titheS: return
@@ -192,11 +190,11 @@ static func burst(s: Dictionary, f: Dictionary, fx: Dictionary, pad: float, hit:
 	var sign_ = fx.get("sign")
 	var crowd_x: float = Num.N.trapBonus if sign_ == "crowd" and hit.size() >= Num.N.crowdAt else 1.0
 	crowd_x *= Deals.mob(fx, hit.size())
+	Board.bite(s, f.get("gear", []), hit, f.uid)
 	if fx.get("floodgate"):
 		for e in hit:
 			strikes.call(e, h.dmg * crowd_x)
 			Hurt.apply_on(s, e, h.on, f.uid)
-	Board.bite(s, f.get("gear", []), hit)
 	Deals.went_off(f, fx)
 	if fx.get("caldera"):
 		for e in hit:

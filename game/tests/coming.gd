@@ -18,7 +18,7 @@ const ELSEWHERE := {
 	"always so, or with each hit": ["Tripwire", "Wellspring", "Hoarder", "Stoker's Rhythm", "Ash Salvage", "Annealing", "Contraband", "House Call",
 		"Shake Well",
 		"Hood Off", "Marked Prey", "Clean Cut", "Spare Key", "Downbeat", "Cuttings", "At Your Service", "Long Memory", "Quick March", "Riptide Hook",
-		"Heave", "quivers", "Buttress", "Splinters"],
+		"Heave", "quivers", "Buttress", "Splinters", "Abyssal Harpoon"],
 	"a button of its own": ["Fresh Orders"],
 	"seen on the map": ["Rootwork Mortar", "Scatter Seed"],
 	"autoplay's own business": ["Standing Orders"] }
@@ -72,7 +72,7 @@ func shows(name: String, rank: float) -> bool:
 	for pile in ["hand", "discard"]:
 		s[pile] = [Fx.inst(s, name)]
 		if entry(s, name): return true
-	if Gifts.is_gift(name): put(s, "Archer Loft")  # it is kept while it would do nothing
+	if Gifts.is_gift(name) or Fx.of(s, name).get("shield"): put(s, "Archer Loft")  # it is kept while it would do nothing, and a Shield needs a turret
 	standing(s, 50.0, 2)
 	for mode in Fx.of(s, name).get("choose", [null]).size():
 		s.hand = [Fx.inst(s, name)]
@@ -83,7 +83,7 @@ func shows(name: String, rank: float) -> bool:
 	return false
 
 
-## Its lives count together with all others, for the castle.
+## It heals all the time, so there is nothing to wait for.
 func mends(name: String, rank: float) -> bool:
 	return J.t(Fx.of(bench({ "ranks": { Evo.base(name): rank } }), name).get("regen"))
 

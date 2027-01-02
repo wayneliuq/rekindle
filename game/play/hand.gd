@@ -34,9 +34,10 @@ static func faces(s: Dictionary) -> Array:
 
 static func shown(c: Dictionary, s: Dictionary) -> Dictionary:
 	var chips := Words.chips(s, c.name, -1.0, Show.ready(s, c))
-	return { "uid": c.uid, "name": c.name, "cost": cost(s, c), "look": cost_look(s, c), "chips": chips,
+	return { "uid": c.uid, "name": c.name, "rank": Words.stones(s, c.name), "cost": cost(s, c), "look": cost_look(s, c), "chips": chips,
 		"imbued": c.has("imb"), "poor": not Piles.can_afford(s, c), "rest": snappedf(Fx.rests(s, c.name), 0.1), "recast": snappedf(Fx.recasts(s, c.name), 0.1),
-		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "", "crow": c.get("crow", false), "red": c.has("hotTo") }
+		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "Fades" if Piles.fades(c) else "",
+		"crow": c.get("crow", false), "red": c.has("hotTo") }
 
 
 static func cost(s: Dictionary, c: Dictionary) -> String:
@@ -46,6 +47,7 @@ static func cost(s: Dictionary, c: Dictionary) -> String:
 ## How the cost is drawn: cheap, dear, or hot when a Stoke raised it.
 static func cost_look(s: Dictionary, c: Dictionary) -> String:
 	if Fx.is_x(c): return ""
+	if c.get("fade"): return "cheap"
 	var now := Piles.cost_of(s, c)
 	var was: float = Piles.printed_cost(s, c)
 	if now > was: return "hot" if Raised.hot(Show.ready(s, c)) else "dear"
@@ -80,7 +82,7 @@ func _spot(i: int) -> Dictionary:
 	var gap := minf(w * 0.94, (size.x - 40.0 - w) / maxf(1.0, n - 1.0))
 	var off := i - (n - 1) * 0.5
 	var bend := 1.0 / maxf(3.0, n * 0.5)
-	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 6.0 + off * off * 9.0 * bend, "turn": deg_to_rad(off * 5.4 * bend) }
+	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 6.0 + off * off * 9.0 * bend * minf(1.0, 8.0 / n), "turn": deg_to_rad(off * 5.4 * bend) }
 
 
 ## Is a card on its way to its place?

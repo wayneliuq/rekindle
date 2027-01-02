@@ -71,6 +71,14 @@ func full_hand() -> void:
 	while s.hand.size() < s.handMax: s.hand.append(Fx.inst(s, "Archer Loft"))
 	pass_(s, 25.0)
 	ok("a full hand gets no more", s.hand.size() == s.handMax and s.card == 1.0)
+	var less: Dictionary = s.duplicate(true)
+	less.handMax -= 3.0
+	for it in [[s, 1], [less, 4]]:
+		ok("the deck says that %d must go" % it[1], Piles.over(it[0]) == it[1])
+		for i in it[1] - 1: it[0].hand.pop_back()
+		ok("no card comes with one less gone", Piles.draw_one(it[0]) == null)
+		it[0].hand.pop_back()
+		ok("and one comes after that", Piles.over(it[0]) == 0 and Piles.draw_one(it[0]) != null and Piles.over(it[0]) == 1)
 	s.hand.pop_back()
 	pass_(s, 0.1)
 	ok("the card that waited comes as soon as there is room", s.hand.size() == s.handMax and s.card < 0.1)
@@ -127,7 +135,6 @@ func big_ones() -> void:
 	var b: Variant = Waves.big_one(s)
 	ok("it was announced 30 s ahead, once", s.fx.filter(func(x): return x.e == "boss_soon").map(func(x): return [x.name, x.left]) == [[b.boss, 30.0]])
 	ok("then a boss", b != null and b.boss == Lane.boss_at(s.realm, 10.0).name)
-	s.fort.shield = 0.0
 	var lives: float = s.fort.hp
 	Enemies._through(s, b)
 	ok("through the gate it takes %s lives" % Num.N.leakBoss, s.fort.hp == lives - Num.N.leakBoss and s.sp.won.is_empty())
@@ -162,9 +169,6 @@ func whole_lives() -> void:
 	Hurt.gain_lives(s, 0.5)
 	Hurt.gain_lives(s, 0.5)
 	ok("two halves give 1 back", s.fort.hp == 17.0)
-	s.fort.shield = 1.0
-	Enemies._through(s, foes(s, [{ "elite": true }])[0])
-	ok("a Shield goes first", s.fort.hp == 16.0 and s.fort.shield == 0.0)
 
 
 ## Nobody is held on the road for ever: each stun, freeze or pull is followed by a longer rest.

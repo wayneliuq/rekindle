@@ -190,18 +190,12 @@ static func imbue(s: Dictionary, at: int, powers: Array) -> bool:
 	if c == null: c = Fx.inst(s, o.name)
 	c = J.mix([c, made(s, o.name, powers), { "uid": c.uid }])
 	s.sp.imbued = true
-	_hand(s, c)
-	if "copy" in powers: _hand(s, J.mix([c, { "uid": J.post(s, "uid", 1.0), "imb": c.imb.duplicate(true) }]))
+	Piles.to_hand(s, c)
+	if "copy" in powers: Piles.to_hand(s, J.mix([c, { "uid": J.post(s, "uid", 1.0), "imb": c.imb.duplicate(true) }]))
 	s.sp.taken += 1.0
 	Ledger.note(s.led, "sp")
 	s.sp.skip = {}
 	return true
-
-
-## Into the hand, or on top of the deck when the hand is full.
-static func _hand(s: Dictionary, c: Dictionary) -> void:
-	if s.hand.size() < s.handMax: s.hand.append(c)
-	else: s.deck.append(c)
 
 
 ## Chooses for the player: autoplay after a while, bots, and a wave that is called without choosing.
@@ -269,7 +263,7 @@ static func called(s: Dictionary) -> void:
 	for pile in ["deck", "discard"]:
 		for c in s[pile].filter(func(x): return x.get("imb") and (x.get("back") or kind(s, x.name) == "spell")):
 			s[pile].erase(c)
-			_hand(s, c)
+			Piles.to_hand(s, c)
 	for c in s.hand: c.erase("back")
 
 
@@ -282,7 +276,7 @@ static func sooner(s: Dictionary) -> float:
 ## Reads numbers as this very card has them: its strength, levels and range, and what playing it now would add (Show.ready).
 static func read(c: Dictionary, what: Callable) -> Variant:
 	var was := shown
-	shown = c if c.get("imb") or c.get("start") or c.get("ready") else {}
+	shown = c if c.get("imb") or c.get("start") or c.get("ready") or c.has("counts") else {}
 	var out = what.call()
 	shown = was
 	return out

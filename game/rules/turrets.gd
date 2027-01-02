@@ -19,6 +19,7 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 	var all: float = s.green  # First Green, The Undying Forge, The Elder Grove
 	var quick := 1.0  # High Tide Shrine
 	var armed := 0.0  # Forge of Broken Swords: for turrets with an equip
+	var guard := 0.0  # Drowned Bastion: for turrets with a Shield, once however many stand
 	var rich := 0.0  # Mother Oak: damage for each wave of growth
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
@@ -30,12 +31,13 @@ static func tower_ctx(s: Dictionary) -> Dictionary:
 		var more: float = fx.get("allDmg", 0.0) * Fx.f_mult(s, f)
 		if fx.has("dealArmed"): armed += more * fx.dealArmed
 		elif not fx.has("dealQuiet") or s.t - s.get("castAt", -99.0) >= fx.dealQuiet: all += more
+		guard = maxf(guard, fx.get("guardDmg", 0.0))
 		quick += fx.get("allRate", 0.0) * Fx.f_mult(s, f) * Deals.pulse(s, f, fx)
 	var heat := Board.heat_of(s)
 	var rush: float = 1.5 if s.sk.get("Deep Current") and s.aff >= 20.0 else 1.0
 	var stand: float = 1.5 if Fx.has_line(s, "Last Stand") and s.fort.hp < s.fort.max * 0.25 else 1.0
 	var c := {
-		"banner": banner, "rich": rich, "all": all, "armed": armed, "roots": roots, "heatGain": heat.heatGain, "overheat": heat.overheat,
+		"banner": banner, "rich": rich, "all": all, "armed": armed, "guard": guard, "roots": roots, "heatGain": heat.heatGain, "overheat": heat.overheat,
 		"horn": Landless.beat(s) * (s.hornRate if s.hornUntil > s.t else 1.0),
 		"skillRate": s.eff.towerRate * rush * stand * quick,
 		"moored": HeroFights.moored(s), "strong": Frost.strong(s),
@@ -154,7 +156,7 @@ static func _turret_x(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	if s.eff.besideDmg != 1.0 and Trophies.beside(s, i): x *= s.eff.besideDmg
 	if c.strong: x *= 1.0 + c.strong
 	if k.fx.get("lode"): x *= 1.0 + k.fx.lode * s.spentAll
-	var all: float = c.all + (c.armed if tu.equips else 0.0)
+	var all: float = c.all + (c.armed if tu.equips else 0.0) + (c.guard if Shields.of(tu) else 0.0)
 	if all: x *= 1.0 + all
 	for r in c.roots: if r[0] != tu.uid: x *= 1.0 + r[1]
 	if c.rich: x *= 1.0 + c.rich * tu.get("grow", 0.0)
@@ -225,7 +227,7 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 	if fx.get("drawS"):  # Windmill Battery
 		tu.drawT = tu.get("drawT", 0.0) + dt
 		if tu.drawT >= fx.drawS:
-			var c_ = Piles.draw_one(s)
+			var c_ = Piles.draw(s)
 			if c_ != null:
 				tu.drawT = 0.0
 				if fx.has("dealMill"): c_.hotTo = s.t + fx.dealMill
@@ -310,7 +312,6 @@ static func _shoot(s: Dictionary, i: int, k: Dictionary, foes: Array, c: Diction
 	shot.watch = watch_x(s, i)
 	shot.x = (1.0 + c.banner) * (1.0 + shot.watch)
 	shot.hits = 0.0
-	shot.bit = false
 	var more: float = fx.get("perEquip", 0.0) * tu.equips.size() + (floorf(tu.get("grow", 0.0) / fx.aimGrow) if fx.get("aimGrow") else 0.0)
 	shot.many = maxf(shot.pulse.get("multi", 0.0), fx.get("multi", 1.0) + more)
 	if shot.many < 2.0: shot.many = 0.0
@@ -354,7 +355,7 @@ static func _fire(s: Dictionary, shot: Dictionary, target: Dictionary, foes: Arr
 
 static func _hit(s: Dictionary, shot: Dictionary, e: Dictionary) -> void:
 	var tu: Dictionary = shot.tu
-	if not shot.bit: shot.bit = Board.bite(s, tu.equips, [e])
+	Board.bite(s, tu.equips, [e], tu.uid)
 	if e.dead or Deals.executes(s, shot.fx, e): return
 	var x: float = Hurt.vs_statuses(s, e, shot.x, shot) * (shot.critMult / 2.0 if shot.crit else 1.0) * Frost.vs(s, e, shot.fx)
 	x *= Deals.vs(shot.fx, e) * Hurt.luck(s, e, shot, tu.uid)
@@ -412,8 +413,8 @@ static func _land(s: Dictionary, l: Dictionary) -> void:
 	J.sort(hit, func(a, b): return a[1] - b[1])
 	var from = J.find(s.slots, func(t): return t != null and t.uid == l.uid)
 	if from != null:
-		Board.bite(s, from.equips, hit.map(func(h): return h[0]))
 		if Frost.lens(s, from.equips): Frost.through(s, hit.map(func(h): return h[0]), func(e): hit.append([e, l.r]))
+		Board.bite(s, from.equips, hit.map(func(h): return h[0]), l.uid)
 	var own := Fx.of(s, l.card)
 	var crowd: float = 1.0 + own.get("perHit", 0.0) * hit.size()  # Blast Crew
 	for k in hit.size():

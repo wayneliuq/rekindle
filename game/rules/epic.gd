@@ -2,9 +2,9 @@ class_name Epic
 ## Epic cards: what every one of them promises, and the blow each lands with.
 ##
 ## The three promises, which no epic card repeats in its text (a tap on the word Epic tells them):
-## 1. It lands with a blow: its "blow" in cards.gd happens each time it is played.
-## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once, an equip
-##    moves to your closest turret when its own is destroyed.
+## 1. It does something each time it is played, a level-up too: its "blow" in cards.gd, and what its type gives. A Trap gives a level to
+##    all your Traps, a Monument draws a card, a spell adds a free copy of itself, and an equip comes back to your hand.
+## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once.
 ## 3. What costs 6 or more gets cheaper as you play its "theme".
 
 const FIRM := 5.0
@@ -39,13 +39,27 @@ static func firm_for(s: Dictionary, t: Dictionary) -> float:
 	return maxf(0.0, t.get("firmTo", 0.0) - Flow.now(s))
 
 
-## Its turret was destroyed: an epic equip moves to the closest other turret, with all it has gained.
-static func home(s: Dictionary, t: Dictionary, i: float) -> void:
-	var to: float = Lane.nearest_pad(s, i, func(j: int): return s.slots[j] != null and not is_same(s.slots[j], t) and s.slots[j].get("sowAt") == null)
-	if to < 0.0: return
-	for q in t.equips.filter(func(x): return is_epic(x.name)):
-		t.equips.erase(q)
-		Board.attach(s, s.slots[to], q, 0.0)
+## An epic equip goes back to the hand as it is played, at its full cost. What it does stays on the map, for as long as what wears it.
+static func comes_back(name: String) -> bool:
+	return is_epic(name) and Cards.FX[name].k == "equip"
+
+
+## You cast an epic spell: a copy comes to the hand that costs nothing and Fades. It counts the mana that this one spent, and makes no
+## copy of its own. It takes the place the spell left in the hand, before the spell draws anything.
+static func copies(s: Dictionary, c: Dictionary, paid: float) -> void:
+	if not is_epic(c.name) or c.get("fade"): return
+	var copy := Piles.clean(c.duplicate(true)).merged({ "uid": J.post(s, "uid", 1.0), "vanish": true, "fade": true }, true)
+	if Fx.is_x(c): copy.counts = paid
+	Piles.to_hand(s, copy)
+
+
+## An epic Trap gives a level to all your Traps, itself too. It is part of building, so the numbers on the card and the map tell it
+## before you play.
+static func gives(s: Dictionary, name: String, fx: Dictionary) -> void:
+	if not is_epic(name) or fx.k != "fort" or fx.get("monument"): return
+	var up := Lane.forts(s).filter(func(p): return not Fx.is_monument(s, p[0].card.name))
+	for p in up: Board.stronger(s, p[0], 1.0)
+	s.fx.append({ "e": "leveled", "pads": up.map(func(p): return p[1]) })
 
 
 # ---------------- the blow ----------------
@@ -68,6 +82,7 @@ static func land(s: Dictionary, c: Dictionary, fx: Dictionary, pad := -1.0) -> v
 	_on_foes(s, on, pad, blow)
 	_on_traps(s, on, pad, blow)
 	_on_yours(s, on, blow)
+	if fx.get("monument"): Piles.draw(s)
 	s.cast = was
 	Hurt.lands(s, from)
 
@@ -92,7 +107,7 @@ static func _on_traps(s: Dictionary, on: Dictionary, pad: float, blow: Dictionar
 	if blow.get("fall"):
 		var foes := _toughest(Lane.live(s))
 		if foes: _drop(s, on, fx, foes[0])
-	if blow.get("shield"): shield(s, on, fx, s.aff)
+	if blow.get("shield"): Shields.bastion(s, on, fx, s.aff)
 	if blow.get("perKill"): on.grow = on.get("grow", 0.0) + floorf(s.kills * blow.perKill)
 
 
@@ -151,12 +166,6 @@ static func patches(s: Dictionary, waves: float) -> void:
 ## The Affinity a card counts: what you hold, and at least what its text says.
 static func aff(fx: Dictionary, held: float) -> float:
 	return maxf(held, fx.get("affLeast", 0.0))
-
-
-## Drowned Bastion's Shield.
-static func shield(s: Dictionary, f: Dictionary, fx: Dictionary, held: float) -> void:
-	s.fort.shield = maxf(s.fort.shield, Hurt.lives(fx.get("bastionPct", 0.04) * aff(fx, held) * Fx.f_pow(s, f)))
-	if fx.get("dealWrath"): s.fort.blast = fx.dealWrath * s.fort.shield
 
 
 ## A Sun Altar gives its Stoke.

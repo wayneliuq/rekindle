@@ -454,6 +454,7 @@ static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
 	if Gifts.safe(s): return
 	if Evo.is_deal(p.card.name): dmg = DealActs.hurt(s, p, dmg)
 	dmg *= 1.0 - J.reduce(p.equips, 0.0, func(a: float, q): return maxf(a, Fx.of(s, q.name).get("tough", 0.0)))  # Buttressed Base
+	dmg = Shields.takes(s, p, dmg)
 	var hit: float = minf(maxf(0.0, p.hp), dmg)
 	p.hp -= dmg
 	var worth: float = p.paid
@@ -461,32 +462,15 @@ static func hurt_turret(s: Dictionary, p: Dictionary, dmg: float) -> void:
 	Ledger.note(s.led, "twear", hit / maxf(1.0, p.max) * (worth if worth else 2.0))
 
 
-## Enemies got through the gate. The Shield goes first. Lives are whole: what is less than one waits until it adds up to one.
+## Enemies got through the gate. Lives are whole: what is less than one waits until it adds up to one.
 static func hit_fort(s: Dictionary, n: float) -> void:
 	s.fort.wear += n
 	var hit: float = floorf(s.fort.wear + 0.001)
 	if hit < 1.0: return
 	s.fort.wear = maxf(0.0, s.fort.wear - hit)
-	s.fort.shield = minf(s.fort.shield, s.fort.max * Num.N.shieldMost)
-	if s.fort.shield > 0.0:
-		var kept: float = minf(s.fort.shield, hit)
-		s.fort.shield -= kept
-		hit -= kept
-		if s.fort.shield <= 0.0: _shield_breaks(s)
 	s.fort.hp -= hit
-	if hit > 0.0: DealActs.lives_lost(s, hit)
-	if hit > 0.0 and not s.led.get("f:dmg"): s.led["f:dmg"] = s.t
-
-
-## Keystone: the Shield breaks over everyone on the road.
-static func _shield_breaks(s: Dictionary) -> void:
-	if not s.fort.get("blast"): return
-	var was := source(s, "spell:Keystone", "Keystone")
-	s.fx.append({ "e": "shieldblast" })
-	var dmg: float = s.fort.blast
-	s.fort.blast = 0.0
-	for e in Lane.live(s): damage(s, e, dmg)
-	s.cast = was
+	DealActs.lives_lost(s, hit)
+	if not s.led.get("f:dmg"): s.led["f:dmg"] = s.t
 
 
 ## A share of the castle's lives, in whole ones, at least 1.
@@ -494,19 +478,18 @@ static func lives(part: float) -> float:
 	return maxf(1.0, J.rnd(Num.N.lives * part))
 
 
-## Lives come back, whole ones as in hit_fort. `shield`: those there is no room for become Shield.
-static func gain_lives(s: Dictionary, n: float, shield := false) -> void:
+## Lives come back, whole ones as in hit_fort.
+static func gain_lives(s: Dictionary, n: float) -> void:
 	s.fort.mend += n
 	var whole: float = floorf(s.fort.mend + 0.001)
 	if whole < 1.0: return
 	s.fort.mend = maxf(0.0, s.fort.mend - whole)
-	if shield: s.fort.shield += maxf(0.0, s.fort.hp + whole - s.fort.max)
 	s.fort.hp = minf(s.fort.max, s.fort.hp + whole)
 
 
 ## Heals every turret by this share of its health, and the castle by `n` lives.
-static func repair(s: Dictionary, frac: float, n: float, shield := false) -> void:
-	if n: gain_lives(s, n, shield)
+static func repair(s: Dictionary, frac: float, n: float) -> void:
+	if n: gain_lives(s, n)
 	# turrets never heal on their own
 	for p in s.slots:
 		if p != null and DealActs.heals(s, p):

@@ -45,7 +45,7 @@ static func tick(s: Dictionary) -> void:
 		s.trophyAt.driftheart = s.t + s.eff.snowEvery
 		Hurt.freeze_all(s, SNOWED)
 		s.fx.append({ "e": "snowall" })
-	if _due(s, "reevebell", s.eff.drawSecs) and Piles.draw_one(s) != null: s.trophyAt.reevebell = s.t + s.eff.drawSecs
+	if _due(s, "reevebell", s.eff.drawSecs) and Piles.draw(s) != null: s.trophyAt.reevebell = s.t + s.eff.drawSecs
 
 
 ## The gate swallows an enemy that would have cost lives. Too big a bite: a boss.
@@ -57,7 +57,7 @@ static func gulps(s: Dictionary, e: Dictionary) -> bool:
 
 
 static func killed(s: Dictionary, e: Dictionary) -> void:
-	if s.eff.killDraw and fmod(s.kills, s.eff.killDraw) == 0.0: Piles.draw_one(s)
+	if s.eff.killDraw and fmod(s.kills, s.eff.killDraw) == 0.0: Piles.draw(s)
 	if s.eff.burstGlass and not _bursting: _cuts(s, e)
 
 
@@ -104,7 +104,7 @@ static func saves(s: Dictionary, t: Dictionary, pad: int) -> bool:
 
 ## A crow brings back a card.
 static func played(s: Dictionary) -> void:
-	if not s.eff.crowBack or fmod(s.plays, s.eff.crowBack) != 0.0 or not s.discard or s.hand.size() >= s.handMax: return
+	if not s.eff.crowBack or fmod(s.plays, s.eff.crowBack) != 0.0 or not s.discard: return
 	Piles.take(s, s.discard, s.r.pick(s.discard.size()))
 	s.fx.append({ "e": "crowback" })
 

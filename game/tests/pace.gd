@@ -60,16 +60,12 @@ func _first_castle(deal: float) -> void:
 		and Guide.TYPE_LESSON.values().all(func(l): return Dynasty.learned(d, l)))
 
 
-## The card to give up: a turret, since the others are what the next lessons are about.
-func _spare(s: Dictionary) -> float:
-	for c in s.hand: if Cards.CARD[c.name].type == "Turret": return c.uid
-	return s.hand[0].uid
-
-
-## A turret onto the first place that takes it.
+## A turret onto the first place that takes it. With a full hand no card comes any more, so a turret then goes onto one that stands.
 func _plays(s: Dictionary) -> bool:
-	for i in s.hand.size():
-		var kind: String = Cards.CARD[s.hand[i].name].type
-		if kind != "Turret" or not Piles.can_afford(s, s.hand[i]): continue
-		for pad in s.slots.size(): if s.slots[pad] == null and s.back[pad] == null and CardPlay.play(s, i, float(pad)): return true
+	for onto in [false, true]:
+		if onto and s.hand.size() < s.handMax: break
+		for i in s.hand.size():
+			if Cards.CARD[s.hand[i].name].type != "Turret" or not Piles.can_afford(s, s.hand[i]): continue
+			for pad in s.slots.size():
+				if (s.slots[pad] == null) != onto and s.back[pad] == null and CardPlay.play(s, i, float(pad)): return true
 	return false

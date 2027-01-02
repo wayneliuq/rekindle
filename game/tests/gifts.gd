@@ -39,7 +39,7 @@ func hand() -> void:
 		while full and s.hand.size() < s.handMax: Piles.to_hand(s, Fx.inst(s, "Archer Loft"))
 		s.sp.picks = [{ "from": "boss", "label": "", "offers": [{ "t": "gift", "name": "New Dawn" }], "at": s.t }]
 		ok("it is taken", Spoils.take_pick(s, 0.0, 0.0))
-		ok("with a full hand it is the next card you draw" if full else "it comes to the hand", (s.deck if full else s.hand)[-1].name == "New Dawn")
+		ok("it comes to the hand, also to a full one", s.hand[-1].name == "New Dawn" and (not full or s.hand.size() == s.handMax + 1))
 
 
 ## A siege with a turret and five enemies, and this card played in it, or not played if it would do nothing.

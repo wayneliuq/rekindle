@@ -162,7 +162,7 @@ func skip() -> void:
 	await wait()
 	ok("its page names its powers",
 		play.sheet._box.find_children("*", "RichTextLabel", true,
-			false).any(func(r): return want.any(func(p): return r.get_parsed_text() == Imbue.POWER[p][2])))
+			false).any(func(r): return want.any(func(p): return r.get_parsed_text().replace("\u00a0", " ") == Imbue.POWER[p][2])))
 	play.sheet.close()
 	d.level = before[0]; d.realmBest = before[1]; d.sieges = before[3]
 	if before[2] == null: d.erase("lastFall")
@@ -225,7 +225,7 @@ func fuses() -> void:
 	await reach(card.call("Kindling"))
 	ok("a card that can't be fused stays where it is", parts.call() == ["", ""])
 	await reach(card.call("The Drowned King"))
-	ok("a tap on a result reads it", says("every enemy is pulled back", play.sheet) and button("Fuse", play.sheet).disabled)
+	ok("a tap on a result reads it", says("all are pulled back", play.sheet) and button("Fuse", play.sheet).disabled)
 	await reach(card.call("Undertow"))
 	ok("the first card", parts.call() == ["Undertow", ""])
 	await reach(card.call("Lock Keeper"))

@@ -242,7 +242,7 @@ static func _throws(s: Dictionary, on: Dictionary) -> void:
 	if i < 0: return
 	var n: float = Piles.cost_of(s, s.hand[i])
 	var c: Dictionary = s.hand.pop_at(i)
-	Piles.to_pile([c], s.discard)
+	Piles.discard(s, c)
 	s.fx.append({ "e": "eaten", "uid": c.uid, "name": c.name, "by": on.uid })
 	Board.grow_tower(s, on, n)
 
@@ -253,7 +253,7 @@ static func _gate(s: Dictionary, less: float) -> void:
 	var best: Dictionary = s.hand[dear]
 	best.disc += less
 	var i := _cheapest(s)
-	if i >= 0 and not is_same(s.hand[i], best): Piles.to_pile([s.hand.pop_at(i)], s.discard)
+	if i >= 0 and not is_same(s.hand[i], best): Piles.discard(s, s.hand.pop_at(i))
 
 
 static func _audit(s: Dictionary, on: Dictionary, each: float) -> void:
@@ -325,7 +325,7 @@ static func _by_clock(s: Dictionary, d: Array, dt: float) -> void:
 	if fx.has("dealDay") and _due(on, fx.dealDay.every, dt): for e in Lane.live(s): Hurt.apply_on(s, e, fx.dealDay.on, on.uid + 0.5)
 	if fx.has("dealMoot") and _due(on, fx.dealMoot.every, dt):
 		for i in int(fx.dealMoot.n):
-			var c = Piles.draw_one(s)
+			var c = Piles.draw(s)
 			if c != null: c.disc -= fx.dealMoot.dearer
 	if fx.has("dealDen") and Lane.live(s) and _due(on, fx.dealDen.every, dt):
 		var foes := J.sort(Deals.in_reach(s, on, d[1]), func(a, b): return b.hp - a.hp)
