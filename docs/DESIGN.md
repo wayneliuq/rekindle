@@ -38,6 +38,7 @@ What that review settled for every card:
 
 - **Traps work the moment they are built**, and they and Monuments stay for the whole siege.
 - **A bonus that builds up has no limit** where no endless loop comes of it, and the text says "with no limit".
+- **Nothing places a turret on the map by itself.** The player decides when and where. An effect that would do it adds a free copy with Fade to the hand instead.
 - **Small steps before a limit.** What would grow too strong gets a smaller step, like +0.2s instead of +1s, and keeps growing.
 - **It works in more than one deck.** Decks of only turrets, only Traps or only spells have to work, and so does a mix of cheap and dear cards. A neutral card leaves Affinity alone.
 - **Once every 20 seconds, not once per siege**, for what would loop. "One use per siege" is for effects that last until its end.
