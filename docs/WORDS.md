@@ -33,7 +33,9 @@ A fixed form, so that a player reads every card the same way: two blocks, and si
 - **The upper block is your own side** and has no label: this card, your other buildings, your hand and your ◆. **The lower block starts with "Enemies:"**, the only label, and says what happens to them. A card that does only one of the two has one block. In `cards.json` a line break parts them.
 - **No name means the obvious one**: this card above, every enemy hit below. For a Trap that is every enemy in range. Anyone else is named: "All your turrets: +30% damage", "Bosses: double damage". "To all" is every enemy on the map.
 - **A colon stands after when or who**, and what happens comes after it: "Every 20s: Draw 1."
-- **A semicolon stands after a cost**: "Spend 5 Affinity; triple damage." The effect keeps its verb: "Spend 10 Affinity; freeze for 14s", never "14s instead of 8s" alone.
+- **What a card takes by itself has a minus, and the weaker effect comes after "otherwise"**: "-10 Affinity: all enemies freeze for 14s, otherwise 8s." "Spend 10 Affinity" sounds as if the player could choose. This is your own side, so it stands above. A card with no weaker effect has no "otherwise".
+- **A semicolon stands after any other cost**: "You lose 2 lives; +3 ◆." "Spends all your Affinity; 1 level for every 5 Affinity spent."
+- **A number says what it is the number of**: "Bosses: lose 15%", never "Bosses: 15% instead".
 - **A comma adds an effect of the same cause**: "{80} damage, pulled back 15% of the path."
 - **A full stop ends the cause.** What comes next has nothing to do with what came before.
 - **The order above**: keywords that say what the card is (Aim, Grows, Heat), what always holds, its own cost, what happens when it is played or later, where it fits, how often it can be played.

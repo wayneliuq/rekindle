@@ -425,20 +425,20 @@ const OF := {
 			"but": "While no enemy is frozen: half damage.",
 			"set": { "dealFrozen": { "each": 0.3, "else": 0.5 } } }],
 	"Pick Thrower": [
-		{ "name": "Gold Fever", "say": "Each shot: spends 1 Affinity; 8× damage.",
+		{ "name": "Gold Fever", "say": "Each shot, -1 Affinity: 8× damage.",
 			"but": "While you have no Affinity: half damage.",
 			"set": { "dealSpends": { "x": 8.0, "else": 0.5 } } },
 		{ "name": "The Miser King", "say": "Fires <affRate%>% faster for each Affinity instead of <affRate% was>%.",
 			"but": "You can't spend Affinity.",
 			"mul": { "affRate": 3.0 }, "set": { "dealMiser": true } }],
 	"Assay Tower": [
-		{ "name": "The Final Audit", "say": "Every 20s: spends all your Affinity; gains 1 level for every 5 spent.",
+		{ "name": "The Final Audit", "say": "Every 20s: spends all your Affinity; 1 level for every 5 spent.",
 			"but": "You can't save Affinity for longer than 20s.",
 			"set": { "dealAudit": 5.0 } },
 		{ "name": "Fool's Gold", "say": "3× damage.", "but": "The first hit destroys this turret.", "mul": { "dmg": 3.0 },
 			"set": { "dealGlass": true } }],
 	"Winding Engine": [
-		{ "name": "The Great Reel", "say": "Every 24s: spend 10 Affinity; all are pulled back.",
+		{ "name": "The Great Reel", "say": "Every 24s, -10 Affinity: all are pulled back.",
 			"but": "A pull comes every 24s instead of every <winch.every was>s, and costs 10 Affinity instead of <winch.n was>.", "no": ["Every 12s", "Every 9s"],
 			"set": { "winch": { "every": 24.0, "n": 10.0 }, "dealAll": true } },
 		{ "name": "Noose of the Mountain", "say": "Elites and bosses: pulled back twice as far, 6× damage.",

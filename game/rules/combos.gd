@@ -47,7 +47,7 @@ static func traits(name: String) -> Array:
 	var affinity: String = c.element + " Affinity"
 	if c.collection == "coldharrow" and c.element != "Neutral":  # Coldharrow saves Affinity up to spend a lot at once
 		if _says(t, "\\+\\d Affinity"): gives.append(affinity)
-		if _says(t, "[Ss]pend \\d+ Affinity|With \\d+ Affinity|Affinity you (hold|spend)|spend Affinity"): likes.append(affinity)
+		if _says(t, "-\\d+ Affinity|With \\d+ Affinity|Affinity you (hold|spend)|spend Affinity"): likes.append(affinity)
 	elif c.element != "Neutral":
 		if c.type == "Spell" and cost(name) <= 1.0: gives.append(affinity)
 		if _says(t, "for each Affinity|all your Affinity"): likes.append(affinity)
