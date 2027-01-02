@@ -506,8 +506,6 @@ func stand(c: CanvasItem, piece: Dictionary, i: int, at: Vector2, k_ := 1.0, tin
 func _draw_units() -> void:
 	if s.is_empty(): return
 	var all: Array = []
-	var twin := Omens.twin_spot(s, aim.name, aim.pad) if aim else -1
-	if twin >= 0: all.append([pad_art(twin).y + 4.0, pads.ghost.bind(aim.name, pad_art(twin))])
 	for i in s.slots.size():
 		var at := pads.where(i)
 		if s.slots[i] != null and bosses.flying.has(i): continue

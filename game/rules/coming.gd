@@ -29,7 +29,7 @@ const READY := { "maw": "health", "cagekey": "hero", "shiftrope": "turret" }
 const REFLEX := { "walls": "health", "heat": "burn", "fall": "turret", "big": "boss" }
 
 ## Words of buildings and equips that wait for something, the icon of what it is, and what then comes.
-const WAITS := { "powder": ["chill", "Blast"], "seedVault": ["turret", "Seed"],
+const WAITS := { "powder": ["chill", "Blast"], "seedVault": ["turret", "Echo"],
 	"store": ["mana", "Affinity pays"], "graft": ["turret", "Growth moves"], "ring": ["spell", "Attacks"] }
 
 ## Powers of heroes that wait: rank, the icon of what sets it off, the field of s.hero that says it has happened. "wave": the field holds
@@ -126,6 +126,9 @@ static func _buildings(s: Dictionary, out: Array) -> void:
 		var sow: Dictionary = Fx.of(s, t.card.name).get("sow", {})
 		_add(out, "sow:%s" % J.s(t.uid), SECONDS, { "card": t.card.name }, sow.get("into", ""), Flow.secs_to(s, t.sowAt),
 			Flow.secs(maxf(1.0, sow.get("n", 1.0))), { "pads": [i], "once": true })
+	for seed_ in s.sown:
+		_add(out, "sown:%s:%s" % [seed_.name, J.s(seed_.at)], SECONDS, { "card": seed_.name }, "Echo", Flow.secs_to(s, seed_.at),
+			Flow.secs(seed_.at - seed_.from), { "once": true })
 	for p in Lane.forts(s):
 		var f: Dictionary = p[0]
 		if not Fx.trap_on(f): continue

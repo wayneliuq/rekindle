@@ -241,6 +241,7 @@ static func hero_back(s: Dictionary, at: float) -> void:
 static func sprouts(s: Dictionary, at: float) -> void:
 	for i in s.slots.size():
 		if s.slots[i] != null and s.slots[i].get("sowAt") != null and at >= s.slots[i].sowAt: Board.sprout(s, i)
+	Board.vault_gives(s, at)
 
 
 ## What a building does "every 20s".

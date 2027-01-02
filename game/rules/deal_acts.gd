@@ -417,23 +417,25 @@ static func _maze(s: Dictionary, d: Array) -> void:
 		e.hurry = e.get("hurry", 1.0) * d[2].dealMaze
 
 
-## The Sundered Oak: its other half stands on the closest empty pad, with the same levels and Growth. One can't stand without the other.
+## The Sundered Oak: its other half comes to the hand as a free copy, with the same level and Growth. Once both stand, they grow
+## together, and one can't stand without the other.
 static func _sunders(s: Dictionary, on: Dictionary, pad: int) -> void:
-	var half = J.find(s.slots, func(t): return t != null and t.uid == on.get("half")) if on.get("half") else null
-	if half != null:
-		if half.lvl < on.lvl: Board.stronger(s, half, on.lvl - half.lvl)
-		if half.get("grow", 0.0) < on.get("grow", 0.0): Board.grow_tower(s, half, on.grow - half.get("grow", 0.0))
-		return
-	if on.get("half"):
+	if on.card.has("half"):  # the copy is built now
+		var first = J.find(s.slots, func(t): return t != null and t.uid == on.card.half and not t.get("half"))
+		on.card.erase("half")
+		on.parted = true
+		if first != null:
+			on.half = first.uid
+			first.half = on.uid
+	if not on.get("parted"):
+		on.parted = true
+		var twin := Echo.of(s, Piles.own_name(on.card), on.lvl)
+		twin.merge({ "form": { "name": on.card.name, "pow": on.card.get("pow", 1.0) }, "half": on.uid, "grow0": on.get("grow", 0.0) })
+	if not on.get("half"): return
+	var half = J.find(s.slots, func(t): return t != null and t.uid == on.half)
+	if half == null:
 		Board.clear_tower(s, pad)
 		s.fx.append({ "e": "lost", "pad": float(pad), "name": on.card.name })
 		return
-	var to := Lane.nearest_pad(s, pad, func(j: int): return s.slots[j] == null and s.back[j] == null)
-	if to < 0.0: return
-	var t := Board.mk_tower(s, on.card.merged({ "uid": J.post(s, "uid", 1.0), "vanish": true, "of": null }, true), 0.0)
-	t.half = on.uid
-	on.half = t.uid
-	Board.stand(s, to, t)
-	Board.stronger(s, t, on.lvl - t.lvl)
-	Deals.settle(s)
-	s.fx.append({ "e": "twin", "pad": to, "from": float(pad) })
+	if half.lvl < on.lvl: Board.stronger(s, half, on.lvl - half.lvl)
+	if half.get("grow", 0.0) < on.get("grow", 0.0): Board.grow_tower(s, half, on.grow - half.get("grow", 0.0))

@@ -393,7 +393,7 @@ const OF := {
 			"but": "All your turrets: can't be healed.",
 			"set": { "dealEvergreen": true, "dealNoHeal": true } }],
 	"Twin Oak": [
-		{ "name": "The Sundered Oak", "say": "A second Twin Oak with the same level appears on the closest empty pad.",
+		{ "name": "The Sundered Oak", "say": "Adds a second Twin Oak with the same level to your hand. This copy costs 0 and has Fade.",
 			"but": "When one of the two is destroyed: the other is destroyed too.",
 			"set": { "dealSunder": true } },
 		{ "name": "The Old Oath", "say": "The best equip on this turret counts three times.", "but": "No other equips.",

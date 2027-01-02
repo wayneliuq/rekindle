@@ -49,16 +49,15 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		RuneActs.walks(s, c, target)
 		var merges := levels_up(s, c.name, target)
 		c = Piles.stand_in(s, c)
-		var more := [c.duplicate(true), c.duplicate(true)] if Runes.has(c, "Triplex") else []
 		build(s, c, fx, target, paid)
-		_trebles(s, more, fx, target)
 		_built(s, fx, target, merges)
 		Bosses.touched(s, target)
+		Echo.building(s, c, fx, paid)
 	s.lately.append(s.t)
 	_on_play(s, fx, pow_)
 	Trophies.played(s)
 	Mana.affinity_for(s, c)
-	RuneActs.played(s, c, { "third": third, "pick": pick, "paid": paid })
+	RuneActs.played(s, c, { "third": third, "pick": pick })
 	if epic and (kind == "turret" or kind != "none" and levels_up(s, c.name, target)): Epic.land(s, c, fx, target)  # it stands there now
 	RuneActs.beats(s)
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
@@ -71,18 +70,6 @@ static func _another(s: Dictionary, c: Dictionary) -> void:
 	copy.pdisc = c.get("pdisc", 0.0) - 1.0
 	copy.grown = true
 	s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
-
-
-## Triplex: the same building on the closest empty pads that it can stand on.
-static func _trebles(s: Dictionary, more: Array, fx: Dictionary, pad: float) -> void:
-	for c in more:
-		var to := Lane.nearest_pad(s, pad, func(j): return Board.stands(s, j) == null and Lane.fits(s, c.name, j))
-		if to < 0.0: return
-		for k in ["of", "lv0", "grow0", "grows0"]: c.erase(k)
-		c.merge({ "uid": J.post(s, "uid", 1.0), "vanish": true }, true)
-		if fx.k == "turret": _new_turret(s, c, to, 0.0, null)
-		else: _build_fort(s, c, fx, to)
-		s.fx.append({ "e": "twin", "from": int(pad), "pad": int(to) })
 
 
 ## Takes the card's price from the mana, and returns it.
@@ -200,7 +187,6 @@ static func _build_turret(s: Dictionary, c: Dictionary, fx: Dictionary, pad: flo
 	var old = s.slots[pad]
 	if Evo.same(old, c.name):
 		Board.level_up(s, old, c, paid)
-		Omens.both_up(s, old, c, paid)
 		Board.note_merge(s, old.lvl, true)
 	else:
 		_new_turret(s, c, pad, paid, old)
@@ -216,7 +202,6 @@ static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, o
 		old.card.lost = true
 	Board.clear_tower(s, pad)
 	Board.clear_fort(s, pad)
-	var twin := Omens.double(s, c)
 	var t := Board.mk_tower(s, c, paid)
 	s.slots[pad] = t
 	if keep:
@@ -226,7 +211,6 @@ static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, o
 		t.hp = t.max
 	Pads.built(s, pad)
 	Board.plant(s, pad)
-	Omens.bring_twin(s, int(pad), twin, paid)
 
 
 static func _attach(s: Dictionary, c: Dictionary, pad: float, paid: float) -> void:

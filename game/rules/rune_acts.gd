@@ -108,7 +108,7 @@ static func takes(s: Dictionary, c: Dictionary) -> void:
 
 
 ## A card with a rune was played, and what it does itself is done. `as_`: is it your "third" card in a few seconds, what the player chose
-## ("pick") and what was "paid". A spell with Gemini already has its Echo.
+## ("pick").
 static func played(s: Dictionary, c: Dictionary, as_: Dictionary) -> void:
 	match c.get("rune", ""):
 		"Ignis": _stoke(s)
@@ -119,7 +119,6 @@ static func played(s: Dictionary, c: Dictionary, as_: Dictionary) -> void:
 		"Ostium": if s.affEl: Mana.gain_affinity(s, 2.0)
 		"Communis": s.sp.shared = true
 		"Familia": _kin(s)
-		"Gemini": if Fx.of(s, c.name).k != "spell": Echo.copy(s, c, as_.get("paid", 0.0))
 
 
 ## Familia: the next card of the deck with a level 3 rune.

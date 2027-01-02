@@ -94,7 +94,7 @@ func happen(ev: Dictionary) -> void:
 			var at := f.foes.spot_of(ev) - Vector2(0, 8)
 			for i in 8: f.drops.cloud(at, Vector2(randf_range(-20, 20), randf_range(-40, -10)), 0.8, randf_range(5, 9), 12.0)
 		"eaten", "drinks": _fed(ev)
-		"lost", "down_pad", "evolve", "swap", "twin", "smith": _building(ev)
+		"lost", "down_pad", "evolve", "swap", "smith": _building(ev)
 		"hedge":  # one of Nye's breaks
 			for i in 22: _dust(f.placed(ev) + Vector2(randf_range(-16, 16), randf_range(-12, 2)), Vector2(randf_range(-26, 26), randf_range(-36, 0)),
 				Vector2(0.5, 1.0), Vector2(4, 9))
@@ -267,7 +267,6 @@ func _building(ev: Dictionary) -> void:
 			f.pads.moves[int(ev.a)] = { "from": int(ev.b), "t": f.now }
 			f.pads.moves[int(ev.b)] = { "from": int(ev.a), "t": f.now }
 			for i in [ev.a, ev.b]: puff(f.pad_art(i), 10)
-		"twin": f.pads.landed(int(ev.pad))
 		"smith":
 			var to := f.pad_art(int(ev.pad))
 			var from: Vector2 = (f.loose - Vector2(f.left, f.top)) / f.k if f.loose != Vector2.INF else to - Vector2(0, 60)

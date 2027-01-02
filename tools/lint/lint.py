@@ -37,6 +37,7 @@ OWNED = [
 	("discard a card", r"\bs\.discard\.append(?:_array)?\(", "piles.gd"),
 	("spend a card", r"\bs\.ash\.append(?:_array)?\(", "piles.gd"),
 	("put on or clear a pad", r"\bs\.(?:slots|back)\[[^\]]*\] *= ", "board.gd"),
+	("build a turret, Trap or Monument, which only a card does that the player drops", r"\bBoard\.mk_(?:tower|fort)\(", "card_play.gd"),
 ]
 
 # The dictionaries whose fields all stand in one literal: the name in the code, the file and the function that has the literal.
@@ -175,7 +176,8 @@ def stable(files):
 
 
 @rule("one file does each of these", "; ".join("%s: %s" % (what, where) for what, _, where in OWNED) + ". The rest that belongs to the change is there too",
-	["	s.over = true", "	s.hand.append(c)", "	s.discard.append_array(cards)", ("play/x.gd", "	s.fort.max += 1.0"), "	s.slots[i] = null"],
+	["	s.over = true", "	s.hand.append(c)", "	s.discard.append_array(cards)", ("play/x.gd", "	s.fort.max += 1.0"), "	s.slots[i] = null",
+		"	var t := Board.mk_tower(s, c, 0.0)"],
 	[("rules/siege.gd", "	s.over = true"), "	if s.over == true: return", ("rules/piles.gd", "	s.hand.append(c)"), "	var t = s.slots[i]"])
 def owners(files):
 	for f in files:

@@ -49,7 +49,7 @@
  {"name": "Telum", "level": 3, "of": ["Ardor", "Scintilla", "Tympanum"], "gives": "Becomes an equip: its turret casts the spell every 15s at 40% strength.", "pays": "Costs 2 more.", "on": "blow"},
  {"name": "Custos", "level": 3, "of": ["Specula", "Palus", "Fornax"], "gives": "When an enemy is about to get through: cast for free, once every 20s. Stays in your hand.", "pays": "You can't play this card yourself.", "on": "self"},
  {"name": "Furor", "level": 3, "of": ["Ardor", "Procella", "Fumus"], "gives": "When discarded: cast for free at 50% strength.", "pays": "Costs 2 more to play.", "on": "blow"},
- {"name": "Triplex", "level": 3, "of": ["Humus", "Celer", "Rubus"], "gives": "Also built on the 2 closest empty pads.", "pays": "Each is 50% weaker.", "on": "more"},
+ {"name": "Triplex", "level": 3, "of": ["Humus", "Celer", "Rubus"], "gives": "When played: 2 Echoes.", "pays": "All three are 50% weaker.", "on": "more"},
  {"name": "Praedium", "level": 3, "of": ["Humus", "Humus", "Palus"], "gives": "Can be built without a pad, and brings its own.", "pays": "Costs 1 more.", "on": "more"},
  {"name": "Chorus", "level": 3, "of": ["Tympanum", "Ostium", "Ostium", "Ardor"], "gives": "+40% damage for each other turret with Chorus.", "pays": "Starts 50% weaker.", "on": "choir"},
  {"name": "Pulsus", "level": 3, "of": ["Tympanum", "Celer"], "gives": "Attacks at once whenever you play a card.", "pays": "Otherwise attacks half as often.", "on": "guns"},

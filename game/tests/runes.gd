@@ -464,7 +464,11 @@ func more_buildings() -> void:
 	var pad := free_site(s, "Archer Loft")
 	var room := empty_pads(s).size()
 	play(s, rune(s, "Archer Loft", "Triplex"), pad)
-	ok("Triplex: three turrets at half strength", empty_pads(s).size() == room - 3 and Runes.stands(s, s.slots[pad].card) == 0.5)
+	ok("Triplex: one turret, and two Echoes in the hand", empty_pads(s).size() == room - 1 and s.hand.size() == 2
+		and s.hand.all(func(c): return c.get("fade") and Piles.cost_of(s, c) == 0.0))
+	for i in 2: play(s, s.hand[-1], free_site(s, "Archer Loft"))
+	ok("  that make no more, three turrets at half strength", s.hand.is_empty() and empty_pads(s).size() == room - 3
+		and s.slots.all(func(t): return t == null or Runes.stands(s, t.card) == 0.5))
 	ok("  that leave one card behind", s.discard.size() == 1 and s.slots.filter(func(t): return t != null and t.card.get("vanish")).size() == 3)
 	s = siege({ "ranks": top })
 	s.hand = []

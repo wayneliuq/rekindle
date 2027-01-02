@@ -44,6 +44,9 @@ static func retower(s: Dictionary, by: float) -> void:
 
 
 static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
+	if c.get("form"):  # a copy of a turret that has evolved
+		c.merge({ "sprout": c.name, "name": c.form.name, "pow": c.form.pow }, true)
+		c.erase("form")
 	var t := { "uid": c.uid, "card": c, "equips": [], "cd": 0.3, "shots": 0.0, "builtAt": s.t, "builtW": s.wave, "lvl": 1.0, "copies": [],
 		"paid": paid, "hp": 0.0, "max": 0.0 }
 	Omens.stamp(s, t)
@@ -421,23 +424,16 @@ static func _stands_up(s: Dictionary, t: Dictionary, i: float) -> bool:
 	return false
 
 
-## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n rounds; it leaves the siege when it falls).
+## Seed Vault: the last turret lost comes to the hand in n rounds, as a free copy with the level the Vault has now.
 static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
-	var name = s.lastLost
-	var pad: float = Lane.free_pad(s) if name else -1.0
-	if pad < 0.0:
-		return
-	var c: Dictionary = Fx.inst(s, name)
-	c.vanish = true
-	var t: Dictionary = mk_tower(s, c, 0.0)
-	t.erase("toy")  # the Vault built this one, not you
-	t.sowAt = Flow.now(s) + n
-	if lvl > t.lvl:
-		t.lvl = lvl
-		rehp(s, t)
-		t.hp = t.max
-	s.slots[pad] = t
-	s.fx.append({ "e": "say", "title": "Seed Vault", "text": "Seed Vault planted a Seed of " + name + "." })
+	if s.lastLost: s.sown.append({ "name": s.lastLost, "from": Flow.now(s), "at": Flow.now(s) + n, "lvl": lvl })
+
+
+static func vault_gives(s: Dictionary, at: float) -> void:
+	for seed_ in s.sown.duplicate():
+		if at < seed_.at: continue
+		s.sown.erase(seed_)
+		Echo.of(s, seed_.name, seed_.lvl)
 
 
 ## A fort as built (no board effects yet: activate() adds a wall's lives and all else it brings).
@@ -556,8 +552,3 @@ static func note_full(s: Dictionary) -> void:
 static func shrink(s: Dictionary, n: float) -> void:
 	s.fort.hp -= n
 	s.fort.max -= n
-
-
-## A turret appears on an empty pad without being played.
-static func stand(s: Dictionary, pad: float, t: Dictionary) -> void:
-	s.slots[pad] = t

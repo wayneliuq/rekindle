@@ -227,14 +227,6 @@ func where(i: int) -> Vector2:
 	return from.lerp(at, smoothstep(0.0, 1.0, t)) - Vector2(0, 14.0 * sin(PI * t))
 
 
-## The twin that the turret under your finger will bring.
-func ghost(name: String, at: Vector2) -> void:
-	var piece := Art.turret(name)
-	f.oval(f.units, at, Vector2(20, 13), Color(Look.GOLD, 0.9), 1.2, true)
-	if piece.is_empty(): f.token(name, at)
-	else: f.stand(f.units, piece if piece.has("turn") or not piece.has("clips") else piece.clips["i"], 0, at, 1.0, Color(1, 1, 1, 0.55))
-
-
 func dim(pad: int) -> Color:
 	var lit := f.focus if f.focus else ups()
 	return Color(0.45, 0.45, 0.5) if lit and not lit.has(pad) else Color.WHITE
@@ -368,8 +360,9 @@ func draw_signs() -> void:
 	for i in Omens.marked(s): f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Field.AIM, 0.6 + 0.4 * beat), 1.6, true)
 	var toy := Omens.toy(s)
 	if toy >= 0: f.oval(f.under, f.pad_art(toy), Vector2(22, 14.5), Color(Look.GOLD, 0.28))
-	if f.picked >= 0 and s.slots[f.picked] != null and Omens.other(s, s.slots[f.picked]) >= 0: f.oval(f.under, f.pad_art(Omens.other(s, s.slots[f.picked])),
-		Vector2(22, 14.5), Color(Look.GOLD, 0.85), 1.2, true)
+	var of = J.g(J.at(s.slots, f.picked), "half") if f.picked >= 0 else null
+	var half: float = J.find_ix(s.slots, func(t): return t != null and t.uid == of) if of else -1.0
+	if half >= 0.0: f.oval(f.under, f.pad_art(int(half)), Vector2(22, 14.5), Color(Look.GOLD, 0.85), 1.2, true)  # a Sundered Oak
 	if f.aim and Omens.on(s, "smith") and Fx.target_kind(f.aim.name) == "turret":
 		for i in Omens.anvils(s, f.aim.name): f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Look.GOLD, 0.35 + 0.4 * beat), 1.4, true)
 	for i in s.back.size(): if RuneActs.waits(s, i):  # a tap bursts it

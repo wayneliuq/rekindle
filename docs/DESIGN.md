@@ -67,7 +67,8 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 
 ## Echo
 
-- **Whatever would happen twice is an Echo**: a copy of the card comes to your hand. It costs 0, has Fade, and makes no copy of its own. Spells, turrets, Traps, Monuments and equips can all have one; a second turret is paid for with a pad. Nothing else casts or builds a second time behind the player's back, but for runes, which a player puts on a card for just that. ✔ `siege.gd: echoes`
+- **Whatever would happen twice is an Echo**: a copy of the card comes to your hand. It costs 0, has Fade, and makes no copy of its own. Spells, turrets, Traps, Monuments and equips can all have one; a second turret is paid for with a pad. Nothing else casts a second time behind the player's back, but for runes, which a player puts on a card for just that. ✔ `siege.gd: echoes`
+- **A building stands only where a card was dropped.** What gives a turret, Trap or Monument, also before the first wave, gives an Echo. A turret that stood already may come back to its pad, like one that a boss swallowed. ✔ `siege.gd: gifts` ✔ `lint: one file does each of these`
 - **Several Echoes at once are one copy** with their strength added up, so the hand doesn't fill. The copy of a card that spends all ◆ counts the ◆ of the first one. Both are in `game/rules/echo.gd`. ✔ `siege.gd: echoes`
 
 ## Runes

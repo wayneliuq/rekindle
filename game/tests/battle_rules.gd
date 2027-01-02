@@ -151,13 +151,14 @@ func study() -> void:
 	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.pads.free == fresh.pads.free)
 	ok("  and the same fortress", absf(s.fort["max"] - Board.walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)
 	ok("  a standing turret gets stronger", Turrets.tower_dps(s, at) > Turrets.tower_dps(before, at))
-	ok("  mana and a turret come at once", s.mana >= s.manaMax + 3.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	var free := func(): return s.hand.filter(func(c): return c.get("fade")).size()
+	ok("  mana and a free turret come at once", s.mana >= s.manaMax + 3.0 and free.call() == 1)
 	s.mana = 0.0
 	Pads.place(s, Pads.open(s)[0])
 	Siege.study(s, {}, {}, {}, {})
 	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.pads.free == before.pads.free - 1.0)
 	Siege.study(s, sk, rs, {}, {})
-	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.pads.free == fresh.pads.free - 1.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.pads.free == fresh.pads.free - 1.0 and free.call() == 1)
 	ok("a siege saved in between keeps it", J.json(SiegeSave.read(SiegeSave.write(s)).eff) == J.json(s.eff))
 
 

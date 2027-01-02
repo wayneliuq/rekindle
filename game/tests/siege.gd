@@ -546,14 +546,30 @@ func skipped() -> void:
 	ok("a castle that never fought pays no Sparks and is not where the next one starts from", end.embers == 0.0 and d.lastFall.is_empty())
 
 
-## A turret that is on the map from the start is as good as one you play.
+## Nothing puts a turret on the map by itself, also not before the first wave: what gives one gives a copy in the hand.
 func gifts() -> void:
 	for skill in [{ "Firm Foundations": 2.0 }, {}]:
 		var s := siege({ "deck": ["Oak Seed", "Thistle Seed", "Monsoon", "Monsoon"], "skills": skill, "bloodlines": [] if skill else ["Old Habits"] })
-		var seeds: Array = s.slots.filter(func(t): return t != null)
-		ok("a Seed that starts built sprouts in its time", seeds and seeds.all(func(t): return t.get("sowAt", 0.0) > 0.0))
+		var free: Array = s.hand.filter(func(c): return c.get("fade"))
+		ok("%s: %d free copies in the hand" % [skill, free.size()], free.size() == (2 if skill else 1)
+			and free.all(func(c): return Piles.cost_of(s, c) == 0.0) and not s.slots.any(func(t): return t != null)
+			and s.hand.size() + s.deck.size() == 4 + free.size())
 	var s := siege({ "deck": ["Oak Seed"], "bloodlines": ["Old Habits"], "realm": 1.0 })
-	ok("Old Habits loses no card", s.hand.size() + s.deck.size() + s.slots.filter(func(t): return t != null).size() == 1)
+	ok("Old Habits loses no card", s.hand.size() + s.deck.size() == 2)
+	# the Seed Vault
+	s = bench()
+	s.hand = []
+	Board.clear_fort(s, 1.0)
+	s.back[1] = Board.mk_fort(s, Fx.inst(s, "Seed Vault"), true)
+	s.back[1].lvl = 4.0
+	s.slots[0] = Board.mk_tower(s, Fx.inst(s, "Archer Loft"), 0.0)
+	Board.fall_pad(s, 0.0)
+	ok("Seed Vault: nothing stands by itself, and the row tells the wait", s.slots[0] == null and s.hand.is_empty()
+		and Coming.list(s).any(func(e): return e.gives == "Echo" and e.left > 0.0))
+	Waves.sprouts(s, s.sown[0].at)
+	ok("  then a free copy comes", s.hand.size() == 1 and s.hand[0].get("fade") and s.sown.is_empty())
+	CardPlay.play(s, 0.0, 0.0)
+	ok("  as strong as the Vault", s.slots[0].card.name == "Archer Loft" and s.slots[0].lvl == 4.0)
 	# what is the card's own stays its own
 	s = bench()
 	s.hand = [J.mix([Fx.inst(s, "Thistle Seed"), { "pdisc": 1.0 }])]

@@ -4,13 +4,33 @@ class_name Echo
 
 ## Adds the copy. `x` is how strong it is beside the card itself, `paid` what an All-in card spent, which the copy counts. It has no rune.
 ## A new one shares nothing with the card: no discount, no growth in the hand.
-static func copy(s: Dictionary, c: Dictionary, paid: float, x := 1.0) -> void:
+## A building of more than one strength starts with as many levels instead. Gives the copy.
+static func copy(s: Dictionary, c: Dictionary, paid: float, x := 1.0) -> Dictionary:
 	var twin := Piles.clean(c.duplicate(true)).merged({ "uid": J.post(s, "uid", 1.0), "vanish": true, "fade": true }, true)
 	for k in ["rune", "of", "lost", "scar"]: twin.erase(k)
-	if x != 1.0: twin.fpow = c.get("fpow", 1.0) * x
+	if x > 1.0 and Fx.builds(s, c.name): twin.start = c.get("start", 1.0) + x - 1.0
+	elif x != 1.0: twin.fpow = c.get("fpow", 1.0) * x
 	if Fx.costs_x(c.name): twin.counts = c.get("counts", paid - Runes.toll(s, c))
 	Piles.to_hand(s, twin)
 	s.fx.append({ "e": "echo", "name": c.name })
+	return twin
+
+
+## A turret, Trap, Monument or equip is played. Nothing puts a second building on the map by itself: the player chooses when and where.
+## The two copies of Triplex are as weak as the card, so they keep its rune.
+static func building(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float) -> void:
+	if c.get("fade"): return
+	var x := 1.0 if Runes.has(c, "Gemini") else 0.0
+	if fx.k == "turret" and Omens.on(s, "twins"): x += 1.0
+	if Runes.has(c, "Triplex"): for more in [x, 0.0]: copy(s, c, paid, 1.0 + more).rune = c.rune
+	elif x: copy(s, c, paid, x)
+
+
+## A copy of a turret by name that has reached this level already.
+static func of(s: Dictionary, name: String, lvl := 1.0) -> Dictionary:
+	var twin := copy(s, Fx.inst(s, name), Fx.cost_n(s, name))
+	if lvl > 1.0: twin.lv0 = lvl
+	return twin
 
 
 ## A spell is cast: everything that gives it Echo now, added up into one copy, because two copies of one card would be one too many to

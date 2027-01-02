@@ -60,7 +60,7 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
 		if c.get("ready"): text = Raised.text(s, c, now_text(s, name, pad, Raised.plain(c)), text)
 		if c.get("fade"): text = _faded(c, text)
-		if c.get("start"): text += " Starts at level %s." % J.s(c.start)
+		if c.get("start") or c.get("fade") and c.get("lv0"): text += " Starts at level %s." % J.s(maxf(c.get("start", 1.0), c.get("lv0", 1.0)))
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")

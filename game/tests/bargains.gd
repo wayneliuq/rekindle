@@ -664,9 +664,18 @@ func _all() -> void:
 			Board.fall_pad(s, i)
 			return s.slots[j].grow == 5.0 and not DealActs.heals(s, s.slots[j]),
 		"The Sundered Oak": func():
+			s.hand = []
+			on.grow = 7.0
 			DealActs.tick(s, 0.05)
-			var half := int(J.find_ixi(s.slots, func(t, _i): return t != null and t.uid == on.half))
-			var two: bool = s.slots[half].lvl == 15.0
+			DealActs.tick(s, 0.05)
+			if s.hand.size() != 1 or not s.hand[0].get("fade"): return false
+			var half := Lane.nearest_pad(s, pad, func(j: int): return s.slots[j] == null and s.back[j] == null)
+			s = SiegeSave.read(SiegeSave.write(s))
+			on = s.slots[pad]
+			CardPlay.play(s, 0.0, half)
+			DealActs.tick(s, 0.05)
+			var t: Dictionary = s.slots[half]
+			var two: bool = s.hand.is_empty() and t.lvl == 15.0 and t.grow == 7.0 and t.card.name == on.card.name and on.half == t.uid
 			s.slots[half].erase("firmTo")
 			Board.fall_pad(s, half)
 			DealActs.tick(s, 0.05)

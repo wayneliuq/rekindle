@@ -312,7 +312,7 @@ static func places(s: Dictionary) -> Array:
 		if t != null: on_map.append_array(J.cat([[t.card], t.copies, t.equips]))
 	for f in s.back:
 		if f != null: on_map.append_array(J.cat([[f.card], f.copies, f.get("gear", [])]))
-	on_map = on_map.filter(func(c): return c.get("of") == null and not c.get("twin"))  # the card of a stand-in is in a pile
+	on_map = on_map.filter(func(c): return c.get("of") == null and not c.get("vanish"))  # the card of a stand-in is in a pile, and a copy is none
 	return [["In your hand", s.hand], ["On the map", on_map], ["Draw deck", s.deck], ["Discard pile", s.discard]]
 
 

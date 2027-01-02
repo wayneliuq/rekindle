@@ -1148,10 +1148,10 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Rare",
-  "text": "When played, and when one of your turrets is destroyed: plants a Seed on an empty pad. In 40s: the Seed becomes the last turret you lost, at the level of this Monument.",
+  "text": "When played, and when one of your turrets is destroyed: keeps a Seed of the last turret you lost. In 40s: Echo of that turret, at the level of this Monument.",
   "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
   "ranks": [
-   "The Seed becomes the turret in 20s instead of 40s.",
+   "The Echo comes in 20s instead of 40s.",
    "Costs 2 instead of 3."
   ]
  },
