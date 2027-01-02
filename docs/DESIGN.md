@@ -129,6 +129,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 - **The crystals show the mana of the next 10 seconds**: each one that will fill has its seconds in it. Whatever gives mana by the clock is an entry in `Flow.mana_ahead`. ✔ `omens.gd: said`
 - **Things stand where they are used**: Affinity beside the mana, what waits for a card beside the hand.
 - **Nothing asks twice for what costs little.** A pack opens with one tap on its price; what is inside is behind a small button.
+- **Opening packs takes time only for what is new.** Only an epic card the player doesn't have yet waits for a tap. All other new cards turn over by themselves, on top and large; more copies lie below, smaller and close together. Cards that turned into Shards are never dealt: they are one stack with the Shards they gave. The list afterwards has the same three groups. ✔ `packs.gd: sorts`
 - **A card is read in full with one tap**: its final text for the rank and level it has now. What later ranks give stands only where a card is ranked up. A swipe goes on to the next card.
 - **Every card wears its rank**: three settings with a gold stone for each rank it has, as on a hero's card, wherever the card is drawn. A card that has no higher ranks, like a fused one, has none. ✔ `shown.gd: stones`
 - **The border gets grander with every rank**: plain in the colour of its type, then silver, then gold with a crest. Each rank is a line in `game/play/rank_edge.gd`; two more are ready there. Rarity stays the business of the foil. ✔ `shown.gd: stones`

@@ -1,10 +1,15 @@
 extends "res://tests/kit_app.gd"
 ## Opens packs as a player would: tears them, taps through the cards, hurries, skips.
 
-const LONGEST := { 1: 9.0, 10: 13.0 }  ## seconds an opening may take a player who taps when asked, with 3.5 more for each Rare after the first
+const LONGEST := { 1: 9.0, 10: 13.0 }  ## seconds an opening may take a player who taps when asked, with 3.5 more for each new epic card after the first
 const FLASHES := 3  ## at most this many bursts of light in any second
 
 var c: Castle
+
+
+## The player has no Rare of this pack yet, so those that are drawn are new.
+func lack_epics() -> void:
+	for x in Meta.theme_pool("firebreak", 4.0): if x.rarity == "Rare": d.meta.owned.erase(x.name)
 
 
 func buy(n: int, id := "firebreak") -> Node:
@@ -62,23 +67,72 @@ func floats(o: Node, seconds: float) -> Dictionary:
 ## Every card that waits to be read holds still, whether it came at its own pace or was hurried.
 func readable(hurried: bool) -> void:
 	var how := "hurried" if hurried else "at its own pace"
-	d.meta.dry["firebreak"] = 99.0  # this pack has a Rare
-	var o: Node = await buy(1)
+	var o: Node = await show_haul([epic(0), epic(1), common(0), common(1)], {})
 	var seen := 0
 	while not gone():
 		if o.phase == "tear": o._tear_rest()
 		elif o.phase == "wait" and o._now and o._said:
 			await wait(16)  # what is left of the burst dies away
 			var f := await floats(o, 2.0)
-			var rare: bool = o._cards.any(func(x): return x.get("large") == o._now and x.rarity == "Rare")
-			ok("a %s, %s, can be read: it leans %.3f and moves %.0f a second" % ["Rare" if rare else "card", how, f.leans, f.moves],
+			ok("an epic card, %s, can be read: it leans %.3f and moves %.0f a second" % [how, f.leans, f.moves],
 				f.leans < 0.001 and f.moves < 30.0 and f.turns < 0.15)
-			if rare: seen += 1
+			seen += 1
 			o._go()
 		elif o.phase == "wait": o._go()
 		elif hurried: o._hurry()
 		await process_frame
-	ok("a Rare was among them", seen > 0)
+	ok("both epic cards waited to be read", seen == 2)
+
+
+func epic(i: int) -> String:
+	return Meta.theme_pool("firebreak", 4.0).filter(func(x): return Epic.is_epic(x.name))[i].name
+
+
+func common(i: int) -> String:
+	return Meta.theme_pool("firebreak", 4.0).filter(func(x): return x.rarity == "Common")[i].name
+
+
+## Opens packs with exactly these cards, for a player who has `owned`.
+func show_haul(names: Array, owned: Dictionary) -> Node:
+	d.meta.owned = owned
+	var p: PacksPage = c.pages.packs
+	c.go("packs:firebreak")
+	await wait()
+	p._drawn = names.map(func(n): return { "name": n, "result": Meta.add_card(d.meta, n) })
+	p._count = int(names.size() / Meta.PACK_SIZE)
+	c.changed(0)
+	PackOpening.open(c, "firebreak", PacksPage.COLOR["firebreak"], p._drawn)
+	return c.get_node_or_null("PackOpening")
+
+
+## How many cards came one by one, tapped and looked at, until the opening was over.
+func moments(o: Node) -> int:
+	var seen := []
+	while not gone():
+		if o.phase == "tear": o._tear_rest()
+		elif o.phase == "wait":
+			if o._now and not seen.has(o._now.get_instance_id()): seen.append(o._now.get_instance_id())
+			o._go()
+		await process_frame
+	return seen.size()
+
+
+## New cards on top and larger, copies below and close together, and one stack for all that turned into Shards. Only new epics wait.
+func sorts() -> void:
+	var o: Node = await show_haul([common(0), common(1), epic(0), common(2)], { common(1): 1.0, epic(0): 1.0, common(2): 3.0 })
+	var at := {}
+	for x in o._cards: at[x.name] = x
+	ok("a card that turned into Shards is not among the cards that are dealt", at.size() == 3 and not at.has(common(2)) and o._melted != null)
+	ok("a new card lies above the copies and is larger", at[common(0)].at.y < at[common(1)].at.y and at[common(0)].w > at[common(1)].w)
+	ok("the stack of Shards lies below them", o._melted.position.y > at[common(1)].at.y)
+	ok("an epic card that is owned waits for no tap", await moments(o) == 0)
+	await wait()
+	ok("the list has the three groups", says("New", c) and says("More copies", c) and says("Turned into Shards", c))
+	ok("and the Shards", says("+" + J.s(Meta.shards_for(d.meta, common(2))), c))
+	o = await show_haul([epic(0), epic(0), epic(1), common(2)], { epic(1): 3.0, common(2): 3.0 })
+	ok("a new epic card waits once, however many copies came", o._cards.size() == 1 and o._cards[0].n == 2 and await moments(o) == 1)
+	o = await show_haul([common(0), common(1), common(0), common(1)], { common(0): 3.0, common(1): 3.0 })
+	ok("only Shards: one stack, and nothing to tap", o._cards.is_empty() and o._melted != null and await moments(o) == 0 and done())
 
 
 func done() -> bool:
@@ -120,38 +174,42 @@ func go() -> void:
 
 	for n in [1, 10]:
 		var had: float = d.meta.packs
+		lack_epics()
 		var o: Node = await buy(n)
 		ok("%d: the opening shows" % n, o != null)
 		ok("%d: the cards are yours before it starts" % n, d.meta.packs == had + n and o._cards.all(func(x): return d.meta.owned.get(x.name, 0.0) > 0.0))
-		var ranks: Array = o._cards.map(func(x): return PackOpening.ORDER.find(x.rarity))
-		var in_order := ranks.duplicate()
-		in_order.sort()
-		ok("%d: sorted by rarity, all %d cards" % [n, ranks.size()], ranks == in_order and ranks.size() == n * int(Meta.PACK_SIZE))
+		var h: PackHaul = o._haul
+		var all: float = (h.fresh + h.copies).reduce(func(sum, x): return sum + x.n, 0.0)
+		ok("%d: every card is accounted for" % n, o._cards.size() == h.fresh.size() + h.copies.size() and all <= n * Meta.PACK_SIZE
+			and (all == n * Meta.PACK_SIZE) == h.melted.is_empty())
 		ok("%d: every small card is on the screen" % n,
 			o._cards.all(func(x): return Rect2(Vector2.ZERO, c.size).grow(-Look.EDGE + 1.0).encloses(Rect2(x.at - x.face.size * 0.5, x.face.size))))
-		var rares: int = ranks.count(0)
+		var epics: int = o._cards.filter(func(x): return x.moment).size()
 		var r := await through(o, "when")
-		var most: float = LONGEST[n] + 3.5 * maxi(0, rares - 1)
-		ok("%d: it takes %.1f s with %d Rares, at most %.1f" % [n, r.time, rares, most], gone() and r.time <= most)
+		var most: float = LONGEST[n] + 3.5 * maxi(0, epics - 1)
+		ok("%d: it takes %.1f s with %d new epic cards, at most %.1f" % [n, r.time, epics, most], gone() and r.time <= most)
 		ok("%d: the list is there afterwards" % n, done())
 		o = await buy(n)
 		r = await through(o, "when", false)
 		ok("%d: a tap tears it too" % n, gone() and done())
+		lack_epics()
 		o = await buy(n)
-		rares = o._cards.filter(func(x): return x.rarity == "Rare").size()
-		most = LONGEST[n] + 3.5 * maxi(0, rares - 1)
+		epics = o._cards.filter(func(x): return x.moment).size()
+		most = LONGEST[n] + 3.5 * maxi(0, epics - 1)
 		r = await through(o, "mad")
-		ok("%d: with tap after tap it takes %.1f s with %d Rares and flashes %d times a second" % [n, r.time, rares, r.flashes],
+		ok("%d: with tap after tap it takes %.1f s with %d new epic cards and flashes %d times a second" % [n, r.time, epics, r.flashes],
 			gone() and done() and r.time < most * 0.7 and r.flashes <= FLASHES)
 
+	await sorts()
 	await readable(false)
 	await readable(true)
 
 	var skipped := 0
 	var stayed := []
-	for at in [2, 8, 20, 40, 60, 90, 130]:
+	for at in [2, 8, 16, 24, 32, 40, 48, 60]:
 		var o: Node = await buy(10)
 		for i in at:
+			if gone(): break
 			if o.phase == "tear": o._tear_rest()
 			elif o.phase == "wait": o._go()
 			await process_frame
