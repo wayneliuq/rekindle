@@ -16,6 +16,7 @@ static func build(c: Castle, box: VBoxContainer, id: String) -> void:
 	var face := HeroCard.small(id, Heroes.rank_at(id, c.play.hero_deeds(id)), 200.0)
 	var says := Look.rich("“%s”" % h.lines.shop, 40, Look.PAPER)
 	box.add_child(Parts.plate(Parts.line([Parts.tile(face, HeroPage.open.bind(c, id)), Parts.middle(Parts.grow(says))], 32)))
+	box.add_child(Parts.note("[center]The first copy of a card costs %s times as much as each further copy.[/center]" % J.s(Meta.FIRST_COPY)))
 	var all := Meta.stock(c.d.meta, id)
 	var own := Cards.of_hero(id)
 	if own:
@@ -33,7 +34,7 @@ static func _shelf(c: Castle, box: VBoxContainer, id: String, words: String, car
 	var head := Parts.title(words)
 	head.get_child(0).add_theme_color_override("font_color", color)
 	box.add_child(head)
-	cards.sort_custom(func(a, b): return [-Meta.shard_price(a.name), a.name] < [-Meta.shard_price(b.name), b.name])
+	cards.sort_custom(func(a, b): return [-_worth(a.name), a.name] < [-_worth(b.name), b.name])
 	var names := cards.map(func(x): return x.name)
 	var grid := Parts.grid()
 	for n in names:
@@ -46,10 +47,15 @@ static func _shelf(c: Castle, box: VBoxContainer, id: String, words: String, car
 	box.add_child(grid)
 
 
+## What one more copy costs, whether the card is owned or not, so that buying the first one moves nothing.
+static func _worth(name: String) -> float:
+	return Meta.SHARD_PRICE["Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity]
+
+
 static func _price(c: Castle, id: String, name: String) -> Button:
-	var price := Meta.shard_price(name)
+	var price := Meta.shard_price(c.d.meta, name)
 	var done: bool = Meta.owned(c.d.meta, name) >= Num.N.maxCopies
-	var buy := Look.deal(["Complete"] if done else [J.s(price), "@shards"], func():
+	var buy := Look.deal(["Complete"] if done else [J.loc(price), "@shards"], func():
 		if not Meta.buy_from(c.d, id, name): return
 		Prefs.buzz(20)
 		Sound.play("coins")

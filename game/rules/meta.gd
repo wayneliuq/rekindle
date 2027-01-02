@@ -20,7 +20,8 @@ const BUY_NEW := { "Common": 120.0, "Uncommon": 300.0, "Rare": 800.0 }
 # ---------------- the rest ----------------
 const DECK_SIZE := 40.0
 const HERO_PRICE := 3000.0  ## a hero with one of each of their cards
-const SHARD_PRICE := { "Common": 10.0, "Uncommon": 30.0, "Rare": 100.0, "Epic": 200.0 }  ## a card from a hero who is with you
+const SHARD_PRICE := { "Common": 200.0, "Uncommon": 300.0, "Rare": 500.0, "Epic": 1000.0 }  ## one more copy, from a hero who is with you
+const FIRST_COPY := 4.0  ## a card the player doesn't own yet costs so many times as much
 const RESPEC_PRICE := 500.0  ## doubles with each one that was paid
 const RESEARCH_UNLOCK := 300.0  ## Sparks earned in all before research opens
 
@@ -337,15 +338,15 @@ static func stock(m: Dictionary, id: String) -> Array:
 	return Cards.of_hero(id) + Cards.cards_in(m.realms).filter(suits)
 
 
-static func shard_price(name: String) -> float:
-	return SHARD_PRICE["Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity]
+static func shard_price(m: Dictionary, name: String) -> float:
+	return SHARD_PRICE["Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity] * (1.0 if owned(m, name) else FIRST_COPY)
 
 
 ## One more copy of a card from a hero who is with you, up to the most a player can have.
 static func buy_from(d: Dictionary, id: String, name: String) -> bool:
 	var m: Dictionary = d.meta
 	if not Dynasty.heroes_open(d).has(id) or not stock(m, id).any(func(c): return c.name == name): return false
-	var price := shard_price(name)
+	var price := shard_price(m, name)
 	if owned(m, name) >= Num.N.maxCopies or m.shards < price: return false
 	m.shards -= price
 	add_card(m, name)

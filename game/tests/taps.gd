@@ -89,20 +89,30 @@ func kits(c: Castle) -> void:
 func shop(c: Castle) -> void:
 	var m: Dictionary = d.meta
 	var had: float = m.shards
-	m.shards = 30.0
+	m.shards = 400.0
 	HeroPage.open(c, "garrow")
 	await wait()
 	await press("Shop", c.get_node("HeroPage"))
 	ok("a hero's page leads to the shop", c.tab == "packs" and c.pages.packs.part == "garrow" and c.get_node_or_null("HeroPage") == null)
 	var offers := func(words: String) -> Array: return c._page.find_children("*", "Button", true, false).filter(func(b):
 		return not b.is_queued_for_deletion() and b.find_children("*", "Label", true, false).any(func(l): return l.text == words))
-	ok("everything in stock has a price", ["10", "30", "100", "200"].reduce(func(n, p): return n + offers.call(p).size(), 0)
+	ok("everything in stock has a price", ["200", "300", "500", "800", "1,200", "2,000", "4,000"].reduce(func(n, p): return n + offers.call(p).size(), 0)
 		+ offers.call("Complete").size() == Meta.stock(m, "garrow").size())
-	ok("what costs too many Shards can't be tapped", offers.call("100").all(func(b): return b.disabled) and not offers.call("10")[0].disabled)
-	await tap(offers.call("10")[0])
-	await tap(offers.call("10")[0])
-	ok("a tap buys one copy, and a second tap the same card", m.shards == 10.0
+	ok("what costs too many Shards can't be tapped", offers.call("500").all(func(b): return b.disabled) and not offers.call("200")[0].disabled)
+	await tap(offers.call("200")[0])
+	await tap(offers.call("200")[0])
+	ok("a tap buys one copy, and a second tap the same card", m.shards == 0.0
 		and Cards.of_hero("garrow").filter(func(x): return m.owned[x.name] == 3.0).size() == 1 and offers.call("Complete").size() >= 1)
+	m.owned.erase("Spike Pit")
+	m.owned.erase("Harpoon Pit")
+	m.shards = 1200.0
+	c.refresh()
+	await wait()
+	var firsts: int = offers.call("1,200").size()
+	var more: int = offers.call("300").size()
+	await tap(offers.call("1,200")[0])
+	ok("the first copy costs 4 times as much, the next one the usual price", m.shards == 0.0 and firsts >= 2
+		and offers.call("1,200").size() == firsts - 1 and offers.call("300").size() == more + 1)
 	m.shards = had
 
 

@@ -105,11 +105,11 @@ func go() -> void:
 	await seconds(0.6)
 	await press("Sure?", c.foot)
 	ok("the hero joins for Sparks", Meta.has_hero(d.meta, "garrow") and d.embers == 17000.0)
-	d.meta.shards = 30.0
+	d.meta.shards = 600.0
 	c.refresh()
 	await wait()
-	await press("10", c._page)
-	ok("their cards stay on sale for Shards", d.meta.shards == 20.0 and d.embers == 17000.0)
+	await press("200", c._page)
+	ok("their cards stay on sale for Shards", d.meta.shards == 400.0 and d.embers == 17000.0)
 	c.go("packs:pell")
 	await wait()
 	await press("Full game", c.foot)

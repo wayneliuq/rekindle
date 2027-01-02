@@ -123,7 +123,7 @@ func go() -> void:
 	await page("deck-hero", "deck:hero")
 	await page("hero-pack", "packs:pell")
 	d.meta.joined.append("wren")
-	d.meta.shards = 120.0
+	d.meta.shards = 1250.0
 	await page("hero-shop", "packs:tallow")
 	await page("hero-shop-own", "packs:wren")
 	HeroPage.open(c, "wren")

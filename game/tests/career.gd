@@ -98,7 +98,7 @@ func shops() -> void:
 	ok("a hero who isn't with you sells nothing", not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
 	Meta.hire(d, "garrow")
 	ok("a hero brings one of each card, and comes once", Meta.owned(d.meta, own.name) == 1.0 and not Meta.hire(d, "garrow"))
-	d.meta.shards = Meta.shard_price(own.name) - 1.0
+	d.meta.shards = Meta.shard_price(d.meta, own.name) - 1.0
 	before = J.json(d)
 	ok("1 Shard short changes nothing", not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
 	d.meta.shards += 1.0
@@ -109,6 +109,11 @@ func shops() -> void:
 	Meta.buy_from(d, "garrow", own.name)
 	before = J.json(d)
 	ok("never a fourth copy", Meta.owned(d.meta, own.name) == 3.0 and not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
+	for it in [["Spike Pit", 1200.0, 300.0], ["Archer Loft", 800.0, 200.0], ["Royal Banner", 2000.0, 500.0], ["The Warwolf", 4000.0, 1000.0]]:
+		d.meta.owned.erase(it[0])
+		ok("the first copy of %s costs %s, the next %s" % it, Meta.shard_price(d.meta, it[0]) == it[1])
+		d.meta.owned[it[0]] = 1.0
+		ok("the next copy of %s" % it[0], Meta.shard_price(d.meta, it[0]) == it[2])
 	ok("only what the hero sells", not Meta.buy_from(d, "garrow", "Royal Banner") and not Meta.buy_from(d, "garrow", "no such card"))
 	ok("nothing from a realm that isn't open", not Meta.buy_from(d, "nye", "Bramble Post")
 		and not Meta.stock(d.meta, "odile").any(func(c): return c.name == "Crown Gear"))
