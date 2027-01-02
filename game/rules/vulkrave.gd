@@ -124,7 +124,7 @@ static func _sheds(s: Dictionary, e: Dictionary) -> void:
 		var m := Lane.mob(s, e.wave, s.t)
 		m.max *= CHUNK_HP
 		m.hp = m.max
-		m.y = minf(Num.N.lane, e.y + BACK + 3.0 * i)
+		m.y = minf(Lane.top(s, e), e.y + BACK + 3.0 * i)
 		m.path = e.get("path")
 		m.shard = true
 		m.mends = lost * SHED / CHUNKS

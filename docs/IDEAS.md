@@ -22,7 +22,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Houses** (outlined; banner, starting deck): A banner before the siege: another starting deck, one twist to the rules, a castle style. Different, not stronger.
 - **The Ages** (outlined; reincarnate, endgame): After about five reincarnations the realms come back harder, each with one new rule and new boss acts.
 
-- **A longer road** (idea; map, top, terrain, pads): About a third more map at the top, with other ground and no pads. Turrets shoot up into it, spells hit enemies before they reach the turrets, and the hero goes up there or stays with the turrets. The rest of the map stays as it is. Measured with the top third of today's road left without turrets: enemies got past the middle 44% of the time instead of 35%.
+- **A longer road** (not judged; map, top, terrain, pads, wilds, winding, straight, fork): New ground above Vaelbrine without pads, a third of what is seen, behind a fallen outer wall. Three shapes to try in the tester menu, "Road in Vaelbrine": straight (the road is 45% longer), winding (102%) and two roads that join (50 and 62%). The turrets' part keeps its road and its pads, and all is drawn at 65% of today's size so that it fits. Turrets, spells and the hero reach up there. Measured with an ordinary player: 24 to 39% of the damage falls there, sieges last 7 minutes instead of 8, and about 1 boss is beaten instead of 2, because each needs longer to arrive. To finish it: one shape chosen, maps for the other three realms, and the time between bosses.
 
 ## Castle and progress
 

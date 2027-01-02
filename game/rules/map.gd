@@ -9,7 +9,8 @@ class_name RealmMap
 
 const PATH_WIDTH := 11.0  ## of the field's 60; pads sit in the path and walls fill it
 static var MAPS := []
-static var _lens := []  ## each path with the length walked at each of its corners
+static var _lens := []  ## each path with the length walked at each of its corners, and how much of it lies before the turrets' part
+static var _short := {}  ## realm -> its map without wilds, while it has some (use)
 static var _stops := {}
 
 static var _ready := false
@@ -36,24 +37,59 @@ static func _beside(paths: Array, p: Dictionary) -> float:
 	return best
 
 
+## For testers: this realm with a longer road, through ground above the map that has no places for pads (data/wilds.json). `kind` is the
+## shape of it: straight, winding or two; "" is the map without. The turrets' part keeps its paths, and its 100 steps: more than 100
+## left to walk is a place in the wilds.
+static func use(realm: float, kind: String) -> void:
+	var r := int(realm)
+	if MAPS[r].get("wilds", "") == kind: return
+	if not _short.has(r): _short[r] = MAPS[r]
+	MAPS[r] = _short[r]
+	if kind == "": return
+	for d in J.data("wilds.json"):
+		if d.realm != realm: continue
+		var main: Array = MAPS[r].paths[0]
+		var paths: Array = d.roads[kind].map(func(more): return more + main)
+		for i in paths.size():
+			segs(paths[i], 60.0)
+			_lens[-1][2] = _lens[-1][1][d.roads[kind][i].size()]
+		MAPS[r] = J.mix([MAPS[r], { "name": MAPS[r].name + " " + kind, "wilds": kind, "paths": paths, "tops": paths.map(_top) }])
+
+
+static func _top(path: Array) -> float:
+	var known := _measured(path, 60.0)
+	return 100.0 * known[1][-1] / (known[1][-1] - known[2])
+
+
+## Where enemies come in: how much of this path is left to walk there. 100 without wilds.
+static func top(m: Dictionary, path: float) -> float:
+	return m.tops[int(path)] if m.has("tops") else 100.0
+
+
 static func map_of(realm: float) -> Dictionary:
 	return MAPS[realm] if realm < MAPS.size() else MAPS[0]
 
 
 ## How far along a path each of its corners lies.
 static func segs(path: Array, wide: float) -> Array:
-	for known in _lens: if is_same(known[0], path): return known[1]
+	return _measured(path, wide)[1]
+
+
+static func _measured(path: Array, wide: float) -> Array:
+	for known in _lens: if is_same(known[0], path): return known
 	var out := [0.0]
 	for i in range(1, path.size()):
 		out.append(out[i - 1] + J.hypot((path[i].x - path[i - 1].x) * wide, path[i].y - path[i - 1].y))
-	_lens.append([path, out])
-	return out
+	_lens.append([path, out, 0.0])
+	return _lens[-1]
 
 
-## The point on a path with `left` (0..100) of it still to walk, plus a small sideways offset.
+## The point on a path with `left` (0..100, more in the wilds) of it still to walk, plus a small sideways offset.
 static func point_at(path: Array, left: float, side: float, wide: float) -> Dictionary:
-	var corners := segs(path, wide)
-	var d: float = maxf(0.0, minf(1.0, 1.0 - left / 100.0)) * corners[-1]
+	var known := _measured(path, wide)
+	var corners: Array = known[1]
+	var before: float = known[2]
+	var d: float = clampf(before + (1.0 - left / 100.0) * (corners[-1] - before), 0.0, corners[-1])
 	var i := 1
 	while i < corners.size() - 1 and corners[i] < d:
 		i += 1

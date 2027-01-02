@@ -98,7 +98,7 @@ static func _pulled_up(s: Dictionary, e: Dictionary) -> void:
 	if other == null: return
 	e.erase("down")
 	e.hp = e.max * UP_WITH
-	e.y = minf(Num.N.lane, other.y + 2.0)
+	e.y = minf(Lane.top(s, other), other.y + 2.0)
 	e.path = other.get("path")
 	Ledger.note(s.led, "f:pulled")
 	s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One miner is back up with 40% of his health." })

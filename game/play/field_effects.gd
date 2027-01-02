@@ -42,7 +42,7 @@ func tick(dt: float, real: float) -> void:
 
 ## A spell that lasts leaves something in the air.
 func _lingers(paint: int) -> void:
-	var p := Vector2(randf() * Field.MAP.x, randf() * Field.MAP.y * 0.92)
+	var p := f.land.position + Vector2(randf(), randf() * 0.92) * f.land.size
 	match paint:
 		Drops.FIRE: f.drops.drop(p, Vector2(randf_range(-6, 6), randf_range(-34, -14)), randf_range(0.7, 1.4), randf_range(0.6, 1.2), 0.0, 1.0, paint)
 		Drops.SNOW: f.drops.drop(p, Vector2(randf_range(-16, -4), randf_range(14, 30)), randf_range(1.2, 2.2), randf_range(0.6, 1.3), 0.0, 1.0, paint)
@@ -388,9 +388,9 @@ func draw() -> void:
 					var way := Vector2.from_angle(m.turn + i * TAU / 7.0) * Vector2(1.0, 0.72)
 					f.air.draw_line(m.at + way * (4.0 + 15.0 * t), m.at + way * (9.0 + 17.0 * sqrt(t)), Color(0.86, 0.97, 1.0, 1.0 - t), 1.5, true)
 			"swell":
-				var y := 353.0 * (1.0 - t)
-				f.air.draw_rect(Rect2(0, y, 260, 40), Color(0.44, 0.88, 0.77, 0.30 * (1.0 - t)))
-				f.air.draw_line(Vector2(0, y), Vector2(260, y), Color(0.85, 1.0, 0.97, 0.7 * (1.0 - t)), 1.5)
+				var y := f.land.end.y - f.land.size.y * t
+				f.air.draw_rect(Rect2(f.land.position.x, y, f.land.size.x, 40), Color(0.44, 0.88, 0.77, 0.30 * (1.0 - t)))
+				f.air.draw_line(Vector2(f.land.position.x, y), Vector2(f.land.end.x, y), Color(0.85, 1.0, 0.97, 0.7 * (1.0 - t)), 1.5)
 
 
 ## Spells that rain for a while.

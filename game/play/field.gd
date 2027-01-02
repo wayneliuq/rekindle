@@ -7,7 +7,7 @@ extends Control
 signal boss_fell(at: Vector2)  ## where on the screen
 
 const MAP := Vector2(260, 353)
-const SHOWN := 353.7  ## how much of its height must be above the dock
+const WILDS := Rect2(-73, -195, 406, 548)  ## the map with wilds above it (RealmMap.use)
 const TILT := deg_to_rad(50.0)  ## the camera looks down at this angle
 const FPS := 24.0
 const WALL := 306.0  ## how far down the maps their walls begin
@@ -22,8 +22,10 @@ var s: Dictionary:
 	set(v):
 		s = v
 		for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses, bosses.others]: part.s = v
-var left := 0.0
-var top := 0.0  ## where the map starts, in screen pixels
+var land := Rect2(Vector2.ZERO, MAP)  ## the ground that is drawn
+var left := 0.0  ## where the map without wilds starts, in screen pixels
+var top := 0.0
+var _room := Vector3.ZERO  ## what place() was told
 var k := 1.0  ## screen pixels per art unit
 var sill := INF  ## the signs of buildings stay above this
 var aim: Dictionary = {}  ## the card being dragged: name, pad, at (screen pixels)
@@ -91,23 +93,37 @@ func _ready() -> void:
 
 ## Fits the map between `head` (the least room above it) and `foot`. It fills the width, unless the screen is too short for that.
 func place(head: float, foot: float, room: float) -> void:
+	_room = Vector3(head, foot, room)
 	var wide := get_parent_control().size.x
-	k = minf(wide / MAP.x, (foot - head) / SHOWN)
-	left = (wide - MAP.x * k) * 0.5
-	top = minf(room, foot - SHOWN * k)
+	var high := land.size.y + 0.7  # so much of it must be above the dock
+	k = minf(wide / land.size.x, (foot - head) / high)
+	left = (wide - land.size.x * k) * 0.5 - land.position.x * k
+	top = minf(room, foot - high * k) - land.position.y * k
 	sill = foot - ComingRow.HIGH - 24.0
 
 
 func start(siege: Dictionary) -> void:
 	s = siege
-	_ground.texture = Art.tex("realm%d/map.webp" % (int(s.realm) + 1))
-	_ground.scale = MAP / _ground.texture.get_size()
+	var wilds: String = s.road
+	RealmMap.use(s.realm, wilds)
+	land = WILDS if wilds else Rect2(Vector2.ZERO, MAP)
+	place(_room.x, _room.y, _room.z)
+	_ground.texture = Art.tex("realm%d/map.webp" % (int(s.realm) + 1) if wilds == "" else "realm1/wilds/%s.webp" % wilds)
+	_ground.position = land.position
+	_ground.scale = land.size / _ground.texture.get_size()
+	_sea.set_shader_parameter("mask", Art.tex("mask.webp" if wilds == "" else "realm1/wilds/%s-mask.png" % wilds))
+	for m in [_sea, units.material, bosses.sea.material, bosses.mist.material]:
+		m.set_shader_parameter("from", land.position)
+		m.set_shader_parameter("land", land.size)
+	for n in [bosses.sea, bosses.mist]:
+		n.position = land.position
+		n.size = land.size
 	_ground.material = _sea if s.realm == 0.0 else null
 	Art.hero_soon(s.heroId)
 	Art.forget_foes(s.realm)
-	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1))
+	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1) if wilds == "" else "realm1/wilds/%s-height.png" % wilds)
 	_high = high.get_image()
-	var ends: Array = Road.HEIGHT[int(s.realm)]
+	var ends := _ends()
 	units.material.set_shader_parameter("height", high)
 	units.material.set_shader_parameter("ends", Vector2(ends[0], ends[1]))
 	loose = Vector2.INF
@@ -149,7 +165,7 @@ func way_near(at: Vector2) -> Dictionary:
 	var best := {}
 	var far := 130.0 if pad >= 0 else 75.0
 	for path in RealmMap.map_of(s.realm).paths.size():
-		for l in range(2, 101):
+		for l in range(2, int(RealmMap.top(RealmMap.map_of(s.realm), path)) + 1):
 			var d := px(Road.of(s.realm).at(path, l)).distance_to(at)
 			if d < far - (0.0 if path == int(Heroes.way(s)) else 1.0):
 				far = d
@@ -169,7 +185,7 @@ func pad_px(i: int) -> Vector2:
 ## A touch as a place on the rules' map, or null when it is off the map.
 func spot(at: Vector2) -> Variant:
 	var a := (at - Vector2(left, top)) / k
-	if a.y < 0.0 or a.y > MAP.y - 8.0 or a.x < 0.0 or a.x > MAP.x: return null
+	if a.y > MAP.y - 8.0 or not land.has_point(a): return null
 	return { "x": (a.x / 260.0 - 0.045) / 0.91, "y": 100.0 * (1.0 - (a.y - 10.6667) / 368.6667) }
 
 
@@ -390,11 +406,12 @@ static func beat() -> float:
 
 
 func _draw_floor() -> void:
-	if left > 0.0:  # a short screen: the map's sides fade into the dark
-		for edge in [0.0, MAP.x]:
-			var inner := absf(edge - 14.0)
+	if px(land.position).x > 0.0:  # a short screen: the map's sides fade into the dark
+		for edge in [land.position.x, land.end.x]:
+			var inner: float = edge + (14.0 if edge == land.position.x else -14.0)
 			var clear := Color(Look.INK, 0.0)
-			under.draw_polygon(PackedVector2Array([Vector2(edge, 0), Vector2(inner, 0), Vector2(inner, MAP.y), Vector2(edge, MAP.y)]),
+			var from := land.position.y
+			under.draw_polygon(PackedVector2Array([Vector2(edge, from), Vector2(inner, from), Vector2(inner, MAP.y), Vector2(edge, MAP.y)]),
 				PackedColorArray([Look.INK, clear, clear, Look.INK]))
 	if s.is_empty(): return
 	epics.darken()
@@ -484,10 +501,15 @@ func _patch(p: Dictionary) -> void:
 func ground(at: Vector2) -> float:
 	var low := 1.0
 	for off in [Vector2.ZERO, Vector2(4, 0), Vector2(-4, 0), Vector2(0, 3), Vector2(0, -3)]:
-		var p: Vector2 = ((at + off) / MAP * Vector2(_high.get_size())).clamp(Vector2.ZERO, Vector2(_high.get_size() - Vector2i.ONE))
+		var p: Vector2 = ((at + off - land.position) / land.size * Vector2(_high.get_size())).clamp(Vector2.ZERO, Vector2(_high.get_size() - Vector2i.ONE))
 		low = minf(low, _high.get_pixel(int(p.x), int(p.y)).r)
-	var ends: Array = Road.HEIGHT[int(s.realm)]
+	var ends := _ends()
 	return lerpf(ends[0], ends[1], low)
+
+
+## How high black and white are in the picture of the heights.
+func _ends() -> Array:
+	return Road.WILDS if s.road else Road.HEIGHT[int(s.realm)]
 
 
 ## Draws a picture with its foot on `at`, without the parts that something on the map stands in front of: a road's near bank, a rock, a
@@ -648,7 +670,7 @@ func _draw_aim() -> void:
 		_:
 			var pad := Aim.building(s, aim.name, at)
 			if pad >= 0.0: oval(air, pad_art(int(pad)), Vector2(23, 15), AIM, 1.6, true)
-			else: air.draw_rect(Rect2(2, 2, 256, 330), Color(AIM, 0.55), false, 1.6)
+			else: air.draw_rect(land.grow_individual(-2, -2, -2, -21), Color(AIM, 0.55), false, 1.6)
 	aim.count = hit.size() if Aim.spell_aim(s, aim.name) != "map" else Lane.live(s).size()
 	for e in hit:
 		var m = foes.seen.get(e.id)

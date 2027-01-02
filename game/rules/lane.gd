@@ -131,7 +131,7 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 	var atk: float = Num.mob_atk(w) * J.pw(Num.N.realmAtk, s.realm)
 	var paths: float = RealmMap.map_of(s.realm).paths.size()
 	var e := {
-		"y": Num.N.lane,
+		"y": 0.0,
 		"x": 0.1 + s.r.next() * 0.8,
 		"path": s.r.pick(paths) if paths > 1.0 else 0.0,
 		"hp": hp,
@@ -148,8 +148,14 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 		"blocked": false,
 		"soaked": false,
 	}
+	e.y = top(s, e)
 	if s.omen: Omens.harden(s, e)
 	return e
+
+
+## How much of its road is left where an enemy (or anything else with a path) comes in.
+static func top(s: Dictionary, e: Dictionary) -> float:
+	return RealmMap.top(RealmMap.map_of(s.realm), J.nn(e.get("path"), 0.0))
 
 
 ## An enemy's own pace: its kind's, and up to 6% more or less for each of them. A boss takes its turns.
@@ -301,9 +307,11 @@ static func add_patch(s: Dictionary, p: Dictionary, waves: float) -> void:
 
 ## Thorn patches over every stretch of road in a circle.
 static func patches(s: Dictionary, at: Dictionary, r: float, waves: float) -> void:
-	for path in RealmMap.map_of(s.realm).paths:
+	var m := RealmMap.map_of(s.realm)
+	for path in m.paths:
 		var last = null
-		for y in range(2, int(Num.N.lane), 2):
+		var own: float = Heroes.fork(s.realm) if m.has("tops") and not is_same(path, m.paths[0]) else 2.0  # below, two roads are one
+		for y in range(int(own), int(RealmMap.top(m, m.paths.find(path))), 2):
 			var p: Dictionary = RealmMap.point_at(path, y, 0.0, Num.N.laneWidth)
 			if RealmMap.gap(p, at, Num.N.laneWidth) > r or last != null and RealmMap.gap(p, last, Num.N.laneWidth) < Num.N.patchR * 1.4: continue
 			add_patch(s, p, waves)

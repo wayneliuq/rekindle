@@ -90,7 +90,7 @@ static func arrives(_s: Dictionary, _e: Dictionary, _dash: Dictionary) -> void: 
 static func passes(s: Dictionary) -> void:
 	if not s.shafts: return
 	for m in s.enemies:
-		if m.dead or m.get("boss") or m.get("elite") or m.get("shard") or m.has("dug") or m.y < Num.N.lane - 6.0: continue
+		if m.dead or m.get("boss") or m.get("elite") or m.get("shard") or m.has("dug") or m.y < Lane.top(s, m) - 6.0: continue
 		m.dug = true
 		if fmod(m.id, 2.0) == 0.0: continue
 		var hole: Dictionary = s.shafts[int(m.id / 2.0) % s.shafts.size()]

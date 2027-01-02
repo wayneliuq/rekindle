@@ -192,14 +192,15 @@ static func _wants_field(s: Dictionary, f: Dictionary) -> bool:
 
 ## How much of the road lies within `r` of a pad, and how far up it reaches.
 static func pad_cover(s: Dictionary, i: float, r: float) -> Dictionary:
-	var key: String = J.s(s.realm) + ":" + J.s(J.at(s.padIds, i)) + ":" + J.s(r)
+	var key: String = RealmMap.map_of(s.realm).name + ":" + J.s(J.at(s.padIds, i)) + ":" + J.s(r)
 	if cover_memo.has(key):
 		return cover_memo[key]
 	var p := Lane.pad_at(s, i)
 	var cover := 0.0
 	var first := 0.0
-	for path in RealmMap.map_of(s.realm).paths:
-		for y in range(0, 101, 2):
+	var m := RealmMap.map_of(s.realm)
+	for path in m.paths:
+		for y in range(0, int(RealmMap.top(m, m.paths.find(path))) + 1, 2):
 			if RealmMap.gap(RealmMap.point_at(path, y, 0.0, Num.N.laneWidth), p, Num.N.laneWidth) <= r:
 				cover += 2.0
 				first = maxf(first, y)

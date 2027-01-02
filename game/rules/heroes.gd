@@ -271,9 +271,15 @@ static func point(s: Dictionary, path: float, left: float) -> Dictionary:
 	return RealmMap.point_at(RealmMap.map_of(s.realm).paths[path], left, 0.0, Num.N.laneWidth)
 
 
+## How far up the road a hero can be sent: into the wilds, where there are some.
+static func limit(s: Dictionary, path: float) -> float:
+	var m := RealmMap.map_of(s.realm)
+	return RealmMap.top(m, path) - 12.0 if m.has("tops") else LIMIT
+
+
 ## Sends the hero to a place on the road, to stay there.
 static func send(s: Dictionary, path: float, left: float) -> void:
-	s.hero.order = { "path": path, "at": beside(s, path, clampf(left, 3.0, LIMIT)) }
+	s.hero.order = { "path": path, "at": beside(s, path, clampf(left, 3.0, limit(s, path))) }
 	if s.heroId != "nye" or not s.hero.get("hedge"): return
 	if has(s, "nye", 4): s.hero.cuttings = s.hero.get("cuttings", []) + [J.mix([s.hero.hedge, { "left": 3.0 }])]
 	s.hero.hedge = null
@@ -286,15 +292,16 @@ static func roam(s: Dictionary) -> void:
 
 ## How much of the road all paths still share before the walls: where a hero can change from one to another.
 static func fork(realm: float) -> float:
-	if _forks.has(realm): return _forks[realm]
-	var paths: Array = RealmMap.map_of(realm).paths
-	var out := 100.0
+	var m := RealmMap.map_of(realm)
+	if _forks.has(m.name): return _forks[m.name]
+	var paths: Array = m.paths
+	var out := RealmMap.top(m, 0.0)
 	for p in paths.slice(1):
 		var l := 0.0
 		var wide: float = Num.N.laneWidth
 		while l < out and RealmMap.gap(RealmMap.point_at(paths[0], l + 1.0, 0.0, wide), RealmMap.point_at(p, l + 1.0, 0.0, wide), wide) < 0.5: l += 1.0
 		out = l
-	_forks[realm] = out
+	_forks[m.name] = out
 	return out
 
 

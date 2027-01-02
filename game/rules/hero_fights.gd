@@ -67,7 +67,7 @@ static func brask(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 			h.core = true
 			Hurt.apply(s, e, "burn", 10.0, -7.0)
 	h.rain = h.get("rain", 0.0) + dt
-	var near := Heroes.strike(s, foes.filter(func(e): return e.y < 97.0), g)
+	var near := Heroes.strike(s, foes.filter(func(e): return e.y < Lane.top(s, e) - 3.0), g)
 	if near.is_empty(): return
 	var prey = J.find(near, func(e): return e.id == h.get("prey", -1.0))
 	var target: Dictionary = prey if prey != null else Heroes.toughest(near)

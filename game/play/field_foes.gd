@@ -272,7 +272,7 @@ func _draw(e: Dictionary, m: Dictionary) -> void:
 	if ice: tint = Color(0.62, 0.86, 1.25)
 	var plain := tint
 	tint = tint * (1.0 + m.flash * FieldEffects.bright(1.0 if Lane.big(e) else 2.4))
-	tint.a = clampf((100.0 - e.y) / 4.0, 0.0, 1.0)
+	tint.a = clampf((Lane.top(s, e) - e.y) / 4.0, 0.0, 1.0)
 	m.look = { "piece": piece, "frame": frame, "k": big, "tint": Color(plain, tint.a) }
 	if e.get("elite"): f.oval(f.units, m.at, Vector2(13, 8), Color(Look.GOLD, 0.22))
 	if m.on.drag: f.oval(f.units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
