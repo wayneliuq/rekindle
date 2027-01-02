@@ -124,7 +124,7 @@ static func fall(s: Dictionary, e: Dictionary, fx: Dictionary) -> void:
 	Ledger.note(s.led, "fell")
 	_break(s, e)
 	e.iceUntil = s.t
-	e.y = Num.N.lane
+	e.y = Lane.top(s, e)
 	e.blocked = false
 	e.tgt = null
 	e.hp *= fx.fallHp
@@ -202,13 +202,13 @@ static func _same_road(s: Dictionary, e: Dictionary, w: Dictionary) -> bool:
 
 ## Pulls a frozen enemy back up the road, and everyone behind it with it.
 static func heave(s: Dictionary, e: Dictionary, by: float) -> void:
-	for x in pile(s, e): x.y = minf(Num.N.lane, x.y + by)
-	e.y = minf(Num.N.lane, e.y + by)
+	for x in pile(s, e): x.y = minf(Lane.top(s, x), x.y + by)
+	e.y = minf(Lane.top(s, e), e.y + by)
 
 
 ## The front enemy that can freeze, on the road already.
 static func _front(s: Dictionary) -> Variant:
-	return J.find(Lane.front(s, INF), func(e): return can(s, e) and e.y < Num.N.lane - 4.0)
+	return J.find(Lane.front(s, INF), func(e): return can(s, e) and e.y < Lane.top(s, e) - 4.0)
 
 
 ## Cold Snap: what spending water Affinity brings. The freeze waits for an enemy that can freeze.

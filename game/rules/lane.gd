@@ -44,6 +44,7 @@ static func boss_at(realm: float, w: float) -> Dictionary:
 
 
 static var _turns := {}  ## by the boss's name
+static var _eps := {}  ## where each enemy was when last asked (ep)
 
 ## The turns a boss takes for the whole road.
 static func turns(name: String) -> float:
@@ -131,7 +132,7 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 	var atk: float = Num.mob_atk(w) * J.pw(Num.N.realmAtk, s.realm)
 	var paths: float = RealmMap.map_of(s.realm).paths.size()
 	var e := {
-		"y": Num.N.lane,
+		"y": 0.0,
 		"x": 0.1 + s.r.next() * 0.8,
 		"path": s.r.pick(paths) if paths > 1.0 else 0.0,
 		"hp": hp,
@@ -148,14 +149,20 @@ static func mob(s: Dictionary, w: float, at: float) -> Dictionary:
 		"blocked": false,
 		"soaked": false,
 	}
+	e.y = top(s, e)
 	if s.omen: Omens.harden(s, e)
 	return e
+
+
+## How much of its road is left where an enemy (or anything else with a path) comes in.
+static func top(s: Dictionary, e: Dictionary) -> float:
+	return RealmMap.top(RealmMap.map_of(s.realm), J.nn(e.get("path"), 0.0))
 
 
 ## An enemy's own pace: its kind's, and up to 6% more or less for each of them. A boss takes its turns.
 static func gait(e: Dictionary) -> float:
 	var hurry: float = e.get("hurry", 1.0)
-	if big(e): return hurry * Num.N.lane / (turns(big(e)) * Num.N.turnS * Num.N.enemySpeed)
+	if big(e): return hurry * (Num.N.wildBoss if e.y > Num.N.lane else 1.0) * Num.N.lane / (turns(big(e)) * Num.N.turnS * Num.N.enemySpeed)
 	if e.get("rope"): return hurry * GAIT["cld:roped"]  # those on one rope keep pace
 	return hurry * GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
 
@@ -193,10 +200,17 @@ static func ahead(e: Dictionary, dt: float) -> Dictionary:
 	return J.mix([e, { "y": maxf(0.0, e.y - e.get("v", 0.0) * dt) }])
 
 
-## Where an enemy is on the map (its path, how far it still has to walk, a small sideways offset).
+## Where an enemy is on the map (its path, how far it still has to walk, a small sideways offset). Asked many times a step, so it is
+## remembered. Everyone gets a new one, because some are kept and changed.
 static func ep(s: Dictionary, e: Dictionary) -> Dictionary:
+	var path: float = J.nn(e.get("path"), 0.0)
+	var known = _eps.get(e.get("id"))
+	if known and known[0] == e.y and known[1] == e.x and known[2] == path and known[3] == s.realm: return { "x": known[4], "y": known[5] }
 	var paths: Array = RealmMap.map_of(s.realm).paths
-	return RealmMap.point_at(J.nn(J.at(paths, e.get("path", 0.0)), paths[0]), e.y, (e.x - 0.5) * (RealmMap.PATH_WIDTH - 2.0), Num.N.laneWidth)
+	var at := RealmMap.point_at(J.nn(J.at(paths, path), paths[0]), e.y, (e.x - 0.5) * (RealmMap.PATH_WIDTH - 2.0), Num.N.laneWidth)
+	if _eps.size() > 500: _eps.clear()
+	_eps[e.get("id")] = [e.y, e.x, path, s.realm, at.x, at.y]
+	return at
 
 
 ## Enemies on the field that can be seen, hit and targeted (a Burrowing enemy under the road is not one).
@@ -301,10 +315,12 @@ static func add_patch(s: Dictionary, p: Dictionary, waves: float) -> void:
 
 ## Thorn patches over every stretch of road in a circle.
 static func patches(s: Dictionary, at: Dictionary, r: float, waves: float) -> void:
-	for path in RealmMap.map_of(s.realm).paths:
+	var m := RealmMap.map_of(s.realm)
+	for path in m.paths:
 		var last = null
-		for y in range(2, int(Num.N.lane), 2):
+		for y in range(2, int(RealmMap.top(m, m.paths.find(path))), 2):
 			var p: Dictionary = RealmMap.point_at(path, y, 0.0, Num.N.laneWidth)
+			if m.has("tops") and not is_same(path, m.paths[0]) and Heroes.one_road(s.realm, y, y): continue  # the first road has them
 			if RealmMap.gap(p, at, Num.N.laneWidth) > r or last != null and RealmMap.gap(p, last, Num.N.laneWidth) < Num.N.patchR * 1.4: continue
 			add_patch(s, p, waves)
 			last = p

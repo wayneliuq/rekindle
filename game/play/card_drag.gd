@@ -2,7 +2,10 @@ class_name CardDrag
 extends RefCounted
 ## A card pulled out of the hand: where it is, where it may go, and playing it once the finger lets go. `play` is play.gd.
 
-var play: Control
+var play: Control:
+	set(v):
+		play = v
+		play.field.slid.connect(func(): if on(): move(play.field.aim.at))  # the map moved under the finger
 var uid := -1.0  ## the card being dragged
 var ghost := CardFace.new()  ## the card under the finger
 var _to := Vector2.ZERO  ## where the finger wants the card; the card follows a blink later, so that it has weight
@@ -50,7 +53,7 @@ func move(at: Vector2) -> void:
 	var c: Dictionary = play.s.hand[i]
 	var name: String = c.name
 	var free := Fx.target_kind(name, c) == "none" or _finds_its_own(name)
-	var near: Dictionary = { "pad": -1 } if free else _under(c, at)
+	var near: Dictionary = { "pad": -1 } if free else _under(c, at, play.field.aim)
 	if near.pad >= 0:
 		if play.field.aim and play.field.aim.pad != near.pad: Prefs.buzz(6, 0.3)  # the pad catches the card
 		_last = near
@@ -103,13 +106,14 @@ func drop(at: Vector2) -> void:
 ## The pad or plus the card is dropped on.
 func _near(i: int, at: Vector2) -> Dictionary:
 	if i < 0: return {}
-	var near := _under(play.s.hand[i], at)
+	if play.field.flicked(): return _under(play.s.hand[i], at, {})
+	var near := _under(play.s.hand[i], at, play.field.aim)
 	return _last if near.pad < 0 and _last and _since < LATE else near
 
 
 ## The pad for this card under the finger. Away from all of them a card with Praedium finds the "site" for its own.
-func _under(c: Dictionary, at: Vector2) -> Dictionary:
-	var near: Dictionary = play.field.target(at, c, play.field.aim)
+func _under(c: Dictionary, at: Vector2, aim: Dictionary) -> Dictionary:
+	var near: Dictionary = play.field.target(at, c, aim)
 	var sites := Pads.brought(play.s, c) if near.pad < 0 and at.y < play.hud.dock_y() else []
 	if sites: near.site = play.field.free_site(at, play.field.pad_aim.get("site", -1.0), sites)
 	return near

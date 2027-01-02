@@ -15,7 +15,10 @@ const LIGHT := { "plain": Look.GOLD, "found": Color("ff9d6b"), "high": Color("ff
 ## What pays for a pad, when crystals don't: the icon on the card.
 const PAYS := { "cards": "cards", "building": "turret" }
 
-var play: Control
+var play: Control:
+	set(v):
+		play = v
+		play.field.slid.connect(func(): if out: _move(_at))  # the map moved under the finger
 var held := false  ## a finger is on it
 var out := false  ## and drags it
 var _from := Vector2.ZERO
@@ -58,7 +61,7 @@ func _gui_input(ev: InputEvent) -> void:
 		elif held:
 			var was := out
 			var at: Vector2 = get_global_transform() * ev.position
-			var site: float = play.field.pad_aim.get("site", -1.0)
+			var site: float = play.field.free_site(at, -1.0) if was and play.field.flicked() else play.field.pad_aim.get("site", -1.0)
 			cancel()
 			if ev.canceled: pass
 			elif was: _drop(at, site)

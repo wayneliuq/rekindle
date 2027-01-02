@@ -90,7 +90,7 @@ static func _risen(s: Dictionary, dt: float) -> void:
 	for r in s.undead:
 		var foe = Lane.enemy_at(s, Lane.ep(s, r))
 		if foe != null and Lane.dist(s, r, foe) <= Num.N.contact: Hurt.damage(s, foe, r.hit * dt / maxf(0.01, Hurt.all_x(s)))
-		else: r.y = minf(Num.N.lane - 5.0, r.y + Num.N.enemySpeed * dt)
+		else: r.y = minf(Lane.top(s, r) - 5.0, r.y + Num.N.enemySpeed * dt)
 	s.cast = was
 
 

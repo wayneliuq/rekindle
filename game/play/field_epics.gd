@@ -199,7 +199,7 @@ func _shock(at: Vector2, r: Vector2, paint: int) -> void:
 func darken() -> void:
 	var dark := STORM if s.rains.any(func(r): return r.name == "Monsoon") and not Prefs.v.calm else 0.0
 	for x in list: dark = maxf(dark, (0.3 if Prefs.v.calm else DARK) * smoothstep(0.0, 0.14, x.t) * (1.0 - smoothstep(0.9, LIFE, x.t)))
-	if dark > 0.0: f.under.draw_rect(Rect2(Vector2(-20, -200), Field.MAP + Vector2(40, 400)), Color(0.01, 0.03, 0.08, dark))
+	if dark > 0.0: f.under.draw_rect(Field.LAND.grow_individual(20, 200, 20, 200), Color(0.01, 0.03, 0.08, dark))
 
 
 func draw() -> void:

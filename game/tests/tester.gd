@@ -171,6 +171,8 @@ func go() -> void:
 	await wait()
 	ok("and starts another castle", play.ended.is_empty() and play.s.realm == 1.0)
 
+	await comes_closer()
+
 	# the settings can't erase a castle while testing
 	play.castle.open("home")
 	play.castle.pages.home.settings(play.castle)
@@ -209,3 +211,49 @@ func go() -> void:
 	t.open()
 	t.begin("new")
 	ok("and has no menu", not t.visible and not t.sheet.visible and not Tester.on)
+
+
+## The map comes closer while a card for a pad is held over it.
+func comes_closer() -> void:
+	var t: Tester = play.tester
+	t.realm(2.0)
+	var s: Dictionary = play.s
+	var f: Field = play.field
+	s.sp.picks.clear()
+	s.hand[0] = Fx.inst(s, "Archer Loft")
+	s.hand[1] = Fx.inst(s, "Tidal Volley")
+	s.mana = 9.0
+	var pad := int(Pads.add(s, RealmMap.closest(s.realm, { "x": 0.5, "y": 50.0 }, false, s.padIds), "plain"))
+	Flow.begin(s)
+	s.askOmen = false
+	for i in 3:  # what the new realm has to say comes once the crier is done: it is closed before the card is taken
+		while play.crier.busy(): await wait()
+		await seconds(0.3)
+		play.sheet.close()
+	play.refresh()
+	await wait(20)
+	var far := f.k
+	for i in [1, 0]:
+		var from := middle(play.hand.face(s.hand[i].uid))
+		finger(from, true)
+		await process_frame
+		var to := f.pad_px(pad)
+		for step in 8:
+			glide(from.lerp(to, step / 8.0), from.lerp(to, (step + 1) / 8.0))
+			await process_frame
+		await seconds(0.5)
+		if i == 1:
+			ok("a spell sees the whole map", f.k == far)
+			play.drag.cancel()
+			finger(from, false)
+			await wait()
+			continue
+		ok("a building card brings the map closer", f.k > far * 1.3)
+		glide(to, f.pad_px(pad))
+		await wait()
+		finger(f.pad_px(pad), false)
+		await seconds(0.5)
+		ok("the card is built where it was let go", s.slots[pad] != null and s.slots[pad].card.name == "Archer Loft")
+		ok("and the map goes back", f.k == far)
+	t.realm(1.0)
+	await wait()

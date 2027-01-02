@@ -333,7 +333,7 @@ static func back_off(s: Dictionary, e: Dictionary, dt: float) -> void:
 	e.tgt = null
 	if Hurt.stacks(s, e, "stun") > 0.0: return
 	if e.get("burrowTo") != null and e.y <= e.burrowTo: e.up = true
-	e.y = minf(Num.N.lane, e.y + Num.N.enemySpeed * (Num.N.swiftMult if e.swift else 1.0) * Hurt.drag_slow(Hurt.stacks(s, e, "drag")) * Lane.gait(e) * dt)
+	e.y = minf(Lane.top(s, e), e.y + Num.N.enemySpeed * (Num.N.swiftMult if e.swift else 1.0) * Hurt.drag_slow(Hurt.stacks(s, e, "drag")) * Lane.gait(e) * dt)
 
 
 # ---------------- Variety Show ----------------

@@ -128,7 +128,7 @@ static func apply(s: Dictionary, e: Dictionary, st: String, n: float, src: float
 	if st == "undertow" and not _takes(s, e, src): return Lane.shrugs(s, e)
 	if st == "undertow":
 		Lane.hold(s, e, 0.0, src)
-		e.y = minf(Num.N.lane, e.y + Num.N.undertowPer * n)
+		e.y = minf(Lane.top(s, e), e.y + Num.N.undertowPer * n)
 		e.blocked = false
 		e.tgt = null
 		return

@@ -6,7 +6,8 @@ uniform float line = 300.0;
 uniform float warn = 0.0;  // how bright the line of the next tide is
 uniform float next = 300.0;
 uniform float still = 0.0;  // Reduce motion
-const vec2 MAP = vec2(260.0, 353.0);
+uniform vec2 from = vec2(0.0);  // the corner of the map, in art units
+uniform vec2 land = vec2(260.0, 353.0);  // its size
 
 float h(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -32,7 +33,7 @@ float fbm(vec2 p) {
 
 void fragment() {
 	float t = TIME * (1.0 - still * 0.8);
-	vec2 q = UV * MAP;
+	vec2 q = UV * land + from;
 	float edge = (fbm(vec2(q.y * 0.045, t * 0.18)) - 0.5) * 34.0 + sin(q.y * 0.11 + t * 0.9) * 2.5;
 	float in_ = q.x - line + edge;  // how far inside the water
 	float wall = 1.0 - smoothstep(306.0, 314.0, q.y);

@@ -471,6 +471,12 @@ func bosses() -> void:
 	ok("and is pulled up with 40%", l[0].get("down") == null and near(l[0].hp / l[0].max, 0.4))
 	s = boss("The Day Shift", 60.0, 3)
 	l = s.enemies.duplicate()
+	Hurt.damage(s, l[0], STAND * 100.0)
+	s.enemies = [l[0]]
+	run(s, 10.5)
+	ok("one left behind by the others gets up too", l[0].get("down") == null and near(l[0].hp / l[0].max, 0.4))
+	s = boss("The Day Shift", 60.0, 3)
+	l = s.enemies.duplicate()
 	var kills: float = s.kills if s.has("kills") else 0.0
 	for e in l:
 		Hurt.damage(s, e, STAND * 100.0)

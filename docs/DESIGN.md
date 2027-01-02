@@ -95,6 +95,9 @@ A new rune is its entry in `game/data/runes.json`, its rule in `game/rules/runes
 - **20 lives**, and more only from a few small upgrades. An enemy that gets through costs 1, an elite 2, a mini-boss 5, a realm boss 10. A boss that gets through comes back whole, and every boss has to be beaten to open the next realm. ✔ `clocks.gd`
 - **Letting a boss through always costs lives.** No card, hero or Relic gives the castle a Shield, and no building gives lives back again and again. ✔ `siege.gd: blows`
 - **A Shield belongs to a turret**: health that is lost before its own. New Shield adds to what is left, up to 3 times the turret's health, so that it is felt. Everything about it is in `game/rules/shields.gd`. ✔ `siege.gd: blows`
+- **The top third of the road has no pads**, in every realm. It is new road in front of the part with turrets, which keeps its length, so enemies are seen longer and turrets high on the map have something to shoot at. Nothing else differs there: turrets reach into it, spells and heroes work on it. Its shape belongs to the realm: one winding road in Vaelbrine and Vulkrave, one straight road in Thornmarch, two roads in Coldharrow. Bosses walk it at twice their speed, and can be seen whole when they come in, so a winding road comes in from the side. ✔ `wilds.gd`
+- **Auto play and every test player count only the road with pads** when they look for the best place. Otherwise they put every turret at the top, and nothing is left below. ✔ `wilds.gd`
+- **The map comes closer while a card that needs a pad is held**, because the whole map is drawn small. A quick flick is aimed at the map as it was before. ✔ `feel.gd`
 - **Pads come from a deck of their own**, always ready beside the hand, the first ones free. They snap to a grid, on the road or off it. Each realm asks its own price.
 - **Only the card that comes with the clock waits for room in the hand**: at 8 cards it stays in the deck. Whatever else gives a card goes past 8: cards that draw or take one, relics, skills, Surges, spoils and what comes back from the map. ✔ `epics.gd: past_the_limit`
 - **A played card goes to the discard pile at once**, also a building or an equip (an epic equip goes back to the hand). What stands on the map works on without the card, so the deck keeps coming round and no building ever locks a card away. What is destroyed or replaced leaves nothing behind. ✔ `clocks.gd: which_stays`
@@ -166,7 +169,7 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 
 The realm is one idea about how to play, like Coldharrow's "save up, then spend". It has:
 
-- An entry in every list that has one per realm, a map, a hall, music, names for castles, the 4 basic enemies, one enemy met only there, 5 bosses, and a hero who joins there. ✔ `design.gd: realms` ✔ `pictures.gd: pieces`
+- An entry in every list that has one per realm, a map, a hall, music, names for castles, the 4 basic enemies, one enemy met only there, 5 bosses, and a hero who joins there. The map's top third is road without pads (`wilds` in `maps.json`). ✔ `design.gd: realms` ✔ `pictures.gd: pieces`
 - A pack of 25 to 40 cards, about 1 in 10 of them epic. Rather 25 that each pass the rules above than 40 that repeat each other. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
 - One of the three Affinities: Water, Fire or Earth. A fourth is too many.
 - 10 free packs for the first win over its boss.

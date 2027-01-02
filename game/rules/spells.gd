@@ -316,7 +316,7 @@ static func _block(s: Dictionary, c: Dictionary, at: Dictionary, part: float) ->
 	var paths: Array = RealmMap.map_of(s.realm).paths
 	for k in paths.size():
 		var least := 6.0  # map units
-		for y in range(3, int(Num.N.lane) - 4):
+		for y in range(3, int(RealmMap.top(RealmMap.map_of(s.realm), k)) - 4):
 			var d := RealmMap.gap(RealmMap.point_at(paths[k], y, 0.0, Num.N.laneWidth), at, Num.N.laneWidth)
 			if d >= least: continue
 			least = d

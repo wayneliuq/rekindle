@@ -308,8 +308,9 @@ func draw_over(i: int) -> void:
 	if not f.aim and Evo.ready(on): f.arrow(f.pad_px(i) - Vector2(0, f.bob()), Look.GOLD)
 	if t: _signs(i)
 	var guard: float = Shields.of(t) if t else 0.0
-	if t and (t.hp < t.max or guard): f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
-	if guard: f.bar(f.pad_px(i) + Vector2(0, 6.6 * f.k - 11.0), 110.0, 8.0, guard / Shields.most(s, t), Look.SHIELD)
+	var low := minf(6.6 * f.k, 13.0 * f.k - 29.0)  # clear of the strip with the numbers, also on a map drawn small
+	if t and (t.hp < t.max or guard): f.bar(f.pad_px(i) + Vector2(0, low), 110.0, 11.0, t.hp / t.max, Look.GREEN if t.hp > t.max * 0.35 else Look.CORAL)
+	if guard: f.bar(f.pad_px(i) + Vector2(0, low - 11.0), 110.0, 8.0, guard / Shields.most(s, t), Look.SHIELD)
 	if f.aim and f.aim.pad == i: _hint(i, on)
 
 

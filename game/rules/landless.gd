@@ -336,7 +336,7 @@ static func _swoop(s: Dictionary, e: Dictionary) -> Dictionary:
 static func _wren(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	if h.swing < Heroes.SWING.wren: return
-	var all := foes.filter(func(e): return e.y < 97.0)
+	var all := foes.filter(func(e): return e.y < Lane.top(s, e) - 3.0)
 	if Heroes.has(s, "wren", 2):  # Sharp Eyes
 		for e in Lane.alive(s): if Lane.under(s, e) and not Omens.away(s, e) and e.y < 90.0 and all.size() < 40:
 			Lane.surface(s, e)
