@@ -93,22 +93,37 @@ func purchases() -> void:
 ## What heroes sell for Shards.
 func shops() -> void:
 	var d := rich()
-	var own: Dictionary = Cards.of_hero("garrow")[0]
+	var own: String = Cards.of_hero("garrow")[0].name
+	d.meta.shards = 5000.0
 	var before := J.json(d)
-	ok("a hero who isn't with you sells nothing", not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
+	ok("a hero who isn't with you sells nothing", not Meta.buy_from(d, "garrow", "Spike Pit") and not Meta.buy_set(d, "garrow")
+		and J.json(d) == before)
 	Meta.hire(d, "garrow")
-	ok("a hero brings one of each card, and comes once", Meta.owned(d.meta, own.name) == 1.0 and not Meta.hire(d, "garrow"))
-	d.meta.shards = Meta.shard_price(d.meta, own.name) - 1.0
-	before = J.json(d)
-	ok("1 Shard short changes nothing", not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
-	d.meta.shards += 1.0
+	ok("a hero brings one of each card, and comes once", Meta.owned(d.meta, own) == 1.0 and not Meta.hire(d, "garrow"))
+	d.meta.owned["Spike Pit"] = 1.0
 	var sparks: float = d.embers
-	ok("a card for exactly the price, and no Sparks", Meta.buy_from(d, "garrow", own.name) and d.meta.shards == 0.0 and d.embers == sparks
-		and Meta.owned(d.meta, own.name) == 2.0)
-	d.meta.shards = 1000.0
-	Meta.buy_from(d, "garrow", own.name)
-	before = J.json(d)
-	ok("never a fourth copy", Meta.owned(d.meta, own.name) == 3.0 and not Meta.buy_from(d, "garrow", own.name) and J.json(d) == before)
+	for it in [["a card", Meta.buy_from.bind(d, "garrow", "Spike Pit"), Meta.shard_price(d.meta, "Spike Pit"), "Spike Pit"],
+		["a set", Meta.buy_set.bind(d, "garrow"), Meta.set_price(d.meta, "garrow"), own]]:
+		d.meta.shards = it[2] - 1.0
+		before = J.json(d)
+		ok("%s: 1 Shard short changes nothing" % it[0], not it[1].call() and J.json(d) == before)
+		d.meta.shards += 1.0
+		ok("%s for exactly the price, and no Sparks" % it[0], it[1].call() and d.meta.shards == 0.0 and d.embers == sparks
+			and Meta.owned(d.meta, it[3]) == 2.0)
+		d.meta.shards = 5000.0
+		it[1].call()
+		before = J.json(d)
+		ok("%s: never a fourth copy" % it[0], Meta.owned(d.meta, it[3]) == 3.0 and not it[1].call() and J.json(d) == before)
+	var fresh := Meta.new_meta()
+	for h in Meta.for_sale():
+		var price := Meta.set_price(fresh, h.id)
+		ok("the set of %s costs %s, half of its cards, owned or not" % [h.name, J.s(price)], price >= 600.0 and price <= 750.0)
+		Meta.buy_hero(fresh, h.id)
+		ok("and the same for the next one", Meta.set_price(fresh, h.id) == price)
+	fresh.owned[own] = 3.0
+	ok("a card that is complete costs nothing in a set", Meta.set_price(fresh, "garrow") == 600.0 - Meta.copy_price(own) * 0.5)
+	ok("a hero's own cards aren't sold one by one", not Meta.buy_from(d, "vesper", "Bell Rope")
+		and not Meta.stock(d.meta, "garrow").any(func(c): return c.name == own))
 	for it in [["Spike Pit", 1200.0, 300.0], ["Archer Loft", 800.0, 200.0], ["Royal Banner", 2000.0, 500.0], ["The Warwolf", 4000.0, 1000.0]]:
 		d.meta.owned.erase(it[0])
 		ok("the first copy of %s costs %s, the next %s" % it, Meta.shard_price(d.meta, it[0]) == it[1])

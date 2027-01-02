@@ -149,7 +149,7 @@ func _hero(c: Castle, box: VBoxContainer) -> void:
 	for x in list: grid.add_child(Parts.tile(_face(c, x.name), c.show_card.bind(x.name, names), Parts.dots(_have(c, x.name))))
 	box.add_child(Parts.title("%s brings 1 of each" % h.name))
 	box.add_child(grid)
-	var also := Meta.stock(c.d.meta, id).slice(list.size()).map(func(x): return x.name)
+	var also := Meta.stock(c.d.meta, id).map(func(x): return x.name)
 	if also:
 		box.add_child(Parts.title("Also in %s's shop" % h.name))
 		var more := Parts.grid()

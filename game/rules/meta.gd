@@ -21,6 +21,7 @@ const BUY_NEW := { "Common": 120.0, "Uncommon": 300.0, "Rare": 800.0 }
 const DECK_SIZE := 40.0
 const HERO_PRICE := 3000.0  ## a hero with one of each of their cards
 const SHARD_PRICE := { "Common": 200.0, "Uncommon": 300.0, "Rare": 500.0, "Epic": 1000.0 }  ## one more copy, from a hero who is with you
+const SET_PART := 0.5  ## a hero's own cards come as a set, for this part of what one more copy of each would cost
 const FIRST_COPY := 4.0  ## a card the player doesn't own yet costs so many times as much
 const RESPEC_PRICE := 500.0  ## doubles with each one that was paid
 const RESEARCH_UNLOCK := 300.0  ## Sparks earned in all before research opens
@@ -330,16 +331,34 @@ static func buy_hero(m: Dictionary, id: String) -> void:
 	for c in Cards.of_hero(id): m.owned[c.name] = minf(Num.N.maxCopies, owned(m, c.name) + 1.0)
 
 
-## What a hero sells for Shards, always all of it: their own cards, the cards of their realm in its element, and the neutral ones that
-## suit them ("sells" in heroes.json). Each card of a pack is sold by one hero. Nothing from a realm that isn't open yet.
+## The single cards a hero sells for Shards, always all of them: the cards of their realm in its element, and the neutral ones that suit
+## them ("sells" in heroes.json). Their own cards come as a set (buy_set). Each card of a pack is sold by one hero. Nothing from a realm that isn't open yet.
 static func stock(m: Dictionary, id: String) -> Array:
 	var h: Dictionary = J.find(J.data("heroes.json"), func(x): return x.id == id)
 	var suits := func(c: Dictionary) -> bool: return c.element != "Neutral" and c.collection == h.collection or h.get("sells", []).has(c.name)
-	return Cards.of_hero(id) + Cards.cards_in(m.realms).filter(suits)
+	return Cards.cards_in(m.realms).filter(suits)
+
+
+## What one more copy of a card costs when it is owned already.
+static func copy_price(name: String) -> float:
+	return SHARD_PRICE["Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity]
 
 
 static func shard_price(m: Dictionary, name: String) -> float:
-	return SHARD_PRICE["Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity] * (1.0 if owned(m, name) else FIRST_COPY)
+	return copy_price(name) * (1.0 if owned(m, name) else FIRST_COPY)
+
+
+## What one of each of a hero's own cards costs, owned or not. Cards that are complete cost nothing; 0 when all of them are.
+static func set_price(m: Dictionary, id: String) -> float:
+	return Cards.of_hero(id).reduce(func(n, c): return n + (copy_price(c.name) if owned(m, c.name) < Num.N.maxCopies else 0.0), 0.0) * SET_PART
+
+
+static func buy_set(d: Dictionary, id: String) -> bool:
+	var price := set_price(d.meta, id)
+	if not Dynasty.heroes_open(d).has(id) or price <= 0.0 or d.meta.shards < price: return false
+	d.meta.shards -= price
+	buy_hero(d.meta, id)
+	return true
 
 
 ## One more copy of a card from a hero who is with you, up to the most a player can have.

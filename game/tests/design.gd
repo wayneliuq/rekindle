@@ -210,7 +210,7 @@ func shops() -> void:
 	var sold := {}
 	for h in heroes:
 		ok("%s says something in the shop" % h.name, h.lines.get("shop", "") != "")
-		var all := Meta.stock(m, h.id).map(func(c): return c.name)
+		var all := (Meta.stock(m, h.id) + Cards.of_hero(h.id)).map(func(c): return c.name)
 		for n in h.get("sells", []): ok("%s can sell %s" % [h.name, n], all.count(n) == 1)
 		for n in all: sold[n] = sold.get(n, []) + [h.name]
 	for c in Cards.cards_in(m.realms) + Cards.CARDS.filter(func(x): return x.get("hero")):

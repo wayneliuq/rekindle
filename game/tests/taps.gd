@@ -89,20 +89,21 @@ func kits(c: Castle) -> void:
 func shop(c: Castle) -> void:
 	var m: Dictionary = d.meta
 	var had: float = m.shards
-	m.shards = 400.0
+	m.shards = 1200.0
 	HeroPage.open(c, "garrow")
 	await wait()
 	await press("Shop", c.get_node("HeroPage"))
 	ok("a hero's page leads to the shop", c.tab == "packs" and c.pages.packs.part == "garrow" and c.get_node_or_null("HeroPage") == null)
 	var offers := func(words: String) -> Array: return c._page.find_children("*", "Button", true, false).filter(func(b):
 		return not b.is_queued_for_deletion() and b.find_children("*", "Label", true, false).any(func(l): return l.text == words))
-	ok("everything in stock has a price", ["200", "300", "500", "800", "1,200", "2,000", "4,000"].reduce(func(n, p): return n + offers.call(p).size(), 0)
-		+ offers.call("Complete").size() == Meta.stock(m, "garrow").size())
-	ok("what costs too many Shards can't be tapped", offers.call("500").all(func(b): return b.disabled) and not offers.call("200")[0].disabled)
-	await tap(offers.call("200")[0])
-	await tap(offers.call("200")[0])
-	ok("a tap buys one copy, and a second tap the same card", m.shards == 0.0
-		and Cards.of_hero("garrow").filter(func(x): return m.owned[x.name] == 3.0).size() == 1 and offers.call("Complete").size() >= 1)
+	ok("every single card in stock has a price", ["200", "300", "500", "800", "1,200", "2,000", "4,000"].reduce(func(n, p):
+		return n + offers.call(p).size(), 0) + offers.call("Complete").size() == Meta.stock(m, "garrow").size())
+	await tap(offers.call("600")[0])
+	var own := Cards.of_hero("garrow")
+	ok("one tap buys one of each of the hero's own cards", m.shards == 600.0 and own.all(func(x): return m.owned[x.name] == 2.0))
+	await tap(offers.call("600")[0])
+	ok("with three of each there is nothing more to buy", m.shards == 0.0 and own.all(func(x): return m.owned[x.name] == 3.0)
+		and offers.call("600").is_empty())
 	m.owned.erase("Spike Pit")
 	m.owned.erase("Harpoon Pit")
 	m.shards = 1200.0
