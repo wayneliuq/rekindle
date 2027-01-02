@@ -89,7 +89,7 @@ static func crystals(s: Dictionary) -> float:
 ## Ember Vault: how much faster crystals fill.
 static func fills(s: Dictionary, f: Dictionary) -> float:
 	var own: float = Fx.of(s, f.card.name).get("fillFaster", 0.0)
-	return own + Num.N.vaultLevel * (f.lvl - 1.0) if own else 0.0
+	return (own + Num.N.vaultLevel * (f.lvl - 1.0)) * Runes.solo(s, f.card) if own else 0.0
 
 
 static func card_s(s: Dictionary) -> float:

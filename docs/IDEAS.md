@@ -54,24 +54,6 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Cards that search** (idea; searcher, draw, find): Take a card of a named kind from the deck.
 - **Creatures as cards** (idea; unit, summon, walk): Units that walk up the road and fight.
 - **Prices other than mana** (idea; cost, affinity, lives): Affinity, lives, turrets.
-- **Rune Cumulus** (outlined; rune, level 3, Carbo, Radix, Incus): +80% strength, or 1 more level, for every 2 ◆ you hold above its cost. Spends all your ◆.
-- **Rune Cicatrix** (outlined; rune, level 3, Radix, Rubus, Carbo): +20% strength for the rest of the siege each time you play it, no limit. Spells and equips only. Starts 50% weaker.
-- **Rune Devotus** (outlined; rune, level 3, Ostium, Unda, Vapor): Costs 3 Affinity per ◆ instead of ◆. Needs the Affinity.
-- **Rune Familia** (outlined; rune, level 3, 2 Unda, Specula): When played: take the next card with a level 3 rune from your deck. Costs 2 more.
-- **Rune Plenus** (outlined; rune, level 3, Unda, Rogus, Incus): 3 times the strength, or 2 more levels. Can only be played while your ◆ are full.
-- **Rune Profundus** (outlined; rune, level 3, Radix, Palus, Unda): Grows in your hand, your deck and your discard pile. Costs 2 more.
-- **Rune Horologium** (outlined; rune, level 3, Celer, Fornax, Procella): Casts itself for free every 40s while in your hand. You can't play it yourself.
-- **Rune Tremor** (outlined; rune, level 3, Fornax, Incus, Palus): Lands again on the same spot every 10s for 30s. Half strength, costs 2 more.
-- **Rune Telum** (outlined; rune, level 3, Ardor, Scintilla, Tympanum): A damage spell becomes an equip: its turret casts it every 15s at 40% strength. Costs 2 more.
-- **Rune Custos** (outlined; rune, level 3, Specula, Palus, Fornax): Casts itself for free when an enemy is about to get through, at most once every 20s. You can't play it yourself.
-- **Rune Furor** (outlined; rune, level 3, Ardor, Procella, Fumus): When a damage spell is discarded, it is cast for free at half strength. Costs 2 more to play.
-- **Rune Triplex** (outlined; rune, level 3, Humus, Celer, Rubus): Also built on the 2 closest empty pads. Each has half strength.
-- **Rune Praedium** (outlined; rune, level 3, 2 Humus, Palus): Brings its own pad. Costs 1 more.
-- **Rune Chorus** (outlined; rune, level 3, Tympanum, 2 Ostium, Ardor): A turret gets +40% damage for each other turret with Chorus. Starts 50% weaker.
-- **Rune Pulsus** (outlined; rune, level 3, Tympanum, Celer): A turret or Burst Trap attacks at once whenever you play a card. Otherwise attacks half as often.
-- **Rune Signum** (outlined; rune, level 3, Incus, Rubus, Scintilla): Tap the Burst Trap to burst it for 6 times the damage, ready every 16s. Never bursts by itself.
-- **Rune Solus** (outlined; rune, level 3, Ostium, Radix, Rogus): The Monument's effect is doubled. Only while it is your only Monument.
-- **Rune Vinculum** (outlined; rune, level 3, 2 Rubus, Ostium): +20% strength each time its turret gains a level. Starts at half strength.
 - **Tonitrus** (planned; rune, lightning, element): Four Fulgur, turns a card to Lightning. It comes with the Lightning realm.
 - **The cards that were cut** (idea; removed, old cards, reuse): Rules and art of the 98 cards taken out are in git, for later packs.
 
@@ -124,4 +106,4 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **One-time cards** (not judged; spoil, one use): How strong each of the eight feels, and whether one in every spoil is too many.
 - **Shields on turrets** (not judged; Drowned Bastion, Stone Wall, Keystone, Breakwater, Last Supper): Whether they are worth a card now that the castle has none.
 - **Coldharrow's boss** (not judged; realm boss, too hard).
-- **Runes** (not judged; rune, Echo, strength): How strong the twelve of level 3 feel, whether 12 ◈ is the right price, and Sagitta on a lone boss.
+- **Runes** (not judged; rune, Echo, strength): How strong the thirty of level 3 feel in a player's hands, whether 12 ◈ is the right price, and Sagitta on a lone boss.

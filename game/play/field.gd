@@ -174,12 +174,13 @@ func spot(at: Vector2) -> Variant:
 
 
 ## The pad nearest to the finger that takes this card, or -1. The one it is over (`held`) lets go later than others catch it.
-func target(at: Vector2, name: String, held := {}) -> Dictionary:
-	var kind := Fx.target_kind(name)
+func target(at: Vector2, c: Dictionary, held := {}) -> Dictionary:
+	var name: String = c.name
+	var kind := Fx.target_kind(name, c)
 	var out := { "pad": -1 }
 	var best := 46.0 * k * 0.72
 	for i in s.slots.size():
-		if not (Board.equip_fits(s, name, i) if kind == "turret" else kind != "none" and Lane.fits(s, name, i)): continue
+		if not (Board.equip_fits(s, name, i, c) if kind == "turret" else kind != "none" and Lane.fits(s, name, i)): continue
 		var d := pad_px(i).distance_to(at) * (HELD if held and held.pad == i else 1.0)
 		if d < best:
 			best = d
@@ -188,10 +189,10 @@ func target(at: Vector2, name: String, held := {}) -> Dictionary:
 
 
 ## The place for a pad nearest to the finger, or -1. `was`: the one it was over last, which lets go late.
-func free_site(at: Vector2, was := -1.0) -> float:
+func free_site(at: Vector2, was := -1.0, sites := Pads.open(s)) -> float:
 	var best := 60.0 * k
 	var out := -1.0
-	for site in Pads.open(s):
+	for site in sites:
 		var d := px(site_art(int(site))).distance_to(at) * (HELD if was == site else 1.0)
 		if d < best:
 			best = d
@@ -398,7 +399,7 @@ func _draw_floor() -> void:
 				PackedColorArray([Look.INK, clear, clear, Look.INK]))
 	if s.is_empty(): return
 	epics.darken()
-	var kind := Fx.target_kind(aim.name) if aim else "none"
+	var kind := Fx.target_kind(aim.name, aim.get("card", {})) if aim else "none"
 	var light := beat()
 	for i in s.slots.size():
 		if s.slots[i] != null or s.back[i] != null: continue
@@ -435,7 +436,7 @@ func _draw_floor() -> void:
 ## Every place a pad can go: gold on the road, white beside it. The nearest one wears the pad.
 func _draw_sites() -> void:
 	var sites: Array = RealmMap.map_of(s.realm).sites
-	for site in Pads.open(s):
+	for site in pad_aim.get("sites", Pads.open(s)):
 		var i := int(site)
 		if i == int(pad_aim.site) or pad_aim.has("only"): continue
 		oval(under, site_art(i), Vector2(6.4, 4.4), Color(Look.INK, 0.35))
@@ -624,7 +625,7 @@ func _draw_air() -> void:
 	bursts.draw()
 	epics.draw()
 	effects.draw()
-	if aim and Fx.target_kind(aim.name) == "none": _draw_aim()
+	if aim and Fx.target_kind(aim.name, aim.get("card", {})) == "none": _draw_aim()
 
 
 ## A number of the very card that is being dragged.
@@ -676,7 +677,7 @@ func _draw_over() -> void:
 		var wide := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5 + 24.0
 		var y := at.y + (-100.0 if at.y > top + 260.0 else 130.0)
 		text(Vector2(clampf(at.x, wide, size.x - wide), y), words, 46, Color("fff0b8") if pad_aim.ok else Look.CORAL)
-	if aim and aim.get("count", -1) >= 0 and Fx.target_kind(aim.name) == "none" and spot(aim.at) != null:
+	if aim and aim.get("count", -1) >= 0 and Fx.target_kind(aim.name, aim.get("card", {})) == "none" and spot(aim.at) != null:
 		var chip: Array = Words.chips(s, aim.name, -1.0, aim.get("card", {})).filter(func(c): return c.icon == "spell")
 		if chip: text(aim.at + Vector2(0, -190), "%s × %d" % [chip[0].t, aim.count], 52, AIM if aim.count else Look.DIM)
 

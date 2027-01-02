@@ -67,7 +67,7 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 
 ## Echo
 
-- **Whatever would happen twice is an Echo**: a copy of the card comes to your hand. It costs 0, has Fade, and makes no copy of its own. Spells, turrets, Traps, Monuments and equips can all have one; a second turret is paid for with a pad. Nothing else casts or builds a second time behind the player's back. ✔ `siege.gd: echoes`
+- **Whatever would happen twice is an Echo**: a copy of the card comes to your hand. It costs 0, has Fade, and makes no copy of its own. Spells, turrets, Traps, Monuments and equips can all have one; a second turret is paid for with a pad. Nothing else casts or builds a second time behind the player's back, but for runes, which a player puts on a card for just that. ✔ `siege.gd: echoes`
 - **Several Echoes at once are one copy** with their strength added up, so the hand doesn't fill. The copy of a card that spends all ◆ counts the ◆ of the first one. Both are in `game/rules/echo.gd`. ✔ `siege.gd: echoes`
 
 ## Runes
@@ -80,10 +80,12 @@ What a player works on once cards have reached rank 3. Each of the three copies 
 - **Free to put on, swap and take off at any time**, so nothing asks and nothing gets lost. A siege that has begun keeps the runes it started with. ✔ `runes.gd: wearing` ✔ `rune_page.gd: off`
 - **It only goes where it does something.** `Runes.fits` is the only place that decides; the page of a card and the Laboratory both read it. ✔ `runes.gd: fitting`
 - **No rune lets a card be played without end.** Its price comes after every discount. What gives ◆ or lives can't come back, copy itself or cost 0. Every card is tried with every rune it can have. ✔ `runes.gd -- endless`
+- **What casts or waits by itself shows its clock.** A card that casts itself (Horologium, Custos) counts down in the hand, can't be played, says why when it is tried, and waits for an enemy. A Trap that waits for a tap (Signum) has a gold ring. What lands again, and the spell a turret wears, stand in the row of what comes next. ✔ `runes.gd: self_casting` ✔ `rune_page.gd: own_hands`
+- **A free cast gives no Affinity, no Echo and no second copy**, and cards or ◆ only in full numbers, so a spell at half strength draws none. ✔ `runes.gd -- endless`
 - **Its name is one word of Latin.** Its stone has a shape for its level and the signs of what it is made of. `tools/make_runes.py` draws it. ✔ `rune_page.gd: pictures`
 - **The card says it all**: the stone, the changed cost and element sign wherever the card is drawn, and one more line on the whole card. ✔ `rune_page.gd: fits`
 
-A new rune is its entry in `game/data/runes.json`, its rule in `game/rules/runes.gd` (numbers) or `rune_acts.gd` (what it does when drawn, played or discarded), a stone, and a check in `runes.gd: true_runes`.
+A new rune is its entry in `game/data/runes.json`, its rule in `game/rules/runes.gd` (numbers) or `rune_acts.gd` (what it does when drawn, played or discarded), what Auto play does with it if that matters (`Bot._rune_waits`), a stone, and a check in `runes.gd: true_runes`, `self_casting` or `more_buildings`.
 
 ## The siege
 

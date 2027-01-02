@@ -342,7 +342,7 @@ func _hint(i: int, on: Dictionary) -> void:
 	var p = f.aimed(func(): return Show.drop_preview(s, i, f.aim.name))
 	if p == null: return
 	var same: bool = p.nowIn == p.afterIn
-	var does := "Attach" if Fx.target_kind(f.aim.name) == "turret" else "Replaces level %s" % J.s(on.lvl)
+	var does := "Attach" if Fx.target_kind(f.aim.name, f.aim.get("card", {})) == "turret" else "Replaces level %s" % J.s(on.lvl)
 	if p.replace: pass
 	elif Evo.same(on, f.aim.name): return _level_up(i, on)
 	var y := f.pad_px(i) - Vector2(0, 58 * f.k)
@@ -372,6 +372,9 @@ func draw_signs() -> void:
 		Vector2(22, 14.5), Color(Look.GOLD, 0.85), 1.2, true)
 	if f.aim and Omens.on(s, "smith") and Fx.target_kind(f.aim.name) == "turret":
 		for i in Omens.anvils(s, f.aim.name): f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Look.GOLD, 0.35 + 0.4 * beat), 1.4, true)
+	for i in s.back.size(): if RuneActs.waits(s, i):  # a tap bursts it
+		f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Look.GOLD, 0.15 + 0.25 * beat))
+		f.oval(f.under, f.pad_art(i), Vector2(23, 15), Color(Look.GOLD, 0.95), 1.4, true)
 	for i in ups():
 		f.oval(f.under, f.pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.25 + 0.2 * beat))
 		f.oval(f.under, f.pad_art(i), Vector2(24, 16), Color(Look.GREEN, 0.95), 1.3, true)

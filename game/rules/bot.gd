@@ -17,6 +17,8 @@ static func think(s: Dictionary) -> float:
 ## Plays one card by itself, slowly picked: true when one was played.
 static func auto_play(s: Dictionary) -> bool:
 	for pad in Evo.waiting(s): Evo.evolve(s, pad, Evo.bot_choice(s, pad))
+	_pulls(s)
+	_throws(s)
 	var order: Array = range(s.hand.size())
 	J.sort(order, func(a: int, b: int): return _place(s, s.hand[b]) - _place(s, s.hand[a]))
 	var saving := _saves_up(s)
@@ -26,8 +28,10 @@ static func auto_play(s: Dictionary) -> bool:
 		if saving and Piles.cost_of(s, c) > 0.0: continue
 		if not Piles.can_afford(s, c) or (Fx.is_x(c) and s.mana < s.manaMax - 1.0) or _bot_waits(s, c, Fx.of(s, c.name)):
 			continue
-		var kind := Fx.target_kind(c.name)
+		var kind := Fx.target_kind(c.name, c)
 		var had: int = s.hand.size()
+		var site := _own_site(s, c)
+		if site >= 0.0 and CardPlay.play(s, i, -1.0, null, { "site": site }): return true
 		var target := _bot_target(s, c, kind)
 		if s.hand.size() != had: return true  # cards paid for a new pad: look again at what is left
 		if target < 0.0 and kind in ["slot", "back", "turret"]:
@@ -37,6 +41,31 @@ static func auto_play(s: Dictionary) -> bool:
 	return false
 
 
+## Signum: a Trap bursts for a crowd or a boss.
+static func _pulls(s: Dictionary) -> void:
+	for i in s.back.size():
+		if not RuneActs.waits(s, i): continue
+		var far := Reach.trap_reach_of(s, s.back[i])
+		var near: Array = Lane.live(s).filter(func(e): return RealmMap.gap(Lane.ep(s, e), Lane.pad_at(s, i), Num.N.laneWidth) <= far)
+		if near.size() >= 3 or near.any(func(e): return e.get("boss") or e.get("elite")) or near.any(func(e): return e.y < 30.0): RuneActs.pull(s, i)
+
+
+## Furor: a spell is discarded for a crowd or a boss.
+static func _throws(s: Dictionary) -> void:
+	var foes := Lane.live(s)
+	if foes.size() < 4 and not foes.any(func(e): return e.get("boss")): return
+	var i: float = J.find_ix(s.hand, func(c): return Runes.has(c, "Furor"))
+	if i >= 0.0: CardPlay.salvage(s, i)
+
+
+## Praedium: with no good pad free, where the card brings its own; or -1.
+static func _own_site(s: Dictionary, c: Dictionary) -> float:
+	var all := Pads.brought(s, c)
+	if not all or best_pad(s, c.name) >= 0.0: return -1.0
+	var site := best_site(s, c.name)
+	return site if all.has(site) else all[0]
+
+
 ## Is there a fused card in hand that full mana would pay for, with a place to go? Then the mana waits for it. It also waits for the
 ## first two turrets: one alone doesn't hold the road.
 static func _saves_up(s: Dictionary) -> bool:
@@ -44,7 +73,7 @@ static func _saves_up(s: Dictionary) -> bool:
 	if guns.any(func(c): return Piles.can_afford(s, c)): return false
 	for c in s.hand:
 		if not (Fusion.is_result(c.name) or J.has(guns, c)) or Piles.can_afford(s, c) or Piles.cost_of(s, c) > s.manaMax: continue
-		var kind := Fx.target_kind(c.name)
+		var kind := Fx.target_kind(c.name, c)
 		if kind in ["slot", "back", "turret"] and _bot_target(s, c, kind) >= 0.0: return true
 	return false
 
@@ -102,6 +131,7 @@ static func change(s: Dictionary) -> bool:
 ## Is this a card that should stay in hand for now?
 static func _bot_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if c.get("rune") and _rune_waits(s, c): return true
+	if Runes.has(c, "Telum"): return false
 	if fx.get("k") == "spell" and (not wants(s, c, fx) or not Gifts.is_gift(c.name) and _spell_waits(s, c, fx)):
 		return true
 	if fx.get("devour") and Lane.turrets(s).size() < 3: return true  # The Warwolf waits for turrets to take down
@@ -115,6 +145,7 @@ static func _rune_waits(s: Dictionary, c: Dictionary) -> bool:
 		"Debitum": return s.mana >= 2.0 or Lane.turrets(s).size() < 2
 		"Vorax": return s.hand.any(func(h): return h.uid != c.uid and not Runes.has(h, "Vorax") and Piles.can_afford(s, h))
 		"Sanguis": return s.fort.hp <= 8.0
+		"Cumulus": return s.mana < s.manaMax - 1.0 and not _first_two(s, c)
 		"Finis": return s.hand.size() > 1 and s.hand.size() < s.handMax
 		"Rubus": return Runes.here(s, c) < Runes.RIPE and s.hand.size() < s.handMax and not _first_two(s, c)
 	return false

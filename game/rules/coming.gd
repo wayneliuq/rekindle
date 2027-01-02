@@ -170,6 +170,8 @@ static func _worn(s: Dictionary, out: Array, equips: Array, pad: int) -> void:
 		var fx := Fx.of(s, q.name)
 		var id := "worn:%s" % J.s(q.uid)
 		var of := { "card": q.name }
+		if Runes.has(q, "Telum"): _add(out, id, SECONDS, of, "Cast", q.get("castAt", 0.0) - s.t, RuneActs.DART, { "pads": [pad],
+			"still": "" if q.get("castAt", 0.0) > s.t else "road" })
 		if fx.get("jumpS"): _add(out, id, SECONDS, of, "Jumps", fx.jumpS - (s.t - q.get("wornAt", s.t)), fx.jumpS, { "pads": [pad] })
 		if fx.get("volleyS"): _add(out, id, SECONDS, of, "All fire", fx.volleyS - fposmod(s.t, fx.volleyS), fx.volleyS, { "pads": [pad] })
 		if fx.get("windS"):
@@ -229,7 +231,7 @@ static func _monument(s: Dictionary, out: Array, f: Dictionary, pad: int) -> voi
 	var gives := "Next card −1"
 	if fx.get("shaft"): gives = "Falls"
 	elif fx.get("moonEvery"): gives = "Water Surge"
-	elif fx.get("tithe"): gives = "+%s Affinity" % J.s(J.rnd(fx.tithe * Fx.growing(s) * Fx.lvl_mult(s, f.lvl)))
+	elif fx.get("tithe"): gives = "+%s Affinity" % J.s(J.rnd(fx.tithe * Fx.growing(s) * Fx.lvl_mult(s, f.lvl) * Runes.solo(s, f.card)))
 	_add(out, "clock:%s" % J.s(f.uid), SECONDS, { "card": f.card.name }, gives, beat.left, beat.every, { "pads": [pad], "good": true })
 
 
@@ -237,7 +239,7 @@ static func _monument(s: Dictionary, out: Array, f: Dictionary, pad: int) -> voi
 static func _beat(s: Dictionary, f: Dictionary) -> Dictionary:
 	var fx := Fx.of(s, f.card.name)
 	var fast := Fx.f_mult(s, f)
-	if fx.get("manaWell"): return { "left": Traps.well_s(f, fx) - f.t, "every": Traps.well_s(f, fx) }
+	if fx.get("manaWell"): return { "left": Traps.well_s(s, f, fx) - f.t, "every": Traps.well_s(s, f, fx) }
 	if fx.get("tithe"): return { "left": fx.titheS - f.t, "every": fx.titheS }
 	if fx.get("shaft"): return { "left": (fx.shaftEvery - f.t) / fast, "every": fx.shaftEvery / fast }
 	if fx.get("moonEvery"): return { "left": (fx.moonEvery - f.t) / fast, "every": fx.moonEvery / fast }
@@ -260,7 +262,7 @@ static func ring(s: Dictionary, pad: int) -> float:
 	var own := Fx.of(s, f.card.name)
 	if Cards.bursts(own):
 		if f.get("armed"): return 1.0
-		return clampf(f.t / own.get("burstEvery", Num.N.trapEvery), 0.0, 0.99 if own.get("caldera") else 1.0)
+		return clampf(f.t / Traps.rearms(f, own), 0.0, 0.99 if own.get("caldera") else 1.0)
 	var beat := _beat(s, f)
 	return clampf(1.0 - beat.left / beat.every, 0.0, 1.0) if beat and beat.every <= FAST else -1.0
 
@@ -354,13 +356,16 @@ static func _spells(s: Dictionary, out: Array) -> void:
 		var fx := Fx.of(s, g)
 		var left: float = (s.sp.rallyUntil if fx.get("rallyS") else s.sp.safeUntil if fx.get("safeS") else -1.0) - s.t
 		if left > 0.0: _add(out, "gift:" + g, SECONDS, { "card": g }, "", left, fx.get("rallyS", fx.get("safeS")), { "ends": true })
-	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name },
-		"Takes effect" if s.later[i].get("waits") else "Lands again", s.later[i].t - s.t, Runes.LATER if s.later[i].get("waits") else 5.0, { "once": true })
+	for it in s.later: _add(out, "echo:%s:%s" % [it.name, J.s(it.t)], SECONDS, { "card": it.name }, "Takes effect" if it.get("waits") else "Lands again",
+		it.t - s.t, Runes.LATER if it.get("waits") else it.get("every", 5.0), { "once": true })
 	var laden := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("blast"))
 	if laden: _wait(out, "blast", { "card": "Keystone" }, "Blast", "turret", { "pads": laden })
 	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Echo", "spell")
 	for m in s.matches: _wait(out, "match:" + m.name, { "card": m.name }, "Blast", "range")
 	for c in s.hand:
+		if Runes.has(c, "Horologium") and c.has("inAt"): _add(out, "rune:%s" % J.s(c.uid), SECONDS, { "card": c.name }, "Cast", Runes.HOURS - Runes.here(s, c),
+			Runes.HOURS, { "still": "" if Runes.here(s, c) < Runes.HOURS else "road" })
+		if Runes.has(c, "Custos"): _wait(out, "rune:%s" % J.s(c.uid), { "card": c.name }, "Cast", "health", { "seen": true })
 		var on = Fx.of(s, c.name).get("reflex")
 		if on == null: continue
 		_wait(out, "hand:" + c.name, { "card": c.name }, "", REFLEX[on], J.mix([{ "seen": true }, { "used": true } if Fx.recasts(s, c.name) else {}]))

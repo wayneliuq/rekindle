@@ -20,6 +20,9 @@ func go() -> void:
 			discards()
 			when_played()
 			true_runes()
+			more_true_runes()
+			self_casting()
+			more_buildings()
 			elements()
 			crafting()
 			wearing()
@@ -78,7 +81,7 @@ func fitting() -> void:
 	var names: Array = Cards.CARDS.map(func(c): return c.name).filter(Runes.takes)
 	for r in Runes.all():
 		var on := names.filter(func(n): return Runes.fits(n, r.name))
-		ok("%s goes on %d cards" % [r.name, on.size()], on.size() >= 8)
+		ok("%s goes on %d cards" % [r.name, on.size()], on.size() >= 7)
 	for n in names:
 		var can: int = Runes.all().filter(func(r): return Runes.fits(n, r.name)).size()
 		ok("%s takes %d runes" % [n, can], can >= 12)
@@ -337,6 +340,190 @@ func true_runes() -> void:
 	ok("Vorax: the hand is discarded for no ◆", s.hand.is_empty() and s.mana == 3.0 - dear)
 
 
+## The second half of the level 3 runes: those that change a card in the hand or a spell.
+func more_true_runes() -> void:
+	var s := bare()
+	var e: Array = standing(s, 50.0)
+	var at := Lane.ep(s, e[0])
+	var c := rune(s, "Rockfall", "Cumulus")
+	s.mana = Piles.cost_of(s, c) + 5.0
+	ok("Cumulus: +80%% for every 2 ◆ too many, %s" % [CardPlay.raises(s, c)], absf(CardPlay.raises(s, c).x - 2.6) < 0.01)
+	play(s, c, -1, at)
+	ok("  and all of it is spent", s.mana == 0.0)
+	s.mana = 10.0
+	c = rune(s, "Archer Loft", "Cumulus")
+	var n := floorf((10.0 - Piles.cost_of(s, c)) / 2.0)
+	var pad := free_site(s, "Archer Loft")
+	play(s, c, pad)
+	ok("  a building gets %d levels" % n, s.slots[pad].lvl == 1.0 + n)
+	c = rune(s, "Rockfall", "Cicatrix")
+	var was := Runes.always(c)
+	for k in 3:
+		s.mana = 10.0
+		play(s, s.hand[-1], -1, at)
+		s.hand = [s.discard.pop_back()]
+	ok("Cicatrix: from 0.5 to 1.1 after three plays", was == 0.5 and absf(Runes.always(s.hand[0]) - 1.1) < 0.01)
+	s.hand = []
+	c = rune(s, "Rockfall", "Devotus")
+	s.mana = 0.0
+	s.affEl = "Water"
+	s.aff = Runes.faith(s, c) - 1.0
+	ok("Devotus: not without the Affinity", not play(s, c, -1, at) and "Affinity" in Runes.held_up(s, c)[0])
+	s.aff += 11.0
+	ok("  with it, for no ◆", play(s, c, -1, at) and s.aff <= 11.0)
+	s.mana = 10.0
+	s.deck = [Fx.inst(s, "Spike Pit@Gemini"), Fx.inst(s, "Spike Pit"), Fx.inst(s, "Spike Pit@Aqua")]
+	play(s, rune(s, "Rockfall", "Familia"), -1, at)
+	ok("Familia: the next card with a level 3 rune", s.hand.size() == 1 and s.hand[0].rune == "Gemini" and s.deck.size() == 2)
+	s.hand = []
+	s.mana = 9.0
+	c = rune(s, "Archer Loft", "Plenus")
+	ok("Plenus: not with 9 of 10 ◆", not play(s, c, free_site(s, "Archer Loft")))
+	s.mana = 10.0
+	pad = free_site(s, "Archer Loft")
+	ok("  but with all of them, at level 3", play(s, c, pad) and s.slots[pad].lvl == 3.0)
+	s.hand = []
+	s.deck = [Fx.inst(s, "Rockfall@Profundus")]
+	s.discard = [Fx.inst(s, "Rockfall@Profundus")]
+	Waves.gives(s)
+	Waves.gives(s)
+	s.shuffleWave = -1.0
+	var up = [Piles.draw(s), Piles.draw(s)]
+	ok("Profundus: grows in the deck and the discard pile", up.all(func(x): return x != null and x.rip == 2.0))
+
+
+## Those that cast by themselves.
+func self_casting() -> void:
+	var s := bare()
+	var e: Array = standing(s, 50.0)
+	var c := rune(s, "Rockfall", "Horologium")
+	ok("Horologium: not by the player", not play(s, c, -1, Lane.ep(s, e[0])))
+	var hp: float = e[0].hp
+	s.t += 39.0
+	RuneActs.tick(s)
+	ok("  not before its time", e[0].hp == hp)
+	s.t += 1.1
+	RuneActs.tick(s)
+	ok("  then it hits for free and stays", e[0].hp < hp and s.hand.size() == 1 and s.mana == 10.0 and s.hand[0].inAt == s.t)
+	s.hand = []
+	rune(s, "Rockfall", "Custos")
+	hp = e[0].hp
+	Lasting.triggers(s)
+	ok("Custos: waits while the gate is safe", e[0].hp == hp)
+	e[0].y = Num.N.gateNear - 1.0
+	Lasting.triggers(s)
+	ok("  and hits who is about to get through", e[0].hp < hp and s.hand.size() == 1)
+	hp = e[0].hp
+	Lasting.triggers(s)
+	ok("  once every 20s", e[0].hp == hp)
+	s.hand = []
+	c = rune(s, "Rockfall", "Furor")
+	CardPlay.salvage(s, 0.0)
+	ok("Furor: hits when it is discarded", e[0].hp < hp and s.discard.size() == 1)
+	s = bare()
+	e = standing(s, 50.0)
+	c = rune(s, "Rockfall", "Tremor")
+	play(s, c, -1, Lane.ep(s, e[0]))
+	ok("Tremor: three more times", s.later.size() == 3)
+	s.rains = []
+	for k in 3:
+		hp = e[0].hp
+		s.t += 10.01
+		Lasting.echoes(s)
+		ok("  after %d0s" % (k + 1), e[0].hp < hp and s.later.size() == 2 - k)
+	s = bare()
+	pad_of_one(s)
+
+
+func pad_of_one(s: Dictionary) -> void:
+	var e: Array = standing(s, 50.0)
+	var pad: int = empty_pads(s)[0]
+	var c := rune(s, "Rockfall", "Telum")
+	ok("Telum: goes on a turret only", not play(s, c, pad))
+	give(s, "Archer Loft", pad)
+	s.discard = []
+	c = rune(s, "Rockfall", "Telum")
+	ok("  like an equip", play(s, c, pad) and s.slots[pad].equips.size() == 1 and s.discard.size() == 1)
+	e[0].y = 50.0
+	s.slots[pad].card.rune = "Oculus"
+	var hp: float = e[0].hp
+	RuneActs.tick(s)
+	ok("  its turret casts it", e[0].hp < hp)
+	hp = e[0].hp
+	RuneActs.tick(s)
+	s.t += 15.1
+	ok("  not twice in 15s", e[0].hp == hp)
+	RuneActs.tick(s)
+	ok("  and then again", e[0].hp < hp)
+
+
+## Those that change a building.
+func more_buildings() -> void:
+	var s := bare()
+	while empty_pads(s).size() < 4: Pads.add(s, Pads.open(s)[0], "plain")
+	var pad := free_site(s, "Archer Loft")
+	var room := empty_pads(s).size()
+	play(s, rune(s, "Archer Loft", "Triplex"), pad)
+	ok("Triplex: three turrets at half strength", empty_pads(s).size() == room - 3 and Runes.stands(s, s.slots[pad].card) == 0.5)
+	ok("  that leave one card behind", s.discard.size() == 1 and s.slots.filter(func(t): return t != null and t.card.get("vanish")).size() == 3)
+	s = siege({ "ranks": top })
+	s.hand = []
+	s.mana = 10.0
+	var n: int = s.slots.size()
+	var site: float = Pads.brought(s, Fx.inst(s, "Archer Loft@Praedium"))[0]
+	rune(s, "Archer Loft", "Praedium")
+	ok("Praedium: on a place without a pad", CardPlay.play(s, 0.0, -1.0, null, { "site": site })
+		and s.slots.size() == n + 1 and s.slots[n] != null)
+	rune(s, "Archer Loft")
+	ok("  no other card can", not CardPlay.play(s, 0.0, -1.0, null, { "site": Pads.open(s)[0] }))
+	s = bare()
+	var at := empty_pads(s)
+	for k in 2:
+		s.mana = 10.0
+		play(s, rune(s, "Archer Loft", "Chorus"), at[k])
+	ok("Chorus: 0.5 and 0.4 for the other", absf(Runes.stands(s, s.slots[at[0]].card) - 0.9) < 0.01)
+	s.mana = 10.0
+	pad = at[2]
+	play(s, rune(s, "Archer Loft", "Pulsus"), pad)
+	s.slots[pad].cd = 2.0
+	s.hand = []
+	s.mana = 10.0
+	play(s, rune(s, "Archer Loft"), at[0])
+	ok("Pulsus: attacks with every card", s.slots[pad].cd == 0.0 and Runes.rate(s.slots[pad].card) == 0.5)
+	var w := Fx.inst(s, Cards.CARDS.filter(func(x): return Runes.fits(x.name, "Vinculum"))[0].name + "@Vinculum")
+	s.hand = [w]
+	s.mana = 10.0
+	play(s, w, pad)
+	Board.stronger(s, s.slots[pad], 3.0)
+	ok("Vinculum: 20% for each level", absf(Runes.bond(s.slots[pad].equips[0], s.slots[pad].lvl) * 0.5 - 1.1) < 0.01)
+	traps_and_monuments()
+
+
+func traps_and_monuments() -> void:
+	var s := bare()
+	while free_site(s, "Spike Pit") < 0: Pads.add(s, Pads.open(s)[0], "plain")
+	var pad := free_site(s, "Spike Pit")
+	play(s, rune(s, "Spike Pit", "Signum"), pad)
+	var e: Array = standing(s, Lane.stop_of(s, pad))
+	var hp: float = e[0].hp
+	s.back[pad].armed = true
+	Traps.spring(s, s.back[pad], pad)
+	ok("Signum: never by itself", e[0].hp == hp and RuneActs.waits(s, pad))
+	ok("  a tap bursts it", RuneActs.pull(s, pad) and e[0].hp < hp and not RuneActs.waits(s, pad))
+	for k in 157: Traps.run(s, 0.1)
+	ok("  not again before 16s", not RuneActs.waits(s, pad))
+	for k in 5: Traps.run(s, 0.1)
+	ok("  then it is ready", RuneActs.waits(s, pad))
+	s = bare()
+	s.mana = 10.0
+	while free_site(s, "Royal Banner") < 0: Pads.add(s, Pads.open(s)[0], "plain")
+	pad = free_site(s, "Royal Banner")
+	play(s, rune(s, "Royal Banner", "Solus"), pad)
+	ok("Solus: twice the bonus", Runes.stands(s, s.back[pad].card) == 2.0)
+	while free_site(s, "Cistern") < 0: Pads.add(s, Pads.open(s)[0], "plain")
+	give(s, "Cistern", free_site(s, "Cistern"))
+	ok("  until another Monument stands", Runes.stands(s, s.back[pad].card) == 1.0)
+
 func elements() -> void:
 	var s := bare()
 	var c := rune(s, "Archer Loft", "Mare")
@@ -450,7 +637,7 @@ func _again(name: String, id: String) -> void:
 	while n < LOTS:
 		var i := J.find_ix(s.hand, func(c): return c.name == name)
 		if i < 0.0: break
-		var kind := Fx.target_kind(name)
+		var kind := Fx.target_kind(name, { "rune": id })
 		var done := false
 		if kind == "none": done = CardPlay.play(s, i, -1.0, Lane.ep(s, e[0]))
 		else: for p in s.slots.size(): if CardPlay.play(s, i, float(p)):
@@ -459,3 +646,11 @@ func _again(name: String, id: String) -> void:
 		if not done: break
 		n += 1
 	ok("%s with %s is played %d times in a row" % [name, id, n], n < LOTS)
+	# the siege goes on: what casts, lands or attacks by itself does so once
+	s.t += 41.0
+	for h in s.hand.duplicate(): CardPlay.salvage(s, s.hand.find(h))
+	rune(s, name, id)
+	s.hand[0].inAt = s.t - 41.0
+	for p in s.back.size(): if RuneActs.waits(s, p): RuneActs.pull(s, p)
+	for k in 3: Siege.step(s)
+	RuneActs.guards(s)

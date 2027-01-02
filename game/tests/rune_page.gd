@@ -139,3 +139,46 @@ func battle() -> void:
 	ok("the second card says why it waits", "No mana" in Runes.held_up(s, other)[0])
 	s.t = s.debtTo
 	ok("then it can be played", Runes.held_up(s, other).is_empty())
+	own_hands()
+
+
+## What only the player does: tapping a Trap with Signum, and building where there is no pad yet.
+func own_hands() -> void:
+	var s: Dictionary = play.s
+	var sites: Array = RealmMap.map_of(s.realm).sites
+	s.padIds = [float(range(sites.size()).filter(func(i): return sites[i].on)[3])]
+	s.ground = ["plain"]
+	s.slots = [null]
+	s.back = [null]
+	s.hand = [Fx.inst(s, "Spike Pit@Signum")]
+	s.mana = 20.0
+	CardPlay.play(s, 0, 0.0)
+	s.back[0].armed = true
+	standing(s, Lane.stop_of(s, 0))
+	play.refresh()
+	var at: Vector2 = play.field.get_global_transform() * play.field.pad_px(0)
+	play._on_map(at)
+	ok("a tap bursts the Trap, and no page opens", s.back[0].get("shots", 0.0) == 1.0 and not play.covered())
+	play._on_map(at)
+	ok("while the Trap gets ready a tap opens its page", play.covered())
+	play.sheet.close()
+	s.hand = [Fx.inst(s, "Archer Loft@Praedium")]
+	s.mana = 20.0
+	play.refresh()
+	var site: float = Pads.brought(s, s.hand[0])[0]
+	at = play.field.px(play.field.site_art(int(site)))
+	play.drag.pull(s.hand[0].uid, at)
+	play.drag.move(at)
+	ok("Praedium finds the place under the finger", play.field.pad_aim.get("site", -1.0) == site)
+	play.drag.drop(at)
+	ok("  and builds there", s.slots.size() == 2 and s.slots[1] != null and not play.field.pad_aim)
+	s.hand = [Fx.inst(s, "Rockfall@Telum")]
+	s.mana = 20.0
+	play.refresh()
+	play.drag.pull(s.hand[0].uid, play.field.pad_px(1))
+	play.drag.move(play.field.pad_px(1))
+	play.drag.drop(play.field.pad_px(1))
+	ok("Telum is dropped on a turret like an equip", s.slots[1].equips.size() == 1)
+	PadPage.show(play, 1)
+	ok("  and lies on its page", play.covered())
+	play.sheet.close()

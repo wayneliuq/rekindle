@@ -99,7 +99,7 @@ func taps() -> void:
 ## An effect that comes: its tile jumps and its word floats up.
 func tells() -> void:
 	standing(s, 60.0, 1)
-	for f in s.back: if f != null and f.card.name == "Mana Well": f.t = Traps.well_s(f, Fx.of(s, "Mana Well")) - 0.2
+	for f in s.back: if f != null and f.card.name == "Mana Well": f.t = Traps.well_s(s, f, Fx.of(s, "Mana Well")) - 0.2
 	play.refresh()
 	var told := func() -> bool: return play.hud.row._words.any(func(w): return w.say == "Next card −1")
 	for i in 60:

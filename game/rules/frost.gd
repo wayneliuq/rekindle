@@ -281,7 +281,7 @@ static func other_gives(s: Dictionary) -> float:
 	var best := 0.0
 	for p in Lane.forts(s):
 		var n: float = Fx.of(s, p[0].card.name).get("otherAff", 0.0)
-		if n and Fx.trap_on(p[0]): best = maxf(best, n + p[0].lvl - 1.0)
+		if n and Fx.trap_on(p[0]): best = maxf(best, (n + p[0].lvl - 1.0) * Runes.solo(s, p[0].card))
 	return best
 
 

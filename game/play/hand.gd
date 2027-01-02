@@ -36,9 +36,24 @@ static func shown(c: Dictionary, s: Dictionary) -> Dictionary:
 	var chips := Words.chips(s, c.name, -1.0, Show.ready(s, c))
 	return { "uid": c.uid, "name": c.name, "rank": Words.stones(s, c.name), "cost": cost(s, c), "look": cost_look(s, c), "chips": chips,
 		"imbued": c.has("imb"), "rune": c.get("rune", ""), "poor": not Piles.can_afford(s, c),
-		"rest": snappedf(Fx.rests(s, c.name), 0.1), "recast": snappedf(Fx.recasts(s, c.name), 0.1),
-		"wait": "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t)) if c.has("hotTo") else "Fades" if Piles.fades(c) else "",
+		"rest": snappedf(Fx.rests(s, c.name), 0.1), "recast": snappedf(again(s, c), 0.1),
+		"wait": waits(s, c),
 		"crow": c.get("crow", false), "red": c.has("hotTo") }
+
+
+## The line across a card that has one: how long it stays, or what it costs besides ◆.
+static func waits(s: Dictionary, c: Dictionary) -> String:
+	if c.has("hotTo"): return "Lost in %ds" % maxi(0, ceili(c.hotTo - s.t))
+	if Piles.fades(c): return "Fades"
+	return "%s Affinity" % J.s(ceilf(Runes.faith(s, c))) if Runes.has(c, "Devotus") else ""
+
+
+## The seconds until a card casts itself again.
+static func again(s: Dictionary, c: Dictionary) -> float:
+	match c.get("rune", ""):
+		"Horologium": return maxf(0.0, Runes.HOURS - (Runes.here(s, c) if c.has("inAt") else 0.0))
+		"Custos": return maxf(0.0, s.runeAt.get("Custos", 0.0) - s.t)
+	return Fx.recasts(s, c.name)
 
 
 static func cost(s: Dictionary, c: Dictionary) -> String:

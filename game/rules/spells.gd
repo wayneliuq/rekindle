@@ -101,6 +101,7 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	if c.get("rune"): fx = Runes.cast_as(c, fx)
 	if Runes.has(c, "Fornax"): _waits(s, c, paid, pow_, aim)
 	else: cast_spell(s, c, fx, paid, pow_)
+	if Runes.has(c, "Tremor"): RuneActs.quakes(s, c, pow_, aim)
 	var what := J.lay([{ "name": c.name, "pow": pow_, "fx": fx, "x": c.get("x", paid), "rips": s.cast.get("rips", 0.0),
 		"imb": c.get("imb"), "lately": s.lately.duplicate() }])
 	HeroFights.spell(s, what)

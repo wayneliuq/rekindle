@@ -31,7 +31,7 @@ static func forts_changed(s: Dictionary) -> void:
 		var f = pair[0]
 		var fx = Fx.of(s, f.card.name)
 		if Fx.trap_on(f) and fx.get("k") == "fort" and fx.get("vault"):
-			add += fx.vault * f.lvl
+			add += fx.vault * f.lvl * Runes.solo(s, f.card)
 	var own: float = s.manaBase + s.room + Pads.springs(s)
 	s.manaMax = (minf(own, maxf(Num.N.manaCap, s.manaBase)) + add) * Omens.purse(s)
 
@@ -126,7 +126,7 @@ static func cistern_pay(s: Dictionary) -> void:
 		var fx := Fx.of(s, f.card.name)
 		if Fx.trap_on(f) and fx.get("cistern"):
 			# once in a round, and little more with each level: else Surges pay for the next Surge
-			var gives := cistern_gives(f, fx)
+			var gives := cistern_gives(s, f, fx)
 			s.cisternAt = s.t + Num.N.roundS
 			if fx.get("dealPast"): s.mana += gives
 			elif not fx.get("dealTears") or s.fort.hp < s.fort.max: gain_mana(s, gives)
@@ -135,8 +135,8 @@ static func cistern_pay(s: Dictionary) -> void:
 	swelling = false
 
 
-static func cistern_gives(f: Dictionary, fx: Dictionary) -> float:
-	return fx.get("cisternMana", 1.0) + Num.N.cisternLevel * (f.lvl - 1.0)
+static func cistern_gives(s: Dictionary, f: Dictionary, fx: Dictionary) -> float:
+	return (fx.get("cisternMana", 1.0) + Num.N.cisternLevel * (f.lvl - 1.0)) * Runes.solo(s, f.card)
 
 
 static func swell(s: Dictionary) -> void:

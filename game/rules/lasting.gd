@@ -80,7 +80,8 @@ static func triggers(s: Dictionary) -> void:
 	var l_: Array = Lane.live(s)
 	if not l_:
 		return
-	if l_.any(func(e): return e.y <= Num.N.gateNear) and Spells.reflex(s, "walls"):
-		return
+	if l_.any(func(e): return e.y <= Num.N.gateNear):
+		RuneActs.guards(s)
+		if Spells.reflex(s, "walls"): return
 	if l_.size() >= Num.N.reflexCrowd or l_.any(func(e): return e.get("boss") or e.get("elite")):
 		Spells.reflex(s, "big")

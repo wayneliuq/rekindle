@@ -114,7 +114,7 @@ static func gear_of(s: Dictionary, f: Dictionary) -> Dictionary:
 	var g: Dictionary = NO_GEAR.duplicate(true)
 	for c in f.gear:
 		var q: Dictionary = Fx.of(s, c.name)
-		var a: Dictionary = equip_adds(q, c.get("pow", 1.0), c.get("stoke"))
+		var a: Dictionary = equip_adds(q, c.get("pow", 1.0) * Runes.bond(c, f.lvl), c.get("stoke"))
 		var pad: int = s.back.find(f) if q.get("perNear") else -1
 		var now := worn_now(s, c, q, f.gear.size(), near(s, pad, Num.N.monReach).size() if pad >= 0 else 0)
 		g.dmg += a.dmg + c.get("bite", 0.0) + now.x

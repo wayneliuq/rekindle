@@ -72,7 +72,9 @@ static func cost_n(s: Dictionary, name: String) -> float:
 
 
 ## What a card needs as a target: a turret slot, an existing turret, a back-row slot, or nothing.
-static func target_kind(name: String) -> String:
+## `c`: the card itself, because a rune can make an equip of a spell (Telum).
+static func target_kind(name: String, c := {}) -> String:
+	if Runes.has(c, "Telum"): return "turret"
 	return { "Turret": "slot", "Equip": "turret", "Trap": "back", "Monument": "back" }.get(Cards.CARD.get(name, {}).get("type"), "none")
 
 
@@ -121,7 +123,7 @@ static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 static func f_mult(s: Dictionary, f: Dictionary) -> float:
 	var flat = of(s, f.card.name).get("perGrowth")  # The Old Barrow: each wave of growth counts the same
 	var level: float = 1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)
-	return level * s.eff.fortDmg * Landless.founded(s, f) * Runes.always(f.card) * f.card.get("pow", 1.0) * (1.0
+	return level * s.eff.fortDmg * Landless.founded(s, f) * Runes.stands(s, f.card) * f.card.get("pow", 1.0) * (1.0
 		+ flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
 
 

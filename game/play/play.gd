@@ -676,6 +676,7 @@ func _on_map(at: Vector2) -> void:
 	if field.on_call(at): return _begin()
 	var i := field.pad_near(at)
 	field.picked = -1
+	if i >= 0 and RuneActs.pull(s, i): return Prefs.buzz(15)
 	if i >= 0 and (s.slots[i] != null or s.back[i] != null): _show_pad(i)
 	elif i >= 0: flash(Pads.KIND[Pads.kind(s, i)].name, Pads.KIND[Pads.kind(s, i)].say)
 

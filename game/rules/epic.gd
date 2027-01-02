@@ -184,7 +184,7 @@ static func tide(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -> voi
 ## multiply.
 static func oak(s: Dictionary) -> float:
 	var more := 0.0
-	for p in Lane.forts(s): if Fx.trap_on(p[0]): more += Fx.of(s, p[0].card.name).get("oak", 0.0) * p[0].card.get("pow", 1.0)
+	for p in Lane.forts(s): if Fx.trap_on(p[0]): more += Fx.of(s, p[0].card.name).get("oak", 0.0) * p[0].card.get("pow", 1.0) * Runes.solo(s, p[0].card)
 	return 1.0 + more if more else 0.0
 
 

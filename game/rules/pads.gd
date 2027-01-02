@@ -103,6 +103,13 @@ static func _pay(s: Dictionary, with: Dictionary) -> void:
 	else: s.pads.bought += 1.0
 
 
+## Places where a card with the rune Praedium can be built, with a pad of its own.
+static func brought(s: Dictionary, c: Dictionary) -> Array:
+	if not Runes.has(c, "Praedium") or not room(s): return []
+	var all: Array = RealmMap.map_of(s.realm).sites
+	return open(s).filter(func(k): return Fx.target_kind(c.name) != "back" or all[int(k)].on != Fx.is_monument(s, c.name))
+
+
 # ---------------- playing the card ----------------
 ## Places the pad can go to now.
 static func sites(s: Dictionary) -> Array:

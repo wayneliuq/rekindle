@@ -42,7 +42,7 @@ func go() -> void:
 	await lift(uid, at)
 	ok("a held card shows its pad", play.field.aim.pad == pad)
 	var off := at
-	while play.field.target(off, "Water Cannon", play.field.aim).pad == pad: off.x += 4.0
+	while play.field.target(off, { "name": "Water Cannon" }, play.field.aim).pad == pad: off.x += 4.0
 	glide(at, off)
 	finger(off, false)
 	await wait(2)

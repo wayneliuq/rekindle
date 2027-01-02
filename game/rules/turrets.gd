@@ -77,7 +77,7 @@ static func tower_calc(s: Dictionary, i: float, c = null):
 		"on": Fx.pow_on(fx.get("on", {}), tu.card.get("pow", 1.0)).duplicate(),
 		"vsThorn": fx.get("vsThorned", 0.0), "boom": fx.get("boom", 0.0), "undertowFirst": 0.0, "noOverheat": fx.get("noOverheat", false), "heatTop": 1.0,
 	}, true)
-	var worn: float = (1.0 if tu.equips else s.eff.bareTowerDmg) * (1.0 + _wear(s, i, k)) * Runes.always(tu.card)
+	var worn: float = (1.0 if tu.equips else s.eff.bareTowerDmg) * (1.0 + _wear(s, i, k)) * Runes.stands(s, tu.card)
 	if Lane.placed(s, i): _neighbours(s, i, k)
 	var own := _turret_x(s, i, k, c)
 	var aff: float = s.affMax if fx.get("keepAff") else Epic.aff(fx, s.aff) + Deals.aff(s, fx)  # Reef Turret
@@ -113,7 +113,7 @@ static func _wear(s: Dictionary, i: float, k: Dictionary) -> float:
 		if q.get("k") != "equip": continue
 		var x: float = eq.get("part", 1.0)  # a part of one, through a Crown Gear
 		var part: float = minf(1.0, x)
-		var a := Reach.equip_adds(q, eq.get("pow", 1.0), eq.get("stoke"))
+		var a := Reach.equip_adds(q, eq.get("pow", 1.0) * Runes.bond(eq, k.tu.lvl), eq.get("stoke"))
 		var now := Reach.worn_now(s, eq, q, k.tu.equips.size(), by)
 		dmg += a.dmg + eq.get("bite", 0.0) * x + now.x  # Abyssal Harpoon: what it has gained so far
 		rate += a.rate + now.y

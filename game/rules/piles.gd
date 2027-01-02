@@ -170,14 +170,14 @@ static func as_seed(c: Dictionary) -> Dictionary:
 
 
 ## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
-const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo", "home", "inAt", "part"]
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo", "home", "inAt", "part", "over", "atLvl", "castAt"]
 
 
 ## A card as it leaves the hand or the map.
 static func clean(c: Dictionary) -> Dictionary:
 	c = as_seed(c)
 	c.disc = 0.0
-	for k in PASSING: c.erase(k)
+	for k in PASSING: if k != "rip" or not Runes.has(c, "Profundus"): c.erase(k)
 	return c
 
 
@@ -233,7 +233,7 @@ static func gone(s: Dictionary, c: Dictionary) -> void:
 
 ## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).
 static func ripens(s: Dictionary, c: Dictionary) -> bool:
-	return c.get("ripen") or Runes.has(c, "Humus") or Fx.of(s, c.name).get("ripen")
+	return c.get("ripen") or c.get("rune", "") in ["Humus", "Profundus"] or Fx.of(s, c.name).get("ripen")
 
 
 ## The best card in the deck for a Seek: the dearest you could play with full mana (never the card that is seeking).

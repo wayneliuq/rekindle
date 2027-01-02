@@ -242,9 +242,10 @@ const FOR_TURRETS := ["crown", "stopN", "standS", "jumpS", "volleyS"]
 
 ## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any. What only changes attacks needs a
 ## Trap that Bursts. A Linchpin's equips work on every Trap it copies. A Monument wears none.
-static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
+static func equip_fits(s: Dictionary, name: String, i: float, c := {}) -> bool:
 	if J.at(s.slots, i) != null:
 		return not s.slots[i].equips or not Fx.of(s, s.slots[i].card.name).get("dealHermit")
+	if Runes.has(c, "Telum"): return false
 	var f = J.at(s.back, i)
 	var q := Fx.of(s, name)
 	if f == null or q.get("k") != "equip" or FOR_TURRETS.any(func(k): return q.has(k)) or Fx.is_monument(s, f.card.name):
@@ -258,6 +259,7 @@ static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
 static func attach(s: Dictionary, tw: Dictionary, c: Dictionary, paid: float) -> void:
 	tw.equips.append(c)
 	c.wornAt = s.t
+	Runes.ties(c, tw.lvl)
 	tw.paid += paid
 	var was: float = tw.max
 	rehp(s, tw)
@@ -277,6 +279,7 @@ static func on_worn(s: Dictionary, on: Dictionary, q: Dictionary) -> void:
 static func attach_trap(s: Dictionary, f: Dictionary, c: Dictionary) -> void:
 	J.dflt(f, "gear", []).append(c)
 	c.wornAt = s.t
+	Runes.ties(c, f.lvl)
 	var e: Dictionary = Fx.of(s, c.name)
 	if e.get("heatStart"): f.heat = 1.0
 

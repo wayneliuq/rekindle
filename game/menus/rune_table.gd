@@ -12,6 +12,10 @@ const GOES := {
 	"spells": "spells that deal damage or put statuses on enemies", "guns": "turrets and Burst Traps",
 	"again": "cards that give no mana and no lives", "zero": "cards that cost 1 or more and give no mana and no lives",
 	"aimed": "spells that hit an area", "aim1": "spells that hit an area once", "builds": "turrets, Traps and Monuments",
+	"priced": "buildings, and cards that deal damage, put statuses on enemies or strengthen, but not All-in cards",
+	"scars": "spells and equips that deal damage, put statuses on enemies or strengthen", "blow": "spells that deal damage",
+	"faith": "cards that cost 1 or more and give no mana, no lives and no Affinity", "self": "spells that deal damage or put statuses on enemies",
+	"more": "turrets, Traps and Monuments", "choir": "turrets", "traps": "Burst Traps", "solo": "Monuments with a bonus that can double",
 	"reach": "turrets, and Monuments that help turrets in range", "wears": "equips that deal damage, put statuses on enemies or strengthen",
 }
 

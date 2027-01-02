@@ -6,7 +6,7 @@ class_name Echo
 ## A new one shares nothing with the card: no discount, no growth in the hand.
 static func copy(s: Dictionary, c: Dictionary, paid: float, x := 1.0) -> void:
 	var twin := Piles.clean(c.duplicate(true)).merged({ "uid": J.post(s, "uid", 1.0), "vanish": true, "fade": true }, true)
-	for k in ["rune", "of", "lost"]: twin.erase(k)
+	for k in ["rune", "of", "lost", "scar"]: twin.erase(k)
 	if x != 1.0: twin.fpow = c.get("fpow", 1.0) * x
 	if Fx.costs_x(c.name): twin.counts = c.get("counts", paid - Runes.toll(s, c))
 	Piles.to_hand(s, twin)

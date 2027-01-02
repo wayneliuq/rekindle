@@ -2,7 +2,8 @@ class_name CardPlay
 ## Playing or salvaging a card from the hand.
 
 
-## Plays a card from the hand on a pad (or, for a spell, at `aim`). False when that is not possible: then nothing has changed.
+## Plays a card from the hand on a pad (or, for a spell, at `aim`). False when that is not possible: then nothing has changed. `pick` has
+## what the player chose, and with Praedium the "site" that gets a pad.
 static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick := {}) -> bool:
 	var c = J.at(s.hand, hand_ix)
 	if c == null or s.over:
@@ -10,29 +11,28 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	var fx := Fx.of(s, c.name)
 	if fx.is_empty() or not Piles.can_afford(s, c) or (fx.k == "spell" and not Spells.castable(s, c, fx, pick)):
 		return false
-	var kind := Fx.target_kind(c.name)
-	if (kind == "slot" or kind == "back") and (target < 0.0 or target >= s.slots.size()):
+	var kind := Fx.target_kind(c.name, c)
+	var brings: bool = target < 0.0 and pick.has("site") and Pads.brought(s, c).has(pick.site)
+	if (kind == "slot" or kind == "back") and not brings and (target < 0.0 or target >= s.slots.size()):
 		return false
-	if kind == "turret" and Omens.on(s, "smith"):
+	if fx.k == "equip" and Omens.on(s, "smith"):
 		target = Omens.smith(s, c.name)
 		if target < 0.0: return false
 		s.fx.append({ "e": "smith", "pad": target, "name": c.name })
-	if fx.k == "spell" and not s.begun: return false  # nothing to cast at before the siege is called
-	if kind != "turret" and not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
+	if kind == "none" and not s.begun: return false  # nothing to cast at before the siege is called
+	if not brings and not (Board.equip_fits(s, c.name, target, c) if kind == "turret" else Lane.fits(s, c.name, target)):
 		return false
+	if brings: target = Pads.add(s, pick.site, "plain")
 	if fx.get("fuse") != null: pick = { "fusion": Fusion.settle(s, c, fx, pick) }  # as the hand is now
 	var third := Spells.third(s)
-	var would: float = Piles.cost_without(s, c) if Runes.has(c, "Debitum") else 0.0
+	var would: float = Piles.cost_without(s, c) if c.get("rune", "") in ["Debitum", "Devotus"] else 0.0
+	if Runes.has(c, "Cumulus"): c.over = Runes.spare(s, c)
 	var paid := _pay(s, c, fx)
 	var pow_ := _charge(s, c, paid)
 	_use_up(s, c, fx)
 	if would: RuneActs.owes(s, c, would)
 	Spells.noteplay(s, c, fx.k, paid)
-	if fx.k == "turret" and fx.get("grow"):  # Leviathan Ballista: every play adds a copy that costs 1 more, for this siege only
-		var copy := Fx.inst(s, c.name)
-		copy.pdisc = c.get("pdisc", 0.0) - 1.0
-		copy.grown = true
-		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
+	if fx.k == "turret" and fx.get("grow"): _another(s, c)
 	Thornmarch.scares(s, int(hand_ix))
 	s.hand.remove_at(int(hand_ix))
 	RuneActs.takes(s, c)
@@ -49,7 +49,9 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		RuneActs.walks(s, c, target)
 		var merges := levels_up(s, c.name, target)
 		c = Piles.stand_in(s, c)
+		var more := [c.duplicate(true), c.duplicate(true)] if Runes.has(c, "Triplex") else []
 		build(s, c, fx, target, paid)
+		_trebles(s, more, fx, target)
 		_built(s, fx, target, merges)
 		Bosses.touched(s, target)
 	s.lately.append(s.t)
@@ -58,8 +60,29 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	Mana.affinity_for(s, c)
 	RuneActs.played(s, c, { "third": third, "pick": pick, "paid": paid })
 	if epic and (kind == "turret" or kind != "none" and levels_up(s, c.name, target)): Epic.land(s, c, fx, target)  # it stands there now
+	RuneActs.beats(s)
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
+
+
+## Leviathan Ballista: every play adds a copy that costs 1 more, for this siege only.
+static func _another(s: Dictionary, c: Dictionary) -> void:
+	var copy := Fx.inst(s, c.name)
+	copy.pdisc = c.get("pdisc", 0.0) - 1.0
+	copy.grown = true
+	s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
+
+
+## Triplex: the same building on the closest empty pads that it can stand on.
+static func _trebles(s: Dictionary, more: Array, fx: Dictionary, pad: float) -> void:
+	for c in more:
+		var to := Lane.nearest_pad(s, pad, func(j): return Board.stands(s, j) == null and Lane.fits(s, c.name, j))
+		if to < 0.0: return
+		for k in ["of", "lv0", "grow0", "grows0"]: c.erase(k)
+		c.merge({ "uid": J.post(s, "uid", 1.0), "vanish": true }, true)
+		if fx.k == "turret": _new_turret(s, c, to, 0.0, null)
+		else: _build_fort(s, c, fx, to)
+		s.fx.append({ "e": "twin", "from": int(pad), "pad": int(to) })
 
 
 ## Takes the card's price from the mana, and returns it.
@@ -146,7 +169,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 static func build(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid: float) -> void:
 	match fx.k:
 		"turret": _build_turret(s, c, fx, pad, paid)
-		"equip": _attach(s, c, pad, paid)
+		"equip", "spell": _attach(s, c, pad, paid)
 		"fort": _build_fort(s, c, fx, pad)
 	Epic.gives(s, Evo.base(c.name), fx)
 
@@ -198,6 +221,7 @@ static func _new_turret(s: Dictionary, c: Dictionary, pad: float, paid: float, o
 	s.slots[pad] = t
 	if keep:
 		t.equips.append_array(keep)
+		for q in keep: Runes.ties(q, t.lvl)
 		Board.rehp(s, t)
 		t.hp = t.max
 	Pads.built(s, pad)

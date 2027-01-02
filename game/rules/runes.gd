@@ -8,12 +8,22 @@ const RANK := 3.0  ## what a card needs to carry one
 const BY := "@"
 const TURNS := { "Mare": "Water", "Flamma": "Fire", "Tellus": "Earth" }
 const LESS := ["Terra", "Fulgur", "Radix"]  ## cost 1 less, never below 1
-const TOLL := { "Ignis": 1.0, "Specula": 1.0, "Ardor": 1.0, "Ostium": 1.0, "Reditus": 2.0, "Gemini": 2.0, "Nuntius": 1.0 }
-const ZERO := ["Sanguis", "Debitum"]
+const TOLL := { "Ignis": 1.0, "Specula": 1.0, "Ardor": 1.0, "Ostium": 1.0, "Reditus": 2.0, "Gemini": 2.0, "Nuntius": 1.0, "Praedium": 1.0,
+	"Familia": 2.0, "Profundus": 2.0, "Tremor": 2.0, "Telum": 2.0, "Furor": 2.0 }
+const ZERO := ["Sanguis", "Debitum", "Devotus"]
 const SPENT := ["Terra", "Radix"]
 ## How many times as strong a card always is, and how many times as fast a building attacks.
-const ALWAYS := { "Fulgur": 0.7, "Celer": 0.6, "Nimbus": 0.75, "Fornax": 1.5, "Incus": 4.0, "Diluvium": 0.5, "Sagitta": 4.0, "Oculus": 0.5, "Communis": 0.5 }
-const RATE := { "Celer": 2.0, "Incus": 1.0 / 3.0 }
+const ALWAYS := { "Fulgur": 0.7, "Celer": 0.6, "Nimbus": 0.75, "Fornax": 1.5, "Incus": 4.0, "Diluvium": 0.5, "Sagitta": 4.0, "Oculus": 0.5, "Communis": 0.5,
+	"Cicatrix": 0.5, "Tremor": 0.5, "Triplex": 0.5, "Chorus": 0.5, "Signum": 6.0, "Vinculum": 0.5 }
+const RATE := { "Celer": 2.0, "Incus": 1.0 / 3.0, "Pulsus": 0.5 }
+const SCAR := 0.2  ## Cicatrix: strength for each time it was played
+const CHOIR := 0.4  ## Chorus: for each other turret with it
+const BOND := 0.2  ## Vinculum: for each level
+const HELD := 0.8  ## Cumulus: for every 2 ◆
+const FAITH := 3.0  ## Devotus: Affinity for each ◆
+const HOURS := 40.0  ## Horologium: seconds in the hand
+const GUARD := 20.0  ## Custos: seconds from one time to the next
+const SIGNAL := 16.0  ## Signum: seconds until the Trap is ready again
 const FRESH := 5.0  ## Scintilla: seconds in the hand
 const RIPE := 20.0  ## Rubus
 const NO_AIM := ["Diluvium", "Sagitta"]  ## these find their enemies by themselves
@@ -24,6 +34,8 @@ const DEBT := 6.0  ## Debitum: seconds for each ◆
 const PAYS := ["mana", "onPlayMana", "gauge", "rot", "hazard", "repair", "phoenix", "toll"]
 ## Spells that ask for something else than a place or an enemy.
 const ASKS := ["fuse", "choose", "delve", "seek", "recall", "dig", "tinker", "rot"]
+## What Solus doubles. The other Monuments do something that can't be had twice.
+const DOUBLES := ["banner", "watchFire", "strong", "rich", "allRate", "allDmg", "cistern", "manaWell", "vault", "tithe", "otherAff", "moonEvery"]
 
 static var _of := {}
 static var _fits := {}
@@ -113,12 +125,31 @@ static func _suits(name: String, id: String) -> bool:
 		"two": return price >= 2.0
 		"cheap": return price >= 2.0 and Spoils.gains(s, name)
 		"spare": return price >= 2.0 and not fx.get("spent")
-		"again", "zero": return not _pays(fx) and not fx.get("spent") and (on == "again" or price >= 1.0 and not Epic.comes_back(name))
+		"again": return not _pays(fx) and not fx.get("spent")
+		"zero": return _suits_zero(fx, price, name)
 		"guns": return Spoils.gains(s, name) and (fx.k == "turret" or fx.k == "fort" and Cards.bursts(fx))
 		"builds": return builds and not fx.get("sow")
 		"reach": return fx.k == "turret" and not fx.get("sow") or fx.get("watchFire") or fx.get("mantlet")
 		"aimed", "aim1": return _aimed(fx, on == "aim1")
+		"priced": return price > 0.0 and (builds or Spoils.gains(s, name))
+		"scars": return not builds and Spoils.gains(s, name)
+		"faith": return _suits_zero(fx, price, name) and not fx.get("gainAff")
+		"self": return fx.k == "spell" and price > 0.0 and Spoils.gains(s, name) and _goes_off(fx)
+		"blow": return Cards.deals_damage(fx) and price > 0.0 and _goes_off(fx)
+		"more": return builds and not ["sow", "devour", "delve", "delveAll"].any(func(k): return fx.get(k))
+		"choir": return fx.k == "turret" and Spoils.gains(s, name)
+		"traps": return fx.k == "fort" and Cards.bursts(fx) and Spoils.gains(s, name)
+		"solo": return fx.get("monument", false) and DOUBLES.any(func(k): return fx.get(k))
 	return Cards.element_of(name) != on
+
+
+static func _suits_zero(fx: Dictionary, price: float, name: String) -> bool:
+	return price >= 1.0 and not _pays(fx) and not fx.get("spent") and not Epic.comes_back(name)
+
+
+## A spell that can go off without the player: it asks nothing and gives nothing that pays for cards.
+static func _goes_off(fx: Dictionary) -> bool:
+	return not (ASKS + ["spent", "once", "reflex"]).any(func(k): return fx.get(k)) and not _pays(fx)
 
 
 static func _pays(fx: Dictionary) -> bool:
@@ -173,19 +204,57 @@ static func toll(s: Dictionary, c: Dictionary) -> float:
 
 ## Is this copy playable now, whatever it costs?
 static func playable(s: Dictionary, c: Dictionary) -> bool:
-	return not (has(c, "Sanguis") and s.fort.hp <= 1.0) and not (has(c, "Debitum") and in_debt(s))
+	match c.get("rune", ""):
+		"Sanguis": return s.fort.hp > 1.0
+		"Debitum": return not in_debt(s)
+		"Devotus": return s.aff >= faith(s, c)
+		"Plenus": return s.mana >= s.manaMax
+		"Horologium", "Custos": return false
+	return true
+
+
+## Devotus: the Affinity this card takes instead of ◆.
+static func faith(s: Dictionary, c: Dictionary) -> float:
+	return FAITH * Piles.cost_without(s, c)
 
 
 ## Why a card that could be paid for can't be played: what is the matter, and the reason. Empty when its rune is not in the way.
 static func held_up(s: Dictionary, c: Dictionary) -> Array:
 	if playable(s, c): return []
-	if has(c, "Sanguis"): return ["This card takes a life", "You have only 1 left"]
+	match c.rune:
+		"Sanguis": return ["This card takes a life", "You have only 1 left"]
+		"Devotus": return ["Needs %s Affinity" % J.s(ceilf(faith(s, c))), "You have %s" % J.s(floorf(s.aff))]
+		"Plenus": return ["Needs all your crystals full", "You have %s of %s" % [J.s(floorf(s.mana)), J.s(s.manaMax)]]
+		"Horologium": return ["You can't play this card", "Cast for free every 40 seconds in your hand"]
+		"Custos": return ["You can't play this card", "Cast for free when an enemy is about to get through"]
 	return ["No mana for %ds" % ceili(s.debtTo - s.t), "%s still has to be paid" % s.debtOf]
 
 
 ## How many times as strong a card with this rune always is.
 static func always(c: Dictionary) -> float:
-	return ALWAYS.get(c.get("rune", ""), 1.0)
+	return ALWAYS.get(c.get("rune", ""), 1.0) + SCAR * c.get("scar", 0.0)
+
+
+## The same for a building on the map, where some runes count what stands beside it.
+static func stands(s: Dictionary, c: Dictionary) -> float:
+	match c.get("rune", ""):
+		"Chorus": return always(c) + CHOIR * (s.slots.filter(func(t): return t != null and has(t.card, "Chorus")).size() - 1.0)
+		"Solus": return solo(s, c)
+	return always(c)
+
+
+## Solus: 2 for the only Monument on the map.
+static func solo(s: Dictionary, c: Dictionary) -> float:
+	return 2.0 if has(c, "Solus") and s.back.filter(func(f): return f != null and Fx.is_monument(s, f.card.name)).size() == 1 else 1.0
+
+
+## Vinculum: what the levels that its turret gained do for an equip.
+static func bond(q: Dictionary, lvl: float) -> float:
+	return 1.0 + BOND / ALWAYS.Vinculum * maxf(0.0, lvl - q.get("atLvl", lvl)) if has(q, "Vinculum") else 1.0
+
+
+static func ties(q: Dictionary, lvl: float) -> void:
+	if has(q, "Vinculum"): q.atLvl = lvl
 
 
 static func rate(c: Dictionary) -> float:
@@ -200,7 +269,16 @@ static func raises(s: Dictionary, c: Dictionary) -> Dictionary:
 		"Rubus": if c.has("inAt") and here(s, c) >= RIPE: x = 1.5
 		"Vorax": x = 1.0 + 0.5 * others(s, c)
 		"Finis": x = 3.0 if others(s, c) == 0.0 else 0.5
+		"Plenus": return { "x": 3.0, "more": 2.0 }
+		"Cumulus":
+			var n: float = c.get("over", spare(s, c))
+			return { "x": 1.0 + HELD * n, "more": n }
 	return { "x": x, "more": (x - 1.0) * 2.0 }
+
+
+## Cumulus: how many times 2 ◆ there are beside what the card costs.
+static func spare(s: Dictionary, c: Dictionary) -> float:
+	return maxf(0.0, floorf((s.mana - Piles.cost_of(s, c)) / 2.0))
 
 
 static func others(s: Dictionary, c: Dictionary) -> float:

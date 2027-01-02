@@ -205,6 +205,7 @@ static func gives(s: Dictionary) -> void:
 	for h in s.hand:
 		h.held = h.get("held", 0.0) + 1.0
 		if Piles.ripens(s, h): h.rip = h.get("rip", 0.0) + 1.0
+	for c in s.deck + s.discard: if Runes.has(c, "Profundus"): c.rip = c.get("rip", 0.0) + 1.0
 	Omens.payday(s)
 	if s.eff.drawEvery and fmod(s.sp.calls, s.eff.drawEvery) == 0.0: Piles.draw(s)  # Old Bell Rope (heirloom)
 	Imbue.called(s)
