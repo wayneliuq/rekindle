@@ -114,8 +114,10 @@ static func lane(x: float) -> float:
 
 ## How big an enemy is drawn. A boss stands out over the turrets it walks by.
 const LARGE := 1.25
+const FAR := 1.35  ## the whole map is drawn small, and ordinary enemies on it so much larger, so that their kinds can still be told apart
+static var more := 1.0  ## this, as far away as the map is now (Field.place)
 static func scale_of(e: Dictionary) -> float:
-	return LARGE * (1.0 - e.get("small", 0.0)) if Lane.big(e) else SMALL * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
+	return LARGE * (1.0 - e.get("small", 0.0)) if Lane.big(e) else SMALL * more * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
 
 
 ## Where something happened: at the enemy it is about, else at its place in the rules (where two roads meet, that place alone
@@ -128,6 +130,11 @@ func spot_of(p: Dictionary) -> Vector2:
 ## Someone the rules have counted dead still stands on the map, because the shot isn't there yet.
 func dying() -> bool:
 	return seen.values().any(func(m): return m.has("kill"))
+
+
+## Whether an enemy is still in the wilds, above the turrets' part.
+func wild(e: Dictionary) -> bool:
+	return e.y > 100.0
 
 
 ## An enemy's health as the map shows it: without the blows that are still on their way.
@@ -272,7 +279,7 @@ func _draw(e: Dictionary, m: Dictionary) -> void:
 	if ice: tint = Color(0.62, 0.86, 1.25)
 	var plain := tint
 	tint = tint * (1.0 + m.flash * FieldEffects.bright(1.0 if Lane.big(e) else 2.4))
-	tint.a = clampf((100.0 - e.y) / 4.0, 0.0, 1.0)
+	tint.a = clampf((Lane.top(s, e) - e.y) / 4.0, 0.0, 1.0)
 	m.look = { "piece": piece, "frame": frame, "k": big, "tint": Color(plain, tint.a) }
 	if e.get("elite"): f.oval(f.units, m.at, Vector2(13, 8), Color(Look.GOLD, 0.22))
 	if m.on.drag: f.oval(f.units, m.at, Vector2(9, 5.4) * big, Color(0.5, 0.95, 0.92, 0.55), 0.9)
@@ -364,10 +371,11 @@ func draw_risen(r: Dictionary) -> void:
 	f.stand(f.units, piece, frame, grave(r), scale_of(r.like), Color(0.65, 1.5, 1.6, 0.8 * clampf(r.until - s.t, 0.0, 1.0)))
 
 
-## Health bars and the signs of what is on them, in screen pixels.
+## Health bars and the signs of what is on them, in screen pixels. A boss has its bar at its feet as long as it is in the wilds.
 func draw_over() -> void:
 	for e in standing():
 		var m = seen.get(e.id)
+		if m and Lane.big(e) and wild(e) and not hidden(m): f.bar(f.px(m.at + Vector2(0, 7)), 190.0, 13.0, health(e), Look.CORAL)
 		if m == null or hidden(m) or Lane.big(e) or Lane.under(s, e) and (m.on.lies or not Omens.down(s, e)): continue
 		f.drift = m.way
 		var tall: float = Art.foe(e, s.realm).tall * scale_of(e)

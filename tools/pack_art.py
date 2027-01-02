@@ -122,6 +122,8 @@ class Realm:
         return {"file": to, "cols": 8, "rows": 3, "ax": round(m["ax"] * size, 2), "ay": round(m["ay"] * size, 2), "unit": round(UNIT * size, 4)}
 
     def map(self, src: str):
+        """The old short map, without the road in front of the turrets. The maps in the game are longer and were put there by hand: this only fills a gap."""
+        if (self.out / "map.webp").exists(): return
         Image.open(PREMIUM / src).convert("RGB").crop((0, 0, 1560, 2118)).save(self.out / "map.webp", quality=92, method=6)
         self.basis("map.webp")
 
@@ -231,6 +233,7 @@ def relics():
 def height():
     """How high each map is at each point, so the game can hide what stands behind a bank, a rock or a wall. The heights of black and white are in Road.HEIGHT."""
     for n in (1, 2, 3, 4):
+        if (ROOT / f"game/art/realm{n}/height.png").exists(): continue  # the longer maps have their own, see Realm.map
         Image.open(PREMIUM.parents[1] / f"mobile-game/depth/realm{n}.png").resize((780, 1059), Image.BOX).save(ROOT / f"game/art/realm{n}/height.png")
         (ROOT / f"game/art/realm{n}/height.png.import").write_text(BASIS.split("compress/mode")[0] % f"realm{n}/height.png" + "compress/mode=0\nmipmaps/generate=false\ndetect_3d/compress_to=0\n")  # exact, because the game reads it too
 
@@ -365,9 +368,10 @@ def realm1():
     r = Realm(1).begin()
     for d in ("icons", "ui"): (r.out / d).mkdir(exist_ok=True)
     page, tur = PREMIUM / "page/img", PREMIUM / "turrets/page"
-    shutil.copy(page / "B_map.webp", r.out / "map.webp")
-    r.basis("map.webp")
-    shutil.copy(page / "B_mask.webp", r.out / "mask.webp")
+    if not (r.out / "map.webp").exists():  # the same as in Realm.map
+        shutil.copy(page / "B_map.webp", r.out / "map.webp")
+        r.basis("map.webp")
+        shutil.copy(page / "B_mask.webp", r.out / "mask.webp")
     shutil.copy(page / "B_front_c.webp", r.out / "ui/card-front.webp")
     shutil.copy(PREMIUM / "cards/page/img/front_neutral_c.webp", r.out / "ui/card-front-neutral.webp")
     shutil.copy(PREMIUM / "vulkrave/cards/img/front_fire_c.webp", r.out / "ui/card-front-fire.webp")

@@ -89,7 +89,7 @@ func _glides(dt: float) -> void:
 	_stay = _stay - dt if _pale > part else 0.35  # the health lost stays for a moment, then drains
 	if _pale <= part: _pale = part
 	elif _stay <= 0.0: _pale = move_toward(_pale, part, dt * maxf(0.25, (_pale - part) * 5.0))
-	_boss = minf(1.0, _boss + dt * 1.6) if field.foes.standing().any(func(e): return Lane.big(e)) else 0.0
+	_boss = minf(1.0, _boss + dt * 1.6) if field.foes.standing().any(func(e): return Lane.big(e) and not field.foes.wild(e)) else 0.0
 	var next := 0.0
 	for i in 10:
 		var want := 1.0 if i < floorf(s.mana) else 0.0
@@ -194,8 +194,8 @@ func _draw() -> void:
 
 # ---------------- the top: read only ----------------
 func _top() -> void:
-	_fade(Rect2(0, 0, size.x, 176), Look.INK, Look.INK)
-	_fade(Rect2(0, 176, size.x, 230), Look.INK, Color(Look.INK, 0.0))
+	_fade(Rect2(0, 0, size.x, 150), Color(Look.INK, 0.85), Color(Look.INK, 0.7))  # the wilds can be seen behind the signs
+	_fade(Rect2(0, 150, size.x, 170), Color(Look.INK, 0.7), Color(Look.INK, 0.0))
 	var y := 200.0
 	var x := size.x - 130.0
 	for i in 3: draw_line(Vector2(x + 24, y - 34 + i * 22), Vector2(x + 66, y - 34 + i * 22), Look.PAPER, 5)
@@ -219,9 +219,9 @@ func _top() -> void:
 	var fs := 58
 	while Look.title.get_string_size(view.place[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > x - Look.EDGE: fs -= 2
 	_t(Vector2(Look.EDGE, y + 6), view.place[0], fs, Look.PAPER, Look.title)
-	# a living boss has its health across the top
+	# a living boss has its health across the top, once it is past the wilds: up there this would hide it
 	for e in field.foes.standing():
-		if Lane.big(e):
+		if Lane.big(e) and not field.foes.wild(e):
 			_foe_bar(e)
 			break
 

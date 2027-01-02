@@ -6,7 +6,8 @@ shader_type canvas_item;
 uniform sampler2D mask : filter_linear;  // red: distance from the shore, green: ponds
 uniform sampler2D noise : filter_linear, repeat_enable;  // red: random numbers, green: soft noise in four sizes
 uniform float t = 0.0;  // seconds; stands still while nobody looks (Field.tick)
-const vec2 MAP = vec2(260.0, 353.0);
+uniform vec2 from = vec2(0.0);  // the corner of the map, in art units
+uniform vec2 land = vec2(260.0, 353.0);  // its size
 
 float n2(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -18,7 +19,7 @@ float fbm(vec2 p) {
 }
 
 void fragment() {
-	vec2 q = UV * MAP;
+	vec2 q = UV * land + from;
 	vec4 w = texture(mask, UV);
 	float sea = smoothstep(0.004, 0.03, w.r), pond = smoothstep(0.4, 0.9, w.g);
 	float water = sea + pond;
@@ -56,7 +57,7 @@ void fragment() {
 	}
 
 	// mist, heavy where the Drowned come from
-	float top = 1.0 - smoothstep(-6.0, 95.0, q.y), mi = fbm(q * vec2(0.018, 0.034) + vec2(t * 0.035, t * 0.01));
+	float top = 1.0 - smoothstep(-6.0, 95.0, q.y - from.y), mi = fbm(q * vec2(0.018, 0.034) + vec2(t * 0.035, t * 0.01));
 	float fog = clamp(top * 1.15 * smoothstep(0.12, 0.7, mi + top * 0.35) + smoothstep(0.52, 0.85, mi) * 0.20, 0.0, 0.94);
 	c = mix(c, vec3(0.40, 0.55, 0.66), fog);
 	vec2 z = UV - 0.5;

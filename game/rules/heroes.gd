@@ -2,7 +2,7 @@ class_name Heroes
 ## What all heroes share: how they walk, rest, hit, rise in rank and use their cards. How each one fights is in hero_fights.gd (the first
 ## six), landless.gd and coldharrow.gd (Halla).
 
-const LIMIT := 60.0  ## how far up the road a hero goes: the middle of the map, where the first turrets on the road stand
+const LIMIT := 60.0  ## how far up the road a hero goes without being sent: the middle of the map, where the first turrets on the road stand
 
 const POST := { "tallow": 10.0, "brask": 6.0, "garrow": 8.0, "vesper": 7.0, "pell": 11.0, "nye": 9.0, "odile": 7.0, "marl": 8.0, "dace": 6.0,
 	"linnet": 7.0, "wren": 4.0, "edda": 7.0, "halla": 7.0 }  ## where a hero waits, before the gate
@@ -53,7 +53,7 @@ const RANKS := { "tallow": [0.0, 500.0, 3000.0, 15000.0, 60000.0], "brask": [0.0
 	"linnet": [0.0, 600.0, 3000.0, 12000.0, 38000.0], "wren": [0.0, 1400.0, 6000.0, 26000.0, 80000.0], "edda": [0.0, 80.0, 350.0, 1500.0, 5000.0],
 	"halla": [0.0, 40.0, 200.0, 800.0, 2400.0] }
 
-static var _forks := {}
+static var _shared := {}
 
 
 ## Pierce, for a hero who hits one enemy: the ones beside it.
@@ -271,9 +271,15 @@ static func point(s: Dictionary, path: float, left: float) -> Dictionary:
 	return RealmMap.point_at(RealmMap.map_of(s.realm).paths[path], left, 0.0, Num.N.laneWidth)
 
 
+## How far up the road a hero can be sent: into the wilds, where there are some.
+static func limit(s: Dictionary, path: float) -> float:
+	var m := RealmMap.map_of(s.realm)
+	return RealmMap.top(m, path) - 12.0
+
+
 ## Sends the hero to a place on the road, to stay there.
 static func send(s: Dictionary, path: float, left: float) -> void:
-	s.hero.order = { "path": path, "at": beside(s, path, clampf(left, 3.0, LIMIT)) }
+	s.hero.order = { "path": path, "at": beside(s, path, clampf(left, 3.0, limit(s, path))) }
 	if s.heroId != "nye" or not s.hero.get("hedge"): return
 	if has(s, "nye", 4): s.hero.cuttings = s.hero.get("cuttings", []) + [J.mix([s.hero.hedge, { "left": 3.0 }])]
 	s.hero.hedge = null
@@ -284,18 +290,27 @@ static func roam(s: Dictionary) -> void:
 	s.hero.erase("order")
 
 
-## How much of the road all paths still share before the walls: where a hero can change from one to another.
-static func fork(realm: float) -> float:
-	if _forks.has(realm): return _forks[realm]
-	var paths: Array = RealmMap.map_of(realm).paths
-	var out := 100.0
-	for p in paths.slice(1):
-		var l := 0.0
-		var wide: float = Num.N.laneWidth
-		while l < out and RealmMap.gap(RealmMap.point_at(paths[0], l + 1.0, 0.0, wide), RealmMap.point_at(p, l + 1.0, 0.0, wide), wide) < 0.5: l += 1.0
-		out = l
-	_forks[realm] = out
+## The stretches that both roads of a map share, as [how much is left where it ends, where it begins]: there a hero can change from one to
+## the other. Each map has one before the walls; with wilds there may be one further up too.
+static func shared(realm: float) -> Array:
+	var m := RealmMap.map_of(realm)
+	if _shared.has(m.name): return _shared[m.name]
+	var out := []
+	var wide: float = Num.N.laneWidth
+	var low := INF
+	var end := minf(RealmMap.top(m, 0.0), RealmMap.top(m, m.paths.size() - 1.0))
+	for l in int(end) + 1:
+		if RealmMap.gap(RealmMap.point_at(m.paths[0], l, 0.0, wide), RealmMap.point_at(m.paths[-1], l, 0.0, wide), wide) >= 0.5: continue
+		if low != l - 1.0: out.append([float(l), float(l)])
+		low = l
+		out[-1][1] = low
+	_shared[m.name] = out
 	return out
+
+
+## Do both roads run as one from one of these places to the other?
+static func one_road(realm: float, a: float, b: float) -> bool:
+	return shared(realm).any(func(x): return minf(a, b) >= x[0] and maxf(a, b) <= x[1])
 
 
 ## Enemies come without a pause, so a hero who stood still for every hit would hardly get to where they are sent.
@@ -306,10 +321,19 @@ static func _on_the_way(s: Dictionary) -> bool:
 
 static func _walk(s: Dictionary, to: Dictionary, far: float) -> void:
 	var h: Dictionary = s.hero
-	var shared := fork(s.realm)
 	var now := at(s)
-	if way(s) != to.path and now <= shared: h.path = to.path
-	var there: float = to.at if way(s) == to.path else shared
+	var there: float = to.at
+	if way(s) != to.path:
+		var least := INF
+		for x in shared(s.realm):  # the shortest way round
+			var cross := clampf(now, x[0], x[1])
+			var long: float = absf(now - cross) + absf(to.at - cross)
+			if long < least:
+				least = long
+				there = cross
+		if is_equal_approx(there, now):
+			h.path = to.path
+			there = to.at
 	h.at = move_toward(now, there, far)
 	h.path = way(s)
 	h.merge(point(s, h.path, h.at), true)

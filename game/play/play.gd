@@ -123,7 +123,7 @@ func _load() -> void:
 
 
 func _fit() -> void:
-	field.place(112.0, hud.dock_y(), 168.0)
+	field.place(112.0, hud.dock_y())
 	var y := hud.dock_y() + Hud.HAND
 	dusk.size = Vector2(size.x, hud.dock_y())
 	close.size = Vector2(size.x, 420.0)
@@ -134,7 +134,7 @@ func _fit() -> void:
 	hand.size = Vector2(size.x - 300.0, 390)
 	hero.position = Vector2(24, y - 14.0)
 	hero.size = Vector2(size.x - 48, 390)
-	crier.banner.position = Vector2(130, field.top + 560.0)
+	crier.banner.position = Vector2(130, 720.0)
 	crier.banner.size = Vector2(size.x - 260.0, 260)
 	crier.pause.position = Vector2(0, 370.0)  # below the health of a boss
 	crier.pause.size.x = size.x
@@ -555,7 +555,7 @@ func _welcome() -> void:
 	Dynasty.collect_away(d)
 	write()
 	flash("Welcome back", "+%s Sparks, +%s XP" % [Look.short(got.embers), Look.short(got.xp)], Look.GOLD, 3.0)
-	var from := Vector2(size.x * 0.5, field.top + 700.0)
+	var from := Vector2(size.x * 0.5, 860.0)
 	if got.embers >= 1.0: hud.sparks(from, 8)
 	if got.xp >= 1.0: hud.sparks(from, 8, "level")
 	Sound.play("claim")
