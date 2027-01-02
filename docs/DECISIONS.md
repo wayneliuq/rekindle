@@ -109,6 +109,7 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Relics come as often as they do** (2026-12-27; relic rate, drop): Offering more was turned down. Don't propose it again.
 - **10 packs for a realm boss** (2026-12-25; pack, first win).
 - **One-time cards in place of flasks** (2027-01-01; flask, potion, spoil, invincible, consumable): Flasks were a second kind of thing to carry, with slots, pictures, a tap and a relic of their own, and they only came from the Dare. A card in the hand does the same with what is there already. The eight flasks and the relic Wellspring Cup went out. No Omen was about flasks. Flasks in a saved siege become the one-time card that is most like them. Reversible: the eight effects, their numbers, cost 0, and that they take the place of the second card in a boss's spoil.
+- **One-time cards look like flasks** (2027-01-01; flask, bottle, picture, art, spoil): They first had the pictures of eight retired cards, a wall or a clock, which said nothing about being used up. A bottle does. Color, shape and bubbles tell the eight apart, and no scene is needed for each.
 - **Fusing pays deeds** (2026-12-28; fusion, deed): By how rarely a hand reaches the total.
 
 ## Screens
