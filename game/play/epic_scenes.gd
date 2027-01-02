@@ -320,10 +320,13 @@ func _march(p: float) -> void:
 		_ghost(names[i], at, 21.0, minf(1.0, left / 8.0) * minf(1.0, (100.0 - left) / 12.0))
 
 
-## A shield closes over the castle.
+## A Shield closes over every turret.
 func _dome(x: Dictionary, p: float) -> void:
-	var r := Vector2(135, 74) * (0.6 + 0.4 * sqrt(minf(1.0, p * 2.0)))
-	var at := FieldEpics.GATE + Vector2(0, 12)
+	for at in _turrets(x): _shell(x, at + Vector2(0, 8), p)
+
+
+func _shell(x: Dictionary, at: Vector2, p: float) -> void:
+	var r := Vector2(30, 36) * (0.6 + 0.4 * sqrt(minf(1.0, p * 2.0)))
 	var seen := smoothstep(0.0, 0.2, p) * (1.0 - smoothstep(0.6, 1.0, p))
 	for i in 24:
 		var a := PI + PI * i / 24.0

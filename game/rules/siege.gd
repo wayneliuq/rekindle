@@ -63,7 +63,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"sp": Spoils.new_sp(o.get("spoils")),
 		"wild": null,  ## Wild Spark's two cards: "up" and "down"
 		# the fortress and the hero
-		"fort": { "hp": 0.0, "max": 0.0, "shield": 0.0, "wear": 0.0, "mend": 0.0, "blast": 0.0 },  ## lives; the parts of one lost and won so far; what the Shield deals as it breaks
+		"fort": { "hp": 0.0, "max": 0.0, "wear": 0.0, "mend": 0.0 },  ## lives; the parts of one lost and won so far
 		"risen": false,  ## Phoenix Rite has saved it
 		# the bargains of level 15 (Deals, DealActs)
 		"deals": 0.0,  ## how many stand

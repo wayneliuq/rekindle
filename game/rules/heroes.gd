@@ -473,7 +473,8 @@ static func _worthwhile(s: Dictionary, name: String) -> bool:
 	if fx.get("horn"): return s.hornUntil <= s.t
 	if fx.get("line"): return s.fires.is_empty()
 	if fx.get("dmg") or fx.get("on") or fx.get("rain") or fx.get("match"): return true
-	if fx.get("repair") or fx.get("shield"):
+	if fx.get("shield") and not fx.get("dmg"): return s.slots.any(func(t): return t != null and t.hp < t.max)
+	if fx.get("repair"):
 		return s.fort.hp < s.fort.max * 0.95 or s.slots.any(func(t): return t != null and t.hp < t.max * 0.8)
 	return true
 

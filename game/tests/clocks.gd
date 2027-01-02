@@ -135,7 +135,6 @@ func big_ones() -> void:
 	var b: Variant = Waves.big_one(s)
 	ok("it was announced 30 s ahead, once", s.fx.filter(func(x): return x.e == "boss_soon").map(func(x): return [x.name, x.left]) == [[b.boss, 30.0]])
 	ok("then a boss", b != null and b.boss == Lane.boss_at(s.realm, 10.0).name)
-	s.fort.shield = 0.0
 	var lives: float = s.fort.hp
 	Enemies._through(s, b)
 	ok("through the gate it takes %s lives" % Num.N.leakBoss, s.fort.hp == lives - Num.N.leakBoss and s.sp.won.is_empty())
@@ -170,9 +169,6 @@ func whole_lives() -> void:
 	Hurt.gain_lives(s, 0.5)
 	Hurt.gain_lives(s, 0.5)
 	ok("two halves give 1 back", s.fort.hp == 17.0)
-	s.fort.shield = 1.0
-	Enemies._through(s, foes(s, [{ "elite": true }])[0])
-	ok("a Shield goes first", s.fort.hp == 16.0 and s.fort.shield == 0.0)
 
 
 ## Nobody is held on the road for ever: each stun, freeze or pull is followed by a longer rest.

@@ -103,4 +103,5 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **Free copies of epic spells** (not judged; Fade, echo): Whether twice is enough to make a spell deck feel as strong as turrets. A spell that gets stronger with every cast in a siege is the next step if not.
 - **Epic equips without end** (not judged; Abyssal Harpoon, Crown Gear, epic equip): Each copy on a turret counts on its own, so how strong three or more of them feel.
 - **One-time cards** (not judged; spoil, one use): How strong each of the eight feels, and whether one in every spoil is too many.
+- **Shields on turrets** (not judged; Drowned Bastion, Stone Wall, Keystone, Breakwater, Last Supper): Whether they are worth a card now that the castle has none.
 - **Coldharrow's boss** (not judged; realm boss, too hard).

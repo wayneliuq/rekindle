@@ -327,10 +327,7 @@ func _dock() -> void:
 		Rect2(r.position, Vector2(maxf(24.0, r.size.x * _pale), r.size.y)))
 	if part > 0.0: draw_style_box(Look.flat(Color("4fae78") if part > 0.35 else Look.CORAL, Color.TRANSPARENT, 0, 11),
 		Rect2(r.position, Vector2(maxf(24.0, r.size.x * part), r.size.y)))
-	if s.fort.shield > 0.0: draw_style_box(Look.flat(Color(0.56, 0.72, 1.0, 0.65), Color.TRANSPARENT, 0, 11),
-		Rect2(r.position, Vector2(maxf(24.0, r.size.x * minf(1.0, s.fort.shield / s.fort.max)), 14)))
-	var more: String = " +%s" % J.s(s.fort.shield) if s.fort.shield > 0.0 else ""
-	_t(r.get_center() + Vector2(0, 13), "%s / %s lives%s" % [J.s(s.fort.hp), J.s(s.fort.max), more], 36, Color.WHITE, null, 1)
+	_t(r.get_center() + Vector2(0, 13), "%s / %s lives" % [J.s(s.fort.hp), J.s(s.fort.max)], 36, Color.WHITE, null, 1)
 	_put(Rect2(0, y + 10, size.x, 76), "health")
 	var right := deck_at().position.x - 36.0
 	_next_big(y + 86, right)

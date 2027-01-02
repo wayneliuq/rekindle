@@ -116,7 +116,7 @@ static func _spell_waits(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 	if fx.get("perRip") and not boss and J.reduce(s.hand, 0.0, func(a: float, h): return a + h.get("rip", 0.0)) < 6.0: return true
 	if fx.get("shift") and s.hand.size() > 4: return true
 	if fx.get("reburst") and not (foes.size() >= 4 and s.back.any(func(f): return f != null and Cards.bursts(Fx.of(s, f.card.name)))): return true
-	if fx.get("shieldBlast") != null and s.fort.shield > 0.0: return true
+	if fx.get("shieldBlast") != null and (up.is_empty() or up.any(func(t): return t.get("blast"))): return true
 	if fx.get("ripenHand") and s.hand.size() < 4: return true
 	# damage waits for a crowd or a boss
 	if foes.size() < 5 and not boss:
@@ -208,7 +208,7 @@ static func pad_cover(s: Dictionary, i: float, r: float) -> Dictionary:
 
 
 ## Where autoplay builds: towers where most path is in range; walls, zones and traps where your towers shoot and most path passes
-## close; forts that only give mana, cards or shields at the back, out of harm's way.
+## close; forts that only give mana, cards or Shields at the back, out of harm's way.
 static func pad_score(s: Dictionary, i: float, name: String) -> float:
 	var sow = Fx.of(s, name).get("sow")
 	if sow != null:

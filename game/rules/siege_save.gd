@@ -80,6 +80,7 @@ static func read(json: String):
 	s.sp = J.mix([Spoils.new_sp(), s.sp])
 	if not s.fort.has("wear"): _to_lives(s)
 	s.fort = J.mix([fresh.fort, s.fort])
+	for k in ["shield", "blast"]: s.fort.erase(k)  # the castle had a Shield once
 	_unfuse(s)
 	Moved.settle(s)
 	Deals.settle(s)
@@ -92,7 +93,7 @@ static func _to_lives(s: Dictionary) -> void:
 	var part: float = clampf(s.fort.hp / maxf(1.0, s.fort.max), 0.0, 1.0)
 	for f in s.back: if f != null: f.erase("wall")
 	var most: float = Num.N.lives + s.eff.lives + Board.walls(s)
-	s.fort = { "hp": maxf(1.0, ceilf(part * most)), "max": most, "shield": 0.0, "wear": 0.0, "mend": 0.0, "blast": 0.0 }
+	s.fort = { "hp": maxf(1.0, ceilf(part * most)), "max": most, "wear": 0.0, "mend": 0.0 }
 
 
 ## A siege from when enemies came in waves that the player called: the waves are its Danger and its rounds, all that lasted waves lasts

@@ -57,8 +57,8 @@
  {
   "word": "Shield",
   "collection": "vaelbrine",
-  "meaning": "Extra lives that are lost before your own, 10 at most.",
-  "about": "your castle"
+  "meaning": "Health a turret loses before its own. New Shield adds to what is left of the old, up to 3× the turret's health.",
+  "about": "a turret's health"
  },
  {
   "word": "Affinity",

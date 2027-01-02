@@ -80,6 +80,7 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `walkers.gd` | Bargains that leave their pad and walk |
 | `fire.gd` | Burn that grows and catches |
 | `frost.gd` | Chill, ice, and Affinity that is spent or kept |
+| `shields.gd` | The Shield of a turret: what gives it, what it takes, and what breaks with it |
 | `bosses.gd` | What the powers of all bosses have in common: turns, wind-ups, whom they may take |
 | `vaelbrine.gd` | The five bosses of Vaelbrine |
 | `vulkrave.gd` | The five bosses of Vulkrave |

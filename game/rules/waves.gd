@@ -257,15 +257,11 @@ static func on_each_wave(s: Dictionary) -> void:
 		if not Fx.trap_on(f): continue
 		var fx := Fx.of(s, f.card.name)
 		if fx.get("bastion") and fmod(s.wave, fx.get("dealSlowShield", 1.0)) == 0.0:
-			Epic.shield(s, f, fx, aff)
+			Shields.bastion(s, f, fx, aff)
 		if fx.get("sunAltar") and not fx.get("dealNoon"): Epic.dawn(s, fx)
 		if fx.get("moatUndertow"):
 			f.t = 0.0  # arms the moat's Undertow for this round
-		if fx.get("quarry"):
-			# a Stone Wall's Shields add up, others bring the Shield back to what they give
-			var more: float = Hurt.lives(fx.quarry * Fx.f_pow(s, f))
-			var room: float = Num.N.lives * Num.N.shieldMost + fx.get("dealRoom", 0.0) * f.get("ate", 0.0)
-			s.fort.shield = maxf(s.fort.shield, minf(room, s.fort.shield + more) if fx.get("quarryAdds") else more)
+		if fx.get("quarry"): Shields.give_closest(s, pair[1], int(fx.quarryN), fx.quarry * Fx.f_mult(s, f))
 		evo_wave(s, f)
 	s.trapsArmed = true
 	for pair in Lane.forts(s): pair[0].armed = true

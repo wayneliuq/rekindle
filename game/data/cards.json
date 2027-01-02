@@ -293,10 +293,10 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "When played and every 20s: a Shield of 1 life for each Affinity, at least 4 lives.\nEnemies: Drag 3, {125} damage/second while they climb.",
+  "text": "When played and every 20s, all your turrets: a Shield of 20% of their health for each Affinity, at least 100%. Turrets with a Shield: +30% damage.\nEnemies: Drag 3, {125} damage/second while they climb.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
-   "The Shield is at least 6 lives instead of 4.",
+   "The Shield is at least 200% of a turret's health instead of 100%.",
    "Costs 4 instead of 5."
   ]
  },
@@ -348,27 +348,13 @@
   ]
  },
  {
-  "name": "Mason's Repair",
-  "collection": "vaelbrine",
-  "element": "Neutral",
-  "type": "Spell",
-  "cost": 1,
-  "rarity": "Common",
-  "starter": true,
-  "text": "+3 lives. Lives above your maximum become Shield. All your turrets: heal 15% of their health.",
-  "lore": "Mortar, stone and a lot of shouting. The shouting is the only part not rationed.",
-  "ranks": [
-   "+5 lives instead of +3. Your turrets heal 25% of their health instead of 15%.",
-   "Your hero also comes back at full health."
-  ]
- },
- {
   "name": "Scout's Report",
   "collection": "vaelbrine",
   "element": "Neutral",
   "type": "Spell",
   "cost": 1,
   "rarity": "Common",
+  "starter": true,
   "text": "Draw 2.",
   "lore": "Most of it is useful. The rest is about gulls, and lately the gulls are worth hearing about.",
   "ranks": [
@@ -427,11 +413,11 @@
   "cost": 2,
   "rarity": "Common",
   "starter": true,
-  "text": "Every 20s: a Shield of 1 life, added to the Shield you still have, up to 10.\nEnemies: Drag 3, {125} damage/second while they climb.",
+  "text": "Every 20s, the 2 closest turrets: a Shield of 50% of their health.\nEnemies: Drag 3, {125} damage/second while they climb.",
   "lore": "Built from the houses outside the walls. The families who lived there carried the first stones themselves.",
   "ranks": [
-   "Every 20s you get a Shield of 2 lives instead of 1.",
-   "Every 20s you also get +1 life. Your turrets heal 1% of their health/second."
+   "The Shield is 100% of their health instead of 50%.",
+   "All your turrets: heal 1% of their health/second."
   ]
  },
  {
@@ -1281,10 +1267,10 @@
   "type": "Spell",
   "cost": 2,
   "rarity": "Uncommon",
-  "text": "A Shield of 3 lives. Once every 20s, when an enemy is about to get through: cast for free from your hand.\nEnemies: on the last quarter of the path: Drag 3, pulled back 15% of the path.",
+  "text": "All your turrets: a Shield of 50% of their health. Once every 20s, when an enemy is about to get through: cast for free from your hand.\nEnemies: on the last quarter of the path: Drag 3, pulled back 15% of the path.",
   "lore": "Built from the harbour the town no longer needed.",
   "ranks": [
-   "A Shield of 5 lives instead of 3.",
+   "A Shield of 100% of their health instead of 50%.",
    "Enemies on the last quarter of the path also get Soak 2."
   ]
  },
@@ -2257,7 +2243,7 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "A Shield of 2 lives.\nEnemies: on the last quarter of the path: {280} damage, Drag 2.",
+  "text": "All your turrets: a Shield of 100% of their health.\nEnemies: on the last quarter of the path: {280} damage, Drag 2.",
   "lore": "Thirteen places laid. Pell stood.",
   "ranks": [
    "+45% damage.",
@@ -2362,11 +2348,11 @@
   "type": "Spell",
   "cost": 3,
   "rarity": "Rare",
-  "text": "A Shield of 5 lives.\nEnemies: When your Shield breaks: {300} damage to all.",
+  "text": "All your turrets: a Shield of 150% of their health.\nEnemies: When one of these Shields breaks: {500} damage to all in range of that turret.",
   "lore": "Every arch has one stone that does the arguing.",
   "ranks": [
-   "A Shield of 7 lives instead of 5.",
-   "Double damage when your Shield breaks."
+   "A Shield of 200% of their health instead of 150%.",
+   "Double damage when a Shield breaks."
   ]
  },
  {

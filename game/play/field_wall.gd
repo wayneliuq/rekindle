@@ -7,20 +7,20 @@ const OFTEN := 0.3  ## seconds between two jolts at the least
 const FOOT := 309.0  ## how far down the map stones break off
 const FALL := 1.1  ## seconds in which the castle falls, before its page opens
 
-var _had := 0.0  ## health and shield at the last look
+var _had := 0.0  ## lives at the last look
 var _calm := 0.0  ## seconds until the wall may jolt again
 var _fell := -1.0  ## seconds since the castle fell; before that -1
 
 
 func start() -> void:
-	_had = s.fort.hp + s.fort.shield
+	_had = s.fort.hp
 	_fell = FALL if s.over else -1.0
 
 
 ## Runs on the clock on the wall.
 func tick(real: float) -> void:
 	_calm -= real
-	var has: float = s.fort.hp + s.fort.shield
+	var has: float = s.fort.hp
 	if has < _had - 0.01 and _calm <= 0.0 and f.running: _hit((_had - has) / s.fort.max)
 	_had = has
 	if s.over and _fell < 0.0: _breaks()

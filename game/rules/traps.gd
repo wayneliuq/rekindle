@@ -1,7 +1,6 @@
 class_name Traps
 ## Traps and Monuments at work.
 
-const REGEN_LIVES := 5.0  ## a Trap that heals 1% a second gives a life every 20 seconds
 
 
 ## A hit's bonus against the statuses on an enemy.
@@ -137,8 +136,7 @@ static func _monument(s: Dictionary, f: Dictionary, fx: Dictionary, dt: float) -
 		if f.t >= every:
 			f.t -= every
 			s.well = maxf(s.well, minf(f.lvl, s.well + 1.0))
-	if fx.get("regen"):
-		Hurt.repair(s, fx.regen * dt, fx.regen * REGEN_LIVES * dt)
+	if fx.get("regen"): Hurt.repair(s, fx.regen * dt, 0.0)
 	if fx.get("tithe"):  # Tithe Barn: Affinity for every building of yours that Grows
 		f.t += dt
 		if f.t < fx.titheS: return

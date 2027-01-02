@@ -84,6 +84,7 @@ static func on_turret(s: Dictionary, i: float, k: Dictionary, c: Dictionary) -> 
 	var fx: Dictionary = k.fx
 	var tu: Dictionary = k.tu
 	var x: float = c.dealt * (c.king[1] if c.king[0] == int(i) else 1.0)
+	if not Shields.of(tu): x *= c.bare
 	if c.law: x *= c.law.x if Fx.grows_t(s, tu) else c.law.else
 	k.rate *= c.breath.get(int(i), 1.0)
 	if Evo.is_deal(tu.card.name):
@@ -203,13 +204,14 @@ static func aff(s: Dictionary, fx: Dictionary) -> float:
 	return fx.get("dealBledAff", 0.0) * bled(s)
 
 
-## What all turrets share: { dealt: times their damage, king: [pad, times], jealous: { pad: times }, quiet: who doesn't shoot, taken: their damage }.
+## What all turrets share: { dealt: times their damage, bare: without a Shield, king: [pad, times], jealous: { pad: times },
+## quiet: who doesn't shoot, taken: their damage }.
 static func shared(s: Dictionary, c: Dictionary) -> void:
-	c.merge({ "dealt": 1.0, "king": [-1, 1.0], "quiet": {}, "taken": {}, "breath": {}, "law": null, "frozen": 0.0 })
+	c.merge({ "dealt": 1.0, "bare": 1.0, "king": [-1, 1.0], "quiet": {}, "taken": {}, "breath": {}, "law": null, "frozen": 0.0 })
 	if not any(s): return
 	for d in made(s):
 		var fx: Dictionary = d[2]
-		if fx.has("dealShielded"): c.dealt *= fx.dealShielded.x if s.fort.shield > 0.0 else fx.dealShielded.bare
+		if fx.has("dealShielded"): c.bare *= fx.dealShielded
 		if fx.get("dealKing"): c.king = [Landless.best_turret(s), fx.dealKing]
 		if fx.has("dealLaw"): c.law = fx.dealLaw
 		if fx.has("dealFrozen"): c.frozen = float(Lane.live(s).filter(func(e): return Frost.frozen(s, e)).size())
@@ -310,7 +312,7 @@ static func bled(s: Dictionary) -> float:
 	return s.get("bled", 0.0)
 
 
-# ---------------- crystals, cards, Shields ----------------
+# ---------------- crystals, cards ----------------
 ## The most cards you hold.
 static func holds(s: Dictionary) -> float:
 	var n: float = Num.N.handMax

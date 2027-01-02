@@ -7,6 +7,7 @@ const BLAST := 12.0
 const TOLL := 20.0  ## how far Vesper's bell is heard
 const ECHO := 0.3
 const UP_AGAIN := 6.0  ## seconds until Pell gets up
+const SILVER := 1.0  ## House Silver: the Shield of the closest turret, as a part of its health
 const FALL_COST := 0.04
 const SHELTERS := 2  ## how many turrets Nye keeps from harm
 const TENDS := 3  ## and how many turrets and Traps Nye makes grow
@@ -41,9 +42,13 @@ static func tallis(s: Dictionary, foes: Array, g: Dictionary) -> void:
 
 ## The places closest to the hero, of those this says yes to, at most `many`. None while the hero isn't here.
 static func closest(s: Dictionary, ok: Callable, many := 1) -> Array:
-	if not Heroes.here(s): return []
+	return by_gap(s, ok).slice(0, many) if Heroes.here(s) else []
+
+
+## The same for a hero who may just have fallen: all of them, the closest first.
+static func by_gap(s: Dictionary, ok: Callable) -> Array:
 	var gap := func(i: int) -> float: return RealmMap.gap(Lane.pad_at(s, i), s.hero, Num.N.laneWidth)
-	return J.sort(range(s.slots.size()).filter(ok), func(x, y): return gap.call(x) - gap.call(y)).slice(0, many)
+	return J.sort(range(s.slots.size()).filter(ok), func(x, y): return gap.call(x) - gap.call(y))
 
 
 ## Moorings: the turret closest to Tallis.
@@ -283,12 +288,9 @@ static func pell_falls(s: Dictionary) -> void:
 	h.homeUntil = s.t + UP_AGAIN
 	h.fell = true
 	h.falls = h.get("falls", 0.0) + 1.0
-	var cost: float = Hurt.lives(FALL_COST)
 	if Heroes.has(s, "pell", 3):  # House Silver
-		var paid := minf(cost, s.fort.shield)
-		s.fort.shield -= paid
-		cost -= paid
-	s.fort.hp = maxf(1.0, s.fort.hp - cost)  # a fall never ends the castle
+		for i in by_gap(s, func(i): return s.slots[i] != null and s.slots[i].get("sowAt") == null).slice(0, 1): Shields.give(s, int(i), SILVER)
+	s.fort.hp = maxf(1.0, s.fort.hp - Hurt.lives(FALL_COST))  # a fall never ends the castle
 	if h.falls <= 2.0 and Heroes.has(s, "pell", 1): Mana.gain_mana(s, 1.0)  # At Your Service
 	var foe = J.find(Lane.live(s), func(e): return e.blocked)
 	if foe != null:

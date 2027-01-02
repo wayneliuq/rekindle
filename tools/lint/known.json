@@ -13,7 +13,9 @@
 	"the later price stays hidden": 0,
 	"sounds are there": 0,
 	"comments say how things are": 2,
-	"lines fit": 34,
+	"lines fit": 33,
 	"functions say their types": 28,
-	"functions stay short": {}
+	"functions stay short": {
+		"whole": []
+	}
 }

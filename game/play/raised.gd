@@ -121,7 +121,7 @@ static func _shares(fx: Dictionary, x: float) -> Array:
 	for d in J.arr(fx.get("delve")): life.call("\\+# lives and", d.get("repair"))
 	share.call("heal(s?) #%", "heal$1 #%", heal)
 	for d in J.arr(fx.get("delve")): share.call("#% instead", "#% instead", d.get("repair"))
-	life.call("Shield of #", fx.get("shield"))
+	share.call("Shield of #%", "Shield of #%", fx.get("shield"))
 	for k in ["mana", "onPlayMana"]: if fx.get(k): out.append(["\\+# ◆", fx[k], "+# ◆", J.rnd(fx[k] * x)])
 	if fx.get("k") == "spell" and fx.get("on"):
 		if fx.on.get("stun"): out.append(["Stun #s", fx.on.stun * 0.5, "Stun #s", J.rnd(fx.on.stun * x) * 0.5])

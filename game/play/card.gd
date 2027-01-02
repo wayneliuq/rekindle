@@ -220,14 +220,7 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		root.add_child(l)
-	var n := Words.stones(s, name)
-	if n:
-		var row := Control.new()
-		row.mouse_filter = MOUSE_FILTER_IGNORE
-		row.draw.connect(func(): RankEdge.over(row, Rect2(Vector2(28, 28) * u, (WHOLE - Vector2(56, 56)) * u), u * 2.6, n, Color.WHITE, 8.0))
-		row.draw.connect(func(): if n > 1: Art.gem(row, Vector2(130, 138) * u, 292 * u))  # the cost stays in front
-		row.draw.connect(func(): HeroCard.stones(row, Vector2(486, 1242) * u, 58 * u, 70 * u, n, RANKS))
-		root.add_child(row)
+	if Words.stones(s, name): root.add_child(_rank_marks(Words.stones(s, name), u))
 	var price := Look.label(cost, int(118 * u), cost_color(own.get("look", "")), Look.bold)
 	if own.get("look") == "hot":
 		price.add_theme_constant_override("outline_size", int(30 * u))
@@ -258,6 +251,16 @@ static func whole(s: Dictionary, name: String, cost: String, width: float, tappe
 	rules.size = fit.box.size * u
 	root.add_child(rules)
 	return root
+
+
+## The border and the stones of its rank, `n` of them, over a whole card.
+static func _rank_marks(n: int, u: float) -> Control:
+	var row := Control.new()
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	row.draw.connect(func(): RankEdge.over(row, Rect2(Vector2(28, 28) * u, (WHOLE - Vector2(56, 56)) * u), u * 2.6, n, Color.WHITE, 8.0))
+	row.draw.connect(func(): if n > 1: Art.gem(row, Vector2(130, 138) * u, 292 * u))  # the cost stays in front
+	row.draw.connect(func(): HeroCard.stones(row, Vector2(486, 1242) * u, 58 * u, 70 * u, n, RANKS))
+	return row
 
 
 ## The largest letters at which a rules text stays inside the card, and the box it goes in. Two blocks start at the left, one is centred.

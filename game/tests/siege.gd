@@ -257,15 +257,35 @@ func crown() -> void:
 
 # ---------- blows and statuses ----------
 
-## A Shield takes the first of every blow, whoever strikes.
+## A turret's Shield takes the first of every blow, whoever strikes. Nothing stands before the lives of the castle.
 func blows() -> void:
 	for ranged in [false, true]:
 		var s := bench()
-		var e: Dictionary = crowd(s, [{ "y": 0.0, "ranged": ranged, "elite": true }])[0]
-		s.fort.shield = 1.0
-		e.atk = 5000.0
-		Siege.step(s)
-		ok("the Shield broken by %s enemies" % ("ranged" if ranged else "other"), s.fort.shield == 0.0 and s.fort.hp < s.fort.max)
+		var pad: int = J.sort(empty_pads(s), func(x, y): return _gap(s, x) - _gap(s, y))[0]  # close enough to be hit by all
+		give(s, "Archer Loft", pad)
+		var t: Dictionary = s.slots[pad]
+		var e: Dictionary = crowd(s, [{ "y": beside(s, pad), "ranged": ranged, "elite": true }])[0]
+		t.shield = t.max * 0.5
+		e.atk = 1.0
+		run(s, 0.5)
+		ok("a Shield before the turret, against %s enemies" % ("ranged" if ranged else "other"), t.hp == t.max and Shields.of(t) < t.max * 0.5)
+		e.atk = t.max * 100.0
+		run(s, 0.5)
+		ok("  and not for ever", s.slots[pad] == null or t.hp < t.max)
+	# no card gives the castle anything that stands before its lives
+	for c in Cards.CARDS:
+		var s := bench()
+		if Fx.of(s, c.name).get("k") not in ["spell", "fort", "turret"]: continue
+		s.slots = s.slots.map(func(_t): return null)
+		give(s, c.name, free_site(s, c.name) if Fx.of(s, c.name).k != "spell" else -1)
+		Waves.on_each_wave(s)
+		var had: float = s.fort.hp
+		Hurt.hit_fort(s, 1.0)
+		ok("%s: a life lost is a life lost" % c.name, s.fort.hp == had - 1.0)
+
+
+func _gap(s: Dictionary, pad: int) -> float:
+	return RealmMap.gap(Lane.ep(s, { "path": 0.0, "y": beside(s, pad), "x": 0.0, "lat": 0.0 }), Lane.pad_at(s, pad), Num.N.laneWidth)
 
 
 ## No hit takes stacks away, and only Deep Wounds goes past a card's number.
@@ -375,14 +395,15 @@ func circles() -> void:
 
 ## A card that is cast for free has all the strength it would have had when played.
 func free_casts() -> void:
-	var shield := func(free: bool) -> float:
+	var pulled := func(free: bool) -> float:
 		var s := bench()
+		var e: Dictionary = crowd(s, [{ "y": 5.0 }])[0]
 		s.hand = [J.mix([Fx.inst(s, "Breakwater"), { "fpow": 3.0, "boost": 1.5 }])]
 		if free: Spells.reflex(s, "walls")
 		else: CardPlay.play(s, 0)
-		return s.fort.shield
-	ok("a Reflex has the strength of the card (%d, %d)" % [shield.call(true), shield.call(false)],
-		shield.call(true) == shield.call(false) and shield.call(true) > 0.0)
+		return Hurt.stacks(s, e, "drag")
+	ok("a Reflex has the strength of the card (%d, %d)" % [pulled.call(true), pulled.call(false)],
+		pulled.call(true) == pulled.call(false) and pulled.call(true) > 3.0)
 
 
 # ---------- cards that leave ----------

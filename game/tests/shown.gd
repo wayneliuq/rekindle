@@ -123,9 +123,9 @@ func text_of(name: String, way: String) -> String:
 func texts() -> void:
 	for t in [["Firebolt", "Enemies: <450> damage, Burn <6>."],
 			["Mana Well", "Every <18.2>s:"],
-			["Mason's Repair", "+<9> lives. Lives above your maximum become Shield. All your turrets: heal <45>% of their health."],
+			["Phoenix Rite", "+<18> lives. All your turrets: heal <90>% of their health."],
 			["Undertow", "Enemies: <240> damage, pulled back <45>% of the path."],
-			["Last Supper", "A Shield of <6> lives.\nEnemies: on the last quarter of the path: <840> damage, Drag <6>."],
+			["Last Supper", "All your turrets: a Shield of <300>% of their health.\nEnemies: on the last quarter of the path: <840> damage, Drag <6>."],
 			["Stopped Clock", "Stun <6>s to all."],
 			["Tuning Fork", "Attacks <45>% faster for each card you played in the last 10s."],
 			["Sun Crystal", "+<150>% damage instead of +50%, thanks to Stoke 3×."],
