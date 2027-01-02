@@ -293,7 +293,7 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "When played and every 20s, all your turrets: a Shield of 20% of their health for each Affinity, at least 100%. Turrets with a Shield: +30% damage.\nEnemies: Drag 3, {125} damage/second while they climb.",
+  "text": "When played and every 20s, all your turrets: a Shield of 20% of their health for each Affinity, at least 100%. Shielded turrets: +30% damage.\nEnemies: Drag 3, {125} damage/second while they climb.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
    "The Shield is at least 200% of a turret's health instead of 100%.",
