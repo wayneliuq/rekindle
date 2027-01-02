@@ -197,6 +197,7 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if e.get("boss"): Bosses.holds(s, e)
 	var real: float = minf(d, had - maxf(0.0, e.hp))
 	s.dmgBy[s.cast.src] = s.dmgBy.get(s.cast.src, 0.0) + real
+	dealt(s, e, real)
 	var tower: float = s.cast.uid if s.cast.src == "turret" else 0.0
 	if tower:
 		var by := "t" + J.s(tower)
@@ -209,6 +210,14 @@ static func damage(s: Dictionary, e: Dictionary, base: float, extra := 1.0, crit
 	if e.get("stroll") and Omens.bruised(e): return d
 	if e.hp <= 0.0: kill(s, e)
 	return d
+
+
+## Health an enemy lost to the player joins the damage of the siege, which the marks of an Omen count. No enemy counts for more than its
+## full health, however often it heals or gets up again.
+static func dealt(s: Dictionary, e: Dictionary, n: float) -> void:
+	var was: float = e.get("took", 0.0)
+	e.took = minf(e.max, was + n)
+	s.dealt += maxf(0.0, e.took - was)
 
 
 ## What makes this enemy take more or less from any hit, on top of `extra`.

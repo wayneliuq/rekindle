@@ -24,7 +24,7 @@ static func _choose(play: Control, on: String) -> void:
 		h.move_child(h.get_child(-1), 0)
 		if id == on: for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state, Look.box(Color(Look.GOLD, 0.14), Look.GOLD, 5, 22))
 	if UnlockPage.shows(d): box.add_child(more(play))
-	box.add_child(marks(d, on, 0.0, prize_page.bind(play)))
+	box.add_child(marks(d, on, prize_page.bind(play)))
 	if d.omens.relics:
 		box.add_child(Parts.title("Your relics", "%d/%d" % [d.omens.carry.size(), Prizes.CARRY] if d.omens.relics.size() > Prizes.CARRY else ""))
 		box.add_child(_relics(play, on))
@@ -50,8 +50,8 @@ static func mark_box(won: bool, next: bool) -> StyleBoxFlat:
 	return Look.box(Color(Look.GREEN, 0.18) if won else Color(Look.INK, 0.6), Look.GOLD if next else Color.TRANSPARENT, 4 if next else 0, 18)
 
 
-## The five marks of an Omen: the minutes to survive and what that wins. Those that are won glow, and the next one has a gold edge.
-static func marks(d: Dictionary, id: String, from: float, tapped: Callable) -> HBoxContainer:
+## The five marks of an Omen: the damage to deal in one siege and what that wins. Those that are won glow, and the next one has a gold edge.
+static func marks(d: Dictionary, id: String, tapped: Callable) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	for i in Prizes.MARKS.size():
@@ -63,7 +63,8 @@ static func marks(d: Dictionary, id: String, from: float, tapped: Callable) -> H
 		var v := Parts.column(6)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var top := Parts.line([Look.icon("timer", 28), Look.label(Flow.clock(Prizes.wave(i, from)), 38, Look.GREEN if won else Look.PAPER, Look.bold)], 8)
+		var top := Parts.line([Look.label("Won", 36, Look.GREEN, Look.bold)] if won
+			else [Look.icon("damage", 30), Look.label(Look.short(Prizes.needs(d, i)), 36, Look.PAPER, Look.bold)], 8)
 		var low := Parts.line(prize(Prizes.MARKS[i]), 6)
 		for l in [top, low]:
 			l.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -87,7 +88,13 @@ static func prize(m: Dictionary, k := 1.0) -> Array:
 ## What a mark wins, in words.
 static func prize_page(i: int, play: Control) -> void:
 	var m: Dictionary = Prizes.MARKS[i]
-	play.explain(title(m), [words(m), "Each mark pays once until you reincarnate."])
+	play.explain(title(m), [words(m), "Deal %s damage in one siege to win this." % Look.short(Prizes.needs(play.d, i)),
+		"Each mark pays once until you reincarnate. Each finished Omen makes the marks of all others need %s× as much damage." % J.s(Prizes.HARDER)])
+
+
+## How far the next mark of the Omen being fought is.
+static func left(d: Dictionary, s: Dictionary) -> String:
+	return "%s damage to the next mark" % Look.short(Prizes.to_next(d, s))
 
 
 static func title(m: Dictionary) -> String:

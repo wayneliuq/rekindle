@@ -164,7 +164,9 @@ The realm is one idea about how to play, like Coldharrow's "save up, then spend"
   - It can't be played where it would do nothing, and nothing copies it, fuses it or brings it back.
 - Nothing is missed by staying away: no streaks and no rewards that run out in a day.
 - **What a player works toward over several sieges shows on the castle page**: how far it is and what comes next, with a tap to the whole list. An Omen shows its five marks there and in the Chronicle. ✔ `taps.gd: _omen_row`
-- Everyone gets the early rewards. Later ones are for those who last longer.
+- **The marks of an Omen count damage, not time**: all damage of one siege, and no enemy counts for more than its full health. A mark takes as much damage as all enemies have health that come until Danger 30, 40, 50, 60 and 70 in the first realm, so the marks are about 2 minutes of fighting apart. Every Omen finished makes the others take 2.5× as much, and a reincarnation makes all take as many times more as it adds to your damage. A head start changes nothing: what it skips is not given. All of it is in `game/rules/prizes.gd`. ✔ `omens.gd: prizes`
+- **During a siege the Omen's sign shows the way to the next mark**: a bar with the damage left, what the mark wins, and a dot for each of the five. It takes no more room than the sign alone did. ✔ `taps.gd: _omen_row`
+- Everyone gets the early rewards. Later ones are for those who are stronger.
 
 ## Balance
 

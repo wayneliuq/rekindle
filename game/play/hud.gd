@@ -270,13 +270,7 @@ func _side() -> void:
 	if s.sp.cfg and s.sp.cfg.get("dare"): _dare(Rect2(size.x - 150.0, 760.0, 126, 116))
 	var y := 640.0
 	if s.get("omen"):
-		var r := Rect2(24, y, 104, 94)
-		var n := Omens.count(s)
-		var soon := n != "" and n.to_int() <= (3 if n.ends_with("s") else 1)
-		draw_style_box(Look.flat(Look.INK, Look.GOLD, 4 if soon else 3, 14), r.grow(3))
-		_i("omen-" + s.omen, r.position + Vector2(20 if n == "" else 4, 14), 64)
-		if n: _t(r.position + Vector2(82, 60), n.trim_suffix("s"), 40, Look.GOLD if soon else Look.PAPER, null, 1)
-		_put(r.grow(8), "omen")
+		_omen(Rect2(24, y, 104, 94))
 		y += 116.0
 	if s.sk.get("Fresh Orders"):
 		var ready := fresh_ready(s)
@@ -291,6 +285,37 @@ func _side() -> void:
 		var next := Piles.peek(s, SIGHT)
 		_tile(y, next[0].name, Look.GOLD, "cards", str(next.size()), "sight")
 		y += 116.0
+
+
+## The Omen: its sign, or the last 10 seconds to what it does next, what its next mark wins, the damage left until then in a bar that fills,
+## and a dot for each mark, green once it is won.
+func _omen(r: Rect2) -> void:
+	var n := Omens.count(s).trim_suffix("s")
+	var soon := n != "" and n.to_int() in range(1, 11)
+	var won := Prizes.marks(d, s.omen)
+	var all := Prizes.MARKS.size()
+	draw_style_box(Look.flat(Look.INK, Look.GOLD, 4 if soon else 3, 14), r.grow(3))
+	var at_x := 4.0 if won < all else 29.0
+	if soon: _t(r.position + Vector2(at_x + 23.0, 40), n, 42, Look.GOLD, null, 1)
+	else: _i("omen-" + s.omen, r.position + Vector2(at_x, 2), 46)
+	if won < all: _prize(Prizes.MARKS[won], r.position + Vector2(56, 2))
+	var bar := Rect2(r.position + Vector2(2, 51), Vector2(r.size.x - 4, 28))
+	var part := Prizes.part(d, s)
+	draw_style_box(Look.flat(Look.SLATE, Color.TRANSPARENT, 0, 8), bar)
+	if part > 0.0: draw_style_box(Look.flat(Look.GREEN if won == all else Look.GOLD.darkened(0.35), Color.TRANSPARENT, 0, 8),
+		Rect2(bar.position, Vector2(maxf(16.0, bar.size.x * part), bar.size.y)))
+	_t(bar.get_center() + Vector2(0, 10), Look.short(Prizes.to_next(d, s)) if won < all else "%d/%d" % [won, all], 28, Color.WHITE, null, 1)
+	for i in all:
+		var at := Vector2(r.get_center().x + (i - (all - 1) * 0.5) * 19.0, r.end.y - 7.0)
+		draw_circle(at, 5.5, Look.GREEN if i < won else Look.GOLD if i == won else Look.SLATE, true, -1, true)
+	_put(r.grow(8), "omen")
+
+
+## The sign of what a mark wins, as OmenPage.prize has it.
+func _prize(m: Dictionary, at: Vector2) -> void:
+	if m.get("relic"): _pic(Art.relic("signet"), at, 46)
+	else: _i("spoils" if m.get("pack") else "shards", at, 46)
+	if m.get("rare"): draw_circle(at + Vector2(40, 8), 7.0, Look.GOLD, true, -1, true)
 
 
 ## A card's picture with a number in its corner.
