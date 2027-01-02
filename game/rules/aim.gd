@@ -8,6 +8,7 @@ static func spell_aim(s: Dictionary, name: String) -> String:
 	var fx := Fx.of(s, name)
 	if fx.get("k") != "spell":
 		return "map"
+	if Imbue.now(name).get("rune", "") in Runes.NO_AIM: return "map"
 	return "area" if fx.get("front") or fx.get("nearest") or fx.get("rain", {}).get("front") else ("enemy" if fx.get("toughest") else "map")
 
 

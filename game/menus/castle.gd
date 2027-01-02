@@ -22,6 +22,7 @@ var bar := VBoxContainer.new()  ## stays at the top of a page
 var foot := VBoxContainer.new()  ## stays at the bottom of a page
 var _page := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
+var _cross_button: Button
 var _top := HBoxContainer.new()
 var _tabs := HBoxContainer.new()
 var _tabbar: PanelContainer
@@ -76,11 +77,13 @@ func _ready() -> void:
 
 
 # ---------------- opening and moving about ----------------
-func open(where := "home") -> void:
+## `at_once`: nothing of the battle shines through any more, only the page itself comes up.
+func open(where := "home", at_once := false) -> void:
 	visible = true
-	_view.texture = Art.hall(play.s.realm)
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.14)
+	var comes: CanvasItem = self
+	if at_once: comes = _all
+	comes.modulate.a = 0.0
+	create_tween().tween_property(comes, "modulate:a", 1.0, 0.3 if at_once else 0.14)
 	renew()
 	go(where)
 
@@ -92,7 +95,15 @@ func close() -> void:
 	PackOpening.shut(self)
 	pages[tab].leave()
 	visible = false
+	play.home = false
+	play.prepare()
 	left.emit()
+
+
+## Away from a page: to where the player came from, the battle or the castle page after a siege.
+func back() -> void:
+	if play.home: go("home")
+	else: close()
 
 
 ## Goes to a tab, or to a part of one ("lab:research").
@@ -102,6 +113,7 @@ func go(where: String) -> void:
 	pages[tab].leave()
 	var was := _place(tab)
 	tab = where.get_slice(":", 0)
+	if tab == "home": play.prepare()
 	if where.contains(":"): pages[tab].part = where.get_slice(":", 1)
 	pages[tab].enter(self)
 	refresh(0)
@@ -125,6 +137,7 @@ func refresh(at := _scroll.scroll_vertical) -> void:
 	for n in [_page, bar, foot]: Look.clear(n)
 	_view.modulate = Color.WHITE if tab == "home" else Color(0.16, 0.19, 0.24)
 	_head()
+	_view.texture = Art.hall(play.s.realm)
 	earned.fill(d, play.s.realm)
 	pages[tab].build(self, _page)
 	_draw_tabs()
@@ -140,6 +153,7 @@ func changed(at := _scroll.scroll_vertical) -> void:
 	Deeds.check_deeds(d)
 	Missions.check(d, null if play.ended else play.s)
 	play.study()
+	if tab == "home": play.prepare()
 	play.save()
 	renew()
 	if not pages[tab].update(self):
@@ -159,12 +173,13 @@ static func tab_open(dy: Dictionary, id: String) -> bool:
 	match id:
 		"deck": return Dynasty.learned(dy, "deck") or Dynasty.learned(dy, "ranks")
 		"packs": return Dynasty.learned(dy, "shop")
-		"lab": return part_open(dy, "skills") or part_open(dy, "research")
+		"lab": return ["skills", "research", "runes"].any(func(p): return part_open(dy, p))
 		"book": return Unlocks.is_open(dy, "chronicle")
 	return true
 
 
 static func part_open(dy: Dictionary, id: String) -> bool:
+	if id == "runes": return Dynasty.learned(dy, "ranks") and Runebook.is_open(dy.meta)
 	return Dynasty.learned(dy, id)
 
 
@@ -183,7 +198,7 @@ static func waits(dy: Dictionary, id: String) -> String:
 
 
 static func part_waits(dy: Dictionary, id: String) -> String:
-	if not part_open(dy, id): return ""
+	if not part_open(dy, id) or id == "runes": return ""
 	if id == "skills": return Parts.DOT if Meta.points_free(dy.meta, dy.level) > 0.0 else ""
 	return "Free" if Meta.first_project_free(dy.meta) else ""
 
@@ -225,8 +240,9 @@ func top_y() -> float:
 
 
 func _cross() -> Control:
-	var x := Look.fill(Look.deal(["@close"], close))
+	var x := Look.fill(Look.deal(["@close"], back))
 	x.custom_minimum_size = Vector2(100, 92)
+	_cross_button = x
 	return Parts.middle(x)
 
 
@@ -276,22 +292,26 @@ func _process(dt: float) -> void:
 
 
 # ---------------- one card, whole ----------------
-## A card with its ranks, how many are in the deck, and Rank up. `among` are the names a swipe goes through.
-func show_card(name: String, among := []) -> void:
+## A card with its ranks, its runes, how many are in the deck, and Rank up. `key` is the card as a deck names it, and `among` are those a
+## swipe goes through.
+func show_card(key: String, among := []) -> void:
 	var m: Dictionary = d.meta
+	var name := Runes.card_of(key)
 	var rank := Meta.rank_of(m, name)
 	var own := Meta.owned(m, name)
 	var box := pop.page(true, true, 0.86)
-	var all := J.once(among) if among.has(name) else [name]
-	var cost_of := func(at: int) -> String: return J.s(Cards.ranked_cost(all[at], Meta.rank_of(m, all[at])))
-	CardFace.page(pop, next, all, all.find(name), func(at: int) -> String: return all[at], cost_of, play.keyword, func(to: int): show_card(all[to], all))
+	var all := J.once(among) if among.has(key) else [key]
+	var cost_of := func(at: int) -> String: return Runes.printed(all[at], Meta.rank_of(m, Runes.card_of(all[at])))
+	CardFace.page(pop, next, all, all.find(key), func(at: int) -> String: return Runes.card_of(all[at]), cost_of, play.keyword,
+		func(to: int): show_card(all[to], all), func(at: int) -> Dictionary: return Runes.seen(all[at]))
 	if not own:
 		pop.say("You don't own this card yet.", 38, Look.DIM)
 	else:
+		if part_open(d, "runes") and Runes.takes(name): box.add_child(RuneSlots.plate(self, key, all))
 		if tab_open(d, "deck"):
-			var again := func(): refresh(); show_card(name, among)
-			var rows := [pages.deck.counter(self, name, again)]
-			if Dynasty.hero_arrived(d) and Heroes.fits(name): rows.append(pages.deck.hero_counter(self, name, again))
+			var again := func(): refresh(); show_card(key, among)
+			var rows := [pages.deck.counter(self, key, again)]
+			if Dynasty.hero_arrived(d) and Heroes.fits(key): rows.append(pages.deck.hero_counter(self, name, again))
 			var with: Array = pages.deck.partners(self, name)
 			if with: rows.append(Look.deal(["Goes with this", str(with.size())], func():
 				pop.close()
@@ -303,7 +323,7 @@ func show_card(name: String, among := []) -> void:
 		var cost = Meta.rank_cost(name, rank + 1.0)
 		if cost:
 			var words := ["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"]
-			var up := Look.deal(words, _rank_up.bind(name, among), true)
+			var up := Look.deal(words, _rank_up.bind(key, among), true)
 			if m.shards < cost.shards or d.embers < cost.embers:
 				pop.act(Look.off(up))
 				var have := Parts.line([Look.label("You have " + J.loc(floorf(m.shards)), 34, Look.DIM), Look.icon("shards", 36),
@@ -314,9 +334,9 @@ func show_card(name: String, among := []) -> void:
 	CardFace.evolutions(pop, next, name, play.keyword)
 
 
-func _rank_up(name: String, among: Array) -> void:
-	if not Meta.rank_up(d, name): return
+func _rank_up(key: String, among: Array) -> void:
+	if not Meta.rank_up(d, Runes.card_of(key)): return
 	Prefs.buzz(25)
 	Sound.play("learn")
 	changed()
-	show_card(name, among)
+	show_card(key, among)

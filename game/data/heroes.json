@@ -42,7 +42,8 @@
   ],
   "lines": {
    "arrive": "Easy there, stranger. Forty years I've kept this light, and you're the first thing up the road I'm glad of. Lovely walls. Dreadful aim.",
-   "home": "Wick's burned low. Back to the lamp for a bit. Don't you dare fall while I'm gone!"
+   "home": "Wick's burned low. Back to the lamp for a bit. Don't you dare fall while I'm gone!",
+   "shop": "Everything here has been under water once. Dries out lovely. Take your time, stranger."
   }
  },
  {
@@ -88,7 +89,8 @@
   ],
   "lines": {
    "arrive": "Hold still. Glass sets better when the target doesn't wriggle.",
-   "home": "Furnace is out. Back in a bit, don't touch my pipes."
+   "home": "Furnace is out. Back in a bit, don't touch my pipes.",
+   "shop": "Mind your sleeves, some of it is still warm. No refunds on burns."
   }
  },
  {
@@ -134,7 +136,8 @@
   ],
   "lines": {
    "arrive": "Mind your feet. No, really, mind them, I've just planted there.",
-   "home": "Only a scratch. Water the hedge while I'm gone."
+   "home": "Only a scratch. Water the hedge while I'm gone.",
+   "shop": "Dug it all up myself. Shake the soil off before you load it."
   }
  },
  {
@@ -181,8 +184,10 @@
   ],
   "lines": {
    "arrive": "Eh? Speak up. Oh, a siege. Lovely. Where do you want the holes?",
-   "home": "Out of fuse. Nobody touch the round ones."
-  }
+   "home": "Out of fuse. Nobody touch the round ones.",
+   "shop": "Everything works. I tested it. That's why there's less of it than there was."
+  },
+  "sells": ["Spike Pit", "Harpoon Pit", "Trebuchet", "Linchpin"]
  },
  {
   "id": "vesper",
@@ -223,13 +228,15 @@
    {
     "rank": 5,
     "name": "The Ninth Bell",
-    "text": "Once per castle, when a boss comes in range of Vesper, your last 3 aimed spells land there again."
+    "text": "Once per castle, when a boss comes in range of Vesper: Echo for your last 3 aimed spells."
    }
   ],
   "lines": {
    "arrive": "I rang the bell for Osk when they said not to. I would ring it again.",
-   "home": "My ears need a moment. The rest of me needs two."
-  }
+   "home": "My ears need a moment. The rest of me needs two.",
+   "shop": "Most of what I own makes a noise. I can't help you with quiet."
+  },
+  "sells": ["Watch Fire", "Clockwork Relay"]
  },
  {
   "id": "pell",
@@ -275,8 +282,10 @@
   ],
   "lines": {
    "arrive": "Good evening. I was told to hold the door. Nobody has told me to stop.",
-   "home": ""
-  }
+   "home": "",
+   "shop": "The silver is not for sale. The rest of the house no longer needs its things."
+  },
+  "sells": ["Grand Muster", "Royal Banner"]
  },
  {
   "id": "odile",
@@ -322,8 +331,10 @@
   ],
   "lines": {
    "arrive": "I told the king his clock was wrong. The king disagreed. The clock did not.",
-   "home": "A spring has gone. Mine, not hers."
-  }
+   "home": "A spring has gone. Mine, not hers.",
+   "shop": "Each piece is numbered and each number is right. Do not wind anything in here."
+  },
+  "sells": ["Pressure Gauge", "Tinker's Bench", "Gearwork Loader", "Crown Gear"]
  },
  {
   "id": "marl",
@@ -369,8 +380,10 @@
   ],
   "lines": {
    "arrive": "Who built this? No, don't tell me. I'll only want to meet them.",
-   "home": "Stone waits. I don't bend like I did."
-  }
+   "home": "Stone waits. I don't bend like I did.",
+   "shop": "It's heavy, it's plain and it'll outlast us both. Lift with your knees."
+  },
+  "sells": ["Stone Wall", "Counterweight", "Windmill Battery"]
  },
  {
   "id": "dace",
@@ -416,8 +429,10 @@
   ],
   "lines": {
    "arrive": "You didn't see me come in. Good. Neither did your guards.",
-   "home": "I know a door. Back before you miss me."
-  }
+   "home": "I know a door. Back before you miss me.",
+   "shop": "Fell off a cart. Several carts. Don't look at the seals."
+  },
+  "sells": ["Requisition", "Quartermaster", "Hazard Pay", "Company Store"]
  },
  {
   "id": "linnet",
@@ -463,8 +478,10 @@
   ],
   "lines": {
    "arrive": "They took the licence. They forgot to take the recipes.",
-   "home": "Physician, et cetera. Give me a minute."
-  }
+   "home": "Physician, et cetera. Give me a minute.",
+   "shop": "Nothing here has killed anybody who read the label. Shall I read you the label?"
+  },
+  "sells": ["Fusion", "Mana Well"]
  },
  {
   "id": "wren",
@@ -510,8 +527,10 @@
   ],
   "lines": {
    "arrive": "The bird is wanted in three kingdoms. I just carry her.",
-   "home": "She'll keep watch. She won't keep quiet."
-  }
+   "home": "She'll keep watch. She won't keep quiet.",
+   "shop": "If she's sitting on it, it isn't for sale. Everything else is."
+  },
+  "sells": ["Archer Loft", "Scout's Report", "Rain of Arrows", "Iron Sights"]
  },
  {
   "id": "edda",
@@ -557,8 +576,10 @@
   ],
   "lines": {
    "arrive": "I haven't slept since Bremmen. Might as well be useful.",
-   "home": "Keep time without me. You won't, but try."
-  }
+   "home": "Keep time without me. You won't, but try.",
+   "shop": "Buy something loud. We could both use the company."
+  },
+  "sells": ["War Horn", "Arbalest Nest", "The Warwolf"]
  },
  {
   "id": "halla",
@@ -603,7 +624,9 @@
   ],
   "lines": {
    "arrive": "Forty winters on the ice. Point me at the thick bit.",
-   "home": "Keep my saw dry. I will be back before it melts."
-  }
+   "home": "Keep my saw dry. I will be back before it melts.",
+   "shop": "It keeps for ever in the cold. So does the price."
+  },
+  "sells": ["Donkey Engine", "Miner's Lamp"]
  }
 ]

@@ -5,7 +5,7 @@ extends FieldPart
 
 const HEARS := ["trip", "dash", "jam", "shed", "mend", "mirror", "crack", "stung", "pounce", "bite", "heatwave", "noon", "scorch", "charge", "toss",
 	"rage", "crow", "crowoff", "plough", "tear", "sack", "spill", "hedgeup", "hedgecut", "step", "shell", "prick", "lift", "locked", "slide", "collapse",
-	"shaft", "ring", "shaftdown", "whistle", "glass", "snowall", "pulledup", "crowback", "twice"]
+	"shaft", "ring", "shaftdown", "whistle", "glass", "snowall", "pulledup", "crowback", "echo"]
 const SAND := Color("e6bd7a")
 const SUN := Color("ffd27a")
 const GLASS := Color("bff3ff")
@@ -71,7 +71,7 @@ func happen(ev: Dictionary) -> void:
 			f.effects.word(mid, "Pulled back up", Look.GOLD)
 			f.effects.flash(mid, 30.0, 0.4, Look.GOLD)
 		"crowback": _crows(Vector2(130, 330), 3)
-		"twice": f.effects.word(Vector2(130, 150), "Twice!", Look.GOLD)
+		"echo": f.effects.word(Vector2(130, 150), "Echo!", Look.GOLD)
 
 
 func _desert(ev: Dictionary, m: Variant, at: Vector2, mid: Vector2) -> void:

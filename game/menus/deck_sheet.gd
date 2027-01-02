@@ -54,7 +54,8 @@ static func summary(page: DeckPage, deal := []) -> void:
 	var names: Array = deck.cards
 	var box := c.pop.page()
 	c.pop.head(deck.name, 72)
-	var many := func(what: String, is_: String) -> String: return str(names.filter(func(n): return Cards.CARD[n][what] == is_).size())
+	var has := func(n: String, what: String) -> String: return Runes.el_of(n) if what == "element" else Cards.CARD[Runes.card_of(n)][what]
+	var many := func(what: String, is_: String) -> String: return str(names.filter(func(n): return has.call(n, what) == is_).size())
 	box.add_child(_counts(DeckPage.TYPES.map(func(t): return [Look.icon(t[1], 58), many.call("type", t[0])])))
 	var costs := names.map(page.price).filter(func(v): return v < 99.0)
 	var mean: float = costs.reduce(func(a, b): return a + b, 0.0) / maxf(1.0, costs.size())

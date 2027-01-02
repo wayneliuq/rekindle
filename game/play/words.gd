@@ -26,11 +26,11 @@ const SPOIL := {
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
 const EPIC := ("Does something each time you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap gives all "
 	+ "your Traps a level. A Monument draws a card. Both are active immediately. An equip comes back to your hand at its full cost as soon "
-	+ "as you play the equip. A spell adds a copy to your hand that costs 0. The copy is gone once you play or discard the copy.")
+	+ "as you play the equip. A spell has Echo: a copy that costs 0 comes to your hand, and is gone once you play or discard the copy.")
 
 ## The same in a few words, behind the type of an epic card.
 const EPIC_LINE := { "Turret": "indestructible for %ds", "Trap": "+1 level to all your Traps", "Monument": "+1 card each play",
-	"Equip": "returns to hand when played", "Spell": "adds a 0-cost copy that Fades" }
+	"Equip": "returns to hand when played", "Spell": "Echo" }
 
 ## What is true of every status that stacks.
 const STACKS := (" Stacks from different cards add up, but one card can't go past its own number."
@@ -60,7 +60,7 @@ static func now_text(s: Dictionary, name: String, pad := -1.0, c := {}) -> Strin
 		var text: String = Imbue.read(c, func(): return now_text(s, name, pad))
 		if c.get("ready"): text = Raised.text(s, c, now_text(s, name, pad, Raised.plain(c)), text)
 		if c.get("fade"): text = _faded(c, text)
-		if c.get("start"): text += " Starts at level %s." % J.s(c.start)
+		if c.get("start") or c.get("fade") and c.get("lv0"): text += " Starts at level %s." % J.s(maxf(c.get("start", 1.0), c.get("lv0", 1.0)))
 		return _lasts.sub(text, "") if c.get("imb") else text  # its own line says how long
 	var form = J.g(Cards.CARD.get(name), "say")
 	var printed: String = J.nn(J.g(Cards.CARD.get(name), "text"), "")
@@ -106,10 +106,13 @@ static func _fill(s: Dictionary, name: String, text: String, line: float, pad: f
 	var at := 0
 	for m in _number.search_all(text):
 		var n := float(m.get_string(1).replace(",", ""))
+		var least: float = fx.get("affLeast", 1.0) if text.substr(0, m.get_start()).ends_with("minimum ") else 1.0
+		n /= least  # what the least Affinity gives: as many times the number for one
 		var v: float
 		if trap: v = Show.trap_damage(s, name, pad, text.substr(m.get_end()).begins_with(" damage/second"))
 		elif n == Num.N.fountainDmg and fx.get("fountain"): v = n * Hurt.all_x(s)
 		else: v = _card_number(name, line, n, rank_of(s, name) if line == 1.0 else line) * k
+		v *= least
 		out += text.substr(at, m.get_start() - at) + ("%s" % snappedf(v, 0.1) if v < 10.0 else LevelUps.big(v) if pad >= 0.0 else Look.short(v))
 		at = m.get_end()
 	return out + text.substr(at)
@@ -260,10 +263,11 @@ static func spoiled(s: Dictionary, name: String, c := {}) -> Array:
 	return (["Imbued"] if c.get("imb") else []) + (["Borrowed"] if s.sp.borrowed.has(name) else []) + (["Tempered"] if s.sp.tempered.has(name) else [])
 
 
-static func type_line(s: Dictionary, name: String) -> String:
+static func type_line(s: Dictionary, name: String, own := {}) -> String:
 	var c: Dictionary = Cards.CARD.get(name, {})
 	var rank := rank_of(s, name)
-	var element: String = c.element + " " if c.get("element", "Neutral") != "Neutral" else ""
+	var element: String = Runes.TURNS.get(own.get("rune", ""), c.get("element", "Neutral"))
+	element = element + " " if element != "Neutral" else ""
 	return ("Epic " if c.get("epic") else "") + element + c.get("type", "") + (", Rank " + J.s(rank) if rank > 1.0 and not Fusion.is_result(name) else "")
 
 

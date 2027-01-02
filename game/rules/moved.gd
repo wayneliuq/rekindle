@@ -69,6 +69,7 @@ static func castle(d: Dictionary) -> void:
 		if n is float: for i in clampi(int(n), 0, int(Num.N.maxCopies)): Meta.add_card(m, now(name))
 	for x in [m] + J.arr(m.get("decks")):
 		if x is Dictionary and x.get("kits") is Dictionary: for id in x.kits: x.kits[id] = _list(x.kits[id])
+	Runebook.settle(m)
 	m.deck = _deck(m, m.get("deck"))
 	for x in J.arr(m.get("decks")): if x is Dictionary: x.cards = _deck(m, x.get("cards"))
 	var offer = m.get("offer")
@@ -94,7 +95,7 @@ static func _ranks(d: Dictionary, m: Dictionary) -> void:
 
 
 static func _list(l: Variant) -> Array:
-	return l.map(func(n): return now(n) if n is String else n) if l is Array else []
+	return l.map(func(n): return Runes.key(now(Runes.card_of(n)), Runes.rune_of(n)) if n is String else n) if l is Array else []
 
 
 ## A deck that had all its cards, 30 of them once, gets others for those that are one too many.
@@ -102,12 +103,12 @@ static func _deck(m: Dictionary, l: Variant) -> Array:
 	var was: Array = l if l is Array else []
 	var cards := []
 	for n in _list(was):
-		if not n is String or not Cards.CARD.has(n) or cards.count(n) < J.nn(m.owned.get(n), 0.0): cards.append(n)
+		if not n is String or not Cards.CARD.has(Runes.card_of(n)) or cards.count(n) < Runebook.copies(m, n): cards.append(n)
 	if not was.size() in [30,
-		int(Meta.DECK_SIZE)] or cards.size() == was.size() or cards.any(func(n): return not n is String or not Cards.CARD.has(n)): return cards
+		int(Meta.DECK_SIZE)] or cards.size() == was.size() or cards.any(func(n): return not n is String or not Cards.CARD.has(Runes.card_of(n))): return cards
 	var free := {}
 	for c in Meta.pool(m):
-		var n: float = Meta.owned(m, c.name) - cards.count(c.name)
+		var n: float = Runebook.copies(m, c.name) - cards.count(c.name)
 		if n > 0.0: free[c.name] = n
 	return Combos.fill(cards, free, was.size()).deck
 

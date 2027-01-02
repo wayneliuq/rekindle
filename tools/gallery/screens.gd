@@ -73,7 +73,8 @@ func go() -> void:
 	d.omens = Prizes.fresh()
 	Prizes.choose(d, "feet")
 	play.start_siege(false, "feet", false)
-	await fall("fall-omen", 34.0 + play.s.om.from)
+	play.s.dealt = 0.7 * Prizes.needs(d, 2)
+	await fall("fall-omen", 34.0)
 	d.omens = Prizes.fresh()
 	play.sheet.close()
 	await page("home-battle", "home")
@@ -96,6 +97,10 @@ func go() -> void:
 	c.close()
 	await fall("fall", 31.0)
 	await page("home-fallen", "home")
+	play.s.askOmen = true
+	play.ask_from_castle("omen")
+	await shot("home-asks", play.sheet)
+	play.sheet.close()
 	play.explain_hero("tallow")
 	await shot("hero", play.tip)
 	play.tip.close()
@@ -122,6 +127,13 @@ func go() -> void:
 	d.meta.freePack = true
 	await page("deck-hero", "deck:hero")
 	await page("hero-pack", "packs:pell")
+	d.meta.joined.append("wren")
+	d.meta.shards = 1250.0
+	await page("hero-shop", "packs:tallow")
+	await page("hero-shop-own", "packs:wren")
+	HeroPage.open(c, "wren")
+	await shot("hero-page-shop")
+	HeroPage.shut(c)
 	await page("packs", "packs:")
 	await page("pack", "packs:rising-tide")
 	c.pages.packs._open(c, 1, "rising-tide")
@@ -145,6 +157,8 @@ func go() -> void:
 	play.tip.close()
 	d.level = Meta.level_cap(d.meta)
 	await page("home-cap", "home")
+	c.pages.home.rekindle(c)
+	await shot("rekindle-cap", c.pop)
 	c.pages.home._rebirth(c)
 	await shot("reincarnate", c.pop)
 	c.close()
@@ -262,6 +276,9 @@ func omen(id: String) -> void:
 		Board.clear_fort(s, 3.0)
 		var name := "Water Cannon" if id == "twins" else "Tide Lens"
 		play.field.aim = { "name": name, "pad": 0 if id == "twins" else -1, "site": -1, "at": play.field.pad_px(0) }
+	d.omens.marks[id] = 2.0
+	s.dealt = 0.6 * Prizes.needs(d, 2)
+	s.sp.calls = 14.0 if id != "payday" else 15.0
 	await shot("omen-" + id)
 	play.field.aim = {}
 	if id == "chairs":
@@ -273,18 +290,18 @@ func omen(id: String) -> void:
 ## How far the Omens are, on the castle page and in the Chronicle.
 func omen_marks(c: Castle) -> void:
 	c.pop.close()
-	var was := [d.sieges, d.omens, play.s.omen, play.s.om, play.s.beganAt]
+	var was := [d.sieges, d.omens, play.s.omen, play.s.om, play.s.dealt]
 	d.sieges = 9.0
 	d.omens = Prizes.fresh()
 	d.omens.last = "feet"
-	d.omens.marks = { "feet": 2.0, "giants": 1.0, "toy": 5.0 }
+	d.omens.marks = { "feet": 2.0, "giants": 1.0, "toy": 5.0, "slate": 5.0, "payday": 5.0, "helping": 5.0, "chairs": 5.0 }
 	play.s.omen = "feet"
-	play.s.om = { "from": 1.0 }
+	play.s.om = {}
 	play.s.begun = true
-	play.s.beganAt = play.s.t - Prizes.MARKS[1].at - 72.0
+	play.s.dealt = 0.6 * Prizes.needs(d, 2)
 	await page("home-omen", "home")
 	await page("omens", "book:omens")
-	d.sieges = was[0]; d.omens = was[1]; play.s.omen = was[2]; play.s.om = was[3]; play.s.beganAt = was[4]
+	d.sieges = was[0]; d.omens = was[1]; play.s.omen = was[2]; play.s.om = was[3]; play.s.dealt = was[4]
 
 
 func fall(what: String, wave: float) -> void:
@@ -295,7 +312,7 @@ func fall(what: String, wave: float) -> void:
 	play.s.embers = 3.0
 	play.finish_siege()
 	await seconds(1.6)
-	await shot(what, play.sheet)
+	await shot(what, play.castle)
 
 
 func page(what: String, where: String) -> void:

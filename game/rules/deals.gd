@@ -76,7 +76,9 @@ static func silenced(s: Dictionary) -> Dictionary:
 static func _subjects(s: Dictionary, d: Array) -> Array:
 	return Reach.near(s, d[1], Reach.reach_at(s, d[1])).filter(func(j):
 		var fx := Fx.of(s, s.slots[j].card.name)
-		return not fx.get("dealTyrant") and (not d[2].get("dealOnly") or Cards.element_of(Evo.base(s.slots[j].card.name)) == d[2].dealOnly))
+		if fx.get("dealTyrant"): return false
+		if not d[2].get("dealOnly"): return true
+		return Runes.element(s, s.slots[j].card.merged({ "name": Evo.base(s.slots[j].card.name) }, true)) == d[2].dealOnly)
 
 
 ## What its bargain makes of a turret's numbers. `c` is Turrets.tower_ctx().
@@ -330,11 +332,11 @@ static func aff_most(s: Dictionary) -> float:
 const CHEAP_FROM := 3.0  ## The Narrow Cup: cards that cost so much
 
 ## What a card of this cost costs less.
-static func cheaper(s: Dictionary, name: String, cost: float) -> float:
+static func cheaper(s: Dictionary, c: Dictionary, cost: float) -> float:
 	var n := 0.0
 	if any(s): for d in made(s):
 		if cost >= CHEAP_FROM: n += d[2].get("dealCheap", 0.0)
-		if d[2].has("dealHouse") and Cards.element_of(name) != "Neutral": n += -d[2].dealHouse if Cards.has_el(name, "Water") else d[2].dealHouse
+		if d[2].has("dealHouse") and Runes.element(s, c) != "Neutral": n += -d[2].dealHouse if Runes.has_el(s, c, "Water") else d[2].dealHouse
 	return n
 
 

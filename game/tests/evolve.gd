@@ -167,7 +167,7 @@ func pays() -> void:
 		ok("Glass Obelisk: %s mana adds at least what it gives a new one (%.0f to %.0f)" % [mana, last, now], now >= last + alone * 0.99)
 		last = now
 	for c in Cards.CARDS:
-		if Evo.is_form(c.name) or not CardPlay.builds(s, c.name): continue
+		if Evo.is_form(c.name) or not Fx.builds(s, c.name): continue
 		var one: float = _level(c.name, [0.0])
 		ok("%s: a Stoke is 3 levels for a new one" % c.name, _level(c.name, [1.0]) == one + 2.0)
 		ok("%s: and 3 on a level-up, each time" % c.name, 

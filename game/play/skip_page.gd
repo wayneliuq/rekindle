@@ -10,7 +10,7 @@ static func start(play: Control) -> void:
 	var to: float = s.aheadTo
 	var at := Flow.clock(HeadStart.secs(s, to))
 	var sheet: Sheet = play.sheet
-	sheet.page(false)
+	sheet.page(play.preparing)
 	sheet.head("Where do you start?")
 	sheet.say("Start at %s and get" % at, 40)
 	var many := Imbue.relics(s, to)
@@ -55,7 +55,7 @@ static func show(play: Control) -> void:
 static func _relics(play: Control, on: Array) -> void:
 	var w := Imbue.waiting(play.s)
 	var sheet: Sheet = play.sheet
-	sheet.page(false)
+	sheet.page(play.preparing)
 	sheet.head("Choose a relic" if w.take == 1 else "Choose %s relics" % ["", "", "two", "three"][int(w.take)])
 	sheet.say("This siege only.", 40, Look.DIM)
 	var h := _row(sheet, 14)
@@ -85,7 +85,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 	var name: String = w.cards[at].name
 	var many: int = mini(w.pick, w.cards[at].powers.size())
 	var up := sheet.scrolled()
-	sheet.page(false)
+	sheet.page(play.preparing)
 	sheet.head("Imbue a card")
 	sheet.say("This siege only.", 40, Look.DIM)
 	var h := _row(sheet, 34)
@@ -140,7 +140,7 @@ static func _card(play: Control, at: int, got: Array) -> void:
 
 
 static func _done(play: Control) -> void:
-	play.sheet.close()
+	play.answered()
 	play.save()
 	play.refresh()
 	show(play)

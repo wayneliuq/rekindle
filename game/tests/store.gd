@@ -39,7 +39,7 @@ func fell(boss := "", wave := 30.0) -> Dictionary:
 	s.wave = 2.0
 	if boss: s.bossKills = [boss]
 	await play.finish_siege()
-	return play.ended
+	return play.last
 
 
 ## Both sides of the plugins leave files for each other: the same names, and the same words in them.
@@ -105,12 +105,15 @@ func go() -> void:
 	await seconds(0.6)
 	await press("Sure?", c.foot)
 	ok("the hero joins for Sparks", Meta.has_hero(d.meta, "garrow") and d.embers == 17000.0)
-	await press("+8 cards  ", c.foot)
-	ok("their other cards stay on sale", d.embers == 16500.0)
+	d.meta.shards = 600.0
+	c.refresh()
+	await wait()
+	await press("600", c._page)
+	ok("their cards stay on sale for Shards", d.meta.shards == 0.0 and d.embers == 17000.0)
 	c.go("packs:pell")
 	await wait()
 	await press("Full game", c.foot)
-	ok("a second hero leads to the full game and costs nothing", UnlockPage.shown(play) and d.embers == 16500.0 and not Meta.has_hero(d.meta, "pell"))
+	ok("a second hero leads to the full game and costs nothing", UnlockPage.shown(play) and d.embers == 17000.0 and not Meta.has_hero(d.meta, "pell"))
 
 	# ---- the page ----
 	ok("the page has the App Store's price", button("Unlock for $2.99", play.tip) != null)
@@ -184,7 +187,7 @@ func go() -> void:
 	end = await fell("Solmara", 104.0)
 	ok("Solmara leads to the full game", end.get("behind") == true and end.realmOpened == "" and d.meta.realms == 2.0 and d.meta.reached == 3.0)
 	ok("the free packs for Solmara are paid", d.meta.wonPacks == shards + 10.0)
-	ok("the page of the fall says what comes next", says("Thornmarch comes next", play.sheet) and not says("Every realm is cleared", play.sheet))
+	ok("the castle page says what comes next", says("Thornmarch comes next", c._page) and not says("Every realm is cleared", c._page))
 	ok("the offer does not cover the page at once", not UnlockPage.shown(play))
 	await seconds(2.6)
 	ok("the offer opens by itself", UnlockPage.shown(play))
@@ -282,7 +285,7 @@ func go() -> void:
 	end = await fell("", 20.0)
 	ok("a third castle that went further", end.newBest and d.sieges == 3.0 and wish() == "")
 	await seconds(2.6)
-	ok("asks for a review, on the page of the fall", wish() == "review" and Store.busy == "" and play.sheet.visible)
+	ok("asks for a review, on the castle page", wish() == "review" and Store.busy == "" and c.visible)
 	J.erase_text(Store.ASK)
 	play.next_castle()
 	end = await fell("", 40.0)

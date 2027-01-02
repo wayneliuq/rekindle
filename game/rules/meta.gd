@@ -20,7 +20,9 @@ const BUY_NEW := { "Common": 120.0, "Uncommon": 300.0, "Rare": 800.0 }
 # ---------------- the rest ----------------
 const DECK_SIZE := 40.0
 const HERO_PRICE := 3000.0  ## a hero with one of each of their cards
-const SET_PRICE := 500.0  ## one more of each
+const SHARD_PRICE := { "Common": 200.0, "Uncommon": 300.0, "Rare": 500.0, "Epic": 1000.0 }  ## one more copy, from a hero who is with you
+const SET_PART := 0.5  ## a hero's own cards come as a set, for this part of what one more copy of each would cost
+const FIRST_COPY := 4.0  ## a card the player doesn't own yet costs so many times as much
 const RESPEC_PRICE := 500.0  ## doubles with each one that was paid
 const RESEARCH_UNLOCK := 300.0  ## Sparks earned in all before research opens
 
@@ -58,6 +60,9 @@ static func new_meta() -> Dictionary:
 	return {
 		"owned": cards,
 		"ranks": {},
+		"runes": {},
+		"runed": {},
+		"runeN": 0.0,
 		"shards": 0.0,
 		"dry": {},
 		"packs": 0.0,
@@ -298,7 +303,8 @@ static func deck_problems(m: Dictionary, deck: Array) -> Variant:
 	if deck.size() != int(DECK_SIZE):
 		return "Your deck needs exactly %s cards (current: %d)." % [J.s(DECK_SIZE), deck.size()]
 	for c in deck:
-		if deck.count(c) > owned(m, c): return "Your deck has more copies of %s than you own (%s)." % [c, J.s(owned(m, c))]
+		var own := Runebook.copies(m, c)
+		if deck.count(c) > own: return "Your deck has more copies of %s than you own (%s)." % [Runes.card_of(c), J.s(own)]
 	return null
 
 
@@ -312,29 +318,62 @@ static func has_hero(m: Dictionary, id: String) -> bool:
 	return m.joined.has(id)
 
 
-## What the next thing in a hero's pack costs: the hero, then a second and a third set of the cards; 0 when there is nothing left.
-static func hero_price(m: Dictionary, id: String) -> float:
-	if not has_hero(m, id): return HERO_PRICE
-	return SET_PRICE if Cards.of_hero(id).any(func(c): return owned(m, c.name) < Num.N.maxCopies) else 0.0
-
-
 ## Without the full game one hero from no realm can join, whom the player picks. The others wait.
 static func hero_waits(m: Dictionary, id: String) -> bool:
 	return not Dynasty.full and not has_hero(m, id) and m.joined.size() >= Dynasty.FREE_HEROES
 
 
-## Buys the next thing in a hero's pack.
+## A hero joins for Sparks, with one of each of their cards. More copies are in the hero's shop.
 static func hire(d: Dictionary, id: String) -> bool:
-	var price := hero_price(d.meta, id)
-	if price <= 0.0 or hero_waits(d.meta, id) or not pay(d, price): return false
+	if has_hero(d.meta, id) or hero_waits(d.meta, id) or not pay(d, HERO_PRICE): return false
 	buy_hero(d.meta, id)
 	return true
 
 
-## The hero joins (the first time) and one of each card is added.
 static func buy_hero(m: Dictionary, id: String) -> void:
 	if not has_hero(m, id): m.joined.append(id)
 	for c in Cards.of_hero(id): m.owned[c.name] = minf(Num.N.maxCopies, owned(m, c.name) + 1.0)
+
+
+## The single cards a hero sells for Shards, always all of them: the cards of their realm in its element, and the neutral ones that suit
+## them ("sells" in heroes.json). Their own cards come as a set (buy_set). Each card of a pack is sold by one hero. Nothing from a realm that isn't open yet.
+static func stock(m: Dictionary, id: String) -> Array:
+	var h: Dictionary = J.find(J.data("heroes.json"), func(x): return x.id == id)
+	var suits := func(c: Dictionary) -> bool: return c.element != "Neutral" and c.collection == h.collection or h.get("sells", []).has(c.name)
+	return Cards.cards_in(m.realms).filter(suits)
+
+
+## What one more copy of a card costs when it is owned already.
+static func copy_price(name: String) -> float:
+	return SHARD_PRICE["Epic" if Epic.is_epic(name) else Cards.CARD[name].rarity]
+
+
+static func shard_price(m: Dictionary, name: String) -> float:
+	return copy_price(name) * (1.0 if owned(m, name) else FIRST_COPY)
+
+
+## What one of each of a hero's own cards costs, owned or not. Cards that are complete cost nothing; 0 when all of them are.
+static func set_price(m: Dictionary, id: String) -> float:
+	return Cards.of_hero(id).reduce(func(n, c): return n + (copy_price(c.name) if owned(m, c.name) < Num.N.maxCopies else 0.0), 0.0) * SET_PART
+
+
+static func buy_set(d: Dictionary, id: String) -> bool:
+	var price := set_price(d.meta, id)
+	if not Dynasty.heroes_open(d).has(id) or price <= 0.0 or d.meta.shards < price: return false
+	d.meta.shards -= price
+	buy_hero(d.meta, id)
+	return true
+
+
+## One more copy of a card from a hero who is with you, up to the most a player can have.
+static func buy_from(d: Dictionary, id: String, name: String) -> bool:
+	var m: Dictionary = d.meta
+	if not Dynasty.heroes_open(d).has(id) or not stock(m, id).any(func(c): return c.name == name): return false
+	var price := shard_price(m, name)
+	if owned(m, name) >= Num.N.maxCopies or m.shards < price: return false
+	m.shards -= price
+	add_card(m, name)
+	return true
 
 
 ## Every card a deck can be built from: the realms reached, and the cards of the heroes who joined. A card stays, also when its
@@ -354,7 +393,7 @@ static func fit_kit(m: Dictionary, names: Array, rank: int, deck: Array) -> Arra
 	var out := []
 	for n in names:
 		var row := Heroes.fits(n)
-		if not row or room[row] <= 0 or deck.count(n) + out.count(n) >= owned(m, n): continue
+		if not row or room[row] <= 0 or deck.count(n) + out.count(n) >= Runebook.copies(m, n): continue
 		room[row] -= 1
 		out.append(n)
 	return out

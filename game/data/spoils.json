@@ -58,7 +58,7 @@
    "id": "conch",
    "name": "Echoing Conch",
    "icon": "🐚",
-   "text": "The first spell you cast every 20s is cast again at half strength."
+   "text": "The first spell you cast every 20s: Echo at half strength."
   },
   {
    "id": "signet",
@@ -198,7 +198,7 @@
    "name": "Shard of the Mirror",
    "icon": "🪞",
    "boss": "Vitrex",
-   "text": "Every 4th spell you cast is cast twice."
+   "text": "Every 4th spell you cast: Echo."
   },
   {
    "id": "packfang",

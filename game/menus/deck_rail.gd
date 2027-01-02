@@ -53,10 +53,10 @@ func _fill_filters() -> void:
 	Look.clear(_filters)
 	var mine := _page.mine(_page.c)
 	for e in DeckPage.ELEMENTS:
-		if not mine.any(func(n): return Cards.CARD[n].element == e): continue
+		if not mine.any(func(n): return Runes.el_of(n) == e): continue
 		_filters.add_child(_filter(_page.elements, e, func(b: Button): Art.element_sign(b, e, b.size * 0.5, 74.0)))
 	for t in DeckPage.TYPES:
-		if not mine.any(func(n): return Cards.CARD[n].type == t[0]): continue
+		if not mine.any(func(n): return Cards.CARD[Runes.card_of(n)].type == t[0]): continue
 		_filters.add_child(_filter(_page.types, t[0], func(b: Button):
 			b.draw_texture_rect(Art.icon(t[1]), Rect2(b.size * 0.5 - Vector2(33, 33), Vector2(66, 66)), false)))
 

@@ -174,6 +174,7 @@ func ungrammatical(text: String) -> String:
 	if is_in.call("(^|[.:] )(This (turret|Trap|Monument|equip|spell|card)|Shots|Hits) ", text): return "no name means this card"
 	if is_in.call("[Ee]very enemy (in range )?(takes|gets)|[Ee]nemies in range (take|get)", text): return "the label already says enemies"
 	if is_in.call("[;:] [\\d.]+(s|%)?( instead\\b|\\.$|\\. )|[;:] none\\.", text): return "a number says what it is the number of"
+	if "at least" in text: return "say the minimum itself: \"minimum {100}\""
 	if "no limit" in text: return "a limit is named only where there is one"
 	if is_in.call("[Ss]pends? \\d+ Affinity|Enemies:[^\n]*-\\d+ Affinity", text): return "what a card takes by itself is \"-5 Affinity:\", on your own side"
 	if text.count(";") != RegEx.create_from_string(PAYS).search_all(text).size(): return "a semicolon stands after a cost"
@@ -191,7 +192,8 @@ func ungrammatical(text: String) -> String:
 func grammar() -> void:
 	for bad in ["This turret fires 4 arrows/second.", "Draw 1", "Draw 1.\nFoes: Burn 1.", "Every enemy takes {20} damage.", "Draw 1; draw 2.",
 			"Playable once. Draw 1.", "+2 ◆. Aim.", "Enemies: Burn 1.\nEnemies: Soak 1.", "+5% damage, with no limit.",
-			"All freeze for 8s, -10 Affinity; 14s instead of 8s.", "Spend 5 Affinity; Draw 1.", "Enemies: -5 Affinity: Burn 3.", "Bosses: 10%."]:
+			"All freeze for 8s, -10 Affinity; 14s instead of 8s.", "Spend 5 Affinity; Draw 1.", "Enemies: -5 Affinity: Burn 3.", "Bosses: 10%.",
+			"+{10} damage for each Affinity, counting at least 10."]:
 		ok("the check finds: %s" % bad, ungrammatical(bad) != "")
 	for good in ["Aim. Draw 1. -5 Affinity: Draw 3, otherwise Draw 1. Playable once.\nEnemies: Burn 1.", "Enemies: Soak 1."]:
 		ok("the check leaves alone: %s" % good, ungrammatical(good) == "")
@@ -235,6 +237,7 @@ func keywords() -> void:
 				here[k.word] = true
 				if not k.get("trait"): once[k.word] = true
 			ok("%s has %d keywords, %d is the most: %s" % [name, once.size(), MOST, ", ".join(once.keys())], once.size() <= MOST)
+		if Epic.is_epic(name) and Fx.target_kind(name) == "none": here["Echo"] = true  # said beside the word Epic
 		for k in here: on[k] = on.get(k, 0) + 1
 	for file in ["heroes", "trees", "deeds", "spoils", "foes", "missions", "research", "unlocks"]:
 		for text in _texts(JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))):

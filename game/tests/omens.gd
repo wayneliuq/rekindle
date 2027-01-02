@@ -8,7 +8,7 @@ extends "res://tests/kit.gd"
 
 func go() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.is_empty() or args[0] == "cases": for case in [plain, said, payday, helping, chairs, slate, giants, toy, sneak, feet, variety, twins, twins_more,
+	if args.is_empty() or args[0] == "cases": for case in [plain, said, payday, helping, chairs, slate, giants, toy, sneak, feet, variety, twins,
 		smith, star, prizes]: case.call()
 	for i in Omens.ORDER.size(): if args.is_empty() or (args[0] == "castles" and i % int(args[2]) == int(args[1])): whole(Omens.ORDER[i])
 
@@ -444,97 +444,30 @@ func variety() -> void:
 func twins() -> void:
 	var s := under("twins")
 	var plain_ := under()
-	var spot := Omens.twin_spot(s, "Trebuchet", 0)
+	s.hand = []
 	cast(s, "Trebuchet", 0.0)
 	cast(plain_, "Trebuchet", 0.0)
-	var t: Dictionary = s.slots[0]
-	var u: Dictionary = s.slots[spot]
-	ok("Two for One: the twin stands where the drag showed it",
-		spot > 0 and u.card.name == "Trebuchet" and s.slots.filter(func(x): return x != null).size() == 2)
-	ok("Two for One: both have half the health", absf(t.max - plain_.slots[0].max * 0.5) <= 1.0 and u.max == t.max and u.hp == u.max)
-	ok("Two for One: and their share of the damage", is_equal_approx(Turrets.tower_dps(s, 0), Turrets.tower_dps(plain_, 0) * Omens.SHARED))
-	cast(s, "Trebuchet", spot)
-	ok("Two for One: a card on either levels up both",
-		t.lvl == 2.0 and u.lvl == 2.0 and u.hp == u.max and s.slots.filter(func(x): return x != null).size() == 2)
-	cast(s, "Tide Lens", 0.0)
-	ok("Two for One: an Equip goes on one", t.equips.size() == 1 and u.equips.is_empty())
-	var n: float = s.discard.size()
-	Board.fall_pad(s, spot)
-	ok("Two for One: the twin is no card (%d)" % (s.discard.size() - n), s.discard.size() == n)
+	var stood := func(): return s.slots.filter(func(x): return x != null).size()
+	ok("Two for One: a turret brings its Echo, and nothing builds itself", stood.call() == 1 and s.hand.size() == 1 and s.hand[0].get("fade")
+		and Piles.cost_of(s, s.hand[0]) == 0.0)
+	ok("Two for One: half the health", absf(s.slots[0].max - plain_.slots[0].max * 0.5) <= 1.0)
+	ok("Two for One: and its share of the damage", is_equal_approx(Turrets.tower_dps(s, 0), Turrets.tower_dps(plain_, 0) * Omens.SHARED))
+	CardPlay.play(s, 0.0, 3.0)
+	ok("Two for One: the Echo goes where you like, and brings no other", s.slots[3].card.name == "Trebuchet" and s.hand.is_empty())
+	var n: int = s.discard.size()
+	Board.fall_pad(s, 3.0)
+	ok("Two for One: the Echo is no card", s.discard.size() == n)
 	cast(s, "Trebuchet", 0.0)
-	ok("Two for One: alone it still levels up, and brings no new twin", t.lvl == 3.0 and s.slots.filter(func(x): return x != null).size() == 1)
-	n = s.discard.size()
-	Board.fall_pad(s, 0.0)
-	ok("Two for One: the turret's cards are in the discard pile already", s.discard.size() == n and n > 0.0)
-	# no room
-	s = under("twins")
-	for i in s.slots.size(): if i > 0: s.back[i] = Board.new_fort(Fx.inst(s, "Spike Pit"), true)
-	ok("Two for One: with no free place the drag shows no twin", Omens.twin_spot(s, "Archer Loft", 0) == -1)
-	cast(s, "Archer Loft", 0.0)
-	ok("Two for One: then it is built alone, and no Trap is pushed out",
-		s.slots.filter(func(x): return x != null).size() == 1 and s.back.filter(func(x): return x != null).size() == s.back.size() - 1)
-	Board.clear_fort(s, 3.0)
-	cast(s, "Archer Loft", 0.0)
-	ok("Two for One: a level up brings none later either", s.slots[3] == null)
-	cast(s, "Water Cannon", 0.0)
-	ok("Two for One: another turret on its pad does", s.slots[0].card.name == "Water Cannon" and s.slots[3].card.name == "Water Cannon")
-
-
-func twins_more() -> void:
-	# replacing one of two
-	var s := under("twins")
-	cast(s, "Archer Loft", 0.0)
-	var j := Omens.other(s, s.slots[0])
-	cast(s, "Water Cannon", 0.0)
-	ok("Two for One: replacing one leaves its twin", s.slots[j].card.name == "Archer Loft" and Omens.other(s, s.slots[j]) == -1)
-	ok("Two for One: and the new one has its own", s.slots.filter(func(x): return x != null and x.card.name == "Water Cannon").size() == 2)
-	# a Seed
-	s = under("twins")
-	cast(s, "Oak Seed", 0.0)
-	j = Omens.other(s, s.slots[0])
-	ok("Two for One: a Seed brings a Seed", j > 0 and s.slots[j].card.name == "Oak Seed" and s.slots[j].sowAt == s.slots[0].sowAt)
-	for i in [0, j]: Board.sprout(s, i)
-	ok("Two for One: both grow, and are still twins", s.slots[j].card.name == s.slots[0].card.name and Omens.other(s, s.slots[j]) == 0)
-	var pile: int = s.discard.size()
-	Board.fall_pad(s, j)
-	ok("Two for One: a grown twin leaves no card", s.discard.size() == pile)
-	# different forms still level together
-	s = under("twins")
-	cast(s, "Archer Loft", 0.0)
-	j = Omens.other(s, s.slots[0])
-	for i in int(Evo.at) - 1: cast(s, "Archer Loft", 0.0)
-	Evo.evolve(s, 0, 0)
-	Evo.evolve(s, j, 1)
-	cast(s, "Archer Loft", 0.0)
-	ok("Two for One: twins may take different forms and still level together",
-		s.slots[0].card.name != s.slots[j].card.name and s.slots[0].lvl == Evo.at + 1.0 and s.slots[j].lvl == Evo.at + 1.0)
-	# built while a head start is spent, and what a skill puts there
-	s = under("twins", { "ahead": 20.0 })
-	s.begun = false
-	HeadStart.skip_ahead(s, 20.0)
-	cast(s, "Archer Loft", 0.0)
-	j = Omens.other(s, s.slots[0])
-	ok("Two for One: a head start's level is for both", s.slots[0].lvl == 2.0 and s.slots[j].lvl == 2.0)
-	# Heat Wave: back to the hand comes only the card
-	s = under("twins")
-	cast(s, "Archer Loft", 0.0)
-	j = Omens.other(s, s.slots[0])
-	s.hand = []
-	s.slots[0].paid = 0.0
-	s.slots[0].seed = true
-	var sun := { "id": 1.0, "boss": "Solmara", "mark": float(j), "markUid": s.slots[j].uid }
-	Vulkrave.acts(s, sun, "heat")
-	ok("Two for One: Heat Wave can't put a twin in your hand", s.slots[j] == null and s.hand.is_empty())
-	# the spot on a place that is still shut
-	s = under("twins", { "skills": { "Wide Walls": 1.0 } })
-	var shut := Pads.open(s)
-	ok("Two for One: a new pad shows its twin too", not shut.is_empty() and Omens.twin_spot(s, "Archer Loft", -1, shut[0]) >= 0)
-	# The Warwolf stands alone, as its card says
-	s = under("twins")
-	cast(s, "Archer Loft", 0.0)
-	ok("Two for One: The Warwolf brings no twin, and the drag shows none", Omens.twin_spot(s, "The Warwolf", 3) < 0)
-	cast(s, "The Warwolf", 3.0)
-	ok("Two for One: it takes down both of a pair, and counts both", s.slots.filter(func(x): return x != null).size() == 1 and s.slots[3].lvl == 3.0)
+	CardPlay.play(s, 0.0, 0.0)
+	ok("Two for One: a level-up brings one too", s.slots[0].lvl == 3.0 and s.hand.is_empty())
+	cast(s, "Tide Lens", 0.0)
+	ok("Two for One: an Equip brings none", s.hand.is_empty())
+	var c := Fx.inst(s, "Archer Loft")
+	c.rune = "Gemini"
+	s.hand = [c]
+	s.mana = 99.0
+	CardPlay.play(s, 0.0, 3.0)
+	ok("Two for One: with the rune Gemini one Echo of two levels", s.hand.size() == 1 and s.hand[0].start == 2.0)
 
 
 func smith() -> void:
@@ -647,19 +580,43 @@ func prizes() -> void:
 	d = Dynasty.new_dynasty()
 	d.sieges = 2.0
 	Prizes.choose(d, "toy")
-	var s := under("toy", { "ahead": 31.0 })
+	var s := under("toy")
 	s.begun = true
-	s.lived0 = 300.0
-	s.t = 179.0
-	ok("Prizes: 2:59 is too early", Prizes.reach(d, s).is_empty())
-	s.t = 180.0
-	ok("Prizes: 3 minutes past the start pay Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
+	s.t = 3000.0
+	s.lived0 = 3000.0
+	ok("Prizes: neither time nor a head start pays", Prizes.reach(d, s).is_empty() and Prizes.part(d, s) == 0.0)
+	s.dealt = Prizes.needs(d, 0) - 1.0
+	ok("Prizes: a little less damage than needed pays nothing", Prizes.reach(d, s).is_empty() and is_equal_approx(Prizes.to_next(d, s), 1.0))
+	s.dealt += 1.0
+	ok("Prizes: the damage of the first mark pays Shards", Prizes.reach(d, s).size() == 1 and d.meta.shards == 10.0)
 	ok("Prizes: once", Prizes.reach(d, s).is_empty())
 	s = SiegeSave.read(SiegeSave.write(s))
-	s.t = 2000.0
+	s.dealt = Prizes.needs(d, 1) / 2.0
+	ok("Prizes: the bar shows the part of the damage that is dealt", is_equal_approx(Prizes.part(d, s), 0.5))
+	s.dealt = Prizes.needs(d, 4)
+	var need := Prizes.needs(d, 0)
 	ok("Prizes: the others all at once, if need be",
 		Prizes.reach(d, s).size() == 4 and Prizes.finished(d, "toy") and d.meta.wonPacks == 2.0 and d.meta.rarePacks == 1.0
 		and d.omens.picks.size() == 2)
+	ok("Prizes: a finished Omen makes the others need more", is_equal_approx(Prizes.needs(d, 0), need * Prizes.HARDER))
+	ok("Prizes: and the prizes of the others larger", Prizes.prize(d, 0).shards == 12.0 and Prizes.prize(d, 1).pack == 1.0)
+	d.meta.rebirths = 2.0
+	ok("Prizes: each reincarnation raises the first prize", Prizes.prize(d, 0).shards == 24.0 and Prizes.prize(d, 3).pack == 2.0
+		and Prizes.prize(d, 3).rare == 1.0 and Prizes.prize(d, 4).relic == 1.0)
+	ok("Prizes: and a reincarnation as much as it adds to the damage",
+		is_equal_approx(Prizes.needs(d, 0), need * Prizes.HARDER * Dynasty.rebirth_boost(d).dmg / Num.heritage_dmg()))
+	d.meta.rebirths = 0.0
+	# a mark is as far from the one before as that is from its own: the same time of fighting
+	var steps := range(4).map(func(i): return log(Prizes.needs(d, i + 1) / Prizes.needs(d, i)) / log(Num.of_realm("hpGrowth", 0.0)))
+	ok("Prizes: every mark is about 10 Danger (2 minutes) after the last %s" % [steps], steps.all(func(x): return x > 9.5 and x < 12.5))
+	# what counts as damage
+	s = under("helping")
+	var e := foe(s, { "y": 50.0, "hp": 100.0, "max": 100.0, "again": true })
+	Hurt.damage(s, e, 1e9)
+	ok("Prizes: a hit counts for no more than the enemy has health", s.dealt == 100.0)
+	s.t += 2.0
+	Hurt.damage(s, e, 1e9)
+	ok("Prizes: and no enemy for more than its full health, even if it gets up again", e.dead and s.dealt == 100.0)
 	d.omens.for = -1.0
 	ok("Prizes: a finished one isn't offered again", not Prizes.offer(d, deck, true).has("toy"))
 	# relics

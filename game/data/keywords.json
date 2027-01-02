@@ -2,7 +2,7 @@
  {
   "word": "Aim",
   "collection": "vaelbrine",
-   "meaning": "Hold the spell, slide onto the map and let go to cast. Every enemy in range is hit. If there are only a few, the one closest to the centre takes extra damage. Spells that deal damage at once also keep hitting the circle for 6s, for 30% damage/second.",
+  "meaning": "Hold the spell, slide onto the map and let go to cast. Every enemy in range is hit. If there are only a few, the one closest to the centre takes extra damage. Spells that deal damage at once also keep hitting the circle for 6s, for 30% damage/second.",
   "forms": [
    "Aimed"
   ],
@@ -115,7 +115,7 @@
  {
   "word": "Burn",
   "collection": "vulkrave",
-   "meaning": "Takes damage/second, more for each stack. Every 1s, Burn gets 50% stronger, up to 5×, and spreads to the closest enemy that isn't burning. Each Fire Affinity makes Burn 3% stronger.",
+  "meaning": "Takes damage/second, more for each stack. Every 1s, Burn gets 50% stronger, up to 5×, and spreads to the closest enemy that isn't burning. Each Fire Affinity makes Burn 3% stronger.",
   "forms": [
    "Burning",
    "Burns"
@@ -173,23 +173,17 @@
  {
   "word": "Thorns",
   "collection": "thornmarch",
-  "meaning": "Takes damage/second while attacking a turret or your hero, more for each stack.",
+  "meaning": "Takes damage/second while attacking a turret or your hero, more for each stack. A Thorn patch covers the spot where an enemy died for 40s: enemies on the patch get Drag 1 and Thorns 1, and the patch Grows.",
   "forms": [
-   "Thorned"
+   "Thorned",
+   "Thorn patch",
+   "Thorn patches",
+   "thorn patch",
+   "thorn patches"
   ],
   "stacks": true,
   "about": "attack",
   "why": "Punishes attacking. Chill makes the attack weaker."
- },
- {
-  "word": "Thorn patch",
-  "collection": "thornmarch",
-  "meaning": "Covers the spot where the enemy died for 40s. Enemies on the patch get Drag 1 and Thorns 1. The patch Grows.",
-  "forms": [
-   "thorn patch",
-   "thorn patches"
-  ],
-  "about": "what the enemy leaves"
  },
  {
   "word": "Burrowing",
@@ -237,6 +231,14 @@
   "forms": [
    "Fades"
   ],
-  "about": "your hand"
+  "about": "your hand",
+  "why": "How a card leaves. Echo is how a copy comes."
+ },
+ {
+  "word": "Echo",
+  "collection": "vaelbrine",
+  "meaning": "Adds a copy of the card to your hand. The copy costs 0 and has Fade. A copy never makes another copy. If several effects give Echo at once, you get one copy with their strength added up.",
+  "about": "your hand",
+  "why": "How a copy comes. Fade is how a card leaves."
  }
 ]

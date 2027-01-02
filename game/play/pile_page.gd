@@ -58,7 +58,11 @@ static func _cards(play: Control, cards: Array) -> Control:
 	var s: Dictionary = play.s
 	var f := _flow()
 	var many := {}
-	for c in cards: many[c.name] = many.get(c.name, 0) + 1
+	for c in cards:
+		var key := Runes.key(c.name, c.get("rune", ""))
+		many[key] = many.get(key, 0) + 1
 	var names := Look.in_order(many.keys())
-	for n in names: f.add_child(CardFace.pile(s, n, J.s(Cards.CARD[n].cost), Words.chips(s, n), many[n], play._show_card.bind(n, -1.0, names), 176.0))
+	for n in names:
+		var chips := Words.chips(s, Runes.card_of(n), -1.0, Runes.seen(n))
+		f.add_child(CardFace.pile(s, n, Runes.printed(n), chips, many[n], play._show_card.bind(n, -1.0, names), 176.0))
 	return f

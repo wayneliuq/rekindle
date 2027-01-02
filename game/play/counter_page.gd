@@ -25,7 +25,8 @@ static func show(play: Control, what: String) -> void:
 		"omen":
 			var next: String = Omens.next(s)
 			play.explain(Omens.NAME[s.omen], [Omens.says(s, s.omen), Omens.ALWAYS] + ([next + "."] if next else []))
-			if s.om.has("from"): play.tip.add(OmenPage.marks(play.d, s.omen, s.lived0, OmenPage.prize_page.bind(play)))
+			if not Prizes.finished(play.d, s.omen): play.tip.say(OmenPage.left(play.d, s), 38, Look.GOLD)
+			play.tip.add(OmenPage.marks(play.d, s.omen, OmenPage.prize_page.bind(play)))
 		"relics": _relics(play)
 		"deck": PilePage.show(play, "deck")
 		"spent": list(play, "Spent", s.ash, false, "Out of this siege. They are back for the next one.")
@@ -95,7 +96,7 @@ static func list(play: Control, title: String, cards: Array, as_dealt := false, 
 ## What the purse of a castle page holds.
 static func wallet(play: Control, what: String) -> void:
 	if what == "shards":
-		play.explain("%s Shards" % J.loc(floorf(play.d.meta.shards)), ["Shards rank your cards up.",
+		play.explain("%s Shards" % J.loc(floorf(play.d.meta.shards)), ["Your heroes sell cards for Shards, and Shards rank your cards up.",
 			"You get them from deeds and weekly missions, and from any copy of a card past the third."])
 		return
 	var lines := ["Sparks buy card packs, ranks and research. You earn them by killing enemies, from missions and while you're away."]

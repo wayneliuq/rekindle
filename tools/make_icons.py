@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws nine of the icons in game/art/realm1/icons: level (Lv), lock (what belongs to the full game), spent (a card that burns away), trash
+"""Draws ten of the icons in game/art/realm1/icons: level (Lv), lock (what belongs to the full game), rune (a stone in a setting), spent (a card that burns away), trash
 (a bin), temper (hammer and anvil), remove (a red disc with a minus), and what is wrong
 with a turret: flood (waves), sand (dunes), blind (an eye struck out) and aimed (! in a ring).
 
@@ -46,6 +46,14 @@ def lock(pen):
     pen.polygon(big([(54, 28), (54, 54), (49, 59), (15, 59), (17, 52), (47, 52), (47, 34)]), fill=SHADE)
     pen.ellipse(box(27.5, 37, 36.5, 46), fill=DARK)
     pen.polygon(big([(30.5, 43), (33.5, 43), (35, 51), (29, 51)]), fill=DARK)
+
+
+def rune(pen):
+    pen.polygon(big([(32, 3), (57, 17), (57, 47), (32, 61), (7, 47), (7, 17)]), fill=GOLD)
+    pen.polygon(big([(32, 3), (57, 17), (50, 21), (32, 11), (14, 21), (14, 43), (7, 47), (7, 17)]), fill=LIGHT)
+    pen.polygon(big([(57, 17), (57, 47), (32, 61), (7, 47), (14, 43), (32, 53), (50, 43), (50, 21)]), fill=SHADE)
+    pen.polygon(big([(32, 11), (50, 21), (50, 43), (32, 53), (14, 43), (14, 21)]), fill="#2a394b")
+    for line in ([(23, 43), (32, 19), (41, 43)], [(32, 33), (32, 44)]): pen.line(big(line), fill="#ffd98a", width=5 * K, joint="curve")
 
 
 def spent(pen):
@@ -193,4 +201,4 @@ def draw(rows):
 
 if __name__ == "__main__":
     to = Path(sys.argv[1]) if sys.argv[1:] else Path(__file__).resolve().parents[1] / "game/art/realm1/icons"
-    for name, im in ({"level": gold(level), "lock": gold(lock), "spent": gold(spent), "trash": gold(trash)} | {n: draw(rows) for n, rows in PICTURES.items()}).items(): im.save(to / f"{name}.png")
+    for name, im in ({"level": gold(level), "lock": gold(lock), "rune": gold(rune), "spent": gold(spent), "trash": gold(trash)} | {n: draw(rows) for n, rows in PICTURES.items()}).items(): im.save(to / f"{name}.png")

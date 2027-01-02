@@ -15,7 +15,7 @@ static func show(play: Control) -> void:
 	play.sheet.head(c.name)
 	var fx: Dictionary = Fx.of(play.s, c.name)
 	if fx.get("choose"): _effects(play, c, fx)
-	elif fx.get("dig"): _finds(play, fx)
+	elif Spells.digs(play.s, c, fx): _finds(play, fx if fx.get("dig") else { "dig": RuneActs.LOOKS })
 	elif Spells.castable(play.s, c): FusePage.show(play, c, fx)
 	else: play.sheet.say(CardDrag.why_not(play.s, c) if Fx.once_used(play.s, c.name) else "You don't have two cards to fuse.", 40)
 
@@ -37,7 +37,8 @@ static func _effects(play: Control, c: Dictionary, fx: Dictionary) -> void:
 ## Pearl Diver: the cards on top of the deck.
 static func _finds(play: Control, fx: Dictionary) -> void:
 	for d in Spells.dug(play.s, fx):
-		play.sheet.offer(Art.card(d.name), d.name, "", Words.rules(Words.now_text(play.s, d.name), 35), [], play._play_ask.bind({ "dig": d.uid }))
+		var text := Words.now_text(play.s, d.name, -1.0, d) + ("\n" + RuneStone.line(d.rune) if d.get("rune") else "")
+		play.sheet.offer(Art.card(d.name), d.name, "", Words.rules(text, 35), [], play._play_ask.bind({ "dig": d.uid }))
 
 
 static func _sign(mode: Dictionary) -> String:

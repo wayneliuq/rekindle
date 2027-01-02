@@ -1,17 +1,22 @@
 class_name Prizes
 ## What Omens leave behind between sieges. Before every siege from the third on you may pick one of 3 new Omens, or the
-## last one again as long as its final mark isn't reached. Each Omen has 5 marks: waves cleared past the start of the siege. A mark
+## last one again as long as its final mark isn't reached. Each Omen has 5 marks: the damage dealt in one siege (Hurt.dealt). A mark
 ## pays once in a life. Relics won this way come along into every siege. A reincarnation clears it all.
 
 const FROM := 2.0  ## sieges behind you when the first Omens are offered
 const NEW := 3
+## "danger": a mark takes as much damage as all enemies have health that come until then, in the first realm and without a head start. Enemies
+## gain health by a part, so the same step of Danger from mark to mark is the same time of fighting, about 2 minutes.
 const MARKS := [
-	{ "at": 180.0, "shards": 10.0 },
-	{ "at": 360.0, "pack": 1.0 },
-	{ "at": 540.0, "relic": 1.0 },
-	{ "at": 720.0, "pack": 1.0, "rare": 1.0 },
-	{ "at": 900.0, "relic": 1.0 },
+	{ "danger": 30.0, "shards": 10.0 },
+	{ "danger": 40.0, "pack": 1.0 },
+	{ "danger": 50.0, "relic": 1.0 },
+	{ "danger": 60.0, "pack": 1.0, "rare": 1.0 },
+	{ "danger": 70.0, "relic": 1.0 },
 ]
+const HARDER := 2.5  ## times the damage for every Omen that is finished in this life
+const MORE := 0.2  ## of the first prize, added to Shards and packs for every Omen that is finished in this life
+const RICHER := 0.5  ## and the part by which every reincarnation raises all of them, as it does with XP
 const CARRY := 3  ## relics that come along at once
 const FIRST := 8  ## relics that can be won before any are open in Spoils
 ## No use from the first wave on: without a new card each wave a siege ends far sooner.
@@ -77,29 +82,56 @@ static func choose(d: Dictionary, id: String) -> void:
 
 
 # ---------------- marks ----------------
-## The seconds to survive for mark i, in a siege that starts after `from` of them.
-static func wave(i: int, from: float) -> float:
-	return from + MARKS[i].at
+## The health of all enemies who come until this Danger, under an Omen in the first realm.
+static func health(danger: float) -> float:
+	var sizes: float = (Num.N.lullX * (Num.N.surgeEvery - 1.0) + Num.N.surgeX) / Num.N.surgeEvery
+	var bands: float = Num.of_realm("riseS", 0.0) / Num.N.bandS
+	var sum := 0.0
+	for w in range(1, int(danger) + 1): sum += Num.mobs_in(float(w)) * Num.mob_hp(float(w))
+	return sum * sizes * bands * Omens.TOUGH
 
 
-## The seconds this siege still has to survive for the next mark of its Omen.
+## The damage that mark i takes now. It grows with every Omen finished, and by all that reincarnations add to your damage.
+## A head start changes nothing about it: whoever skips still has to deal all of it.
+static func needs(d: Dictionary, i: int) -> float:
+	return health(MARKS[i].danger) * harder(d)
+
+
+static func harder(d: Dictionary) -> float:
+	return J.pw(HARDER, finished_all(d)) * J.pw(Num.heritage_dmg(), d.meta.rebirths)
+
+
+## What mark i wins now: Shards and packs grow with every Omen finished, and a new life starts over from a higher first prize. A relic stays
+## one relic, and one pack has the sure Rare.
+static func prize(d: Dictionary, i: int) -> Dictionary:
+	var m: Dictionary = MARKS[i].duplicate()
+	var size: float = (1.0 + MORE * finished_all(d)) * (1.0 + RICHER * d.meta.rebirths)
+	for k in ["shards", "pack"]: if m.has(k): m[k] = floorf(m[k] * size + 0.001)
+	return m
+
+
+## How many Omens are finished in this life.
+static func finished_all(d: Dictionary) -> float:
+	return float(Omens.ORDER.filter(func(id): return finished(d, id)).size())
+
+
+## The damage this siege still has to deal for the next mark of its Omen.
 static func to_next(d: Dictionary, s: Dictionary) -> float:
-	if finished(d, s.omen): return 0.0
-	return maxf(0.0, wave(marks(d, s.omen), s.lived0) - maxf(Flow.lived(s), s.lived0))
+	return 0.0 if finished(d, s.omen) else maxf(0.0, needs(d, marks(d, s.omen)) - s.dealt)
 
 
-## How much of the way to that mark is done, counted from the start of the siege: 0 to 1.
+## How much of that damage is dealt, 0 to 1.
 static func part(d: Dictionary, s: Dictionary) -> float:
-	return 1.0 if finished(d, s.omen) else 1.0 - to_next(d, s) / MARKS[marks(d, s.omen)].at
+	return 1.0 if finished(d, s.omen) else clampf(s.dealt / needs(d, marks(d, s.omen)), 0.0, 1.0)
 
 
 ## Pays the marks this siege has reached and the Omen hasn't paid in this life. Gives them.
 static func reach(d: Dictionary, s: Dictionary) -> Array:
 	var id: String = s.omen
-	if not id or not s.om.has("from"): return []
+	if not id: return []
 	var got := []
-	while not finished(d, id) and Flow.lived(s) >= wave(marks(d, id), s.lived0):
-		var m: Dictionary = MARKS[marks(d, id)]
+	while not finished(d, id) and s.dealt >= needs(d, marks(d, id)):
+		var m := prize(d, marks(d, id))
 		d.omens.marks[id] = marks(d, id) + 1.0
 		d.meta.shards += m.get("shards", 0.0)
 		d.meta.wonPacks += m.get("pack", 0.0)

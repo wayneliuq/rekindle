@@ -364,7 +364,7 @@ static func cards(d: Dictionary) -> void:
 
 
 static func heroes(d: Dictionary) -> void:
-	for h in Meta.for_sale(): while Meta.hero_price(d.meta, h.id): Meta.buy_hero(d.meta, h.id)
+	for h in Meta.for_sale(): for i in int(Num.N.maxCopies): Meta.buy_hero(d.meta, h.id)
 
 
 static func missions(d: Dictionary, s: Dictionary) -> void:

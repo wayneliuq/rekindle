@@ -52,7 +52,7 @@ class Card extends Control:
 		var words := "×%d" % left
 		var fs := int(40 * k)
 		var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 24 * k
-		var p := Rect2(12 * k, 156 * k, w, 48 * k)  # between the element and the rank
+		var p := Rect2((84 if Runes.rune_of(name_) else 12) * k, 156 * k, w, 48 * k)  # between the element and the rank
 		marks.draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, int(18 * k)), p)
 		marks.draw_string(Look.bold, Vector2(p.position.x + 12 * k, p.get_center().y + fs * 0.33), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("1a1006"))
 

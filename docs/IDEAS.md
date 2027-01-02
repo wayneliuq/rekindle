@@ -26,7 +26,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 ## Castle and progress
 
 - **Fortress powers** (outlined; castle, active, bell, oil): Abilities the player sets off: a bell that stuns, boiling oil before the gate, a rally for the turrets, a flare that soaks. One slot first, later three.
-- **The Armoury** (outlined; sigil, veteran, craft, rank): One screen for lasting changes to a card: a slot after rank 3, stars for being used, Shards made into a card of one's choice.
+- **The Armoury** (outlined; sigil, veteran, rank): One screen for lasting changes to a card: a slot after rank 3, stars for being used.
 - **Ancestors** (outlined; reincarnate, mutation, slot): Past lives go into slots to choose between, in place of mutations that all add up. Needs a new story, since the player is one person.
 - **Auto play that learns** (idea; auto play, combo, bot): It finds out which cards go together.
 - **Stewards** (outlined; auto play, chores, idle): Orders for Auto play, chores such as research and packs, a marshal who fights on while the player is away.
@@ -37,6 +37,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 ## Heroes
 
 - **Expeditions** (outlined; hero, rest, trip): Heroes who aren't fighting go on trips of 1 to 12 hours and bring back Shards or a card.
+- **A card only one hero sells** (idea; shop, shards, trust): Each hero's shop gets one card nobody else has, once enough sieges were won with that hero.
 - **A second hero in the siege** (outlined; hero): Weaker than the first, or only a lasting bonus.
 - **Hero spells in their own slots** (idea; hero, spell, slot, equip): Heroes wear no equips. Their spells sit in slots outside the deck, can be swapped during the siege, and the hero casts them at full strength, perhaps for ◆. It gives the hero something to do late in a siege.
 - **Heroes with their own mana** (idea; hero, regen, cast): Each regains it at an own speed and casts the hero's spells with it. The corner of the hero card is kept free for that number.
@@ -53,6 +54,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Cards that search** (idea; searcher, draw, find): Take a card of a named kind from the deck.
 - **Creatures as cards** (idea; unit, summon, walk): Units that walk up the road and fight.
 - **Prices other than mana** (idea; cost, affinity, lives): Affinity, lives, turrets.
+- **Tonitrus** (planned; rune, lightning, element): Four Fulgur, turns a card to Lightning. It comes with the Lightning realm.
 - **The cards that were cut** (idea; removed, old cards, reuse): Rules and art of the 98 cards taken out are in git, for later packs.
 
 ## Realms
@@ -95,7 +97,7 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **Sound and music** (not judged; sound, music).
 - **The speed of shots** (not judged; projectile, feel).
 - **Hits, bursts and drops** (not judged; animation, flourish).
-- **The opening of packs** (not judged; pack, rare).
+- **The opening of packs** (not judged; pack, epic): Since 2027-01-02 only new epic cards wait for a tap. Whether a pack without one still feels like something.
 - **The row on the castle wall** (not judged; coming up, timer).
 - **Fused cards and their screen** (not judged; fusion).
 - **The bargains in play** (not judged; level 15, evolution): Weakest in careless hands: the ones that fall at the first hit, Supernova. Strongest: The Bottomless Prism, Red Harvest, Ashes to Ashes.
@@ -104,3 +106,4 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **One-time cards** (not judged; spoil, one use): How strong each of the eight feels, and whether one in every spoil is too many.
 - **Shields on turrets** (not judged; Drowned Bastion, Stone Wall, Keystone, Breakwater, Last Supper): Whether they are worth a card now that the castle has none.
 - **Coldharrow's boss** (not judged; realm boss, too hard).
+- **Runes** (not judged; rune, Echo, strength): How strong the thirty of level 3 feel in a player's hands, whether 100 ◈ is the right price for what sieges pay, and Sagitta on a lone boss.
