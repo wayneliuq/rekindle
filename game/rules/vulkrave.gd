@@ -172,7 +172,7 @@ static func mirrors(s: Dictionary, e: Dictionary, spell: bool) -> bool:
 ## Is there a hero on the road this one can get to?
 static func hunted(s: Dictionary, e: Dictionary) -> bool:
 	if not Heroes.here(s): return false
-	return Heroes.way(s) == J.nn(e.get("path"), 0.0) or maxf(e.y, Heroes.at(s)) < Heroes.fork(s.realm)
+	return Heroes.way(s) == J.nn(e.get("path"), 0.0) or Heroes.one_road(s.realm, e.y, Heroes.at(s))
 
 
 ## They keep to the hero, back up the road too, and leave your gate alone. True while they do.

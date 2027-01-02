@@ -48,8 +48,8 @@ static func use(realm: float, kind: String) -> void:
 	if kind == "": return
 	for d in J.data("wilds.json"):
 		if d.realm != realm: continue
-		var main: Array = MAPS[r].paths[0]
-		var paths: Array = d.roads[kind].map(func(more): return more + main)
+		var mains: Array = MAPS[r].paths  # each goes on into the one with its number, or all into the only one
+		var paths: Array = range(d.roads[kind].size()).map(func(i): return d.roads[kind][i] + mains[mini(i, mains.size() - 1)])
 		for i in paths.size():
 			segs(paths[i], 60.0)
 			_lens[-1][2] = _lens[-1][1][d.roads[kind][i].size()]

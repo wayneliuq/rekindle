@@ -134,7 +134,7 @@ static func garrow(s: Dictionary, foes: Array, dt: float, _g: Dictionary) -> voi
 
 
 static func lay(s: Dictionary, path: float, left: float) -> void:
-	var c := { "path": path, "at": clampf(left, 4.0, Heroes.LIMIT + 8.0) }
+	var c := { "path": path, "at": clampf(left, 4.0, Heroes.limit(s, path) + 8.0) }
 	c.merge(Heroes.point(s, path, c.at))
 	charges(s).append(c)
 
@@ -348,7 +348,7 @@ static func nye(s: Dictionary, foes: Array, dt: float, g: Dictionary) -> void:
 
 static func _raise(s: Dictionary, path: float, left: float, grow: float) -> Dictionary:
 	var hp: float = Num.N.towerHp0 * Num.N.hedgeOwn * 0.5 * Fx.hp_scale(s) * s.eff.towerHp * Fx.gm(grow)
-	var out := { "path": path, "at": minf(left, Heroes.LIMIT + 4.0), "hp": hp, "max": hp, "grow": grow }
+	var out := { "path": path, "at": minf(left, Heroes.limit(s, path) + 4.0), "hp": hp, "max": hp, "grow": grow }
 	out.merge(Heroes.point(s, path, out.at))
 	return out
 
@@ -363,7 +363,7 @@ static func hedges(s: Dictionary) -> Array:
 static func hedged(s: Dictionary, e: Dictionary, dt: float) -> bool:
 	for h in hedges(s):
 		if e.y > h.at + 1.0 or e.y < h.at - 3.0 or h.hp <= 0.0: continue
-		if e.get("path", 0.0) != h.path and h.at > Heroes.fork(s.realm): continue
+		if e.get("path", 0.0) != h.path and not Heroes.one_road(s.realm, h.at, h.at): continue
 		e.tgt = null
 		if not e.get("hedged"):
 			e.hedged = true

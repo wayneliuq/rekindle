@@ -161,7 +161,7 @@ static func top(s: Dictionary, e: Dictionary) -> float:
 ## An enemy's own pace: its kind's, and up to 6% more or less for each of them. A boss takes its turns.
 static func gait(e: Dictionary) -> float:
 	var hurry: float = e.get("hurry", 1.0)
-	if big(e): return hurry * Num.N.lane / (turns(big(e)) * Num.N.turnS * Num.N.enemySpeed)
+	if big(e): return hurry * (Num.N.wildBoss if e.y > Num.N.lane else 1.0) * Num.N.lane / (turns(big(e)) * Num.N.turnS * Num.N.enemySpeed)
 	if e.get("rope"): return hurry * GAIT["cld:roped"]  # those on one rope keep pace
 	return hurry * GAIT.get(e.get("foe"), 1.0) * (0.9 if e.get("elite") else 1.0) * (0.94 + 0.12 * fmod(e.id * 0.618034, 1.0))
 
@@ -310,9 +310,9 @@ static func patches(s: Dictionary, at: Dictionary, r: float, waves: float) -> vo
 	var m := RealmMap.map_of(s.realm)
 	for path in m.paths:
 		var last = null
-		var own: float = Heroes.fork(s.realm) if m.has("tops") and not is_same(path, m.paths[0]) else 2.0  # below, two roads are one
-		for y in range(int(own), int(RealmMap.top(m, m.paths.find(path))), 2):
+		for y in range(2, int(RealmMap.top(m, m.paths.find(path))), 2):
 			var p: Dictionary = RealmMap.point_at(path, y, 0.0, Num.N.laneWidth)
+			if m.has("tops") and not is_same(path, m.paths[0]) and Heroes.one_road(s.realm, y, y): continue  # the first road has them
 			if RealmMap.gap(p, at, Num.N.laneWidth) > r or last != null and RealmMap.gap(p, last, Num.N.laneWidth) < Num.N.patchR * 1.4: continue
 			add_patch(s, p, waves)
 			last = p

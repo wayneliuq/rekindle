@@ -5,6 +5,7 @@ extends Control
 ## This file has the map, its places and the order of drawing. What stands or happens on it is in its parts, the field_*.gd files.
 
 signal boss_fell(at: Vector2)  ## where on the screen
+signal slid  ## the map moved under the finger (_closes)
 
 const MAP := Vector2(260, 353)
 const WILDS := Rect2(-73, -195, 406, 548)  ## the map with wilds above it (RealmMap.use)
@@ -16,6 +17,7 @@ const CALL := 86.0  ## where on the road the siege is called: so much of it is s
 const AIM := Color("8fe0ff")
 const HELD := 0.75  ## how much nearer the pad under a held card counts, so that the card does not flicker between two
 const OFTEN := 1.0 / 31.0  ## seconds between two times that what stands on the map is drawn; in between it only moves on (passes)
+const CLOSE_S := 0.2  ## seconds the map takes to come closer, and to go back
 const HEDGE := 44  ## the picture of Hedge Laying in which it is full-grown
 
 var s: Dictionary:
@@ -23,6 +25,7 @@ var s: Dictionary:
 		s = v
 		for part in [foes, shots, pads, hero, effects, bursts, wall, epics, bosses, bosses.others]: part.s = v
 var land := Rect2(Vector2.ZERO, MAP)  ## the ground that is drawn
+var close := 0.0  ## how far the map has come closer, 0 to 1 (_closes)
 var left := 0.0  ## where the map without wilds starts, in screen pixels
 var top := 0.0
 var _room := Vector3.ZERO  ## what place() was told
@@ -95,23 +98,45 @@ func _ready() -> void:
 func place(head: float, foot: float, room: float) -> void:
 	_room = Vector3(head, foot, room)
 	var wide := get_parent_control().size.x
-	var high := land.size.y + 0.7  # so much of it must be above the dock
-	k = minf(wide / land.size.x, (foot - head) / high)
-	left = (wide - land.size.x * k) * 0.5 - land.position.x * k
-	top = minf(room, foot - high * k) - land.position.y * k
+	var part := smoothstep(0.0, 1.0, close)
+	var seen := Rect2(land.position.lerp(Vector2.ZERO, part), land.size.lerp(MAP, part))
+	var high := seen.size.y + 0.7  # so much of it must be above the dock
+	k = minf(wide / seen.size.x, (foot - head) / high)
+	left = (wide - seen.size.x * k) * 0.5 - seen.position.x * k
+	top = minf(room, foot - high * k) - seen.position.y * k
 	sill = foot - ComingRow.HIGH - 24.0
+	_world.scale = Vector2.ONE * k
+	FieldFoes.more = lerpf(FieldFoes.FAR if land != Rect2(Vector2.ZERO, MAP) else 1.0, 1.0, part)
+
+
+## A map with wilds is drawn small, too small to hit the right one of two places for a building. While a card that goes onto a pad, or a
+## pad itself, is held over the map, the turrets' part comes as close as it is without wilds.
+func _closes(real: float) -> void:
+	var to := _nearer()
+	if close == to: return
+	close = to if Prefs.v.calm else move_toward(close, to, real / CLOSE_S)
+	place(_room.x, _room.y, _room.z)
+	slid.emit()
+
+
+func _nearer() -> float:
+	if not s.road: return 0.0
+	if pad_aim: return 1.0 if pad_aim.at.y < _room.y else 0.0
+	return 1.0 if aim and aim.at.y < _room.y and Fx.target_kind(aim.name) != "none" else 0.0
 
 
 func start(siege: Dictionary) -> void:
 	s = siege
 	var wilds: String = s.road
 	RealmMap.use(s.realm, wilds)
+	var more := "realm%d/wilds/%s" % [int(s.realm) + 1, wilds]
 	land = WILDS if wilds else Rect2(Vector2.ZERO, MAP)
+	close = 0.0
 	place(_room.x, _room.y, _room.z)
-	_ground.texture = Art.tex("realm%d/map.webp" % (int(s.realm) + 1) if wilds == "" else "realm1/wilds/%s.webp" % wilds)
+	_ground.texture = Art.tex("realm%d/map.webp" % (int(s.realm) + 1) if wilds == "" else more + ".webp")
 	_ground.position = land.position
 	_ground.scale = land.size / _ground.texture.get_size()
-	_sea.set_shader_parameter("mask", Art.tex("mask.webp" if wilds == "" else "realm1/wilds/%s-mask.png" % wilds))
+	_sea.set_shader_parameter("mask", Art.tex("mask.webp" if wilds == "" or s.realm != 0.0 else more + "-mask.png"))
 	for m in [_sea, units.material, bosses.sea.material, bosses.mist.material]:
 		m.set_shader_parameter("from", land.position)
 		m.set_shader_parameter("land", land.size)
@@ -121,7 +146,7 @@ func start(siege: Dictionary) -> void:
 	_ground.material = _sea if s.realm == 0.0 else null
 	Art.hero_soon(s.heroId)
 	Art.forget_foes(s.realm)
-	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1) if wilds == "" else "realm1/wilds/%s-height.png" % wilds)
+	var high := Art.tex("realm%d/height.png" % (int(s.realm) + 1) if wilds == "" else more + "-height.png")
 	_high = high.get_image()
 	var ends := _ends()
 	units.material.set_shader_parameter("height", high)
@@ -262,6 +287,7 @@ func reach(r: float) -> Vector2:
 ## `dt` is battle time (0 while the battle holds), `real` is the clock on the wall.
 func passes(dt: float, real: float) -> void:
 	if s.is_empty(): return
+	_closes(real)
 	_dt += dt
 	_real += real
 	if covered and not is_visible_in_tree(): return
@@ -288,7 +314,6 @@ func tick(dt: float, real: float) -> void:
 ## `whole` is the battle time since what walks was last worked out, `dt` and `real` the time since the last picture.
 func _all(whole: float, dt: float, real: float) -> void:
 	if dt > 0.0: pace = dt / maxf(real, 0.001)
-	_world.scale = Vector2.ONE * k
 	now += dt
 	foes.tick(whole)
 	if whole > 0.0: pads.aim(whole)
@@ -327,7 +352,8 @@ func _since(dt: float) -> void:
 
 ## Something is seen that a 30th of a second is too long for: it is thrown, lands, swaps places or follows the finger.
 func _jumps() -> bool:
-	return not aim.is_empty() or not pad_aim.is_empty() or not pads.fresh.is_empty() or not pads.moves.is_empty() or not epics.list.is_empty() \
+	return not aim.is_empty() or not pad_aim.is_empty() or close != _nearer() or not pads.fresh.is_empty() or not pads.moves.is_empty() \
+		or not epics.list.is_empty() \
 		or not bosses.flying.is_empty() or foes.seen.values().any(func(m): return not m.push.is_empty())
 
 

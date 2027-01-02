@@ -2,7 +2,10 @@ class_name CardDrag
 extends RefCounted
 ## A card pulled out of the hand: where it is, where it may go, and playing it once the finger lets go. `play` is play.gd.
 
-var play: Control
+var play: Control:
+	set(v):
+		play = v
+		play.field.slid.connect(func(): if on(): move(play.field.aim.at))  # the map moved under the finger
 var uid := -1.0  ## the card being dragged
 var ghost := CardFace.new()  ## the card under the finger
 var _to := Vector2.ZERO  ## where the finger wants the card; the card follows a blink later, so that it has weight

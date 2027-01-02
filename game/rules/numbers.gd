@@ -80,6 +80,7 @@ static func boot() -> void:
 		"shieldMost": 3.0,  # the most Shield a turret holds, in times its health
 		"passing": 0.6,
 		"bossHp": 2.0,
+		"wildBoss": 2.0,  # how many times as fast a boss walks above the turrets' part of a longer road, where it does nothing but walk
 		"turnS": 10.0,  # a turn: the time from one card to the next. Bosses act once a turn, and Lane.BOSSES counts their walk in them
 		"bossAtk": 3.0,
 		# player

@@ -238,7 +238,7 @@ func new_siege(omen := "", with: String = d.hero, seed_ := J.u32(J.xor(J.now(), 
 		"deck": _deck(), "ranks": m.ranks, "skills": m.skills, "research": m.research, "realm": d.realm, "omen": omen, "relics": d.omens.carry,
 		"hero": Dynasty.hero_arrived(d), "heroId": with, "heroDeeds": deeds,
 		"kit": Meta.kit(m, with, Heroes.rank_at(with, deeds), _deck()), "rebirths": m.rebirths, "bloodlines": m.bloodlines,
-		"xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d), "road": Tester.road if Tester.on and d.realm == 0.0 else "" })
+		"xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d), "road": Tester.road if Tester.on else "" })
 
 
 ## The siege begins under this Omen, or under none.
