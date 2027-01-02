@@ -250,7 +250,8 @@ func listed() -> void:
 	for c in Cards.CARDS: if not Fx.of(siege(), c.name).is_empty(): print(c.name, " | ", text_of(c.name, "Stoke 3×"))
 
 
-## A building's text says what it does at its level, the same as its page and what a card dragged onto it says; a new one's is as printed.
+## A building's text says what it does at its level, the same as its page and what a card dragged onto it says; a new one's is as printed, but
+## for an epic Trap, which starts at level 2.
 func levels() -> void:
 	for c in Cards.CARDS:
 		var name: String = c.name
@@ -262,7 +263,8 @@ func levels() -> void:
 			var on: Dictionary = s.back[pad]
 			var printed := RankText.ranked_text(name, c.text, rank)
 			var says := func() -> String: return Words.now_text(s, name, pad)
-			if not "{" in printed: ok("%s at rank %s: a new one says what is printed:\n  %s\n  %s" % [name, rank, printed, says.call()], says.call() == printed)
+			if not "{" in printed and on.lvl == 1.0:
+				ok("%s at rank %s: a new one says what is printed:\n  %s\n  %s" % [name, rank, printed, says.call()], says.call() == printed)
 			var new: String = says.call()
 			var gave := LevelUps.gives(s, pad)
 			on.lvl = 4.0

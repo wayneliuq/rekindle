@@ -9,6 +9,8 @@ func go() -> void:
 	lands()
 	firm()
 	behind()
+	always()
+	past_the_limit()
 	forever()
 	home()
 	copies()
@@ -94,6 +96,53 @@ func behind() -> void:
 	ok("no other card has one", Cards.CARD.keys().all(func(n): return Epic.is_epic(n) or Words.epic_line(n) == ""))
 
 
+## Each play of an epic Trap or Monument gives something, a level-up too, and the previews know it.
+func always() -> void:
+	for name in epics():
+		var fx: Dictionary = Cards.FX[name]
+		if fx.k in ["spell", "turret"]: continue
+		var s := bench()
+		var loft := put_best(s, "Archer Loft")
+		var pit := put_best(s, "Spike Pit")
+		var fire := put_best(s, "Watch Fire")
+		var pad: int = loft if fx.k == "equip" else free_site(s, name)
+		var trap: bool = fx.k == "fort" and not fx.get("monument")
+		for round_ in [1.0, 2.0]:
+			s.stoke = 0.0  # a Sun Altar gives its own next copy more levels
+			var then := Show.after(s, name, pad)
+			s.hand = []
+			s.deck = [Fx.inst(s, "Trebuchet")]
+			if not ok("%s is played, time %d" % [name, round_], give(s, name, pad)): break
+			var all := [Board.stands(s, pad).lvl, s.slots[loft].lvl, s.back[pit].lvl, s.back[fire].lvl]
+			var due := [1.0 if fx.k == "equip" else round_ * 2.0 if trap else round_, 1.0, round_ + 1.0 if trap else 1.0, 1.0]
+			ok("  its levels, and those of a turret, a Trap and a Monument: %s" % [all], all == due)
+			ok("  as the preview said", [Board.stands(then, pad).lvl, then.back[pit].lvl] == [all[0], all[2]])
+			ok("  a card is drawn by a Monument only", s.hand.any(func(c): return c.name == "Trebuchet") == bool(fx.get("monument", false)))
+
+
+## Only the card that comes with the clock waits while the hand is full.
+func past_the_limit() -> void:
+	var full := func() -> Dictionary:
+		var s := bench()
+		while s.hand.size() < s.handMax: Piles.to_hand(s, Fx.inst(s, "Archer Loft"))
+		s.deck = ["Trebuchet", "Trebuchet", "Trebuchet"].map(func(n): return Fx.inst(s, n))
+		s.discard = [Fx.inst(s, "Inferno")]
+		s.mana = 9.0
+		s.firstSpellW = s.wave
+		return s
+	for it in [["Tide Pool", 10], ["Requisition", 9], ["Rekindle", 9]]:
+		var s: Dictionary = full.call()
+		s.hand.append(Fx.inst(s, it[0]))
+		ok("%s fills a full hand to %d" % it, CardPlay.play(s, 8) and s.hand.size() == it[1])
+	var s: Dictionary = full.call()
+	ok("the clock doesn't", Piles.draw_one(s) == null and s.hand.size() == 8)
+	Piles.draw(s)
+	s.mana = 2.0
+	ok("a new hand is as big as the old one", Piles.reshuffle(s) and s.hand.size() == 9)
+	s.swap = true
+	ok("and a swap keeps its size", Piles.swap(s, 0) and s.hand.size() == 9)
+
+
 func forever() -> void:
 	for name in epics():
 		if J.g(Cards.FX.get(name), "k") != "fort": continue
@@ -104,37 +153,30 @@ func forever() -> void:
 		ok("%s stays" % name, s.back[pad] != null and Imbue.lasts(s.back[pad]))
 
 
-## What wore an epic equip is gone: the equip comes back to the hand at its full cost, with the damage it gained.
+## An epic equip is back in the hand as soon as it is played, at its full cost. What it does stays with what wears it, and goes with it.
 func home() -> void:
-	var named := func(c): return c.name == "Abyssal Harpoon"
-	for how in ["destroyed", "taken down", "replaced by a Trap", "full hand"]:
-		var s := bench()
-		var pad := put_best(s, "Archer Loft")
-		var next := put_best(s, "Water Cannon")
-		give(s, "Abyssal Harpoon", pad)
-		s.slots[pad].equips[0].bite = 0.4
-		s.hand = []
-		while how == "full hand" and s.hand.size() < s.handMax: Piles.to_hand(s, Fx.inst(s, "Archer Loft"))
-		match how:
-			"taken down": Board.take_down(s, pad)
-			"replaced by a Trap": Board.clear_tower(s, pad)
-			_: Board.fall_pad(s, pad)
-		var at: Array = s.deck if how == "full hand" else s.hand
-		ok("%s: the Harpoon is back, with its bonus" % how, at and named.call(at[-1]) and at[-1].get("bite") == 0.4)
-		ok("  once, and on no other turret", (s.hand + s.deck + s.discard).filter(named).size() == 1 and Lane.turrets(s).all(func(p): return not p[0].equips))
-		if how == "full hand": continue
-		ok("  at its full cost", Piles.cost_of(s, s.hand[-1]) == 4.0)
-		s.mana = 9.0
-		ok("  and gives its bonus to the next turret", CardPlay.play(s, J.find_ix(s.hand, named), next) and s.slots[next].equips[0].bite == 0.4)
-		ok("  but not to a second one", not s.discard.filter(named)[0].has("bite"))
-	var s := bench()
-	var pad := put_best(s, "Archer Loft")
-	give(s, "Abyssal Harpoon", pad)
-	give(s, "Trebuchet", pad)
-	ok("another turret in its place keeps the equip", s.slots[pad].card.name == "Trebuchet" and s.slots[pad].equips.size() == 1 and not s.hand.any(named))
-	give(s, "Powder Pouch", pad)
-	Board.fall_pad(s, pad)
-	ok("other equips don't come back", s.hand.any(named) and not s.hand.any(func(c): return c.name == "Powder Pouch"))
+	for name in ["Abyssal Harpoon", "Crown Gear"]:
+		var named := func(c): return c.name == name
+		for how in ["plain", "imbued", "into a full hand"]:
+			var s := bench()
+			var pad := put_best(s, "Archer Loft")
+			s.hand = [Fx.inst(s, name)]
+			if how == "imbued":
+				s.hand[0].merge({ "imb": { "p": [], "n": 1.0 }, "fpow": 1.5 })
+				s.sp.imbued = true
+			while how == "into a full hand" and s.hand.size() <= s.handMax: Piles.to_hand(s, Fx.inst(s, "Archer Loft"))
+			s.hand[0].disc = 1.0
+			var many: int = s.hand.size()
+			s.mana = 9.0
+			ok("%s, %s: played for 3" % [name, how], CardPlay.play(s, 0, pad) and s.mana == 6.0)
+			ok("  back in the hand at its full cost", s.hand.size() == many and named.call(s.hand[-1]) and Piles.cost_of(s, s.hand[-1]) == 4.0)
+			ok("  and as strong as before", s.hand[-1].get("fpow", 1.0) == s.slots[pad].equips[0].get("fpow", 1.0))
+			s.slots[pad].equips[0].bite = 0.4
+			s = SiegeSave.read(SiegeSave.write(s))
+			ok("  it can be played again", CardPlay.play(s, s.hand.size() - 1, pad) and s.slots[pad].equips.filter(named).size() == 2)
+			ok("  which starts without the damage the first one gained", s.slots[pad].equips.map(func(q): return q.get("bite", 0.0)) == [0.4, 0.0])
+			Board.fall_pad(s, pad)
+			ok("  nothing more comes back when the turret falls", (s.hand + s.deck + s.discard + s.ash).filter(named).size() == 1 and named.call(s.hand[-1]))
 
 
 ## An epic spell leaves a free copy that Fades: as strong, once, and never in a pile.
@@ -152,7 +194,7 @@ func copies() -> void:
 		run(s, 40.0)
 		var hurt: float = e[0].max - e[0].hp
 		var at: float = J.find_ix(s.hand, func(c): return c.name == name)
-		if not ok("  a copy is in the hand", at >= 0 and s.hand.size() == s.handMax): continue
+		if not ok("  a copy is in the hand, and the card of the first spell too", at >= 0 and s.hand.size() == s.handMax + 1): continue
 		var says := Words.now_text(s, name, -1.0, s.hand[at])
 		ok("  which says so: %s" % says, says.begins_with("Fade.") and not says.contains("all your ◆") and says.contains("6 ◆ spent") == Fx.costs_x(name))
 		if name == "Inferno": ok("  and how much damage it deals", float(Words.chips(s, name, -1.0, s.hand[at])[0].t) >= 480.0)
@@ -233,7 +275,7 @@ func water() -> void:
 	s = bench()
 	s.affEl = "Water"
 	give(s, "Drowned Bastion", free_site(s, "Drowned Bastion"))
-	ok("Drowned Bastion: a Shield at once, for 4 Affinity: %d" % s.fort.shield, s.fort.shield == 4.0)
+	ok("Drowned Bastion: a Shield at once, for 4 Affinity at level 2: %d" % s.fort.shield, s.fort.shield == 5.0)
 
 
 func altar() -> void:
@@ -339,7 +381,7 @@ func gifts() -> void:
 	var a := put_best(s, "Archer Loft")
 	s.deck = ["Archer Loft", "Powder Pouch", "Trebuchet", "Tide Lens", "Powder Pouch"].map(func(n): return Fx.inst(s, n))
 	give(s, "Crown Gear", a)
-	ok("Crown Gear takes two equips from the deck", s.hand.size() == 2 and s.hand.all(func(c): return Fx.of(s, c.name).k == "equip") and s.deck.size() == 3)
+	ok("Crown Gear takes two equips from the deck", s.hand.size() == 3 and s.hand.all(func(c): return Fx.of(s, c.name).k == "equip") and s.deck.size() == 3)
 	s = bench()
 	s.affEl = "Water"
 	a = put_best(s, "Archer Loft")

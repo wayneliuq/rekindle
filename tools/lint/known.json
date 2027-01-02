@@ -3,7 +3,7 @@
 	"modules only use those before them": 0,
 	"dice come from the siege": 0,
 	"sorting keeps equals in order": 6,
-	"one file does each of these": 13,
+	"one file does each of these": 11,
 	"a siege has only fields it starts with": 0,
 	"cards and rules use the same words": 0,
 	"only the player calls a wave": 0,
@@ -14,6 +14,6 @@
 	"sounds are there": 0,
 	"comments say how things are": 2,
 	"lines fit": 34,
-	"functions say their types": 29,
+	"functions say their types": 28,
 	"functions stay short": {}
 }

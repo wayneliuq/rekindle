@@ -86,9 +86,7 @@ static func gain_affinity(s: Dictionary, n: float) -> void:
 	s.affMax = maxf(s.affMax, s.aff)
 	var perks: float = floorf(Frost.earned(s) / every) - before
 	for i in int(perks):
-		for k in ceili(s.eff.affDraw):
-			if s.hand.size() < s.handMax:
-				Piles.draw_one(s)  # Stormglass (heirloom), never past the hand limit
+		for k in ceili(s.eff.affDraw): Piles.draw(s)  # Stormglass (heirloom)
 	var el: String = s.affEl
 	for i in int(perks):
 		match el:
@@ -112,7 +110,7 @@ static func harvest(s: Dictionary) -> void:
 		return
 	harvesting = true
 	gain_mana(s, Num.N.harvestMana)
-	Piles.draw_one(s)
+	Piles.draw(s)
 	cistern_pay(s)
 	harvesting = false
 
@@ -132,7 +130,7 @@ static func cistern_pay(s: Dictionary) -> void:
 			if fx.get("dealPast"): s.mana += gives
 			elif not fx.get("dealTears") or s.fort.hp < s.fort.max: gain_mana(s, gives)
 			if fx.get("cisternDraw"):
-				Piles.draw_one(s)
+				Piles.draw(s)
 	swelling = false
 
 

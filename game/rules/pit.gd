@@ -60,7 +60,7 @@ static func acts(s: Dictionary, e: Dictionary, what: String) -> void:
 			var pad := Bosses.marked(s, e)
 			if pad < 0: return
 			s.fx.append({ "e": "shaftdown", "id": e.id, "pad": pad, "name": s.slots[pad].card.name, "of": s.slots[pad] })
-			for c in Epic.home(s, Board.lift(s, pad), pad): Piles.burn(s, c)
+			for c in Board.lift(s, pad): if not Epic.comes_back(c.name): Piles.burn(s, c)
 			Ledger.note(s.led, "tfall")
 		"shift":
 			for p in Lane.turrets(s): p[0].restUntil = s.t + STOPS_S

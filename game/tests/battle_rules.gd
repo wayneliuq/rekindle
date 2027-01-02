@@ -496,7 +496,7 @@ func later_heroes() -> void:
 	while s.hand.size() < s.handMax: s.hand.append(s.hand[0].duplicate())
 	var piled: int = s.discard.size()
 	HeroFights.wave(s)
-	ok("or goes to the discard pile when the hand is full", s.hero.coat == null and s.discard.size() == piled + 1 and s.hand.size() == s.handMax)
+	ok("also into a full hand", s.hero.coat == null and s.discard.size() == piled and s.hand.size() == s.handMax + 1)
 	foes = crowd(s, [{ "y": 60.0, "boss": "The Tideworn", "hp": 4e8, "max": 4e8 }])
 	var pile: int = s.discard.size()
 	was = foes[0].hp

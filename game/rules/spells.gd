@@ -20,7 +20,7 @@ static func _pays_third(s: Dictionary, fx: Dictionary) -> void:
 	if not third(s): return
 	var pays: Dictionary = fx.get("third", {})
 	if pays.get("mana"): Mana.gain_mana(s, pays.mana)
-	for k in int(pays.get("draw", 0.0) + HeroFights.resonance(s)): Piles.draw_one(s)
+	for k in int(pays.get("draw", 0.0) + HeroFights.resonance(s)): Piles.draw(s)
 
 
 ## How many different cards you have played in this siege.
@@ -59,7 +59,7 @@ static func pick_mode(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 			var hot: bool = s.hand.any(func(h): return not is_same(h, c) and 2.0 * Piles.cost_of(s, h) <= s.mana - Piles.cost_of(s, c) and Cards.deals_damage(Fx.of(s, h.name)))
 			w = 5.0 if not s.stoke and hot else 0.1
 		elif m.get("draw"):
-			w = m.draw - maxf(0.0, s.hand.size() + m.draw - s.handMax)
+			w = m.draw
 		elif m.get("green"):
 			w = 0.6 * turrets_up
 		if w > v:
@@ -108,13 +108,13 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	c.held = 0.0
 	if first:
 		s.firstSpellW = s.wave
-		for k in ceili(Num.N.firstSpellDraw): Piles.draw_one(s)
-	if Imbue.has(c, "draw"): Piles.draw_one(s)
+		for k in ceili(Num.N.firstSpellDraw): Piles.draw(s)
+	if Imbue.has(c, "draw"): Piles.draw(s)
 	_pays_third(s, fx)
 	s.fx.append({ "e": "spell", "name": c.name })
 	if s.kills > kills: Mana.gain_mana(s, Num.N.spellKillMana)
 	if fx.get("spent"): Piles.burn(s, c)
-	else: Piles.to_pile([c], s.hand if s.cast.get("slew") and s.hand.size() < s.handMax or Imbue.again(s, c) else s.discard)
+	else: Piles.to_pile([c], s.hand if s.cast.get("slew") or Imbue.again(s, c) else s.discard)
 	s.spellsCast += 1.0
 	s.recent.append(c.name)
 	if s.recent.size() > 12: s.recent.pop_front()
@@ -433,7 +433,7 @@ static func _cast_pays(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float
 	if fx.get("arrive") != null: s.walk.append({ "until": s.t + fx.arrive.s, "on": Fx.pow_on(fx.arrive.on, pow_), "uid": c.uid })
 	if fx.get("tinker"): _tinker(s, c.name)
 	if fx.get("spendAff"): Frost.spend(s, s.aff - fx.get("leaveAff", 0.0))
-	if fx.get("drawIfHits") and hits >= fx.drawIfHits: Piles.draw_one(s)
+	if fx.get("drawIfHits") and hits >= fx.drawIfHits: Piles.draw(s)
 	if fx.get("discPer"): s.nextDisc += minf(fx.discMost, floorf(hits / fx.discPer))  # Rising Tide
 
 
@@ -459,7 +459,7 @@ static func _repair(s: Dictionary, fx: Dictionary, pow_: float) -> void:
 static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:
 	var got := []
 	for i in ceili(fx.draw):
-		var d = Piles.draw_one(s)
+		var d = Piles.draw(s)
 		if d == null: continue
 		got.append(d)
 		if i == 0: d.disc += fx.get("drawDisc", 0.0)
@@ -534,7 +534,7 @@ static func dug(s: Dictionary, fx: Dictionary) -> Array:
 
 static func _dig(s: Dictionary, fx: Dictionary) -> void:
 	var top := dug(s, fx)
-	if not top or s.hand.size() >= s.handMax: return
+	if not top: return
 	var worth := func(x): return Fx.cost_n(s, x.name) if Piles.cost_of(s, x) <= s.manaMax else 0.0
 	var best = J.find(top, func(x): return x.uid == s.cast.pick.get("dig"))
 	if best == null: best = J.reduce(top, top[0], func(a, x): return x if worth.call(x) > worth.call(a) else a)

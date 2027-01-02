@@ -225,7 +225,7 @@ static func _turret_acts(s: Dictionary, i: int, k: Dictionary, c: Dictionary, dt
 	if fx.get("drawS"):  # Windmill Battery
 		tu.drawT = tu.get("drawT", 0.0) + dt
 		if tu.drawT >= fx.drawS:
-			var c_ = Piles.draw_one(s)
+			var c_ = Piles.draw(s)
 			if c_ != null:
 				tu.drawT = 0.0
 				if fx.has("dealMill"): c_.hotTo = s.t + fx.dealMill

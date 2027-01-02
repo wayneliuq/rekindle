@@ -168,7 +168,6 @@ static func _drops(s: Dictionary, e: Dictionary, beaten: bool) -> void:
 	var c: Dictionary = e.loot
 	e.erase("loot")
 	if not beaten: Piles.burn(s, c)
-	elif s.hand.size() >= s.handMax: Piles.to_pile([c], s.discard)
 	else:
 		c.disc += 99.0
 		Piles.to_hand(s, c)

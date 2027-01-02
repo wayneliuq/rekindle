@@ -24,13 +24,13 @@ const SPOIL := {
 	"One-time": "This card is added to your hand and costs 0. The card is gone for the rest of this siege once you play or discard the card." }
 
 ## What every epic card does, told once, on the word Epic. The rules are in epic.gd.
-const EPIC := ("Strikes the moment you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap or Monument is "
-	+ "active immediately. An equip comes back to your hand when its turret is destroyed, at its full cost. A spell adds a copy to your hand "
-	+ "that costs 0. The copy is gone once you play or discard the copy.")
+const EPIC := ("Does something each time you play the card, then stands firm. A turret can't be destroyed for %d seconds. A Trap gives all "
+	+ "your Traps a level. A Monument draws a card. Both are active immediately. An equip comes back to your hand at its full cost as soon "
+	+ "as you play the equip. A spell adds a copy to your hand that costs 0. The copy is gone once you play or discard the copy.")
 
 ## The same in a few words, behind the type of an epic card.
-const EPIC_LINE := { "Turret": "indestructible for %ds", "Trap": "active immediately", "Monument": "active immediately",
-	"Equip": "returns to hand if destroyed", "Spell": "adds a 0-cost copy that Fades" }
+const EPIC_LINE := { "Turret": "indestructible for %ds", "Trap": "+1 level to all your Traps", "Monument": "+1 card each play",
+	"Equip": "returns to hand when played", "Spell": "adds a 0-cost copy that Fades" }
 
 ## What is true of every status that stacks.
 const STACKS := (" Stacks from different cards add up, but one card can't go past its own number."

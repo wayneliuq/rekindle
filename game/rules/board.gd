@@ -302,12 +302,12 @@ static func _graft(s: Dictionary, i: float, worn: Array, grow: float, traps: boo
 	return worn.filter(func(q): return not J.has(go, q))
 
 
-## A Trap crumbles: its equips come back to your hand (the discard pile takes what doesn't fit), but a Graft moves on.
+## A Trap crumbles: its equips come back to your hand, but a Graft moves on.
 static func gear_back(s: Dictionary, f: Dictionary, i: float) -> void:
 	var gear: Array = f.get("gear", [])
 	f.gear = []
 	if not gear: return
-	for c in _graft(s, i, gear, f.get("grow", 0.0), true): Piles.to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
+	for c in _graft(s, i, gear, f.get("grow", 0.0), true): Piles.to_pile([c], s.hand)
 
 
 ## Pad i has no turret any more. Gives the cards that lay there.
@@ -333,7 +333,7 @@ static func put_back(s: Dictionary, i: float, t: Dictionary, hp: float = t.max) 
 
 
 static func clear_tower(s: Dictionary, i: float) -> void:
-	Piles.to_pile(Epic.home(s, lift(s, i), i), s.discard)
+	Piles.to_pile(lift(s, i), s.discard)
 
 
 static func clear_fort(s: Dictionary, i: float) -> void:
@@ -341,7 +341,7 @@ static func clear_fort(s: Dictionary, i: float) -> void:
 	if f == null: return
 	s.back[i] = null
 	unwall(s, f)
-	Piles.to_pile(Epic.home(s, [f.card] + f.copies + f.get("gear", []), i), s.discard)
+	Piles.to_pile([f.card] + f.copies + f.get("gear", []), s.discard)
 	Mana.forts_changed(s)
 
 

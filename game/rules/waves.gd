@@ -206,7 +206,7 @@ static func gives(s: Dictionary) -> void:
 		h.held = h.get("held", 0.0) + 1.0
 		if Piles.ripens(s, h): h.rip = h.get("rip", 0.0) + 1.0
 	Omens.payday(s)
-	if s.eff.drawEvery and fmod(s.sp.calls, s.eff.drawEvery) == 0.0: Piles.draw_one(s)  # Old Bell Rope (heirloom)
+	if s.eff.drawEvery and fmod(s.sp.calls, s.eff.drawEvery) == 0.0: Piles.draw(s)  # Old Bell Rope (heirloom)
 	Imbue.called(s)
 	if s.eff.randFree and s.hand: s.hand[s.r.pick(s.hand.size())].disc += 99.0  # Bone Dice (heirloom)
 	if s.eff.freeEvery and fmod(s.wave, s.eff.freeEvery) == 0.0: for h in s.hand: h.disc += 99.0  # Sunken Crown (heirloom)
@@ -289,7 +289,7 @@ static func earth_wave(s: Dictionary) -> void:
 		if fx.get("repairPerGrow") and t.get("grow") and DealActs.heals(s, t):
 			t.hp = minf(t.max, t.hp + t.max * fx.repairPerGrow * t.grow)
 		if fx.get("drawEvery") and age > 0.0 and fmod(age, fx.drawEvery) == 0.0:
-			Piles.draw_one(s)
+			Piles.draw(s)
 	for pair in Lane.forts(s):
 		var f: Dictionary = pair[0]
 		if Fx.grows_f(s, f): f.grow = f.get("grow", 0.0) + Fx.of(s, f.card.name).get("dealGrowX", 1.0)
@@ -305,7 +305,7 @@ static func evo_wave(s: Dictionary, on: Dictionary) -> void:
 	if fx.get("evoFree"): s.free = maxf(s.free, fx.evoFree)  # High Tide Shrine
 	if fx.get("evoMana"): Mana.gain_mana(s, fx.evoMana)
 	if fx.get("evoAff"): Mana.gain_affinity(s, fx.evoAff)
-	for i in int(fx.get("evoDraw", 0.0)): Piles.draw_one(s)
+	for i in int(fx.get("evoDraw", 0.0)): Piles.draw(s)
 
 
 ## The three great Monuments give only every other round.

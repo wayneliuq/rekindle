@@ -82,7 +82,7 @@ func _spot(i: int) -> Dictionary:
 	var gap := minf(w * 0.94, (size.x - 40.0 - w) / maxf(1.0, n - 1.0))
 	var off := i - (n - 1) * 0.5
 	var bend := 1.0 / maxf(3.0, n * 0.5)
-	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 6.0 + off * off * 9.0 * bend, "turn": deg_to_rad(off * 5.4 * bend) }
+	return { "x": size.x * 0.5 + off * gap - w * 0.5, "y": 6.0 + off * off * 9.0 * bend * minf(1.0, 8.0 / n), "turn": deg_to_rad(off * 5.4 * bend) }
 
 
 ## Is a card on its way to its place?

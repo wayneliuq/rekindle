@@ -731,7 +731,7 @@ func whole(id: String) -> void:
 				if not again and s.t > 150.0:
 					_as_saved(s)
 					again = SiegeSave.read(SiegeSave.write(s))
-				if s.hand.size() > s.handMax: wrong = "more cards in hand than fit"
+				if s.hand.size() > 40: wrong = "a hand without end"
 				elif s.slots.size() != s.padIds.size() or s.back.size() != s.padIds.size(): wrong = "a pad is lost"
 				elif not is_finite(s.mana) or s.mana < 0.0: wrong = "mana %s" % s.mana
 				elif range(s.slots.size()).any(func(i): return s.slots[i] != null and s.back[i] != null and not s.back[i].get("under")):

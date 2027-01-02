@@ -325,7 +325,7 @@ static func _by_clock(s: Dictionary, d: Array, dt: float) -> void:
 	if fx.has("dealDay") and _due(on, fx.dealDay.every, dt): for e in Lane.live(s): Hurt.apply_on(s, e, fx.dealDay.on, on.uid + 0.5)
 	if fx.has("dealMoot") and _due(on, fx.dealMoot.every, dt):
 		for i in int(fx.dealMoot.n):
-			var c = Piles.draw_one(s)
+			var c = Piles.draw(s)
 			if c != null: c.disc -= fx.dealMoot.dearer
 	if fx.has("dealDen") and Lane.live(s) and _due(on, fx.dealDen.every, dt):
 		var foes := J.sort(Deals.in_reach(s, on, d[1]), func(a, b): return b.hp - a.hp)

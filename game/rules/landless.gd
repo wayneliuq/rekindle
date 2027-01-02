@@ -278,14 +278,11 @@ static func _throw(s: Dictionary, name: String, foe: Dictionary, g: Dictionary) 
 	Heroes.did(s, "dace")
 
 
-## A new wave: the card from the pocket is back, if the hand has room.
+## A new wave: the card from the pocket is back.
 static func _pocket(s: Dictionary) -> void:
 	var c = s.hero.get("coat")
 	if not c: return
 	s.hero.coat = null
-	if s.hand.size() >= s.handMax:
-		s.discard.append(c)
-		return
 	if Heroes.has(s, "dace", 1): c.disc = c.get("disc", 0.0) + 1.0  # Deep Pockets
 	s.hand.append(c)
 

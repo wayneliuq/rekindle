@@ -118,7 +118,7 @@ static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 		s.stoke = maxf(0.0, s.stoke - 1.0)
 		Deals.spent(s, c, "dealKnife")
 		s.fx.append({ "e": "stoke", "x": c.stoke, "levels": c.more + 1.0 })
-		if s.sk.get("Stoker's Rhythm"): Piles.draw_one(s)
+		if s.sk.get("Stoker's Rhythm"): Piles.draw(s)
 	if s.blaze > 0.0: s.blaze -= 1.0
 	c.blaze = false
 	if s.quick > 0.0: s.quick -= 1.0
@@ -145,6 +145,7 @@ static func build(s: Dictionary, c: Dictionary, fx: Dictionary, pad: float, paid
 		"turret": _build_turret(s, c, fx, pad, paid)
 		"equip": _attach(s, c, pad, paid)
 		"fort": _build_fort(s, c, fx, pad)
+	Epic.gives(s, Evo.base(c.name), fx)
 
 
 ## What the player gets besides the building.
@@ -239,7 +240,7 @@ static func levels_up(s: Dictionary, name: String, i: float) -> bool:
 
 
 ## The Warwolf is played on this pad: every other turret is taken down, and one it does not level up counts too. Their cards go to the
-## hand while there is room, but not another Warwolf: two would take each other down without end.
+## hand, but not another Warwolf: two would take each other down without end.
 static func _devour(s: Dictionary, target: float, name: String) -> Dictionary:
 	var onto := int(target) if Evo.same(s.slots[target], name) else -1
 	var meal := { "lvl": levels(s, onto), "equips": [], "ate": 0.0 }
@@ -251,7 +252,7 @@ static func _devour(s: Dictionary, target: float, name: String) -> Dictionary:
 		t.equips = []
 		var cards := Board.lift(s, i)
 		var card = null
-		if s.hand.size() < s.handMax and not Fx.of(s, t.card.name).get("devour"): card = Piles.fetch(s, cards.pop_front())
+		if not Fx.of(s, t.card.name).get("devour"): card = Piles.fetch(s, cards.pop_front())
 		if card != null:
 			Piles.to_pile([card], s.hand)
 			s.hand[-1].cheapTo = Flow.now(s) + 1.0
@@ -310,5 +311,5 @@ static func fresh_orders(s: Dictionary) -> bool:
 	var n: float = s.hand.size()
 	s.deck = Piles.shuffle(s, s.deck + s.hand.filter(func(c): return not Piles.fades(c)).map(Piles.clean))
 	s.hand = s.hand.filter(Piles.fades)
-	while s.hand.size() < n and Piles.draw_one(s) != null: pass
+	while s.hand.size() < n and Piles.draw(s) != null: pass
 	return true

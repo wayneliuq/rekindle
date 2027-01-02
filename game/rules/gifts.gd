@@ -27,11 +27,10 @@ static func roll(s: Dictionary) -> Variant:
 	return { "t": "gift", "name": free[s.r.pick(free.size())] }
 
 
-## It comes to the hand, or with a full one on top of the deck: then it is the next card you draw.
+## It comes to the hand.
 static func take(s: Dictionary, name: String) -> Dictionary:
 	var c := Fx.inst(s, name)
-	if s.hand.size() < s.handMax: Piles.to_hand(s, c)
-	else: s.deck.append(c)
+	Piles.to_hand(s, c)
 	return c
 
 

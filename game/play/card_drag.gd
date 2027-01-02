@@ -184,6 +184,7 @@ func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
 	if ok:
 		play.moves.put_down(c.uid, play.field.pad_px(int(pad)) - Vector2(0, 60))
 		play.field.pads.landed(int(pad), bare)
+		if Epic.comes_back(c.name): play.hand.back(c.uid, play.field.pad_px(int(pad)) - Vector2(0, 60), 120.0)
 		Sound.play("equip" if Cards.CARD[c.name].type == "Equip" else "build")
 		if Evo.ready(J.nn(play.s.slots[pad], play.s.back[pad])): play._evolving = int(pad)
 	else: play.flash("That can't go there", "", Look.CORAL)

@@ -221,7 +221,7 @@ static func slate(s: Dictionary) -> void:
 	var keep: Array = s.hand.filter(func(c): return c.get("vanish") or Piles.fades(c))
 	var old: Array = s.hand.filter(func(c): return not J.has(keep, c))
 	s.hand = []
-	for i in old.size(): if Piles.draw_one(s) == null: break
+	for i in old.size(): if Piles.draw(s) == null: break
 	var gone := old.slice(0, s.hand.size())
 	s.hand.append_array(old.slice(gone.size()))
 	s.hand.append_array(keep)

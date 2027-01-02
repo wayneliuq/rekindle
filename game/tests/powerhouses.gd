@@ -133,7 +133,7 @@ func caldera() -> void:
 	Hurt.apply_on(s, e[0], { "burn": 5.0 }, 1.0, 99.0)
 	hp = e[1].hp
 	ok("Caldera is played", give(s, "Caldera", free_site(s, "Caldera")))
-	ok("it Bursts with 5 stacks and 2 more: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 1750.0, 0.1))
+	ok("it Bursts with 5 stacks and 2 more, at level 2: %.0f" % (hp - e[1].hp), near(hp - e[1].hp, 1750.0 * 1.3, 0.1))
 	ok("and took the Burn", Hurt.stacks(s, e[0], "burn") <= 1.0)
 
 
@@ -152,7 +152,7 @@ func linchpin() -> void:
 		worth.append(e[0].max - e[0].hp)
 		if with:
 			ok("copies one Trap", s.back[pin].mimics.size() == 1)
-			ok("at half strength", near(Fx.f_mult(s, s.back[pin].mimics[0]), Fx.f_mult(s, s.back[far]) * 0.5, 0.01))
+			ok("at half strength, and 30% more at level 2", near(Fx.f_mult(s, s.back[pin].mimics[0]), Fx.f_mult(s, s.back[far]) * 0.5 * 1.3, 0.01))
 			give(s, "Spike Pit", free_site(s, "Spike Pit"))
 			Traps.at_work(s)
 			ok("two of the same count once", s.back[pin].mimics.size() == 1)

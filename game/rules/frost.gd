@@ -424,7 +424,7 @@ static func cast(s: Dictionary, c: Dictionary, fx: Dictionary, targets: Array) -
 		for h in s.hand: Piles.discard(s, h)
 		s.hand = []
 		for k in int(n):
-			var d = Piles.draw_one(s)
+			var d = Piles.draw(s)
 			if d != null and fx.get("shiftRip"):  # Fallow Field
 				d.ripen = true
 				d.rip = d.get("rip", 0.0) + fx.shiftRip

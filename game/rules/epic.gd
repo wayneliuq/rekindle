@@ -2,9 +2,9 @@ class_name Epic
 ## Epic cards: what every one of them promises, and the blow each lands with.
 ##
 ## The three promises, which no epic card repeats in its text (a tap on the word Epic tells them):
-## 1. It lands with a blow: its "blow" in cards.gd happens each time it is played.
-## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once, an equip comes back
-##    to your hand when what wears it is gone, and a spell adds a free copy of itself that Fades.
+## 1. It does something each time it is played, a level-up too: its "blow" in cards.gd, and what its type gives. A Trap gives a level to
+##    all your Traps, a Monument draws a card, a spell adds a free copy of itself, and an equip comes back to your hand.
+## 2. It stands firm: a turret can't be destroyed for FIRM rounds (100 s), a Trap or Monument works at once.
 ## 3. What costs 6 or more gets cheaper as you play its "theme".
 
 const FIRM := 5.0
@@ -39,22 +39,7 @@ static func firm_for(s: Dictionary, t: Dictionary) -> float:
 	return maxf(0.0, t.get("firmTo", 0.0) - Flow.now(s))
 
 
-## What wore them is gone: the epic equips among `worn` come back to the hand at their full cost, with the damage they gained. With a
-## full hand one goes on top of the deck: then it is the next card you draw. Gives the rest.
-static func home(s: Dictionary, worn: Array, pad: float) -> Array:
-	for q in worn:
-		if not comes_back(q.name): continue
-		var c = Piles.fetch(s, q)
-		if c == null: continue  # a twin's or a Vault's leaves with it
-		var bite: float = q.get("bite", 0.0) + (c.get("bite", 0.0) if c.uid != q.uid else 0.0)
-		c = Piles.clean(c)
-		if bite: c.bite = bite
-		var room: bool = s.hand.size() < s.handMax
-		(s.hand if room else s.deck).append(c)
-		s.fx.append({ "e": "comeback", "pad": pad, "name": c.name, "room": room })
-	return worn.filter(func(q): return not comes_back(q.name))
-
-
+## An epic equip goes back to the hand as it is played, at its full cost. What it does stays on the map, for as long as what wears it.
 static func comes_back(name: String) -> bool:
 	return is_epic(name) and Cards.FX[name].k == "equip"
 
@@ -66,6 +51,15 @@ static func copies(s: Dictionary, c: Dictionary, paid: float) -> void:
 	var copy := Piles.clean(c.duplicate(true)).merged({ "uid": J.post(s, "uid", 1.0), "vanish": true, "fade": true }, true)
 	if Fx.is_x(c): copy.counts = paid
 	Piles.to_hand(s, copy)
+
+
+## An epic Trap gives a level to all your Traps, itself too. It is part of building, so the numbers on the card and the map tell it
+## before you play.
+static func gives(s: Dictionary, name: String, fx: Dictionary) -> void:
+	if not is_epic(name) or fx.k != "fort" or fx.get("monument"): return
+	var up := Lane.forts(s).filter(func(p): return not Fx.is_monument(s, p[0].card.name))
+	for p in up: Board.stronger(s, p[0], 1.0)
+	s.fx.append({ "e": "leveled", "pads": up.map(func(p): return p[1]) })
 
 
 # ---------------- the blow ----------------
@@ -88,6 +82,7 @@ static func land(s: Dictionary, c: Dictionary, fx: Dictionary, pad := -1.0) -> v
 	_on_foes(s, on, pad, blow)
 	_on_traps(s, on, pad, blow)
 	_on_yours(s, on, blow)
+	if fx.get("monument"): Piles.draw(s)
 	s.cast = was
 	Hurt.lands(s, from)
 

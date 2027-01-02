@@ -89,9 +89,13 @@ static func discount_dearest(s: Dictionary, among: Array, n: float) -> void:
 	for c in list.slice(0, int(n)): c.disc += 1.0
 
 
-static func draw_one(s: Dictionary):
-	if s.hand.size() >= s.handMax:
-		return null
+## The card that comes with the clock: the only one that waits while the hand is full.
+static func draw_one(s: Dictionary) -> Variant:
+	return draw(s) if s.hand.size() < s.handMax else null
+
+
+## A card, a relic, a skill or a Surge draws: a full hand doesn't stop it, and neither does it stop anything else that gives a card.
+static func draw(s: Dictionary) -> Variant:
 	if not s.deck:
 		# the discard pile reshuffles once a wave: a draw engine can run through the deck, not around it forever
 		if not s.discard or s.shuffleWave == s.wave:
@@ -106,9 +110,9 @@ static func draw_one(s: Dictionary):
 	return c
 
 
-## Take a card to the hand (Seek, Recall, Pearl Diver); with a full hand it stays where it was.
+## Take a card to the hand (Seek, Recall, Pearl Diver).
 static func take(s: Dictionary, from: Array, i: float):
-	if i < 0.0 or s.hand.size() >= s.handMax:
+	if i < 0.0:
 		return null
 	var c = from.pop_at(int(i))
 	c.disc = 0.0
@@ -155,12 +159,13 @@ static func clean(c: Dictionary) -> Dictionary:
 
 
 ## A building or equip is played: its card goes to the discard pile at once, and a stand-in for it stays on the map. An imbued one stays
-## itself, or its powers would be in two places.
+## itself, or its powers would be in two places. An epic equip goes back to the hand instead, also an imbued one.
 static func stand_in(s: Dictionary, c: Dictionary) -> Dictionary:
-	if c.get("vanish") or c.get("imb"): return c
+	var again := Epic.comes_back(c.name)
+	if c.get("vanish") or c.get("imb") and not again: return c
 	var on := J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "of": c.uid }])
 	for k in ["lv0", "grow0", "grows0", "lost", "bite"]: c.erase(k)
-	to_pile([c], s.discard)
+	to_pile([c], s.hand if again else s.discard)
 	return on
 
 
@@ -180,11 +185,11 @@ static func to_pile(cards: Array, pile: Array) -> void:
 	for c in cards: if not c.get("vanish"): pile.append(clean(c))
 
 
-## Cards that come back to the hand. Those it has no room for go to the discard pile.
+## Cards that come back to the hand.
 static func back_home(s: Dictionary, cards: Array) -> void:
 	for c in cards:
 		c = fetch(s, c)
-		if c != null: to_pile([c], s.hand if s.hand.size() < s.handMax else s.discard)
+		if c != null: to_pile([c], s.hand)
 
 
 ## A card is spent: it is gone until the next siege, and can be seen in the Spent pile. A copy that was never part of the deck is not.
@@ -271,10 +276,10 @@ static func swap(s: Dictionary, i: int) -> bool:
 	if fades(s.hand[i]) and not s.deck and (not s.discard or s.shuffleWave == s.wave): return false  # it can't go under the deck to come back
 	s.swap = false
 	var c: Dictionary = s.hand.pop_at(i)
-	var got = draw_one(s)
+	var got = draw(s)
 	if got == null: s.deck.insert(0, clean(c))
 	else: discard(s, c)
-	if got == null: got = draw_one(s)
+	if got == null: got = draw(s)
 	Ledger.note(s.led, "swap")
 	s.fx.append({ "e": "swapped", "uid": got.uid if got != null else 0.0, "name": c.name })
 	return true
