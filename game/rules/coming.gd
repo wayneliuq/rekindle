@@ -105,7 +105,8 @@ static func _turn(s: Dictionary, out: Array, e: Dictionary) -> void:
 	var does := Bosses.power(e)
 	var winds: bool = e.has("wind")
 	var left: float = (e.windTo if winds else e.get("skillT", 0.0)) - s.t
-	if e.has("loot") or e.get("cracks", 0.0) >= Vulkrave.CRACKS: return  # a thief takes one card, and a broken mirror stays broken
+	if e.has("loot") or e.get("cracks", 0.0) >= Vulkrave.CRACKS or e.y > Num.N.lane: return  # a thief takes one card, a broken mirror stays
+	# broken, and above the turrets' part a boss only walks
 	_add(out, "%s:turn:%s" % [e.boss, J.s(e.id)], SECONDS, { "boss": e, "say": does.say }, does.word, left,
 		does.wind if winds else Num.N.turnS / Bosses.act(e), { "foe": true, "still": "ice" if Frost.frozen(s, e) else "due" if left <= 0.0 else "" })
 

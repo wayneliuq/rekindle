@@ -27,7 +27,7 @@ static func _road(s: Dictionary, on: Dictionary, dt: float) -> Dictionary:
 
 ## The place of the enemy it goes for, or null when nobody is there.
 static func _prey(s: Dictionary, on: Dictionary, how: String) -> Variant:
-	var foes := Lane.live(s).filter(func(e): return e.y < Num.N.lane - 8.0)
+	var foes := Lane.live(s).filter(func(e): return e.y < Lane.top(s, e) - 8.0)
 	if not foes: return null
 	match how:
 		"front": return Lane.ep(s, J.sort(foes, func(a, b): return a.y - b.y)[0])

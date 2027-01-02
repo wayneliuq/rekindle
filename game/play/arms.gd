@@ -65,7 +65,7 @@ const SHOT := {
 	"stone": { "art": "shot:boulder", "size": 1.25, "pace": 260.0, "hit": "hit:stone" },
 	"bomb": { "art": "shot:bomb", "size": 1.5, "pace": 250.0, "hue": Color("ffc27a"),
 		"hit": "hit:fire", "splash": Color("ff9a4a"), "paint": Drops.FIRE, "sound": "stone" },
-	"snow": { "art": "shot:snow", "size": 1.6, "pace": 250.0, "hue": Color("e2f0fc"), "hit": "hit:snow", "splash": Color("bfe4ff"), "sound": "stone" },
+	"snow": { "art": "shot:snow", "size": 1.65, "pace": 250.0, "hue": Color("e2f0fc"), "hit": "hit:snow", "splash": Color("bfe4ff"), "sound": "stone" },
 	"ring": { "pace": 170.0, "hue": Field.AIM, "sound": "water" },
 	"blade": { "pace": 260.0, "sound": "arrow" },
 	"card": { "pace": 260.0 },

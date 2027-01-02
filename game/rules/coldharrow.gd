@@ -101,7 +101,7 @@ static func _pulled_up(s: Dictionary, e: Dictionary) -> void:
 	e.erase("down")
 	e.hp = e.max * UP_WITH
 	if other:
-		e.y = minf(Num.N.lane, other.y + 2.0)
+		e.y = minf(Lane.top(s, other), other.y + 2.0)
 		e.path = other.get("path")
 	Ledger.note(s.led, "f:pulled")
 	s.fx.append({ "e": "say", "title": "The Day Shift", "text": "One miner is back up with 40% of his health." })
@@ -121,7 +121,7 @@ static func beaten(s: Dictionary, e: Dictionary) -> void:
 static func halla(s: Dictionary, foes: Array, g: Dictionary) -> void:
 	var h: Dictionary = s.hero
 	if s.t >= h.get("cutAt", 0.0):
-		var e = J.find(Lane.front(s, INF), func(x): return x.y < 92.0 and Lane.near(s, x, REACH) and Frost.can(s, x))
+		var e = J.find(Lane.front(s, INF), func(x): return x.y < Lane.top(s, x) - 8.0 and Lane.near(s, x, REACH) and Frost.can(s, x))
 		if e != null and Frost.freeze(s, e):
 			h.cutAt = s.t + CUT
 			s.fx.append({ "e": "hero", "what": "ice", "id": e.id })

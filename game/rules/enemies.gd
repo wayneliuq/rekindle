@@ -289,7 +289,7 @@ static func _called(s: Dictionary, road: Dictionary, e: Dictionary) -> float:
 
 ## How far down this road the place is that lies closest to a pad, -1 if the turret there doesn't reach it.
 static func _closest(s: Dictionary, i: int, path: float) -> float:
-	var key := "%s:%s:%s" % [s.realm, s.padIds[i], path]
+	var key := "%s:%s:%s" % [RealmMap.map_of(s.realm).name, s.padIds[i], path]
 	if not _near.has(key):
 		var m := RealmMap.map_of(s.realm)
 		var to := Lane.pad_at(s, i)
@@ -342,6 +342,7 @@ static func _walk(s: Dictionary, road: Dictionary, e: Dictionary, stroll: bool, 
 	if s.get("deals"): speed *= Deals.haste(s, e)
 	var to: float = maxf(0.0, e.y - speed * dt)
 	e.y = Frost.held_at(s, e, to, road.ice) if road.ice else to
+	if e.y > Num.N.lane: e.anew = s.t  # its time on the road counts from where turrets can stand
 	if e.y > 0.0:
 		return
 	if stroll:

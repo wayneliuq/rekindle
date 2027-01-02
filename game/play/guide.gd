@@ -138,11 +138,12 @@ func _over() -> void:
 	for k in d.tut.keys(): if k.begins_with("try-") and k != "try-monument": d.tut.erase(k)  # a Monument comes later, from a pack or a spoil
 
 
+## How often each move was made. A card that casts itself is not a move of the player.
 func _count() -> Dictionary:
 	var s := _s()
 	var out := { "place": s.plays, "pad": float(s.padIds.size()), "begin": 1.0 if s.begun else 0.0,
 		"merge": s.led.get("merge", 0.0), "swap": s.led.get("swap", 0.0),
-		"shuffle": s.led.get("shuffle", 0.0), "cast": s.spellsCast, "trap": 0.0, "monument": 0.0, "equip": 0.0 }
+		"shuffle": s.led.get("shuffle", 0.0), "cast": s.spellsCast - s.led.get("reflex", 0.0), "trap": 0.0, "monument": 0.0, "equip": 0.0 }
 	for f in s.back:
 		if f != null: out["monument" if Fx.is_monument(s, f.card.name) else "trap"] += 1.0
 	for on in s.slots + s.back:
@@ -349,7 +350,7 @@ func _drag_to(kind: String, words: String, onto := false) -> Dictionary:
 		if kind == "Spell":
 			if not Spells.castable(s, c) or Fx.of(s, c.name).get("choose") or Fx.of(s, c.name).get("fuse"): continue
 			var aim := Aim.spell_aim(s, c.name)
-			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < 88.0 and e.y > 8.0)
+			var foes: Array = s.enemies.filter(func(e): return not e.dead and e.spawnAt <= s.t and e.y < Lane.top(s, e) - 12.0 and e.y > 8.0)
 			if foes.is_empty(): return {}
 			foes.sort_custom(func(a, b): return a.y < b.y)
 			at = field.px(field.foes.place_of(foes[int(foes.size() / 2.0)]))
