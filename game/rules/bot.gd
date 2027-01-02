@@ -180,7 +180,7 @@ static func wants(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
 
 ## Does the board gain from this lasting spell?
 static func _wants_field(s: Dictionary, f: Dictionary) -> bool:
-	var built: Callable = func(el: String): return s.slots.any(func(t): return t != null and Cards.has_el(t.card.name, el))
+	var built: Callable = func(el: String): return s.slots.any(func(t): return t != null and Runes.has_el(s, t.card, el))
 	if f.get("hot"):
 		return s.slots.filter(func(t): return t != null and t.get("sowAt") == null).size() >= 2
 	if f.get("burnStays"):

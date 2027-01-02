@@ -17,7 +17,27 @@ static func tower_range(fx: Dictionary) -> float:
 static func equips_of(s: Dictionary, i: float) -> Array:
 	var own: Array = J.nn(J.g(J.at(s.slots, i), "equips"), [])
 	if own and Evo.is_deal(s.slots[i].card.name): own = Deals.worn(s, s.slots[i], own)
-	return own + _crowned(s, int(i), own) if own and Lane.placed(s, i) else own
+	if not Lane.placed(s, i): return own
+	if s.sp.shared: own = own + _shared(s, int(i))
+	return own + _crowned(s, int(i), own) if own else own
+
+
+## Communis: the equips of other turrets and Traps that work on this turret too, as one of the 2 closest.
+static func _shared(s: Dictionary, pad: int) -> Array:
+	var got := []
+	for j in s.slots.size():
+		if j == pad: continue
+		var on = s.slots[j] if s.slots[j] != null else s.back[j]
+		if on == null: continue
+		for q in on.get("equips", on.get("gear", [])): if Runes.has(q, "Communis") and closest(s, j, 2).has(pad): got.append(q)
+	return got
+
+
+## The pads of the turrets closest to this one.
+static func closest(s: Dictionary, pad: int, n: int) -> Array:
+	var all := range(s.slots.size()).filter(func(j): return j != pad and s.slots[j] != null)
+	var far := func(j): return RealmMap.gap(Lane.pad_at(s, pad), Lane.pad_at(s, j), Num.N.laneWidth)
+	return J.sort(all, func(a, b): return far.call(a) - far.call(b)).slice(0, n)
 
 
 ## What a Crown Gear among a turret's equips brings: a part of every equip on the other turrets (rank 2: and on Traps).
@@ -203,7 +223,7 @@ static func reach_of(s: Dictionary, name: String) -> float:
 
 ## How far a turret on the map reaches by itself: its card's range, and what the card was imbued with.
 static func reach_t(s: Dictionary, t: Dictionary) -> float:
-	return (reach_of(s, t.card.name) + Imbue.far(s, t)) * Pads.far(t)
+	return Runes.FAR if Runes.has(t.card, "Oculus") else (reach_of(s, t.card.name) + Imbue.far(s, t)) * Pads.far(t)
 
 
 ## How far the turret on this pad reaches, its equips included (Miner's Lamp).
@@ -227,6 +247,7 @@ static func trap_reach_of(s: Dictionary, f: Dictionary) -> float:
 static func circle_at(s: Dictionary, pad: int) -> float:
 	if s.slots[pad] != null: return reach_at(s, pad)
 	var f: Dictionary = s.back[pad]
+	if Runes.has(f.card, "Oculus"): return Runes.FAR
 	if Fx.is_monument(s, f.card.name): return circle_of(s, f.card.name)
 	var fx := Fx.of(s, f.card.name)
 	return trap_reach_of(s, f) + (fx.get("evoReach", 0.0) * Num.N.rangeUnit if fx.get("mimic") else 0.0)
@@ -236,6 +257,7 @@ static func circle_at(s: Dictionary, pad: int) -> float:
 ## everywhere (Mana Well).
 static func circle_of(s: Dictionary, name: String) -> float:
 	var own: float = reach_of(s, name)
+	if own and Runes.has(Imbue.now(name), "Oculus"): return Runes.FAR
 	if own and Imbue.has(Imbue.now(name), "far"): own += Imbue.FAR * Num.N.rangeUnit
 	if Imbue.has(Imbue.now(name), "broad"): own *= Imbue.WIDE
 	var fx = Fx.of(s, name)

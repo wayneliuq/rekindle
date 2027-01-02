@@ -38,7 +38,7 @@ static func guard_at(s: Dictionary, i) -> float:
 		if not Fx.trap_on(f):
 			continue
 		var m = Fx.of(s, f.card.name).get("mantlet")
-		if m and RealmMap.gap(Lane.pad_at(s, i), Lane.pad_at(s, j), Num.N.laneWidth) <= Num.N.monReach:
+		if m and (Runes.has(f.card, "Oculus") or RealmMap.gap(Lane.pad_at(s, i), Lane.pad_at(s, j), Num.N.laneWidth) <= Num.N.monReach):
 			g = minf(g, 1.0 - m * minf(1.6, Fx.f_mult(s, f)))
 	g *= Deals.ruin(s, int(i)) * HeroFights.shelter(s, int(i)) * Landless.mortar(s, int(i))
 	return maxf(0.2, g)
@@ -117,7 +117,7 @@ static func _re_arm(s: Dictionary, f: Dictionary, fx: Dictionary, heat: Dictiona
 		f.extra -= 1.0
 		f.armed = true
 		return
-	f.t += dt * g.rate * hot * s.eff.trapFast
+	f.t += dt * g.rate * hot * s.eff.trapFast * Runes.rate(f.card)
 	if f.t >= fx.get("burstEvery", Num.N.trapEvery) and (not fx.get("caldera") or Deals.full(f, fx)):
 		f.armed = true
 		f.t = 0.0

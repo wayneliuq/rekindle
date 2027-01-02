@@ -123,7 +123,7 @@ static func mana_ahead(s: Dictionary, within: float) -> Array:
 		if fx.get("dealTithe"):  # as many as Grow now
 			var n := floorf(fx.dealTithe * Fx.growing(s))
 			if n > 0.0: out.append({ "n": n, "left": maxf(0.0, fx.titheS - on[0].t) })
-	return J.sort(out.filter(func(x): return x.left <= within or x.has("far")), func(a, b): return a.left - b.left)
+	return J.sort(out.filter(func(x): return (x.left <= within or x.has("far")) and s.t + x.left >= s.debtTo), func(a, b): return a.left - b.left)
 
 
 ## With a full hand the card waits until there is room for it.

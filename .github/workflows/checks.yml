@@ -36,6 +36,8 @@ jobs:
         include:
           - name: cards, realms and heroes
             tests: words.gd design.gd battle_rules.gd coming.gd siege.gd clocks.gd bosses.gd status.gd promises.gd burn.gd evolve.gd bargains.gd frost.gd fusion.gd epics.gd imbue.gd missions.gd powerhouses.gd cards.gd gifts.gd moved.gd shown.gd play.gd "omens.gd -- cases" maths.gd career.gd
+          - name: runes
+            tests: 'runes.gd "runes.gd -- endless 0" "runes.gd -- endless 1" "runes.gd -- endless 2" "runes.gd -- endless 3"'
           - name: castles under every Omen
             tests: '"omens.gd -- castles 0 4" "omens.gd -- castles 1 4" "omens.gd -- castles 2 4" "omens.gd -- castles 3 4"'
     name: rules (${{ matrix.name }})
@@ -66,7 +68,7 @@ jobs:
       matrix:
         include:
           - name: every page and the battle
-            tests: pace.gd battle.gd coming_row.gd taps.gd feel.gd frames.gd decks.gd packs.gd guide.gd store.gd cloud.gd tester.gd menus.gd powers.gd questions.gd pictures.gd
+            tests: pace.gd battle.gd coming_row.gd taps.gd feel.gd frames.gd decks.gd packs.gd guide.gd store.gd cloud.gd tester.gd menus.gd powers.gd questions.gd pictures.gd rune_page.gd
           - name: careless players and broken saves
             tests: '"soak.gd -- 60000 1" "soak.gd -- 60000 2" saves.gd'
     name: app (${{ matrix.name }})

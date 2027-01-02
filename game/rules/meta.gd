@@ -58,6 +58,9 @@ static func new_meta() -> Dictionary:
 	return {
 		"owned": cards,
 		"ranks": {},
+		"runes": {},
+		"runed": {},
+		"runeN": 0.0,
 		"shards": 0.0,
 		"dry": {},
 		"packs": 0.0,
@@ -298,7 +301,8 @@ static func deck_problems(m: Dictionary, deck: Array) -> Variant:
 	if deck.size() != int(DECK_SIZE):
 		return "Your deck needs exactly %s cards (current: %d)." % [J.s(DECK_SIZE), deck.size()]
 	for c in deck:
-		if deck.count(c) > owned(m, c): return "Your deck has more copies of %s than you own (%s)." % [c, J.s(owned(m, c))]
+		var own := Runebook.copies(m, c)
+		if deck.count(c) > own: return "Your deck has more copies of %s than you own (%s)." % [Runes.card_of(c), J.s(own)]
 	return null
 
 
@@ -354,7 +358,7 @@ static func fit_kit(m: Dictionary, names: Array, rank: int, deck: Array) -> Arra
 	var out := []
 	for n in names:
 		var row := Heroes.fits(n)
-		if not row or room[row] <= 0 or deck.count(n) + out.count(n) >= owned(m, n): continue
+		if not row or room[row] <= 0 or deck.count(n) + out.count(n) >= Runebook.copies(m, n): continue
 		room[row] -= 1
 		out.append(n)
 	return out

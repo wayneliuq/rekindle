@@ -76,7 +76,7 @@ static func home(s: Dictionary) -> String:
 	var many := {}
 	var all: Array = s.hand + s.deck + s.discard + s.ash
 	for on in s.slots + s.back: if on != null: all = all + [on.card] + on.copies + on.get("equips", []) + on.get("gear", [])
-	for c in all: if not is_result(c.name): many[Cards.element_of(c.name)] = many.get(Cards.element_of(c.name), 0) + 1
+	for c in all: if not is_result(c.name): many[Runes.element(s, c)] = many.get(Runes.element(s, c), 0) + 1
 	var best := "Water"
 	for el in Cards.AFF_ELEMENTS: if many.get(el, 0) > many.get(best, 0): best = el
 	return best
@@ -84,8 +84,8 @@ static func home(s: Dictionary) -> String:
 
 ## The element whose list these two use, or "" when this Fuse card doesn't take them. `b` can still be missing.
 static func element(s: Dictionary, how: Dictionary, a: Dictionary, b: Variant) -> String:
-	var one := Cards.element_of(a.name)
-	var two := Cards.element_of(b.name) if b != null else one
+	var one := Runes.element(s, a)
+	var two := Runes.element(s, b) if b != null else one
 	if how.el == "any": return one if one != "Neutral" else two if two != "Neutral" else home(s)
 	if one != two or how.el != "same" and one != how.el: return ""
 	return one if one != "Neutral" else home(s)

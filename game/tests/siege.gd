@@ -330,42 +330,38 @@ func stoked_rain() -> void:
 	ok("a Stoked Monsoon rains half as long for its mana (%s, %s)" % [secs.call(1.0), secs.call(0.0)], near(secs.call(1.0) * 2.0, secs.call(0.0)))
 
 
-## A spell that lands again does all the damage it did the first time, whatever makes that damage, and nothing else.
+## The Echo of a spell costs nothing and does all the damage the spell did, whatever makes that damage, also after a save.
 func echoes() -> void:
 	for rank in [1.0, 3.0]:
 		for card in Cards.CARD:
 			var s := bench({ "ranks": _ranks(rank) })
-			if Fx.of(s, card).get("k") != "spell" or Aim.spell_aim(s, card) != "area" or Fx.of(s, card).get("fuse"): continue
+			if Fx.of(s, card).get("k") != "spell" or Aim.spell_aim(s, card) != "area" or Fx.of(s, card).get("fuse") or Epic.is_epic(card): continue
+			if Gifts.is_gift(card): continue
 			var foes := standing(s, 40.0, 4)
-			s.aff = 20.0
 			s.affEl = "Water"
 			s.hand = [Fx.inst(s, card), J.mix([Fx.inst(s, "Oak Seed"), { "rip": 3.0, "ripen": true }])]
-			s.mana = 8.0
 			s.echoNext = 1.0
 			s.t = 1000.0
-			CardPlay.play(s, 0, -1.0, Lane.ep(s, foes[0]))
-			var hits := func(of_: Dictionary) -> float: return of_.fx.reduce(func(sum, ev): return sum + (ev.all if ev.e == "hit" else 0.0), 0.0)
-			var first: float = hits.call(s)
-			var stays := [s.rains.size(), s.matches.size(), s.fires.size()]
-			if not ok("%s will land again" % card, s.later.size() == 1): continue
-			for e in foes:
-				e.y = e.stay
-				for st in e.st: e.st[st] = []
-			var had := [s.hand.size(), s.mana, s.deck.size(), s.later[0].duplicate(true)]
-			s.aff = 20.0  # as it was when the spell landed
-			for d in Fx.of(s, card).get("delve", []).slice(0, 1): s.aff -= d.n
-			s.fx = []
-			s.rains = []
-			s.matches = []
-			s.fires = []
-			s = _reloaded(s)
-			foes = s.enemies
-			s.later[0].t = s.t
-			Lasting.echoes(s)
-			ok("%s, rank %d: again %d damage, first %d" % [card, rank, hits.call(s), first],
-				near(hits.call(s), first, 0.02) or hits.call(s) > first and Fx.of(s, card).get("perCast"))
-			ok("  and as much stays on the ground", [s.rains.size(), s.matches.size(), s.fires.size()] == stays)
-			ok("  and the hand, the mana and the deck are left alone", [s.hand.size(), s.mana, s.deck.size()] == had.slice(0, 3) and s.later.is_empty())
+			var hits := []
+			for k in 2:
+				s.aff = 20.0
+				s.mana = 8.0 if k == 0 else 0.0
+				for c in s.hand: if c.get("ripen"): c.rip = 3.0  # Ripe Reckoning takes what grew
+				s.fx = []
+				var i := J.find_ix(s.hand, func(c): return c.name == card)
+				if k == 1 and not ok("%s, rank %d: an Echo that costs nothing" % [card, rank],
+						i >= 0.0 and s.hand[i].get("fade") and Piles.cost_of(s, s.hand[i]) == 0.0 and s.echoNext == 0.0): break
+				CardPlay.play(s, i, -1.0, Lane.ep(s, foes[0]))
+				hits.append(s.fx.reduce(func(sum, ev): return sum + (ev.all if ev.e == "hit" else 0.0), 0.0))
+				s = _reloaded(s)
+				foes = s.enemies
+				for e in foes:
+					e.y = e.stay
+					for st in e.st: e.st[st] = []
+			if hits.size() < 2: continue
+			ok("  %s is as strong: %d damage, first %d" % [card, hits[1], hits[0]],
+				near(hits[1], hits[0], 0.02) or hits[1] > hits[0] and Fx.of(s, card).get("perCast"))
+			ok("  and it makes no other", not s.hand.any(func(c): return c.name == card and c.get("fade")))
 
 
 func _reloaded(s: Dictionary) -> Dictionary: return SiegeSave.read(SiegeSave.write(s))

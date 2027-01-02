@@ -14,8 +14,6 @@
 	"sounds are there": 0,
 	"comments say how things are": 2,
 	"lines fit": 33,
-	"functions say their types": 28,
-	"functions stay short": {
-		"whole": []
-	}
+	"functions say their types": 27,
+	"functions stay short": {}
 }

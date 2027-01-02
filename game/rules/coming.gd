@@ -52,6 +52,7 @@ static func list(s: Dictionary) -> Array:
 	_hero(s, out)
 	_spells(s, out)
 	_relics(s, out)
+	if Runes.in_debt(s): _add(out, "rune:debt", SECONDS, { "card": s.debtOf }, "Mana comes again", s.debtTo - s.t, Runes.DEBT * 3.0)
 	return out
 
 
@@ -338,7 +339,7 @@ static func _spells(s: Dictionary, out: Array) -> void:
 	for l in s.lasting:
 		if Fx.of(s, l.name).get("field", {}).get("midIce"): _add(out, "ice:" + l.name, SECONDS, { "card": l.name }, "Freeze", s.midIce - s.t,
 			Fx.of(s, l.name).field.midIce, { "still": "" if s.midIce > s.t else "road" })
-		if Fx.of(s, l.name).get("field", {}).get("relay"): _wait(out, "relay", { "card": l.name }, "Cast again", "spell",
+		if Fx.of(s, l.name).get("field", {}).get("relay"): _wait(out, "relay", { "card": l.name }, "Echo", "spell",
 			{ "used": true } if s.firstSpellW == s.wave else {})
 		if l.until >= Num.N.forever: continue
 		_add(out, "lasts:" + l.name, SECONDS, { "card": l.name }, "", Flow.secs_to(s, l.until), Flow.secs(maxf(1.0, l.until - l.from)), { "ends": true })
@@ -353,11 +354,11 @@ static func _spells(s: Dictionary, out: Array) -> void:
 		var fx := Fx.of(s, g)
 		var left: float = (s.sp.rallyUntil if fx.get("rallyS") else s.sp.safeUntil if fx.get("safeS") else -1.0) - s.t
 		if left > 0.0: _add(out, "gift:" + g, SECONDS, { "card": g }, "", left, fx.get("rallyS", fx.get("safeS")), { "ends": true })
-	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name }, "Lands again",
-		s.later[i].t - s.t, 5.0, { "once": true })
+	for i in s.later.size(): _add(out, "echo:%s:%s" % [s.later[i].name, J.s(s.later[i].t)], SECONDS, { "card": s.later[i].name },
+		"Takes effect" if s.later[i].get("waits") else "Lands again", s.later[i].t - s.t, Runes.LATER if s.later[i].get("waits") else 5.0, { "once": true })
 	var laden := range(s.slots.size()).filter(func(i): return s.slots[i] != null and s.slots[i].get("blast"))
 	if laden: _wait(out, "blast", { "card": "Keystone" }, "Blast", "turret", { "pads": laden })
-	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Lands again", "spell")
+	if s.echoNext: _wait(out, "echoes", { "card": "Long Echo" }, "Echo", "spell")
 	for m in s.matches: _wait(out, "match:" + m.name, { "card": m.name }, "Blast", "range")
 	for c in s.hand:
 		var on = Fx.of(s, c.name).get("reflex")

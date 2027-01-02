@@ -14,7 +14,7 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.pads.unused = Piles.shuffle(s, s.pads.unused)
 	_strengthen(s, o)
 	s.deck = Piles.shuffle(s, o.deck.map(func(name: String): return Fx.inst(s, name)))
-	if Fx.has_line(s, "Wild Spark"): _spark(s, J.once(o.deck))
+	if Fx.has_line(s, "Wild Spark"): _spark(s, J.once(o.deck.map(Runes.card_of)))
 	_cheap_first(s)
 	for k in ceili(s.sk.get("Firm Foundations", 0.0)): _found(s)
 	if Fx.has_line(s, "Old Habits"): _old_habit(s)
@@ -70,6 +70,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"bled": 0.0,  ## lives lost in the siege
 		"frail": 1.0,  ## the part of their health that turrets have
 		"els": {},  ## element -> when a card of it was last played
+		"lastEl": "",  ## the element of the last card you played
 		"castAt": -99.0,  ## when the last spell was cast
 		"undead": [],  ## the Restless Dead that stand on the road
 		"orchard": [],  ## turrets on their way back
@@ -96,6 +97,11 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"onceW": {},  ## the wave in which a card did what it does once a wave
 		"reflexW": -1.0,
 		"trapsArmed": false,
+		# what runes keep
+		"runeAt": {},  ## when those that wait a while work again
+		"ardorTo": -1.0,  ## until then your turrets attack faster
+		"debtOf": "",  ## the card that was played with a Debitum
+		"debtTo": -1.0,  ## until then no mana comes in
 		# mana, and what the next card costs or gets
 		"mana": Num.N.startMana,
 		"manaMax": Num.N.manaMax,
@@ -128,8 +134,8 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"spell0": false,  ## one was cast this wave
 		"spellsCast": 0.0,
 		"echoWave": -1.0,
-		"echoNext": 0.0,  ## Long Echo: how often the next aimed spell lands again
-		"later": [],  ## echoes on their way
+		"echoNext": 0.0,  ## Long Echo: how strong the Echo of the next aimed spell is
+		"later": [],  ## spells that land once their time has come
 		"hornUntil": -1.0,
 		"hornRate": 1.5,
 		"soakPaid": { "w": -1.0, "n": 0.0 },
@@ -361,6 +367,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 		return
 	s.t += dt
 	DealActs.tick(s, dt)
+	RuneActs.tick(s)
 	Flow.tick(s, dt)
 	_owed_spoils(s)
 	_open_won(s)

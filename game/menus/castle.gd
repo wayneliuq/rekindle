@@ -159,12 +159,13 @@ static func tab_open(dy: Dictionary, id: String) -> bool:
 	match id:
 		"deck": return Dynasty.learned(dy, "deck") or Dynasty.learned(dy, "ranks")
 		"packs": return Dynasty.learned(dy, "shop")
-		"lab": return part_open(dy, "skills") or part_open(dy, "research")
+		"lab": return ["skills", "research", "runes"].any(func(p): return part_open(dy, p))
 		"book": return Unlocks.is_open(dy, "chronicle")
 	return true
 
 
 static func part_open(dy: Dictionary, id: String) -> bool:
+	if id == "runes": return Dynasty.learned(dy, "ranks") and Runebook.is_open(dy.meta)
 	return Dynasty.learned(dy, id)
 
 
@@ -183,7 +184,7 @@ static func waits(dy: Dictionary, id: String) -> String:
 
 
 static func part_waits(dy: Dictionary, id: String) -> String:
-	if not part_open(dy, id): return ""
+	if not part_open(dy, id) or id == "runes": return ""
 	if id == "skills": return Parts.DOT if Meta.points_free(dy.meta, dy.level) > 0.0 else ""
 	return "Free" if Meta.first_project_free(dy.meta) else ""
 
@@ -276,22 +277,26 @@ func _process(dt: float) -> void:
 
 
 # ---------------- one card, whole ----------------
-## A card with its ranks, how many are in the deck, and Rank up. `among` are the names a swipe goes through.
-func show_card(name: String, among := []) -> void:
+## A card with its ranks, its runes, how many are in the deck, and Rank up. `key` is the card as a deck names it, and `among` are those a
+## swipe goes through.
+func show_card(key: String, among := []) -> void:
 	var m: Dictionary = d.meta
+	var name := Runes.card_of(key)
 	var rank := Meta.rank_of(m, name)
 	var own := Meta.owned(m, name)
 	var box := pop.page(true, true, 0.86)
-	var all := J.once(among) if among.has(name) else [name]
-	var cost_of := func(at: int) -> String: return J.s(Cards.ranked_cost(all[at], Meta.rank_of(m, all[at])))
-	CardFace.page(pop, next, all, all.find(name), func(at: int) -> String: return all[at], cost_of, play.keyword, func(to: int): show_card(all[to], all))
+	var all := J.once(among) if among.has(key) else [key]
+	var cost_of := func(at: int) -> String: return Runes.printed(all[at], Meta.rank_of(m, Runes.card_of(all[at])))
+	CardFace.page(pop, next, all, all.find(key), func(at: int) -> String: return Runes.card_of(all[at]), cost_of, play.keyword,
+		func(to: int): show_card(all[to], all), func(at: int) -> Dictionary: return Runes.seen(all[at]))
 	if not own:
 		pop.say("You don't own this card yet.", 38, Look.DIM)
 	else:
+		if part_open(d, "runes") and Runes.takes(name): box.add_child(RuneSlots.plate(self, key, all))
 		if tab_open(d, "deck"):
-			var again := func(): refresh(); show_card(name, among)
-			var rows := [pages.deck.counter(self, name, again)]
-			if Dynasty.hero_arrived(d) and Heroes.fits(name): rows.append(pages.deck.hero_counter(self, name, again))
+			var again := func(): refresh(); show_card(key, among)
+			var rows := [pages.deck.counter(self, key, again)]
+			if Dynasty.hero_arrived(d) and Heroes.fits(key): rows.append(pages.deck.hero_counter(self, name, again))
 			var with: Array = pages.deck.partners(self, name)
 			if with: rows.append(Look.deal(["Goes with this", str(with.size())], func():
 				pop.close()
@@ -303,7 +308,7 @@ func show_card(name: String, among := []) -> void:
 		var cost = Meta.rank_cost(name, rank + 1.0)
 		if cost:
 			var words := ["Rank %s for" % J.s(rank + 1.0), J.s(cost.shards), "@shards", J.loc(cost.embers), "@embers"]
-			var up := Look.deal(words, _rank_up.bind(name, among), true)
+			var up := Look.deal(words, _rank_up.bind(key, among), true)
 			if m.shards < cost.shards or d.embers < cost.embers:
 				pop.act(Look.off(up))
 				var have := Parts.line([Look.label("You have " + J.loc(floorf(m.shards)), 34, Look.DIM), Look.icon("shards", 36),
@@ -314,9 +319,9 @@ func show_card(name: String, among := []) -> void:
 	CardFace.evolutions(pop, next, name, play.keyword)
 
 
-func _rank_up(name: String, among: Array) -> void:
-	if not Meta.rank_up(d, name): return
+func _rank_up(key: String, among: Array) -> void:
+	if not Meta.rank_up(d, Runes.card_of(key)): return
 	Prefs.buzz(25)
 	Sound.play("learn")
 	changed()
-	show_card(name, among)
+	show_card(key, among)

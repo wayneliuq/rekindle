@@ -41,6 +41,8 @@ static func new_sp(cfg: Variant = null) -> Dictionary:
 		"calls": 0.0,
 		"towerWave": -1.0,
 		"echoWave": -1.0,
+		"shared": false,  ## an equip with Communis was played
+		"spells": 0.0,  ## cast, for the Shard of the Mirror
 		"rallyUntil": -1.0,
 		"safeUntil": -1.0,
 		"freeNext": false,

@@ -21,10 +21,13 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	if kind != "turret" and not Lane.fits(s, c.name, target) or (kind == "turret" and not Board.equip_fits(s, c.name, target)):
 		return false
 	if fx.get("fuse") != null: pick = { "fusion": Fusion.settle(s, c, fx, pick) }  # as the hand is now
+	var third := Spells.third(s)
+	var would: float = Piles.cost_without(s, c) if Runes.has(c, "Debitum") else 0.0
 	var paid := _pay(s, c, fx)
 	var pow_ := _charge(s, c, paid)
 	_use_up(s, c, fx)
-	Spells.noteplay(s, c.name, fx.k, paid)
+	if would: RuneActs.owes(s, c, would)
+	Spells.noteplay(s, c, fx.k, paid)
 	if fx.k == "turret" and fx.get("grow"):  # Leviathan Ballista: every play adds a copy that costs 1 more, for this siege only
 		var copy := Fx.inst(s, c.name)
 		copy.pdisc = c.get("pdisc", 0.0) - 1.0
@@ -32,10 +35,10 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		s.deck.insert(int(s.r.pick(s.deck.size() + 1.0)), copy)
 	Thornmarch.scares(s, int(hand_ix))
 	s.hand.remove_at(int(hand_ix))
+	RuneActs.takes(s, c)
 	c.erase("hotTo")
 	c.disc = 0.0
 	c.erase("back")
-	if fx.k == "spell": Epic.copies(s, c, paid)
 	s.plays += 1.0
 	if s.omen: Omens.played(s, c.name)
 	var epic := Epic.is_epic(c.name)
@@ -43,6 +46,7 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 		if epic: Epic.land(s, c, fx)
 		Spells.resolve_spell(s, c, fx, paid, pow_, aim, pick)
 	else:
+		RuneActs.walks(s, c, target)
 		var merges := levels_up(s, c.name, target)
 		c = Piles.stand_in(s, c)
 		build(s, c, fx, target, paid)
@@ -51,7 +55,8 @@ static func play(s: Dictionary, hand_ix: float, target := -1.0, aim = null, pick
 	s.lately.append(s.t)
 	_on_play(s, fx, pow_)
 	Trophies.played(s)
-	Mana.affinity_for(s, c.name)
+	Mana.affinity_for(s, c)
+	RuneActs.played(s, c, { "third": third, "pick": pick, "paid": paid })
 	if epic and (kind == "turret" or kind != "none" and levels_up(s, c.name, target)): Epic.land(s, c, fx, target)  # it stands there now
 	if Piles.building_ahead(s) and s.ahead.draws > 0.0: Piles.draw_to_build(s)
 	return true
@@ -74,39 +79,37 @@ static func _pay(s: Dictionary, c: Dictionary, fx: Dictionary) -> float:
 
 ## What waits for the next card, if that is `c`: a Stoke and a Blaze, each 1 when there is none.
 static func waiting(s: Dictionary, c: Dictionary) -> Dictionary:
-	return { "stoke": Piles.stoke_x(s) if s.stoke > 0.0 else 1.0, "blaze": 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0 }
+	return { "stoke": Piles.stoke_x(s) if s.stoke > 0.0 else 3.0 if Runes.has(c, "Rogus") else 1.0, "blaze": 1.5 if s.blaze > 0.0 or c.get("blaze") else 1.0 }
 
 
 ## What those do for `c`: `x` times the strength, and for a turret, Trap or Monument `more` levels instead. A Stoke is always worth the
 ## same 2 more, however strong it is, or a Sun Altar would raise its own Stoke faster and faster.
 static func raises(s: Dictionary, c: Dictionary) -> Dictionary:
 	var next := waiting(s, c)
-	if not builds(s, c.name): return { "x": next.stoke * next.blaze, "more": 0.0 }
-	return { "x": 1.0, "more": (2.0 if next.stoke > 1.0 else 0.0) + (1.0 if next.blaze > 1.0 else 0.0) }
-
-
-## Is this a card with levels: a turret, a Trap or a Monument?
-static func builds(s: Dictionary, name: String) -> bool:
-	return Fx.of(s, name).get("k") in ["turret", "fort"]
+	var rune := Runes.raises(s, c)
+	if not Fx.builds(s, c.name): return { "x": next.stoke * next.blaze * rune.x, "more": 0.0 }
+	return { "x": 1.0, "more": rune.more + (2.0 if next.stoke > 1.0 else 0.0) + (1.0 if next.blaze > 1.0 else 0.0) }
 
 
 ## The power a card is played with. A Stoked All-in spell counts half its mana, without a Sun Altar.
 static func _charge(s: Dictionary, c: Dictionary, paid: float) -> float:
-	var stoked: bool = s.stoke > 0.0
+	var stoked: bool = s.stoke > 0.0 or Runes.has(c, "Rogus")
 	var next := waiting(s, c)
 	var by := raises(s, c)
 	var pow_ := Spells.play_pow(s, c, by.x)
 	c.more = by.more
 	if stoked: c.stoke = next.stoke
 	else: c.erase("stoke")
-	var counts: float = c.get("counts", paid if Fx.is_x(c) else 0.0)  # a free copy counts the mana that its original spent
-	c.x = counts / Piles.stoke_tax(s) if stoked and not builds(s, c.name) else counts
+	# what its rune costs doesn't count, and a free copy counts the mana that its original spent
+	var counts: float = c.get("counts", paid - Runes.toll(s, c) if Fx.is_x(c) else 0.0)
+	c.x = counts / Piles.stoke_tax(s) if stoked and not Fx.builds(s, c.name) else counts
 	return pow_
 
 
 ## What waited for the next card is used up, and what this one leaves for the card after it starts to wait.
 static func _use_up(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
-	var priced: bool = not Fx.is_x(c) and not c.get("fade")  # an All-in card or a free copy costs what it does, so what makes a card free waits
+	# an All-in card or a free copy costs what it does, so what makes a card free waits
+	var priced: bool = not Fx.is_x(c) and not c.get("fade") and not c.get("rune", "") in Runes.ZERO
 	if priced:
 		if s.sp.freeNext: s.sp.freeNext = false
 		elif s.free > 0.0:
@@ -293,6 +296,7 @@ static func salvage(s: Dictionary, hand_ix: float) -> bool:
 	var mana: float = 0.0 if Piles.fades(c) else salvage_mana(s)
 	if s.sk.get("Salvager") and mana:
 		s.salvWave = s.wave
+	if not Piles.fades(c): mana += RuneActs.discarded(s, c)
 	if mana: Mana.gain_mana(s, mana)
 	# Ash Salvage (skill): salvaging Burns the front 3
 	if s.sk.get("Ash Salvage"):

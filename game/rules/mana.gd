@@ -7,6 +7,7 @@ static var swelling := false  ## a Cistern's mana may overflow into another Swel
 
 ## Gain mana; anything past max turns into Affinity, 1 to 1.
 static func gain_mana(s: Dictionary, n: float) -> void:
+	if Runes.in_debt(s): return
 	var room: float = maxf(0.0, s.manaMax - s.mana)
 	var add: float = minf(room, n)
 	s.mana += add
@@ -64,8 +65,8 @@ static func set_element(s: Dictionary, el: String) -> void:
 
 
 ## Playing an element's card: +1 Affinity (a card of two elements counts as the one you are on, so it never wipes Affinity).
-static func affinity_for(s: Dictionary, name: String) -> void:
-	var el: String = s.affEl if s.affEl and Cards.has_el(name, s.affEl) else Cards.element_of(name)
+static func affinity_for(s: Dictionary, c: Dictionary) -> void:
+	var el: String = s.affEl if s.affEl and Runes.has_el(s, c, s.affEl) else Runes.element(s, c)
 	if Cards.AFF_ELEMENTS.has(el):
 		var more := Frost.other_gives(s) if s.affEl and el != s.affEl else 0.0
 		if more: return gain_affinity(s, more)  # Ice House: you stay on your element

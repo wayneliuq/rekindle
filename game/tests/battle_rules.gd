@@ -574,10 +574,10 @@ func hero_cards() -> void:
 	ok("Long Echo is played", cast.call("Long Echo") and s.echoNext == 1.0)
 	cast.call("Blasting Charge")
 	var was: float = foes[0].hp
-	ok("the next aimed spell waits to land again", s.later.size() == 1 and s.echoNext == 0.0)
+	ok("the next aimed spell leaves its Echo in the hand", s.hand.any(func(c): return c.get("fade")) and s.echoNext == 0.0)
 	s.slots[pad].cd = 99.0
 	steps(s, int(5.0 / Num.N.tick) + 2)
-	ok("and lands 5s later", s.later.is_empty() and foes[0].hp < was)
+	ok("and lands once", s.later.is_empty() and foes[0].hp < was)
 	s.slots[pad].equips.append({ "name": "Bell Rope", "uid": 1.0 })
 	s.slots[pad].cd = 5.0
 	cast.call("Blasting Charge")

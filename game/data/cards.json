@@ -1538,10 +1538,10 @@
   "cost": 2,
   "rarity": "Rare",
   "shared": true,
-  "text": "All siege, the first spell you cast every 20s: cast again at half strength. Playable once per siege.",
+  "text": "All siege, the first spell you cast every 20s: Echo at half strength. Playable once per siege.",
   "lore": "It repeats whatever it hears. During the long sieges the men stopped talking near it.",
   "ranks": [
-   "The spell is cast again at 75% strength instead of half.",
+   "Echo at 75% strength instead of half.",
    "Costs 1 instead of 2."
   ]
  },
@@ -2138,11 +2138,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Rare",
-  "text": "Your next aimed spell: lands again on the same spot 5s later.",
+  "text": "Your next aimed spell: Echo.",
   "lore": "The bell of Osk rang once. The valley did the rest.",
   "ranks": [
    "Costs 0 instead of 1.",
-   "The aimed spell lands twice more instead of once."
+   "Echo at double strength."
   ]
  },
  {

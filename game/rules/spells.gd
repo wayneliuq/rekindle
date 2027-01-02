@@ -90,19 +90,21 @@ static func castable(s: Dictionary, c: Dictionary, fx := {}, pick := {}) -> bool
 	return fx.get("choose") == null or pick_mode(s, c, fx) >= 0.0
 
 
-## A spell leaves the hand and is cast: with its echoes, the draws of the first spell, the mana a kill gives back, and where
+## A spell leaves the hand and is cast: with its Echo, the draws of the first spell, the mana a kill gives back, and where
 ## the card goes.
 static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, pick := {}, pad := -1.0) -> void:
-	var first: bool = s.firstSpellW != s.wave
+	var first: bool = s.firstSpellW != s.wave and not c.get("fade")
 	var kills: float = s.kills
 	var was := Hurt.source(s, "spell:" + c.name, c.name, 0.0, { "aim": aim, "pick": pick, "pad": pad })
+	Echo.spell(s, c, fx, paid)  # the copy takes the place the spell left in the hand, before the spell draws anything
 	fx = Frost.delved(s, fx, aim)
-	cast_spell(s, c, fx, paid, pow_)
+	if c.get("rune"): fx = Runes.cast_as(c, fx)
+	if Runes.has(c, "Fornax"): _waits(s, c, paid, pow_, aim)
+	else: cast_spell(s, c, fx, paid, pow_)
 	var what := J.lay([{ "name": c.name, "pow": pow_, "fx": fx, "x": c.get("x", paid), "rips": s.cast.get("rips", 0.0),
 		"imb": c.get("imb"), "lately": s.lately.duplicate() }])
-	_cast_again(s, c, fx, paid, pow_, aim, first)
 	HeroFights.spell(s, what)
-	_rung(s, what, aim)
+	_rung(s, fx)
 	var slew: bool = s.cast.get("slew", false)
 	Hurt.source(s, "other", "", 0.0, { "slew": slew })
 	c.held = 0.0
@@ -113,38 +115,29 @@ static func resolve_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: fl
 	_pays_third(s, fx)
 	s.fx.append({ "e": "spell", "name": c.name })
 	if s.kills > kills: Mana.gain_mana(s, Num.N.spellKillMana)
-	if fx.get("spent"): Piles.burn(s, c)
-	else: Piles.to_pile([c], s.hand if s.cast.get("slew") or Imbue.again(s, c) else s.discard)
+	if fx.get("spent") or c.get("rune", "") in Runes.SPENT: Piles.burn(s, c)
+	else: Piles.to_pile([c], s.hand if s.cast.get("slew") or Imbue.again(s, c) or Runes.has(c, "Reditus") else s.discard)
 	s.spellsCast += 1.0
 	s.recent.append(c.name)
 	if s.recent.size() > 12: s.recent.pop_front()
 	s.cast = was
 
 
-## Spell Echo, Echoing Conch and Clockwork Relay cast the first spell of each wave again.
-static func _cast_again(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, aim, first: bool) -> void:
-	if s.eff.spellTwice and fmod(s.spellsCast + 1.0, s.eff.spellTwice) == 0.0:
-		cast_spell(s, c, fx, paid, pow_)
-		s.fx.append({ "e": "twice" })
-	if s.sk.get("Spell Echo") and s.echoWave != s.wave:
-		s.echoWave = s.wave
-		cast_spell(s, c, fx, paid, pow_)
-	if s.eff.echoHalf and s.sp.echoWave != s.wave:
-		s.sp.echoWave = s.wave
-		cast_spell(s, c, fx, paid, pow_ * s.eff.echoHalf)
-	if Imbue.has(c, "echo"): cast_spell(s, c, fx, paid, pow_ * Imbue.ECHO)
-	var relay: float = Fx.last_sum(s, "relay") if first and fx.get("field") == null and fx.get("next") == null else 0.0
-	if relay: small_cast(s, c.name, relay * (pow_ / Fx.card_pow(s, c.name)), c.uid, true, aim, paid)
+## Fornax: the spell lands later. A build from before there were runes finds all that it needs to let it land.
+static func _waits(s: Dictionary, c: Dictionary, paid: float, pow_: float, aim) -> void:
+	s.later.append(J.lay([{ "t": s.t + Runes.LATER, "at": aim, "name": c.name, "pow": pow_, "x": c.get("x", paid), "paid": paid, "waits": true }]))
+
+
+## A spell that waited is cast as if you had just played it.
+static func late(s: Dictionary, it: Dictionary) -> void:
+	var was := Hurt.source(s, "spell:" + it.name, it.name, 0.0, { "aim": it.get("at") })
+	cast_spell(s, { "uid": J.post(s, "uid", 1.0), "name": it.name, "disc": 0.0, "vanish": true, "x": it.x }, Fx.of(s, it.name), it.paid, it.pow)
+	s.cast = was
 
 
 ## What casting a spell sets off: a Long Echo that waits for an aimed one, and Bell Ropes.
-static func _rung(s: Dictionary, what: Dictionary, aim) -> void:
-	if what.fx.get("echoNext"): s.echoNext = what.fx.echoNext
-	elif s.echoNext and Aim.spell_aim(s, what.name) == "area":
-		var at = aim if aim != null else Aim.auto_aim(s, Aim.aim_radius(s, what.name))
-		if at != null:
-			for k in int(s.echoNext): s.later.append(what.merged({ "t": s.t + 5.0 * (k + 1.0), "at": { "x": at.x, "y": at.y } }))
-			s.echoNext = 0.0
+static func _rung(s: Dictionary, fx: Dictionary) -> void:
+	if fx.get("echoNext"): s.echoNext = fx.echoNext
 	for t in s.slots:
 		if t != null and Fx.equip_has(s, t.equips, "ring"): t.cd = 0.0
 	for f in Lane.forts(s):
@@ -154,7 +147,7 @@ static func _rung(s: Dictionary, what: Dictionary, aim) -> void:
 	if Fx.equip_has(s, s.hero.get("gear", []), "ring"): s.hero.swing = maxf(s.hero.swing, 5.0)
 
 
-## Cast a card's spell as a side effect (Clockwork Relay): no Affinity, draws and mana
+## Cast a card's spell as a side effect (a hero's): no Affinity, draws and mana
 ## rounded down. Without `util` it only lands (see again()).
 static func small_cast(s: Dictionary, name: String, mul: float, uid: float, util := true, aim = null, paid = null) -> void:
 	var f0 := Fx.of(s, name)
@@ -188,6 +181,7 @@ static func again(s: Dictionary, what: Dictionary, uid: float, aim = null) -> vo
 ## The power a card is played with: its own, times Stoke, Blaze, the waves it ripened and what a Recall or an imbue gave it.
 static func play_pow(s: Dictionary, c: Dictionary, more := 1.0) -> float:
 	c.pow = Fx.card_pow(s, c.name) * c.get("fpow", 1.0) * hand_x(s, c) * more
+	if not Fx.builds(s, c.name): c.pow *= Runes.always(c)  # a building is as strong as the rune it has now
 	c.rip = 0.0
 	if not c.get("vanish"): c.erase("boost")
 	return c.pow
@@ -212,13 +206,15 @@ static func reflex(s: Dictionary, on: String, pad := -1.0) -> bool:
 	s.onceW["reflex:" + c.name] = s.wave
 	s.plays += 1.0
 	Ledger.note(s.led, "reflex")
-	noteplay(s, c.name, "spell", 0.0)
+	noteplay(s, c, "spell", 0.0)
 	var was := Hurt.source(s, "other")
 	s.fx.append({ "e": "say", "title": c.name, "text": "Cast for free" })
 	c.disc = 0.0
+	var three := third(s)
 	resolve_spell(s, c, fx, 0.0, play_pow(s, c), null, {}, pad)
+	RuneActs.played(s, c, { "third": three })
 	s.lately.append(s.t)
-	Mana.affinity_for(s, c.name)
+	Mana.affinity_for(s, c)
 	s.cast = was
 	return true
 
@@ -252,7 +248,10 @@ static func _cast_spell(s: Dictionary, c: Dictionary, fx: Dictionary, paid: floa
 		if at == null and (fx.get("match") != null or fx.get("line") != null or fx.get("sowPatch")): at = Aim.road_spot(s)
 	# Landslide rank 3: Burrowing enemies in the circle (or everywhere) come up first
 	var one = null
-	if fx.get("toughest"): one = Lane.enemy_at(s, s.cast.aim) if s.cast.aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
+	if Runes.alone(fx):
+		one = J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
+		at = null
+	elif fx.get("toughest"): one = Lane.enemy_at(s, s.cast.aim) if s.cast.aim != null else J.at(J.sort(Lane.live(s), func(a, b): return b.hp - a.hp), 0)
 	if fx.get("unburrow"):
 		for e in Lane.alive(s):
 			if Lane.under(s, e) and (fx.get("all") or (at != null and RealmMap.gap(Lane.ep(s, e), at, Num.N.laneWidth) <= r)): Lane.surface(s, e)
@@ -345,7 +344,8 @@ static func _as_cast(s: Dictionary, c: Dictionary, fx: Dictionary) -> Dictionary
 ## Who a spell hits, and the hits. Returns the enemies.
 static func _spell_hits(s: Dictionary, c: Dictionary, fx: Dictionary, paid: float, pow_: float, sp: float, at, r: float, one, lands: bool) -> Array:
 	var targets := []
-	if fx.get("all"): targets = Lane.live(s)
+	if Runes.alone(fx): targets = [one] if one != null else []
+	elif fx.get("all"): targets = Lane.live(s)
 	elif Cards.area_n(fx) and fx.get("rain") == null: targets = Lane.in_area(s, at, r) if at != null else []
 	elif one != null: targets = [one]
 	elif fx.get("nearWalls"): targets = Lane.live(s).filter(func(e): return e.y < Num.N.nearWalls)
@@ -470,7 +470,7 @@ static func _cast_draws(s: Dictionary, fx: Dictionary) -> void:
 static func _cast_copies(s: Dictionary, fx: Dictionary) -> void:
 	var best = null
 	for h in s.hand:
-		if h.get("vanish") or Gifts.is_gift(h.name) or not (fx.copy == "any" or Cards.is_water(h.name)): continue
+		if h.get("vanish") or Gifts.is_gift(h.name) or not (fx.copy == "any" or Runes.has_el(s, h, "Water")): continue
 		if best == null or (9.0 if Fx.is_x(h) else Piles.cost_of(s, h)) > Piles.cost_of(s, best): best = h
 	if best == null: return
 	for k in ceili(fx.get("copyN", 1.0)):
@@ -489,7 +489,7 @@ static func words(s: Dictionary, c: Dictionary, fx: Dictionary, pow_: float) -> 
 	if fx.get("shieldBlast") != null: Shields.charge(s, fx.shieldBlast.dmg * pow_ * s.eff.spellDmg)
 	if fx.get("seek") != null and not Fx.once_used(s, c.name): _seek(s, c, fx)
 	if fx.get("recall"): _recall(s, c, fx)
-	if fx.get("dig"): _dig(s, fx)
+	if fx.get("dig"): dig(s, fx, s.cast.pick)
 	if fx.get("reburst"): Traps.go_off(s, range(s.slots.size()), fx.reburst - 1.0)  # Sluice Order
 	if fx.get("hedge") != null:
 		var hp: float = Num.N.towerHp0 * Num.N.hedgeOwn * Fx.hp_scale(s) * s.eff.towerHp * fx.hedge.hp * pow_
@@ -528,15 +528,20 @@ static func _recall(s: Dictionary, c: Dictionary, fx: Dictionary) -> void:
 
 
 ## Pearl Diver: the top cards of the deck, the last one first. You choose one.
+## Does this card let the player take one of the cards on top of the deck? By itself, or with a Specula.
+static func digs(s: Dictionary, c: Dictionary, fx: Dictionary) -> bool:
+	return s.begun and (fx.get("dig") or Runes.has(c, "Specula") and dug(s, { "dig": RuneActs.LOOKS }))
+
+
 static func dug(s: Dictionary, fx: Dictionary) -> Array:
 	return Piles.peek(s, fx.dig)
 
 
-static func _dig(s: Dictionary, fx: Dictionary) -> void:
+static func dig(s: Dictionary, fx: Dictionary, pick: Dictionary) -> void:
 	var top := dug(s, fx)
 	if not top: return
 	var worth := func(x): return Fx.cost_n(s, x.name) if Piles.cost_of(s, x) <= s.manaMax else 0.0
-	var best = J.find(top, func(x): return x.uid == s.cast.pick.get("dig"))
+	var best = J.find(top, func(x): return x.uid == pick.get("dig"))
 	if best == null: best = J.reduce(top, top[0], func(a, x): return x if worth.call(x) > worth.call(a) else a)
 	s.deck = s.deck.slice(0, s.deck.size() - top.size())
 	s.deck.append(best)
@@ -595,18 +600,19 @@ static func rise(s: Dictionary) -> bool:
 		s.fort.hp = 0.0
 		c.disc = 0.0
 		s.fx.append({ "e": "say", "title": c.name, "text": "Your castle rises again!" })
-		noteplay(s, c.name, "spell", 0.0)
+		noteplay(s, c, "spell", 0.0)
 		resolve_spell(s, c, Fx.of(s, c.name), 0.0, play_pow(s, c), null)
 		return s.fort.hp > 0.0
 	return false
 
 
-static func noteplay(s: Dictionary, name: String, k: String, paid: float) -> void:
-	DealActs.played(s, name, k == "spell")
+static func noteplay(s: Dictionary, c: Dictionary, k: String, paid: float) -> void:
+	var name: String = c.name
+	DealActs.played(s, c, k == "spell")
 	var led: Dictionary = s.led
 	Ledger.note(led, "p")
 	Ledger.note(led, "p:" + { "turret": "t", "equip": "e", "spell": "s" }.get(k, "f"))
-	Ledger.note(led, "p:" + Cards.element_of(name).to_lower())
+	Ledger.note(led, "p:" + Runes.element(s, c).to_lower())
 	Ledger.note(led, "pc:" + name)
 	if Fx.costs_x(name):
 		Ledger.top(led, "mx:allin", paid)

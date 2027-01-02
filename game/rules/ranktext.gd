@@ -134,7 +134,7 @@ static func boot() -> void:
 		"Powder Pouch": ["^ +20% damage.", "for the damage of that hit => for double the damage of that hit"],
 		"Blasting Charge": ["", ""],
 		"Long Fuse": ["", ""],
-		"Long Echo": ["", "lands again on the same spot 5s later => lands again on the same spot 5s later, and once more after 10s"],
+		"Long Echo": ["", "Echo => Echo at double strength"],
 		"Bell Rope": ["^ Attacks 15% faster.", "Drag 1 => Drag 2"],
 		"Passing Bell": ["", "+ Drag 2 to all."],
 		"Tuning Fork": ["15% => 25%", "^ +20% damage."],

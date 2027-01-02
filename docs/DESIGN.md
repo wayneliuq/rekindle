@@ -58,12 +58,32 @@ A new card comes with:
 Epic is a promise: you want to play it at any time, even when it isn't the best move. Epic cards come in two kinds. Up to 5 mana, it is good on its own and about three times as good in its deck. From 6 mana, it may need set-up, and is then the strongest thing on the map.
 
 - **Three promises**, kept by `game/rules/epic.gd` and told once, on the word Epic: it does something each time you play it, a level-up too ✔ `epics.gd: lands` `always` `home` `copies`, it stands firm ✔ `epics.gd: firm` `forever`, and from 6 mana its theme makes it cheaper, down to 3 ✔ `design.gd: epics`. What it means for this card stands in a few words behind its type: "Epic Fire Turret: indestructible for 100s". Nobody thinks of tapping the word Epic. ✔ `battle.gd: words` ✔ `epics.gd: behind` The text of the card doesn't repeat them.
-- **Each time it is played, for each type**: a Trap gives all your Traps a level, itself too. A Monument draws a card. An equip comes back to your hand at once and at its full cost, so that only mana limits it; its effect stays on the map until what wears it is gone. A spell adds a copy to your hand that costs 0, has Fade and makes no copy of its own. The copy of a spell that spends all mana counts what the first one spent. A turret has its own "When played". The numbers on the card and the map count what a play gives, so a new epic Trap shows those of level 2. ✔ `epics.gd: always` `home` `copies`
+- **Each time it is played, for each type**: a Trap gives all your Traps a level, itself too. A Monument draws a card. An equip comes back to your hand at once and at its full cost, so that only mana limits it; its effect stays on the map until what wears it is gone. A spell has an Echo. A turret has its own "When played". The numbers on the card and the map count what a play gives, so a new epic Trap shows those of level 2. ✔ `epics.gd: always` `home` `copies`
 - **Standing firm**: a turret can't be destroyed for 100 seconds, each play starts them again. A Trap or Monument works at once. ✔ `epics.gd: firm` `forever`
 - **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
 - **Of use in any deck**: whoever draws the card can do something great with it, and a deck built around it can do more.
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
 - **Never boring**: in full the first time in a siege, quick after that, nothing when a building only gains a level. A tap ends it. ✔ `feel.gd: _again`
+
+## Echo
+
+- **Whatever would happen twice is an Echo**: a copy of the card comes to your hand. It costs 0, has Fade, and makes no copy of its own. Spells, turrets, Traps, Monuments and equips can all have one; a second turret is paid for with a pad. Nothing else casts or builds a second time behind the player's back. ✔ `siege.gd: echoes`
+- **Several Echoes at once are one copy** with their strength added up, so the hand doesn't fill. The copy of a card that spends all ◆ counts the ◆ of the first one. Both are in `game/rules/echo.gd`. ✔ `siege.gd: echoes`
+
+## Runes
+
+What a player works on once cards have reached rank 3. Each of the three copies has a slot of its own, so they can play in three ways.
+
+- **A rune changes how its card plays, every time**, never once per siege. It is a trade: what it gives stands beside its price, and the price is printed in red.
+- **Level 1 is a small trick, level 2 is useful, level 3 is the one to work for.** No rune of level 1 or 2 takes off more than 1 ◆, and none of those takes a card below 1 ◆. ✔ `runes.gd: costs`
+- **Made, never found.** Shards buy a random rune of level 1 (12 ◈, each of the four as likely). Three of level 1 make one of level 2, two to four of level 2 make one of level 3, always by the same recipe. Every mix of three is a rune. Four of the same make a rune that turns the card's element, for no price. Three loose runes can be traded for the one of level 1 you need. ✔ `runes.gd: book` `crafting`
+- **Free to put on, swap and take off at any time**, so nothing asks and nothing gets lost. A siege that has begun keeps the runes it started with. ✔ `runes.gd: wearing` ✔ `rune_page.gd: off`
+- **It only goes where it does something.** `Runes.fits` is the only place that decides; the page of a card and the Laboratory both read it. ✔ `runes.gd: fitting`
+- **No rune lets a card be played without end.** Its price comes after every discount. What gives ◆ or lives can't come back, copy itself or cost 0. Every card is tried with every rune it can have. ✔ `runes.gd -- endless`
+- **Its name is one word of Latin.** Its stone has a shape for its level and the signs of what it is made of. `tools/make_runes.py` draws it. ✔ `rune_page.gd: pictures`
+- **The card says it all**: the stone, the changed cost and element sign wherever the card is drawn, and one more line on the whole card. ✔ `rune_page.gd: fits`
+
+A new rune is its entry in `game/data/runes.json`, its rule in `game/rules/runes.gd` (numbers) or `rune_acts.gd` (what it does when drawn, played or discarded), a stone, and a check in `runes.gd: true_runes`.
 
 ## The siege
 

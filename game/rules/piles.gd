@@ -4,10 +4,22 @@ class_name Piles
 
 static func cost_of(s: Dictionary, c: Dictionary) -> float:
 	var printed = printed_cost(s, c)
-	if printed is String or c.get("fade") or _free(s, c, Fx.of(s, c.name)): return 0.0
+	if printed is String or c.get("fade"): return 0.0
+	return 0.0 if c.get("rune", "") in Runes.ZERO else _mana(s, c, printed) + Runes.toll(s, c)
+
+
+static func _mana(s: Dictionary, c: Dictionary, printed: Variant) -> float:
+	if _free(s, c, Fx.of(s, c.name)): return 0.0
 	# Blaze: the next card costs 1 more. Stoke: double
 	var cost := _price(s, c, J.nn(printed, 0.0), 1.0 if s.blaze > 0.0 or c.get("blaze") else 0.0)
-	return cost * stoke_tax(s) if s.stoke > 0.0 else cost
+	if Runes.has(c, "Rogus"): return maxf(cost * 2.0, cost + 2.0)
+	if s.stoke <= 0.0: return cost
+	return cost + 2.0 if Runes.has(c, "Carbo") and stoke_tax(s) > 1.0 else cost * stoke_tax(s)
+
+
+## What a card that costs 0 because of its rune would cost without it.
+static func cost_without(s: Dictionary, c: Dictionary) -> float:
+	return _mana(s, c, printed_cost(s, c))
 
 
 ## Does this card cost nothing if it is the next one? An epic equip that came back costs its mana also under the Clumsy Smith, or one
@@ -30,7 +42,8 @@ static func counted(s: Dictionary, c: Dictionary, in_hand: bool) -> float:
 static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> float:
 	var fx := Fx.of(s, c.name)
 	base = Epic.price(s, fx, base)
-	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0) + (1.0 if s.well > 0.0 else 0.0) + Deals.cheaper(s, c.name, base)
+	var less: float = s.nextDisc + c.get("pdisc", 0.0) + (1.0 if s.quick > 0.0 else 0.0) + (1.0 if s.well > 0.0 else 0.0) + Deals.cheaper(s, c, base)
+	less += Runes.less(s, c)
 	if fx.get("k") == "turret": less += s.nextTurretDisc + (s.eff.firstTowerDisc if s.sp.towerWave != s.wave else 0.0)
 	var fashion := Omens.fashion(s, c.name)
 	less -= minf(0.0, fashion)
@@ -38,7 +51,7 @@ static func _price(s: Dictionary, c: Dictionary, base: float, tax: float) -> flo
 	if s.sp.cardWave != s.wave: tax += s.eff.firstCardTax  # Sunken Crown
 	# Common Cause: Neutral cards 1 cheaper with no Affinity
 	var common := 0.0
-	if s.sk.get("Common Cause") and s.aff == 0.0 and Cards.element_of(c.name) == "Neutral": common = 1.0
+	if s.sk.get("Common Cause") and s.aff == 0.0 and Runes.element(s, c) == "Neutral": common = 1.0
 	# discounts never take a card below 1 mana (printed 0s stay 0), so no loop is free; Bone Dice and Sunken Crown (heirlooms) do
 	var least: float = 0.0 if c.disc >= 99.0 else minf(1.0, base)
 	var cost := maxf(least, base + tax - c.disc - less - common)
@@ -57,7 +70,10 @@ static func x_paid(s: Dictionary) -> float:
 
 static func can_afford(s: Dictionary, c: Dictionary) -> bool:
 	if c.get("crow"): return false  # the Tattered Man's
-	return s.mana >= 1.0 if Fx.is_x(c) else s.mana >= cost_of(s, c) or Frost.shortfall(s, cost_of(s, c)) >= 0.0 or Deals.ledger(s, cost_of(s, c)) >= 0.0
+	if c.get("rune") and not Runes.playable(s, c): return false
+	if Fx.is_x(c): return s.mana >= 1.0 + Runes.toll(s, c)
+	var cost := cost_of(s, c)
+	return s.mana >= cost or Frost.shortfall(s, cost) >= 0.0 or Deals.ledger(s, cost) >= 0.0
 
 
 ## What the Sun Altars working now multiply a Stoked card by.
@@ -113,6 +129,7 @@ static func draw(s: Dictionary) -> Variant:
 			s.mana = maxf(0.0, s.mana - 2.0)  # Second Sight: reshuffling costs 2 mana
 	var c: Dictionary = s.deck.pop_back()
 	s.hand.append(c)
+	if Runes.has(c, "Nuntius"): draw(s)
 	return c
 
 
@@ -153,7 +170,7 @@ static func as_seed(c: Dictionary) -> Dictionary:
 
 
 ## What a card has only while it is in the hand or as it was last played. All else on it is its own for the siege.
-const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo", "home"]
+const PASSING := ["rip", "blaze", "boost", "held", "pow", "more", "stoke", "x", "cheapTo", "crow", "hotTo", "home", "inAt", "part"]
 
 
 ## A card as it leaves the hand or the map.
@@ -165,12 +182,16 @@ static func clean(c: Dictionary) -> Dictionary:
 
 
 ## A building or equip is played: its card goes to the discard pile at once, and a stand-in for it stays on the map. An imbued one stays
-## itself, or its powers would be in two places. An epic equip goes back to the hand instead, also an imbued one.
+## itself, or its powers would be in two places. An epic equip goes back to the hand instead, also an imbued one, and so does a card with the
+## rune Reditus. A card with a rune that spends it is gone.
 static func stand_in(s: Dictionary, c: Dictionary) -> Dictionary:
-	var again := Epic.comes_back(c.name)
+	var again := Epic.comes_back(c.name) or Runes.has(c, "Reditus")
 	if c.get("vanish") or c.get("imb") and not again: return c
 	var on := J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "of": c.uid }])
 	for k in ["lv0", "grow0", "grows0", "lost", "bite"]: c.erase(k)
+	if c.get("rune", "") in Runes.SPENT:
+		s.ash.append(clean(c))
+		return on
 	to_pile([c], s.hand if again else s.discard)
 	if again: s.hand[-1].home = true
 	return on
@@ -212,7 +233,7 @@ static func gone(s: Dictionary, c: Dictionary) -> void:
 
 ## Does a card Ripen in hand: its own text, or Ripen given by Patience, Fallow Field or the Almanac (a card that boosts a keyword gives it).
 static func ripens(s: Dictionary, c: Dictionary) -> bool:
-	return c.get("ripen") or Fx.of(s, c.name).get("ripen")
+	return c.get("ripen") or Runes.has(c, "Humus") or Fx.of(s, c.name).get("ripen")
 
 
 ## The best card in the deck for a Seek: the dearest you could play with full mana (never the card that is seeking).
@@ -229,7 +250,7 @@ static func seek_ix(s: Dictionary, q: Dictionary, self_: String) -> float:
 		var wanted: bool = fx.k == "turret" and fx.get("sow") != null if q.k == "seed" else fx.k == q.k
 		if not wanted:
 			continue
-		if q.get("el") and not Cards.has_el(d.name, q.el):
+		if q.get("el") and not Runes.has_el(s, d, q.el):
 			continue
 		var c: float = cost_of(s, d)
 		var w: float = (c if c <= s.manaMax else 0.0) + (0.5 if fx.k == "spell" and Cards.deals_damage(fx) else 0.0)
@@ -246,14 +267,14 @@ static func recall_ix(s: Dictionary, what: String, self_: String) -> float:
 		return d.name != self_ and not (fx.get("k") == "spell" and fx.get("recall"))
 	if what == "lastWater":
 		for i in range(s.discard.size() - 1, -1, -1):
-			if Cards.has_el(s.discard[i].name, "Water") and Fx.of(s, s.discard[i].name).get("k") == "spell" and ok.call(s.discard[i]): return i
+			if Runes.has_el(s, s.discard[i], "Water") and Fx.of(s, s.discard[i].name).get("k") == "spell" and ok.call(s.discard[i]): return i
 		return -1.0
 	var best: float = -1.0
 	var v: float = -1.0
 	for i in s.discard.size():
 		var d = s.discard[i]
 		var fx = Fx.of(s, d.name)
-		if not ok.call(d) or (fx.get("k") != "spell" or not Cards.has_el(d.name, "Fire") if what == "fire" else not fx.get("k") in ["turret", "fort"]):
+		if not ok.call(d) or (fx.get("k") != "spell" or not Runes.has_el(s, d, "Fire") if what == "fire" else not fx.get("k") in ["turret", "fort"]):
 			continue
 		var c: float = Fx.cost_n(s, d.name)
 		if c > v:

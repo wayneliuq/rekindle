@@ -107,7 +107,7 @@
       "name": "Spell Echo",
       "points": 2,
       "max": 1,
-      "text": "Your first spell every 20s is cast twice."
+      "text": "Your first spell every 20s: Echo."
      },
      {
       "name": "Bulwark Doctrine",

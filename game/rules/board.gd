@@ -88,6 +88,7 @@ static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictio
 ## The same card merged on: a level up or more, the stronger power kept, full health. The mana of an All-in card is added: each counts
 ## as much as on a new building, and the level raises only what was there.
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
+	if c.get("rune"): on.card.rune = c.rune
 	var pow_: float = maxf(on.card.get("pow", 1.0), c.get("pow", 1.0) * Fx.of(s, on.card.name).get("evoPow", 1.0))
 	var more: float = c.get("more", 0.0)
 	if on.has("equips"):
@@ -330,6 +331,27 @@ static func put_back(s: Dictionary, i: float, t: Dictionary, hp: float = t.max) 
 	t.hp = hp
 	t.cd = 0.0
 	s.slots[i] = t
+
+
+## A building goes to another pad as it is, and takes the place of what stood there. That one leaves its equips to it, if they fit, and
+## its levels if it is the same card.
+static func move(s: Dictionary, from: int, to: int) -> void:
+	var b: Dictionary = stands(s, from)
+	var was = stands(s, to)
+	var left: Array = was.get("equips", was.get("gear", [])) if was != null else []
+	if was != null and Evo.same(was, Evo.base(b.card.name)): for k in int(was.lvl): level_up(s, b, { "name": was.card.name }, 0.0)
+	for k in ["equips", "gear"]: if was != null and was.has(k): was[k] = []
+	clear_tower(s, to)
+	clear_fort(s, to)
+	var row: Array = s.slots if s.slots[from] != null else s.back
+	row[from] = null
+	row[to] = b
+	for e in s.enemies: if e.get("tgt") == float(from): e.tgt = null
+	for q in left:
+		if not equip_fits(s, q.name, to): Piles.to_pile([q], s.discard)
+		elif b.has("equips"): attach(s, b, q, 0.0)
+		else: attach_trap(s, b, q)
+	Pads.built(s, to)
 
 
 static func clear_tower(s: Dictionary, i: float) -> void:

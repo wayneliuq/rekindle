@@ -53,6 +53,7 @@ OF_DICTIONARY = set("get has has_all erase keys values size is_empty duplicate m
 # Every page that may cover the screen. Those that open by themselves, or in the way of what the player just did, ask something that
 # can't be asked on the screen behind them: what stands here is the question. The others open because the player wants a closer look.
 ASKS = {
+	"menus/rune_table.gd: choose": "which card the rune goes on",
 	"play/back_page.gd: cloud": "which of two castles to keep",
 	"play/choice_page.gd: show": "what the card just played should do, or which two cards become one",
 	"play/fall_page.gd: show": "what to do after the siege; it is over, so nothing is covered",

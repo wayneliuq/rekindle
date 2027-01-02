@@ -235,6 +235,7 @@ func keywords() -> void:
 				here[k.word] = true
 				if not k.get("trait"): once[k.word] = true
 			ok("%s has %d keywords, %d is the most: %s" % [name, once.size(), MOST, ", ".join(once.keys())], once.size() <= MOST)
+		if Epic.is_epic(name) and Fx.target_kind(name) == "none": here["Echo"] = true  # said beside the word Epic
 		for k in here: on[k] = on.get(k, 0) + 1
 	for file in ["heroes", "trees", "deeds", "spoils", "foes", "missions", "research", "unlocks"]:
 		for text in _texts(JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))):

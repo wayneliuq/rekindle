@@ -69,7 +69,8 @@ static func echoes(s: Dictionary) -> void:
 	if not s.later: return
 	for it in s.later.filter(func(x): return x.t <= s.t):
 		s.later.erase(it)
-		Spells.again(s, { "fx": Fx.of(s, it.name) }.merged(it, true), -0.8, it.at)
+		if it.get("waits"): Spells.late(s, it)
+		else: Spells.again(s, { "fx": Fx.of(s, it.name) }.merged(it, true), -0.8, it.at)
 
 
 ## Reflex triggers looked for once a tick: an enemy at the walls; a boss or Elite on the road, or N.reflexCrowd enemies.

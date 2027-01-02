@@ -191,7 +191,7 @@ func _all() -> void:
 		"Tide-Drunk": func():
 			var slow: float = calc().rate
 			s.enemies = []
-			DealActs.played(s, "Tide Pool", true)
+			DealActs.played(s, { "name": "Tide Pool" }, true)
 			return is_(calc().rate / slow, near(calc().rate / slow, 6.0)),
 		"Keeper of the Black Gate": func():
 			hold(["Spike Pit", "Wildfire", "Landslide", "Kindling"])
@@ -567,7 +567,7 @@ func _all() -> void:
 			run(s, 9.0)
 			return all[1].hp < all[1].max and s.patches.size() >= 3,
 		"The Strangling Spring": func():
-			DealActs.played(s, "Tide Pool", true)
+			DealActs.played(s, { "name": "Tide Pool" }, true)
 			Waves.earth_wave(s)
 			return on.grow == 3.0,
 		"Hedge of Bones": func():
@@ -688,7 +688,7 @@ func _all() -> void:
 			return is_([all[0].max - all[0].hp, hits().dps], near((all[0].max - all[0].hp) / Hurt.all_x(s), hits().dps * 60.0) and all[1].hp == 9.0e11),
 		"Grove of the Quiet Gods": func():
 			var full: float = Turrets.tower_ctx(s).all
-			DealActs.played(s, "Tide Pool", true)
+			DealActs.played(s, { "name": "Tide Pool" }, true)
 			return full > 0.0 and Turrets.tower_ctx(s).all == 0.0,
 		"The Endless Moot": func():
 			s.deck = [Fx.inst(s, "Landslide"), Fx.inst(s, "Landslide"), Fx.inst(s, "Landslide")]
@@ -793,7 +793,7 @@ func _all() -> void:
 			var e: Dictionary = near_it()[0]
 			Frost.freeze(s, e, 5.0, true)
 			var none: bool = e.hp == e.max and on.saved == 1.0
-			DealActs.played(s, "Tide Pool", true)
+			DealActs.played(s, { "name": "Tide Pool" }, true)
 			return is_([none, e.hp], none and e.hp < e.max and on.saved == 0.0),
 		"Widow's Powder": func(): return near(grows(trap_dmg, bleed.bind(5.0)), 3.0),
 		"The Greedy Pump": func():
@@ -835,7 +835,7 @@ func _all() -> void:
 			return cost.call("Landslide") == -1.0 and cost.call("Tide Pool") == 1.0,
 		"The Threefold Throne": func():
 			var i := other()
-			var three := func(): for c in ["Tide Pool", "Firebolt", "Landslide"]: DealActs.played(s, c, true)
+			var three := func(): for c in ["Tide Pool", "Firebolt", "Landslide"]: DealActs.played(s, { "name": c }, true)
 			return near(grows(func(): return Turrets.tower_dps(s, i), three), 2.5),
 		"The Sealed Vault": func():
 			s.aff = 10.0

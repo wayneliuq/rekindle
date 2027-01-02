@@ -112,7 +112,9 @@ func _use(i: int, at: Vector2, seen: Vector2, near: Dictionary) -> bool:
 	var c: Dictionary = play.s.hand[i]
 	if not Piles.can_afford(play.s, c):
 		Sound.play("no")
-		play.flash("Not enough mana", "A crystal fills every %s seconds" % J.s(snappedf(Flow.crystal_s(play.s), 0.1)), Look.CORAL)
+		var held := Runes.held_up(play.s, c)
+		if held: play.flash(held[0], held[1], Look.CORAL)
+		else: play.flash("Not enough mana", "A crystal fills every %s seconds" % J.s(snappedf(Flow.crystal_s(play.s), 0.1)), Look.CORAL)
 		return false
 	var ok := false
 	if Fx.target_kind(c.name) == "none": ok = _cast(i, c, at, seen)
@@ -147,7 +149,7 @@ func _cast(i: int, c: Dictionary, at: Vector2, seen: Vector2) -> bool:
 	var spot = play.field.spot(at)
 	if spot == null: return false
 	var fx = Fx.of(play.s, c.name)
-	if fx.k == "spell" and play.s.begun and (fx.get("choose") or fx.get("fuse") or fx.get("dig") and Spells.castable(play.s, c)):
+	if fx.k == "spell" and play.s.begun and (fx.get("choose") or fx.get("fuse") or Spells.digs(play.s, c, fx) and Spells.castable(play.s, c)):
 		play._ask = { "uid": c.uid, "at": spot, "px": at, "parts": [null, null] }
 		ChoicePage.show(play)
 		return false
@@ -173,14 +175,19 @@ func _equip(i: int, at: Vector2) -> bool:
 	return ok
 
 
-func _build(i: int, c: Dictionary, near: Dictionary) -> bool:
+## With `pick` the player has chosen what the card asks (ChoicePage).
+func _build(i: int, c: Dictionary, near: Dictionary, pick := {}) -> bool:
 	var pad: float = near.pad
 	if pad < 0.0:
 		Sound.play("no")
 		play.flash(_place(c.name), "", Look.CORAL)
 		return false
+	if not pick and Spells.digs(play.s, c, Fx.of(play.s, c.name)):
+		play._ask = { "uid": c.uid, "at": null, "px": Vector2.ZERO, "parts": [null, null], "near": near }
+		ChoicePage.show(play)
+		return false
 	var bare: bool = Board.stands(play.s, pad) == null
-	var ok: bool = CardPlay.play(play.s, i, pad)
+	var ok: bool = CardPlay.play(play.s, i, pad, null, pick)
 	if ok:
 		play.moves.put_down(c.uid, play.field.pad_px(int(pad)) - Vector2(0, 60))
 		play.field.pads.landed(int(pad), bare)

@@ -20,14 +20,15 @@ static func lives_lost(s: Dictionary, n: float) -> void:
 
 
 ## A card was played.
-static func played(s: Dictionary, name: String, spell: bool) -> void:
-	var el := Cards.element_of(name)
+static func played(s: Dictionary, c: Dictionary, spell: bool) -> void:
+	var el := Runes.element(s, c)
+	s.lastEl = el
 	if Cards.AFF_ELEMENTS.has(el): J.dflt(s, "els", {})[el] = s.t
 	if not spell: return
 	s.castAt = s.t
 	if not Deals.any(s): return
 	for d in Deals.made(s):
-		if d[2].has("dealDrunk") and Cards.has_el(name, d[2].dealDrunk.el): d[0].drunkTo = s.t + d[2].dealDrunk.secs
+		if d[2].has("dealDrunk") and Runes.has_el(s, c, d[2].dealDrunk.el): d[0].drunkTo = s.t + d[2].dealDrunk.secs
 		if d[2].get("dealSpellGrow"): Board.grow_tower(s, d[0], d[2].dealSpellGrow)
 		if d[2].get("dealHolds") and d[0].get("saved"): _lets_go(s, d)
 

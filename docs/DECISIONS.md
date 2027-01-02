@@ -72,6 +72,18 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Fade** (2027-01-01; keyword, one-time card, discard, spent): A card that is gone when it is played or discarded, and gives no mana. The one-time cards have it too: before, a discarded one gave mana and came back with the next shuffle. Reversible: that it stays when you take a new hand.
 - **Full once, then quick** (2026-12-29; repeat, boring, summon): In full the first time in a siege, quick after that, nothing when a building only gains a level.
 
+## Runes
+
+- **Runes for cards of rank 3** (2027-01-02; rune, slot, rank 3, late game, customise): They change how one copy of a card plays, always, for a price. Turned down: once per siege (a rune has to be felt in every play), cheaper ranks, and pressing a button for a finished rune.
+- **Shards buy them, recipes make them** (2027-01-02; craft, recipe, Shards, level): No random drops, so a player always knows how to get the next one. A rune of level 3 takes 6 to 12 of level 1, about 107 ◈. Trading 3 for 1 keeps bad luck short.
+- **Three of level 1 for one of level 2** (2027-01-02; recipe, cost): Two were too few for what they gave, and some took 3 ◆ off a card.
+- **Four elements at level 1** (2027-01-02; Aqua, Ignis, Terra, Fulgur, lightning): As the sign on the cards, with lightning as the fourth. Turned down: Aether as the fourth; a Terra that heals ("too boring"); a Fulgur that draws a card.
+- **Four of the same turn the element** (2027-01-02; Mare, Flamma, Tellus, affinity): No price, since it is a choice and no strength. The sign on the card changes with it.
+- **Runes swap for free** (2027-01-02; swap, take off, remove): A rune that is used up when it comes off would make players keep the good ones in the drawer.
+- **Everything twice became Echo** (2027-01-02; echo, twice, copy, Fade): Effects that happened twice by themselves were missed or came at the wrong moment. A free copy in the hand is seen, and the player chooses when. Long Echo and the like kept their strength in the new form.
+- **Thorn patch is no keyword any more** (2027-01-02; keyword, budget, Thorns): Echo needed its place among the 20. What a patch is stands under Thorns.
+- **Where runes can't go** (2027-01-02; endless, loop, Reditus, Sanguis, Debitum, Finis): Reditus, Gemini, Sanguis and Debitum not on cards that give ◆ or lives; Sanguis and Debitum not on epic equips, which come back by themselves; Finis only on spells and equips. With them Inferno could be played without end.
+
 ## Evolutions
 
 - **No limit to levels** (2026-12-24; level cap, evolve): A building can always go on, and gets one of two forms at level 5.

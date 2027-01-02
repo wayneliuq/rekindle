@@ -44,15 +44,6 @@ static func comes_back(name: String) -> bool:
 	return is_epic(name) and Cards.FX[name].k == "equip"
 
 
-## You cast an epic spell: a copy comes to the hand that costs nothing and Fades. It counts the mana that this one spent, and makes no
-## copy of its own. It takes the place the spell left in the hand, before the spell draws anything.
-static func copies(s: Dictionary, c: Dictionary, paid: float) -> void:
-	if not is_epic(c.name) or c.get("fade"): return
-	var copy := Piles.clean(c.duplicate(true)).merged({ "uid": J.post(s, "uid", 1.0), "vanish": true, "fade": true }, true)
-	if Fx.is_x(c): copy.counts = paid
-	Piles.to_hand(s, copy)
-
-
 ## An epic Trap gives a level to all your Traps, itself too. It is part of building, so the numbers on the card and the map tell it
 ## before you play.
 static func gives(s: Dictionary, name: String, fx: Dictionary) -> void:

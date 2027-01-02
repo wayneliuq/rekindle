@@ -32,7 +32,8 @@ static func order(name: String, cost: Variant) -> Array:
 
 
 static func in_order(names: Array) -> Array:
-	names.sort_custom(func(a, b): return order(a, Cards.CARD[a].cost) < order(b, Cards.CARD[b].cost))
+	var at := func(n: String) -> Array: return order(Runes.card_of(n), Cards.CARD[Runes.card_of(n)].cost)
+	names.sort_custom(func(a, b): return at.call(a) < at.call(b))
 	return names
 
 

@@ -30,6 +30,7 @@ python3 tools/find.py --any foil shine
 | Stun, ice, Drag, pulls | Balance | control | `clocks.gd frost.gd` |
 | Burn, Stoke, Heat | Balance | fire | `burn.gd` |
 | Fuse cards | Every card | fusion | `fusion.gd` |
+| A rune, or anything that comes twice | Echo, Runes | rune, echo | `runes.gd "runes.gd -- endless 0" rune_page.gd` |
 | A boss | Bosses, Motion | boss | `bosses.gd status.gd feel.gd coming.gd` |
 | A hero | A new realm, Motion | hero | `design.gd battle.gd` |
 | An Omen, Relic or reward | Omens, relics and rewards | omen, relic, reward | `"omens.gd -- cases" missions.gd` |
