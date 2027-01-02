@@ -14,9 +14,9 @@ static func new_siege(o: Dictionary) -> Dictionary:
 	s.pads.unused = Piles.shuffle(s, s.pads.unused)
 	_strengthen(s, o)
 	s.deck = Piles.shuffle(s, o.deck.map(func(name: String): return Fx.inst(s, name)))
-	if Fx.has_line(s, "Wild Spark"): _spark(s, J.once(o.deck))
+	if Fx.has_line(s, "Wild Spark"): _spark(s, J.once(o.deck.map(Runes.card_of)))
 	_cheap_first(s)
-	for k in ceili(s.sk.get("Firm Foundations", 0.0)): _found(s)
+	_found(s, ceili(s.sk.get("Firm Foundations", 0.0)))
 	if Fx.has_line(s, "Old Habits"): _old_habit(s)
 	for i in ceili(Num.N.openHand + s.eff.openHand): Piles.draw(s)
 	s.mana += s.eff.startMana
@@ -70,6 +70,7 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"bled": 0.0,  ## lives lost in the siege
 		"frail": 1.0,  ## the part of their health that turrets have
 		"els": {},  ## element -> when a card of it was last played
+		"lastEl": "",  ## the element of the last card you played
 		"castAt": -99.0,  ## when the last spell was cast
 		"undead": [],  ## the Restless Dead that stand on the road
 		"orchard": [],  ## turrets on their way back
@@ -93,9 +94,15 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"recent": [],  ## the last 12 cards
 		"lastKind": "",  ## Two Banners: the type of the last card
 		"lastLost": "",  ## the last turret that fell
+		"sown": [],  ## the turrets that a Seed Vault gives back, and when
 		"onceW": {},  ## the wave in which a card did what it does once a wave
 		"reflexW": -1.0,
 		"trapsArmed": false,
+		# what runes keep
+		"runeAt": {},  ## when those that wait a while work again
+		"ardorTo": -1.0,  ## until then your turrets attack faster
+		"debtOf": "",  ## the card that was played with a Debitum
+		"debtTo": -1.0,  ## until then no mana comes in
 		# mana, and what the next card costs or gets
 		"mana": Num.N.startMana,
 		"manaMax": Num.N.manaMax,
@@ -128,8 +135,8 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"spell0": false,  ## one was cast this wave
 		"spellsCast": 0.0,
 		"echoWave": -1.0,
-		"echoNext": 0.0,  ## Long Echo: how often the next aimed spell lands again
-		"later": [],  ## echoes on their way
+		"echoNext": 0.0,  ## Long Echo: how strong the Echo of the next aimed spell is
+		"later": [],  ## spells that land once their time has come
 		"hornUntil": -1.0,
 		"hornRate": 1.5,
 		"soakPaid": { "w": -1.0, "n": 0.0 },
@@ -263,41 +270,20 @@ static func _cheap_first(s: Dictionary) -> void:
 				break
 
 
-## Firm Foundations: the cheapest turret in the deck starts built.
-static func _found(s: Dictionary) -> void:
-	var best := -1
-	var least := INF
-	for i in s.deck.size():
-		var cost = _turret_cost(s, s.deck[i])
-		if cost != null and cost < least:
-			least = cost
-			best = i
-	if best < 0: return
-	var c: Dictionary = s.deck.pop_at(best)
-	_stand(s, _own_pad(s, c.name), c, least)
+## Firm Foundations: a free copy of each of the cheapest turrets in the deck comes to the hand.
+static func _found(s: Dictionary, n: int) -> void:
+	var own: Array = s.deck.filter(func(c): return _turret_cost(s, c) != null)
+	for c in J.sort(own, func(a, b): return _turret_cost(s, a) - _turret_cost(s, b)).slice(0, n): Echo.copy(s, c, 0.0)
 
 
-## A pad for a building that is there from the start, on the best place for it. It costs nothing and takes no pad card.
-static func _own_pad(s: Dictionary, name: String) -> float:
-	return Pads.add(s, Bot.best_site(s, name), "plain")
-
-
-## Old Habits (bloodline): one random turret, Trap or Monument from the deck starts built.
+## Old Habits (bloodline): a free copy of one random turret, Trap or Monument from the deck.
 static func _old_habit(s: Dictionary) -> void:
-	var those: Array = range(s.deck.size()).filter(func(i): return _turret_cost(s, s.deck[i]) != null or Fx.of(s, s.deck[i].name).get("k") == "fort")
-	if not those: return
-	var at: int = those[s.r.pick(those.size())]
-	var c: Dictionary = s.deck.pop_at(at)
-	var pad := _own_pad(s, c.name)
-	if Fx.of(s, c.name).k == "turret":
-		_stand(s, pad, c, _turret_cost(s, c))
-	else:
-		s.back[pad] = Board.mk_fort(s, c, true)
-		Mana.forts_changed(s)
+	var those: Array = s.deck.filter(func(c): return _turret_cost(s, c) != null or Fx.of(s, c.name).get("k") == "fort")
+	if those: Echo.copy(s, those[s.r.pick(those.size())], 0.0)
 
 
 ## Skills, research and card ranks as they are now, for the siege that is being fought. What a skill gives only at the start
-## of a siege (cards, mana, a built turret, a pad) it gives once now; learning it again after a reset gives it no second time.
+## of a siege (cards, mana, a pad) it gives once now; learning it again after a reset gives it no second time.
 static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks: Dictionary, chronicle: Dictionary) -> void:
 	if s.over or (s.sk == skills and s.rs == research and s.ranks == ranks): return
 	var was: Dictionary = s.eff
@@ -334,21 +320,7 @@ static func study(s: Dictionary, skills: Dictionary, research: Dictionary, ranks
 	if fresh.call("Steady Hand"): for i in 2: Piles.draw(s)
 	if fresh.call("Kindled Start"): s.mana = maxf(s.mana, s.manaBase) + 3.0
 	if fresh.call("Quick Hands"): s.quick = 3.0
-	for k in int(fresh.call("Firm Foundations")):
-		var own: Array = s.deck.filter(func(c): return Cards.CARD[c.name].type == "Turret" and Cards.CARD[c.name].cost is float)
-		if own.is_empty(): break
-		var c: Dictionary = own.reduce(func(a, b): return b if Cards.CARD[b.name].cost < Cards.CARD[a.name].cost else a)
-		s.deck = s.deck.filter(func(x): return x.uid != c.uid)
-		var slot := Lane.free_pad(s)
-		_stand(s, slot if slot >= 0.0 else _own_pad(s, c.name), c, Cards.CARD[c.name].cost)
-
-
-## A turret that a skill puts on the map from your deck, on a free pad.
-static func _stand(s: Dictionary, pad: float, c: Dictionary, paid: float) -> void:
-	var twin := Omens.double(s, c)
-	s.slots[pad] = Board.mk_tower(s, c, paid)
-	Board.plant(s, pad)
-	Omens.bring_twin(s, int(pad), twin, paid)
+	_found(s, int(fresh.call("Firm Foundations")))
 
 
 ## One tick of the battle. The order of its parts is part of the rules: they share one generator, so a change of order changes
@@ -361,6 +333,7 @@ static func step(s: Dictionary, dt: float = Num.N.tick) -> void:
 		return
 	s.t += dt
 	DealActs.tick(s, dt)
+	RuneActs.tick(s)
 	Flow.tick(s, dt)
 	_owed_spoils(s)
 	_open_won(s)

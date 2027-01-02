@@ -57,17 +57,18 @@ func _draw() -> void:
 		var w := minf(66.0, size.x * 0.56)
 		draw_texture_rect(t, Rect2((size - Vector2(w, w)) * 0.5, Vector2(w, w)), false, Color(1, 1, 1, 0.55))
 		return
-	var edge: Color = Look.HERO if hero else Look.TYPE_COLOR.get(J.g(Cards.CARD.get(id), "type"), Look.BRONZE)
+	var edge: Color = Look.HERO if hero else Look.TYPE_COLOR.get(J.g(Cards.CARD.get(Runes.card_of(id)), "type"), Look.BRONZE)
 	if over or chosen: draw_style_box(Look.flat(Look.GOLD, Color.TRANSPARENT, 0, 22), all.grow(9))
 	draw_style_box(Look.flat(Look.INK, edge, 5, 16), all)
 	var inside := Vector2(size.x - 12.0, size.y - 12.0 - (BAND if named else 0.0))
-	var pic := HeroCard.portrait(id) if hero else Art.card(id)
+	var pic := HeroCard.portrait(id) if hero else Art.card(Runes.card_of(id)) if id else null
 	if pic: draw_texture_rect_region(pic, Rect2(Vector2(6, 6), inside), part(pic, inside, 0.12 if hero else 0.5))
 	if hero: return
 	var small := minf(1.0, minf(size.x, size.y) / 130.0)
 	RankEdge.over(self, all, small * 0.62, rank, Color.WHITE, 24.0)
 	Art.gem(self, Vector2(22, 25) * small, 82 * small)
 	_words(cost, Vector2(22, 24) * small, 42 * small, Color("2a1706"))
+	if Runes.rune_of(id): RuneStone.draw(self, Runes.rune_of(id), Vector2(size.x - 34 * small, 34 * small), 78 * small)
 	if rank: CardFace.ranks(self, Vector2(8 + 42 * small, size.y - 28 * small - (BAND if named else 0.0)), small, rank)
 	if copies > 1:
 		var words := "×%d" % copies
@@ -89,12 +90,13 @@ func _words(words: String, middle: Vector2, fs: float, color: Color) -> void:
 
 func _name(r: Rect2) -> void:
 	var fs := 34
-	var lines := [id]
-	if Look.bold.get_string_size(id, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x and id.contains(" "):
+	var called := Runes.card_of(id)
+	var lines := [called]
+	if Look.bold.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x and called.contains(" "):
 		var best := INF
-		for i in id.length(): if id[i] == " " and absf(i - id.length() * 0.5) < best:
-			best = absf(i - id.length() * 0.5)
-			lines = [id.left(i), id.substr(i + 1)]
+		for i in called.length(): if called[i] == " " and absf(i - called.length() * 0.5) < best:
+			best = absf(i - called.length() * 0.5)
+			lines = [called.left(i), called.substr(i + 1)]
 	for l in lines: fs = mini(fs, int(34.0 * r.size.x / Look.bold.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x))
 	for i in lines.size():
 		var y := r.position.y + r.size.y * (i + 0.5) / lines.size() + fs * 0.33

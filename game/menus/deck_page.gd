@@ -67,12 +67,12 @@ func kit(castle: Castle) -> Array:
 
 ## The owned cards that go with this one.
 func partners(castle: Castle, name: String) -> Array:
-	return Combos.partners(name, mine(castle))
+	return Combos.partners(Runes.card_of(name), J.once(mine(castle).map(Runes.card_of)))
 
 
 func mine(castle: Castle) -> Array:
 	var m: Dictionary = castle.d.meta
-	return Meta.pool(m).map(func(x): return x.name).filter(func(n): return J.nn(m.owned.get(n), 0.0) > 0.0)
+	return Runebook.keys(m, Meta.pool(m).map(func(x): return x.name).filter(func(n): return J.nn(m.owned.get(n), 0.0) > 0.0))
 
 
 ## − 2 in deck + for the page of a card.
@@ -151,13 +151,13 @@ func add_all(n: String) -> void:
 	_hop = n
 	Sound.play("lift")
 	change(func(): Decks.add(c.d, n, k))
-	if k > 1: say("%d × %s" % [k, n], undo)
+	if k > 1: say("%d × %s" % [k, Runes.said(n)], undo)
 
 
 func take_all(n: String) -> void:
 	var k: int = _deck().cards.count(n)
 	change(func(): Decks.take(c.d, n, k))
-	if k > 1: say("%d × %s out" % [k, n], undo)
+	if k > 1: say("%d × %s out" % [k, Runes.said(n)], undo)
 
 
 func swap(n: String, out: String) -> void:
@@ -167,7 +167,7 @@ func swap(n: String, out: String) -> void:
 	change(func():
 		Decks.take(c.d, out)
 		Decks.add(c.d, n))
-	say("%s for %s" % [n, out], undo)
+	say("%s for %s" % [Runes.said(n), Runes.said(out)], undo)
 
 
 ## Puts a card that was dragged where it was let go. `to` as DeckDrag gives it.
@@ -195,7 +195,7 @@ func fill() -> void:
 ## Shows what goes with a card: the hand has only those, and the rest of the table goes dark.
 func mates(n: String) -> void:
 	if partners(c, n).is_empty():
-		say("No special partners for " + n)
+		say("No special partners for " + Runes.card_of(n))
 		return
 	Prefs.buzz(12)
 	show_partners(n)
@@ -205,7 +205,7 @@ func mates(n: String) -> void:
 ## Whatever was filtered before, the page then has only the cards that go with this one.
 func show_partners(n: String) -> void:
 	_clear()
-	mate = n
+	mate = Runes.card_of(n)
 
 
 func _clear() -> void:
@@ -333,11 +333,19 @@ func build(castle: Castle, box: VBoxContainer) -> void:
 
 
 func face(n: String, wide: float) -> CardFace:
-	return CardFace.small(c.next, n, _cost(n), Words.chips(c.next, n), wide)
+	return face_of(c, n, wide)
+
+
+func face_of(castle: Castle, n: String, wide: float) -> CardFace:
+	return CardFace.small(castle.next, n, cost_of(castle, n), Words.chips(castle.next, Runes.card_of(n), -1.0, Runes.seen(n)), wide)
+
+
+static func cost_of(castle: Castle, n: String) -> String:
+	return Runes.printed(n, Meta.rank_of(castle.d.meta, Runes.card_of(n)))
 
 
 func _cost(n: String) -> String:
-	return J.s(Cards.ranked_cost(n, Meta.rank_of(c.d.meta, n)))
+	return cost_of(c, n)
 
 
 func price(n: String) -> float:
@@ -346,11 +354,11 @@ func price(n: String) -> float:
 
 
 func _group(n: String, by: String) -> int:
-	var x: Dictionary = Cards.CARD[n]
+	var x: Dictionary = Cards.CARD[Runes.card_of(n)]
 	match by:
 		"Cost": return mini(5, int(price(n)))
 		"Rarity": return RARITY.find(x.rarity)
-		"Element": return ELEMENTS.find(x.element)
+		"Element": return ELEMENTS.find(Runes.el_of(n))
 	return TYPES.map(func(t): return t[0]).find(x.type)
 
 
@@ -365,15 +373,16 @@ func _order(list: Array, by := sort, rising := up) -> Array:
 
 ## Does a card pass the filters?
 func shows(n: String) -> bool:
-	var x: Dictionary = Cards.CARD[n]
-	if elements and not elements.has(x.element) or types and not types.has(x.type): return false
-	if mate and n != mate and Combos.pair(mate, n) == 0: return false
+	var x: Dictionary = Cards.CARD[Runes.card_of(n)]
+	if elements and not elements.has(Runes.el_of(n)) or types and not types.has(x.type): return false
+	if mate and x.name != mate and Combos.pair(mate, x.name) == 0: return false
 	if hers and Heroes.fits(n) != hers: return false
 	if word and not keywords(n).has(word): return false
-	return not search or ("%s %s %s %s" % [n, x.text, x.element, x.type]).to_lower().contains(search.to_lower())
+	return not search or ("%s %s %s %s" % [Runes.said(n), x.text, Runes.el_of(n), x.type]).to_lower().contains(search.to_lower())
 
 
 static func keywords(n: String) -> Array:
+	n = Runes.card_of(n)
 	if not _said.has(n):
 		var out := []
 		for m in Words._finder.search_all(J.nn(Cards.CARD[n].text, "")):
@@ -484,7 +493,7 @@ func _is_tap(ev: InputEvent) -> bool:
 
 
 func _tile(n: String, copies: int, from: String, room: Vector2) -> DeckTile:
-	var t := DeckTile.of(n, Words.stones(c.next, n), _cost(n), copies, room)
+	var t := DeckTile.of(n, Words.stones(c.next, Runes.card_of(n)), _cost(n), copies, room)
 	t.modulate.a = 1.0 if shows(n) else 0.25
 	t.gui_input.connect(drag.on_tile.bind(t, from))
 	return t
@@ -517,7 +526,7 @@ func _tiles() -> void:
 	for i in names.size():
 		var t := _tile(names[i], deck.cards.count(names[i]), "deck", s)
 		t.named = spread
-		t.chosen = mate == names[i]
+		t.chosen = mate == Runes.card_of(names[i])
 		t.size = s
 		var row := floori(i / float(columns))
 		var here := mini(columns, names.size() - row * columns)

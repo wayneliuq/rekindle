@@ -151,13 +151,14 @@ func study() -> void:
 	ok("learning in a siege gives what a new siege has", J.json(s.eff) == J.json(fresh.eff) and s.manaMax == fresh.manaMax and s.pads.free == fresh.pads.free)
 	ok("  and the same fortress", absf(s.fort["max"] - Board.walls(s) - fresh.fort["max"]) <= 1.0 and s.fort.hp > before.fort.hp)
 	ok("  a standing turret gets stronger", Turrets.tower_dps(s, at) > Turrets.tower_dps(before, at))
-	ok("  mana and a turret come at once", s.mana >= s.manaMax + 3.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	var free := func(): return s.hand.filter(func(c): return c.get("fade")).size()
+	ok("  mana and a free turret come at once", s.mana >= s.manaMax + 3.0 and free.call() == 1)
 	s.mana = 0.0
 	Pads.place(s, Pads.open(s)[0])
 	Siege.study(s, {}, {}, {}, {})
 	ok("a reset takes it back", s.manaMax == before.manaMax and absf(s.fort["max"] - before.fort["max"]) <= 1.0 and s.pads.free == before.pads.free - 1.0)
 	Siege.study(s, sk, rs, {}, {})
-	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.pads.free == fresh.pads.free - 1.0 and s.slots.filter(func(t): return t != null).size() == 2)
+	ok("and learning it again gives nothing twice", s.mana == 0.0 and s.pads.free == fresh.pads.free - 1.0 and free.call() == 1)
 	ok("a siege saved in between keeps it", J.json(SiegeSave.read(SiegeSave.write(s)).eff) == J.json(s.eff))
 
 
@@ -574,10 +575,10 @@ func hero_cards() -> void:
 	ok("Long Echo is played", cast.call("Long Echo") and s.echoNext == 1.0)
 	cast.call("Blasting Charge")
 	var was: float = foes[0].hp
-	ok("the next aimed spell waits to land again", s.later.size() == 1 and s.echoNext == 0.0)
+	ok("the next aimed spell leaves its Echo in the hand", s.hand.any(func(c): return c.get("fade")) and s.echoNext == 0.0)
 	s.slots[pad].cd = 99.0
 	steps(s, int(5.0 / Num.N.tick) + 2)
-	ok("and lands 5s later", s.later.is_empty() and foes[0].hp < was)
+	ok("and lands once", s.later.is_empty() and foes[0].hp < was)
 	s.slots[pad].equips.append({ "name": "Bell Rope", "uid": 1.0 })
 	s.slots[pad].cd = 5.0
 	cast.call("Blasting Charge")

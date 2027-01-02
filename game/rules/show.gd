@@ -83,7 +83,7 @@ static func stoke_of(name: String) -> float:
 
 ## What each mana counts for an All-in spell: half when it is Stoked, without a Sun Altar.
 static func mana_x(s: Dictionary, name: String) -> float:
-	return 1.0 / Piles.stoke_tax(s) if stoke_of(name) > 1.0 and Fx.of(s, name).get("allIn") and not CardPlay.builds(s, name) else 1.0
+	return 1.0 / Piles.stoke_tax(s) if stoke_of(name) > 1.0 and Fx.of(s, name).get("allIn") and not Fx.builds(s, name) else 1.0
 
 
 ## The card as it would be played now: its power, and an All-in card with the mana it would spend.
@@ -94,6 +94,9 @@ static func probe(s: Dictionary, name: String) -> Dictionary:
 	if own:
 		if own.get("imb"): c.imb = own.imb
 		c.pow *= shown_x(name)
+		if own.get("rune"):
+			c.rune = own.rune
+			if Fx.builds(s, name): c.pow /= Runes.always(own)  # the building counts it already
 		if stoke_of(name) > 1.0: c.stoke = stoke_of(name)
 		c.more = _ready_of(name).get("more", 0.0)
 		for k in ["lv0", "start", "grow0", "grows0"]: if own.get(k): c[k] = own[k]
@@ -102,7 +105,7 @@ static func probe(s: Dictionary, name: String) -> Dictionary:
 
 ## What this very card's strength adds to the numbers it shows: an imbue's, and what playing it now would.
 static func shown_x(name: String) -> float:
-	return Imbue.now(name).get("fpow", 1.0) * _ready_of(name).get("x", 1.0)
+	return Imbue.now(name).get("fpow", 1.0) * _ready_of(name).get("x", 1.0) * Runes.always(Imbue.now(name))
 
 
 ## What building a card can't change: a copy to look at shares it with the siege.

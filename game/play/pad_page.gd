@@ -53,7 +53,8 @@ static func _cards(play: Control, on: Dictionary) -> HFlowContainer:
 	var cards := []  # one of each kind, and how many
 	var count := []
 	for c in J.cat([[on.card], on.copies, J.nn(on.get("equips"), J.arr(on.get("gear")))]):
-		var one := J.mix([{ "name": J.orr(c.get("sprout"), c.name) }, { "imb": c.imb, "fpow": c.fpow } if c.get("imb") else {}])
+		var one := J.mix([{ "name": J.orr(c.get("sprout"), c.name) }, { "imb": c.imb, "fpow": c.fpow } if c.get("imb") else {},
+			{ "rune": c.rune } if c.get("rune") else {}])
 		if cards.has(one): count[cards.find(one)] += 1
 		else:
 			cards.append(one)
@@ -65,7 +66,8 @@ static func _cards(play: Control, on: Dictionary) -> HFlowContainer:
 	piles.mouse_filter = Control.MOUSE_FILTER_PASS
 	for i in cards.size():
 		var c: Dictionary = cards[i]
-		piles.add_child(CardFace.pile(play.s, c.name, J.s(Cards.CARD[c.name].cost), Words.chips(play.s, c.name, -1.0, c), count[i],
+		piles.add_child(CardFace.pile(play.s, Runes.key(c.name, c.get("rune", "")), J.s(Cards.CARD[c.name].cost), Words.chips(play.s, c.name, -1.0, c),
+			count[i],
 			card.bind(play, cards, i), 176.0, c.has("imb")))
 	return piles
 

@@ -97,6 +97,9 @@ What one realm, hero or feature adds. The files above call these at fixed points
 | `epic.gd` | What every epic card promises, and the blow each one lands with |
 | `coming.gd` | What is going to happen by itself, and when: for the row over the castle wall |
 | `imbue.gd` | Relics fused and cards imbued for the minutes skipped |
+| `echo.gd` | The free copy of whatever would happen twice |
+| `runes.gd` | Runes: which card takes which, and what each makes of costs, strength and element |
+| `rune_acts.gd` | What a rune does when its card is drawn, played or discarded |
 
 The castle between sieges.
 
@@ -104,6 +107,7 @@ The castle between sieges.
 | --- | --- |
 | `dynasty.gd` | What lasts from siege to siege, and its save |
 | `meta.gd` | What the player owns, and every purchase |
+| `runebook.gd` | The runes a player has: buying, combining, trading, and putting them on a copy of a card |
 | `effects.gd` | What skills, research, perks and Relics change in a siege |
 | `decks.gd` | The player's decks |
 | `combos.gd` | Which cards go together, and filling a deck |
@@ -132,6 +136,8 @@ A card whose picture has two layers, so that its subject comes out of the frame 
 `CARDS` in `game/play/depth.gd`. Its flat picture in `cards/` stays, for small cards.
 
 The pictures of the one-time cards are flasks that `tools/flasks.py` draws: color, shape and bubbles are one line per card in `FLASKS`.
+
+The stones of the runes are drawn by `tools/make_runes.py` into `game/art/runes/`: it shapes a height map and lights it, one line per rune.
 
 The band in which an epic card is summoned has a black shape before a moving sky. `tools/make_summons.py` draws the shapes into
 `game/art/summon/`. To show a painting in place of the sky, save a square picture there as `<card>-sky.webp`: no code changes.

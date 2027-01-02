@@ -1,8 +1,9 @@
 class_name LabPage
 extends CastlePage
 ## The Laboratory: the skill tree, and research that keeps running while the game is closed. Both work at once,
-## also in the siege being fought.
+## also in the siege being fought. Runes are made here too (rune_table.gd).
 
+var runes := RuneTable.new()
 var _running := []  ## the running project on screen: [bar, time left]
 var _shown := {}  ## the tiers and skills on screen, by name: [how it stands, its node]
 
@@ -32,8 +33,10 @@ func build(c: Castle, box: VBoxContainer) -> void:
 	_running = []
 	_shown = {}
 	_fill_bar(c)
-	if part == "skills": _skills(c, box)
-	else: _research(c, box)
+	match part:
+		"skills": _skills(c, box)
+		"runes": runes.build(c, box)
+		_: _research(c, box)
 
 
 ## After a skill was learned only its entry and those it closes or opens are made again: all of them would take several frames.
@@ -49,7 +52,7 @@ func update(c: Castle) -> bool:
 
 func _fill_bar(c: Castle) -> void:
 	var parts := []
-	for p in [["skills", "Skills", "skills"], ["research", "Research", "research"]]:
+	for p in [["skills", "Skills", "skills"], ["research", "Research", "research"], ["runes", "Runes", "rune"]]:
 		if Castle.part_open(c.d, p[0]): parts.append(p + [Castle.part_waits(c.d, p[0])])
 	if parts.size() > 1: c.bar.add_child(Parts.choices(parts, part, func(id): c.go("lab:" + id)))
 	if part == "skills": c.bar.add_child(_points(c))

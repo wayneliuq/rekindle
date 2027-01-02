@@ -18,7 +18,7 @@ const SAY := {
 	"sneak": "Bosses have 2× health. Bosses first walk down the path without attacking or taking down the fortress, then walk down again.",
 	"feet": "All enemies walk 30% faster, but walk backwards for 3s every 20s.",
 	"variety": "A card costs 1 less if the last card you played has another type, and 3 more if the last card has the same type. Each group of enemies also has Swift, Armoured or Ranged enemies, or comes in a swarm.",
-	"twins": "Every turret you build is copied for free onto the closest empty pad. All your turrets have 50% less health and deal 30% less damage.",
+	"twins": "Each turret card you play: Echo. All your turrets have 50% less health and deal 30% less damage.",
 	"smith": "Equips cost 0, but go on random turrets. An epic Equip back in your hand has its full cost. Turrets without an equip deal 40% less damage.",
 	"star": "Your hero has twice the health and damage, and enemies attack your hero first. Your turrets deal 40% less damage.",
 }
@@ -343,65 +343,6 @@ static func fashion(s: Dictionary, name: String) -> float:
 	var last: String = s.om.get("kind", "") if on(s, "variety") else ""
 	if not last: return 0.0
 	return SAME if Cards.CARD[name].type == last else -1.0
-
-
-# ---------------- Two for One ----------------
-## The twin takes the free pad closest to the turret; without one there is no twin. It comes with all the turret came with, but it is no card: when it
-## falls or is replaced, nothing goes to your discard pile. It never pushes out what stands on a pad.
-## The Warwolf takes down every other turret, so it has none.
-static func twin_pad(s: Dictionary, at: Dictionary, but := -1) -> int:
-	var best := -1
-	var far := INF
-	for i in s.slots.size():
-		if i == but or s.slots[i] != null or s.back[i] != null: continue
-		var d := RealmMap.gap(Lane.pad_at(s, i), at, Num.N.laneWidth)
-		if d < far:
-			far = d
-			best = i
-	return best
-
-
-static func _twinned(s: Dictionary, name: String) -> bool:
-	return on(s, "twins") and not Fx.of(s, name).get("devour")
-
-
-## Before a card is dropped on pad i, or on a building place that is still shut: where the twin would stand, or -1.
-static func twin_spot(s: Dictionary, name: String, i: int, site := -1) -> int:
-	if not _twinned(s, name) or Fx.target_kind(name) != "slot" or (i < 0 and site < 0): return -1
-	if i >= 0 and CardPlay.levels_up(s, name, i): return -1
-	return twin_pad(s, RealmMap.map_of(s.realm).sites[site].pt if i < 0 else Lane.pad_at(s, i), i)
-
-
-## The card of the twin, taken before the first turret uses up what the card carries.
-static func double(s: Dictionary, c: Dictionary) -> Dictionary:
-	return J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true, "of": null }]) if _twinned(s, c.name) else {}
-
-
-static func bring_twin(s: Dictionary, i: int, c: Dictionary, paid: float) -> void:
-	if not c: return
-	var j := twin_pad(s, Lane.pad_at(s, i), i)
-	if j < 0: return
-	var t := Board.mk_tower(s, c, paid)
-	t.twin = s.slots[i].uid
-	s.slots[i].twin = t.uid
-	s.slots[j] = t
-	Board.plant(s, j)
-	s.fx.append({ "e": "twin", "pad": float(j), "from": float(i) })
-
-
-## Where the other of the two stands, as long as both do.
-static func other(s: Dictionary, t: Dictionary) -> int:
-	if not on(s, "twins") or not t.get("twin"): return -1
-	for i in s.slots.size(): if s.slots[i] != null and s.slots[i].uid == t.twin: return i
-	return -1
-
-
-## A card that levels up one levels up both. An equip goes on one.
-static func both_up(s: Dictionary, t: Dictionary, c: Dictionary, paid: float) -> void:
-	var j := other(s, t)
-	if j < 0: return
-	Board.level_up(s, s.slots[j], J.mix([c, { "uid": J.post(s, "uid", 1.0), "vanish": true, "twin": true, "of": null }]), paid)
-	s.fx.append({ "e": "twin", "pad": float(j), "from": float(s.slots.find(t)) })
 
 
 # ---------------- Clumsy Smith ----------------

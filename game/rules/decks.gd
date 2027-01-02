@@ -18,6 +18,7 @@ static func all(d: Dictionary) -> Array:
 ## Makes the decks of a save fit to use: a save from before there were several gets its one deck, and what can't be read is left out.
 static func restore(d: Dictionary) -> void:
 	var m: Dictionary = d.meta
+	Runebook.settle(m)
 	var out := []
 	for x in m.decks:
 		if not x is Dictionary: continue
@@ -48,7 +49,7 @@ static func grow(d: Dictionary) -> void:
 		var cards := _owned(m, _known(x[list]))
 		var free := {}
 		for c in Meta.pool(m):
-			var n: float = Meta.owned(m, c.name) - cards.count(c.name)
+			var n: float = Runebook.copies(m, c.name) - cards.count(c.name)
 			if n > 0.0: free[c.name] = n
 		x[list] = Combos.fill(cards, free).deck
 	m.grew = 10.0
@@ -59,12 +60,12 @@ static func _list(x: Variant) -> Array:
 
 
 static func _known(list: Array) -> Array:
-	return list.filter(func(n): return n is String and Cards.CARD.has(n) and not Cards.CARD[n].get("token"))
+	return list.filter(func(n): return n is String and Cards.CARD.has(Runes.card_of(n)) and not Cards.CARD[Runes.card_of(n)].get("token"))
 
 
 static func _owned(m: Dictionary, list: Array) -> Array:
 	var out := []
-	for n in list: if out.size() < 99 and out.count(n) < J.nn(m.owned.get(n), 0.0): out.append(n)
+	for n in list: if out.size() < 99 and out.count(n) < Runebook.copies(m, n): out.append(n)
 	return out
 
 
@@ -105,7 +106,7 @@ static func kit(d: Dictionary, rank: int) -> Array:
 
 ## Copies that are neither in the open deck nor with its hero.
 static func left(d: Dictionary, name: String, rank: int) -> int:
-	return int(J.nn(d.meta.owned.get(name), 0.0)) - open(d).cards.count(name) - kit(d, rank).count(name)
+	return int(Runebook.copies(d.meta, name)) - open(d).cards.count(name) - kit(d, rank).count(name)
 
 
 static func room(d: Dictionary, name: String, rank: int) -> bool:
@@ -180,8 +181,13 @@ static func drop(d: Dictionary) -> void:
 ## A deck as a line of text to send to a friend. Cards are named, so a code still works after new cards came.
 static func code(deck: Dictionary) -> String:
 	var n := {}
-	for c in deck.cards: n[c] = n.get(c, 0) + 1
-	return "%s.%s.%s" % [MARK, deck.hero, ".".join(n.keys().map(func(c): return "%s-%d" % [_short(c), n[c]]))]
+	for c in deck.cards: n[_coded(c)] = n.get(_coded(c), 0) + 1
+	return "%s.%s.%s" % [MARK, deck.hero, ".".join(n.keys().map(func(c): return "%s-%d" % [c, n[c]]))]
+
+
+## A rune is behind the name of its card.
+static func _coded(key: String) -> String:
+	return _short(Runes.card_of(key)) + ("*" + Runes.rune_of(key).to_lower() if Runes.rune_of(key) else "")
 
 
 static func _short(name: String) -> String:
@@ -196,7 +202,11 @@ static func read(d: Dictionary, text: String) -> Dictionary:
 	for c in Meta.pool(d.meta): by[_short(c.name)] = c.name
 	var cards := []
 	for p in parts.slice(2):
-		var name: String = by.get(p.get_slice("-", 0), "")
-		if not name: name = J.nn(J.find(by.values(), func(n): return Moved.OLD.get(n, []).any(func(was): return _short(was) == p.get_slice("-", 0))), "")
-		if name: for i in clampi(int(p.get_slice("-", 1)), 0, int(Num.N.maxCopies)): cards.append(name)
+		var short := p.get_slice("-", 0).get_slice("*", 0)
+		var name: String = by.get(short, "")
+		if not name: name = J.nn(J.find(by.values(), func(n): return Moved.OLD.get(n, []).any(func(was): return _short(was) == short)), "")
+		if not name: continue
+		var key := Runes.key(name, p.get_slice("-", 0).get_slice("*", 1).capitalize() if "*" in p else "")
+		for i in clampi(int(p.get_slice("-", 1)), 0, int(Num.N.maxCopies)):
+			cards.append(key if cards.count(key) < Runebook.copies(d.meta, key) else name)  # without that rune the card itself
 	return { "hero": _hero(d, parts[1]), "cards": _owned(d.meta, cards) }

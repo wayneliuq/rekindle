@@ -53,6 +53,7 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Cards that search** (idea; searcher, draw, find): Take a card of a named kind from the deck.
 - **Creatures as cards** (idea; unit, summon, walk): Units that walk up the road and fight.
 - **Prices other than mana** (idea; cost, affinity, lives): Affinity, lives, turrets.
+- **Tonitrus** (planned; rune, lightning, element): Four Fulgur, turns a card to Lightning. It comes with the Lightning realm.
 - **The cards that were cut** (idea; removed, old cards, reuse): Rules and art of the 98 cards taken out are in git, for later packs.
 
 ## Realms
@@ -104,3 +105,4 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **One-time cards** (not judged; spoil, one use): How strong each of the eight feels, and whether one in every spoil is too many.
 - **Shields on turrets** (not judged; Drowned Bastion, Stone Wall, Keystone, Breakwater, Last Supper): Whether they are worth a card now that the castle has none.
 - **Coldharrow's boss** (not judged; realm boss, too hard).
+- **Runes** (not judged; rune, Echo, strength): How strong the thirty of level 3 feel in a player's hands, whether 100 ◈ is the right price for what sieges pay, and Sagitta on a lone boss.

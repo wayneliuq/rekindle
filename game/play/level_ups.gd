@@ -108,22 +108,23 @@ static func _trap(s: Dictionary, f: Dictionary) -> Dictionary:
 static func _monument(s: Dictionary, f: Dictionary) -> Dictionary:
 	var fx := Fx.of(s, f.card.name)
 	var x := Fx.f_mult(s, f)
+	var only := Runes.solo(s, f.card)
 	var out := {}
-	if fx.get("cistern"): out["◆ each Surge"] = J.s(Mana.cistern_gives(f, fx))
+	if fx.get("cistern"): out["◆ each Surge"] = J.s(Mana.cistern_gives(s, f, fx))
 	if fx.get("manaWell"):
-		out["seconds between discounts"] = _secs(Traps.well_s(f, fx))
+		out["seconds between discounts"] = _secs(Traps.well_s(s, f, fx))
 		out["discounts that can wait"] = J.s(f.lvl)
 	if fx.get("moonEvery"): out["seconds between Water Surges"] = _secs(fx.moonEvery / x)
 	if fx.get("watchFire"): out["damage"] = "+" + _share(fx.get("watchPct", Num.N.watchPct) * x)
 	if fx.get("banner"): out["damage for each different turret"] = "+" + _share(fx.banner * x)
 	if fx.get("vault"):
-		out["maximum ◆"] = "+" + J.s(fx.vault * f.lvl)
+		out["maximum ◆"] = "+" + J.s(fx.vault * f.lvl * only)
 		out["crystal speed"] = _share(Flow.fills(s, f))
 	if fx.get("sunAltar"): out["Stoke"] = ("%.2f" % Piles.altar_x(s, f)).trim_suffix("0").trim_suffix(".0") + "×"
-	if fx.get("tithe"): out["Affinity for each that Grows"] = _tenth(fx.tithe * Fx.lvl_mult(s, f.lvl))
+	if fx.get("tithe"): out["Affinity for each that Grows"] = _tenth(fx.tithe * Fx.lvl_mult(s, f.lvl) * only)
 	if fx.get("seedVault"): out["level of the Seeds"] = J.s(f.lvl)
 	if fx.get("rich"): out["damage for each Growth"] = "+" + _tenth(fx.rich * x * 100.0) + "%"
-	if fx.get("otherAff"): out["Affinity for each"] = "+" + J.s(fx.otherAff + f.lvl - 1.0)
+	if fx.get("otherAff"): out["Affinity for each"] = "+" + J.s((fx.otherAff + f.lvl - 1.0) * only)
 	if fx.get("strong"): out["damage for each Affinity"] = "+" + _tenth(fx.strong * x * 100.0) + "%"
 	if fx.get("store"): out["Affinity every 40s"] = "+" + J.s(f.lvl - 1.0)
 	if fx.get("allRate"): out["attack speed"] = _tenth(1.0 + fx.allRate * x) + "×"

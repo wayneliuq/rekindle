@@ -49,8 +49,11 @@ static func extra(s: Dictionary, c: Dictionary) -> float:
 	return c.get("pow", 1.0) / card_pow(s, c.name)
 
 
-static func inst(s: Dictionary, name: String) -> Dictionary:
-	return { "uid": J.post(s, "uid", 1.0), "name": name, "disc": 0.0 }
+## A new card. `key` is its name, with its rune if it has one, as a deck has it.
+static func inst(s: Dictionary, key: String) -> Dictionary:
+	var c := { "uid": J.post(s, "uid", 1.0), "name": Runes.card_of(key), "disc": 0.0 }
+	if Runes.rune_of(key): c.rune = Runes.rune_of(key)
+	return c
 
 
 ## Does this card spend all your mana? A free copy of one doesn't.
@@ -69,7 +72,9 @@ static func cost_n(s: Dictionary, name: String) -> float:
 
 
 ## What a card needs as a target: a turret slot, an existing turret, a back-row slot, or nothing.
-static func target_kind(name: String) -> String:
+## `c`: the card itself, because a rune can make an equip of a spell (Telum).
+static func target_kind(name: String, c := {}) -> String:
+	if Runes.has(c, "Telum"): return "turret"
 	return { "Turret": "slot", "Equip": "turret", "Trap": "back", "Monument": "back" }.get(Cards.CARD.get(name, {}).get("type"), "none")
 
 
@@ -117,7 +122,8 @@ static func lvl_mult(_s: Dictionary, lvl: float) -> float:
 ## A fortification's strength: its level, times the Stoke/Blaze it was played with.
 static func f_mult(s: Dictionary, f: Dictionary) -> float:
 	var flat = of(s, f.card.name).get("perGrowth")  # The Old Barrow: each wave of growth counts the same
-	return (1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)) * s.eff.fortDmg * Landless.founded(s, f) * f.card.get("pow", 1.0) * (1.0
+	var level: float = 1.0 + Num.N.mergeBonus * (1.0 + s.eff.fortLevel) * (f.lvl - 1.0)
+	return level * s.eff.fortDmg * Landless.founded(s, f) * Runes.stands(s, f.card) * f.card.get("pow", 1.0) * (1.0
 		+ flat * f.get("grow", 0.0) if flat else gm(f.get("grow", 0.0)))
 
 
@@ -206,3 +212,8 @@ static func grows_f(s: Dictionary, f: Dictionary) -> bool:
 ## Tidecaller's Oath (skill): what spells leave behind lasts 50% longer.
 static func oath(s: Dictionary) -> float:
 	return 1.5 if s.sk.get("Tidecaller's Oath") else 1.0
+
+
+## Is this a card with levels: a turret, a Trap or a Monument?
+static func builds(s: Dictionary, name: String) -> bool:
+	return of(s, name).get("k") in ["turret", "fort"]

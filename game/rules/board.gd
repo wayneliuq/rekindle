@@ -44,6 +44,9 @@ static func retower(s: Dictionary, by: float) -> void:
 
 
 static func mk_tower(s: Dictionary, c: Dictionary, paid: float) -> Dictionary:
+	if c.get("form"):  # a copy of a turret that has evolved
+		c.merge({ "sprout": c.name, "name": c.form.name, "pow": c.form.pow }, true)
+		c.erase("form")
 	var t := { "uid": c.uid, "card": c, "equips": [], "cd": 0.3, "shots": 0.0, "builtAt": s.t, "builtW": s.wave, "lvl": 1.0, "copies": [],
 		"paid": paid, "hp": 0.0, "max": 0.0 }
 	Omens.stamp(s, t)
@@ -88,6 +91,7 @@ static func hand_over(s: Dictionary, from: Dictionary, to: Dictionary, q: Dictio
 ## The same card merged on: a level up or more, the stronger power kept, full health. The mana of an All-in card is added: each counts
 ## as much as on a new building, and the level raises only what was there.
 static func level_up(s: Dictionary, on: Dictionary, c: Dictionary, paid: float) -> void:
+	if c.get("rune"): on.card.rune = c.rune
 	var pow_: float = maxf(on.card.get("pow", 1.0), c.get("pow", 1.0) * Fx.of(s, on.card.name).get("evoPow", 1.0))
 	var more: float = c.get("more", 0.0)
 	if on.has("equips"):
@@ -241,9 +245,10 @@ const FOR_TURRETS := ["crown", "stopN", "standS", "jumpS", "volleyS"]
 
 ## Trap equips (equips work on turrets and Traps): can this equip go on pad i? A turret takes any. What only changes attacks needs a
 ## Trap that Bursts. A Linchpin's equips work on every Trap it copies. A Monument wears none.
-static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
+static func equip_fits(s: Dictionary, name: String, i: float, c := {}) -> bool:
 	if J.at(s.slots, i) != null:
 		return not s.slots[i].equips or not Fx.of(s, s.slots[i].card.name).get("dealHermit")
+	if Runes.has(c, "Telum"): return false
 	var f = J.at(s.back, i)
 	var q := Fx.of(s, name)
 	if f == null or q.get("k") != "equip" or FOR_TURRETS.any(func(k): return q.has(k)) or Fx.is_monument(s, f.card.name):
@@ -257,6 +262,7 @@ static func equip_fits(s: Dictionary, name: String, i: float) -> bool:
 static func attach(s: Dictionary, tw: Dictionary, c: Dictionary, paid: float) -> void:
 	tw.equips.append(c)
 	c.wornAt = s.t
+	Runes.ties(c, tw.lvl)
 	tw.paid += paid
 	var was: float = tw.max
 	rehp(s, tw)
@@ -276,6 +282,7 @@ static func on_worn(s: Dictionary, on: Dictionary, q: Dictionary) -> void:
 static func attach_trap(s: Dictionary, f: Dictionary, c: Dictionary) -> void:
 	J.dflt(f, "gear", []).append(c)
 	c.wornAt = s.t
+	Runes.ties(c, f.lvl)
 	var e: Dictionary = Fx.of(s, c.name)
 	if e.get("heatStart"): f.heat = 1.0
 
@@ -330,6 +337,27 @@ static func put_back(s: Dictionary, i: float, t: Dictionary, hp: float = t.max) 
 	t.hp = hp
 	t.cd = 0.0
 	s.slots[i] = t
+
+
+## A building goes to another pad as it is, and takes the place of what stood there. That one leaves its equips to it, if they fit, and
+## its levels if it is the same card.
+static func move(s: Dictionary, from: int, to: int) -> void:
+	var b: Dictionary = stands(s, from)
+	var was = stands(s, to)
+	var left: Array = was.get("equips", was.get("gear", [])) if was != null else []
+	if was != null and Evo.same(was, Evo.base(b.card.name)): for k in int(was.lvl): level_up(s, b, { "name": was.card.name }, 0.0)
+	for k in ["equips", "gear"]: if was != null and was.has(k): was[k] = []
+	clear_tower(s, to)
+	clear_fort(s, to)
+	var row: Array = s.slots if s.slots[from] != null else s.back
+	row[from] = null
+	row[to] = b
+	for e in s.enemies: if e.get("tgt") == float(from): e.tgt = null
+	for q in left:
+		if not equip_fits(s, q.name, to): Piles.to_pile([q], s.discard)
+		elif b.has("equips"): attach(s, b, q, 0.0)
+		else: attach_trap(s, b, q)
+	Pads.built(s, to)
 
 
 static func clear_tower(s: Dictionary, i: float) -> void:
@@ -396,23 +424,16 @@ static func _stands_up(s: Dictionary, t: Dictionary, i: float) -> bool:
 	return false
 
 
-## Seed Vault: plant a Seed of the last turret lost on a free pad (it sprouts in n rounds; it leaves the siege when it falls).
+## Seed Vault: the last turret lost comes to the hand in n rounds, as a free copy with the level the Vault has now.
 static func vault_sow(s: Dictionary, n: float, lvl: float) -> void:
-	var name = s.lastLost
-	var pad: float = Lane.free_pad(s) if name else -1.0
-	if pad < 0.0:
-		return
-	var c: Dictionary = Fx.inst(s, name)
-	c.vanish = true
-	var t: Dictionary = mk_tower(s, c, 0.0)
-	t.erase("toy")  # the Vault built this one, not you
-	t.sowAt = Flow.now(s) + n
-	if lvl > t.lvl:
-		t.lvl = lvl
-		rehp(s, t)
-		t.hp = t.max
-	s.slots[pad] = t
-	s.fx.append({ "e": "say", "title": "Seed Vault", "text": "Seed Vault planted a Seed of " + name + "." })
+	if s.lastLost: s.sown.append({ "name": s.lastLost, "from": Flow.now(s), "at": Flow.now(s) + n, "lvl": lvl })
+
+
+static func vault_gives(s: Dictionary, at: float) -> void:
+	for seed_ in s.sown.duplicate():
+		if at < seed_.at: continue
+		s.sown.erase(seed_)
+		Echo.of(s, seed_.name, seed_.lvl)
 
 
 ## A fort as built (no board effects yet: activate() adds a wall's lives and all else it brings).
@@ -531,8 +552,3 @@ static func note_full(s: Dictionary) -> void:
 static func shrink(s: Dictionary, n: float) -> void:
 	s.fort.hp -= n
 	s.fort.max -= n
-
-
-## A turret appears on an empty pad without being played.
-static func stand(s: Dictionary, pad: float, t: Dictionary) -> void:
-	s.slots[pad] = t

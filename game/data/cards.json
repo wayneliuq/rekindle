@@ -1148,10 +1148,10 @@
   "type": "Monument",
   "cost": 3,
   "rarity": "Rare",
-  "text": "When played, and when one of your turrets is destroyed: plants a Seed on an empty pad. In 40s: the Seed becomes the last turret you lost, at the level of this Monument.",
+  "text": "When played, and when one of your turrets is destroyed: keeps a Seed of the last turret you lost. In 40s: Echo of that turret, at the level of this Monument.",
   "lore": "The Hayward kept a seed of every hedge he ever laid. The vault opened the day he stopped walking.",
   "ranks": [
-   "The Seed becomes the turret in 20s instead of 40s.",
+   "The Echo comes in 20s instead of 40s.",
    "Costs 2 instead of 3."
   ]
  },
@@ -1538,10 +1538,10 @@
   "cost": 2,
   "rarity": "Rare",
   "shared": true,
-  "text": "All siege, the first spell you cast every 20s: cast again at half strength. Playable once per siege.",
+  "text": "All siege, the first spell you cast every 20s: Echo at half strength. Playable once per siege.",
   "lore": "It repeats whatever it hears. During the long sieges the men stopped talking near it.",
   "ranks": [
-   "The spell is cast again at 75% strength instead of half.",
+   "Echo at 75% strength instead of half.",
    "Costs 1 instead of 2."
   ]
  },
@@ -2138,11 +2138,11 @@
   "type": "Spell",
   "cost": 1,
   "rarity": "Rare",
-  "text": "Your next aimed spell: lands again on the same spot 5s later.",
+  "text": "Your next aimed spell: Echo.",
   "lore": "The bell of Osk rang once. The valley did the rest.",
   "ranks": [
    "Costs 0 instead of 1.",
-   "The aimed spell lands twice more instead of once."
+   "Echo at double strength."
   ]
  },
  {

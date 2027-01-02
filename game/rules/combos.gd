@@ -99,12 +99,12 @@ static func partners(name: String, among: Array) -> Array:
 ## element chosen: the one most cards in it have, or with only Neutral ones, the one with the most combos and the most cards.
 static func fill(deck: Array, free: Dictionary, full := int(Meta.DECK_SIZE)) -> Dictionary:
 	var have := {}
-	for n in deck: have[n] = have.get(n, 0) + 1
+	for n in deck.map(Runes.card_of): have[n] = have.get(n, 0) + 1
 	var rest := free.duplicate()
 	var element := ""
 	var top := -INF
 	for e in ["Water", "Fire", "Earth"]:
-		var worth := 100.0 * deck.filter(func(n): return Cards.CARD[n].element == e).size()
+		var worth := 100.0 * deck.filter(func(n): return Runes.el_of(n) == e).size()
 		for n in rest: if rest[n] > 0 and Cards.CARD[n].element == e:
 			worth += minf(2.0, rest[n]) * 0.2
 			for d in have: worth += pair(n, d)
@@ -119,7 +119,7 @@ static func fill(deck: Array, free: Dictionary, full := int(Meta.DECK_SIZE)) -> 
 		kinds[Cards.CARD[n].type] = kinds.get(Cards.CARD[n].type, 0) + 1
 		costs[mini(5, int(cost(n)))] += 1
 		for k in traits(n)[0]: given[k] = given.get(k, 0) + 1
-	for n in out: count.call(n)
+	for n in deck: count.call(Runes.card_of(n))
 	while out.size() < full:
 		var best := ""
 		top = -INF
@@ -156,6 +156,7 @@ static func fill(deck: Array, free: Dictionary, full := int(Meta.DECK_SIZE)) -> 
 ## What a deck is short of, in a few words each.
 static func lacks(deck: Array) -> Array:
 	if deck.size() < 8: return []
+	deck = deck.map(Runes.card_of)
 	var out := []
 	var least := { "Turret": 8, "Spell": 8, "Equip": 2, "Trap": 1 }
 	for t in least:
