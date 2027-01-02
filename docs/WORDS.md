@@ -50,6 +50,7 @@ A fixed form, so that a player reads every card the same way: two blocks, and si
 - Times on cards, Omens, Relics and bargains are "4s", "12m", "12h". In a sentence spoken to the player, like "is coming in 30 seconds", the word is fine. ✔ `wording: times`
 - A rate is "x/second" or "x/minute": "20 damage/second", "3% health/second", "9 Sparks/minute". Never "per second", "a second" or "every second". A clock that strikes is "every 1s". ✔ `wording: rates`
 - "+30%" for a bonus, "1.5×" with the times sign for a multiplier. ✔ `wording: times sign`
+- A minimum is the result, never what it is worked out from: "+{10} damage/second for each Affinity, minimum {100}", not "counting at least 10". The player does no sums. On a card the word is "minimum", not "at least". ✔ `wording: minimum` ✔ `words.gd: grammar`
 - "70% bigger Splash", "+29% range". Never "bigger" or "wider" alone. ✔ `wording: how much bigger`
 - The sign for mana goes after its number.
 - No words joined with a dot. ✔ `words.gd: say`

@@ -34,6 +34,8 @@ rule("how much", "give the number, never a word for it",
 rule("how much bigger", "a size that changes needs its number: \"+29% range\", \"70% bigger Splash\"",
 	r"(?i)(?<!% )(?<!% as )\b(?:bigger|wider|larger)\b",
 	["Bigger range.", "A wider Splash."], ["70% bigger Splash.", "+29% range."], effects=True)
+rule("minimum", "no sums for the player: say what the least comes to, \"minimum 500 damage\"",
+	r"(?i)\bcount(?:s|ing|ed)? (?:as |for )?at least\b", ["+10 damage for each Affinity, counting at least 10.", "Counts as at least 3 Affinity."], ["+10 damage for each Affinity, minimum 100."])
 rule("times", "\"4s\", \"12m\", \"12h\" in effects",
 	r"\b\d+ (?:seconds?|minutes?|secs?|mins?)\b", ["Freezes for 6 seconds.", "Every 15 seconds: draw 1."], ["Every 15s: draw 1.", "Freezes for 6s."], effects=True)
 rule("rates", "\"20 damage/second\"; \"9 Sparks/minute\"; a clock that strikes is \"every 1s\"",

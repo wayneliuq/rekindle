@@ -268,6 +268,16 @@ func water() -> void:
 	ok("a Water Surge when it lands", s.swells == 1.0)
 	s.aff = 0.0
 	var least := Turrets.tower_dps(s, pad)
+	for rank in [1.0, 2.0, 3.0]:
+		s.ranks = { "The Great Fountain": rank }
+		for lvl in [1.0, 4.0]:
+			s.slots[pad].lvl = lvl
+			var said := Words.now_text(s, "The Great Fountain", pad)
+			for most in [LevelUps.big(Show.pad_numbers(s, pad).dps), LevelUps.big(Num.N.fountainDmg * 10.0 * Hurt.all_x(s))]:
+				ok("its text says the least it does, %s, at rank %d and level %d: %s" % [most, rank, lvl, said], "minimum %s" % most in said)
+	s.ranks = {}
+	s.slots[pad].lvl = 1.0
+	least = Turrets.tower_dps(s, pad)
 	s.aff = 10.0
 	ok("counts as at least 10 Affinity", least > 0.0 and near(Turrets.tower_dps(s, pad), least))
 	s.aff = 20.0
