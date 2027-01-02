@@ -1,45 +1,41 @@
 extends "res://tests/kit.gd"
-## The longer roads that testers can try, in every realm: ground above the map without places for pads. What lies below it stays as it is.
+## The wilds: ground at the top of every map without places for pads, where the roads begin. The roads of Vaelbrine and Vulkrave wind, Thornmarch's
+## comes straight down, and Coldharrow has two that join.
 
-const KINDS := ["straight", "winding", "two"]
+const ROADS := [1, 2, 1, 2]  ## Vulkrave has one in the wilds and two beside the turrets
 
 
 func go() -> void:
 	for realm in 4:
-		var m := RealmMap.map_of(realm)
-		for kind in KINDS:
-			RealmMap.use(realm, kind)
-			var name := "%s, %s" % [Words.realm(realm).name, kind]
-			road(name, realm, m)
-			walks(name, realm, kind)
-			fights(name, realm, kind)
-			saved(name, realm, kind)
-		siege({ "realm": float(realm) })
-		ok("%s: the next siege without it has the old road" % Words.realm(realm).name, RealmMap.map_of(realm) == m)
+		road(Words.realm(realm).name, realm)
+		walks(Words.realm(realm).name, realm)
+		fights(Words.realm(realm).name, realm)
 	change()
 	heroes()
 	boss()
+	auto()
 
 
-## The turrets' part of each road is as long as before and runs where it did, and no pad goes above it.
-func road(name: String, realm: float, old: Dictionary) -> void:
+## The turrets' part of each road is the whole road of data/maps.json, and no pad goes above it.
+func road(name: String, realm: float) -> void:
 	var m := RealmMap.map_of(realm)
+	ok("%s: its roads" % name, m.paths.size() == ROADS[realm])
+	var mains: Array = J.data("maps.json")[realm].paths
 	for path in m.paths.size():
-		var was: Array = old.paths[mini(path, old.paths.size() - 1)]
+		var main: Array = mains[mini(path, mains.size() - 1)]
 		var same := range(0, 101, 5).all(func(l):
-			return RealmMap.gap(RealmMap.point_at(m.paths[path], l, 0.0, 60.0), RealmMap.point_at(was, l, 0.0, 60.0), 60.0) < 0.01)
-		ok("%s: road %d keeps its turrets' part" % [name, path], same)
-		ok("%s: road %d begins in the wilds" % [name, path], RealmMap.top(m, path) > 130.0
-			and RealmMap.point_at(m.paths[path], RealmMap.top(m, path), 0.0, 60.0).y > 140.0)
+			return RealmMap.gap(RealmMap.point_at(m.paths[path], l, 0.0, 60.0), RealmMap.point_at(main, l, 0.0, 60.0), 60.0) < 0.01)
+		ok("%s: road %d has its turrets' part" % [name, path], same)
+		ok("%s: road %d begins in the wilds, off the screen or at its top" % [name, path], RealmMap.top(m, path) > 130.0
+			and RealmMap.point_at(m.paths[path], RealmMap.top(m, path), 0.0, 60.0).y > 120.0)
 	ok("%s: no pad in the wilds" % name, m.sites.all(func(x): return x.pt.y < 100.0))
-	var wide: Array = m.paths.filter(func(p): return p.any(func(c): return c.x < -0.2 or c.x > 1.2))
-	ok("%s: the road stays on the picture" % name, wide.is_empty())
+	ok("%s: the road stays on the screen" % name, m.paths.all(func(p): return p.slice(1).all(func(c): return c.x > -0.15 and c.x < 1.15)))
 
 
 ## An enemy comes in at the top of each road and takes as long as the road is.
-func walks(name: String, realm: float, kind: String) -> void:
+func walks(name: String, realm: float) -> void:
 	for path in RealmMap.map_of(realm).paths.size():
-		var s := siege({ "road": kind, "realm": realm })
+		var s := siege({ "realm": realm })
 		s.cantFall = true
 		var e := Lane.mob(s, 1.0, s.t)
 		e.id = 900.0
@@ -54,9 +50,9 @@ func walks(name: String, realm: float, kind: String) -> void:
 
 
 ## Turrets shoot up into the wilds, spells land there, and the hero goes there when sent, on each road.
-func fights(name: String, realm: float, kind: String) -> void:
+func fights(name: String, realm: float) -> void:
 	for path in RealmMap.map_of(realm).paths.size():
-		var s := siege({ "road": kind, "realm": realm, "hero": true })
+		var s := siege({ "realm": realm, "hero": true })
 		s.cantFall = true
 		var e := Lane.mob(s, 1.0, s.t)
 		e.merge({ "id": 901.0, "path": float(path), "y": 108.0, "max": 1e6, "hp": 1e6 }, true)
@@ -78,7 +74,7 @@ func fights(name: String, realm: float, kind: String) -> void:
 
 ## Above the turrets' part, Vulkrave's two roads are one, and the hero changes from one to the other there.
 func change() -> void:
-	var s := siege({ "road": "winding", "realm": 1.0, "hero": true })
+	var s := siege({ "realm": 1.0, "hero": true })
 	s.hero.merge({ "at": 120.0, "path": 0.0, "hp": 1e9, "max": 1e9 }, true)
 	Heroes.send(s, 1.0, 118.0)
 	var least := INF
@@ -86,13 +82,12 @@ func change() -> void:
 		Siege.step(s)
 		least = minf(least, Heroes.at(s))
 	ok("the hero changes roads where they are one", Heroes.way(s) == 1.0 and least > 110.0)
-	RealmMap.use(1.0, "")
 
 
 ## What a hero lays or freezes is up there too, not where the road of today would end.
 func heroes() -> void:
 	for id in ["garrow", "nye", "halla"]:
-		var s := siege({ "road": "two", "hero": true, "heroId": id })
+		var s := siege({ "realm": 3.0, "hero": true, "heroId": id })
 		s.cantFall = true
 		s.hero.merge({ "hp": 1e9, "max": 1e9, "at": 125.0, "path": 1.0 }, true)
 		Heroes.send(s, 1.0, 125.0)
@@ -109,30 +104,29 @@ func heroes() -> void:
 				s.enemies.append(e)
 				for i in 40: Siege.step(s)
 				ok("Halla freezes up there", Frost.frozen(s, e))
-	RealmMap.use(0.0, "")
 
 
 ## A boss hurries through the wilds, and its first power comes as long after them as it comes after its arrival today.
 func boss() -> void:
-	var s := siege({ "road": "winding" })
+	var s := siege({ "realm": 1.0 })
 	s.cantFall = true
 	var e := Lane.mob(s, 10.0, s.t)
-	e.merge({ "id": 903.0, "boss": "Skerrow", "max": 1e9, "hp": 1e9, "skillT": s.t + Bosses.FIRST }, true)
+	e.merge({ "id": 903.0, "boss": Lane.BOSSES[1]["10"].name, "max": 1e9, "hp": 1e9, "skillT": s.t + Bosses.FIRST }, true)
 	s.enemies.append(e)
 	var top: float = e.y
 	var from: float = s.t
 	while e.y > 100.0 and not e.has("wind") and s.t < from + 90.0: Siege.step(s)
 	ok("no power in the wilds", e.y <= 100.0)
-	ok("it walks twice as fast there", near(s.t - from, (top - 100.0) / 100.0 * 30.0 / 2.0, 0.1))
+	ok("it walks twice as fast there", near(s.t - from, (top - 100.0) / 100.0 * Num.N.turnS * Lane.BOSSES[1]["10"].turns / Num.N.wildBoss, 0.1))
 	from = s.t
 	while not e.has("wind") and s.t < from + 20.0: Siege.step(s)
 	ok("its first power comes %.1fs later" % (s.t - from), near(s.t - from, Bosses.FIRST, 0.1))
-	RealmMap.use(0.0, "")
 
 
-## A saved siege comes back with its road.
-func saved(name: String, realm: float, kind: String) -> void:
-	var text := SiegeSave.write(siege({ "road": kind, "realm": realm }))
-	RealmMap.use(realm, "")
-	var s = SiegeSave.read(text)
-	ok("%s: a saved siege has its road again" % name, s != null and s.road == kind and RealmMap.map_of(realm).get("wilds") == kind)
+## Auto play counts only the road beside the pads when it looks for the best place, or every turret would go to the top.
+func auto() -> void:
+	for realm in 4:
+		var s := siege({ "realm": float(realm) })
+		s.padIds = Pads.open(s)
+		ok("Auto play doesn't count the wilds of %s" % Words.realm(realm).name,
+			range(s.padIds.size()).all(func(i): return Bot.pad_cover(s, float(i), 20.0).first <= Num.N.lane))

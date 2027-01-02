@@ -13,7 +13,6 @@ const LAST := 999.0  ## the highest Danger to go to
 static var allowed := OS.has_feature("tester") or OS.has_feature("editor")
 static var on := false
 static var safe := false  ## the test castle can't fall
-static var road := ""  ## the longer road the next siege has (data/wilds.json)
 
 var play: Control
 var sheet := Sheet.new()
@@ -40,7 +39,6 @@ func _ready() -> void:
 func boot() -> void:
 	var was = J.parse(J.nn(J.load_text(KEY), "null")) if allowed else null
 	safe = was is Dictionary and was.get("safe") == true
-	road = J.nn(was.get("road"), "") if was is Dictionary else ""
 	Store.test(was.get("full") if was is Dictionary and was.get("on") == true else null)
 	_use(was is Dictionary and was.get("on") == true)
 
@@ -58,7 +56,7 @@ func _use(test: bool) -> void:
 
 
 func _keep() -> void:
-	J.save_text(KEY, J.json({ "on": on, "safe": safe, "road": road, "full": Store.pretend }))
+	J.save_text(KEY, J.json({ "on": on, "safe": safe, "full": Store.pretend }))
 
 
 ## The full game, bought or not, on the test castle.
@@ -192,12 +190,6 @@ func _tools() -> void:
 	_title("New castle in")
 	var realms := range(Cards.REALMS.size()).map(func(r): return [str(r), Words.realm(r).name, "", ""])
 	sheet.add(Parts.choices(realms, J.s(s.realm), func(r: String): realm(r.to_float())))
-	_title("Road, in a new castle")
-	sheet.add(Parts.choices([["", "Short", "", ""], ["straight", "Straight", "", ""], ["winding", "Winding", "", ""], ["two", "Two roads", "", ""]], road,
-		func(kind: String):
-			road = kind
-			_keep()
-			realm(s.realm)))
 	_title("Purse")
 	_row([["@embers", "+10k", func(): d.embers += 10000.0], ["@shards", "+1k", func(): d.meta.shards += 1000.0],
 		["@spoils", "+10", func(): d.meta.wonPacks += 10.0], ["Empty", func():

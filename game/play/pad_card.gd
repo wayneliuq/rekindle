@@ -61,7 +61,7 @@ func _gui_input(ev: InputEvent) -> void:
 		elif held:
 			var was := out
 			var at: Vector2 = get_global_transform() * ev.position
-			var site: float = play.field.pad_aim.get("site", -1.0)
+			var site: float = play.field.free_site(at, -1.0) if was and play.field.flicked() else play.field.pad_aim.get("site", -1.0)
 			cancel()
 			if ev.canceled: pass
 			elif was: _drop(at, site)

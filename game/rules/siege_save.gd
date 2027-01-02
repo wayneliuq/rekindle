@@ -84,7 +84,6 @@ static func read(json: String):
 	_unfuse(s)
 	Moved.settle(s)
 	Deals.settle(s)
-	RealmMap.use(s.realm, s.road)
 	Waves.refill_plans(s)
 	return s
 

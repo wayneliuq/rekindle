@@ -6,7 +6,6 @@ class_name Siege
 ## A new castle with its opening hand. `o` says who fights: "seed", "level", "deck", "hero", and what the dynasty brings along.
 static func new_siege(o: Dictionary) -> Dictionary:
 	var s := _blank(o)
-	RealmMap.use(s.realm, s.road)
 	if o.get("omen"): Omens.begin(s, o.omen, o.get("ahead", 1.0))
 	Effects.skill_effects(s.eff, s.sk, s.rs, s.lines)  # skills, research and bloodlines join the Chronicle's perks
 	Omens.effects(s)
@@ -47,7 +46,6 @@ static func _blank(o: Dictionary) -> Dictionary:
 		"cantFall": false,  ## testers only
 		# who fights
 		"realm": o.get("realm", 0.0),
-		"road": o.get("road", ""),  ## testers only: the shape of a longer road (RealmMap.use)
 		"level": o.level,
 		"heroId": J.nn(o.get("heroId"), "tallow"),
 		"lines": J.copy(o.get("bloodlines", [])),

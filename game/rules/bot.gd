@@ -190,7 +190,8 @@ static func _wants_field(s: Dictionary, f: Dictionary) -> bool:
 	return true
 
 
-## How much of the road lies within `r` of a pad, and how far up it reaches.
+## How much of the road lies within `r` of a pad, and how far up it reaches. The wilds don't count: else every turret would go to the top,
+## and nothing would stand near the gate.
 static func pad_cover(s: Dictionary, i: float, r: float) -> Dictionary:
 	var key: String = RealmMap.map_of(s.realm).name + ":" + J.s(J.at(s.padIds, i)) + ":" + J.s(r)
 	if cover_memo.has(key):
@@ -200,7 +201,7 @@ static func pad_cover(s: Dictionary, i: float, r: float) -> Dictionary:
 	var first := 0.0
 	var m := RealmMap.map_of(s.realm)
 	for path in m.paths:
-		for y in range(0, int(RealmMap.top(m, m.paths.find(path))) + 1, 2):
+		for y in range(0, int(Num.N.lane) + 1, 2):
 			if RealmMap.gap(RealmMap.point_at(path, y, 0.0, Num.N.laneWidth), p, Num.N.laneWidth) <= r:
 				cover += 2.0
 				first = maxf(first, y)

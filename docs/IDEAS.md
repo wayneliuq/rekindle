@@ -22,7 +22,6 @@ Before you build one, check it against [DESIGN.md](DESIGN.md): most are older th
 - **Houses** (outlined; banner, starting deck): A banner before the siege: another starting deck, one twist to the rules, a castle style. Different, not stronger.
 - **The Ages** (outlined; reincarnate, endgame): After about five reincarnations the realms come back harder, each with one new rule and new boss acts.
 
-- **A longer road** (not judged; map, top, terrain, pads, wilds, winding, straight, fork): New ground above each realm's map without pads, a third of what is seen, behind a fallen outer wall. Three shapes to try in the tester menu, "Road, in a new castle": straight, winding, and two roads that join. The turrets' part keeps its road and its pads. Turrets, spells and the hero reach up there; a boss walks twice as fast there and keeps its powers until it is past the wall. All is drawn at 65% of today's size, with ordinary enemies 30% larger than that, and the map comes as close as today while a building card or a pad is held over it. Measured with an ordinary player over 149 sieges in four realms: 6.6 minutes today, 6.5 straight, 6.9 winding, 7.1 with two roads, and about 1 boss beaten each time. Winding wastes the lower turrets most (17% of the enemies pass the middle of the turrets' road, against 30% today and 22% with two roads), and its bosses arrive half hidden under the top bar. To finish it: one shape chosen, and the other maps taken out (11 MB for all twelve).
 
 ## Castle and progress
 

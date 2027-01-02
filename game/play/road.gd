@@ -2,9 +2,8 @@ class_name Road
 ## The roads as the maps show them. The rules' paths (data/maps.json) follow the middle of the drawn roads; here they get their width, so
 ## enemies walk beside each other and keep off the walls. A new map needs its height picture too.
 
-## How high the darkest and the lightest point of each map's height.png are, in art units. Grass is about 0, a road about -14.
-const HEIGHT := [[-31.0, 81.0], [-31.0, 41.0], [-31.0, 51.0], [-31.0, 54.0]]
-const WILDS := [-32.0, 76.0]  ## the same for the maps with wilds
+## How high the darkest and the lightest point of the maps' height.png are, in art units. Grass is about 0, a road about -14.
+const HEIGHT := [-32.0, 76.0]
 const ROOM := 7.5  ## from the middle of a road to the edge of what can be walked on, in art units
 const TILT := sin(deg_to_rad(50.0))  ## the ground is this much shorter from top to bottom
 const STEPS := 400  ## for the part of the road that has turrets

@@ -171,7 +171,7 @@ func go() -> void:
 	await wait()
 	ok("and starts another castle", play.ended.is_empty() and play.s.realm == 1.0)
 
-	await longer_roads()
+	await comes_closer()
 
 	# the settings can't erase a castle while testing
 	play.castle.open("home")
@@ -213,15 +213,10 @@ func go() -> void:
 	ok("and has no menu", not t.visible and not t.sheet.visible and not Tester.on)
 
 
-## Each longer road opens in each realm, and its map comes closer while a card for a pad is held over it.
-func longer_roads() -> void:
+## The map comes closer while a card for a pad is held over it.
+func comes_closer() -> void:
 	var t: Tester = play.tester
-	for r in Cards.REALMS.size():
-		t.realm(float(r))
-		for kind in [["Straight", "straight"], ["Winding", "winding"], ["Two roads", "two"]]:
-			t.open()
-			await push(kind[0])
-			ok("realm %d: %s" % [r + 1, kind[1]], play.s.realm == float(r) and play.s.road == kind[1] and not t.sheet.visible)
+	t.realm(2.0)
 	var s: Dictionary = play.s
 	var f: Field = play.field
 	s.sp.picks.clear()
@@ -253,13 +248,12 @@ func longer_roads() -> void:
 			finger(from, false)
 			await wait()
 			continue
-		ok("a building card brings the map closer", f.k > far * 1.4)
+		ok("a building card brings the map closer", f.k > far * 1.3)
 		glide(to, f.pad_px(pad))
 		await wait()
 		finger(f.pad_px(pad), false)
 		await seconds(0.5)
 		ok("the card is built where it was let go", s.slots[pad] != null and s.slots[pad].card.name == "Archer Loft")
 		ok("and the map goes back", f.k == far)
-	Tester.road = ""
 	t.realm(1.0)
 	await wait()

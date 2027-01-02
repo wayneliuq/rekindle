@@ -1,7 +1,7 @@
 class_name RealmMap
 # Each realm has its own road(s) and its own places for pads (data/maps.json). Map space: x 0..1 across the field, y 0..100 from
 # the bottom (0) to the top (100). The roads follow the middle of those on the maps, so a range covers what it seems to cover. An
-# enemy's `y` is the path left to walk, 0..100; its place on the map comes from its path.
+# enemy's `y` is the path left to walk, 0..100 and more in the wilds; its place on the map comes from its path.
 # Pads stand on a grid: places on the road ("on", named by a path and how much of it is still to walk there) follow its middle in even
 # steps, those beside it ("off") make a square grid. A place on the road takes turrets and Traps, one beside it turrets and Monuments:
 # melee enemies can't reach that, ranged ones still shoot it.
@@ -10,7 +10,6 @@ class_name RealmMap
 const PATH_WIDTH := 11.0  ## of the field's 60; pads sit in the path and walls fill it
 static var MAPS := []
 static var _lens := []  ## each path with the length walked at each of its corners, and how much of it lies before the turrets' part
-static var _short := {}  ## realm -> its map without wilds, while it has some (use)
 static var _stops := {}
 
 static var _ready := false
@@ -21,7 +20,8 @@ static func boot() -> void:
 	for d in J.data("maps.json"):
 		var sites: Array = d.on.map(func(p): return { "pt": point_at(d.paths[p.path], p.at, 0.0, 60.0), "on": true, "at": p.at })
 		sites.append_array(d.off.map(func(p): return { "pt": p, "on": false, "at": _beside(d.paths, p) }))
-		MAPS.append({ "name": d.name, "paths": d.paths, "sites": sites, "old": d.old })
+		var paths := _joined(d.wilds, d.paths)
+		MAPS.append({ "name": d.name, "paths": paths, "tops": paths.map(_top), "sites": sites, "old": d.old })
 
 
 ## How much of the road is left where it passes closest to a place beside it.
@@ -37,23 +37,16 @@ static func _beside(paths: Array, p: Dictionary) -> float:
 	return best
 
 
-## For testers: this realm with a longer road, through ground above the map that has no places for pads (data/wilds.json). `kind` is the
-## shape of it: straight, winding or two; "" is the map without. The turrets' part keeps its paths, and its 100 steps: more than 100
-## left to walk is a place in the wilds.
-static func use(realm: float, kind: String) -> void:
-	var r := int(realm)
-	if MAPS[r].get("wilds", "") == kind: return
-	if not _short.has(r): _short[r] = MAPS[r]
-	MAPS[r] = _short[r]
-	if kind == "": return
-	for d in J.data("wilds.json"):
-		if d.realm != realm: continue
-		var mains: Array = MAPS[r].paths  # each goes on into the one with its number, or all into the only one
-		var paths: Array = range(d.roads[kind].size()).map(func(i): return d.roads[kind][i] + mains[mini(i, mains.size() - 1)])
-		for i in paths.size():
-			segs(paths[i], 60.0)
-			_lens[-1][2] = _lens[-1][1][d.roads[kind][i].size()]
-		MAPS[r] = J.mix([MAPS[r], { "name": MAPS[r].name + " " + kind, "wilds": kind, "paths": paths, "tops": paths.map(_top) }])
+## The roads of a realm, from where enemies come in to the gate. They begin in the wilds: ground above the turrets' part without places
+## for pads. There each of them goes on into the turrets' road with its number, or all into the only one; and where the wilds have a single
+## road, it goes on into both. The turrets' part keeps its 100 steps: more than 100 left to walk is a place in the wilds.
+static func _joined(wilds: Array, mains: Array) -> Array:
+	var out := []
+	for i in maxi(wilds.size(), mains.size()):
+		var above: Array = wilds[mini(i, wilds.size() - 1)]
+		out.append(above + mains[mini(i, mains.size() - 1)])
+		_measured(out[-1], 60.0)[2] = segs(out[-1], 60.0)[above.size()]
+	return out
 
 
 static func _top(path: Array) -> float:
@@ -61,9 +54,9 @@ static func _top(path: Array) -> float:
 	return 100.0 * known[1][-1] / (known[1][-1] - known[2])
 
 
-## Where enemies come in: how much of this path is left to walk there. 100 without wilds.
+## Where enemies come in: how much of this path is left to walk there.
 static func top(m: Dictionary, path: float) -> float:
-	return m.tops[int(path)] if m.has("tops") else 100.0
+	return m.tops[int(path)]
 
 
 static func map_of(realm: float) -> Dictionary:

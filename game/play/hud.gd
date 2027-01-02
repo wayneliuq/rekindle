@@ -194,8 +194,8 @@ func _draw() -> void:
 
 # ---------------- the top: read only ----------------
 func _top() -> void:
-	_fade(Rect2(0, 0, size.x, 176), Look.INK, Look.INK)
-	_fade(Rect2(0, 176, size.x, 230), Look.INK, Color(Look.INK, 0.0))
+	_fade(Rect2(0, 0, size.x, 150), Color(Look.INK, 0.85), Color(Look.INK, 0.7))  # the wilds can be seen behind the signs
+	_fade(Rect2(0, 150, size.x, 170), Color(Look.INK, 0.7), Color(Look.INK, 0.0))
 	var y := 200.0
 	var x := size.x - 130.0
 	for i in 3: draw_line(Vector2(x + 24, y - 34 + i * 22), Vector2(x + 66, y - 34 + i * 22), Look.PAPER, 5)

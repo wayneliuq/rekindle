@@ -2,7 +2,7 @@ class_name Heroes
 ## What all heroes share: how they walk, rest, hit, rise in rank and use their cards. How each one fights is in hero_fights.gd (the first
 ## six), landless.gd and coldharrow.gd (Halla).
 
-const LIMIT := 60.0  ## how far up the road a hero goes: the middle of the map, where the first turrets on the road stand
+const LIMIT := 60.0  ## how far up the road a hero goes without being sent: the middle of the map, where the first turrets on the road stand
 
 const POST := { "tallow": 10.0, "brask": 6.0, "garrow": 8.0, "vesper": 7.0, "pell": 11.0, "nye": 9.0, "odile": 7.0, "marl": 8.0, "dace": 6.0,
 	"linnet": 7.0, "wren": 4.0, "edda": 7.0, "halla": 7.0 }  ## where a hero waits, before the gate
@@ -274,7 +274,7 @@ static func point(s: Dictionary, path: float, left: float) -> Dictionary:
 ## How far up the road a hero can be sent: into the wilds, where there are some.
 static func limit(s: Dictionary, path: float) -> float:
 	var m := RealmMap.map_of(s.realm)
-	return RealmMap.top(m, path) - 12.0 if m.has("tops") else LIMIT
+	return RealmMap.top(m, path) - 12.0
 
 
 ## Sends the hero to a place on the road, to stay there.
@@ -298,7 +298,7 @@ static func shared(realm: float) -> Array:
 	var out := []
 	var wide: float = Num.N.laneWidth
 	var low := INF
-	var end := minf(RealmMap.top(m, 0.0), RealmMap.top(m, m.paths.size() - 1.0)) if m.has("tops") else LIMIT
+	var end := minf(RealmMap.top(m, 0.0), RealmMap.top(m, m.paths.size() - 1.0))
 	for l in int(end) + 1:
 		if RealmMap.gap(RealmMap.point_at(m.paths[0], l, 0.0, wide), RealmMap.point_at(m.paths[-1], l, 0.0, wide), wide) >= 0.5: continue
 		if low != l - 1.0: out.append([float(l), float(l)])

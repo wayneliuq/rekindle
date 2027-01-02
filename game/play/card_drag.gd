@@ -103,6 +103,7 @@ func drop(at: Vector2) -> void:
 ## The pad or plus the card is dropped on.
 func _near(i: int, at: Vector2) -> Dictionary:
 	if i < 0: return {}
+	if play.field.flicked(): return play.field.target(at, play.s.hand[i].name, {})
 	var near: Dictionary = play.field.target(at, play.s.hand[i].name, play.field.aim)
 	return _last if near.pad < 0 and _last and _since < LATE else near
 

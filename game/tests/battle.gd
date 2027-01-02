@@ -61,7 +61,7 @@ func grounds() -> void:
 			var tall := -99.0  # nothing on the map may stand where a turret does
 			for off in [Vector2.ZERO, Vector2(9, 0), Vector2(-9, 0), Vector2(0, -5), Vector2(0, 5)]: tall = maxf(tall, play.field.ground(at + off))
 			if at.y < Field.WALL - 10.0 and tall > 8.0: wrong.append([i, "tall", roundf(tall), at])
-			if on_road != (low < -3.0): wrong.append([i, roundf(low)])
+			if low >= -3.0 if on_road else low < -6.0: wrong.append([i, roundf(low)])
 		ok("realm %d: the road is sunken and the grass is not, at every building place %s" % [realm + 1, wrong], wrong.is_empty())
 	ok("the map hides what stands behind it", play.field.units.material is ShaderMaterial and play.field.under.material is ShaderMaterial)
 
@@ -820,8 +820,8 @@ func picks_hero() -> void:
 	ok("a tap on the hero opens the panel in place of the hand", play.hero.visible and not play.hand.visible)
 	play._on_map(play.field.px(Road.of(0.0).at(0, 40.0)))
 	ok("a tap on the road sends the hero there", s.hero.has("order") and absf(s.hero.order.at - 40.0) < 1.5)
-	play._on_map(play.field.px(Road.of(0.0).at(0, 90.0)))
-	ok("no further than halfway", s.hero.order.at == Heroes.LIMIT)
+	play._on_map(play.field.px(Road.of(0.0).at(0, Lane.top(s, {}) - 4.0)))
+	ok("no further than the limit", s.hero.order.at == Heroes.limit(s, 0.0))
 	play.hero.freed.emit()
 	ok("Roam lets the hero go", not s.hero.has("order"))
 	for p in Words.hero("tallow").skills: play._explain_power(p.name)

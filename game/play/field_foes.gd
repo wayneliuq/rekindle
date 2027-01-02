@@ -114,7 +114,7 @@ static func lane(x: float) -> float:
 
 ## How big an enemy is drawn. A boss stands out over the turrets it walks by.
 const LARGE := 1.25
-const FAR := 1.3  ## a map with wilds is drawn small, and ordinary enemies on it so much larger, so that their kinds can still be told apart
+const FAR := 1.35  ## the whole map is drawn small, and ordinary enemies on it so much larger, so that their kinds can still be told apart
 static var more := 1.0  ## this, as far away as the map is now (Field.place)
 static func scale_of(e: Dictionary) -> float:
 	return LARGE * (1.0 - e.get("small", 0.0)) if Lane.big(e) else SMALL * more * (1.4 if e.get("elite") else 1.0) * e.get("size", 1.0)
@@ -132,7 +132,7 @@ func dying() -> bool:
 	return seen.values().any(func(m): return m.has("kill"))
 
 
-## Whether an enemy is still in the wilds above the map's old top (RealmMap.use).
+## Whether an enemy is still in the wilds, above the turrets' part.
 func wild(e: Dictionary) -> bool:
 	return e.y > 100.0
 
