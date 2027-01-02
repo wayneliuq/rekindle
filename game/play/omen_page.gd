@@ -97,7 +97,7 @@ static func title(m: Dictionary) -> String:
 static func words(m: Dictionary) -> String:
 	if m.get("relic"): return "After the siege you choose 1 of 3 relics. The relic comes along into every siege until you reincarnate."
 	if m.get("pack"): return "Open the pack in Packs, for any set you like." + (" At least one card is a Rare." if m.get("rare") else "")
-	return "Shards rank your cards up."
+	return "Your heroes sell cards for Shards, and Shards rank your cards up."
 
 
 # ---------------- relics ----------------

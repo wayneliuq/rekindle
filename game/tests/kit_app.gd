@@ -37,6 +37,7 @@ func seconds(n: float) -> void: await create_timer(n).timeout
 
 ## A photo of the screen, for tests that are given a folder for them. Needs a window.
 func photo(path: String) -> void:
+	root.propagate_call("queue_redraw")  # a screen that stands still draws nothing by itself
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(path)
 

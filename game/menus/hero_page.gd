@@ -1,7 +1,7 @@
 class_name HeroPage
 extends Control
 ## A hero on the whole screen: the picture, four numbers, how far the next rank is, the ranks and how the hero fights, folded up.
-## The heroes at the bottom lead to each other's pages; the one button takes this hero into the open deck.
+## The heroes at the bottom lead to each other's pages. One button takes this hero into the open deck, one leads to what the hero sells.
 
 const COUNTS := { "brask": "b", "vesper": "p:s" }  ## heroes whose rank counts the same thing as a daily mission
 
@@ -107,11 +107,11 @@ func _build(r: int) -> void:
 		return h.kit.keys().map(func(k): return "[b]%s[/b]  %s" % [k, Words.rules(h.kit[k], 36)]), r)
 	box.add_child(folds)
 	all.add_child(_others(slid))
-	var act := _act(h, here)
-	if act:
-		act.size_flags_horizontal = SIZE_SHRINK_CENTER
-		act.custom_minimum_size.x = maxf(480.0, act.custom_minimum_size.x)
-		all.add_child(act)
+	var acts := [_act(h, here), HeroShop.door(c, id, 46) if here and Castle.tab_open(c.d, "packs") else null].filter(func(b): return b != null)
+	for b in acts: b.custom_minimum_size.x = maxf(480.0, b.custom_minimum_size.x)
+	var row := Parts.line(acts)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	if acts: all.add_child(row)
 	add_child(_back())
 
 
