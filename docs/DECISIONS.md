@@ -55,6 +55,9 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **Keywords cut from 56 to 19** (2026-12-26; keyword, wording, budget): A test for a new one: it changes one of ten things an enemy has (health, how hard hits land, speed, place, attack, whom it fights, powers, being there, what it leaves, what is on it). Amount, time, target, moment, condition and cost are never a keyword. Stun was cut and put back.
 - **Chain became plain words** (2026-12-30; chain, third card, combo): "If this is your third card in 10s: Draw 1." The first version, +50% damage per card, was raw power without a choice. Only the third card pays, which stops endless loops.
 - **Three Affinities** (2026-12-26; affinity, frost, water, element): Water, Fire, Earth. Ice as a fourth was too many, so Frost cards are Water.
+- **The player places every turret** (2027-01-02; place, copy, Fade, hand, pad): An effect that puts a new turret on the map takes away the choice of when and where. A free copy with Fade in the hand gives the same and leaves the choice.
+- **Lightning becomes the fourth Affinity** (2027-01-02; affinity, lightning, thunder, rune): It gets its own cards and realm, and a rune can turn a card into Lightning. Ice stays Water.
+- **A pack has 2 or 3 gimmicks** (2027-01-02; pack, collection, gimmick, combo, epic): They come first, then the epic cards and combos around them, then the cards that support those.
 - **Ice saves up damage** (2026-12-29; frozen, freeze, frost, shatter): An enemy is frozen for 5 seconds and takes the damage it got in the ice once more when the ice goes. Turned down: splash to others (was 90% of all damage, and too much like Fire) and "takes more damage" (the same as Soak).
 - **Burn that builds and catches** (2026-12-25; burn, fire, stoke): Raising plain damage was turned down. Fire was weak because most enemies burned for only 2 seconds. Now Burn grows each second and spreads.
 - **Holding is time, not a win** (2026-12-30; control, stun, drag, pull, resist): Stuns always work and don't stack; ice and pulls are resisted for 3 seconds longer each time. Turned down: nothing holds an enemy after 40 seconds ("not elegant"), resisting stuns too (few land), dearer control cards, fixed resist times (roads still jammed).
@@ -64,6 +67,8 @@ What was decided, why, what was turned down and what was measured, newest rule o
 
 ## Epic cards
 
+- **Shuffling the discard pile is no epic** (2027-01-02; lightning, epic spell, copy, discard pile): The first cast would take all the damage and the free copy would do nothing. It is an ordinary card. The epic Lightning spell grows for the siege with each other card discarded while it is in the hand, in damage and a little in time.
+- **Small steps, no limit** (2027-01-02; growth, duration, cap): Of the two ways to keep growth in check, a smaller step is the better one.
 - **Playable at any time** (2026-12-28; epic, promise): Fun even when it isn't the best move, and still useful.
 - **A band, not the whole screen** (2026-12-29; summon, landing, animation): The full screen hid the battle. The card's own art zoomed up looked cheap, "just a 3D render". So: a moving sky, a black shape, a few words.
 - **Every play of an epic card gives something** (2027-01-02; epic Trap, epic Monument, level, draw): "Active immediately" was no reason to play one again. A Trap gives all your Traps a level, a Monument draws a card. Reversible: that the new Trap counts itself, and that only the building you played asks for its evolution at once (the others wait under their gold arrow, or one card could open five pages).

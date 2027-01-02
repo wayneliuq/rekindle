@@ -38,6 +38,8 @@ What that review settled for every card:
 
 - **Traps work the moment they are built**, and they and Monuments stay for the whole siege.
 - **A bonus that builds up has no limit** where no endless loop comes of it, and the text says "with no limit".
+- **Nothing places a turret on the map by itself.** The player decides when and where. An effect that would do it adds a free copy with Fade to the hand instead.
+- **Small steps before a limit.** What would grow too strong gets a smaller step, like +0.2s instead of +1s, and keeps growing.
 - **It works in more than one deck.** Decks of only turrets, only Traps or only spells have to work, and so does a mix of cheap and dear cards. A neutral card leaves Affinity alone.
 - **Once every 20 seconds, not once per siege**, for what would loop. "One use per siege" is for effects that last until its end.
 - **A turret has a trick of its own**, not only its damage: a big shot now and then, a bonus from what stands or happens around it, a discount.
@@ -61,6 +63,7 @@ Epic is a promise: you want to play it at any time, even when it isn't the best 
 - **Each time it is played, for each type**: a Trap gives all your Traps a level, itself too. A Monument draws a card. An equip comes back to your hand at once and at its full cost, so that only mana limits it; its effect stays on the map until what wears it is gone. A spell adds a copy to your hand that costs 0, has Fade and makes no copy of its own. The copy of a spell that spends all mana counts what the first one spent. A turret has its own "When played". The numbers on the card and the map count what a play gives, so a new epic Trap shows those of level 2. ✔ `epics.gd: always` `home` `copies`
 - **Standing firm**: a turret can't be destroyed for 100 seconds, each play starts them again. A Trap or Monument works at once. ✔ `epics.gd: firm` `forever`
 - **A moment of its own**: a sky, a black shape, 3 to 7 words and a scene on the map, in `LANDINGS` in `game/play/field_epics.gd`. `tools/make_summons.py` draws the shape. ✔ `feel.gd: landings`
+- **The free copy of an epic spell does as much as the first cast.** No epic spell uses up what its copy would need: one that empties the discard pile leaves nothing for the second. Such an effect belongs on an ordinary card.
 - **Of use in any deck**: whoever draws the card can do something great with it, and a deck built around it can do more.
 - **How the moment feels**: premium and different for every card, never the card's art enlarged. A band, not the whole screen, with the slowed battle and the card's own place in view.
 - **Never boring**: in full the first time in a siege, quick after that, nothing when a building only gains a level. A tap ends it. ✔ `feel.gd: _again`
@@ -147,8 +150,9 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 The realm is one idea about how to play, like Coldharrow's "save up, then spend". It has:
 
 - An entry in every list that has one per realm, a map, a hall, music, names for castles, the 4 basic enemies, one enemy met only there, 5 bosses, and a hero who joins there. The map's top third is road without pads (`wilds` in `maps.json`). ✔ `design.gd: realms` ✔ `pictures.gd: pieces`
+- **2 or 3 gimmicks for its cards, chosen first.** The epic cards and combos are built around them, and the other cards make those combos possible or stronger. This holds for every pack.
 - A pack of 25 to 40 cards, about 1 in 10 of them epic. Rather 25 that each pass the rules above than 40 that repeat each other. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
-- One of the three Affinities: Water, Fire or Earth. A fourth is too many.
+- One of the three Affinities: Water, Fire or Earth. Lightning is the fourth and comes with the next realm.
 - 10 free packs for the first win over its boss.
 - One more kind of enemy than the 4 basic ones, that asks for another answer. Enemies walk side by side, each at its own speed, and turn with the road.
 - A look of its own, with quiet ground, so that the road, the pads and the enemies stand out. Grim, not cute, and no gore.
