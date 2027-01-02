@@ -144,8 +144,9 @@ A boss has to feel tough, and beating it like an achievement. Each realm has 4 m
 The realm is one idea about how to play, like Coldharrow's "save up, then spend". It has:
 
 - An entry in every list that has one per realm, a map, a hall, music, names for castles, the 4 basic enemies, one enemy met only there, 5 bosses, and a hero who joins there. ✔ `design.gd: realms` ✔ `pictures.gd: pieces`
+- **2 or 3 gimmicks for its cards, chosen first.** The epic cards and combos are built around them, and the other cards make those combos possible or stronger. This holds for every pack.
 - A pack of 25 to 40 cards, about 1 in 10 of them epic. Rather 25 that each pass the rules above than 40 that repeat each other. ✔ `design.gd: epics` Over all packs, each type of card in each element should have 1 or 2 epic cards.
-- One of the three Affinities: Water, Fire or Earth. A fourth is too many.
+- One of the three Affinities: Water, Fire or Earth. Lightning is the fourth and comes with the next realm.
 - 10 free packs for the first win over its boss.
 - One more kind of enemy than the 4 basic ones, that asks for another answer. Enemies walk side by side, each at its own speed, and turn with the road.
 - A look of its own, with quiet ground, so that the road, the pads and the enemies stand out. Grim, not cute, and no gore.

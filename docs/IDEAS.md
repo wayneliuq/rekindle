@@ -68,7 +68,7 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **Bone** (idea; realm, dead, summon): Raise the dead to fight for you.
 - **Rot** (idea; realm, lives, price): Pay with the castle's health.
 - **Wind** (idea; realm, move, place): Move turrets and enemies about.
-- **Thunder** (idea; realm, store, explode, storm): Enemies store the damage they take and then explode. One of the last realms: weak cards alone, a high pay-off for long combinations.
+- **Thunder** (planned; lightning, realm, store, explode, storm): Enemies store the damage they take and then explode. The next realm, with Lightning cards: weak cards alone, a high pay-off for long combinations.
 
 ## Looks
 
