@@ -148,7 +148,8 @@ What was decided, why, what was turned down and what was measured, newest rule o
 - **All sides are drawn** (2026-12-24; turn, heading, rotate, back): Whatever walks or aims is drawn in all headings from the start, and looked at from behind.
 - **Cards fly to their pile** (2026-12-25; discard, deck, shuffle): Small and fast. A new rule needs no code for it, as long as the card keeps its `uid`.
 - **Flourish without delay** (2026-12-28; coyote time, forgiving, drop): A late drop within 0.12 seconds still counts. Left out: a pull back before heavy shots and spells that gather first, since the hit would show late.
-- **Packs open like real ones** (2026-12-26; pack opening, rare, tear): A ten-pack is worth the time without wasting it. A Rare shakes shortly and then lies still, so it can be read. Skip is always there.
+- **Packs open like real ones** (2026-12-26; pack opening, rare, tear): A ten-pack is worth the time without wasting it. A card with a moment of its own shakes shortly and then lies still, so it can be read. Skip is always there.
+- **Only new epic cards get a moment** (2027-01-02; pack opening, tap, duplicate, Shards, copies): Every Rare used to wait for a tap, owned or not, and a single pack was tapped through card by card. Players who own most cards tapped through what they knew. One pack and ten now open the same way.
 - **Battery** (2026-12-31; heat, frame rate, redraw): At most 60 pictures a second, 30 on calm screens, none when nothing changes. An animation that runs without a touch calls `Frames.wake()`. Setting `z_index` or a shader value in every frame redraws everything.
 
 ## Art

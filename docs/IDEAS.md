@@ -96,7 +96,7 @@ Thirteen are planned and four are built. Each brings one idea about how to play,
 - **Sound and music** (not judged; sound, music).
 - **The speed of shots** (not judged; projectile, feel).
 - **Hits, bursts and drops** (not judged; animation, flourish).
-- **The opening of packs** (not judged; pack, rare).
+- **The opening of packs** (not judged; pack, epic): Since 2027-01-02 only new epic cards wait for a tap. Whether a pack without one still feels like something.
 - **The row on the castle wall** (not judged; coming up, timer).
 - **Fused cards and their screen** (not judged; fusion).
 - **The bargains in play** (not judged; level 15, evolution): Weakest in careless hands: the ones that fall at the first hit, Supernova. Strongest: The Bottomless Prism, Red Harvest, Ashes to Ashes.

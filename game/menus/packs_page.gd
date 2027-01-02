@@ -312,23 +312,22 @@ func _opened(c: Castle, box: VBoxContainer) -> void:
 	var back := func() -> void: c.go("packs:" if _from_shelf else "packs:" + part)
 	var name := Look.label("%d packs opened" % _count if _count > 1 else t.name, 66, COLOR.get(part, Look.GOLD), Look.title)
 	c.bar.add_child(name)
-	var all := PackOpening.sorted(_drawn)
-	if _count == 1:
-		# one pack: its cards large, two by two
-		var grid := Parts.grid(2)
-		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		grid.add_theme_constant_override("h_separation", 70)
-		for x in all:
-			var face := _face(c, x.name)
-			face.set_width(400)
-			var under := Parts.line([Parts.middle(Look.label(Words.rarity(x.name), 38, RARITY[x.rarity], Look.bold))], 16)
-			under.alignment = BoxContainer.ALIGNMENT_CENTER
-			if not x.result is String: under.add_child(Parts.pill(["+" + J.s(x.result), "@shards"], false))
-			elif x.result == "new": under.add_child(Parts.pill(["New"]))
-			under.custom_minimum_size.y = 54
-			grid.add_child(Parts.tile(face, c.show_card.bind(x.name, all.map(func(y): return y.name)), under))
-		box.add_child(grid)
-	else: _haul(c, box, all)
+	var haul := PackHaul.new(_drawn)
+	if haul.fresh:
+		_heading(box, "New", _kept(haul.fresh))
+		# new cards are large, as long as they don't make a long page
+		box.add_child(_shown(c, haul.fresh, 2 if haul.fresh.size() <= 4 else 3 if haul.fresh.size() <= 9 else 4, true))
+	if haul.copies:
+		_heading(box, "More copies", _kept(haul.copies))
+		box.add_child(_shown(c, haul.copies, 6, false))
+	if haul.melted:
+		_heading(box, "Turned into Shards", _drawn.size() - _kept(haul.fresh) - _kept(haul.copies))
+		var stack := Parts.bare(c.show_card.bind(haul.melted[0], haul.melted))
+		var its := _melt(c, haul, 200.0)
+		stack.custom_minimum_size = its.get_combined_minimum_size()
+		stack.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		stack.add_child(its)
+		box.add_child(stack)
 	var done := Look.deal(["Done"], back, true, 46)
 	done.custom_minimum_size = Vector2(480, 130)
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -340,33 +339,52 @@ static func _rares(rarity: String, among: Array) -> String:
 	return "Rare and Epic" if among.any(func(x): return Epic.is_epic(x.name)) else rarity
 
 
-## What many packs gave, by rarity: the Rares first and larger, the new ones ahead of the copies.
-func _haul(c: Castle, box: VBoxContainer, all: Array) -> void:
-	var got := {}
-	for x in all:
-		if not got.has(x.name): got[x.name] = { "n": 0, "fresh": false, "extra": 0.0, "rarity": x.rarity }
-		if x.result is String:
-			got[x.name].n += 1
-			got[x.name].fresh = got[x.name].fresh or x.result == "new"
-		else: got[x.name].extra += x.result
-	for r in ["Rare", "Uncommon", "Common"]:
-		var names := got.keys().filter(func(n): return got[n].rarity == r)
-		if not names: continue
-		names.sort_custom(func(a, b): return [0 if got[a].fresh else 1, a] < [0 if got[b].fresh else 1, b])
-		var h := Parts.title(_rares(r, all.filter(func(x): return x.rarity == r)), str(all.filter(func(x): return x.rarity == r).size()))
-		h.get_child(0).add_theme_color_override("font_color", RARITY[r])
-		box.add_child(h)
-		var grid := Parts.grid(3 if r == "Rare" else 4)
-		for n in names:
-			var its: Dictionary = got[n]
-			var face := _face(c, n)
-			if r == "Rare": face.set_width(341)
-			var under := Parts.line([], 6)
-			if its.n: under.add_child(Look.label("New" if its.fresh else "+%d" % its.n, 34, Look.GOLD if its.fresh else Look.SEA, Look.bold))
-			if its.extra:
-				under.add_child(Look.label("+" + J.s(its.extra), 34, Look.PAPER, Look.bold))
-				under.add_child(Look.icon("shards", 34))
-			under.add_child(Parts.grow(Control.new()))
-			under.add_child(Parts.dots(_have(c, n)))
-			grid.add_child(Parts.tile(face, c.show_card.bind(n, names), under))
-		box.add_child(grid)
+static func _kept(list: Array) -> int:
+	return list.reduce(func(sum, x): return sum + x.n, 0)
+
+
+static func _heading(box: VBoxContainer, words: String, n: int) -> void:
+	box.add_child(Parts.title(words, str(n)))
+
+
+## The cards of one group. New ones say how rare they are; the others stand close together and say how many copies came.
+func _shown(c: Castle, list: Array, columns: int, new: bool) -> GridContainer:
+	var grid := Parts.grid(columns)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var gap := 24.0 if new else 10.0
+	grid.add_theme_constant_override("h_separation", int(gap))
+	if not new: grid.add_theme_constant_override("v_separation", 14)
+	var width := minf(400.0, (c.size.x - 2.0 * Look.EDGE - gap * (columns - 1)) / columns)
+	var names := list.map(func(x): return x.name)
+	for x in list:
+		var face := _face(c, x.name)
+		face.set_width(width)
+		var under := Parts.line([], 6)
+		if new: under.add_child(Look.label(Words.rarity(x.name), 38 if width > 300.0 else 32, RARITY[x.rarity], Look.bold))
+		else: under.add_child(Look.label("+%d" % x.n, 32, Look.SEA, Look.bold))
+		under.add_child(Parts.grow(Control.new()))
+		under.add_child(Parts.dots(_have(c, x.name)))
+		grid.add_child(Parts.tile(face, c.show_card.bind(x.name, names), under))
+	return grid
+
+
+## Everything that turned into Shards: one stack with its finest card on top, and the Shards it gave.
+func _melt(c: Castle, haul: PackHaul, width: float) -> VBoxContainer:
+	const STEP := Vector2(16, 7)
+	var pile := Control.new()
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var some := haul.melted.slice(0, 5)
+	for i in range(some.size() - 1, -1, -1):
+		var face := _face(c, some[i])
+		face.set_width(width)
+		face.position = STEP * i
+		face.modulate = Color.WHITE.darkened(0.12 * i)
+		pile.add_child(face)
+	pile.custom_minimum_size = CardFace.SMALL * width / CardFace.SMALL.x + STEP * (some.size() - 1)
+	var gain := Parts.pill(["+" + J.s(haul.shards), "@shards"])
+	gain.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var v := Parts.column(16)
+	v.add_child(pile)
+	v.add_child(gain)
+	return v

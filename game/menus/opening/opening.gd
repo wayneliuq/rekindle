@@ -1,19 +1,23 @@
 class_name PackOpening
 extends Control
-## Opening packs, over the whole screen. You tear the wrapper yourself. Common and Uncommon cards go by quickly, and every Rare waits
-## for your tap and gets a moment of its own. The cards are yours and saved before this starts, so Skip, a call or a closed app
-## loses nothing. A tap while something moves hurries it along. With Reduce motion it is never shown: see PacksPage._open().
+## Opening packs, over the whole screen. You tear the wrapper yourself. What turned into Shards is one stack from the start, more
+## copies go by quickly, and new cards land above them. Only a new epic card waits for your tap and gets a moment of its own. The
+## cards are yours and saved before this starts, so Skip, a call or a closed app loses nothing. A tap while something moves hurries
+## it along. With Reduce motion it is never shown: see PacksPage._open().
 
 signal _went
 
 const WIDE := 780.0  ## the card of the moment
-const ORDER := ["Rare", "Uncommon", "Common"]
 const LIGHT := { "Rare": Color("ffc55c"), "Uncommon": Color("9fbcff"), "Common": Color("8fb0bd") }
+const RATIO := CardFace.SMALL.y / CardFace.SMALL.x
+const STACK := 200.0  ## how wide a card of the stack is that turned into Shards
 const RUSH := 3.0  ## how much faster it goes after a tap
 
 var c: Castle
 var phase := ""  ## what a touch does now: tear, wait, or (empty) hurry
-var _cards: Array = []  ## what was drawn, sorted by rarity: { name, rarity, result, pack, at, w, tile, face, back }
+var _haul: PackHaul
+var _cards: Array = []  ## the new cards, then the copies: { name, rarity, n, pack, new, moment, at, w, tile, face, back }
+var _melted: Control  ## the stack of what turned into Shards
 var _theme: Dictionary
 var _tint: Color
 var _world := Control.new()
@@ -25,6 +29,7 @@ var _sparks := Sparks.new()
 var _words := Control.new()
 var _hint: Label
 var _said: Control  ## the words around the card of the moment
+var _count := 1  ## how many packs
 var _packs: Array = []  ## { bag, at, turn, done }
 var _tear := 0.0
 var _ticks := 0
@@ -53,7 +58,11 @@ static func open(castle: Castle, id: String, tint: Color, drawn: Array) -> void:
 	o.c = castle
 	o._theme = J.find(Meta.THEMES, func(t): return t.id == id)
 	o._tint = tint
-	o._cards = sorted(drawn)
+	o._haul = PackHaul.new(drawn)
+	for list in [o._haul.fresh, o._haul.copies]: for x in list:
+		var new: bool = list == o._haul.fresh
+		o._cards.append(x.merged({ "new": new, "moment": PackHaul.has_moment(x, new) }))
+	o._count = int(drawn.size() / Meta.PACK_SIZE)
 	castle.add_child(o)
 	o._run()
 
@@ -65,17 +74,6 @@ static func shut(castle: Castle) -> void:
 	o.phase = "over"
 	o.visible = false
 	o.queue_free()  # not at once: this can be called in the middle of the frame its own _wait() goes on in
-
-
-## The drawn cards by rarity, the finest first; new ones before copies.
-static func sorted(drawn: Array) -> Array:
-	var out := []
-	for i in drawn.size():
-		var x: Dictionary = drawn[i]
-		out.append({ "name": x.name, "rarity": Cards.CARD[x.name].rarity, "result": x.result, "pack": int(i / Meta.PACK_SIZE), "nth": i })
-	var key := func(x) -> Array: return [ORDER.find(x.rarity), -Foil.tier(x.name), 0 if x.result is String and x.result == "new" else 1, x.name, x.nth]
-	out.sort_custom(func(a, b): return key.call(a) < key.call(b))
-	return out
 
 
 func _ready() -> void:
@@ -117,9 +115,8 @@ func _run() -> void:
 	await _arrive()
 	await _cue("Swipe to open", "tear")
 	await _burst_open()
-	if _packs.size() > 1: await _deal()
-	else: await _stack()
-	await _wait(0.45)
+	await _deal()
+	await _wait(0.6)
 	_finish()
 
 
@@ -134,32 +131,51 @@ func _finish() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 
-## Where every small card ends up: a row of Rares, then the Uncommons, then the Commons. One pack is one row under the large card.
+## Where every small card ends up: the new ones on top and as large as there is room for, the copies close together below them, and the
+## stack of Shards at the bottom.
 func _lay() -> void:
-	var many: int = int(_cards.size() / Meta.PACK_SIZE)
+	const TOP := 250.0
+	const GAP := 70.0  # between the three groups
+	var fresh := _cards.filter(func(x): return x.new)
+	var copies := _cards.filter(func(x): return not x.new)
 	var room := minf(size.x, 1300.0) - 2.0 * Look.EDGE
-	var rows := []  # [cards, width of a card, gap between two, how many fill the row: a last row that is not full starts at the left]
-	if many == 1: rows.append([_cards, minf(230.0, (room - 16.0 * (_cards.size() - 1)) / _cards.size()), 16.0, _cards.size()])
-	else:
-		var rare := _cards.filter(func(x): return x.rarity == "Rare")
-		var rest := _cards.filter(func(x): return x.rarity != "Rare")
-		if rare: rows.append([rare, minf(210.0, (room - 16.0 * (rare.size() - 1)) / rare.size()), 16.0, rare.size()])
-		var columns := 7
-		for i in range(0, rest.size(), columns): rows.append([rest.slice(i, i + columns), (room - 12.0 * (columns - 1)) / columns, 12.0, columns])
-	var ratio := CardFace.SMALL.y / CardFace.SMALL.x
-	var tall := -16.0
-	for r in rows: tall += r[1] * ratio + 16.0
-	if many > 1: tall += 50.0
-	var y := (size.y - tall) * 0.5 if many > 1 else minf(size.y - tall - 290.0, size.y * 0.5 + 640.0)
-	for r in rows:
-		var w: float = r[1]
-		var x: float = (size.x - (r[3] * w + (r[3] - 1) * r[2])) * 0.5
-		for card in r[0]:
-			card.w = w
-			card.at = Vector2(x + w * 0.5, y + w * ratio * 0.5)
-			x += w + r[2]
-			_tile(card)
-		y += w * ratio + 16.0 + (50.0 if many > 1 and r[0][0].rarity == "Rare" else 0.0)
+	var tall := size.y - TOP - 290.0
+	var low := 0.0
+	if copies: low += _tall(copies.size(), 7, room, 8.0, 190.0) + GAP
+	if _haul.melted: low += STACK * RATIO + 110.0 + GAP
+	var columns := 2 if fresh.size() <= 4 else 3
+	while columns < 8 and _tall(fresh.size(), columns, room, 34.0, 400.0) + low > tall: columns += 1
+	var all := low + (_tall(fresh.size(), columns, room, 34.0, 400.0) if fresh else -GAP)
+	var y := TOP + maxf(0.0, (tall - all) * 0.5)
+	if fresh: y = _rows(fresh, columns, room, 34.0, 400.0, y) + GAP
+	if copies: y = _rows(copies, 7, room, 8.0, 190.0, y) + GAP
+	if _haul.melted:
+		_melted = c.pages.packs._melt(c, _haul, STACK)
+		_melted.size = _melted.get_combined_minimum_size()
+		_melted.position = Vector2((size.x - _melted.size.x) * 0.5, y)
+		_melted.pivot_offset = _melted.size * 0.5
+		_melted.modulate.a = 0.0
+		_table.add_child(_melted)
+
+
+static func _wide(columns: int, room: float, gap: float, most: float) -> float:
+	return minf(most, (room - gap * (columns - 1)) / columns)
+
+
+static func _tall(n: int, columns: int, room: float, gap: float, most: float) -> float:
+	return ceilf(float(n) / columns) * (_wide(columns, room, gap, most) * RATIO + gap) - gap
+
+
+## Lays cards in rows, each in the middle, and gives where the last one ends.
+func _rows(list: Array, columns: int, room: float, gap: float, most: float, y: float) -> float:
+	var w := _wide(columns, room, gap, most)
+	for i in list.size():
+		var card: Dictionary = list[i]
+		var along := mini(columns, list.size() - i + i % columns)
+		card.w = w
+		card.at = Vector2(size.x * 0.5 + (i % columns - (along - 1) * 0.5) * (w + gap), y + w * RATIO * 0.5 + floorf(float(i) / columns) * (w * RATIO + gap))
+		_tile(card)
+	return y + _tall(list.size(), columns, room, gap, most)
 
 
 ## A small card, face down. Its middle is its place.
@@ -170,7 +186,7 @@ func _tile(card: Dictionary) -> void:
 	card.face = c.pages.packs._face(c, card.name)
 	card.face.set_width(card.w)
 	card.back = SpoilFace.back(card.w)
-	if card.rarity == "Rare":
+	if card.moment:
 		card.halo = Panel.new()
 		var box := Look.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 20)
 		box.bg_color = LIGHT.Rare
@@ -193,14 +209,14 @@ func _tile(card: Dictionary) -> void:
 
 # ---------------- the packs ----------------
 func _arrive() -> void:
-	var n := int(_cards.size() / Meta.PACK_SIZE)
+	var n := _count
 	var mid := size * Vector2(0.5, 0.47)
 	for i in n:
 		var bag := PackBag.new(_theme, _tint, 760.0 if n == 1 else 400.0, i * 3.7).face(_theme.id)
 		var off := i - (n - 1) * 0.5
 		var its := { "bag": bag, "at": mid + Vector2(off * 80.0, off * off * 7.0), "turn": off * 0.052, "done": false, "land": 0.0, "power": 1.0 }
 		var inside := _cards.filter(func(x): return x.pack == i).map(func(x): return x.rarity)
-		bag.light = LIGHT[inside.reduce(func(a, b): return a if ORDER.find(a) < ORDER.find(b) else b)]
+		bag.light = LIGHT[inside.reduce(func(a, b): return a if PackHaul.ORDER.find(a) < PackHaul.ORDER.find(b) else b, "Common")]
 		_bags.add_child(bag)
 		bag.put(Vector2(mid.x, -bag.size.y))
 		_packs.append(its)
@@ -262,6 +278,12 @@ func _rip(its: Dictionary) -> void:
 	t.tween_callback(func(): bag.rip(_tw()))
 	var mouth: Vector2 = its.at + Vector2(0, -bag.size.y * 0.36).rotated(its.turn)
 	_sparks.burst(mouth, 9, bag.light, 1100.0)
+	_fly_out(its)
+
+
+## The cards of a pack come out of it. What turned into Shards is not among them.
+func _fly_out(its: Dictionary) -> void:
+	var bag: PackBag = its.bag
 	var mine := _cards.filter(func(x): return x.pack == _packs.find(its))
 	for j in mine.size():
 		var tile: Control = mine[j].tile
@@ -287,6 +309,7 @@ func _burst_open() -> void:
 		_shake = 16.0
 		_sparks.burst(b.position + b.size * Vector2(0.5, PackBag.LINE), 60, b.light, 1700.0, Vector2(b.size.x, 40))
 		_sparks.glow(b.position + b.size * Vector2(0.5, PackBag.LINE), Color(b.light, 0.7), 760.0, 0.9)
+		_fly_out(_packs[0])
 		await _wait(0.32)
 	else:
 		await _wait(0.30)
@@ -303,9 +326,19 @@ func _burst_open() -> void:
 		t.chain().tween_callback(its.bag.hide)
 
 
-# ---------------- ten packs: the table ----------------
+# ---------------- the table ----------------
 func _deal() -> void:
-	# all cards gather in one pile
+	# what turned into Shards lies there at once, as one stack
+	if _melted:
+		Sound.play("claim")
+		_melted.scale = Vector2.ONE * 0.8
+		var m := _tw().set_parallel()
+		m.tween_property(_melted, "modulate:a", 1.0, 0.16)
+		m.tween_property(_melted, "scale", Vector2.ONE, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	if not _cards:
+		await _wait(0.6)
+		return
+	# the others gather in one pile
 	var pile := size * Vector2(0.5, 0.0) + Vector2(0, size.y - 420.0)
 	Sound.play("whoosh")
 	for i in _cards.size():
@@ -314,21 +347,24 @@ func _deal() -> void:
 		var move := t.tween_property(tile, "position", pile + Vector2(randf_range(-5, 5), -i * 1.6), 0.38)
 		move.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC).set_delay(i * 0.004)
 		t.tween_property(tile, "rotation", randf_range(-0.05, 0.05), 0.38)
-	await _wait(0.60)
-	# from the pile to the table, the common ones first
+	await _wait(0.45)
+	# from the pile to the table: the copies in one go, then the new ones, the finest last
 	var order := _cards.duplicate()
 	order.reverse()
 	for card in order:
-		var rare: bool = card.rarity == "Rare"
 		_table.move_child(card.tile, -1)
-		_send(card, not rare)
-		await _wait({ "Common": 0.042, "Uncommon": 0.085, "Rare": 0.20 }[card.rarity])
+		_send(card, not card.moment)
+		await _wait({ "Common": 0.07, "Uncommon": 0.10, "Rare": 0.20 }[card.rarity] if card.new else 0.03)
 	await _wait(0.35)
-	# every Rare in its own time: the one you tap, or the next
-	var left := _cards.filter(func(x): return x.rarity == "Rare")
+	await _moments(_cards.filter(func(x): return x.moment))
+
+
+## Every new epic card in its own time: the one you tap, or the next.
+func _moments(left: Array) -> void:
+	if not left: return
 	while left:
-		for x in _cards: if x.rarity != "Rare": _tw().tween_property(x.tile, "modulate", Color(0.5, 0.52, 0.58), 0.3)
-		await _cue("Tap a Rare" if left.size() > 1 else "Tap the Rare")
+		for x in _cards: if not x.moment: _tw().tween_property(x.tile, "modulate", Color(0.5, 0.52, 0.58), 0.3)
+		await _cue("Tap an Epic" if left.size() > 1 else "Tap the Epic")
 		var card: Dictionary = left[-1]
 		for x in left: if Rect2(x.at - x.face.size * 0.5, x.face.size).grow(8).has_point(_picked): card = x
 		left.erase(card)
@@ -364,71 +400,27 @@ func _send(card: Dictionary, turn: bool) -> void:
 		card.back.visible = false
 		_shown(card)
 		Sound.play("flip")
-		if card.rarity == "Uncommon":
+		if card.new and card.rarity != "Common":
 			Prefs.buzz(8)
-			_sparks.burst(card.at, 5, LIGHT.Uncommon, 500.0, card.face.size))
+			_sparks.burst(card.at, 14 if card.rarity == "Rare" else 5, LIGHT[card.rarity], 600.0, card.face.size)
+		if card.new and card.rarity == "Rare":
+			Sound.play("glint")
+			_sparks.ring(card.at, Color(LIGHT.Rare, 0.7), 330.0, 0.5))
 	f.tween_property(card.face, "scale:x", 1.0, time * 0.55).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 
 
 ## The front of a small card, with a gold edge if it is new.
 func _shown(card: Dictionary) -> void:
 	card.face.visible = true
-	if _new(card):
+	if card.new:
 		var its: Dictionary = card.face.data.duplicate()
 		its.mark = Look.GOLD
 		card.face.show_card(its)
 
 
-static func _new(card: Dictionary) -> bool:
-	return card.result is String and card.result == "new"
-
-
-# ---------------- one pack: a stack in your hands ----------------
-func _stack() -> void:
-	var mid := _middle()
-	var order := _cards.duplicate()
-	order.reverse()
-	for card in order:
-		card.large = _large(card)
-		card.large.position = size * Vector2(0.5, 0.47)
-		card.large.scale = Vector2.ONE * 0.62
-	for i in range(order.size() - 1, -1, -1): _front.move_child(order[i].large, -1)
-	Sound.play("whoosh")
-	for i in order.size():
-		var t := _tw().set_parallel()
-		t.tween_property(order[i].large, "position", mid + Vector2(0, i * 13.0), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-		t.tween_property(order[i].large, "scale", Vector2.ONE * (1.0 - i * 0.012), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	await _wait(0.5)
-	for i in order.size():
-		var card: Dictionary = order[i]
-		if i == 0: await _cue("Tap to turn")
-		for k in range(i, order.size()): _tw().tween_property(order[k].large, "position", mid + Vector2(0, (k - i) * 13.0), 0.2)
-		if card.rarity == "Rare": await _moment(card)
-		else: await _turn(card)
-		await _cue("", "wait", true)
-		_home(card)
-		await _wait(0.12)
-
-
-## A Common or an Uncommon turns over.
-func _turn(card: Dictionary) -> void:
-	_now = card.large
-	var t := _tw()
-	t.tween_property(_now, "yaw", 0.0, 0.34).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	await _wait(0.08)
-	Sound.play("flip")
-	Prefs.buzz(12)
-	if card.rarity == "Uncommon":
-		Sound.play("glint")
-		_sparks.burst(_middle(), 26, LIGHT.Uncommon, 1100.0, Vector2(WIDE, WIDE * 1.3))
-	await _wait(0.16)
-	_tell(card)
-	await _wait(0.10)
-
-
 # ---------------- the card of the moment ----------------
 func _middle() -> Vector2:
-	return Vector2(size.x * 0.5, size.y * 0.5 - (180.0 if _packs.size() == 1 else 60.0))
+	return Vector2(size.x * 0.5, size.y * 0.5 - 60.0)
 
 
 func _large(card: Dictionary) -> CardTurn:
@@ -438,7 +430,7 @@ func _large(card: Dictionary) -> CardTurn:
 	return t
 
 
-## A Rare leaves the table and comes to the middle.
+## An epic card leaves the table and comes to the middle.
 func _out(card: Dictionary) -> void:
 	card.large = _large(card)
 	card.large.position = card.at
@@ -454,7 +446,7 @@ func _out(card: Dictionary) -> void:
 	await _moment(card)
 
 
-## A Rare: the light gathers behind its back, it spins, and it lands face up in a burst. The costliest ones take a breath longer and
+## The light gathers behind its back, it spins, and it lands face up in a burst. The costliest ones take a breath longer and
 ## shine in every colour.
 func _moment(card: Dictionary) -> void:
 	_now = card.large
@@ -499,34 +491,31 @@ func _moment(card: Dictionary) -> void:
 	await _wait(0.30)
 
 
-## The words around the large card: how rare it is, and what it brought.
+## The words around the large card: how rare it is, and that it is new.
 func _tell(card: Dictionary) -> void:
 	if _said: _said.queue_free()
 	_said = Control.new()
 	_said.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_said.mouse_filter = MOUSE_FILTER_IGNORE
 	_words.add_child(_said)
-	var rare: bool = card.rarity == "Rare"
 	var top := _middle().y - WIDE * CardFace.WHOLE.y / CardFace.WHOLE.x * 0.5
-	var l := Look.label(Words.rarity(card.name), 150 if rare else 72, PacksPage.RARITY[card.rarity], Look.title)
+	var l := Look.label(Words.rarity(card.name), 150, PacksPage.RARITY[card.rarity], Look.title)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
 	l.add_theme_constant_override("shadow_outline_size", 26)
 	l.size = Vector2(size.x, 190)
-	l.position = Vector2(0, top - (190.0 if rare else 160.0))
+	l.position = Vector2(0, top - 190.0)
 	l.pivot_offset = l.size * 0.5
 	_said.add_child(l)
 	var under := Parts.line([], 20)
-	if card.result is float or card.result is int: under.add_child(Parts.pill(["+" + J.s(card.result), "@shards"], false))
-	else:
-		if _new(card): under.add_child(Parts.pill(["New"]))
-		under.add_child(Parts.dots(PacksPage._have(c, card.name)))
+	under.add_child(Parts.pill(["New"]))
+	under.add_child(Parts.dots(PacksPage._have(c, card.name)))
 	under.alignment = BoxContainer.ALIGNMENT_CENTER
 	under.size = Vector2(size.x, 60)
 	under.position = Vector2(0, 2.0 * _middle().y - top + 24.0)
 	_said.add_child(under)
-	l.scale = Vector2.ONE * (1.7 if rare else 1.15)
+	l.scale = Vector2.ONE * 1.7
 	_said.modulate.a = 0.0
 	var t := _tw().set_parallel()
 	t.tween_property(_said, "modulate:a", 1.0, 0.14)
@@ -558,10 +547,10 @@ func _home(card: Dictionary) -> void:
 		card.tile.rotation = 0.0
 		card.tile.visible = true
 		card.back.visible = false
-		if card.has("halo"): card.halo.visible = false
+		card.halo.visible = false
 		_shown(card)
 		Prefs.buzz(8)
-		if card.rarity == "Rare": _sparks.burst(card.at, 12, LIGHT.Rare, 600.0, card.face.size)
+		_sparks.burst(card.at, 12, LIGHT.Rare, 600.0, card.face.size)
 		big.queue_free())
 
 
@@ -657,7 +646,7 @@ func _process(dt: float) -> void:
 		if its.land <= 0.0 or phase != "tear": continue
 		its.bag.put(its.at + Vector2(0, sin(_clock * 2.1 + i * 0.35) * 9.0 * minf(1.0, _clock)))
 		its.bag.rotation = its.turn + sin(_clock * 1.3 + i * 0.2) * 0.012 + (0.02 * _tear if _packs.size() == 1 else 0.0)
-	# a Rare that still lies face down glows
+	# an epic card that still lies face down glows
 	for card in _cards:
 		if card.get("waits"):
 			var beat := 0.5 + 0.5 * sin(_clock * 3.4 + card.at.x * 0.004)
