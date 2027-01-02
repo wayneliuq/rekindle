@@ -87,10 +87,10 @@
   "rarity": "Rare",
   "epic": true,
   "stats": "10 DPS per water affinity",
-  "text": "+{10} damage/second for each Affinity, counting at least 10. When played: a Water Surge.\nEnemies: Each Water Surge: {20} damage to all for each Affinity.",
+  "text": "+{10} damage/second for each Affinity, minimum {100}. When played: a Water Surge.\nEnemies: Each Water Surge: {20} damage to all for each Affinity, minimum {200}.",
   "lore": "A wedding gift from the Kings of Mirac to Vaelbrine in 931. The water still tastes faintly of copper.",
   "ranks": [
-   "+{14} damage/second for each Affinity instead of +{10}.",
+   "+{14} damage/second for each Affinity instead of +{10}, minimum {140} instead of {100}.",
    "Each Water Surge also pulls every enemy back 15% of the path."
   ]
  },
@@ -293,10 +293,10 @@
   "cost": 5,
   "rarity": "Rare",
   "epic": true,
-  "text": "When played and every 20s, all your turrets: a Shield of 20% of their health for each Affinity, at least 100%. Shielded turrets: +30% damage.\nEnemies: Drag 3, {125} damage/second while they climb.",
+  "text": "When played and every 20s, all your turrets: a Shield of 20% of their health for each Affinity, minimum 100%. Shielded turrets: +30% damage.\nEnemies: {125} damage/second while they climb, Drag 3.",
   "lore": "Sunk in 980 on Admiral Coyle's order to close Saltmarrow harbour, garrison and all. They still keep their posts.",
   "ranks": [
-   "The Shield is at least 200% of a turret's health instead of 100%.",
+   "The minimum Shield is 200% of a turret's health instead of 100%.",
    "Costs 4 instead of 5."
   ]
  },
