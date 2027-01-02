@@ -685,14 +685,23 @@ func _omen_row(c: Castle) -> void:
 	ok("the last Omen comes first, finished ones last", Prizes.met(d) == ["feet", "twins", "toy"])
 	play.start_siege(false, "feet", false)
 	play.s.begun = true
-	play.s.t = play.s.beganAt + Prizes.MARKS[2].at - 60.0
-	ok("a minute is left to the next mark", is_equal_approx(Prizes.to_next(d, play.s), 60.0) and is_equal_approx(Prizes.part(d, play.s), 8.0 / 9.0))
+	play.s.still = true
+	play.s.sp.picks.clear()
+	play.sheet.close()
+	play.s.dealt = Prizes.needs(d, 2) * 0.5
+	var left := OmenPage.left(d, play.s)
+	await wait()
+	play.hud.queue_redraw()
+	await wait()
+	await tap(play.hud.zone("omen").get_center())
+	ok("a tap on the Omen says how much damage is left", says(left, play.tip))
+	play.tip.close()
 	c.open("home")
 	await wait()
 	ok("the castle names the last Omen", says("Cold Feet", c))
 	await tap(c._page.get_node("OmenRow"))
 	ok("its row leads to all Omens", c.tab == "book" and c.pages.book.part == "omens" and says("2/5 marks", c) and says("5/5 marks", c)
-		and says("1:00 to the next mark", c) and says("Not chosen yet", c))
+		and says(left, c) and says("Not chosen yet", c))
 	c.close()
 
 

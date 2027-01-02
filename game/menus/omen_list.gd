@@ -28,7 +28,7 @@ static func _chip(c: Castle, id: String, i: int) -> Control:
 	p.add_theme_stylebox_override("panel", OmenPage.mark_box(i < at, i == at))
 	p.custom_minimum_size = Vector2(116, 88)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var prize := Parts.line(OmenPage.prize(Prizes.MARKS[i], 0.72), 4)
+	var prize := Parts.line(OmenPage.prize(Prizes.prize(c.d, i), 0.72, i < at), 4)
 	prize.alignment = BoxContainer.ALIGNMENT_CENTER
 	prize.modulate.a = 0.45 if i < at else 1.0
 	p.add_child(prize)
@@ -65,9 +65,9 @@ static func _omen(c: Castle, id: String) -> Control:
 	var far := Look.label(OmenPage.so_far(c.d, id), 38, Look.GREEN if Prizes.finished(c.d, id) else Look.DIM, Look.bold)
 	Parts.inside(head, Parts.line([Look.icon("omen-" + id, 92), Parts.grow(Look.label(Omens.NAME[id], 46, Look.PAPER, Look.bold)), far], 22), 0, 0)
 	v.add_child(head)
-	v.add_child(OmenPage.marks(c.d, id, c.play.s.lived0 if on else 0.0, OmenPage.prize_page.bind(c.play)))
+	v.add_child(OmenPage.marks(c.d, id, OmenPage.prize_page.bind(c.play)))
 	if on and not Prizes.finished(c.d, id):
-		var left := Look.label("%s to the next mark" % Flow.clock(ceilf(Prizes.to_next(c.d, c.play.s))), 36, Look.GOLD, Look.bold)
+		var left := Look.label(OmenPage.left(c.d, c.play.s), 36, Look.GOLD, Look.bold)
 		v.add_child(Parts.line([Parts.middle(Parts.bar(Prizes.part(c.d, c.play.s), Look.GOLD)), left], 24))
 	return Parts.plate(v)
 

@@ -152,6 +152,7 @@ static func _shatter(s: Dictionary, e: Dictionary) -> void:
 		Hurt.damage(s, e, e.max * part / s.mult)
 	else:
 		Frost._thaw(s, e)  # it may get up again (Second Helping), and then without the ice
+		Hurt.dealt(s, e, e.hp)
 		e.hp = 0.0
 		Hurt.kill(s, e)
 	if Heroes.has(s, "halla", 1): for x in held: Hurt.apply(s, x, "chill", 2.0, -8.5, Num.N.spellStatusS)  # Splinters

@@ -69,10 +69,10 @@ static func on(s: Dictionary, id: String) -> bool:
 	return s.omen == id
 
 
-static func begin(s: Dictionary, id: String, from := 1.0) -> void:
+static func begin(s: Dictionary, id: String) -> void:
 	if not NAME.has(id): return
 	s.omen = id
-	s.om = { "from": from }  # where the marks count from
+	s.om = {}
 
 
 ## Joins the numbers of a siege: at its start, and whenever they are put together anew.

@@ -85,6 +85,7 @@ static func _reckon(s: Dictionary, e: Dictionary, part: float) -> void:
 	var d: float = e.hp * part
 	var at := Lane.ep(s, e)
 	e.hp -= d
+	Hurt.dealt(s, e, d)
 	if e.get("boss"): Bosses.holds(s, e)
 	s.fx.append({ "e": "hit", "x": at.x, "y": at.y, "dmg": J.rnd(d), "all": d, "crit": false, "id": e.id })
 
