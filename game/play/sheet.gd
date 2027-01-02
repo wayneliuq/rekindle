@@ -321,19 +321,7 @@ func row(list: Array) -> HBoxContainer:
 
 ## Big numbers side by side: [number, what it is, icon].
 func totals(list: Array) -> void:
-	var h := row([])
-	for t in list:
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = SIZE_EXPAND_FILL
-		var top := HBoxContainer.new()
-		top.alignment = BoxContainer.ALIGNMENT_CENTER
-		if t[2]: top.add_child(Look.icon(t[2], 54))
-		top.add_child(Look.label(t[0], 60, Look.PAPER, Look.bold))
-		v.add_child(top)
-		var l := Look.label(t[1], 32, Look.DIM)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(l)
-		h.add_child(v)
+	_box.add_child(Parts.totals(list))
 
 
 ## Words in pills that explain themselves at a tap, in the middle of a page.

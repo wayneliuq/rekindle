@@ -6,7 +6,16 @@ const TUNE := ["coast", "glass", "hedge", "fells"]  ## each realm's music
 
 var d: Dictionary
 var s: Dictionary
-var ended := {}
+var ended := {}  ## what the siege brought that has just ended, until the next castle stands
+var last := {}  ## the same, until the next siege begins
+var home := false  ## the player has not left the castle since the last siege ended
+var preparing := false:  ## a question about the next siege is open over the castle page
+	set(v):
+		if v == preparing: return
+		preparing = v
+		sheet.z_index = 66 if v else 60
+		move_child(sheet, castle.get_index())  # a finger reaches what comes later in the tree first
+var _made := ""  ## the realm, hero and deck the castle that waits for its siege was made with
 const SLOW := 0.22  ## the speed while a card comes, and while one is under the finger
 const MOMENT := 1.1  ## seconds for which a new card slows everything down
 
@@ -191,7 +200,8 @@ func take_cloud() -> void:
 	write()
 
 
-func start_siege(resume := false, omen := "", ask := true) -> void:
+## `seed_`: for a castle that is made again before its siege, so that nobody gets other cards by it.
+func start_siege(resume := false, omen := "", ask := true, seed_ := -1.0) -> void:
 	ended = {}
 	drag.cancel()
 	pad.cancel()
@@ -208,11 +218,12 @@ func start_siege(resume := false, omen := "", ask := true) -> void:
 	else:
 		J.erase_text(Dynasty.SIEGE_KEY)
 		Dynasty.apply_levels(d)  # income since the last fall
-		s = new_siege(omen)
+		s = new_siege(omen, d.hero, seed_) if seed_ >= 0.0 else new_siege(omen)
 		Dynasty.number(d, s)
 		if ask and Prizes.due(d): s.askOmen = true
 		if Dynasty.hero_arrived(d) and d.sieges == 1.0: crier.speak(Words.titled(s.heroId), _hero().lines.arrive)
 	if Tester.on: s.cantFall = Tester.safe
+	_made = _plan()
 	_bonus_seen = 0
 	_evolving = -1
 	_fort = s.fort.hp
@@ -241,16 +252,50 @@ func new_siege(omen := "", with: String = d.hero, seed_ := J.u32(J.xor(J.now(), 
 		"xpMult": d.bloodXp, "eff": Deeds.chronicle_effects(d), "spoils": Spoils.spoil_cfg(d) })
 
 
-## The siege begins under this Omen, or under none.
+## What decides how the next castle is made.
+func _plan() -> String:
+	return J.json([d.realm, d.hero, _whole_deck(), d.meta.kits])
+
+
+## Another realm, hero or deck was chosen before the siege began: the castle is made again with it.
+func prepare() -> void:
+	if s.begun or ended or _plan() == _made: return
+	var fits: bool = Omens.why_not(s.omen, _deck(), Dynasty.hero_arrived(d)) == ""
+	start_siege(false, s.omen if fits else "", s.get("askOmen", false) or not fits, s.r.start)
+
+
+## The siege will stand under this Omen, or under none. The player may think again until it begins.
 func begin(omen: String) -> void:
-	Prizes.choose(d, omen)
-	sheet.close()
-	start_siege(false, omen, false)
+	answered()
+	start_siege(false, omen, false, s.r.start)
 	save()
+
+
+## Closes a question that was answered. The next one comes where this one stood.
+func answered() -> void:
+	var was := preparing
+	sheet.close()
+	preparing = was
+
+
+func change_deck() -> void:
+	sheet.close()
+	if castle.visible: castle.go("deck")
+	else: castle.open("deck")
+
+
+## The castle page asks for one of these before the siege: "omen", "start" or "spoil". An answer may be changed.
+func ask_from_castle(what: String) -> void:
+	preparing = true
+	if what == "start" and s.aheadTo <= 1.0 and not Imbue.waiting(s): start_siege(false, s.omen, s.get("askOmen", false), s.r.start)
+	if what == "omen": OmenPage.show(self)
+	elif what == "spoil": _show_bonus()
+	else: _ask_siege()
 
 
 func next_castle() -> void:
 	sheet.close()
+	if castle.visible: castle.close()
 	start_siege()
 
 
@@ -258,6 +303,7 @@ func next_castle() -> void:
 func reborn(line: Variant) -> void:
 	var words := Dynasty.reincarnate(d, line, J.now())
 	if not words: return
+	last = {}
 	J.erase_text(Dynasty.SIEGE_KEY)
 	next_castle()
 	flash("Reincarnated", words, Look.GOLD)
@@ -265,6 +311,7 @@ func reborn(line: Variant) -> void:
 
 
 func erase() -> void:
+	last = {}
 	Dynasty.reset_dynasty()
 	Cloud.forget()
 	crier.forget_news()
@@ -303,7 +350,8 @@ func finish_siege(moved := false) -> void:
 	drag.cancel()
 	place = [Dynasty.castle_name(d), d.year]
 	ended = Dynasty.end_siege(d, s, s.r.start)
-	var beaten: bool = ended.realmOpened != ""
+	ended.moved = moved
+	ended.realm = s.realm
 	if d.sieges >= 1.0: for l in ["shop", "deck"]: Dynasty.learn(d, l)
 	Dynasty.save_dynasty(d)
 	J.erase_text(Dynasty.SIEGE_KEY)
@@ -316,17 +364,23 @@ func finish_siege(moved := false) -> void:
 	Sound.play("learn" if moved else "fallen")
 	await get_tree().create_timer(0.3 if moved else 1.1).timeout
 	if ended.is_empty(): return
-	FallPage.show(self, beaten, moved)
-	_afterwards(ended)
+	last = ended
+	castle.pages.home.brought.send(castle, last)
+	castle.open("home", true)
+	start_siege()
+	home = true
+	castle.refresh()
+	write()
+	_afterwards(last)
 
 
-## Once the player has had a moment with the page of the fallen castle: the full game, the one time when it is the way on, or
+## Once the player has had a moment with what the siege brought: the full game, the one time when it is the way on, or
 ## Apple's question for a review. Not if they went on meanwhile.
 func _afterwards(end: Dictionary) -> void:
 	var offer: bool = end.get("behind", false)
 	if not offer and not Store.review_due(d, end): return
 	await get_tree().create_timer(2.2).timeout
-	if not is_same(end, ended) or front() != sheet: return
+	if not is_same(end, last) or front() != castle or castle.tab != "home" or castle.pop.visible: return
 	if offer: UnlockPage.open(self)
 	else: Store.review()
 
@@ -348,10 +402,11 @@ func _store(real: float) -> void:
 
 ## The full game opened or closed: the realms, packs, heroes and Omens follow at once.
 func gate() -> void:
-	if Dynasty.gate(d) and ended: d.realm = d.meta.realms - 1.0  # the realm that was just won is the next one, as always
+	if Dynasty.gate(d) and not s.begun: d.realm = d.meta.realms - 1.0  # the realm that was just won is the next one, as always
 	if not Dynasty.heroes_open(d).has(d.hero): d.hero = "tallow"
 	Decks.restore(d)
 	castle.pages.packs.part = ""
+	prepare()
 	write()
 	if castle.visible:
 		castle.renew()
@@ -364,7 +419,7 @@ func gate() -> void:
 # ---------------- what is open, and what is asked ----------------
 ## The page in front of the battle, or null.
 func front() -> Control:
-	for page in [tester.sheet, tip, castle, sheet]: if page.visible: return page
+	for page in [tester.sheet, tip] + ([sheet, castle] if preparing else [castle, sheet]): if page.visible: return page
 	return null
 
 
@@ -385,6 +440,11 @@ func covered() -> bool:
 
 ## Questions open by themselves here. A finger that was tapping the battle doesn't answer them by accident.
 func _ask_next() -> void:
+	if preparing and front() == castle:
+		_ask_siege()
+		preparing = sheet.visible
+		if not preparing: castle.refresh()
+		return
 	if not _can_ask(): return
 	_ask_most_urgent()
 	if sheet.visible: sheet.wait_for_eyes()
@@ -407,6 +467,11 @@ func _ask_most_urgent() -> void:
 	if RealmPage.due(self):
 		RealmPage.show(self)
 		return
+	_ask_siege()
+
+
+## What a siege needs to know, most of it before it begins.
+func _ask_siege() -> void:
 	var n: int = s.sp.picks.size()
 	if s.get("askOmen"): OmenPage.show(self)
 	elif s.get("aheadTo", 1.0) > 1.0 and s.wave == 0.0: SkipPage.start(self)
@@ -721,6 +786,8 @@ func _explain_power(name_: String) -> void:
 ## The player calls the siege: from now on enemies come, and the clocks run.
 func _begin() -> void:
 	if not Flow.begin(s): return
+	last = {}
+	Prizes.choose(d, s.omen)
 	if s.hero.on and Dynasty.learn(d, "hero"): flash("Tap " + _hero().name, "Then tap the road to choose where to fight")
 	else: flash("Here they come", RealmPage.goal(self), Look.GOLD)
 	_check_deeds()
@@ -747,6 +814,9 @@ func _on_closed() -> void:
 	field.focus = []
 	field.picked = -1
 	_ask = {}
+	if preparing:
+		preparing = false
+		if castle.visible: castle.refresh()
 
 
 # ---------------- panels ----------------
@@ -797,7 +867,7 @@ func take_down(i: int) -> void:
 func _start_at(wave: float) -> void:
 	HeadStart.skip_ahead(s, wave)
 	s.aheadTo = 1.0  # after the skip, which reads it
-	sheet.close()
+	answered()
 	save()
 	refresh()
 
@@ -811,7 +881,7 @@ func _take(oi: int, burn: Variant = null) -> void:
 	var next: float = s.uid
 	Spoils.take_pick(s, 0.0, oi, burn)
 	if o and o.t == "gift": moves.put_down(next, size * 0.5)  # it comes to the hand from the page
-	sheet.close()
+	answered()
 	_bonus_seen = 0
 	save()
 	refresh()

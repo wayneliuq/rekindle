@@ -118,6 +118,8 @@ What was decided, why, what was turned down and what was measured, newest rule o
 
 - **Elegant and simple** (2026-12-23; button, subtitle, row, badge): Nothing takes a whole row unless it needs one. A label and a small pill, or a red dot where the number doesn't matter.
 - **Pop-ups only for decisions** (2026-12-30; popup, reward, claim): What was won flies to where it is kept.
+- **A siege ends at the castle** (2027-01-02; fall, rewards, reincarnate, screen): In place of a page of its own, which led to the castle with one button and past it with another. The question before another castle at the highest level says "You can't gain levels", not "no experience": XP past that level still raises the XP bonus of the next life.
+- **The next castle stands as soon as one falls** (2027-01-02; prepare, realm, omen, start time, deck): So everything about its siege can be chosen on the castle page. Another realm, hero or deck before the call makes it again with the same dice, and what was already placed on the map is gone. An Omen counts as met only once the siege is called.
 - **A tap on a keyword only explains** (2026-12-25; choice, tooltip): It never picks the card under it.
 - **The same sign everywhere** (2026-12-24; glyph, icon, element): The sign of an element on the card is the one in the Affinity ring, in the same colour.
 - **Stones for the rank of a card** (2027-01-01; rank, mark, gem): The sign heroes already had. They lie at the lower left of the picture, which stays in sight in a full hand; the seconds of a waiting card moved up above them.

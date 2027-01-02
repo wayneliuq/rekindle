@@ -5,7 +5,7 @@ static func show(play: Control) -> void:
 	if Prizes.relic_offer(play.d): _relic(play)
 	else:
 		play.d.omens.picks = []  # every relic is won already
-		_choose(play, "")
+		_choose(play, play.s.omen)
 
 
 # ---------------- which Omen ----------------
@@ -13,7 +13,7 @@ static func _choose(play: Control, on: String) -> void:
 	var d: Dictionary = play.d
 	var at: int = play.sheet.scrolled()
 	var ids := Prizes.offer(d, play._deck(), Dynasty.hero_arrived(d))
-	var box: VBoxContainer = play.sheet.page(false)
+	var box: VBoxContainer = play.sheet.page(play.preparing)
 	play.sheet.head("Choose an Omen", 80)
 	play.sheet.say(Omens.ALWAYS, 38, Look.DIM)
 	for id in ids:
@@ -28,8 +28,8 @@ static func _choose(play: Control, on: String) -> void:
 	if d.omens.relics:
 		box.add_child(Parts.title("Your relics", "%d/%d" % [d.omens.carry.size(), Prizes.CARRY] if d.omens.relics.size() > Prizes.CARRY else ""))
 		box.add_child(_relics(play, on))
-	var go := Look.button("Begin", play.begin.bind(on), true)
-	play.sheet.row([Look.button("Change deck", play.castle.open.bind("deck")), Look.button("No Omen", play.begin.bind(""))])
+	var go := Look.button("Choose" if play.preparing else "Begin", play.begin.bind(on), true)
+	play.sheet.row([Look.button("Change deck", play.change_deck), Look.button("No Omen", play.begin.bind(""))])
 	play.sheet.act(Look.off(go, on == ""))
 	play.sheet.scroll_to(at)
 
@@ -133,7 +133,7 @@ static func _look(play: Control, id: String, on: String) -> void:
 
 
 static func _relic(play: Control) -> void:
-	play.sheet.page(false)
+	play.sheet.page(play.preparing)
 	play.sheet.head("Choose a relic", 80)
 	play.sheet.say("The relic comes along into every siege until you reincarnate.", 38, Look.DIM)
 	for id in Prizes.relic_offer(play.d):

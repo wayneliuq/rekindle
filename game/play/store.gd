@@ -12,7 +12,7 @@ const PATIENCE := 90.0  ## seconds a wish may take to be picked up
 const LONGEST := 600.0  ## seconds a wish that was picked up may stay without an answer; what was bought opens the game even later
 const AGAIN := 5.0  ## seconds between two questions for a price that is still missing
 
-## When to ask for a review: on the page of a fallen castle, after a siege that went better than any before. Apple shows its
+## When to ask for a review: on the castle page, after a siege that went better than any before. Apple shows its
 ## question at most three times a year and may leave it out.
 const SIEGES := 3.0  ## castles behind the player, so they know the game
 const DAYS := 120.0  ## between two questions
