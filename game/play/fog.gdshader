@@ -5,7 +5,8 @@ const int MOST = 6;
 uniform vec3 banks[6];
 uniform vec2 reach = vec2(59.0, 55.0);  // how far a bank goes, in art units
 uniform float still = 0.0;
-const vec2 MAP = vec2(260.0, 353.0);
+uniform vec2 from = vec2(0.0);  // the corner of the map, in art units
+uniform vec2 land = vec2(260.0, 353.0);  // its size
 
 float h(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -31,7 +32,7 @@ float fbm(vec2 p) {
 
 void fragment() {
 	float t = TIME * (1.0 - still * 0.85);
-	vec2 q = UV * MAP;
+	vec2 q = UV * land + from;
 	float sum = 0.0;
 	for (int i = 0; i < MOST; i++) {
 		if (banks[i].z <= 0.0) continue;

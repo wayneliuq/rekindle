@@ -18,13 +18,19 @@ func hold(names: Array, mana := 10.0) -> Dictionary:
 	return s
 
 
-func lift(uid: float, to: Vector2) -> void:
+## Takes a card and holds it over a pad until the map has come closer; gives where the finger is then.
+func lift(uid: float, pad: int) -> Vector2:
 	var from := middle(play.hand.face(uid))
+	var to: Vector2 = play.field.pad_px(pad)
 	finger(from, true)
 	await process_frame
 	for i in 6:
 		glide(from.lerp(to, i / 6.0), from.lerp(to, (i + 1) / 6.0))
 		await process_frame
+	await wait(12)
+	glide(to, play.field.pad_px(pad))
+	await wait(2)
+	return play.field.pad_px(pad)
 
 
 ## The first pad on which nothing stands.
@@ -38,8 +44,7 @@ func go() -> void:
 	var s := await hold(["Water Cannon"])
 	var uid: float = s.hand[0].uid
 	var pad := empty_pad(s)
-	var at: Vector2 = play.field.pad_px(pad)
-	await lift(uid, at)
+	var at := await lift(uid, pad)
 	ok("a held card shows its pad", play.field.aim.pad == pad)
 	var off := at
 	while play.field.target(off, "Water Cannon", play.field.aim).pad == pad: off.x += 4.0
@@ -54,8 +59,7 @@ func go() -> void:
 	s = await hold(["Water Cannon"])
 	uid = s.hand[0].uid
 	pad = empty_pad(s)
-	at = play.field.pad_px(pad)
-	await lift(uid, at)
+	at = await lift(uid, pad)
 	glide(at, off)
 	await wait(8)
 	finger(off, false)
@@ -69,7 +73,7 @@ func go() -> void:
 
 	s = await hold(["Water Cannon"], 0.0)
 	pad = empty_pad(s)
-	await lift(s.hand[0].uid, play.field.pad_px(pad))
+	await lift(s.hand[0].uid, pad)
 	finger(play.field.pad_px(pad), false)
 	await wait(2)
 	ok("without mana the card comes back and says so", s.hand.size() == 1 and says("Not enough mana"))

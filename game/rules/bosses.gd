@@ -84,6 +84,9 @@ static func run(s: Dictionary) -> void:
 
 static func _turn(s: Dictionary, e: Dictionary) -> void:
 	holds(s, e)
+	if e.y > Num.N.lane:  # its powers are made for where turrets stand: its first turn waits until it gets there
+		e.skillT = e.get("skillT", 0.0) + Num.N.tick
+		return
 	var held := Frost.frozen(s, e) or Hurt.stacks(s, e, "stun") > 0.0
 	if held and e.has("dash") and not e.dash.get("sure"): trips(s, e)
 	if e.has("wind"):

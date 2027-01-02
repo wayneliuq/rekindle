@@ -66,7 +66,7 @@ func _order_at() -> Vector2:
 func draw_ways() -> void:
 	var beat := 0.5 + 0.5 * sin(f.now * 5.0)
 	for path in RealmMap.map_of(s.realm).paths.size():
-		for l in range(4, int(Heroes.LIMIT) + 1, 2): f.oval(f.under, Road.of(s.realm).at(path, l), Vector2(2.4, 1.6),
+		for l in range(4, int(Heroes.limit(s, path)) + 1, 2): f.oval(f.under, Road.of(s.realm).at(path, l), Vector2(2.4, 1.6),
 			Color(Look.GOLD, 0.55 + 0.35 * sin(f.now * 4.0 - l * 0.5)))
 	if Heroes.here(s): f.oval(f.under, place(), Vector2(15, 9.5), Color(Look.GOLD, 0.95), 1.4)
 	if s.hero.get("order"): f.oval(f.under, _order_at(), Vector2(8, 5), Color(Look.GOLD, 0.6 + 0.4 * beat), 1.6)

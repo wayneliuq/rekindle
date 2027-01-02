@@ -389,7 +389,7 @@ func feet() -> void:
 	run(s, 1.0)
 	ok("Cold Feet: they attack nothing meanwhile", s.fort.hp == fort and at_walls.y > 0.0 and e.y > y)
 	run(s, 1.4)
-	ok("Cold Feet: no further than the gate", at_gate.y <= Num.N.lane)
+	ok("Cold Feet: no further than where they came in", at_gate.y <= Lane.top(s, at_gate))
 	at_walls.dead = true
 	s.om.clock = 18.0
 	var dug := foe(s, { "y": 40.0, "burrowAt": 60.0, "burrowTo": 41.0 })

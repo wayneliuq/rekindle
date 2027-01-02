@@ -444,7 +444,7 @@ func mine() -> void:
 	e = foe_(s)
 	pass_(s, 4.3)
 	ok("Auger drills a shaft", s.shafts.size() == 1 and e.y > 78.0)
-	var came := foes(s, range(4).map(func(_i): return { "y": 100.0 }), { "hp": 100.0, "max": 100.0 })
+	var came := foes(s, range(4).map(func(_i): return { "y": RealmMap.top(RealmMap.map_of(s.realm), 0.0) }), { "hp": 100.0, "max": 100.0 })
 	pass_(s, 0.1)
 	ok("half of those who come climb out there", came.filter(func(x): return x.y < 60.0).size() == 2)
 	s = fight("Auger", 80.0, 2)
